@@ -1,0 +1,37 @@
+{
+  "name": "urn-forge-next",
+  "private": true,
+  "workspaces": [
+    "knowledge",
+    "products/docs",
+    "products/urn-forge"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "lint:prose": "vale --glob='!**/node_modules/**' knowledge products",
+    "lint": "eslint .",
+    "prepare": "husky",
+    "lint:markdown": "markdownlint-cli2"
+  },
+  "lint-staged": {
+    "*.{js,mjs,cjs,ts,mts,yml,yaml}": "eslint --max-warnings=0",
+    "{knowledge,products}/**/*.md": "vale --glob='!**/node_modules/**'",
+    "*.md": "markdownlint-cli2"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@commitlint/types": "^21.3.0",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "husky": "^9.1.7",
+    "jiti": "^2.7.0",
+    "lint-staged": "^17.6.3",
+    "markdownlint-cli2": "^0.24.2",
+    "markdownlint-sentences-per-line": "^0.1.7",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "yaml-eslint-parser": "^2.1.0"
+  }
+}

@@ -1,0 +1,6 @@
+extends: occurrence
+message: "Sentence has more than 25 words. Write shorter sentences."
+level: warning
+scope: sentence
+max: 25
+token: '\S+'

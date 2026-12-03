@@ -1,0 +1,7 @@
+extends: existence
+message: "'%s': use a verb for the action, not a noun."
+level: warning
+ignorecase: true
+scope: sentence
+tokens:
+  - '\b(?:perform|performs|performed|performing|conduct|conducts|conducted|conducting|make|makes|made|making|do|does|did|done|doing|give|gives|gave|given|giving|take|takes|took|taken|taking)\s+(?:a|an|the)\s+(?:adjustment|analysis|assessment|calculation|check|comparison|connection|decision|evaluation|examination|inspection|installation|measurement|removal|repair|replacement|review|selection|test|update)\b'

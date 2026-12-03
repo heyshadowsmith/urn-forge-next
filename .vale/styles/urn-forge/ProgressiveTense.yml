@@ -1,0 +1,7 @@
+extends: existence
+message: "'%s' looks like a progressive tense. Use the simple present or the simple past."
+level: warning
+ignorecase: true
+scope: sentence
+tokens:
+  - '\b(?:is|are|was|were|be|been)\s+\w+ing\b'

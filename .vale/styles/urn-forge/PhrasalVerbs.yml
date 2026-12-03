@@ -1,0 +1,29 @@
+extends: existence
+message: "'%s' is a phrasal verb. Use one verb with one meaning."
+level: warning
+ignorecase: true
+scope: sentence
+tokens:
+  - '\b(?:bring|brings|brought|bringing)\s+about\b'
+  - '\b(?:break|breaks|broke|broken|breaking)\s+down\b'
+  - '\b(?:carry|carries|carried|carrying)\s+out\b'
+  - '\b(?:check|checks|checked|checking)\s+out\b'
+  - '\b(?:come|comes|came|coming)\s+up\s+with\b'
+  - '\b(?:end|ends|ended|ending)\s+up\b'
+  - '\b(?:figure|figures|figured|figuring)\s+out\b'
+  - '\b(?:fill|fills|filled|filling)\s+(?:in|out)\b'
+  - '\b(?:find|finds|found|finding)\s+out\b'
+  - '\b(?:give|gives|gave|given|giving)\s+off\b'
+  - '\b(?:go|goes|went|gone|going)\s+through\b'
+  - '\b(?:hand|hands|handed|handing)\s+(?:in|over)\b'
+  - '\b(?:hook|hooks|hooked|hooking)\s+up\b'
+  - '\b(?:line|lines|lined|lining)\s+up\b'
+  - '\b(?:look|looks|looked|looking)\s+(?:into|up)\b'
+  - '\b(?:pick|picks|picked|picking)\s+up\b'
+  - '\b(?:point|points|pointed|pointing)\s+out\b'
+  - '\b(?:put|puts|putting)\s+(?:out|off|up\s+with)\b'
+  - '\b(?:run|runs|ran|running)\s+out\s+of\b'
+  - '\b(?:set|sets|setting)\s+up\b'
+  - '\b(?:wear|wears|wore|worn|wearing)\s+out\b'
+  - '\b(?:wipe|wipes|wiped|wiping)\s+out\b'
+  - '\b(?:write|writes|wrote|written|writing)\s+down\b'
