@@ -1,0 +1,124 @@
+---
+name: pr-prep
+description: Prepares a branch for pull requests. Splits the work into atomic Conventional Commits with Effect trailers, groups the commits into stacked pull requests that pass the risk scan, asks the human why each commit and each pull request matters, and writes the answers as commit bodies and pull request titles. Use when the work is ready for a pull request, when the PR gate blocks a pull request, or when the user runs /pr-prep.
+---
+
+# PR Prep
+
+Turn the work on a branch into atomic commits, and the commits into pull requests that are safe to merge one at a time.
+The `PR summary` workflow builds each pull request description from the commits, so the commits are the description.
+The `Risk` workflow scores each pull request with `prisk`, and the trailers on the commits are its input.
+
+## Rules
+
+- Each commit has one purpose, one Conventional Commits type, no scope and a body that says why it matters.
+- Each commit ends with exactly one `Effect:` trailer: `none`, `additive`, `modify` or `remove`.
+  Pick the strongest Effect the diff has, because CI fails a weaker claim and accepts a stronger one.
+  The type limits the Effect: `docs`, `test`, `build`, `ci`, `style` and `refactor` take `none`, `feat` takes `additive` or `modify`, `fix` takes `modify`, and `instruction` takes `modify` or `remove`.
+  A `chore` commit takes `modify` or `remove` only when it changes nothing but dependency files.
+- Add `Flag: <key>` when new code waits behind a default-off flag, and `Reversible: no` when a deploy cannot be undone.
+  Use no other trailers.
+- Markdown goes only in `docs` and `instruction` commits.
+  Commits of every other type may not change Markdown.
+- `instruction` is for Markdown that steers agents.
+  `node tools/pr-prep/list-instructions.ts <ref>` lists those files: `CLAUDE.md`, `.claude/**/*.md`, and every file that `CLAUDE.md` imports.
+- `docs` is for all other Markdown.
+- Each commit stands alone: `node tools/pr-prep/check-commits.ts <base> <head>` passes for it.
+- Each commit brings what it needs: its dependencies, its `package.json` scripts, its `lint-staged` entries and its CI steps.
+- A check turns on in the same commit as its config, never before.
+- Each pull request holds one Effect, not counting tests and docs, so `prisk` does not ask for a split.
+- The human answers only why.
+- Never ask the human what changed, because the diff shows that.
+
+## 1. Check that it is safe
+
+- Find the base: `git merge-base HEAD origin/main`.
+- Stop if the branch is `main`, or if anyone other than the user has pushed to it.
+- If the branch is already pushed, tell the user the history will be rewritten, and wait for a yes.
+- Save a backup: `git branch pr-prep-backup-$(git rev-parse --short HEAD)`.
+- Stage any uncommitted work, record the tree with `git write-tree`, then unstage it.
+
+## 2. Plan the commits
+
+Read the full diff against the base.
+Group the changes into commits:
+
+- Order the commits so that each one builds on the commits before it.
+- Put a dependency in the commit that first needs it.
+- Take dependency versions from the existing lockfile.
+  Copy it, change `package.json`, and run `npm install --package-lock-only --ignore-scripts`.
+- Put the Markdown for a change in a `docs` or `instruction` commit right after it.
+- Split a file across commits only when its parts serve different purposes.
+- Generated files go with the change that caused them.
+
+## 3. Plan the pull requests
+
+- Keep one pull request when there are fewer than 250 lines to read.
+- Otherwise, put commits that a reviewer can approve together into one pull request.
+- Each pull request must leave `main` working when it merges.
+- Put commits with different Effects in different pull requests.
+  Order them the way `prisk` orders a split: `none` first, then `additive`, then `modify`, then `remove`.
+- Stack the pull requests in one line, and point each one at the branch below it.
+  They all change `package-lock.json`, so pull requests side by side would conflict.
+- Name each branch after its topic.
+
+Show the plan as a table with these columns: pull request, commit type and subject, files, lines.
+Ask the user to approve or change it before going on.
+
+## 4. Ask why each commit matters
+
+For each commit, draft two or three short reasons from the diff.
+Each reason says what the change makes possible or prevents, not how it works.
+Ask with `AskUserQuestion`, up to four commits per call, with `multiSelect: true`.
+Ask for plan approval in the same call as the first reasons.
+Reuse an answer the user already gave for a commit with the same purpose.
+
+## 5. Ask why each pull request matters
+
+After the commit reasons, ask one last question for each pull request: why does it matter?
+Draft two or three answers from its commits.
+Each answer is a Conventional Commits title with no scope, at most 72 characters, whose subject states the why.
+For example: `feat: keep code self-explanatory by banning comments`.
+The answer becomes the pull request title.
+
+## 6. Write the commit bodies
+
+Turn each answer into a body of one to three sentences:
+
+- Say why, not what.
+- One sentence per line, at most 100 characters a line.
+- No footers, because commitlint rejects them.
+- Keep the user's meaning.
+  Tighten the wording, but do not add claims the user did not make.
+
+## 7. Build the commits
+
+1. `git reset --soft <base>`, then `git reset` to unstage everything.
+2. For each commit in order, write or stage exactly the files of that commit.
+   Stage part of a file by writing its hunks to a patch and running `git apply --cached <patch>`.
+3. Commit with `git commit -F <message-file>`.
+   Never pass `--no-verify`.
+4. If a hook fails, change the plan and try again.
+   Do not change code to make a hook pass without asking the user.
+
+## 8. Verify
+
+- Run `node tools/pr-prep/check-commits.ts <base> <head>` for each pull request.
+  Every cell must pass.
+- Run the tests with coverage, then `node tools/prisk/cli.ts scan --base <base> --head <head> --coverage coverage/lcov.info --suite passed` for each pull request.
+  If the verdict is `invalid`, fix the trailers.
+  If it is `split`, follow the split plan and regroup.
+  If it is `elevated`, write a `## Rollback` section for that pull request that says how to undo it.
+- Compare the final tree with the tree from step 1: `git diff <recorded-tree> HEAD`.
+  The diff must be empty, or hold only changes the user approved.
+- If a check fails and you cannot fix the plan, run `git reset --hard pr-prep-backup-<sha>` and tell the user what went wrong.
+
+## 9. Hand off
+
+- Mark each branch as prepared: `git update-ref refs/pr-prep/<branch> <branch>`.
+  The hook in `.claude/settings.json` blocks pull request creation until this ref equals the branch head.
+- Show `git log --format='%s%n%n%b' <base>..HEAD` for each pull request.
+- Push and create the pull requests only when the user asks.
+  Use the titles from step 5.
+  Leave the body empty, except for the `## Rollback` section of an `elevated` pull request, because the workflow writes the rest.
+- Delete the backup branch only after the user confirms the result.
