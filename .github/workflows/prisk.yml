@@ -1,0 +1,79 @@
+name: Risk
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  statuses: write
+
+concurrency:
+  group: risk-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: Score the risk of the pull request
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+
+      - name: Run tests with coverage
+        id: tests
+        continue-on-error: true
+        run: |
+          mkdir -p coverage
+          node --test --experimental-test-coverage \
+            --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \
+            'tools/**/*.test.ts'
+
+      - name: Scan
+        id: scan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          SUITE: ${{ steps.tests.outcome == 'success' && 'passed' || 'failed' }}
+        run: |
+          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/pr-body.md"
+          gh api "repos/${{ github.repository }}/pulls?state=open&per_page=100" --jq '.[].number' > "$RUNNER_TEMP/open-prs.txt"
+          node tools/prisk/cli.ts scan \
+            --base ${{ github.event.pull_request.base.sha }} \
+            --head ${{ github.event.pull_request.head.sha }} \
+            --coverage coverage/lcov.info \
+            --suite "$SUITE" \
+            --pr-body "$RUNNER_TEMP/pr-body.md" \
+            --open-prs "$RUNNER_TEMP/open-prs.txt" \
+            --out "$RUNNER_TEMP/prisk-report.json" \
+            --comment "$RUNNER_TEMP/prisk-comment.md"
+
+      - name: Report on the pull request
+        if: always() && steps.scan.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          node tools/prisk/github.ts
+          ${{ github.repository }}
+          ${{ github.event.pull_request.number }}
+          ${{ github.event.pull_request.head.sha }}
+          "$RUNNER_TEMP/prisk-report.json"
+          "$RUNNER_TEMP/prisk-comment.md"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prisk-report
+          path: ${{ runner.temp }}/prisk-report.json
+          if-no-files-found: ignore
