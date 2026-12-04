@@ -25,6 +25,8 @@ jobs:
           node-version: 24
           cache: npm
 
+      - run: npm ci
+
       - name: Check each commit
         run: >
           node tools/pr-prep/check-commits.ts

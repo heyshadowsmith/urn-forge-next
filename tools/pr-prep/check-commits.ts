@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { markdownInCodeCommit } from "./commit-rules.ts";
 
 interface Result {
   check: string;
@@ -25,7 +26,18 @@ const run = (cwd: string, check: string, command: string, args: string[], input?
   };
 };
 
-const checkCommit = (sha: string): Result[] => {
+const checkFiles = (sha: string): Result => {
+  const subject = git("log", "-1", "--format=%s", sha);
+  const paths = git("diff-tree", "--no-commit-id", "--name-only", "-r", sha).split("\n").filter(Boolean);
+  const markdown = markdownInCodeCommit(subject, paths);
+  return {
+    check: "files",
+    ok: markdown.length === 0,
+    output: `Only docs and instruction commits may change Markdown. Move these files to their own commit:\n${markdown.join("\n")}`,
+  };
+};
+
+const checkBuild = (sha: string): Result[] => {
   const dir = mkdtempSync(join(tmpdir(), "pr-prep-"));
   git("worktree", "add", "--detach", "--quiet", dir, sha);
   try {
@@ -47,8 +59,10 @@ const checkCommit = (sha: string): Result[] => {
   }
 };
 
+const checkCommit = (sha: string): Result[] => [checkFiles(sha), ...checkBuild(sha)];
+
 const commits = git("rev-list", "--reverse", `${base}..${head}`).split("\n").filter(Boolean);
-const columns = ["install", "message", ...SCRIPTS];
+const columns = ["files", "install", "message", ...SCRIPTS];
 const lines = [
   `| Commit | ${columns.join(" | ")} |`,
   `|---|${columns.map(() => ":-:").join("|")}|`,
