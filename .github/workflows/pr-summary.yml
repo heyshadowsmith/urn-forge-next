@@ -1,0 +1,81 @@
+name: PR summary
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: pr-summary-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  summary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Run tests with coverage
+        id: tests
+        continue-on-error: true
+        run: |
+          mkdir -p coverage
+          node --test --experimental-test-coverage \
+            --test-reporter=dot --test-reporter-destination=stdout \
+            --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \
+            'tools/**/*.test.ts'
+
+      - name: Score the risk
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          SUITE: ${{ steps.tests.outcome == 'success' && 'passed' || 'failed' }}
+        run: |
+          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/pr-body.md"
+          gh api "repos/${{ github.repository }}/pulls?state=open&per_page=100" --jq '.[].number' > "$RUNNER_TEMP/open-prs.txt"
+          node tools/prisk/cli.ts scan \
+            --base ${{ github.event.pull_request.base.sha }} \
+            --head ${{ github.event.pull_request.head.sha }} \
+            --coverage coverage/lcov.info \
+            --suite "$SUITE" \
+            --pr-body "$RUNNER_TEMP/pr-body.md" \
+            --open-prs "$RUNNER_TEMP/open-prs.txt" \
+            --out "$RUNNER_TEMP/prisk-report.json" > /dev/null
+
+      - name: Summarize diff
+        run: >
+          node tools/pr-summary/cli.ts
+          ${{ github.event.pull_request.base.sha }}
+          ${{ github.event.pull_request.head.sha }}
+          ${{ github.repository }}
+          ${{ github.event.pull_request.number }}
+          "$RUNNER_TEMP/prisk-report.json"
+          > "$RUNNER_TEMP/summary.json"
+
+      - name: Update description and labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          node tools/pr-summary/update-pr.ts
+          ${{ github.repository }}
+          ${{ github.event.pull_request.number }}
+          "$RUNNER_TEMP/summary.json"
+
+      - name: Check PR title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: echo "$TITLE" | npx commitlint --config tools/pr-summary/title.commitlint.config.ts

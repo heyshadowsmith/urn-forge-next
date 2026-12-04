@@ -1,0 +1,13 @@
+{
+  "surfaceNames": {
+    "schema": "Schema Changes",
+    "contract": "Contract Changes",
+    "instruction": "Instruction Changes",
+    "config": "Config Changes",
+    "deps": "Dependency Changes",
+    "code": "Code Changes",
+    "build": "Build Changes",
+    "test": "Test Changes",
+    "docs": "Documentation Changes"
+  }
+}
