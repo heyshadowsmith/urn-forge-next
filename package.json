@@ -7,6 +7,9 @@
     "test": "node --test 'tools/**/*.test.ts'",
     "lint": "eslint ."
   },
+  "lint-staged": {
+    "*.{js,mjs,cjs,ts,mts,yml,yaml}": "eslint --max-warnings=0"
+  },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
@@ -18,6 +21,7 @@
     "globals": "^17.15.0",
     "husky": "^9.1.7",
     "jiti": "^2.7.0",
+    "lint-staged": "^17.6.3",
     "picomatch": "^4.0.7",
     "semver": "^7.8.6",
     "typescript": "~6.0.3",
