@@ -1,0 +1,119 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "risk-map.yml",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "defaults", "surfaces", "tiers", "occurrence", "detection", "bands", "split"],
+  "definitions": {
+    "globs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "range": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 1, "maximum": 125 },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "tier": { "type": "integer", "minimum": 1, "maximum": 5 }
+  },
+  "properties": {
+    "version": { "const": 1 },
+    "rollout": { "enum": ["shadow", "hygiene", "bands", "auto"] },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["surface", "tier"],
+      "properties": {
+        "surface": { "enum": ["schema", "contract", "instruction", "config", "deps", "code", "build", "test", "docs"] },
+        "tier": { "$ref": "#/definitions/tier" }
+      }
+    },
+    "surfaces": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": { "$ref": "#/definitions/globs" },
+        "contract": { "$ref": "#/definitions/globs" },
+        "instruction": { "$ref": "#/definitions/globs" },
+        "config": { "$ref": "#/definitions/globs" },
+        "deps": { "$ref": "#/definitions/globs" },
+        "code": { "$ref": "#/definitions/globs" },
+        "build": { "$ref": "#/definitions/globs" },
+        "test": { "$ref": "#/definitions/globs" },
+        "docs": { "$ref": "#/definitions/globs" }
+      }
+    },
+    "instruction_imports": { "type": "boolean" },
+    "tiers": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": { "^[1-5]$": { "$ref": "#/definitions/globs" } }
+    },
+    "irreversible_paths": { "$ref": "#/definitions/globs" },
+    "occurrence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["logic_lines", "complexity_delta", "hotspot", "concurrency_patterns"],
+      "properties": {
+        "logic_lines": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["o3_max", "o4_max"],
+          "properties": { "o3_max": { "type": "integer", "minimum": 0 }, "o4_max": { "type": "integer", "minimum": 0 } }
+        },
+        "complexity_delta": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["o3_max", "o4_max"],
+          "properties": { "o3_max": { "type": "integer" }, "o4_max": { "type": "integer" } }
+        },
+        "hotspot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["lookback_days", "o4_incidents", "o5_incidents"],
+          "properties": {
+            "lookback_days": { "type": "integer", "minimum": 0 },
+            "o4_incidents": { "type": "integer", "minimum": 1 },
+            "o5_incidents": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "concurrency_patterns": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "detection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["coverage_report", "d2_min_coverage", "d3_min_coverage"],
+      "properties": {
+        "coverage_report": { "type": "string" },
+        "d2_min_coverage": { "type": "number", "minimum": 0, "maximum": 100 },
+        "d3_min_coverage": { "type": "number", "minimum": 0, "maximum": 100 },
+        "flags": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["registry"],
+          "properties": { "registry": { "type": "string" } }
+        },
+        "canary_services": { "$ref": "#/definitions/globs" }
+      }
+    },
+    "bands": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["auto", "review", "elevated", "blocked"],
+      "properties": {
+        "auto": { "$ref": "#/definitions/range" },
+        "review": { "$ref": "#/definitions/range" },
+        "elevated": { "$ref": "#/definitions/range" },
+        "blocked": { "$ref": "#/definitions/range" }
+      }
+    },
+    "split": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dilution_share", "dilution_min_lines"],
+      "properties": {
+        "dilution_share": { "type": "number", "minimum": 0, "maximum": 1 },
+        "dilution_min_lines": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

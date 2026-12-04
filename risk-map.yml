@@ -1,0 +1,63 @@
+version: 1
+rollout: shadow
+
+defaults:
+  surface: code
+  tier: 3
+
+surfaces:
+  instruction: ["/CLAUDE.md", "/.claude/**/*.md"]
+  config:
+    - /risk-map.yml
+    - /tools/prisk/**
+    - /.github/workflows/prisk.yml
+    - "!*.test.ts"
+    - "!*.md"
+  deps: ["package.json", "package-lock.json"]
+  code: ["/products/urn-forge/**", "!*.md"]
+  build:
+    - /.github/**
+    - /.husky/**
+    - /tools/**
+    - .vitepress/
+    - /*.config.ts
+    - /.vale.ini
+    - /.vale/**
+    - /.markdownlint-cli2.yaml
+    - .gitignore
+    - .gitattributes
+    - /.claude/settings.json
+    - "!*.test.ts"
+    - "!*.md"
+  test: ["*.test.*"]
+  docs: ["*.md"]
+
+instruction_imports: true
+
+tiers:
+  5: ["/risk-map.yml", "/tools/prisk/**", "/.github/workflows/prisk.yml"]
+  2: ["/tools/**", "/.github/**", "/.husky/**", "/.claude/**"]
+  1: ["/knowledge/**", "/products/docs/**"]
+
+irreversible_paths: []
+
+occurrence:
+  logic_lines: { o3_max: 50, o4_max: 400 }
+  complexity_delta: { o3_max: 2, o4_max: 10 }
+  hotspot: { lookback_days: 180, o4_incidents: 1, o5_incidents: 2 }
+  concurrency_patterns: []
+
+detection:
+  coverage_report: coverage/lcov.info
+  d2_min_coverage: 80
+  d3_min_coverage: 50
+
+bands:
+  auto: [1, 12]
+  review: [13, 40]
+  elevated: [41, 75]
+  blocked: [76, 125]
+
+split:
+  dilution_share: 0.20
+  dilution_min_lines: 100
