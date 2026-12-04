@@ -27,6 +27,11 @@ jobs:
 
       - run: npm ci
 
+      - name: Install Vale
+        run: |
+          pipx install vale==3.29.0.0
+          vale --version
+
       - name: Check each commit
         run: >
           node tools/pr-prep/check-commits.ts

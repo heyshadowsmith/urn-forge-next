@@ -1,0 +1,7 @@
+extends: existence
+message: "'%s' looks like a perfect tense. Use the simple past or the simple present."
+level: warning
+ignorecase: true
+scope: sentence
+tokens:
+  - '\b(?:has|have|had)\s+(?:been|\w+ed|done|made|taken|given|shown|seen|known|gone|written|built|run|set|put|got|gotten)\b'
