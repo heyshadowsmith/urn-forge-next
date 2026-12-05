@@ -560,7 +560,8 @@ export const scan = (input: ScanInput): ScanResult => {
 
   const scored = scoreGroup(map, units);
   const nonCompanion = units.filter((u) => !u.companion);
-  const effects = [...new Set(nonCompanion.map((u) => u.effect))].sort((a, b) => strength(a) - strength(b));
+  const pureMoves = new Set(work.filter((w) => w.change.status === "R" && w.change.base === w.change.head && !RUNTIME.includes(w.surface)).map((w) => w.change.path));
+  const effects = [...new Set(nonCompanion.filter((u) => !pureMoves.has(u.path)).map((u) => u.effect))].sort((a, b) => strength(a) - strength(b));
   const homogeneity: Report["homogeneity"] = { failed: [], effects };
   if (effects.length > 1) homogeneity.failed.push("H1");
   const bandsPresent = [...new Set(nonCompanion.map((u) => u.band))];

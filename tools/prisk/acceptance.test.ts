@@ -298,3 +298,21 @@ test("T20: scanning twice on different days gives byte-identical reports", (t) =
   const second = once();
   assert.equal(first, second);
 });
+
+test("a pure move of a build file joins the change around it, but a moved code file still splits", () => {
+  const ci = "name: ci\non: push\njobs: {}\n";
+  const build = run({
+    base: { ".github/old/ci.yml": ci, "Makefile": "all:\n\techo one\n" },
+    commits: [
+      { files: { ".github/old/ci.yml": null, ".github/new/ci.yml": ci }, message: commitMessage("build: move ci", ["Effect: none"]) },
+      { files: { "Makefile": "all:\n\techo two\n" }, message: commitMessage("feat: change make", ["Effect: modify"]) },
+    ],
+  });
+  assert.equal(build.homogeneity.failed.includes("H1"), false);
+  const code = run({
+    base: { ...ordersBase, ...authBase },
+    commits: [{ files: { "services/orders/f1.ts": null, "services/orders/moved.ts": ordersBase["services/orders/f1.ts"], ...T2().commit.files }, message: commitMessage("fix: move f1 and shorten sessions", ["Effect: modify"]) }],
+    coverage: T2().coverage,
+  });
+  assert.ok(code.homogeneity.failed.includes("H1"));
+});

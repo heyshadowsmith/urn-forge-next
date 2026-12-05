@@ -37,6 +37,8 @@ Before you use `bands`, set these rulesets in the repository settings.
   The scan accepts claims on `build` and `instruction` files, and scores an unproven claim by its size.
 - A file that passes the mechanical check counts as `none`, whatever its commit declared.
   Thus, a commit that holds a rename and a fix fails the mixed-effect rule.
+- The mixed-effect rule skips a file that moves with no change to its content, unless the file is `code`, `config`, `deps`, `schema` or `contract`.
+  So a pull request can move instruction, build, test or docs files and update the files that name them, as [decision 0015](decisions/0015-move-files-with-their-references.md) explains.
 - Size and complexity increase Occurrence only for `modify`, `remove` and unproven claims.
   Hotspots and concurrency patterns increase it for each file.
 - Two to five direct dependency changes give an Occurrence of 4.
