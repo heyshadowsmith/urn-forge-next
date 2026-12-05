@@ -22,6 +22,11 @@ It checks coverage, shape, duplicate sentences, references, drift and decision r
 
 A page in a docs site links to a file outside the site by its GitHub address, because the site cannot serve that file.
 
+A folder in the `vendored` list of `docs-map.yml` holds files that a tool copied from another project, such as a skill.
+Its README lists the folder in one line, and `docs-check` does not check the files in it.
+A path under `node_modules/` names an installed file, so `docs-check` does not look for it in Git.
+See [decision 0016](decisions/0016-review-and-pin-copied-skills.md) for why.
+
 Run it from the root of the repository:
 
 ```sh
