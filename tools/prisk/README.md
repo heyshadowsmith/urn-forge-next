@@ -1,7 +1,7 @@
 # prisk
 
 `prisk` scores the risk of every pull request and routes it to `auto`, `review`, `elevated`, `blocked`, `split` or `invalid`.
-It follows the PR Risk Classification and Auto-Merge Spec: each changed file gets a Severity, Occurrence and Detection score, and the pull request takes the highest product.
+Each changed file gets a Severity, Occurrence and Detection score, and the pull request takes the highest product.
 
 ## Run it
 
@@ -25,7 +25,7 @@ The scan writes `prisk-report.json` and prints the pull request comment.
 Required approvals come from branch rulesets that read the `risk:` labels.
 Set those rulesets in the repository settings before `bands`.
 
-## Where the spec is silent
+## Rules for edge cases
 
 - `instruction` is a Surface for files that steer agents: `CLAUDE.md`, `.claude/**/*.md` and the files `CLAUDE.md` imports.
   Its Severity is at least 4, its Detection is 3, and only `modify` and `remove` suit it.
