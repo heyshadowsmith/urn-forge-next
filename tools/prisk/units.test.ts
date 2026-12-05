@@ -29,9 +29,9 @@ test("the earliest Surface wins, and unmatched paths fall back to code at tier 3
   assert.deepEqual(c.tier("scripts/x.py"), { tier: 3, matched: false });
 });
 
-test("instruction files include what CLAUDE.md imports", () => {
-  const map = parseRiskMap(`${SECTION_4_CONFIG.replace("surfaces:\n", 'surfaces:\n  instruction: ["CLAUDE.md"]\n')}instruction_imports: true\n`);
-  const files: Record<string, string> = { "CLAUDE.md": "@docs/rules.md\n", "docs/rules.md": "# Rules\n", "docs/other.md": "" };
+test("instruction files include what AGENTS.md imports", () => {
+  const map = parseRiskMap(`${SECTION_4_CONFIG.replace("surfaces:\n", 'surfaces:\n  instruction: ["AGENTS.md"]\n')}instruction_imports: true\n`);
+  const files: Record<string, string> = { "AGENTS.md": "@docs/rules.md\n", "docs/rules.md": "# Rules\n", "docs/other.md": "" };
   const c = classifier(map, Object.keys(files), (p) => files[p]);
   assert.equal(c.surface("docs/rules.md").surface, "instruction");
   assert.equal(c.surface("docs/other.md").surface, "docs");

@@ -4,7 +4,7 @@ import { instructionFiles } from "./instruction-files.ts";
 
 test("instructions are agent files and everything they import", () => {
   const files: Record<string, string> = {
-    "CLAUDE.md": "@knowledge/README.md\n@missing.md\n",
+    "AGENTS.md": "@knowledge/README.md\n@missing.md\n",
     "knowledge/README.md": "@../products/README.md\n",
     "products/README.md": "# Products\n",
     ".claude/agents/a.md": "# Agent\n",
@@ -12,16 +12,11 @@ test("instructions are agent files and everything they import", () => {
   };
   assert.deepEqual(
     instructionFiles(Object.keys(files), (path) => files[path]),
-    [".claude/agents/a.md", "CLAUDE.md", "knowledge/README.md", "products/README.md"],
+    [".claude/agents/a.md", "AGENTS.md", "knowledge/README.md", "products/README.md"],
   );
 });
 
-test("AGENTS.md and .agents count as agent files too", () => {
-  const files: Record<string, string> = {
-    "AGENTS.md": "@README.md\n",
-    "README.md": "# Repo\n",
-    ".agents/skills/s/SKILL.md": "# Skill\n",
-    "docs/a.md": "# A\n",
-  };
-  assert.deepEqual(instructionFiles(Object.keys(files), (path) => files[path]), [".agents/skills/s/SKILL.md", "AGENTS.md", "README.md"]);
+test(".agents files count as agent files too", () => {
+  const files: Record<string, string> = { ".agents/skills/s/SKILL.md": "# Skill\n", "docs/a.md": "# A\n" };
+  assert.deepEqual(instructionFiles(Object.keys(files), (path) => files[path]), [".agents/skills/s/SKILL.md"]);
 });
