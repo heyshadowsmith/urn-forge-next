@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vitepress",
+  "installCommand": "npm install --ignore-scripts",
+  "outputDirectory": ".vitepress/dist"
+}
