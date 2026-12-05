@@ -20,6 +20,7 @@ surfaces:
     - /.husky/**
     - /tools/**
     - .vitepress/
+    - vercel.json
     - /*.config.ts
     - /.vale.ini
     - /.vale/**

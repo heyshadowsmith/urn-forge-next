@@ -17,4 +17,5 @@ These pages tell how humans and AI agents make URN Forge products.
 - [Documentation](documentation.md)
 - [Git hooks](git-hooks.md)
 - [Risk scan](risk-scan.md)
+- [Deployment](deployment.md)
 - [Decisions](decisions/index.md)
