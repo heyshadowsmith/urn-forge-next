@@ -6,11 +6,13 @@
     "prepare": "husky",
     "test": "node --test 'tools/**/*.test.ts'",
     "lint": "eslint .",
-    "lint:markdown": "markdownlint-cli2"
+    "lint:markdown": "markdownlint-cli2",
+    "lint:prose": "vale --glob='{knowledge,products}/**/*.md' ."
   },
   "lint-staged": {
     "*.{js,mjs,cjs,ts,mts,yml,yaml}": "eslint --max-warnings=0",
-    "*.md": "markdownlint-cli2"
+    "*.md": "markdownlint-cli2",
+    "{knowledge,products}/**/*.md": "vale --glob='!**/node_modules/**'"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

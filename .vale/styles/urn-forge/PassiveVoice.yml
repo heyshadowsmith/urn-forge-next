@@ -1,0 +1,7 @@
+extends: existence
+message: "'%s' looks like the passive voice. Use the active voice."
+level: warning
+ignorecase: true
+scope: sentence
+tokens:
+  - '\b(?:is|are|was|were|be|been|being)\s+(?:\w+ed|done|made|taken|given|shown|seen|known|written|built|run|set|put|sent|held|kept|left|found|read|used|installed)\b(?!\s+(?:from|for)\b)'

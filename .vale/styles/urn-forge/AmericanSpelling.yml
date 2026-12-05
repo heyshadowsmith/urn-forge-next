@@ -1,0 +1,63 @@
+extends: substitution
+message: "Use American spelling: '%s' instead of '%s'."
+level: warning
+ignorecase: true
+swap:
+  aluminium: aluminum
+  analyse: analyze
+  analysed: analyzed
+  analysing: analyzing
+  authorisation: authorization
+  authorise: authorize
+  behaviour: behavior
+  behaviours: behaviors
+  cancelled: canceled
+  cancelling: canceling
+  catalogue: catalog
+  categorise: categorize
+  centre: center
+  colour: color
+  colours: colors
+  customisation: customization
+  customise: customize
+  defence: defense
+  favour: favor
+  fibre: fiber
+  finalise: finalize
+  flavour: flavor
+  grey: gray
+  honour: honor
+  initialisation: initialization
+  initialise: initialize
+  judgement: judgment
+  labelled: labeled
+  labelling: labeling
+  labour: labor
+  licence: license
+  litre: liter
+  maximise: maximize
+  metre: meter
+  minimise: minimize
+  modelling: modeling
+  neighbour: neighbor
+  normalise: normalize
+  optimisation: optimization
+  optimise: optimize
+  organisation: organization
+  organise: organize
+  practise: practice
+  prioritise: prioritize
+  programme: program
+  realise: realize
+  recognise: recognize
+  serialisation: serialization
+  serialise: serialize
+  standardise: standardize
+  summarise: summarize
+  synchronisation: synchronization
+  synchronise: synchronize
+  theatre: theater
+  travelling: traveling
+  tyre: tire
+  utilise: utilize
+  whilst: while

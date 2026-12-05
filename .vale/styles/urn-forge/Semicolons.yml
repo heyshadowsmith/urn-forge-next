@@ -1,0 +1,7 @@
+extends: existence
+message: "Do not use a semicolon. Use a period or rewrite."
+level: error
+scope: sentence
+nonword: true
+tokens:
+  - ';'
