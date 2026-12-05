@@ -26,7 +26,7 @@ unlisted:
   - .gitattributes
 
 drift:
-  - paths: [/tools/**, /.github/workflows/**, /.husky/**, /.claude/**, "!*.md", "!*.test.ts"]
+  - paths: [/tools/**, /.github/workflows/**, /.husky/**, /.agents/**, /.claude/**, "!*.md", "!*.test.ts"]
   - paths: [/products/urn-forge/**, "!*.md"]
     docs: [/products/docs/**]
 

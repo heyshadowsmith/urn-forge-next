@@ -15,3 +15,13 @@ test("instructions are agent files and everything they import", () => {
     [".claude/agents/a.md", "CLAUDE.md", "knowledge/README.md", "products/README.md"],
   );
 });
+
+test("AGENTS.md and .agents count as agent files too", () => {
+  const files: Record<string, string> = {
+    "AGENTS.md": "@README.md\n",
+    "README.md": "# Repo\n",
+    ".agents/skills/s/SKILL.md": "# Skill\n",
+    "docs/a.md": "# A\n",
+  };
+  assert.deepEqual(instructionFiles(Object.keys(files), (path) => files[path]), [".agents/skills/s/SKILL.md", "AGENTS.md", "README.md"]);
+});

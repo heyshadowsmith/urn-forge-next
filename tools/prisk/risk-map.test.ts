@@ -28,6 +28,9 @@ test("the risk tool and its map are Tier 5 config, and its tests are tests", () 
 test("agent instructions and the files CLAUDE.md imports are instructions", () => {
   assert.equal(c.surface("CLAUDE.md").surface, "instruction");
   assert.equal(c.surface(".claude/skills/pr-prep/SKILL.md").surface, "instruction");
+  assert.equal(c.surface("AGENTS.md").surface, "instruction");
+  assert.equal(c.surface(".agents/skills/pr-prep/SKILL.md").surface, "instruction");
+  assert.equal(c.surface(".agents/agents/knowledge-manager.md").surface, "instruction");
 });
 
 test("tooling is build, prose is docs, lockfiles are deps", () => {
