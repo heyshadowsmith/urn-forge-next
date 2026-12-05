@@ -1,0 +1,38 @@
+# Documentation
+
+Each fact in the repository has one home, and all other files link to that home.
+
+## Layers
+
+A reader starts at the top layer and stops at the first layer that answers the question.
+
+1. `CLAUDE.md` imports the READMEs that each Claude Code session reads.
+2. A `README.md` says what its folder is for and links each file in it.
+3. An `index.md` in a docs site links each page below it.
+4. A page gives information about one topic, and its first sentence is a summary of that topic.
+5. A decision record tells why someone made one decision.
+
+## The check
+
+`docs-check` runs on each pull request in the [`Docs` workflow](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/docs.yml) and posts a comment that lists the problems it finds.
+It checks coverage, shape, duplicate sentences, references, drift and decision records.
+[`docs-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/docs-map.yml) holds its settings, and [the tool README](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/README.md) lists its parts.
+
+A page in a docs site links to a file outside the site by its GitHub address, because the site cannot serve that file.
+
+Run it from the root of the repository:
+
+```sh
+node tools/docs-check/cli.ts --base origin/main --head HEAD
+```
+
+## Drift
+
+A commit can change the behavior of a tool, a workflow, a hook or an agent.
+When this occurs, the same pull request updates a doc that links to that item.
+When all docs about the change continue to be correct, the commit adds a `Docs: unchanged` trailer and the pull request does not update a doc.
+
+## Decisions
+
+A change to the rules of the repository, such as `risk-map.yml`, `docs-map.yml` or a workflow, must have a decision record in the same pull request.
+The [decision index](decisions/index.md) lists all decision records.

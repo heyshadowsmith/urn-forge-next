@@ -1,0 +1,105 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { parseDocsMap } from "./config.ts";
+import { checkTree, indexTree, sortFailures } from "./tree.ts";
+
+const MAP = parseDocsMap(`version: 1
+rollout: shadow
+repo_url: https://github.com/o/r
+sites: [site]
+decisions: { dir: site/decisions, triggers: [/rules.yml] }
+readme_optional: [.vitepress]
+unlisted: ["*.test.ts", .gitignore]
+drift: []
+duplicates: { min_words: 8, exempt: [] }
+`);
+
+const CLEAN: Record<string, string> = {
+  "CLAUDE.md": "@README.md\n@site/README.md\n",
+  "README.md": "# Repo\n\nThis repository holds the tools.\n\n## Contents\n\n- [`CLAUDE.md`](CLAUDE.md) loads the READMEs.\n- [`package.json`](package.json) holds the scripts.\n- [`rules.yml`](rules.yml) holds the rules.\n- [`site/`](site) holds the docs site.\n- [`tool/`](tool/README.md) checks things.\n\n## Tools\n\n- [Node](https://nodejs.org) 24\n",
+  ".gitignore": "x\n",
+  "package.json": '{ "scripts": { "build": "x", "test": "y" } }\n',
+  "rules.yml": "a: 1\n",
+  "tool/README.md": "# Tool\n\nThe tool checks the files.\n\n## Contents\n\n- [`main.ts`](main.ts) runs the check.\n",
+  "tool/main.ts": "export {};\n",
+  "tool/main.test.ts": "export {};\n",
+  "site/README.md": "# Site\n\nThe site holds the docs.\n\n## Contents\n\n- [`index.md`](index.md) lists the pages.\n- [`package.json`](package.json) builds the site.\n- [`.vitepress/config.mts`](.vitepress/config.mts) configures the site.\n",
+  "site/package.json": "{}\n",
+  "site/.vitepress/config.mts": "export default {};\n",
+  "site/index.md": "---\nlayout: home\n---\n# Docs\n\nThese pages explain how the tools work.\n\n- [Guide](guide.md)\n- [Decisions](decisions/)\n",
+  "site/guide.md": "# Guide\n\nThe guide shows how to run `tool/main.ts` with `npm run build`.\n\nRun `npm test` from [the root](https://github.com/o/r/blob/main/README.md) or see `tool/*.ts`.\n",
+  "site/decisions/index.md": "# Decisions\n\nEach record explains one decision.\n\n- [0001](0001-use-node.md)\n- [0002](0002-use-yaml.md)\n",
+  "site/decisions/0001-use-node.md": "# 0001: Use Node\n\nStatus: superseded by 0002\n\n## Context\n\nGone `old/path.ts`.\n\n## Decision\n\nX.\n\n## Consequences\n\nY.\n",
+  "site/decisions/0002-use-yaml.md": "# 0002: Use YAML\n\nStatus: accepted\n\n## Context\n\nA.\n\n## Decision\n\nB.\n\n## Consequences\n\nC.\n",
+};
+
+const check = (changes: Record<string, string | null> = {}) => {
+  const files = { ...CLEAN, ...changes };
+  for (const [path, content] of Object.entries(changes)) if (content === null) delete files[path];
+  const tree = { paths: Object.keys(files).filter((p) => files[p] !== null).sort(), read: (path: string) => files[path] ?? undefined };
+  return sortFailures(checkTree(tree, MAP, indexTree(tree, MAP, ["out.json"]))).map((f) => `${f.rule} ${f.path}${f.line === undefined ? "" : `:${f.line}`}`);
+};
+
+test("a clean tree passes", () => {
+  assert.deepEqual(check(), []);
+});
+
+test("a folder with code needs a README, a Markdown-only or optional folder does not", () => {
+  assert.deepEqual(check({ "tool/README.md": null }), ["readme-required tool/README.md", "readme-lists-children README.md", "links-resolve README.md:11"]);
+  assert.deepEqual(check({ "agents/a.md": "# A\n", "README.md": CLEAN["README.md"].replace("## Tools", "- [`agents/a.md`](agents/a.md) is an agent.\n\n## Tools") }), []);
+});
+
+test("a README links every file it owns and every child README", () => {
+  assert.deepEqual(check({ "tool/extra.ts": "export {};\n" }), ["readme-lists-children tool/README.md"]);
+  assert.deepEqual(check({ "README.md": CLEAN["README.md"].replace("- [`tool/`](tool/README.md) checks things.\n", "") }), ["readme-lists-children README.md"]);
+  assert.deepEqual(check({ "site/README.md": CLEAN["site/README.md"].replace("- [`index.md`](index.md) lists the pages.\n", "") }), ["readme-lists-children site/README.md"]);
+});
+
+test("an index links every page and child index", () => {
+  assert.deepEqual(check({ "site/more.md": "# More\n\nMore words.\n" }), ["index-lists-pages site/index.md"]);
+  assert.deepEqual(check({ "site/sub/page.md": "# Page\n\nA page.\n" }), ["index-lists-pages site/sub/index.md"]);
+});
+
+test("CLAUDE.md holds only imports and imports the root README", () => {
+  assert.deepEqual(check({ "CLAUDE.md": "Be nice.\n@missing.md\n" }), ["claude-imports-only CLAUDE.md", "claude-imports-only CLAUDE.md:1", "claude-imports-only CLAUDE.md:2"]);
+});
+
+test("each layer keeps its shape", () => {
+  assert.deepEqual(check({ "tool/README.md": "# Tool\n\nOne.\nTwo.\n" }), ["readme-lists-children tool/README.md", "readme-shape tool/README.md:3"]);
+  assert.deepEqual(check({ "tool/README.md": CLEAN["tool/README.md"] + "\n## Usage\n\n- run it\n" }), ["readme-shape tool/README.md:9"]);
+  assert.deepEqual(check({ "tool/README.md": CLEAN["tool/README.md"] + "\nA stray paragraph.\n" }), ["readme-shape tool/README.md:9"]);
+  assert.deepEqual(check({ "tool/README.md": CLEAN["tool/README.md"].replace("- [`main.ts`](main.ts) runs the check.", "- `main.ts` runs [it](main.ts).") }), ["readme-shape tool/README.md:7"]);
+  assert.deepEqual(check({ "site/index.md": CLEAN["site/index.md"] + "\nA paragraph.\n" }), ["index-shape site/index.md:11"]);
+  assert.deepEqual(check({ "site/guide.md": "# Guide\n\n- a list first\n" }), ["page-summary site/guide.md:3"]);
+});
+
+test("decision records are numbered, have a status and three sections", () => {
+  assert.deepEqual(check({ "site/decisions/0003-x.md": CLEAN["site/decisions/0002-use-yaml.md"].replace("## Consequences\n\nC.\n", "") }), ["index-lists-pages site/decisions/index.md", "decision-shape site/decisions/0003-x.md"]);
+  assert.deepEqual(
+    check({ "site/decisions/0002-use-yaml.md": null, "site/decisions/0004-later.md": CLEAN["site/decisions/0002-use-yaml.md"].replace("accepted", "maybe"), "site/decisions/index.md": "# Decisions\n\nEach record explains one decision.\n\n- [1](0001-use-node.md)\n- [4](0004-later.md)\n" }),
+    ["decision-shape site/decisions/0001-use-node.md:3", "decision-shape site/decisions/0004-later.md", "decision-shape site/decisions/0004-later.md:3"],
+  );
+  assert.deepEqual(check({ "site/decisions/notes.md": "# Notes\n\nSome notes.\n", "site/decisions/index.md": CLEAN["site/decisions/index.md"] + "- [Notes](notes.md)\n" }), ["decision-shape site/decisions/notes.md"]);
+});
+
+test("a sentence of eight or more words lives in one doc", () => {
+  const sentence = "The risk map holds every rule and every threshold.";
+  assert.deepEqual(check({ "site/guide.md": `${CLEAN["site/guide.md"]}\n${sentence}\n`, "site/other.md": `# Other\n\n${sentence.toUpperCase()}\n`, "site/index.md": `${CLEAN["site/index.md"]}- [Other](other.md)\n` }), ["no-duplicates site/other.md:3"]);
+  assert.deepEqual(check({ "site/guide.md": `${CLEAN["site/guide.md"]}\nShort shared words here.\n`, "site/other.md": "# Other\n\nShort shared words here.\n", "site/index.md": `${CLEAN["site/index.md"]}- [Other](other.md)\n` }), []);
+});
+
+test("links, paths and npm scripts must exist", () => {
+  const guide = `${CLEAN["site/guide.md"]}\n[gone](gone.md) [web](https://x.y) [anchor](#top) \`tool/gone.ts\` \`origin/main\` \`out.json\` \`main.ts\` \`--flag\` \`npm run nope\`\n`;
+  assert.deepEqual(check({ "site/guide.md": guide }), ["links-resolve site/guide.md:7", "paths-exist site/guide.md:7", "scripts-exist site/guide.md:7"]);
+});
+
+test("a site page links outside the site through GitHub, and the GitHub link must resolve", () => {
+  const page = (link: string) => ({ "site/guide.md": `${CLEAN["site/guide.md"]}\nSee ${link}.\n` });
+  assert.deepEqual(check(page("[the rules](../rules.yml)")), ["links-resolve site/guide.md:7"]);
+  assert.deepEqual(check(page("[the rules](https://github.com/o/r/blob/main/rules.yml#L1)")), []);
+  assert.deepEqual(check(page("[the tool](https://github.com/o/r/tree/main/tool/)")), []);
+  assert.deepEqual(check(page("[gone](https://github.com/o/r/blob/main/gone.yml)")), ["links-resolve site/guide.md:7"]);
+  assert.deepEqual(check(page("[other repo](https://github.com/o/other/blob/main/gone.yml)")), []);
+  assert.deepEqual(check(page("[repo](https://github.com/o/r)")), []);
+  assert.deepEqual(check({ "site/README.md": CLEAN["site/README.md"].replace("- [`index.md`]", "- [`rules.yml`](../rules.yml) is read on GitHub.\n- [`index.md`]") }), []);
+});
