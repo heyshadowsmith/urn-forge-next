@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseDocsMap } from "./config.ts";
+import { OUTPUTS } from "./run.ts";
 import { checkTree, indexTree, sortFailures } from "./tree.ts";
 
 const MAP = parseDocsMap(`version: 1
@@ -10,6 +11,7 @@ sites: [site]
 decisions: { dir: site/decisions, triggers: [/rules.yml] }
 readme_optional: [.vitepress]
 unlisted: ["*.test.ts", .gitignore]
+vendored: [/skills/vendor/]
 drift: []
 duplicates: { min_words: 8, exempt: [] }
 `);
@@ -39,7 +41,7 @@ const check = (changes: Record<string, string | null> = {}) => {
   const files = { ...CLEAN, ...changes };
   for (const [path, content] of Object.entries(changes)) if (content === null) delete files[path];
   const tree = { paths: Object.keys(files).filter((p) => files[p] !== null).sort(), read: (path: string) => files[path] ?? undefined };
-  return sortFailures(checkTree(tree, MAP, indexTree(tree, MAP, ["out.json"]))).map((f) => `${f.rule} ${f.path}${f.line === undefined ? "" : `:${f.line}`}`);
+  return sortFailures(checkTree(tree, MAP, indexTree(tree, MAP, ["out.json", ...OUTPUTS]))).map((f) => `${f.rule} ${f.path}${f.line === undefined ? "" : `:${f.line}`}`);
 };
 
 test("a clean tree passes", () => {
@@ -111,4 +113,14 @@ test("a site page links outside the site through GitHub, and the GitHub link mus
   assert.deepEqual(check(page("[other repo](https://github.com/o/other/blob/main/gone.yml)")), []);
   assert.deepEqual(check(page("[repo](https://github.com/o/r)")), []);
   assert.deepEqual(check({ "site/README.md": CLEAN["site/README.md"].replace("- [`index.md`]", "- [`rules.yml`](../rules.yml) is read on GitHub.\n- [`index.md`]") }), []);
+});
+
+test("a vendored folder is listed as one entry and its files are not checked", () => {
+  const vendor = { "skills/vendor/SKILL.md": "Read `docs/gone.md` and [this](gone.md).\n", "skills/vendor/refs/more.md": "No H1 here.\n" };
+  assert.deepEqual(check(vendor), ["readme-lists-children README.md"]);
+  assert.deepEqual(check({ ...vendor, "README.md": CLEAN["README.md"].replace("## Tools", "- [`skills/vendor/`](skills/vendor) is a vendored skill.\n\n## Tools") }), []);
+});
+
+test("a path under node_modules is an installed file, not a gap", () => {
+  assert.deepEqual(check({ "site/guide.md": `${CLEAN["site/guide.md"]}\nRead \`node_modules/pkg/docs/llms.txt\`.\n` }), []);
 });

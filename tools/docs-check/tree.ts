@@ -268,6 +268,12 @@ export const checkTree = (tree: Tree, map: DocsMap, index: Index = indexTree(tre
   const failures: Failure[] = [];
   const unlisted = gitignoreMatcher(map.unlisted);
   const optional = gitignoreMatcher(map.readme_optional);
+  const vendored = gitignoreMatcher(map.vendored ?? []);
+  const vendorRoot = (path: string): string | undefined => {
+    let root: string | undefined;
+    for (let dir = dirOf(path); dir !== "" && vendored(dir); dir = dirOf(dir)) root = dir;
+    return root;
+  };
   const hasReadme = (dir: string): boolean => index.files.has(join(dir, "README.md"));
 
   const dirsWithFiles = new Set(tree.paths.map(dirOf));
@@ -295,12 +301,16 @@ export const checkTree = (tree: Tree, map: DocsMap, index: Index = indexTree(tre
     return targets;
   };
   const missing = new Map<string, string[]>();
-  const need = (readme: string, path: string): void => missing.set(readme, [...(missing.get(readme) ?? []), path]);
+  const need = (readme: string, path: string): void => {
+    const paths = missing.get(readme) ?? [];
+    if (!paths.includes(path)) missing.set(readme, [...paths, path]);
+  };
   for (const path of [...tree.paths].sort()) {
     if (unlisted(path) || basename(path) === "README.md") continue;
     if (index.site(path) !== undefined && isMarkdown(path)) continue;
     const owner = ownerOf(path);
-    if (owner !== undefined && !linked(owner).has(path)) need(owner, path);
+    const root = vendored(path) ? vendorRoot(path) : undefined;
+    if (owner !== undefined && !linked(owner).has(path) && (root === undefined || !linked(owner).has(root))) need(owner, root === undefined ? path : `${root}/`);
   }
   for (const path of [...tree.paths].filter((p) => basename(p) === "README.md" && p !== "README.md").sort()) {
     const dir = dirOf(path);
@@ -361,6 +371,7 @@ export const checkTree = (tree: Tree, map: DocsMap, index: Index = indexTree(tre
   }
 
   for (const path of index.docs) {
+    if (vendored(path)) continue;
     const doc = index.parsed(path);
     const kind = index.layer(path);
     const shape =
@@ -376,7 +387,7 @@ export const checkTree = (tree: Tree, map: DocsMap, index: Index = indexTree(tre
   const exempt = gitignoreMatcher(map.duplicates.exempt);
   const seen = new Map<string, string>();
   for (const path of index.docs) {
-    if (TOP_FILES.includes(path) || exempt(path) || index.isDecision(path)) continue;
+    if (TOP_FILES.includes(path) || exempt(path) || index.isDecision(path) || vendored(path)) continue;
     const reported = new Set<string>();
     for (const line of index.parsed(path).prose) {
       if (/^\s*\|/.test(line.text)) continue;
@@ -400,7 +411,7 @@ export const checkTree = (tree: Tree, map: DocsMap, index: Index = indexTree(tre
     }
   }
   for (const path of index.docs) {
-    if (TOP_FILES.includes(path) || index.isDecision(path)) continue;
+    if (TOP_FILES.includes(path) || index.isDecision(path) || vendored(path)) continue;
     const doc = index.parsed(path);
     for (const link of doc.links) {
       const resolved = index.resolveLink(path, link.target);
