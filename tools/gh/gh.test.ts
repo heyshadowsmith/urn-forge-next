@@ -1,0 +1,67 @@
+import assert from "node:assert/strict";
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, beforeEach, test } from "node:test";
+import { GhError, ghApi, ghJson, transient } from "./gh.ts";
+
+const dir = mkdtempSync(join(tmpdir(), "gh-retry-"));
+const count = join(dir, "count");
+const PATH = process.env.PATH;
+after(() => {
+  process.env.PATH = PATH;
+  rmSync(dir, { recursive: true, force: true });
+});
+
+const fake = (script: string): void => {
+  writeFileSync(join(dir, "gh"), `#!/usr/bin/env node\nconst fs = require("node:fs");\nconst n = Number(fs.readFileSync(${JSON.stringify(count)}, "utf8")) + 1;\nfs.writeFileSync(${JSON.stringify(count)}, String(n));\n${script}\n`);
+  chmodSync(join(dir, "gh"), 0o755);
+};
+const calls = (): number => Number(readFileSync(count, "utf8"));
+
+beforeEach(() => {
+  writeFileSync(count, "0");
+  process.env.PATH = `${dir}:${PATH}`;
+});
+
+test("a call that works returns its output once", () => {
+  fake(`process.stdout.write('{"a":1}');`);
+  assert.deepEqual(ghJson(["repos/o/r"], { delayMs: 0 }), { a: 1 });
+  assert.equal(calls(), 1);
+});
+
+test("an empty or server error is retried until it works", () => {
+  fake(`if (n < 3) { process.stderr.write(n === 1 ? "unexpected end of JSON input" : "HTTP 502"); process.exit(1); } process.stdout.write("done");`);
+  assert.equal(ghApi(["-X", "POST", "repos/o/r/issues/1/labels"], { delayMs: 0 }), "done");
+  assert.equal(calls(), 3);
+});
+
+test("a call that keeps failing throws after the last attempt", () => {
+  fake(`process.stderr.write("HTTP 503"); process.exit(1);`);
+  assert.throws(() => ghApi(["repos/o/r"], { delayMs: 0 }), (error: unknown) => error instanceof GhError && /after 3 attempts: HTTP 503/.test(error.message));
+  assert.equal(calls(), 3);
+});
+
+test("a client error is not retried", () => {
+  fake(`process.stderr.write("HTTP 422: already_exists"); process.exit(1);`);
+  assert.throws(() => ghApi(["-X", "POST", "repos/o/r/labels"], { delayMs: 0 }), GhError);
+  assert.equal(calls(), 1);
+});
+
+test("a call that must not repeat runs once", () => {
+  fake(`process.stderr.write("HTTP 502"); process.exit(1);`);
+  assert.throws(() => ghApi(["-X", "POST", "repos/o/r/issues/1/comments"], { retry: false, delayMs: 0 }), GhError);
+  assert.equal(calls(), 1);
+});
+
+test("an error that means the work is done counts as success", () => {
+  fake(`process.stderr.write("HTTP 404: Label does not exist"); process.exit(1);`);
+  assert.equal(ghApi(["-X", "DELETE", "repos/o/r/issues/1/labels/x"], { ok: /HTTP 404/, delayMs: 0 }), "");
+  assert.equal(calls(), 1);
+});
+
+test("only client errors are permanent", () => {
+  assert.equal(transient("HTTP 404"), false);
+  assert.equal(transient("HTTP 500"), true);
+  assert.equal(transient("unexpected end of JSON input"), true);
+});

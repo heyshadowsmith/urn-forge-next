@@ -1,13 +1,13 @@
-import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { ghApi, ghJson } from "../gh/gh.ts";
 import { MARKER, squashTrailers } from "./report.ts";
 import { verdictOrder } from "./scan.ts";
 import type { Report, Verdict } from "./types.ts";
 
 const [repo, number, sha, reportPath, commentPath] = process.argv.slice(2);
 
-const gh = (...args: string[]): string => execFileSync("gh", ["api", ...args], { encoding: "utf8" });
-const json = <T>(...args: string[]): T => JSON.parse(gh(...args)) as T;
+const gh = (...args: string[]): string => ghApi(args);
+const json = <T>(...args: string[]): T => ghJson<T>(args);
 
 const pages = <T>(path: string): T[] => {
   const all: T[] = [];
@@ -30,14 +30,14 @@ const enforcesBands = report.rollout === "bands" || report.rollout === "auto";
 
 const comments = pages<{ id: number; body: string }>(`repos/${repo}/issues/${number}/comments`);
 const existing = comments.find((c) => c.body.includes(MARKER));
-if (existing === undefined) gh("-X", "POST", `repos/${repo}/issues/${number}/comments`, "-f", `body=${body}`);
+if (existing === undefined) ghApi(["-X", "POST", `repos/${repo}/issues/${number}/comments`, "-f", `body=${body}`], { retry: false });
 else if (existing.body !== body) gh("-X", "PATCH", `repos/${repo}/issues/comments/${existing.id}`, "-f", `body=${body}`);
 
 const pr = json<{ node_id: string; labels: { name: string }[] }>(`repos/${repo}/pulls/${number}`);
 const label = `risk:${report.verdict}`;
 const stale = pr.labels.map((l) => l.name).filter((name) => name.startsWith("risk:") && name !== label);
 const previous = stale.map((name) => name.slice(5) as Verdict).find((v) => verdictOrder.includes(v));
-for (const name of stale) gh("-X", "DELETE", `repos/${repo}/issues/${number}/labels/${encodeURIComponent(name)}`);
+for (const name of stale) ghApi(["-X", "DELETE", `repos/${repo}/issues/${number}/labels/${encodeURIComponent(name)}`], { ok: /HTTP 404/ });
 if (!pr.labels.some((l) => l.name === label)) gh("-X", "POST", `repos/${repo}/issues/${number}/labels`, "-f", `labels[]=${label}`);
 
 const failing = ["invalid", "split", "blocked"].includes(report.verdict) || (report.verdict === "elevated" && report.rollback_missing);
