@@ -12,6 +12,8 @@ A reader starts at the top layer and stops at the first layer that answers the q
 4. A page gives information about one topic, and its first sentence is a summary of that topic.
 5. A decision record tells why someone made one decision.
 
+The [`knowledge-manager`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.claude/agents/knowledge-manager.md) agent gives the accurate shape of each layer.
+
 ## The check
 
 `docs-check` runs on each pull request in the [`Docs` workflow](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/docs.yml) and posts a comment that lists the problems it finds.
