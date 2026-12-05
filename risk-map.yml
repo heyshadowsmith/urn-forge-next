@@ -13,7 +13,7 @@ surfaces:
     - /.github/workflows/prisk.yml
     - "!*.test.ts"
     - "!*.md"
-  deps: ["package.json", "package-lock.json"]
+  deps: ["package.json", "package-lock.json", "skills-lock.json"]
   code: ["/products/urn-forge/**", "!*.md"]
   build:
     - /.github/**
