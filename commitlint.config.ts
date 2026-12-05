@@ -18,6 +18,7 @@ const config: UserConfig = {
     'trailer-effect-type-compat': [RuleConfigSeverity.Error, 'always'],
     'trailer-flag-format': [RuleConfigSeverity.Error, 'always'],
     'trailer-reversible-enum': [RuleConfigSeverity.Error, 'always'],
+    'trailer-docs-enum': [RuleConfigSeverity.Error, 'always'],
   },
 };
 

@@ -1,7 +1,7 @@
 export const EFFECTS = ["none", "additive", "modify", "remove"] as const;
 export type Effect = (typeof EFFECTS)[number];
 
-export const TRAILER_KEYS = ["Effect", "Flag", "Reversible", "Incident", "Split-Of", "Risk-Score", "Risk-Band"];
+export const TRAILER_KEYS = ["Effect", "Flag", "Reversible", "Incident", "Split-Of", "Risk-Score", "Risk-Band", "Docs"];
 
 export interface Message {
   header: string;
@@ -92,6 +92,9 @@ export const lintTrailers = (raw: string): Problem[] => {
   }
   for (const value of trailerValues(message, "Reversible")) {
     if (value !== "yes" && value !== "no") problems.push({ rule: "trailer-reversible-enum", message: "Reversible: must be yes or no" });
+  }
+  for (const value of trailerValues(message, "Docs")) {
+    if (value !== "unchanged") problems.push({ rule: "trailer-docs-enum", message: "Docs: must be unchanged" });
   }
   return problems;
 };

@@ -13,6 +13,7 @@ const plugin: Plugin = {
     "trailer-effect-type-compat": rule(lintTrailers, "trailer-effect-type-compat"),
     "trailer-flag-format": rule(lintTrailers, "trailer-flag-format"),
     "trailer-reversible-enum": rule(lintTrailers, "trailer-reversible-enum"),
+    "trailer-docs-enum": rule(lintTrailers, "trailer-docs-enum"),
     "trailer-known": rule(lintFooter),
     "body-required": rule(lintBody),
   },
