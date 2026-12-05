@@ -1,0 +1,57 @@
+# Risk scan
+
+`prisk` scores the risk of each pull request and gives it one of these verdicts: `auto`, `review`, `elevated`, `blocked`, `split` or `invalid`.
+
+Each changed file gets a Severity, Occurrence and Detection score, and the pull request gets the highest product.
+[Decision 0011](decisions/0011-score-each-pull-request-by-its-risk.md) tells why the repository scores each pull request by its risk.
+The [`prisk` README](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/prisk/README.md) lists the parts of the tool.
+
+## Run it
+
+```sh
+node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info 'tools/**/*.test.ts'
+node tools/prisk/cli.ts scan --base origin/main --head HEAD --coverage coverage/lcov.info --suite passed
+```
+
+The scan writes `prisk-report.json` and prints the pull request comment.
+[`risk-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/risk-map.yml) at the root of the repository holds all the rules and thresholds.
+
+## Rollout
+
+`rollout` in `risk-map.yml` sets how strict the scan is:
+
+- `shadow` reports the verdict and blocks nothing.
+- `hygiene` blocks `invalid` and `split`.
+- `bands` also blocks `blocked`, fails `elevated` without a `## Rollback` section, and clears approvals when the verdict becomes higher.
+- `auto` also turns on auto-merge for `auto`, with the risk trailers in the squash commit.
+
+Branch rulesets read the `risk:` labels and set the necessary approvals.
+Before you use `bands`, set these rulesets in the repository settings.
+
+## Rules for special conditions
+
+- `instruction` is a Surface for files that steer agents: `CLAUDE.md`, `.claude/**/*.md` and the files `CLAUDE.md` imports.
+  Its Severity is a minimum of 4, its Detection is 3, and only `modify` and `remove` are correct for it.
+- commitlint bans scopes, so a `chore` commit can declare `modify` or `remove` only when it changes only dependency files.
+- Only Effect claims on shipped Surfaces (`code`, `config`, `deps`, `schema`, `contract`) must have proof.
+  The scan accepts claims on `build` and `instruction` files, and scores an unproven claim by its size.
+- A file that passes the mechanical check counts as `none`, whatever its commit declared.
+  Thus, a commit that holds a rename and a fix fails the mixed-effect rule.
+- Size and complexity increase Occurrence only for `modify`, `remove` and unproven claims.
+  Hotspots and concurrency patterns increase it for each file.
+- Two to five direct dependency changes give an Occurrence of 4.
+  One change that adds a package or goes to a new major version also gives an Occurrence of 4.
+  More than five changes give an Occurrence of 5.
+- A file that no test run reports is 0% covered if it is code, and scores a Detection of 4 if it is not executable.
+  A module of only types has no executable lines, so it counts as 100% covered.
+- A data file that covered code imports, such as a JSON schema, gets its Detection from the suite.
+  It scores a Detection of 3 when the suite passes and 5 when it fails.
+- A workflow that runs on `pull_request` scores a Detection of 2.
+  A `pull_request_target` workflow runs the base version, so it gets no such credit.
+- The scan reads the risk map from the merge base, so a pull request cannot loosen its own rules.
+  An edit to it scores a Detection of 2 when the new map validates and the suite passes.
+- The scan uses the TypeScript compiler for the structural check, complexity and exports, so the mechanical check covers scripts, JSON and YAML.
+- Schema and contract checks are adapters.
+  This repository configures none, so schema files score a Detection of 4 and `additive` contracts fail.
+
+[Decision 0012](decisions/0012-credit-detection-only-for-real-checks.md) tells why a file gets Detection credit only from an actual check.

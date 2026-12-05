@@ -1,49 +1,27 @@
 # prisk
 
-`prisk` scores the risk of every pull request and routes it to `auto`, `review`, `elevated`, `blocked`, `split` or `invalid`.
-Each changed file gets a Severity, Occurrence and Detection score, and the pull request takes the highest product.
+This directory contains the risk scan that scores each pull request, and the [risk scan page](../../knowledge/risk-scan.md) tells how it works.
 
-## Run it
+## Contents
 
-```sh
-node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info 'tools/**/*.test.ts'
-node tools/prisk/cli.ts scan --base origin/main --head HEAD --coverage coverage/lcov.info --suite passed
-```
-
-The scan writes `prisk-report.json` and prints the pull request comment.
-`risk-map.yml` at the root of the repository holds every rule and threshold.
-
-## Rollout
-
-`rollout` in `risk-map.yml` sets how strict the scan is:
-
-- `shadow` reports the verdict and blocks nothing.
-- `hygiene` blocks `invalid` and `split`.
-- `bands` also blocks `blocked`, fails `elevated` without a `## Rollback` section, and clears approvals when the verdict rises.
-- `auto` also turns on auto-merge for `auto`, with the risk trailers in the squash commit.
-
-Required approvals come from branch rulesets that read the `risk:` labels.
-Set those rulesets in the repository settings before `bands`.
-
-## Rules for edge cases
-
-- `instruction` is a Surface for files that steer agents: `CLAUDE.md`, `.claude/**/*.md` and the files `CLAUDE.md` imports.
-  Its Severity is at least 4, its Detection is 3, and only `modify` and `remove` suit it.
-- Scopes are banned, so a `chore` commit may declare `modify` or `remove` only when it touches nothing but dependency files.
-- Only Effect claims on shipped Surfaces (`code`, `config`, `deps`, `schema`, `contract`) must be proven.
-  Claims on `build` and `instruction` files are accepted, and an unproven claim is scored by its size.
-- A file that passes the mechanical check counts as `none`, whatever its commit declared.
-  That is how one commit holding a rename and a fix still fails the mixed-effect rule.
-- Size and complexity raise Occurrence only for `modify`, `remove` and unproven claims.
-  Hotspots and concurrency patterns raise it for every file.
-- Two to five direct dependency changes give an Occurrence of 4.
-- A file that no test run reports is 0% covered if it is code, and scores a Detection of 4 if it is not executable.
-  A module of only types has no executable lines, so it counts as 100% covered.
-- A data file that covered code imports, such as a JSON schema, scores a Detection of 3 when the suite passes and 5 when it fails.
-- A workflow that runs on `pull_request` scores a Detection of 2, because a broken edit fails on the same pull request.
-  A `pull_request_target` workflow runs the base version, so it gets no such credit.
-- The risk map is read from the merge base, so a pull request cannot loosen its own rules.
-  An edit to it scores a Detection of 2 when the new map validates and the suite passes.
-- The scan uses the TypeScript compiler for the structural check, complexity and exports, so the mechanical check covers scripts, JSON and YAML.
-- Schema and contract checks are adapters.
-  None is configured here, so schema files score a Detection of 4 and `additive` contracts fail.
+- [`cli.ts`](cli.ts) runs the scan and writes `prisk-report.json` and the pull request comment.
+- [`scan.ts`](scan.ts) scores each changed file and gives the verdict of the pull request.
+- [`classify.ts`](classify.ts) gives each path its Surface and tier from `risk-map.yml`.
+- [`commitlint-plugin.ts`](commitlint-plugin.ts) adds the commitlint rules for the body and the trailers of a commit message.
+- [`config.ts`](config.ts) reads and validates `risk-map.yml`.
+- [`coverage.ts`](coverage.ts) reads LCOV coverage and finds the coverage of the changed lines.
+- [`deps.ts`](deps.ts) finds the dependency changes in a manifest and scores their Occurrence.
+- [`diff.ts`](diff.ts) collects the changed files and lines between two commits.
+- [`fixture.ts`](fixture.ts) makes the Git repositories and reports that the tests use.
+- [`git.ts`](git.ts) runs Git commands in a folder.
+- [`github.ts`](github.ts) posts the comment, the `risk:` label and the `prisk` status on a pull request.
+- [`globs.ts`](globs.ts) compares paths with patterns in the style of `.gitignore`.
+- [`instructions.ts`](instructions.ts) follows the `@` imports from the files that steer agents.
+- [`logic-lines.ts`](logic-lines.ts) finds the changed lines that hold logic, not comments or empty lines.
+- [`message.ts`](message.ts) reads a commit message and checks its trailers.
+- [`registry.ts`](registry.ts) reads the feature flag registry and finds the flags that change.
+- [`report.ts`](report.ts) writes the report, the comment and the squash commit trailers.
+- [`schema.json`](schema.json) is the JSON Schema of `risk-map.yml`.
+- [`split.ts`](split.ts) plans how to split a pull request.
+- [`ts-analysis.ts`](ts-analysis.ts) uses the TypeScript compiler to find code lines, structure, complexity and exports.
+- [`types.ts`](types.ts) holds the types of the report.

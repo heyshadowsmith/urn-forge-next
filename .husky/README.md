@@ -4,11 +4,8 @@ This directory contains the Git hooks that check each commit in the URN Forge re
 
 ## Contents
 
-- `commit-msg` runs commitlint on the commit message.
-- `pre-commit` runs lint-staged.
-
-Husky makes the `_` directory.
-Do not edit it.
+- [`commit-msg`](commit-msg) runs commitlint on the commit message.
+- [`pre-commit`](pre-commit) runs lint-staged.
 
 ## Tools
 
