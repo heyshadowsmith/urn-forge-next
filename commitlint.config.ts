@@ -19,6 +19,8 @@ const config: UserConfig = {
     'trailer-flag-format': [RuleConfigSeverity.Error, 'always'],
     'trailer-reversible-enum': [RuleConfigSeverity.Error, 'always'],
     'trailer-docs-enum': [RuleConfigSeverity.Error, 'always'],
+    'trailer-decision-format': [RuleConfigSeverity.Error, 'always'],
+    'trailer-decision-exists': [RuleConfigSeverity.Error, 'always'],
   },
 };
 
