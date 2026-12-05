@@ -29,8 +29,11 @@ jobs:
 
       - name: Install Vale
         run: |
-          pipx install vale==3.29.0.0
+          pipx install "vale==$(node -p "require('./package.json').config.vale").0"
           vale --version
+
+      - name: Check the tools
+        run: npm run doctor
 
       - name: Check each commit
         run: >

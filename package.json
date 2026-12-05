@@ -8,6 +8,9 @@
   "volta": {
     "node": "24.21.0"
   },
+  "config": {
+    "vale": "3.29.0"
+  },
   "workspaces": [
     "knowledge",
     "products/docs",
@@ -19,7 +22,8 @@
     "lint": "eslint .",
     "lint:markdown": "markdownlint-cli2",
     "lint:prose": "vale --glob='{knowledge,products}/**/*.md' .",
-    "build": "npm run build --workspaces --if-present"
+    "build": "npm run build --workspaces --if-present",
+    "doctor": "node tools/doctor/cli.ts"
   },
   "lint-staged": {
     "*.{js,mjs,cjs,ts,mts,yml,yaml}": "eslint --max-warnings=0",
