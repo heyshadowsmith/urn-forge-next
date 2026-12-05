@@ -8,3 +8,11 @@ hero:
       text: Get Started
       link: /getting-started
 ---
+
+# URN Forge Knowledge
+
+These pages tell how humans and AI agents make URN Forge products.
+
+- [Getting started](getting-started.md)
+- [Documentation](documentation.md)
+- [Decisions](decisions/index.md)
