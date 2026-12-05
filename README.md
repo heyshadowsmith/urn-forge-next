@@ -20,3 +20,4 @@ This repository contains the knowledge, the products and the tools that humans a
 - [`eslint.config.ts`](eslint.config.ts) configures ESLint for TypeScript, JavaScript and YAML files.
 - [`package.json`](package.json) lists the workspaces, the scripts and the dependencies.
 - [`risk-map.yml`](risk-map.yml) holds the rules and thresholds of `prisk`.
+- [`skills-lock.json`](skills-lock.json) pins the source and the version of each skill that the `skills` tool installs.

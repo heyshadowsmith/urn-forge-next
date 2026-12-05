@@ -6,9 +6,13 @@ This directory contains the knowledge that humans and AI agents use to make [URN
 
 - [`index.md`](index.md) is the home page of the knowledge site and links each page.
 - [`.vitepress/config.mts`](.vitepress/config.mts) configures the VitePress site.
+- [`.vitepress/theme/index.ts`](.vitepress/theme/index.ts) extends the default VitePress theme with the global stylesheet.
+- [`.vitepress/theme/style.css`](.vitepress/theme/style.css) loads Tailwind CSS and the ui-sdk styles in their layers.
 - [`package.json`](package.json) holds the `dev`, `build` and `preview` scripts of the site.
 - [`vercel.json`](vercel.json) holds the Vercel build settings of the site.
 
 ## Tools
 
 - [VitePress](https://vitepress.dev/) 1.6.4
+- [Tailwind CSS](https://tailwindcss.com/) 4.3.5
+- [ui-sdk](https://ui-sdk.dev/) 0.1.0-beta.24: read [the ui-sdk page](ui-sdk.md) before you use it

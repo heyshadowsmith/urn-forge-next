@@ -12,6 +12,7 @@ decisions: { dir: site/decisions, triggers: [/rules.yml] }
 readme_optional: [.vitepress]
 unlisted: ["*.test.ts", .gitignore]
 vendored: [/skills/vendor/]
+vendored_dropped: [/skills/vendor/drop.md]
 drift: []
 duplicates: { min_words: 8, exempt: [] }
 `);
@@ -119,6 +120,12 @@ test("a vendored folder is listed as one entry and its files are not checked", (
   const vendor = { "skills/vendor/SKILL.md": "Read `docs/gone.md` and [this](gone.md).\n", "skills/vendor/refs/more.md": "No H1 here.\n" };
   assert.deepEqual(check(vendor), ["readme-lists-children README.md"]);
   assert.deepEqual(check({ ...vendor, "README.md": CLEAN["README.md"].replace("## Tools", "- [`skills/vendor/`](skills/vendor) is a vendored skill.\n\n## Tools") }), []);
+});
+
+test("a file dropped from a copy must stay deleted", () => {
+  const readme = CLEAN["README.md"].replace("## Tools", "- [`skills/vendor/`](skills/vendor) is a vendored skill.\n\n## Tools");
+  assert.deepEqual(check({ "skills/vendor/SKILL.md": "# S\n", "README.md": readme }), []);
+  assert.deepEqual(check({ "skills/vendor/SKILL.md": "# S\n", "skills/vendor/drop.md": "# D\n", "README.md": readme }), ["vendored-dropped skills/vendor/drop.md"]);
 });
 
 test("a path under node_modules is an installed file, not a gap", () => {

@@ -20,6 +20,7 @@
     "readme_optional": { "type": "array", "items": { "type": "string" } },
     "unlisted": { "type": "array", "items": { "type": "string" } },
     "vendored": { "type": "array", "items": { "type": "string" } },
+    "vendored_dropped": { "type": "array", "items": { "type": "string", "pattern": "^/[^*?\\[]+$" } },
     "drift": {
       "type": "array",
       "items": {

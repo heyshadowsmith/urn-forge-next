@@ -28,6 +28,9 @@ unlisted:
 vendored:
   - /.agents/skills/ui-sdk/
 
+vendored_dropped:
+  - /.agents/skills/ui-sdk/references/report-a-bug.md
+
 drift:
   - paths: [/tools/**, /.github/workflows/**, /.husky/**, /.agents/**, /.claude/**, "!*.md", "!*.test.ts"]
   - paths: [/products/urn-forge/**, "!*.md"]

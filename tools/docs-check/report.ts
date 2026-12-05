@@ -11,6 +11,7 @@ const TITLES: Record<string, string> = {
   "index-shape": "Indexes that hold more than a purpose and lists",
   "page-summary": "Pages without a one-sentence summary",
   "decision-shape": "Decision records in the wrong shape",
+  "vendored-dropped": "Dropped files that came back in a copied skill",
   "no-duplicates": "Facts written in two places",
   "links-resolve": "Broken links",
   "paths-exist": "Paths that do not exist",

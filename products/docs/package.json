@@ -11,6 +11,12 @@
     "preview": "vitepress preview"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5",
     "vitepress": "^1.6.4"
+  },
+  "dependencies": {
+    "@ui-sdk/core": "^0.1.0-beta.24",
+    "@ui-sdk/vue": "^0.1.0-beta.24"
   }
 }

@@ -61,6 +61,9 @@ Decision 0016 explains why.
    Say which of these the files make wait for the human.
 3. Report each place where the files clash with the rules of this repository, and the rule that wins.
 4. Write each clash on the page for the copy in `knowledge/`, and do not edit the copy.
+   The human can drop a whole file instead.
+   Delete it, and add its path to `vendored_dropped` in `docs-map.yml`.
+   After an update, delete each file in that list again.
    Link the page in one line from the README of each folder that uses the copy.
 5. Show both reports, and ask the human with `AskUserQuestion` to approve the copy by name, source and the commit that the lock file of the `skills` tool pins.
    Stop if the human does not approve.
