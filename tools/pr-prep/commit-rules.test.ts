@@ -9,5 +9,5 @@ test("code commits may not change Markdown", () => {
 
 test("docs and instruction commits may change Markdown", () => {
   assert.deepEqual(markdownInCodeCommit("docs: explain", ["README.md"]), []);
-  assert.deepEqual(markdownInCodeCommit("instruction: steer", ["CLAUDE.md"]), []);
+  assert.deepEqual(markdownInCodeCommit("instruction: steer", ["AGENTS.md"]), []);
 });

@@ -17,8 +17,8 @@ duplicates: { min_words: 8, exempt: [] }
 const RECORD = "# 0002: Use YAML\n\nStatus: accepted\n\nDate: 2026-02-03\n\nPR: [#2](https://github.com/o/r/pull/2)\n\n## Context\n\nA.\n\n## Options considered\n\n- JSON lost.\n\n## Decision\n\nB.\n\n## Consequences\n\nC.\n\n## Code\n\n- [`rules.yml`](https://github.com/o/r/blob/main/rules.yml)\n";
 
 const CLEAN: Record<string, string> = {
-  "CLAUDE.md": "@README.md\n@site/README.md\n",
-  "README.md": "# Repo\n\nThis repository holds the tools.\n\n## Contents\n\n- [`CLAUDE.md`](CLAUDE.md) loads the READMEs.\n- [`package.json`](package.json) holds the scripts.\n- [`rules.yml`](rules.yml) holds the rules.\n- [`site/`](site) holds the docs site.\n- [`tool/`](tool/README.md) checks things.\n\n## Tools\n\n- [Node](https://nodejs.org) 24\n",
+  "AGENTS.md": "@README.md\n@site/README.md\n",
+  "README.md": "# Repo\n\nThis repository holds the tools.\n\n## Contents\n\n- [`AGENTS.md`](AGENTS.md) loads the READMEs.\n- [`package.json`](package.json) holds the scripts.\n- [`rules.yml`](rules.yml) holds the rules.\n- [`site/`](site) holds the docs site.\n- [`tool/`](tool/README.md) checks things.\n\n## Tools\n\n- [Node](https://nodejs.org) 24\n",
   ".gitignore": "x\n",
   "package.json": '{ "scripts": { "build": "x", "test": "y" } }\n',
   "rules.yml": "a: 1\n",
@@ -62,11 +62,8 @@ test("an index links every page and child index", () => {
   assert.deepEqual(check({ "site/sub/page.md": "# Page\n\nA page.\n" }), ["index-lists-pages site/sub/index.md"]);
 });
 
-test("AGENTS.md and CLAUDE.md hold only imports and import the root README", () => {
-  assert.deepEqual(check({ "CLAUDE.md": "Be nice.\n@missing.md\n" }), ["agents-imports-only CLAUDE.md", "agents-imports-only CLAUDE.md:1", "agents-imports-only CLAUDE.md:2"]);
-  const readme = CLEAN["README.md"].replace("- [`CLAUDE.md`](CLAUDE.md) loads the READMEs.", "- [`AGENTS.md`](AGENTS.md) loads the READMEs.");
-  assert.deepEqual(check({ "CLAUDE.md": null, "AGENTS.md": CLEAN["CLAUDE.md"], "README.md": readme }), []);
-  assert.deepEqual(check({ "CLAUDE.md": null, "AGENTS.md": "Be nice.\n@README.md\n", "README.md": readme }), ["agents-imports-only AGENTS.md:1"]);
+test("AGENTS.md holds only imports and imports the root README", () => {
+  assert.deepEqual(check({ "AGENTS.md": "Be nice.\n@missing.md\n" }), ["agents-imports-only AGENTS.md", "agents-imports-only AGENTS.md:1", "agents-imports-only AGENTS.md:2"]);
 });
 
 test("each layer keeps its shape", () => {

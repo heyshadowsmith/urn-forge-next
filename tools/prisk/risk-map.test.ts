@@ -25,8 +25,7 @@ test("the risk tool and its map are Tier 5 config, and its tests are tests", () 
   assert.equal(c.surface("risk-map.yml").surface, "config");
 });
 
-test("agent instructions and the files CLAUDE.md imports are instructions", () => {
-  assert.equal(c.surface("CLAUDE.md").surface, "instruction");
+test("agent instructions and the files AGENTS.md imports are instructions", () => {
   assert.equal(c.surface(".claude/skills/pr-prep/SKILL.md").surface, "instruction");
   assert.equal(c.surface("AGENTS.md").surface, "instruction");
   assert.equal(c.surface(".agents/skills/pr-prep/SKILL.md").surface, "instruction");
