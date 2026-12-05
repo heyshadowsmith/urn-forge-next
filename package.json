@@ -5,10 +5,12 @@
   "scripts": {
     "prepare": "husky",
     "test": "node --test 'tools/**/*.test.ts'",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "lint:markdown": "markdownlint-cli2"
   },
   "lint-staged": {
-    "*.{js,mjs,cjs,ts,mts,yml,yaml}": "eslint --max-warnings=0"
+    "*.{js,mjs,cjs,ts,mts,yml,yaml}": "eslint --max-warnings=0",
+    "*.md": "markdownlint-cli2"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
@@ -22,6 +24,8 @@
     "husky": "^9.1.7",
     "jiti": "^2.7.0",
     "lint-staged": "^17.6.3",
+    "markdownlint-cli2": "^0.24.2",
+    "markdownlint-sentences-per-line": "^0.1.7",
     "picomatch": "^4.0.7",
     "semver": "^7.8.6",
     "typescript": "~6.0.3",
