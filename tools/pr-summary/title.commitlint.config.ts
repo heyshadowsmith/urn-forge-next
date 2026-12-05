@@ -14,6 +14,8 @@ const titleConfig: UserConfig = {
     'trailer-flag-format': off,
     'trailer-reversible-enum': off,
     'trailer-docs-enum': off,
+    'trailer-decision-format': off,
+    'trailer-decision-exists': off,
   },
 };
 

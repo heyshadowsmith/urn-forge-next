@@ -1,7 +1,7 @@
 export const EFFECTS = ["none", "additive", "modify", "remove"] as const;
 export type Effect = (typeof EFFECTS)[number];
 
-export const TRAILER_KEYS = ["Effect", "Flag", "Reversible", "Incident", "Split-Of", "Risk-Score", "Risk-Band", "Docs"];
+export const TRAILER_KEYS = ["Effect", "Flag", "Reversible", "Incident", "Split-Of", "Risk-Score", "Risk-Band", "Docs", "Decision"];
 
 export interface Message {
   header: string;
@@ -95,6 +95,9 @@ export const lintTrailers = (raw: string): Problem[] => {
   }
   for (const value of trailerValues(message, "Docs")) {
     if (value !== "unchanged") problems.push({ rule: "trailer-docs-enum", message: "Docs: must be unchanged" });
+  }
+  for (const value of trailerValues(message, "Decision")) {
+    if (!/^\d{4}$/.test(value)) problems.push({ rule: "trailer-decision-format", message: `Decision: ${value} must be the four-digit number of a decision record` });
   }
   return problems;
 };
