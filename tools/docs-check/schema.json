@@ -19,6 +19,7 @@
     },
     "readme_optional": { "type": "array", "items": { "type": "string" } },
     "unlisted": { "type": "array", "items": { "type": "string" } },
+    "vendored": { "type": "array", "items": { "type": "string" } },
     "drift": {
       "type": "array",
       "items": {

@@ -10,6 +10,7 @@ export interface DocsMap {
   decisions: { dir: string; triggers: string[] };
   readme_optional: string[];
   unlisted: string[];
+  vendored?: string[];
   drift: { paths: string[]; docs?: string[] }[];
   duplicates: { min_words: number; exempt: string[] };
 }

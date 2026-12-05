@@ -25,6 +25,9 @@ unlisted:
   - .gitignore
   - .gitattributes
 
+vendored:
+  - /.agents/skills/ui-sdk/
+
 drift:
   - paths: [/tools/**, /.github/workflows/**, /.husky/**, /.agents/**, /.claude/**, "!*.md", "!*.test.ts"]
   - paths: [/products/urn-forge/**, "!*.md"]
