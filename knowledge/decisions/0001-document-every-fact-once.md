@@ -40,4 +40,4 @@ This gives time to adjust its rules before the check blocks a pull request.
 - [`docs-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/docs-map.yml)
 - [`tools/docs-check/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/docs-check)
 - [`.github/workflows/docs.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/docs.yml)
-- [`.claude/agents/knowledge-manager.md`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.claude/agents/knowledge-manager.md)
+- [`.agents/agents/knowledge-manager.md`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.agents/agents/knowledge-manager.md)
