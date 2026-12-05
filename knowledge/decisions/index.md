@@ -17,3 +17,4 @@ Each record tells why the repository works as it does.
 - [0013: Keep tool versions and deploy settings in the repository](0013-keep-tool-versions-and-deploy-settings-in-the-repository.md)
 - [0014: Keep agent instructions in AGENTS.md and .agents](0014-keep-agent-instructions-in-agents-md.md)
 - [0015: Move a file in the same pull request as the files that name it](0015-move-files-with-their-references.md)
+- [0016: Review, approve and pin each skill copied from another project](0016-review-and-pin-copied-skills.md)
