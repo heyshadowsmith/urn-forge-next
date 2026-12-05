@@ -33,7 +33,7 @@ test("the GitHub CLI is optional and skipped in CI", () => {
 });
 
 test("each site must set its Vercel build settings", () => {
-  const full = JSON.stringify({ framework: "vitepress", installCommand: "npm install --ignore-scripts", outputDirectory: ".vitepress/dist" });
+  const full = JSON.stringify({ framework: "vitepress", installCommand: "npm install --ignore-scripts", outputDirectory: ".vitepress/dist", ignoreCommand: "true" });
   assert.equal(checkVercel("knowledge", probe({ read: () => full })).ok, true);
   assert.equal(checkVercel("knowledge", probe()).ok, false);
   assert.equal(checkVercel("knowledge", probe({ read: () => "{" })).ok, false);
