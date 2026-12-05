@@ -20,14 +20,16 @@ A reader stops at the first layer that answers the question.
 | 1 | `README.md` in a folder | One purpose sentence, then a `## Contents` list with one linked line for each file and subfolder, and an optional `## Tools` list |
 | 2 | `index.md` in a docs site folder | One purpose sentence, then a list of links to every page and subfolder index below it |
 | 3 | A page in `knowledge/` or `products/docs/` | One topic: an H1, a one-sentence summary, then the details |
-| 4 | A record in `knowledge/decisions/`, named by a four-digit number and a kebab-case title | One decision: `Status:`, then `## Context`, `## Decision` and `## Consequences` |
+| 4 | A record in `knowledge/decisions/`, named by a four-digit number and a kebab-case title | One lasting rule: `Status:`, `Date:` and `PR:` lines, then `## Context`, `## Options considered`, `## Decision`, `## Consequences` and `## Code` |
 
 Pick the home of a fact by the question it answers:
 
 - "What is this folder or file for?" goes in the README of its folder.
 - "How do I use it, or how does it work?" goes on a page in `knowledge/`.
 - "What does the product do for its user?" goes on a page in `products/docs/`.
-- "Why is it this way?" goes in a decision record.
+- "Why is this a rule?" goes in a decision record.
+  A lasting rule is a rule that changes a file that matches `decisions.triggers` in `docs-map.yml`.
+  The reason for a one-off change stays in its commit body.
 
 `docs-map.yml` holds the rules that `docs-check` enforces.
 
@@ -64,6 +66,14 @@ Pick the home of a fact by the question it answers:
 - On a page that a docs site serves, link to a file outside the site by its GitHub address, which starts with the `repo_url` in `docs-map.yml`.
 - Number a new decision record after the highest existing number.
   Add it to `knowledge/decisions/index.md`.
+- Write a new record like this:
+  - `Date:` is the day of the decision, as `YYYY-MM-DD`.
+  - `PR:` is `pending` until the pull request is open.
+    PR Prep then replaces it with a link to the pull request.
+  - `## Options considered` lists each option that the human did not pick in PR Prep, with one line on why it lost.
+  - `## Code` links each file or folder that implements the decision, by its GitHub address.
+- A commit that follows an existing record, and does not change it, names it with a `Decision: NNNN` trailer.
+  The record holds the reason, so the commit body does not repeat it.
 - When a decision replaces an older one, write a new record.
   Change the status of the old record to `superseded by NNNN`.
   Do not edit what the old record decided.
