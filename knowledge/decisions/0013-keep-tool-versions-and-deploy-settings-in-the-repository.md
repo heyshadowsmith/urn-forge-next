@@ -53,3 +53,4 @@ The `doctor` check cannot see the Vercel connector, so the `deployment-manager` 
 - [`tools/doctor/doctor.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/doctor.ts)
 - [`tools/doctor/cli.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/cli.ts)
 - [`.claude/settings.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.claude/settings.json)
+- [`.claude/agents/deployment-manager.md`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.claude/agents/deployment-manager.md)

@@ -41,3 +41,5 @@ To read the statuses of a commit, run this command:
 ```sh
 gh api repos/heyshadowsmith/urn-forge-next/commits/<sha>/statuses
 ```
+
+The [`deployment-manager`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.claude/agents/deployment-manager.md) agent reads the build log of a failed deployment and finds the cause.
