@@ -55,5 +55,5 @@ commitlint fails a `Decision` trailer that names no record.
 - [`tools/prisk/message.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/prisk/message.ts)
 - [`tools/prisk/commitlint-plugin.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/prisk/commitlint-plugin.ts)
 - [`tools/pr-summary/title.commitlint.config.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-summary/title.commitlint.config.ts)
-- [`.claude/agents/knowledge-manager.md`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.claude/agents/knowledge-manager.md)
-- [`.claude/skills/pr-prep/SKILL.md`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.claude/skills/pr-prep/SKILL.md)
+- [`.agents/agents/knowledge-manager.md`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.agents/agents/knowledge-manager.md)
+- [`.agents/skills/pr-prep/SKILL.md`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.agents/skills/pr-prep/SKILL.md)
