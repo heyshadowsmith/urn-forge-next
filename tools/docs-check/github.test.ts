@@ -19,6 +19,7 @@ const args = process.argv.slice(2);
 fs.appendFileSync(process.env.GH_LOG, JSON.stringify(args) + "\\n");
 const path = args.find((a) => a.startsWith("repos/")) ?? "";
 const state = JSON.parse(process.env.GH_STATE);
+if (args.includes("-X") && path.endsWith("/labels") && !path.includes("/issues/") && state.labelExists) { process.stderr.write("422"); process.exit(1); }
 if (args.includes("-X")) process.stdout.write("{}");
 else if (path.includes("/comments?")) process.stdout.write(JSON.stringify(path.endsWith("page=1") ? state.comments : []));
 else process.stdout.write(JSON.stringify({ labels: state.labels.map((name) => ({ name })) }));
@@ -35,7 +36,7 @@ const reportOf = (failures: number, rollout: Report["rollout"] = "shadow"): Repo
 });
 
 let count = 0;
-const adapter = (report: Report | undefined, state: { comments?: { id: number; body: string }[]; labels?: string[] } = {}): string[] => {
+const adapter = (report: Report | undefined, state: { comments?: { id: number; body: string }[]; labels?: string[]; labelExists?: boolean } = {}): string[] => {
   count++;
   const log = join(dir, `log-${count}`);
   const reportPath = join(dir, `report-${count}.json`);
@@ -59,6 +60,7 @@ test("in shadow mode gaps are reported but the status passes", () => {
   assert.deepEqual(adapter(reportOf(2), { labels: ["docs:ok", "other"] }), [
     `-X POST repos/o/r/issues/7/comments -f body=${MARKER}\nnew`,
     "-X DELETE repos/o/r/issues/7/labels/docs%3Aok",
+    "-X POST repos/o/r/labels -f name=docs:gaps -f color=d93f0b",
     "-X POST repos/o/r/issues/7/labels -f labels[]=docs:gaps",
     "-X POST repos/o/r/statuses/abc -f state=success -f context=docs-check -f description=shadow: 2 gaps",
   ]);
@@ -69,8 +71,9 @@ test("when enforced, gaps fail and a clean PR passes", () => {
     `-X PATCH repos/o/r/issues/comments/5 -f body=${MARKER}\nnew`,
     "-X POST repos/o/r/statuses/abc -f state=failure -f context=docs-check -f description=1 gap",
   ]);
-  assert.deepEqual(adapter(reportOf(0, "enforce"), { comments: [{ id: 5, body: `${MARKER}\nnew` }], labels: ["docs:gaps"] }), [
+  assert.deepEqual(adapter(reportOf(0, "enforce"), { comments: [{ id: 5, body: `${MARKER}\nnew` }], labels: ["docs:gaps"], labelExists: true }), [
     "-X DELETE repos/o/r/issues/7/labels/docs%3Agaps",
+    "-X POST repos/o/r/labels -f name=docs:ok -f color=0e8a16",
     "-X POST repos/o/r/issues/7/labels -f labels[]=docs:ok",
     "-X POST repos/o/r/statuses/abc -f state=success -f context=docs-check -f description=no gaps",
   ]);

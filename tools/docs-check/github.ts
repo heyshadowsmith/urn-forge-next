@@ -32,7 +32,14 @@ else if (existing.body !== body) gh("-X", "PATCH", `repos/${repo}/issues/comment
 const labels = json<{ labels: { name: string }[] }>(`repos/${repo}/pulls/${number}`).labels.map((l) => l.name);
 const label = report.failures.length === 0 ? "docs:ok" : "docs:gaps";
 for (const name of labels.filter((n) => n.startsWith("docs:") && n !== label)) gh("-X", "DELETE", `repos/${repo}/issues/${number}/labels/${encodeURIComponent(name)}`);
-if (!labels.includes(label)) gh("-X", "POST", `repos/${repo}/issues/${number}/labels`, "-f", `labels[]=${label}`);
+if (!labels.includes(label)) {
+  try {
+    gh("-X", "POST", `repos/${repo}/labels`, "-f", `name=${label}`, "-f", `color=${label === "docs:ok" ? "0e8a16" : "d93f0b"}`);
+  } catch {
+    process.stderr.write(`The ${label} label already exists.\n`);
+  }
+  gh("-X", "POST", `repos/${repo}/issues/${number}/labels`, "-f", `labels[]=${label}`);
+}
 
 const shadow = report.rollout === "shadow";
 const count = report.failures.length;
