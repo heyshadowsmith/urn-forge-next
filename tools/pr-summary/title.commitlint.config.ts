@@ -16,6 +16,7 @@ const titleConfig: UserConfig = {
     'trailer-docs-enum': off,
     'trailer-decision-format': off,
     'trailer-decision-exists': off,
+    'why-from-human': off,
   },
 };
 

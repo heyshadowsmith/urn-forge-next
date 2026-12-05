@@ -23,7 +23,35 @@
             "command": "node \"$CLAUDE_PROJECT_DIR/tools/pr-prep/gate.ts\""
           }
         ]
+      },
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit|mcp__.*create_pull_request",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/tools/why/guard.ts\""
+          }
+        ]
       }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/tools/why/record.ts\""
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "deny": [
+      "Edit(why-ledger.jsonl)",
+      "Write(why-ledger.jsonl)",
+      "Edit(**/why-ledger.jsonl)",
+      "Write(**/why-ledger.jsonl)"
     ]
   }
 }

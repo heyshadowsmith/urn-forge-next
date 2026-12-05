@@ -1,9 +1,10 @@
 import { RuleConfigSeverity, type UserConfig } from '@commitlint/types';
 import prisk from './tools/prisk/commitlint-plugin.ts';
+import why from './tools/why/commitlint-plugin.ts';
 
 const config: UserConfig = {
   extends: ['@commitlint/config-conventional'],
-  plugins: [prisk],
+  plugins: [prisk, why],
   rules: {
     'header-max-length': [RuleConfigSeverity.Error, 'always', 72],
     'scope-empty': [RuleConfigSeverity.Error, 'always'],
@@ -21,6 +22,7 @@ const config: UserConfig = {
     'trailer-docs-enum': [RuleConfigSeverity.Error, 'always'],
     'trailer-decision-format': [RuleConfigSeverity.Error, 'always'],
     'trailer-decision-exists': [RuleConfigSeverity.Error, 'always'],
+    'why-from-human': [RuleConfigSeverity.Error, 'always'],
   },
 };
 
