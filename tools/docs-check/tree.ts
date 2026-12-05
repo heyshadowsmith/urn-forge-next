@@ -41,7 +41,7 @@ export const sortFailures = (failures: Failure[]): Failure[] =>
       (a.line ?? 0) - (b.line ?? 0),
   );
 
-export const TOP_FILES = ["AGENTS.md", "CLAUDE.md"];
+export const TOP_FILES = ["AGENTS.md"];
 
 const DECISION = /^(\d{4})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
 const EXTENSION = /\.(?:md|mdx|ts|mts|cts|js|mjs|cjs|json|ya?ml|ini|sh|txt|toml)$/;

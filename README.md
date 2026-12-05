@@ -4,7 +4,8 @@ This repository contains the knowledge, the products and the tools that humans a
 
 ## Contents
 
-- [`.claude/`](.claude/README.md) holds the settings, skills and agents of Claude Code.
+- [`.agents/`](.agents/README.md) holds the skills and agents that each coding agent can use.
+- [`.claude/`](.claude/README.md) holds the settings of Claude Code, and links to the shared skills and agents.
 - [`.github/workflows/`](.github/workflows/README.md) holds the checks that run on each pull request.
 - [`.husky/`](.husky/README.md) holds the Git hooks that check each commit.
 - [`.vale/`](.vale/README.md) holds the Vale styles that check the writing.
@@ -13,7 +14,7 @@ This repository contains the knowledge, the products and the tools that humans a
 - [`tools/`](tools/README.md) holds the tools that check each pull request and write its description.
 - [`.markdownlint-cli2.yaml`](.markdownlint-cli2.yaml) configures markdownlint, with one sentence per line.
 - [`.vale.ini`](.vale.ini) applies the `urn-forge` Vale style to each Markdown file.
-- [`CLAUDE.md`](CLAUDE.md) holds only the `@` import lines of the READMEs that Claude Code loads.
+- [`AGENTS.md`](AGENTS.md) holds only the `@` import lines of the READMEs that each coding agent loads.
 - [`commitlint.config.ts`](commitlint.config.ts) configures commitlint and its commit message trailer rules.
 - [`docs-map.yml`](docs-map.yml) holds the rules of `docs-check`.
 - [`eslint.config.ts`](eslint.config.ts) configures ESLint for TypeScript, JavaScript and YAML files.

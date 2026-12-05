@@ -6,7 +6,7 @@ defaults:
   tier: 3
 
 surfaces:
-  instruction: ["/AGENTS.md", "/CLAUDE.md", "/.agents/**/*.md", "/.claude/**/*.md"]
+  instruction: ["/AGENTS.md", "/.agents/**/*.md", "/.claude/**/*.md"]
   config:
     - /risk-map.yml
     - /tools/prisk/**

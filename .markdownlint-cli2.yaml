@@ -14,4 +14,3 @@ ignores:
   - '**/node_modules/**'
   - '**/.vitepress/**'
   - 'AGENTS.md'
-  - 'CLAUDE.md'

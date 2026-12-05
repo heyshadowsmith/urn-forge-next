@@ -30,7 +30,7 @@ Before you use `bands`, set these rulesets in the repository settings.
 
 ## Rules for special conditions
 
-- `instruction` is a Surface for files that steer agents: `CLAUDE.md`, `.claude/**/*.md` and the files `CLAUDE.md` imports.
+- `instruction` is a Surface for files that steer agents: `AGENTS.md`, the Markdown in `.agents/` and `.claude/`, and the files that `AGENTS.md` imports.
   Its Severity is a minimum of 4, its Detection is 3, and only `modify` and `remove` are correct for it.
 - commitlint bans scopes, so a `chore` commit can declare `modify` or `remove` only when it changes only dependency files.
 - Only Effect claims on shipped Surfaces (`code`, `config`, `deps`, `schema`, `contract`) must have proof.

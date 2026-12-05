@@ -16,7 +16,7 @@ A reader stops at the first layer that answers the question.
 
 | Layer | File | Holds |
 | --- | --- | --- |
-| 0 | `CLAUDE.md` | `@` imports only |
+| 0 | `AGENTS.md` | `@` imports only |
 | 1 | `README.md` in a folder | One purpose sentence, then a `## Contents` list with one linked line for each file and subfolder, and an optional `## Tools` list |
 | 2 | `index.md` in a docs site folder | One purpose sentence, then a list of links to every page and subfolder index below it |
 | 3 | A page in `knowledge/` or `products/docs/` | One topic: an H1, a one-sentence summary, then the details |
