@@ -48,6 +48,9 @@ test("the commitlint rules report each problem under its own rule", () => {
   assert.equal(run("trailer-reversible-enum", raw)[0], false);
   assert.equal(run("trailer-effect-required", raw)[0], true);
   assert.equal(run("trailer-flag-format", raw)[0], true);
+  assert.equal(run("trailer-docs-enum", "fix: x\n\nWhy.\n\nEffect: modify\nDocs: later")[0], false);
+  assert.equal(run("trailer-docs-enum", "fix: x\n\nWhy.\n\nEffect: modify\nDocs: unchanged")[0], true);
+  assert.equal(run("trailer-known", "fix: x\n\nWhy.\n\nEffect: modify\nDocs: unchanged")[0], true);
   assert.equal(run("trailer-known", "fix: x\n\nWhy.\n\nEffect: modify\nSigned-off-by: A")[0], false);
   assert.equal(run("body-required", "fix: x")[0], false);
   assert.deepEqual(run("body-required", "fix: x", "never"), [true]);

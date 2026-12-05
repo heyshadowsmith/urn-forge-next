@@ -27,6 +27,7 @@ surfaces:
     - .gitignore
     - .gitattributes
     - /.claude/settings.json
+    - /docs-map.yml
     - "!*.test.ts"
     - "!*.md"
   test: ["*.test.*"]

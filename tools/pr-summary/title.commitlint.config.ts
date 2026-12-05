@@ -13,6 +13,7 @@ const titleConfig: UserConfig = {
     'trailer-effect-type-compat': off,
     'trailer-flag-format': off,
     'trailer-reversible-enum': off,
+    'trailer-docs-enum': off,
   },
 };
 
