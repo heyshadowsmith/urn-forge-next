@@ -1,6 +1,6 @@
 ---
 name: pr-prep
-description: Prepares a branch for pull requests. Splits the work into atomic Conventional Commits with Effect trailers, groups the commits into stacked pull requests that pass the risk scan, asks the human why each commit and each pull request matters, and writes the answers as commit bodies and pull request titles. Use when the work is ready for a pull request, when the PR gate blocks a pull request, or when the user runs /pr-prep.
+description: Prepares a branch for pull requests. Completes the docs with the knowledge-manager agent, splits the work into atomic Conventional Commits with Effect trailers, groups the commits into stacked pull requests that pass the risk scan, asks the human why each commit and each pull request matters, and writes the answers as commit bodies and pull request titles. Use when the work is ready for a pull request, when the PR gate blocks a pull request, or when the user runs /pr-prep.
 ---
 
 # PR Prep
@@ -8,6 +8,7 @@ description: Prepares a branch for pull requests. Splits the work into atomic Co
 Turn the work on a branch into atomic commits, and the commits into pull requests that are safe to merge one at a time.
 The `PR summary` workflow builds each pull request description from the commits, so the commits are the description.
 The `Risk` workflow scores each pull request with `prisk`, and the trailers on the commits are its input.
+The `Docs` workflow checks each pull request with `docs-check`.
 
 ## Rules
 
@@ -17,6 +18,7 @@ The `Risk` workflow scores each pull request with `prisk`, and the trailers on t
   The type limits the Effect: `docs`, `test`, `build`, `ci`, `style` and `refactor` take `none`, `feat` takes `additive` or `modify`, `fix` takes `modify`, and `instruction` takes `modify` or `remove`.
   A `chore` commit takes `modify` or `remove` only when it changes nothing but dependency files.
 - Add `Flag: <key>` when new code waits behind a default-off flag, and `Reversible: no` when a deploy cannot be undone.
+- Add `Docs: unchanged` when a commit changes behavior but every doc about it is still true.
   Use no other trailers.
 - Markdown goes only in `docs` and `instruction` commits.
   Commits of every other type may not change Markdown.
@@ -38,7 +40,15 @@ The `Risk` workflow scores each pull request with `prisk`, and the trailers on t
 - Save a backup: `git branch pr-prep-backup-$(git rev-parse --short HEAD)`.
 - Stage any uncommitted work, record the tree with `git write-tree`, then unstage it.
 
-## 2. Plan the commits
+## 2. Complete the docs
+
+1. Run the `knowledge-manager` agent with the base.
+2. Ask the human its questions with `AskUserQuestion`, and offer the answers that it drafted.
+3. Run the agent again with the answers.
+4. Run the `prose-reviewer` agent on each Markdown file that changed.
+5. Record the tree again with `git write-tree`, because the docs changed it.
+
+## 3. Plan the commits
 
 Read the full diff against the base.
 Group the changes into commits:
@@ -51,7 +61,7 @@ Group the changes into commits:
 - Split a file across commits only when its parts serve different purposes.
 - Generated files go with the change that caused them.
 
-## 3. Plan the pull requests
+## 4. Plan the pull requests
 
 - Keep one pull request when there are fewer than 250 lines to read.
 - Otherwise, put commits that a reviewer can approve together into one pull request.
@@ -65,7 +75,7 @@ Group the changes into commits:
 Show the plan as a table with these columns: pull request, commit type and subject, files, lines.
 Ask the user to approve or change it before going on.
 
-## 4. Ask why each commit matters
+## 5. Ask why each commit matters
 
 For each commit, draft two or three short reasons from the diff.
 Each reason says what the change makes possible or prevents, not how it works.
@@ -73,7 +83,7 @@ Ask with `AskUserQuestion`, up to four commits per call, with `multiSelect: true
 Ask for plan approval in the same call as the first reasons.
 Reuse an answer the user already gave for a commit with the same purpose.
 
-## 5. Ask why each pull request matters
+## 6. Ask why each pull request matters
 
 After the commit reasons, ask one last question for each pull request: why does it matter?
 Draft two or three answers from its commits.
@@ -81,17 +91,17 @@ Each answer is a Conventional Commits title with no scope, at most 72 characters
 For example: `feat: keep code self-explanatory by banning comments`.
 The answer becomes the pull request title.
 
-## 6. Write the commit bodies
+## 7. Write the commit bodies
 
 Turn each answer into a body of one to three sentences:
 
 - Say why, not what.
 - One sentence per line, at most 100 characters a line.
-- No footers, because commitlint rejects them.
+- No footers other than the trailers in the rules above.
 - Keep the user's meaning.
   Tighten the wording, but do not add claims the user did not make.
 
-## 7. Build the commits
+## 8. Build the commits
 
 1. `git reset --soft <base>`, then `git reset` to unstage everything.
 2. For each commit in order, write or stage exactly the files of that commit.
@@ -101,7 +111,7 @@ Turn each answer into a body of one to three sentences:
 4. If a hook fails, change the plan and try again.
    Do not change code to make a hook pass without asking the user.
 
-## 8. Verify
+## 9. Verify
 
 - Run `node tools/pr-prep/check-commits.ts <base> <head>` for each pull request.
   Every cell must pass.
@@ -109,16 +119,19 @@ Turn each answer into a body of one to three sentences:
   If the verdict is `invalid`, fix the trailers.
   If it is `split`, follow the split plan and regroup.
   If it is `elevated`, write a `## Rollback` section for that pull request that says how to undo it.
-- Compare the final tree with the tree from step 1: `git diff <recorded-tree> HEAD`.
+- Run `node tools/docs-check/cli.ts --base <base> --head <head>` for each pull request.
+  It must report no `drift` and no `decision-needed` gap.
+  If it does, go back to step 2.
+- Compare the final tree with the tree from step 2: `git diff <recorded-tree> HEAD`.
   The diff must be empty, or hold only changes the user approved.
 - If a check fails and you cannot fix the plan, run `git reset --hard pr-prep-backup-<sha>` and tell the user what went wrong.
 
-## 9. Hand off
+## 10. Hand off
 
 - Mark each branch as prepared: `git update-ref refs/pr-prep/<branch> <branch>`.
   The hook in `.claude/settings.json` blocks pull request creation until this ref equals the branch head.
 - Show `git log --format='%s%n%n%b' <base>..HEAD` for each pull request.
 - Push and create the pull requests only when the user asks.
-  Use the titles from step 5.
+  Use the titles from step 6.
   Leave the body empty, except for the `## Rollback` section of an `elevated` pull request, because the workflow writes the rest.
 - Delete the backup branch only after the user confirms the result.
