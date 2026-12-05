@@ -28,6 +28,8 @@ surfaces:
     - .gitignore
     - .gitattributes
     - /.claude/settings.json
+    - /.claude/agents
+    - /.claude/skills
     - /docs-map.yml
     - "!*.test.ts"
     - "!*.md"
