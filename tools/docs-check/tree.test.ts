@@ -62,8 +62,11 @@ test("an index links every page and child index", () => {
   assert.deepEqual(check({ "site/sub/page.md": "# Page\n\nA page.\n" }), ["index-lists-pages site/sub/index.md"]);
 });
 
-test("CLAUDE.md holds only imports and imports the root README", () => {
-  assert.deepEqual(check({ "CLAUDE.md": "Be nice.\n@missing.md\n" }), ["claude-imports-only CLAUDE.md", "claude-imports-only CLAUDE.md:1", "claude-imports-only CLAUDE.md:2"]);
+test("AGENTS.md and CLAUDE.md hold only imports and import the root README", () => {
+  assert.deepEqual(check({ "CLAUDE.md": "Be nice.\n@missing.md\n" }), ["agents-imports-only CLAUDE.md", "agents-imports-only CLAUDE.md:1", "agents-imports-only CLAUDE.md:2"]);
+  const readme = CLEAN["README.md"].replace("- [`CLAUDE.md`](CLAUDE.md) loads the READMEs.", "- [`AGENTS.md`](AGENTS.md) loads the READMEs.");
+  assert.deepEqual(check({ "CLAUDE.md": null, "AGENTS.md": CLEAN["CLAUDE.md"], "README.md": readme }), []);
+  assert.deepEqual(check({ "CLAUDE.md": null, "AGENTS.md": "Be nice.\n@README.md\n", "README.md": readme }), ["agents-imports-only AGENTS.md:1"]);
 });
 
 test("each layer keeps its shape", () => {

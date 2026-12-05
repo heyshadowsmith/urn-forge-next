@@ -6,7 +6,7 @@ const TITLES: Record<string, string> = {
   "readme-required": "Folders without a README",
   "readme-lists-children": "READMEs that miss what is in their folder",
   "index-lists-pages": "Indexes that miss pages",
-  "claude-imports-only": "CLAUDE.md",
+  "agents-imports-only": "AGENTS.md and CLAUDE.md",
   "readme-shape": "READMEs that hold more than a purpose and lists",
   "index-shape": "Indexes that hold more than a purpose and lists",
   "page-summary": "Pages without a one-sentence summary",

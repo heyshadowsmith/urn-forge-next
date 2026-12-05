@@ -20,7 +20,7 @@ export const RULES = [
   "readme-required",
   "readme-lists-children",
   "index-lists-pages",
-  "claude-imports-only",
+  "agents-imports-only",
   "readme-shape",
   "index-shape",
   "page-summary",
@@ -41,6 +41,8 @@ export const sortFailures = (failures: Failure[]): Failure[] =>
       (a.line ?? 0) - (b.line ?? 0),
   );
 
+export const TOP_FILES = ["AGENTS.md", "CLAUDE.md"];
+
 const DECISION = /^(\d{4})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
 const EXTENSION = /\.(?:md|mdx|ts|mts|cts|js|mjs|cjs|json|ya?ml|ini|sh|txt|toml)$/;
 
@@ -60,7 +62,7 @@ export interface Index {
   site(path: string): string | undefined;
   decisionsDir: string;
   isDecision(path: string): boolean;
-  layer(path: string): "claude" | "readme" | "index" | "page" | "decision" | "other";
+  layer(path: string): "top" | "readme" | "index" | "page" | "decision" | "other";
   resolveLink(doc: string, target: string): string | undefined;
   pathReference(doc: string, target: string): { checked: boolean; found: boolean; resolved?: string };
   repoPath(raw: string): string | undefined;
@@ -78,7 +80,7 @@ export const indexTree = (tree: Tree, map: DocsMap, outputs: string[] = []): Ind
   const decisionsDir = map.decisions.dir;
   const isDecision = (path: string): boolean => dirOf(path) === decisionsDir && DECISION.test(basename(path));
   const layer: Index["layer"] = (path) => {
-    if (path === "CLAUDE.md") return "claude";
+    if (TOP_FILES.includes(path)) return "top";
     if (basename(path) === "README.md") return "readme";
     if (site(path) === undefined || !isMarkdown(path)) return "other";
     if (basename(path) === "index.md") return "index";
@@ -335,17 +337,17 @@ export const checkTree = (tree: Tree, map: DocsMap, index: Index = indexTree(tre
     }
   }
 
-  if (index.files.has("CLAUDE.md")) {
-    const lines = (tree.read("CLAUDE.md") ?? "").split("\n");
+  for (const top of TOP_FILES.filter((path) => index.files.has(path))) {
+    const lines = (tree.read(top) ?? "").split("\n");
     const imports = new Set<string>();
     lines.forEach((text, i) => {
       if (text.trim() === "") return;
       const match = /^@(\S+)$/.exec(text.trim());
-      if (match === null) failures.push({ rule: "claude-imports-only", path: "CLAUDE.md", line: i + 1, message: "CLAUDE.md holds only @path import lines" });
-      else if (!index.files.has(match[1])) failures.push({ rule: "claude-imports-only", path: "CLAUDE.md", line: i + 1, message: `\`${match[1]}\` does not exist` });
+      if (match === null) failures.push({ rule: "agents-imports-only", path: top, line: i + 1, message: `${top} holds only @path import lines` });
+      else if (!index.files.has(match[1])) failures.push({ rule: "agents-imports-only", path: top, line: i + 1, message: `\`${match[1]}\` does not exist` });
       else imports.add(match[1]);
     });
-    if (index.files.has("README.md") && !imports.has("README.md")) failures.push({ rule: "claude-imports-only", path: "CLAUDE.md", message: "CLAUDE.md must import the root README.md" });
+    if (index.files.has("README.md") && !imports.has("README.md")) failures.push({ rule: "agents-imports-only", path: top, message: `${top} must import the root README.md` });
   }
 
   const decisions = index.docs.filter(index.isDecision);
@@ -374,7 +376,7 @@ export const checkTree = (tree: Tree, map: DocsMap, index: Index = indexTree(tre
   const exempt = gitignoreMatcher(map.duplicates.exempt);
   const seen = new Map<string, string>();
   for (const path of index.docs) {
-    if (path === "CLAUDE.md" || exempt(path) || index.isDecision(path)) continue;
+    if (TOP_FILES.includes(path) || exempt(path) || index.isDecision(path)) continue;
     const reported = new Set<string>();
     for (const line of index.parsed(path).prose) {
       if (/^\s*\|/.test(line.text)) continue;
@@ -398,7 +400,7 @@ export const checkTree = (tree: Tree, map: DocsMap, index: Index = indexTree(tre
     }
   }
   for (const path of index.docs) {
-    if (path === "CLAUDE.md" || index.isDecision(path)) continue;
+    if (TOP_FILES.includes(path) || index.isDecision(path)) continue;
     const doc = index.parsed(path);
     for (const link of doc.links) {
       const resolved = index.resolveLink(path, link.target);
