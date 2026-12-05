@@ -4,7 +4,7 @@ level: suggestion
 ignorecase: true
 scope: sentence
 exceptions:
-  - '(?i)^(?:articles?|bolts?|cautions?|conventional|files?|hooks?|links?|notes?|requests?|run(?:s|ning)?|seats?|settings?|switch(?:es)?|warnings?)$'
+  - '(?i)^(?:articles?|bases?|bolts?|branch(?:es)?|builds?|cautions?|consequences?|considered|conventional|files?|fix(?:es)?|gaps?|hooks?|links?|notes?|options?|pass(?:es)?|requests?|reviews?|run(?:s|ning)?|seats?|settings?|splits?|switch(?:es)?|warnings?)$'
 swap:
   'abaft(?:s|es)?(?![’''\w-])': 'aft of'
   'abandon(?:s|es|ed|d|ing)?(?![’''\w-])': 'go'
