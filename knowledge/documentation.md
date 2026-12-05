@@ -10,7 +10,7 @@ A reader starts at the top layer and stops at the first layer that answers the q
 2. A `README.md` says what its folder is for and links each file in it.
 3. An `index.md` in a docs site links each page below it.
 4. A page gives information about one topic, and its first sentence is a summary of that topic.
-5. A decision record tells why someone made one decision.
+5. A decision record tells why the repository follows one lasting rule.
 
 The [`knowledge-manager`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.claude/agents/knowledge-manager.md) agent gives the accurate shape of each layer.
 
@@ -37,4 +37,9 @@ When all docs about the change continue to be correct, the commit adds a `Docs: 
 ## Decisions
 
 A change to the rules of the repository, such as `risk-map.yml`, `docs-map.yml` or a workflow, must have a decision record in the same pull request.
+A commit that follows an existing record instead adds a `Decision: NNNN` trailer that names it.
+The reason for a one-off change stays in the body of its commit.
+
+Each record gives the date, a link to its pull request, the options that lost and links to the code that implements its rule.
+`docs-check` checks those code links while the record has the status `accepted`.
 The [decision index](decisions/index.md) lists all decision records.
