@@ -207,19 +207,59 @@ const checkPageSummary = (path: string, doc: Doc): Failure | undefined => {
   return undefined;
 };
 
-const checkDecision = (path: string, doc: Doc, numbers: Set<string>): Failure | undefined => {
+export const DECISION_SECTIONS = ["Context", "Options considered", "Decision", "Consequences", "Code"];
+
+const checkDecision = (path: string, doc: Doc, numbers: Set<string>, index: Index, repoUrl: string | undefined): Failure[] => {
   const fail = (line: number | undefined, message: string): Failure => ({ rule: "decision-shape", path, line, message });
   const all = blocks(doc);
-  if (all[0]?.kind !== "heading" || all[0].level !== 1) return fail(all[0]?.lines[0].number, "a decision record starts with one H1");
-  const status = doc.prose.find((line) => /^Status: /.test(line.text));
-  const value = status?.text.slice("Status: ".length);
-  const superseded = /^superseded by (\d{4})$/.exec(value ?? "");
-  if (value !== "accepted" && (superseded === null || !numbers.has(superseded[1]))) {
-    return fail(status?.number, 'needs a "Status: accepted" or "Status: superseded by NNNN" line naming an existing record');
+  if (all[0]?.kind !== "heading" || all[0].level !== 1) return [fail(all[0]?.lines[0].number, "a decision record starts with one H1")];
+  const field = (name: string): { line: number | undefined; value: string | undefined } => {
+    const found = doc.prose.find((line) => line.text.startsWith(`${name}: `));
+    return { line: found?.number, value: found?.text.slice(name.length + 2) };
+  };
+  const failures: Failure[] = [];
+  const status = field("Status");
+  const superseded = /^superseded by (\d{4})$/.exec(status.value ?? "");
+  if (status.value !== "accepted" && (superseded === null || !numbers.has(superseded[1]))) {
+    failures.push(fail(status.line, 'needs a "Status: accepted" or "Status: superseded by NNNN" line naming an existing record'));
   }
-  const sections = all.filter((block) => block.kind === "heading" && block.level === 2).map((block) => block.title);
-  if (sections.join("|") !== "Context|Decision|Consequences") return fail(undefined, "has exactly the sections ## Context, ## Decision and ## Consequences, in that order");
-  return undefined;
+  const date = field("Date");
+  if (date.value === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(date.value) || Number.isNaN(Date.parse(date.value)) || new Date(date.value).toISOString().slice(0, 10) !== date.value) {
+    failures.push(fail(date.line, 'needs a "Date: YYYY-MM-DD" line with the day of the decision'));
+  }
+  const pr = field("PR");
+  const prLink = /^\[#(\d+)\]\((\S+)\/pull\/(\d+)\)$/.exec(pr.value ?? "");
+  if (pr.value === "pending") {
+    failures.push(fail(pr.line, 'says "PR: pending"; once the pull request is open, replace it with a link such as "PR: [#12](…/pull/12)"'));
+  } else if (prLink === null || prLink[1] !== prLink[3] || (repoUrl !== undefined && prLink[2] !== repoUrl)) {
+    failures.push(fail(pr.line, `needs a "PR: [#N](${repoUrl ?? "<repo_url>"}/pull/N)" line linking the pull request that made the decision`));
+  }
+  const headings = all.filter((block) => block.kind === "heading" && block.level === 2);
+  if (headings.map((block) => block.title).join("|") !== DECISION_SECTIONS.join("|")) {
+    failures.push(fail(undefined, `has exactly the sections ${DECISION_SECTIONS.map((s) => `## ${s}`).join(", ")}, in that order`));
+    return failures;
+  }
+  const sectionLines = (title: string): [number, number] => {
+    const at = headings.findIndex((block) => block.title === title);
+    return [headings[at].lines[0].number, headings[at + 1]?.lines[0].number ?? Infinity];
+  };
+  const [optionsStart, optionsEnd] = sectionLines("Options considered");
+  if (!all.some((block) => block.kind === "list" && block.lines[0].number > optionsStart && block.lines[0].number < optionsEnd)) {
+    failures.push(fail(optionsStart, "## Options considered lists each option that lost, with why it lost"));
+  }
+  const [codeStart] = sectionLines("Code");
+  const codeLinks = doc.links.filter((link) => link.line > codeStart);
+  if (codeLinks.length === 0) failures.push(fail(codeStart, "## Code links each file or folder that carries out the decision"));
+  if (status.value === "accepted") {
+    for (const link of codeLinks) {
+      const resolved = index.resolveLink(path, link.target);
+      if (resolved === undefined || !index.exists(resolved)) failures.push(fail(link.line, `## Code links to \`${link.target}\`, which does not exist`));
+      else if (index.repoPath(link.target) === undefined && index.site(path) !== undefined && index.site(resolved) !== index.site(path)) {
+        failures.push(fail(link.line, `## Code links to \`${link.target}\` outside the docs site; link to it on GitHub${repoUrl === undefined ? "" : ` at ${repoUrl}/blob/main/${resolved}`}`));
+      }
+    }
+  }
+  return failures;
 };
 
 export const checkTree = (tree: Tree, map: DocsMap, index: Index = indexTree(tree, map)): Failure[] => {
@@ -325,9 +365,10 @@ export const checkTree = (tree: Tree, map: DocsMap, index: Index = indexTree(tre
       kind === "readme" ? checkReadmeShape(path, doc)
       : kind === "index" ? checkIndexShape(path, doc)
       : kind === "page" ? checkPageSummary(path, doc)
-      : kind === "decision" ? checkDecision(path, doc, numbers)
+      : kind === "decision" ? checkDecision(path, doc, numbers, index, map.repo_url)
       : undefined;
-    if (shape !== undefined) failures.push(shape);
+    if (Array.isArray(shape)) failures.push(...shape);
+    else if (shape !== undefined) failures.push(shape);
   }
 
   const exempt = gitignoreMatcher(map.duplicates.exempt);

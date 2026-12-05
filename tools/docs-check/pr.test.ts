@@ -65,6 +65,12 @@ test("a rule change needs a decision record, read from the merge base", () => {
   const change = { files: { "rules.yml": "a: 2\n" }, message: message("feat: change the rules", ["Effect: modify"]) };
   assert.deepEqual(rules(prRepo([change])), ["decision-needed decisions"]);
   const record = "# 0001: Change\n\nStatus: accepted\n\n## Context\n\nA.\n\n## Decision\n\nB.\n\n## Consequences\n\nC.\n";
+  const follows = { files: change.files, message: message("feat: change the rules", ["Effect: modify", "Decision: 0001"]) };
+  assert.deepEqual(rules(prRepo([follows])), ["decision-needed decisions"]);
+  const withRecord = prRepo([{ files: { "decisions/0001-change.md": record }, message: message("docs: record it", ["Effect: none"]) }]);
+  withRecord.branch("next");
+  withRecord.commit(follows.files, follows.message);
+  assert.deepEqual(run({ cwd: withRecord.dir, base: "pr", head: "next" }).failures.filter((f) => f.rule === "decision-needed"), []);
   assert.deepEqual(rules(prRepo([{ files: { ...change.files, "decisions/0001-change.md": record }, message: change.message }])), []);
   assert.deepEqual(rules(prRepo([change, { files: { "docs-map.yml": MAP.replace("[/rules.yml]", "[]") }, message: message("feat: loosen", ["Effect: modify", "Docs: unchanged"]) }])), ["decision-needed decisions"]);
 });

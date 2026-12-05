@@ -14,6 +14,8 @@ drift: []
 duplicates: { min_words: 8, exempt: [] }
 `);
 
+const RECORD = "# 0002: Use YAML\n\nStatus: accepted\n\nDate: 2026-02-03\n\nPR: [#2](https://github.com/o/r/pull/2)\n\n## Context\n\nA.\n\n## Options considered\n\n- JSON lost.\n\n## Decision\n\nB.\n\n## Consequences\n\nC.\n\n## Code\n\n- [`rules.yml`](https://github.com/o/r/blob/main/rules.yml)\n";
+
 const CLEAN: Record<string, string> = {
   "CLAUDE.md": "@README.md\n@site/README.md\n",
   "README.md": "# Repo\n\nThis repository holds the tools.\n\n## Contents\n\n- [`CLAUDE.md`](CLAUDE.md) loads the READMEs.\n- [`package.json`](package.json) holds the scripts.\n- [`rules.yml`](rules.yml) holds the rules.\n- [`site/`](site) holds the docs site.\n- [`tool/`](tool/README.md) checks things.\n\n## Tools\n\n- [Node](https://nodejs.org) 24\n",
@@ -29,8 +31,8 @@ const CLEAN: Record<string, string> = {
   "site/index.md": "---\nlayout: home\n---\n# Docs\n\nThese pages explain how the tools work.\n\n- [Guide](guide.md)\n- [Decisions](decisions/)\n",
   "site/guide.md": "# Guide\n\nThe guide shows how to run `tool/main.ts` with `npm run build`.\n\nRun `npm test` from [the root](https://github.com/o/r/blob/main/README.md) or see `tool/*.ts`.\n",
   "site/decisions/index.md": "# Decisions\n\nEach record explains one decision.\n\n- [0001](0001-use-node.md)\n- [0002](0002-use-yaml.md)\n",
-  "site/decisions/0001-use-node.md": "# 0001: Use Node\n\nStatus: superseded by 0002\n\n## Context\n\nGone `old/path.ts`.\n\n## Decision\n\nX.\n\n## Consequences\n\nY.\n",
-  "site/decisions/0002-use-yaml.md": "# 0002: Use YAML\n\nStatus: accepted\n\n## Context\n\nA.\n\n## Decision\n\nB.\n\n## Consequences\n\nC.\n",
+  "site/decisions/0001-use-node.md": "# 0001: Use Node\n\nStatus: superseded by 0002\n\nDate: 2026-01-02\n\nPR: [#1](https://github.com/o/r/pull/1)\n\n## Context\n\nGone `old/path.ts`.\n\n## Options considered\n\n- Deno lost.\n\n## Decision\n\nX.\n\n## Consequences\n\nY.\n\n## Code\n\n- [gone](https://github.com/o/r/blob/main/old/path.ts)\n",
+  "site/decisions/0002-use-yaml.md": RECORD,
 };
 
 const check = (changes: Record<string, string | null> = {}) => {
@@ -73,12 +75,19 @@ test("each layer keeps its shape", () => {
   assert.deepEqual(check({ "site/guide.md": "# Guide\n\n- a list first\n" }), ["page-summary site/guide.md:3"]);
 });
 
-test("decision records are numbered, have a status and three sections", () => {
-  assert.deepEqual(check({ "site/decisions/0003-x.md": CLEAN["site/decisions/0002-use-yaml.md"].replace("## Consequences\n\nC.\n", "") }), ["index-lists-pages site/decisions/index.md", "decision-shape site/decisions/0003-x.md"]);
+test("decision records are numbered, have a status, a date, a pull request and five sections, and link live code", () => {
+  assert.deepEqual(check({ "site/decisions/0003-x.md": RECORD.replace("## Consequences\n\nC.\n\n", "") }), ["index-lists-pages site/decisions/index.md", "decision-shape site/decisions/0003-x.md"]);
   assert.deepEqual(
-    check({ "site/decisions/0002-use-yaml.md": null, "site/decisions/0004-later.md": CLEAN["site/decisions/0002-use-yaml.md"].replace("accepted", "maybe"), "site/decisions/index.md": "# Decisions\n\nEach record explains one decision.\n\n- [1](0001-use-node.md)\n- [4](0004-later.md)\n" }),
+    check({ "site/decisions/0002-use-yaml.md": null, "site/decisions/0004-later.md": RECORD.replace("accepted", "maybe"), "site/decisions/index.md": "# Decisions\n\nEach record explains one decision.\n\n- [1](0001-use-node.md)\n- [4](0004-later.md)\n" }),
     ["decision-shape site/decisions/0001-use-node.md:3", "decision-shape site/decisions/0004-later.md", "decision-shape site/decisions/0004-later.md:3"],
   );
+  assert.deepEqual(check({ "site/decisions/0002-use-yaml.md": RECORD.replace("2026-02-03", "2026-02-30") }), ["decision-shape site/decisions/0002-use-yaml.md:5"]);
+  assert.deepEqual(check({ "site/decisions/0002-use-yaml.md": RECORD.replace("[#2](https://github.com/o/r/pull/2)", "pending") }), ["decision-shape site/decisions/0002-use-yaml.md:7"]);
+  assert.deepEqual(check({ "site/decisions/0002-use-yaml.md": RECORD.replace("pull/2)", "pull/3)") }), ["decision-shape site/decisions/0002-use-yaml.md:7"]);
+  assert.deepEqual(check({ "site/decisions/0002-use-yaml.md": RECORD.replace("- JSON lost.\n", "Nothing.\n") }), ["decision-shape site/decisions/0002-use-yaml.md:13"]);
+  assert.deepEqual(check({ "site/decisions/0002-use-yaml.md": RECORD.replace("main/rules.yml", "main/gone.yml") }), ["decision-shape site/decisions/0002-use-yaml.md:27"]);
+  assert.deepEqual(check({ "site/decisions/0002-use-yaml.md": RECORD.replace("https://github.com/o/r/blob/main/rules.yml", "../../rules.yml") }), ["decision-shape site/decisions/0002-use-yaml.md:27"]);
+  assert.deepEqual(check({ "site/decisions/0002-use-yaml.md": RECORD.replace("- [`rules.yml`](https://github.com/o/r/blob/main/rules.yml)\n", "Nothing.\n") }), ["decision-shape site/decisions/0002-use-yaml.md:25"]);
   assert.deepEqual(check({ "site/decisions/notes.md": "# Notes\n\nSome notes.\n", "site/decisions/index.md": CLEAN["site/decisions/index.md"] + "- [Notes](notes.md)\n" }), ["decision-shape site/decisions/notes.md"]);
 });
 
