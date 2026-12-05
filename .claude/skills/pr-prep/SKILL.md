@@ -19,6 +19,8 @@ The `Docs` workflow checks each pull request with `docs-check`.
   A `chore` commit takes `modify` or `remove` only when it changes nothing but dependency files.
 - Add `Flag: <key>` when new code waits behind a default-off flag, and `Reversible: no` when a deploy cannot be undone.
 - Add `Docs: unchanged` when a commit changes behavior but every doc about it is still true.
+- Add `Decision: NNNN` when a commit follows the lasting rule in an existing decision record.
+  Its body then names the record, and does not repeat the reason.
   Use no other trailers.
 - Markdown goes only in `docs` and `instruction` commits.
   Commits of every other type may not change Markdown.
@@ -44,6 +46,7 @@ The `Docs` workflow checks each pull request with `docs-check`.
 
 1. Run the `knowledge-manager` agent with the base.
 2. Ask the human its questions with `AskUserQuestion`, and offer the answers that it drafted.
+   For a decision record, keep the answers that the human did not pick, because they become its `## Options considered`.
 3. Run the agent again with the answers.
 4. Run the `prose-reviewer` agent on each Markdown file that changed.
 5. Record the tree again with `git write-tree`, because the docs changed it.
@@ -134,4 +137,9 @@ Turn each answer into a body of one to three sentences:
 - Push and create the pull requests only when the user asks.
   Use the titles from step 6.
   Leave the body empty, except for the `## Rollback` section of an `elevated` pull request, because the workflow writes the rest.
+- When a pull request adds a decision record, replace its `PR: pending` line with a link to the new pull request, such as `PR: [#12](https://github.com/<owner>/<repo>/pull/12)`.
+  Commit it as `docs: link decision NNNN to its pull request` with `Effect: none`.
+  Update its `refs/pr-prep/<branch>` ref.
+  Then push the branch.
+  Do not amend or force-push.
 - Delete the backup branch only after the user confirms the result.
