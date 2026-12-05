@@ -50,3 +50,6 @@ The `doctor` check cannot see the Vercel connector, so the `deployment-manager` 
 - [`.github/workflows/docs.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/docs.yml)
 - [`.github/workflows/pr-summary.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/pr-summary.yml)
 - [`.github/workflows/prisk.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/prisk.yml)
+- [`tools/doctor/doctor.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/doctor.ts)
+- [`tools/doctor/cli.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/cli.ts)
+- [`.claude/settings.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.claude/settings.json)

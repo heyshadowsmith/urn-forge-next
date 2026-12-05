@@ -5,6 +5,7 @@ This directory contains the tools that humans and AI agents write for the URN Fo
 ## Contents
 
 - [`docs-check/`](docs-check/README.md) checks that the docs give each fact one time, in the correct layer.
+- [`doctor/`](doctor/README.md) checks that the tools and settings that the repository needs are available.
 - [`eslint-plugin-no-comments/`](eslint-plugin-no-comments/README.md) is an ESLint plugin that bans comments.
 - [`pr-prep/`](pr-prep/README.md) checks each commit on its own, lists the instruction files, and blocks a pull request until someone prepares its branch.
 - [`pr-summary/`](pr-summary/README.md) makes the pull request description and labels from the commits.
