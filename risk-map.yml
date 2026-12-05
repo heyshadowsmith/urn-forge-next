@@ -6,7 +6,7 @@ defaults:
   tier: 3
 
 surfaces:
-  instruction: ["/CLAUDE.md", "/.claude/**/*.md"]
+  instruction: ["/AGENTS.md", "/CLAUDE.md", "/.agents/**/*.md", "/.claude/**/*.md"]
   config:
     - /risk-map.yml
     - /tools/prisk/**
@@ -38,7 +38,7 @@ instruction_imports: true
 
 tiers:
   5: ["/risk-map.yml", "/tools/prisk/**", "/.github/workflows/prisk.yml"]
-  2: ["/tools/**", "/.github/**", "/.husky/**", "/.claude/**"]
+  2: ["/tools/**", "/.github/**", "/.husky/**", "/.agents/**", "/.claude/**"]
   1: ["/knowledge/**", "/products/docs/**"]
 
 irreversible_paths: []
