@@ -12,6 +12,7 @@ Each site has one Vercel project in the `shadow-smiths-projects` team.
 | Framework | VitePress | VitePress | `vercel.json` in the site folder |
 | Install Command | `npm install --ignore-scripts` | `npm install --ignore-scripts` | `vercel.json` in the site folder |
 | Output Directory | `.vitepress/dist` | `.vitepress/dist` | `vercel.json` in the site folder |
+| Ignored Build Step | `ignoreCommand` | `ignoreCommand` | `vercel.json` in the site folder |
 | Node.js version | 24.x | 24.x | `engines.node` in the `package.json` of the site |
 
 Vercel reads `vercel.json` and `package.json` from the Root Directory of the project.
@@ -31,6 +32,16 @@ Husky only installs git hooks, but a Vercel build does not use git hooks.
 VitePress writes each site to `.vitepress/dist` in the folder of the site.
 When the Output Directory is empty, Vercel tries to find a `dist` folder.
 For this reason, each site sets the Output Directory.
+
+## Skipped builds
+
+The free plan of Vercel allows 100 deployments a day, and each push deploys both sites.
+So each site skips a build when its files did not change.
+
+The `ignoreCommand` in `vercel.json` compares the commit with the last deployment of the branch, in `VERCEL_GIT_PREVIOUS_SHA`.
+It skips the build when nothing changed in the site folder, the root `package.json` or the root `package-lock.json`.
+When there is no last deployment, or the clone does not have its commit, the command fails, and Vercel builds the site.
+The [`doctor`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/doctor) check fails when a site does not set `ignoreCommand`.
 
 ## Status
 
