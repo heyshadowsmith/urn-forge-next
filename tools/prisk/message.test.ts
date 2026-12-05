@@ -37,7 +37,7 @@ test("flag and reversible trailers are checked", () => {
   assert.deepEqual(rules("fix: x\n\nWhy.\n\nEffect: modify\nReversible: maybe"), ["trailer-reversible-enum"]);
 });
 
-test("only the spec's trailers are allowed, and a body is required", () => {
+test("only the listed trailers are allowed, and a body is required", () => {
   assert.deepEqual(lintFooter("fix: x\n\nWhy.\n\nEffect: modify\nSigned-off-by: me").map((p) => p.rule), ["trailer-known"]);
   assert.deepEqual(lintBody("fix: x\n\nEffect: modify").map((p) => p.rule), ["body-required"]);
   assert.deepEqual(lintBody("fix: x\n\nWhy.\n\nEffect: modify"), []);
