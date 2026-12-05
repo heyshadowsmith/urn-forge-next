@@ -1,0 +1,35 @@
+version: 1
+rollout: shadow
+repo_url: https://github.com/heyshadowsmith/urn-forge-next
+
+sites: [knowledge, products/docs]
+
+decisions:
+  dir: knowledge/decisions
+  triggers:
+    - /risk-map.yml
+    - /docs-map.yml
+    - /commitlint.config.ts
+    - /tools/prisk/message.ts
+    - /.github/workflows/**
+    - /eslint.config.ts
+    - /.markdownlint-cli2.yaml
+    - /.vale.ini
+    - /.claude/settings.json
+
+readme_optional: [.vitepress]
+
+unlisted:
+  - "*.test.ts"
+  - package-lock.json
+  - .gitignore
+  - .gitattributes
+
+drift:
+  - paths: [/tools/**, /.github/workflows/**, /.husky/**, /.claude/**, "!*.md", "!*.test.ts"]
+  - paths: [/products/urn-forge/**, "!*.md"]
+    docs: [/products/docs/**]
+
+duplicates:
+  min_words: 8
+  exempt: []

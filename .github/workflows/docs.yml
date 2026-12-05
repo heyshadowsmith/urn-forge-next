@@ -1,0 +1,52 @@
+name: Docs
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  statuses: write
+
+concurrency:
+  group: docs-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check the docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+
+      - name: Check
+        id: check
+        run: >
+          node tools/docs-check/cli.ts
+          --base ${{ github.event.pull_request.base.sha }}
+          --head ${{ github.event.pull_request.head.sha }}
+          --out "$RUNNER_TEMP/docs-report.json"
+          --comment "$RUNNER_TEMP/docs-comment.md"
+
+      - name: Report on the pull request
+        if: always() && steps.check.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          node tools/docs-check/github.ts
+          ${{ github.repository }}
+          ${{ github.event.pull_request.number }}
+          ${{ github.event.pull_request.head.sha }}
+          "$RUNNER_TEMP/docs-report.json"
+          "$RUNNER_TEMP/docs-comment.md"
