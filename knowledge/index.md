@@ -19,4 +19,5 @@ These pages tell how humans and AI agents make URN Forge products.
 - [Commit check](commit-check.md)
 - [Risk scan](risk-scan.md)
 - [Deployment](deployment.md)
+- [ui-sdk](ui-sdk.md)
 - [Decisions](decisions/index.md)
