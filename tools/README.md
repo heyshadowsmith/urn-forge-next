@@ -4,10 +4,10 @@ This directory contains the tools that humans and AI agents write for the URN Fo
 
 ## Contents
 
-- [`docs-check/`](docs-check/README.md) checks that every fact is documented once, in the right layer.
-- [`eslint-plugin-no-comments/`](eslint-plugin-no-comments) is an ESLint plugin.
-- [`pr-prep/`](pr-prep) checks that each commit stands alone, lists the instruction files, and blocks a pull request until the branch is prepared.
-- [`pr-summary/`](pr-summary) makes the pull request description and labels from the commits.
+- [`docs-check/`](docs-check/README.md) checks that the docs give each fact one time, in the correct layer.
+- [`eslint-plugin-no-comments/`](eslint-plugin-no-comments/README.md) is an ESLint plugin that bans comments.
+- [`pr-prep/`](pr-prep/README.md) checks each commit on its own, lists the instruction files, and blocks a pull request until someone prepares its branch.
+- [`pr-summary/`](pr-summary/README.md) makes the pull request description and labels from the commits.
 - [`prisk/`](prisk/README.md) scores the risk of each pull request, checks the commit message trailers, and says when to split a pull request.
 
 ## Tools
