@@ -20,7 +20,9 @@ The [`ui-sdk` skill](https://github.com/heyshadowsmith/urn-forge-next/tree/main/
 - Do not install a package on your own.
   Propose it, and let the human give the reason in PR Prep.
 - Keep a draft issue body in a scratch folder, and never commit it.
-- File an issue on another project only after the human approves the exact text, as the skill says.
+- Never file an issue or a comment on another project.
+  The guide of the skill for bug reports is dropped from the copy, so do not offer to report a bug upstream.
+  Tell the human about the bug instead.
 
 ## Styles
 
