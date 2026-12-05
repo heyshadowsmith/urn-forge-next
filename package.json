@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "workspaces": [
-    "knowledge"
+    "knowledge",
+    "products/docs",
+    "products/urn-forge"
   ],
   "scripts": {
     "prepare": "husky",
