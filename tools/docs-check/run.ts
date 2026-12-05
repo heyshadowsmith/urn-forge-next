@@ -4,7 +4,7 @@ import { ConfigError, parseDocsMap, type DocsMap } from "./config.ts";
 import { checkPr, type PrChange, type PrCommit } from "./pr.ts";
 import { checkTree, indexTree, sortFailures, type Failure } from "./tree.ts";
 
-export const OUTPUTS = ["prisk-report.json", "docs-report.json", "coverage/", "coverage/lcov.info"];
+export const OUTPUTS = ["prisk-report.json", "docs-report.json", "coverage/", "coverage/lcov.info", "**/.vitepress/dist"];
 
 export interface Report {
   schema_version: 1;
