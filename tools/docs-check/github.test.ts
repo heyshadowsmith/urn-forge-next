@@ -19,7 +19,7 @@ const args = process.argv.slice(2);
 fs.appendFileSync(process.env.GH_LOG, JSON.stringify(args) + "\\n");
 const path = args.find((a) => a.startsWith("repos/")) ?? "";
 const state = JSON.parse(process.env.GH_STATE);
-if (args.includes("-X") && path.endsWith("/labels") && !path.includes("/issues/") && state.labelExists) { process.stderr.write("422"); process.exit(1); }
+if (args.includes("-X") && path.endsWith("/labels") && !path.includes("/issues/") && state.labelExists) { process.stderr.write("HTTP 422: Validation Failed"); process.exit(1); }
 if (args.includes("-X")) process.stdout.write("{}");
 else if (path.includes("/comments?")) process.stdout.write(JSON.stringify(path.endsWith("page=1") ? state.comments : []));
 else process.stdout.write(JSON.stringify({ labels: state.labels.map((name) => ({ name })) }));

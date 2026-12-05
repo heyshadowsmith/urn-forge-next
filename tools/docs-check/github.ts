@@ -1,12 +1,12 @@
-import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { ghApi, ghJson } from "../gh/gh.ts";
 import { MARKER } from "./report.ts";
 import type { Report } from "./run.ts";
 
 const [repo, number, sha, reportPath, commentPath] = process.argv.slice(2);
 
-const gh = (...args: string[]): string => execFileSync("gh", ["api", ...args], { encoding: "utf8" });
-const json = <T>(...args: string[]): T => JSON.parse(gh(...args)) as T;
+const gh = (...args: string[]): string => ghApi(args);
+const json = <T>(...args: string[]): T => ghJson<T>(args);
 const status = (state: string, description: string): void => {
   gh("-X", "POST", `repos/${repo}/statuses/${sha}`, "-f", `state=${state}`, "-f", "context=docs-check", "-f", `description=${description.slice(0, 140)}`);
 };
@@ -26,12 +26,12 @@ for (let page = 1; ; page++) {
   if (batch.length < 100) break;
 }
 const existing = comments.find((c) => c.body.includes(MARKER));
-if (existing === undefined) gh("-X", "POST", `repos/${repo}/issues/${number}/comments`, "-f", `body=${body}`);
+if (existing === undefined) ghApi(["-X", "POST", `repos/${repo}/issues/${number}/comments`, "-f", `body=${body}`], { retry: false });
 else if (existing.body !== body) gh("-X", "PATCH", `repos/${repo}/issues/comments/${existing.id}`, "-f", `body=${body}`);
 
 const labels = json<{ labels: { name: string }[] }>(`repos/${repo}/pulls/${number}`).labels.map((l) => l.name);
 const label = report.failures.length === 0 ? "docs:ok" : "docs:gaps";
-for (const name of labels.filter((n) => n.startsWith("docs:") && n !== label)) gh("-X", "DELETE", `repos/${repo}/issues/${number}/labels/${encodeURIComponent(name)}`);
+for (const name of labels.filter((n) => n.startsWith("docs:") && n !== label)) ghApi(["-X", "DELETE", `repos/${repo}/issues/${number}/labels/${encodeURIComponent(name)}`], { ok: /HTTP 404/ });
 if (!labels.includes(label)) {
   try {
     gh("-X", "POST", `repos/${repo}/labels`, "-f", `name=${label}`, "-f", `color=${label === "docs:ok" ? "0e8a16" : "d93f0b"}`);
