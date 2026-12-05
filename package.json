@@ -2,12 +2,16 @@
   "name": "urn-forge-next",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "knowledge"
+  ],
   "scripts": {
     "prepare": "husky",
     "test": "node --test 'tools/**/*.test.ts'",
     "lint": "eslint .",
     "lint:markdown": "markdownlint-cli2",
-    "lint:prose": "vale --glob='{knowledge,products}/**/*.md' ."
+    "lint:prose": "vale --glob='{knowledge,products}/**/*.md' .",
+    "build": "npm run build --workspaces --if-present"
   },
   "lint-staged": {
     "*.{js,mjs,cjs,ts,mts,yml,yaml}": "eslint --max-warnings=0",
