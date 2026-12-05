@@ -100,11 +100,23 @@ Ask the user to approve or change it before going on.
 
 ## 5. Ask why each commit matters
 
+Only the human gives a why.
+Never write a reason that the human did not pick, and never assume that the human picks the recommended option.
+The `why-from-human` check and the guard hook fail each commit and each pull request whose why the human did not pick, as decision 0019 explains.
+
 For each commit, draft two or three short reasons from the diff.
 Each reason says what the change makes possible or prevents, not how it works.
 Ask with `AskUserQuestion`, up to four commits per call, with `multiSelect: true`.
+Put each reason in the description of its option, as one sentence of at most 100 characters.
+The description becomes a line of the commit body word for word.
+You can mark one option as recommended.
 Ask for plan approval in the same call as the first reasons.
 Reuse an answer the user already gave for a commit with the same purpose.
+
+When the human types an answer instead of a pick, it does not count yet.
+Clean it up with the writing rules of the repository: short sentences, the active voice, and one sentence for each reason.
+Then ask again, with the cleaned sentences as the options.
+Only the options that the human picks count.
 
 ## 6. Ask why each pull request matters
 
@@ -112,17 +124,23 @@ After the commit reasons, ask one last question for each pull request: why does 
 Draft two or three answers from its commits.
 Each answer is a Conventional Commits title with no scope, at most 72 characters, whose subject states the why.
 For example: `feat: keep code self-explanatory by banning comments`.
-The answer becomes the pull request title.
+Put the title in the description of the option.
+The title that the human picks becomes the pull request title word for word.
+Pass it to the pull request as `-f title="..."`, so that the guard can check it.
+
+A decision record follows the same rule.
+Each reason in `## Options considered` and each line in `## Consequences` is the description of an option that the human picked.
 
 ## 7. Write the commit bodies
 
-Turn each answer into a body of one to three sentences:
+Run `node tools/why/answers.ts` to list the latest picks.
+For each commit:
 
-- Say why, not what.
-- One sentence per line, at most 100 characters a line.
+- Write the description of each picked option as one line of the body, word for word.
+- Write nothing else in the body.
+- A commit that follows a decision record can start its body with the line `Follows decision NNNN.` and carry its `Decision: NNNN` trailer.
+  That line names the record that holds the reason, so it needs no answer.
 - No footers other than the trailers in the rules above.
-- Keep the user's meaning.
-  Tighten the wording, but do not add claims the user did not make.
 
 ## 8. Build the commits
 
