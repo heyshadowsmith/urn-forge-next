@@ -25,7 +25,7 @@ The `Docs` workflow checks each pull request with `docs-check`.
 - Markdown goes only in `docs` and `instruction` commits.
   Commits of every other type may not change Markdown.
 - `instruction` is for Markdown that steers agents.
-  `node tools/pr-prep/list-instructions.ts <ref>` lists those files: `CLAUDE.md`, `.claude/**/*.md`, and every file that `CLAUDE.md` imports.
+  `node tools/pr-prep/list-instructions.ts <ref>` lists those files: `AGENTS.md`, `.agents/**/*.md`, and every file that `AGENTS.md` imports.
 - `docs` is for all other Markdown.
 - Each commit stands alone: `node tools/pr-prep/check-commits.ts <base> <head>` passes for it.
 - Each commit brings what it needs: its dependencies, its `package.json` scripts, its `lint-staged` entries and its CI steps.
