@@ -51,6 +51,22 @@ The `Docs` workflow checks each pull request with `docs-check`.
 4. Run the `prose-reviewer` agent on each Markdown file that changed.
 5. Record the tree again with `git write-tree`, because the docs changed it.
 
+## 2a. Review files copied from another project
+
+Do this step when the branch adds or updates a folder in the `vendored` list of `docs-map.yml`, such as a third-party skill.
+Decision 0016 explains why.
+
+1. Read every file in the folder, or have an agent read them.
+2. Report what the files let an agent do: fetch from the network, post to GitHub, run commands, install packages, or create config files.
+   Say which of these the files make wait for the human.
+3. Report each place where the files clash with the rules of this repository, and the rule that wins.
+4. Write each clash on the page for the copy in `knowledge/`, and do not edit the copy.
+   Link the page in one line from the README of each folder that uses the copy.
+5. Show both reports, and ask the human with `AskUserQuestion` to approve the copy by name, source and the commit that the lock file of the `skills` tool pins.
+   Stop if the human does not approve.
+6. Write the approval in the body of the commit that adds or updates the copy, with the name, the source and the commit.
+7. Put an update in its own pull request, so that the diff of the copy is the whole review.
+
 ## 3. Plan the commits
 
 Read the full diff against the base.
