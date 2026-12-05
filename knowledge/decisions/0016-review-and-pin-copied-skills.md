@@ -19,11 +19,13 @@ Before this decision, nothing said how such a copy gets into the repository or h
 - Edit the copy to match the rules of this repository: each update would have to apply the edits again.
 - Update a copy with `skills update` like any dependency: a change to a copy would not get its own review.
 - Hold a copy to all the rules of `docs-check`: in practice, that means edits to the copy.
+- Keep an unwanted file of a copy and forbid its use in our rules: the file would still be in the repository.
 
 ## Decision
 
 A skill or other file from another project goes in a folder in the `vendored` list of `docs-map.yml`.
-The copy stays as its source wrote it.
+The copy stays as its source wrote it, but the human can drop a whole file from it.
+`vendored_dropped` in `docs-map.yml` lists each dropped file, and `docs-check` fails when one comes back.
 
 Before anyone commits a copy, an agent reads every file in it.
 The agent reports what the copy lets an agent do, and where the copy clashes with the rules of this repository.
@@ -46,6 +48,7 @@ A path under `node_modules/` names an installed file, so `docs-check` does not l
 Nothing from another project steers agents here until a human sees what it does and approves it.
 An outside skill cannot quietly loosen a rule that this repository enforces.
 A change to an outside skill shows as a diff in its own pull request, never in silence.
+A file that the human does not want stays out of the repository, also after an update.
 
 ## Code
 
