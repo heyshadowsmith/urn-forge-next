@@ -25,6 +25,7 @@ export const RULES = [
   "index-shape",
   "page-summary",
   "decision-shape",
+  "vendored-dropped",
   "no-duplicates",
   "links-resolve",
   "paths-exist",
@@ -275,6 +276,11 @@ export const checkTree = (tree: Tree, map: DocsMap, index: Index = indexTree(tre
     return root;
   };
   const hasReadme = (dir: string): boolean => index.files.has(join(dir, "README.md"));
+
+  for (const dropped of map.vendored_dropped ?? []) {
+    const path = dropped.replace(/^\//, "");
+    if (index.files.has(path)) failures.push({ rule: "vendored-dropped", path, message: "this file was dropped from a copy from another project, so delete it again after each update of the copy" });
+  }
 
   const dirsWithFiles = new Set(tree.paths.map(dirOf));
   for (const dir of [...dirsWithFiles].sort()) {
