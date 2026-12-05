@@ -73,6 +73,7 @@ Group the changes into commits:
   Order them the way `prisk` orders a split: `none` first, then `additive`, then `modify`, then `remove`.
 - Stack the pull requests in one line, and point each one at the branch below it.
   They all change `package-lock.json`, so pull requests side by side would conflict.
+  Step 10 links them into a GitHub stack.
 - Name each branch after its topic.
 
 Show the plan as a table with these columns: pull request, commit type and subject, files, lines.
@@ -137,6 +138,12 @@ Turn each answer into a body of one to three sentences:
 - Push and create the pull requests only when the user asks.
   Use the titles from step 6.
   Leave the body empty, except for the `## Rollback` section of an `elevated` pull request, because the workflow writes the rest.
+- Before you push, run `git fetch origin`.
+  When `origin/main` has a decision record with the same number as a new record on the branch, give the new record the next free number.
+  Change its file name, its H1, its index line, and each commit message that names it.
+- When there are two or more pull requests, link them into a GitHub stack: `gh stack link <bottom> ... <top>`.
+  List the pull request numbers from the bottom of the stack to the top.
+  The command needs the `github/gh-stack` extension of the GitHub CLI.
 - When a pull request adds a decision record, replace its `PR: pending` line with a link to the new pull request, such as `PR: [#12](https://github.com/<owner>/<repo>/pull/12)`.
   Commit it as `docs: link decision NNNN to its pull request` with `Effect: none`.
   Update its `refs/pr-prep/<branch>` ref.
