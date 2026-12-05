@@ -39,6 +39,7 @@ export const run = (input: RunInput): Report => {
         sha,
         effect: declaredEffect(message),
         docsUnchanged: trailerValues(message, "Docs").includes("unchanged"),
+        decisions: trailerValues(message, "Decision"),
         paths: lines(git.run("diff-tree", "--no-commit-id", "-r", "--name-only", "--no-renames", sha)),
       };
     });
