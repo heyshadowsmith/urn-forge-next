@@ -21,3 +21,4 @@ Each record tells why the repository works as it does.
 - [0017: Block a merge when docs-check finds a gap](0017-block-a-merge-on-a-doc-gap.md)
 - [0018: Run deployment work as a skill, and redeploy after a yes](0018-run-deployment-work-as-a-skill.md)
 - [0019: Every why is an answer that the human picked](0019-every-why-is-an-answer-the-human-picked.md)
+- [0020: Give the URN Forge product its own decision records](0020-give-urn-forge-its-own-decision-records.md)

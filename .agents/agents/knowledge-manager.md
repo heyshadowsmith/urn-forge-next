@@ -20,7 +20,7 @@ A reader stops at the first layer that answers the question.
 | 1 | `README.md` in a folder | One purpose sentence, then a `## Contents` list with one linked line for each file and subfolder, and an optional `## Tools` list |
 | 2 | `index.md` in a docs site folder | One purpose sentence, then a list of links to every page and subfolder index below it |
 | 3 | A page in `knowledge/` or `products/docs/` | One topic: an H1, a one-sentence summary, then the details |
-| 4 | A record in `knowledge/decisions/`, named by a four-digit number and a kebab-case title | One lasting rule: `Status:`, `Date:` and `PR:` lines, then `## Context`, `## Options considered`, `## Decision`, `## Consequences` and `## Code` |
+| 4 | A record in `knowledge/decisions/`, or in `products/urn-forge/decisions/` for the product, named by a four-digit number and a kebab-case title | One lasting rule: `Status:`, `Date:` and `PR:` lines, then `## Context`, `## Options considered`, `## Decision`, `## Consequences` and `## Code` |
 
 Pick the home of a fact by the question it answers:
 
@@ -65,7 +65,7 @@ Pick the home of a fact by the question it answers:
   The `prose-reviewer` agent checks the style after you.
 - On a page that a docs site serves, link to a file outside the site by its GitHub address, which starts with the `repo_url` in `docs-map.yml`.
 - Number a new decision record after the highest existing number.
-  Add it to `knowledge/decisions/index.md`.
+  Add it to `knowledge/decisions/index.md`, or to the README of the folder of the product records.
 - Write a new record like this:
   - `Date:` is the day of the decision, as `YYYY-MM-DD`.
   - `PR:` is `pending` until the pull request is open.

@@ -54,14 +54,14 @@ export const checkPr = (commits: PrCommit[], changes: PrChange[], index: Index, 
   }
 
   const triggers = gitignoreMatcher(map.decisions.triggers);
-  const records = new Set(index.docs.filter(index.isDecision).map((path) => path.slice(index.decisionsDir.length + 1, index.decisionsDir.length + 5)));
+  const records = new Set(index.docs.filter((path) => index.isDecision(path) && dirOf(path) === index.decisionsDir).map((path) => path.slice(index.decisionsDir.length + 1, index.decisionsDir.length + 5)));
   const unknown = [...new Set(commits.flatMap((commit) => commit.decisions.filter((number) => !records.has(number))))].sort();
   for (const number of unknown) {
     failures.push({ rule: "decision-needed", path: map.decisions.dir, message: `a \`Decision: ${number}\` trailer names a record that does not exist in \`${map.decisions.dir}\`` });
   }
   const follows = (commit: PrCommit): boolean => commit.decisions.length > 0;
   const triggered = [...new Set(commits.filter((commit) => behaves(commit) && !follows(commit)).flatMap((commit) => commit.paths.filter(triggers)))].sort();
-  const recorded = changes.some((c) => c.status !== "D" && index.isDecision(c.path));
+  const recorded = changes.some((c) => c.status !== "D" && index.isDecision(c.path) && dirOf(c.path) === index.decisionsDir);
   if (triggered.length > 0 && !recorded) {
     failures.push({
       rule: "decision-needed",

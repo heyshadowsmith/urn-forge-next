@@ -8,7 +8,7 @@ const MAP = parseDocsMap(`version: 1
 rollout: shadow
 repo_url: https://github.com/o/r
 sites: [site]
-decisions: { dir: site/decisions, triggers: [/rules.yml] }
+decisions: { dir: site/decisions, dirs: [product/decisions], triggers: [/rules.yml] }
 readme_optional: [.vitepress]
 unlisted: ["*.test.ts", .gitignore]
 vendored: [/skills/vendor/]
@@ -130,4 +130,12 @@ test("a file dropped from a copy must stay deleted", () => {
 
 test("a path under node_modules is an installed file, not a gap", () => {
   assert.deepEqual(check({ "site/guide.md": `${CLEAN["site/guide.md"]}\nRead \`node_modules/pkg/docs/llms.txt\`.\n` }), []);
+});
+
+test("a product keeps its own records outside the site, numbered from 0001 and checked the same way", () => {
+  const record = RECORD.replace("# 0002: Use YAML", "# 0001: Serve agents");
+  const readme = CLEAN["README.md"].replace("## Tools", "- [`product/decisions/0001-serve-agents.md`](product/decisions/0001-serve-agents.md) is the first product decision.\n\n## Tools");
+  assert.deepEqual(check({ "product/decisions/0001-serve-agents.md": record, "README.md": readme }), []);
+  assert.deepEqual(check({ "product/decisions/0002-serve-agents.md": record, "README.md": readme.replace(/0001-serve-agents/g, "0002-serve-agents") }), ["decision-shape product/decisions/0002-serve-agents.md"]);
+  assert.deepEqual(check({ "product/decisions/0001-serve-agents.md": record.replace("## Consequences\n\nC.\n\n", ""), "README.md": readme }), ["decision-shape product/decisions/0001-serve-agents.md"]);
 });

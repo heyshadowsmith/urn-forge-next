@@ -62,6 +62,7 @@ export interface Index {
   exists(path: string): boolean;
   site(path: string): string | undefined;
   decisionsDir: string;
+  recordDirs: string[];
   isDecision(path: string): boolean;
   layer(path: string): "top" | "readme" | "index" | "page" | "decision" | "other";
   resolveLink(doc: string, target: string): string | undefined;
@@ -79,10 +80,12 @@ export const indexTree = (tree: Tree, map: DocsMap, outputs: string[] = []): Ind
   const sites = [...map.sites].sort((a, b) => b.length - a.length);
   const site = (path: string): string | undefined => sites.find((s) => inside(path, s));
   const decisionsDir = map.decisions.dir;
-  const isDecision = (path: string): boolean => dirOf(path) === decisionsDir && DECISION.test(basename(path));
+  const recordDirs = [decisionsDir, ...(map.decisions.dirs ?? [])];
+  const isDecision = (path: string): boolean => recordDirs.includes(dirOf(path)) && DECISION.test(basename(path));
   const layer: Index["layer"] = (path) => {
     if (TOP_FILES.includes(path)) return "top";
     if (basename(path) === "README.md") return "readme";
+    if (isDecision(path)) return "decision";
     if (site(path) === undefined || !isMarkdown(path)) return "other";
     if (basename(path) === "index.md") return "index";
     return isDecision(path) ? "decision" : "page";
@@ -148,7 +151,7 @@ export const indexTree = (tree: Tree, map: DocsMap, outputs: string[] = []): Ind
   };
 
   const docs = tree.paths.filter(isMarkdown).sort();
-  return { files, dirs, exists, site, decisionsDir, isDecision, layer, resolveLink, pathReference, repoPath, docs, parsed };
+  return { files, dirs, exists, site, decisionsDir, recordDirs, isDecision, layer, resolveLink, pathReference, repoPath, docs, parsed };
 };
 
 export const targetsOf = (index: Index, doc: string): Set<string> => {
@@ -366,13 +369,16 @@ export const checkTree = (tree: Tree, map: DocsMap, index: Index = indexTree(tre
     if (index.files.has("README.md") && !imports.has("README.md")) failures.push({ rule: "agents-imports-only", path: top, message: `${top} must import the root README.md` });
   }
 
-  const decisions = index.docs.filter(index.isDecision);
-  const numbers = new Set(decisions.map((path) => basename(path).slice(0, 4)));
-  decisions.forEach((path, i) => {
-    const expected = String(i + 1).padStart(4, "0");
-    if (basename(path).slice(0, 4) !== expected) failures.push({ rule: "decision-shape", path, message: `decision records are numbered from 0001 with no gaps; expected ${expected}` });
-  });
-  for (const path of index.docs.filter((p) => dirOf(p) === index.decisionsDir && !["README.md", "index.md"].includes(basename(p)) && !index.isDecision(p))) {
+  const numbersIn = new Map<string, Set<string>>();
+  for (const dir of index.recordDirs) {
+    const decisions = index.docs.filter((path) => index.isDecision(path) && dirOf(path) === dir);
+    numbersIn.set(dir, new Set(decisions.map((path) => basename(path).slice(0, 4))));
+    decisions.forEach((path, i) => {
+      const expected = String(i + 1).padStart(4, "0");
+      if (basename(path).slice(0, 4) !== expected) failures.push({ rule: "decision-shape", path, message: `decision records are numbered from 0001 with no gaps; expected ${expected}` });
+    });
+  }
+  for (const path of index.docs.filter((p) => index.recordDirs.includes(dirOf(p)) && !["README.md", "index.md"].includes(basename(p)) && !index.isDecision(p))) {
     failures.push({ rule: "decision-shape", path, message: "a decision record is named NNNN-kebab-title.md" });
   }
 
@@ -384,7 +390,7 @@ export const checkTree = (tree: Tree, map: DocsMap, index: Index = indexTree(tre
       kind === "readme" ? checkReadmeShape(path, doc)
       : kind === "index" ? checkIndexShape(path, doc)
       : kind === "page" ? checkPageSummary(path, doc)
-      : kind === "decision" ? checkDecision(path, doc, numbers, index, map.repo_url)
+      : kind === "decision" ? checkDecision(path, doc, numbersIn.get(dirOf(path)) ?? new Set(), index, map.repo_url)
       : undefined;
     if (Array.isArray(shape)) failures.push(...shape);
     else if (shape !== undefined) failures.push(shape);

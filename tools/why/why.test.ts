@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createRepo } from "../prisk/fixture.ts";
-import { checkBranch } from "./branch.ts";
+import { checkBranch, recordDirs } from "./branch.ts";
 import { addedLinesBySection, checkMessage, checkReasons, checkTitle } from "./check.ts";
 import { prTitle, pushedBranch, tampering } from "./guard.ts";
 import { answersFrom, type HookInput } from "./ledger.ts";
@@ -105,4 +105,10 @@ test("a branch check skips published messages and checks every new commit", (t) 
   repo.commit({ "a.txt": "3\n" }, commit("An agent guessed this."));
   const problems = checkBranch(repo.dir, "main", "pr", LEDGER);
   assert.deepEqual(problems.map((p) => p.rule), ["why-from-human"]);
+});
+
+test("the records to check come from the docs map, with the folders of products", () => {
+  assert.deepEqual(recordDirs(undefined), ["knowledge/decisions"]);
+  const map = "version: 1\nrollout: shadow\nsites: []\ndecisions: { dir: knowledge/decisions, dirs: [products/p/decisions], triggers: [] }\nreadme_optional: []\nunlisted: []\ndrift: []\nduplicates: { min_words: 8, exempt: [] }\n";
+  assert.deepEqual(recordDirs(map), ["knowledge/decisions", "products/p/decisions"]);
 });

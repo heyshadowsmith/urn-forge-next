@@ -6,6 +6,7 @@ sites: [knowledge, products/docs]
 
 decisions:
   dir: knowledge/decisions
+  dirs: [products/urn-forge/decisions]
   triggers:
     - /risk-map.yml
     - /docs-map.yml
