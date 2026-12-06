@@ -5,3 +5,4 @@ This directory contains the decision records of the URN Forge product, numbered 
 ## Contents
 
 - [`0001-govern-capabilities-through-contracts.md`](0001-govern-capabilities-through-contracts.md) decides that a person governs each capability through its contract, and URN Forge compiles the rest.
+- [`0002-give-every-element-a-permanent-urn.md`](0002-give-every-element-a-permanent-urn.md) decides that each element of a contract has a URN of its own, made of the contract URN, a kind and a name.

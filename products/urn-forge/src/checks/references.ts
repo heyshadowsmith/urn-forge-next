@@ -1,6 +1,13 @@
 import type { Contract } from "../load/parse.ts";
 import type { ReferentialFinding } from "./structure.ts";
 
+interface Field {
+  type?: string;
+  enum?: unknown[];
+  items?: Field;
+  properties?: Record<string, Field>;
+}
+
 interface Derivation {
   name: string;
   inputs: (string | { name: string })[];
@@ -12,13 +19,24 @@ interface Emit {
   payload: string[];
 }
 
+interface Subscription {
+  event: string;
+  action: string;
+  correlateOn: { field: string };
+}
+
 interface Parts {
   urn: string;
-  shape?: Record<string, unknown>;
+  shape?: Record<string, Field>;
+  lifecycle?: { stateField: string };
+  invariants?: { id: string }[];
+  preconditions?: { id: string }[];
   transitions?: { command: string }[];
   derivations?: Derivation[];
-  reactions?: { emits: Emit[] };
+  reactions?: { emits: Emit[]; subscribes: Subscription[] };
 }
+
+type Named = [name: string, path: string];
 
 const finding = (check: number, path: string, message: string): ReferentialFinding => ({ check, path, message });
 
@@ -42,9 +60,56 @@ const emittedEvents = (urn: string, fields: Set<string>, commands: Set<string>, 
     ];
   });
 
+const subscriptions = (fields: Set<string>, commands: Set<string>, subscribes: Subscription[]): ReferentialFinding[] =>
+  subscribes.flatMap((subscription, index) => {
+    const path = `/reactions/subscribes/${index}`;
+    return [
+      ...(commands.has(subscription.action) ? [] : [finding(7, `${path}/action`, `${subscription.event} action ${subscription.action} is not a command`)]),
+      ...(fields.has(subscription.correlateOn.field) ? [] : [finding(7, `${path}/correlateOn/field`, `${subscription.event} correlates on ${subscription.correlateOn.field}, which is not a shape field`)]),
+    ];
+  });
+
+const nested = (field: Field): [Record<string, Field>, string] => {
+  if (field.type === "array" && field.items !== undefined) {
+    const [properties, path] = nested(field.items);
+    return [properties, `/items${path}`];
+  }
+  return [field.properties ?? {}, "/properties"];
+};
+
+const fieldNames = (fields: Record<string, Field>, name: string, path: string): Named[] =>
+  Object.entries(fields).flatMap(([key, field]): Named[] => {
+    const [properties, below] = nested(field);
+    return [[`${name}:${key}`, `${path}/${key}`], ...fieldNames(properties, `${name}:${key}`, `${path}/${key}${below}`)];
+  });
+
+const permanentNames = ({ urn, shape = {}, lifecycle, invariants = [], preconditions = [], transitions = [], derivations = [], reactions }: Parts): ReferentialFinding[] => {
+  const states = lifecycle === undefined ? [] : (shape[lifecycle.stateField]?.enum ?? []);
+  const named: Named[] = [
+    ...fieldNames(shape, `${urn}:shape`, "/shape"),
+    ...(lifecycle === undefined ? [] : [[`${urn}:lifecycle`, "/lifecycle"] as Named]),
+    ...states.map((state, at): Named => [`${urn}:state:${String(state)}`, `/shape/${lifecycle?.stateField ?? ""}/enum/${at}`]),
+    ...invariants.map((rule, index): Named => [`${urn}:invariant:${rule.id}`, `/invariants/${index}/id`]),
+    ...preconditions.map((rule, index): Named => [`${urn}:precondition:${rule.id}`, `/preconditions/${index}/id`]),
+    ...transitions.map((transition, index): Named => [`${urn}:transition:${transition.command}`, `/transitions/${index}/command`]),
+    ...derivations.map((derivation, index): Named => [`${urn}:derivation:${derivation.name}`, `/derivations/${index}/name`]),
+    ...(reactions?.emits ?? []).map((emit, index): Named => [emit.event, `/reactions/emits/${index}/event`]),
+    ...(reactions?.subscribes ?? []).map((subscription, index): Named => [`${urn}:subscription:${subscription.action}`, `/reactions/subscribes/${index}/action`]),
+  ];
+  const seen = new Set<string>();
+  return named.flatMap(([name, path]) => {
+    if (!seen.has(name)) {
+      seen.add(name);
+      return [];
+    }
+    return [finding(8, path, `${name} is the permanent name of more than one element`)];
+  });
+};
+
 export const checkReferences = (contract: Contract): ReferentialFinding[] => {
   const parts = contract as unknown as Parts;
   const fields = new Set(Object.keys(parts.shape ?? {}));
   const commands = new Set((parts.transitions ?? []).map((transition) => transition.command));
-  return [...derivationInputs(fields, parts.derivations ?? []), ...emittedEvents(parts.urn, fields, commands, parts.reactions?.emits ?? [])];
+  const { emits = [], subscribes = [] } = parts.reactions ?? {};
+  return [...derivationInputs(fields, parts.derivations ?? []), ...emittedEvents(parts.urn, fields, commands, emits), ...subscriptions(fields, commands, subscribes), ...permanentNames(parts)];
 };
