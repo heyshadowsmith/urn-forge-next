@@ -13,4 +13,5 @@ hero:
 
 These pages tell what the URN Forge product does for its users.
 
+- [What URN Forge is](what-urn-forge-is.md)
 - [Getting started](getting-started.md)
