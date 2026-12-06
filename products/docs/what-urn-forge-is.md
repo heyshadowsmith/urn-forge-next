@@ -1,23 +1,22 @@
 # What URN Forge is
 
-URN Forge lets a person govern a capability through a short contract instead of reviewing its code.
+URN Forge lets a person govern a capability through a contract instead of reviewing its code.
 
-## The rule
+## The source of truth
 
-Intent is the gold.
-The capability domain contract is how you structure it.
-All code is disposable.
+The contract of a capability is the source of truth.
+You can delete the code and generate it again from the contract.
 
 ## The problem
 
 When code is the source of truth, agents guess at intent and weaken tests to make builds pass.
 Documentation rots, and schemas drift from the code.
-Business rules trapped in one language make every move to a new platform a rewrite.
+Rules trapped in one language make every move to a new platform a rewrite.
 
 ## What you own
 
-You own and review short contracts of a capability.
-Each contract has a permanent name, a URN such as `urn:domain:billing:invoice`.
+You own and review contracts of a capability.
+Everything in a contract has a permanent name, a URN such as `urn:domain:billing:invoice`.
 Each part of a contract says what it means, so that agents know the intent behind it.
 
 ## What URN Forge makes
@@ -30,4 +29,3 @@ URN Forge compiles each contract into:
 
 The core stays pure, with no I/O, no database, no network and no clock.
 When a generated file is wrong, you fix the contract or the compiler, never the file.
-You can throw away any implementation and generate it again from its contract.

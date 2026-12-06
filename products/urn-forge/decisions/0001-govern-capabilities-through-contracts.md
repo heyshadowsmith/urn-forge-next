@@ -13,9 +13,9 @@ Code is still the source of truth, and these problems follow:
 
 - When code is the source of truth, agents guess at intent and weaken tests to make builds pass.
 - When code is the source of truth, documentation rots and schemas drift from the code.
-- Business rules trapped in one language make every move to a new platform a rewrite.
+- Rules trapped in one language make every move to a new platform a rewrite.
 
-URN Forge answers with one rule: intent is the gold, the capability domain contract is how you structure it, and all code is disposable.
+URN Forge makes the contract of a capability the source of truth, and generates the code that checks it.
 
 ## Options considered
 
@@ -25,12 +25,12 @@ URN Forge answers with one rule: intent is the gold, the capability domain contr
 
 ## Decision
 
-URN Forge lets a person govern a capability through a short contract instead of reviewing its code.
-A person owns and reviews short contracts of a capability.
-Each contract has a permanent name, a URN such as `urn:domain:billing:invoice`.
+URN Forge lets a person govern a capability through a contract instead of reviewing its code.
+A person owns and reviews contracts of a capability.
+Everything in a contract has a permanent name, a URN such as `urn:domain:billing:invoice`.
 URN Forge compiles the contract into the boundaries that check the data, empty functions for the core, and the tests that grade the core.
 Coding agents are the main user of URN Forge: they write the core until the tests pass.
-People govern short contracts instead of reviewing thousands of lines of glue code.
+People govern contracts instead of reviewing thousands of lines of glue code.
 
 ## Consequences
 
