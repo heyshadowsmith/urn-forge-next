@@ -4,12 +4,13 @@
 
 Each changed file gets a Severity, Occurrence and Detection score, and the pull request gets the highest product.
 [Decision 0011](decisions/0011-score-each-pull-request-by-its-risk.md) tells why the repository scores each pull request by its risk.
+[Decision 0022](decisions/0022-score-product-tests-in-the-risk-scan.md) tells why the coverage run includes the product tests.
 The [`prisk` README](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/prisk/README.md) lists the parts of the tool.
 
 ## Run it
 
 ```sh
-node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info 'tools/**/*.test.ts'
+node --test --experimental-test-coverage --test-coverage-exclude='**/node_modules/**' --test-reporter=lcov --test-reporter-destination=coverage/lcov.info 'tools/**/*.test.ts' 'products/urn-forge/**/*.test.ts'
 node tools/prisk/cli.ts scan --base origin/main --head HEAD --coverage coverage/lcov.info --suite passed
 ```
 
