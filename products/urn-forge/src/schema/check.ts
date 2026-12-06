@@ -9,7 +9,7 @@ export interface SchemaFinding {
   message: string;
 }
 
-const ajv = new Ajv2020({ allErrors: true });
+const ajv = new Ajv2020({ allErrors: true, strictTypes: false });
 addFormats(ajv);
 const validate = ajv.compile(schema);
 
