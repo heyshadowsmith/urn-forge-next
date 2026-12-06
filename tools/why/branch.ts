@@ -1,0 +1,37 @@
+import { execFileSync } from "node:child_process";
+import { addedLinesBySection, checkMessage, checkReasons, type Problem } from "./check.ts";
+import type { Answer } from "./ledger.ts";
+
+const RECORD = /^knowledge\/decisions\/\d{4}-[a-z0-9-]+\.md$/;
+
+export interface BranchProblem extends Problem {
+  commit: string;
+}
+
+export const checkBranch = (cwd: string, base: string, head: string, ledger: Answer[]): BranchProblem[] => {
+  const git = (...args: string[]): string => execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] });
+  const show = (ref: string, path: string): string | undefined => {
+    try {
+      return git("show", `${ref}:${path}`);
+    } catch {
+      return undefined;
+    }
+  };
+  const published = new Set(git("log", "--remotes", "--format=%B%x00").split("\0").map((message) => message.trim()).filter(Boolean));
+  const commits = git("rev-list", "--reverse", "--no-merges", `${base}..${head}`).split("\n").filter(Boolean);
+  const problems: BranchProblem[] = [];
+  for (const sha of commits) {
+    const message = git("log", "-1", "--format=%B", sha);
+    if (published.has(message.trim())) continue;
+    for (const problem of checkMessage(message, ledger)) problems.push({ ...problem, commit: sha });
+    const records = git("diff-tree", "--no-commit-id", "-r", "--name-only", "--diff-filter=AM", sha).split("\n").filter((path) => RECORD.test(path));
+    for (const path of records) {
+      const after = show(sha, path) ?? "";
+      for (const problem of checkReasons(path, addedLinesBySection(show(`${sha}^`, path), after), ledger)) problems.push({ ...problem, commit: sha });
+    }
+  }
+  return problems;
+};
+
+export const describe = (problems: BranchProblem[]): string =>
+  problems.map((problem) => `- ${problem.commit.slice(0, 7)} ${problem.rule}: ${problem.message}`).join("\n");

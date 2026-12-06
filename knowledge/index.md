@@ -20,4 +20,5 @@ These pages tell how humans and AI agents make URN Forge products.
 - [Risk scan](risk-scan.md)
 - [Deployment](deployment.md)
 - [ui-sdk](ui-sdk.md)
+- [Why ledger](why-ledger.md)
 - [Decisions](decisions/index.md)

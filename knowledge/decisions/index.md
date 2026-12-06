@@ -19,3 +19,5 @@ Each record tells why the repository works as it does.
 - [0015: Move a file in the same pull request as the files that name it](0015-move-files-with-their-references.md)
 - [0016: Review, approve and pin each skill copied from another project](0016-review-and-pin-copied-skills.md)
 - [0017: Block a merge when docs-check finds a gap](0017-block-a-merge-on-a-doc-gap.md)
+- [0018: Run deployment work as a skill, and redeploy after a yes](0018-run-deployment-work-as-a-skill.md)
+- [0019: Every why is an answer that the human picked](0019-every-why-is-an-answer-the-human-picked.md)

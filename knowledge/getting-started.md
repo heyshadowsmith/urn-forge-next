@@ -51,4 +51,4 @@ The [`doctor`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/
 - In the [`Commits` workflow](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/commits.yml) on each pull request.
 
 The check cannot see the Vercel connector.
-When the connector is not connected, the `deployment-manager` agent reports the problem and stops.
+When the connector is not connected, the `deployment-manager` skill reports the problem and stops.
