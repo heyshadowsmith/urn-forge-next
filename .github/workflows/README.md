@@ -4,6 +4,7 @@ This directory contains the GitHub Actions workflows that check each pull reques
 
 ## Contents
 
+- [`base.yml`](base.yml) fails each pull request whose base branch is not `main`.
 - [`commits.yml`](commits.yml) checks each commit of the pull request on its own.
 - [`docs.yml`](docs.yml) runs `docs-check` and reports the gaps on the pull request.
 - [`pr-summary.yml`](pr-summary.yml) writes the pull request description and labels from the commits, and checks the pull request title.

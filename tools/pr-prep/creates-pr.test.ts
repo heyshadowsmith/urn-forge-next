@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createsPr, headBranch } from "./creates-pr.ts";
+import { baseBranch, createsPr, headBranch, repoOf } from "./creates-pr.ts";
 
 test("pull request creation is caught", () => {
   assert.ok(createsPr("Bash", "gh pr create --fill"));
@@ -20,4 +20,12 @@ test("the head branch comes from the request", () => {
   assert.equal(headBranch("gh api repos/o/r/pulls -f title=x -f head=claude/a -f base=main"), "claude/a");
   assert.equal(headBranch("gh pr create --head claude/b --fill"), "claude/b");
   assert.equal(headBranch("gh pr create --fill"), undefined);
+});
+
+test("the base branch and the repository come from the request", () => {
+  assert.equal(baseBranch("gh api repos/o/r/pulls -f title=x -f head=claude/a -f base=claude/b"), "claude/b");
+  assert.equal(baseBranch("gh pr create --base main --fill"), "main");
+  assert.equal(baseBranch("gh pr create --fill"), undefined);
+  assert.equal(repoOf("gh api -X POST repos/o/r/pulls -f head=b"), "o/r");
+  assert.equal(repoOf("gh pr create --fill"), undefined);
 });
