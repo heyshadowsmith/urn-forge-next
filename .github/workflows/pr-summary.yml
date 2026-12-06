@@ -34,9 +34,10 @@ jobs:
         run: |
           mkdir -p coverage
           node --test --experimental-test-coverage \
+            --test-coverage-exclude='**/node_modules/**' \
             --test-reporter=dot --test-reporter-destination=stdout \
             --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \
-            'tools/**/*.test.ts'
+            'tools/**/*.test.ts' 'products/urn-forge/**/*.test.ts'
 
       - name: Score the risk
         continue-on-error: true
