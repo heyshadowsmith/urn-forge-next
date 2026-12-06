@@ -3,21 +3,21 @@ urn: urn:domain:demo:widget
 version: 1.0.0
 meta:
   summary: A widget.
-  domainIntent: Gives each failing fixture a valid base to change in one place.
+  domain-intent: Gives each failing fixture a valid base to change in one place.
 shape:
   status:
     type: string
     enum: [ACTIVE]
     meta:
       summary: The status of the widget.
-      domainIntent: Holds the lifecycle state.
+      domain-intent: Holds the lifecycle state.
 lifecycle:
-  stateField: status
+  state-field: status
   initial: ACTIVE
   terminal: []
   meta:
     summary: Widgets start active.
-    domainIntent: Uses a state spelled in capitals.
+    domain-intent: Uses a state spelled in capitals.
 invariants: []
 transitions: []
 derivations: []

@@ -22,13 +22,13 @@ interface Emit {
 interface Subscription {
   event: string;
   action: string;
-  correlateOn: { field: string };
+  "correlate-on": { field: string };
 }
 
 interface Parts {
   urn: string;
   shape?: Record<string, Field>;
-  lifecycle?: { stateField: string };
+  lifecycle?: { "state-field": string };
   invariants?: { id: string }[];
   preconditions?: { id: string }[];
   transitions?: { command: string }[];
@@ -65,7 +65,7 @@ const subscriptions = (fields: Set<string>, commands: Set<string>, subscribes: S
     const path = `/reactions/subscribes/${index}`;
     return [
       ...(commands.has(subscription.action) ? [] : [finding(7, `${path}/action`, `${subscription.event} action ${subscription.action} is not a command`)]),
-      ...(fields.has(subscription.correlateOn.field) ? [] : [finding(7, `${path}/correlateOn/field`, `${subscription.event} correlates on ${subscription.correlateOn.field}, which is not a shape field`)]),
+      ...(fields.has(subscription["correlate-on"].field) ? [] : [finding(7, `${path}/correlate-on/field`, `${subscription.event} correlates on ${subscription["correlate-on"].field}, which is not a shape field`)]),
     ];
   });
 
@@ -84,11 +84,11 @@ const fieldNames = (fields: Record<string, Field>, name: string, path: string): 
   });
 
 const permanentNames = ({ urn, shape = {}, lifecycle, invariants = [], preconditions = [], transitions = [], derivations = [], reactions }: Parts): ReferentialFinding[] => {
-  const states = lifecycle === undefined ? [] : (shape[lifecycle.stateField]?.enum ?? []);
+  const states = lifecycle === undefined ? [] : (shape[lifecycle["state-field"]]?.enum ?? []);
   const named: Named[] = [
     ...fieldNames(shape, `${urn}:shape`, "/shape"),
     ...(lifecycle === undefined ? [] : [[`${urn}:lifecycle`, "/lifecycle"] as Named]),
-    ...states.map((state, at): Named => [`${urn}:state:${String(state)}`, `/shape/${lifecycle?.stateField ?? ""}/enum/${at}`]),
+    ...states.map((state, at): Named => [`${urn}:state:${String(state)}`, `/shape/${lifecycle?.["state-field"] ?? ""}/enum/${at}`]),
     ...invariants.map((rule, index): Named => [`${urn}:invariant:${rule.id}`, `/invariants/${index}/id`]),
     ...preconditions.map((rule, index): Named => [`${urn}:precondition:${rule.id}`, `/preconditions/${index}/id`]),
     ...transitions.map((transition, index): Named => [`${urn}:transition:${transition.command}`, `/transitions/${index}/command`]),

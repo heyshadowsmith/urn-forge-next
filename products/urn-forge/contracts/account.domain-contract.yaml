@@ -3,8 +3,8 @@ urn: urn:domain:identity:account
 version: "1.2.0"
 meta:
   summary: Governs user profile lifecycle, credential security, and access boundaries.
-  domainIntent: Guarantees strict authentication guarantees and audit logging for enterprise tenant access.
-  agentDirectives:
+  domain-intent: Guarantees strict authentication guarantees and audit logging for enterprise tenant access.
+  agent-directives:
     - Never log raw passwords or MFA seed secrets.
     - When a failed login brings failed-login-attempts to 5 on an active account, run suspend-account in the same change, so the suspended event fires. Rule inv-id-01 rejects an active account with 5 or more failures.
 
@@ -14,43 +14,43 @@ shape:
     format: uuid
     meta:
       summary: Unique account identifier.
-      domainIntent: Serves as the immutable subject claim across all domain tokens and cross-URN references.
+      domain-intent: Serves as the immutable subject claim across all domain tokens and cross-URN references.
   email:
     type: string
     format: email
     meta:
       summary: Primary communication and login identifier.
-      domainIntent: Must be globally unique and normalized to lowercase.
+      domain-intent: Must be globally unique and normalized to lowercase.
   email-verified:
     type: boolean
     meta:
       summary: Whether the account holder has proved they own the email address.
-      domainIntent: Keeps unverified addresses from holding active sessions.
+      domain-intent: Keeps unverified addresses from holding active sessions.
   account-status:
     type: string
     enum: ["pending-verification", "active", "suspended", "deactivated"]
     meta:
       summary: Operational security status of the account.
-      domainIntent: Controls session issuance and capability authorization gates.
+      domain-intent: Controls session issuance and capability authorization gates.
   mfa-enabled:
     type: boolean
     meta:
       summary: Indicates whether multi-factor authentication is enforced.
-      domainIntent: Tracks elevated authentication assurance for privileged operations.
+      domain-intent: Tracks elevated authentication assurance for privileged operations.
   failed-login-attempts:
     type: integer
     minimum: 0
     meta:
       summary: Consecutive failed authentication counter.
-      domainIntent: Drives automatic account suspension for brute-force mitigation.
+      domain-intent: Drives automatic account suspension for brute-force mitigation.
 
 lifecycle:
-  stateField: account-status
+  state-field: account-status
   initial: pending-verification
   terminal: ["deactivated"]
   meta:
     summary: Accounts start pending verification and end only when deactivated.
-    domainIntent: Makes the identity state machine explicit so every emitter builds the same one.
+    domain-intent: Makes the identity state machine explicit so every emitter builds the same one.
 
 invariants:
   - id: inv-id-01
@@ -64,7 +64,7 @@ invariants:
         holds: true
     meta:
       summary: An active account has fewer than 5 failed login attempts.
-      domainIntent: Automatic defense-in-depth security circuit breaker.
+      domain-intent: Automatic defense-in-depth security circuit breaker.
   - id: inv-id-02
     expression: "account.accountStatus !== 'active' || account.emailVerified === true"
     cases:
@@ -74,7 +74,7 @@ invariants:
         holds: false
     meta:
       summary: An active account has a verified email address.
-      domainIntent: Prevents phantom accounts from holding active session privileges.
+      domain-intent: Prevents phantom accounts from holding active session privileges.
 
 preconditions:
   - id: pre-id-01
@@ -86,7 +86,7 @@ preconditions:
         holds: false
     meta:
       summary: An account needs an email address before it can be verified.
-      domainIntent: Ensures there is a contact address to verify before granting active access.
+      domain-intent: Ensures there is a contact address to verify before granting active access.
 
 transitions:
   - from: "pending-verification"
@@ -95,22 +95,22 @@ transitions:
     guards: ["pre-id-01"]
     meta:
       summary: Activates the account after successful email ownership verification, and sets email-verified to true.
-      domainIntent: Ensures verified contact reachability prior to granting active access.
+      domain-intent: Ensures verified contact reachability prior to granting active access.
   - from: "active"
     to: "suspended"
     command: "suspend-account"
     guards: []
     meta:
       summary: Locks account access at any failed-login count.
-      domainIntent: Revokes access on an administrative decision, an external security signal, or the fifth failed login. Every lockout goes through this command, so every lockout emits the suspended event.
+      domain-intent: Revokes access on an administrative decision, an external security signal, or the fifth failed login. Every lockout goes through this command, so every lockout emits the suspended event.
   - from: "suspended"
     to: "active"
     command: "restore-account"
     guards: []
     meta:
       summary: Re-enables account access after administrative review and resets failed-login-attempts to 0.
-      domainIntent: Provides controlled recovery path back to active standing.
-      agentDirectives:
+      domain-intent: Provides controlled recovery path back to active standing.
+      agent-directives:
         - Set failed-login-attempts to 0 in the post-state, so inv-id-01 holds after the restore.
   - from: ["pending-verification", "active", "suspended"]
     to: "deactivated"
@@ -118,7 +118,7 @@ transitions:
     guards: []
     meta:
       summary: Permanently closes the account.
-      domainIntent: Honors account closure and deletion requests; a deactivated account never returns.
+      domain-intent: Honors account closure and deletion requests; a deactivated account never returns.
 
 derivations:
   - name: "evaluate-password-strength"
@@ -140,8 +140,8 @@ derivations:
         output: 14
     meta:
       summary: Returns 4 points per Unicode code point plus 10 for each class present (lowercase a-z, uppercase A-Z, digit 0-9, other for every other code point), capped at 100.
-      domainIntent: Pure algorithmic validation of credential complexity.
-      agentDirectives:
+      domain-intent: Pure algorithmic validation of credential complexity.
+      agent-directives:
         - The password is a transient input. Never store or log it.
 
 reactions:
@@ -151,11 +151,11 @@ reactions:
       payload: ["id", "email", "failed-login-attempts"]
       meta:
         summary: Alerts security monitoring systems and invalidates active user sessions.
-        domainIntent: Propagates account lockouts immediately to perimeter gateways.
+        domain-intent: Propagates account lockouts immediately to perimeter gateways.
   subscribes:
     - event: urn:domain:security:brute-force:event:detected
       action: "suspend-account"
-      correlateOn: { payload: "account-id", field: "id" }
+      correlate-on: { payload: "account-id", field: "id" }
       meta:
         summary: Automatically locks accounts flagged by perimeter rate-limiters.
-        domainIntent: Connects edge anomaly detection directly to identity state enforcement.
+        domain-intent: Connects edge anomaly detection directly to identity state enforcement.

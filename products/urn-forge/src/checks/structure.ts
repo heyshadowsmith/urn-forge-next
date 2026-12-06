@@ -18,7 +18,7 @@ interface Transition {
 }
 
 interface Lifecycle {
-  stateField: string;
+  "state-field": string;
   initial: string;
   terminal: string[];
 }
@@ -82,16 +82,16 @@ const reachable = (initial: string, transitions: Transition[]): Set<string> => {
 
 const lifecycleRules = ({ shape = {}, lifecycle, transitions = [] }: Parts): ReferentialFinding[] => {
   if (lifecycle === undefined) return [];
-  const field = shape[lifecycle.stateField];
-  if (field?.type !== "string" || !Array.isArray(field.enum)) return [finding(4, "/lifecycle/stateField", `${lifecycle.stateField} is not a string shape field with an enum`)];
+  const field = shape[lifecycle["state-field"]];
+  if (field?.type !== "string" || !Array.isArray(field.enum)) return [finding(4, "/lifecycle/state-field", `${lifecycle["state-field"]} is not a string shape field with an enum`)];
   const states = field.enum;
-  const known = (state: string, path: string): ReferentialFinding[] => (states.includes(state) ? [] : [finding(4, path, `${state} is not a state of ${lifecycle.stateField}`)]);
+  const known = (state: string, path: string): ReferentialFinding[] => (states.includes(state) ? [] : [finding(4, path, `${state} is not a state of ${lifecycle["state-field"]}`)]);
   const reached = reachable(lifecycle.initial, transitions);
   return [
     ...known(lifecycle.initial, "/lifecycle/initial"),
     ...lifecycle.terminal.flatMap((state, at) => known(state, `/lifecycle/terminal/${at}`)),
     ...transitions.flatMap((transition, index) => [...sources(transition, index).flatMap(([state, path]) => known(state, path)), ...known(transition.to, `/transitions/${index}/to`)]),
-    ...states.flatMap((state, at) => (reached.has(String(state)) ? [] : [finding(4, `/shape/${lifecycle.stateField}/enum/${at}`, `${String(state)} cannot be reached from ${lifecycle.initial}`)])),
+    ...states.flatMap((state, at) => (reached.has(String(state)) ? [] : [finding(4, `/shape/${lifecycle["state-field"]}/enum/${at}`, `${String(state)} cannot be reached from ${lifecycle.initial}`)])),
     ...transitions.flatMap((transition, index) =>
       sources(transition, index).flatMap(([state, path]) => (lifecycle.terminal.includes(state) ? [finding(4, path, `${transition.command} leaves the terminal state ${state}`)] : [])),
     ),
