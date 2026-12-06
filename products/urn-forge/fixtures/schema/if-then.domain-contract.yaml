@@ -12,9 +12,9 @@ shape:
       domainIntent: Tells one widget from another.
 invariants: []
 transitions:
-  - from: NEW
-    to: DONE
-    command: Finish
+  - from: new
+    to: done
+    command: finish
     guards: []
     meta:
       summary: Finishes the widget.

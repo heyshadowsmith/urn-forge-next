@@ -7,39 +7,39 @@ meta:
 shape:
   status:
     type: string
-    enum: [NEW, DONE]
+    enum: [new, done]
     meta:
       summary: The state of the widget.
       domainIntent: Tells a finished widget from a new one.
 lifecycle:
   stateField: status
-  initial: NEW
-  terminal: [DONE]
+  initial: new
+  terminal: [done]
   meta:
     summary: A widget starts new and ends done.
     domainIntent: Stops a finished widget from changing again.
 invariants:
-  - id: INV-01
+  - id: inv-01
     expression: "widget.status !== null"
     meta:
       summary: A widget always has a state.
       domainIntent: Keeps every widget in a known state.
-  - id: INV-01
-    expression: "widget.status === 'NEW' || widget.status === 'DONE'"
+  - id: inv-01
+    expression: "widget.status === 'new' || widget.status === 'done'"
     meta:
       summary: A widget always has a state.
       domainIntent: Keeps every widget in a known state.
 preconditions:
-  - id: PRE-01
-    expression: "widget.status === 'NEW'"
+  - id: pre-01
+    expression: "widget.status === 'new'"
     meta:
       summary: Only a new widget can be finished.
       domainIntent: Stops a widget from being finished twice.
 transitions:
-  - from: NEW
-    to: DONE
-    command: Finish
-    guards: [PRE-01]
+  - from: new
+    to: done
+    command: finish
+    guards: [pre-01]
     meta:
       summary: Finishes the widget.
       domainIntent: Marks a widget as done.

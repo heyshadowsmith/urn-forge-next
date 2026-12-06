@@ -40,7 +40,7 @@
         "$ref": "#/$defs/ShapeProperty"
       },
       "propertyNames": {
-        "pattern": "^[a-z][A-Za-z0-9]*$"
+        "pattern": "^[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*$"
       }
     },
     "lifecycle": {
@@ -55,15 +55,18 @@
       "description": "Which shape field holds the lifecycle state, where records start, and which states are final.",
       "properties": {
         "stateField": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*$"
         },
         "initial": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
         },
         "terminal": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
           }
         },
         "meta": {
@@ -196,7 +199,7 @@
         "properties": {
           "type": "object",
           "propertyNames": {
-            "pattern": "^[a-z][A-Za-z0-9]*$"
+            "pattern": "^[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*$"
           },
           "additionalProperties": {
             "$ref": "#/$defs/ShapeProperty"
@@ -280,7 +283,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^INV-[A-Z0-9-]+$"
+          "pattern": "^inv(-[a-z0-9]+)+$"
         },
         "expression": {
           "type": "string",
@@ -324,7 +327,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^PRE-[A-Z0-9-]+$"
+          "pattern": "^pre(-[a-z0-9]+)+$"
         },
         "expression": {
           "type": "string",
@@ -371,27 +374,31 @@
         "from": {
           "oneOf": [
             {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
             },
             {
               "type": "array",
               "items": {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
               }
             }
           ]
         },
         "to": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
         },
         "command": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
         },
         "guards": {
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^PRE-[A-Z0-9-]+$"
+            "pattern": "^pre(-[a-z0-9]+)+$"
           },
           "description": "IDs of the preconditions checked on the pre-state. The command is rejected if any of them is false."
         },
@@ -413,7 +420,8 @@
       "additionalProperties": false,
       "properties": {
         "name": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
         },
         "inputs": {
           "type": "array",
@@ -421,7 +429,8 @@
             "oneOf": [
               {
                 "type": "string",
-                "description": "Name of a shape field."
+                "description": "Name of a shape field.",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*$"
               },
               {
                 "type": "object",
@@ -434,7 +443,7 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "pattern": "^[a-z][A-Za-z0-9]*$"
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*$"
                   },
                   "type": {
                     "enum": [
@@ -511,8 +520,8 @@
             "properties": {
               "event": {
                 "type": "string",
-                "pattern": "^urn:domain:[a-z0-9-]+:[a-z0-9-]+\\.[a-z0-9-]+$",
-                "description": "The emitting contract's own URN, a dot, and the event name."
+                "pattern": "^urn:domain:[a-z0-9-]+:[a-z0-9-]+:event:[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                "description": "The emitting contract's own URN, :event: and the event name."
               },
               "trigger": {
                 "type": "object",
@@ -522,7 +531,8 @@
                 "additionalProperties": false,
                 "properties": {
                   "command": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
                   }
                 },
                 "description": "The transition command whose success emits this event."
@@ -530,7 +540,8 @@
               "payload": {
                 "type": "array",
                 "items": {
-                  "type": "string"
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*$"
                 },
                 "description": "Shape fields sent with the event."
               },
@@ -554,10 +565,11 @@
             "properties": {
               "event": {
                 "type": "string",
-                "pattern": "^urn:domain:[a-z0-9-]+:[a-z0-9-]+\\.[a-z0-9-]+$"
+                "pattern": "^urn:domain:[a-z0-9-]+:[a-z0-9-]+:event:[a-z][a-z0-9]*(-[a-z0-9]+)*$"
               },
               "action": {
-                "type": "string"
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
               },
               "correlateOn": {
                 "type": "object",
@@ -569,10 +581,12 @@
                 "description": "How a received event finds its record: the payload field to read, and the shape field it must equal.",
                 "properties": {
                   "payload": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*$"
                   },
                   "field": {
-                    "type": "string"
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*$"
                   }
                 }
               },
