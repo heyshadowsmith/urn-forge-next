@@ -1,0 +1,21 @@
+name: Base
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+
+permissions: {}
+
+jobs:
+  main-only:
+    name: Merges into main only
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the base branch
+        env:
+          BASE: ${{ github.event.pull_request.base.ref }}
+        run: |
+          if [ "$BASE" != "main" ]; then
+            echo "::error::This pull request merges into $BASE, not main. Merge the pull request of $BASE first. GitHub then points this pull request at main, and this check passes."
+            exit 1
+          fi
