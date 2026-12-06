@@ -1,0 +1,200 @@
+$schema: "../capability-domain-contract.meta.v1.json"
+urn: urn:domain:urnforge:parser
+version: "0.1.0"
+meta:
+  summary: Loads a capability domain contract, checks it against the meta-schema, and runs referential checks 1 to 8.
+  domainIntent: Gives agents one trusted answer to whether a contract can be compiled.
+  agentDirectives:
+    - Keep this logic pure. Reading files, printing findings and setting the exit code belong to the shell.
+    - Run the referential checks only on a contract that matches the meta-schema.
+
+shape:
+  file-name:
+    type: string
+    meta:
+      summary: The name of the contract file, as the shell received it.
+      domainIntent: Tells the agent which file each finding belongs to.
+  format:
+    type: string
+    enum: ["yaml", "json"]
+    meta:
+      summary: The format of the contract file, read from the end of its name.
+      domainIntent: Picks the parser, so YAML and JSON copies of a contract load the same.
+  status:
+    type: string
+    enum: ["received", "loaded", "matched", "valid", "rejected"]
+    meta:
+      summary: How far the check of the contract has gone.
+      domainIntent: Makes sure the referential checks run only on a contract that matches the meta-schema.
+  finding-count:
+    type: integer
+    minimum: 0
+    meta:
+      summary: The number of findings so far.
+      domainIntent: Decides whether the contract is valid without reading each finding.
+  findings:
+    type: array
+    items:
+      type: object
+      properties:
+        path:
+          type: string
+          meta:
+            summary: The JSON Pointer of the part of the contract the finding is about.
+            domainIntent: Points the agent at the exact place to fix.
+        rule:
+          type: string
+          meta:
+            summary: The rule that failed, such as load, a meta-schema keyword, or a check number.
+            domainIntent: Tells the agent which rule to read.
+        message:
+          type: string
+          meta:
+            summary: What is wrong, in one sentence.
+            domainIntent: Lets the agent fix the contract without reading the checker.
+      meta:
+        summary: One finding about the contract.
+        domainIntent: Holds one problem that stops the contract from compiling.
+    meta:
+      summary: Every finding about the contract, in the order the checks found them.
+      domainIntent: Gives the shell everything it prints.
+
+lifecycle:
+  stateField: status
+  initial: received
+  terminal: ["valid", "rejected"]
+  meta:
+    summary: A check starts when the shell receives a file, and ends when the contract is valid or rejected.
+    domainIntent: Keeps the order load, meta-schema, referential checks in every implementation.
+
+invariants:
+  - id: inv-parser-01
+    expression: "parser.findingCount === parser.findings.length"
+    cases:
+      - record: { finding-count: 0, findings: [] }
+        holds: true
+      - record: { finding-count: 1, findings: [{ path: "/version", rule: "pattern", message: "must match pattern" }] }
+        holds: true
+      - record: { finding-count: 2, findings: [] }
+        holds: false
+    meta:
+      summary: The finding count equals the number of findings.
+      domainIntent: Keeps the count and the list from telling different stories.
+  - id: inv-parser-02
+    expression: "parser.status !== 'valid' || parser.findingCount === 0"
+    cases:
+      - record: { status: "valid", finding-count: 0 }
+        holds: true
+      - record: { status: "valid", finding-count: 1 }
+        holds: false
+      - record: { status: "rejected", finding-count: 3 }
+        holds: true
+    meta:
+      summary: A valid contract has no findings.
+      domainIntent: Stops a contract with a known problem from reaching the compiler.
+  - id: inv-parser-03
+    expression: "parser.status !== 'rejected' || parser.findingCount > 0"
+    cases:
+      - record: { status: "rejected", finding-count: 1 }
+        holds: true
+      - record: { status: "rejected", finding-count: 0 }
+        holds: false
+      - record: { status: "loaded", finding-count: 0 }
+        holds: true
+    meta:
+      summary: A rejected contract has at least one finding.
+      domainIntent: Makes sure every rejection tells the agent why.
+
+preconditions:
+  - id: pre-parser-01
+    expression: "parser.format !== null"
+    cases:
+      - record: { format: "yaml" }
+        holds: true
+      - record: {}
+        holds: false
+    meta:
+      summary: The file name ends in .domain-contract.yaml or .domain-contract.json.
+      domainIntent: Refuses to guess the format of a file that is not a contract.
+  - id: pre-parser-02
+    expression: "parser.findingCount === 0"
+    cases:
+      - record: { finding-count: 0 }
+        holds: true
+      - record: { finding-count: 1 }
+        holds: false
+    meta:
+      summary: No check so far has found a problem.
+      domainIntent: Moves a contract forward only while it is still clean.
+  - id: pre-parser-03
+    expression: "parser.findingCount > 0"
+    cases:
+      - record: { finding-count: 2 }
+        holds: true
+      - record: { finding-count: 0 }
+        holds: false
+    meta:
+      summary: Some check has found a problem.
+      domainIntent: Rejects a contract only with a reason.
+
+transitions:
+  - from: "received"
+    to: "loaded"
+    command: "load"
+    guards: ["pre-parser-01"]
+    meta:
+      summary: Parses the text of the file as YAML or JSON, reading each integer exactly, and requires a mapping.
+      domainIntent: Turns the text of a file into a contract that the checks can read.
+  - from: "loaded"
+    to: "matched"
+    command: "check-schema"
+    guards: ["pre-parser-02"]
+    meta:
+      summary: Checks the contract against the meta-schema and finds nothing wrong.
+      domainIntent: Gives the referential checks a contract whose shape they can trust.
+  - from: "matched"
+    to: "valid"
+    command: "run-referential-checks"
+    guards: ["pre-parser-02"]
+    meta:
+      summary: Runs referential checks 1 to 8 and finds nothing wrong.
+      domainIntent: Confirms that every part of the contract refers to a part that exists.
+  - from: ["received", "loaded", "matched"]
+    to: "rejected"
+    command: "reject"
+    guards: ["pre-parser-03"]
+    meta:
+      summary: Stops the check after the step that found a problem.
+      domainIntent: Reports the first layer of problems, so later checks never run on a broken contract.
+
+derivations:
+  - name: "detect-format"
+    inputs: ["file-name"]
+    output: "string"
+    pure: true
+    cases:
+      - inputs: { file-name: "invoice.domain-contract.yaml" }
+        output: "yaml"
+      - inputs: { file-name: "invoice.domain-contract.json" }
+        output: "json"
+      - inputs: { file-name: "invoice.yaml" }
+        output: ""
+    meta:
+      summary: Returns yaml when the file name ends in .domain-contract.yaml, json when it ends in .domain-contract.json, and the empty string otherwise.
+      domainIntent: Chooses the parser from the file name alone, never from the content.
+
+reactions:
+  emits:
+    - event: urn:domain:urnforge:parser:event:validated
+      trigger: { command: "run-referential-checks" }
+      payload: ["file-name"]
+      meta:
+        summary: Tells listeners that a contract is valid.
+        domainIntent: Lets a build go on to compile the contract.
+    - event: urn:domain:urnforge:parser:event:rejected
+      trigger: { command: "reject" }
+      payload: ["file-name", "finding-count", "findings"]
+      meta:
+        summary: Tells listeners that a contract was rejected, and why.
+        domainIntent: Lets a build stop and show the findings.
+  subscribes: []

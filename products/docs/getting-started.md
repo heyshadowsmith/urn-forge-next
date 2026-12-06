@@ -16,7 +16,8 @@ It exits with 0 when it finds nothing, 1 when it finds a problem, and 2 when it 
 
 The product ships [the meta-schema of a capability domain contract](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/contracts/capability-domain-contract.meta.v1.json).
 It also ships three example contracts, for an account, an invoice and a shipment.
-The [contracts folder](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-forge/contracts) holds all four files.
+It also ships the contract of its own parser, `urn:domain:urnforge:parser`, which `validate` checks in CI with the three examples.
+The [contracts folder](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-forge/contracts) holds all five files.
 
 ## Names in a contract
 
