@@ -9,3 +9,5 @@ This directory contains one failing contract for each referential check, and the
 - [`guards-name-preconditions.domain-contract.yaml`](guards-name-preconditions.domain-contract.yaml) has a guard that names no precondition, for check 2.
 - [`unique-commands.domain-contract.yaml`](unique-commands.domain-contract.yaml) gives two transitions the same command, for check 3.
 - [`lifecycle.domain-contract.yaml`](lifecycle.domain-contract.yaml) has a state that no transition reaches, for check 4.
+- [`derivation-inputs.domain-contract.yaml`](derivation-inputs.domain-contract.yaml) gives a derivation an input that is not a shape field, for check 5.
+- [`emitted-events.domain-contract.yaml`](emitted-events.domain-contract.yaml) emits an event under the URN of another contract, for check 6.
