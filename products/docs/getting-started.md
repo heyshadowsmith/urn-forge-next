@@ -3,7 +3,7 @@
 Welcome.
 
 At this time, URN Forge does not validate or compile a contract.
-It can read a contract file in YAML or JSON, but it has no command that reads one.
+It can read a contract file in YAML or JSON and check it against the meta-schema, but it has no command for these steps.
 
 The product ships [the meta-schema of a capability domain contract](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/contracts/capability-domain-contract.meta.v1.json).
 It also ships three example contracts, for an account, an invoice and a shipment.
