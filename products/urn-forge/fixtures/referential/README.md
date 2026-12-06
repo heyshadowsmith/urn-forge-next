@@ -1,0 +1,11 @@
+# Referential Fixtures
+
+This directory contains one failing contract for each referential check, and the valid contract they change.
+
+## Contents
+
+- [`valid.domain-contract.yaml`](valid.domain-contract.yaml) passes every check, and each other fixture changes it in one place.
+- [`unique-rule-ids.domain-contract.yaml`](unique-rule-ids.domain-contract.yaml) gives two invariants the same ID, for check 1.
+- [`guards-name-preconditions.domain-contract.yaml`](guards-name-preconditions.domain-contract.yaml) has a guard that names no precondition, for check 2.
+- [`unique-commands.domain-contract.yaml`](unique-commands.domain-contract.yaml) gives two transitions the same command, for check 3.
+- [`lifecycle.domain-contract.yaml`](lifecycle.domain-contract.yaml) has a state that no transition reaches, for check 4.
