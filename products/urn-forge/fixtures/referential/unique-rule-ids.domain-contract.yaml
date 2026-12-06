@@ -1,0 +1,49 @@
+$schema: https://urn-forge.vercel.app/schemas/capability-domain-contract.meta.v1.json
+urn: urn:domain:demo:widget
+version: 1.0.0
+meta:
+  summary: A widget.
+  domainIntent: Gives each failing fixture a valid base to change in one place.
+shape:
+  status:
+    type: string
+    enum: [NEW, DONE]
+    meta:
+      summary: The state of the widget.
+      domainIntent: Tells a finished widget from a new one.
+lifecycle:
+  stateField: status
+  initial: NEW
+  terminal: [DONE]
+  meta:
+    summary: A widget starts new and ends done.
+    domainIntent: Stops a finished widget from changing again.
+invariants:
+  - id: INV-01
+    expression: "widget.status !== null"
+    meta:
+      summary: A widget always has a state.
+      domainIntent: Keeps every widget in a known state.
+  - id: INV-01
+    expression: "widget.status === 'NEW' || widget.status === 'DONE'"
+    meta:
+      summary: A widget always has a state.
+      domainIntent: Keeps every widget in a known state.
+preconditions:
+  - id: PRE-01
+    expression: "widget.status === 'NEW'"
+    meta:
+      summary: Only a new widget can be finished.
+      domainIntent: Stops a widget from being finished twice.
+transitions:
+  - from: NEW
+    to: DONE
+    command: Finish
+    guards: [PRE-01]
+    meta:
+      summary: Finishes the widget.
+      domainIntent: Marks a widget as done.
+derivations: []
+reactions:
+  emits: []
+  subscribes: []
