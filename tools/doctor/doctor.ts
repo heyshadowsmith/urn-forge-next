@@ -69,7 +69,7 @@ export const checkGh = (probe: Probe): Result => {
   };
 };
 
-export const VERCEL_KEYS = ["framework", "installCommand", "outputDirectory"] as const;
+export const VERCEL_KEYS = ["framework", "installCommand", "outputDirectory", "ignoreCommand"] as const;
 
 export const checkVercel = (site: string, probe: Probe): Result => {
   const name = `${site}/vercel.json`;
@@ -87,7 +87,7 @@ export const checkVercel = (site: string, probe: Probe): Result => {
     name,
     ok,
     required: true,
-    detail: ok ? "sets framework, installCommand and outputDirectory" : `does not set ${missing.join(", ")}`,
+    detail: ok ? `sets ${VERCEL_KEYS.join(", ")}` : `does not set ${missing.join(", ")}`,
     fix: ok ? undefined : `Set ${missing.join(", ")} in ${name}. See knowledge/deployment.md.`,
   };
 };
