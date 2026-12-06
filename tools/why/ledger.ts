@@ -21,7 +21,7 @@ export interface HookInput {
   tool_name?: string;
   agent_id?: string;
   tool_input?: { questions?: Question[] };
-  tool_response?: { questions?: Question[]; answers?: Record<string, string> };
+  tool_response?: { questions?: Question[]; answers?: Record<string, string | string[]> };
 }
 
 export interface Answer {
@@ -42,7 +42,12 @@ export const normalize = (text: string): string => text.replace(/\s+/g, " ").tri
 
 const idOf = (parts: string[]): string => createHash("sha256").update(parts.join("\u0000")).digest("hex").slice(0, 12);
 
-const picks = (question: Question, raw: string): { options: Option[]; typed?: string } => {
+const picks = (question: Question, raw: string | string[]): { options: Option[]; typed?: string } => {
+  if (Array.isArray(raw)) {
+    const found = raw.flatMap((item) => question.options.filter((option) => option.label === item));
+    const typed = raw.filter((item) => !question.options.some((option) => option.label === item));
+    return typed.length > 0 ? { options: found, typed: typed.join(", ") } : { options: found };
+  }
   const exact = question.options.find((option) => option.label === raw);
   if (exact !== undefined) return { options: [exact] };
   if (!question.multiSelect) return { options: [], typed: raw };

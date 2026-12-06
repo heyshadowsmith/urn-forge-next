@@ -18,7 +18,7 @@ const QUESTIONS = [
   { question: "Title?", options: [{ label: "Glitches", description: "fix: keep a brief glitch from turning a check red" }] },
 ];
 
-const hook = (answers: Record<string, string>, extra: Partial<HookInput> = {}): HookInput => ({
+const hook = (answers: Record<string, string | string[]>, extra: Partial<HookInput> = {}): HookInput => ({
   session_id: "s1",
   tool_use_id: "t1",
   tool_name: "AskUserQuestion",
@@ -42,6 +42,13 @@ test("typed text is recorded as typed, and a subagent records nothing", () => {
   assert.deepEqual(typed.map((answer) => [answer.kind, answer.text]), [["typed", "fix: my own words"]]);
   assert.deepEqual(answersFrom(hook({ "Title?": "Glitches" }, { agent_id: "a1" }), "t"), []);
   assert.deepEqual(answersFrom(hook({ "Title?": "Glitches" }, { tool_name: "Bash" }), "t"), []);
+});
+
+test("answers given as lists of labels are recorded like answers given as text", () => {
+  const listed = answersFrom(hook({ "Why does the fix matter?": ["Green checks", "No duplicates (Recommended)"], "Title?": ["Glitches"] }), "2026-12-05T00:00:00Z");
+  assert.deepEqual(listed, LEDGER);
+  const typed = answersFrom(hook({ "Title?": ["fix: my own words"] }), "t");
+  assert.deepEqual(typed.map((answer) => [answer.kind, answer.text]), [["typed", "fix: my own words"]]);
 });
 
 const commit = (body: string, trailers: string[] = []): string => `fix: retry calls\n\n${body}\n\nEffect: modify${trailers.map((t) => `\n${t}`).join("")}`;
