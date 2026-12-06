@@ -40,7 +40,9 @@ So each site skips a build when its files did not change.
 
 The `ignoreCommand` in `vercel.json` compares the commit with the last deployment of the branch, in `VERCEL_GIT_PREVIOUS_SHA`.
 It skips the build when nothing changed in the site folder, the root `package.json` or the root `package-lock.json`.
-When there is no last deployment, or the clone does not have its commit, the command fails, and Vercel builds the site.
+When there is no last deployment, or the clone does not have its commit, the command exits with 1, and Vercel builds the site.
+A force-push removes the commit of the last deployment, so this case happens after each force-push.
+Vercel fails a deployment when the command exits with any code other than 0 or 1.
 The [`doctor`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/doctor) check fails when a site does not set `ignoreCommand`.
 
 ## Status
