@@ -1,8 +1,16 @@
 import { execFileSync } from "node:child_process";
+import { posix } from "node:path";
+import { parseDocsMap } from "../docs-check/config.ts";
 import { addedLinesBySection, checkMessage, checkReasons, type Problem } from "./check.ts";
 import type { Answer } from "./ledger.ts";
 
-const RECORD = /^knowledge\/decisions\/\d{4}-[a-z0-9-]+\.md$/;
+const RECORD = /^\d{4}-[a-z0-9-]+\.md$/;
+
+export const recordDirs = (docsMap: string | undefined): string[] => {
+  if (docsMap === undefined) return ["knowledge/decisions"];
+  const map = parseDocsMap(docsMap);
+  return [map.decisions.dir, ...(map.decisions.dirs ?? [])];
+};
 
 export interface BranchProblem extends Problem {
   commit: string;
@@ -24,7 +32,8 @@ export const checkBranch = (cwd: string, base: string, head: string, ledger: Ans
     const message = git("log", "-1", "--format=%B", sha);
     if (published.has(message.trim())) continue;
     for (const problem of checkMessage(message, ledger)) problems.push({ ...problem, commit: sha });
-    const records = git("diff-tree", "--no-commit-id", "-r", "--name-only", "--diff-filter=AM", sha).split("\n").filter((path) => RECORD.test(path));
+    const dirs = recordDirs(show(sha, "docs-map.yml"));
+    const records = git("diff-tree", "--no-commit-id", "-r", "--name-only", "--diff-filter=AM", sha).split("\n").filter((path) => dirs.includes(posix.dirname(path)) && RECORD.test(posix.basename(path)));
     for (const path of records) {
       const after = show(sha, path) ?? "";
       for (const problem of checkReasons(path, addedLinesBySection(show(`${sha}^`, path), after), ledger)) problems.push({ ...problem, commit: sha });

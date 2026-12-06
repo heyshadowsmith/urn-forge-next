@@ -7,7 +7,7 @@ export interface DocsMap {
   rollout: "shadow" | "enforce";
   repo_url?: string;
   sites: string[];
-  decisions: { dir: string; triggers: string[] };
+  decisions: { dir: string; dirs?: string[]; triggers: string[] };
   readme_optional: string[];
   unlisted: string[];
   vendored?: string[];
