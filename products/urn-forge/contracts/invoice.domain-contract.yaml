@@ -3,9 +3,9 @@ urn: urn:domain:billing:invoice
 version: "1.0.0"
 meta:
   summary: Governs customer invoice creation, tax calculation, and payment settlement.
-  domainIntent: Ensures immutable financial auditability once an invoice leaves DRAFT status and prevents ledger discrepancies.
+  domainIntent: Ensures immutable financial auditability once an invoice leaves draft status and prevents ledger discrepancies.
   agentDirectives:
-    - Never mutate lineItems after the invoice leaves DRAFT.
+    - Never mutate line-items after the invoice leaves draft.
     - Always calculate monetary values in integer minor currency units (cents) to prevent floating-point drift.
 
 shape:
@@ -15,13 +15,13 @@ shape:
     meta:
       summary: Unique immutable identifier for the invoice.
       domainIntent: Acts as the primary partition key across accounting databases.
-  orderId:
+  order-id:
     type: string
     format: uuid
     meta:
       summary: The commercial order this invoice bills.
       domainIntent: Lets fulfillment find the shipment for an issued invoice.
-  customerId:
+  customer-id:
     type: string
     format: uuid
     ref: urn:domain:identity:account
@@ -30,7 +30,7 @@ shape:
       domainIntent: Ties every receivable to an identity in urn:domain:identity:account.
   status:
     type: string
-    enum: ["DRAFT", "ISSUED", "PAID", "VOIDED"]
+    enum: ["draft", "issued", "paid", "voided"]
     meta:
       summary: Lifecycle state of the billing record.
       domainIntent: Determines whether modifications are permissible or locked.
@@ -40,18 +40,18 @@ shape:
     meta:
       summary: ISO 4217 currency code for all financial figures.
       domainIntent: Prevents multi-currency calculation corruption.
-  subtotalCents:
+  subtotal-cents:
     type: integer
     minimum: 0
     meta:
       summary: Pre-tax sum of all invoice line items in integer cents.
       domainIntent: Anchors tax and total calculations to a verified ledger subtotal.
-  lineItems:
+  line-items:
     type: array
     items:
       type: object
       properties:
-        itemId:
+        item-id:
           type: string
           format: uuid
           meta:
@@ -68,7 +68,7 @@ shape:
           meta:
             summary: Number of units billed.
             domainIntent: Prevents zero or negative quantities from distorting the subtotal.
-        unitPriceCents:
+        unit-price-cents:
           type: integer
           minimum: 0
           meta:
@@ -80,7 +80,7 @@ shape:
     meta:
       summary: Itemized goods or services attached to the invoice.
       domainIntent: Provides line-item transparency required for tax compliance and auditing.
-  taxRatePercent:
+  tax-rate-percent:
     type: number
     minimum: 0
     maximum: 100
@@ -91,59 +91,59 @@ shape:
 
 lifecycle:
   stateField: status
-  initial: DRAFT
-  terminal: ["PAID", "VOIDED"]
+  initial: draft
+  terminal: ["paid", "voided"]
   meta:
     summary: Invoices start as editable drafts and end paid or voided.
     domainIntent: Makes the billing state machine explicit so every emitter builds the same one.
 
 invariants:
-  - id: INV-01
-    expression: "invoice.status === 'DRAFT' || invoice.status === 'VOIDED' || invoice.lineItems.length > 0"
+  - id: inv-01
+    expression: "invoice.status === 'draft' || invoice.status === 'voided' || invoice.lineItems.length > 0"
     cases:
-      - record: { status: "DRAFT", lineItems: [] }
+      - record: { status: "draft", line-items: [] }
         holds: true
-      - record: { status: "ISSUED", lineItems: [] }
+      - record: { status: "issued", line-items: [] }
         holds: false
     meta:
-      summary: Every invoice past DRAFT, other than a voided one, has at least one line item.
+      summary: Every invoice past draft, other than a voided one, has at least one line item.
       domainIntent: Prevents empty financial documents, while drafts may start empty.
-  - id: INV-02
+  - id: inv-02
     expression: "invoice.subtotalCents === sum(invoice.lineItems, i => i.quantity * i.unitPriceCents)"
     cases:
-      - record: { subtotalCents: 700, lineItems: [{ quantity: 2, unitPriceCents: 100 }, { quantity: 1, unitPriceCents: 500 }] }
+      - record: { subtotal-cents: 700, line-items: [{ quantity: 2, unit-price-cents: 100 }, { quantity: 1, unit-price-cents: 500 }] }
         holds: true
-      - record: { subtotalCents: 699, lineItems: [{ quantity: 2, unitPriceCents: 100 }, { quantity: 1, unitPriceCents: 500 }] }
+      - record: { subtotal-cents: 699, line-items: [{ quantity: 2, unit-price-cents: 100 }, { quantity: 1, unit-price-cents: 500 }] }
         holds: false
     meta:
       summary: Subtotal must equal the exact sum of line item quantities times unit prices.
       domainIntent: Eliminates rounding drift between itemized receipts and computed totals.
-  - id: INV-03
-    expression: "invoice.status === 'DRAFT' || invoice.status === 'VOIDED' || invoice.taxRatePercent !== null"
+  - id: inv-03
+    expression: "invoice.status === 'draft' || invoice.status === 'voided' || invoice.taxRatePercent !== null"
     cases:
-      - record: { status: "ISSUED", taxRatePercent: 8.25 }
+      - record: { status: "issued", tax-rate-percent: 8.25 }
         holds: true
-      - record: { status: "ISSUED" }
+      - record: { status: "issued" }
         holds: false
     meta:
-      summary: Every invoice past DRAFT, other than a voided one, has a tax rate.
+      summary: Every invoice past draft, other than a voided one, has a tax rate.
       domainIntent: Ensures statutory tax collection compliance before distribution.
 
 preconditions:
-  - id: PRE-BILL-01
+  - id: pre-bill-01
     expression: "invoice.lineItems.length > 0"
     cases:
-      - record: { lineItems: [{ quantity: 1, unitPriceCents: 100 }] }
+      - record: { line-items: [{ quantity: 1, unit-price-cents: 100 }] }
         holds: true
-      - record: { lineItems: [] }
+      - record: { line-items: [] }
         holds: false
     meta:
       summary: An invoice needs at least one billable line item before it is issued.
       domainIntent: Prevents empty financial documents from becoming receivables.
-  - id: PRE-BILL-02
+  - id: pre-bill-02
     expression: "invoice.taxRatePercent !== null"
     cases:
-      - record: { taxRatePercent: 0 }
+      - record: { tax-rate-percent: 0 }
         holds: true
       - record: {}
         holds: false
@@ -152,70 +152,70 @@ preconditions:
       domainIntent: Ensures statutory tax collection compliance before distribution.
 
 transitions:
-  - from: "DRAFT"
-    to: "ISSUED"
-    command: "IssueInvoice"
-    guards: ["PRE-BILL-01", "PRE-BILL-02"]
+  - from: "draft"
+    to: "issued"
+    command: "issue-invoice"
+    guards: ["pre-bill-01", "pre-bill-02"]
     meta:
       summary: Finalizes the draft into an official, immutable accounts receivable record.
       domainIntent: Transitions an editable quote into a legally binding receivable.
-  - from: "ISSUED"
-    to: "PAID"
-    command: "SettleInvoice"
+  - from: "issued"
+    to: "paid"
+    command: "settle-invoice"
     guards: []
     meta:
       summary: Marks the invoice as fully settled upon receipt of payment clearing.
       domainIntent: Closes the receivable lifecycle once funds settle.
-  - from: ["DRAFT", "ISSUED"]
-    to: "VOIDED"
-    command: "VoidInvoice"
+  - from: ["draft", "issued"]
+    to: "voided"
+    command: "void-invoice"
     guards: []
     meta:
       summary: Cancels the billing record due to administrative error or cancellation.
       domainIntent: Preserves audit trail without deleting historical financial records.
 
 derivations:
-  - name: "calculateSubtotal"
-    inputs: ["lineItems"]
+  - name: "calculate-subtotal"
+    inputs: ["line-items"]
     output: "integer"
     pure: true
     cases:
-      - inputs: { lineItems: [{ quantity: 2, unitPriceCents: 100 }, { quantity: 1, unitPriceCents: 500 }] }
+      - inputs: { line-items: [{ quantity: 2, unit-price-cents: 100 }, { quantity: 1, unit-price-cents: 500 }] }
         output: 700
-      - inputs: { lineItems: [] }
+      - inputs: { line-items: [] }
         output: 0
     meta:
-      summary: Returns the sum of quantity times unitPriceCents over all line items.
+      summary: Returns the sum of quantity times unit-price-cents over all line items.
       domainIntent: Isolated pure calculation for functional core execution.
-  - name: "calculateTotal"
-    inputs: ["subtotalCents", "taxRatePercent"]
+  - name: "calculate-total"
+    inputs: ["subtotal-cents", "tax-rate-percent"]
     output: "integer"
     pure: true
     cases:
-      - inputs: { subtotalCents: 1000, taxRatePercent: 8.25 }
+      - inputs: { subtotal-cents: 1000, tax-rate-percent: 8.25 }
         output: 1083
-      - inputs: { subtotalCents: 1900, taxRatePercent: 5.5 }
+      - inputs: { subtotal-cents: 1900, tax-rate-percent: 5.5 }
         output: 2005
-      - inputs: { subtotalCents: 200, taxRatePercent: 8.25 }
+      - inputs: { subtotal-cents: 200, tax-rate-percent: 8.25 }
         output: 217
-      - inputs: { subtotalCents: 0, taxRatePercent: 20 }
+      - inputs: { subtotal-cents: 0, tax-rate-percent: 20 }
         output: 0
     meta:
-      summary: Returns subtotalCents plus the tax, where the tax is subtotalCents times taxRatePercent divided by 100, computed exactly and rounded half away from zero to a whole cent.
+      summary: Returns subtotal-cents plus the tax, where the tax is subtotal-cents times tax-rate-percent divided by 100, computed exactly and rounded half away from zero to a whole cent.
       domainIntent: Gives every target language the same total, to the cent.
 
 reactions:
   emits:
-    - event: urn:domain:billing:invoice.issued
-      trigger: { command: "IssueInvoice" }
-      payload: ["id", "orderId", "customerId", "subtotalCents"]
+    - event: urn:domain:billing:invoice:event:issued
+      trigger: { command: "issue-invoice" }
+      payload: ["id", "order-id", "customer-id", "subtotal-cents"]
       meta:
         summary: Tells downstream ledgers, notifications and fulfillment that an invoice is awaiting payment.
         domainIntent: Decouples billing issuance from downstream fulfillment and notification workflows.
   subscribes:
-    - event: urn:domain:payment:settlement.received
-      action: "SettleInvoice"
-      correlateOn: { payload: "invoiceId", field: "id" }
+    - event: urn:domain:payment:settlement:event:received
+      action: "settle-invoice"
+      correlateOn: { payload: "invoice-id", field: "id" }
       meta:
-        summary: Listens for incoming payment clearances to automatically transition invoice state to PAID.
+        summary: Listens for incoming payment clearances to automatically transition invoice state to paid.
         domainIntent: Automates accounts receivable reconciliation upon payment confirmation.

@@ -6,7 +6,7 @@ meta:
   domainIntent: Guarantees strict authentication guarantees and audit logging for enterprise tenant access.
   agentDirectives:
     - Never log raw passwords or MFA seed secrets.
-    - When a failed login brings failedLoginAttempts to 5 on an ACTIVE account, run SuspendAccount in the same change, so the account.suspended event fires. INV-ID-01 rejects an ACTIVE account with 5 or more failures.
+    - When a failed login brings failed-login-attempts to 5 on an active account, run suspend-account in the same change, so the suspended event fires. Rule inv-id-01 rejects an active account with 5 or more failures.
 
 shape:
   id:
@@ -21,23 +21,23 @@ shape:
     meta:
       summary: Primary communication and login identifier.
       domainIntent: Must be globally unique and normalized to lowercase.
-  emailVerified:
+  email-verified:
     type: boolean
     meta:
       summary: Whether the account holder has proved they own the email address.
       domainIntent: Keeps unverified addresses from holding active sessions.
-  accountStatus:
+  account-status:
     type: string
-    enum: ["PENDING_VERIFICATION", "ACTIVE", "SUSPENDED", "DEACTIVATED"]
+    enum: ["pending-verification", "active", "suspended", "deactivated"]
     meta:
       summary: Operational security status of the account.
       domainIntent: Controls session issuance and capability authorization gates.
-  mfaEnabled:
+  mfa-enabled:
     type: boolean
     meta:
       summary: Indicates whether multi-factor authentication is enforced.
       domainIntent: Tracks elevated authentication assurance for privileged operations.
-  failedLoginAttempts:
+  failed-login-attempts:
     type: integer
     minimum: 0
     meta:
@@ -45,39 +45,39 @@ shape:
       domainIntent: Drives automatic account suspension for brute-force mitigation.
 
 lifecycle:
-  stateField: accountStatus
-  initial: PENDING_VERIFICATION
-  terminal: ["DEACTIVATED"]
+  stateField: account-status
+  initial: pending-verification
+  terminal: ["deactivated"]
   meta:
     summary: Accounts start pending verification and end only when deactivated.
     domainIntent: Makes the identity state machine explicit so every emitter builds the same one.
 
 invariants:
-  - id: INV-ID-01
-    expression: "account.accountStatus !== 'ACTIVE' || account.failedLoginAttempts < 5"
+  - id: inv-id-01
+    expression: "account.accountStatus !== 'active' || account.failedLoginAttempts < 5"
     cases:
-      - record: { accountStatus: "ACTIVE", failedLoginAttempts: 4 }
+      - record: { account-status: "active", failed-login-attempts: 4 }
         holds: true
-      - record: { accountStatus: "ACTIVE", failedLoginAttempts: 5 }
+      - record: { account-status: "active", failed-login-attempts: 5 }
         holds: false
-      - record: { accountStatus: "SUSPENDED", failedLoginAttempts: 9 }
+      - record: { account-status: "suspended", failed-login-attempts: 9 }
         holds: true
     meta:
-      summary: An ACTIVE account has fewer than 5 failed login attempts.
+      summary: An active account has fewer than 5 failed login attempts.
       domainIntent: Automatic defense-in-depth security circuit breaker.
-  - id: INV-ID-02
-    expression: "account.accountStatus !== 'ACTIVE' || account.emailVerified === true"
+  - id: inv-id-02
+    expression: "account.accountStatus !== 'active' || account.emailVerified === true"
     cases:
-      - record: { accountStatus: "ACTIVE", emailVerified: true }
+      - record: { account-status: "active", email-verified: true }
         holds: true
-      - record: { accountStatus: "ACTIVE", emailVerified: false }
+      - record: { account-status: "active", email-verified: false }
         holds: false
     meta:
-      summary: An ACTIVE account has a verified email address.
+      summary: An active account has a verified email address.
       domainIntent: Prevents phantom accounts from holding active session privileges.
 
 preconditions:
-  - id: PRE-ID-01
+  - id: pre-id-01
     expression: "account.email !== null"
     cases:
       - record: { email: "ada@example.com" }
@@ -89,39 +89,39 @@ preconditions:
       domainIntent: Ensures there is a contact address to verify before granting active access.
 
 transitions:
-  - from: "PENDING_VERIFICATION"
-    to: "ACTIVE"
-    command: "VerifyEmail"
-    guards: ["PRE-ID-01"]
+  - from: "pending-verification"
+    to: "active"
+    command: "verify-email"
+    guards: ["pre-id-01"]
     meta:
-      summary: Activates the account after successful email ownership verification, and sets emailVerified to true.
+      summary: Activates the account after successful email ownership verification, and sets email-verified to true.
       domainIntent: Ensures verified contact reachability prior to granting active access.
-  - from: "ACTIVE"
-    to: "SUSPENDED"
-    command: "SuspendAccount"
+  - from: "active"
+    to: "suspended"
+    command: "suspend-account"
     guards: []
     meta:
       summary: Locks account access at any failed-login count.
-      domainIntent: Revokes access on an administrative decision, an external security signal, or the fifth failed login. Every lockout goes through this command, so every lockout emits account.suspended.
-  - from: "SUSPENDED"
-    to: "ACTIVE"
-    command: "RestoreAccount"
+      domainIntent: Revokes access on an administrative decision, an external security signal, or the fifth failed login. Every lockout goes through this command, so every lockout emits the suspended event.
+  - from: "suspended"
+    to: "active"
+    command: "restore-account"
     guards: []
     meta:
-      summary: Re-enables account access after administrative review and resets failedLoginAttempts to 0.
+      summary: Re-enables account access after administrative review and resets failed-login-attempts to 0.
       domainIntent: Provides controlled recovery path back to active standing.
       agentDirectives:
-        - Set failedLoginAttempts to 0 in the post-state, so INV-ID-01 holds after the restore.
-  - from: ["PENDING_VERIFICATION", "ACTIVE", "SUSPENDED"]
-    to: "DEACTIVATED"
-    command: "DeactivateAccount"
+        - Set failed-login-attempts to 0 in the post-state, so inv-id-01 holds after the restore.
+  - from: ["pending-verification", "active", "suspended"]
+    to: "deactivated"
+    command: "deactivate-account"
     guards: []
     meta:
       summary: Permanently closes the account.
       domainIntent: Honors account closure and deletion requests; a deactivated account never returns.
 
 derivations:
-  - name: "evaluatePasswordStrength"
+  - name: "evaluate-password-strength"
     inputs: [{ name: "password", type: "string" }]
     output: "integer"
     pure: true
@@ -146,16 +146,16 @@ derivations:
 
 reactions:
   emits:
-    - event: urn:domain:identity:account.suspended
-      trigger: { command: "SuspendAccount" }
-      payload: ["id", "email", "failedLoginAttempts"]
+    - event: urn:domain:identity:account:event:suspended
+      trigger: { command: "suspend-account" }
+      payload: ["id", "email", "failed-login-attempts"]
       meta:
         summary: Alerts security monitoring systems and invalidates active user sessions.
         domainIntent: Propagates account lockouts immediately to perimeter gateways.
   subscribes:
-    - event: urn:domain:security:brute-force.detected
-      action: "SuspendAccount"
-      correlateOn: { payload: "accountId", field: "id" }
+    - event: urn:domain:security:brute-force:event:detected
+      action: "suspend-account"
+      correlateOn: { payload: "account-id", field: "id" }
       meta:
         summary: Automatically locks accounts flagged by perimeter rate-limiters.
         domainIntent: Connects edge anomaly detection directly to identity state enforcement.
