@@ -1,0 +1,24 @@
+$schema: https://urn-forge.vercel.app/schemas/capability-domain-contract.meta.v1.json
+urn: urn:domain:demo:widget
+version: 1.0.0
+meta:
+  summary: A widget.
+  domainIntent: Gives each failing fixture a valid base to change in one place.
+shape:
+  name:
+    type: string
+    meta:
+      summary: The name of the widget.
+      domainIntent: Tells one widget from another.
+  count:
+    type: integer
+    format: uuid
+    meta:
+      summary: The count of widgets.
+      domainIntent: Counts the widgets in a box.
+invariants: []
+transitions: []
+derivations: []
+reactions:
+  emits: []
+  subscribes: []
