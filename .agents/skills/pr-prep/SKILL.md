@@ -181,6 +181,11 @@ For each commit:
 - When there are two or more pull requests, link them into a GitHub stack: `gh stack link <bottom> ... <top>`.
   List the pull request numbers from the bottom of the stack to the top.
   The command needs the `github/gh-stack` extension of the GitHub CLI.
+- The PR gate blocks a pull request on another branch when the pull request of that branch is not the top of its stack.
+  Then GitHub cannot add the new pull request to the stack, and it could merge into that branch in place of `main`.
+  Ask the human to take the closed or wrong pull request out of the stack on GitHub.
+- The `Merges into main only` check fails on each pull request whose base is not `main`.
+  It passes once the pull request below it merges and GitHub points the pull request at `main`.
 - When a pull request adds a decision record, replace its `PR: pending` line with a link to the new pull request, such as `PR: [#12](https://github.com/<owner>/<repo>/pull/12)`.
   Commit it as `docs: link decision NNNN to its pull request` with `Effect: none`.
   Update its `refs/pr-prep/<branch>` ref.
