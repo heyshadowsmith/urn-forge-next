@@ -2,10 +2,17 @@
 
 Welcome.
 
-At this time, URN Forge does not validate or compile a contract.
-It can read a contract file in YAML or JSON and check it against the meta-schema.
-It can also run referential checks 1 to 8 on it, but it has no command for these steps.
-Its tests show that the check rejects a contract that breaks a keyword of the meta-schema.
+At this time, URN Forge can validate a contract, but it cannot compile one.
+The `validate` command reads each contract file in YAML or JSON, checks it against the meta-schema, and runs referential checks 1 to 8 on it.
+It runs referential checks only on a contract that matches the meta-schema.
+To check the invoice example, run this command in the root folder of the repository:
+
+```sh
+node products/urn-forge/src/cli.ts validate products/urn-forge/contracts/invoice.domain-contract.yaml
+```
+
+The command prints one line for each finding, with the file, the path in the contract, the rule and the message.
+It exits with 0 when it finds nothing, 1 when it finds a problem, and 2 when it gets no file to check.
 
 The product ships [the meta-schema of a capability domain contract](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/contracts/capability-domain-contract.meta.v1.json).
 It also ships three example contracts, for an account, an invoice and a shipment.
