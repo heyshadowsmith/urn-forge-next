@@ -38,3 +38,10 @@ test("tooling is build, prose is docs, lockfiles are deps", () => {
   assert.equal(c.surface("tools/README.md").surface, "docs");
   assert.equal(c.surface("package-lock.json").surface, "deps");
 });
+
+test("product fixtures are tests, and the rest of the product is code", () => {
+  assert.equal(c.surface("products/urn-forge/fixtures/schema/valid.domain-contract.yaml").surface, "test");
+  assert.equal(c.surface("products/urn-forge/fixtures/referential/lifecycle.domain-contract.yaml").surface, "test");
+  assert.equal(c.surface("products/urn-forge/contracts/invoice.domain-contract.yaml").surface, "code");
+  assert.equal(c.surface("products/urn-forge/src/validate.ts").surface, "code");
+});
