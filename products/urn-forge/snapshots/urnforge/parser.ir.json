@@ -1,0 +1,332 @@
+{
+  "header": {
+    "meta": {
+      "agentDirectives": [
+        "Keep this logic pure. Reading files, printing findings and setting the exit code belong to the shell.",
+        "Run the referential checks only on a contract that matches the meta-schema."
+      ],
+      "domainIntent": "Gives agents one trusted answer to whether a contract can be compiled.",
+      "examples": [],
+      "summary": "Loads a capability domain contract, checks it against the meta-schema, runs referential checks 1 to 8, and runs checks 9 and 10 on its invariants."
+    },
+    "root": "parser",
+    "urn": "urn:domain:urnforge:parser",
+    "version": "0.1.0"
+  },
+  "invariants": [
+    {
+      "cases": [
+        {
+          "holds": true,
+          "record": {
+            "finding-count": 0,
+            "findings": []
+          }
+        },
+        {
+          "holds": true,
+          "record": {
+            "finding-count": 1,
+            "findings": [
+              {
+                "message": "must match pattern",
+                "path": "/version",
+                "rule": "pattern"
+              }
+            ]
+          }
+        },
+        {
+          "holds": false,
+          "record": {
+            "finding-count": 2,
+            "findings": []
+          }
+        }
+      ],
+      "expression": {
+        "source": "parser.findingCount === parser.findings.length",
+        "tree": {
+          "kind": "binary",
+          "left": {
+            "kind": "path",
+            "segments": [
+              "parser",
+              "findingCount"
+            ]
+          },
+          "operator": "===",
+          "right": {
+            "kind": "path",
+            "segments": [
+              "parser",
+              "findings",
+              "length"
+            ]
+          }
+        }
+      },
+      "id": "inv-parser-01",
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Keeps the count and the list from telling different stories.",
+        "examples": [],
+        "summary": "The finding count equals the number of findings."
+      },
+      "urn": "urn:domain:urnforge:parser:invariant:inv-parser-01"
+    },
+    {
+      "cases": [
+        {
+          "holds": true,
+          "record": {
+            "finding-count": 0,
+            "status": "valid"
+          }
+        },
+        {
+          "holds": false,
+          "record": {
+            "finding-count": 1,
+            "status": "valid"
+          }
+        },
+        {
+          "holds": true,
+          "record": {
+            "finding-count": 3,
+            "status": "rejected"
+          }
+        }
+      ],
+      "expression": {
+        "source": "parser.status !== 'valid' || parser.findingCount === 0",
+        "tree": {
+          "kind": "binary",
+          "left": {
+            "kind": "binary",
+            "left": {
+              "kind": "path",
+              "segments": [
+                "parser",
+                "status"
+              ]
+            },
+            "operator": "!==",
+            "right": {
+              "kind": "string",
+              "value": "valid"
+            }
+          },
+          "operator": "||",
+          "right": {
+            "kind": "binary",
+            "left": {
+              "kind": "path",
+              "segments": [
+                "parser",
+                "findingCount"
+              ]
+            },
+            "operator": "===",
+            "right": {
+              "kind": "number",
+              "text": "0"
+            }
+          }
+        }
+      },
+      "id": "inv-parser-02",
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Stops a contract with a known problem from reaching the compiler.",
+        "examples": [],
+        "summary": "A valid contract has no findings."
+      },
+      "urn": "urn:domain:urnforge:parser:invariant:inv-parser-02"
+    },
+    {
+      "cases": [
+        {
+          "holds": true,
+          "record": {
+            "finding-count": 1,
+            "status": "rejected"
+          }
+        },
+        {
+          "holds": false,
+          "record": {
+            "finding-count": 0,
+            "status": "rejected"
+          }
+        },
+        {
+          "holds": true,
+          "record": {
+            "finding-count": 0,
+            "status": "loaded"
+          }
+        }
+      ],
+      "expression": {
+        "source": "parser.status !== 'rejected' || parser.findingCount > 0",
+        "tree": {
+          "kind": "binary",
+          "left": {
+            "kind": "binary",
+            "left": {
+              "kind": "path",
+              "segments": [
+                "parser",
+                "status"
+              ]
+            },
+            "operator": "!==",
+            "right": {
+              "kind": "string",
+              "value": "rejected"
+            }
+          },
+          "operator": "||",
+          "right": {
+            "kind": "binary",
+            "left": {
+              "kind": "path",
+              "segments": [
+                "parser",
+                "findingCount"
+              ]
+            },
+            "operator": ">",
+            "right": {
+              "kind": "number",
+              "text": "0"
+            }
+          }
+        }
+      },
+      "id": "inv-parser-03",
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Makes sure every rejection tells the agent why.",
+        "examples": [],
+        "summary": "A rejected contract has at least one finding."
+      },
+      "urn": "urn:domain:urnforge:parser:invariant:inv-parser-03"
+    }
+  ],
+  "shape": [
+    {
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Tells the agent which file each finding belongs to.",
+        "examples": [],
+        "summary": "The name of the contract file, as the shell received it."
+      },
+      "name": "file-name",
+      "type": "string",
+      "urn": "urn:domain:urnforge:parser:shape:file-name"
+    },
+    {
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Decides whether the contract is valid without reading each finding.",
+        "examples": [],
+        "summary": "The number of findings so far."
+      },
+      "minimum": 0,
+      "name": "finding-count",
+      "type": "integer",
+      "urn": "urn:domain:urnforge:parser:shape:finding-count"
+    },
+    {
+      "items": {
+        "meta": {
+          "agentDirectives": [],
+          "domainIntent": "Holds one problem that stops the contract from compiling.",
+          "examples": [],
+          "summary": "One finding about the contract."
+        },
+        "properties": [
+          {
+            "meta": {
+              "agentDirectives": [],
+              "domainIntent": "Lets the agent fix the contract without reading the checker.",
+              "examples": [],
+              "summary": "What is wrong, in one sentence."
+            },
+            "name": "message",
+            "type": "string",
+            "urn": "urn:domain:urnforge:parser:shape:findings:message"
+          },
+          {
+            "meta": {
+              "agentDirectives": [],
+              "domainIntent": "Points the agent at the exact place to fix.",
+              "examples": [],
+              "summary": "The JSON Pointer of the part of the contract the finding is about."
+            },
+            "name": "path",
+            "type": "string",
+            "urn": "urn:domain:urnforge:parser:shape:findings:path"
+          },
+          {
+            "meta": {
+              "agentDirectives": [],
+              "domainIntent": "Tells the agent which rule to read.",
+              "examples": [],
+              "summary": "The rule that failed, such as load, a meta-schema keyword, or a check number."
+            },
+            "name": "rule",
+            "type": "string",
+            "urn": "urn:domain:urnforge:parser:shape:findings:rule"
+          }
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Gives the shell everything it prints.",
+        "examples": [],
+        "summary": "Every finding about the contract, in the order the checks found them."
+      },
+      "name": "findings",
+      "type": "array",
+      "urn": "urn:domain:urnforge:parser:shape:findings"
+    },
+    {
+      "enum": [
+        "yaml",
+        "json"
+      ],
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Picks the parser, so YAML and JSON copies of a contract load the same.",
+        "examples": [],
+        "summary": "The format of the contract file, read from the end of its name."
+      },
+      "name": "format",
+      "type": "string",
+      "urn": "urn:domain:urnforge:parser:shape:format"
+    },
+    {
+      "enum": [
+        "received",
+        "loaded",
+        "matched",
+        "valid",
+        "rejected"
+      ],
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Makes sure the referential checks run only on a contract that matches the meta-schema.",
+        "examples": [],
+        "summary": "How far the check of the contract has gone."
+      },
+      "name": "status",
+      "type": "string",
+      "urn": "urn:domain:urnforge:parser:shape:status"
+    }
+  ]
+}
