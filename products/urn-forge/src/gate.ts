@@ -32,7 +32,10 @@ export const buildAll = (out: string): string[] => {
   });
 };
 
-export const SELF_HOSTED: Record<string, string> = { "urnforge/parser": fileURLToPath(new URL("load/", import.meta.url)) };
+export const SELF_HOSTED: Record<string, string> = {
+  "urnforge/parser": fileURLToPath(new URL("load/", import.meta.url)),
+  "urnforge/ratchet": fileURLToPath(new URL("ir/", import.meta.url)),
+};
 
 const read = (path: string): string | undefined => {
   try {
