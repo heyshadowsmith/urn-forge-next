@@ -3,15 +3,15 @@
     "meta": {
       "agentDirectives": [
         "Keep this logic pure. Reading files and printing findings belong to the shell.",
-        "Find comments with a real TypeScript parser, so text inside a string or a regular expression never counts as a comment."
+        "Find comments with a real TypeScript or YAML parser, so text inside a string, a regular expression or a block scalar never counts as a comment."
       ],
       "domainIntent": "Keeps agent code free of comments, so the code and its contract carry all intent, while generated files keep their doc comments.",
       "examples": [],
-      "summary": "Finds each comment in a TypeScript file that an agent writes, and skips each file with a gen marker."
+      "summary": "Finds each comment in a TypeScript or YAML file that an agent writes, and skips each file with a gen marker."
     },
     "root": "linter",
     "urn": "urn:domain:urnforge:linter",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "invariants": [
     {
@@ -30,7 +30,9 @@
             "findings": [
               {
                 "column": 1,
-                "line": 1
+                "end": 7,
+                "line": 1,
+                "start": 0
               }
             ]
           }
@@ -333,6 +335,18 @@
           {
             "meta": {
               "agentDirectives": [],
+              "domainIntent": "Lets a fix remove exactly the text of the comment, and nothing after it.",
+              "examples": [],
+              "summary": "The offset in the source just after the last character of the comment."
+            },
+            "minimum": 1,
+            "name": "end",
+            "type": "integer",
+            "urn": "urn:domain:urnforge:linter:shape:findings:end"
+          },
+          {
+            "meta": {
+              "agentDirectives": [],
               "domainIntent": "Points the reader at the comment to remove.",
               "examples": [],
               "summary": "The line where the comment starts, counted from 1."
@@ -341,6 +355,18 @@
             "name": "line",
             "type": "integer",
             "urn": "urn:domain:urnforge:linter:shape:findings:line"
+          },
+          {
+            "meta": {
+              "agentDirectives": [],
+              "domainIntent": "Lets a fix remove exactly the text of the comment.",
+              "examples": [],
+              "summary": "The offset in the source of the first character of the comment, counted from 0."
+            },
+            "minimum": 0,
+            "name": "start",
+            "type": "integer",
+            "urn": "urn:domain:urnforge:linter:shape:findings:start"
           }
         ],
         "type": "object"
@@ -365,6 +391,21 @@
       "name": "generated",
       "type": "boolean",
       "urn": "urn:domain:urnforge:linter:shape:generated"
+    },
+    {
+      "enum": [
+        "typescript",
+        "yaml"
+      ],
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Bans comments in YAML files as well as in code.",
+        "examples": [],
+        "summary": "The language of the file, which picks the parser that finds its comments."
+      },
+      "name": "language",
+      "type": "string",
+      "urn": "urn:domain:urnforge:linter:shape:language"
     },
     {
       "meta": {
