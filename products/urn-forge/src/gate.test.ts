@@ -1,0 +1,61 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { buildAll, GENERATED } from "./gate.ts";
+
+const shell = fileURLToPath(new URL("check-build.ts", import.meta.url));
+const scratch = (): string => {
+  mkdirSync(GENERATED, { recursive: true });
+  return mkdtempSync(join(GENERATED, "scratch-"));
+};
+const check = (directory: string) => spawnSync(process.execPath, [shell, directory], { encoding: "utf8" });
+
+test("the gate passes on the real build output and fails on a scratch copy with one broken type", () => {
+  const real = scratch();
+  const copy = scratch();
+  try {
+    assert.deepEqual(buildAll(real), []);
+    assert.deepEqual(readdirSync(real).filter((file) => file.endsWith(".gen.ts")).sort(), [
+      "account.core.gen.ts",
+      "account.gen.ts",
+      "invoice.core.gen.ts",
+      "invoice.gen.ts",
+      "parser.core.gen.ts",
+      "parser.gen.ts",
+      "shipment.core.gen.ts",
+      "shipment.gen.ts",
+    ]);
+    const passed = check(real);
+    assert.equal(passed.status, 0, passed.stdout + passed.stderr);
+    cpSync(real, copy, { recursive: true });
+    writeFileSync(join(copy, "broken.gen.ts"), 'import type { Invoice } from "./invoice.gen.ts";\n\nexport const broken: Invoice = { status: 7 };\n');
+    const failed = check(copy);
+    assert.equal(failed.status, 1);
+    assert.match(failed.stdout, /broken\.gen\.ts\(3,\d+\): .*not assignable/);
+  } finally {
+    rmSync(real, { recursive: true, force: true });
+    rmSync(copy, { recursive: true, force: true });
+  }
+});
+
+test("the gate fails on emitted code that ESLint rejects", () => {
+  const directory = scratch();
+  try {
+    writeFileSync(join(directory, "loose.gen.ts"), "export const loose: any = 1;\n");
+    const result = check(directory);
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /loose\.gen\.ts:1:\d+ /);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("the build script builds every ratcheted contract into the generated folder and passes", () => {
+  const result = spawnSync(process.execPath, [shell], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.equal(result.stdout, "");
+  assert.ok(readdirSync(join(GENERATED, "build")).includes("parser.core.ts"));
+});

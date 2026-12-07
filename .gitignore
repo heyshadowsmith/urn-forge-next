@@ -2,3 +2,4 @@ node_modules
 coverage/
 /docs-report.json
 /prisk-report.json
+/products/urn-forge/generated/
