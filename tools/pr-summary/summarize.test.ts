@@ -4,7 +4,7 @@ import { test } from "node:test";
 import config from "./config.json" with { type: "json" };
 import type { Surface } from "../prisk/config.ts";
 import { reportOf, unitOf } from "../prisk/fixture.ts";
-import { type Commit, commitType, diffLink, replaceBlock, riskCallout, summarize } from "./summarize.ts";
+import { type Commit, diffLink, replaceBlock, riskCallout, summarize } from "./summarize.ts";
 
 const target = { repo: "owner/repo", number: 1 };
 
@@ -63,11 +63,6 @@ test("a commit with no reason is flagged and labelled", () => {
 test("same input gives same output", () => {
   const commits = [commit("feat: a", [["a.ts", 1]]), commit("docs: b", [["b.md", 2]])];
   assert.equal(summarize(commits, config, target, surfaceOf).markdown, summarize(commits, config, target, surfaceOf).markdown);
-});
-
-test("commit types come from Conventional Commits subjects", () => {
-  assert.equal(commitType("feat!: x"), "feat");
-  assert.equal(commitType("no type"), "untyped");
 });
 
 test("replacing the block leaves other text alone", () => {

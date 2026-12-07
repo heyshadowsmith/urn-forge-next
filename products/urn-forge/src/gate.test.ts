@@ -21,6 +21,8 @@ test("the gate passes on the real build output and fails on a scratch copy with 
     assert.deepEqual(readdirSync(real).filter((file) => file.endsWith(".gen.ts")).sort(), [
       "account.core.gen.ts",
       "account.gen.ts",
+      "commit-rules.core.gen.ts",
+      "commit-rules.gen.ts",
       "gh.core.gen.ts",
       "gh.gen.ts",
       "invoice.core.gen.ts",
@@ -29,6 +31,8 @@ test("the gate passes on the real build output and fails on a scratch copy with 
       "linter.gen.ts",
       "parser.core.gen.ts",
       "parser.gen.ts",
+      "pr-request.core.gen.ts",
+      "pr-request.gen.ts",
       "ratchet.core.gen.ts",
       "ratchet.gen.ts",
       "shipment.core.gen.ts",

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { commitType } from "../pr-prep/commit-rules.ts";
 import { manifestOf } from "../prisk/deps.ts";
 import { parseMessage } from "../prisk/message.ts";
 import { SURFACES, type Surface } from "../prisk/config.ts";
@@ -77,7 +78,6 @@ export const riskCallout = (report: Report | undefined): string[] => {
   return [`> [!${CALLOUTS[report.verdict]}]`, `${head} ${sentence}`];
 };
 
-export const commitType = (subject: string): string => /^(\w+)(\([^)]*\))?!?:/.exec(subject)?.[1] ?? "untyped";
 
 const commitTitle = (subject: string): string => subject.replace(/^\w+(\([^)]*\))?!?:\s*/, "");
 
