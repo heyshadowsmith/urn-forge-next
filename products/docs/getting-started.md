@@ -70,3 +70,8 @@ A doc comment on each schema carries the field's `summary`, `domain-intent` and 
 
 A record may leave out any field.
 An `integer` field comes back as a `bigint`, so large values stay exact.
+
+The parser also runs every invariant of the contract on the record.
+When a record breaks invariants, the error lists each one by its URN and summary.
+For example, `urn:domain:billing:invoice:invariant:inv-02: Subtotal must equal the exact sum of line item quantities times unit prices.`
+The generated file holds the rules as TypeScript, so it imports nothing but Valibot.
