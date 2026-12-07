@@ -4,4 +4,4 @@ This directory contains the contracts of URN Forge itself, which URN Forge valid
 
 ## Contents
 
-- [`parser.domain-contract.yaml`](parser.domain-contract.yaml) is the contract for `urn:domain:urnforge:parser`, the logic that loads a contract, checks it against the meta-schema and runs referential checks 1 to 8.
+- [`parser.domain-contract.yaml`](parser.domain-contract.yaml) is the contract for `urn:domain:urnforge:parser`, the logic that loads and checks a contract.

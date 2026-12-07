@@ -4,6 +4,7 @@ Welcome.
 
 At this time, URN Forge can validate a contract, but it cannot compile one.
 The `validate` command reads each contract file in YAML or JSON, checks it against the meta-schema, and runs referential checks 1 to 8 on it.
+It also runs checks 9 and 10 on each invariant: the expression must be sound, and each case must give the result it states.
 It runs referential checks only on a contract that matches the meta-schema.
 To check the invoice example, run this command in the root folder of the repository:
 
@@ -30,7 +31,7 @@ But an expression reads a field by the lowerCamelCase spelling of its name, such
 
 ## Expressions
 
-URN Forge can parse and evaluate the expression of each invariant and precondition, but `validate` does not check expressions yet.
+`validate` checks the expressions of invariants, but not yet the expressions of preconditions.
 An expression can join rules with `||` and `&&`, and compare values with `===`, `!==`, `<`, `<=`, `>` and `>=`.
 It can use the operators `+`, `-`, `*` and `!`, and its one function is `sum`.
 Every number in an expression is an exact decimal, so `0.1 + 0.2 === 0.3` holds, and `20 === 20.0` holds too.

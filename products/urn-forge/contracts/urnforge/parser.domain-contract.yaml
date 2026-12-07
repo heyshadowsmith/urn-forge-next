@@ -2,7 +2,7 @@ $schema: "../capability-domain-contract.meta.v1.json"
 urn: urn:domain:urnforge:parser
 version: "0.1.0"
 meta:
-  summary: Loads a capability domain contract, checks it against the meta-schema, and runs referential checks 1 to 8.
+  summary: Loads a capability domain contract, checks it against the meta-schema, runs referential checks 1 to 8, and runs checks 9 and 10 on its invariants.
   domain-intent: Gives agents one trusted answer to whether a contract can be compiled.
   agent-directives:
     - Keep this logic pure. Reading files, printing findings and setting the exit code belong to the shell.
@@ -157,7 +157,7 @@ transitions:
     command: "run-referential-checks"
     guards: ["pre-parser-02"]
     meta:
-      summary: Runs referential checks 1 to 8 and finds nothing wrong.
+      summary: Runs referential checks 1 to 8, and checks 9 and 10 on invariants, and finds nothing wrong.
       domain-intent: Confirms that every part of the contract refers to a part that exists.
   - from: ["received", "loaded", "matched"]
     to: "rejected"

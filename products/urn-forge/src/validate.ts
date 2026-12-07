@@ -1,4 +1,5 @@
 import { checkReferences } from "./checks/references.ts";
+import { checkRules } from "./checks/rules.ts";
 import { checkStructure } from "./checks/structure.ts";
 import { type Contract, parseContract } from "./load/parse.ts";
 import { checkSchema } from "./schema/check.ts";
@@ -24,7 +25,7 @@ export const validate = (file: string, text: string): Finding[] => {
   const { contract } = result;
   const schema = checkSchema(contract).map((finding): Finding => ({ file, path: finding.path, rule: finding.keyword, message: finding.message }));
   if (schema.length > 0) return schema;
-  return [...checkStructure(contract), ...checkReferences(contract)].map((finding): Finding => ({ file, path: finding.path, rule: `check ${finding.check}`, message: finding.message }));
+  return [...checkStructure(contract), ...checkReferences(contract), ...checkRules(contract)].map((finding): Finding => ({ file, path: finding.path, rule: `check ${finding.check}`, message: finding.message }));
 };
 
 export const format = (finding: Finding): string => `${finding.file}#${finding.path} ${finding.rule}: ${finding.message}`;
