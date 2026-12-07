@@ -14,7 +14,7 @@ class Composite {
 type Value = Decimal | string | boolean | null | Composite;
 type Scope = Map<string, unknown>;
 
-const camel = (name: string): string => name.replace(/-([a-z0-9])/g, (_, letter: string) => letter.toUpperCase());
+export const camel = (name: string): string => name.replace(/-([a-z0-9])/g, (_, letter: string) => letter.toUpperCase());
 
 export const rootName = (urn: string): string => camel(urn.slice(urn.lastIndexOf(":") + 1));
 

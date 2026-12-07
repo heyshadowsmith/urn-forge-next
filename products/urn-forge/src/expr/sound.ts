@@ -1,3 +1,4 @@
+import { camel } from "./evaluate.ts";
 import type { Expression } from "./parse.ts";
 
 export interface Field {
@@ -10,8 +11,6 @@ type Type = Field["type"] | "null";
 type Scope = Map<string, Field | undefined>;
 
 class Unsound extends Error {}
-
-const camel = (name: string): string => name.replace(/-([a-z0-9])/g, (_, letter: string) => letter.toUpperCase());
 
 const numeric = (type: Type): boolean => type === "integer" || type === "number";
 
