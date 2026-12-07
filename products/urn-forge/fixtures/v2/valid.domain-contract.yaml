@@ -1,0 +1,223 @@
+$schema: "./capability-domain-contract.meta.v2.json"
+urn: urn:domain:trading:order
+version: "0.1.0"
+meta:
+  summary: An order to buy or sell a quantity of one instrument.
+  domain-intent: Keeps an order that the exchange would refuse from leaving the desk.
+types:
+  money:
+    type: record
+    properties:
+      amount:
+        type: decimal
+        scale: 2
+        meta:
+          summary: The amount in the currency.
+          domain-intent: Holds a price or a fee to the cent.
+      currency:
+        type: string
+        pattern: "[A-Z]{3}"
+        meta:
+          summary: The ISO 4217 code of the currency.
+          domain-intent: Keeps amounts in two currencies from being added.
+    meta:
+      summary: An amount of money in one currency.
+      domain-intent: Keeps every amount next to its currency.
+  category:
+    type: record
+    properties:
+      name:
+        type: string
+        min-length: 1
+        meta:
+          summary: The name of the category.
+          domain-intent: Tells a trader which book the order counts in.
+      children:
+        type: list
+        items:
+          use: category
+        meta:
+          summary: The categories under this one.
+          domain-intent: Lets a book hold smaller books.
+    meta:
+      summary: A category of the book, with the categories under it.
+      domain-intent: Groups orders for risk reports.
+shape:
+  id:
+    type: string
+    format: uuid
+    meta:
+      summary: The ID of the order.
+      domain-intent: Names the order in every message about it.
+  status:
+    type: string
+    enum: [draft, placed, filled]
+    meta:
+      summary: Where the order is in its lifecycle.
+      domain-intent: Keeps a filled order from being placed again.
+  quantity:
+    type: decimal
+    scale: 0
+    minimum: 1
+    meta:
+      summary: How many units to trade.
+      domain-intent: Keeps an order for no units from reaching the exchange.
+  accepted-terms:
+    type: boolean
+    enum: [true]
+    meta:
+      summary: Whether the client accepted the trading terms.
+      domain-intent: Keeps an order from a client who has not accepted the terms from existing.
+  price:
+    type: variant
+    tag: kind
+    cases:
+      limit:
+        type: record
+        properties:
+          kind:
+            type: string
+            enum: [LIMIT]
+            meta:
+              summary: The tag of a limit order.
+              domain-intent: Tells a limit order from a market order.
+          limit:
+            use: money
+            meta:
+              summary: The worst price the client accepts.
+              domain-intent: Keeps a fill from happening at a worse price.
+        meta:
+          summary: An order that fills only at its limit or better.
+          domain-intent: Protects the client from a sudden move.
+      market:
+        type: record
+        properties:
+          kind:
+            type: string
+            enum: [MARKET]
+            meta:
+              summary: The tag of a market order.
+              domain-intent: Tells a market order from a limit order.
+        meta:
+          summary: An order that fills at the best price now.
+          domain-intent: Fills the order quickly.
+    meta:
+      summary: How the order is priced.
+      domain-intent: Holds the fields of each kind of order, and only those.
+  tags:
+    type: list
+    items:
+      type: string
+      max-length: 20
+    max-items: 10
+    unique: true
+    meta:
+      summary: Labels the trader gives the order.
+      domain-intent: Lets a trader find their orders.
+  fees:
+    type: map
+    keys:
+      type: string
+      pattern: "[a-z]+"
+    values:
+      use: money
+    max-entries: 5
+    meta:
+      summary: Each fee by its name.
+      domain-intent: Shows the client every fee the order costs.
+  client-ref:
+    type: union
+    of:
+      - type: string
+        max-length: 40
+      - type: decimal
+        scale: 0
+    optional: true
+    null-when-absent: true
+    wire-name: clientRef
+    meta:
+      summary: The client's own reference, as text or a number.
+      domain-intent: Lets a client match the order to their own records.
+  attributes:
+    type: record
+    properties:
+      source:
+        type: string
+        meta:
+          summary: The system that sent the order.
+          domain-intent: Tells orders from each desk apart.
+    additional:
+      type: string
+    meta:
+      summary: Attributes that the sending system adds.
+      domain-intent: Keeps attributes the desk does not know yet.
+  category:
+    use: category
+    meta:
+      summary: The category of the book that the order counts in.
+      domain-intent: Puts the order in the right risk report.
+lifecycle:
+  state-field: status
+  initial: draft
+  terminal: [filled]
+  meta:
+    summary: An order is drafted, placed and filled.
+    domain-intent: Keeps a filled order from changing.
+invariants:
+  - id: inv-order-01
+    expression: "order.quantity > 0"
+    meta:
+      summary: The quantity is above zero.
+      domain-intent: Keeps an empty order from reaching the exchange.
+preconditions:
+  - id: pre-order-01
+    expression: "order.acceptedTerms"
+    meta:
+      summary: The client accepted the terms.
+      domain-intent: Keeps an order from a client who has not accepted the terms from being placed.
+transitions:
+  - from: draft
+    to: placed
+    command: place-order
+    guards: [pre-order-01]
+    input:
+      type: record
+      properties:
+        placed-by:
+          type: string
+          min-length: 1
+          meta:
+            summary: The trader who placed the order.
+            domain-intent: Names who answers for the order.
+    ensures: "after.quantity === before.quantity"
+    meta:
+      summary: Sends the order to the exchange.
+      domain-intent: Starts the trade.
+  - from: placed
+    to: filled
+    command: fill-order
+    guards: []
+    meta:
+      summary: Records that the exchange filled the order.
+      domain-intent: Ends the order.
+derivations:
+  - name: notional
+    inputs:
+      - quantity
+      - name: unit-price
+        type: decimal
+        scale: 2
+    output:
+      type: decimal
+      scale: 2
+    ensures: "output >= 0"
+    pure: true
+    cases:
+      - inputs: { quantity: 3, unit-price: 1.5 }
+        output: 4.5
+    meta:
+      summary: Returns the quantity times the unit price.
+      domain-intent: Shows the value of the order before it is placed.
+reactions:
+  emits: []
+  subscribes: []

@@ -1,0 +1,1012 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://urn-forge.vercel.app/schemas/capability-domain-contract.meta.v2.json",
+  "title": "CapabilityDomainContract",
+  "description": "Version 2 of the meta-schema governing URN Forge Capability Domain Contracts: MECE types (see Version 2 in 05).",
+  "type": "object",
+  "required": [
+    "$schema",
+    "urn",
+    "version",
+    "meta",
+    "shape",
+    "invariants",
+    "transitions",
+    "derivations",
+    "reactions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "urn": {
+      "type": "string",
+      "pattern": "^urn:domain:[a-z0-9-]+:(?!(let|in|true|false|null|input|before|after|output|size|starts-with|ends-with|contains|concat|chars|fold|to-decimal|code-point|matches|sha-?2-?5-?6|seconds|days|civil|from-civil|div|pow|sqrt|all|exists|sum|reduce|indexed|reaches|descendants|paths|has|rest|entries|is|at|is-null)$)[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "description": "Globally unique Uniform Resource Name anchoring the capability domain contract. The last segment becomes the root identifier in expressions (see Names in 05)."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Semantic version of the capability domain contract."
+    },
+    "meta": {
+      "$ref": "#/$defs/SemanticMetadata"
+    },
+    "types": {
+      "type": "object",
+      "description": "Named types that any type position may use.",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/NamedType"
+      }
+    },
+    "shape": {
+      "$ref": "#/$defs/Properties",
+      "description": "Static data topology: the properties of the record."
+    },
+    "lifecycle": {
+      "type": "object",
+      "required": [
+        "state-field",
+        "initial",
+        "terminal",
+        "meta"
+      ],
+      "additionalProperties": false,
+      "description": "Which shape field holds the lifecycle state, where records start, and which states are final.",
+      "properties": {
+        "state-field": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*$"
+        },
+        "initial": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+        },
+        "terminal": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+          }
+        },
+        "meta": {
+          "$ref": "#/$defs/SemanticMetadata"
+        }
+      }
+    },
+    "invariants": {
+      "type": "array",
+      "description": "Rules that hold in every state. The compiler checks every invariant on every record that enters the boundary and on the post-state of every transition.",
+      "items": {
+        "$ref": "#/$defs/InvariantRule"
+      }
+    },
+    "preconditions": {
+      "type": "array",
+      "description": "Rules checked on the pre-state of a transition. A transition lists the preconditions it needs in its guards.",
+      "items": {
+        "$ref": "#/$defs/PreconditionRule"
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "description": "Finite state machine governing valid lifecycle commands and guards.",
+      "items": {
+        "$ref": "#/$defs/StateTransition"
+      }
+    },
+    "derivations": {
+      "type": "array",
+      "description": "Pure, deterministic calculations isolated from side effects.",
+      "items": {
+        "$ref": "#/$defs/PureDerivation"
+      }
+    },
+    "reactions": {
+      "$ref": "#/$defs/ReactionsBlock"
+    }
+  },
+  "$defs": {
+    "SemanticMetadata": {
+      "type": "object",
+      "required": [
+        "summary",
+        "domain-intent"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "summary": {
+          "type": "string",
+          "description": "Concise 1-sentence definition of what this element represents.",
+          "minLength": 1
+        },
+        "domain-intent": {
+          "type": "string",
+          "description": "Why this rule or field exists in the business domain and what failure it prevents.",
+          "minLength": 1
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Concrete valid or invalid values to ground LLM reasoning. Not used to generate tests; use cases for that."
+        },
+        "agent-directives": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Explicit behavioral guardrails for AI coding agents touching this node."
+        }
+      }
+    },
+    "Count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "Decimal": {
+      "description": "An exact decimal, as a JSON or YAML number or as a string in the decimal grammar of 05.",
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]+)?$"
+        }
+      ]
+    },
+    "TypeNode": {
+      "description": "One kind with its refinements, or a use of a named type. The schemas that refer to this one say which other keys a position allows.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "boolean",
+            "decimal",
+            "string",
+            "list",
+            "record",
+            "map",
+            "variant",
+            "union"
+          ]
+        },
+        "use": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*$",
+          "description": "The name of a type in the types section."
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "required": [
+            "use"
+          ]
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "boolean"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "enum": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "decimal"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "scale": {
+                "$ref": "#/$defs/Count"
+              },
+              "minimum": {
+                "$ref": "#/$defs/Decimal"
+              },
+              "maximum": {
+                "$ref": "#/$defs/Decimal"
+              },
+              "exclusive-minimum": {
+                "$ref": "#/$defs/Decimal"
+              },
+              "exclusive-maximum": {
+                "$ref": "#/$defs/Decimal"
+              },
+              "enum": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/Decimal"
+                }
+              }
+            },
+            "dependentSchemas": {
+              "enum": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "scale"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "minimum"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "maximum"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "exclusive-minimum"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "exclusive-maximum"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "string"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "format": {
+                "type": "string",
+                "enum": [
+                  "uuid",
+                  "email",
+                  "uri",
+                  "date",
+                  "time",
+                  "date-time"
+                ]
+              },
+              "pattern": {
+                "description": "An I-Regexp (RFC 9485) that matches the whole string. A string must match each pattern of a list.",
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "min-length": {
+                "$ref": "#/$defs/Count"
+              },
+              "max-length": {
+                "$ref": "#/$defs/Count"
+              },
+              "enum": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "ref": {
+                "type": "string",
+                "pattern": "^urn:domain:[a-z0-9-]+:(?!(let|in|true|false|null|input|before|after|output|size|starts-with|ends-with|contains|concat|chars|fold|to-decimal|code-point|matches|sha-?2-?5-?6|seconds|days|civil|from-civil|div|pow|sqrt|all|exists|sum|reduce|indexed|reaches|descendants|paths|has|rest|entries|is|at|is-null)$)[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                "description": "URN of the capability this field identifies a record of. Creates a dependency edge in the DAG."
+              }
+            },
+            "dependentSchemas": {
+              "enum": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "format"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "pattern"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "min-length"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "max-length"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "list"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "$ref": "#/$defs/Type"
+              },
+              "min-items": {
+                "$ref": "#/$defs/Count"
+              },
+              "max-items": {
+                "$ref": "#/$defs/Count"
+              },
+              "unique": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "record"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "properties"
+            ],
+            "properties": {
+              "properties": {
+                "$ref": "#/$defs/Properties"
+              },
+              "additional": {
+                "$ref": "#/$defs/Type"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "map"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "values"
+            ],
+            "properties": {
+              "keys": {
+                "$ref": "#/$defs/KeyType"
+              },
+              "values": {
+                "$ref": "#/$defs/Type"
+              },
+              "min-entries": {
+                "$ref": "#/$defs/Count"
+              },
+              "max-entries": {
+                "$ref": "#/$defs/Count"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "variant"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "tag",
+              "cases"
+            ],
+            "properties": {
+              "tag": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*$",
+                "description": "The field that every case declares with the one tag value of that case."
+              },
+              "cases": {
+                "type": "object",
+                "minProperties": 2,
+                "propertyNames": {
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*$"
+                },
+                "additionalProperties": {
+                  "$ref": "#/$defs/Case"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "union"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "of"
+            ],
+            "properties": {
+              "of": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "$ref": "#/$defs/Member"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Type": {
+      "$ref": "#/$defs/TypeNode",
+      "properties": {
+        "meta": {
+          "$ref": "#/$defs/SemanticMetadata"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "Property": {
+      "$ref": "#/$defs/TypeNode",
+      "required": [
+        "meta"
+      ],
+      "properties": {
+        "meta": {
+          "$ref": "#/$defs/SemanticMetadata"
+        },
+        "optional": {
+          "const": true,
+          "description": "The property may be absent. A property without it is required."
+        },
+        "wire-name": {
+          "type": "string",
+          "description": "The key of the value in JSON or YAML. The property keeps its name."
+        },
+        "null-when-absent": {
+          "const": true,
+          "description": "JSON or YAML null reads as absent, and absent writes as null."
+        }
+      },
+      "dependentSchemas": {
+        "null-when-absent": {
+          "required": [
+            "optional"
+          ]
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "Properties": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/Property"
+      }
+    },
+    "NamedType": {
+      "$ref": "#/$defs/TypeNode",
+      "required": [
+        "type",
+        "meta"
+      ],
+      "properties": {
+        "meta": {
+          "$ref": "#/$defs/SemanticMetadata"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "Case": {
+      "$ref": "#/$defs/TypeNode",
+      "required": [
+        "meta"
+      ],
+      "properties": {
+        "meta": {
+          "$ref": "#/$defs/SemanticMetadata"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "use"
+          ]
+        },
+        {
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "record"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "Member": {
+      "$ref": "#/$defs/Type",
+      "not": {
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "const": "union"
+          }
+        }
+      }
+    },
+    "KeyType": {
+      "$ref": "#/$defs/Type",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "string"
+        }
+      }
+    },
+    "RecordType": {
+      "$ref": "#/$defs/Type",
+      "anyOf": [
+        {
+          "required": [
+            "use"
+          ]
+        },
+        {
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "record"
+            }
+          }
+        }
+      ]
+    },
+    "TransientInput": {
+      "$ref": "#/$defs/TypeNode",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*$"
+        },
+        "meta": {
+          "$ref": "#/$defs/SemanticMetadata"
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "InvariantRule": {
+      "type": "object",
+      "required": [
+        "id",
+        "expression",
+        "meta"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^inv(-[a-z0-9]+)+$"
+        },
+        "expression": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Boolean expression in the URN Forge expression language (see 05), checked by the compiler and the runtime validator."
+        },
+        "cases": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Records with the expected result. The Gherkin emitter turns each case into a scenario.",
+          "items": {
+            "type": "object",
+            "required": [
+              "record",
+              "holds"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "record": {
+                "type": "object"
+              },
+              "holds": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "meta": {
+          "$ref": "#/$defs/SemanticMetadata"
+        }
+      }
+    },
+    "PreconditionRule": {
+      "type": "object",
+      "required": [
+        "id",
+        "expression",
+        "meta"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^pre(-[a-z0-9]+)+$"
+        },
+        "expression": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Boolean expression in the URN Forge expression language (see 05), checked by the compiler and the runtime validator."
+        },
+        "cases": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Records with the expected result. The Gherkin emitter turns each case into a scenario.",
+          "items": {
+            "type": "object",
+            "required": [
+              "record",
+              "holds"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "record": {
+                "type": "object"
+              },
+              "holds": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "meta": {
+          "$ref": "#/$defs/SemanticMetadata"
+        }
+      }
+    },
+    "StateTransition": {
+      "type": "object",
+      "required": [
+        "from",
+        "to",
+        "command",
+        "guards",
+        "meta"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+              }
+            }
+          ]
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+        },
+        "command": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+        },
+        "guards": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^pre(-[a-z0-9]+)+$"
+          },
+          "description": "IDs of the preconditions checked on the pre-state. The command is rejected if any of them is false."
+        },
+        "input": {
+          "$ref": "#/$defs/RecordType",
+          "description": "The data the command receives."
+        },
+        "ensures": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Boolean expression over before, after and input. A command whose post-state breaks it is refused."
+        },
+        "meta": {
+          "$ref": "#/$defs/SemanticMetadata"
+        }
+      }
+    },
+    "PureDerivation": {
+      "type": "object",
+      "required": [
+        "name",
+        "inputs",
+        "output",
+        "pure",
+        "cases",
+        "meta"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "description": "Name of a shape field.",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*$"
+              },
+              {
+                "$ref": "#/$defs/TransientInput",
+                "description": "A transient parameter that is passed in but never stored."
+              }
+            ]
+          }
+        },
+        "output": {
+          "$ref": "#/$defs/Type",
+          "description": "The type of the value the derivation returns."
+        },
+        "ensures": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Boolean expression over input and output that every output meets."
+        },
+        "pure": {
+          "type": "boolean",
+          "const": true
+        },
+        "cases": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Inputs with the exact expected output. The Gherkin emitter turns each case into a scenario.",
+          "items": {
+            "type": "object",
+            "required": [
+              "inputs",
+              "output"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "inputs": {
+                "type": "object"
+              },
+              "output": {}
+            }
+          }
+        },
+        "meta": {
+          "$ref": "#/$defs/SemanticMetadata"
+        }
+      }
+    },
+    "ReactionsBlock": {
+      "type": "object",
+      "required": [
+        "emits",
+        "subscribes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "emits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "event",
+              "trigger",
+              "payload",
+              "meta"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "event": {
+                "type": "string",
+                "pattern": "^urn:domain:[a-z0-9-]+:[a-z0-9-]+:event:[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                "description": "The emitting contract's own URN, :event: and the event name."
+              },
+              "trigger": {
+                "type": "object",
+                "required": [
+                  "command"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "command": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+                  }
+                },
+                "description": "The transition command whose success emits this event."
+              },
+              "payload": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*$"
+                },
+                "description": "Shape fields sent with the event."
+              },
+              "meta": {
+                "$ref": "#/$defs/SemanticMetadata"
+              }
+            }
+          }
+        },
+        "subscribes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "event",
+              "action",
+              "correlate-on",
+              "meta"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "event": {
+                "type": "string",
+                "pattern": "^urn:domain:[a-z0-9-]+:[a-z0-9-]+:event:[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+              },
+              "action": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+              },
+              "correlate-on": {
+                "type": "object",
+                "required": [
+                  "payload",
+                  "field"
+                ],
+                "additionalProperties": false,
+                "description": "How a received event finds its record: the payload field to read, and the shape field it must equal.",
+                "properties": {
+                  "payload": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*$"
+                  },
+                  "field": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*$"
+                  }
+                }
+              },
+              "meta": {
+                "$ref": "#/$defs/SemanticMetadata"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "transitions": {
+        "minItems": 1
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "lifecycle"
+    ]
+  }
+}
