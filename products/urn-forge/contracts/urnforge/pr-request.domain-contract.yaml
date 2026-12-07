@@ -1,0 +1,112 @@
+$schema: "../capability-domain-contract.meta.v1.json"
+urn: urn:domain:urnforge:pr-request
+version: "0.1.0"
+meta:
+  summary: Tells if a tool call creates a pull request, and reads its head branch, its base branch and its repository.
+  domain-intent: Lets the hooks stop a pull request that is not prepared, and never stop a call that only reads pull requests.
+  agent-directives:
+    - Keep this logic pure. Reading the hook input and running git belong to the shell.
+    - Return an empty string when the command does not name a value, so the shell can fall back to git.
+shape:
+  tool-name:
+    type: string
+    meta:
+      summary: The name of the tool that the agent calls, such as Bash or an MCP tool.
+      domain-intent: Catches a pull request that an MCP tool creates, with no shell command.
+  command:
+    type: string
+    meta:
+      summary: The shell command of the call, or an empty string for a call with no command.
+      domain-intent: Holds the text that may create a pull request.
+  creates-pr:
+    type: boolean
+    meta:
+      summary: Whether the call creates a pull request.
+      domain-intent: Decides whether the hooks check the call.
+  head-branch:
+    type: string
+    meta:
+      summary: The head branch that the command names, or an empty string when it names none.
+      domain-intent: Tells the hooks which branch must be prepared.
+  base-branch:
+    type: string
+    meta:
+      summary: The base branch that the command names, or an empty string when it names none.
+      domain-intent: Tells the hooks whether the pull request stacks on another branch.
+  repo:
+    type: string
+    meta:
+      summary: The owner and name of the repository that the command names, or an empty string when it names none.
+      domain-intent: Tells the hooks which repository holds the stack.
+invariants: []
+transitions: []
+
+derivations:
+  - name: "creates-pull-request"
+    inputs: ["tool-name", "command"]
+    output: "boolean"
+    pure: true
+    cases:
+      - inputs: { tool-name: "Bash", command: "gh pr create --fill" }
+        output: true
+      - inputs: { tool-name: "Bash", command: "gh api repos/o/r/pulls -f title=x -f head=b -f base=main" }
+        output: true
+      - inputs: { tool-name: "Bash", command: "gh api -X POST repos/o/r/pulls --input body.json" }
+        output: true
+      - inputs: { tool-name: "mcp__github__create_pull_request", command: "" }
+        output: true
+      - inputs: { tool-name: "Bash", command: "git status" }
+        output: false
+      - inputs: { tool-name: "Bash", command: "gh api repos/o/r/pulls/1" }
+        output: false
+      - inputs: { tool-name: "Bash", command: "gh api -X GET repos/o/r/pulls" }
+        output: false
+      - inputs: { tool-name: "Bash", command: "gh api repos/o/r/pulls/1/files" }
+        output: false
+    meta:
+      summary: Returns true for a tool whose name ends with create_pull_request, for gh pr create, and for a gh api call to the pulls list of a repository that is not a GET.
+      domain-intent: Catches every way an agent can create a pull request, and lets every read through.
+  - name: "head-branch-of"
+    inputs: ["command"]
+    output: "string"
+    pure: true
+    cases:
+      - inputs: { command: "gh api repos/o/r/pulls -f title=x -f head=claude/a -f base=main" }
+        output: "claude/a"
+      - inputs: { command: "gh pr create --head claude/b --fill" }
+        output: "claude/b"
+      - inputs: { command: "gh pr create --fill" }
+        output: ""
+    meta:
+      summary: Returns the value of the head field or the --head flag, or an empty string when the command has neither.
+      domain-intent: Finds the branch that must be prepared, even when it is not the branch checked out.
+  - name: "base-branch-of"
+    inputs: ["command"]
+    output: "string"
+    pure: true
+    cases:
+      - inputs: { command: "gh api repos/o/r/pulls -f title=x -f head=claude/a -f base=claude/b" }
+        output: "claude/b"
+      - inputs: { command: "gh pr create --base main --fill" }
+        output: "main"
+      - inputs: { command: "gh pr create --fill" }
+        output: ""
+    meta:
+      summary: Returns the value of the base field, the --base flag or the -B flag, or an empty string when the command has none.
+      domain-intent: Finds the branch that the pull request stacks on.
+  - name: "repo-of"
+    inputs: ["command"]
+    output: "string"
+    pure: true
+    cases:
+      - inputs: { command: "gh api -X POST repos/o/r/pulls -f head=b" }
+        output: "o/r"
+      - inputs: { command: "gh pr create --fill" }
+        output: ""
+    meta:
+      summary: Returns the owner and name from a repos/owner/name/pulls path, or an empty string when the command has none.
+      domain-intent: Finds the repository of the pull request without asking git.
+
+reactions:
+  emits: []
+  subscribes: []

@@ -1,14 +1,25 @@
-export const createsPr = (toolName: string, command: string): boolean =>
-  toolName.endsWith("create_pull_request") ||
-  /\bgh\s+pr\s+create\b/.test(command) ||
-  (/\bgh\s+api\b/.test(command) &&
-    /\brepos\/[^\s/]+\/[^\s/]+\/pulls(?=["'\s]|$)/.test(command) &&
-    !/(-X|--method)\s*GET\b/.test(command));
+import * as v from "valibot";
+import { baseBranchOf, createsPullRequest, headBranchOf, repoOf as repoIn } from "./pr-request.core.ts";
+import { type PrRequest, PrRequestCommandSchema, PrRequestToolNameSchema, parsePrRequest } from "./pr-request.gen.ts";
 
-export const headBranch = (command: string): string | undefined =>
-  /(?:-[fF]\s+head=|--head[=\s]+)["']?([^\s"']+)/.exec(command)?.[1];
+export const readRequest = (toolName: string, command: string): PrRequest => {
+  const [tool, text] = [v.parse(PrRequestToolNameSchema, toolName), v.parse(PrRequestCommandSchema, command)];
+  return parsePrRequest({
+    "tool-name": tool,
+    command: text,
+    "creates-pr": createsPullRequest(tool, text),
+    "head-branch": headBranchOf(text),
+    "base-branch": baseBranchOf(text),
+    repo: repoIn(text),
+  });
+};
 
-export const baseBranch = (command: string): string | undefined =>
-  /(?:-[fF]\s+base=|(?:--base|-B)[=\s]+)["']?([^\s"']+)/.exec(command)?.[1];
+const named = (value: string | undefined): string | undefined => (value === "" ? undefined : value);
 
-export const repoOf = (command: string): string | undefined => /\brepos\/([^\s/"']+\/[^\s/"']+)\/pulls\b/.exec(command)?.[1];
+export const createsPr = (toolName: string, command: string): boolean => readRequest(toolName, command)["creates-pr"] === true;
+
+export const headBranch = (command: string): string | undefined => named(readRequest("", command)["head-branch"]);
+
+export const baseBranch = (command: string): string | undefined => named(readRequest("", command)["base-branch"]);
+
+export const repoOf = (command: string): string | undefined => named(readRequest("", command).repo);
