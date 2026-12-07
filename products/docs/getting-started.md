@@ -29,7 +29,8 @@ The product ships [the meta-schema of a capability domain contract](https://gith
 It also ships three example contracts, for an account, an invoice and a shipment.
 
 The product also ships the contracts of its own parser, `urn:domain:urnforge:parser`, its ratchet, `urn:domain:urnforge:ratchet`, and its linter, `urn:domain:urnforge:linter`.
-It also ships the contract of the retry logic of the GitHub helper in the repository tools, `urn:domain:urnforge:gh`.
+It also ships contracts for logic in the repository tools: the retries of the GitHub helper, `urn:domain:urnforge:gh`, and two pr-prep checks.
+Those checks are `urn:domain:urnforge:pr-request`, which spots a call that creates a pull request, and `urn:domain:urnforge:commit-rules`.
 `validate` checks them in CI with the three examples.
 The loader runs through the boundary that URN Forge builds from the parser contract, so each check of a contract also checks URN Forge.
 The snapshot check runs through the boundary built from the ratchet contract.
@@ -44,10 +45,12 @@ node src/cli.ts build --out src/load contracts/urnforge/parser.domain-contract.y
 node src/cli.ts build --out src/ir contracts/urnforge/ratchet.domain-contract.yaml
 node src/cli.ts build --out src/lint contracts/urnforge/linter.domain-contract.yaml
 node src/cli.ts build --out ../../tools/gh contracts/urnforge/gh.domain-contract.yaml
+node src/cli.ts build --out ../../tools/pr-prep contracts/urnforge/pr-request.domain-contract.yaml
+node src/cli.ts build --out ../../tools/pr-prep contracts/urnforge/commit-rules.domain-contract.yaml
 ```
 
 The `build` script fails when a committed generated file differs from what the build writes.
-The [contracts folder](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-forge/contracts) holds all eight files.
+The [contracts folder](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-forge/contracts) holds all ten files.
 
 ## Names in a contract
 
