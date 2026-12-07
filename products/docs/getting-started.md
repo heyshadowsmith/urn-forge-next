@@ -75,3 +75,14 @@ The parser also runs every invariant of the contract on the record.
 When a record breaks invariants, the error lists each one by its URN and summary.
 For example, `urn:domain:billing:invoice:invariant:inv-02: Subtotal must equal the exact sum of line item quantities times unit prices.`
 The generated file holds the rules as TypeScript, so it imports nothing but Valibot.
+
+## Core files
+
+A contract with derivations also gets two more files.
+`<name>.core.gen.ts` holds a function type for each derivation, such as `CalculateTotal`, with a doc comment from its `meta`.
+`<name>.core.ts` holds the functions that an agent writes, one for each derivation.
+Each function starts by throwing an error that says it is not written yet.
+
+Each build rewrites every file with `gen` in its name, so a change to one of them goes in the contract or the compiler.
+The build creates `<name>.core.ts` only when no such file exists, and never writes it again.
+When a contract changes a signature, the type check of the core file fails until the agent updates it.
