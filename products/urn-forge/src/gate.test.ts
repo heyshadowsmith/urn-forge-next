@@ -25,6 +25,8 @@ test("the gate passes on the real build output and fails on a scratch copy with 
       "invoice.gen.ts",
       "parser.core.gen.ts",
       "parser.gen.ts",
+      "ratchet.core.gen.ts",
+      "ratchet.gen.ts",
       "shipment.core.gen.ts",
       "shipment.gen.ts",
     ]);

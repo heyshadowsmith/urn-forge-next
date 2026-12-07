@@ -1,0 +1,178 @@
+$schema: "../capability-domain-contract.meta.v1.json"
+urn: urn:domain:urnforge:ratchet
+version: "0.1.0"
+meta:
+  summary: Compares the locked IR sections of a ratcheted contract with its golden snapshot, and names each section that differs.
+  domain-intent: Stops a change to the compiler or a contract from changing a locked section unseen.
+  agent-directives:
+    - Keep this logic pure. Reading contracts and snapshots from the disk belongs to the shell.
+    - Compare the sections as canonical JSON, so key order and integer size never cause a difference.
+shape:
+  contract-name:
+    type: string
+    meta:
+      summary: The name of the ratcheted contract, such as invoice or urnforge/parser.
+      domain-intent: Tells the reader which contract each difference belongs to.
+  current-sections:
+    type: string
+    meta:
+      summary: The locked sections of the contract's IR now, as canonical JSON.
+      domain-intent: Gives the comparison the text that the update command would write.
+  snapshot:
+    type: string
+    meta:
+      summary: The committed golden snapshot of the contract, as canonical JSON.
+      domain-intent: Holds the locked sections that a reviewed pull request last accepted.
+  status:
+    type: string
+    enum: ["received", "matched", "changed", "missing"]
+    meta:
+      summary: The result of the comparison.
+      domain-intent: Tells a matching contract from a changed one and from one with no snapshot.
+  changed-sections:
+    type: array
+    items:
+      type: string
+      meta:
+        summary: The name of one locked section that differs from the snapshot.
+        domain-intent: Points the reader at the section to review.
+    meta:
+      summary: Every locked section that differs from the snapshot, in the order of current-sections.
+      domain-intent: Gives the shell every difference it reports.
+  change-count:
+    type: integer
+    minimum: 0
+    meta:
+      summary: The number of locked sections that differ from the snapshot.
+      domain-intent: Decides whether the contract matches without reading each section.
+lifecycle:
+  state-field: status
+  initial: received
+  terminal: ["matched", "changed", "missing"]
+  meta:
+    summary: A comparison starts when the shell hands over a contract, and ends with one result.
+    domain-intent: Gives every ratcheted contract exactly one verdict.
+invariants:
+  - id: inv-ratchet-01
+    expression: "ratchet.changeCount === ratchet.changedSections.length"
+    cases:
+      - record: { change-count: 0, changed-sections: [] }
+        holds: true
+      - record: { change-count: 1, changed-sections: ["shape"] }
+        holds: true
+      - record: { change-count: 2, changed-sections: ["shape"] }
+        holds: false
+    meta:
+      summary: The change count equals the number of changed sections.
+      domain-intent: Keeps the count and the list from telling different stories.
+  - id: inv-ratchet-02
+    expression: "ratchet.status !== 'matched' || ratchet.changeCount === 0"
+    cases:
+      - record: { status: "matched", change-count: 0 }
+        holds: true
+      - record: { status: "matched", change-count: 1 }
+        holds: false
+    meta:
+      summary: A matching contract has no changed sections.
+      domain-intent: Stops a changed section from passing as a match.
+  - id: inv-ratchet-03
+    expression: "ratchet.status !== 'changed' || ratchet.changeCount > 0"
+    cases:
+      - record: { status: "changed", change-count: 1 }
+        holds: true
+      - record: { status: "changed", change-count: 0 }
+        holds: false
+    meta:
+      summary: A changed contract names at least one section.
+      domain-intent: Makes sure every failure tells the reader what to review.
+  - id: inv-ratchet-04
+    expression: "ratchet.status !== 'missing' || ratchet.snapshot === null"
+    cases:
+      - record: { status: "missing" }
+        holds: true
+      - record: { status: "missing", snapshot: "{}" }
+        holds: false
+    meta:
+      summary: Only a contract with no snapshot is missing one.
+      domain-intent: Keeps a contract with a snapshot from skipping the comparison.
+preconditions:
+  - id: pre-ratchet-01
+    expression: "ratchet.snapshot !== null && ratchet.changeCount === 0"
+    cases:
+      - record: { snapshot: "{}", change-count: 0 }
+        holds: true
+      - record: { snapshot: "{}", change-count: 1 }
+        holds: false
+    meta:
+      summary: The contract has a snapshot, and no locked section differs from it.
+      domain-intent: Passes a contract only when every locked section matches.
+  - id: pre-ratchet-02
+    expression: "ratchet.snapshot !== null && ratchet.changeCount > 0"
+    cases:
+      - record: { snapshot: "{}", change-count: 2 }
+        holds: true
+      - record: { snapshot: "{}", change-count: 0 }
+        holds: false
+    meta:
+      summary: The contract has a snapshot, and some locked section differs from it.
+      domain-intent: Fails a contract only with a reason.
+  - id: pre-ratchet-03
+    expression: "ratchet.snapshot === null"
+    cases:
+      - record: {}
+        holds: true
+      - record: { snapshot: "{}" }
+        holds: false
+    meta:
+      summary: The contract has no snapshot.
+      domain-intent: Fails a new ratcheted contract until the update command writes its snapshot.
+transitions:
+  - from: "received"
+    to: "matched"
+    command: "match"
+    guards: ["pre-ratchet-01"]
+    meta:
+      summary: Accepts a contract whose locked sections all match its snapshot.
+      domain-intent: Lets the build go on.
+  - from: "received"
+    to: "changed"
+    command: "flag-change"
+    guards: ["pre-ratchet-02"]
+    meta:
+      summary: Fails a contract whose locked sections differ from its snapshot.
+      domain-intent: Sends the change to a reviewed pull request that updates the snapshot.
+  - from: "received"
+    to: "missing"
+    command: "flag-missing"
+    guards: ["pre-ratchet-03"]
+    meta:
+      summary: Fails a ratcheted contract that has no snapshot.
+      domain-intent: Makes every ratcheted contract carry a snapshot.
+
+derivations:
+  - name: "find-changed-sections"
+    inputs: ["current-sections", "snapshot"]
+    output: "array"
+    pure: true
+    cases:
+      - inputs: { current-sections: '{"header": 1, "shape": []}', snapshot: '{"shape": [], "header": 1}' }
+        output: []
+      - inputs: { current-sections: '{"header": 1, "shape": [2]}', snapshot: '{"header": 2, "shape": []}' }
+        output: ["header", "shape"]
+      - inputs: { current-sections: '{"header": 12345678901234567891}', snapshot: '{"header": 12345678901234567890}' }
+        output: ["header"]
+      - inputs: { current-sections: '{"header": 1, "lifecycle": {}}', snapshot: '{"header": 1}' }
+        output: ["lifecycle"]
+    meta:
+      summary: Returns the name of each section of current-sections whose canonical JSON differs from the same section of the snapshot, or that the snapshot lacks, in the order of current-sections.
+      domain-intent: Finds every locked section that changed, whatever the key order or the size of its integers.
+
+reactions:
+  emits:
+    - event: urn:domain:urnforge:ratchet:event:changed
+      trigger: { command: "flag-change" }
+      payload: ["contract-name", "changed-sections"]
+      meta:
+        summary: Tells listeners which locked sections of a contract changed.
+        domain-intent: Lets a build stop and show what to review.
+  subscribes: []

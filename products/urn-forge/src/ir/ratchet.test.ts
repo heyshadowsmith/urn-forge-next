@@ -3,13 +3,16 @@ import { test } from "node:test";
 import { readContract } from "../load/read.ts";
 import { normalize } from "./normalize.ts";
 import { LOCKED, ratchet, snapshotOf } from "./ratchet.ts";
+import { findChangedSections } from "./ratchet.core.ts";
+import { RatchetCurrentSectionsSchema, RatchetSnapshotSchema } from "./ratchet.gen.ts";
 import { ratchetedContracts, ratchetedNames } from "./snapshots.ts";
+import * as v from "valibot";
 
 const contracts = new URL("../../contracts/", import.meta.url);
 const model = (name: string) => normalize(readContract(new URL(`${name}.domain-contract.yaml`, contracts)));
 
 test("the ratcheted contracts are the three examples and every urnforge contract", () => {
-  assert.deepEqual(ratchetedNames(), ["account", "invoice", "shipment", "urnforge/parser"]);
+  assert.deepEqual(ratchetedNames(), ["account", "invoice", "shipment", "urnforge/parser", "urnforge/ratchet"]);
 });
 
 test("every ratcheted contract has a snapshot, and its locked sections match it", () => {
@@ -47,4 +50,18 @@ test("a snapshot keeps large integers exact", () => {
   assert.deepEqual(ratchet([{ name: "account", model: big, snapshot }]), []);
   big.invariants[0]!.cases = [{ record: { count: 12345678901234567891n }, holds: true }];
   assert.deepEqual(ratchet([{ name: "account", model: big, snapshot }]), ["account: the locked section invariants differs from its snapshot"]);
+});
+
+test("the agent's core gives the output of each case of find-changed-sections", () => {
+  const [derivation] = model("urnforge/ratchet").derivations;
+  assert.equal(derivation?.name, "find-changed-sections");
+  for (const { inputs, output } of derivation.cases) {
+    const current = v.parse(RatchetCurrentSectionsSchema, inputs["current-sections"]);
+    assert.deepEqual(findChangedSections(current, v.parse(RatchetSnapshotSchema, inputs.snapshot)), output, String(inputs["current-sections"]));
+  }
+});
+
+test("the ratchet runs each verdict through the boundary built from its contract", () => {
+  const invoice = model("invoice");
+  assert.throws(() => ratchet([{ name: 7 as unknown as string, model: invoice, snapshot: snapshotOf(invoice) }]), /urn:domain:urnforge:ratchet:shape:contract-name/);
 });
