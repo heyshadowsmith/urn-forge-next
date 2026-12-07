@@ -10,6 +10,7 @@ This directory contains the source code of the URN Forge product.
 - [`ir/`](ir/README.md) holds the code that turns a checked contract into the normalized model that every emitter reads.
 - [`load/`](load/README.md) holds the code that reads a contract file.
 - [`schema/`](schema/README.md) holds the code that checks a contract against the meta-schema.
-- [`cli.ts`](cli.ts) is the shell of the `urn-forge` command: it reads files, prints findings and sets the exit code.
+- [`build.ts`](build.ts) validates one contract, then writes its TypeScript files into a folder.
+- [`cli.ts`](cli.ts) is the shell of the `urn-forge` command: it reads files, prints findings and written files, and sets the exit code.
 - [`index.ts`](index.ts) is the entry point of the product, and exports its name.
 - [`validate.ts`](validate.ts) loads a contract, checks it against the meta-schema and runs the referential checks, with no input or output.

@@ -2,7 +2,7 @@
 
 Welcome.
 
-At this time, URN Forge can validate a contract, but it cannot compile one.
+At this time, URN Forge can validate a contract and build TypeScript from it.
 The `validate` command reads each contract file in YAML or JSON, checks it against the meta-schema, and runs referential checks 1 to 8 on it.
 It also runs checks 9 and 10 on each invariant: the expression must be sound, and each case must give the result it states.
 It runs referential checks only on a contract that matches the meta-schema.
@@ -14,6 +14,16 @@ node products/urn-forge/src/cli.ts validate products/urn-forge/contracts/invoice
 
 The command prints one line for each finding, with the file, the path in the contract, the rule and the message.
 It exits with 0 when it finds nothing, 1 when it finds a problem, and 2 when it gets no file to check.
+
+The `build` command validates each contract, then writes its TypeScript files into the folder that `--out` names:
+
+```sh
+node products/urn-forge/src/cli.ts build --out generated products/urn-forge/contracts/invoice.domain-contract.yaml
+```
+
+It prints one line for each file it writes, and writes a file only when its text changes, so a second build prints nothing.
+For a contract with findings, it prints the findings like `validate`, writes nothing for that contract, and exits with 1.
+It writes only files with `gen` in their name, and creates a core file only when no such file exists.
 
 The product ships [the meta-schema of a capability domain contract](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/contracts/capability-domain-contract.meta.v1.json).
 It also ships three example contracts, for an account, an invoice and a shipment.
