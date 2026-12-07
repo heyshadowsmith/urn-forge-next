@@ -1,0 +1,273 @@
+{
+  "header": {
+    "meta": {
+      "agentDirectives": [
+        "Keep this logic pure. Running a tool, reading package.json and printing results belong to the shell.",
+        "Return 0 for a missing major version and an empty string for a missing Vale version, and say with has-major whether a major exists."
+      ],
+      "domainIntent": "Tells a person or an agent at the start of a session which tool to install before the checks fail in a confusing way.",
+      "examples": [],
+      "summary": "Reads the versions of Node.js and Vale that the repository pins and that the machine runs, and decides whether they match."
+    },
+    "root": "doctor",
+    "urn": "urn:domain:urnforge:doctor",
+    "version": "0.1.0"
+  },
+  "invariants": [
+    {
+      "cases": [
+        {
+          "holds": true,
+          "record": {
+            "actual-major": 24,
+            "node-ok": true,
+            "wanted-major": 24
+          }
+        },
+        {
+          "holds": true,
+          "record": {
+            "actual-major": 26,
+            "node-ok": false,
+            "wanted-major": 24
+          }
+        },
+        {
+          "holds": false,
+          "record": {
+            "actual-major": 26,
+            "node-ok": true,
+            "wanted-major": 24
+          }
+        }
+      ],
+      "expression": {
+        "source": "doctor.nodeOk !== true || doctor.wantedMajor === doctor.actualMajor",
+        "tree": {
+          "kind": "binary",
+          "left": {
+            "kind": "binary",
+            "left": {
+              "kind": "path",
+              "segments": [
+                "doctor",
+                "nodeOk"
+              ]
+            },
+            "operator": "!==",
+            "right": {
+              "kind": "boolean",
+              "value": true
+            }
+          },
+          "operator": "||",
+          "right": {
+            "kind": "binary",
+            "left": {
+              "kind": "path",
+              "segments": [
+                "doctor",
+                "wantedMajor"
+              ]
+            },
+            "operator": "===",
+            "right": {
+              "kind": "path",
+              "segments": [
+                "doctor",
+                "actualMajor"
+              ]
+            }
+          }
+        }
+      },
+      "id": "inv-doctor-01",
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Keeps a machine on another major version from passing.",
+        "examples": [],
+        "summary": "Node.js passes only with the pinned major version."
+      },
+      "urn": "urn:domain:urnforge:doctor:invariant:inv-doctor-01"
+    },
+    {
+      "cases": [
+        {
+          "holds": true,
+          "record": {
+            "vale-ok": true,
+            "vale-version": "3.29.0",
+            "vale-wanted": "3.29.0"
+          }
+        },
+        {
+          "holds": true,
+          "record": {
+            "vale-ok": false,
+            "vale-version": "3.12.0",
+            "vale-wanted": "3.29.0"
+          }
+        },
+        {
+          "holds": false,
+          "record": {
+            "vale-ok": true,
+            "vale-version": "3.12.0",
+            "vale-wanted": "3.29.0"
+          }
+        }
+      ],
+      "expression": {
+        "source": "doctor.valeOk !== true || doctor.valeVersion === doctor.valeWanted",
+        "tree": {
+          "kind": "binary",
+          "left": {
+            "kind": "binary",
+            "left": {
+              "kind": "path",
+              "segments": [
+                "doctor",
+                "valeOk"
+              ]
+            },
+            "operator": "!==",
+            "right": {
+              "kind": "boolean",
+              "value": true
+            }
+          },
+          "operator": "||",
+          "right": {
+            "kind": "binary",
+            "left": {
+              "kind": "path",
+              "segments": [
+                "doctor",
+                "valeVersion"
+              ]
+            },
+            "operator": "===",
+            "right": {
+              "kind": "path",
+              "segments": [
+                "doctor",
+                "valeWanted"
+              ]
+            }
+          }
+        }
+      },
+      "id": "inv-doctor-02",
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Keeps a Vale with other rules from passing the prose check.",
+        "examples": [],
+        "summary": "Vale passes only at the pinned version."
+      },
+      "urn": "urn:domain:urnforge:doctor:invariant:inv-doctor-02"
+    }
+  ],
+  "shape": [
+    {
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Holds the major version that the machine runs.",
+        "examples": [],
+        "summary": "The major version of the Node.js that runs."
+      },
+      "minimum": 0,
+      "name": "actual-major",
+      "type": "integer",
+      "urn": "urn:domain:urnforge:doctor:shape:actual-major"
+    },
+    {
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Decides whether the doctor reports Node.js as missing.",
+        "examples": [],
+        "summary": "Whether the Node.js that runs has the major version that the repository pins."
+      },
+      "name": "node-ok",
+      "type": "boolean",
+      "urn": "urn:domain:urnforge:doctor:shape:node-ok"
+    },
+    {
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Holds the Node.js major version that the repository pins.",
+        "examples": [],
+        "summary": "The engines.node value of package.json, such as 24.x."
+      },
+      "name": "node-range",
+      "type": "string",
+      "urn": "urn:domain:urnforge:doctor:shape:node-range"
+    },
+    {
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Holds the Node.js version to compare with the pin.",
+        "examples": [],
+        "summary": "The version of the Node.js that runs, such as v24.21.0."
+      },
+      "name": "node-version",
+      "type": "string",
+      "urn": "urn:domain:urnforge:doctor:shape:node-version"
+    },
+    {
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Decides whether the doctor reports Vale as missing.",
+        "examples": [],
+        "summary": "Whether the installed Vale has the pinned version."
+      },
+      "name": "vale-ok",
+      "type": "boolean",
+      "urn": "urn:domain:urnforge:doctor:shape:vale-ok"
+    },
+    {
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Holds the text that names the installed Vale version.",
+        "examples": [],
+        "summary": "What vale --version prints."
+      },
+      "name": "vale-output",
+      "type": "string",
+      "urn": "urn:domain:urnforge:doctor:shape:vale-output"
+    },
+    {
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Holds the Vale version to compare with the pin.",
+        "examples": [],
+        "summary": "The first version number of three parts in the Vale output, or an empty string when it has none."
+      },
+      "name": "vale-version",
+      "type": "string",
+      "urn": "urn:domain:urnforge:doctor:shape:vale-version"
+    },
+    {
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Holds the Vale version that the repository pins.",
+        "examples": [],
+        "summary": "The config.vale value of package.json, such as 3.29.0."
+      },
+      "name": "vale-wanted",
+      "type": "string",
+      "urn": "urn:domain:urnforge:doctor:shape:vale-wanted"
+    },
+    {
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Holds the major version that the machine must run.",
+        "examples": [],
+        "summary": "The major version of the node range."
+      },
+      "minimum": 0,
+      "name": "wanted-major",
+      "type": "integer",
+      "urn": "urn:domain:urnforge:doctor:shape:wanted-major"
+    }
+  ]
+}

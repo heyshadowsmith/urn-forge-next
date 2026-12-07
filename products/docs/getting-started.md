@@ -39,6 +39,7 @@ The linter finds each comment in a TypeScript or YAML file that an agent writes.
 The `local/no-comments` ESLint rule reports and removes each comment that the linter finds.
 The GitHub helper decides each retry through the boundary built from the gh contract.
 The why guard reads each command through the boundary built from `urn:domain:urnforge:why-guard`.
+The doctor compares the versions of Node.js and Vale through the boundary built from `urn:domain:urnforge:doctor`.
 After a change to one of those contracts or the compiler, run these commands in `products/urn-forge` to build their files again:
 
 ```sh
@@ -49,10 +50,11 @@ node src/cli.ts build --out ../../tools/gh contracts/urnforge/gh.domain-contract
 node src/cli.ts build --out ../../tools/pr-prep contracts/urnforge/pr-request.domain-contract.yaml
 node src/cli.ts build --out ../../tools/pr-prep contracts/urnforge/commit-rules.domain-contract.yaml
 node src/cli.ts build --out ../../tools/why contracts/urnforge/why-guard.domain-contract.yaml
+node src/cli.ts build --out ../../tools/doctor contracts/urnforge/doctor.domain-contract.yaml
 ```
 
 The `build` script fails when a committed generated file differs from what the build writes.
-The [contracts folder](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-forge/contracts) holds all eleven files.
+The [contracts folder](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-forge/contracts) holds all twelve files.
 
 ## Names in a contract
 
