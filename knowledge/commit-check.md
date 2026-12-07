@@ -20,6 +20,7 @@ For each commit, the check runs these steps:
 1. It checks that only a `docs` or `instruction` commit changes Markdown.
 2. It runs commitlint on the commit message, with the commitlint configuration of the checkout.
 3. In a new worktree of the commit, it runs `npm ci` and each of the `test`, `lint`, `lint:markdown`, `lint:prose` and `build` scripts.
+   The `build` script of the `urn-forge` workspace builds every ratcheted contract and checks the output with `tsc --noEmit` and ESLint.
 
 ## Speed
 
