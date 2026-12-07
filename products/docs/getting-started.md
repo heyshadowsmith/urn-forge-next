@@ -59,3 +59,14 @@ node products/urn-forge/src/ir/update-snapshots.ts
 ```
 
 Commit the new snapshot with the change, and say in the commit body why the locked section changes.
+
+## Generated TypeScript
+
+URN Forge can turn the normalized model of a contract into the text of a TypeScript file, `<name>.gen.ts`.
+The file has a Valibot schema and a branded type for each shape field, such as `InvoiceSubtotalCents`.
+The brand of each type is the URN of its field.
+A doc comment on each schema carries the field's `summary`, `domain-intent` and `agent-directives`.
+`parseInvoice()` and the other `parse<Capability>()` functions check an unknown value at the boundary and give back a typed record, or throw.
+
+A record may leave out any field.
+An `integer` field comes back as a `bigint`, so large values stay exact.
