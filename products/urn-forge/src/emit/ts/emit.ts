@@ -1,4 +1,5 @@
 import type { CapabilityDomainModel, Element, Field, Meta } from "../../ir/model.ts";
+import { compileRules } from "./rules.ts";
 
 const pascal = (name: string): string =>
   name
@@ -90,12 +91,18 @@ const declarations = (field: Field, prefix: string): string[] => {
 export const emitTypeScript = (model: CapabilityDomainModel): string => {
   const name = pascal(model.header.root);
   const fields = model.shape;
+  const { rules, helpers } = compileRules(fields, model.invariants.map((invariant) => invariant.expression.tree));
+  const ruleName = (id: string): string => `${name.charAt(0).toLowerCase()}${name.slice(1)}${pascal(id)}`;
+  const record = object(fields, name, quote(`${model.header.urn}: ${line(model.header.meta.summary)}`));
+  const checks = model.invariants.map((invariant) => `v.rawCheck(({ dataset, addIssue }) => {\n  if (!${ruleName(invariant.id)}(dataset.value)) addIssue({ message: ${quote(`${invariant.urn}: ${line(invariant.meta.summary)}`)} });\n})`);
   return [
     'import * as v from "valibot";',
+    ...helpers,
+    ...model.invariants.flatMap((invariant, index) => ["", ...doc(invariant.meta), `const ${ruleName(invariant.id)} = (record: unknown): boolean => ${rules[index] ?? "true"};`]),
     ...fields.flatMap((field) => declarations(field, name)),
     "",
     ...doc(model.header.meta),
-    `export const ${name}Schema = ${object(fields, name, quote(`${model.header.urn}: ${line(model.header.meta.summary)}`))};`,
+    `export const ${name}Schema = ${checks.length === 0 ? record : `v.pipe(${[record, ...checks].join(", ")})`};`,
     `export type ${name} = v.InferOutput<typeof ${name}Schema>;`,
     "",
     `export const parse${name} = (input: unknown): ${name} => v.parse(${name}Schema, input);`,
