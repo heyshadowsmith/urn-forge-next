@@ -49,6 +49,7 @@ Before you use `bands`, set these rulesets in the repository settings.
   A module of only types has no executable lines, so it counts as 100% covered.
 - The fixtures in `products/urn-forge/fixtures/` are on the `test` Surface, as [decision 0023](decisions/0023-score-product-fixtures-as-tests.md) explains.
   The contracts that the product ships stay on the `code` Surface.
+- The golden IR snapshots of the product are on the `test` Surface too, as [decision 0024](decisions/0024-score-golden-snapshots-as-tests.md) explains.
 - A data file that covered code imports, such as a JSON schema, gets its Detection from the suite.
   It scores a Detection of 3 when the suite passes and 5 when it fails.
 - A workflow that runs on `pull_request` scores a Detection of 2.

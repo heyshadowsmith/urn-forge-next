@@ -25,3 +25,4 @@ Each record tells why the repository works as it does.
 - [0021: Merge each pull request into main only](0021-merge-each-pull-request-into-main-only.md)
 - [0022: Score product tests in the risk scan](0022-score-product-tests-in-the-risk-scan.md)
 - [0023: Score product fixtures as tests in the risk scan](0023-score-product-fixtures-as-tests.md)
+- [0024: Score golden snapshots as tests in the risk scan](0024-score-golden-snapshots-as-tests.md)
