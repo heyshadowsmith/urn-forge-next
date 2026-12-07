@@ -4,5 +4,8 @@
   "type": "module",
   "engines": {
     "node": "24.x"
+  },
+  "dependencies": {
+    "valibot": "^1.6.0"
   }
 }

@@ -17,4 +17,5 @@ This directory contains the URN Forge product.
 - [Ajv](https://ajv.js.org/) 8.20.0, with [ajv-formats](https://github.com/ajv-validator/ajv-formats) 3.0.1
 - [Node.js](https://nodejs.org/) 24, with its [test runner](https://nodejs.org/api/test.html)
 - [TypeScript](https://www.typescriptlang.org/) 6.0.3
+- [Valibot](https://valibot.dev/) 1.6.0, which the generated boundary parsers import
 - [YAML](https://eemeli.org/yaml/) 2.9.1
