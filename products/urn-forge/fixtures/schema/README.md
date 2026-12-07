@@ -8,6 +8,7 @@ This directory contains a failing contract for each meta-schema keyword that can
 - [`additional-properties.domain-contract.yaml`](additional-properties.domain-contract.yaml) adds a property that the meta-schema does not allow, for `additionalProperties`.
 - [`any-of.domain-contract.yaml`](any-of.domain-contract.yaml) gives an enum value that is neither a string nor an integer, for `anyOf`.
 - [`camel-case-field.domain-contract.yaml`](camel-case-field.domain-contract.yaml) names a shape field in camelCase, the earlier spelling that lowercase words with hyphens replace.
+- [`camel-case-key.domain-contract.yaml`](camel-case-key.domain-contract.yaml) spells the `domain-intent` key of the contract in camelCase, which the hyphenated spelling replaces.
 - [`const.domain-contract.yaml`](const.domain-contract.yaml) sets `pure` of a derivation to false, for `const`.
 - [`dependent-schemas.domain-contract.yaml`](dependent-schemas.domain-contract.yaml) gives a `format` to an integer field, for `dependentSchemas`.
 - [`enum.domain-contract.yaml`](enum.domain-contract.yaml) gives a shape field a type that is not in the list, for `enum`.

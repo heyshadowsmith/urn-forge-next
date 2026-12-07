@@ -3,13 +3,13 @@ urn: urn:domain:demo:widget
 version: 1.0.0
 meta:
   summary: A widget.
-  domainIntent: Gives each failing fixture a valid base to change in one place.
+  domain-intent: Gives each failing fixture a valid base to change in one place.
 shape:
   name:
     type: string
     meta:
       summary: The name of the widget.
-      domainIntent: Tells one widget from another.
+      domain-intent: Tells one widget from another.
 invariants: []
 transitions: []
 derivations:
@@ -24,7 +24,7 @@ derivations:
         output: Bolt
     meta:
       summary: The label of the widget.
-      domainIntent: Shows the name on a tag.
+      domain-intent: Shows the name on a tag.
 reactions:
   emits: []
   subscribes: []

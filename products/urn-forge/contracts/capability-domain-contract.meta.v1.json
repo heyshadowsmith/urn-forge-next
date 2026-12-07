@@ -46,7 +46,7 @@
     "lifecycle": {
       "type": "object",
       "required": [
-        "stateField",
+        "state-field",
         "initial",
         "terminal",
         "meta"
@@ -54,7 +54,7 @@
       "additionalProperties": false,
       "description": "Which shape field holds the lifecycle state, where records start, and which states are final.",
       "properties": {
-        "stateField": {
+        "state-field": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*$"
         },
@@ -111,7 +111,7 @@
       "type": "object",
       "required": [
         "summary",
-        "domainIntent"
+        "domain-intent"
       ],
       "additionalProperties": false,
       "properties": {
@@ -120,7 +120,7 @@
           "description": "Concise 1-sentence definition of what this element represents.",
           "minLength": 1
         },
-        "domainIntent": {
+        "domain-intent": {
           "type": "string",
           "description": "Why this rule or field exists in the business domain and what failure it prevents.",
           "minLength": 1
@@ -132,7 +132,7 @@
           },
           "description": "Concrete valid or invalid values to ground LLM reasoning. Not used to generate tests; use cases for that."
         },
-        "agentDirectives": {
+        "agent-directives": {
           "type": "array",
           "items": {
             "type": "string"
@@ -558,7 +558,7 @@
             "required": [
               "event",
               "action",
-              "correlateOn",
+              "correlate-on",
               "meta"
             ],
             "additionalProperties": false,
@@ -571,7 +571,7 @@
                 "type": "string",
                 "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
               },
-              "correlateOn": {
+              "correlate-on": {
                 "type": "object",
                 "required": [
                   "payload",

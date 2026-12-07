@@ -3,8 +3,8 @@ urn: urn:domain:logistics:shipment
 version: "2.0.1"
 meta:
   summary: Governs physical dispatch, freight tracking, and delivery fulfillment.
-  domainIntent: Ensures deterministic tracking milestones and carrier accountability across supply chain nodes.
-  agentDirectives:
+  domain-intent: Ensures deterministic tracking milestones and carrier accountability across supply chain nodes.
+  agent-directives:
     - Weight and both postal codes must be verified before dispatch (pre-log-01).
     - Never move a shipment backward in its lifecycle except through resolve-exception.
 
@@ -14,45 +14,45 @@ shape:
     format: uuid
     meta:
       summary: Unique shipment tracking identifier.
-      domainIntent: Primary tracking anchor across warehouse and carrier systems.
+      domain-intent: Primary tracking anchor across warehouse and carrier systems.
   order-id:
     type: string
     format: uuid
     meta:
       summary: Associated e-commerce order reference.
-      domainIntent: Links physical fulfillment back to commercial order and billing records.
+      domain-intent: Links physical fulfillment back to commercial order and billing records.
   shipping-status:
     type: string
     enum: ["manifested", "in-transit", "out-for-delivery", "delivered", "exception"]
     meta:
       summary: Current physical progress state of the parcel.
-      domainIntent: Enforces strict sequential progression through physical logistics milestones.
+      domain-intent: Enforces strict sequential progression through physical logistics milestones.
   weight-kg:
     type: number
     minimum: 0.01
     meta:
       summary: Certified parcel weight in kilograms.
-      domainIntent: Required for accurate carrier fee calculation and aircraft/truck loading limits.
+      domain-intent: Required for accurate carrier fee calculation and aircraft/truck loading limits.
   origin-postal-code:
     type: string
     pattern: "^[0-9]{5}$"
     meta:
       summary: Origin warehouse US ZIP code, five digits.
-      domainIntent: Establishes the starting routing zone for transit time calculation.
+      domain-intent: Establishes the starting routing zone for transit time calculation.
   destination-postal-code:
     type: string
     pattern: "^[0-9]{5}$"
     meta:
       summary: Destination delivery US ZIP code, five digits.
-      domainIntent: Defines final-mile delivery routing destination.
+      domain-intent: Defines final-mile delivery routing destination.
 
 lifecycle:
-  stateField: shipping-status
+  state-field: shipping-status
   initial: manifested
   terminal: ["delivered"]
   meta:
     summary: Shipments start manifested and end delivered.
-    domainIntent: Makes the logistics state machine explicit so every emitter builds the same one.
+    domain-intent: Makes the logistics state machine explicit so every emitter builds the same one.
 
 invariants:
   - id: inv-log-01
@@ -66,7 +66,7 @@ invariants:
         holds: false
     meta:
       summary: Every shipment past manifested has a positive weight.
-      domainIntent: Prevents phantom fulfillments from moving without physical validation.
+      domain-intent: Prevents phantom fulfillments from moving without physical validation.
   - id: inv-log-02
     expression: "shipment.originPostalCode !== '' && shipment.destinationPostalCode !== ''"
     cases:
@@ -76,7 +76,7 @@ invariants:
         holds: false
     meta:
       summary: A postal code is never an empty string.
-      domainIntent: Keeps an unknown postal code absent rather than blank, so pre-log-01 can detect it.
+      domain-intent: Keeps an unknown postal code absent rather than blank, so pre-log-01 can detect it.
 
 preconditions:
   - id: pre-log-01
@@ -90,7 +90,7 @@ preconditions:
         holds: false
     meta:
       summary: A shipment needs a positive weight and both postal codes before dispatch.
-      domainIntent: Transfers custody only after weight and routing are verified.
+      domain-intent: Transfers custody only after weight and routing are verified.
 
 transitions:
   - from: "manifested"
@@ -99,35 +99,35 @@ transitions:
     guards: ["pre-log-01"]
     meta:
       summary: Hands parcel custody over to the primary freight carrier.
-      domainIntent: Transfers physical custody only after weight and routing coordinates are verified.
+      domain-intent: Transfers physical custody only after weight and routing coordinates are verified.
   - from: "in-transit"
     to: "out-for-delivery"
     command: "start-local-delivery"
     guards: []
     meta:
       summary: Assigned to local courier vehicle for final-mile dropoff.
-      domainIntent: Signals final-mile carrier handoff to downstream notification consumers.
+      domain-intent: Signals final-mile carrier handoff to downstream notification consumers.
   - from: "out-for-delivery"
     to: "delivered"
     command: "confirm-delivery"
     guards: []
     meta:
       summary: Records successful handover to the recipient.
-      domainIntent: Finalizes physical fulfillment and triggers downstream billing/review reactions.
+      domain-intent: Finalizes physical fulfillment and triggers downstream billing/review reactions.
   - from: ["in-transit", "out-for-delivery"]
     to: "exception"
     command: "report-exception"
     guards: []
     meta:
       summary: Flags a delivery problem such as a failed attempt, damage, or an address issue.
-      domainIntent: Stops the normal flow until someone resolves the problem.
+      domain-intent: Stops the normal flow until someone resolves the problem.
   - from: "exception"
     to: "in-transit"
     command: "resolve-exception"
     guards: []
     meta:
       summary: Returns a shipment to transit once its problem is resolved.
-      domainIntent: Most delivery problems are recoverable, so the parcel re-enters the normal flow.
+      domain-intent: Most delivery problems are recoverable, so the parcel re-enters the normal flow.
 
 derivations:
   - name: "calculate-estimated-transit-days"
@@ -145,7 +145,7 @@ derivations:
         output: 2
     meta:
       summary: Returns 1, plus the absolute difference between the first digits of the two ZIP codes, plus 1 more when weight-kg is over 30.
-      domainIntent: Provides customer-facing delivery estimates from a simple zone model.
+      domain-intent: Provides customer-facing delivery estimates from a simple zone model.
 
 reactions:
   emits:
@@ -154,11 +154,11 @@ reactions:
       payload: ["id", "order-id", "destination-postal-code"]
       meta:
         summary: Triggers automated customer review requests and billing finalization.
-        domainIntent: Notifies upstream commercial capabilities that fulfillment obligations are complete.
+        domain-intent: Notifies upstream commercial capabilities that fulfillment obligations are complete.
   subscribes:
     - event: urn:domain:billing:invoice:event:issued
       action: "dispatch-shipment"
-      correlateOn: { payload: "order-id", field: "order-id" }
+      correlate-on: { payload: "order-id", field: "order-id" }
       meta:
         summary: Unlocks parcel dispatch upon verified invoice issuance.
-        domainIntent: Coordinates cross-domain fulfillment release from urn:domain:billing:invoice.
+        domain-intent: Coordinates cross-domain fulfillment release from urn:domain:billing:invoice.

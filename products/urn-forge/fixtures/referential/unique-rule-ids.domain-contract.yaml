@@ -3,38 +3,38 @@ urn: urn:domain:demo:widget
 version: 1.0.0
 meta:
   summary: A widget.
-  domainIntent: Gives each failing fixture a valid base to change in one place.
+  domain-intent: Gives each failing fixture a valid base to change in one place.
 shape:
   status:
     type: string
     enum: [new, done]
     meta:
       summary: The state of the widget.
-      domainIntent: Tells a finished widget from a new one.
+      domain-intent: Tells a finished widget from a new one.
 lifecycle:
-  stateField: status
+  state-field: status
   initial: new
   terminal: [done]
   meta:
     summary: A widget starts new and ends done.
-    domainIntent: Stops a finished widget from changing again.
+    domain-intent: Stops a finished widget from changing again.
 invariants:
   - id: inv-01
     expression: "widget.status !== null"
     meta:
       summary: A widget always has a state.
-      domainIntent: Keeps every widget in a known state.
+      domain-intent: Keeps every widget in a known state.
   - id: inv-01
     expression: "widget.status === 'new' || widget.status === 'done'"
     meta:
       summary: A widget always has a state.
-      domainIntent: Keeps every widget in a known state.
+      domain-intent: Keeps every widget in a known state.
 preconditions:
   - id: pre-01
     expression: "widget.status === 'new'"
     meta:
       summary: Only a new widget can be finished.
-      domainIntent: Stops a widget from being finished twice.
+      domain-intent: Stops a widget from being finished twice.
 transitions:
   - from: new
     to: done
@@ -42,7 +42,7 @@ transitions:
     guards: [pre-01]
     meta:
       summary: Finishes the widget.
-      domainIntent: Marks a widget as done.
+      domain-intent: Marks a widget as done.
 derivations: []
 reactions:
   emits: []

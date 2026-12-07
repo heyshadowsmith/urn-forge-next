@@ -87,7 +87,7 @@ test("check 8 covers each kind of element that can repeat", () => {
 test("check 8 tells a nested field from a top-level field of the same name", () => {
   const contract = changed("valid", (c) => {
     const shape = c.shape as unknown as Record<string, unknown>;
-    const meta = { summary: "A part.", domainIntent: "Holds a part." };
+    const meta = { summary: "A part.", "domain-intent": "Holds a part." };
     shape.parts = { type: "array", items: { type: "object", properties: { status: { type: "string", meta } } }, meta };
   });
   assert.deepEqual(checkReferences(contract), []);

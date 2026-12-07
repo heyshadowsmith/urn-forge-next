@@ -48,7 +48,7 @@ const lifecycleWith = (change: (contract: Base) => void): Contract => {
 
 test("check 4 covers every lifecycle rule", () => {
   const cases: [string, Contract, string][] = [
-    ["state field", lifecycleWith((c) => delete c.shape.status.enum), "/lifecycle/stateField"],
+    ["state field", lifecycleWith((c) => delete c.shape.status.enum), "/lifecycle/state-field"],
     ["initial", lifecycleWith((c) => (c.lifecycle.initial = "LOST")), "/lifecycle/initial"],
     ["terminal", lifecycleWith((c) => (c.lifecycle.terminal = ["LOST"])), "/lifecycle/terminal/0"],
     ["from", lifecycleWith((c) => (c.transitions[0].from = ["NEW", "LOST"])), "/transitions/0/from/1"],
