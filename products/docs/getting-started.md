@@ -28,6 +28,14 @@ It writes only files with `gen` in their name, and creates a core file only when
 The product ships [the meta-schema of a capability domain contract](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/contracts/capability-domain-contract.meta.v1.json).
 It also ships three example contracts, for an account, an invoice and a shipment.
 It also ships the contract of its own parser, `urn:domain:urnforge:parser`, which `validate` checks in CI with the three examples.
+The loader runs through the boundary that URN Forge builds from that contract, so each check of a contract also checks URN Forge.
+After a change to the parser contract or the compiler, run this command in `products/urn-forge` to build those files again:
+
+```sh
+node src/cli.ts build --out src/load contracts/urnforge/parser.domain-contract.yaml
+```
+
+The `build` script fails when a committed generated file differs from what the build writes.
 The [contracts folder](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-forge/contracts) holds all five files.
 
 ## Names in a contract

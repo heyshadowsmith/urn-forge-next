@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } fr
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildAll, GENERATED } from "./gate.ts";
+import { buildAll, driftErrors, GENERATED } from "./gate.ts";
 
 const shell = fileURLToPath(new URL("check-build.ts", import.meta.url));
 const scratch = (): string => {
@@ -58,4 +58,15 @@ test("the build script builds every ratcheted contract into the generated folder
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.equal(result.stdout, "");
   assert.ok(readdirSync(join(GENERATED, "build")).includes("parser.core.ts"));
+});
+
+test("the committed generated files of each self-hosted contract match a fresh build", () => {
+  assert.deepEqual(driftErrors(), []);
+  const copy = scratch();
+  try {
+    writeFileSync(join(copy, "parser.gen.ts"), "edited by hand\n");
+    assert.deepEqual(driftErrors({ "urnforge/parser": copy }), [`${join(copy, "parser.gen.ts")} differs from what the build writes`, `${join(copy, "parser.core.gen.ts")} differs from what the build writes`]);
+  } finally {
+    rmSync(copy, { recursive: true, force: true });
+  }
 });

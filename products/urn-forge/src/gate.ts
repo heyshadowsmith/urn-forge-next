@@ -3,7 +3,11 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ESLint } from "eslint";
 import ts from "typescript";
-import { build } from "./build.ts";
+import { build, contractName } from "./build.ts";
+import { emitTypeScript } from "./emit/ts/emit.ts";
+import { emitSignatures } from "./emit/ts/signatures.ts";
+import { normalize } from "./ir/normalize.ts";
+import { readContract } from "./load/read.ts";
 import { ratchet } from "./ir/ratchet.ts";
 import { ratchetedContracts, ratchetedNames } from "./ir/snapshots.ts";
 import { format } from "./validate.ts";
@@ -27,6 +31,24 @@ export const buildAll = (out: string): string[] => {
     return build(file, readFileSync(file, "utf8"), out).findings.map(format);
   });
 };
+
+export const SELF_HOSTED: Record<string, string> = { "urnforge/parser": fileURLToPath(new URL("load/", import.meta.url)) };
+
+const read = (path: string): string | undefined => {
+  try {
+    return readFileSync(path, "utf8");
+  } catch {
+    return undefined;
+  }
+};
+
+export const driftErrors = (locations: Record<string, string> = SELF_HOSTED): string[] =>
+  Object.entries(locations).flatMap(([name, directory]) => {
+    const model = normalize(readContract(join(CONTRACTS, `${name}.domain-contract.yaml`)));
+    const base = contractName(name);
+    const expected: [string, string][] = [[`${base}.gen.ts`, emitTypeScript(model)], ...(model.derivations.length > 0 ? [[`${base}.core.gen.ts`, emitSignatures(model, base)] as [string, string]] : [])];
+    return expected.filter(([file, text]) => read(join(directory, file)) !== text).map(([file]) => `${join(directory, file)} differs from what the build writes`);
+  });
 
 export const snapshotErrors = (): string[] => ratchet(ratchetedContracts());
 
