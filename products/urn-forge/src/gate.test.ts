@@ -23,6 +23,8 @@ test("the gate passes on the real build output and fails on a scratch copy with 
       "account.gen.ts",
       "invoice.core.gen.ts",
       "invoice.gen.ts",
+      "linter.core.gen.ts",
+      "linter.gen.ts",
       "parser.core.gen.ts",
       "parser.gen.ts",
       "ratchet.core.gen.ts",

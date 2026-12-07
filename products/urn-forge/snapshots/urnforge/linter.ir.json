@@ -1,0 +1,398 @@
+{
+  "header": {
+    "meta": {
+      "agentDirectives": [
+        "Keep this logic pure. Reading files and printing findings belong to the shell.",
+        "Find comments with a real TypeScript parser, so text inside a string or a regular expression never counts as a comment."
+      ],
+      "domainIntent": "Keeps agent code free of comments, so the code and its contract carry all intent, while generated files keep their doc comments.",
+      "examples": [],
+      "summary": "Finds each comment in a TypeScript file that an agent writes, and skips each file with a gen marker."
+    },
+    "root": "linter",
+    "urn": "urn:domain:urnforge:linter",
+    "version": "0.1.0"
+  },
+  "invariants": [
+    {
+      "cases": [
+        {
+          "holds": true,
+          "record": {
+            "finding-count": 0,
+            "findings": []
+          }
+        },
+        {
+          "holds": true,
+          "record": {
+            "finding-count": 1,
+            "findings": [
+              {
+                "column": 1,
+                "line": 1
+              }
+            ]
+          }
+        },
+        {
+          "holds": false,
+          "record": {
+            "finding-count": 2,
+            "findings": []
+          }
+        }
+      ],
+      "expression": {
+        "source": "linter.findingCount === linter.findings.length",
+        "tree": {
+          "kind": "binary",
+          "left": {
+            "kind": "path",
+            "segments": [
+              "linter",
+              "findingCount"
+            ]
+          },
+          "operator": "===",
+          "right": {
+            "kind": "path",
+            "segments": [
+              "linter",
+              "findings",
+              "length"
+            ]
+          }
+        }
+      },
+      "id": "inv-linter-01",
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Keeps the count and the list from telling different stories.",
+        "examples": [],
+        "summary": "The finding count equals the number of findings."
+      },
+      "urn": "urn:domain:urnforge:linter:invariant:inv-linter-01"
+    },
+    {
+      "cases": [
+        {
+          "holds": true,
+          "record": {
+            "finding-count": 0,
+            "status": "clean"
+          }
+        },
+        {
+          "holds": false,
+          "record": {
+            "finding-count": 1,
+            "status": "clean"
+          }
+        }
+      ],
+      "expression": {
+        "source": "linter.status !== 'clean' || linter.findingCount === 0",
+        "tree": {
+          "kind": "binary",
+          "left": {
+            "kind": "binary",
+            "left": {
+              "kind": "path",
+              "segments": [
+                "linter",
+                "status"
+              ]
+            },
+            "operator": "!==",
+            "right": {
+              "kind": "string",
+              "value": "clean"
+            }
+          },
+          "operator": "||",
+          "right": {
+            "kind": "binary",
+            "left": {
+              "kind": "path",
+              "segments": [
+                "linter",
+                "findingCount"
+              ]
+            },
+            "operator": "===",
+            "right": {
+              "kind": "number",
+              "text": "0"
+            }
+          }
+        }
+      },
+      "id": "inv-linter-02",
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Stops a file with a comment from passing as clean.",
+        "examples": [],
+        "summary": "A clean file has no comments."
+      },
+      "urn": "urn:domain:urnforge:linter:invariant:inv-linter-02"
+    },
+    {
+      "cases": [
+        {
+          "holds": true,
+          "record": {
+            "finding-count": 1,
+            "status": "flagged"
+          }
+        },
+        {
+          "holds": false,
+          "record": {
+            "finding-count": 0,
+            "status": "flagged"
+          }
+        }
+      ],
+      "expression": {
+        "source": "linter.status !== 'flagged' || linter.findingCount > 0",
+        "tree": {
+          "kind": "binary",
+          "left": {
+            "kind": "binary",
+            "left": {
+              "kind": "path",
+              "segments": [
+                "linter",
+                "status"
+              ]
+            },
+            "operator": "!==",
+            "right": {
+              "kind": "string",
+              "value": "flagged"
+            }
+          },
+          "operator": "||",
+          "right": {
+            "kind": "binary",
+            "left": {
+              "kind": "path",
+              "segments": [
+                "linter",
+                "findingCount"
+              ]
+            },
+            "operator": ">",
+            "right": {
+              "kind": "number",
+              "text": "0"
+            }
+          }
+        }
+      },
+      "id": "inv-linter-03",
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Makes sure every failure points at a comment.",
+        "examples": [],
+        "summary": "A flagged file has at least one comment."
+      },
+      "urn": "urn:domain:urnforge:linter:invariant:inv-linter-03"
+    },
+    {
+      "cases": [
+        {
+          "holds": true,
+          "record": {
+            "finding-count": 0,
+            "generated": true,
+            "status": "skipped"
+          }
+        },
+        {
+          "holds": false,
+          "record": {
+            "finding-count": 0,
+            "generated": false,
+            "status": "skipped"
+          }
+        }
+      ],
+      "expression": {
+        "source": "linter.status !== 'skipped' || (linter.generated === true && linter.findingCount === 0)",
+        "tree": {
+          "kind": "binary",
+          "left": {
+            "kind": "binary",
+            "left": {
+              "kind": "path",
+              "segments": [
+                "linter",
+                "status"
+              ]
+            },
+            "operator": "!==",
+            "right": {
+              "kind": "string",
+              "value": "skipped"
+            }
+          },
+          "operator": "||",
+          "right": {
+            "kind": "binary",
+            "left": {
+              "kind": "binary",
+              "left": {
+                "kind": "path",
+                "segments": [
+                  "linter",
+                  "generated"
+                ]
+              },
+              "operator": "===",
+              "right": {
+                "kind": "boolean",
+                "value": true
+              }
+            },
+            "operator": "&&",
+            "right": {
+              "kind": "binary",
+              "left": {
+                "kind": "path",
+                "segments": [
+                  "linter",
+                  "findingCount"
+                ]
+              },
+              "operator": "===",
+              "right": {
+                "kind": "number",
+                "text": "0"
+              }
+            }
+          }
+        }
+      },
+      "id": "inv-linter-04",
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Keeps a file that an agent writes from skipping the lint.",
+        "examples": [],
+        "summary": "Only a generated file is skipped, and a skipped file has no findings."
+      },
+      "urn": "urn:domain:urnforge:linter:invariant:inv-linter-04"
+    }
+  ],
+  "shape": [
+    {
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Decides whether the file is generated, and tells the reader which file each finding belongs to.",
+        "examples": [],
+        "summary": "The name of the file to lint, as the shell received it."
+      },
+      "name": "file-name",
+      "type": "string",
+      "urn": "urn:domain:urnforge:linter:shape:file-name"
+    },
+    {
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Decides whether the file is clean without reading each finding.",
+        "examples": [],
+        "summary": "The number of comments found."
+      },
+      "minimum": 0,
+      "name": "finding-count",
+      "type": "integer",
+      "urn": "urn:domain:urnforge:linter:shape:finding-count"
+    },
+    {
+      "items": {
+        "meta": {
+          "agentDirectives": [],
+          "domainIntent": "Holds one comment that the agent must remove.",
+          "examples": [],
+          "summary": "One comment in the file."
+        },
+        "properties": [
+          {
+            "meta": {
+              "agentDirectives": [],
+              "domainIntent": "Points the reader at the exact place on the line.",
+              "examples": [],
+              "summary": "The column where the comment starts, counted from 1."
+            },
+            "minimum": 1,
+            "name": "column",
+            "type": "integer",
+            "urn": "urn:domain:urnforge:linter:shape:findings:column"
+          },
+          {
+            "meta": {
+              "agentDirectives": [],
+              "domainIntent": "Points the reader at the comment to remove.",
+              "examples": [],
+              "summary": "The line where the comment starts, counted from 1."
+            },
+            "minimum": 1,
+            "name": "line",
+            "type": "integer",
+            "urn": "urn:domain:urnforge:linter:shape:findings:line"
+          }
+        ],
+        "type": "object"
+      },
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Gives the shell every comment it reports.",
+        "examples": [],
+        "summary": "Every comment in the file except a shebang, in the order of the file."
+      },
+      "name": "findings",
+      "type": "array",
+      "urn": "urn:domain:urnforge:linter:shape:findings"
+    },
+    {
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Lets generated files keep the doc comments that carry intent from the contract.",
+        "examples": [],
+        "summary": "Whether the name of the file has a gen marker, such as invoice.gen.ts or invoice_gen.go."
+      },
+      "name": "generated",
+      "type": "boolean",
+      "urn": "urn:domain:urnforge:linter:shape:generated"
+    },
+    {
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Holds the code whose comments the linter finds.",
+        "examples": [],
+        "summary": "The text of the file."
+      },
+      "name": "source",
+      "type": "string",
+      "urn": "urn:domain:urnforge:linter:shape:source"
+    },
+    {
+      "enum": [
+        "received",
+        "skipped",
+        "clean",
+        "flagged"
+      ],
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Tells a skipped generated file from a clean file and from a file with comments.",
+        "examples": [],
+        "summary": "The result of the lint."
+      },
+      "name": "status",
+      "type": "string",
+      "urn": "urn:domain:urnforge:linter:shape:status"
+    }
+  ]
+}

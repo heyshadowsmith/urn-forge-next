@@ -8,4 +8,4 @@ This directory contains the meta-schema of a capability domain contract, three e
 - [`account.domain-contract.yaml`](account.domain-contract.yaml) is an example contract for `urn:domain:identity:account`, an account in the Identity domain.
 - [`invoice.domain-contract.yaml`](invoice.domain-contract.yaml) is an example contract for `urn:domain:billing:invoice`, an invoice in the Billing domain.
 - [`shipment.domain-contract.yaml`](shipment.domain-contract.yaml) is an example contract for `urn:domain:logistics:shipment`, a shipment in the Logistics domain.
-- [`urnforge/`](urnforge/README.md) holds the contracts of URN Forge itself: its parser and its ratchet.
+- [`urnforge/`](urnforge/README.md) holds the contracts of URN Forge itself: its parser, its ratchet and its linter.

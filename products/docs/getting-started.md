@@ -27,19 +27,22 @@ It writes only files with `gen` in their name, and creates a core file only when
 
 The product ships [the meta-schema of a capability domain contract](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/contracts/capability-domain-contract.meta.v1.json).
 It also ships three example contracts, for an account, an invoice and a shipment.
-It also ships the contracts of its own parser, `urn:domain:urnforge:parser`, and of its ratchet, `urn:domain:urnforge:ratchet`.
+
+The product also ships the contracts of its own parser, `urn:domain:urnforge:parser`, its ratchet, `urn:domain:urnforge:ratchet`, and its linter, `urn:domain:urnforge:linter`.
 `validate` checks them in CI with the three examples.
 The loader runs through the boundary that URN Forge builds from the parser contract, so each check of a contract also checks URN Forge.
 The snapshot check runs through the boundary built from the ratchet contract.
+The linter finds each comment in a file that an agent writes, the same comments that the `local/no-comments` ESLint rule finds.
 After a change to one of those contracts or the compiler, run these commands in `products/urn-forge` to build their files again:
 
 ```sh
 node src/cli.ts build --out src/load contracts/urnforge/parser.domain-contract.yaml
 node src/cli.ts build --out src/ir contracts/urnforge/ratchet.domain-contract.yaml
+node src/cli.ts build --out src/lint contracts/urnforge/linter.domain-contract.yaml
 ```
 
 The `build` script fails when a committed generated file differs from what the build writes.
-The [contracts folder](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-forge/contracts) holds all six files.
+The [contracts folder](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-forge/contracts) holds all seven files.
 
 ## Names in a contract
 
