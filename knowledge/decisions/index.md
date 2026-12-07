@@ -24,3 +24,4 @@ Each record tells why the repository works as it does.
 - [0020: Give the URN Forge product its own decision records](0020-give-urn-forge-its-own-decision-records.md)
 - [0021: Merge each pull request into main only](0021-merge-each-pull-request-into-main-only.md)
 - [0022: Score product tests in the risk scan](0022-score-product-tests-in-the-risk-scan.md)
+- [0023: Score product fixtures as tests in the risk scan](0023-score-product-fixtures-as-tests.md)

@@ -47,6 +47,8 @@ Before you use `bands`, set these rulesets in the repository settings.
   More than five changes give an Occurrence of 5.
 - A file that no test run reports is 0% covered if it is code, and scores a Detection of 4 if it is not executable.
   A module of only types has no executable lines, so it counts as 100% covered.
+- The fixtures in `products/urn-forge/fixtures/` are on the `test` Surface, as [decision 0023](decisions/0023-score-product-fixtures-as-tests.md) explains.
+  The contracts that the product ships stay on the `code` Surface.
 - A data file that covered code imports, such as a JSON schema, gets its Detection from the suite.
   It scores a Detection of 3 when the suite passes and 5 when it fails.
 - A workflow that runs on `pull_request` scores a Detection of 2.
