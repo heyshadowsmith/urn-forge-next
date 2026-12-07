@@ -41,7 +41,7 @@ instruction_imports: true
 tiers:
   5: ["/risk-map.yml", "/tools/prisk/**", "/.github/workflows/prisk.yml"]
   2: ["/tools/**", "/.github/**", "/.husky/**", "/.agents/**", "/.claude/**"]
-  1: ["/knowledge/**", "/products/docs/**"]
+  1: ["/knowledge/**", "/products/docs/**", "*.gen.*", "*_gen.*"]
 
 irreversible_paths: []
 

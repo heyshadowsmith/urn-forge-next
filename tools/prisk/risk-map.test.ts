@@ -51,3 +51,12 @@ test("golden IR snapshots are tests, and their READMEs are docs", () => {
   assert.equal(c.surface("products/urn-forge/snapshots/urnforge/parser.ir.json").surface, "test");
   assert.equal(c.surface("products/urn-forge/snapshots/README.md").surface, "docs");
 });
+
+test("generated files are code at tier 1, and the agent's core file keeps the default tier", () => {
+  for (const path of ["products/urn-forge/src/load/parser.gen.ts", "products/urn-forge/src/load/parser.core.gen.ts", "products/urn-forge/src/load/parser_gen.go"]) {
+    assert.equal(c.surface(path).surface, "code", path);
+    assert.equal(c.tier(path).tier, 1, path);
+  }
+  assert.equal(c.tier("products/urn-forge/src/load/parser.core.ts").tier, 3);
+  assert.equal(c.tier("products/urn-forge/src/emit/ts/emit.ts").tier, 3);
+});
