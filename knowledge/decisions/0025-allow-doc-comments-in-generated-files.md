@@ -9,14 +9,14 @@ PR: [#77](https://github.com/heyshadowsmith/urn-forge-next/pull/77)
 ## Context
 
 [Decision 0007](0007-ban-code-comments.md) bans every comment in code.
-In Slice 1, URN Forge generates TypeScript files named `*.gen.ts`.
+URN Forge generates TypeScript files named `*.gen.ts`.
 Each node in them has a doc comment with its `summary`, `domain-intent` and `agent-directives` from the contract.
-Go and Rust files follow in Slice 3 as `*_gen.go` and `*_gen.rs`.
+The Go and Rust files it generates take the names `*_gen.go` and `*_gen.rs`.
 The ban in 0007 would fail every one of these files.
 
 ## Options considered
 
-- Ignore generated files: An ignored file is never linted, so the Slice 1 gate would not check it.
+- Ignore generated files: An ignored file is never linted, so no lint check would catch a fault in it.
 - Comments in a sidecar file: Agents and editors read intent from doc comments next to the code they describe.
 - Rule off for generated globs: Turns off only the comment rule, so every other rule still checks generated code.
 
