@@ -33,7 +33,9 @@ It also ships the contract of the retry logic of the GitHub helper in the reposi
 `validate` checks them in CI with the three examples.
 The loader runs through the boundary that URN Forge builds from the parser contract, so each check of a contract also checks URN Forge.
 The snapshot check runs through the boundary built from the ratchet contract.
-The linter finds each comment in a file that an agent writes, the same comments that the `local/no-comments` ESLint rule finds.
+
+The linter finds each comment in a TypeScript or YAML file that an agent writes.
+The `local/no-comments` ESLint rule reports and removes each comment that the linter finds.
 The GitHub helper decides each retry through the boundary built from the gh contract.
 After a change to one of those contracts or the compiler, run these commands in `products/urn-forge` to build their files again:
 
