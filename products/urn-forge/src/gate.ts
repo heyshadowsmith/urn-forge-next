@@ -1,0 +1,53 @@
+import { mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { ESLint } from "eslint";
+import ts from "typescript";
+import { build } from "./build.ts";
+import { ratchet } from "./ir/ratchet.ts";
+import { ratchetedContracts, ratchetedNames } from "./ir/snapshots.ts";
+import { format } from "./validate.ts";
+
+const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
+const CONTRACTS = fileURLToPath(new URL("../contracts/", import.meta.url));
+
+export const GENERATED = fileURLToPath(new URL("../generated/", import.meta.url));
+
+const typeScriptFiles = (directory: string): string[] =>
+  readdirSync(directory)
+    .filter((file) => file.endsWith(".ts"))
+    .sort()
+    .map((file) => join(directory, file));
+
+export const buildAll = (out: string): string[] => {
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out, { recursive: true });
+  return ratchetedNames().flatMap((name) => {
+    const file = join(CONTRACTS, `${name}.domain-contract.yaml`);
+    return build(file, readFileSync(file, "utf8"), out).findings.map(format);
+  });
+};
+
+export const snapshotErrors = (): string[] => ratchet(ratchetedContracts());
+
+export const typeErrors = (directory: string): string[] => {
+  const options = { strict: true, noEmit: true, allowImportingTsExtensions: true, target: ts.ScriptTarget.ES2024, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, skipLibCheck: true };
+  const program = ts.createProgram(typeScriptFiles(directory), options);
+  return ts.getPreEmitDiagnostics(program).map((diagnostic) => {
+    const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, " ");
+    if (diagnostic.file === undefined || diagnostic.start === undefined) return message;
+    const { line, character } = diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start);
+    return `${diagnostic.file.fileName}(${String(line + 1)},${String(character + 1)}): ${message}`;
+  });
+};
+
+export const lintErrors = async (directory: string): Promise<string[]> => {
+  const eslint = new ESLint({ cwd: ROOT });
+  const linted = await Promise.all(
+    typeScriptFiles(directory).map(async (file) => {
+      const [result] = await eslint.lintText(readFileSync(file, "utf8"), { filePath: relative(ROOT, file) });
+      return (result?.messages ?? []).map((message) => `${file}:${String(message.line)}:${String(message.column)} ${message.message}`);
+    }),
+  );
+  return linted.flat();
+};
