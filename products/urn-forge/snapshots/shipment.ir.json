@@ -1,0 +1,229 @@
+{
+  "header": {
+    "meta": {
+      "agentDirectives": [
+        "Weight and both postal codes must be verified before dispatch (pre-log-01).",
+        "Never move a shipment backward in its lifecycle except through resolve-exception."
+      ],
+      "domainIntent": "Ensures deterministic tracking milestones and carrier accountability across supply chain nodes.",
+      "examples": [],
+      "summary": "Governs physical dispatch, freight tracking, and delivery fulfillment."
+    },
+    "root": "shipment",
+    "urn": "urn:domain:logistics:shipment",
+    "version": "2.0.1"
+  },
+  "invariants": [
+    {
+      "cases": [
+        {
+          "holds": true,
+          "record": {
+            "shipping-status": "manifested"
+          }
+        },
+        {
+          "holds": true,
+          "record": {
+            "shipping-status": "delivered",
+            "weight-kg": 2.5
+          }
+        },
+        {
+          "holds": false,
+          "record": {
+            "shipping-status": "delivered"
+          }
+        }
+      ],
+      "expression": {
+        "source": "shipment.shippingStatus === 'manifested' || shipment.weightKg > 0",
+        "tree": {
+          "kind": "binary",
+          "left": {
+            "kind": "binary",
+            "left": {
+              "kind": "path",
+              "segments": [
+                "shipment",
+                "shippingStatus"
+              ]
+            },
+            "operator": "===",
+            "right": {
+              "kind": "string",
+              "value": "manifested"
+            }
+          },
+          "operator": "||",
+          "right": {
+            "kind": "binary",
+            "left": {
+              "kind": "path",
+              "segments": [
+                "shipment",
+                "weightKg"
+              ]
+            },
+            "operator": ">",
+            "right": {
+              "kind": "number",
+              "text": "0"
+            }
+          }
+        }
+      },
+      "id": "inv-log-01",
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Prevents phantom fulfillments from moving without physical validation.",
+        "examples": [],
+        "summary": "Every shipment past manifested has a positive weight."
+      },
+      "urn": "urn:domain:logistics:shipment:invariant:inv-log-01"
+    },
+    {
+      "cases": [
+        {
+          "holds": true,
+          "record": {
+            "destination-postal-code": "94105",
+            "origin-postal-code": "10001"
+          }
+        },
+        {
+          "holds": false,
+          "record": {
+            "destination-postal-code": "94105",
+            "origin-postal-code": ""
+          }
+        }
+      ],
+      "expression": {
+        "source": "shipment.originPostalCode !== '' && shipment.destinationPostalCode !== ''",
+        "tree": {
+          "kind": "binary",
+          "left": {
+            "kind": "binary",
+            "left": {
+              "kind": "path",
+              "segments": [
+                "shipment",
+                "originPostalCode"
+              ]
+            },
+            "operator": "!==",
+            "right": {
+              "kind": "string",
+              "value": ""
+            }
+          },
+          "operator": "&&",
+          "right": {
+            "kind": "binary",
+            "left": {
+              "kind": "path",
+              "segments": [
+                "shipment",
+                "destinationPostalCode"
+              ]
+            },
+            "operator": "!==",
+            "right": {
+              "kind": "string",
+              "value": ""
+            }
+          }
+        }
+      },
+      "id": "inv-log-02",
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Keeps an unknown postal code absent rather than blank, so pre-log-01 can detect it.",
+        "examples": [],
+        "summary": "A postal code is never an empty string."
+      },
+      "urn": "urn:domain:logistics:shipment:invariant:inv-log-02"
+    }
+  ],
+  "shape": [
+    {
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Defines final-mile delivery routing destination.",
+        "examples": [],
+        "summary": "Destination delivery US ZIP code, five digits."
+      },
+      "name": "destination-postal-code",
+      "pattern": "^[0-9]{5}$",
+      "type": "string",
+      "urn": "urn:domain:logistics:shipment:shape:destination-postal-code"
+    },
+    {
+      "format": "uuid",
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Primary tracking anchor across warehouse and carrier systems.",
+        "examples": [],
+        "summary": "Unique shipment tracking identifier."
+      },
+      "name": "id",
+      "type": "string",
+      "urn": "urn:domain:logistics:shipment:shape:id"
+    },
+    {
+      "format": "uuid",
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Links physical fulfillment back to commercial order and billing records.",
+        "examples": [],
+        "summary": "Associated e-commerce order reference."
+      },
+      "name": "order-id",
+      "type": "string",
+      "urn": "urn:domain:logistics:shipment:shape:order-id"
+    },
+    {
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Establishes the starting routing zone for transit time calculation.",
+        "examples": [],
+        "summary": "Origin warehouse US ZIP code, five digits."
+      },
+      "name": "origin-postal-code",
+      "pattern": "^[0-9]{5}$",
+      "type": "string",
+      "urn": "urn:domain:logistics:shipment:shape:origin-postal-code"
+    },
+    {
+      "enum": [
+        "manifested",
+        "in-transit",
+        "out-for-delivery",
+        "delivered",
+        "exception"
+      ],
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Enforces strict sequential progression through physical logistics milestones.",
+        "examples": [],
+        "summary": "Current physical progress state of the parcel."
+      },
+      "name": "shipping-status",
+      "type": "string",
+      "urn": "urn:domain:logistics:shipment:shape:shipping-status"
+    },
+    {
+      "meta": {
+        "agentDirectives": [],
+        "domainIntent": "Required for accurate carrier fee calculation and aircraft/truck loading limits.",
+        "examples": [],
+        "summary": "Certified parcel weight in kilograms."
+      },
+      "minimum": 0.01,
+      "name": "weight-kg",
+      "type": "number",
+      "urn": "urn:domain:logistics:shipment:shape:weight-kg"
+    }
+  ]
+}
