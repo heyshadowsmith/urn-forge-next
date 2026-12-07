@@ -27,3 +27,4 @@ Each record tells why the repository works as it does.
 - [0023: Score product fixtures as tests in the risk scan](0023-score-product-fixtures-as-tests.md)
 - [0024: Score golden snapshots as tests in the risk scan](0024-score-golden-snapshots-as-tests.md)
 - [0025: Allow doc comments in generated files](0025-allow-doc-comments-in-generated-files.md)
+- [0026: Score generated files at tier 1 in the risk scan](0026-score-generated-files-at-tier-1.md)
