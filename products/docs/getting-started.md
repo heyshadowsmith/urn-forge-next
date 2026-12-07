@@ -36,3 +36,6 @@ It can use the operators `+`, `-`, `*` and `!`, and its one function is `sum`.
 Every number in an expression is an exact decimal, so `0.1 + 0.2 === 0.3` holds, and `20 === 20.0` holds too.
 A field that a record lacks is `null`, and an error anywhere in a rule makes the rule false.
 `&&` and `||` stop as soon as they know the result, so put the guard first, as in `shipment.shippingStatus !== 'delivered' || shipment.weightKg > 0`.
+
+URN Forge can also check that an expression is sound.
+A sound expression reads only declared fields, gives each operator the right types, and gives a boolean.
