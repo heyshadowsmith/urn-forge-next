@@ -3,7 +3,12 @@ import { test } from "node:test";
 import { createRepo } from "../prisk/fixture.ts";
 import { checkBranch, recordDirs } from "./branch.ts";
 import { addedLinesBySection, checkMessage, checkReasons, checkTitle } from "./check.ts";
-import { prTitle, pushedBranch, tampering } from "./guard.ts";
+import * as v from "valibot";
+import { normalize } from "../../products/urn-forge/src/ir/normalize.ts";
+import { readContract } from "../../products/urn-forge/src/load/read.ts";
+import { deletesBranchOf, hasTitleOf, isPushOf, pushedBranchOf, tamperingReason, titleOf } from "./why-guard.core.ts";
+import { WhyGuardCommandSchema } from "./why-guard.gen.ts";
+import { readCommand } from "./guard.ts";
 import { answersFrom, type HookInput } from "./ledger.ts";
 
 const QUESTIONS = [
@@ -86,21 +91,26 @@ test("new reasons in a decision record must be picked answers", () => {
   assert.deepEqual(problems.map((p) => p.message), ['r.md: "An agent wrote this." is not the text of an option that the human picked']);
 });
 
-test("the guard blocks ways around the hooks and the ledger", () => {
-  for (const command of ["cat .git/why-ledger.jsonl", "git commit --no-verify -m x", "git commit -nm x", "git -c core.hooksPath=/dev/null commit -m x", "HUSKY=0 git commit -m x", "env -u CLAUDECODE git commit -m x"]) {
-    assert.ok(tampering(command) !== undefined, command);
+test("the guard core gives the output of each case of the why-guard contract", () => {
+  const contract = normalize(readContract(new URL("../../products/urn-forge/contracts/urnforge/why-guard.domain-contract.yaml", import.meta.url)));
+  const derive = { "tampering-reason": tamperingReason, "is-push-of": isPushOf, "deletes-branch-of": deletesBranchOf, "pushed-branch-of": pushedBranchOf, "has-title-of": hasTitleOf, "title-of": titleOf };
+  assert.deepEqual(contract.derivations.map((derivation) => derivation.cases.length), [10, 3, 4, 5, 3, 5]);
+  for (const { name, cases } of contract.derivations) {
+    for (const { inputs, output } of cases) assert.equal(derive[name as keyof typeof derive](v.parse(WhyGuardCommandSchema, inputs.command)), output, `${name} ${String(inputs.command)}`);
   }
-  for (const command of ["git commit -F msg.txt", "git commit --amend -F m.txt", "git log -n 5", "git push -q origin b"]) assert.equal(tampering(command), undefined, command);
 });
 
-test("the guard finds the pushed branch and the pull request title", () => {
-  assert.equal(pushedBranch("git push -q -u origin claude/x 2>&1 | grep -v remote"), "claude/x");
-  assert.equal(pushedBranch("git push --force-with-lease=a:b origin claude/y"), "claude/y");
-  assert.equal(pushedBranch("git push"), "");
-  assert.equal(pushedBranch("git status"), undefined);
-  assert.equal(prTitle('gh api -X POST repos/o/r/pulls -f title="fix: keep it" -f head=b'), "fix: keep it");
-  assert.equal(prTitle("gh api repos/o/r/pulls -f title='docs: x y' -f head=b"), "docs: x y");
-  assert.equal(prTitle("gh api repos/o/r/pulls --input body.json"), undefined);
+test("each command runs through the boundary built from the why-guard contract", () => {
+  assert.deepEqual(readCommand("git status"), { command: "git status", tampering: "", "is-push": false, "deletes-branch": false, "has-title": false });
+  assert.throws(() => readCommand(7 as unknown as string), /urn:domain:urnforge:why-guard:shape:command/);
+});
+
+test("the guard tells a missing branch or title from an empty one", () => {
+  assert.equal(readCommand("git push")["pushed-branch"], "");
+  assert.equal(readCommand("git status")["pushed-branch"], undefined);
+  assert.equal(readCommand("git push origin --delete claude/x")["deletes-branch"], true);
+  assert.equal(readCommand('gh api -X POST repos/o/r/pulls -f title="" -f head=b').title, "");
+  assert.equal(readCommand("gh api repos/o/r/pulls --input body.json").title, undefined);
 });
 
 test("a branch check skips published messages and checks every new commit", (t) => {
