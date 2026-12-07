@@ -47,3 +47,15 @@ URN Forge turns a checked contract into one normalized model, `CapabilityDomainM
 The model holds the header (`urn`, `version` and the top-level `meta`), the shape and the invariants.
 It sorts shape fields by name and gives each element its permanent URN, so the order of keys in a contract never changes the model.
 A YAML copy and a JSON copy of the same contract give the same model.
+
+## Golden snapshots
+
+A golden snapshot locks the header, the shape and the invariants of each example contract and each `urn:domain:urnforge:*` contract.
+The tests fail when a locked section differs from its snapshot, or when one of these contracts has no snapshot.
+To change a locked section on purpose, change the contract, then run this command in the root folder of the repository:
+
+```sh
+node products/urn-forge/src/ir/update-snapshots.ts
+```
+
+Commit the new snapshot with the change, and say in the commit body why the locked section changes.
