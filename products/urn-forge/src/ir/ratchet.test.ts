@@ -12,7 +12,7 @@ const contracts = new URL("../../contracts/", import.meta.url);
 const model = (name: string) => normalize(readContract(new URL(`${name}.domain-contract.yaml`, contracts)));
 
 test("the ratcheted contracts are the three examples and every urnforge contract", () => {
-  assert.deepEqual(ratchetedNames(), ["account", "invoice", "shipment", "urnforge/parser", "urnforge/ratchet"]);
+  assert.deepEqual(ratchetedNames(), ["account", "invoice", "shipment", "urnforge/linter", "urnforge/parser", "urnforge/ratchet"]);
 });
 
 test("every ratcheted contract has a snapshot, and its locked sections match it", () => {
