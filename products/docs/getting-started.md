@@ -27,3 +27,9 @@ Keys follow the same rule, such as `domain-intent`, `agent-directives`, `state-f
 An invariant ID starts with `inv-`, such as `inv-id-01`, and a precondition ID starts with `pre-`, such as `pre-id-01`.
 The URN of an event is the URN of its contract, then `:event:`, then a last part that follows the same rule, such as `urn:domain:identity:account:event:suspended`.
 But an expression reads a field by the lowerCamelCase spelling of its name, such as `account.accountStatus`.
+
+## Expressions
+
+URN Forge can parse the expression of each invariant and precondition, but `validate` does not check expressions yet.
+An expression can join rules with `||` and `&&`, and compare values with `===`, `!==`, `<`, `<=`, `>` and `>=`.
+It can use the operators `+`, `-`, `*` and `!`, and its one function is `sum`.
