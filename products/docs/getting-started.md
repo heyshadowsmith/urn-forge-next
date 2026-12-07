@@ -33,3 +33,4 @@ But an expression reads a field by the lowerCamelCase spelling of its name, such
 URN Forge can parse the expression of each invariant and precondition, but `validate` does not check expressions yet.
 An expression can join rules with `||` and `&&`, and compare values with `===`, `!==`, `<`, `<=`, `>` and `>=`.
 It can use the operators `+`, `-`, `*` and `!`, and its one function is `sum`.
+Every number in an expression is an exact decimal, so `0.1 + 0.2 === 0.3` holds, and `20 === 20.0` holds too.
