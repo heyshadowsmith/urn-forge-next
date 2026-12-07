@@ -1,0 +1,156 @@
+$schema: "../capability-domain-contract.meta.v1.json"
+urn: urn:domain:urnforge:gh
+version: "0.1.0"
+meta:
+  summary: Decides whether a failed call to the GitHub API runs again, and how long the tools wait before it does.
+  domain-intent: Lets every tool ride out a short GitHub outage, and stops at once on a request that GitHub refuses.
+  agent-directives:
+    - Keep this logic pure. Running gh, waiting and reading the environment belong to the shell.
+shape:
+  stderr:
+    type: string
+    meta:
+      summary: The error output of the failed gh api call.
+      domain-intent: Tells a refused request from a failure that can pass.
+  attempt:
+    type: integer
+    minimum: 1
+    meta:
+      summary: The number of the call that failed, counted from 1.
+      domain-intent: Sets the wait before the next call and stops the calls at the limit.
+  attempts:
+    type: integer
+    minimum: 1
+    meta:
+      summary: The most calls that the tool may make.
+      domain-intent: Bounds the time that a tool can spend on one request.
+  delay-ms:
+    type: integer
+    minimum: 0
+    meta:
+      summary: The wait in milliseconds after the first failed call.
+      domain-intent: Sets the base of the wait, which doubles after each failed call.
+  status:
+    type: string
+    enum: ["failed", "retrying", "stopped"]
+    meta:
+      summary: The decision about a failed call.
+      domain-intent: Tells a call that runs again from a call that ends the request.
+lifecycle:
+  state-field: status
+  initial: failed
+  terminal: ["retrying", "stopped"]
+  meta:
+    summary: A decision starts when a call fails, and ends with a retry or a stop.
+    domain-intent: Gives every failed call exactly one decision.
+invariants:
+  - id: inv-gh-01
+    expression: "gh.attempt <= gh.attempts"
+    cases:
+      - record: { attempt: 1, attempts: 3 }
+        holds: true
+      - record: { attempt: 3, attempts: 3 }
+        holds: true
+      - record: { attempt: 4, attempts: 3 }
+        holds: false
+    meta:
+      summary: A failed call is never past the limit.
+      domain-intent: Keeps a tool from making more calls than it may.
+  - id: inv-gh-02
+    expression: "gh.status !== 'retrying' || gh.attempt < gh.attempts"
+    cases:
+      - record: { status: "retrying", attempt: 2, attempts: 3 }
+        holds: true
+      - record: { status: "retrying", attempt: 3, attempts: 3 }
+        holds: false
+    meta:
+      summary: A call runs again only below the limit.
+      domain-intent: Ends the request once the tool has made every call it may.
+preconditions:
+  - id: pre-gh-01
+    expression: "gh.attempt < gh.attempts"
+    cases:
+      - record: { attempt: 1, attempts: 3 }
+        holds: true
+      - record: { attempt: 3, attempts: 3 }
+        holds: false
+    meta:
+      summary: The tool may make another call.
+      domain-intent: Allows a retry only below the limit.
+transitions:
+  - from: "failed"
+    to: "retrying"
+    command: "retry"
+    guards: ["pre-gh-01"]
+    meta:
+      summary: Runs the call again after the wait.
+      domain-intent: Rides out a short outage.
+  - from: "failed"
+    to: "stopped"
+    command: "stop"
+    guards: []
+    meta:
+      summary: Ends the request with the error.
+      domain-intent: Shows the error at once when another call cannot help.
+
+derivations:
+  - name: "is-transient"
+    inputs: ["stderr"]
+    output: "boolean"
+    pure: true
+    cases:
+      - inputs: { stderr: "error connecting to api.github.com" }
+        output: true
+      - inputs: { stderr: "HTTP 502: Bad Gateway" }
+        output: true
+      - inputs: { stderr: "" }
+        output: true
+      - inputs: { stderr: "HTTP 404: Not Found" }
+        output: false
+      - inputs: { stderr: "gh: Validation Failed (HTTP 422)" }
+        output: false
+    meta:
+      summary: Returns false when the error output holds HTTP and a status from 400 to 499, and true otherwise.
+      domain-intent: Retries a failure that can pass, and never a request that GitHub refused.
+  - name: "should-retry"
+    inputs: ["attempt", "attempts", "stderr"]
+    output: "boolean"
+    pure: true
+    cases:
+      - inputs: { attempt: 1, attempts: 3, stderr: "HTTP 502: Bad Gateway" }
+        output: true
+      - inputs: { attempt: 3, attempts: 3, stderr: "HTTP 502: Bad Gateway" }
+        output: false
+      - inputs: { attempt: 1, attempts: 3, stderr: "HTTP 404: Not Found" }
+        output: false
+      - inputs: { attempt: 1, attempts: 1, stderr: "timeout" }
+        output: false
+    meta:
+      summary: Returns true when the attempt is below the limit and the error is transient, and false otherwise.
+      domain-intent: Decides in one place whether a failed call runs again.
+  - name: "backoff-ms"
+    inputs: ["delay-ms", "attempt"]
+    output: "integer"
+    pure: true
+    cases:
+      - inputs: { delay-ms: 1000, attempt: 1 }
+        output: 1000
+      - inputs: { delay-ms: 1000, attempt: 2 }
+        output: 2000
+      - inputs: { delay-ms: 1000, attempt: 3 }
+        output: 4000
+      - inputs: { delay-ms: 0, attempt: 2 }
+        output: 0
+    meta:
+      summary: Returns the delay times 2 to the power of the attempt minus 1.
+      domain-intent: Doubles the wait after each failed call, so a busy GitHub gets room to recover.
+
+reactions:
+  emits:
+    - event: urn:domain:urnforge:gh:event:retrying
+      trigger: { command: "retry" }
+      payload: ["attempt", "stderr"]
+      meta:
+        summary: Tells listeners that a call runs again, and why.
+        domain-intent: Lets the shell print the failure before it waits.
+  subscribes: []

@@ -33,6 +33,7 @@ export const buildAll = (out: string): string[] => {
 };
 
 export const SELF_HOSTED: Record<string, string> = {
+  "urnforge/gh": fileURLToPath(new URL("../../../tools/gh/", import.meta.url)),
   "urnforge/linter": fileURLToPath(new URL("lint/", import.meta.url)),
   "urnforge/parser": fileURLToPath(new URL("load/", import.meta.url)),
   "urnforge/ratchet": fileURLToPath(new URL("ir/", import.meta.url)),

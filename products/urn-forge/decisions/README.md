@@ -8,3 +8,4 @@ This directory contains the decision records of the URN Forge product, numbered 
 - [`0002-give-every-element-a-permanent-urn.md`](0002-give-every-element-a-permanent-urn.md) decides that each element of a contract has a URN of its own, made of the contract URN, a kind and a name.
 - [`0003-lock-ir-sections-with-golden-snapshots.md`](0003-lock-ir-sections-with-golden-snapshots.md) decides that a golden snapshot locks the IR sections of each ratcheted contract, and that only a reviewed update changes one.
 - [`0004-limit-never-the-file-to-generated-files.md`](0004-limit-never-the-file-to-generated-files.md) decides that a build rewrites only files with a `gen` marker, and creates the agent's core file once.
+- [`0005-build-a-tools-files-next-to-the-tool.md`](0005-build-a-tools-files-next-to-the-tool.md) decides that the build writes the files of a tool's contract next to the tool, while the contract stays in [`../contracts/urnforge/`](../contracts/urnforge/README.md).

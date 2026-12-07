@@ -3,7 +3,12 @@ import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, beforeEach, test } from "node:test";
-import { GhError, ghApi, ghJson, transient } from "./gh.ts";
+import * as v from "valibot";
+import { normalize } from "../../products/urn-forge/src/ir/normalize.ts";
+import { readContract } from "../../products/urn-forge/src/load/read.ts";
+import { backoffMs, isTransient, shouldRetry } from "./gh.core.ts";
+import { GhAttemptSchema, GhAttemptsSchema, GhDelayMsSchema, GhStderrSchema } from "./gh.gen.ts";
+import { GhError, ghApi, ghJson, retryWait } from "./gh.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "gh-retry-"));
 const count = join(dir, "count");
@@ -60,8 +65,23 @@ test("an error that means the work is done counts as success", () => {
   assert.equal(calls(), 1);
 });
 
-test("only client errors are permanent", () => {
-  assert.equal(transient("HTTP 404"), false);
-  assert.equal(transient("HTTP 500"), true);
-  assert.equal(transient("unexpected end of JSON input"), true);
+test("the core gives the output of each case of is-transient, should-retry and backoff-ms", () => {
+  const contract = normalize(readContract(new URL("../../products/urn-forge/contracts/urnforge/gh.domain-contract.yaml", import.meta.url)));
+  const derivation = (name: string) => contract.derivations.find((candidate) => candidate.name === name)?.cases ?? [];
+  const stderr = (value: unknown) => v.parse(GhStderrSchema, value);
+  const attempt = (value: unknown) => v.parse(GhAttemptSchema, value);
+  assert.equal(derivation("is-transient").length, 5);
+  for (const { inputs, output } of derivation("is-transient")) assert.equal(isTransient(stderr(inputs.stderr)), output, String(inputs.stderr));
+  assert.equal(derivation("should-retry").length, 4);
+  for (const { inputs, output } of derivation("should-retry")) assert.equal(shouldRetry(attempt(inputs.attempt), v.parse(GhAttemptsSchema, inputs.attempts), stderr(inputs.stderr)), output, String(inputs.stderr));
+  assert.equal(derivation("backoff-ms").length, 4);
+  for (const { inputs, output } of derivation("backoff-ms")) assert.equal(backoffMs(v.parse(GhDelayMsSchema, inputs["delay-ms"]), attempt(inputs.attempt)), output);
+});
+
+test("each retry decision runs through the boundary built from the contract", () => {
+  assert.equal(retryWait(2, 3, "HTTP 502", 1000), 2000);
+  assert.equal(retryWait(3, 3, "HTTP 502", 1000), undefined);
+  assert.equal(retryWait(1, 3, "HTTP 404", 1000), undefined);
+  assert.throws(() => retryWait(1, 3, "HTTP 502", -1), /urn:domain:urnforge:gh:shape:delay-ms/);
+  assert.throws(() => retryWait(4, 3, "HTTP 502", 0), /inv-gh-01/);
 });
