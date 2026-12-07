@@ -1,4 +1,5 @@
 import type { ESLint, Rule } from 'eslint';
+import { lintComments } from '../../products/urn-forge/src/lint/lint.ts';
 
 const rule: Rule.RuleModule = {
   meta: {
@@ -14,26 +15,20 @@ const rule: Rule.RuleModule = {
 
     return {
       Program() {
-        for (const comment of sourceCode.getAllComments()) {
-          if (comment.type === 'Shebang') continue;
-
-          const range = comment.range;
-          const loc = comment.loc;
-          if (!range || !loc) continue;
-
+        for (const { line, column, start, end } of lintComments(context.filename, sourceCode.text)) {
           context.report({
-            loc,
+            loc: { start: { line, column: column - 1 }, end: sourceCode.getLocFromIndex(end) },
             messageId: 'noComment',
             fix(fixer) {
-              const before = sourceCode.text[range[0] - 1];
-              const after = sourceCode.text[range[1]];
+              const before = sourceCode.text[start - 1];
+              const after = sourceCode.text[end];
               const joinsTokens =
-                comment.type === 'Block' &&
+                sourceCode.text.startsWith('/*', start) &&
                 before !== undefined &&
                 after !== undefined &&
                 !/\s/.test(before) &&
                 !/\s/.test(after);
-              return fixer.replaceTextRange(range, joinsTokens ? ' ' : '');
+              return fixer.replaceTextRange([start, end], joinsTokens ? ' ' : '');
             },
           });
         }
