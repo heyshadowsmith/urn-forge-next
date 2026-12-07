@@ -40,3 +40,10 @@ A field that a record lacks is `null`, and an error anywhere in a rule makes the
 
 URN Forge can also check that an expression is sound.
 A sound expression reads only declared fields, gives each operator the right types, and gives a boolean.
+
+## The normalized model
+
+URN Forge turns a checked contract into one normalized model, `CapabilityDomainModel`, which every emitter reads.
+The model holds the header (`urn`, `version` and the top-level `meta`), the shape and the invariants.
+It sorts shape fields by name and gives each element its permanent URN, so the order of keys in a contract never changes the model.
+A YAML copy and a JSON copy of the same contract give the same model.
