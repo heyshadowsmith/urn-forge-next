@@ -126,6 +126,14 @@ export const LinterFindingsItemColumnSchema = v.pipe(v.union([v.bigint(), v.pipe
 export type LinterFindingsItemColumn = v.InferOutput<typeof LinterFindingsItemColumnSchema>;
 
 /**
+ * The offset in the source just after the last character of the comment.
+ *
+ * @domainIntent Lets a fix remove exactly the text of the comment, and nothing after it.
+ */
+export const LinterFindingsItemEndSchema = v.pipe(v.union([v.bigint(), v.pipe(v.number(), v.integer(), v.transform((value: number) => BigInt(value)))], "urn:domain:urnforge:linter:shape:findings:end: The offset in the source just after the last character of the comment."), v.minValue(1n, "urn:domain:urnforge:linter:shape:findings:end: The offset in the source just after the last character of the comment."), v.brand("urn:domain:urnforge:linter:shape:findings:end"));
+export type LinterFindingsItemEnd = v.InferOutput<typeof LinterFindingsItemEndSchema>;
+
+/**
  * The line where the comment starts, counted from 1.
  *
  * @domainIntent Points the reader at the comment to remove.
@@ -134,11 +142,19 @@ export const LinterFindingsItemLineSchema = v.pipe(v.union([v.bigint(), v.pipe(v
 export type LinterFindingsItemLine = v.InferOutput<typeof LinterFindingsItemLineSchema>;
 
 /**
+ * The offset in the source of the first character of the comment, counted from 0.
+ *
+ * @domainIntent Lets a fix remove exactly the text of the comment.
+ */
+export const LinterFindingsItemStartSchema = v.pipe(v.union([v.bigint(), v.pipe(v.number(), v.integer(), v.transform((value: number) => BigInt(value)))], "urn:domain:urnforge:linter:shape:findings:start: The offset in the source of the first character of the comment, counted from 0."), v.minValue(0n, "urn:domain:urnforge:linter:shape:findings:start: The offset in the source of the first character of the comment, counted from 0."), v.brand("urn:domain:urnforge:linter:shape:findings:start"));
+export type LinterFindingsItemStart = v.InferOutput<typeof LinterFindingsItemStartSchema>;
+
+/**
  * Every comment in the file except a shebang, in the order of the file.
  *
  * @domainIntent Gives the shell every comment it reports.
  */
-export const LinterFindingsSchema = v.pipe(v.array(v.object({ "column": v.optional(LinterFindingsItemColumnSchema), "line": v.optional(LinterFindingsItemLineSchema) }, "urn:domain:urnforge:linter:shape:findings: Every comment in the file except a shebang, in the order of the file."), "urn:domain:urnforge:linter:shape:findings: Every comment in the file except a shebang, in the order of the file."), v.brand("urn:domain:urnforge:linter:shape:findings"));
+export const LinterFindingsSchema = v.pipe(v.array(v.object({ "column": v.optional(LinterFindingsItemColumnSchema), "end": v.optional(LinterFindingsItemEndSchema), "line": v.optional(LinterFindingsItemLineSchema), "start": v.optional(LinterFindingsItemStartSchema) }, "urn:domain:urnforge:linter:shape:findings: Every comment in the file except a shebang, in the order of the file."), "urn:domain:urnforge:linter:shape:findings: Every comment in the file except a shebang, in the order of the file."), v.brand("urn:domain:urnforge:linter:shape:findings"));
 export type LinterFindings = v.InferOutput<typeof LinterFindingsSchema>;
 
 /**
@@ -148,6 +164,14 @@ export type LinterFindings = v.InferOutput<typeof LinterFindingsSchema>;
  */
 export const LinterGeneratedSchema = v.pipe(v.boolean("urn:domain:urnforge:linter:shape:generated: Whether the name of the file has a gen marker, such as invoice.gen.ts or invoice_gen.go."), v.brand("urn:domain:urnforge:linter:shape:generated"));
 export type LinterGenerated = v.InferOutput<typeof LinterGeneratedSchema>;
+
+/**
+ * The language of the file, which picks the parser that finds its comments.
+ *
+ * @domainIntent Bans comments in YAML files as well as in code.
+ */
+export const LinterLanguageSchema = v.pipe(v.picklist(["typescript", "yaml"], "urn:domain:urnforge:linter:shape:language: The language of the file, which picks the parser that finds its comments."), v.brand("urn:domain:urnforge:linter:shape:language"));
+export type LinterLanguage = v.InferOutput<typeof LinterLanguageSchema>;
 
 /**
  * The text of the file.
@@ -166,13 +190,13 @@ export const LinterStatusSchema = v.pipe(v.picklist(["received", "skipped", "cle
 export type LinterStatus = v.InferOutput<typeof LinterStatusSchema>;
 
 /**
- * Finds each comment in a TypeScript file that an agent writes, and skips each file with a gen marker.
+ * Finds each comment in a TypeScript or YAML file that an agent writes, and skips each file with a gen marker.
  *
  * @domainIntent Keeps agent code free of comments, so the code and its contract carry all intent, while generated files keep their doc comments.
  * @agentDirective Keep this logic pure. Reading files and printing findings belong to the shell.
- * @agentDirective Find comments with a real TypeScript parser, so text inside a string or a regular expression never counts as a comment.
+ * @agentDirective Find comments with a real TypeScript or YAML parser, so text inside a string, a regular expression or a block scalar never counts as a comment.
  */
-export const LinterSchema = v.pipe(v.object({ "file-name": v.optional(LinterFileNameSchema), "finding-count": v.optional(LinterFindingCountSchema), "findings": v.optional(LinterFindingsSchema), "generated": v.optional(LinterGeneratedSchema), "source": v.optional(LinterSourceSchema), "status": v.optional(LinterStatusSchema) }, "urn:domain:urnforge:linter: Finds each comment in a TypeScript file that an agent writes, and skips each file with a gen marker."), v.rawCheck(({ dataset, addIssue }) => {
+export const LinterSchema = v.pipe(v.object({ "file-name": v.optional(LinterFileNameSchema), "finding-count": v.optional(LinterFindingCountSchema), "findings": v.optional(LinterFindingsSchema), "generated": v.optional(LinterGeneratedSchema), "language": v.optional(LinterLanguageSchema), "source": v.optional(LinterSourceSchema), "status": v.optional(LinterStatusSchema) }, "urn:domain:urnforge:linter: Finds each comment in a TypeScript or YAML file that an agent writes, and skips each file with a gen marker."), v.rawCheck(({ dataset, addIssue }) => {
   if (!linterInvLinter01(dataset.value)) addIssue({ message: "urn:domain:urnforge:linter:invariant:inv-linter-01: The finding count equals the number of findings." });
 }), v.rawCheck(({ dataset, addIssue }) => {
   if (!linterInvLinter02(dataset.value)) addIssue({ message: "urn:domain:urnforge:linter:invariant:inv-linter-02: A clean file has no comments." });

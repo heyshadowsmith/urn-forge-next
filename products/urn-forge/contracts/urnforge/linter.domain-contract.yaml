@@ -1,12 +1,12 @@
 $schema: "../capability-domain-contract.meta.v1.json"
 urn: urn:domain:urnforge:linter
-version: "0.1.0"
+version: "0.2.0"
 meta:
-  summary: Finds each comment in a TypeScript file that an agent writes, and skips each file with a gen marker.
+  summary: Finds each comment in a TypeScript or YAML file that an agent writes, and skips each file with a gen marker.
   domain-intent: Keeps agent code free of comments, so the code and its contract carry all intent, while generated files keep their doc comments.
   agent-directives:
     - Keep this logic pure. Reading files and printing findings belong to the shell.
-    - Find comments with a real TypeScript parser, so text inside a string or a regular expression never counts as a comment.
+    - Find comments with a real TypeScript or YAML parser, so text inside a string, a regular expression or a block scalar never counts as a comment.
 shape:
   file-name:
     type: string
@@ -18,6 +18,12 @@ shape:
     meta:
       summary: The text of the file.
       domain-intent: Holds the code whose comments the linter finds.
+  language:
+    type: string
+    enum: ["typescript", "yaml"]
+    meta:
+      summary: The language of the file, which picks the parser that finds its comments.
+      domain-intent: Bans comments in YAML files as well as in code.
   generated:
     type: boolean
     meta:
@@ -46,6 +52,18 @@ shape:
           meta:
             summary: The column where the comment starts, counted from 1.
             domain-intent: Points the reader at the exact place on the line.
+        start:
+          type: integer
+          minimum: 0
+          meta:
+            summary: The offset in the source of the first character of the comment, counted from 0.
+            domain-intent: Lets a fix remove exactly the text of the comment.
+        end:
+          type: integer
+          minimum: 1
+          meta:
+            summary: The offset in the source just after the last character of the comment.
+            domain-intent: Lets a fix remove exactly the text of the comment, and nothing after it.
       meta:
         summary: One comment in the file.
         domain-intent: Holds one comment that the agent must remove.
@@ -71,7 +89,7 @@ invariants:
     cases:
       - record: { finding-count: 0, findings: [] }
         holds: true
-      - record: { finding-count: 1, findings: [{ line: 1, column: 1 }] }
+      - record: { finding-count: 1, findings: [{ line: 1, column: 1, start: 0, end: 7 }] }
         holds: true
       - record: { finding-count: 2, findings: [] }
         holds: false
@@ -163,6 +181,22 @@ transitions:
       domain-intent: Sends the agent back to put the intent in the code or the contract.
 
 derivations:
+  - name: "language-of"
+    inputs: ["file-name"]
+    output: "string"
+    pure: true
+    cases:
+      - inputs: { file-name: "invoice.ts" }
+        output: "typescript"
+      - inputs: { file-name: "eslint.config.mjs" }
+        output: "typescript"
+      - inputs: { file-name: ".github/workflows/ci.yml" }
+        output: "yaml"
+      - inputs: { file-name: "invoice.domain-contract.yaml" }
+        output: "yaml"
+    meta:
+      summary: Returns yaml when the file name ends with .yml or .yaml, and typescript otherwise.
+      domain-intent: Picks the parser that reads the file the way its tools read it.
   - name: "has-gen-marker"
     inputs: ["file-name"]
     output: "boolean"
@@ -184,25 +218,31 @@ derivations:
       summary: Returns true when the last part of the file name has .gen. or _gen. after at least one other character, and false otherwise.
       domain-intent: Uses the same marker as the build, so the linter skips exactly the files the build may write.
   - name: "find-comments"
-    inputs: ["source"]
+    inputs: ["source", "language"]
     output: "array"
     pure: true
     cases:
-      - inputs: { source: "const a = 1;\n" }
+      - inputs: { source: "const a = 1;\n", language: "typescript" }
         output: []
-      - inputs: { source: "// One.\nconst a = 1;\n" }
-        output: [{ line: 1, column: 1 }]
-      - inputs: { source: "const a = 1; /* Two. */\n" }
-        output: [{ line: 1, column: 14 }]
-      - inputs: { source: "/**\n * Three.\n */\nexport const b = 2;\n" }
-        output: [{ line: 1, column: 1 }]
-      - inputs: { source: "#!/usr/bin/env node\nconst a = 1;\n" }
+      - inputs: { source: "// One.\nconst a = 1;\n", language: "typescript" }
+        output: [{ line: 1, column: 1, start: 0, end: 7 }]
+      - inputs: { source: "const a = 1; /* Two. */\n", language: "typescript" }
+        output: [{ line: 1, column: 14, start: 13, end: 23 }]
+      - inputs: { source: "/**\n * Three.\n */\nexport const b = 2;\n", language: "typescript" }
+        output: [{ line: 1, column: 1, start: 0, end: 17 }]
+      - inputs: { source: "#!/usr/bin/env node\nconst a = 1;\n", language: "typescript" }
         output: []
-      - inputs: { source: "const s = '// not a comment';\nconst r = /\\/\\*x/;\n" }
+      - inputs: { source: "const s = '// not a comment';\nconst r = /\\/\\*x/;\n", language: "typescript" }
+        output: []
+      - inputs: { source: "# One.\na: 1\n", language: "yaml" }
+        output: [{ line: 1, column: 1, start: 0, end: 6 }]
+      - inputs: { source: "a: 1 # Two.\nb: [1, 2] # Three.\n", language: "yaml" }
+        output: [{ line: 1, column: 6, start: 5, end: 11 }, { line: 2, column: 11, start: 22, end: 30 }]
+      - inputs: { source: "a: '# not a comment'\nb: |\n  # not a comment\n", language: "yaml" }
         output: []
     meta:
-      summary: Returns the line and column, each counted from 1, where each comment of the TypeScript source starts, except a shebang, in the order of the source.
-      domain-intent: Finds every comment that the agent must remove, and never mistakes a string or a regular expression for one.
+      summary: Returns the line and column, each counted from 1, and the start and end offsets of each comment of the source in its language, except a shebang, in the order of the source.
+      domain-intent: Finds every comment that the agent must remove, gives a fix its exact text, and never mistakes a string, a regular expression or a block scalar for one.
 
 reactions:
   emits:
