@@ -16,7 +16,7 @@ test("every ratcheted contract has a snapshot, and its locked sections match it"
   assert.deepEqual(ratchet(ratchetedContracts()), []);
 });
 
-test("Slice 1 locks the header, the shape and the invariants", () => {
+test("the locked sections are the header, the shape and the invariants", () => {
   assert.deepEqual(LOCKED, ["header", "shape", "invariants"]);
 });
 

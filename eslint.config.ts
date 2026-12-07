@@ -25,4 +25,8 @@ export default defineConfig(
     plugins: { local: noComments },
     rules: { 'local/no-comments': 'error' },
   },
+  {
+    files: ['**/*.gen.*', '**/*_gen.*'],
+    rules: { 'local/no-comments': 'off' },
+  },
 );
