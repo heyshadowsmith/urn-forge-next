@@ -1,10 +1,20 @@
-import { writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import type { CapabilityDomainModel } from "../../ir/model.ts";
 import { emitTypeScript } from "./emit.ts";
 import { emitCore, emitSignatures } from "./signatures.ts";
 
-const created = (path: string, text: string): boolean => {
+const GEN = /^[^.]+(\.[^.]+)*[._]gen(\.[^.]+)+$/;
+
+export const writeGenerated = (path: string, text: string): boolean => {
+  if (!GEN.test(basename(path))) throw new Error(`${path} has no gen marker, so the build may not write it`);
+  if (existsSync(path) && readFileSync(path, "utf8") === text) return false;
+  writeFileSync(path, text);
+  return true;
+};
+
+export const createCore = (path: string, text: string): boolean => {
+  if (!basename(path).endsWith(".core.ts")) throw new Error(`${path} is not a core file, so the build may not create it`);
   try {
     writeFileSync(path, text, { flag: "wx" });
     return true;
@@ -15,13 +25,9 @@ const created = (path: string, text: string): boolean => {
 };
 
 export const writeTypeScript = (directory: string, name: string, model: CapabilityDomainModel): string[] => {
-  const generated = [`${name}.gen.ts`, emitTypeScript(model)] as const;
-  if (model.derivations.length === 0) {
-    writeFileSync(join(directory, generated[0]), generated[1]);
-    return [generated[0]];
-  }
-  const files = [generated, [`${name}.core.gen.ts`, emitSignatures(model, name)] as const];
-  for (const [file, text] of files) writeFileSync(join(directory, file), text);
+  const generated: [string, string][] = [[`${name}.gen.ts`, emitTypeScript(model)]];
+  if (model.derivations.length > 0) generated.push([`${name}.core.gen.ts`, emitSignatures(model, name)]);
+  const written = generated.filter(([file, text]) => writeGenerated(join(directory, file), text)).map(([file]) => file);
   const core = `${name}.core.ts`;
-  return [...files.map(([file]) => file), ...(created(join(directory, core), emitCore(model, name)) ? [core] : [])];
+  return model.derivations.length > 0 && createCore(join(directory, core), emitCore(model, name)) ? [...written, core] : written;
 };

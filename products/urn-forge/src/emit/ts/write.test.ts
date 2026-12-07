@@ -8,7 +8,7 @@ import { ESLint } from "eslint";
 import ts from "typescript";
 import { normalize } from "../../ir/normalize.ts";
 import { readContract } from "../../load/read.ts";
-import { writeTypeScript } from "./write.ts";
+import { createCore, writeGenerated, writeTypeScript } from "./write.ts";
 
 const contracts = new URL("../../../contracts/", import.meta.url);
 const root = fileURLToPath(new URL("../../../../../", import.meta.url));
@@ -42,7 +42,7 @@ test("a second build rewrites *.core.gen.ts and leaves an edited *.core.ts as it
       const first = built(directory, name);
       writeFileSync(join(directory, `${base(name)}.core.gen.ts`), "edited by hand\n");
       writeFileSync(join(directory, `${base(name)}.core.ts`), "export const edited = true;\n");
-      assert.deepEqual(writeTypeScript(directory, base(name), model(name)), [`${base(name)}.gen.ts`, `${base(name)}.core.gen.ts`], name);
+      assert.deepEqual(writeTypeScript(directory, base(name), model(name)), [`${base(name)}.core.gen.ts`], name);
       const second = built(directory, name);
       assert.equal(second[`${base(name)}.core.gen.ts`], first[`${base(name)}.core.gen.ts`], name);
       assert.equal(second[`${base(name)}.core.ts`], "export const edited = true;\n", name);
@@ -93,6 +93,23 @@ test("a contract with no derivations gets no signature file and no core file", (
   try {
     const valid = normalize(readContract(new URL("../../../fixtures/referential/valid.domain-contract.yaml", import.meta.url)));
     assert.deepEqual(writeTypeScript(directory, "widget", valid), ["widget.gen.ts"]);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("the writer refuses a path with no gen marker, and creates only a missing core file", () => {
+  const directory = mkdtempSync(join(tmpdir(), "urn-forge-"));
+  try {
+    for (const file of ["invoice.ts", "invoice.core.ts", "gen.ts", "invoice.generated.ts", "gen/invoice.ts"]) {
+      assert.throws(() => writeGenerated(join(directory, file), "x"), /has no gen marker/, file);
+    }
+    for (const file of ["invoice.gen.ts", "invoice_gen.go", "invoice.core.gen.ts"]) assert.equal(writeGenerated(join(directory, file), "x"), true, file);
+    assert.equal(writeGenerated(join(directory, "invoice.gen.ts"), "x"), false);
+    assert.throws(() => createCore(join(directory, "invoice.gen.ts"), "x"), /is not a core file/);
+    assert.equal(createCore(join(directory, "invoice.core.ts"), "first"), true);
+    assert.equal(createCore(join(directory, "invoice.core.ts"), "second"), false);
+    assert.equal(readFileSync(join(directory, "invoice.core.ts"), "utf8"), "first");
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
