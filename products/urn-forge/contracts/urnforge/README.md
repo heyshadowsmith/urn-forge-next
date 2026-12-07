@@ -10,3 +10,4 @@ This directory contains the contracts of URN Forge itself, which URN Forge valid
 - [`parser.domain-contract.yaml`](parser.domain-contract.yaml) is the contract for `urn:domain:urnforge:parser`, the logic that loads and checks a contract.
 - [`pr-request.domain-contract.yaml`](pr-request.domain-contract.yaml) is the contract for `urn:domain:urnforge:pr-request`, the logic that tells if a tool call creates a pull request and reads its branches.
 - [`ratchet.domain-contract.yaml`](ratchet.domain-contract.yaml) is the contract for `urn:domain:urnforge:ratchet`, the logic that compares the locked IR sections of a contract with its golden snapshot.
+- [`why-guard.domain-contract.yaml`](why-guard.domain-contract.yaml) is the contract for `urn:domain:urnforge:why-guard`, the logic that reads a command for tampering, a push and a pull request title.

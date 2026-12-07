@@ -1,0 +1,197 @@
+$schema: "../capability-domain-contract.meta.v1.json"
+urn: urn:domain:urnforge:why-guard
+version: "0.1.0"
+meta:
+  summary: Reads a shell command for a way around the hooks or the why ledger, a push and its branch, and the title of a new pull request.
+  domain-intent: Lets the why guard stop every attempt to skip the checks, and check each push and pull request against the answers of the human.
+  agent-directives:
+    - Keep this logic pure. Reading the hook input, running git and reading the ledger belong to the shell.
+    - Return an empty string for a missing text value, and say with a boolean whether the value exists.
+shape:
+  command:
+    type: string
+    meta:
+      summary: The shell command that the agent runs, or an empty string for a call with no command.
+      domain-intent: Holds the text that the guard reads.
+  tampering:
+    type: string
+    meta:
+      summary: Why the command is blocked, or an empty string when it is not.
+      domain-intent: Tells the agent which rule the command breaks.
+  is-push:
+    type: boolean
+    meta:
+      summary: Whether the command runs git push.
+      domain-intent: Decides whether the guard checks the commits of a branch.
+  deletes-branch:
+    type: boolean
+    meta:
+      summary: Whether the command is a git push that deletes a branch.
+      domain-intent: Lets a push that only deletes a branch through, because it sends no commits.
+  pushed-branch:
+    type: string
+    meta:
+      summary: The branch that the push sends, or an empty string for the branch checked out.
+      domain-intent: Tells the guard which commits to check.
+  has-title:
+    type: boolean
+    meta:
+      summary: Whether the command passes a pull request title as a field or a flag.
+      domain-intent: Tells a missing title from an empty one.
+  title:
+    type: string
+    meta:
+      summary: The pull request title that the command passes, without its quotes.
+      domain-intent: Holds the title to check against the answers of the human.
+invariants:
+  - id: inv-why-guard-01
+    expression: "whyGuard.deletesBranch !== true || whyGuard.isPush === true"
+    cases:
+      - record: { is-push: true, deletes-branch: true }
+        holds: true
+      - record: { is-push: false, deletes-branch: false }
+        holds: true
+      - record: { is-push: false, deletes-branch: true }
+        holds: false
+    meta:
+      summary: Only a push deletes a branch.
+      domain-intent: Keeps the delete exception from letting any other command through.
+  - id: inv-why-guard-02
+    expression: "whyGuard.isPush === true || whyGuard.pushedBranch === null"
+    cases:
+      - record: { is-push: true, pushed-branch: "claude/x" }
+        holds: true
+      - record: { is-push: false }
+        holds: true
+      - record: { is-push: false, pushed-branch: "claude/x" }
+        holds: false
+    meta:
+      summary: Only a push has a pushed branch.
+      domain-intent: Keeps the guard from checking a branch that no command sends.
+  - id: inv-why-guard-03
+    expression: "whyGuard.hasTitle === true || whyGuard.title === null"
+    cases:
+      - record: { has-title: true, title: "fix: keep it" }
+        holds: true
+      - record: { has-title: false }
+        holds: true
+      - record: { has-title: false, title: "fix: keep it" }
+        holds: false
+    meta:
+      summary: Only a command that passes a title has one.
+      domain-intent: Keeps a missing title from passing as an empty one.
+transitions: []
+
+derivations:
+  - name: "tampering-reason"
+    inputs: ["command"]
+    output: "string"
+    pure: true
+    cases:
+      - inputs: { command: "cat .git/why-ledger.jsonl" }
+        output: "only the hook that records the human's answers may touch the why ledger"
+      - inputs: { command: "git commit --no-verify -m x" }
+        output: "commits and pushes must run their hooks"
+      - inputs: { command: "git commit -nm x" }
+        output: "commits must run their hooks"
+      - inputs: { command: "git -c core.hooksPath=/dev/null commit -m x" }
+        output: "commits must run the hooks of the repository"
+      - inputs: { command: "HUSKY=0 git commit -m x" }
+        output: "commits must run their hooks"
+      - inputs: { command: "env -u CLAUDECODE git commit -m x" }
+        output: "the why check depends on the environment of the session"
+      - inputs: { command: "git commit -F msg.txt" }
+        output: ""
+      - inputs: { command: "git commit --amend -F m.txt" }
+        output: ""
+      - inputs: { command: "git log -n 5" }
+        output: ""
+      - inputs: { command: "git push -q origin b" }
+        output: ""
+    meta:
+      summary: Returns the reason of the first rule that the command breaks, in this order, or an empty string. The rules ban the name of the ledger file, --no-verify, a git commit with -n, core.hooksPath, HUSKY=0 and CLAUDECODE.
+      domain-intent: Blocks every known way to skip the hooks or to write the ledger by hand.
+  - name: "is-push-of"
+    inputs: ["command"]
+    output: "boolean"
+    pure: true
+    cases:
+      - inputs: { command: "git push -q -u origin claude/x 2>&1 | grep -v remote" }
+        output: true
+      - inputs: { command: "git push" }
+        output: true
+      - inputs: { command: "git status" }
+        output: false
+    meta:
+      summary: Returns true when a line of the command runs git push.
+      domain-intent: Finds each command that sends commits.
+  - name: "deletes-branch-of"
+    inputs: ["command"]
+    output: "boolean"
+    pure: true
+    cases:
+      - inputs: { command: "git push origin --delete claude/x" }
+        output: true
+      - inputs: { command: "git push -d origin claude/x" }
+        output: true
+      - inputs: { command: "git push -q origin claude/x" }
+        output: false
+      - inputs: { command: "git branch -d claude/x" }
+        output: false
+    meta:
+      summary: Returns true when the command runs git push and holds --delete or a -d flag.
+      domain-intent: Finds the pushes that send no commits.
+  - name: "pushed-branch-of"
+    inputs: ["command"]
+    output: "string"
+    pure: true
+    cases:
+      - inputs: { command: "git push -q -u origin claude/x 2>&1 | grep -v remote" }
+        output: "claude/x"
+      - inputs: { command: "git push --force-with-lease=a:b origin claude/y" }
+        output: "claude/y"
+      - inputs: { command: "git push origin +HEAD:refs/heads/claude/z" }
+        output: "claude/z"
+      - inputs: { command: "git push" }
+        output: ""
+      - inputs: { command: "git status" }
+        output: ""
+    meta:
+      summary: Returns the destination of the second argument of git push that is not a flag, without refs/heads/ and a leading +, or an empty string when there is none.
+      domain-intent: Finds the branch whose commits the guard checks.
+  - name: "has-title-of"
+    inputs: ["command"]
+    output: "boolean"
+    pure: true
+    cases:
+      - inputs: { command: "gh api -X POST repos/o/r/pulls -f title=\"fix: keep it\" -f head=b" }
+        output: true
+      - inputs: { command: "gh pr create --title fix --fill" }
+        output: true
+      - inputs: { command: "gh api repos/o/r/pulls --input body.json" }
+        output: false
+    meta:
+      summary: Returns true when the command holds a title field or a --title flag.
+      domain-intent: Finds a pull request whose title the guard can check.
+  - name: "title-of"
+    inputs: ["command"]
+    output: "string"
+    pure: true
+    cases:
+      - inputs: { command: "gh api -X POST repos/o/r/pulls -f title=\"fix: keep it\" -f head=b" }
+        output: "fix: keep it"
+      - inputs: { command: "gh api repos/o/r/pulls -f title='docs: x y' -f head=b" }
+        output: "docs: x y"
+      - inputs: { command: "gh api repos/o/r/pulls -f title=\"say \\\"hi\\\"\" -f head=b" }
+        output: "say \"hi\""
+      - inputs: { command: "gh pr create --title fix --fill" }
+        output: "fix"
+      - inputs: { command: "gh api repos/o/r/pulls --input body.json" }
+        output: ""
+    meta:
+      summary: Returns the value of the first title field or --title flag, without its quotes and with each escaped double quote unescaped, or an empty string when there is none.
+      domain-intent: Gives the guard the exact title that GitHub receives.
+
+reactions:
+  emits: []
+  subscribes: []
