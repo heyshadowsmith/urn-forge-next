@@ -31,9 +31,9 @@ test("a YAML and a JSON copy of one contract give the same IR", () => {
   }
 });
 
-test("the IR holds the header, the shape sorted by name and the invariants, each element with its permanent URN", () => {
+test("the IR holds the header, the shape sorted by name, the invariants and the derivations, each element with its permanent URN", () => {
   const model = normalize(read("invoice"));
-  assert.deepEqual(Object.keys(model), ["header", "shape", "invariants"]);
+  assert.deepEqual(Object.keys(model), ["header", "shape", "invariants", "derivations"]);
   assert.equal(model.header.urn, "urn:domain:billing:invoice");
   assert.equal(model.header.root, "invoice");
   assert.equal(model.header.version, read("invoice").version);
@@ -46,6 +46,14 @@ test("the IR holds the header, the shape sorted by name and the invariants, each
   const subtotal = model.invariants.find((rule) => rule.expression.source.includes("sum("));
   assert.equal(subtotal?.urn, `urn:domain:billing:invoice:invariant:${subtotal?.id ?? ""}`);
   assert.equal(subtotal?.expression.tree.kind, "binary");
+  const total = model.derivations.find((derivation) => derivation.name === "calculate-total");
+  assert.equal(total?.urn, "urn:domain:billing:invoice:derivation:calculate-total");
+  assert.deepEqual(total?.inputs, [
+    { name: "subtotal-cents", type: "integer", field: "urn:domain:billing:invoice:shape:subtotal-cents" },
+    { name: "tax-rate-percent", type: "number", field: "urn:domain:billing:invoice:shape:tax-rate-percent" },
+  ]);
+  assert.equal(total?.output, "integer");
+  assert.deepEqual(normalize(read("account")).derivations[0]?.inputs, [{ name: "password", type: "string" }]);
 });
 
 test("the IR of the valid fixture is exactly this", () => {
@@ -62,6 +70,7 @@ test("the IR of the valid fixture is exactly this", () => {
         meta: meta("A widget always has a state.", "Keeps every widget in a known state."),
       },
     ],
+    derivations: [],
   });
 });
 

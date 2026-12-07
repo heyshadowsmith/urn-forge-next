@@ -1,7 +1,7 @@
 import type { CapabilityDomainModel, Element, Field, Meta } from "../../ir/model.ts";
 import { compileRules } from "./rules.ts";
 
-const pascal = (name: string): string =>
+export const pascal = (name: string): string =>
   name
     .split(/[^A-Za-z0-9]+/)
     .filter((word) => word !== "")
@@ -12,7 +12,7 @@ const quote = (value: string): string => JSON.stringify(value);
 
 const line = (text: string): string => text.replace(/\s+/g, " ").replaceAll("*/", "*\\/").trim();
 
-const doc = (meta: Meta, ref?: string): string[] => [
+export const doc = (meta: Meta, ref?: string): string[] => [
   "/**",
   ` * ${line(meta.summary)}`,
   " *",
