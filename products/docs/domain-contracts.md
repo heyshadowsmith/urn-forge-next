@@ -18,8 +18,8 @@ The file holds five sections, each always present:
 - `operations`: the requests that the domain answers.
 
 The check refuses a missing section and a section that is not in this list.
-It checks what the `uses`, `definitions` and `rules` sections hold.
-It does not check what the `operations` section holds yet.
+It checks the shape of what each section holds.
+It does not yet resolve the names that one part uses to refer to another.
 
 ## Header
 
@@ -143,6 +143,45 @@ Each rule has every one of these fields, and may also have `deprecated`:
 - `severity` is `error`, which fails a build, or `warning`, which fails only a strict check.
 
 The check does not yet resolve the operation that `check` names, or the parameters that a message names.
+
+## Operations
+
+The `operations` section maps the name of each operation to the operation.
+An operation name is a name that is not a kind and not a reserved word.
+
+```yaml
+operations:
+  pay:
+    description: Pays an invoice
+    intent: Settles what a customer owes
+    type-parameters: {}
+    input: payment
+    outputs:
+      - refused: {value: none, rules: [], when: {greater-than: {left: {path: input.amount}, right: {path: input.owed}}}}
+      - paid: {value: receipt, rules: [], when: otherwise}
+    rules: []
+    body: none
+```
+
+Each operation has `description`, `intent`, `type-parameters`, `input`, `outputs`, `rules` and `body`, and may have `deprecated`.
+
+- `input` is the type of what the operation takes.
+- `outputs` lists the answers of the operation in order, each as a map of one entry.
+  The entry maps the name of the output to its `value`, its `rules` and its guard, `when`.
+  The `value` of an output that holds nothing is `none`.
+- `body` is `none` when the core of the agent computes the operation, or a body that URN Forge compiles.
+
+The guards say which output the operation gives:
+
+- A single output has the guard `always`.
+- With two or more outputs, each output but the last has a body as its guard, and the last has `otherwise`.
+  The operation gives the first output whose guard holds.
+
+An operation with a body has exactly one output, named `result`, with the guard `always`.
+
+A body is a YAML tree, written as a map of one entry, such as `{path: input.amount}` or `{add: {left: {decimal: 1}, right: {path: input.total}}}`.
+The check reads its shape only: each map has names as keys, and each leaf is a string, a number, `true` or `false`.
+It does not yet check that each call names an operation and gives its input.
 
 ## Numbers
 
