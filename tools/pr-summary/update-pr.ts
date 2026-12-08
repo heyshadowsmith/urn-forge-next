@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { ghApi } from "../gh/gh.ts";
-import { type Summary, replaceBlock } from "./summarize.ts";
+import { type Summary, replaceBlock, stripAttribution } from "./summarize.ts";
 
 const [repo, number, summaryPath] = process.argv.slice(2);
 const summary: Summary = JSON.parse(readFileSync(summaryPath, "utf8"));
@@ -9,7 +9,7 @@ const gh = (...args: string[]): string => ghApi(args);
 
 const pr = JSON.parse(gh(`repos/${repo}/pulls/${number}`));
 const body: string = pr.body ?? "";
-const next = replaceBlock(body, summary.markdown);
+const next = stripAttribution(replaceBlock(body, summary.markdown));
 
 if (next !== body) {
   gh("-X", "PATCH", `repos/${repo}/pulls/${number}`, "-f", `body=${next}`);

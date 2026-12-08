@@ -31,3 +31,4 @@ Commit messages and descriptions hold only what PR Prep and the workflow write.
 
 - [`.claude/settings.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.claude/settings.json)
 - [`tools/pr-prep/gate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/gate.ts)
+- [`tools/pr-summary/update-pr.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-summary/update-pr.ts)
