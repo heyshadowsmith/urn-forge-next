@@ -48,7 +48,9 @@ const resolvePart = (contract: Contract, urn: string, sort: string, path: string
     parts = partsOf(other);
   }
   const part = parts[SECTIONS[sort] ?? ""]?.[found.name];
-  return part === undefined ? { problems: [knownPart(path)] } : { problems: [], part };
+  if (part === undefined) return { problems: [knownPart(path)] };
+  const deprecated = found.contract !== contract.own && isRecord(part) && part["deprecated"] === true;
+  return { problems: deprecated ? [problem(path, "deprecated-part", `Must not name ${urn}, which its contract marks deprecated`)] : [], part };
 };
 
 const resolveType = (contract: Contract, parameters: string[], name: string, given: unknown, path: string): Problem[] => {
@@ -61,9 +63,9 @@ const resolveType = (contract: Contract, parameters: string[], name: string, giv
   if (KINDS.includes(name) || parameters.includes(name)) return [...(argumentNames.length === 0 ? [] : [argumentsMatch(path)]), ...resolveArguments(path)];
   if (!URN.test(name)) return [knownPart(path), ...resolveArguments(path)];
   const { problems, part } = resolvePart(contract, name, "definition", path);
-  if (problems.length > 0 || part === undefined) return [...problems, ...resolveArguments(path)];
+  if (part === undefined) return [...problems, ...resolveArguments(path)];
   const wanted = isRecord(part) ? keys(part["type-parameters"]) : [];
-  return [...(sameKeys(argumentNames, wanted) ? [] : [argumentsMatch(path)]), ...resolveArguments(path)];
+  return [...problems, ...(sameKeys(argumentNames, wanted) ? [] : [argumentsMatch(path)]), ...resolveArguments(path)];
 };
 
 const resolveArgument = (contract: Contract, parameters: string[], argument: unknown, path: string): Problem[] => {

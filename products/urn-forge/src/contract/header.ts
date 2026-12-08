@@ -1,10 +1,16 @@
 import { readFileSync } from "node:fs";
-import { checkValue, isRecord, LANGUAGE, type Problem } from "./check.ts";
+import { checkValue, isRecord, LANGUAGE, type Problem as Found } from "./check.ts";
 import { CONTRACT_LANGUAGE } from "./language.ts";
 import { readYaml } from "./read.ts";
 import { checkReferences } from "./references.ts";
 
-export type { Problem };
+export type Severity = "error" | "warning";
+
+export interface Problem extends Found {
+  severity: Severity;
+}
+
+const WARNINGS = [`${LANGUAGE}:rule:deprecated-part`];
 
 export interface ContractFile {
   name: string;
@@ -15,13 +21,13 @@ const SUFFIX = ".contract.yaml";
 const CORE: ContractFile = { name: "core.contract.yaml", text: readFileSync(new URL("core.contract.yaml", import.meta.url), "utf8") };
 
 interface Read {
-  problems: Problem[];
+  problems: Found[];
   contract?: Record<string, unknown>;
   urn?: string;
   version?: unknown;
 }
 
-const problem = (path: string, rule: string, message: string): Problem => ({ path, rule: `${LANGUAGE}:rule:${rule}`, message });
+const problem = (path: string, rule: string, message: string): Found => ({ path, rule: `${LANGUAGE}:rule:${rule}`, message });
 
 const readContract = ({ name, text }: ContractFile): Read => {
   const stem = name.slice(name.lastIndexOf("/") + 1, -SUFFIX.length);
@@ -70,7 +76,8 @@ export const checkContractFiles = (files: ContractFile[]): Record<string, Proble
       const load = (other: string): Record<string, unknown> | undefined => (pins.get(other) === index.get(other)?.version ? index.get(other)?.contract : undefined);
       read.problems.push(...checkReferences(contract, load));
     }
-    if (read.file !== CORE) result[read.name] = [...(result[read.name] ?? []), ...read.problems];
+    const graded = read.problems.map((found): Problem => ({ ...found, severity: WARNINGS.includes(found.rule) ? "warning" : "error" }));
+    if (read.file !== CORE) result[read.name] = [...(result[read.name] ?? []), ...graded];
   }
   return result;
 };
