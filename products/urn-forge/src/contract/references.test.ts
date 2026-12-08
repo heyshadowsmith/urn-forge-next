@@ -60,7 +60,7 @@ const operation = (name: string, input: string, value: string, parameters = "non
   ].join("\n");
 
 const rule = (name: string, check: string): string =>
-  [`${name}:`, "  description: A rule", "  intent: Keeps totals", "  applies-to:", "    - object", `  check: ${check}`, "  failure-message: Must total", "  fix: Add again", "  severity: error"].join("\n");
+  [`${name}:`, "  description: A rule", "  intent: Keeps totals", "  applies-to:", "    - decimal", `  check: ${check}`, "  failure-message: Must total", "  fix: Add again", "  severity: error"].join("\n");
 
 const problems = (sections: Sections): string[] => checkContractFile("billing.contract.yaml", contract(sections)).map((problem) => `${problem.path} ${problem.rule}`);
 

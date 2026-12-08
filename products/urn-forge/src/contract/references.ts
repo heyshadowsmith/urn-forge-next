@@ -1,5 +1,6 @@
 import { checkBodies } from "./bodies.ts";
 import { EMPTY, isRecord, LANGUAGE, type Problem } from "./check.ts";
+import { checkRuleArguments } from "./rule-arguments.ts";
 
 const KINDS = ["boolean", "decimal", "string", "object", "array", "map", "union"];
 const TYPE_FIELDS = ["type", "items", "keys", "values"];
@@ -123,6 +124,7 @@ export const checkReferences = (file: Record<string, unknown>, load: Load): Prob
         ...resolveRuleUses(contract, fields["rules"], `${path}/rules`),
       ];
     }),
+    ...checkRuleArguments(own, file, find),
     ...checkBodies(
       contract.parts["operations"] ?? {},
       find,

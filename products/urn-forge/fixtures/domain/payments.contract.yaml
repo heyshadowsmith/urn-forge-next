@@ -34,6 +34,7 @@ rules:
     intent: Gives the tests a rule to name
     applies-to:
       - decimal
+      - output
     check: urn:acme:payments:operation:has-id
     failure-message: Must keep the rule
     fix: Change the value
