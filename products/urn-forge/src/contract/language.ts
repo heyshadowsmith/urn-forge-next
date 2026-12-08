@@ -42,13 +42,14 @@ const boundsInOrder: Rule<unknown[]> = (value, path) =>
       named(value, lower).every((low) =>
         named(value, upper).every((high) => {
           const [from, to] = [argumentNumber(low, parameter), argumentNumber(high, parameter)];
-          return from !== undefined && to !== undefined && from.compare(to) <= 0;
+          const strict = [low, high].some((use) => ruleName(use).startsWith("exclusive-"));
+          return from !== undefined && to !== undefined && from.compare(to) < (strict ? 0 : 1);
         }),
       ),
     ),
     path,
     `${LANGUAGE}:rule:bounds-in-order`,
-    "Must have each lower bound at most its upper bound",
+    "Must have each lower bound at most its upper bound, and below it when either is exclusive",
   );
 
 const structure =
