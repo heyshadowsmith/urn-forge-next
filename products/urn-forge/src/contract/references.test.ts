@@ -76,11 +76,11 @@ test("each reference names a kind, a type parameter or a part by its URN", () =>
     definition("line", `type: object\nproperties:\n  label: string\n  amount: ${own("definition", "amount")}\n  sku: urn:acme:catalog:definition:sku-code\n  tags:\n    ${own("definition", "list-of")}:\n      t: string`),
     definition("pair", `type: object\ntype-parameters:\n  t: any\nproperties:\n  left: t\n  right:\n    ${own("definition", "list-of")}:\n      t: t`),
     definition("step", `type: object\nproperties:\n  run:\n    function:\n      takes:\n        total: ${own("definition", "amount")}\n        item: ${own("definition", "line")}\n      gives: decimal`),
-    definition("total", `type: decimal\nrules:\n  - urn:urn-forge:standard:rule:minimum:\n      bound: 0\n  - ${own("rule", "total-matches")}: none`),
+    definition("total", `type: decimal\nrules:\n  - urn:urn-forge:core:rule:minimum:\n      bound: 0\n  - ${own("rule", "total-matches")}: none`),
   ].join("\n");
   const operations = [operation("pay", own("definition", "line"), "none"), operation("pick", "t", "t", "t: any"), operation("total", "decimal", "decimal")].join("\n");
   assert.deepEqual(
-    problems({ uses: "urn:acme:catalog: 2.1.0\nurn:urn-forge:standard: 1.0.0", definitions, rules: rule("total-matches", own("operation", "total")), operations }),
+    problems({ uses: "urn:acme:catalog: 2.1.0\nurn:urn-forge:core: 0.1.0", definitions, rules: rule("total-matches", own("operation", "total")), operations }),
     [],
   );
 });
@@ -112,8 +112,8 @@ test("each URN names a part of the sort that its place needs", () => {
 });
 
 test("a URN of another contract needs that contract in uses", () => {
-  assert.deepEqual(problems({ definitions: definition("total", "type: decimal\nrules:\n  - urn:urn-forge:standard:rule:minimum:\n      bound: 0") }), [
-    `/definitions/total/rules/0/urn:urn-forge:standard:rule:minimum ${RULE}:listed-contract`,
+  assert.deepEqual(problems({ definitions: definition("total", "type: decimal\nrules:\n  - urn:urn-forge:core:rule:minimum:\n      bound: 0") }), [
+    `/definitions/total/rules/0/urn:urn-forge:core:rule:minimum ${RULE}:listed-contract`,
   ]);
   assert.deepEqual(problems({ rules: rule("total-matches", "urn:acme:checks:operation:total") }), [`/rules/total-matches/check ${RULE}:listed-contract`]);
 });

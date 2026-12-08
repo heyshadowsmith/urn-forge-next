@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { checkValue, isRecord, LANGUAGE, type Problem } from "./check.ts";
 import { CONTRACT_LANGUAGE } from "./language.ts";
 import { readYaml } from "./read.ts";
@@ -11,6 +12,7 @@ export interface ContractFile {
 }
 
 const SUFFIX = ".contract.yaml";
+const CORE: ContractFile = { name: "core.contract.yaml", text: readFileSync(new URL("core.contract.yaml", import.meta.url), "utf8") };
 
 interface Read {
   problems: Problem[];
@@ -39,7 +41,7 @@ const readContract = ({ name, text }: ContractFile): Read => {
 const usesOf = (contract: Record<string, unknown>): [string, unknown][] => (isRecord(contract["uses"]) ? Object.entries(contract["uses"]) : []);
 
 export const checkContractFiles = (files: ContractFile[]): Record<string, Problem[]> => {
-  const reads = files.map((file) => ({ name: file.name, ...readContract(file) }));
+  const reads = [CORE, ...files].map((file) => ({ file, name: file.name, ...readContract(file) }));
   const index = new Map<string, Read>();
   for (const read of reads) {
     if (read.urn === undefined) continue;
@@ -68,7 +70,7 @@ export const checkContractFiles = (files: ContractFile[]): Record<string, Proble
       const load = (other: string): Record<string, unknown> | undefined => (pins.get(other) === index.get(other)?.version ? index.get(other)?.contract : undefined);
       read.problems.push(...checkReferences(contract, load));
     }
-    result[read.name] = [...(result[read.name] ?? []), ...read.problems];
+    if (read.file !== CORE) result[read.name] = [...(result[read.name] ?? []), ...read.problems];
   }
   return result;
 };

@@ -80,12 +80,12 @@ Parts in different sections can share a name, because their URNs differ by sort.
 The `uses` section is a map.
 Each key is the URN of another contract whose parts this contract names.
 Its value is the exact version of that contract.
-A contract lists the core and standard contracts in the same way as other contracts.
+A contract lists the core contract as it lists each other contract.
 
 ```yaml
 uses:
   urn:acme:catalog: 2.1.0
-  urn:urn-forge:standard: 1.0.0
+  urn:urn-forge:core: 0.1.0
 ```
 
 When a contract names no part of another contract, it writes `uses: none`.
@@ -124,8 +124,47 @@ The check does not resolve the URNs that name its parts.
 Thus, the check reports no problems for these URNs in the contract that uses it.
 
 The check of one file is the check of a set of one file.
-Thus, each contract in the `uses` of that file is not in the set, and the check refuses it under `urn:urn-forge:contract-language:rule:loaded-contract`.
-Until URN Forge ships the core and standard contracts, a set that uses them must hold their files.
+Thus, each contract in the `uses` of that file is not in the set, except the core contract.
+The check refuses each of these contracts under `urn:urn-forge:contract-language:rule:loaded-contract`.
+Each set also holds the core contract that URN Forge ships.
+Refer to [The core contract](#the-core-contract).
+
+## The core contract
+
+URN Forge ships the core contract, `urn:urn-forge:core`, at version 0.1.0.
+It holds the operations that each body is built from, the standard rules, and the definitions that they use.
+Each standard rule has an operation that checks it, such as `urn:urn-forge:core:operation:minimum-check` for `urn:urn-forge:core:rule:minimum`.
+The standard rules are these:
+
+- `enum`
+- `minimum`
+- `exclusive-minimum`
+- `maximum`
+- `exclusive-maximum`
+- `scale`
+- `multiple-of`
+- `min-length`
+- `max-length`
+- `pattern`
+- `format`
+- `min-items`
+- `max-items`
+- `unique-items`
+- `min-entries`
+- `max-entries`
+- `required`
+
+Each set that the check gets holds the core contract.
+Thus, a contract can name the parts of the core contract with no other file in the set.
+A contract that names a part of the core contract pins its version in `uses`:
+
+```yaml
+uses:
+  urn:urn-forge:core: 0.1.0
+```
+
+When a given file of a set is also `urn:urn-forge:core`, the check refuses it under `urn:urn-forge:contract-language:rule:one-file-per-contract`.
+So the core contract means the same thing in each set.
 
 ## Definitions
 
@@ -205,11 +244,11 @@ When a rule has no argument, its map of arguments is `none`, as for the standard
 
 ```yaml
 rules:
-  - urn:urn-forge:standard:rule:minimum:
+  - urn:urn-forge:core:rule:minimum:
       bound: 0
-  - urn:urn-forge:standard:rule:scale:
+  - urn:urn-forge:core:rule:scale:
       digits: 2
-  - urn:urn-forge:standard:rule:unique-items: none
+  - urn:urn-forge:core:rule:unique-items: none
 ```
 
 An argument is a string, a number, `true` or `false`, a list of arguments or a map of arguments.
@@ -297,11 +336,12 @@ The guards say which output the operation gives:
 
 An operation with a body has exactly one output, named `result`, with the guard `always`.
 
-A body is a YAML tree, written as a map of one entry, such as this sum of 1 and the total:
+A body is a YAML tree, written as a map of one entry.
+A body names each operation that it calls by its URN, such as this sum of 1 and the total:
 
 ```yaml
 body:
-  add:
+  urn:urn-forge:core:operation:add:
     left:
       decimal: 1
     right:
@@ -336,8 +376,8 @@ A number in quotes, such as `'007'`, is a string.
 
 Each problem has the path of the value, the URN of what it breaks, and a message.
 
-A broken rule names the rule, such as `urn:urn-forge:standard:rule:pattern` for a version like `1.2.3-beta`.
-A missing section or field names `urn:urn-forge:standard:rule:required`.
+A broken rule names the rule, such as `urn:urn-forge:core:rule:pattern` for a version like `1.2.3-beta`.
+A missing section or field names `urn:urn-forge:core:rule:required`.
 A key that a definition does not list, or a value of the wrong kind, names the definition, such as `urn:urn-forge:contract-language:definition:contract-header`.
 
 A version of `1.2` without quotes is a number in YAML, so it names `urn:urn-forge:contract-language:definition:version`.

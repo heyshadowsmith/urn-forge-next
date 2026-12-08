@@ -6,7 +6,7 @@ const RESERVED = ["boolean", "decimal", "string", "object", "array", "map", "uni
 const KINDS = RESERVED.slice(0, 7);
 const PART_URN = `urn:${WORDS}:${WORDS}:(definition|rule|operation):${WORDS}`;
 const VERSION = "(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)";
-const STANDARD_RULE = "urn:urn-forge:standard:rule:";
+const STANDARD_RULE = "urn:urn-forge:core:rule:";
 
 const broken = (holds: boolean, path: string, rule: string, message: string): Problem[] => (holds ? [] : [{ path, rule, message }]);
 

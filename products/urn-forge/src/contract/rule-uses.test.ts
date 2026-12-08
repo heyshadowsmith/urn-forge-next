@@ -20,7 +20,7 @@ const contract = (rules: string): string =>
     "  compatibility:",
     "    callers: refuse-unknown",
     "uses:",
-    "  urn:urn-forge:standard: 1.0.0",
+    "  urn:urn-forge:core: 0.1.0",
     "definitions:",
     "  amount:",
     "    description: An amount",
@@ -34,7 +34,7 @@ const contract = (rules: string): string =>
     "",
   ].join("\n");
 
-const STANDARD_RULE = "urn:urn-forge:standard:rule";
+const STANDARD_RULE = "urn:urn-forge:core:rule";
 
 const use = (rule: string, args: string): string => {
   const name = rule.startsWith("urn:") || rule === "none" ? rule : `${STANDARD_RULE}:${rule}`;
@@ -48,7 +48,7 @@ const LANGUAGE = "urn:urn-forge:contract-language";
 
 test("a rule use names one rule with its arguments", () => {
   assert.deepEqual(
-    problems(use("minimum", "bound: 0"), use("scale", "digits: 2"), use("enum", "choices:\n  - 1\n  - 2.5"), use("unique-items", "none"), use("shape", "flag: true\npart:\n  name: x")),
+    problems(use("minimum", "bound: 0"), use("scale", "digits: 2"), use("enum", "choices:\n  - 1\n  - 2.5"), use("unique-items", "none"), use("required", "flag: true\npart:\n  name: x")),
     [],
   );
 });
@@ -61,8 +61,8 @@ test("a rule use with no rule or two rules is refused", () => {
 test("a rule use is a map from a rule URN to a map of arguments", () => {
   assert.deepEqual(problems(`- ${STANDARD_RULE}:minimum`), [`${AT}/0 ${LANGUAGE}:definition:rule-use`]);
   assert.deepEqual(problems(use("minimum", "0")), [`${AT}/0/${STANDARD_RULE}:minimum ${LANGUAGE}:definition:arguments`]);
-  assert.deepEqual(problems(use("none", "none")), [`${AT}/0/none urn:urn-forge:standard:rule:pattern`]);
-  assert.deepEqual(problems(use("minimum", "Bound: 0")), [`${AT}/0/${STANDARD_RULE}:minimum/Bound urn:urn-forge:standard:rule:pattern`]);
+  assert.deepEqual(problems(use("none", "none")), [`${AT}/0/none urn:urn-forge:core:rule:pattern`]);
+  assert.deepEqual(problems(use("minimum", "Bound: 0")), [`${AT}/0/${STANDARD_RULE}:minimum/Bound urn:urn-forge:core:rule:pattern`]);
   assert.deepEqual(problems(use("minimum", "bound: null")), [`${AT}/0/${STANDARD_RULE}:minimum/bound ${LANGUAGE}:definition:argument`]);
   assert.deepEqual(problems(use("enum", "choices:\n  - 1\n  - null")), [`${AT}/0/${STANDARD_RULE}:enum/choices/1 ${LANGUAGE}:definition:argument`]);
 });
