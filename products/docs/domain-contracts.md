@@ -18,8 +18,8 @@ The file holds five sections, each always present:
 - `operations`: the requests that the domain answers.
 
 The check refuses a missing section and a section that is not in this list.
-It checks what the `definitions` section holds.
-It does not check what the `uses`, `rules` and `operations` sections hold yet.
+It checks what the `definitions` and `rules` sections hold.
+It does not check what the `uses` and `operations` sections hold yet.
 
 ## Header
 
@@ -102,6 +102,33 @@ When either bound is exclusive, the lower bound must be below the upper bound, s
 When a measure has both bounds, each needs its number, or the check refuses the pair.
 
 The check does not yet resolve the rule that a use names, or check its arguments against that rule.
+
+## Rules
+
+The `rules` section maps the name of each rule to the rule.
+A rule name is a name that is not a kind and not a reserved word, as a definition name is.
+
+```yaml
+rules:
+  total-matches:
+    description: The total is the sum of the lines
+    intent: Keeps each invoice honest
+    applies-to: [object]
+    check: total-check
+    failure-message: Must total the lines
+    fix: Add up the lines again
+    severity: error
+```
+
+Each rule has every one of these fields, and may also have `deprecated`:
+
+- `description` says what the rule is, and `intent` says why it exists.
+- `applies-to` lists the places where a contract may use the rule: a kind, `operation` or `output`, each once.
+- `check` names the operation that checks the rule.
+- `failure-message` says what a broken rule means, and `fix` says what to change.
+- `severity` is `error`, which fails a build, or `warning`, which fails only a strict check.
+
+The check does not yet resolve the operation that `check` names, or the parameters that a message names.
 
 ## Numbers
 
