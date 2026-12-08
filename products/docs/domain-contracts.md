@@ -18,8 +18,8 @@ The file holds five sections, each always present:
 - `operations`: the requests that the domain answers.
 
 The check refuses a missing section and a section that is not in this list.
-It checks what the `definitions` and `rules` sections hold.
-It does not check what the `uses` and `operations` sections hold yet.
+It checks what the `uses`, `definitions` and `rules` sections hold.
+It does not check what the `operations` section holds yet.
 
 ## Header
 
@@ -41,6 +41,20 @@ contract:
 - `description` says what the domain is, and `intent` says why it exists, each in one line of text that is not blank.
 - `compatibility` holds `callers`, which says what callers do with a property or an output that they do not know.
   `ignore-unknown` skips it, and `refuse-unknown` refuses it.
+
+## Uses
+
+The `uses` section lists the URN of each part of another contract that this contract names, each once.
+A part is a definition, a rule or an operation, and its URN has the form `urn:<namespace>:<domain>:<definition|rule|operation>:<name>`.
+
+```yaml
+uses:
+  - urn:urn-forge:core:operation:size
+  - urn:urn-forge:standard:rule:minimum
+```
+
+A contract that names no other part writes `uses: []`.
+The check does not yet resolve each URN to a part, or check that the contract names each part it lists.
 
 ## Definitions
 
