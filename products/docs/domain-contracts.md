@@ -18,7 +18,8 @@ The file holds five sections, each always present:
 - `operations`: the requests that the domain answers.
 
 The check refuses a missing section and a section that is not in this list.
-It does not check what the `uses`, `definitions`, `rules` and `operations` sections hold.
+It checks what the `definitions` section holds.
+It does not check what the `uses`, `rules` and `operations` sections hold yet.
 
 ## Header
 
@@ -40,6 +41,45 @@ contract:
 - `description` says what the domain is, and `intent` says why it exists, each in one line of text that is not blank.
 - `compatibility` holds `callers`, which says what callers do with a property or an output that they do not know.
   `ignore-unknown` skips it, and `refuse-unknown` refuses it.
+
+## Definitions
+
+The `definitions` section maps the name of each definition to the definition.
+A definition name is a name that is not a kind and not one of `none`, `always`, `otherwise`, `function` and `any`.
+
+```yaml
+definitions:
+  line:
+    description: One line of an invoice
+    intent: Bills one product once
+    type: object
+    type-parameters: {}
+    properties: {label: string, amount: decimal}
+    identifier: label
+    rules: []
+```
+
+Each definition has `description`, `intent`, `type`, `type-parameters` and `rules`.
+
+- `type` is a kind, or the name of a definition that this one narrows.
+  The kinds are `boolean`, `decimal`, `string`, `object`, `array`, `map` and `union`.
+- `type-parameters` maps the name of each type parameter to `any` or to a list of kinds, and is `{}` when there are none.
+- `rules` is the list of the rules that each value keeps.
+
+Each kind has its structure, and no other kind has it:
+
+- An `object` has `properties`, with at least one property, and may have an `identifier`.
+- An `array` has `items`.
+- A `map` has `keys` and `values`.
+- A `union` has `variants`, with at least two variants, and may have a `tag`.
+
+A contract writes a type in one of two forms:
+
+- a name, such as `decimal` or `line`.
+- a map of one entry for a generic definition with its type arguments, such as `{list-of: {t: decimal}}`.
+
+A definition may also have `identifies`, the URN of another domain contract, and `deprecated`.
+The check does not yet resolve the names that a type uses, or check what `rules` holds.
 
 ## Problems
 
