@@ -88,3 +88,28 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
   }
   return problems;
 };
+
+const RESERVED: Record<string, string[]> = { operation: ["input"], output: ["input", "output"] };
+const PARAMETER = /\{([^{}]*)\}/gu;
+
+export const checkMessageParameters = (file: Record<string, unknown>, find: Find): Problem[] => {
+  const { typeOf, prune, members, variable } = createTypes(find);
+  return entries(file["rules"]).flatMap(([name, rule]) => {
+    if (!isRecord(rule) || typeof rule["check"] !== "string") return [];
+    const check = find(rule["check"]);
+    if (check === undefined) return [];
+    const vars = Object.fromEntries(entries(check["type-parameters"]).map(([parameter, kinds]) => [parameter, variable(kindsOf(kinds))]));
+    const input = prune(typeOf(check["input"], vars));
+    if (input.k !== "def" || input.kind !== "object") return [];
+    const places = Array.isArray(rule["applies-to"]) ? rule["applies-to"].map(String) : [];
+    const reserved = places.flatMap((place) => RESERVED[place] ?? ["value"]);
+    const parameters = Object.keys(members(input, "properties")).filter((parameter) => !reserved.includes(parameter));
+    return ["failure-message", "fix"].flatMap((field) => {
+      const text = rule[field];
+      const named = typeof text === "string" ? [...text.matchAll(PARAMETER)].map((match) => match[1] ?? "") : [];
+      return named.every((parameter) => parameters.includes(parameter))
+        ? []
+        : [{ path: `/rules/${name}/${field}`, rule: `${LANGUAGE}:rule:message-parameters`, message: "Must name in braces only parameters of the rule" }];
+    });
+  });
+};
