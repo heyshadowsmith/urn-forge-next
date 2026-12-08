@@ -113,6 +113,8 @@ export const CONTRACT_LANGUAGE: Record<string, Definition> = {
   properties: map("name", "type-expression", [minEntries(1)]),
   variants: map("name", "type-expression", [minEntries(2)]),
   "contract-urn": text([pattern(`urn:${WORDS}:${WORDS}`)]),
+  uses: { kind: "array", items: "part-urn", rules: [uniqueItems] },
+  "part-urn": text([pattern(`urn:${WORDS}:${WORDS}:(definition|rule|operation):${WORDS}`)]),
   "rule-declarations": map("part-name", "rule-declaration"),
   "rule-declaration": object(
     { description: "text", intent: "text", "applies-to": "places", check: "part-name", "failure-message": "text", fix: "text", severity: "severity", deprecated: "deprecated" },
