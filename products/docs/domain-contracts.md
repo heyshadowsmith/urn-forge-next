@@ -19,8 +19,7 @@ The file holds five sections, each always present:
 
 The check refuses a missing section and a section that is not in this list.
 It checks the shape of what each section holds.
-It resolves each reference in a type, in a rule use and in the `check` of a rule.
-It does not yet resolve the references in a body.
+It resolves each reference in a type, in a rule use, in the `check` of a rule and in a body.
 
 ## Style
 
@@ -260,7 +259,24 @@ When either bound is exclusive, the lower bound must be below the upper bound.
 So the check refuses an `exclusive-minimum` with a `maximum` that has the same `bound`.
 When a measure has both bounds, each needs its number, or the check refuses the pair.
 
-The check does not yet check the arguments of a rule use against that rule.
+### Parameters
+
+The parameters of a rule are the properties of the input of its check, except the names that its place reserves:
+
+- on a definition, `value`, the value that the rule checks.
+- on an output, `input` and `output`.
+- on an operation, `input`.
+
+For example, the input of `urn:urn-forge:core:operation:minimum-check` has `value` and `bound`, so a use of `minimum` gives `bound`.
+A rule use gives each required parameter of the rule, and no other name.
+Each argument is a literal of the type of its parameter.
+When the check has a type parameter, the type of the place sets it, so `enum` on a string takes a list of strings.
+The check refuses other arguments under `urn:urn-forge:contract-language:rule:rule-arguments`.
+
+A contract uses a rule only at a place that the `applies-to` of the rule lists.
+On a definition, the place is the kind of the definition, after each narrowing.
+The reserved inputs of the check must also take the values of the place.
+The check refuses another place under `urn:urn-forge:contract-language:rule:applies-to`.
 
 ## Rules
 
