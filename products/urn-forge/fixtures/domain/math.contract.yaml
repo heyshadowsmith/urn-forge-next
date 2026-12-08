@@ -1,0 +1,24 @@
+contract:
+  namespace: acme
+  domain: math
+  version: 1.0.0
+  description: The arithmetic that bodies call
+  intent: Computes each sum once
+  compatibility:
+    callers: refuse-unknown
+uses: none
+definitions: none
+rules: none
+operations:
+  add:
+    description: An operation of the fixture
+    intent: Gives the tests an operation to name
+    type-parameters: none
+    input: decimal
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none

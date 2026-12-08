@@ -18,7 +18,15 @@ interface Contract {
   own: string;
   uses: string[];
   parts: Record<string, Record<string, unknown>>;
+  load: Load;
 }
+
+export type Load = (urn: string) => Record<string, unknown> | undefined;
+
+const partsOf = (file: Record<string, unknown>): Record<string, Record<string, unknown>> => {
+  const section = (name: string): Record<string, unknown> => (isRecord(file[name]) ? file[name] : {});
+  return { definitions: section("definitions"), rules: section("rules"), operations: section("operations") };
+};
 
 const split = (urn: string): { contract: string; sort: string; name: string } => {
   const [, namespace = "", domain = "", sort = "", name = ""] = urn.split(":");
@@ -28,10 +36,14 @@ const split = (urn: string): { contract: string; sort: string; name: string } =>
 const resolvePart = (contract: Contract, urn: string, sort: string, path: string): { problems: Problem[]; part?: unknown } => {
   const found = split(urn);
   if (found.sort !== sort) return { problems: [problem(path, "right-sort", `Must name a ${sort}`)] };
+  let parts = contract.parts;
   if (found.contract !== contract.own) {
-    return { problems: contract.uses.includes(found.contract) ? [] : [problem(path, "listed-contract", `Must list ${found.contract} in uses with its version`)] };
+    if (!contract.uses.includes(found.contract)) return { problems: [problem(path, "listed-contract", `Must list ${found.contract} in uses with its version`)] };
+    const other = contract.load(found.contract);
+    if (other === undefined) return { problems: [] };
+    parts = partsOf(other);
   }
-  const part = contract.parts[SECTIONS[sort] ?? ""]?.[found.name];
+  const part = parts[SECTIONS[sort] ?? ""]?.[found.name];
   return part === undefined ? { problems: [knownPart(path)] } : { problems: [], part };
 };
 
@@ -64,11 +76,10 @@ const urnsIn = (value: unknown): string[] => {
   return entries(value).flatMap(([key, item]) => [...(URN.test(key) ? [key] : []), ...urnsIn(item)]);
 };
 
-export const checkReferences = (file: Record<string, unknown>): Problem[] => {
+export const checkReferences = (file: Record<string, unknown>, load: Load): Problem[] => {
   const header = isRecord(file["contract"]) ? file["contract"] : {};
   const own = `urn:${String(header["namespace"])}:${String(header["domain"])}`;
-  const section = (name: string): Record<string, unknown> => (isRecord(file[name]) ? file[name] : {});
-  const contract: Contract = { own, uses: keys(file["uses"]), parts: { definitions: section("definitions"), rules: section("rules"), operations: section("operations") } };
+  const contract: Contract = { own, uses: keys(file["uses"]), parts: partsOf(file), load };
   const named = new Set(urnsIn([file["definitions"], file["rules"], file["operations"]]).map((urn) => split(urn).contract));
   return [
     ...contract.uses

@@ -5,19 +5,72 @@ import { checkReferences } from "./references.ts";
 
 export type { Problem };
 
+export interface ContractFile {
+  name: string;
+  text: string;
+}
+
 const SUFFIX = ".contract.yaml";
 
-const domainOf = (contract: unknown): unknown => (isRecord(contract) && isRecord(contract["contract"]) ? contract["contract"]["domain"] : undefined);
+interface Read {
+  problems: Problem[];
+  contract?: Record<string, unknown>;
+  urn?: string;
+  version?: unknown;
+}
 
-export const checkContractFile = (fileName: string, text: string): Problem[] => {
-  const stem = fileName.slice(fileName.lastIndexOf("/") + 1, -SUFFIX.length);
-  if (!fileName.endsWith(SUFFIX) || stem === "") return [{ path: "", rule: `${LANGUAGE}:rule:contract-file-name`, message: `Must be named <domain>${SUFFIX}` }];
-  const { value: contract, problems: unread } = readYaml(text);
-  if (unread.length > 0) return unread;
-  if (!isRecord(contract)) return [{ path: "", rule: `${LANGUAGE}:definition:domain-contract`, message: "Must be a value of domain-contract" }];
-  const shape = checkValue(CONTRACT_LANGUAGE, "domain-contract", contract, "");
-  const problems = shape.length > 0 ? shape : checkReferences(contract);
-  const domain = domainOf(contract);
-  if (typeof domain === "string" && domain !== stem) problems.push({ path: "/contract/domain", rule: `${LANGUAGE}:rule:domain-matches-file`, message: `Must be ${stem}, the name of the file` });
-  return problems;
+const problem = (path: string, rule: string, message: string): Problem => ({ path, rule: `${LANGUAGE}:rule:${rule}`, message });
+
+const readContract = ({ name, text }: ContractFile): Read => {
+  const stem = name.slice(name.lastIndexOf("/") + 1, -SUFFIX.length);
+  if (!name.endsWith(SUFFIX) || stem === "") return { problems: [problem("", "contract-file-name", `Must be named <domain>${SUFFIX}`)] };
+  const { value, problems: unread } = readYaml(text);
+  if (unread.length > 0) return { problems: unread };
+  if (!isRecord(value)) return { problems: [{ path: "", rule: `${LANGUAGE}:definition:domain-contract`, message: "Must be a value of domain-contract" }] };
+  const problems = checkValue(CONTRACT_LANGUAGE, "domain-contract", value, "");
+  const header = isRecord(value["contract"]) ? value["contract"] : {};
+  const { namespace, domain, version } = header;
+  const urn = typeof namespace === "string" && typeof domain === "string" ? `urn:${namespace}:${domain}` : undefined;
+  const shaped = problems.length === 0;
+  if (typeof domain === "string" && domain !== stem) problems.push(problem("/contract/domain", "domain-matches-file", `Must be ${stem}, the name of the file`));
+  return { problems, ...(shaped ? { contract: value } : {}), ...(urn === undefined ? {} : { urn }), version };
 };
+
+const usesOf = (contract: Record<string, unknown>): [string, unknown][] => (isRecord(contract["uses"]) ? Object.entries(contract["uses"]) : []);
+
+export const checkContractFiles = (files: ContractFile[]): Record<string, Problem[]> => {
+  const reads = files.map((file) => ({ name: file.name, ...readContract(file) }));
+  const index = new Map<string, Read>();
+  for (const read of reads) {
+    if (read.urn === undefined) continue;
+    if (index.has(read.urn)) read.problems.push(problem("/contract", "one-file-per-contract", `Must be the only file of ${read.urn} in the set`));
+    else index.set(read.urn, read);
+  }
+  const reaches = (from: string, to: string, seen = new Set<string>()): boolean => {
+    if (from === to) return true;
+    if (seen.has(from)) return false;
+    seen.add(from);
+    const contract = index.get(from)?.contract;
+    return contract !== undefined && usesOf(contract).some(([next]) => reaches(next, to, seen));
+  };
+  const result: Record<string, Problem[]> = {};
+  for (const read of reads) {
+    const { contract, urn = "" } = read;
+    if (contract !== undefined) {
+      const pins = new Map(usesOf(contract));
+      for (const [other, version] of pins) {
+        const found = index.get(other);
+        if (other === urn) continue;
+        if (found === undefined) read.problems.push(problem(`/uses/${other}`, "loaded-contract", `Must give the file of ${other} with the contract`));
+        else if (found.version !== version) read.problems.push(problem(`/uses/${other}`, "pinned-version", `Must pin the version of ${other} that is given, ${String(found.version)}`));
+        else if (reaches(other, urn)) read.problems.push(problem(`/uses/${other}`, "acyclic-uses", `Must not use ${other}, which uses this contract in turn`));
+      }
+      const load = (other: string): Record<string, unknown> | undefined => (pins.get(other) === index.get(other)?.version ? index.get(other)?.contract : undefined);
+      read.problems.push(...checkReferences(contract, load));
+    }
+    result[read.name] = [...(result[read.name] ?? []), ...read.problems];
+  }
+  return result;
+};
+
+export const checkContractFile = (fileName: string, text: string): Problem[] => checkContractFiles([{ name: fileName, text }])[fileName] ?? [];

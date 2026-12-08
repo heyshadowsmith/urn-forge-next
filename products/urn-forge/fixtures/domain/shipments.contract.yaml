@@ -1,0 +1,18 @@
+contract:
+  namespace: acme
+  domain: shipments
+  version: 1.0.0
+  description: The parcels that carry each order
+  intent: Ships each order once
+  compatibility:
+    callers: refuse-unknown
+uses: none
+definitions:
+  parcel:
+    description: A value of the fixture
+    intent: Gives the tests a part to name
+    type: string
+    type-parameters: none
+    rules: none
+rules: none
+operations: none

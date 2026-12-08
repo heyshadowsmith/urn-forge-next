@@ -1,0 +1,51 @@
+contract:
+  namespace: acme
+  domain: checks
+  version: 1.0.0
+  description: The checks that other contracts call
+  intent: Checks each total once
+  compatibility:
+    callers: refuse-unknown
+uses: none
+definitions:
+  total:
+    description: A value of the fixture
+    intent: Gives the tests a part to name
+    type: decimal
+    type-parameters: none
+    rules: none
+rules:
+  total:
+    description: A rule of the fixture
+    intent: Gives the tests a rule to name
+    applies-to:
+      - decimal
+    check: urn:acme:checks:operation:total
+    failure-message: Must keep the rule
+    fix: Change the value
+    severity: error
+operations:
+  total:
+    description: An operation of the fixture
+    intent: Gives the tests an operation to name
+    type-parameters: none
+    input: decimal
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  total-check:
+    description: An operation of the fixture
+    intent: Gives the tests an operation to name
+    type-parameters: none
+    input: decimal
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
