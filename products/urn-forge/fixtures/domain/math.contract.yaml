@@ -6,18 +6,32 @@ contract:
   intent: Computes each sum once
   compatibility:
     callers: refuse-unknown
-uses: none
-definitions: none
+uses:
+  urn:urn-forge:core: 0.1.0
+definitions:
+  pair:
+    description: A value of the fixture
+    intent: Gives the add operation its input
+    type: object
+    type-parameters: none
+    properties:
+      left: decimal
+      right: decimal
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - left
+            - right
 rules: none
 operations:
   add:
     description: An operation of the fixture
     intent: Gives the tests an operation to name
     type-parameters: none
-    input: decimal
+    input: urn:acme:math:definition:pair
     outputs:
       - result:
-          value: boolean
+          value: decimal
           rules: none
           when: always
     rules: none

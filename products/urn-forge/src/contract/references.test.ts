@@ -119,7 +119,7 @@ test("a URN of another contract needs that contract in uses", () => {
 });
 
 test("a URN in a body names a contract in uses", () => {
-  const body = "urn:acme:math:operation:add:\n  left:\n    decimal: 1";
+  const body = "urn:acme:math:operation:add:\n  left:\n    decimal: 1\n  right:\n    decimal: 2";
   assert.deepEqual(problems({ uses: "urn:acme:math: 1.0.0", operations: operation("total", "decimal", "decimal", "none", body) }), []);
 });
 

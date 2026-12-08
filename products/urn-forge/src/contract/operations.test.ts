@@ -21,7 +21,25 @@ const contract = (operations: string): string =>
     "    callers: refuse-unknown",
     "uses:",
     "  urn:acme:payments: 1.0.0",
-    "definitions: none",
+    "  urn:urn-forge:core: 0.1.0",
+    "definitions:",
+    "  invoice:",
+    "    description: An invoice",
+    "    intent: Gives each operation an input to read",
+    "    type: object",
+    "    type-parameters: none",
+    "    properties:",
+    "      amount: decimal",
+    "      owed: decimal",
+    "      lines:",
+    "        urn:urn-forge:core:definition:list-of:",
+    "          t: decimal",
+    "    rules:",
+    "      - urn:urn-forge:core:rule:required:",
+    "          properties:",
+    "            - amount",
+    "            - owed",
+    "            - lines",
     "rules: none",
     "operations:",
     ...operations.split("\n").map((line) => `  ${line}`),
@@ -37,7 +55,7 @@ const operation = (name: string, outputs: string, body = "none", extra = ""): st
       "description: Pays an invoice",
       "intent: Settles what a customer owes",
       "type-parameters: none",
-      "input: urn:acme:payments:definition:payment",
+      "input: urn:acme:billing:definition:invoice",
       ...field("outputs", outputs),
       "rules: none",
       ...field("body", body),
@@ -50,7 +68,7 @@ const problems = (operations: string): string[] => checkContractFile("billing.co
 const LANGUAGE = "urn:urn-forge:contract-language";
 const STANDARD = "urn:urn-forge:core:rule";
 const ONE = ["- result:", "    value: urn:acme:payments:definition:receipt", "    rules: none", "    when: always"].join("\n");
-const COMPARE = (word: string): string[] => ["    when:", `      ${word}:`, "        left:", "          path: input.amount", "        right:", "          path: input.owed"];
+const COMPARE = (word: string): string[] => ["    when:", `      urn:urn-forge:core:operation:${word}:`, "        left:", "          path: input.amount", "        right:", "          path: input.owed"];
 const THREE = [
   "- refused:",
   "    value: none",
@@ -69,17 +87,18 @@ const THREE = [
 
 test("an operation with its input, outputs, rules and body or none has no problems", () => {
   assert.deepEqual(problems(operation("pay", THREE)), []);
-  const sum = ["sum:", "  list:", "    path: input.lines", "  of:", "    each:", "      item: line", "    gives:", "      path: line.amount"].join("\n");
+  const sum = ["urn:urn-forge:core:operation:sum:", "  list:", "    path: input.lines", "  of:", "    each:", "      item: line", "    gives:", "      path: line"].join("\n");
   assert.deepEqual(problems(operation("total", ONE, sum, "deprecated: true")), []);
   const list = ONE.replace("value: urn:acme:payments:definition:receipt", "value:\n      urn:acme:payments:definition:list-of:\n        t: decimal");
-  const literal = ["value:", "  definition:", "    list-of:", "      t: decimal", "  is:", "    - 1", "    - 2.5", "    - -3"].join("\n");
+  const literal = ["value:", "  definition:", "    urn:urn-forge:core:definition:list-of:", "      t: decimal", "  is:", "    - 1", "    - 2.5", "    - -3"].join("\n");
   assert.deepEqual(problems(operation("pick", list, literal)), []);
 });
 
 test("a literal in a body is a block list, and an empty one is none", () => {
-  const literal = (is: string): string => ["value:", "  definition:", "    list-of:", "      t: decimal", `  is: ${is}`].join("\n");
-  assert.deepEqual(problems(operation("pick", ONE, literal("none"))), []);
-  assert.deepEqual(problems(operation("pick", ONE, literal("[1, 2]"))), [`/operations/pick/body/value/is ${LANGUAGE}:rule:block-style`]);
+  const literal = (is: string): string => ["value:", "  definition:", "    urn:urn-forge:core:definition:list-of:", "      t: decimal", `  is: ${is}`].join("\n");
+  const list = ONE.replace("value: urn:acme:payments:definition:receipt", "value:\n      urn:acme:payments:definition:list-of:\n        t: decimal");
+  assert.deepEqual(problems(operation("pick", list, literal("none"))), []);
+  assert.deepEqual(problems(operation("pick", list, literal("[1, 2]"))), [`/operations/pick/body/value/is ${LANGUAGE}:rule:block-style`]);
 });
 
 test("an operation needs each field but deprecated", () => {

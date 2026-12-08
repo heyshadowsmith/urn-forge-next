@@ -21,3 +21,4 @@ This directory contains the decision records of the URN Forge product, numbered 
 - [`0015-name-every-part-by-its-urn.md`](0015-name-every-part-by-its-urn.md) decides that a contract names each part by its full URN, and pins the exact version of each other contract it names.
 - [`0016-check-contracts-as-one-given-set.md`](0016-check-contracts-as-one-given-set.md) decides that the check finds each contract of a given set of files by its URN, and resolves the parts of each pinned contract.
 - [`0017-ship-one-core-contract-in-each-set.md`](0017-ship-one-core-contract-in-each-set.md) decides that URN Forge ships one core contract with the standard rules, and that each set holds it.
+- [`0018-check-the-names-types-and-guards-of-each-body.md`](0018-check-the-names-types-and-guards-of-each-body.md) decides that the check resolves and type-checks each body, and that each read of an optional property or a variant needs a guard.
