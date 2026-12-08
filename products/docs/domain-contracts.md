@@ -21,6 +21,15 @@ The check refuses a missing section and a section that is not in this list.
 It checks the shape of what each section holds.
 It does not yet resolve the names that one part uses to refer to another.
 
+## Style
+
+A contract has one way to write each value.
+Each map and each list is in block style, with one entry on each line.
+An empty map or list is the word `none`, such as `uses: none`.
+The rules of a map or a list still apply to `none`, so an object with `properties: none` breaks `min-entries`.
+
+The check refuses flow style, such as `{bound: 0}` or `[object]`, under `urn:urn-forge:contract-language:rule:block-style`, and checks nothing else.
+
 ## Header
 
 ```yaml
@@ -53,7 +62,7 @@ uses:
   - urn:urn-forge:standard:rule:minimum
 ```
 
-A contract that names no other part writes `uses: []`.
+A contract that names no other part writes `uses: none`.
 The check does not yet resolve each URN to a part, or check that the contract names each part it lists.
 
 ## Definitions
@@ -67,17 +76,20 @@ definitions:
     description: One line of an invoice
     intent: Bills one product once
     type: object
-    type-parameters: {}
-    properties: {label: string, amount: decimal}
+    type-parameters: none
+    properties:
+      label: string
+      amount: decimal
     identifier: label
-    rules: []
+    rules: none
 ```
 
 Each definition has `description`, `intent`, `type`, `type-parameters` and `rules`.
 
 - `type` is a kind, or the name of a definition that this one narrows.
   The kinds are `boolean`, `decimal`, `string`, `object`, `array`, `map` and `union`.
-- `type-parameters` maps the name of each type parameter to `any` or to a list of kinds, and is `{}` when there are none.
+- `type-parameters` maps the name of each type parameter to `any` or to a list of kinds.
+  It is `none` when the definition has no type parameter.
 - `rules` is the list of the rules that each value keeps.
 
 Each kind has its structure, and no other kind has it:
@@ -90,7 +102,13 @@ Each kind has its structure, and no other kind has it:
 A contract writes a type in one of two forms:
 
 - a name, such as `decimal` or `line`.
-- a map of one entry for a generic definition with its type arguments, such as `{list-of: {t: decimal}}`.
+- a map of one entry for a generic definition with its type arguments, such as a list of decimals:
+
+```yaml
+type:
+  list-of:
+    t: decimal
+```
 
 A definition may also have `identifies`, the URN of another domain contract, and `deprecated`.
 The check does not yet resolve the names that a type uses.
@@ -99,12 +117,15 @@ The check does not yet resolve the names that a type uses.
 
 The `rules` of a definition list the rules that each value keeps.
 Each rule use is a map of one entry: the name of the rule, and a map of its arguments by name.
+When a rule has no argument, its map of arguments is `none`, as for `unique-items` here.
 
 ```yaml
 rules:
-  - minimum: {bound: 0}
-  - scale: {digits: 2}
-  - unique-items: {}
+  - minimum:
+      bound: 0
+  - scale:
+      digits: 2
+  - unique-items: none
 ```
 
 An argument is a string, a number, `true` or `false`, a list of arguments or a map of arguments.
@@ -112,7 +133,8 @@ An argument is a string, a number, `true` or `false`, a list of arguments or a m
 The check refuses two bounds on one side of one measure, such as `minimum` with `exclusive-minimum`, or two `max-length` uses.
 The measures are the value, by `minimum`, `exclusive-minimum`, `maximum` and `exclusive-maximum`, and the counts of `min-length` and `max-length`, `min-items` and `max-items`, and `min-entries` and `max-entries`.
 It also refuses a lower bound above the upper bound of the same measure.
-When either bound is exclusive, the lower bound must be below the upper bound, so the check refuses `exclusive-minimum: {bound: 5}` with `maximum: {bound: 5}`.
+When either bound is exclusive, the lower bound must be below the upper bound.
+So the check refuses an `exclusive-minimum` with a `maximum` that has the same `bound`.
 When a measure has both bounds, each needs its number, or the check refuses the pair.
 
 The check does not yet resolve the rule that a use names, or check its arguments against that rule.
@@ -127,7 +149,8 @@ rules:
   total-matches:
     description: The total is the sum of the lines
     intent: Keeps each invoice honest
-    applies-to: [object]
+    applies-to:
+      - object
     check: total-check
     failure-message: Must total the lines
     fix: Add up the lines again
@@ -154,12 +177,23 @@ operations:
   pay:
     description: Pays an invoice
     intent: Settles what a customer owes
-    type-parameters: {}
+    type-parameters: none
     input: payment
     outputs:
-      - refused: {value: none, rules: [], when: {greater-than: {left: {path: input.amount}, right: {path: input.owed}}}}
-      - paid: {value: receipt, rules: [], when: otherwise}
-    rules: []
+      - refused:
+          value: none
+          rules: none
+          when:
+            greater-than:
+              left:
+                path: input.amount
+              right:
+                path: input.owed
+      - paid:
+          value: receipt
+          rules: none
+          when: otherwise
+    rules: none
     body: none
 ```
 
@@ -179,7 +213,17 @@ The guards say which output the operation gives:
 
 An operation with a body has exactly one output, named `result`, with the guard `always`.
 
-A body is a YAML tree, written as a map of one entry, such as `{path: input.amount}` or `{add: {left: {decimal: 1}, right: {path: input.total}}}`.
+A body is a YAML tree, written as a map of one entry, such as this sum of 1 and the total:
+
+```yaml
+body:
+  add:
+    left:
+      decimal: 1
+    right:
+      path: input.total
+```
+
 The check reads its shape only: each map has names as keys, and each leaf is a string, a number, `true` or `false`.
 It does not yet check that each call names an operation and gives its input.
 
