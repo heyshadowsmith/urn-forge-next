@@ -11,6 +11,7 @@ export type Rule<T> = (value: T, path: string) => Problem[];
 export type Definition =
   | { kind: "string"; rules: Rule<string>[] }
   | { kind: "boolean" }
+  | { kind: "decimal" }
   | { kind: "object"; properties: Record<string, string>; required: string[]; rules: Rule<Record<string, unknown>>[] }
   | { kind: "map"; keys: string; values: string; rules: Rule<Record<string, unknown>>[] }
   | { kind: "array"; items: string; rules: Rule<unknown[]>[] }
@@ -39,6 +40,8 @@ export const checkValue = (language: Record<string, Definition>, name: string, v
       return typeof value === "string" ? definition.rules.flatMap((rule) => rule(value, path)) : wrongKind;
     case "boolean":
       return typeof value === "boolean" ? [] : wrongKind;
+    case "decimal":
+      return value instanceof Decimal ? [] : wrongKind;
     case "union": {
       const type = jsonType(value);
       const variant = type === "other" ? undefined : definition.variants[type];
