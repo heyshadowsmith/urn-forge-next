@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { checkContractFile } from "./header.ts";
+import { checkContractFiles } from "./header.ts";
+
+const FIXTURES = new URL("../../fixtures/domain/", import.meta.url);
+const fixtures = readdirSync(FIXTURES)
+  .filter((name) => name.endsWith(".contract.yaml"))
+  .map((name) => ({ name, text: readFileSync(new URL(name, FIXTURES), "utf8") }));
+const checkContractFile = (name: string, text: string) => checkContractFiles([{ name, text }, ...fixtures])[name] ?? [];
 
 interface Sections {
   uses?: string;

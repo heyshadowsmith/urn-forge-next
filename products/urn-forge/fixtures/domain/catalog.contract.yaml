@@ -1,0 +1,18 @@
+contract:
+  namespace: acme
+  domain: catalog
+  version: 2.1.0
+  description: The products that a customer can order
+  intent: Names each product once
+  compatibility:
+    callers: refuse-unknown
+uses: none
+definitions:
+  sku-code:
+    description: A value of the fixture
+    intent: Gives the tests a part to name
+    type: string
+    type-parameters: none
+    rules: none
+rules: none
+operations: none

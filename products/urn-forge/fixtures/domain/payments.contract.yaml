@@ -1,0 +1,53 @@
+contract:
+  namespace: acme
+  domain: payments
+  version: 1.0.0
+  description: The payments of a customer
+  intent: Pays each invoice once
+  compatibility:
+    callers: refuse-unknown
+uses: none
+definitions:
+  payment:
+    description: A value of the fixture
+    intent: Gives the tests a part to name
+    type: decimal
+    type-parameters: none
+    rules: none
+  receipt:
+    description: A value of the fixture
+    intent: Gives the tests a part to name
+    type: decimal
+    type-parameters: none
+    rules: none
+  list-of:
+    description: A value of the fixture
+    intent: Gives the tests a part to name
+    type: array
+    type-parameters:
+      t: any
+    items: t
+    rules: none
+rules:
+  has-id:
+    description: A rule of the fixture
+    intent: Gives the tests a rule to name
+    applies-to:
+      - decimal
+    check: urn:acme:payments:operation:has-id
+    failure-message: Must keep the rule
+    fix: Change the value
+    severity: error
+operations:
+  has-id:
+    description: An operation of the fixture
+    intent: Gives the tests an operation to name
+    type-parameters: none
+    input: decimal
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none

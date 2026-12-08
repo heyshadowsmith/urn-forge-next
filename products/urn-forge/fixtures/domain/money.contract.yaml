@@ -1,0 +1,22 @@
+contract:
+  namespace: acme
+  domain: money
+  version: 1.0.0
+  description: The amounts of money in each currency
+  intent: Keeps each amount with its currency
+  compatibility:
+    callers: refuse-unknown
+uses: none
+definitions:
+  priced:
+    description: A value of the fixture
+    intent: Gives the tests a part to name
+    type: object
+    type-parameters:
+      currency: any
+    properties:
+      amount: decimal
+      currency: currency
+    rules: none
+rules: none
+operations: none
