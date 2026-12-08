@@ -81,6 +81,26 @@ A contract writes a type in one of two forms:
 A definition may also have `identifies`, the URN of another domain contract, and `deprecated`.
 The check does not yet resolve the names that a type uses, or check what `rules` holds.
 
+## Numbers
+
+A contract writes each number as a plain decimal, such as `0`, `42`, `-3` or `0.25`, and URN Forge reads every digit exactly.
+A plain decimal is digits, with an optional minus sign and an optional fraction, in its shortest form.
+
+The check refuses each of these forms:
+
+- an exponent, such as `1e5`.
+- a hexadecimal or octal number, such as `0x1F` or `0o17`.
+- a plus sign, such as `+5`.
+- a fraction with no digit before the point, such as `.5`.
+- `.inf`, `-.inf` and `.nan`.
+- leading zeros, such as `007`.
+- minus zero, `-0`.
+- trailing zeros after the point, such as `1.50`.
+
+A number holds at most 100000 digits.
+When a number breaks this rule, the check reports it under `urn:urn-forge:contract-language:rule:plain-decimal`, and checks nothing else.
+A number in quotes, such as `'007'`, is a string.
+
 ## Problems
 
 Each problem has the path of the value, the URN of what it breaks, and a message.

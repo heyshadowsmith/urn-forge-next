@@ -91,3 +91,7 @@ test("a field of the wrong kind is refused by its definition", () => {
   assert.deepEqual(rules("billing.contract.yaml", header({ version: "1" })), ["/contract/version urn:urn-forge:contract-language:definition:version"]);
   assert.deepEqual(rules("billing.contract.yaml", "contract: 7\nuses: []\ndefinitions: {}\nrules: {}\noperations: {}\n"), ["/contract urn:urn-forge:contract-language:definition:contract-header"]);
 });
+
+test("a number that is not a plain decimal stops the check at its path", () => {
+  assert.deepEqual(rules("billing.contract.yaml", header({ version: "1e3" })), ["/contract/version urn:urn-forge:contract-language:rule:plain-decimal"]);
+});

@@ -1,3 +1,5 @@
+import { Decimal } from "./decimal.ts";
+
 export interface Problem {
   path: string;
   rule: string;
@@ -17,10 +19,11 @@ export type Definition =
 export const LANGUAGE = "urn:urn-forge:contract-language";
 export const STANDARD = "urn:urn-forge:standard:rule";
 
-export const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+export const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value) && !(value instanceof Decimal);
 
 const jsonType = (value: unknown): "string" | "number" | "boolean" | "array" | "object" | "other" => {
   if (Array.isArray(value)) return "array";
+  if (value instanceof Decimal) return "number";
   if (isRecord(value)) return "object";
   const type = typeof value;
   return type === "string" || type === "number" || type === "boolean" ? type : "other";
