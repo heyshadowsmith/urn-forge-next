@@ -235,6 +235,26 @@ run:
 
 The check resolves references only when the shape of the contract is right.
 
+### Identifiers
+
+An object may name one property as its `identifier`, the value that tells its records apart.
+The identifier is a required property whose kind is `string` or `decimal`.
+The check refuses another identifier under `urn:urn-forge:contract-language:rule:identifier-property`.
+
+A definition may say that its value identifies a record of a contract, such as `identifies: urn:acme:customers`.
+That contract is in `uses`, or it is this contract, and it has a definition with an identifier.
+The check refuses another contract under `urn:urn-forge:contract-language:rule:identified-contract`.
+
+### Unions
+
+A union with a `tag` stores the name of its variant in the property that the tag names.
+So each variant is an object definition that does not have that property.
+The check refuses another variant under `urn:urn-forge:contract-language:rule:tagged-variants`.
+
+A union with no tag tells its variants apart by their JSON types, so no two variants have the same JSON type.
+A `decimal` is a number, a list is an array, and an object and a map are each an object.
+The check refuses a variant whose JSON type an earlier variant has, under `urn:urn-forge:contract-language:rule:distinct-variants`.
+
 ## Rule uses
 
 The `rules` of a definition list the rules that each value keeps.
