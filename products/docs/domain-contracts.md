@@ -19,7 +19,7 @@ The file holds five sections, each always present:
 
 The check refuses a missing section and a section that is not in this list.
 It checks the shape of what each section holds.
-It does not yet resolve the names that one part uses to refer to another.
+It resolves the names in types, but it does not yet resolve the other names that one part uses to refer to another part.
 
 ## Style
 
@@ -111,7 +111,50 @@ type:
 ```
 
 A definition may also have `identifies`, the URN of another domain contract, and `deprecated`.
-The check does not yet resolve the names that a type uses.
+
+### Type names
+
+The check resolves each name in a type.
+A contract writes a type in these entries:
+
+- the `type`, `items`, `keys`, `values`, `properties` and `variants` of a definition.
+- the `input` and the output `value` of an operation.
+
+Each name is one of these:
+
+- a kind.
+- a type parameter of the same definition or operation.
+- a definition of this contract.
+- the name at the end of a definition URN in `uses`.
+
+When a name resolves to nothing, the check refuses it under `urn:urn-forge:contract-language:rule:known-type`.
+It refuses the name of a used rule or a used operation under `urn:urn-forge:contract-language:rule:type-is-a-definition`.
+`none` is a type only as the `value` of an output that holds nothing.
+
+A generic definition of this contract takes one type argument for each of its type parameters, and no other.
+A kind, a type parameter and a definition with no type parameter take no type argument.
+The check refuses other arguments under `urn:urn-forge:contract-language:rule:type-arguments-match`.
+It resolves the names in the arguments of a used definition.
+It does not check those arguments against the type parameters of the used definition until contracts load each other.
+
+A function type has two entries:
+
+- `takes`: a map from the name of each input to the type of that input.
+- `gives`: the type of the value that the function gives.
+
+
+```yaml
+run:
+  function:
+    takes:
+      total: decimal
+    gives: decimal
+```
+
+A type parameter cannot have the same name as a definition, a rule, an operation or a used part.
+The check refuses this type parameter under `urn:urn-forge:contract-language:rule:one-meaning-per-name`.
+The check resolves names only when the shape of the contract is right.
+It does not yet resolve the types in a body.
 
 ## Rule uses
 
