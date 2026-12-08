@@ -55,7 +55,8 @@ test("each measure has at most one lower and one upper bound", () => {
 
 test("each lower bound is at most the upper bound of the same measure", () => {
   assert.deepEqual(problems("[{minimum: {bound: 10}}, {maximum: {bound: 9.99999999999999999999}}]"), [`${AT} ${LANGUAGE}:rule:bounds-in-order`]);
-  assert.deepEqual(problems("[{exclusive-minimum: {bound: 5}}, {exclusive-maximum: {bound: 5}}]"), []);
+  assert.deepEqual(problems("[{minimum: {bound: 5}}, {maximum: {bound: 5}}]"), []);
+  assert.deepEqual(problems("[{exclusive-minimum: {bound: 4.9}}, {exclusive-maximum: {bound: 5}}]"), []);
   assert.deepEqual(problems("[{min-entries: {count: 4}}, {max-entries: {count: 3}}]"), [`${AT} ${LANGUAGE}:rule:bounds-in-order`]);
   assert.deepEqual(problems("[{min-length: {count: 4}}, {max-items: {count: 3}}]"), []);
 });
@@ -64,4 +65,10 @@ test("a bound that is missing or not a number breaks the order", () => {
   assert.deepEqual(problems("[{minimum: {bound: '1'}}, {maximum: {bound: 9}}]"), [`${AT} ${LANGUAGE}:rule:bounds-in-order`]);
   assert.deepEqual(problems("[{minimum: {}}, {maximum: {bound: 9}}]"), [`${AT} ${LANGUAGE}:rule:bounds-in-order`]);
   assert.deepEqual(problems("[{minimum: {}}]"), []);
+});
+
+test("an exclusive bound must be below the bound on the other side", () => {
+  for (const pair of ["[{exclusive-minimum: {bound: 5}}, {exclusive-maximum: {bound: 5}}]", "[{minimum: {bound: 5}}, {exclusive-maximum: {bound: 5}}]", "[{exclusive-minimum: {bound: 5}}, {maximum: {bound: 5}}]"]) {
+    assert.deepEqual(problems(pair), [`${AT} ${LANGUAGE}:rule:bounds-in-order`], pair);
+  }
 });

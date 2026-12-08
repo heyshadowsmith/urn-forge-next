@@ -98,6 +98,7 @@ An argument is a string, a number, `true` or `false`, a list of arguments or a m
 The check refuses two bounds on one side of one measure, such as `minimum` with `exclusive-minimum`, or two `max-length` uses.
 The measures are the value, by `minimum`, `exclusive-minimum`, `maximum` and `exclusive-maximum`, and the counts of `min-length` and `max-length`, `min-items` and `max-items`, and `min-entries` and `max-entries`.
 It also refuses a lower bound above the upper bound of the same measure.
+When either bound is exclusive, the lower bound must be below the upper bound, so the check refuses `exclusive-minimum: {bound: 5}` with `maximum: {bound: 5}`.
 When a measure has both bounds, each needs its number, or the check refuses the pair.
 
 The check does not yet resolve the rule that a use names, or check its arguments against that rule.
