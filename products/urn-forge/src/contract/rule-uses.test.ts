@@ -12,7 +12,8 @@ const contract = (rules: string): string =>
     "  intent: Bills each customer once for each order",
     "  compatibility:",
     "    callers: refuse-unknown",
-    "uses: none",
+    "uses:",
+    "  urn:urn-forge:standard: 1.0.0",
     "definitions:",
     "  amount:",
     "    description: An amount",
@@ -26,7 +27,12 @@ const contract = (rules: string): string =>
     "",
   ].join("\n");
 
-const use = (name: string, args: string): string => (args.includes(":") ? [`- ${name}:`, ...args.split("\n").map((line) => `    ${line}`)] : [`- ${name}: ${args}`]).join("\n");
+const STANDARD_RULE = "urn:urn-forge:standard:rule";
+
+const use = (rule: string, args: string): string => {
+  const name = rule.startsWith("urn:") || rule === "none" ? rule : `${STANDARD_RULE}:${rule}`;
+  return (args.includes(":") ? [`- ${name}:`, ...args.split("\n").map((line) => `    ${line}`)] : [`- ${name}: ${args}`]).join("\n");
+};
 
 const problems = (...uses: string[]): string[] => checkContractFile("billing.contract.yaml", contract(uses.join("\n"))).map((problem) => `${problem.path} ${problem.rule}`);
 
@@ -42,16 +48,16 @@ test("a rule use names one rule with its arguments", () => {
 
 test("a rule use with no rule or two rules is refused", () => {
   assert.deepEqual(problems("- none"), [`${AT}/0 ${LANGUAGE}:rule:one-entry`]);
-  assert.deepEqual(problems(use("minimum", "bound: 0"), "  maximum:\n    bound: 9"), [`${AT}/0 ${LANGUAGE}:rule:one-entry`]);
+  assert.deepEqual(problems(use("minimum", "bound: 0"), `  ${STANDARD_RULE}:maximum:\n    bound: 9`), [`${AT}/0 ${LANGUAGE}:rule:one-entry`]);
 });
 
-test("a rule use is a map from a rule name to a map of arguments", () => {
-  assert.deepEqual(problems("- minimum"), [`${AT}/0 ${LANGUAGE}:definition:rule-use`]);
-  assert.deepEqual(problems(use("minimum", "0")), [`${AT}/0/minimum ${LANGUAGE}:definition:arguments`]);
-  assert.deepEqual(problems(use("none", "none")), [`${AT}/0/none ${LANGUAGE}:rule:not-reserved`]);
-  assert.deepEqual(problems(use("minimum", "Bound: 0")), [`${AT}/0/minimum/Bound urn:urn-forge:standard:rule:pattern`]);
-  assert.deepEqual(problems(use("minimum", "bound: null")), [`${AT}/0/minimum/bound ${LANGUAGE}:definition:argument`]);
-  assert.deepEqual(problems(use("enum", "choices:\n  - 1\n  - null")), [`${AT}/0/enum/choices/1 ${LANGUAGE}:definition:argument`]);
+test("a rule use is a map from a rule URN to a map of arguments", () => {
+  assert.deepEqual(problems(`- ${STANDARD_RULE}:minimum`), [`${AT}/0 ${LANGUAGE}:definition:rule-use`]);
+  assert.deepEqual(problems(use("minimum", "0")), [`${AT}/0/${STANDARD_RULE}:minimum ${LANGUAGE}:definition:arguments`]);
+  assert.deepEqual(problems(use("none", "none")), [`${AT}/0/none urn:urn-forge:standard:rule:pattern`]);
+  assert.deepEqual(problems(use("minimum", "Bound: 0")), [`${AT}/0/${STANDARD_RULE}:minimum/Bound urn:urn-forge:standard:rule:pattern`]);
+  assert.deepEqual(problems(use("minimum", "bound: null")), [`${AT}/0/${STANDARD_RULE}:minimum/bound ${LANGUAGE}:definition:argument`]);
+  assert.deepEqual(problems(use("enum", "choices:\n  - 1\n  - null")), [`${AT}/0/${STANDARD_RULE}:enum/choices/1 ${LANGUAGE}:definition:argument`]);
 });
 
 test("each measure has at most one lower and one upper bound", () => {

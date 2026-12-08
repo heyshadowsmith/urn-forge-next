@@ -1,6 +1,6 @@
 # 0011: List each part a contract takes from others
 
-Status: accepted
+Status: superseded by 0015
 
 Date: 2026-12-08
 

@@ -4,6 +4,9 @@ import { type Definition, isRecord, LANGUAGE, type Problem, type Rule, STANDARD 
 const WORDS = "[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*";
 const RESERVED = ["boolean", "decimal", "string", "object", "array", "map", "union", "none", "always", "otherwise", "function", "any"];
 const KINDS = RESERVED.slice(0, 7);
+const PART_URN = `urn:${WORDS}:${WORDS}:(definition|rule|operation):${WORDS}`;
+const VERSION = "(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)";
+const STANDARD_RULE = "urn:urn-forge:standard:rule:";
 
 const broken = (holds: boolean, path: string, rule: string, message: string): Problem[] => (holds ? [] : [{ path, rule, message }]);
 
@@ -26,7 +29,7 @@ const MEASURES = [
 ];
 
 const ruleName = (use: unknown): string => (isRecord(use) ? (Object.keys(use).sort()[0] ?? "") : "");
-const named = (uses: unknown[], names: string[]): unknown[] => uses.filter((use) => names.includes(ruleName(use)));
+const named = (uses: unknown[], names: string[]): unknown[] => uses.filter((use) => names.some((name) => ruleName(use) === `${STANDARD_RULE}${name}`));
 const argumentNumber = (use: unknown, parameter: string): Decimal | undefined => {
   const found = isRecord(use) ? use[ruleName(use)] : undefined;
   const argument = isRecord(found) ? found[parameter] : undefined;
@@ -42,7 +45,7 @@ const boundsInOrder: Rule<unknown[]> = (value, path) =>
       named(value, lower).every((low) =>
         named(value, upper).every((high) => {
           const [from, to] = [argumentNumber(low, parameter), argumentNumber(high, parameter)];
-          const strict = [low, high].some((use) => ruleName(use).startsWith("exclusive-"));
+          const strict = [low, high].some((use) => ruleName(use).startsWith(`${STANDARD_RULE}exclusive-`));
           return from !== undefined && to !== undefined && from.compare(to) < (strict ? 0 : 1);
         }),
       ),
@@ -101,7 +104,7 @@ export const CONTRACT_LANGUAGE: Record<string, Definition> = {
   namespace: text([minLength(2), maxLength(32), pattern(WORDS)]),
   name: text([maxLength(63), pattern(WORDS)]),
   "part-name": text([maxLength(63), pattern(WORDS), notReserved]),
-  version: text([pattern("(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)")]),
+  version: text([pattern(VERSION)]),
   text: text([pattern("[^\\n\\r]*[^ \\t\\n\\r][^\\n\\r]*")]),
   callers: text([oneOf(["ignore-unknown", "refuse-unknown"])]),
   deprecated: { kind: "boolean" },
@@ -131,10 +134,11 @@ export const CONTRACT_LANGUAGE: Record<string, Definition> = {
       structure("union", "structure-of-a-union", ["variants"], ["tag"], "A union needs variants, and only a union has variants or a tag"),
     ],
   ),
-  "type-expression": { kind: "union", variants: { string: "name", object: "type-application" } },
-  "type-application": map("name", "type-arguments", [oneEntry]),
-  "type-arguments": map("name", "type-argument"),
-  "type-argument": { kind: "union", variants: { string: "name", object: "type-arguments" } },
+  "type-expression": { kind: "union", variants: { string: "type-name", object: "type-application" } },
+  "type-application": map("type-name", "type-arguments", [oneEntry]),
+  "type-arguments": map("type-name", "type-argument"),
+  "type-argument": { kind: "union", variants: { string: "type-name", object: "type-arguments" } },
+  "type-name": text([pattern(`${WORDS}|${PART_URN}`)]),
   "type-parameters": map("part-name", "kind-limit"),
   "kind-limit": { kind: "union", variants: { string: "any-kind", array: "kinds" } },
   "any-kind": text([oneOf(["any"])]),
@@ -143,11 +147,11 @@ export const CONTRACT_LANGUAGE: Record<string, Definition> = {
   properties: map("name", "type-expression", [minEntries(1)]),
   variants: map("name", "type-expression", [minEntries(2)]),
   "contract-urn": text([pattern(`urn:${WORDS}:${WORDS}`)]),
-  uses: { kind: "array", items: "part-urn", rules: [uniqueItems] },
-  "part-urn": text([pattern(`urn:${WORDS}:${WORDS}:(definition|rule|operation):${WORDS}`)]),
+  uses: map("contract-urn", "version"),
+  "part-urn": text([pattern(PART_URN)]),
   "rule-declarations": map("part-name", "rule-declaration"),
   "rule-declaration": object(
-    { description: "text", intent: "text", "applies-to": "places", check: "part-name", "failure-message": "text", fix: "text", severity: "severity", deprecated: "deprecated" },
+    { description: "text", intent: "text", "applies-to": "places", check: "part-urn", "failure-message": "text", fix: "text", severity: "severity", deprecated: "deprecated" },
     ["description", "intent", "applies-to", "check", "failure-message", "fix", "severity"],
   ),
   places: { kind: "array", items: "place", rules: [minItems(1), uniqueItems] },
@@ -166,12 +170,13 @@ export const CONTRACT_LANGUAGE: Record<string, Definition> = {
   "guard-word": text([oneOf(["always", "otherwise"])]),
   "body-or-none": { kind: "union", variants: { string: "none-word", object: "body" } },
   "none-word": text([oneOf(["none"])]),
-  body: map("name", "tree", [oneEntry]),
+  body: map("body-key", "tree", [oneEntry]),
+  "body-key": text([pattern(`${WORDS}|${PART_URN}`)]),
   tree: { kind: "union", variants: { object: "tree-map", string: "string", number: "decimal", boolean: "boolean", array: "tree-list" } },
-  "tree-map": map("name", "tree"),
+  "tree-map": map("body-key", "tree"),
   "tree-list": { kind: "array", items: "tree", rules: [] },
   "rule-uses": { kind: "array", items: "rule-use", rules: [oneBoundPerSide, boundsInOrder] },
-  "rule-use": map("part-name", "arguments", [oneEntry]),
+  "rule-use": map("part-urn", "arguments", [oneEntry]),
   arguments: map("name", "argument"),
   argument: { kind: "union", variants: { string: "string", number: "decimal", boolean: "boolean", array: "argument-list", object: "arguments" } },
   string: text([]),

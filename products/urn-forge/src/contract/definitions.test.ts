@@ -31,17 +31,18 @@ const LANGUAGE = "urn:urn-forge:contract-language";
 const STANDARD = "urn:urn-forge:standard:rule";
 
 test("a definition of each kind with its structure has no problems", () => {
+  const own = (name: string): string => `urn:acme:billing:definition:${name}`;
   const all = [
     definition("amount", "type: decimal"),
     definition("paid", "type: boolean"),
     definition("label", "type: string"),
-    definition("line", "type: object\nproperties:\n  label: label\n  amount: amount\nidentifier: label"),
-    definition("lines", "type: array\nitems: line"),
-    definition("totals", "type: map\nkeys: label\nvalues: amount"),
-    definition("payment", "type: union\ntag: kind\nvariants:\n  card: line\n  cash: line"),
-    definition("price", "type: amount\ndeprecated: true\nidentifies: urn:acme:catalog"),
+    definition("line", `type: object\nproperties:\n  label: ${own("label")}\n  amount: ${own("amount")}\nidentifier: label`),
+    definition("lines", `type: array\nitems: ${own("line")}`),
+    definition("totals", `type: map\nkeys: ${own("label")}\nvalues: ${own("amount")}`),
+    definition("payment", `type: union\ntag: kind\nvariants:\n  card: ${own("line")}\n  cash: ${own("line")}`),
+    definition("price", `type: ${own("amount")}\ndeprecated: true\nidentifies: urn:acme:catalog`),
     definition("list-of", "type: array\ntype-parameters:\n  t: any\nitems: t"),
-    definition("pair", "type: object\ntype-parameters:\n  t: any\n  k:\n    - decimal\n    - string\nproperties:\n  left: t\n  right:\n    list-of:\n      t: k"),
+    definition("pair", `type: object\ntype-parameters:\n  t: any\n  k:\n    - decimal\n    - string\nproperties:\n  left: t\n  right:\n    ${own("list-of")}:\n      t: k`),
     definition("run", "type: object\ntype-parameters:\n  t: any\nproperties:\n  step:\n    function:\n      takes:\n        total: t\n        item: t\n      gives: t"),
   ].join("\n");
   assert.deepEqual(rules(all), []);
@@ -102,5 +103,5 @@ test("identifies is the URN of a domain contract, and deprecated is a boolean", 
 });
 
 test("rules is a list", () => {
-  assert.deepEqual(rules(definition("a", "type: string\nrules:\n  minimum: none")), [`/definitions/a/rules ${LANGUAGE}:definition:rule-uses`]);
+  assert.deepEqual(rules(definition("a", "type: string\nrules:\n  urn:urn-forge:standard:rule:minimum: none")), [`/definitions/a/rules ${LANGUAGE}:definition:rule-uses`]);
 });
