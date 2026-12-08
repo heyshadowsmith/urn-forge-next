@@ -94,7 +94,38 @@ The check refuses these problems:
 - a part URN of another contract that is not in `uses`, under `urn:urn-forge:contract-language:rule:listed-contract`.
 - an entry for a contract that no URN in the file names, or for this contract, under `urn:urn-forge:contract-language:rule:named-contract`.
 
-The check does not yet load the contracts in `uses`, so it does not yet check that their parts exist.
+The check loads each contract in `uses` from the set of contract files that it checks.
+[A set of contracts](#a-set-of-contracts) gives more information.
+
+## A set of contracts
+
+The input of the check is a set of contract files.
+The check finds each contract by the URN of its header.
+The URN of a contract is `urn:<namespace>:<domain>`, such as `urn:acme:catalog`.
+The check examines each file of the set, and gives one list of problems for each file.
+
+The check refuses these problems:
+
+- a contract in `uses` that is not in the set, under `urn:urn-forge:contract-language:rule:loaded-contract`.
+- a contract in `uses` whose version in the set is not the pinned version, under `urn:urn-forge:contract-language:rule:pinned-version`.
+- a second file with the URN of a contract, at `/contract` of that file, under `urn:urn-forge:contract-language:rule:one-file-per-contract`.
+- an entry in `uses` that starts a chain of `uses` through other contracts to this contract, under `urn:urn-forge:contract-language:rule:acyclic-uses`.
+
+The check reports each problem in `uses` at the entry, such as `/uses/urn:acme:catalog`.
+The check reports a cycle in each contract of that cycle.
+
+When a contract in `uses` has the pinned version and the right shape, the check resolves each URN that names one of its parts.
+When a URN names a part that the contract does not hold, the check refuses it under `urn:urn-forge:contract-language:rule:known-part`.
+The check refuses a URN of an incorrect sort under `urn:urn-forge:contract-language:rule:right-sort`.
+The type arguments of a generic definition from a contract in `uses` must name each of its type parameters one time.
+
+When a contract in `uses` does not have the right shape, the check reports its problems in its own file.
+The check does not resolve the URNs that name its parts.
+Thus, the check reports no problems for these URNs in the contract that uses it.
+
+The check of one file is the check of a set of one file.
+Thus, each contract in the `uses` of that file is not in the set, and the check refuses it under `urn:urn-forge:contract-language:rule:loaded-contract`.
+Until URN Forge ships the core and standard contracts, a set that uses them must hold their files.
 
 ## Definitions
 
@@ -145,11 +176,10 @@ A definition may also have `identifies`, the URN of another domain contract, and
 
 ### Type arguments
 
-A generic definition of this contract takes one type argument for each of its type parameters, and no other.
+A generic definition takes one type argument for each of its type parameters, and no other.
+This rule also applies to a definition of a contract in `uses`, after the check loads that contract.
 A kind, a type parameter and a definition with no type parameter take no type argument.
 The check refuses other arguments under `urn:urn-forge:contract-language:rule:type-arguments-match`.
-It resolves the references in the arguments of a definition of another contract.
-It does not check those arguments against the type parameters of that definition until contracts load each other.
 
 A function type has two entries:
 
