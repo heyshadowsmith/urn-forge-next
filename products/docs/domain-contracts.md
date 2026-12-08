@@ -12,14 +12,15 @@ They still read the capability domain contracts that [Getting started](getting-s
 The file holds five sections, each always present:
 
 - `contract`: the header.
-- `uses`: the parts of other contracts that this contract names.
+- `uses`: the version of each other contract whose parts this contract names.
 - `definitions`: the values of the domain.
 - `rules`: the rules that values and operations keep.
 - `operations`: the requests that the domain answers.
 
 The check refuses a missing section and a section that is not in this list.
 It checks the shape of what each section holds.
-It resolves the names in types, but it does not yet resolve the other names that one part uses to refer to another part.
+It resolves each reference in a type, in a rule use and in the `check` of a rule.
+It does not yet resolve the references in a body.
 
 ## Style
 
@@ -51,19 +52,49 @@ contract:
 - `compatibility` holds `callers`, which says what callers do with a property or an output that they do not know.
   `ignore-unknown` skips it, and `refuse-unknown` refuses it.
 
+## References
+
+A contract names each part by its full URN, and this includes its own parts.
+So the file alone says what each name means.
+A part URN has the form `urn:<namespace>:<domain>:<definition|rule|operation>:<name>`.
+For example, the `line` definition of the `billing` domain of `acme` is `urn:acme:billing:definition:line`.
+
+Only these names are bare words:
+
+- a kind, such as `decimal`.
+- a type parameter, such as `t`, inside the definition or operation that declares it.
+
+Each reference must name a part of the correct sort:
+
+- a type names a definition.
+- a rule use names a rule.
+- the `check` of a rule names an operation.
+
+The check refuses a URN of another sort under `urn:urn-forge:contract-language:rule:right-sort`.
+When a URN of this contract names a part that the contract does not hold, the check refuses it under `urn:urn-forge:contract-language:rule:known-part`.
+Under the same rule, the check refuses a bare word that is not a kind or a type parameter of its part.
+Parts in different sections can share a name, because their URNs differ by sort.
+
 ## Uses
 
-The `uses` section lists the URN of each part of another contract that this contract names, each once.
-A part is a definition, a rule or an operation, and its URN has the form `urn:<namespace>:<domain>:<definition|rule|operation>:<name>`.
+The `uses` section is a map.
+Each key is the URN of another contract whose parts this contract names.
+Its value is the exact version of that contract.
+A contract lists the core and standard contracts in the same way as other contracts.
 
 ```yaml
 uses:
-  - urn:urn-forge:core:operation:size
-  - urn:urn-forge:standard:rule:minimum
+  urn:acme:catalog: 2.1.0
+  urn:urn-forge:standard: 1.0.0
 ```
 
-A contract that names no other part writes `uses: none`.
-The check does not yet resolve each URN to a part, or check that the contract names each part it lists.
+When a contract names no part of another contract, it writes `uses: none`.
+The check refuses these problems:
+
+- a part URN of another contract that is not in `uses`, under `urn:urn-forge:contract-language:rule:listed-contract`.
+- an entry for a contract that no URN in the file names, or for this contract, under `urn:urn-forge:contract-language:rule:named-contract`.
+
+The check does not yet load the contracts in `uses`, so it does not yet check that their parts exist.
 
 ## Definitions
 
@@ -86,7 +117,7 @@ definitions:
 
 Each definition has `description`, `intent`, `type`, `type-parameters` and `rules`.
 
-- `type` is a kind, or the name of a definition that this one narrows.
+- `type` is a kind, or the URN of a definition that this one narrows.
   The kinds are `boolean`, `decimal`, `string`, `object`, `array`, `map` and `union`.
 - `type-parameters` maps the name of each type parameter to `any` or to a list of kinds.
   It is `none` when the definition has no type parameter.
@@ -101,41 +132,24 @@ Each kind has its structure, and no other kind has it:
 
 A contract writes a type in one of two forms:
 
-- a name, such as `decimal` or `line`.
+- a kind, a type parameter or the URN of a definition, such as `decimal` or `urn:acme:billing:definition:line`.
 - a map of one entry for a generic definition with its type arguments, such as a list of decimals:
 
 ```yaml
 type:
-  list-of:
+  urn:urn-forge:core:definition:list-of:
     t: decimal
 ```
 
 A definition may also have `identifies`, the URN of another domain contract, and `deprecated`.
 
-### Type names
-
-The check resolves each name in a type.
-A contract writes a type in these entries:
-
-- the `type`, `items`, `keys`, `values`, `properties` and `variants` of a definition.
-- the `input` and the output `value` of an operation.
-
-Each name is one of these:
-
-- a kind.
-- a type parameter of the same definition or operation.
-- a definition of this contract.
-- the name at the end of a definition URN in `uses`.
-
-When a name resolves to nothing, the check refuses it under `urn:urn-forge:contract-language:rule:known-type`.
-It refuses the name of a used rule or a used operation under `urn:urn-forge:contract-language:rule:type-is-a-definition`.
-`none` is a type only as the `value` of an output that holds nothing.
+### Type arguments
 
 A generic definition of this contract takes one type argument for each of its type parameters, and no other.
 A kind, a type parameter and a definition with no type parameter take no type argument.
 The check refuses other arguments under `urn:urn-forge:contract-language:rule:type-arguments-match`.
-It resolves the names in the arguments of a used definition.
-It does not check those arguments against the type parameters of the used definition until contracts load each other.
+It resolves the references in the arguments of a definition of another contract.
+It does not check those arguments against the type parameters of that definition until contracts load each other.
 
 A function type has two entries:
 
@@ -151,36 +165,33 @@ run:
     gives: decimal
 ```
 
-A type parameter cannot have the same name as a definition, a rule, an operation or a used part.
-The check refuses this type parameter under `urn:urn-forge:contract-language:rule:one-meaning-per-name`.
-The check resolves names only when the shape of the contract is right.
-It does not yet resolve the types in a body.
+The check resolves references only when the shape of the contract is right.
 
 ## Rule uses
 
 The `rules` of a definition list the rules that each value keeps.
-Each rule use is a map of one entry: the name of the rule, and a map of its arguments by name.
-When a rule has no argument, its map of arguments is `none`, as for `unique-items` here.
+Each rule use is a map of one entry: the URN of the rule, and a map of its arguments by name.
+When a rule has no argument, its map of arguments is `none`, as for the standard `unique-items` rule here.
 
 ```yaml
 rules:
-  - minimum:
+  - urn:urn-forge:standard:rule:minimum:
       bound: 0
-  - scale:
+  - urn:urn-forge:standard:rule:scale:
       digits: 2
-  - unique-items: none
+  - urn:urn-forge:standard:rule:unique-items: none
 ```
 
 An argument is a string, a number, `true` or `false`, a list of arguments or a map of arguments.
 
-The check refuses two bounds on one side of one measure, such as `minimum` with `exclusive-minimum`, or two `max-length` uses.
+The check refuses two standard bounds on one side of one measure, such as `minimum` with `exclusive-minimum`, or two `max-length` uses.
 The measures are the value, by `minimum`, `exclusive-minimum`, `maximum` and `exclusive-maximum`, and the counts of `min-length` and `max-length`, `min-items` and `max-items`, and `min-entries` and `max-entries`.
 It also refuses a lower bound above the upper bound of the same measure.
 When either bound is exclusive, the lower bound must be below the upper bound.
 So the check refuses an `exclusive-minimum` with a `maximum` that has the same `bound`.
 When a measure has both bounds, each needs its number, or the check refuses the pair.
 
-The check does not yet resolve the rule that a use names, or check its arguments against that rule.
+The check does not yet check the arguments of a rule use against that rule.
 
 ## Rules
 
@@ -194,7 +205,7 @@ rules:
     intent: Keeps each invoice honest
     applies-to:
       - object
-    check: total-check
+    check: urn:acme:billing:operation:total-check
     failure-message: Must total the lines
     fix: Add up the lines again
     severity: error
@@ -204,11 +215,11 @@ Each rule has every one of these fields, and may also have `deprecated`:
 
 - `description` says what the rule is, and `intent` says why it exists.
 - `applies-to` lists the places where a contract may use the rule: a kind, `operation` or `output`, each once.
-- `check` names the operation that checks the rule.
+- `check` is the URN of the operation that checks the rule.
 - `failure-message` says what a broken rule means, and `fix` says what to change.
 - `severity` is `error`, which fails a build, or `warning`, which fails only a strict check.
 
-The check does not yet resolve the operation that `check` names, or the parameters that a message names.
+The check does not yet resolve the parameters that a message names.
 
 ## Operations
 
@@ -221,7 +232,7 @@ operations:
     description: Pays an invoice
     intent: Settles what a customer owes
     type-parameters: none
-    input: payment
+    input: urn:acme:billing:definition:payment
     outputs:
       - refused:
           value: none
@@ -233,7 +244,7 @@ operations:
               right:
                 path: input.owed
       - paid:
-          value: receipt
+          value: urn:acme:billing:definition:receipt
           rules: none
           when: otherwise
     rules: none
@@ -245,7 +256,7 @@ Each operation has `description`, `intent`, `type-parameters`, `input`, `outputs
 - `input` is the type of what the operation takes.
 - `outputs` lists the answers of the operation in order, each as a map of one entry.
   The entry maps the name of the output to its `value`, its `rules` and its guard, `when`.
-  The `value` of an output that holds nothing is `none`.
+  The `value` of an output that holds nothing is `none`, and `none` is a type nowhere else.
 - `body` is `none` when the core of the agent computes the operation, or a body that URN Forge compiles.
 
 The guards say which output the operation gives:
@@ -267,7 +278,8 @@ body:
       path: input.total
 ```
 
-The check reads its shape only: each map has names as keys, and each leaf is a string, a number, `true` or `false`.
+The check reads only the shape of a body.
+Each key is a name or an operation URN, and each leaf is a string, a number, `true` or `false`.
 It does not yet check that each call names an operation and gives its input.
 
 ## Numbers
