@@ -325,6 +325,14 @@ export const summarize = (
   };
 };
 
+const SESSION_LINK = /\n*^[ \t]*https:\/\/claude\.ai\/code\/session_\S+[ \t]*$/gm;
+const GENERATED_BY = /\n*^[ \t]*(?:-{3,}[ \t]*\n\s*)?(?:🤖[ \t]*)?_?Generated (?:by|with) \[Claude Code\]\(https:\/\/claude\.(?:ai|com)\/[^)]*\)_?[ \t]*$/gm;
+
+export const stripAttribution = (body: string): string => {
+  const next = body.replace(SESSION_LINK, "").replace(GENERATED_BY, "");
+  return next === body ? body : next.replace(/^\n+/, "").trimEnd();
+};
+
 export const replaceBlock = (body: string, block: string): string => {
   const start = body.indexOf(START);
   const end = body.indexOf(END);
