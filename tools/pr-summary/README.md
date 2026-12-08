@@ -4,8 +4,8 @@ This directory contains the tool that writes the description and the labels of a
 
 ## Contents
 
-- [`cli.ts`](cli.ts) reads the commits and the risk report of a pull request and prints its summary as JSON.
+- [`cli.ts`](cli.ts) reads the commits, the risk report and the risk bands of a pull request and prints its summary as JSON.
 - [`config.json`](config.json) names the section for each Surface.
-- [`summarize.ts`](summarize.ts) makes the description and the labels from the commits.
+- [`summarize.ts`](summarize.ts) makes the description and the labels from the commits, and puts the risk report in plain words.
 - [`title.commitlint.config.ts`](title.commitlint.config.ts) configures commitlint to check the pull request title with no body or trailer rules.
 - [`update-pr.ts`](update-pr.ts) writes the summary into the pull request description and updates its labels.

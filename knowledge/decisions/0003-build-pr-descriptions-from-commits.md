@@ -17,13 +17,17 @@ A description written by hand takes time, and each author writes it in a differe
 - The why from the first sentence of each commit body: it is long for a pull request with many commits.
 - A complexity size from S to XL in the callout: the risk verdict replaced it when the risk scan arrived.
 - A pie chart by commit type: most commits are `feat`, so the chart showed almost one slice.
+- A callout in the terms of the risk scan, such as `3 × 4 × 5` and `occurrence`: a reviewer had to know the scan to read it.
 
 ## Decision
 
 The `PR summary` workflow writes the description of each pull request from its commits.
-The description starts with a callout that gives the risk verdict and the riskiest file.
+The description starts with a callout that tells the reviewer how carefully to read, where to start and why, in plain words.
+A fold below the callout shows the score of the top three files and the bands.
+
 A pie chart shows the changed lines by Surface.
 The commits follow, grouped by Surface, each with its body.
+
 The title of the pull request is the answer to the last question of PR Prep.
 It is a Conventional Commits title, and its subject states the why.
 

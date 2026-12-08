@@ -37,4 +37,4 @@ const surfaceOf = (path: string): Surface => classify.surface(path).surface;
 
 const risk: Report | undefined = reportPath !== undefined && existsSync(reportPath) ? JSON.parse(readFileSync(reportPath, "utf8")) : undefined;
 
-process.stdout.write(JSON.stringify(summarize(commits, config, { repo, number: Number(number) }, surfaceOf, risk)));
+process.stdout.write(JSON.stringify(summarize(commits, config, { repo, number: Number(number) }, surfaceOf, risk, map.bands)));
