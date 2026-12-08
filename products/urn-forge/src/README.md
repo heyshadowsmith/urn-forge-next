@@ -5,6 +5,7 @@ This directory contains the source code of the URN Forge product.
 ## Contents
 
 - [`checks/`](checks/README.md) holds the checks of the references between the parts of a contract.
+- [`contract/`](contract/README.md) holds the code that reads a domain contract file.
 - [`emit/`](emit/README.md) holds the emitters that turn the normalized model into code for each target language.
 - [`expr/`](expr/README.md) holds the code that reads the expression of an invariant or a precondition.
 - [`ir/`](ir/README.md) holds the code that turns a checked contract into the normalized model that every emitter reads.
