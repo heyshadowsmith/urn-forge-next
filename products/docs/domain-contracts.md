@@ -304,7 +304,9 @@ Each rule has every one of these fields, and may also have `deprecated`:
 - `failure-message` says what a broken rule means, and `fix` says what to change.
 - `severity` is `error`, which fails a build, or `warning`, which fails only a strict check.
 
-The check does not yet resolve the parameters that a message names.
+Each `{name}` in `failure-message` and in `fix` names a parameter of the rule, such as `{bound}` for `minimum`.
+The reserved names of each place that `applies-to` lists are not parameters, so a message cannot name `{value}`.
+The check refuses another name under `urn:urn-forge:contract-language:rule:message-parameters`.
 
 ## Operations
 
