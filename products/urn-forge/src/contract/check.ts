@@ -18,6 +18,7 @@ export type Definition =
   | { kind: "union"; variants: Partial<Record<"string" | "number" | "boolean" | "array" | "object", string>> };
 
 export const LANGUAGE = "urn:urn-forge:contract-language";
+export const EMPTY = "none";
 export const STANDARD = "urn:urn-forge:standard:rule";
 
 export const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value) && !(value instanceof Decimal);
@@ -47,14 +48,18 @@ export const checkValue = (language: Record<string, Definition>, name: string, v
       const variant = type === "other" ? undefined : definition.variants[type];
       return variant === undefined ? wrongKind : inner(variant, value, path);
     }
-    case "array":
-      return Array.isArray(value) ? [...definition.rules.flatMap((rule) => rule(value, path)), ...value.flatMap((item, index) => inner(definition.items, item, `${path}/${index}`))] : wrongKind;
-    case "map":
-      if (!isRecord(value)) return wrongKind;
+    case "array": {
+      const items = value === EMPTY ? [] : value;
+      return Array.isArray(items) ? [...definition.rules.flatMap((rule) => rule(items, path)), ...items.flatMap((item, index) => inner(definition.items, item, `${path}/${index}`))] : wrongKind;
+    }
+    case "map": {
+      const entries = value === EMPTY ? {} : value;
+      if (!isRecord(entries)) return wrongKind;
       return [
-        ...definition.rules.flatMap((rule) => rule(value, path)),
-        ...Object.entries(value).flatMap(([key, item]) => [...inner(definition.keys, key, `${path}/${key}`), ...inner(definition.values, item, `${path}/${key}`)]),
+        ...definition.rules.flatMap((rule) => rule(entries, path)),
+        ...Object.entries(entries).flatMap(([key, item]) => [...inner(definition.keys, key, `${path}/${key}`), ...inner(definition.values, item, `${path}/${key}`)]),
       ];
+    }
     case "object": {
       if (!isRecord(value)) return wrongKind;
       const fields = Object.keys(definition.properties);

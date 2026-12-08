@@ -15,10 +15,10 @@ const header = (fields: Record<string, string>): string =>
     }).map(([key, value]) => `  ${key}: ${value}`),
     "  compatibility:",
     "    callers: refuse-unknown",
-    "uses: []",
-    "definitions: {}",
-    "rules: {}",
-    "operations: {}",
+    "uses: none",
+    "definitions: none",
+    "rules: none",
+    "operations: none",
     "",
   ].join("\n");
 
@@ -39,12 +39,12 @@ test("a file that is not a mapping is refused", () => {
 });
 
 test("each missing section is a finding of required", () => {
-  const text = header({}).replace("uses: []\n", "").replace("rules: {}\n", "");
+  const text = header({}).replace("uses: none\n", "").replace("rules: none\n", "");
   assert.deepEqual(rules("billing.contract.yaml", text), ["/uses urn:urn-forge:standard:rule:required", "/rules urn:urn-forge:standard:rule:required"]);
 });
 
 test("an unknown section or header field is refused", () => {
-  assert.deepEqual(rules("billing.contract.yaml", `${header({ owner: "finance" })}extra: {}\n`), [
+  assert.deepEqual(rules("billing.contract.yaml", `${header({ owner: "finance" })}extra: none\n`), [
     "/extra urn:urn-forge:contract-language:definition:domain-contract",
     "/contract/owner urn:urn-forge:contract-language:definition:contract-header",
   ]);
@@ -89,9 +89,17 @@ test("callers is ignore-unknown or refuse-unknown", () => {
 
 test("a field of the wrong kind is refused by its definition", () => {
   assert.deepEqual(rules("billing.contract.yaml", header({ version: "1" })), ["/contract/version urn:urn-forge:contract-language:definition:version"]);
-  assert.deepEqual(rules("billing.contract.yaml", "contract: 7\nuses: []\ndefinitions: {}\nrules: {}\noperations: {}\n"), ["/contract urn:urn-forge:contract-language:definition:contract-header"]);
+  assert.deepEqual(rules("billing.contract.yaml", "contract: 7\nuses: none\ndefinitions: none\nrules: none\noperations: none\n"), ["/contract urn:urn-forge:contract-language:definition:contract-header"]);
 });
 
 test("a number that is not a plain decimal stops the check at its path", () => {
   assert.deepEqual(rules("billing.contract.yaml", header({ version: "1e3" })), ["/contract/version urn:urn-forge:contract-language:rule:plain-decimal"]);
+});
+
+test("a section in flow style is refused, and its empty form is none", () => {
+  assert.deepEqual(rules("billing.contract.yaml", header({}).replace("uses: none", "uses: []").replace("rules: none", "rules: {}")), [
+    "/uses urn:urn-forge:contract-language:rule:block-style",
+    "/rules urn:urn-forge:contract-language:rule:block-style",
+  ]);
+  assert.deepEqual(rules("billing.contract.yaml", header({}).replace("uses: none", "uses: nothing")), ["/uses urn:urn-forge:contract-language:definition:uses"]);
 });

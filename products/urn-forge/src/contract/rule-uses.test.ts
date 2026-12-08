@@ -10,65 +10,76 @@ const contract = (rules: string): string =>
     "  version: 1.0.0",
     "  description: The invoices of a customer",
     "  intent: Bills each customer once for each order",
-    "  compatibility: {callers: refuse-unknown}",
-    "uses: []",
+    "  compatibility:",
+    "    callers: refuse-unknown",
+    "uses: none",
     "definitions:",
     "  amount:",
     "    description: An amount",
     "    intent: Bills an amount",
     "    type: decimal",
-    "    type-parameters: {}",
-    `    rules: ${rules}`,
-    "rules: {}",
-    "operations: {}",
+    "    type-parameters: none",
+    "    rules:",
+    ...rules.split("\n").map((line) => `      ${line}`),
+    "rules: none",
+    "operations: none",
     "",
   ].join("\n");
 
-const problems = (rules: string): string[] => checkContractFile("billing.contract.yaml", contract(rules)).map((problem) => `${problem.path} ${problem.rule}`);
+const use = (name: string, args: string): string => (args.includes(":") ? [`- ${name}:`, ...args.split("\n").map((line) => `    ${line}`)] : [`- ${name}: ${args}`]).join("\n");
+
+const problems = (...uses: string[]): string[] => checkContractFile("billing.contract.yaml", contract(uses.join("\n"))).map((problem) => `${problem.path} ${problem.rule}`);
 
 const AT = "/definitions/amount/rules";
 const LANGUAGE = "urn:urn-forge:contract-language";
 
 test("a rule use names one rule with its arguments", () => {
-  assert.deepEqual(problems("[{minimum: {bound: 0}}, {scale: {digits: 2}}, {enum: {choices: [1, 2.5]}}, {unique-items: {}}, {shape: {flag: true, part: {name: x}}}]"), []);
+  assert.deepEqual(
+    problems(use("minimum", "bound: 0"), use("scale", "digits: 2"), use("enum", "choices:\n  - 1\n  - 2.5"), use("unique-items", "none"), use("shape", "flag: true\npart:\n  name: x")),
+    [],
+  );
 });
 
 test("a rule use with no rule or two rules is refused", () => {
-  assert.deepEqual(problems("[{}]"), [`${AT}/0 ${LANGUAGE}:rule:one-entry`]);
-  assert.deepEqual(problems("[{minimum: {bound: 0}, maximum: {bound: 9}}]"), [`${AT}/0 ${LANGUAGE}:rule:one-entry`]);
+  assert.deepEqual(problems("- none"), [`${AT}/0 ${LANGUAGE}:rule:one-entry`]);
+  assert.deepEqual(problems(use("minimum", "bound: 0"), "  maximum:\n    bound: 9"), [`${AT}/0 ${LANGUAGE}:rule:one-entry`]);
 });
 
 test("a rule use is a map from a rule name to a map of arguments", () => {
-  assert.deepEqual(problems("[minimum]"), [`${AT}/0 ${LANGUAGE}:definition:rule-use`]);
-  assert.deepEqual(problems("[{minimum: 0}]"), [`${AT}/0/minimum ${LANGUAGE}:definition:arguments`]);
-  assert.deepEqual(problems("[{none: {}}]"), [`${AT}/0/none ${LANGUAGE}:rule:not-reserved`]);
-  assert.deepEqual(problems("[{minimum: {Bound: 0}}]"), [`${AT}/0/minimum/Bound urn:urn-forge:standard:rule:pattern`]);
-  assert.deepEqual(problems("[{minimum: {bound: null}}]"), [`${AT}/0/minimum/bound ${LANGUAGE}:definition:argument`]);
-  assert.deepEqual(problems("[{enum: {choices: [1, null]}}]"), [`${AT}/0/enum/choices/1 ${LANGUAGE}:definition:argument`]);
+  assert.deepEqual(problems("- minimum"), [`${AT}/0 ${LANGUAGE}:definition:rule-use`]);
+  assert.deepEqual(problems(use("minimum", "0")), [`${AT}/0/minimum ${LANGUAGE}:definition:arguments`]);
+  assert.deepEqual(problems(use("none", "none")), [`${AT}/0/none ${LANGUAGE}:rule:not-reserved`]);
+  assert.deepEqual(problems(use("minimum", "Bound: 0")), [`${AT}/0/minimum/Bound urn:urn-forge:standard:rule:pattern`]);
+  assert.deepEqual(problems(use("minimum", "bound: null")), [`${AT}/0/minimum/bound ${LANGUAGE}:definition:argument`]);
+  assert.deepEqual(problems(use("enum", "choices:\n  - 1\n  - null")), [`${AT}/0/enum/choices/1 ${LANGUAGE}:definition:argument`]);
 });
 
 test("each measure has at most one lower and one upper bound", () => {
-  assert.deepEqual(problems("[{minimum: {bound: 0}}, {exclusive-minimum: {bound: 1}}]"), [`${AT} ${LANGUAGE}:rule:one-bound-per-side`]);
-  assert.deepEqual(problems("[{max-length: {count: 5}}, {max-length: {count: 9}}]"), [`${AT} ${LANGUAGE}:rule:one-bound-per-side`]);
-  assert.deepEqual(problems("[{minimum: {bound: 0}}, {min-length: {count: 1}}, {maximum: {bound: 9}}, {max-items: {count: 3}}]"), []);
+  assert.deepEqual(problems(use("minimum", "bound: 0"), use("exclusive-minimum", "bound: 1")), [`${AT} ${LANGUAGE}:rule:one-bound-per-side`]);
+  assert.deepEqual(problems(use("max-length", "count: 5"), use("max-length", "count: 9")), [`${AT} ${LANGUAGE}:rule:one-bound-per-side`]);
+  assert.deepEqual(problems(use("minimum", "bound: 0"), use("min-length", "count: 1"), use("maximum", "bound: 9"), use("max-items", "count: 3")), []);
 });
 
 test("each lower bound is at most the upper bound of the same measure", () => {
-  assert.deepEqual(problems("[{minimum: {bound: 10}}, {maximum: {bound: 9.99999999999999999999}}]"), [`${AT} ${LANGUAGE}:rule:bounds-in-order`]);
-  assert.deepEqual(problems("[{minimum: {bound: 5}}, {maximum: {bound: 5}}]"), []);
-  assert.deepEqual(problems("[{exclusive-minimum: {bound: 4.9}}, {exclusive-maximum: {bound: 5}}]"), []);
-  assert.deepEqual(problems("[{min-entries: {count: 4}}, {max-entries: {count: 3}}]"), [`${AT} ${LANGUAGE}:rule:bounds-in-order`]);
-  assert.deepEqual(problems("[{min-length: {count: 4}}, {max-items: {count: 3}}]"), []);
+  assert.deepEqual(problems(use("minimum", "bound: 10"), use("maximum", "bound: 9.99999999999999999999")), [`${AT} ${LANGUAGE}:rule:bounds-in-order`]);
+  assert.deepEqual(problems(use("minimum", "bound: 5"), use("maximum", "bound: 5")), []);
+  assert.deepEqual(problems(use("exclusive-minimum", "bound: 4.9"), use("exclusive-maximum", "bound: 5")), []);
+  assert.deepEqual(problems(use("min-entries", "count: 4"), use("max-entries", "count: 3")), [`${AT} ${LANGUAGE}:rule:bounds-in-order`]);
+  assert.deepEqual(problems(use("min-length", "count: 4"), use("max-items", "count: 3")), []);
 });
 
 test("a bound that is missing or not a number breaks the order", () => {
-  assert.deepEqual(problems("[{minimum: {bound: '1'}}, {maximum: {bound: 9}}]"), [`${AT} ${LANGUAGE}:rule:bounds-in-order`]);
-  assert.deepEqual(problems("[{minimum: {}}, {maximum: {bound: 9}}]"), [`${AT} ${LANGUAGE}:rule:bounds-in-order`]);
-  assert.deepEqual(problems("[{minimum: {}}]"), []);
+  assert.deepEqual(problems(use("minimum", "bound: '1'"), use("maximum", "bound: 9")), [`${AT} ${LANGUAGE}:rule:bounds-in-order`]);
+  assert.deepEqual(problems(use("minimum", "none"), use("maximum", "bound: 9")), [`${AT} ${LANGUAGE}:rule:bounds-in-order`]);
+  assert.deepEqual(problems(use("minimum", "none")), []);
 });
 
 test("an exclusive bound must be below the bound on the other side", () => {
-  for (const pair of ["[{exclusive-minimum: {bound: 5}}, {exclusive-maximum: {bound: 5}}]", "[{minimum: {bound: 5}}, {exclusive-maximum: {bound: 5}}]", "[{exclusive-minimum: {bound: 5}}, {maximum: {bound: 5}}]"]) {
-    assert.deepEqual(problems(pair), [`${AT} ${LANGUAGE}:rule:bounds-in-order`], pair);
+  for (const pair of [
+    [use("exclusive-minimum", "bound: 5"), use("exclusive-maximum", "bound: 5")],
+    [use("minimum", "bound: 5"), use("exclusive-maximum", "bound: 5")],
+    [use("exclusive-minimum", "bound: 5"), use("maximum", "bound: 5")],
+  ]) {
+    assert.deepEqual(problems(...pair), [`${AT} ${LANGUAGE}:rule:bounds-in-order`], pair.join("\n"));
   }
 });
