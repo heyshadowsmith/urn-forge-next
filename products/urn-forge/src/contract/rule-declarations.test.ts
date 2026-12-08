@@ -56,7 +56,7 @@ const rule = (name: string, change: Record<string, string | undefined> = {}): st
 const problems = (rules: string): string[] => checkContractFile("billing.contract.yaml", contract(rules)).map((problem) => `${problem.path} ${problem.rule}`);
 
 const LANGUAGE = "urn:urn-forge:contract-language";
-const STANDARD = "urn:urn-forge:standard:rule";
+const STANDARD = "urn:urn-forge:core:rule";
 
 test("a rule with every field has no problems", () => {
   assert.deepEqual(problems(rule("total-matches")), []);

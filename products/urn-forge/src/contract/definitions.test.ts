@@ -28,7 +28,7 @@ const definition = (name: string, fields: string): string => {
 const rules = (definitions: string): string[] => checkContractFile("billing.contract.yaml", contract(definitions)).map((problem) => `${problem.path} ${problem.rule}`);
 
 const LANGUAGE = "urn:urn-forge:contract-language";
-const STANDARD = "urn:urn-forge:standard:rule";
+const STANDARD = "urn:urn-forge:core:rule";
 
 test("a definition of each kind with its structure has no problems", () => {
   const own = (name: string): string => `urn:acme:billing:definition:${name}`;
@@ -103,5 +103,5 @@ test("identifies is the URN of a domain contract, and deprecated is a boolean", 
 });
 
 test("rules is a list", () => {
-  assert.deepEqual(rules(definition("a", "type: string\nrules:\n  urn:urn-forge:standard:rule:minimum: none")), [`/definitions/a/rules ${LANGUAGE}:definition:rule-uses`]);
+  assert.deepEqual(rules(definition("a", "type: string\nrules:\n  urn:urn-forge:core:rule:minimum: none")), [`/definitions/a/rules ${LANGUAGE}:definition:rule-uses`]);
 });

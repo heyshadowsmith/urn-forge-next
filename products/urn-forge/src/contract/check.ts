@@ -19,7 +19,7 @@ export type Definition =
 
 export const LANGUAGE = "urn:urn-forge:contract-language";
 export const EMPTY = "none";
-export const STANDARD = "urn:urn-forge:standard:rule";
+export const STANDARD = "urn:urn-forge:core:rule";
 
 export const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value) && !(value instanceof Decimal);
 

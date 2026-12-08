@@ -42,10 +42,10 @@ test("uses pins the version of each other contract that this contract names", ()
 });
 
 test("each entry is a contract URN with an exact version", () => {
-  assert.deepEqual(problems("urn:acme: 2.1.0"), ["/uses/urn:acme urn:urn-forge:standard:rule:pattern"]);
-  assert.deepEqual(problems("urn:acme:catalog:definition:sku-code: 2.1.0"), ["/uses/urn:acme:catalog:definition:sku-code urn:urn-forge:standard:rule:pattern"]);
+  assert.deepEqual(problems("urn:acme: 2.1.0"), ["/uses/urn:acme urn:urn-forge:core:rule:pattern"]);
+  assert.deepEqual(problems("urn:acme:catalog:definition:sku-code: 2.1.0"), ["/uses/urn:acme:catalog:definition:sku-code urn:urn-forge:core:rule:pattern"]);
   for (const version of ["'2'", "2.1.0-beta", "^2.1.0"]) {
-    assert.deepEqual(problems(`urn:acme:catalog: ${version}`), ["/uses/urn:acme:catalog urn:urn-forge:standard:rule:pattern"], version);
+    assert.deepEqual(problems(`urn:acme:catalog: ${version}`), ["/uses/urn:acme:catalog urn:urn-forge:core:rule:pattern"], version);
   }
 });
 

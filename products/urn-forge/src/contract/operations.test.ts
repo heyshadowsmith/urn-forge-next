@@ -48,7 +48,7 @@ const operation = (name: string, outputs: string, body = "none", extra = ""): st
 const problems = (operations: string): string[] => checkContractFile("billing.contract.yaml", contract(operations)).map((problem) => `${problem.path} ${problem.rule}`);
 
 const LANGUAGE = "urn:urn-forge:contract-language";
-const STANDARD = "urn:urn-forge:standard:rule";
+const STANDARD = "urn:urn-forge:core:rule";
 const ONE = ["- result:", "    value: urn:acme:payments:definition:receipt", "    rules: none", "    when: always"].join("\n");
 const COMPARE = (word: string): string[] => ["    when:", `      ${word}:`, "        left:", "          path: input.amount", "        right:", "          path: input.owed"];
 const THREE = [

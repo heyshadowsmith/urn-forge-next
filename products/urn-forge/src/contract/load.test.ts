@@ -81,5 +81,5 @@ test("a pinned contract with a wrong shape reports its own problems, and its par
   const broken = { name: "orders.contract.yaml", text: contract("orders", "none").text.replace("    rules: none\n", "") };
   const files = [contract("billing", "urn:acme:orders: 1.0.0", "urn:acme:orders:definition:missing"), broken];
   assert.deepEqual(problems(files), []);
-  assert.deepEqual(problems(files, "orders.contract.yaml"), [`/definitions/line/rules urn:urn-forge:standard:rule:required`]);
+  assert.deepEqual(problems(files, "orders.contract.yaml"), [`/definitions/line/rules urn:urn-forge:core:rule:required`]);
 });

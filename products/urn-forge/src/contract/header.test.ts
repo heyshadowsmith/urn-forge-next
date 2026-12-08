@@ -40,7 +40,7 @@ test("a file that is not a mapping is refused", () => {
 
 test("each missing section is a finding of required", () => {
   const text = header({}).replace("uses: none\n", "").replace("rules: none\n", "");
-  assert.deepEqual(rules("billing.contract.yaml", text), ["/uses urn:urn-forge:standard:rule:required", "/rules urn:urn-forge:standard:rule:required"]);
+  assert.deepEqual(rules("billing.contract.yaml", text), ["/uses urn:urn-forge:core:rule:required", "/rules urn:urn-forge:core:rule:required"]);
 });
 
 test("an unknown section or header field is refused", () => {
@@ -55,35 +55,35 @@ test("the domain must match the file name", () => {
 });
 
 test("a namespace has 2 to 32 characters in lowercase words joined by hyphens", () => {
-  assert.deepEqual(rules("billing.contract.yaml", header({ namespace: "a" })), ["/contract/namespace urn:urn-forge:standard:rule:min-length"]);
-  assert.deepEqual(rules("billing.contract.yaml", header({ namespace: "a".repeat(33) })), ["/contract/namespace urn:urn-forge:standard:rule:max-length"]);
+  assert.deepEqual(rules("billing.contract.yaml", header({ namespace: "a" })), ["/contract/namespace urn:urn-forge:core:rule:min-length"]);
+  assert.deepEqual(rules("billing.contract.yaml", header({ namespace: "a".repeat(33) })), ["/contract/namespace urn:urn-forge:core:rule:max-length"]);
   for (const namespace of ["Acme", "acme--co", "acme-", "1acme", "acme-2x"]) {
-    assert.deepEqual(rules("billing.contract.yaml", header({ namespace })), ["/contract/namespace urn:urn-forge:standard:rule:pattern"], namespace);
+    assert.deepEqual(rules("billing.contract.yaml", header({ namespace })), ["/contract/namespace urn:urn-forge:core:rule:pattern"], namespace);
   }
   assert.deepEqual(rules("billing.contract.yaml", header({ namespace: "acme-co2" })), []);
 });
 
 test("a domain is a name of at most 63 characters", () => {
   const long = `${"a".repeat(64)}`;
-  assert.deepEqual(rules(`${long}.contract.yaml`, header({ domain: long })), ["/contract/domain urn:urn-forge:standard:rule:max-length"]);
-  assert.deepEqual(rules("Billing.contract.yaml", header({ domain: "Billing" })), ["/contract/domain urn:urn-forge:standard:rule:pattern"]);
+  assert.deepEqual(rules(`${long}.contract.yaml`, header({ domain: long })), ["/contract/domain urn:urn-forge:core:rule:max-length"]);
+  assert.deepEqual(rules("Billing.contract.yaml", header({ domain: "Billing" })), ["/contract/domain urn:urn-forge:core:rule:pattern"]);
 });
 
 test("a version is major.minor.patch with no suffix and no leading zero", () => {
   for (const version of ["'1.2'", "1.2.3-beta", "01.2.3", "v1.2.3", "'1.2.3.4'"]) {
-    assert.deepEqual(rules("billing.contract.yaml", header({ version })), ["/contract/version urn:urn-forge:standard:rule:pattern"], version);
+    assert.deepEqual(rules("billing.contract.yaml", header({ version })), ["/contract/version urn:urn-forge:core:rule:pattern"], version);
   }
   assert.deepEqual(rules("billing.contract.yaml", header({ version: "0.10.0" })), []);
 });
 
 test("a description and an intent are one line with a character that is not a space", () => {
-  assert.deepEqual(rules("billing.contract.yaml", header({ description: "'  '" })), ["/contract/description urn:urn-forge:standard:rule:pattern"]);
-  assert.deepEqual(rules("billing.contract.yaml", header({ intent: '"two\\nlines"' })), ["/contract/intent urn:urn-forge:standard:rule:pattern"]);
+  assert.deepEqual(rules("billing.contract.yaml", header({ description: "'  '" })), ["/contract/description urn:urn-forge:core:rule:pattern"]);
+  assert.deepEqual(rules("billing.contract.yaml", header({ intent: '"two\\nlines"' })), ["/contract/intent urn:urn-forge:core:rule:pattern"]);
 });
 
 test("callers is ignore-unknown or refuse-unknown", () => {
   const text = header({}).replace("refuse-unknown", "warn");
-  assert.deepEqual(rules("billing.contract.yaml", text), ["/contract/compatibility/callers urn:urn-forge:standard:rule:enum"]);
+  assert.deepEqual(rules("billing.contract.yaml", text), ["/contract/compatibility/callers urn:urn-forge:core:rule:enum"]);
   assert.deepEqual(rules("billing.contract.yaml", header({}).replace("refuse-unknown", "ignore-unknown")), []);
 });
 

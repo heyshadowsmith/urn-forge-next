@@ -1,0 +1,3109 @@
+contract:
+  namespace: urn-forge
+  domain: core
+  version: 0.1.0
+  description: The operations that every body is built from, the standard rules, and the definitions they need
+  intent: Gives each construct of the rule language one meaning, declared once, so that every target computes it alike
+  compatibility:
+    callers: refuse-unknown
+
+uses: none
+
+definitions:
+  list-of:
+    description: A list whose items are values of t
+    intent: Types every list that a core operation takes or gives
+    type: array
+    type-parameters:
+      t: any
+    items: t
+    rules: none
+
+  map-of:
+    description: A map from strings to values of t
+    intent: Types every map that a core operation takes
+    type: map
+    type-parameters:
+      t: any
+    keys: string
+    values: t
+    rules: none
+
+  one-value:
+    description: One value of t
+    intent: Types the input of each operation that takes one value
+    type: object
+    type-parameters:
+      t: any
+    properties:
+      value: t
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+
+  pair:
+    description: Two values of t, left and right
+    intent: Types the input of each operation that takes two values of one type
+    type: object
+    type-parameters:
+      t: any
+    properties:
+      left: t
+      right: t
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - left
+            - right
+
+  if-input:
+    description: A condition, the value when it holds, and the value when it does not
+    intent: Types the input of if
+    type: object
+    type-parameters:
+      t: any
+    properties:
+      condition: boolean
+      then: t
+      else: t
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - condition
+            - then
+            - else
+
+  rounding-mode:
+    description: How a result is rounded to its scale
+    intent: Makes every rounding say which way it goes
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:enum:
+          choices:
+            - down
+            - up
+            - floor
+            - ceiling
+            - half-up
+            - half-even
+
+  result-scale:
+    description: The number of digits after the point of a rounded result, from 0 to 10000
+    intent: Bounds the work of div and sqrt
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 0
+      - urn:urn-forge:core:rule:maximum:
+          bound: 10000
+
+  exponent:
+    description: A whole power, from 0 to 10000
+    intent: Bounds the work of pow
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 0
+      - urn:urn-forge:core:rule:maximum:
+          bound: 10000
+
+  div-input:
+    description: A dividend, a divisor, the scale of the result and its rounding mode
+    intent: Types the input of div
+    type: object
+    type-parameters: none
+    properties:
+      dividend: decimal
+      divisor: decimal
+      scale: urn:urn-forge:core:definition:result-scale
+      mode: urn:urn-forge:core:definition:rounding-mode
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - dividend
+            - divisor
+            - scale
+            - mode
+
+  round-input:
+    description: A value, the scale of the result and its rounding mode
+    intent: Types the input of round and sqrt
+    type: object
+    type-parameters: none
+    properties:
+      value: decimal
+      scale: urn:urn-forge:core:definition:result-scale
+      mode: urn:urn-forge:core:definition:rounding-mode
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+            - scale
+            - mode
+
+  pow-input:
+    description: A base and a whole exponent
+    intent: Types the input of pow
+    type: object
+    type-parameters: none
+    properties:
+      base: decimal
+      exponent: urn:urn-forge:core:definition:exponent
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - base
+            - exponent
+
+  regex:
+    description: An I-Regexp (RFC 9485) that a whole string must match. It is always a literal of the contract
+    intent: Matches the same strings in every target, and never fails at run time for a bad pattern
+    type: string
+    type-parameters: none
+    rules: none
+
+  format-name:
+    description: The name of a standard text format
+    intent: Names a format by its standard, not by a hand-written pattern
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:enum:
+          choices:
+            - date
+            - date-time
+            - time
+            - uuid
+            - email
+            - uri
+
+  text-input:
+    description: One text
+    intent: Types the input of each operation that takes one string
+    type: object
+    type-parameters: none
+    properties:
+      text: string
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - text
+
+  slice-input:
+    description: A text and the positions where a part of it starts and ends
+    intent: Types the input of slice
+    type: object
+    type-parameters: none
+    properties:
+      text: string
+      from: decimal
+      to: decimal
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - text
+            - from
+            - to
+
+  matches-input:
+    description: A text and the regular expression it must match
+    intent: Types the input of matches
+    type: object
+    type-parameters: none
+    properties:
+      text: string
+      regex: urn:urn-forge:core:definition:regex
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - text
+            - regex
+
+  has-format-input:
+    description: A text and the format it must have
+    intent: Types the input of has-format
+    type: object
+    type-parameters: none
+    properties:
+      text: string
+      format: urn:urn-forge:core:definition:format-name
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - text
+            - format
+
+  part-input:
+    description: A text and a part to look for in it
+    intent: Types the input of starts-with, ends-with and contains
+    type: object
+    type-parameters: none
+    properties:
+      text: string
+      part: string
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - text
+            - part
+
+  list-input:
+    description: A list
+    intent: Types the input of each operation that takes one list
+    type: object
+    type-parameters:
+      t: any
+    properties:
+      list:
+        urn:urn-forge:core:definition:list-of:
+          t: t
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - list
+
+  at-input:
+    description: A list and the position of one item, from 0
+    intent: Types the input of at
+    type: object
+    type-parameters:
+      t: any
+    properties:
+      list:
+        urn:urn-forge:core:definition:list-of:
+          t: t
+      index: decimal
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - list
+            - index
+
+  append-input:
+    description: A list and one more item
+    intent: Types the input of append
+    type: object
+    type-parameters:
+      t: any
+    properties:
+      list:
+        urn:urn-forge:core:definition:list-of:
+          t: t
+      item: t
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - list
+            - item
+
+  item-input:
+    description: A list and a value to look for in it
+    intent: Types the input of contains-item
+    type: object
+    type-parameters:
+      t: any
+    properties:
+      list:
+        urn:urn-forge:core:definition:list-of:
+          t: t
+      item: t
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - list
+            - item
+
+  reduce-input:
+    description: A list, a start value, and a step that gives the next total from the total so far and an item
+    intent: Types the input of reduce
+    type: object
+    type-parameters:
+      t: any
+      a: any
+    properties:
+      list:
+        urn:urn-forge:core:definition:list-of:
+          t: t
+      start: a
+      step:
+        function:
+          takes:
+            total: a
+            item: t
+          gives: a
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - list
+            - start
+            - step
+
+  test-input:
+    description: A list and a test of each item
+    intent: Types the input of all, exists, count and filter
+    type: object
+    type-parameters:
+      t: any
+    properties:
+      list:
+        urn:urn-forge:core:definition:list-of:
+          t: t
+      holds:
+        function:
+          takes:
+            item: t
+          gives: boolean
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - list
+            - holds
+
+  sum-input:
+    description: A list and the number that each item adds
+    intent: Types the input of sum
+    type: object
+    type-parameters:
+      t: any
+    properties:
+      list:
+        urn:urn-forge:core:definition:list-of:
+          t: t
+      of:
+        function:
+          takes:
+            item: t
+          gives: decimal
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - list
+            - of
+
+  transform-input:
+    description: A list and the value that each item becomes
+    intent: Types the input of transform
+    type: object
+    type-parameters:
+      t: any
+      u: any
+    properties:
+      list:
+        urn:urn-forge:core:definition:list-of:
+          t: t
+      gives:
+        function:
+          takes:
+            item: t
+          gives: u
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - list
+            - gives
+
+  descendants-input:
+    description: A root value and the names of the properties that hold its children
+    intent: Types the input of descendants
+    type: object
+    type-parameters:
+      t: any
+    properties:
+      root: t
+      children:
+        urn:urn-forge:core:definition:list-of:
+          t: string
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - root
+            - children
+
+  link:
+    description: A pair of keys that a chain of links joins
+    intent: Types each pair that reaches gives
+    type: object
+    type-parameters:
+      k:
+        - decimal
+        - string
+    properties:
+      from: k
+      to: k
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - from
+            - to
+
+  reaches-input:
+    description: A list of links, and the key that each link starts from and goes to
+    intent: Types the input of reaches
+    type: object
+    type-parameters:
+      t: any
+      k:
+        - decimal
+        - string
+    properties:
+      links:
+        urn:urn-forge:core:definition:list-of:
+          t: t
+      from:
+        function:
+          takes:
+            item: t
+          gives: k
+      to:
+        function:
+          takes:
+            item: t
+          gives: k
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - links
+            - from
+            - to
+
+  map-input:
+    description: A map
+    intent: Types the input of entries
+    type: object
+    type-parameters:
+      t: any
+    properties:
+      map:
+        urn:urn-forge:core:definition:map-of:
+          t: t
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - map
+
+  entry:
+    description: One key of a map with its value
+    intent: Types each item that entries gives
+    type: object
+    type-parameters:
+      t: any
+    properties:
+      key: string
+      value: t
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - key
+            - value
+
+  key-input:
+    description: A map and a key
+    intent: Types the input of has-key and get
+    type: object
+    type-parameters:
+      t: any
+    properties:
+      map:
+        urn:urn-forge:core:definition:map-of:
+          t: t
+      key: string
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - map
+            - key
+
+  timestamp:
+    description: An instant, as exact seconds since 1970-01-01T00:00:00Z, from year 1 to year 9999
+    intent: Compares and adds instants exactly, whatever offset their text had
+    type: object
+    type-parameters: none
+    properties:
+      seconds: urn:urn-forge:core:definition:timestamp-seconds
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - seconds
+
+  timestamp-seconds:
+    description: The seconds of a timestamp, to the nanosecond
+    intent: Keeps a timestamp between 0001-01-01T00:00:00Z and 9999-12-31T23:59:59.999999999Z
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 9
+      - urn:urn-forge:core:rule:minimum:
+          bound: -62135596800
+      - urn:urn-forge:core:rule:maximum:
+          bound: 253402300799.999999999
+
+  duration:
+    description: A length of time, as exact seconds, at most about 10000 years either way
+    intent: Adds to and subtracts from timestamps exactly
+    type: object
+    type-parameters: none
+    properties:
+      seconds: urn:urn-forge:core:definition:duration-seconds
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - seconds
+
+  duration-seconds:
+    description: The seconds of a duration, to the nanosecond
+    intent: Keeps a duration within CEL's range
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 9
+      - urn:urn-forge:core:rule:minimum:
+          bound: -315576000000
+      - urn:urn-forge:core:rule:maximum:
+          bound: 315576000000
+
+  zone:
+    description: An IANA time zone name, such as Europe/Paris, or a fixed offset, such as +02:00
+    intent: Names the place whose calendar and clock a time is read in
+    type: string
+    type-parameters: none
+    rules: none
+
+  date-input:
+    description: A date text and the zone whose day it is
+    intent: Types the input of date
+    type: object
+    type-parameters: none
+    properties:
+      text: string
+      zone: urn:urn-forge:core:definition:zone
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - text
+            - zone
+
+  zoned-time:
+    description: A timestamp and the zone to read it in
+    intent: Types the input of parts and format-time
+    type: object
+    type-parameters: none
+    properties:
+      at: urn:urn-forge:core:definition:timestamp
+      zone: urn:urn-forge:core:definition:zone
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - at
+            - zone
+
+  time-parts:
+    description: The calendar date and clock time of an instant in a zone
+    intent: Reads and builds calendar dates without a library of each target
+    type: object
+    type-parameters: none
+    properties:
+      year: urn:urn-forge:core:definition:year
+      month: urn:urn-forge:core:definition:month
+      day: urn:urn-forge:core:definition:day
+      hour: urn:urn-forge:core:definition:hour
+      minute: urn:urn-forge:core:definition:minute
+      second: urn:urn-forge:core:definition:second
+      weekday: urn:urn-forge:core:definition:weekday
+      day-of-year: urn:urn-forge:core:definition:day-of-year
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - year
+            - month
+            - day
+            - hour
+            - minute
+            - second
+            - weekday
+            - day-of-year
+
+  year:
+    description: A year from 1 to 9999
+    intent: Bounds the year of a time
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 1
+      - urn:urn-forge:core:rule:maximum:
+          bound: 9999
+
+  month:
+    description: A month from 1 for January to 12 for December
+    intent: Numbers months from 1, as people do
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 1
+      - urn:urn-forge:core:rule:maximum:
+          bound: 12
+
+  day:
+    description: A day of the month from 1 to 31
+    intent: Bounds the day of a time
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 1
+      - urn:urn-forge:core:rule:maximum:
+          bound: 31
+
+  hour:
+    description: An hour from 0 to 23
+    intent: Bounds the hour of a time
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 0
+      - urn:urn-forge:core:rule:maximum:
+          bound: 23
+
+  minute:
+    description: A minute from 0 to 59
+    intent: Bounds the minute of a time
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 0
+      - urn:urn-forge:core:rule:maximum:
+          bound: 59
+
+  second:
+    description: A second from 0 to less than 60, to the nanosecond
+    intent: Bounds the second of a time, with no leap second
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 9
+      - urn:urn-forge:core:rule:minimum:
+          bound: 0
+      - urn:urn-forge:core:rule:maximum:
+          bound: 59.999999999
+
+  weekday:
+    description: A day of the week from 1 for Monday to 7 for Sunday
+    intent: Numbers weekdays as ISO 8601 does
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 1
+      - urn:urn-forge:core:rule:maximum:
+          bound: 7
+
+  day-of-year:
+    description: A day of the year from 1 to 366
+    intent: Bounds the day of the year of a time
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 1
+      - urn:urn-forge:core:rule:maximum:
+          bound: 366
+
+  from-parts-input:
+    description: The calendar date and clock time of an instant, and the zone they are in
+    intent: Types the input of from-parts
+    type: object
+    type-parameters: none
+    properties:
+      parts: urn:urn-forge:core:definition:time-parts
+      zone: urn:urn-forge:core:definition:zone
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - parts
+            - zone
+
+  shift-input:
+    description: A timestamp and a duration
+    intent: Types the input of later
+    type: object
+    type-parameters: none
+    properties:
+      at: urn:urn-forge:core:definition:timestamp
+      by: urn:urn-forge:core:definition:duration
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - at
+            - by
+
+  timestamps:
+    description: Two timestamps, the start and the end
+    intent: Types the input of between
+    type: object
+    type-parameters: none
+    properties:
+      start: urn:urn-forge:core:definition:timestamp
+      end: urn:urn-forge:core:definition:timestamp
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - start
+            - end
+
+  slice-state:
+    description: How far slice has read, and the part it has kept so far
+    intent: Carries the state of slice from one code point to the next
+    type: object
+    type-parameters: none
+    properties:
+      position: decimal
+      built: string
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - position
+            - built
+
+  fail-input:
+    description: Why the evaluation fails
+    intent: Types the input of fail
+    type: object
+    type-parameters: none
+    properties:
+      because: string
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - because
+
+  bound:
+    description: A number that a value is compared with
+    intent: Types the bound of each bound rule
+    type: decimal
+    type-parameters: none
+    rules: none
+
+  count:
+    description: A number of characters, items or entries, 0 or more
+    intent: Types the count of each size rule
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 0
+
+  digits:
+    description: A number of digits after the point, 0 or more
+    intent: Types the digits of scale
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 0
+
+  factor:
+    description: A number that a value is a multiple of, more than 0
+    intent: Types the factor of multiple-of
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:exclusive-minimum:
+          bound: 0
+
+  choices:
+    description: The values that are allowed, each once
+    intent: Types the choices of enum, all of the kind of the value
+    type: array
+    type-parameters:
+      t:
+        - boolean
+        - decimal
+        - string
+    items: t
+    rules:
+      - urn:urn-forge:core:rule:min-items:
+          count: 1
+      - urn:urn-forge:core:rule:unique-items: none
+
+  property-names:
+    description: The names of properties of an object, each once
+    intent: Types the properties of required
+    type: array
+    type-parameters: none
+    items: string
+    rules:
+      - urn:urn-forge:core:rule:min-items:
+          count: 1
+      - urn:urn-forge:core:rule:unique-items: none
+
+  enum-input:
+    description: A value and the choices it must be one of
+    intent: Types the input of the check of enum
+    type: object
+    type-parameters:
+      t:
+        - boolean
+        - decimal
+        - string
+    properties:
+      value: t
+      choices:
+        urn:urn-forge:core:definition:choices:
+          t: t
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+            - choices
+
+  bound-input:
+    description: A decimal and the bound it is compared with
+    intent: Types the input of the checks of the four bound rules
+    type: object
+    type-parameters: none
+    properties:
+      value: decimal
+      bound: urn:urn-forge:core:definition:bound
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+            - bound
+
+  scale-input:
+    description: A decimal and the most digits it may have after the point
+    intent: Types the input of the check of scale
+    type: object
+    type-parameters: none
+    properties:
+      value: decimal
+      digits: urn:urn-forge:core:definition:digits
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+            - digits
+
+  multiple-input:
+    description: A decimal and the factor it must be a multiple of
+    intent: Types the input of the check of multiple-of
+    type: object
+    type-parameters: none
+    properties:
+      value: decimal
+      factor: urn:urn-forge:core:definition:factor
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+            - factor
+
+  length-input:
+    description: A text and a count of code points
+    intent: Types the input of the checks of min-length and max-length
+    type: object
+    type-parameters: none
+    properties:
+      value: string
+      count: urn:urn-forge:core:definition:count
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+            - count
+
+  pattern-input:
+    description: A text and the regular expression that the whole text must match
+    intent: Types the input of the check of pattern
+    type: object
+    type-parameters: none
+    properties:
+      value: string
+      regex: urn:urn-forge:core:definition:regex
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+            - regex
+
+  format-input:
+    description: A text and the format it must have
+    intent: Types the input of the check of format
+    type: object
+    type-parameters: none
+    properties:
+      value: string
+      format: urn:urn-forge:core:definition:format-name
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+            - format
+
+  items-input:
+    description: A list and a count of items
+    intent: Types the input of the checks of min-items and max-items
+    type: object
+    type-parameters:
+      t: any
+    properties:
+      value:
+        urn:urn-forge:core:definition:list-of:
+          t: t
+      count: urn:urn-forge:core:definition:count
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+            - count
+
+  unique-input:
+    description: A list whose items must differ
+    intent: Types the input of the check of unique-items
+    type: object
+    type-parameters:
+      t: any
+    properties:
+      value:
+        urn:urn-forge:core:definition:list-of:
+          t: t
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+
+  entries-input:
+    description: A map and a count of entries
+    intent: Types the input of the checks of min-entries and max-entries
+    type: object
+    type-parameters:
+      t: any
+    properties:
+      value:
+        urn:urn-forge:core:definition:map-of:
+          t: t
+      count: urn:urn-forge:core:definition:count
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+            - count
+
+  required-input:
+    description: An object and the names of the properties it must have
+    intent: Types the input of the check of required
+    type: object
+    type-parameters:
+      t:
+        - object
+    properties:
+      value: t
+      properties: urn:urn-forge:core:definition:property-names
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+            - properties
+
+rules:
+  enum:
+    description: The value is one of the choices
+    intent: States every value allowed, when the list is short and fixed
+    applies-to:
+      - boolean
+      - decimal
+      - string
+    check: urn:urn-forge:core:operation:enum-check
+    failure-message: Must be one of {choices}
+    fix: Use one of {choices}
+    severity: error
+
+  minimum:
+    description: The value is the bound or more
+    intent: States the lowest value allowed
+    applies-to:
+      - decimal
+    check: urn:urn-forge:core:operation:minimum-check
+    failure-message: Must be at least {bound}
+    fix: Use {bound} or more
+    severity: error
+
+  exclusive-minimum:
+    description: The value is more than the bound
+    intent: States a lower limit that the value never reaches
+    applies-to:
+      - decimal
+    check: urn:urn-forge:core:operation:exclusive-minimum-check
+    failure-message: Must be more than {bound}
+    fix: Use a number more than {bound}
+    severity: error
+
+  maximum:
+    description: The value is the bound or less
+    intent: States the highest value allowed
+    applies-to:
+      - decimal
+    check: urn:urn-forge:core:operation:maximum-check
+    failure-message: Must be at most {bound}
+    fix: Use {bound} or less
+    severity: error
+
+  exclusive-maximum:
+    description: The value is less than the bound
+    intent: States an upper limit that the value never reaches
+    applies-to:
+      - decimal
+    check: urn:urn-forge:core:operation:exclusive-maximum-check
+    failure-message: Must be less than {bound}
+    fix: Use a number less than {bound}
+    severity: error
+
+  scale:
+    description: The value has at most the digits after the point
+    intent: States whole numbers with 0, and amounts such as cents with 2
+    applies-to:
+      - decimal
+    check: urn:urn-forge:core:operation:scale-check
+    failure-message: Must have at most {digits} digits after the point
+    fix: Round the number to {digits} digits after the point
+    severity: error
+
+  multiple-of:
+    description: The value is a whole number of times the factor
+    intent: States steps, such as quantities sold in fives
+    applies-to:
+      - decimal
+    check: urn:urn-forge:core:operation:multiple-of-check
+    failure-message: Must be a multiple of {factor}
+    fix: Use a multiple of {factor}
+    severity: error
+
+  min-length:
+    description: The text has the count of code points or more
+    intent: States the shortest text allowed
+    applies-to:
+      - string
+    check: urn:urn-forge:core:operation:min-length-check
+    failure-message: Must have at least {count} characters
+    fix: Write at least {count} characters
+    severity: error
+
+  max-length:
+    description: The text has the count of code points or fewer
+    intent: States the longest text allowed
+    applies-to:
+      - string
+    check: urn:urn-forge:core:operation:max-length-check
+    failure-message: Must have at most {count} characters
+    fix: Shorten the text to {count} characters or fewer
+    severity: error
+
+  pattern:
+    description: The whole text matches the regular expression, which the rule use writes as a literal
+    intent: States the form of a text, the same way in every language
+    applies-to:
+      - string
+    check: urn:urn-forge:core:operation:pattern-check
+    failure-message: Must match {regex}
+    fix: Change the text so that all of it matches {regex}
+    severity: error
+
+  format:
+    description: The text has the standard format
+    intent: States a date, a time, a UUID, an email address or a URI by its standard, not by a hand-written pattern
+    applies-to:
+      - string
+    check: urn:urn-forge:core:operation:format-check
+    failure-message: Must be a {format}
+    fix: Write a valid {format}
+    severity: error
+
+  min-items:
+    description: The list has the count of items or more
+    intent: States the fewest items allowed
+    applies-to:
+      - array
+    check: urn:urn-forge:core:operation:min-items-check
+    failure-message: Must have at least {count} items
+    fix: Add items until there are {count} or more
+    severity: error
+
+  max-items:
+    description: The list has the count of items or fewer
+    intent: States the most items allowed
+    applies-to:
+      - array
+    check: urn:urn-forge:core:operation:max-items-check
+    failure-message: Must have at most {count} items
+    fix: Remove items until there are {count} or fewer
+    severity: error
+
+  unique-items:
+    description: No item of the list occurs two times
+    intent: States a list that is a set
+    applies-to:
+      - array
+    check: urn:urn-forge:core:operation:unique-items-check
+    failure-message: Must not have an item two times
+    fix: Remove each item that repeats another
+    severity: error
+
+  min-entries:
+    description: The map has the count of entries or more
+    intent: States the fewest entries allowed
+    applies-to:
+      - map
+    check: urn:urn-forge:core:operation:min-entries-check
+    failure-message: Must have at least {count} entries
+    fix: Add entries until there are {count} or more
+    severity: error
+
+  max-entries:
+    description: The map has the count of entries or fewer
+    intent: States the most entries allowed
+    applies-to:
+      - map
+    check: urn:urn-forge:core:operation:max-entries-check
+    failure-message: Must have at most {count} entries
+    fix: Remove entries until there are {count} or fewer
+    severity: error
+
+  required:
+    description: The object has each of the properties
+    intent: States which properties every value has; every other property may be absent
+    applies-to:
+      - object
+    check: urn:urn-forge:core:operation:required-check
+    failure-message: Must have {properties}
+    fix: Add each property of {properties}
+    severity: error
+
+operations:
+  if:
+    description: Gives then when the condition holds, and else when it does not, evaluating only the branch it gives
+    intent: Is the one primitive of logic, so a guard on the left always protects the right
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:core:definition:if-input:
+        t: t
+    outputs:
+      - result:
+          value: t
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  equals:
+    description: True when the two values have the same structure. Decimals compare by value, strings by code point, lists in order, and objects and maps by their entries
+    intent: Gives each kind one equality
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:core:definition:pair:
+        t: t
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  less-than:
+    description: True when left comes before right. Decimals order by value, and strings by code point, one code point at a time
+    intent: Is the one primitive of order
+    type-parameters:
+      t:
+        - decimal
+        - string
+    input:
+      urn:urn-forge:core:definition:pair:
+        t: t
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  add:
+    description: The exact sum of two decimals
+    intent: Adds without rounding
+    type-parameters: none
+    input:
+      urn:urn-forge:core:definition:pair:
+        t: decimal
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  negate:
+    description: The decimal with its sign changed
+    intent: Gives subtraction through add
+    type-parameters: none
+    input:
+      urn:urn-forge:core:definition:one-value:
+        t: decimal
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  multiply:
+    description: The exact product of two decimals
+    intent: Multiplies without rounding
+    type-parameters: none
+    input:
+      urn:urn-forge:core:definition:pair:
+        t: decimal
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  div:
+    description: The dividend divided by the divisor, rounded to scale digits by mode. A divisor of 0 fails
+    intent: Is the only division, so every division says how it rounds
+    type-parameters: none
+    input: urn:urn-forge:core:definition:div-input
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  pow:
+    description: The base multiplied by itself exponent times, exactly, and 1 when the exponent is 0
+    intent: Gives whole powers, such as compound interest, without rounding
+    type-parameters: none
+    input: urn:urn-forge:core:definition:pow-input
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  sqrt:
+    description: The square root of the value, rounded to scale digits by mode. A negative value fails
+    intent: Gives distances and deviations with stated rounding
+    type-parameters: none
+    input: urn:urn-forge:core:definition:round-input
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  scale-of:
+    description: The number of digits after the point in the shortest exact form of the decimal
+    intent: Lets a rule check whole numbers and cents
+    type-parameters: none
+    input:
+      urn:urn-forge:core:definition:one-value:
+        t: decimal
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  concat:
+    description: The left text followed by the right text
+    intent: Joins two strings
+    type-parameters: none
+    input:
+      urn:urn-forge:core:definition:pair:
+        t: string
+    outputs:
+      - result:
+          value: string
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  characters:
+    description: The code points of the text in order, each as a string of one code point
+    intent: Turns a string into a list, so that every string operation can be a body over lists
+    type-parameters: none
+    input: urn:urn-forge:core:definition:text-input
+    outputs:
+      - result:
+          value:
+            urn:urn-forge:core:definition:list-of:
+              t: string
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  code-point:
+    description: The code point of a text of one code point, as a decimal. Any other text fails
+    intent: Lets a rule compute check digits and character classes
+    type-parameters: none
+    input: urn:urn-forge:core:definition:text-input
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  matches:
+    description: True when the whole text matches the regular expression, one code point at a time
+    intent: Checks the form of a text the same way in every target
+    type-parameters: none
+    input: urn:urn-forge:core:definition:matches-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  has-format:
+    description: True when the text has the format, by the grammar of its standard (RFC 3339, RFC 9562, RFC 5321 or RFC 3986)
+    intent: Checks standard formats with one grammar in every target
+    type-parameters: none
+    input: urn:urn-forge:core:definition:has-format-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  fold:
+    description: The text with each code point mapped by Unicode simple case folding, from the Unicode version URN Forge pins
+    intent: Compares texts without letter case, the same in every target
+    type-parameters: none
+    input: urn:urn-forge:core:definition:text-input
+    outputs:
+      - result:
+          value: string
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  to-decimal:
+    description: The decimal that the text writes, with an optional minus, digits and an optional fraction. Any other text fails
+    intent: Reads numbers held in text, such as the digits of a code
+    type-parameters: none
+    input: urn:urn-forge:core:definition:text-input
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  to-string:
+    description: The shortest exact text of the decimal, with no exponent
+    intent: Writes a number into a text, such as a reference
+    type-parameters: none
+    input:
+      urn:urn-forge:core:definition:one-value:
+        t: decimal
+    outputs:
+      - result:
+          value: string
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  sha256:
+    description: The SHA-256 of the UTF-8 bytes of the text, as 64 lowercase hexadecimal digits
+    intent: Lets a rule check a checksum or a content address
+    type-parameters: none
+    input: urn:urn-forge:core:definition:text-input
+    outputs:
+      - result:
+          value: string
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  at:
+    description: The item at the index, from 0. An index that is not a whole number inside the list fails
+    intent: Reads one item of a list
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:core:definition:at-input:
+        t: t
+    outputs:
+      - result:
+          value: t
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  append:
+    description: The list with the item added at its end
+    intent: Builds lists in reduce
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:core:definition:append-input:
+        t: t
+    outputs:
+      - result:
+          value:
+            urn:urn-forge:core:definition:list-of:
+              t: t
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  reduce:
+    description: Starts from start, then gives each item in order to step with the total so far. It runs over every item and never stops early
+    intent: Is the one primitive that walks a list, so every quantifier ends and errors on any item count
+    type-parameters:
+      t: any
+      a: any
+    input:
+      urn:urn-forge:core:definition:reduce-input:
+        t: t
+        a: a
+    outputs:
+      - result:
+          value: a
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  descendants:
+    description: The root and every value reached from it through the named child properties, in pre-order. A child property may be optional and may hold one value, a list or a map of values
+    intent: Walks a recursive value of any depth, and always ends because each child is part of its parent
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:core:definition:descendants-input:
+        t: t
+    outputs:
+      - result:
+          value:
+            urn:urn-forge:core:definition:list-of:
+              t: t
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  reaches:
+    description: Every pair of keys that a chain of one or more links joins, sorted by from and then by to
+    intent: States rules on hierarchies and cycles, such as no role inherits from itself
+    type-parameters:
+      t: any
+      k:
+        - decimal
+        - string
+    input:
+      urn:urn-forge:core:definition:reaches-input:
+        t: t
+        k: k
+    outputs:
+      - result:
+          value:
+            urn:urn-forge:core:definition:list-of:
+              t:
+                urn:urn-forge:core:definition:link:
+                  k: k
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  entries:
+    description: The entries of the map as a list, sorted by key by code point
+    intent: Is the one primitive that reads a map
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:core:definition:map-input:
+        t: t
+    outputs:
+      - result:
+          value:
+            urn:urn-forge:core:definition:list-of:
+              t:
+                urn:urn-forge:core:definition:entry:
+                  t: t
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  has:
+    description: True when the optional property at the path is present. Its value must be a path that ends at an optional property
+    intent: Guards each read of an optional property
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:core:definition:one-value:
+        t: t
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  variant:
+    description: The name of the variant that a union value has
+    intent: Guards each read of a property of one variant
+    type-parameters:
+      t:
+        - union
+    input:
+      urn:urn-forge:core:definition:one-value:
+        t: t
+    outputs:
+      - result:
+          value: string
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  make:
+    description: A value of an object definition built from computed properties, written as definition and properties. Every required property is given, and a value that breaks a rule of the definition fails
+    intent: Builds records, such as a timestamp or the total of a reduce
+    type-parameters:
+      t:
+        - object
+    input:
+      urn:urn-forge:core:definition:one-value:
+        t: t
+    outputs:
+      - result:
+          value: t
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  apply:
+    description: Calls a function that the operation received, written as function and with, where with names each value that the function takes
+    intent: Lets core bodies run the test or step that they are given
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:core:definition:one-value:
+        t: t
+    outputs:
+      - result:
+          value: t
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  fail:
+    description: Fails the evaluation with the reason, so the rule breaks. It has the type that its place needs
+    intent: Lets a body refuse an input that has no answer, such as a position outside a text
+    type-parameters:
+      t: any
+    input: urn:urn-forge:core:definition:fail-input
+    outputs:
+      - result:
+          value: t
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  timestamp-of:
+    description: The timestamp that an RFC 3339 date-time text names. Any other text fails
+    intent: Reads instants from data, whatever their offset
+    type-parameters: none
+    input: urn:urn-forge:core:definition:text-input
+    outputs:
+      - result:
+          value: urn:urn-forge:core:definition:timestamp
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  duration-of:
+    description: The duration that a text such as 1h30m, -90s or 1.5h names, with the units h, m, s, ms, us and ns. Any other text fails
+    intent: Writes lengths of time as people read them
+    type-parameters: none
+    input: urn:urn-forge:core:definition:text-input
+    outputs:
+      - result:
+          value: urn:urn-forge:core:definition:duration
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  date:
+    description: The timestamp of the start of the day that a date text names, in the zone
+    intent: Turns a date into the instant its day starts where it is lived
+    type-parameters: none
+    input: urn:urn-forge:core:definition:date-input
+    outputs:
+      - result:
+          value: urn:urn-forge:core:definition:timestamp
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  parts:
+    description: The calendar date and clock time of the timestamp in the zone, by the tz database URN Forge pins
+    intent: Reads months, weekdays and hours where the time is lived
+    type-parameters: none
+    input: urn:urn-forge:core:definition:zoned-time
+    outputs:
+      - result:
+          value: urn:urn-forge:core:definition:time-parts
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  from-parts:
+    description: The timestamp of a calendar date and clock time in the zone. A time that does not exist or that happens twice in the zone fails
+    intent: Builds instants such as one month later or the next Monday
+    type-parameters: none
+    input: urn:urn-forge:core:definition:from-parts-input
+    outputs:
+      - result:
+          value: urn:urn-forge:core:definition:timestamp
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  format-time:
+    description: The RFC 3339 text of the timestamp in the zone, with its offset and only the fraction digits it needs
+    intent: Writes an instant into a text, such as a reference
+    type-parameters: none
+    input: urn:urn-forge:core:definition:zoned-time
+    outputs:
+      - result:
+          value: string
+          rules: none
+          when: always
+    rules: none
+    body: none
+
+  not:
+    description: True when the value is false
+    intent: Gives negation through if
+    type-parameters: none
+    input:
+      urn:urn-forge:core:definition:one-value:
+        t: boolean
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:if:
+        condition:
+          path: input.value
+        then:
+          boolean: false
+        else:
+          boolean: true
+
+  and:
+    description: True when both values are true. When left is false, right is not evaluated
+    intent: Lets a guard on the left protect the right
+    type-parameters: none
+    input:
+      urn:urn-forge:core:definition:pair:
+        t: boolean
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:if:
+        condition:
+          path: input.left
+        then:
+          path: input.right
+        else:
+          boolean: false
+
+  or:
+    description: True when either value is true. When left is true, right is not evaluated
+    intent: Lets a guard on the left protect the right
+    type-parameters: none
+    input:
+      urn:urn-forge:core:definition:pair:
+        t: boolean
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:if:
+        condition:
+          path: input.left
+        then:
+          boolean: true
+        else:
+          path: input.right
+
+  not-equals:
+    description: True when the two values differ
+    intent: Writes inequality through equals
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:core:definition:pair:
+        t: t
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:not:
+        value:
+          urn:urn-forge:core:operation:equals:
+            left:
+              path: input.left
+            right:
+              path: input.right
+
+  greater-than:
+    description: True when left comes after right
+    intent: Writes the mirror of less-than through it
+    type-parameters:
+      t:
+        - decimal
+        - string
+    input:
+      urn:urn-forge:core:definition:pair:
+        t: t
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:less-than:
+        left:
+          path: input.right
+        right:
+          path: input.left
+
+  at-most:
+    description: True when left is right or comes before it
+    intent: Writes a bound that includes its edge through less-than
+    type-parameters:
+      t:
+        - decimal
+        - string
+    input:
+      urn:urn-forge:core:definition:pair:
+        t: t
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:not:
+        value:
+          urn:urn-forge:core:operation:less-than:
+            left:
+              path: input.right
+            right:
+              path: input.left
+
+  at-least:
+    description: True when left is right or comes after it
+    intent: Writes a bound that includes its edge through less-than
+    type-parameters:
+      t:
+        - decimal
+        - string
+    input:
+      urn:urn-forge:core:definition:pair:
+        t: t
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:not:
+        value:
+          urn:urn-forge:core:operation:less-than:
+            left:
+              path: input.left
+            right:
+              path: input.right
+
+  subtract:
+    description: The exact difference of two decimals
+    intent: Writes subtraction through add and negate
+    type-parameters: none
+    input:
+      urn:urn-forge:core:definition:pair:
+        t: decimal
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:add:
+        left:
+          path: input.left
+        right:
+          urn:urn-forge:core:operation:negate:
+            value:
+              path: input.right
+
+  round:
+    description: The value rounded to scale digits by mode
+    intent: Writes rounding through div
+    type-parameters: none
+    input: urn:urn-forge:core:definition:round-input
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:div:
+        dividend:
+          path: input.value
+        divisor:
+          decimal: 1
+        scale:
+          path: input.scale
+        mode:
+          path: input.mode
+
+  remainder:
+    description: What is left of left after the whole number of times right fits in it, with the sign of left. A right of 0 fails
+    intent: Writes the remainder through div, as JavaScript, Go and Rust compute it
+    type-parameters: none
+    input:
+      urn:urn-forge:core:definition:pair:
+        t: decimal
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:subtract:
+        left:
+          path: input.left
+        right:
+          urn:urn-forge:core:operation:multiply:
+            left:
+              path: input.right
+            right:
+              urn:urn-forge:core:operation:div:
+                dividend:
+                  path: input.left
+                divisor:
+                  path: input.right
+                scale:
+                  decimal: 0
+                mode:
+                  string: down
+
+  abs:
+    description: The decimal without its sign
+    intent: Writes the size of a difference
+    type-parameters: none
+    input:
+      urn:urn-forge:core:definition:one-value:
+        t: decimal
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:if:
+        condition:
+          urn:urn-forge:core:operation:less-than:
+            left:
+              path: input.value
+            right:
+              decimal: 0
+        then:
+          urn:urn-forge:core:operation:negate:
+            value:
+              path: input.value
+        else:
+          path: input.value
+
+  size:
+    description: The number of items in the list
+    intent: Counts a list through reduce
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:core:definition:list-input:
+        t: t
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:reduce:
+        list:
+          path: input.list
+        start:
+          decimal: 0
+        step:
+          each:
+            total: counted
+            item: ignored
+          gives:
+            urn:urn-forge:core:operation:add:
+              left:
+                path: counted
+              right:
+                decimal: 1
+
+  all:
+    description: True when holds is true for every item, and true for an empty list. It tests every item, so an error on any item fails
+    intent: States a rule about every item of a list
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:core:definition:test-input:
+        t: t
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:reduce:
+        list:
+          path: input.list
+        start:
+          boolean: true
+        step:
+          each:
+            total: so-far
+            item: candidate
+          gives:
+            let:
+              name: holds
+              value:
+                urn:urn-forge:core:operation:apply:
+                  function:
+                    path: input.holds
+                  with:
+                    item:
+                      path: candidate
+              in:
+                urn:urn-forge:core:operation:and:
+                  left:
+                    path: so-far
+                  right:
+                    path: holds
+
+  exists:
+    description: True when holds is true for at least one item, and false for an empty list
+    intent: Writes the mirror of all through it
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:core:definition:test-input:
+        t: t
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:not:
+        value:
+          urn:urn-forge:core:operation:all:
+            list:
+              path: input.list
+            holds:
+              each:
+                item: candidate
+              gives:
+                urn:urn-forge:core:operation:not:
+                  value:
+                    urn:urn-forge:core:operation:apply:
+                      function:
+                        path: input.holds
+                      with:
+                        item:
+                          path: candidate
+
+  count:
+    description: The number of items for which holds is true
+    intent: Counts the items that pass a test
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:core:definition:test-input:
+        t: t
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:reduce:
+        list:
+          path: input.list
+        start:
+          decimal: 0
+        step:
+          each:
+            total: counted
+            item: candidate
+          gives:
+            urn:urn-forge:core:operation:if:
+              condition:
+                urn:urn-forge:core:operation:apply:
+                  function:
+                    path: input.holds
+                  with:
+                    item:
+                      path: candidate
+              then:
+                urn:urn-forge:core:operation:add:
+                  left:
+                    path: counted
+                  right:
+                    decimal: 1
+              else:
+                path: counted
+
+  sum:
+    description: The exact total of the number that each item adds, and 0 for an empty list
+    intent: Totals a list, such as the amounts of its lines
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:core:definition:sum-input:
+        t: t
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:reduce:
+        list:
+          path: input.list
+        start:
+          decimal: 0
+        step:
+          each:
+            total: running
+            item: candidate
+          gives:
+            urn:urn-forge:core:operation:add:
+              left:
+                path: running
+              right:
+                urn:urn-forge:core:operation:apply:
+                  function:
+                    path: input.of
+                  with:
+                    item:
+                      path: candidate
+
+  filter:
+    description: The items for which holds is true, in order
+    intent: Keeps the items that pass a test
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:core:definition:test-input:
+        t: t
+    outputs:
+      - result:
+          value:
+            urn:urn-forge:core:definition:list-of:
+              t: t
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:reduce:
+        list:
+          path: input.list
+        start:
+          value:
+            definition:
+              urn:urn-forge:core:definition:list-of:
+                t: t
+            is: none
+        step:
+          each:
+            total: kept
+            item: candidate
+          gives:
+            urn:urn-forge:core:operation:if:
+              condition:
+                urn:urn-forge:core:operation:apply:
+                  function:
+                    path: input.holds
+                  with:
+                    item:
+                      path: candidate
+              then:
+                urn:urn-forge:core:operation:append:
+                  list:
+                    path: kept
+                  item:
+                    path: candidate
+              else:
+                path: kept
+
+  transform:
+    description: The value that each item becomes, in order
+    intent: Turns a list into the list of one property or computed value of each item
+    type-parameters:
+      t: any
+      u: any
+    input:
+      urn:urn-forge:core:definition:transform-input:
+        t: t
+        u: u
+    outputs:
+      - result:
+          value:
+            urn:urn-forge:core:definition:list-of:
+              t: u
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:reduce:
+        list:
+          path: input.list
+        start:
+          value:
+            definition:
+              urn:urn-forge:core:definition:list-of:
+                t: u
+            is: none
+        step:
+          each:
+            total: done
+            item: candidate
+          gives:
+            urn:urn-forge:core:operation:append:
+              list:
+                path: done
+              item:
+                urn:urn-forge:core:operation:apply:
+                  function:
+                    path: input.gives
+                  with:
+                    item:
+                      path: candidate
+
+  contains-item:
+    description: True when the list has an item equal to the value
+    intent: Checks membership, such as a value among the choices of enum
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:core:definition:item-input:
+        t: t
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:exists:
+        list:
+          path: input.list
+        holds:
+          each:
+            item: candidate
+          gives:
+            urn:urn-forge:core:operation:equals:
+              left:
+                path: candidate
+              right:
+                path: input.item
+
+  length:
+    description: The number of code points of the text
+    intent: Measures a text the same way in every target
+    type-parameters: none
+    input: urn:urn-forge:core:definition:text-input
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:size:
+        list:
+          urn:urn-forge:core:operation:characters:
+            text:
+              path: input.text
+
+  slice:
+    description: The code points of the text from position from up to position to, not included. A range outside the text fails
+    intent: Reads a part of a text by position
+    type-parameters: none
+    input: urn:urn-forge:core:definition:slice-input
+    outputs:
+      - result:
+          value: string
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:if:
+        condition:
+          urn:urn-forge:core:operation:and:
+            left:
+              urn:urn-forge:core:operation:at-most:
+                left:
+                  decimal: 0
+                right:
+                  path: input.from
+            right:
+              urn:urn-forge:core:operation:and:
+                left:
+                  urn:urn-forge:core:operation:at-most:
+                    left:
+                      path: input.from
+                    right:
+                      path: input.to
+                right:
+                  urn:urn-forge:core:operation:at-most:
+                    left:
+                      path: input.to
+                    right:
+                      urn:urn-forge:core:operation:length:
+                        text:
+                          path: input.text
+        then:
+          let:
+            name: done
+            value:
+              urn:urn-forge:core:operation:reduce:
+                list:
+                  urn:urn-forge:core:operation:characters:
+                    text:
+                      path: input.text
+                start:
+                  urn:urn-forge:core:operation:make:
+                    definition: urn:urn-forge:core:definition:slice-state
+                    properties:
+                      position:
+                        decimal: 0
+                      built:
+                        string: ''
+                step:
+                  each:
+                    total: state
+                    item: character
+                  gives:
+                    urn:urn-forge:core:operation:make:
+                      definition: urn:urn-forge:core:definition:slice-state
+                      properties:
+                        position:
+                          urn:urn-forge:core:operation:add:
+                            left:
+                              path: state.position
+                            right:
+                              decimal: 1
+                        built:
+                          urn:urn-forge:core:operation:if:
+                            condition:
+                              urn:urn-forge:core:operation:and:
+                                left:
+                                  urn:urn-forge:core:operation:at-most:
+                                    left:
+                                      path: input.from
+                                    right:
+                                      path: state.position
+                                right:
+                                  urn:urn-forge:core:operation:less-than:
+                                    left:
+                                      path: state.position
+                                    right:
+                                      path: input.to
+                            then:
+                              urn:urn-forge:core:operation:concat:
+                                left:
+                                  path: state.built
+                                right:
+                                  path: character
+                            else:
+                              path: state.built
+            in:
+              path: done.built
+        else:
+          urn:urn-forge:core:operation:fail:
+            because:
+              string: the range is outside the text
+
+  indices:
+    description: The positions of the list, 0 to one less than its size, in order
+    intent: Lets a rule refer to the position of each item
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:core:definition:list-input:
+        t: t
+    outputs:
+      - result:
+          value:
+            urn:urn-forge:core:definition:list-of:
+              t: decimal
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:reduce:
+        list:
+          path: input.list
+        start:
+          value:
+            definition:
+              urn:urn-forge:core:definition:list-of:
+                t: decimal
+            is: none
+        step:
+          each:
+            total: positions
+            item: ignored
+          gives:
+            urn:urn-forge:core:operation:append:
+              list:
+                path: positions
+              item:
+                urn:urn-forge:core:operation:size:
+                  list:
+                    path: positions
+
+  starts-with:
+    description: True when the text begins with the part
+    intent: Checks a prefix
+    type-parameters: none
+    input: urn:urn-forge:core:definition:part-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:and:
+        left:
+          urn:urn-forge:core:operation:at-most:
+            left:
+              urn:urn-forge:core:operation:length:
+                text:
+                  path: input.part
+            right:
+              urn:urn-forge:core:operation:length:
+                text:
+                  path: input.text
+        right:
+          urn:urn-forge:core:operation:equals:
+            left:
+              urn:urn-forge:core:operation:slice:
+                text:
+                  path: input.text
+                from:
+                  decimal: 0
+                to:
+                  urn:urn-forge:core:operation:length:
+                    text:
+                      path: input.part
+            right:
+              path: input.part
+
+  ends-with:
+    description: True when the text ends with the part
+    intent: Checks a suffix
+    type-parameters: none
+    input: urn:urn-forge:core:definition:part-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:and:
+        left:
+          urn:urn-forge:core:operation:at-most:
+            left:
+              urn:urn-forge:core:operation:length:
+                text:
+                  path: input.part
+            right:
+              urn:urn-forge:core:operation:length:
+                text:
+                  path: input.text
+        right:
+          urn:urn-forge:core:operation:equals:
+            left:
+              urn:urn-forge:core:operation:slice:
+                text:
+                  path: input.text
+                from:
+                  urn:urn-forge:core:operation:subtract:
+                    left:
+                      urn:urn-forge:core:operation:length:
+                        text:
+                          path: input.text
+                    right:
+                      urn:urn-forge:core:operation:length:
+                        text:
+                          path: input.part
+                to:
+                  urn:urn-forge:core:operation:length:
+                    text:
+                      path: input.text
+            right:
+              path: input.part
+
+  contains:
+    description: True when the part occurs in the text, and true for an empty part
+    intent: Checks that a text holds another
+    type-parameters: none
+    input: urn:urn-forge:core:definition:part-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:or:
+        left:
+          urn:urn-forge:core:operation:equals:
+            left:
+              path: input.part
+            right:
+              string: ''
+        right:
+          urn:urn-forge:core:operation:exists:
+            list:
+              urn:urn-forge:core:operation:indices:
+                list:
+                  urn:urn-forge:core:operation:characters:
+                    text:
+                      path: input.text
+            holds:
+              each:
+                item: start
+              gives:
+                urn:urn-forge:core:operation:and:
+                  left:
+                    urn:urn-forge:core:operation:at-most:
+                      left:
+                        urn:urn-forge:core:operation:add:
+                          left:
+                            path: start
+                          right:
+                            urn:urn-forge:core:operation:length:
+                              text:
+                                path: input.part
+                      right:
+                        urn:urn-forge:core:operation:length:
+                          text:
+                            path: input.text
+                  right:
+                    urn:urn-forge:core:operation:equals:
+                      left:
+                        urn:urn-forge:core:operation:slice:
+                          text:
+                            path: input.text
+                          from:
+                            path: start
+                          to:
+                            urn:urn-forge:core:operation:add:
+                              left:
+                                path: start
+                              right:
+                                urn:urn-forge:core:operation:length:
+                                  text:
+                                    path: input.part
+                      right:
+                        path: input.part
+
+  has-key:
+    description: True when the map has the key
+    intent: Checks a key through entries
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:core:definition:key-input:
+        t: t
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:exists:
+        list:
+          urn:urn-forge:core:operation:entries:
+            map:
+              path: input.map
+        holds:
+          each:
+            item: pair
+          gives:
+            urn:urn-forge:core:operation:equals:
+              left:
+                path: pair.key
+              right:
+                path: input.key
+
+  get:
+    description: The value of the key in the map. A missing key fails
+    intent: Reads one value of a map
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:core:definition:key-input:
+        t: t
+    outputs:
+      - result:
+          value: t
+          rules: none
+          when: always
+    rules: none
+    body:
+      let:
+        name: found
+        value:
+          urn:urn-forge:core:operation:at:
+            list:
+              urn:urn-forge:core:operation:filter:
+                list:
+                  urn:urn-forge:core:operation:entries:
+                    map:
+                      path: input.map
+                holds:
+                  each:
+                    item: pair
+                  gives:
+                    urn:urn-forge:core:operation:equals:
+                      left:
+                        path: pair.key
+                      right:
+                        path: input.key
+            index:
+              decimal: 0
+        in:
+          path: found.value
+
+  later:
+    description: The timestamp the duration after the given one
+    intent: Adds a length of time to an instant exactly
+    type-parameters: none
+    input: urn:urn-forge:core:definition:shift-input
+    outputs:
+      - result:
+          value: urn:urn-forge:core:definition:timestamp
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:make:
+        definition: urn:urn-forge:core:definition:timestamp
+        properties:
+          seconds:
+            urn:urn-forge:core:operation:add:
+              left:
+                path: input.at.seconds
+              right:
+                path: input.by.seconds
+
+  between:
+    description: The duration from start to end, negative when end is first
+    intent: Measures the time between two instants exactly
+    type-parameters: none
+    input: urn:urn-forge:core:definition:timestamps
+    outputs:
+      - result:
+          value: urn:urn-forge:core:definition:duration
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:make:
+        definition: urn:urn-forge:core:definition:duration
+        properties:
+          seconds:
+            urn:urn-forge:core:operation:subtract:
+              left:
+                path: input.end.seconds
+              right:
+                path: input.start.seconds
+
+  enum-check:
+    description: True when the value is one of the choices
+    intent: Checks the rule enum
+    type-parameters:
+      t:
+        - boolean
+        - decimal
+        - string
+    input:
+      urn:urn-forge:core:definition:enum-input:
+        t: t
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:contains-item:
+        list:
+          path: input.choices
+        item:
+          path: input.value
+
+  minimum-check:
+    description: True when the value is the bound or more
+    intent: Checks the rule minimum
+    type-parameters: none
+    input: urn:urn-forge:core:definition:bound-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:at-least:
+        left:
+          path: input.value
+        right:
+          path: input.bound
+
+  exclusive-minimum-check:
+    description: True when the value is more than the bound
+    intent: Checks the rule exclusive-minimum
+    type-parameters: none
+    input: urn:urn-forge:core:definition:bound-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:greater-than:
+        left:
+          path: input.value
+        right:
+          path: input.bound
+
+  maximum-check:
+    description: True when the value is the bound or less
+    intent: Checks the rule maximum
+    type-parameters: none
+    input: urn:urn-forge:core:definition:bound-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:at-most:
+        left:
+          path: input.value
+        right:
+          path: input.bound
+
+  exclusive-maximum-check:
+    description: True when the value is less than the bound
+    intent: Checks the rule exclusive-maximum
+    type-parameters: none
+    input: urn:urn-forge:core:definition:bound-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:less-than:
+        left:
+          path: input.value
+        right:
+          path: input.bound
+
+  scale-check:
+    description: True when the value has at most the digits after the point
+    intent: Checks the rule scale
+    type-parameters: none
+    input: urn:urn-forge:core:definition:scale-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:at-most:
+        left:
+          urn:urn-forge:core:operation:scale-of:
+            value:
+              path: input.value
+        right:
+          path: input.digits
+
+  multiple-of-check:
+    description: True when the value is a whole number of times the factor
+    intent: Checks the rule multiple-of
+    type-parameters: none
+    input: urn:urn-forge:core:definition:multiple-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:equals:
+        left:
+          urn:urn-forge:core:operation:remainder:
+            left:
+              path: input.value
+            right:
+              path: input.factor
+        right:
+          decimal: 0
+
+  min-length-check:
+    description: True when the text has the count of code points or more
+    intent: Checks the rule min-length
+    type-parameters: none
+    input: urn:urn-forge:core:definition:length-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:at-least:
+        left:
+          urn:urn-forge:core:operation:length:
+            text:
+              path: input.value
+        right:
+          path: input.count
+
+  max-length-check:
+    description: True when the text has the count of code points or fewer
+    intent: Checks the rule max-length
+    type-parameters: none
+    input: urn:urn-forge:core:definition:length-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:at-most:
+        left:
+          urn:urn-forge:core:operation:length:
+            text:
+              path: input.value
+        right:
+          path: input.count
+
+  pattern-check:
+    description: True when the whole text matches the regular expression, which the rule use writes as a literal
+    intent: Checks the rule pattern
+    type-parameters: none
+    input: urn:urn-forge:core:definition:pattern-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:matches:
+        text:
+          path: input.value
+        regex:
+          path: input.regex
+
+  format-check:
+    description: True when the text has the standard format
+    intent: Checks the rule format
+    type-parameters: none
+    input: urn:urn-forge:core:definition:format-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:has-format:
+        text:
+          path: input.value
+        format:
+          path: input.format
+
+  min-items-check:
+    description: True when the list has the count of items or more
+    intent: Checks the rule min-items
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:core:definition:items-input:
+        t: t
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:at-least:
+        left:
+          urn:urn-forge:core:operation:size:
+            list:
+              path: input.value
+        right:
+          path: input.count
+
+  max-items-check:
+    description: True when the list has the count of items or fewer
+    intent: Checks the rule max-items
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:core:definition:items-input:
+        t: t
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:at-most:
+        left:
+          urn:urn-forge:core:operation:size:
+            list:
+              path: input.value
+        right:
+          path: input.count
+
+  unique-items-check:
+    description: True when no item of the list occurs two times
+    intent: Checks the rule unique-items
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:core:definition:unique-input:
+        t: t
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:all:
+        list:
+          path: input.value
+        holds:
+          each:
+            item: candidate
+          gives:
+            urn:urn-forge:core:operation:equals:
+              left:
+                urn:urn-forge:core:operation:count:
+                  list:
+                    path: input.value
+                  holds:
+                    each:
+                      item: other
+                    gives:
+                      urn:urn-forge:core:operation:equals:
+                        left:
+                          path: other
+                        right:
+                          path: candidate
+              right:
+                decimal: 1
+
+  min-entries-check:
+    description: True when the map has the count of entries or more
+    intent: Checks the rule min-entries
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:core:definition:entries-input:
+        t: t
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:at-least:
+        left:
+          urn:urn-forge:core:operation:size:
+            list:
+              urn:urn-forge:core:operation:entries:
+                map:
+                  path: input.value
+        right:
+          path: input.count
+
+  max-entries-check:
+    description: True when the map has the count of entries or fewer
+    intent: Checks the rule max-entries
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:core:definition:entries-input:
+        t: t
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:at-most:
+        left:
+          urn:urn-forge:core:operation:size:
+            list:
+              urn:urn-forge:core:operation:entries:
+                map:
+                  path: input.value
+        right:
+          path: input.count
+
+  required-check:
+    description: True when the object has each of the properties. It is built in, because a body cannot name a property that the input gives
+    intent: Checks the rule required
+    type-parameters:
+      t:
+        - object
+    input:
+      urn:urn-forge:core:definition:required-input:
+        t: t
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
