@@ -1,6 +1,7 @@
 import { checkValue, isRecord, LANGUAGE, type Problem } from "./check.ts";
 import { CONTRACT_LANGUAGE } from "./language.ts";
 import { readYaml } from "./read.ts";
+import { checkTypeNames } from "./type-names.ts";
 
 export type { Problem };
 
@@ -14,7 +15,8 @@ export const checkContractFile = (fileName: string, text: string): Problem[] => 
   const { value: contract, problems: unread } = readYaml(text);
   if (unread.length > 0) return unread;
   if (!isRecord(contract)) return [{ path: "", rule: `${LANGUAGE}:definition:domain-contract`, message: "Must be a value of domain-contract" }];
-  const problems = checkValue(CONTRACT_LANGUAGE, "domain-contract", contract, "");
+  const shape = checkValue(CONTRACT_LANGUAGE, "domain-contract", contract, "");
+  const problems = shape.length > 0 ? shape : checkTypeNames(contract);
   const domain = domainOf(contract);
   if (typeof domain === "string" && domain !== stem) problems.push({ path: "/contract/domain", rule: `${LANGUAGE}:rule:domain-matches-file`, message: `Must be ${stem}, the name of the file` });
   return problems;

@@ -40,8 +40,9 @@ test("a definition of each kind with its structure has no problems", () => {
     definition("totals", "type: map\nkeys: label\nvalues: amount"),
     definition("payment", "type: union\ntag: kind\nvariants:\n  card: line\n  cash: line"),
     definition("price", "type: amount\ndeprecated: true\nidentifies: urn:acme:catalog"),
+    definition("list-of", "type: array\ntype-parameters:\n  t: any\nitems: t"),
     definition("pair", "type: object\ntype-parameters:\n  t: any\n  k:\n    - decimal\n    - string\nproperties:\n  left: t\n  right:\n    list-of:\n      t: k"),
-    definition("run", "type: object\nproperties:\n  step:\n    function:\n      takes:\n        total: t\n        item: t\n      gives: t"),
+    definition("run", "type: object\ntype-parameters:\n  t: any\nproperties:\n  step:\n    function:\n      takes:\n        total: t\n        item: t\n      gives: t"),
   ].join("\n");
   assert.deepEqual(rules(all), []);
 });
