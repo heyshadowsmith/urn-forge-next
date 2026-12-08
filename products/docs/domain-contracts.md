@@ -448,6 +448,24 @@ The check reports these problems, each under `urn:urn-forge:contract-language:ru
 
 A call to a URN that does not name an operation fails under `known-part` or `right-sort`, as for each other reference.
 
+## Cycles and finite values
+
+No part reaches itself through other parts:
+
+- an operation whose body or guards call it, through a chain of calls.
+- a definition that narrows itself, through a chain of narrowings.
+- a rule that its own check needs, through the check, the operations that its body calls, and the rules of those operations and their outputs.
+
+The check follows each chain into the other contracts of the set.
+It reports each part of this contract on a cycle under `urn:urn-forge:contract-language:rule:acyclic-parts`.
+A check reads its input as it is given, so the rules of the input of a check are not part of a chain.
+
+A definition can name itself, when it has a finite value.
+A list, a map, an optional property or another variant of a union ends a chain back to the definition.
+So a tree whose node has a list of child nodes has a finite value.
+A node whose required `next` property is a node has no finite value.
+The check refuses such a definition under `urn:urn-forge:contract-language:rule:finite-definition`.
+
 ## Numbers
 
 A contract writes each number as a plain decimal, such as `0`, `42`, `-3` or `0.25`, and URN Forge reads every digit exactly.
