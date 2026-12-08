@@ -41,7 +41,12 @@ const use = (rule: string, args: string): string => {
   return (args.includes(":") ? [`- ${name}:`, ...args.split("\n").map((line) => `    ${line}`)] : [`- ${name}: ${args}`]).join("\n");
 };
 
-const problems = (...uses: string[]): string[] => checkContractFile("billing.contract.yaml", contract(uses.join("\n"))).map((problem) => `${problem.path} ${problem.rule}`);
+const CHECKED_ELSEWHERE = ["urn:urn-forge:contract-language:rule:applies-to", "urn:urn-forge:contract-language:rule:rule-arguments"];
+
+const problems = (...uses: string[]): string[] =>
+  checkContractFile("billing.contract.yaml", contract(uses.join("\n")))
+    .filter((problem) => !CHECKED_ELSEWHERE.includes(problem.rule))
+    .map((problem) => `${problem.path} ${problem.rule}`);
 
 const AT = "/definitions/amount/rules";
 const LANGUAGE = "urn:urn-forge:contract-language";
