@@ -15,3 +15,4 @@ This directory contains the decision records of the URN Forge product, numbered 
 - [`0009-write-each-rule-use-in-one-form.md`](0009-write-each-rule-use-in-one-form.md) decides that each rule use names one rule with its arguments by name, and that bounds stay one per side and in order.
 - [`0010-make-every-rule-complete-and-actionable.md`](0010-make-every-rule-complete-and-actionable.md) decides that each rule states where it applies, its check, its failure message, its fix and its severity.
 - [`0011-list-each-part-a-contract-takes-from-others.md`](0011-list-each-part-a-contract-takes-from-others.md) decides that a contract lists by URN each part that it takes from another contract.
+- [`0012-give-each-operation-ordered-outputs.md`](0012-give-each-operation-ordered-outputs.md) decides that each operation lists its answers in order, each with a guard, and has a body or none.

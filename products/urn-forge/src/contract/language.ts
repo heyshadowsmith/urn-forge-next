@@ -52,6 +52,36 @@ const boundsInOrder: Rule<unknown[]> = (value, path) =>
     "Must have each lower bound at most its upper bound, and below it when either is exclusive",
   );
 
+const firstEntry = (entry: unknown): [string, unknown] | undefined => {
+  if (!isRecord(entry)) return undefined;
+  const [key] = Object.keys(entry).sort();
+  return key === undefined ? undefined : [key, entry[key]];
+};
+
+const guardWord = (entry: unknown): string | undefined => {
+  const found = firstEntry(entry);
+  if (found === undefined || !isRecord(found[1])) return undefined;
+  const when = found[1]["when"];
+  if (typeof when === "string") return when;
+  return isRecord(when) ? "" : undefined;
+};
+
+const guardsInOrder: Rule<unknown[]> = (value, path) =>
+  broken(
+    value.length === 1
+      ? guardWord(value[0]) === "always"
+      : value.every((entry, position) => guardWord(entry) === (position === value.length - 1 ? "otherwise" : "")),
+    path,
+    `${LANGUAGE}:rule:guards-in-order`,
+    "A single output has the guard always; with more, each has a body and only the last has otherwise",
+  );
+
+const bodyGivesResult: Rule<Record<string, unknown>> = (value, path) => {
+  const outputs = value["outputs"];
+  const holds = !isRecord(value["body"]) || (Array.isArray(outputs) && outputs.length === 1 && firstEntry(outputs[0])?.[0] === "result" && guardWord(outputs[0]) === "always");
+  return broken(holds, path, `${LANGUAGE}:rule:body-gives-result`, "An operation with a body must have exactly one output, named result, with the guard always");
+};
+
 const structure =
   (kind: string, rule: string, keys: string[], only: string[], message: string): Rule<Record<string, unknown>> =>
   (value, path) =>
@@ -123,6 +153,23 @@ export const CONTRACT_LANGUAGE: Record<string, Definition> = {
   places: { kind: "array", items: "place", rules: [minItems(1), uniqueItems] },
   place: text([oneOf([...KINDS, "operation", "output"])]),
   severity: text([oneOf(["error", "warning"])]),
+  operations: map("part-name", "operation"),
+  operation: object(
+    { description: "text", intent: "text", "type-parameters": "type-parameters", input: "type-expression", outputs: "outputs", rules: "rule-uses", body: "body-or-none", deprecated: "deprecated" },
+    ["description", "intent", "type-parameters", "input", "outputs", "rules", "body"],
+    [bodyGivesResult],
+  ),
+  outputs: { kind: "array", items: "output-entry", rules: [minItems(1), guardsInOrder] },
+  "output-entry": map("name", "output", [oneEntry]),
+  output: object({ value: "type-expression", rules: "rule-uses", when: "guard" }, ["value", "rules", "when"]),
+  guard: { kind: "union", variants: { string: "guard-word", object: "body" } },
+  "guard-word": text([oneOf(["always", "otherwise"])]),
+  "body-or-none": { kind: "union", variants: { string: "none-word", object: "body" } },
+  "none-word": text([oneOf(["none"])]),
+  body: map("name", "tree", [oneEntry]),
+  tree: { kind: "union", variants: { object: "tree-map", string: "string", number: "decimal", boolean: "boolean", array: "tree-list" } },
+  "tree-map": map("name", "tree"),
+  "tree-list": { kind: "array", items: "tree", rules: [] },
   "rule-uses": { kind: "array", items: "rule-use", rules: [oneBoundPerSide, boundsInOrder] },
   "rule-use": map("part-name", "arguments", [oneEntry]),
   arguments: map("name", "argument"),
