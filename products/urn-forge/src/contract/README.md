@@ -12,3 +12,4 @@ This directory contains the code that reads a domain contract file.
 - [`language.ts`](language.ts) holds the definitions and rules of the contract language that the checks know so far, rule uses and their bounds included.
 - [`read.ts`](read.ts) reads the YAML of a contract file, refuses flow style, and reads each number as an exact decimal from its source text.
 - [`references.ts`](references.ts) resolves each URN in its own contract or in a loaded one, and checks `uses` and type arguments.
+- [`types.ts`](types.ts) gives each body node and each rule argument a type, and checks that one type fits another by kind.
