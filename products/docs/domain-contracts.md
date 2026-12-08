@@ -79,7 +79,28 @@ A contract writes a type in one of two forms:
 - a map of one entry for a generic definition with its type arguments, such as `{list-of: {t: decimal}}`.
 
 A definition may also have `identifies`, the URN of another domain contract, and `deprecated`.
-The check does not yet resolve the names that a type uses, or check what `rules` holds.
+The check does not yet resolve the names that a type uses.
+
+## Rule uses
+
+The `rules` of a definition list the rules that each value keeps.
+Each rule use is a map of one entry: the name of the rule, and a map of its arguments by name.
+
+```yaml
+rules:
+  - minimum: {bound: 0}
+  - scale: {digits: 2}
+  - unique-items: {}
+```
+
+An argument is a string, a number, `true` or `false`, a list of arguments or a map of arguments.
+
+The check refuses two bounds on one side of one measure, such as `minimum` with `exclusive-minimum`, or two `max-length` uses.
+The measures are the value, by `minimum`, `exclusive-minimum`, `maximum` and `exclusive-maximum`, and the counts of `min-length` and `max-length`, `min-items` and `max-items`, and `min-entries` and `max-entries`.
+It also refuses a lower bound above the upper bound of the same measure.
+When a measure has both bounds, each needs its number, or the check refuses the pair.
+
+The check does not yet resolve the rule that a use names, or check its arguments against that rule.
 
 ## Numbers
 
