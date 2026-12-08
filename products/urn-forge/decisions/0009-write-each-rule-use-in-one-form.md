@@ -30,7 +30,7 @@ The measures are the value, the length of a text, the items of a list and the en
 ## Consequences
 
 A rule use may name a rule that does not exist until the names are resolved.
-An exclusive minimum and an exclusive maximum of the same number pass, though no value fits between them.
+When either bound is exclusive, the lower bound must be below the upper bound.
 A measure with both bounds needs a number in each, or the pair is refused.
 
 ## Code
