@@ -13,9 +13,7 @@ const contract = (operations: string): string =>
     "  compatibility:",
     "    callers: refuse-unknown",
     "uses:",
-    "  - urn:acme:payments:definition:payment",
-    "  - urn:acme:payments:definition:receipt",
-    "  - urn:acme:core:definition:list-of",
+    "  urn:acme:payments: 1.0.0",
     "definitions: none",
     "rules: none",
     "operations:",
@@ -32,7 +30,7 @@ const operation = (name: string, outputs: string, body = "none", extra = ""): st
       "description: Pays an invoice",
       "intent: Settles what a customer owes",
       "type-parameters: none",
-      "input: payment",
+      "input: urn:acme:payments:definition:payment",
       ...field("outputs", outputs),
       "rules: none",
       ...field("body", body),
@@ -44,7 +42,7 @@ const problems = (operations: string): string[] => checkContractFile("billing.co
 
 const LANGUAGE = "urn:urn-forge:contract-language";
 const STANDARD = "urn:urn-forge:standard:rule";
-const ONE = ["- result:", "    value: receipt", "    rules: none", "    when: always"].join("\n");
+const ONE = ["- result:", "    value: urn:acme:payments:definition:receipt", "    rules: none", "    when: always"].join("\n");
 const COMPARE = (word: string): string[] => ["    when:", `      ${word}:`, "        left:", "          path: input.amount", "        right:", "          path: input.owed"];
 const THREE = [
   "- refused:",
@@ -52,15 +50,13 @@ const THREE = [
   "    rules: none",
   ...COMPARE("greater-than"),
   "- partial:",
-  "    value: receipt",
+  "    value: urn:acme:payments:definition:receipt",
   "    rules: none",
   ...COMPARE("less-than"),
   "- paid:",
-  "    value: receipt",
+  "    value: urn:acme:payments:definition:receipt",
   "    rules:",
-  "      - required:",
-  "          properties:",
-  "            - id",
+  "      - urn:acme:payments:rule:has-id: none",
   "    when: otherwise",
 ].join("\n");
 
@@ -68,7 +64,7 @@ test("an operation with its input, outputs, rules and body or none has no proble
   assert.deepEqual(problems(operation("pay", THREE)), []);
   const sum = ["sum:", "  list:", "    path: input.lines", "  of:", "    each:", "      item: line", "    gives:", "      path: line.amount"].join("\n");
   assert.deepEqual(problems(operation("total", ONE, sum, "deprecated: true")), []);
-  const list = ONE.replace("value: receipt", "value:\n      list-of:\n        t: decimal");
+  const list = ONE.replace("value: urn:acme:payments:definition:receipt", "value:\n      urn:acme:payments:definition:list-of:\n        t: decimal");
   const literal = ["value:", "  definition:", "    list-of:", "      t: decimal", "  is:", "    - 1", "    - 2.5", "    - -3"].join("\n");
   assert.deepEqual(problems(operation("pick", list, literal)), []);
 });

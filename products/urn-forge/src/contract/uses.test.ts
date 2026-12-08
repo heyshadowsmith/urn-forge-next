@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkContractFile } from "./header.ts";
 
-const contract = (uses: string): string =>
+const contract = (uses: string, type = "urn:acme:catalog:definition:sku-code"): string =>
   [
     "contract:",
     "  namespace: acme",
@@ -12,35 +12,45 @@ const contract = (uses: string): string =>
     "  intent: Bills each customer once for each order",
     "  compatibility:",
     "    callers: refuse-unknown",
-    ...(uses !== "none" ? ["uses:", ...uses.split("\n").map((line) => `  ${line}`)] : [`uses: ${uses}`]),
-    "definitions: none",
+    ...(uses === "none" ? ["uses: none"] : ["uses:", ...uses.split("\n").map((line) => `  ${line}`)]),
+    "definitions:",
+    "  line:",
+    "    description: One line of an invoice",
+    "    intent: Bills one product once",
+    `    type: ${type}`,
+    "    type-parameters: none",
+    "    rules: none",
     "rules: none",
     "operations: none",
     "",
   ].join("\n");
 
-const list = (...items: string[]): string => items.map((item) => `- ${item}`).join("\n");
+const problems = (uses: string, type?: string): string[] => checkContractFile("billing.contract.yaml", contract(uses, type)).map((problem) => `${problem.path} ${problem.rule}`);
 
-const problems = (uses: string): string[] => checkContractFile("billing.contract.yaml", contract(uses)).map((problem) => `${problem.path} ${problem.rule}`);
+const LANGUAGE = "urn:urn-forge:contract-language";
 
-const PATTERN = "urn:urn-forge:standard:rule:pattern";
-
-test("uses lists the URN of each part, each once", () => {
-  assert.deepEqual(problems(list("urn:urn-forge:core:operation:size", "urn:urn-forge:standard:rule:minimum", "urn:acme:catalog:definition:sku-code")), []);
-  assert.deepEqual(problems(list("urn:urn-forge:core:operation:size", "urn:urn-forge:core:operation:size")), ["/uses urn:urn-forge:standard:rule:unique-items"]);
+test("uses pins the version of each other contract that this contract names", () => {
+  assert.deepEqual(problems("urn:acme:catalog: 2.1.0"), []);
+  assert.deepEqual(problems("none", "string"), []);
 });
 
-test("uses is none when the contract takes no part", () => {
-  assert.deepEqual(problems("none"), []);
-});
-
-test("a URN names a namespace, a domain, a sort and a name", () => {
-  for (const urn of ["urn:urn-forge:core:size", "urn:urn-forge:core:function:size", "urn:urn-forge:core:operation:Size", "urn:urn-forge:core:operation:size:extra", "URN:urn-forge:core:operation:size", "size"]) {
-    assert.deepEqual(problems(list(urn)), [`/uses/0 ${PATTERN}`], urn);
+test("each entry is a contract URN with an exact version", () => {
+  assert.deepEqual(problems("urn:acme: 2.1.0"), ["/uses/urn:acme urn:urn-forge:standard:rule:pattern"]);
+  assert.deepEqual(problems("urn:acme:catalog:definition:sku-code: 2.1.0"), ["/uses/urn:acme:catalog:definition:sku-code urn:urn-forge:standard:rule:pattern"]);
+  for (const version of ["'2'", "2.1.0-beta", "^2.1.0"]) {
+    assert.deepEqual(problems(`urn:acme:catalog: ${version}`), ["/uses/urn:acme:catalog urn:urn-forge:standard:rule:pattern"], version);
   }
 });
 
-test("uses is a list of strings", () => {
-  assert.deepEqual(problems("size: urn:urn-forge:core:operation:size"), ["/uses urn:urn-forge:contract-language:definition:uses"]);
-  assert.deepEqual(problems(list("7")), ["/uses/0 urn:urn-forge:contract-language:definition:part-urn"]);
+test("a URN of another contract needs its contract in uses", () => {
+  assert.deepEqual(problems("none"), [`/definitions/line/type ${LANGUAGE}:rule:listed-contract`]);
+});
+
+test("each contract in uses is another contract that this contract names", () => {
+  assert.deepEqual(problems("urn:acme:catalog: 2.1.0\nurn:acme:shipments: 1.0.0"), [`/uses/urn:acme:shipments ${LANGUAGE}:rule:named-contract`]);
+  assert.deepEqual(problems("urn:acme:billing: 1.0.0", "string"), [`/uses/urn:acme:billing ${LANGUAGE}:rule:named-contract`]);
+});
+
+test("uses is a map", () => {
+  assert.deepEqual(problems("- urn:acme:catalog"), [`/uses ${LANGUAGE}:definition:uses`]);
 });

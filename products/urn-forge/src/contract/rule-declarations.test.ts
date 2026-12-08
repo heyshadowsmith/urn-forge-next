@@ -12,7 +12,8 @@ const contract = (rules: string): string =>
     "  intent: Bills each customer once for each order",
     "  compatibility:",
     "    callers: refuse-unknown",
-    "uses: none",
+    "uses:",
+    "  urn:acme:checks: 1.0.0",
     "definitions: none",
     "rules:",
     ...rules.split("\n").map((line) => `  ${line}`),
@@ -24,7 +25,7 @@ const FIELDS = [
   "description: The total is the sum of the lines",
   "intent: Keeps each invoice honest",
   "applies-to:\n  - object",
-  "check: total-check",
+  "check: urn:acme:checks:operation:total-check",
   "failure-message: Must total {lines}",
   "fix: Add up the lines again",
   "severity: error",
@@ -77,9 +78,9 @@ test("applies-to lists kinds, operation or output, each once", () => {
   assert.deepEqual(problems(rule("a", { "applies-to": "object" })), [`/rules/a/applies-to ${LANGUAGE}:definition:places`]);
 });
 
-test("check names an operation by a name that is not reserved", () => {
-  assert.deepEqual(problems(rule("a", { check: "none" })), [`/rules/a/check ${LANGUAGE}:rule:not-reserved`]);
-  assert.deepEqual(problems(rule("a", { check: "total-check: none" })), [`/rules/a/check ${LANGUAGE}:definition:part-name`]);
+test("check names an operation by its URN", () => {
+  assert.deepEqual(problems(rule("a", { check: "total-check" })), [`/rules/a/check ${STANDARD}:pattern`]);
+  assert.deepEqual(problems(rule("a", { check: "urn:acme:checks:operation:total-check: none" })), [`/rules/a/check ${LANGUAGE}:definition:part-urn`]);
 });
 
 test("a failure message and a fix are one line of text", () => {
