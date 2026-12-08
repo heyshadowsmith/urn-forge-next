@@ -12,7 +12,10 @@ const contract = (operations: string): string =>
     "  intent: Bills each customer once for each order",
     "  compatibility:",
     "    callers: refuse-unknown",
-    "uses: none",
+    "uses:",
+    "  - urn:acme:payments:definition:payment",
+    "  - urn:acme:payments:definition:receipt",
+    "  - urn:acme:core:definition:list-of",
     "definitions: none",
     "rules: none",
     "operations:",
@@ -65,7 +68,7 @@ test("an operation with its input, outputs, rules and body or none has no proble
   assert.deepEqual(problems(operation("pay", THREE)), []);
   const sum = ["sum:", "  list:", "    path: input.lines", "  of:", "    each:", "      item: line", "    gives:", "      path: line.amount"].join("\n");
   assert.deepEqual(problems(operation("total", ONE, sum, "deprecated: true")), []);
-  const list = ONE.replace("value: receipt", "value:\n      list-of:\n        t: t");
+  const list = ONE.replace("value: receipt", "value:\n      list-of:\n        t: decimal");
   const literal = ["value:", "  definition:", "    list-of:", "      t: decimal", "  is:", "    - 1", "    - 2.5", "    - -3"].join("\n");
   assert.deepEqual(problems(operation("pick", list, literal)), []);
 });

@@ -17,3 +17,4 @@ This directory contains the decision records of the URN Forge product, numbered 
 - [`0011-list-each-part-a-contract-takes-from-others.md`](0011-list-each-part-a-contract-takes-from-others.md) decides that a contract lists by URN each part that it takes from another contract.
 - [`0012-give-each-operation-ordered-outputs.md`](0012-give-each-operation-ordered-outputs.md) decides that each operation lists its answers in order, each with a guard, and has a body or none.
 - [`0013-write-each-map-and-list-in-block-style.md`](0013-write-each-map-and-list-in-block-style.md) decides that a contract writes each map and each list in block style, and each empty one as `none`.
+- [`0014-resolve-each-name-in-a-type.md`](0014-resolve-each-name-in-a-type.md) decides that each name in a type resolves to one part, and that the type arguments of a generic definition match its type parameters.
