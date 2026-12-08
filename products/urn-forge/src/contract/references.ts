@@ -1,3 +1,4 @@
+import { checkBodies } from "./bodies.ts";
 import { EMPTY, isRecord, LANGUAGE, type Problem } from "./check.ts";
 
 const KINDS = ["boolean", "decimal", "string", "object", "array", "map", "union"];
@@ -81,6 +82,12 @@ export const checkReferences = (file: Record<string, unknown>, load: Load): Prob
   const own = `urn:${String(header["namespace"])}:${String(header["domain"])}`;
   const contract: Contract = { own, uses: keys(file["uses"]), parts: partsOf(file), load };
   const named = new Set(urnsIn([file["definitions"], file["rules"], file["operations"]]).map((urn) => split(urn).contract));
+  const find = (urn: string): Record<string, unknown> | undefined => {
+    const found = split(urn);
+    const other = found.contract === own ? file : contract.uses.includes(found.contract) ? load(found.contract) : undefined;
+    const part = other === undefined ? undefined : partsOf(other)[SECTIONS[found.sort] ?? ""]?.[found.name];
+    return isRecord(part) ? part : undefined;
+  };
   return [
     ...contract.uses
       .filter((urn) => urn === own || !named.has(urn))
@@ -116,5 +123,11 @@ export const checkReferences = (file: Record<string, unknown>, load: Load): Prob
         ...resolveRuleUses(contract, fields["rules"], `${path}/rules`),
       ];
     }),
+    ...checkBodies(
+      contract.parts["operations"] ?? {},
+      find,
+      (urn, sort, path) => resolvePart(contract, urn, sort, path),
+      (parameters, type, path) => resolveArgument(contract, parameters, type, path),
+    ),
   ];
 };
