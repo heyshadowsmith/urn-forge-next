@@ -13,3 +13,4 @@ This directory contains the decision records of the URN Forge product, numbered 
 - [`0007-give-each-definition-one-exact-structure.md`](0007-give-each-definition-one-exact-structure.md) decides that each definition has a name, a kind or a narrowed definition, and only the structure of its kind.
 - [`0008-write-each-number-as-one-plain-decimal.md`](0008-write-each-number-as-one-plain-decimal.md) decides that a contract writes each number as one plain decimal, which URN Forge reads exactly.
 - [`0009-write-each-rule-use-in-one-form.md`](0009-write-each-rule-use-in-one-form.md) decides that each rule use names one rule with its arguments by name, and that bounds stay one per side and in order.
+- [`0010-make-every-rule-complete-and-actionable.md`](0010-make-every-rule-complete-and-actionable.md) decides that each rule states where it applies, its check, its failure message, its fix and its severity.
