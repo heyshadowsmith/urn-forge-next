@@ -348,9 +348,89 @@ body:
       path: input.total
 ```
 
-The check reads only the shape of a body.
-Each key is a name or an operation URN, and each leaf is a string, a number, `true` or `false`.
-It does not yet check that each call names an operation and gives its input.
+## Bodies
+
+A body and each guard of an output are trees of nodes.
+Each node is a map of one entry, in one of these forms:
+
+- a call: the URN of an operation, mapped to its arguments by the names of the properties of its input.
+- a path: `path`, mapped to names joined by dots, such as `input.total`.
+  The first name is `input` or a name that an enclosing `let` or function binds.
+- a literal: `decimal`, `string` or `boolean`, mapped to a value of that kind.
+- a literal of a definition: `value`, mapped to `definition` and `is`.
+  `definition` is the type of the value, and `is` is the value.
+- a `let`: `let`, mapped to `name`, `value` and `in`.
+  `name` is a new name, `value` is the node that the name holds, and `in` is the node that reads the name.
+
+A function is an argument for a property of the input whose type is a function type.
+The function maps `each` to the names that it binds, with one name for each entry of `takes`.
+It maps `gives` to the node that it gives.
+This sum of the lines binds the name `line` to each item:
+
+```yaml
+body:
+  urn:urn-forge:core:operation:sum:
+    list:
+      path: input.lines
+    of:
+      each:
+        item: line
+      gives:
+        path: line
+```
+
+Four operations of the core contract have arguments of a special form:
+
+- `make` builds a value of an object definition from `definition` and `properties`.
+- `apply` calls a function that the input holds, with `function` and `with`.
+- `has` takes `value`, a path that ends at an optional property, and gives `true` when the property exists.
+- `variant` takes `value`, a union value, and gives the name of its variant.
+
+### Types
+
+The check gives each node a type, and checks it against the type that its place needs.
+A call gives the type of the `result` of its operation, with each type parameter set from the arguments.
+A type parameter with a list of kinds takes only a type of one of those kinds.
+
+A value fits a type by its kind.
+A definition that narrows another one fits where that one fits.
+The opposite is also true, because a body checks the rules of a definition when it runs.
+An object or a union fits only its own definition.
+
+### Guards
+
+A path can read an optional property only after a `has` guard.
+A property is optional when the `urn:urn-forge:core:rule:required` use of its object does not name it.
+The guard protects the `then` of an `if` whose `condition` contains the guard, and the `right` of an `and` whose `left` contains it.
+A condition contains a guard when the condition is the guard.
+An `and` also contains a guard when one of its two sides contains it.
+
+A path can read a property of a union value only after a variant guard.
+The guard is an `equals` whose `left` calls `variant` on the path and whose `right` is the `string` of the variant name:
+
+```yaml
+condition:
+  urn:urn-forge:core:operation:equals:
+    left:
+      urn:urn-forge:core:operation:variant:
+        value:
+          path: input.shape
+    right:
+      string: circle
+```
+
+### Problems in bodies
+
+The check reports these problems, each under `urn:urn-forge:contract-language:rule:`:
+
+- `body-form`: a node that is not a call, a path, a literal, a `let` or a function.
+- `call-arguments`: a name that the input does not have, or a required property that the call does not give.
+- `bound-name`: a path that starts at no bound name, or a `let` or a function that binds a name again.
+- `known-property`: a name in a path that is not a property of the value that it reads.
+- `type-match`: a node whose type does not fit its place.
+- `guarded-read`: a read of an optional property or a variant with no guard.
+
+A call to a URN that does not name an operation fails under `known-part` or `right-sort`, as for each other reference.
 
 ## Numbers
 
