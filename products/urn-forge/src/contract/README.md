@@ -4,7 +4,7 @@ This directory contains the code that reads a domain contract file.
 
 ## Contents
 
-- [`bodies.ts`](bodies.ts) checks each body and each guard: its forms, its calls, its paths, its types and its guards.
+- [`bodies.ts`](bodies.ts) checks each body and each guard: its forms, its calls, its paths, its types and its guards, and can give the type of each node.
 - [`check.ts`](check.ts) checks a value against a definition of the contract language, reads `none` as empty, and names each problem by its URN.
 - [`core.contract.yaml`](core.contract.yaml) is the core contract that URN Forge ships in each set, with the operations of bodies, the standard rules and their definitions.
 - [`cycles.ts`](cycles.ts) refuses each part that reaches itself, and each definition with no finite value.

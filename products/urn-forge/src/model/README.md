@@ -4,5 +4,5 @@ This directory contains the code that turns a checked set of domain contracts in
 
 ## Contents
 
-- [`model.ts`](model.ts) declares the types of the model: the header, the uses, the definitions and their types.
+- [`model.ts`](model.ts) declares the types of the model: the header, the uses, the definitions, the rules, the operations, their bodies and their types.
 - [`normalize.ts`](normalize.ts) builds the model of each file of a checked set with no errors, and the model of the core contract.

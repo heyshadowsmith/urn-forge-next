@@ -21,6 +21,8 @@ A model has the same sections as its contract.
 - `contract` holds the URN, the `namespace`, the `domain`, the `version`, the `description`, the `intent` and the `callers` of the contract.
 - `uses` maps the URN of each other contract to its version, and is `{}` when the contract uses none.
 - `definitions` maps the name of each definition to its model.
+- `rules` maps the name of each rule to its model.
+- `operations` maps the name of each operation to its model.
 
 ## Types
 
@@ -64,3 +66,51 @@ Each value names its kind, as a literal of a body does in a contract:
 
 So a reader can tell each value from its JSON alone, and no JSON reader rounds a decimal.
 The check refuses a decimal that is not as short as possible, so equal decimals have the same string.
+
+## Rules
+
+`rules` maps the name of each rule to its model.
+The model of a rule holds its `urn`, its `description`, its `intent`, its `check`, its `severity` and `deprecated`.
+It also holds these fields:
+
+- `appliesTo` lists the places where a contract can use the rule.
+- `parameters` maps each parameter of the rule to its `type` and to `required`.
+  The parameters are the properties of the input of its check, except the names that its places reserve.
+- `failureMessage` and `fix` are lists of parts.
+  A part is a string of text, or an object such as `{"parameter": "bound"}`.
+  An emitter replaces each such object with the argument of its parameter.
+
+## Operations
+
+`operations` maps the name of each operation to its model.
+The model of an operation holds its `urn`, its `description`, its `intent`, its `typeParameters`, its `input`, its `rules` and `deprecated`.
+It also holds these fields:
+
+- `outputs` lists the outputs in order.
+  Each output has its `name`, its `rules`, its `when` and its `value`.
+  An output with no value has no `value`.
+- `body` is the tree of the body, or `none` when the core of the agent computes the operation.
+
+The `when` of an output is `always`, `otherwise`, or the tree of its guard.
+
+## Bodies
+
+A body is a tree of nodes.
+Each node has a `type`, the type that the check gave it.
+The check gives a node its type by kind, so a path to a narrowed definition has the type of its kind.
+Each node is one of these objects:
+
+- `{"path": ["input", "lines"]}` reads the input or a bound name, and then each property in the order of the list.
+- `{"literal": {"decimal": "0"}}` is a decimal, a string or a boolean.
+- `{"value": ..., "definition": <type>}` is a literal value of a definition.
+- `{"let": "subtotal", "value": <node>, "in": <node>}` binds a name to a value for the node in `in`.
+- `{"call": "<urn>", "with": {}}` calls an operation, with a node for each property of its input.
+- `{"make": <type>, "properties": {}}` builds a value of an object definition from a node for each property.
+- `{"apply": <node>, "with": {}}` calls the function that a node gives.
+- `{"each": {"item": "line"}, "gives": <node>}` is a function, with the name that it binds to each value that it takes.
+
+Because the check gives types by kind, a type in a body can also be one of these objects:
+
+- `{"list": <type>}` is a list of values of the type.
+- `{"map": <type>}` is a map of values of the type.
+- `{"open": "any"}` is a type that the body does not set, with the kinds that it can take.
