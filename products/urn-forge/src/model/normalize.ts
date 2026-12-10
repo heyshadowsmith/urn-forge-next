@@ -187,7 +187,9 @@ const createBodies = (types: Map<string, Type>) => {
     const call = `${at}/${head}`;
     if (head === `${CORE_OPERATION}make`) return { make: typeIr(given["definition"]), properties: mapOf(given["properties"], (name) => `${call}/properties/${name}`, argument), type };
     if (head === `${CORE_OPERATION}apply`) return { apply: body(given["function"], `${call}/function`), with: mapOf(given["with"], (name) => `${call}/with/${name}`, argument), type };
-    return { call: head, with: mapOf(value, (name) => `${call}/${name}`, argument), type };
+    const bound = `${call}#type/`;
+    const typeArguments = Object.fromEntries([...types.keys()].filter((key) => key.startsWith(bound)).map((key) => [key.slice(bound.length), typeAt(key)]));
+    return { call: head, with: mapOf(value, (name) => `${call}/${name}`, argument), ...(Object.keys(typeArguments).length === 0 ? {} : { typeArguments }), type };
   };
   return body;
 };

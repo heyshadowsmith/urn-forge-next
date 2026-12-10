@@ -2453,7 +2453,7 @@ export function or(input: PairFields<boolean>): boolean {
  * @see urn:urn-forge:core:operation:not-equals
  */
 export function notEquals<T>(input: PairFields<T>): boolean {
-  return not({ value: equals({ left: input.left, right: input.right }) });
+  return not({ value: equals<T>({ left: input.left, right: input.right }) });
 }
 
 /**
@@ -2463,7 +2463,7 @@ export function notEquals<T>(input: PairFields<T>): boolean {
  * @see urn:urn-forge:core:operation:greater-than
  */
 export function greaterThan<T extends rt.Decimal | string>(input: PairFields<T>): boolean {
-  return lessThan({ left: input.right, right: input.left });
+  return lessThan<T>({ left: input.right, right: input.left });
 }
 
 /**
@@ -2473,7 +2473,7 @@ export function greaterThan<T extends rt.Decimal | string>(input: PairFields<T>)
  * @see urn:urn-forge:core:operation:at-most
  */
 export function atMost<T extends rt.Decimal | string>(input: PairFields<T>): boolean {
-  return not({ value: lessThan({ left: input.right, right: input.left }) });
+  return not({ value: lessThan<T>({ left: input.right, right: input.left }) });
 }
 
 /**
@@ -2483,7 +2483,7 @@ export function atMost<T extends rt.Decimal | string>(input: PairFields<T>): boo
  * @see urn:urn-forge:core:operation:at-least
  */
 export function atLeast<T extends rt.Decimal | string>(input: PairFields<T>): boolean {
-  return not({ value: lessThan({ left: input.left, right: input.right }) });
+  return not({ value: lessThan<T>({ left: input.left, right: input.right }) });
 }
 
 /**
@@ -2523,7 +2523,7 @@ export function remainder(input: PairFields<rt.Decimal>): rt.Decimal {
  * @see urn:urn-forge:core:operation:abs
  */
 export function abs(input: OneValueFields<rt.Decimal>): rt.Decimal {
-  return (lessThan({ left: input.value, right: rt.Decimal.of("0") }) ? negate({ value: input.value }) : input.value);
+  return (lessThan<rt.Decimal>({ left: input.value, right: rt.Decimal.of("0") }) ? negate({ value: input.value }) : input.value);
 }
 
 /**
@@ -2533,7 +2533,7 @@ export function abs(input: OneValueFields<rt.Decimal>): rt.Decimal {
  * @see urn:urn-forge:core:operation:size
  */
 export function size<T>(input: ListInputFields<T>): rt.Decimal {
-  return reduce({ list: input.list, start: rt.Decimal.of("0"), step: ({ total: counted }) => add({ left: counted, right: rt.Decimal.of("1") }) });
+  return reduce<T, rt.Decimal>({ list: input.list, start: rt.Decimal.of("0"), step: ({ total: counted }) => add({ left: counted, right: rt.Decimal.of("1") }) });
 }
 
 /**
@@ -2543,7 +2543,7 @@ export function size<T>(input: ListInputFields<T>): rt.Decimal {
  * @see urn:urn-forge:core:operation:all
  */
 export function all<T>(input: TestInputFields<T>): boolean {
-  return reduce({ list: input.list, start: true, step: ({ total: soFar, item: candidate }) => { const holds = input.holds({ item: candidate }); return and({ left: soFar, right: holds }); } });
+  return reduce<T, boolean>({ list: input.list, start: true, step: ({ total: soFar, item: candidate }) => { const holds = input.holds({ item: candidate }); return and({ left: soFar, right: holds }); } });
 }
 
 /**
@@ -2553,7 +2553,7 @@ export function all<T>(input: TestInputFields<T>): boolean {
  * @see urn:urn-forge:core:operation:exists
  */
 export function exists<T>(input: TestInputFields<T>): boolean {
-  return not({ value: all({ list: input.list, holds: ({ item: candidate }) => not({ value: input.holds({ item: candidate }) }) }) });
+  return not({ value: all<T>({ list: input.list, holds: ({ item: candidate }) => not({ value: input.holds({ item: candidate }) }) }) });
 }
 
 /**
@@ -2563,7 +2563,7 @@ export function exists<T>(input: TestInputFields<T>): boolean {
  * @see urn:urn-forge:core:operation:count
  */
 export function count<T>(input: TestInputFields<T>): rt.Decimal {
-  return reduce({ list: input.list, start: rt.Decimal.of("0"), step: ({ total: counted, item: candidate }) => (input.holds({ item: candidate }) ? add({ left: counted, right: rt.Decimal.of("1") }) : counted) });
+  return reduce<T, rt.Decimal>({ list: input.list, start: rt.Decimal.of("0"), step: ({ total: counted, item: candidate }) => (input.holds({ item: candidate }) ? add({ left: counted, right: rt.Decimal.of("1") }) : counted) });
 }
 
 /**
@@ -2573,7 +2573,7 @@ export function count<T>(input: TestInputFields<T>): rt.Decimal {
  * @see urn:urn-forge:core:operation:sum
  */
 export function sum<T>(input: SumInputFields<T>): rt.Decimal {
-  return reduce({ list: input.list, start: rt.Decimal.of("0"), step: ({ total: running, item: candidate }) => add({ left: running, right: input.of({ item: candidate }) }) });
+  return reduce<T, rt.Decimal>({ list: input.list, start: rt.Decimal.of("0"), step: ({ total: running, item: candidate }) => add({ left: running, right: input.of({ item: candidate }) }) });
 }
 
 /**
@@ -2583,7 +2583,7 @@ export function sum<T>(input: SumInputFields<T>): rt.Decimal {
  * @see urn:urn-forge:core:operation:filter
  */
 export function filter<T>(input: TestInputFields<T>): ListOf<T> {
-  return (reduce({ list: input.list, start: ([] as unknown as ListOf<T>), step: ({ total: kept, item: candidate }) => (input.holds({ item: candidate }) ? append({ list: (kept as never), item: candidate }) : kept) }) as never);
+  return (reduce<T, T[]>({ list: input.list, start: ([] as unknown as ListOf<T>), step: ({ total: kept, item: candidate }) => (input.holds({ item: candidate }) ? append<T>({ list: (kept as never), item: candidate }) : kept) }) as never);
 }
 
 /**
@@ -2593,7 +2593,7 @@ export function filter<T>(input: TestInputFields<T>): ListOf<T> {
  * @see urn:urn-forge:core:operation:transform
  */
 export function transform<T, U>(input: TransformInputFields<T, U>): ListOf<U> {
-  return (reduce({ list: input.list, start: ([] as unknown as ListOf<U>), step: ({ total: done, item: candidate }) => append({ list: (done as never), item: input.gives({ item: candidate }) }) }) as never);
+  return (reduce<T, U[]>({ list: input.list, start: ([] as unknown as ListOf<U>), step: ({ total: done, item: candidate }) => append<U>({ list: (done as never), item: input.gives({ item: candidate }) }) }) as never);
 }
 
 /**
@@ -2603,7 +2603,7 @@ export function transform<T, U>(input: TransformInputFields<T, U>): ListOf<U> {
  * @see urn:urn-forge:core:operation:contains-item
  */
 export function containsItem<T>(input: ItemInputFields<T>): boolean {
-  return exists({ list: input.list, holds: ({ item: candidate }) => equals({ left: candidate, right: input.item }) });
+  return exists<T>({ list: input.list, holds: ({ item: candidate }) => equals<T>({ left: candidate, right: input.item }) });
 }
 
 /**
@@ -2613,7 +2613,7 @@ export function containsItem<T>(input: ItemInputFields<T>): boolean {
  * @see urn:urn-forge:core:operation:length
  */
 export function length(input: TextInputFields): rt.Decimal {
-  return size({ list: characters({ text: input.text }) });
+  return size<string>({ list: characters({ text: input.text }) });
 }
 
 /**
@@ -2623,7 +2623,7 @@ export function length(input: TextInputFields): rt.Decimal {
  * @see urn:urn-forge:core:operation:slice
  */
 export function slice(input: SliceInputFields): string {
-  return (and({ left: atMost({ left: rt.Decimal.of("0"), right: input.from }), right: and({ left: atMost({ left: input.from, right: input.to }), right: atMost({ left: input.to, right: length({ text: input.text }) }) }) }) ? (() => { const done = reduce({ list: characters({ text: input.text }), start: rt.cast(SliceStateSchema, { position: rt.Decimal.of("0"), built: "" }, "urn:urn-forge:core:operation:slice"), step: ({ total: state, item: character }) => rt.cast(SliceStateSchema, { position: add({ left: state.position, right: rt.Decimal.of("1") }), built: (and({ left: atMost({ left: input.from, right: state.position }), right: lessThan({ left: state.position, right: input.to }) }) ? concat({ left: state.built, right: character }) : state.built) }, "urn:urn-forge:core:operation:slice") }); return done.built; })() : fail<string>({ because: "the range is outside the text" }));
+  return (and({ left: atMost<rt.Decimal>({ left: rt.Decimal.of("0"), right: input.from }), right: and({ left: atMost<rt.Decimal>({ left: input.from, right: input.to }), right: atMost<rt.Decimal>({ left: input.to, right: length({ text: input.text }) }) }) }) ? (() => { const done = reduce<string, SliceStateFields>({ list: characters({ text: input.text }), start: rt.cast(SliceStateSchema, { position: rt.Decimal.of("0"), built: "" }, "urn:urn-forge:core:operation:slice"), step: ({ total: state, item: character }) => rt.cast(SliceStateSchema, { position: add({ left: state.position, right: rt.Decimal.of("1") }), built: (and({ left: atMost<rt.Decimal>({ left: input.from, right: state.position }), right: lessThan<rt.Decimal>({ left: state.position, right: input.to }) }) ? concat({ left: state.built, right: character }) : state.built) }, "urn:urn-forge:core:operation:slice") }); return done.built; })() : fail<string>({ because: "the range is outside the text" }));
 }
 
 /**
@@ -2633,7 +2633,7 @@ export function slice(input: SliceInputFields): string {
  * @see urn:urn-forge:core:operation:indices
  */
 export function indices<T>(input: ListInputFields<T>): ListOf<rt.Decimal> {
-  return rt.cast(listOfSchema(rt.decimal()), reduce({ list: input.list, start: rt.cast(listOfSchema(rt.decimal()), [], "urn:urn-forge:core:operation:indices"), step: ({ total: positions }) => append({ list: (positions as never), item: size({ list: (positions as never) }) }) }), "urn:urn-forge:core:operation:indices");
+  return rt.cast(listOfSchema(rt.decimal()), reduce<T, rt.Decimal[]>({ list: input.list, start: rt.cast(listOfSchema(rt.decimal()), [], "urn:urn-forge:core:operation:indices"), step: ({ total: positions }) => append<rt.Decimal>({ list: (positions as never), item: size<rt.Decimal>({ list: (positions as never) }) }) }), "urn:urn-forge:core:operation:indices");
 }
 
 /**
@@ -2643,7 +2643,7 @@ export function indices<T>(input: ListInputFields<T>): ListOf<rt.Decimal> {
  * @see urn:urn-forge:core:operation:starts-with
  */
 export function startsWith(input: PartInputFields): boolean {
-  return and({ left: atMost({ left: length({ text: input.part }), right: length({ text: input.text }) }), right: equals({ left: slice({ text: input.text, from: rt.Decimal.of("0"), to: length({ text: input.part }) }), right: input.part }) });
+  return and({ left: atMost<rt.Decimal>({ left: length({ text: input.part }), right: length({ text: input.text }) }), right: equals<string>({ left: slice({ text: input.text, from: rt.Decimal.of("0"), to: length({ text: input.part }) }), right: input.part }) });
 }
 
 /**
@@ -2653,7 +2653,7 @@ export function startsWith(input: PartInputFields): boolean {
  * @see urn:urn-forge:core:operation:ends-with
  */
 export function endsWith(input: PartInputFields): boolean {
-  return and({ left: atMost({ left: length({ text: input.part }), right: length({ text: input.text }) }), right: equals({ left: slice({ text: input.text, from: subtract({ left: length({ text: input.text }), right: length({ text: input.part }) }), to: length({ text: input.text }) }), right: input.part }) });
+  return and({ left: atMost<rt.Decimal>({ left: length({ text: input.part }), right: length({ text: input.text }) }), right: equals<string>({ left: slice({ text: input.text, from: subtract({ left: length({ text: input.text }), right: length({ text: input.part }) }), to: length({ text: input.text }) }), right: input.part }) });
 }
 
 /**
@@ -2663,7 +2663,7 @@ export function endsWith(input: PartInputFields): boolean {
  * @see urn:urn-forge:core:operation:contains
  */
 export function contains(input: PartInputFields): boolean {
-  return or({ left: equals({ left: input.part, right: "" }), right: exists({ list: indices({ list: characters({ text: input.text }) }), holds: ({ item: start }) => and({ left: atMost({ left: add({ left: start, right: length({ text: input.part }) }), right: length({ text: input.text }) }), right: equals({ left: slice({ text: input.text, from: start, to: add({ left: start, right: length({ text: input.part }) }) }), right: input.part }) }) }) });
+  return or({ left: equals<string>({ left: input.part, right: "" }), right: exists<rt.Decimal>({ list: indices<string>({ list: characters({ text: input.text }) }), holds: ({ item: start }) => and({ left: atMost<rt.Decimal>({ left: add({ left: start, right: length({ text: input.part }) }), right: length({ text: input.text }) }), right: equals<string>({ left: slice({ text: input.text, from: start, to: add({ left: start, right: length({ text: input.part }) }) }), right: input.part }) }) }) });
 }
 
 /**
@@ -2673,7 +2673,7 @@ export function contains(input: PartInputFields): boolean {
  * @see urn:urn-forge:core:operation:has-key
  */
 export function hasKey<T>(input: KeyInputFields<T>): boolean {
-  return exists({ list: entries({ map: input.map }), holds: ({ item: pair }) => equals({ left: pair.key, right: input.key }) });
+  return exists<EntryFields<T>>({ list: entries<T>({ map: input.map }), holds: ({ item: pair }) => equals<string>({ left: pair.key, right: input.key }) });
 }
 
 /**
@@ -2683,7 +2683,7 @@ export function hasKey<T>(input: KeyInputFields<T>): boolean {
  * @see urn:urn-forge:core:operation:get
  */
 export function get<T>(input: KeyInputFields<T>): T {
-  const found = at({ list: filter({ list: entries({ map: input.map }), holds: ({ item: pair }) => equals({ left: pair.key, right: input.key }) }), index: rt.Decimal.of("0") });
+  const found = at<EntryFields<T>>({ list: filter<EntryFields<T>>({ list: entries<T>({ map: input.map }), holds: ({ item: pair }) => equals<string>({ left: pair.key, right: input.key }) }), index: rt.Decimal.of("0") });
   return found.value;
 }
 
@@ -2714,7 +2714,7 @@ export function between(input: TimestampsFields): Duration {
  * @see urn:urn-forge:core:operation:enum-check
  */
 export function enumCheck<T extends boolean | rt.Decimal | string>(input: EnumInputFields<T>): boolean {
-  return containsItem({ list: (input.choices as never), item: input.value });
+  return containsItem<T>({ list: (input.choices as never), item: input.value });
 }
 
 /**
@@ -2724,7 +2724,7 @@ export function enumCheck<T extends boolean | rt.Decimal | string>(input: EnumIn
  * @see urn:urn-forge:core:operation:minimum-check
  */
 export function minimumCheck(input: BoundInputFields): boolean {
-  return atLeast({ left: input.value, right: input.bound });
+  return atLeast<rt.Decimal>({ left: input.value, right: input.bound });
 }
 
 /**
@@ -2734,7 +2734,7 @@ export function minimumCheck(input: BoundInputFields): boolean {
  * @see urn:urn-forge:core:operation:exclusive-minimum-check
  */
 export function exclusiveMinimumCheck(input: BoundInputFields): boolean {
-  return greaterThan({ left: input.value, right: input.bound });
+  return greaterThan<rt.Decimal>({ left: input.value, right: input.bound });
 }
 
 /**
@@ -2744,7 +2744,7 @@ export function exclusiveMinimumCheck(input: BoundInputFields): boolean {
  * @see urn:urn-forge:core:operation:maximum-check
  */
 export function maximumCheck(input: BoundInputFields): boolean {
-  return atMost({ left: input.value, right: input.bound });
+  return atMost<rt.Decimal>({ left: input.value, right: input.bound });
 }
 
 /**
@@ -2754,7 +2754,7 @@ export function maximumCheck(input: BoundInputFields): boolean {
  * @see urn:urn-forge:core:operation:exclusive-maximum-check
  */
 export function exclusiveMaximumCheck(input: BoundInputFields): boolean {
-  return lessThan({ left: input.value, right: input.bound });
+  return lessThan<rt.Decimal>({ left: input.value, right: input.bound });
 }
 
 /**
@@ -2764,7 +2764,7 @@ export function exclusiveMaximumCheck(input: BoundInputFields): boolean {
  * @see urn:urn-forge:core:operation:scale-check
  */
 export function scaleCheck(input: ScaleInputFields): boolean {
-  return atMost({ left: scaleOf({ value: input.value }), right: input.digits });
+  return atMost<rt.Decimal>({ left: scaleOf({ value: input.value }), right: input.digits });
 }
 
 /**
@@ -2774,7 +2774,7 @@ export function scaleCheck(input: ScaleInputFields): boolean {
  * @see urn:urn-forge:core:operation:multiple-of-check
  */
 export function multipleOfCheck(input: MultipleInputFields): boolean {
-  return equals({ left: remainder({ left: input.value, right: input.factor }), right: rt.Decimal.of("0") });
+  return equals<rt.Decimal>({ left: remainder({ left: input.value, right: input.factor }), right: rt.Decimal.of("0") });
 }
 
 /**
@@ -2784,7 +2784,7 @@ export function multipleOfCheck(input: MultipleInputFields): boolean {
  * @see urn:urn-forge:core:operation:min-length-check
  */
 export function minLengthCheck(input: LengthInputFields): boolean {
-  return atLeast({ left: length({ text: input.value }), right: input.count });
+  return atLeast<rt.Decimal>({ left: length({ text: input.value }), right: input.count });
 }
 
 /**
@@ -2794,7 +2794,7 @@ export function minLengthCheck(input: LengthInputFields): boolean {
  * @see urn:urn-forge:core:operation:max-length-check
  */
 export function maxLengthCheck(input: LengthInputFields): boolean {
-  return atMost({ left: length({ text: input.value }), right: input.count });
+  return atMost<rt.Decimal>({ left: length({ text: input.value }), right: input.count });
 }
 
 /**
@@ -2824,7 +2824,7 @@ export function formatCheck(input: FormatInputFields): boolean {
  * @see urn:urn-forge:core:operation:min-items-check
  */
 export function minItemsCheck<T>(input: ItemsInputFields<T>): boolean {
-  return atLeast({ left: size({ list: input.value }), right: input.count });
+  return atLeast<rt.Decimal>({ left: size<T>({ list: input.value }), right: input.count });
 }
 
 /**
@@ -2834,7 +2834,7 @@ export function minItemsCheck<T>(input: ItemsInputFields<T>): boolean {
  * @see urn:urn-forge:core:operation:max-items-check
  */
 export function maxItemsCheck<T>(input: ItemsInputFields<T>): boolean {
-  return atMost({ left: size({ list: input.value }), right: input.count });
+  return atMost<rt.Decimal>({ left: size<T>({ list: input.value }), right: input.count });
 }
 
 /**
@@ -2844,7 +2844,7 @@ export function maxItemsCheck<T>(input: ItemsInputFields<T>): boolean {
  * @see urn:urn-forge:core:operation:unique-items-check
  */
 export function uniqueItemsCheck<T>(input: UniqueInputFields<T>): boolean {
-  return all({ list: input.value, holds: ({ item: candidate }) => equals({ left: count({ list: input.value, holds: ({ item: other }) => equals({ left: other, right: candidate }) }), right: rt.Decimal.of("1") }) });
+  return all<T>({ list: input.value, holds: ({ item: candidate }) => equals<rt.Decimal>({ left: count<T>({ list: input.value, holds: ({ item: other }) => equals<T>({ left: other, right: candidate }) }), right: rt.Decimal.of("1") }) });
 }
 
 /**
@@ -2854,7 +2854,7 @@ export function uniqueItemsCheck<T>(input: UniqueInputFields<T>): boolean {
  * @see urn:urn-forge:core:operation:min-entries-check
  */
 export function minEntriesCheck<T>(input: EntriesInputFields<T>): boolean {
-  return atLeast({ left: size({ list: entries({ map: input.value }) }), right: input.count });
+  return atLeast<rt.Decimal>({ left: size<EntryFields<T>>({ list: entries<T>({ map: input.value }) }), right: input.count });
 }
 
 /**
@@ -2864,7 +2864,7 @@ export function minEntriesCheck<T>(input: EntriesInputFields<T>): boolean {
  * @see urn:urn-forge:core:operation:max-entries-check
  */
 export function maxEntriesCheck<T>(input: EntriesInputFields<T>): boolean {
-  return atMost({ left: size({ list: entries({ map: input.value }) }), right: input.count });
+  return atMost<rt.Decimal>({ left: size<EntryFields<T>>({ list: entries<T>({ map: input.value }) }), right: input.count });
 }
 
 /**

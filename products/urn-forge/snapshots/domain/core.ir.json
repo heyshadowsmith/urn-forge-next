@@ -2753,11 +2753,21 @@
         "type": {
           "kind": "decimal"
         },
+        "typeArguments": {
+          "t": {
+            "kind": "decimal"
+          }
+        },
         "with": {
           "condition": {
             "call": "urn:urn-forge:core:operation:less-than",
             "type": {
               "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "decimal"
+              }
             },
             "with": {
               "left": {
@@ -2864,6 +2874,14 @@
         "call": "urn:urn-forge:core:operation:reduce",
         "type": {
           "kind": "boolean"
+        },
+        "typeArguments": {
+          "a": {
+            "kind": "boolean"
+          },
+          "t": {
+            "parameter": "t"
+          }
         },
         "with": {
           "list": {
@@ -3003,6 +3021,11 @@
         "call": "urn:urn-forge:core:operation:if",
         "type": {
           "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "boolean"
+          }
         },
         "with": {
           "condition": {
@@ -3162,6 +3185,11 @@
             "type": {
               "kind": "boolean"
             },
+            "typeArguments": {
+              "t": {
+                "parameter": "t"
+              }
+            },
             "with": {
               "left": {
                 "path": [
@@ -3226,6 +3254,11 @@
             "call": "urn:urn-forge:core:operation:less-than",
             "type": {
               "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "parameter": "t"
+              }
             },
             "with": {
               "left": {
@@ -3433,6 +3466,11 @@
             "type": {
               "kind": "boolean"
             },
+            "typeArguments": {
+              "t": {
+                "kind": "string"
+              }
+            },
             "with": {
               "left": {
                 "path": [
@@ -3458,6 +3496,11 @@
             "type": {
               "kind": "boolean"
             },
+            "typeArguments": {
+              "t": {
+                "kind": "decimal"
+              }
+            },
             "with": {
               "holds": {
                 "each": {
@@ -3473,6 +3516,11 @@
                       "call": "urn:urn-forge:core:operation:at-most",
                       "type": {
                         "kind": "boolean"
+                      },
+                      "typeArguments": {
+                        "t": {
+                          "kind": "decimal"
+                        }
                       },
                       "with": {
                         "left": {
@@ -3531,6 +3579,11 @@
                       "call": "urn:urn-forge:core:operation:equals",
                       "type": {
                         "kind": "boolean"
+                      },
+                      "typeArguments": {
+                        "t": {
+                          "kind": "string"
+                        }
                       },
                       "with": {
                         "left": {
@@ -3624,6 +3677,11 @@
                     "kind": "decimal"
                   }
                 },
+                "typeArguments": {
+                  "t": {
+                    "kind": "string"
+                  }
+                },
                 "with": {
                   "list": {
                     "call": "urn:urn-forge:core:operation:characters",
@@ -3677,6 +3735,11 @@
         "type": {
           "kind": "boolean"
         },
+        "typeArguments": {
+          "t": {
+            "parameter": "t"
+          }
+        },
         "with": {
           "holds": {
             "each": {
@@ -3686,6 +3749,11 @@
               "call": "urn:urn-forge:core:operation:equals",
               "type": {
                 "kind": "boolean"
+              },
+              "typeArguments": {
+                "t": {
+                  "parameter": "t"
+                }
               },
               "with": {
                 "left": {
@@ -3766,6 +3834,14 @@
         "type": {
           "kind": "decimal"
         },
+        "typeArguments": {
+          "a": {
+            "kind": "decimal"
+          },
+          "t": {
+            "parameter": "t"
+          }
+        },
         "with": {
           "list": {
             "path": [
@@ -3795,6 +3871,11 @@
               "call": "urn:urn-forge:core:operation:if",
               "type": {
                 "kind": "decimal"
+              },
+              "typeArguments": {
+                "t": {
+                  "kind": "decimal"
+                }
               },
               "with": {
                 "condition": {
@@ -4026,6 +4107,11 @@
             "type": {
               "kind": "boolean"
             },
+            "typeArguments": {
+              "t": {
+                "kind": "decimal"
+              }
+            },
             "with": {
               "left": {
                 "call": "urn:urn-forge:core:operation:length",
@@ -4067,6 +4153,11 @@
             "call": "urn:urn-forge:core:operation:equals",
             "type": {
               "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "string"
+              }
             },
             "with": {
               "left": {
@@ -4224,6 +4315,11 @@
         "type": {
           "kind": "boolean"
         },
+        "typeArguments": {
+          "t": {
+            "parameter": "t"
+          }
+        },
         "with": {
           "item": {
             "path": [
@@ -4313,6 +4409,11 @@
         "type": {
           "kind": "boolean"
         },
+        "typeArguments": {
+          "t": {
+            "kind": "decimal"
+          }
+        },
         "with": {
           "left": {
             "path": [
@@ -4360,6 +4461,11 @@
         "call": "urn:urn-forge:core:operation:greater-than",
         "type": {
           "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "decimal"
+          }
         },
         "with": {
           "left": {
@@ -4414,6 +4520,11 @@
             "call": "urn:urn-forge:core:operation:all",
             "type": {
               "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "parameter": "t"
+              }
             },
             "with": {
               "holds": {
@@ -4549,6 +4660,16 @@
             "parameter": "t"
           }
         },
+        "typeArguments": {
+          "a": {
+            "list": {
+              "parameter": "t"
+            }
+          },
+          "t": {
+            "parameter": "t"
+          }
+        },
         "with": {
           "list": {
             "path": [
@@ -4589,6 +4710,13 @@
               "type": {
                 "list": {
                   "parameter": "t"
+                }
+              },
+              "typeArguments": {
+                "t": {
+                  "list": {
+                    "parameter": "t"
+                  }
                 }
               },
               "with": {
@@ -4639,6 +4767,11 @@
                   "call": "urn:urn-forge:core:operation:append",
                   "type": {
                     "list": {
+                      "parameter": "t"
+                    }
+                  },
+                  "typeArguments": {
+                    "t": {
                       "parameter": "t"
                     }
                   },
@@ -4862,6 +4995,16 @@
             },
             "ref": "urn:urn-forge:core:definition:entry"
           },
+          "typeArguments": {
+            "t": {
+              "arguments": {
+                "t": {
+                  "parameter": "t"
+                }
+              },
+              "ref": "urn:urn-forge:core:definition:entry"
+            }
+          },
           "with": {
             "index": {
               "literal": {
@@ -4883,6 +5026,16 @@
                   "ref": "urn:urn-forge:core:definition:entry"
                 }
               },
+              "typeArguments": {
+                "t": {
+                  "arguments": {
+                    "t": {
+                      "parameter": "t"
+                    }
+                  },
+                  "ref": "urn:urn-forge:core:definition:entry"
+                }
+              },
               "with": {
                 "holds": {
                   "each": {
@@ -4892,6 +5045,11 @@
                     "call": "urn:urn-forge:core:operation:equals",
                     "type": {
                       "kind": "boolean"
+                    },
+                    "typeArguments": {
+                      "t": {
+                        "kind": "string"
+                      }
                     },
                     "with": {
                       "left": {
@@ -4942,6 +5100,11 @@
                         }
                       },
                       "ref": "urn:urn-forge:core:definition:entry"
+                    }
+                  },
+                  "typeArguments": {
+                    "t": {
+                      "parameter": "t"
                     }
                   },
                   "with": {
@@ -4995,6 +5158,11 @@
         "call": "urn:urn-forge:core:operation:less-than",
         "type": {
           "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "parameter": "t"
+          }
         },
         "with": {
           "left": {
@@ -5105,6 +5273,16 @@
         "type": {
           "kind": "boolean"
         },
+        "typeArguments": {
+          "t": {
+            "arguments": {
+              "t": {
+                "parameter": "t"
+              }
+            },
+            "ref": "urn:urn-forge:core:definition:entry"
+          }
+        },
         "with": {
           "holds": {
             "each": {
@@ -5114,6 +5292,11 @@
               "call": "urn:urn-forge:core:operation:equals",
               "type": {
                 "kind": "boolean"
+              },
+              "typeArguments": {
+                "t": {
+                  "kind": "string"
+                }
               },
               "with": {
                 "left": {
@@ -5164,6 +5347,11 @@
                   }
                 },
                 "ref": "urn:urn-forge:core:definition:entry"
+              }
+            },
+            "typeArguments": {
+              "t": {
+                "parameter": "t"
               }
             },
             "with": {
@@ -5246,6 +5434,16 @@
             "kind": "decimal"
           }
         },
+        "typeArguments": {
+          "a": {
+            "list": {
+              "kind": "decimal"
+            }
+          },
+          "t": {
+            "parameter": "t"
+          }
+        },
         "with": {
           "list": {
             "path": [
@@ -5288,11 +5486,21 @@
                   "kind": "decimal"
                 }
               },
+              "typeArguments": {
+                "t": {
+                  "kind": "decimal"
+                }
+              },
               "with": {
                 "item": {
                   "call": "urn:urn-forge:core:operation:size",
                   "type": {
                     "kind": "decimal"
+                  },
+                  "typeArguments": {
+                    "t": {
+                      "kind": "decimal"
+                    }
                   },
                   "with": {
                     "list": {
@@ -5442,6 +5650,11 @@
         "type": {
           "kind": "decimal"
         },
+        "typeArguments": {
+          "t": {
+            "kind": "string"
+          }
+        },
         "with": {
           "list": {
             "call": "urn:urn-forge:core:operation:characters",
@@ -5577,11 +5790,26 @@
         "type": {
           "kind": "boolean"
         },
+        "typeArguments": {
+          "t": {
+            "kind": "decimal"
+          }
+        },
         "with": {
           "left": {
             "call": "urn:urn-forge:core:operation:size",
             "type": {
               "kind": "decimal"
+            },
+            "typeArguments": {
+              "t": {
+                "arguments": {
+                  "t": {
+                    "parameter": "t"
+                  }
+                },
+                "ref": "urn:urn-forge:core:definition:entry"
+              }
             },
             "with": {
               "list": {
@@ -5594,6 +5822,11 @@
                       }
                     },
                     "ref": "urn:urn-forge:core:definition:entry"
+                  }
+                },
+                "typeArguments": {
+                  "t": {
+                    "parameter": "t"
                   }
                 },
                 "with": {
@@ -5656,11 +5889,21 @@
         "type": {
           "kind": "boolean"
         },
+        "typeArguments": {
+          "t": {
+            "kind": "decimal"
+          }
+        },
         "with": {
           "left": {
             "call": "urn:urn-forge:core:operation:size",
             "type": {
               "kind": "decimal"
+            },
+            "typeArguments": {
+              "t": {
+                "parameter": "t"
+              }
             },
             "with": {
               "list": {
@@ -5720,6 +5963,11 @@
         "type": {
           "kind": "boolean"
         },
+        "typeArguments": {
+          "t": {
+            "kind": "decimal"
+          }
+        },
         "with": {
           "left": {
             "call": "urn:urn-forge:core:operation:length",
@@ -5776,6 +6024,11 @@
         "type": {
           "kind": "boolean"
         },
+        "typeArguments": {
+          "t": {
+            "kind": "decimal"
+          }
+        },
         "with": {
           "left": {
             "path": [
@@ -5824,11 +6077,26 @@
         "type": {
           "kind": "boolean"
         },
+        "typeArguments": {
+          "t": {
+            "kind": "decimal"
+          }
+        },
         "with": {
           "left": {
             "call": "urn:urn-forge:core:operation:size",
             "type": {
               "kind": "decimal"
+            },
+            "typeArguments": {
+              "t": {
+                "arguments": {
+                  "t": {
+                    "parameter": "t"
+                  }
+                },
+                "ref": "urn:urn-forge:core:definition:entry"
+              }
             },
             "with": {
               "list": {
@@ -5841,6 +6109,11 @@
                       }
                     },
                     "ref": "urn:urn-forge:core:definition:entry"
+                  }
+                },
+                "typeArguments": {
+                  "t": {
+                    "parameter": "t"
                   }
                 },
                 "with": {
@@ -5903,11 +6176,21 @@
         "type": {
           "kind": "boolean"
         },
+        "typeArguments": {
+          "t": {
+            "kind": "decimal"
+          }
+        },
         "with": {
           "left": {
             "call": "urn:urn-forge:core:operation:size",
             "type": {
               "kind": "decimal"
+            },
+            "typeArguments": {
+              "t": {
+                "parameter": "t"
+              }
             },
             "with": {
               "list": {
@@ -5967,6 +6250,11 @@
         "type": {
           "kind": "boolean"
         },
+        "typeArguments": {
+          "t": {
+            "kind": "decimal"
+          }
+        },
         "with": {
           "left": {
             "call": "urn:urn-forge:core:operation:length",
@@ -6023,6 +6311,11 @@
         "type": {
           "kind": "boolean"
         },
+        "typeArguments": {
+          "t": {
+            "kind": "decimal"
+          }
+        },
         "with": {
           "left": {
             "path": [
@@ -6070,6 +6363,11 @@
         "call": "urn:urn-forge:core:operation:equals",
         "type": {
           "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "decimal"
+          }
         },
         "with": {
           "left": {
@@ -6189,6 +6487,11 @@
         "type": {
           "kind": "boolean"
         },
+        "typeArguments": {
+          "t": {
+            "kind": "boolean"
+          }
+        },
         "with": {
           "condition": {
             "path": [
@@ -6254,6 +6557,11 @@
             "type": {
               "kind": "boolean"
             },
+            "typeArguments": {
+              "t": {
+                "parameter": "t"
+              }
+            },
             "with": {
               "left": {
                 "path": [
@@ -6309,6 +6617,11 @@
         "call": "urn:urn-forge:core:operation:if",
         "type": {
           "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "boolean"
+          }
         },
         "with": {
           "condition": {
@@ -6742,6 +7055,11 @@
         "type": {
           "kind": "boolean"
         },
+        "typeArguments": {
+          "t": {
+            "kind": "decimal"
+          }
+        },
         "with": {
           "left": {
             "call": "urn:urn-forge:core:operation:scale-of",
@@ -6848,6 +7166,14 @@
         "type": {
           "kind": "decimal"
         },
+        "typeArguments": {
+          "a": {
+            "kind": "decimal"
+          },
+          "t": {
+            "parameter": "t"
+          }
+        },
         "with": {
           "list": {
             "path": [
@@ -6948,6 +7274,11 @@
         "type": {
           "kind": "string"
         },
+        "typeArguments": {
+          "t": {
+            "kind": "string"
+          }
+        },
         "with": {
           "condition": {
             "call": "urn:urn-forge:core:operation:and",
@@ -6959,6 +7290,11 @@
                 "call": "urn:urn-forge:core:operation:at-most",
                 "type": {
                   "kind": "boolean"
+                },
+                "typeArguments": {
+                  "t": {
+                    "kind": "decimal"
+                  }
                 },
                 "with": {
                   "left": {
@@ -6991,6 +7327,11 @@
                     "type": {
                       "kind": "boolean"
                     },
+                    "typeArguments": {
+                      "t": {
+                        "kind": "decimal"
+                      }
+                    },
                     "with": {
                       "left": {
                         "path": [
@@ -7016,6 +7357,11 @@
                     "call": "urn:urn-forge:core:operation:at-most",
                     "type": {
                       "kind": "boolean"
+                    },
+                    "typeArguments": {
+                      "t": {
+                        "kind": "decimal"
+                      }
                     },
                     "with": {
                       "left": {
@@ -7055,6 +7401,11 @@
             "type": {
               "kind": "string"
             },
+            "typeArguments": {
+              "t": {
+                "kind": "string"
+              }
+            },
             "with": {
               "because": {
                 "literal": {
@@ -7085,6 +7436,15 @@
               "type": {
                 "arguments": {},
                 "ref": "urn:urn-forge:core:definition:slice-state"
+              },
+              "typeArguments": {
+                "a": {
+                  "arguments": {},
+                  "ref": "urn:urn-forge:core:definition:slice-state"
+                },
+                "t": {
+                  "kind": "string"
+                }
               },
               "with": {
                 "list": {
@@ -7150,6 +7510,11 @@
                         "type": {
                           "kind": "string"
                         },
+                        "typeArguments": {
+                          "t": {
+                            "kind": "string"
+                          }
+                        },
                         "with": {
                           "condition": {
                             "call": "urn:urn-forge:core:operation:and",
@@ -7161,6 +7526,11 @@
                                 "call": "urn:urn-forge:core:operation:at-most",
                                 "type": {
                                   "kind": "boolean"
+                                },
+                                "typeArguments": {
+                                  "t": {
+                                    "kind": "decimal"
+                                  }
                                 },
                                 "with": {
                                   "left": {
@@ -7187,6 +7557,11 @@
                                 "call": "urn:urn-forge:core:operation:less-than",
                                 "type": {
                                   "kind": "boolean"
+                                },
+                                "typeArguments": {
+                                  "t": {
+                                    "kind": "decimal"
+                                  }
                                 },
                                 "with": {
                                   "left": {
@@ -7357,6 +7732,11 @@
             "type": {
               "kind": "boolean"
             },
+            "typeArguments": {
+              "t": {
+                "kind": "decimal"
+              }
+            },
             "with": {
               "left": {
                 "call": "urn:urn-forge:core:operation:length",
@@ -7398,6 +7778,11 @@
             "call": "urn:urn-forge:core:operation:equals",
             "type": {
               "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "string"
+              }
             },
             "with": {
               "left": {
@@ -7541,6 +7926,14 @@
         "call": "urn:urn-forge:core:operation:reduce",
         "type": {
           "kind": "decimal"
+        },
+        "typeArguments": {
+          "a": {
+            "kind": "decimal"
+          },
+          "t": {
+            "parameter": "t"
+          }
         },
         "with": {
           "list": {
@@ -7743,6 +8136,16 @@
             "parameter": "u"
           }
         },
+        "typeArguments": {
+          "a": {
+            "list": {
+              "parameter": "u"
+            }
+          },
+          "t": {
+            "parameter": "t"
+          }
+        },
         "with": {
           "list": {
             "path": [
@@ -7782,6 +8185,11 @@
               "call": "urn:urn-forge:core:operation:append",
               "type": {
                 "list": {
+                  "parameter": "u"
+                }
+              },
+              "typeArguments": {
+                "t": {
                   "parameter": "u"
                 }
               },
@@ -7895,6 +8303,11 @@
         "type": {
           "kind": "boolean"
         },
+        "typeArguments": {
+          "t": {
+            "parameter": "t"
+          }
+        },
         "with": {
           "holds": {
             "each": {
@@ -7905,11 +8318,21 @@
               "type": {
                 "kind": "boolean"
               },
+              "typeArguments": {
+                "t": {
+                  "kind": "decimal"
+                }
+              },
               "with": {
                 "left": {
                   "call": "urn:urn-forge:core:operation:count",
                   "type": {
                     "kind": "decimal"
+                  },
+                  "typeArguments": {
+                    "t": {
+                      "parameter": "t"
+                    }
                   },
                   "with": {
                     "holds": {
@@ -7920,6 +8343,11 @@
                         "call": "urn:urn-forge:core:operation:equals",
                         "type": {
                           "kind": "boolean"
+                        },
+                        "typeArguments": {
+                          "t": {
+                            "parameter": "t"
+                          }
                         },
                         "with": {
                           "left": {

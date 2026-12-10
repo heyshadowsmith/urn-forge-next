@@ -52,7 +52,7 @@ export type BodyIr =
   | { literal: ValueIr; type: TypeIr }
   | { value: ValueIr; definition: TypeIr; type: TypeIr }
   | { let: string; value: BodyIr; in: BodyIr; type: TypeIr }
-  | { call: string; with: Record<string, BodyIr>; type: TypeIr }
+  | { call: string; with: Record<string, BodyIr>; typeArguments?: Record<string, TypeIr>; type: TypeIr }
   | { make: TypeIr; properties: Record<string, BodyIr>; type: TypeIr }
   | { apply: BodyIr; with: Record<string, BodyIr>; type: TypeIr }
   | { each: Record<string, string>; gives: BodyIr; type: TypeIr };

@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import type { ContractFile } from "../../contract/header.ts";
 import { GENERATED, lintErrors, typeErrors } from "../../gate.ts";
 import { buildDomain } from "./build.ts";
+import * as rt from "./runtime.ts";
 
 const FIXTURES = fileURLToPath(new URL("../../../fixtures/domain/", import.meta.url));
 
@@ -21,7 +22,7 @@ const scratch = (): string => {
 };
 
 const SHIPPED = ["core.core.ts", "core.gen.ts", "fold.gen.ts", "runtime.ts"];
-const GEN = ["catalog", "checks", "math", "money", "payments", "shipments"].map((domain) => `${domain}.gen.ts`);
+const GEN = ["catalog", "checks", "limits", "math", "money", "payments", "shipments"].map((domain) => `${domain}.gen.ts`);
 const STUBS = ["checks.core.ts", "math.core.ts", "payments.core.ts"];
 
 const contract = (domain: string, body: string[]): ContractFile => ({
@@ -64,6 +65,9 @@ test("build writes each contract of a set, the runtime and the core, and a stub 
     assert.deepEqual(typeErrors(out), []);
     assert.deepEqual(await lintErrors(out), []);
     assert.deepEqual(buildDomain(fixtures(), out).written, []);
+    const limits = (await import(pathToFileURL(join(out, "limits.gen.ts")).href)) as { within: (input: unknown) => boolean; halt: (input: unknown) => unknown };
+    assert.equal(limits.within({ used: rt.Decimal.of("2"), most: rt.Decimal.of("3") }), true);
+    assert.equal(limits.halt({ used: rt.Decimal.of("2"), most: rt.Decimal.of("3") }), undefined);
     const { core } = (await import(pathToFileURL(join(out, "math.core.ts")).href)) as { core: { add: () => unknown } };
     assert.throws(() => core.add(), { name: "Failure", operation: "urn:acme:math:operation:add", reason: "is not written yet" });
   } finally {

@@ -196,13 +196,14 @@ test("a rule keeps its check, its places and its severity, with its parameters a
   });
 });
 
-test("a body is a tree whose every node has its type", () => {
+test("a body is a tree whose every node has its type, and a generic call keeps the type arguments the check inferred", () => {
   assert.deepEqual(model?.operations["above-floor-check"]?.body, {
     call: `${CORE}:operation:at-least`,
     with: {
       left: { path: ["input", "value"], type: DECIMAL },
       right: { path: ["input", "floor"], type: DECIMAL },
     },
+    typeArguments: { t: DECIMAL },
     type: { kind: "boolean" },
   });
 });
