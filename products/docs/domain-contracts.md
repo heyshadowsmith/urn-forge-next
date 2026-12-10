@@ -510,7 +510,12 @@ A number in quotes, such as `'007'`, is a string.
 
 ## Problems
 
-Each problem has the path of the value, the URN of what it breaks, and a message.
+Each problem has the path of the value, the URN of what it breaks, a message and a severity.
+Each problem is an `error`, except `urn:urn-forge:contract-language:rule:deprecated-part`, which is a `warning`.
+
+A part may have `deprecated: true`.
+A contract that names a deprecated part of another contract gets a warning under `urn:urn-forge:contract-language:rule:deprecated-part`.
+A deprecated part of the same contract gives no warning.
 
 A broken rule names the rule, such as `urn:urn-forge:core:rule:pattern` for a version like `1.2.3-beta`.
 A missing section or field names `urn:urn-forge:core:rule:required`.
