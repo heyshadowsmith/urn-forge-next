@@ -11,6 +11,7 @@ This directory contains the source code of the URN Forge product.
 - [`ir/`](ir/README.md) holds the code that turns a checked contract into the normalized model that every emitter reads.
 - [`lint/`](lint/README.md) holds the linter that finds each comment in a file that an agent writes.
 - [`load/`](load/README.md) holds the code that reads a contract file.
+- [`model/`](model/README.md) holds the code that turns a checked set of domain contracts into the model of each contract.
 - [`schema/`](schema/README.md) holds the code that checks a contract against the meta-schema.
 - [`build.ts`](build.ts) validates one contract, then writes its TypeScript files into a folder.
 - [`check-build.ts`](check-build.ts) is the shell of the `build` script: it builds every ratcheted contract into a git-ignored generated folder and checks the output with the gate.
