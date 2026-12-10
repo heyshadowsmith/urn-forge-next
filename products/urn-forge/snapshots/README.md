@@ -4,6 +4,7 @@ This directory contains the golden IR snapshot of each ratcheted contract, keyed
 
 ## Contents
 
+- [`domain/`](domain/README.md) holds the snapshots of the models of the domain contracts.
 - [`account.ir.json`](account.ir.json) holds the locked sections of `urn:domain:identity:account`.
 - [`invoice.ir.json`](invoice.ir.json) holds the locked sections of `urn:domain:billing:invoice`.
 - [`shipment.ir.json`](shipment.ir.json) holds the locked sections of `urn:domain:logistics:shipment`.

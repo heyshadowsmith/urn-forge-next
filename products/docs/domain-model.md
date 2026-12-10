@@ -114,3 +114,18 @@ Because the check gives types by kind, a type in a body can also be one of these
 - `{"list": <type>}` is a list of values of the type.
 - `{"map": <type>}` is a map of values of the type.
 - `{"open": "any"}` is a type that the body does not set, with the kinds that it can take.
+
+## Snapshots
+
+The core contract has a golden snapshot of its model, in `products/urn-forge/snapshots/domain/core.ir.json`.
+The snapshot locks all five sections, so a change to a part or a body shows in a pull request.
+The build fails when the model is different from its snapshot.
+
+After an intended change, write the snapshots again with this command:
+
+```sh
+node products/urn-forge/src/ir/update-snapshots.ts
+```
+
+The command writes the snapshots of the capability contracts and of the domain contracts.
+In the commit body, say why you made the change.
