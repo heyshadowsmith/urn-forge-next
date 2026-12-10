@@ -2,6 +2,50 @@
 
 URN Forge turns the model of each domain contract into a TypeScript file that checks values and runs the operations of the contract.
 
+## The files
+
+Each contract becomes one file, `<domain>.gen.ts`, so the `billing` domain becomes billing.gen.ts.
+
+Each generated file imports Valibot, and the one shared runtime module, [`runtime.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/emit/domain/runtime.ts), as `rt`.
+It imports each other contract that it uses as one namespace, named by its domain, such as `import * as money from "./money.gen.ts"`.
+When two contracts that it uses share a domain, the name of each namespace also includes the namespace of its contract, such as `acmeMoney`.
+
+At this time, no command writes these files.
+
+## Names
+
+Each name in a generated file comes from the name of its part, with no prefix of its contract.
+
+- A definition `order-line` gives the type `OrderLine` and the schema `OrderLineSchema`.
+- A rule `minimum` gives the rule metadata `minimumRule`, in the file of the contract that holds the rule.
+
+Each part has a doc comment with its description, its intent after `@intent`, and its URN after `@see`.
+A deprecated part also has `@deprecated`.
+
+## Definitions
+
+Each definition gives a written-out type and a branded Valibot schema.
+The brand of the type is the URN of the definition.
+Thus, a value of one definition never passes as a value of a different definition.
+
+```ts
+export type Cents = money.Amount & v.Brand<"urn:acme:billing:definition:cents">;
+```
+
+A generic definition gives a schema factory, such as `boxSchema(t)`, with one schema for each type parameter.
+Its type has the same type parameters, such as `Box<T>`.
+
+A file lists each definition after the definitions that it uses.
+Only a reference in a cycle reads its schema through `v.lazy`.
+
+The value of `callers` in the contract sets what an object does with a key that it does not list:
+
+- `ignore-unknown` drops the key from the value.
+- `refuse-unknown` gives an issue for the key.
+
+A union with a `tag` picks its variant by the tag, and keeps the tag in the value.
+A union with no tag picks its variant by the JSON type of the value.
+
 ## Parse a value
 
 `rt.parse(schema, input)` checks a value against a schema, and never throws for a bad value.
