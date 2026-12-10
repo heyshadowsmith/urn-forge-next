@@ -4,13 +4,15 @@ import { cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } fr
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildAll, domainBuildErrors, driftErrors, GENERATED } from "./gate.ts";
+import { buildAll, domainBuildErrors, driftErrors, GENERATED, toolDriftErrors } from "./gate.ts";
 
 const shell = fileURLToPath(new URL("check-build.ts", import.meta.url));
 const scratch = (): string => {
   mkdirSync(GENERATED, { recursive: true });
   return mkdtempSync(join(GENERATED, "scratch-"));
 };
+const cli = fileURLToPath(new URL("cli.ts", import.meta.url));
+const MATH = fileURLToPath(new URL("../fixtures/domain/math.contract.yaml", import.meta.url));
 const check = (directory: string) => spawnSync(process.execPath, [shell, directory], { encoding: "utf8" });
 
 test("the gate passes on the real build output and fails on a scratch copy with one broken type", () => {
@@ -88,4 +90,61 @@ test("the committed generated files of each self-hosted contract match a fresh b
 test("the domain fixtures build into code that type-checks and passes lint", async () => {
   assert.deepEqual(await domainBuildErrors(), []);
   assert.ok(readdirSync(join(GENERATED, "domain-build")).includes("math.core.ts"));
+});
+
+test("a tool built by the public build command passes the tool check, which names each built file that differs", () => {
+  const tool = scratch();
+  try {
+    cpSync(MATH, join(tool, "math.contract.yaml"));
+    const built = spawnSync(process.execPath, [cli, "build", "--strict", "--out", tool, tool], { encoding: "utf8" });
+    assert.equal(built.status, 0, built.stdout);
+    assert.deepEqual(toolDriftErrors([tool]), []);
+    writeFileSync(join(tool, "math.core.ts"), "export const core = {};\n");
+    assert.deepEqual(toolDriftErrors([tool]), []);
+    writeFileSync(join(tool, "math.gen.ts"), "export {};\n");
+    rmSync(join(tool, "runtime.ts"));
+    assert.deepEqual(toolDriftErrors([tool]), [`${join(tool, "math.gen.ts")} differs from what the build writes`, `${join(tool, "runtime.ts")} differs from what the build writes`]);
+  } finally {
+    rmSync(tool, { recursive: true, force: true });
+  }
+});
+
+test("the tool check names a generated file the build no longer writes, and a hand file that is missing", () => {
+  const tool = scratch();
+  try {
+    cpSync(MATH, join(tool, "math.contract.yaml"));
+    const built = spawnSync(process.execPath, [cli, "build", "--strict", "--out", tool, tool], { encoding: "utf8" });
+    assert.equal(built.status, 0, built.stdout);
+    writeFileSync(join(tool, "old.gen.ts"), "export {};\n");
+    rmSync(join(tool, "math.core.ts"));
+    assert.deepEqual(toolDriftErrors([tool]), [`${join(tool, "math.core.ts")} is missing`, `${join(tool, "old.gen.ts")} is not written by the build`]);
+  } finally {
+    rmSync(tool, { recursive: true, force: true });
+  }
+});
+
+test("the tool check prints what the build command wrote to stderr when it fails with nothing on stdout", () => {
+  const tool = scratch();
+  try {
+    const crash = join(tool, "crash.ts");
+    writeFileSync(crash, 'process.stderr.write("it broke\\n");\nprocess.exit(2);\n');
+    assert.deepEqual(toolDriftErrors([tool], crash), [`${tool}: the build command failed: it broke`]);
+  } finally {
+    rmSync(tool, { recursive: true, force: true });
+  }
+});
+
+test("the tool check prints each problem of a tool contract the way the build command does", () => {
+  const tool = scratch();
+  try {
+    writeFileSync(join(tool, "billing.contract.yaml"), ["contract:", "  namespace: acme", "  domain: billing", "  version: 1.0.0", "  description: A domain of the test", "  intent: Gives the test a contract", "  compatibility:", "    callers: refuse-unknown", "uses:", "  urn:acme:catalog: 1.0.0", "definitions: none", "rules: none", "operations: none", ""].join("\n"));
+    const errors = toolDriftErrors([tool]);
+    assert.ok(errors.length > 0 && errors.every((line) => line.startsWith(`${join(tool, "billing.contract.yaml")}#`)), errors.join("\n"));
+  } finally {
+    rmSync(tool, { recursive: true, force: true });
+  }
+});
+
+test("every tool in the list matches what the public build command writes", () => {
+  assert.deepEqual(toolDriftErrors(), []);
 });
