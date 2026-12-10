@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import type { DomainModel } from "../../model/model.ts";
 import { buildModels, coreModel } from "../../model/normalize.ts";
-import { typeErrors } from "../../gate.ts";
+import { lintErrors, typeErrors } from "../../gate.ts";
 import { emitContract } from "./emit.ts";
 import { writeSet } from "./fixtures.ts";
 
@@ -170,6 +170,20 @@ definitions:
       - ${CORE}:rule:required:
           properties:
             - shape
+  node:
+    description: A node whose kids are named
+    intent: Gives the test a tree with a map of children
+    type: object
+    type-parameters: none
+    properties:
+      name: string
+      kids:
+        ${CORE}:definition:map-of:
+          t: ${OWN}:definition:node
+    rules:
+      - ${CORE}:rule:required:
+          properties:
+            - name
 rules:
   covers:
     description: The payment covers what is owed
@@ -250,6 +264,30 @@ operations:
           path: input.output
         right:
           decimal: 0
+  nodes:
+    description: The node and every node under it
+    intent: Gives a body that calls descendants
+    type-parameters: none
+    input: ${OWN}:definition:node
+    outputs:
+      - result:
+          value:
+            ${CORE}:definition:list-of:
+              t: ${OWN}:definition:node
+          rules: none
+          when: always
+    rules: none
+    body:
+      ${CORE}:operation:descendants:
+        root:
+          path: input
+        children:
+          value:
+            definition:
+              ${CORE}:definition:list-of:
+                t: string
+            is:
+              - kids
   settle:
     description: Settles a payment that covers what is owed
     intent: Gives a body-none operation with a rule
@@ -450,10 +488,11 @@ test("a body-none operation delegates to the hand code, which implements the int
   assert.ok(text.includes("export type ClassifyResult = { output: \"discounted\"; value: TotalAmount } | { output: \"full\" };"));
 });
 
-test("the gen files of a set with operations type-check", () => {
+test("the gen files of a set with operations type-check and pass the lint", async () => {
   const directory = writeSet(SET, { orders: HAND });
   try {
     assert.deepEqual(typeErrors(directory), []);
+    assert.deepEqual((await lintErrors(directory)).filter((error) => error.includes(".gen.ts")), []);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
@@ -471,6 +510,17 @@ test("compiled bodies compute their results", async () => {
     assert.equal(String(module["size"]?.(figure({ kind: "square", side: 3 }))), "3");
     const made = module["firstLine"]?.({ value: rt.Decimal.of("2"), floor: rt.Decimal.of("1") });
     assert.deepEqual(JSON.parse(JSON.stringify(made)), { price: "2" });
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("a call to descendants passes which children are maps", async () => {
+  assert.ok(text.includes('core.descendants({ root: input, children: rt.cast(core.listOfSchema(rt.string()), ["kids"], "urn:acme:orders:operation:nodes") }, ["kids"])'), text);
+  const { directory, module, rt } = await loaded();
+  try {
+    const tree = rt.cast(module["NodeSchema"] as never, { name: "a", kids: { y: { name: "c" }, x: { name: "b", kids: {} } } }, "test");
+    assert.deepEqual((module["nodes"]?.(tree) as { name: string }[]).map((node) => node.name), ["a", "b", "c"]);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

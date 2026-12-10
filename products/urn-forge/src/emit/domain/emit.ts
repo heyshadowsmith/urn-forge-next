@@ -1,4 +1,6 @@
+import { fileURLToPath } from "node:url";
 import type { DomainModel } from "../../model/model.ts";
+import { coreModel } from "../../model/normalize.ts";
 import { type Context, quote } from "./context.ts";
 import { emitDefinition, emitRule, inOrder } from "./definitions.ts";
 import { camel, partName } from "./names.ts";
@@ -46,4 +48,11 @@ export const emitContract = (model: DomainModel, set: DomainModel[], options: Em
     .map(([alias, other]) => `import * as ${alias} from ${quote(other === undefined ? "" : path(other))};`);
   const handImport = members.length === 0 ? [] : [`import { core as hand } from ${quote(`./${handName(model.contract.domain)}`)};`];
   return [`import * as v from "valibot";`, `import * as rt from ${quote(options.runtime ?? "./runtime.ts")};`, ...imports, ...handImport, ...rules, ...parts, ...hand, ...functions, ""].join("\n");
+};
+
+export const RUNTIME_DIRECTORY = fileURLToPath(new URL(".", import.meta.url));
+
+export const coreText = (): string => {
+  const model = coreModel();
+  return emitContract(model, [model]);
 };
