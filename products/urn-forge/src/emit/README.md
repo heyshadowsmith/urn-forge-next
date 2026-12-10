@@ -4,4 +4,5 @@ This directory contains the emitters that turn the normalized model into code fo
 
 ## Contents
 
-- [`ts/`](ts/README.md) holds the TypeScript emitter, which writes branded Valibot types and a boundary parser.
+- [`domain/`](domain/README.md) holds the TypeScript emitter of the domain contracts, and the runtime that its files share.
+- [`ts/`](ts/README.md) holds the TypeScript emitter of the capability contracts, which writes branded Valibot types and a boundary parser.

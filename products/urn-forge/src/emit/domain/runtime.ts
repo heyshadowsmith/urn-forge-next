@@ -1,0 +1,324 @@
+import * as v from "valibot";
+
+export type Mode = "down" | "up" | "floor" | "ceiling" | "half-up" | "half-even";
+
+export class Failure extends Error {
+  readonly operation: string;
+  readonly reason: string;
+
+  constructor(operation: string, reason: string) {
+    super(`${operation}: ${reason}`);
+    this.name = "Failure";
+    this.operation = operation;
+    this.reason = reason;
+  }
+}
+
+const PLAIN = /^-?\d+(?:\.\d+)?$/;
+const NUMBER = /^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i;
+
+const isqrt = (value: bigint): bigint => {
+  if (value < 2n) return value;
+  let root = 1n << BigInt((value.toString(2).length >> 1) + 1);
+  for (;;) {
+    const next = (root + value / root) >> 1n;
+    if (next >= root) return root;
+    root = next;
+  }
+};
+
+const roundUnits = (floor: bigint, divisor: bigint, rest: boolean, negative: boolean, mode: Mode): bigint => {
+  const whole = floor / divisor;
+  const left = floor % divisor;
+  const inexact = left !== 0n || rest;
+  if (!inexact) return negative ? -whole : whole;
+  const away: Record<Mode, boolean> = { down: false, up: true, floor: negative, ceiling: !negative, "half-up": false, "half-even": false };
+  const twice = left * 2n;
+  const half = twice > divisor || (twice === divisor && rest) ? true : twice < divisor ? false : undefined;
+  const up = mode === "half-up" ? (half ?? true) : mode === "half-even" ? (half ?? whole % 2n === 1n) : away[mode];
+  const magnitude = up ? whole + 1n : whole;
+  return negative ? -magnitude : magnitude;
+};
+
+export class Decimal {
+  readonly units: bigint;
+  readonly scale: number;
+
+  private constructor(units: bigint, scale: number) {
+    let [u, s] = [units, scale];
+    while (s > 0 && u % 10n === 0n) [u, s] = [u / 10n, s - 1];
+    this.units = u;
+    this.scale = u === 0n ? 0 : s;
+  }
+
+  private static make(units: bigint, scale: number): Decimal {
+    return scale >= 0 ? new Decimal(units, scale) : new Decimal(units * 10n ** BigInt(-scale), 0);
+  }
+
+  
+  static of(text: string): Decimal {
+    if (!PLAIN.test(text)) throw new Failure("urn:urn-forge:core:operation:to-decimal", `"${text}" is not a plain decimal`);
+    return Decimal.number(text);
+  }
+
+  
+  private static number(text: string): Decimal {
+    const [, sign = "", whole = "", fraction = "", power = "0"] = NUMBER.exec(text) ?? [];
+    return Decimal.make(BigInt(`${sign}${whole}${fraction}`), fraction.length - Number(power));
+  }
+
+  
+  static read(value: unknown): Decimal | undefined {
+    if (value instanceof Decimal) return value;
+    if (typeof value === "number") return Number.isFinite(value) ? Decimal.number(String(value)) : undefined;
+    if (typeof value === "string" && PLAIN.test(value)) return Decimal.number(value);
+    return undefined;
+  }
+
+  
+  static json(text: string): unknown {
+    const reviver = (_key: string, value: unknown, context?: { source?: string }): unknown =>
+      typeof value === "number" && context?.source !== undefined ? Decimal.number(context.source) : value;
+    return JSON.parse(text, reviver as (key: string, value: unknown) => unknown);
+  }
+
+  private aligned(other: Decimal): [bigint, bigint, number] {
+    const scale = Math.max(this.scale, other.scale);
+    return [this.units * 10n ** BigInt(scale - this.scale), other.units * 10n ** BigInt(scale - other.scale), scale];
+  }
+
+  add(other: Decimal): Decimal {
+    const [a, b, scale] = this.aligned(other);
+    return new Decimal(a + b, scale);
+  }
+
+  negate(): Decimal {
+    return new Decimal(-this.units, this.scale);
+  }
+
+  multiply(other: Decimal): Decimal {
+    return new Decimal(this.units * other.units, this.scale + other.scale);
+  }
+
+  
+  divide(divisor: Decimal, scale: number, mode: Mode): Decimal {
+    if (divisor.units === 0n) throw new Failure("urn:urn-forge:core:operation:div", "the divisor is 0");
+    const numerator = this.units * 10n ** BigInt(scale + divisor.scale);
+    const denominator = divisor.units * 10n ** BigInt(this.scale);
+    const negative = numerator < 0n !== denominator < 0n && numerator !== 0n;
+    const [n, d] = [numerator < 0n ? -numerator : numerator, denominator < 0n ? -denominator : denominator];
+    return new Decimal(roundUnits(n, d, false, negative, mode), scale);
+  }
+
+  
+  pow(exponent: number): Decimal {
+    return new Decimal(this.units ** BigInt(exponent), this.scale * exponent);
+  }
+
+  
+  sqrt(scale: number, mode: Mode): Decimal {
+    if (this.units < 0n) throw new Failure("urn:urn-forge:core:operation:sqrt", "the value is negative");
+    const work = Math.max(scale, Math.ceil(this.scale / 2));
+    const square = this.units * 10n ** BigInt(2 * work - this.scale);
+    const root = isqrt(square);
+    return new Decimal(roundUnits(root, 10n ** BigInt(work - scale), root * root !== square, false, mode), scale);
+  }
+
+  
+  scaleOf(): number {
+    return this.scale;
+  }
+
+  compare(other: Decimal): -1 | 0 | 1 {
+    const [a, b] = this.aligned(other);
+    return a < b ? -1 : a > b ? 1 : 0;
+  }
+
+  equals(other: Decimal): boolean {
+    return this.compare(other) === 0;
+  }
+
+  
+  toString(): string {
+    const negative = this.units < 0n;
+    const digits = (negative ? -this.units : this.units).toString().padStart(this.scale + 1, "0");
+    const point = digits.length - this.scale;
+    const text = this.scale === 0 ? digits : `${digits.slice(0, point)}.${digits.slice(point)}`;
+    return negative ? `-${text}` : text;
+  }
+
+  toJSON(): string {
+    return this.toString();
+  }
+}
+
+export const readJson = (text: string): unknown => Decimal.json(text);
+
+export type MessagePart = string | { parameter: string };
+
+export interface Rule {
+  urn: string;
+  severity: "error" | "warning";
+  message: MessagePart[];
+  fix: MessagePart[];
+}
+
+export interface RuleIssue {
+  rule: string;
+  path: (string | number)[];
+  message: string;
+  fix: string;
+}
+
+export type Parsed<T> = { ok: true; value: T; warnings: RuleIssue[] } | { ok: false; issues: RuleIssue[]; warnings: RuleIssue[] };
+
+const text = (value: unknown): string => {
+  if (Array.isArray(value)) return value.map(text).join(", ");
+  if (value instanceof Decimal || typeof value === "string" || typeof value === "boolean") return String(value);
+  return JSON.stringify(value);
+};
+
+export const fill = (parts: MessagePart[], values: Record<string, unknown>): string =>
+  parts.map((part) => (typeof part === "string" ? part : text(values[part.parameter]))).join("");
+
+const SHAPES = {
+  decimal: ["Must be a decimal", "Use a number or a decimal string"],
+  string: ["Must be a string", "Use a string"],
+  boolean: ["Must be true or false", "Use true or false"],
+  object: ["Must be an object", "Use an object"],
+  list: ["Must be a list", "Use a list"],
+  map: ["Must be a map", "Use an object"],
+  union: ["Must be one of its variants", "Use a value of one of its variants"],
+} as const;
+
+type Shape = keyof typeof SHAPES;
+
+const SHAPE = "urn-forge:shape:";
+const RULE = "urn-forge:rule:";
+
+interface Reported {
+  urn: string;
+  severity: "error" | "warning";
+  message: string;
+  fix: string;
+}
+
+const reported = new Map<string, Reported>();
+
+const isWarning = (issue: v.BaseIssue<unknown>): boolean => reported.get(issue.expected ?? "")?.severity === "warning";
+
+export const ruleCheck = <T, A extends Record<string, unknown>>(rule: Rule, check: (input: A & { value: T }) => boolean, values: A): v.RawCheckAction<T> => {
+  const token = `${RULE}${reported.size}`;
+  reported.set(token, { urn: rule.urn, severity: rule.severity, message: fill(rule.message, values), fix: fill(rule.fix, values) });
+  return v.rawCheck(({ dataset, addIssue }) => {
+    if (dataset.issues?.some((issue) => !isWarning(issue))) return;
+    let holds: boolean;
+    try {
+      holds = check({ ...values, value: dataset.value as T });
+    } catch (error) {
+      if (!(error instanceof Failure)) throw error;
+      holds = false;
+    }
+    if (!holds) addIssue({ expected: token, message: reported.get(token)?.message ?? "" });
+  });
+};
+
+type Check<T> = v.RawCheckAction<T>;
+
+export const checked = <S extends v.GenericSchema>(schema: S, ...checks: Check<v.InferOutput<S>>[]) =>
+  v.pipe(
+    schema,
+    v.rawCheck<v.InferOutput<S>>((context) => {
+      for (const check of checks) check["~run"](context.dataset as never, context.config as never);
+    }),
+  );
+
+const shape = (name: Shape): string => `${SHAPE}${name}`;
+
+type JsonType = "boolean" | "number" | "string" | "object" | "array";
+
+const jsonType = (value: unknown): JsonType | undefined => {
+  if (value instanceof Decimal || typeof value === "number") return "number";
+  if (typeof value === "string" || typeof value === "boolean") return typeof value as JsonType;
+  if (Array.isArray(value)) return "array";
+  return typeof value === "object" && value !== null ? "object" : undefined;
+};
+
+export const decimal = (...checks: Check<Decimal>[]) =>
+  checked(
+    v.pipe(
+      v.custom<Decimal | number | string>((input) => Decimal.read(input) !== undefined, shape("decimal")),
+      v.transform((input) => Decimal.read(input) as Decimal),
+    ),
+    ...checks,
+  );
+
+export const string = (...checks: Check<string>[]) => checked(v.string(shape("string")), ...checks);
+
+export const boolean = (...checks: Check<boolean>[]) => checked(v.boolean(shape("boolean")), ...checks);
+
+export const list = <S extends v.GenericSchema>(item: S, ...checks: Check<v.InferOutput<S>[]>[]) => checked(v.array(item, shape("list")), ...checks);
+
+export const map = <K extends v.GenericSchema<string, string>, S extends v.GenericSchema>(key: K, value: S, ...checks: Check<Record<v.InferOutput<K>, v.InferOutput<S>>>[]) => {
+  const base = v.pipe(v.custom<Record<string, unknown>>((input) => jsonType(input) === "object", shape("map")), v.record(key, value, shape("map")));
+  return checked(base, ...(checks as unknown as Check<v.InferOutput<typeof base>>[]));
+};
+
+type Optional<E extends v.ObjectEntries> = { [K in keyof E]: v.ExactOptionalSchema<E[K], undefined> };
+
+const optional = <E extends v.ObjectEntries>(entries: E): Optional<E> =>
+  Object.fromEntries(Object.entries(entries).map(([key, schema]) => [key, v.exactOptional(schema)])) as Optional<E>;
+
+export const object = <E extends v.ObjectEntries>(entries: E, callers: "ignore-unknown" | "refuse-unknown") =>
+  v.pipe(
+    v.custom<Record<string, unknown>>((input) => jsonType(input) === "object", shape("object")),
+    callers === "refuse-unknown" ? v.strictObject(optional(entries), shape("object")) : v.object(optional(entries), shape("object")),
+  );
+
+const noVariant = v.custom<never>(() => false, shape("union"));
+
+export const unionByJsonType = <V extends Partial<Record<JsonType, v.GenericSchema>>>(variants: V) =>
+  v.lazy((input: unknown) => variants[jsonType(input) as JsonType] ?? noVariant) as v.GenericSchema<unknown, v.InferOutput<Extract<V[keyof V], v.GenericSchema>>>;
+
+type Tagged<T extends string, V extends Record<string, v.GenericSchema>> = { [N in keyof V]: { [P in T]: N } & v.InferOutput<V[N]> }[keyof V];
+
+export const unionByTag = <T extends string, V extends Record<string, v.GenericSchema>>(tag: T, variants: V): v.GenericSchema<unknown, Tagged<T, V>> => {
+  const base = v.unknown();
+  return {
+    ...base,
+    "~run"(dataset: v.UnknownDataset, config: v.Config<v.BaseIssue<unknown>>) {
+      const input = dataset.value;
+      const record = jsonType(input) === "object" ? (input as Record<string, unknown>) : undefined;
+      const name = record?.[tag];
+      const variant = typeof name === "string" && Object.hasOwn(variants, name) ? variants[name] : undefined;
+      if (record === undefined || variant === undefined) {
+        const missed = noVariant["~run"]({ value: name }, config);
+        const issues = (missed.issues ?? []).map((issue) => (record === undefined ? issue : { ...issue, path: [{ type: "object", origin: "value", input: record, key: tag, value: name }] }));
+        return { typed: false, value: input, issues };
+      }
+      const rest = Object.fromEntries(Object.entries(record).filter(([key]) => key !== tag));
+      const inner = variant["~run"]({ value: rest }, config);
+      return { ...inner, value: { [tag]: name, ...(inner.value as object) } };
+    },
+  } as unknown as v.GenericSchema<unknown, Tagged<T, V>>;
+};
+
+export const define = <T>(urn: string, base: v.GenericSchema, ...checks: v.GenericValidation[]): v.GenericSchema<unknown, T> =>
+  v.pipe(checked(base, ...(checks as unknown as Check<unknown>[])), v.brand(urn)) as unknown as v.GenericSchema<unknown, T>;
+
+const issueOf = (issue: v.BaseIssue<unknown>): RuleIssue => {
+  const path = (issue.path ?? []).map((item) => item.key as string | number);
+  const rule = reported.get(issue.expected ?? "");
+  if (rule !== undefined) return { rule: rule.urn, path, message: rule.message, fix: rule.fix };
+  if (issue.expected === "never") return { rule: "urn:urn-forge:core:issue:unknown-key", path, message: "Must not be here", fix: "Remove the key" };
+  const [message, fix] = SHAPES[issue.message.slice(SHAPE.length) as Shape] ?? SHAPES.union;
+  return { rule: "urn:urn-forge:core:issue:type", path, message, fix };
+};
+
+export const parse = <S extends v.GenericSchema>(schema: S, input: unknown): Parsed<v.InferOutput<S>> => {
+  const dataset = schema["~run"]({ value: input }, v.getGlobalConfig({ abortEarly: false, abortPipeEarly: false }));
+  const all = dataset.issues ?? [];
+  const warnings = all.filter(isWarning).map(issueOf);
+  const issues = all.filter((issue) => !isWarning(issue)).map(issueOf);
+  return issues.length === 0 ? { ok: true, value: dataset.value as v.InferOutput<S>, warnings } : { ok: false, issues, warnings };
+};
