@@ -3,9 +3,26 @@
 A domain contract describes one domain in a file named `<domain>.contract.yaml`.
 
 For example, the `billing` domain lives in the file of that name.
-URN Forge has a check of the file name, the five sections and the header so far.
-The `validate` and `build` commands do not run this check yet.
-They still read the capability domain contracts that [Getting started](getting-started.md) describes.
+The `check` command checks a set of domain contracts, as [The check command](#the-check-command) describes.
+The `validate` and `build` commands still read the capability domain contracts that [Getting started](getting-started.md) describes.
+
+## The check command
+
+The `check` command takes files and folders, and checks every `<domain>.contract.yaml` file in each folder and its subfolders as one set:
+
+```sh
+node products/urn-forge/src/cli.ts check products/urn-forge/fixtures/domain
+```
+
+It prints one line for each problem, with the file, the path, the severity, the URN of the rule and the message:
+
+```text
+billing.contract.yaml#/definitions/line/type error urn:urn-forge:contract-language:rule:known-part: Must name a kind, a type parameter of this part, or a part of this contract that exists
+```
+
+It exits with 1 when a problem is an error, or when a problem is a warning and `--strict` comes first.
+Otherwise it exits with 0.
+A path that it cannot read is an error with the word `load`.
 
 ## Sections
 

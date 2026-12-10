@@ -1,0 +1,89 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const cli = fileURLToPath(new URL("cli.ts", import.meta.url));
+const at = (path: string): string => fileURLToPath(new URL(`../${path}`, import.meta.url));
+const run = (...args: string[]) => spawnSync(process.execPath, [cli, "check", ...args], { encoding: "utf8" });
+const RULE = "urn:urn-forge:contract-language:rule";
+
+const contract = (domain: string, uses: string, type: string, deprecated = false): string =>
+  [
+    "contract:",
+    "  namespace: acme",
+    `  domain: ${domain}`,
+    "  version: 1.0.0",
+    "  description: A domain of the test",
+    "  intent: Gives the command a contract",
+    "  compatibility:",
+    "    callers: refuse-unknown",
+    uses === "none" ? "uses: none" : `uses:\n  ${uses}: 1.0.0`,
+    "definitions:",
+    "  line:",
+    "    description: A line",
+    "    intent: Names a line",
+    `    type: ${type}`,
+    "    type-parameters: none",
+    "    rules: none",
+    ...(deprecated ? ["    deprecated: true"] : []),
+    "rules: none",
+    "operations: none",
+    "",
+  ].join("\n");
+
+const folder = (files: Record<string, string>): string => {
+  const root = mkdtempSync(join(tmpdir(), "urn-forge-check-"));
+  for (const [name, text] of Object.entries(files)) {
+    mkdirSync(join(root, name, ".."), { recursive: true });
+    writeFileSync(join(root, name), text);
+  }
+  return root;
+};
+
+test("check passes a folder of contracts that pass, and prints nothing", () => {
+  const result = run(at("fixtures/domain"));
+  assert.equal(result.stdout, "");
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test("check reads each contract file in each folder as one set, and prints each problem with its file, path, severity and rule", () => {
+  const root = folder({ "billing.contract.yaml": contract("billing", "urn:acme:catalog", "urn:acme:catalog:definition:lines"), "nested/catalog.contract.yaml": contract("catalog", "none", "string"), "notes.yaml": "not: a contract" });
+  try {
+    const result = run(root);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, `${join(root, "billing.contract.yaml")}#/definitions/line/type error ${RULE}:known-part: Must name a kind, a type parameter of this part, or a part of this contract that exists\n`);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a warning fails the check only with --strict", () => {
+  const root = folder({ "billing.contract.yaml": contract("billing", "urn:acme:catalog", "urn:acme:catalog:definition:line"), "catalog.contract.yaml": contract("catalog", "none", "string", true) });
+  try {
+    const result = run(root);
+    assert.equal(result.status, 0, result.stdout);
+    assert.match(result.stdout, new RegExp(`#/definitions/line/type warning ${RULE}:deprecated-part: `, "u"));
+    assert.equal(run("--strict", root).status, 1);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("check reports a path that it cannot read, and fails", () => {
+  const missing = at("fixtures/missing.contract.yaml");
+  const result = run(missing);
+  assert.equal(result.status, 1);
+  assert.ok(result.stdout.startsWith(`${missing}# error load: `), result.stdout);
+});
+
+test("check without a path prints how to use it, and fails", () => {
+  for (const args of [[], ["--strict"]]) {
+    const result = run(...args);
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /^ {7}urn-forge check \[--strict\] <file or folder>\.\.\.$/mu);
+  }
+});
