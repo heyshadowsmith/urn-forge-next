@@ -1,12 +1,16 @@
+import { checkBodies } from "../contract/bodies.ts";
 import { EMPTY, isRecord } from "../contract/check.ts";
 import { Decimal } from "../contract/decimal.ts";
 import { type ContractFile, checkContractSet, type Problem } from "../contract/header.ts";
-import type { DefinitionIr, DomainModel, JsonType, Kind, PropertyIr, RuleUseIr, TypeIr, ValueIr, VariantIr } from "./model.ts";
+import type { Type } from "../contract/types.ts";
+import type { BodyIr, DefinitionIr, DomainModel, JsonType, Kind, MessageIr, OperationIr, OutputIr, PropertyIr, RuleIr, RuleUseIr, TypeIr, ValueIr, VariantIr } from "./model.ts";
 
 const KINDS: Kind[] = ["boolean", "decimal", "string", "object", "array", "map", "union"];
 const PRIMS = ["boolean", "decimal", "string"] as const;
 const URN = /^urn:[a-z0-9-]+:[a-z0-9-]+:(definition|rule|operation):[a-z0-9-]+$/u;
+const CORE_OPERATION = "urn:urn-forge:core:operation:";
 const REQUIRED = "urn:urn-forge:core:rule:required";
+const RESERVED: Record<string, string[]> = { operation: ["input"], output: ["input", "output"] };
 const JSON_OF: Record<Kind, JsonType | undefined> = { boolean: "boolean", decimal: "number", string: "string", object: "object", map: "object", array: "array", union: undefined };
 
 type Part = Record<string, unknown>;
@@ -37,6 +41,44 @@ export const typeIr = (expression: unknown): TypeIr => {
   }
   return { ref: name, arguments: Object.fromEntries(entries(given).map(([key, type]) => [key, typeIr(type)])) };
 };
+
+const engineIr = (type: Type): TypeIr => {
+  const map = (types: Record<string, Type>): Record<string, TypeIr> => Object.fromEntries(Object.entries(types).map(([name, inner]) => [name, engineIr(inner)]));
+  switch (type.k) {
+    case "prim":
+      return { kind: type.name as "boolean" | "decimal" | "string" };
+    case "list":
+      return { list: engineIr(type.item) };
+    case "map":
+      return { map: engineIr(type.value) };
+    case "def":
+      return { ref: type.urn, arguments: map(type.args) };
+    case "fn":
+      return { function: { takes: map(type.takes), gives: engineIr(type.gives) } };
+    case "param":
+      return { parameter: type.name };
+    case "var":
+      return { open: type.kinds as Kind[] | "any" };
+    default:
+      return { open: "any" };
+  }
+};
+
+const substitute = (type: TypeIr, given: Record<string, TypeIr>): TypeIr => {
+  const map = (types: Record<string, TypeIr>): Record<string, TypeIr> => Object.fromEntries(Object.entries(types).map(([name, inner]) => [name, substitute(inner, given)]));
+  if ("parameter" in type) return given[type.parameter] ?? type;
+  if ("ref" in type) return { ref: type.ref, arguments: map(type.arguments) };
+  if ("function" in type) return { function: { takes: map(type.function.takes), gives: substitute(type.function.gives, given) } };
+  if ("list" in type) return { list: substitute(type.list, given) };
+  if ("map" in type) return { map: substitute(type.map, given) };
+  return type;
+};
+
+const message = (template: unknown): MessageIr =>
+  text(template)
+    .split(/(\{[^{}]*\})/u)
+    .filter((piece) => piece !== "")
+    .map((piece) => (/^\{[^{}]*\}$/u.test(piece) ? { parameter: piece.slice(1, -1) } : piece));
 
 const ruleUses = (rules: unknown): RuleUseIr[] =>
   (Array.isArray(rules) ? rules : []).map((use) => {
@@ -82,7 +124,7 @@ const definitionIr = (urn: string, part: Part, kindOf: (type: TypeIr) => Kind | 
     intent: text(part["intent"]),
     kind,
     ...optional("narrows", narrows),
-    typeParameters: Object.fromEntries(entries(part["type-parameters"]).map(([name, kinds]) => [name, Array.isArray(kinds) ? (kinds as Kind[]) : "any"])),
+    typeParameters: typeParameters(part),
     ...optional("properties", part["properties"] === undefined ? undefined : Object.fromEntries(properties)),
     ...optional("items", typeOf("items")),
     ...optional("keys", typeOf("keys")),
@@ -96,11 +138,96 @@ const definitionIr = (urn: string, part: Part, kindOf: (type: TypeIr) => Kind | 
   };
 };
 
+const typeParameters = (part: Part): Record<string, Kind[] | "any"> =>
+  Object.fromEntries(entries(part["type-parameters"]).map(([name, kinds]) => [name, Array.isArray(kinds) ? (kinds as Kind[]) : "any"]));
+
+const ruleIr = (urn: string, part: Part, find: Find): RuleIr => {
+  const appliesTo = Array.isArray(part["applies-to"]) ? part["applies-to"].map(String) : [];
+  const reserved = new Set(appliesTo.flatMap((place) => RESERVED[place] ?? ["value"]));
+  const check = text(part["check"]);
+  const input = typeIr(find(check)?.["input"]);
+  const shape = "ref" in input ? find(input.ref) : undefined;
+  const required = ruleUses(shape?.["rules"]).flatMap((use) => (use.rule === REQUIRED ? strings(use.arguments["properties"]) : []));
+  const given = "ref" in input ? input.arguments : {};
+  const parameters = entries(shape?.["properties"])
+    .filter(([name]) => !reserved.has(name))
+    .map(([name, type]): [string, PropertyIr] => [name, { type: substitute(typeIr(type), given), required: required.includes(name) }]);
+  return {
+    urn,
+    description: text(part["description"]),
+    intent: text(part["intent"]),
+    appliesTo,
+    check,
+    parameters: Object.fromEntries(parameters),
+    failureMessage: message(part["failure-message"]),
+    fix: message(part["fix"]),
+    severity: part["severity"] === "warning" ? "warning" : "error",
+    deprecated: part["deprecated"] === true,
+  };
+};
+
+const createBodies = (types: Map<string, Type>) => {
+  const typeAt = (at: string): TypeIr => engineIr(types.get(at) ?? { k: "unknown" });
+  const mapOf = (given: unknown, at: (name: string) => string, each: (node: unknown, path: string) => BodyIr): Record<string, BodyIr> =>
+    Object.fromEntries(entries(given === EMPTY ? {} : given).map(([name, node]) => [name, each(node, at(name))]));
+  const argument = (node: unknown, at: string): BodyIr => {
+    if (isRecord(node) && "each" in node && "gives" in node) {
+      return { each: Object.fromEntries(entries(node["each"]).map(([name, bound]) => [name, text(bound)])), gives: body(node["gives"], `${at}/gives`), type: typeAt(at) };
+    }
+    return body(node, at);
+  };
+  const body = (node: unknown, at: string): BodyIr => {
+    const [[head, value] = ["", undefined]] = entries(node);
+    const type = typeAt(at);
+    if (head === "path") return { path: text(value).split("."), type };
+    if (head === "decimal" || head === "string" || head === "boolean") return { literal: valueIr(value), type };
+    const given = isRecord(value) ? value : {};
+    if (head === "value") return { value: valueIr(given["is"]), definition: typeIr(given["definition"]), type };
+    if (head === "let") return { let: text(given["name"]), value: body(given["value"], `${at}/let/value`), in: body(given["in"], `${at}/let/in`), type };
+    const call = `${at}/${head}`;
+    if (head === `${CORE_OPERATION}make`) return { make: typeIr(given["definition"]), properties: mapOf(given["properties"], (name) => `${call}/properties/${name}`, argument), type };
+    if (head === `${CORE_OPERATION}apply`) return { apply: body(given["function"], `${call}/function`), with: mapOf(given["with"], (name) => `${call}/with/${name}`, argument), type };
+    return { call: head, with: mapOf(value, (name) => `${call}/${name}`, argument), type };
+  };
+  return body;
+};
+
+const operationIr = (urn: string, name: string, part: Part, types: Map<string, Type>): OperationIr => {
+  const body = createBodies(types);
+  const outputs = (Array.isArray(part["outputs"]) ? part["outputs"] : []).flatMap((output, index) =>
+    entries(output).map(([outputName, fields]): OutputIr => {
+      const field = isRecord(fields) ? fields : {};
+      const when = field["when"];
+      const value = field["value"];
+      return {
+        name: outputName,
+        ...(value === EMPTY ? {} : { value: typeIr(value) }),
+        rules: ruleUses(field["rules"]),
+        when: when === "always" || when === "otherwise" ? when : body(when, `/operations/${name}/outputs/${index}/${outputName}/when`),
+      };
+    }),
+  );
+  return {
+    urn,
+    description: text(part["description"]),
+    intent: text(part["intent"]),
+    typeParameters: typeParameters(part),
+    input: typeIr(part["input"]),
+    outputs,
+    rules: ruleUses(part["rules"]),
+    body: part["body"] === EMPTY ? "none" : body(part["body"], `/operations/${name}/body`),
+    deprecated: part["deprecated"] === true,
+  };
+};
+
 export const modelOf = (contract: Part, find: Find): DomainModel => {
   const header = isRecord(contract["contract"]) ? contract["contract"] : {};
   const urn = `urn:${text(header["namespace"])}:${text(header["domain"])}`;
   const compatibility = isRecord(header["compatibility"]) ? header["compatibility"] : {};
   const kindOf = createKinds(find);
+  const types = new Map<string, Map<string, Type>>();
+  const operations = isRecord(contract["operations"]) ? contract["operations"] : {};
+  checkBodies(operations, find, (part) => ({ problems: [], part: find(part) }), () => [], (name, found) => types.set(name, found));
   return {
     contract: {
       urn,
@@ -113,6 +240,8 @@ export const modelOf = (contract: Part, find: Find): DomainModel => {
     },
     uses: Object.fromEntries(entries(contract["uses"]).map(([other, version]) => [other, text(version)])),
     definitions: Object.fromEntries(entries(contract["definitions"]).map(([name, part]) => [name, definitionIr(`${urn}:definition:${name}`, isRecord(part) ? part : {}, kindOf)])),
+    rules: Object.fromEntries(entries(contract["rules"]).map(([name, part]) => [name, ruleIr(`${urn}:rule:${name}`, isRecord(part) ? part : {}, find)])),
+    operations: Object.fromEntries(entries(contract["operations"]).map(([name, part]) => [name, operationIr(`${urn}:operation:${name}`, name, isRecord(part) ? part : {}, types.get(name) ?? new Map())])),
   };
 };
 

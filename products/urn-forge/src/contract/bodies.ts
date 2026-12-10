@@ -26,12 +26,24 @@ const only = (value: unknown, names: string[]): value is Record<string, unknown>
 const merge = (facts: Facts, more: Facts): Facts => ({ has: new Set([...facts.has, ...more.has]), variants: new Map([...facts.variants, ...more.variants]) });
 const NO_FACTS: Facts = { has: new Set(), variants: new Map() };
 
-export const checkBodies = (operations: Record<string, unknown>, find: Find, resolve: Resolve, resolveType: ResolveType): Problem[] => {
+export type RecordTypes = (operation: string, types: Map<string, Type>) => void;
+
+export const checkBodies = (operations: Record<string, unknown>, find: Find, resolve: Resolve, resolveType: ResolveType, recordTypes?: RecordTypes): Problem[] => {
   const problems: Problem[] = [];
   const report = (path: string, rule: keyof typeof MESSAGES & string): void => {
     problems.push({ path, rule: `${LANGUAGE}:rule:${rule}`, message: MESSAGES[rule] ?? "" });
   };
   const { reset, variable, prune, typeOf, members, required, unify, literal: mismatches } = createTypes(find);
+
+  let seen = new Map<string, Type>();
+  const resolved = (type: Type): Type => {
+    const current = prune(type);
+    if (current.k === "list") return { k: "list", item: resolved(current.item) };
+    if (current.k === "map") return { k: "map", value: resolved(current.value) };
+    if (current.k === "def") return { ...current, args: Object.fromEntries(Object.entries(current.args).map(([name, arg]) => [name, resolved(arg)])) };
+    if (current.k === "fn") return { k: "fn", takes: Object.fromEntries(Object.entries(current.takes).map(([name, arg]) => [name, resolved(arg)])), gives: resolved(current.gives) };
+    return current;
+  };
 
   const expect = (wanted: Type, given: Type, path: string): void => {
     if (!unify(wanted, given)) report(path, "type-match");
@@ -119,8 +131,10 @@ export const checkBodies = (operations: Record<string, unknown>, find: Find, res
 
   const argument = (wanted: Type, node: unknown, at: string, env: Map<string, Type>, facts: Facts): void => {
     const fn = prune(wanted);
-    if (fn.k === "fn" && only(node, ["each", "gives"])) lambda(node, fn, at, env, facts);
-    else expect(wanted, body(node, at, env, facts), at);
+    if (fn.k === "fn" && only(node, ["each", "gives"])) {
+      seen.set(at, fn);
+      lambda(node, fn, at, env, facts);
+    } else expect(wanted, body(node, at, env, facts), at);
   };
 
   const special = (name: string, args: Record<string, unknown>, at: string, env: Map<string, Type>, facts: Facts, scope: Record<string, Type>): Type | undefined => {
@@ -129,7 +143,9 @@ export const checkBodies = (operations: Record<string, unknown>, find: Find, res
         report(at, "call-arguments");
         return BOOLEAN;
       }
-      if (!read(pathOf(args["value"]), `${at}/value`, env, facts, true).optional) report(`${at}/value`, "call-arguments");
+      const target = read(pathOf(args["value"]), `${at}/value`, env, facts, true);
+      seen.set(`${at}/value`, target.type);
+      if (!target.optional) report(`${at}/value`, "call-arguments");
       return BOOLEAN;
     }
     if (name === "variant") {
@@ -224,6 +240,12 @@ export const checkBodies = (operations: Record<string, unknown>, find: Find, res
   };
 
   const body = (node: unknown, at: string, env: Map<string, Type>, facts: Facts): Type => {
+    const type = checkNode(node, at, env, facts);
+    seen.set(at, type);
+    return type;
+  };
+
+  const checkNode = (node: unknown, at: string, env: Map<string, Type>, facts: Facts): Type => {
     if (!isRecord(node) || Object.keys(node).length !== 1) {
       report(at, "body-form");
       return UNKNOWN;
@@ -268,6 +290,7 @@ export const checkBodies = (operations: Record<string, unknown>, find: Find, res
     if (!isRecord(operation)) continue;
     const path = `/operations/${name}`;
     reset();
+    seen = new Map();
     scope = Object.fromEntries(entries(operation["type-parameters"]).map(([parameter, kinds]) => [parameter, { k: "param", name: parameter, kinds: kindsOf(kinds) } as Type]));
     const env = new Map([["input", typeOf(operation["input"], scope)]]);
     const outputs = Array.isArray(operation["outputs"]) ? operation["outputs"] : [];
@@ -280,10 +303,12 @@ export const checkBodies = (operations: Record<string, unknown>, find: Find, res
       }
     });
     const code = operation["body"];
-    if (code === EMPTY || code === undefined) continue;
-    const [[, result] = ["", undefined]] = outputs.length === 1 ? entries(outputs[0]) : [];
-    const wanted = isRecord(result) && result["value"] !== EMPTY ? typeOf(result["value"], scope) : UNKNOWN;
-    expect(wanted, body(code, `${path}/body`, env, NO_FACTS), `${path}/body`);
+    if (code !== EMPTY && code !== undefined) {
+      const [[, result] = ["", undefined]] = outputs.length === 1 ? entries(outputs[0]) : [];
+      const wanted = isRecord(result) && result["value"] !== EMPTY ? typeOf(result["value"], scope) : UNKNOWN;
+      expect(wanted, body(code, `${path}/body`, env, NO_FACTS), `${path}/body`);
+    }
+    recordTypes?.(name, new Map([...seen].map(([at, type]) => [at, resolved(type)])));
   }
   return problems;
 };
