@@ -136,6 +136,8 @@ The body of the operation compiles to TypeScript:
 - A read of an optional property or of a variant, after its guard, becomes a cast read.
 - The code parses each value that moves into a different definition, with the rules of that definition.
 - The core operations `if`, `make`, `apply`, `has` and `variant` become inline code, not calls.
+- A call to a generic operation names the type arguments that the check inferred, such as `core.atMost<rt.Decimal>(...)` or `core.reduce<LineFields, rt.Decimal>(...)`.
+- A type argument for an object definition is its `<Name>Fields` type, which fits a parsed value and the input of an operation.
 
 An operation with two or more outputs gives a result type, `<Name>Result`, with one member for each output:
 
@@ -148,7 +150,8 @@ An output with no value gives only its name.
 
 ## Hand code
 
-An operation whose body is `none` is a member of the interface `<Domain>Core` in the generated file, such as `OrdersCore`.
+An operation whose body is `none` and that has an output with a value needs hand code.
+It is a member of the interface `<Domain>Core` in the generated file, such as `OrdersCore`.
 You write `<domain>.core.ts`, which exports the code of each member as `core`:
 
 ```ts
@@ -167,6 +170,12 @@ The build never writes the file again.
 The generated function checks the rules of the input, calls your code, and checks the rules of the output.
 For an operation with two or more outputs, the generated code runs the guards.
 Your code then has one function for each output with a value, such as `classify.discounted(input)`.
+
+An operation whose body is `none` and whose outputs hold no value needs no hand code.
+It has no member in the interface and no member in the stub.
+With one output, its function checks the rules of its input and returns nothing.
+Its parameter is `_input` when the function never reads the input.
+[Decision 0035](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0035-emit-the-type-arguments-that-the-check-inferred.md) tells why the code names the type arguments, and why this operation needs no hand code.
 
 ## Failures
 
@@ -214,6 +223,8 @@ It never compares the `<domain>.core.ts` hand file.
 It fails when the tool folder lacks a hand file that the command writes.
 It fails on each generated file in the tool folder that the command no longer writes.
 It also fails with each problem that the command prints, or with what the command wrote to stderr when it printed no problem.
+It runs the strict TypeScript check on what the command writes.
+It fails with each type error and the path of its file in the tool folder.
 
 The contracts of URN Forge itself stay in the product.
 `SELF_HOSTED_DOMAIN` in [`hosted.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/emit/domain/hosted.ts) maps the name of each one to the folder of its code, and is empty for now.

@@ -106,6 +106,8 @@ Each node is one of these objects:
   A value written `none` is `{"list": []}` when the type of the node is a list, and `{"map": {}}` when it is a map.
 - `{"let": "subtotal", "value": <node>, "in": <node>}` binds a name to a value for the node in `in`.
 - `{"call": "<urn>", "with": {}}` calls an operation, with a node for each property of its input.
+  A call to a generic operation also has `typeArguments`, with the type that the check inferred for each type parameter.
+  For example, a call to `at-most` on two decimals has the `typeArguments` `{"t": {"kind": "decimal"}}`.
 - `{"make": <type>, "properties": {}}` builds a value of an object definition from a node for each property.
 - `{"apply": <node>, "with": {}}` calls the function that a node gives.
 - `{"each": {"item": "line"}, "gives": <node>}` is a function, with the name that it binds to each value that it takes.
