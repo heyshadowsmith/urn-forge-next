@@ -182,7 +182,7 @@ const createBodies = (types: Map<string, Type>) => {
     if (head === "path") return { path: text(value).split("."), type };
     if (head === "decimal" || head === "string" || head === "boolean") return { literal: valueIr(value), type };
     const given = isRecord(value) ? value : {};
-    if (head === "value") return { value: valueIr(given["is"]), definition: typeIr(given["definition"]), type };
+    if (head === "value") return { value: given["is"] === "none" && "list" in type ? { list: [] } : given["is"] === "none" && "map" in type ? { map: {} } : valueIr(given["is"]), definition: typeIr(given["definition"]), type };
     if (head === "let") return { let: text(given["name"]), value: body(given["value"], `${at}/let/value`), in: body(given["in"], `${at}/let/in`), type };
     const call = `${at}/${head}`;
     if (head === `${CORE_OPERATION}make`) return { make: typeIr(given["definition"]), properties: mapOf(given["properties"], (name) => `${call}/properties/${name}`, argument), type };
