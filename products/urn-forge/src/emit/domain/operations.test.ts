@@ -5,7 +5,7 @@ import { test } from "node:test";
 import type { DomainModel } from "../../model/model.ts";
 import { buildModels, coreModel } from "../../model/normalize.ts";
 import { lintErrors, typeErrors } from "../../gate.ts";
-import { emitContract } from "./emit.ts";
+import { emitContract, stubText } from "./emit.ts";
 import { writeSet } from "./fixtures.ts";
 
 const CORE = "urn:urn-forge:core";
@@ -496,6 +496,18 @@ test("the gen files of a set with operations type-check and pass the lint", asyn
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
+});
+
+test("the stub of a hand file type-checks, and leaves out an operation with no output value", () => {
+  const directory = writeSet(SET, { orders: stubText(orders) ?? "" });
+  try {
+    assert.deepEqual(typeErrors(directory), []);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+  const classify = orders.operations["classify"] as DomainModel["operations"][string];
+  const quiet = { ...classify, urn: classify.urn.replace("classify", "quiet"), outputs: classify.outputs.filter((output) => output.value === undefined) };
+  assert.ok(!(stubText({ ...orders, operations: { ...orders.operations, quiet } }) ?? "").includes("quiet"));
 });
 
 test("compiled bodies compute their results", async () => {
