@@ -218,3 +218,18 @@ test("read follows a path, has finds an optional property, and variantOf names a
   assert.equal(variantOf(Decimal.of("1"), { number: "amount", string: "text" }), "amount");
   assert.equal(variantOf("x", { number: "amount", string: "text" }), "text");
 });
+
+test("a rule of an operation checks its input, and a rule of an output checks the output with the input", () => {
+  const covers: Rule = { urn: "urn:acme:orders:rule:covers", severity: "error", message: ["Must cover ", { parameter: "owed" }], fix: ["Pay more"] };
+  const seen: unknown[] = [];
+  const check = (input: Record<string, unknown>): boolean => {
+    seen.push(input);
+    return false;
+  };
+  assert.throws(() => ensure("in", "urn:acme:orders:operation:pay", ruleCheck(covers, check, { owed: Decimal.of("2") }, "input")), Failure);
+  assert.throws(() => ensure("out", "urn:acme:orders:operation:pay", ruleCheck(covers, check, { owed: Decimal.of("2"), input: "in" }, "output")), Failure);
+  assert.deepEqual(JSON.parse(JSON.stringify(seen)), [
+    { owed: "2", input: "in" },
+    { owed: "2", input: "in", output: "out" },
+  ]);
+});

@@ -1,14 +1,13 @@
 import assert from "node:assert/strict";
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import type { ContractFile } from "../../contract/header.ts";
 import { typeErrors } from "../../gate.ts";
 import type { DomainModel } from "../../model/model.ts";
 import { buildModels, coreModel } from "../../model/normalize.ts";
 import { emitContract } from "./emit.ts";
-import { camel } from "./names.ts";
+import { writeSet } from "./fixtures.ts";
 import type { Parsed } from "./runtime.ts";
 
 const file = (domain: string, callers: string, uses: string[], definitions: string[]): ContractFile => ({
@@ -91,31 +90,7 @@ const billing = built["billing.contract.yaml"] as DomainModel;
 const core = coreModel();
 const SET = [core, money, billing];
 
-const CHECKS: Record<string, string> = {
-  "minimum-check": "return input.value.compare(input.bound) >= 0;",
-  "scale-check": "return input.value.scaleOf() <= Number(input.digits.toString());",
-  "required-check": "return input.properties.every((name: string) => Object.hasOwn(input.value, name));",
-  "enum-check": "return input.choices.some((choice: unknown) => choice === input.value);",
-};
-
-const stubs = (): string =>
-  Object.values(core.rules)
-    .map((rule) => rule.check.split(":").at(-1) ?? "")
-    .map((name) => `export function ${camel(name)}(input: any): boolean {\n  ${CHECKS[name] ?? "return input !== undefined;"}\n}\n`)
-    .join("\n");
-
-const RUNTIME = fileURLToPath(new URL("runtime.ts", import.meta.url));
-const SCRATCH = fileURLToPath(new URL("../../../generated/", import.meta.url));
-
-const written = (): string => {
-  mkdirSync(SCRATCH, { recursive: true });
-  const directory = mkdtempSync(join(SCRATCH, "emit-"));
-  copyFileSync(RUNTIME, join(directory, "runtime.ts"));
-  writeFileSync(join(directory, "core.gen.ts"), `${emitContract(core, SET)}\n${stubs()}`);
-  writeFileSync(join(directory, "money.gen.ts"), emitContract(money, SET));
-  writeFileSync(join(directory, "billing.gen.ts"), emitContract(billing, SET));
-  return directory;
-};
+const written = (): string => writeSet(SET);
 
 type Module = Record<string, unknown>;
 
@@ -128,8 +103,9 @@ test("a gen file imports each contract it uses as one namespace, and the runtime
 
 test("each definition has a written-out type and a branded schema, with the contract's words in its doc", () => {
   const text = emitContract(billing, SET);
-  assert.ok(text.includes(["/**", " * A part of the test", " *", " * @intent Gives the test a part", " * @see urn:acme:billing:definition:line", " */", "export type Line = {"].join("\n")));
-  assert.ok(text.includes(['  id: string;', '  price: Cents;', '  note?: string;', '} & v.Brand<"urn:acme:billing:definition:line">;'].join("\n")));
+  assert.ok(text.includes(["/**", " * A part of the test", " *", " * @intent Gives the test a part", " * @see urn:acme:billing:definition:line", " */", "export type LineFields = {"].join("\n")));
+  assert.ok(text.includes(["  id: string;", "  price: Cents;", "  note?: string;", "};"].join("\n")));
+  assert.ok(text.includes('export type Line = LineFields & v.Brand<"urn:acme:billing:definition:line">;'));
   assert.ok(text.includes('export type Cents = money.Amount & v.Brand<"urn:acme:billing:definition:cents">;'));
   assert.ok(text.includes('rt.ruleCheck(core.minimumRule, core.minimumCheck, { bound: rt.Decimal.of("1.5") })'));
   assert.ok(text.includes("export type BoxedLine = Box<Line> & v.Brand"));
