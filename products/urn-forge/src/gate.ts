@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { ESLint } from "eslint";
 import ts from "typescript";
 import { build, contractName } from "./build.ts";
+import { coreText, RUNTIME_DIRECTORY } from "./emit/domain/emit.ts";
 import { emitTypeScript } from "./emit/ts/emit.ts";
 import { emitSignatures } from "./emit/ts/signatures.ts";
 import { normalize } from "./ir/normalize.ts";
@@ -60,10 +61,15 @@ export const driftErrors = (locations: Record<string, string> = SELF_HOSTED): st
     return expected.filter(([file, text]) => read(join(directory, file)) !== text).map(([file]) => `${join(directory, file)} differs from what the build writes`);
   });
 
+export const coreDriftErrors = (directory: string = RUNTIME_DIRECTORY): string[] => {
+  const path = join(directory, "core.gen.ts");
+  return read(path) === coreText() ? [] : [`${path} differs from what the build writes`];
+};
+
 export const snapshotErrors = (): string[] => [...ratchet(ratchetedContracts()), ...ratchetSections(ratchetedModels())];
 
 export const typeErrors = (directory: string): string[] => {
-  const options = { strict: true, noEmit: true, allowImportingTsExtensions: true, target: ts.ScriptTarget.ES2024, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, skipLibCheck: true };
+  const options = { strict: true, noEmit: true, allowImportingTsExtensions: true, target: ts.ScriptTarget.ES2024, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, skipLibCheck: true, types: ["node"], typeRoots: [join(ROOT, "node_modules", "@types")] };
   const program = ts.createProgram(typeScriptFiles(directory), options);
   return ts.getPreEmitDiagnostics(program).map((diagnostic) => {
     const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, " ");
