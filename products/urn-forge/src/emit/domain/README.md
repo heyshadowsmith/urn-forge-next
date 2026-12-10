@@ -11,5 +11,7 @@ This directory contains the emitter that turns the model of each domain contract
 - [`names.ts`](names.ts) turns each name of a contract into a PascalCase or camelCase name, and splits each URN into its parts.
 - [`runtime.ts`](runtime.ts) is the runtime module that each generated file imports: the exact `Decimal`, `Failure`, `parse` and the schema helpers.
 - [`core.gen.ts`](core.gen.ts) is the file that the emitter writes from the core contract.
-- [`core.core.ts`](core.core.ts) holds the hand-written primitives of the core contract, such as `sha256`.
+- [`core.core.ts`](core.core.ts) holds the hand-written primitives of the core contract, such as `sha256`, `fold` and the zone operations.
+- [`fold-table.ts`](fold-table.ts) downloads the case folding file of the pinned Unicode version and writes `fold.gen.ts`.
+- [`fold.gen.ts`](fold.gen.ts) holds the simple case folding table of the pinned Unicode version, one pair of code points per line.
 - [`fixtures.ts`](fixtures.ts) writes a set of generated files, the runtime and a test core into the git-ignored scratch folder of the product, for the tests.
