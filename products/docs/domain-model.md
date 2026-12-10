@@ -26,7 +26,7 @@ A model has the same sections as its contract.
 
 Each type in the model is one of these objects:
 
-- `{"kind": "decimal"}` is `boolean`, `decimal` or `string`.
+- `{"kind": "boolean"}`, `{"kind": "decimal"}` and `{"kind": "string"}` are the three simple types.
 - `{"ref": "<urn>", "arguments": {}}` names a definition, with a type for each of its type parameters.
 - `{"parameter": "t"}` names a type parameter of the part.
 - `{"function": {"takes": {}, "gives": <type>}}` is a function.
@@ -54,6 +54,13 @@ The `required` rule of an object stays in its `rules`, and also shows in the `re
 
 ## Values
 
-An argument keeps its JSON shape, except a decimal.
-A decimal is an object such as `{"decimal": "0.25"}`, whose string holds all of its digits.
+Each value names its kind, as a literal of a body does in a contract:
+
+- `{"decimal": "0.25"}` is a decimal, whose string holds all of its digits.
+- `{"string": "draft"}` is a string.
+- `{"boolean": true}` is a boolean.
+- `{"list": [...]}` is a list of values.
+- `{"map": {...}}` maps each name to a value.
+
+So a reader can tell each value from its JSON alone, and no JSON reader rounds a decimal.
 The check refuses a decimal that is not as short as possible, so equal decimals have the same string.

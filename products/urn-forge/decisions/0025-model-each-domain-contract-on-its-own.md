@@ -31,7 +31,8 @@ Each property of an object says if the `required` rule of the object names it.
 The `required` rule also stays in the rules of the object.
 Each variant of a union with no tag holds its JSON type.
 
-A decimal is an object such as `{"decimal": "0.25"}`, whose string holds all of its digits.
+Each value names its kind, such as `{"decimal": "0.25"}` or `{"string": "draft"}`, as a literal of a body does.
+The string of a decimal holds all of its digits.
 
 ## Consequences
 
