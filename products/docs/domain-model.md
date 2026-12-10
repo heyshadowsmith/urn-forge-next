@@ -119,7 +119,9 @@ Because the check gives types by kind, a type in a body can also be one of these
 ## Snapshots
 
 The core contract has a golden snapshot of its model, in `products/urn-forge/snapshots/domain/core.ir.json`.
-The snapshot locks all five sections, so a change to a part or a body shows in a pull request.
+Each contract in [`SELF_HOSTED_DOMAIN`](domain-typescript.md#self-hosted-contracts) also has one, in `products/urn-forge/snapshots/domain/<name>.ir.json`, named by its key in the list.
+The contract of a tool has no snapshot in the product.
+Each snapshot locks all five sections, so a change to a part or a body shows in a pull request.
 The build fails when the model is different from its snapshot.
 
 After an intended change, write the snapshots again with this command:
@@ -129,5 +131,5 @@ node products/urn-forge/src/ir/update-snapshots.ts
 ```
 
 The command writes the snapshots of the capability contracts and of the domain contracts.
-It also writes [`core.gen.ts`](domain-typescript.md#the-core-files) again.
+It also writes [`core.gen.ts`](domain-typescript.md#the-core-files) and the files of each contract in `SELF_HOSTED_DOMAIN` again.
 In the commit body, say why you made the change.
