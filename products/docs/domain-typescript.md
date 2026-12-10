@@ -163,3 +163,30 @@ The core primitives work as follows:
 - `has-format` checks `date`, `date-time`, `time`, `uuid`, `email` and `uri` by the grammar of the RFC of each format.
 - `sha256` uses `node:crypto`, so the files work only with Node.js.
 - `descendants` walks the root and its children in pre-order, and walks the values of a map child in the code point order of their keys.
+
+## Pinned data
+
+Two primitives use data that changes with time, so URN Forge pins the version of the data.
+
+`fold` maps each code point by simple case folding from Unicode 17.0.0.
+The table is in `fold.gen.ts`.
+To move to a new Unicode version, change `UNICODE` in `fold-table.ts`.
+Then, run this command in the root folder of the repository:
+
+```sh
+node products/urn-forge/src/emit/domain/fold-table.ts
+```
+
+The zone operations `date`, `parts`, `from-parts` and `format-time` read the tz database of Node.js.
+They work only with version `2026c` of the database.
+Node.js 24.21.0 has this version, and the repository pins this Node.js version.
+With a different version, each zone operation throws a `Failure`.
+
+A zone is an IANA name, such as `Europe/Paris`, or a fixed offset, such as `+02:00`.
+
+- `date` gives the first instant of the day in the zone.
+  This instant is not always midnight.
+- `parts` gives the date, the clock time, the weekday and the day of the year of an instant in the zone.
+- `from-parts` ignores the weekday and the day of the year.
+  It fails on a local time that the zone skips, or that occurs two times in the zone.
+- `format-time` writes `Z` for an offset of 0, and fails when the offset of the zone has seconds.

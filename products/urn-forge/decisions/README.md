@@ -35,3 +35,4 @@ This directory contains the decision records of the URN Forge product, numbered 
 - [`0029-emit-each-definition-as-a-branded-schema-and-a-type.md`](0029-emit-each-definition-as-a-branded-schema-and-a-type.md) decides that each definition gives a written-out type and a Valibot schema, branded with its URN.
 - [`0030-compile-each-body-and-leave-the-rest-to-hand-code.md`](0030-compile-each-body-and-leave-the-rest-to-hand-code.md) decides that each body compiles to TypeScript, and that hand code runs each operation with no body.
 - [`0031-build-the-core-through-the-emitter.md`](0031-build-the-core-through-the-emitter.md) decides that the emitter writes `core.gen.ts`, and that the build checks the committed file.
+- [`0032-pin-the-unicode-and-tz-data-of-the-core.md`](0032-pin-the-unicode-and-tz-data-of-the-core.md) decides that the core pins its Unicode version and its tz database version.
