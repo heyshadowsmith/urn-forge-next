@@ -39,5 +39,7 @@ Renaming a definition renames its exported type and schema.
 
 ## Code
 
+- [`src/emit/domain/definitions.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/emit/domain/definitions.ts)
+- [`src/emit/domain/context.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/emit/domain/context.ts)
 - [`src/emit/domain/names.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/emit/domain/names.ts)
 - [`src/emit/domain/emit.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/emit/domain/emit.ts)

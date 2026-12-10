@@ -210,14 +210,14 @@ const reported = new Map<string, Reported>();
 
 const isWarning = (issue: v.BaseIssue<unknown>): boolean => reported.get(issue.expected ?? "")?.severity === "warning";
 
-export const ruleCheck = <T>(rule: Rule, check: (input: never) => boolean, values: Record<string, unknown>): v.RawCheckAction<T> => {
+export const ruleCheck = <T>(rule: Rule, check: (input: never) => boolean, values: Record<string, unknown>, place: "value" | "input" | "output" = "value"): v.RawCheckAction<T> => {
   const token = `${RULE}${reported.size}`;
   reported.set(token, { urn: rule.urn, severity: rule.severity, message: fill(rule.message, values), fix: fill(rule.fix, values) });
   return v.rawCheck(({ dataset, addIssue }) => {
     if (dataset.issues?.some((issue) => !isWarning(issue))) return;
     let holds: boolean;
     try {
-      holds = check({ ...values, value: dataset.value } as never);
+      holds = check({ ...values, [place]: dataset.value } as never);
     } catch (error) {
       if (!(error instanceof Failure)) throw error;
       holds = false;
