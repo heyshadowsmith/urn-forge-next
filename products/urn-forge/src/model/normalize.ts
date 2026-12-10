@@ -17,10 +17,13 @@ const text = (value: unknown): string => (typeof value === "string" ? value : ""
 
 const valueIr = (value: unknown): ValueIr => {
   if (value instanceof Decimal) return { decimal: value.toString() };
-  if (typeof value === "string" || typeof value === "boolean") return value;
-  if (Array.isArray(value)) return value.map(valueIr);
-  return Object.fromEntries(entries(value).map(([name, inner]) => [name, valueIr(inner)]));
+  if (typeof value === "string") return { string: value };
+  if (typeof value === "boolean") return { boolean: value };
+  if (Array.isArray(value)) return { list: value.map(valueIr) };
+  return { map: Object.fromEntries(entries(value).map(([name, inner]) => [name, valueIr(inner)])) };
 };
+
+const strings = (value: ValueIr | undefined): string[] => (value !== undefined && "list" in value ? value.list.flatMap((item) => ("string" in item ? [item.string] : [])) : []);
 
 export const typeIr = (expression: unknown): TypeIr => {
   if (typeof expression === "string") {
@@ -63,10 +66,7 @@ const definitionIr = (urn: string, part: Part, kindOf: (type: TypeIr) => Kind | 
   const kind = own ? (type as Kind) : narrows === undefined ? undefined : kindOf(narrows);
   if (kind === undefined) throw new Error(`${urn} has no base kind`);
   const rules = ruleUses(part["rules"]);
-  const required = rules.flatMap((use) => {
-    const names = use.rule === REQUIRED ? use.arguments["properties"] : undefined;
-    return Array.isArray(names) ? names.map(String) : [];
-  });
+  const required = rules.flatMap((use) => (use.rule === REQUIRED ? strings(use.arguments["properties"]) : []));
   const typesOf = (field: string): [string, TypeIr][] => entries(part[field]).map(([name, member]) => [name, typeIr(member)]);
   const properties = typesOf("properties").map(([name, member]): [string, PropertyIr] => [name, { type: member, required: required.includes(name) }]);
   const tagged = typeof part["tag"] === "string";

@@ -51,6 +51,7 @@ const BILLING = file("billing", ["urn:acme:money: 1.2.0", "urn:urn-forge:core: 0
   ...definition("line-id", ["type: string", "type-parameters: none", "identifies: urn:acme:billing", "rules: none"]),
   ...definition("amount-or-text", ["type: union", "type-parameters: none", "variants:", "  amount: decimal", "  text: string", "  lines: urn:acme:billing:definition:lines", "rules: none"]),
   ...definition("tagged", ["type: union", "type-parameters: none", "variants:", "  line: urn:acme:billing:definition:line", "  other: urn:acme:billing:definition:line", "tag: kind", "rules: none"]),
+  ...definition("status", ["type: string", "type-parameters: none", "rules:", "  - urn:urn-forge:core:rule:enum:", "      choices:", "        - draft", "        - paid"]),
   ...definition("legacy", ["type: urn:acme:money:definition:old-amount", "type-parameters: none", "rules: none"]),
 ]);
 
@@ -72,7 +73,7 @@ test("the model of a contract holds its header and the versions it uses", () => 
   assert.deepEqual(models["money.contract.yaml"]?.uses, { "urn:urn-forge:core": "0.1.0" });
 });
 
-test("a narrowing keeps the definition it narrows, its own rules and its base kind, with each decimal tagged", () => {
+test("a narrowing keeps the definition it narrows, its own rules and its base kind, with each value tagged", () => {
   assert.deepEqual(billing?.definitions["cents"], {
     urn: "urn:acme:billing:definition:cents",
     description: "A part of the test",
@@ -93,7 +94,7 @@ test("an object marks each property required or not, and keeps its required rule
     price: { type: { ref: "urn:acme:billing:definition:cents", arguments: {} }, required: true },
   });
   assert.equal(line?.identifier, "id");
-  assert.deepEqual(line?.rules, [{ rule: "urn:urn-forge:core:rule:required", arguments: { properties: ["id", "price"] } }]);
+  assert.deepEqual(line?.rules, [{ rule: "urn:urn-forge:core:rule:required", arguments: { properties: { list: [{ string: "id" }, { string: "price" }] } } }]);
 });
 
 test("a generic application keeps its arguments, and a type parameter keeps its kinds", () => {
@@ -115,6 +116,10 @@ test("a union with no tag gives each variant its JSON type, and a tagged union g
   });
   assert.deepEqual(billing?.definitions["tagged"]?.variants, { line: { type: { ref: "urn:acme:billing:definition:line", arguments: {} } }, other: { type: { ref: "urn:acme:billing:definition:line", arguments: {} } } });
   assert.equal(billing?.definitions["tagged"]?.tag, "kind");
+});
+
+test("every value names its kind, as a literal of a body does", () => {
+  assert.deepEqual(billing?.definitions["status"]?.rules, [{ rule: "urn:urn-forge:core:rule:enum", arguments: { choices: { list: [{ string: "draft" }, { string: "paid" }] } } }]);
 });
 
 test("a definition keeps the contract it identifies and whether it is deprecated", () => {

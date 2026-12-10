@@ -8,7 +8,7 @@ export type TypeIr =
   | { parameter: string }
   | { function: { takes: Record<string, TypeIr>; gives: TypeIr } };
 
-export type ValueIr = string | boolean | { decimal: string } | ValueIr[] | { [name: string]: ValueIr };
+export type ValueIr = { decimal: string } | { string: string } | { boolean: boolean } | { list: ValueIr[] } | { map: Record<string, ValueIr> };
 
 export interface RuleUseIr {
   rule: string;
