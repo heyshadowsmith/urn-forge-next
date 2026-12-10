@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } fr
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildAll, driftErrors, GENERATED } from "./gate.ts";
+import { buildAll, domainBuildErrors, driftErrors, GENERATED } from "./gate.ts";
 
 const shell = fileURLToPath(new URL("check-build.ts", import.meta.url));
 const scratch = (): string => {
@@ -83,4 +83,9 @@ test("the committed generated files of each self-hosted contract match a fresh b
   } finally {
     rmSync(copy, { recursive: true, force: true });
   }
+});
+
+test("the domain fixtures build into code that type-checks and passes lint", async () => {
+  assert.deepEqual(await domainBuildErrors(), []);
+  assert.ok(readdirSync(join(GENERATED, "domain-build")).includes("math.core.ts"));
 });

@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { ESLint } from "eslint";
 import ts from "typescript";
 import { build, contractName } from "./build.ts";
+import { buildDomain } from "./emit/domain/build.ts";
 import { coreText, RUNTIME_DIRECTORY } from "./emit/domain/emit.ts";
 import { emitTypeScript } from "./emit/ts/emit.ts";
 import { emitSignatures } from "./emit/ts/signatures.ts";
@@ -16,6 +17,7 @@ import { format } from "./validate.ts";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const CONTRACTS = fileURLToPath(new URL("../contracts/", import.meta.url));
+const DOMAIN_FIXTURES = fileURLToPath(new URL("../fixtures/domain/", import.meta.url));
 
 export const GENERATED = fileURLToPath(new URL("../generated/", import.meta.url));
 
@@ -88,4 +90,16 @@ export const lintErrors = async (directory: string): Promise<string[]> => {
     }),
   );
   return linted.flat();
+};
+
+export const domainBuildErrors = async (out: string = join(GENERATED, "domain-build")): Promise<string[]> => {
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out, { recursive: true });
+  const files = readdirSync(DOMAIN_FIXTURES)
+    .filter((file) => file.endsWith(".contract.yaml"))
+    .sort()
+    .map((file) => ({ name: join(DOMAIN_FIXTURES, file), text: readFileSync(join(DOMAIN_FIXTURES, file), "utf8") }));
+  const result = buildDomain(files, out, true);
+  if (result.failed) return result.lines;
+  return [...typeErrors(out), ...(await lintErrors(out))];
 };
