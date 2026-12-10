@@ -1,6 +1,6 @@
 # URN Forge Domain Snapshots
 
-This directory contains the golden snapshot of the model of each ratcheted domain contract, with all five of its sections.
+This directory contains the golden snapshot of the model of the core contract and of each contract of URN Forge itself.
 
 ## Contents
 

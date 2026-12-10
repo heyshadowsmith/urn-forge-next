@@ -5,6 +5,7 @@ This directory contains the emitter that turns the model of each domain contract
 ## Contents
 
 - [`build.ts`](build.ts) builds a set of domain contracts into a folder, with the shipped runtime and core files, and a stub of each missing hand file.
+- [`hosted.ts`](hosted.ts) builds the domain contracts of URN Forge itself into generated files that import the runtime and the core from this folder.
 - [`emit.ts`](emit.ts) writes the `<domain>.gen.ts` file of a contract, the stub `<domain>.core.ts` file of its hand code, and the text of `core.gen.ts` that the build checks.
 - [`context.ts`](context.ts) writes the type, the schema, the value, the doc comment and the rule checks of each part that a file names.
 - [`definitions.ts`](definitions.ts) writes a branded Valibot schema and a written-out type for each definition, and the metadata of each rule.

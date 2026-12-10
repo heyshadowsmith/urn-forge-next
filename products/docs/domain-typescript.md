@@ -195,6 +195,43 @@ The core primitives work as follows:
 - `sha256` uses `node:crypto`, so the files work only with Node.js.
 - `descendants` walks the root and its children in pre-order, and walks the values of a map child in the code point order of their keys.
 
+## Self-hosted contracts
+
+URN Forge builds some domain contracts into code that its own tools and its own source use.
+
+The tools in `tools/` are not part of URN Forge.
+Each tool keeps its domain contract in the folder of its code, and builds it with the public command:
+
+```sh
+node products/urn-forge/src/cli.ts build --strict --out <tool folder> <tool folder>
+```
+
+The tool folder holds what the command writes, with its own copy of the four files that [the build](#build-the-files) copies.
+`TOOLS` in [`gate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/gate.ts) lists the tool folders, and is empty for now.
+The `build` script runs the same command into a scratch folder for each tool in the list.
+It fails when a file that the command writes is different from the file in the tool folder.
+It never compares the `<domain>.core.ts` hand file.
+It fails when the tool folder lacks a hand file that the command writes.
+It fails on each generated file in the tool folder that the command no longer writes.
+It also fails with each problem that the command prints, or with what the command wrote to stderr when it printed no problem.
+
+The contracts of URN Forge itself stay in the product.
+`SELF_HOSTED_DOMAIN` in [`hosted.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/emit/domain/hosted.ts) maps the name of each one to the folder of its code, and is empty for now.
+By convention, a name has a folder, such as `urnforge/linter`.
+The check refuses only the name `core`, because `core` names the snapshot of the core contract.
+The name of a contract gives its file, `products/urn-forge/contracts/<name>.contract.yaml`.
+URN Forge checks these contracts as one set.
+When the set has a problem, URN Forge writes none of their files, and a warning counts as a problem.
+Each folder gets the `<domain>.gen.ts` file of its contract.
+When the contract has hand code and the folder has no `<domain>.core.ts` file, the folder also gets a stub of that file.
+Each generated file imports the runtime and the core from the folder of the domain emitter.
+It imports each other contract of the set by its relative path.
+
+The command in [Snapshots](domain-model.md#snapshots) writes these files, and exits with 1 when the set has a problem.
+The `build` script fails when one of these files is different from what the command writes, and prints each problem of the set.
+
+[Decision 0034](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0034-build-the-tools-with-the-public-command.md) tells why URN Forge uses this layout.
+
 ## Pinned data
 
 Two primitives use data that changes with time, so URN Forge pins the version of the data.
