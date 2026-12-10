@@ -1,0 +1,8 @@
+# URN Forge Model
+
+This directory contains the code that turns a checked set of domain contracts into the model of each contract, which each emitter reads.
+
+## Contents
+
+- [`model.ts`](model.ts) declares the types of the model: the header, the uses, the definitions and their types.
+- [`normalize.ts`](normalize.ts) builds the model of each file of a checked set with no errors, and the model of the core contract.
