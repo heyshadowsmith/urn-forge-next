@@ -46,9 +46,14 @@ const readContract = ({ name, text }: ContractFile): Read => {
 
 const usesOf = (contract: Record<string, unknown>): [string, unknown][] => (isRecord(contract["uses"]) ? Object.entries(contract["uses"]) : []);
 
-export const checkContractFiles = (files: ContractFile[]): Record<string, Problem[]> => {
+export interface CheckedSet {
+  problems: Record<string, Problem[]>;
+  contracts: Map<string, { name: string; contract: Record<string, unknown> }>;
+}
+
+export const checkContractSet = (files: ContractFile[]): CheckedSet => {
   const reads = [CORE, ...files].map((file) => ({ file, name: file.name, ...readContract(file) }));
-  const index = new Map<string, Read>();
+  const index = new Map<string, Read & { name: string }>();
   for (const read of reads) {
     if (read.urn === undefined) continue;
     if (index.has(read.urn)) read.problems.push(problem("/contract", "one-file-per-contract", `Must be the only file of ${read.urn} in the set`));
@@ -79,7 +84,10 @@ export const checkContractFiles = (files: ContractFile[]): Record<string, Proble
     const graded = read.problems.map((found): Problem => ({ ...found, severity: WARNINGS.includes(found.rule) ? "warning" : "error" }));
     if (read.file !== CORE) result[read.name] = [...(result[read.name] ?? []), ...graded];
   }
-  return result;
+  const contracts = new Map([...index].flatMap(([urn, { name, contract }]) => (contract === undefined ? [] : [[urn, { name, contract }] as const])));
+  return { problems: result, contracts };
 };
+
+export const checkContractFiles = (files: ContractFile[]): Record<string, Problem[]> => checkContractSet(files).problems;
 
 export const checkContractFile = (fileName: string, text: string): Problem[] => checkContractFiles([{ name: fileName, text }])[fileName] ?? [];
