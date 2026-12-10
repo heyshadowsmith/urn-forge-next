@@ -28,3 +28,4 @@ Each record tells why the repository works as it does.
 - [0024: Score golden snapshots as tests in the risk scan](0024-score-golden-snapshots-as-tests.md)
 - [0025: Allow doc comments in generated files](0025-allow-doc-comments-in-generated-files.md)
 - [0026: Score generated files at tier 1 in the risk scan](0026-score-generated-files-at-tier-1.md)
+- [0027: Allow unused parameters with a leading underscore in generated files](0027-allow-unused-underscore-parameters-in-generated-files.md)

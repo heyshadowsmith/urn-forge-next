@@ -27,6 +27,6 @@ export default defineConfig(
   },
   {
     files: ['**/*.gen.*', '**/*_gen.*'],
-    rules: { 'local/no-comments': 'off' },
+    rules: { 'local/no-comments': 'off', '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }] },
   },
 );
