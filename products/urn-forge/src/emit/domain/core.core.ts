@@ -1,6 +1,9 @@
 import { createHash } from "node:crypto";
-import { type CoreCore, DurationSchema, type Entry, type Link, type ListOf, TimestampSchema } from "./core.gen.ts";
+import { type CoreCore, DurationSchema, type Entry, type Link, type ListOf, type Timestamp, TimePartsSchema, TimestampSchema } from "./core.gen.ts";
+import { FOLDS } from "./fold.gen.ts";
 import { cast, Decimal, Failure, type Mode } from "./runtime.ts";
+
+export const TZ = "2026c";
 
 const OPERATION = "urn:urn-forge:core:operation:";
 
@@ -136,7 +139,88 @@ const daysFromCivil = (year: number, month: number, day: number): number => {
 
 const UNITS: Record<string, string> = { h: "3600", m: "60", s: "1", ms: "0.001", us: "0.000001", ns: "0.000000001" };
 
-const later = (name: string) => (): never => fail(name, "is not built yet");
+const FOLD = new Map(
+  FOLDS.trim()
+    .split("\n")
+    .map((line) => line.split(" ").map((point) => Number.parseInt(point, 16)))
+    .map(([from = 0, to = 0]) => [from, String.fromCodePoint(to)]),
+);
+
+const civilFromDays = (days: number): [number, number, number] => {
+  const shifted = days + 719468;
+  const era = Math.floor(shifted / 146097);
+  const dayOfEra = shifted - era * 146097;
+  const yearOfEra = Math.floor((dayOfEra - Math.floor(dayOfEra / 1460) + Math.floor(dayOfEra / 36524) - Math.floor(dayOfEra / 146096)) / 365);
+  const dayOfYear = dayOfEra - (365 * yearOfEra + Math.floor(yearOfEra / 4) - Math.floor(yearOfEra / 100));
+  const shiftedMonth = Math.floor((5 * dayOfYear + 2) / 153);
+  const month = shiftedMonth < 10 ? shiftedMonth + 3 : shiftedMonth - 9;
+  return [yearOfEra + era * 400 + (month <= 2 ? 1 : 0), month, dayOfYear - Math.floor((153 * shiftedMonth + 2) / 5) + 1];
+};
+
+const FIXED_ZONE = /^([+-])([01]\d|2[0-3]):([0-5]\d)$/;
+const GMT = /^GMT(?:([+-])(\d\d):(\d\d)(?::(\d\d))?)?$/;
+const zones = new Map<string, Intl.DateTimeFormat>();
+
+const offsetsOf = (name: string, zone: string): ((seconds: number) => number) => {
+  if (process.versions.tz !== TZ) return fail(name, `needs the tz database ${TZ}, and Node has ${process.versions.tz ?? "none"}`);
+  const fixed = FIXED_ZONE.exec(zone);
+  if (fixed !== null) {
+    const offset = (fixed[1] === "-" ? -1 : 1) * (Number(fixed[2]) * 3600 + Number(fixed[3]) * 60);
+    return () => offset;
+  }
+  if (!/^[A-Za-z]/.test(zone)) return fail(name, `${zone} is not a zone`);
+  let format = zones.get(zone);
+  if (format === undefined) {
+    try {
+      format = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "longOffset" });
+    } catch {
+      return fail(name, `${zone} is not a zone`);
+    }
+    zones.set(zone, format);
+  }
+  const known = format;
+  return (seconds) => {
+    const text = known.formatToParts(new Date(seconds * 1000)).find((part) => part.type === "timeZoneName")?.value ?? "";
+    const [, sign = "+", hours = "0", minutes = "0", rest = "0"] = GMT.exec(text) ?? [];
+    return (sign === "-" ? -1 : 1) * (Number(hours) * 3600 + Number(minutes) * 60 + Number(rest));
+  };
+};
+
+const ONE = Decimal.of("1");
+
+const split = (seconds: Decimal): [number, Decimal] => {
+  const floor = seconds.divide(ONE, 0, "floor");
+  return [Number(floor.units), seconds.add(floor.negate())];
+};
+
+const localOf = (name: string, at: Timestamp, zone: string) => {
+  const offsetAt = offsetsOf(name, zone);
+  const [whole, fraction] = split(at.seconds);
+  const offset = offsetAt(whole);
+  const local = whole + offset;
+  const days = Math.floor(local / 86400);
+  const clock = local - days * 86400;
+  const [year, month, day] = civilFromDays(days);
+  return { year, month, day, hour: Math.floor(clock / 3600), minute: Math.floor((clock % 3600) / 60), second: clock % 60, fraction, days, offset };
+};
+
+const instantsAt = (offsetAt: (seconds: number) => number, local: number): number[] => {
+  const offsets = [...new Set([offsetAt(local - 86400), offsetAt(local), offsetAt(local + 86400)])];
+  return [...new Set(offsets.map((offset) => local - offset).filter((instant) => instant + offsetAt(instant) === local))].sort((a, b) => a - b);
+};
+
+const firstAtOrAfter = (offsetAt: (seconds: number) => number, local: number): number => {
+  const offsets = [offsetAt(local - 86400), offsetAt(local), offsetAt(local + 86400)];
+  let [low, high] = [local - Math.max(...offsets), local - Math.min(...offsets)];
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (middle + offsetAt(middle) >= local) high = middle;
+    else low = middle + 1;
+  }
+  return low;
+};
+
+const two = (value: number): string => String(value).padStart(2, "0");
 
 export const core: CoreCore = {
   equals: (input) => same(input.left, input.right),
@@ -156,7 +240,7 @@ export const core: CoreCore = {
   },
   matches: (input) => iRegexp(input.regex).test(input.text),
   hasFormat: (input) => FORMATS[input.format]?.(input.text) ?? false,
-  fold: later("fold"),
+  fold: (input) => Array.from(input.text, (character) => FOLD.get(character.codePointAt(0) ?? 0) ?? character).join(""),
   toDecimal: (input) => Decimal.of(input.text),
   toString: (input) => input.value.toString(),
   sha256: (input) => createHash("sha256").update(input.text, "utf8").digest("hex"),
@@ -235,9 +319,39 @@ export const core: CoreCore = {
     if (rest === "") return fail("duration-of", "the text is empty");
     return cast(DurationSchema, { seconds: sign === "-" ? total.negate() : total }, `${OPERATION}duration-of`);
   },
-  date: later("date"),
-  parts: later("parts"),
-  fromParts: later("from-parts"),
-  formatTime: later("format-time"),
+  date: (input) => {
+    const offsetAt = offsetsOf("date", input.zone);
+    const [, year = "", month = "", day = ""] = new RegExp(`^${DATE}$`).exec(input.text) ?? [];
+    if (!datePart(input.text)) return fail("date", `${input.text} is not an RFC 3339 full-date`);
+    const local = daysFromCivil(Number(year), Number(month), Number(day)) * 86400;
+    const start = instantsAt(offsetAt, local)[0] ?? firstAtOrAfter(offsetAt, local);
+    return cast(TimestampSchema, { seconds: Decimal.of(String(start)) }, `${OPERATION}date`);
+  },
+  parts: (input) => {
+    const time = localOf("parts", input.at, input.zone);
+    const weekday = (((time.days % 7) + 7 + 3) % 7) + 1;
+    const dayOfYear = time.days - daysFromCivil(time.year, 1, 1) + 1;
+    const numbers = { year: time.year, month: time.month, day: time.day, hour: time.hour, minute: time.minute, weekday, "day-of-year": dayOfYear };
+    const parts = Object.fromEntries(Object.entries(numbers).map(([key, value]) => [key, Decimal.of(String(value))]));
+    return cast(TimePartsSchema, { ...parts, second: Decimal.of(String(time.second)).add(time.fraction) }, `${OPERATION}parts`);
+  },
+  fromParts: (input) => {
+    const offsetAt = offsetsOf("from-parts", input.zone);
+    const { parts } = input;
+    const [year, month, day, hour, minute] = [parts.year, parts.month, parts.day, parts.hour, parts.minute].map((part) => whole(part, "from-parts")) as [number, number, number, number, number];
+    if (!validDate(year, month, day)) return fail("from-parts", `${String(year)}-${two(month)}-${two(day)} is not a date`);
+    const [second, fraction] = split(parts.second);
+    const instants = instantsAt(offsetAt, daysFromCivil(year, month, day) * 86400 + hour * 3600 + minute * 60 + second);
+    if (instants.length !== 1) return fail("from-parts", `the time ${instants.length === 0 ? "does not exist" : "happens twice"} in ${input.zone}`);
+    return cast(TimestampSchema, { seconds: Decimal.of(String(instants[0])).add(fraction) }, `${OPERATION}from-parts`);
+  },
+  formatTime: (input) => {
+    const time = localOf("format-time", input.at, input.zone);
+    if (time.offset % 60 !== 0) return fail("format-time", `the offset of ${input.zone} has seconds then, which RFC 3339 cannot write`);
+    const size = Math.abs(time.offset) / 60;
+    const offset = time.offset === 0 ? "Z" : `${time.offset < 0 ? "-" : "+"}${two(Math.floor(size / 60))}:${two(size % 60)}`;
+    const fraction = time.fraction.toString().replace(/^0/, "");
+    return `${String(time.year).padStart(4, "0")}-${two(time.month)}-${two(time.day)}T${two(time.hour)}:${two(time.minute)}:${two(time.second)}${fraction}${offset}`;
+  },
   requiredCheck: (input) => input.properties.every((name) => isRecord(input.value) && (input.value as Record<string, unknown>)[name] !== undefined),
 };
