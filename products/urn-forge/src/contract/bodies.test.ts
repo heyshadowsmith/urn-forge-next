@@ -66,6 +66,7 @@ const contract = (operations: string[]): string =>
     "    variants:",
     `      circle: ${OWN}:circle`,
     `      square: ${OWN}:square`,
+    "    tag: kind",
     "    rules: none",
     ...object("circle", { radius: "decimal" }, ["radius"]),
     ...object("square", { side: "decimal" }, ["side"]),

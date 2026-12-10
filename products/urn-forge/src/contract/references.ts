@@ -1,6 +1,7 @@
 import { checkBodies } from "./bodies.ts";
 import { EMPTY, isRecord, LANGUAGE, type Problem } from "./check.ts";
 import { checkCycles } from "./cycles.ts";
+import { checkIdentity } from "./identity.ts";
 import { checkMessageParameters, checkRuleArguments } from "./rule-arguments.ts";
 
 const KINDS = ["boolean", "decimal", "string", "object", "array", "map", "union"];
@@ -83,7 +84,8 @@ export const checkReferences = (file: Record<string, unknown>, load: Load): Prob
   const header = isRecord(file["contract"]) ? file["contract"] : {};
   const own = `urn:${String(header["namespace"])}:${String(header["domain"])}`;
   const contract: Contract = { own, uses: keys(file["uses"]), parts: partsOf(file), load };
-  const named = new Set(urnsIn([file["definitions"], file["rules"], file["operations"]]).map((urn) => split(urn).contract));
+  const identified = entries(file["definitions"]).flatMap(([, definition]) => (isRecord(definition) && typeof definition["identifies"] === "string" ? [definition["identifies"]] : []));
+  const named = new Set([...urnsIn([file["definitions"], file["rules"], file["operations"]]).map((urn) => split(urn).contract), ...identified]);
   const find = (urn: string): Record<string, unknown> | undefined => {
     const found = split(urn);
     const other = found.contract === own ? file : contract.uses.includes(found.contract) ? load(found.contract) : undefined;
@@ -128,6 +130,7 @@ export const checkReferences = (file: Record<string, unknown>, load: Load): Prob
     ...checkRuleArguments(own, file, find),
     ...checkCycles(own, file, find),
     ...checkMessageParameters(file, find),
+    ...checkIdentity(own, file, find, (urn) => (urn === own ? file : load(urn))),
     ...checkBodies(
       contract.parts["operations"] ?? {},
       find,
