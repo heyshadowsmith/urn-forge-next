@@ -1,6 +1,6 @@
 # Domain Fixtures
 
-This directory contains the valid domain contracts whose parts the tests name when they check a set.
+This directory contains the valid domain contracts that the tests check as a set, and that the `build` script builds.
 
 ## Contents
 
