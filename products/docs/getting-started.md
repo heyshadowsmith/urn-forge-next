@@ -24,6 +24,9 @@ node products/urn-forge/src/cli.ts build --out generated products/urn-forge/cont
 It prints one line for each file it writes, and writes a file only when its text changes, so a second build prints nothing.
 For a contract with findings, it prints the findings like `validate`, writes nothing for that contract, and exits with 1.
 It writes only files with `gen` in their name, and creates a core file only when no such file exists.
+For all other paths, the same command builds domain contracts, as [Build the files](domain-typescript.md#build-the-files) describes.
+The `validate` command reads only capability contracts.
+For a domain contract, it gives a `load` finding.
 
 The product ships [the meta-schema of a capability domain contract](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/contracts/capability-domain-contract.meta.v1.json).
 It also ships three example contracts, for an account, an invoice and a shipment.

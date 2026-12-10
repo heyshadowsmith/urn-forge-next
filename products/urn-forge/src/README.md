@@ -15,7 +15,7 @@ This directory contains the source code of the URN Forge product.
 - [`schema/`](schema/README.md) holds the code that checks a contract against the meta-schema.
 - [`build.ts`](build.ts) validates one contract, then writes its TypeScript files into a folder.
 - [`check-build.ts`](check-build.ts) is the shell of the `build` script: it builds every ratcheted contract into a git-ignored generated folder and checks the output with the gate.
-- [`cli.ts`](cli.ts) is the shell of the `urn-forge` command, with its `check` command for domain contracts: it reads files, prints findings and written files, and sets the exit code.
+- [`cli.ts`](cli.ts) is the shell of the `urn-forge` command, with its `check` and `build` commands for domain contracts: it reads files, prints the findings and the written files, and sets the exit code.
 - [`gate.ts`](gate.ts) holds the checks of the build output: the snapshot ratchet, `tsc --noEmit` with the Node.js types, ESLint, and a check that each committed generated file is current.
 - [`index.ts`](index.ts) is the entry point of the product, and exports its name.
 - [`validate.ts`](validate.ts) loads a contract, checks it against the meta-schema and runs the referential checks, with no input or output.

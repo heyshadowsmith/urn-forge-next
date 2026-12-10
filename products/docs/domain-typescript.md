@@ -13,8 +13,34 @@ When two contracts that it uses share a domain, the name of each namespace also 
 A contract with an operation whose body is `none` also needs a file that you write, `<domain>.core.ts`.
 [Hand code](#hand-code) tells what it holds.
 
-At this time, URN Forge writes only the file of the core contract.
-No command writes the files of your own contracts.
+The `build` command writes these files, as [Build the files](#build-the-files) describes.
+
+## Build the files
+
+The `build` command reads `--out` with the out folder, and then the files and folders of the domain contracts:
+
+```sh
+node products/urn-forge/src/cli.ts build --out generated products/urn-forge/fixtures/domain
+```
+
+A folder adds each `<domain>.contract.yaml` file in it and in its subfolders.
+When the name of a file ends with domain-contract and then .yaml or .json, the command does the capability build that [Getting started](getting-started.md) describes.
+
+The command checks all the domain contracts as one set, as the `check` command does.
+It prints each problem in the format of [the check command](domain-contracts.md#the-check-command).
+When a problem is an error, the command writes nothing and exits with 1.
+A warning does not stop the build, unless `--strict` comes first, as in `build --strict --out generated`.
+With `--strict`, a warning also stops the build, and the command writes nothing and exits with 1.
+
+The command writes these files into the out folder:
+
+- the `<domain>.gen.ts` file of each contract of the set.
+- a copy of `runtime.ts`, `core.gen.ts`, `core.core.ts` and `fold.gen.ts`, so the folder type-checks and runs with no file from outside it.
+- a stub `<domain>.core.ts` file for each contract with an operation whose body is `none`, when the folder has no such file.
+
+The command prints `wrote` and the path of each file that it writes.
+It writes a file only when its text changes, so a second build of the same contracts writes nothing.
+It never replaces a `<domain>.core.ts` file that is in the out folder.
 
 ## Names
 
@@ -132,6 +158,11 @@ export const core: OrdersCore = {
   settle: (input) => ...,
 };
 ```
+
+When the out folder has no such file, the build writes a stub of it.
+In the stub, each member throws a `Failure` with the URN of its operation and the reason `is not written yet`.
+Replace each member with your code.
+The build never writes the file again.
 
 The generated function checks the rules of the input, calls your code, and checks the rules of the output.
 For an operation with two or more outputs, the generated code runs the guards.
