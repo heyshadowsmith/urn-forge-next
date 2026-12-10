@@ -129,4 +129,5 @@ node products/urn-forge/src/ir/update-snapshots.ts
 ```
 
 The command writes the snapshots of the capability contracts and of the domain contracts.
+It also writes [`core.gen.ts`](domain-typescript.md#the-core-files) again.
 In the commit body, say why you made the change.

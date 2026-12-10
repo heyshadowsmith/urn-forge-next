@@ -1,13 +1,15 @@
 # URN Forge Domain Emitter
 
-This directory contains the emitter that turns the model of each domain contract into TypeScript, and the runtime that its files share.
+This directory contains the emitter that turns the model of each domain contract into TypeScript, and the runtime and the core that its files share.
 
 ## Contents
 
-- [`emit.ts`](emit.ts) writes the `<domain>.gen.ts` file of a contract.
+- [`emit.ts`](emit.ts) writes the `<domain>.gen.ts` file of a contract, and the text of `core.gen.ts` that the build checks.
 - [`context.ts`](context.ts) writes the type, the schema, the value, the doc comment and the rule checks of each part that a file names.
 - [`definitions.ts`](definitions.ts) writes a branded Valibot schema and a written-out type for each definition, and the metadata of each rule.
 - [`operations.ts`](operations.ts) compiles each body into a TypeScript function, and writes the interface of the hand code for each operation with no body.
 - [`names.ts`](names.ts) turns each name of a contract into a PascalCase or camelCase name, and splits each URN into its parts.
 - [`runtime.ts`](runtime.ts) is the runtime module that each generated file imports: the exact `Decimal`, `Failure`, `parse` and the schema helpers.
+- [`core.gen.ts`](core.gen.ts) is the file that the emitter writes from the core contract.
+- [`core.core.ts`](core.core.ts) holds the hand-written primitives of the core contract, such as `sha256`.
 - [`fixtures.ts`](fixtures.ts) writes a set of generated files, the runtime and a test core into the git-ignored scratch folder of the product, for the tests.

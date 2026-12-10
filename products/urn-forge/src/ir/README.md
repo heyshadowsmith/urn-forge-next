@@ -11,5 +11,5 @@ This directory contains the code that turns a checked contract into `CapabilityD
 - [`ratchet.core.gen.ts`](ratchet.core.gen.ts) holds the signature of each derivation of that contract.
 - [`ratchet.core.ts`](ratchet.core.ts) holds the logic of each derivation, such as `findChangedSections`, which compares the sections as canonical JSON.
 - [`snapshots.ts`](snapshots.ts) lists the ratcheted contracts and reads each one with its snapshot from the disk.
-- [`update-snapshots.ts`](update-snapshots.ts) writes the snapshot of every ratcheted contract and of every ratcheted model.
+- [`update-snapshots.ts`](update-snapshots.ts) writes the snapshot of each ratcheted contract and of each ratcheted model, and writes `core.gen.ts` again.
 - [`json.ts`](json.ts) writes a value as JSON with sorted keys and exact integers, so the same model always gives the same bytes.

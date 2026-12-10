@@ -13,7 +13,8 @@ When two contracts that it uses share a domain, the name of each namespace also 
 A contract with an operation whose body is `none` also needs a file that you write, `<domain>.core.ts`.
 [Hand code](#hand-code) tells what it holds.
 
-At this time, no command writes these files.
+At this time, URN Forge writes only the file of the core contract.
+No command writes the files of your own contracts.
 
 ## Names
 
@@ -146,3 +147,19 @@ A `Failure` holds three fields:
 - `operation` is the URN of the operation that failed.
 - `reason` says why it failed.
 - `issues` lists each rule issue, when rules broke.
+
+## The core files
+
+The core contract has two TypeScript files in [the folder of the domain emitter](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-forge/src/emit/domain).
+The emitter writes `core.gen.ts`, and `core.core.ts` holds the hand code of the core primitives.
+
+The build fails when the committed `core.gen.ts` is different from what the emitter writes.
+After a change to the core contract or to the emitter, write it again with the command in [Snapshots](domain-model.md#snapshots).
+
+The core primitives work as follows:
+
+- Text operations work one code point at a time, and order strings by code point.
+- `matches` reads an I-Regexp, in which a dot never matches a line break.
+- `has-format` checks `date`, `date-time`, `time`, `uuid`, `email` and `uri` by the grammar of the RFC of each format.
+- `sha256` uses `node:crypto`, so the files work only with Node.js.
+- `descendants` walks the root and its children in pre-order, and walks the values of a map child in the code point order of their keys.
