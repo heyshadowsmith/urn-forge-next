@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildModels } from "./normalize.ts";
+import { buildModels, coreModel } from "./normalize.ts";
 
 const CORE = "urn:urn-forge:core";
 const OWN = "urn:acme:orders";
@@ -259,4 +259,11 @@ test("an operation keeps its outputs in order, each with its rules and its guard
     },
     { name: "full", rules: [], when: "otherwise" },
   ]);
+});
+
+test("a value written as none is an empty list when its definition is a list", () => {
+  const filter = coreModel().operations["filter"]?.body;
+  if (filter === undefined || filter === "none" || !("call" in filter)) throw new Error("filter has no call");
+  const start = filter.with["start"];
+  assert.deepEqual(start !== undefined && "value" in start ? start.value : undefined, { list: [] });
 });

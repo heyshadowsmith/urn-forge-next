@@ -103,6 +103,7 @@ Each node is one of these objects:
 - `{"path": ["input", "lines"]}` reads the input or a bound name, and then each property in the order of the list.
 - `{"literal": {"decimal": "0"}}` is a decimal, a string or a boolean.
 - `{"value": ..., "definition": <type>}` is a literal value of a definition.
+  A value written `none` is `{"list": []}` when the type of the node is a list, and `{"map": {}}` when it is a map.
 - `{"let": "subtotal", "value": <node>, "in": <node>}` binds a name to a value for the node in `in`.
 - `{"call": "<urn>", "with": {}}` calls an operation, with a node for each property of its input.
 - `{"make": <type>, "properties": {}}` builds a value of an object definition from a node for each property.

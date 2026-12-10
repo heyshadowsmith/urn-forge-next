@@ -4576,7 +4576,7 @@
               }
             },
             "value": {
-              "string": "none"
+              "list": []
             }
           },
           "step": {
@@ -5273,7 +5273,7 @@
               }
             },
             "value": {
-              "string": "none"
+              "list": []
             }
           },
           "step": {
@@ -7770,7 +7770,7 @@
               }
             },
             "value": {
-              "string": "none"
+              "list": []
             }
           },
           "step": {
