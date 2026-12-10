@@ -48,7 +48,7 @@ export const emitDefinition = (context: Context, name: string, definition: Defin
   const value =
     parameters.length === 0
       ? `export const ${Name}Schema: v.GenericSchema<unknown, ${Name}> = ${body};`
-      : `export const ${camel(name)}Schema = ${declared}(${parameters.map((parameter) => `${camel(parameter)}: v.GenericSchema<unknown, ${pascal(parameter)}>`).join(", ")}): v.GenericSchema<unknown, ${result}> =>\n  ${body};`;
+      : `export const ${camel(name)}Schema = ${declared}(${parameters.map((parameter) => `${new RegExp(`\\b${camel(parameter)}\\b`).test(schema) ? "" : "_"}${camel(parameter)}: v.GenericSchema<unknown, ${pascal(parameter)}>`).join(", ")}): v.GenericSchema<unknown, ${result}> =>\n  ${body};`;
   const types =
     definition.properties === undefined
       ? [`export type ${Name}${declared} = ${type} & ${brand(definition.urn)};`]

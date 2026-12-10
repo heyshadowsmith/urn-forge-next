@@ -124,6 +124,14 @@ const checked = (scope: Scope, type: TypeIr, code: string): string => {
   return rules.some((use) => use.rule !== "urn:urn-forge:core:rule:required") ? `rt.cast(${schemaText(scope.context, type)}, ${code}, ${quote(scope.operation)})` : code;
 };
 
+const isMap = (scope: Scope, type: TypeIr): boolean => "map" in type || ("ref" in type && definitionOf(scope.context, type.ref)?.kind === "map");
+
+const mapsOf = (scope: Scope, root: BodyIr | undefined): string => {
+  const properties = root === undefined ? {} : (fieldsOf(scope.context, expression(scope, root).type)?.properties ?? {});
+  const names = Object.entries(properties).filter(([, property]) => isMap(scope, property.type)).map(([name]) => quote(name));
+  return `[${names.join(", ")}]`;
+};
+
 const call = (scope: Scope, node: { call: string; with: Record<string, BodyIr>; type: TypeIr }, target: TypeIr | undefined): Compiled => {
   const argument = (name: string): BodyIr | undefined => node.with[name];
   if (node.call === `${CORE}if`) {
@@ -142,27 +150,38 @@ const call = (scope: Scope, node: { call: string; with: Record<string, BodyIr>; 
     const by = fields?.tag === undefined ? `{ ${Object.entries(fields?.variants ?? {}).map(([json, name]) => `${json}: ${quote(name)}`).join(", ")} }` : quote(fields.tag);
     return { code: `rt.variantOf(${union.code}, ${by})`, type: node.type };
   }
+  const maps = node.call === `${CORE}descendants` ? `, ${mapsOf(scope, argument("root"))}` : "";
   const operation = operationOf(scope.context, node.call);
   const input = operation?.input ?? { open: "any" as const };
   const output = operation?.outputs[0]?.value;
   const parameters = Object.keys(operation?.typeParameters ?? {});
   const explicit = parameters.length > 0 && !hasParameter(input) ? `<${typeText(scope.context, node.type)}>` : "";
-  const code = `${operationName(scope.context, node.call)}${explicit}(${checked(scope, input, object(scope, node.with, fieldsOf(scope.context, input)?.properties))})`;
+  const code = `${operationName(scope.context, node.call)}${explicit}(${checked(scope, input, object(scope, node.with, fieldsOf(scope.context, input)?.properties))}${maps})`;
   return { code, type: output !== undefined && ("ref" in output || !hasParameter(output)) ? output : node.type };
+};
+
+const reads = (node: BodyIr, name: string): boolean => {
+  if ("path" in node) return node.path[0] === name;
+  if ("let" in node) return reads(node.value, name) || (node.let !== name && reads(node.in, name));
+  if ("call" in node || "make" in node) return Object.values("call" in node ? node.with : node.properties).some((inner) => reads(inner, name));
+  if ("apply" in node) return reads(node.apply, name) || Object.values(node.with).some((inner) => reads(inner, name));
+  if ("each" in node) return !Object.values(node.each).includes(name) && reads(node.gives, name);
+  return false;
 };
 
 const lambda = (scope: Scope, node: { each: Record<string, string>; gives: BodyIr; type: TypeIr }): Compiled => {
   const takes = "function" in node.type ? node.type.function.takes : {};
   let inner = scope;
-  const names = Object.entries(node.each).map(([take, name]) => {
+  const names = Object.entries(node.each).flatMap(([take, name]) => {
     const code = local(inner, name);
     inner = bind(inner, name, { code, type: takes[take] ?? { open: "any" } });
-    return code === take ? take : `${key(take)}: ${code}`;
+    if (!reads(node.gives, name)) return [];
+    return [code === take ? take : `${key(take)}: ${code}`];
   });
   const body = block(inner, node.gives);
   const last = compile(body.scope, body.last);
   const text = body.statements.length === 0 ? last : `{ ${[...body.statements, `return ${last};`].join(" ")} }`;
-  return { code: `({ ${names.join(", ")} }) => ${text}`, type: node.type };
+  return { code: `(${names.length === 0 ? "" : `{ ${names.join(", ")} }`}) => ${text}`, type: node.type };
 };
 
 const expression = (scope: Scope, node: BodyIr, target?: TypeIr): Compiled => {
@@ -205,7 +224,8 @@ const outputType = (context: Context, name: string, operation: OperationIr): str
 export const emitOperation = (context: Context, name: string, operation: OperationIr): string[] => {
   const scope: Scope = { context, operation: operation.urn, names: new Map([["input", { code: "input", type: operation.input }]]) };
   const declared = typeParameters(operation.typeParameters);
-  const header = `export function ${escaped(camel(name))}${declared}(input: ${fieldsText(context, operation.input)}): ${outputType(context, name, operation)} {`;
+  const extra = operation.urn === `${CORE}descendants` ? ", maps: string[] = []" : "";
+  const header = `export function ${escaped(camel(name))}${declared}(input: ${fieldsText(context, operation.input)}${extra}): ${outputType(context, name, operation)} {`;
   const checks = operation.rules.length === 0 ? [] : [`  rt.ensure(${["input", quote(operation.urn), ...operation.rules.map((use) => ruleCheckText(context, use, "input"))].join(", ")});`];
   const lines: string[] = [];
   const results: string[] = [];
@@ -214,7 +234,7 @@ export const emitOperation = (context: Context, name: string, operation: Operati
     const body = block(scope, operation.body);
     lines.push(...body.statements.map((statement) => `  ${statement}`), `  return ${finished(scope, first, compile(body.scope, body.last, first.value))};`);
   } else if (operation.outputs.length === 1 && first !== undefined) {
-    lines.push(`  return ${finished(scope, first, `hand.${escaped(camel(name))}(input)`)};`);
+    lines.push(`  return ${finished(scope, first, `hand.${escaped(camel(name))}(input${extra === "" ? "" : ", maps"})`)};`);
   } else {
     const members = operation.outputs.map((output) => (output.value === undefined ? `{ output: ${quote(output.name)} }` : `{ output: ${quote(output.name)}; value: ${typeText(context, output.value)} }`));
     results.push(...doc(operation), `export type ${resultName(name, operation).replace(/<.*>$/, declared)} = ${members.join(" | ")};`, "");
@@ -233,7 +253,8 @@ export const handMembers = (context: Context, operations: [string, OperationIr][
     const input = fieldsText(context, operation.input);
     const outputs = valued(operation);
     const [only] = operation.outputs;
-    if (operation.outputs.length === 1 && only?.value !== undefined) return [...doc(operation, "  "), `  ${escaped(camel(name))}${declared}(input: ${input}): ${typeText(context, only.value)};`];
+    const extra = operation.urn === `${CORE}descendants` ? ", maps: string[]" : "";
+    if (operation.outputs.length === 1 && only?.value !== undefined) return [...doc(operation, "  "), `  ${escaped(camel(name))}${declared}(input: ${input}${extra}): ${typeText(context, only.value)};`];
     if (outputs.length === 0) return [];
     return [
       ...doc(operation, "  "),

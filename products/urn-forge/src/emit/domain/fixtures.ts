@@ -17,7 +17,7 @@ const same = (left: unknown, right: unknown): boolean => {
   return left === right;
 };
 
-const parts: Record<string, (input: any) => unknown> = {
+const parts: Record<string, (input: any, extra?: any) => unknown> = {
   equals: (input) => same(input.left, input.right),
   lessThan: (input) => (input.left instanceof Decimal ? input.left.compare(input.right) < 0 : input.left < input.right),
   add: (input) => input.left.add(input.right),
@@ -26,6 +26,21 @@ const parts: Record<string, (input: any) => unknown> = {
   reduce: (input) => input.list.reduce((total: unknown, item: unknown) => input.step({ item, total }), input.start),
   scaleOf: (input) => Decimal.of(String(input.value.scaleOf())),
   requiredCheck: (input) => input.properties.every((name: string) => Object.hasOwn(input.value, name)),
+  descendants: (input, maps: string[]) => {
+    const found: unknown[] = [];
+    const visit = (node: any): void => {
+      found.push(node);
+      for (const name of input.children) {
+        const child = node[name];
+        if (child === undefined) continue;
+        if (Array.isArray(child)) child.forEach(visit);
+        else if (maps.includes(name)) Object.keys(child).sort().forEach((key) => visit(child[key]));
+        else visit(child);
+      }
+    };
+    visit(input.root);
+    return found;
+  },
   fail: (input) => {
     throw new Failure("urn:urn-forge:core:operation:fail", input.because);
   },
