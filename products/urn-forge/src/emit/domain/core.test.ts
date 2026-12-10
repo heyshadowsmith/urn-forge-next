@@ -5,6 +5,8 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { coreDriftErrors, typeErrors } from "../../gate.ts";
 import * as core from "./core.gen.ts";
+import { TZ } from "./core.core.ts";
+import { UNICODE } from "./fold.gen.ts";
 import { Decimal, Failure, parse } from "./runtime.ts";
 
 const d = (text: string): Decimal => Decimal.of(text);
@@ -35,11 +37,11 @@ test("core.gen.ts is what the emitter writes for the core contract", () => {
   }
 });
 
-test("the core's gen file, hand file and runtime type-check together", () => {
+test("the core's gen file, hand file, fold table and runtime type-check together", () => {
   mkdirSync(SCRATCH, { recursive: true });
   const directory = mkdtempSync(join(SCRATCH, "core-"));
   try {
-    for (const name of ["core.gen.ts", "core.core.ts", "runtime.ts"]) copyFileSync(join(HERE, name), join(directory, name));
+    for (const name of ["core.gen.ts", "core.core.ts", "fold.gen.ts", "runtime.ts"]) copyFileSync(join(HERE, name), join(directory, name));
     assert.deepEqual(typeErrors(directory), []);
   } finally {
     rmSync(directory, { recursive: true, force: true });
@@ -129,7 +131,7 @@ test("the list and map primitives keep their order", () => {
   assert.equal(core.reduce({ list: list([d("1"), d("2")]), start: d("10"), step: ({ item, total }) => core.add({ left: item, right: total }) }).toString(), "13");
   assert.equal(core.sum({ list: list([d("1"), d("2.5")]), of: ({ item }) => item }).toString(), "3.5");
   assert.deepEqual(core.filter({ list: list([d("1"), d("5")]), holds: ({ item }) => core.greaterThan({ left: item, right: d("2") }) }).map(String), ["5"]);
-  const map = { b: d("2"), a: d("1") } as core.MapOf<Decimal>;
+  const map = { b: d("2"), a: d("1") } as unknown as core.MapOf<Decimal>;
   assert.deepEqual(core.entries({ map }).map((entry) => entry.key), ["a", "b"]);
   assert.equal(core.hasKey({ map, key: "b" }), true);
   assert.equal(core.get({ map, key: "a" }).toString(), "1");
@@ -161,11 +163,78 @@ test("timestamp-of and duration-of read exact seconds", () => {
   assert.equal(failure(() => core.durationOf({ text: "5 days" })), "urn:urn-forge:core:operation:duration-of");
 });
 
-test("fail throws, required-check backs the required rule, and the parts left for later say so", () => {
+test("fail throws, and required-check backs the required rule", () => {
   assert.equal(failure(() => core.fail<string>({ because: "no" })), "urn:urn-forge:core:operation:fail");
   assert.equal(parse(core.TimestampSchema, {}).ok, false);
   assert.equal(parse(core.TimestampSchema, { seconds: 1 }).ok, true);
-  for (const run of [() => core.fold({ text: "A" }), () => core.parts({ at: core.timestampOf({ text: "1970-01-01T00:00:00Z" }), zone: "UTC" as core.Zone })]) {
-    assert.notEqual(failure(run), "");
+});
+
+test("fold maps each code point by simple case folding from the pinned Unicode table", () => {
+  assert.equal(UNICODE, "17.0.0");
+  assert.equal(core.fold({ text: "ΣΑΣ ς" }), "σασ σ");
+  assert.equal(core.fold({ text: "Straße ẞ" }), "straße ß");
+  assert.equal(core.fold({ text: "\u212A İ" }), "k İ");
+  assert.equal(core.fold({ text: "\u{10400}x" }), "\u{10428}x");
+});
+
+const at = (text: string): core.Timestamp => core.timestampOf({ text });
+const zone = (text: string): core.Zone => text as core.Zone;
+const numbers = (parts: core.TimeParts): string =>
+  [parts.year, parts.month, parts.day, parts.hour, parts.minute, parts.second, parts.weekday, parts["day-of-year"]].map((part) => part.toString()).join(" ");
+const time = (year: number, month: number, day: number, hour: number, minute: number, second: string): core.TimeParts =>
+  ({ year: d(String(year)), month: d(String(month)), day: d(String(day)), hour: d(String(hour)), minute: d(String(minute)), second: d(second), weekday: d("1"), "day-of-year": d("1") }) as unknown as core.TimeParts;
+
+test("the zone operations need the tz database version that the core pins", () => {
+  assert.equal(TZ, "2026c");
+  assert.equal(process.versions.tz, TZ);
+  const found = Object.getOwnPropertyDescriptor(process.versions, "tz") as PropertyDescriptor;
+  Object.defineProperty(process.versions, "tz", { ...found, value: "2000a" });
+  try {
+    assert.equal(failure(() => core.formatTime({ at: at("1970-01-01T00:00:00Z"), zone: zone("UTC") })), "urn:urn-forge:core:operation:format-time");
+  } finally {
+    Object.defineProperty(process.versions, "tz", found);
   }
+});
+
+test("parts reads the calendar date and clock time of an instant in a zone", () => {
+  assert.equal(numbers(core.parts({ at: at("1970-01-01T00:00:01.5Z"), zone: zone("UTC") })), "1970 1 1 0 0 1.5 4 1");
+  assert.equal(numbers(core.parts({ at: at("2026-03-29T01:30:00Z"), zone: zone("Europe/Paris") })), "2026 3 29 3 30 0 7 88");
+  assert.equal(numbers(core.parts({ at: at("2024-12-31T20:00:00Z"), zone: zone("+05:30") })), "2025 1 1 1 30 0 3 1");
+  assert.equal(numbers(core.parts({ at: at("0001-01-01T00:00:00Z"), zone: zone("UTC") })), "1 1 1 0 0 0 1 1");
+  assert.equal(numbers(core.parts({ at: at("1900-01-01T00:00:00Z"), zone: zone("Europe/Paris") })), "1900 1 1 0 9 21 1 1");
+  for (const name of ["Mars/Base", "+24:00", "02:00", ""]) {
+    assert.equal(failure(() => core.parts({ at: at("1970-01-01T00:00:00Z"), zone: zone(name) })), "urn:urn-forge:core:operation:parts");
+  }
+});
+
+test("from-parts builds an instant from a date and clock time, and fails on a time that is missing or twice", () => {
+  const seconds = (parts: core.TimeParts, name: string): string => core.fromParts({ parts, zone: zone(name) }).seconds.toString();
+  assert.equal(seconds(time(2026, 7, 1, 12, 0, "0"), "Europe/Paris"), at("2026-07-01T10:00:00Z").seconds.toString());
+  assert.equal(seconds(time(9999, 12, 31, 23, 59, "59.999999999"), "UTC"), "253402300799.999999999");
+  assert.equal(seconds(time(2026, 1, 1, 0, 0, "0"), "-05:30"), at("2026-01-01T05:30:00Z").seconds.toString());
+  const back = core.parts({ at: at("2026-11-02T08:15:42.25Z"), zone: zone("America/New_York") });
+  assert.equal(seconds(back, "America/New_York"), at("2026-11-02T08:15:42.25Z").seconds.toString());
+  for (const parts of [time(2026, 3, 29, 2, 30, "0"), time(2026, 10, 25, 2, 30, "0"), time(2026, 4, 31, 12, 0, "0")]) {
+    assert.equal(failure(() => core.fromParts({ parts, zone: zone("Europe/Paris") })), "urn:urn-forge:core:operation:from-parts");
+  }
+});
+
+test("date gives the first instant of the day in the zone, even when midnight is skipped", () => {
+  assert.equal(core.date({ text: "2026-03-29", zone: zone("Europe/Paris") }).seconds.toString(), at("2026-03-28T23:00:00Z").seconds.toString());
+  assert.equal(core.date({ text: "2018-11-04", zone: zone("America/Sao_Paulo") }).seconds.toString(), at("2018-11-04T03:00:00Z").seconds.toString());
+  assert.equal(core.date({ text: "1970-01-02", zone: zone("UTC") }).seconds.toString(), "86400");
+  for (const text of ["2026-02-30", "2026-03-29T00:00:00Z", "26-03-29"]) {
+    assert.equal(failure(() => core.date({ text, zone: zone("UTC") })), "urn:urn-forge:core:operation:date");
+  }
+});
+
+test("format-time writes RFC 3339 with the zone's offset and only the fraction digits it needs", () => {
+  const text = (stamp: string, name: string): string => core.formatTime({ at: at(stamp), zone: zone(name) });
+  assert.equal(text("1970-01-01T00:00:00Z", "UTC"), "1970-01-01T00:00:00Z");
+  assert.equal(text("2026-01-05T09:00:00Z", "Europe/London"), "2026-01-05T09:00:00Z");
+  assert.equal(text("1970-01-01T00:00:01.5Z", "+05:30"), "1970-01-01T05:30:01.5+05:30");
+  assert.equal(text("2026-07-01T10:00:00.000000001Z", "Europe/Paris"), "2026-07-01T12:00:00.000000001+02:00");
+  assert.equal(text("2026-01-01T00:00:00Z", "-00:00"), "2026-01-01T00:00:00Z");
+  assert.equal(text("2026-07-01T00:00:00Z", "America/St_Johns"), "2026-06-30T21:30:00-02:30");
+  assert.equal(failure(() => text("1900-01-01T00:00:00Z", "Europe/Paris")), "urn:urn-forge:core:operation:format-time");
 });
