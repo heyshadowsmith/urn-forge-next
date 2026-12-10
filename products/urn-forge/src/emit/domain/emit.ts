@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import type { DomainModel } from "../../model/model.ts";
 import { coreModel } from "../../model/normalize.ts";
-import { type Context, quote } from "./context.ts";
+import { type Context, escaped, quote } from "./context.ts";
 import { emitDefinition, emitRule, inOrder } from "./definitions.ts";
 import { camel, partName } from "./names.ts";
 import { emitOperation, handInterface, handMembers, SPECIAL } from "./operations.ts";
@@ -48,6 +48,33 @@ export const emitContract = (model: DomainModel, set: DomainModel[], options: Em
     .map(([alias, other]) => `import * as ${alias} from ${quote(other === undefined ? "" : path(other))};`);
   const handImport = members.length === 0 ? [] : [`import { core as hand } from ${quote(`./${handName(model.contract.domain)}`)};`];
   return [`import * as v from "valibot";`, `import * as rt from ${quote(options.runtime ?? "./runtime.ts")};`, ...imports, ...handImport, ...rules, ...parts, ...hand, ...functions, ""].join("\n");
+};
+
+export const stubText = (model: DomainModel): string | undefined => {
+  const members = Object.entries(model.operations)
+    .filter(([, operation]) => operation.body === "none" && !SPECIAL.has(operation.urn))
+    .flatMap(([name, operation]) => {
+      const missing = `missing(${quote(operation.urn)})`;
+      const valued = operation.outputs.filter((output) => output.value !== undefined);
+      if (operation.outputs.length === 1 && valued.length === 1) return [`  ${escaped(camel(name))}: ${missing},`];
+      if (valued.length === 0) return [];
+      return [`  ${escaped(camel(name))}: {`, ...valued.map((output) => `    ${escaped(camel(output.name))}: ${missing},`), "  },"];
+    });
+  if (members.length === 0) return undefined;
+  const name = handInterface(model.contract.domain);
+  return [
+    `import type { ${name} } from ${quote(`./${fileName(model)}`)};`,
+    `import { Failure } from "./runtime.ts";`,
+    "",
+    "const missing = (operation: string) => (): never => {",
+    `  throw new Failure(operation, "is not written yet");`,
+    "};",
+    "",
+    `export const core: ${name} = {`,
+    ...members,
+    "};",
+    "",
+  ].join("\n");
 };
 
 export const RUNTIME_DIRECTORY = fileURLToPath(new URL(".", import.meta.url));

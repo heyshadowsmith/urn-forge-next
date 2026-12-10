@@ -1,0 +1,115 @@
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import type { ContractFile } from "../../contract/header.ts";
+import { GENERATED, lintErrors, typeErrors } from "../../gate.ts";
+import { buildDomain } from "./build.ts";
+
+const FIXTURES = fileURLToPath(new URL("../../../fixtures/domain/", import.meta.url));
+
+const fixtures = (): ContractFile[] =>
+  readdirSync(FIXTURES)
+    .filter((file) => file.endsWith(".contract.yaml"))
+    .sort()
+    .map((file) => ({ name: join(FIXTURES, file), text: readFileSync(join(FIXTURES, file), "utf8") }));
+
+const scratch = (): string => {
+  mkdirSync(GENERATED, { recursive: true });
+  return mkdtempSync(join(GENERATED, "domain-"));
+};
+
+const SHIPPED = ["core.core.ts", "core.gen.ts", "fold.gen.ts", "runtime.ts"];
+const GEN = ["catalog", "checks", "math", "money", "payments", "shipments"].map((domain) => `${domain}.gen.ts`);
+const STUBS = ["checks.core.ts", "math.core.ts", "payments.core.ts"];
+
+const contract = (domain: string, body: string[]): ContractFile => ({
+  name: `${domain}.contract.yaml`,
+  text: [
+    "contract:",
+    "  namespace: acme",
+    `  domain: ${domain}`,
+    "  version: 1.0.0",
+    "  description: A domain of the test",
+    "  intent: Gives the test a contract",
+    "  compatibility:",
+    "    callers: refuse-unknown",
+    ...body,
+    "rules: none",
+    "operations: none",
+    "",
+  ].join("\n"),
+});
+
+const definition = (name: string, type: string, deprecated = false): string[] => [
+  `  ${name}:`,
+  `    description: The ${name} of the test`,
+  "    intent: Gives the test a definition",
+  `    type: ${type}`,
+  "    type-parameters: none",
+  "    rules: none",
+  ...(deprecated ? ["    deprecated: true"] : []),
+];
+
+const CATALOG = contract("catalog", ["uses: none", "definitions:", ...definition("sku", "string", true)]);
+const BILLING = contract("billing", ["uses:", "  urn:acme:catalog: 1.0.0", "definitions:", ...definition("item", "urn:acme:catalog:definition:sku")]);
+
+test("build writes each contract of a set, the runtime and the core, and a stub for each missing hand file", async () => {
+  const out = scratch();
+  try {
+    const first = buildDomain(fixtures(), out);
+    assert.deepEqual(first, { lines: [], failed: false, written: [...GEN, ...SHIPPED, ...STUBS].sort().map((file) => join(out, file)) });
+    assert.deepEqual(readdirSync(out).sort(), [...GEN, ...SHIPPED, ...STUBS].sort());
+    assert.deepEqual(typeErrors(out), []);
+    assert.deepEqual(await lintErrors(out), []);
+    assert.deepEqual(buildDomain(fixtures(), out).written, []);
+    const { core } = (await import(pathToFileURL(join(out, "math.core.ts")).href)) as { core: { add: () => unknown } };
+    assert.throws(() => core.add(), { name: "Failure", operation: "urn:acme:math:operation:add", reason: "is not written yet" });
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test("build never writes over a hand file that is there", () => {
+  const out = scratch();
+  try {
+    writeFileSync(join(out, "math.core.ts"), "export const core = {};\n");
+    const result = buildDomain(fixtures(), out);
+    assert.ok(!result.written.includes(join(out, "math.core.ts")));
+    assert.equal(readFileSync(join(out, "math.core.ts"), "utf8"), "export const core = {};\n");
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test("build prints each problem the way check does, and writes nothing when one is an error", () => {
+  const out = scratch();
+  try {
+    const result = buildDomain([BILLING], out);
+    assert.equal(result.failed, true);
+    assert.deepEqual(result.written, []);
+    assert.deepEqual(readdirSync(out), []);
+    assert.ok(result.lines.length > 0 && result.lines.every((line) => line.startsWith("billing.contract.yaml#") && line.includes(" error ")), result.lines.join("\n"));
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test("build goes on after a warning, and stops on it with strict", () => {
+  const out = scratch();
+  try {
+    const loose = buildDomain([CATALOG, BILLING], out);
+    assert.equal(loose.failed, false);
+    assert.equal(loose.lines.length, 1);
+    assert.match(loose.lines[0] ?? "", /^billing\.contract\.yaml#\S* warning /);
+    assert.ok(loose.written.includes(join(out, "billing.gen.ts")));
+    rmSync(out, { recursive: true, force: true });
+    mkdirSync(out);
+    const strict = buildDomain([CATALOG, BILLING], out, true);
+    assert.deepEqual({ failed: strict.failed, lines: strict.lines, written: strict.written }, { failed: true, lines: loose.lines, written: [] });
+    assert.deepEqual(readdirSync(out), []);
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});

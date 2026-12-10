@@ -1,0 +1,37 @@
+import { copyFileSync, existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { type ContractFile } from "../../contract/header.ts";
+import { buildModels, coreModel } from "../../model/normalize.ts";
+import { createCore, writeGenerated } from "../ts/write.ts";
+import { emitContract, fileName, handName, RUNTIME_DIRECTORY, stubText } from "./emit.ts";
+
+export interface DomainBuild {
+  lines: string[];
+  failed: boolean;
+  written: string[];
+}
+
+export const SHIPPED = ["core.core.ts", "core.gen.ts", "fold.gen.ts", "runtime.ts"];
+
+const ship = (file: string, out: string): boolean => {
+  const [from, to] = [join(RUNTIME_DIRECTORY, file), join(out, file)];
+  if (existsSync(to) && readFileSync(to, "utf8") === readFileSync(from, "utf8")) return false;
+  copyFileSync(from, to);
+  return true;
+};
+
+export const buildDomain = (files: ContractFile[], out: string, strict = false): DomainBuild => {
+  const built = buildModels(files);
+  const lines = Object.entries(built.problems).flatMap(([name, problems]) => problems.map((problem) => `${name}#${problem.path} ${problem.severity} ${problem.rule}: ${problem.message}`));
+  if (built.models === undefined || (strict && lines.length > 0)) return { lines, failed: true, written: [] };
+  const models = Object.values(built.models);
+  const set = [...models, coreModel()];
+  const written: string[] = [];
+  for (const model of models) {
+    if (writeGenerated(join(out, fileName(model)), emitContract(model, set))) written.push(fileName(model));
+    const stub = stubText(model);
+    if (stub !== undefined && createCore(join(out, handName(model.contract.domain)), stub)) written.push(handName(model.contract.domain));
+  }
+  for (const file of SHIPPED) if (ship(file, out)) written.push(file);
+  return { lines, failed: false, written: written.sort().map((file) => join(out, file)) };
+};

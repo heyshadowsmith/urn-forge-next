@@ -4,7 +4,8 @@ A domain contract describes one domain in a file named `<domain>.contract.yaml`.
 
 For example, the `billing` domain lives in the file of that name.
 The `check` command checks a set of domain contracts, as [The check command](#the-check-command) describes.
-The `validate` and `build` commands still read the capability domain contracts that [Getting started](getting-started.md) describes.
+The `build` command writes the TypeScript of a set of domain contracts, as [Build the files](domain-typescript.md#build-the-files) describes.
+The `validate` command reads only the capability domain contracts that [Getting started](getting-started.md) describes.
 
 ## The check command
 
