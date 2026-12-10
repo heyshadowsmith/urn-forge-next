@@ -10,6 +10,9 @@ Each generated file imports Valibot, and the one shared runtime module, [`runtim
 It imports each other contract that it uses as one namespace, named by its domain, such as `import * as money from "./money.gen.ts"`.
 When two contracts that it uses share a domain, the name of each namespace also includes the namespace of its contract, such as `acmeMoney`.
 
+A contract with an operation whose body is `none` also needs a file that you write, `<domain>.core.ts`.
+[Hand code](#hand-code) tells what it holds.
+
 At this time, no command writes these files.
 
 ## Names
@@ -17,7 +20,10 @@ At this time, no command writes these files.
 Each name in a generated file comes from the name of its part, with no prefix of its contract.
 
 - A definition `order-line` gives the type `OrderLine` and the schema `OrderLineSchema`.
+- An operation `total-of` gives the function `totalOf`.
 - A rule `minimum` gives the rule metadata `minimumRule`, in the file of the contract that holds the rule.
+
+A name that is a reserved word of JavaScript, such as `default`, gets a trailing `_`, as in `default_`.
 
 Each part has a doc comment with its description, its intent after `@intent`, and its URN after `@see`.
 A deprecated part also has `@deprecated`.
@@ -31,6 +37,9 @@ Thus, a value of one definition never passes as a value of a different definitio
 ```ts
 export type Cents = money.Amount & v.Brand<"urn:acme:billing:definition:cents">;
 ```
+
+An object definition also gives an unbranded type, `<Name>Fields`, with each property and no brand.
+An operation uses the `<Name>Fields` type as the type of its input, so a caller can pass a plain object.
 
 A generic definition gives a schema factory, such as `boxSchema(t)`, with one schema for each type parameter.
 Its type has the same type parameters, such as `Box<T>`.
@@ -88,6 +97,44 @@ The schema of a decimal reads a JSON number, a plain decimal string such as `"0.
 `JSON.parse` turns each number into a binary float, which can round it.
 `rt.readJson(text)` reads JSON text and makes each number a decimal from its digits in the text.
 To keep each number exact, read JSON with `rt.readJson`.
+
+## Operations
+
+An operation with a body becomes a function with the input of the operation as its parameter, such as `total(input: OrderFields): rt.Decimal`.
+Each function checks the rules of its input at each call, and the rules of its output before it returns.
+
+The body of the operation compiles to TypeScript:
+
+- Each `let` becomes a `const` line, or a function that the code calls immediately when the `let` is in an expression.
+- A read of an optional property or of a variant, after its guard, becomes a cast read.
+- The code parses each value that moves into a different definition, with the rules of that definition.
+- The core operations `if`, `make`, `apply`, `has` and `variant` become inline code, not calls.
+
+An operation with two or more outputs gives a result type, `<Name>Result`, with one member for each output:
+
+```ts
+export type ClassifyResult = { output: "discounted"; value: TotalAmount } | { output: "full" };
+```
+
+The function tries the guards in order, and gives the first output whose guard holds.
+An output with no value gives only its name.
+
+## Hand code
+
+An operation whose body is `none` is a member of the interface `<Domain>Core` in the generated file, such as `OrdersCore`.
+You write `<domain>.core.ts`, which exports the code of each member as `core`:
+
+```ts
+import type { OrdersCore } from "./orders.gen.ts";
+
+export const core: OrdersCore = {
+  settle: (input) => ...,
+};
+```
+
+The generated function checks the rules of the input, calls your code, and checks the rules of the output.
+For an operation with two or more outputs, the generated code runs the guards.
+Your code then has one function for each output with a value, such as `classify.discounted(input)`.
 
 ## Failures
 
