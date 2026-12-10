@@ -8,8 +8,9 @@ import { emitTypeScript } from "./emit/ts/emit.ts";
 import { emitSignatures } from "./emit/ts/signatures.ts";
 import { normalize } from "./ir/normalize.ts";
 import { readContract } from "./load/read.ts";
-import { ratchet } from "./ir/ratchet.ts";
+import { ratchet, ratchetSections } from "./ir/ratchet.ts";
 import { ratchetedContracts, ratchetedNames } from "./ir/snapshots.ts";
+import { ratchetedModels } from "./model/snapshots.ts";
 import { format } from "./validate.ts";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
@@ -59,7 +60,7 @@ export const driftErrors = (locations: Record<string, string> = SELF_HOSTED): st
     return expected.filter(([file, text]) => read(join(directory, file)) !== text).map(([file]) => `${join(directory, file)} differs from what the build writes`);
   });
 
-export const snapshotErrors = (): string[] => ratchet(ratchetedContracts());
+export const snapshotErrors = (): string[] => [...ratchet(ratchetedContracts()), ...ratchetSections(ratchetedModels())];
 
 export const typeErrors = (directory: string): string[] => {
   const options = { strict: true, noEmit: true, allowImportingTsExtensions: true, target: ts.ScriptTarget.ES2024, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, skipLibCheck: true };

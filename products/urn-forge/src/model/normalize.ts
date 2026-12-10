@@ -1,7 +1,7 @@
 import { checkBodies } from "../contract/bodies.ts";
 import { EMPTY, isRecord } from "../contract/check.ts";
 import { Decimal } from "../contract/decimal.ts";
-import { type ContractFile, checkContractSet, type Problem } from "../contract/header.ts";
+import { type CheckedSet, type ContractFile, checkContractSet, type Problem } from "../contract/header.ts";
 import type { Type } from "../contract/types.ts";
 import type { BodyIr, DefinitionIr, DomainModel, JsonType, Kind, MessageIr, OperationIr, OutputIr, PropertyIr, RuleIr, RuleUseIr, TypeIr, ValueIr, VariantIr } from "./model.ts";
 
@@ -250,15 +250,26 @@ export interface Built {
   models?: Record<string, DomainModel>;
 }
 
-export const buildModels = (files: ContractFile[]): Built => {
-  const { problems, contracts } = checkContractSet(files);
-  if (Object.values(problems).some((found) => found.some((problem) => problem.severity === "error"))) return { problems };
-  const find: Find = (urn) => {
+const findIn =
+  (contracts: CheckedSet["contracts"]): Find =>
+  (urn) => {
     const [, namespace = "", domain = "", sort = "", name = ""] = urn.split(":");
     const section = contracts.get(`urn:${namespace}:${domain}`)?.contract[`${sort}s`];
     const part = isRecord(section) ? section[name] : undefined;
     return isRecord(part) ? part : undefined;
   };
+
+export const coreModel = (): DomainModel => {
+  const { contracts } = checkContractSet([]);
+  const core = contracts.get("urn:urn-forge:core");
+  if (core === undefined) throw new Error("The core contract does not load");
+  return modelOf(core.contract, findIn(contracts));
+};
+
+export const buildModels = (files: ContractFile[]): Built => {
+  const { problems, contracts } = checkContractSet(files);
+  if (Object.values(problems).some((found) => found.some((problem) => problem.severity === "error"))) return { problems };
+  const find = findIn(contracts);
   const given = new Set(files.map((file) => file.name));
   return { problems, models: Object.fromEntries([...contracts.values()].filter(({ name }) => given.has(name)).map(({ name, contract }) => [name, modelOf(contract, find)])) };
 };

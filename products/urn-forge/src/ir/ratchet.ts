@@ -14,9 +14,14 @@ export interface Ratcheted {
 
 export const snapshotOf = (model: CapabilityDomainModel): string => canonicalJson(Object.fromEntries(LOCKED.map((section) => [section, model[section]])));
 
-export const ratchet = (contracts: Ratcheted[]): string[] =>
-  contracts.flatMap(({ name, model, snapshot }) => {
-    const current = snapshotOf(model);
+export interface Sections {
+  name: string;
+  current: string;
+  snapshot?: string;
+}
+
+export const ratchetSections = (contracts: Sections[]): string[] =>
+  contracts.flatMap(({ name, current, snapshot }) => {
     const changed = snapshot === undefined ? [] : findChangedSections(v.parse(RatchetCurrentSectionsSchema, current), v.parse(RatchetSnapshotSchema, snapshot));
     const verdict = parseRatchet({
       "contract-name": name,
@@ -29,3 +34,5 @@ export const ratchet = (contracts: Ratcheted[]): string[] =>
     if (verdict.status === "missing") return [`${name} has no snapshot`];
     return (verdict["changed-sections"] ?? []).map((section) => `${name}: the locked section ${section} differs from its snapshot`);
   });
+
+export const ratchet = (contracts: Ratcheted[]): string[] => ratchetSections(contracts.map(({ name, model, snapshot }) => ({ name, current: snapshotOf(model), ...(snapshot === undefined ? {} : { snapshot }) })));
