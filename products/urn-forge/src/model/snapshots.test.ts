@@ -1,0 +1,37 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { ratchetSections } from "../ir/ratchet.ts";
+import { coreModel, MODEL_SECTIONS, modelSnapshotOf, ratchetedModels } from "./snapshots.ts";
+
+test("the locked sections of a model are all five sections of its contract", () => {
+  assert.deepEqual(MODEL_SECTIONS, ["contract", "uses", "definitions", "rules", "operations"]);
+});
+
+test("the core contract is ratcheted, and its model matches its snapshot", () => {
+  assert.deepEqual(
+    ratchetedModels().map(({ name }) => name),
+    ["domain/core"],
+  );
+  assert.deepEqual(ratchetSections(ratchetedModels()), []);
+});
+
+test("a changed body in a scratch copy of the core model fails the ratchet at operations", () => {
+  const core = coreModel();
+  const snapshot = modelSnapshotOf(core);
+  const changed = structuredClone(core);
+  changed.operations["sum"]!.description = "Changed.";
+  assert.deepEqual(ratchetSections([{ name: "domain/core", current: modelSnapshotOf(changed), snapshot }]), ["domain/core: the locked section operations differs from its snapshot"]);
+  changed.contract.version = "0.2.0";
+  assert.deepEqual(ratchetSections([{ name: "domain/core", current: modelSnapshotOf(changed), snapshot }]), [
+    "domain/core: the locked section contract differs from its snapshot",
+    "domain/core: the locked section operations differs from its snapshot",
+  ]);
+});
+
+test("a ratcheted model with no snapshot fails the ratchet", () => {
+  assert.deepEqual(ratchetSections([{ name: "domain/core", current: modelSnapshotOf(coreModel()) }]), ["domain/core has no snapshot"]);
+});
+
+test("a snapshot writes each decimal as a tagged string", () => {
+  assert.match(modelSnapshotOf(coreModel()), /"decimal": "0"/u);
+});
