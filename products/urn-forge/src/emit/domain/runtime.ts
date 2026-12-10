@@ -5,12 +5,14 @@ export type Mode = "down" | "up" | "floor" | "ceiling" | "half-up" | "half-even"
 export class Failure extends Error {
   readonly operation: string;
   readonly reason: string;
+  readonly issues: RuleIssue[];
 
-  constructor(operation: string, reason: string) {
+  constructor(operation: string, reason: string, issues: RuleIssue[] = []) {
     super(`${operation}: ${reason}`);
     this.name = "Failure";
     this.operation = operation;
     this.reason = reason;
+    this.issues = issues;
   }
 }
 
@@ -189,6 +191,7 @@ const SHAPES = {
   list: ["Must be a list", "Use a list"],
   map: ["Must be a map", "Use an object"],
   union: ["Must be one of its variants", "Use a value of one of its variants"],
+  function: ["Must be a function", "Use a function"],
 } as const;
 
 type Shape = keyof typeof SHAPES;
@@ -207,14 +210,14 @@ const reported = new Map<string, Reported>();
 
 const isWarning = (issue: v.BaseIssue<unknown>): boolean => reported.get(issue.expected ?? "")?.severity === "warning";
 
-export const ruleCheck = <T, A extends Record<string, unknown>>(rule: Rule, check: (input: A & { value: T }) => boolean, values: A): v.RawCheckAction<T> => {
+export const ruleCheck = <T>(rule: Rule, check: (input: never) => boolean, values: Record<string, unknown>): v.RawCheckAction<T> => {
   const token = `${RULE}${reported.size}`;
   reported.set(token, { urn: rule.urn, severity: rule.severity, message: fill(rule.message, values), fix: fill(rule.fix, values) });
   return v.rawCheck(({ dataset, addIssue }) => {
     if (dataset.issues?.some((issue) => !isWarning(issue))) return;
     let holds: boolean;
     try {
-      holds = check({ ...values, value: dataset.value as T });
+      holds = check({ ...values, value: dataset.value } as never);
     } catch (error) {
       if (!(error instanceof Failure)) throw error;
       holds = false;
@@ -256,6 +259,8 @@ export const decimal = (...checks: Check<Decimal>[]) =>
 export const string = (...checks: Check<string>[]) => checked(v.string(shape("string")), ...checks);
 
 export const boolean = (...checks: Check<boolean>[]) => checked(v.boolean(shape("boolean")), ...checks);
+
+export const fn = () => v.custom<(input: never) => unknown>((input) => typeof input === "function", shape("function"));
 
 export const list = <S extends v.GenericSchema>(item: S, ...checks: Check<v.InferOutput<S>[]>[]) => checked(v.array(item, shape("list")), ...checks);
 
@@ -322,3 +327,24 @@ export const parse = <S extends v.GenericSchema>(schema: S, input: unknown): Par
   const issues = all.filter((issue) => !isWarning(issue)).map(issueOf);
   return issues.length === 0 ? { ok: true, value: dataset.value as v.InferOutput<S>, warnings } : { ok: false, issues, warnings };
 };
+
+export const cast = <T>(schema: v.GenericSchema<unknown, T>, value: unknown, operation: string): T => {
+  const result = parse(schema, value);
+  if (!result.ok) throw new Failure(operation, result.issues[0]?.message ?? "", result.issues);
+  return result.value;
+};
+
+export const ensure = <T>(value: T, operation: string, ...checks: v.GenericValidation[]): T => {
+  cast(checked(v.unknown(), ...(checks as unknown as Check<unknown>[])), value, operation);
+  return value;
+};
+
+export const read = (value: unknown, path: string[]): unknown => path.reduce<unknown>((at, name) => (at as Record<string, unknown>)[name], value);
+
+export const has = (value: unknown, path: string[]): boolean => {
+  const parent = read(value, path.slice(0, -1));
+  return jsonType(parent) === "object" && Object.hasOwn(parent as object, path.at(-1) ?? "") && (parent as Record<string, unknown>)[path.at(-1) ?? ""] !== undefined;
+};
+
+export const variantOf = (value: unknown, by: string | Partial<Record<JsonType, string>>): string =>
+  (typeof by === "string" ? (value as Record<string, string>)[by] : by[jsonType(value) as JsonType]) ?? "";

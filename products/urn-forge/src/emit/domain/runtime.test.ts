@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { boolean, Decimal, decimal, define, Failure, fill, list, map, object, parse, readJson, ruleCheck, string, unionByJsonType, unionByTag, type Rule } from "./runtime.ts";
+import { boolean, cast, Decimal, decimal, define, ensure, Failure, fill, fn, has, list, map, object, parse, read, readJson, ruleCheck, string, unionByJsonType, unionByTag, variantOf, type Rule } from "./runtime.ts";
 
 const minimum: Rule = {
   urn: "urn:urn-forge:core:rule:minimum",
@@ -131,6 +131,7 @@ test("each shape issue names its kind", () => {
   assert.equal(issue(list(string()), "a"), "Must be a list");
   assert.equal(issue(map(string(), string()), [1]), "Must be a map");
   assert.equal(issue(unionByJsonType({ string: string() }), true), "Must be one of its variants");
+  assert.equal(issue(fn(), 1), "Must be a function");
 });
 
 test("a union by JSON type parses with the variant that fits", () => {
@@ -185,4 +186,35 @@ test("a defined schema runs its rules on its base and brands the value", () => {
   assert.deepEqual(parse(cents, 0).ok, false);
   const result = parse(cents, 2);
   assert.ok(result.ok && result.value.equals(Decimal.of("2")));
+});
+
+test("a cast parses a value into a definition, and throws a Failure that holds the issues", () => {
+  const cents = define<Decimal>("urn:acme:billing:definition:cents", decimal(), ruleCheck(minimum, atLeast, { bound: Decimal.of("1") }));
+  assert.ok(cast(cents, Decimal.of("2"), "urn:acme:billing:operation:total").equals(Decimal.of("2")));
+  assert.throws(
+    () => cast(cents, Decimal.of("0"), "urn:acme:billing:operation:total"),
+    (error: unknown) =>
+      error instanceof Failure &&
+      error.operation === "urn:acme:billing:operation:total" &&
+      error.reason === "Must be at least 1" &&
+      error.issues.length === 1 &&
+      error.issues[0]?.rule === minimum.urn,
+  );
+});
+
+test("ensure gives the value back when each rule holds, and drops warnings", () => {
+  const warning: Rule = { ...minimum, severity: "warning" };
+  const value = Decimal.of("0");
+  assert.equal(ensure(value, "urn:acme:billing:operation:total", ruleCheck(warning, atLeast, { bound: Decimal.of("1") })), value);
+  assert.throws(() => ensure(value, "urn:acme:billing:operation:total", ruleCheck(minimum, atLeast, { bound: Decimal.of("1") })), Failure);
+});
+
+test("read follows a path, has finds an optional property, and variantOf names a variant", () => {
+  const value = { shape: { radius: Decimal.of("2") }, note: undefined };
+  assert.ok((read(value, ["shape", "radius"]) as Decimal).equals(Decimal.of("2")));
+  assert.equal(has(value, ["shape", "radius"]), true);
+  assert.equal(has(value, ["shape", "side"]), false);
+  assert.equal(variantOf({ kind: "card" }, "kind"), "card");
+  assert.equal(variantOf(Decimal.of("1"), { number: "amount", string: "text" }), "amount");
+  assert.equal(variantOf("x", { number: "amount", string: "text" }), "text");
 });
