@@ -1,7 +1,6 @@
 import { spawnSync } from "node:child_process";
 import * as v from "valibot";
-import { backoffMs, shouldRetry } from "./gh.core.ts";
-import { GhAttemptSchema, GhAttemptsSchema, GhDelayMsSchema, GhStderrSchema, parseGh } from "./gh.gen.ts";
+import { backoffMs, FailureSchema, shouldRetry, WaitSchema } from "./gh.gen.ts";
 
 export interface GhOptions {
   retry?: boolean;
@@ -29,10 +28,9 @@ const defaultDelay = (): number => {
 };
 
 export const retryWait = (attempt: number, attempts: number, stderr: string, delay: number): number | undefined => {
-  const [at, limit, error] = [v.parse(GhAttemptSchema, attempt), v.parse(GhAttemptsSchema, attempts), v.parse(GhStderrSchema, stderr)];
-  const retry = shouldRetry(at, limit, error);
-  const verdict = parseGh({ attempt: at, attempts: limit, stderr: error, "delay-ms": delay, status: retry ? "retrying" : "stopped" });
-  return verdict.status === "retrying" ? Number(backoffMs(v.parse(GhDelayMsSchema, delay), at)) : undefined;
+  const failure = v.parse(FailureSchema, { attempt, attempts, stderr });
+  const wait = v.parse(WaitSchema, { "delay-ms": delay, attempt });
+  return shouldRetry(failure) ? Number(backoffMs(wait).toString()) : undefined;
 };
 
 export const ghApi = (args: string[], options: GhOptions = {}): string => {

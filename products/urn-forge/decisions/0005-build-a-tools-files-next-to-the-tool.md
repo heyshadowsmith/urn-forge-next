@@ -1,6 +1,6 @@
 # 0005: Build a tool's files next to the tool
 
-Status: accepted
+Status: superseded by 0036
 
 Date: 2026-12-07
 
@@ -34,5 +34,5 @@ The root package lists Valibot, because the generated parser of gh imports it.
 ## Code
 
 - [`src/gate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/gate.ts)
-- [`contracts/urnforge/gh.domain-contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/contracts/urnforge/gh.domain-contract.yaml)
+- [`contracts/urnforge/gh.domain-contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/ccdd6ce/products/urn-forge/contracts/urnforge/gh.domain-contract.yaml)
 - [`tools/gh/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/gh)

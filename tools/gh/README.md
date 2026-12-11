@@ -5,6 +5,9 @@ This directory contains the helper that the pull request scripts use to call the
 ## Contents
 
 - [`gh.ts`](gh.ts) runs `gh api`, and repeats a call that fails with a server error, a network error or an empty response.
-- [`gh.gen.ts`](gh.gen.ts) is the boundary parser that URN Forge builds from [the gh contract](../../products/urn-forge/contracts/urnforge/gh.domain-contract.yaml).
-- [`gh.core.gen.ts`](gh.core.gen.ts) holds the signature of each derivation of the gh contract.
-- [`gh.core.ts`](gh.core.ts) decides whether an error is transient, whether a failed call runs again, and how long to wait.
+- [`gh.contract.yaml`](gh.contract.yaml) is the domain contract `urn:urn-forge:gh`, which decides whether a failed call runs again and how long to wait.
+- [`gh.gen.ts`](gh.gen.ts) holds the boundary parsers and the compiled operations that URN Forge builds from the gh contract.
+- [`runtime.ts`](runtime.ts) is the copy of the URN Forge runtime that `gh.gen.ts` imports.
+- [`core.gen.ts`](core.gen.ts) is the copy of the URN Forge core contract that `gh.gen.ts` imports.
+- [`core.core.ts`](core.core.ts) is the copy of the hand-written primitives of the URN Forge core.
+- [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that the core uses.
