@@ -40,28 +40,31 @@ The snapshot check runs through the boundary built from the ratchet contract.
 
 The linter finds each comment in a TypeScript or YAML file that an agent writes.
 The `local/no-comments` ESLint rule reports and removes each comment that the linter finds.
+
 The GitHub helper decides each retry through the code built from its domain contract, `urn:urn-forge:gh`, which is in the folder of the helper.
 The why guard reads each command through the code built from its domain contract, `urn:urn-forge:why-guard`, which is in the folder of the guard.
 The doctor compares the versions of Node.js and Vale through the code built from its domain contract, `urn:urn-forge:doctor`.
 This contract is in the folder of the doctor.
-After a change to one of those contracts or the compiler, run these commands in `products/urn-forge` to build their files again:
+The pr-prep checks read each commit and each command that makes a pull request through the code built from their domain contract, `urn:urn-forge:pr-prep`.
+This contract is in the folder of those checks.
+
+After a change to the parser, ratchet or linter contract, or to the compiler, run these commands in `products/urn-forge` to build their files again:
 
 ```sh
 node src/cli.ts build --out src/load contracts/urnforge/parser.domain-contract.yaml
 node src/cli.ts build --out src/ir contracts/urnforge/ratchet.domain-contract.yaml
 node src/cli.ts build --out src/lint contracts/urnforge/linter.domain-contract.yaml
-node src/cli.ts build --out ../../tools/pr-prep contracts/urnforge/pr-request.domain-contract.yaml
-node src/cli.ts build --out ../../tools/pr-prep contracts/urnforge/commit-rules.domain-contract.yaml
 ```
 
 The `build` script fails when a committed generated file differs from what the build writes.
-The command in [Self-hosted contracts](domain-typescript.md#self-hosted-contracts) builds the files of the GitHub helper, of the doctor and of the why guard again.
-Run these three commands in the root folder of the repository:
+The command in [Self-hosted contracts](domain-typescript.md#self-hosted-contracts) builds the files of the GitHub helper, of the doctor, of the why guard and of the pr-prep checks again.
+Run these four commands in the root folder of the repository:
 
 ```sh
 node products/urn-forge/src/cli.ts build --strict --out tools/gh tools/gh
 node products/urn-forge/src/cli.ts build --strict --out tools/doctor tools/doctor
 node products/urn-forge/src/cli.ts build --strict --out tools/why tools/why
+node products/urn-forge/src/cli.ts build --strict --out tools/pr-prep tools/pr-prep
 ```
 
 The [contracts folder](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-forge/contracts) holds all nine files.
