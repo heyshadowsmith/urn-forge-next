@@ -41,7 +41,6 @@ export const buildAll = (out: string): string[] => {
 export const SELF_HOSTED: Record<string, string> = {
   "urnforge/commit-rules": fileURLToPath(new URL("../../../tools/pr-prep/", import.meta.url)),
   "urnforge/doctor": fileURLToPath(new URL("../../../tools/doctor/", import.meta.url)),
-  "urnforge/gh": fileURLToPath(new URL("../../../tools/gh/", import.meta.url)),
   "urnforge/linter": fileURLToPath(new URL("lint/", import.meta.url)),
   "urnforge/parser": fileURLToPath(new URL("load/", import.meta.url)),
   "urnforge/pr-request": fileURLToPath(new URL("../../../tools/pr-prep/", import.meta.url)),
@@ -75,7 +74,7 @@ export const hostedDriftErrors = (locations?: Record<string, string>, options: H
   return [...hosted.lines, ...Object.entries(hosted.files).filter(([path, text]) => read(path) !== text).map(([path]) => `${path} differs from what the build writes`)];
 };
 
-export const TOOLS: string[] = [];
+export const TOOLS: string[] = [fileURLToPath(new URL("../../../tools/gh/", import.meta.url))];
 
 const CLI = fileURLToPath(new URL("cli.ts", import.meta.url));
 

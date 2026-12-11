@@ -1,0 +1,226 @@
+contract:
+  namespace: urn-forge
+  domain: gh
+  version: 1.0.0
+  description: Decides whether a failed call to the GitHub API runs again, and how long the tools wait before it does
+  intent: Lets every tool ride out a short GitHub outage, and stops at once on a request that GitHub refuses
+  compatibility:
+    callers: refuse-unknown
+uses:
+  urn:urn-forge:core: 0.1.0
+definitions:
+  stderr:
+    description: The error output of the failed gh api call
+    intent: Tells a refused request from a failure that can pass
+    type: string
+    type-parameters: none
+    rules: none
+  attempt:
+    description: The number of the call that failed, counted from 1
+    intent: Sets the wait before the next call and stops the calls at the limit
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 1
+  attempts:
+    description: The most calls that the tool may make
+    intent: Bounds the time that a tool can spend on one request
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 1
+  delay-ms:
+    description: The wait in milliseconds after the first failed call
+    intent: Sets the base of the wait, which doubles after each failed call
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 0
+  error-output:
+    description: The error output of a failed call
+    intent: Gives is-transient its one input
+    type: object
+    type-parameters: none
+    properties:
+      stderr: urn:urn-forge:gh:definition:stderr
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - stderr
+  failure:
+    description: A failed call, its number and the limit
+    intent: Holds what a decision about a failed call reads
+    type: object
+    type-parameters: none
+    properties:
+      stderr: urn:urn-forge:gh:definition:stderr
+      attempt: urn:urn-forge:gh:definition:attempt
+      attempts: urn:urn-forge:gh:definition:attempts
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - stderr
+            - attempt
+            - attempts
+      - urn:urn-forge:gh:rule:within-limit: none
+  wait:
+    description: The base wait and the number of the call that failed
+    intent: Gives backoff-ms its inputs
+    type: object
+    type-parameters: none
+    properties:
+      delay-ms: urn:urn-forge:gh:definition:delay-ms
+      attempt: urn:urn-forge:gh:definition:attempt
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - delay-ms
+            - attempt
+  within-limit-input:
+    description: A failed call to check against the limit
+    intent: Types the input of the within-limit check
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:urn-forge:gh:definition:failure
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+rules:
+  within-limit:
+    description: A failed call is never past the limit
+    intent: Keeps a tool from making more calls than it may
+    applies-to:
+      - object
+    check: urn:urn-forge:gh:operation:within-limit-check
+    failure-message: The attempt must not be past the limit
+    fix: Stop the request at the last attempt
+    severity: error
+operations:
+  within-limit-check:
+    description: True when the attempt is at most the limit
+    intent: Checks the rule within-limit
+    type-parameters: none
+    input: urn:urn-forge:gh:definition:within-limit-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:at-most:
+        left:
+          path: input.value.attempt
+        right:
+          path: input.value.attempts
+  is-transient:
+    description: False when the error output holds HTTP and a status from 400 to 499, and true otherwise
+    intent: Retries a failure that can pass, and never a request that GitHub refused
+    type-parameters: none
+    input: urn:urn-forge:gh:definition:error-output
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:not:
+        value:
+          urn:urn-forge:core:operation:matches:
+            text:
+              path: input.stderr
+            regex:
+              string: (.|\n|\r)*HTTP 4[0-9][0-9](.|\n|\r)*
+  should-retry:
+    description: True when the attempt is below the limit and the error is transient, and false otherwise
+    intent: Decides in one place whether a failed call runs again
+    type-parameters: none
+    input: urn:urn-forge:gh:definition:failure
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:and:
+        left:
+          urn:urn-forge:core:operation:less-than:
+            left:
+              path: input.attempt
+            right:
+              path: input.attempts
+        right:
+          urn:urn-forge:gh:operation:is-transient:
+            stderr:
+              path: input.stderr
+  backoff-ms:
+    description: The delay times 2 to the power of the attempt minus 1
+    intent: Doubles the wait after each failed call, so a busy GitHub gets room to recover
+    type-parameters: none
+    input: urn:urn-forge:gh:definition:wait
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:multiply:
+        left:
+          path: input.delay-ms
+        right:
+          urn:urn-forge:core:operation:pow:
+            base:
+              decimal: 2
+            exponent:
+              urn:urn-forge:core:operation:subtract:
+                left:
+                  path: input.attempt
+                right:
+                  decimal: 1
+  retry:
+    description: Runs the call again after the wait, or refuses when the tool has made every call it may
+    intent: Rides out a short outage, and ends the request at the limit
+    type-parameters: none
+    input: urn:urn-forge:gh:definition:failure
+    outputs:
+      - refused:
+          value: none
+          rules: none
+          when:
+            urn:urn-forge:core:operation:at-least:
+              left:
+                path: input.attempt
+              right:
+                path: input.attempts
+      - retrying:
+          value: none
+          rules: none
+          when: otherwise
+    rules: none
+    body: none
+  stop:
+    description: Ends the request with the error
+    intent: Shows the error at once when another call cannot help
+    type-parameters: none
+    input: urn:urn-forge:gh:definition:failure
+    outputs:
+      - stopped:
+          value: none
+          rules: none
+          when: always
+    rules: none
+    body: none

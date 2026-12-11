@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } fr
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildAll, domainBuildErrors, driftErrors, GENERATED, toolDriftErrors } from "./gate.ts";
+import { buildAll, domainBuildErrors, driftErrors, GENERATED, TOOLS, toolDriftErrors } from "./gate.ts";
 
 const shell = fileURLToPath(new URL("check-build.ts", import.meta.url));
 const scratch = (): string => {
@@ -160,5 +160,6 @@ test("the tool check prints each problem of a tool contract the way the build co
 });
 
 test("every tool in the list matches what the public build command writes", () => {
+  assert.deepEqual(TOOLS, [fileURLToPath(new URL("../../../tools/gh/", import.meta.url))]);
   assert.deepEqual(toolDriftErrors(), []);
 });
