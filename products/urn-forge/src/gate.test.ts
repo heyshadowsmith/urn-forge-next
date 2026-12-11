@@ -27,8 +27,6 @@ test("the gate passes on the real build output and fails on a scratch copy with 
       "commit-rules.gen.ts",
       "doctor.core.gen.ts",
       "doctor.gen.ts",
-      "gh.core.gen.ts",
-      "gh.gen.ts",
       "invoice.core.gen.ts",
       "invoice.gen.ts",
       "linter.core.gen.ts",
