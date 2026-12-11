@@ -1,0 +1,323 @@
+contract:
+  namespace: urn-forge
+  domain: pr-prep
+  version: 1.0.0
+  description: Reads the type of a commit and the Markdown it may not change, and tells if a tool call creates a pull request, with its head branch, its base branch and its repository
+  intent: Keeps the Markdown of a change in its own commit, and lets the hooks stop a pull request that is not prepared and never stop a call that only reads pull requests
+  compatibility:
+    callers: refuse-unknown
+uses:
+  urn:urn-forge:core: 0.1.0
+definitions:
+  subject:
+    description: The subject line of a commit
+    intent: Holds the Conventional Commits type of the commit
+    type: string
+    type-parameters: none
+    rules: none
+  path:
+    description: The path of one file, from the root of the repository
+    intent: Names one file that a commit changes
+    type: string
+    type-parameters: none
+    rules: none
+  paths:
+    description: The paths of the files that a commit changes
+    intent: Holds the files to check
+    type: array
+    type-parameters: none
+    items: urn:urn-forge:pr-prep:definition:path
+    rules: none
+  tool-name:
+    description: The name of the tool that the agent calls, such as Bash or an MCP tool
+    intent: Catches a pull request that an MCP tool creates, with no shell command
+    type: string
+    type-parameters: none
+    rules: none
+  command:
+    description: The shell command of a call, or an empty text for a call with no command
+    intent: Holds the text that may create a pull request
+    type: string
+    type-parameters: none
+    rules: none
+  subject-text:
+    description: One subject to read
+    intent: Gives is-typed and commit-type their input
+    type: object
+    type-parameters: none
+    properties:
+      subject: urn:urn-forge:pr-prep:definition:subject
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - subject
+  commit-files:
+    description: The subject of a commit and the paths of the files that it changes
+    intent: Gives markdown-in-code-commit its input
+    type: object
+    type-parameters: none
+    properties:
+      subject: urn:urn-forge:pr-prep:definition:subject
+      paths: urn:urn-forge:pr-prep:definition:paths
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - subject
+            - paths
+  tool-call:
+    description: The name of the tool and the command of one call
+    intent: Gives creates-pull-request its input
+    type: object
+    type-parameters: none
+    properties:
+      tool-name: urn:urn-forge:pr-prep:definition:tool-name
+      command: urn:urn-forge:pr-prep:definition:command
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - tool-name
+            - command
+  command-text:
+    description: One command to read
+    intent: Gives each operation that reads a branch or a repository its input
+    type: object
+    type-parameters: none
+    properties:
+      command: urn:urn-forge:pr-prep:definition:command
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - command
+rules: none
+operations:
+  is-typed:
+    description: True when the subject starts with a word, an optional scope in parentheses, an optional ! and a colon
+    intent: Tells a Conventional Commits subject from one with no type
+    type-parameters: none
+    input: urn:urn-forge:pr-prep:definition:subject-text
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:matches:
+        text:
+          path: input.subject
+        regex:
+          string: "[a-zA-Z0-9_]+(\\([^)]*\\))?!?:(.|\\n|\\r)*"
+  commit-type:
+    description: The word at the start of a typed subject
+    intent: Reads the type the same way for the commit rules and the pull request summary
+    type-parameters: none
+    input: urn:urn-forge:pr-prep:definition:subject-text
+    outputs:
+      - typed:
+          value: string
+          rules: none
+          when:
+            urn:urn-forge:pr-prep:operation:is-typed:
+              subject:
+                path: input.subject
+      - untyped:
+          value: none
+          rules: none
+          when: otherwise
+    rules: none
+    body: none
+  markdown-in-code-commit:
+    description: No paths for a docs or instruction commit, and otherwise the paths that end with .md in any case, in their order
+    intent: Finds the Markdown that belongs in its own commit
+    type-parameters: none
+    input: urn:urn-forge:pr-prep:definition:commit-files
+    outputs:
+      - result:
+          value: urn:urn-forge:pr-prep:definition:paths
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:filter:
+        list:
+          path: input.paths
+        holds:
+          each:
+            item: file
+          gives:
+            urn:urn-forge:core:operation:and:
+              left:
+                urn:urn-forge:core:operation:not:
+                  value:
+                    urn:urn-forge:core:operation:matches:
+                      text:
+                        path: input.subject
+                      regex:
+                        string: "(docs|instruction)(\\([^)]*\\))?!?:(.|\\n|\\r)*"
+              right:
+                urn:urn-forge:core:operation:ends-with:
+                  text:
+                    urn:urn-forge:core:operation:fold:
+                      text:
+                        path: file
+                  part:
+                    string: .md
+  creates-pull-request:
+    description: True for a tool whose name ends with create_pull_request, for gh pr create, and for a gh api call to the pulls list of a repository that is not a GET
+    intent: Catches every way an agent can create a pull request, and lets every read through
+    type-parameters: none
+    input: urn:urn-forge:pr-prep:definition:tool-call
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:or:
+        left:
+          urn:urn-forge:core:operation:ends-with:
+            text:
+              path: input.tool-name
+            part:
+              string: create_pull_request
+        right:
+          urn:urn-forge:core:operation:or:
+            left:
+              urn:urn-forge:core:operation:matches:
+                text:
+                  path: input.command
+                regex:
+                  string: "((.|\\n|\\r)*[^a-zA-Z0-9_])?gh[ \\t\\n\\r]+pr[ \\t\\n\\r]+create([^a-zA-Z0-9_](.|\\n|\\r)*)?"
+            right:
+              urn:urn-forge:core:operation:and:
+                left:
+                  urn:urn-forge:core:operation:matches:
+                    text:
+                      path: input.command
+                    regex:
+                      string: "((.|\\n|\\r)*[^a-zA-Z0-9_])?gh[ \\t\\n\\r]+api([^a-zA-Z0-9_](.|\\n|\\r)*)?"
+                right:
+                  urn:urn-forge:core:operation:and:
+                    left:
+                      urn:urn-forge:core:operation:matches:
+                        text:
+                          path: input.command
+                        regex:
+                          string: "((.|\\n|\\r)*[^a-zA-Z0-9_])?repos/[^ \\t\\n\\r/]+/[^ \\t\\n\\r/]+/pulls([\"' \\t\\n\\r](.|\\n|\\r)*)?"
+                    right:
+                      urn:urn-forge:core:operation:not:
+                        value:
+                          urn:urn-forge:core:operation:matches:
+                            text:
+                              path: input.command
+                            regex:
+                              string: "(.|\\n|\\r)*(-X|--method)[ \\t\\n\\r]*GET([^a-zA-Z0-9_](.|\\n|\\r)*)?"
+  has-head:
+    description: True when the command holds a head field or a --head flag with a value
+    intent: Tells a command that names its head branch from one that does not
+    type-parameters: none
+    input: urn:urn-forge:pr-prep:definition:command-text
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:matches:
+        text:
+          path: input.command
+        regex:
+          string: "(.|\\n|\\r)*(-[fF][ \\t\\n\\r]+head=|--head[= \\t\\n\\r]+)[\"']?[^ \\t\\n\\r\"'](.|\\n|\\r)*"
+  head-branch:
+    description: The value of the head field or the --head flag
+    intent: Finds the branch that must be prepared, even when it is not the branch checked out
+    type-parameters: none
+    input: urn:urn-forge:pr-prep:definition:command-text
+    outputs:
+      - named:
+          value: string
+          rules: none
+          when:
+            urn:urn-forge:pr-prep:operation:has-head:
+              command:
+                path: input.command
+      - unnamed:
+          value: none
+          rules: none
+          when: otherwise
+    rules: none
+    body: none
+  has-base:
+    description: True when the command holds a base field, a --base flag or a -B flag with a value
+    intent: Tells a command that names its base branch from one that does not
+    type-parameters: none
+    input: urn:urn-forge:pr-prep:definition:command-text
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:matches:
+        text:
+          path: input.command
+        regex:
+          string: "(.|\\n|\\r)*(-[fF][ \\t\\n\\r]+base=|(--base|-B)[= \\t\\n\\r]+)[\"']?[^ \\t\\n\\r\"'](.|\\n|\\r)*"
+  base-branch:
+    description: The value of the base field, the --base flag or the -B flag
+    intent: Finds the branch that the pull request stacks on
+    type-parameters: none
+    input: urn:urn-forge:pr-prep:definition:command-text
+    outputs:
+      - named:
+          value: string
+          rules: none
+          when:
+            urn:urn-forge:pr-prep:operation:has-base:
+              command:
+                path: input.command
+      - unnamed:
+          value: none
+          rules: none
+          when: otherwise
+    rules: none
+    body: none
+  has-repo:
+    description: True when the command holds a repos/owner/name/pulls path
+    intent: Tells a command that names its repository from one that does not
+    type-parameters: none
+    input: urn:urn-forge:pr-prep:definition:command-text
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:matches:
+        text:
+          path: input.command
+        regex:
+          string: "((.|\\n|\\r)*[^a-zA-Z0-9_])?repos/[^ \\t\\n\\r/\"']+/[^ \\t\\n\\r/\"']+/pulls([^a-zA-Z0-9_](.|\\n|\\r)*)?"
+  repo:
+    description: The owner and name from the repos/owner/name/pulls path of the command
+    intent: Finds the repository of the pull request without asking git
+    type-parameters: none
+    input: urn:urn-forge:pr-prep:definition:command-text
+    outputs:
+      - named:
+          value: string
+          rules: none
+          when:
+            urn:urn-forge:pr-prep:operation:has-repo:
+              command:
+                path: input.command
+      - unnamed:
+          value: none
+          rules: none
+          when: otherwise
+    rules: none
+    body: none

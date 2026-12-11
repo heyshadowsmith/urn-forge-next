@@ -1,22 +1,33 @@
 import * as v from "valibot";
-import { baseBranchOf, createsPullRequest, headBranchOf, repoOf as repoIn } from "./pr-request.core.ts";
-import { type PrRequest, PrRequestCommandSchema, PrRequestToolNameSchema, parsePrRequest } from "./pr-request.gen.ts";
+import { baseBranch as baseOf, CommandTextSchema, createsPullRequest, headBranch as headOf, repo, ToolCallSchema } from "./pr-prep.gen.ts";
+
+export interface PrRequest {
+  "tool-name": string;
+  command: string;
+  "creates-pr": boolean;
+  "head-branch": string;
+  "base-branch": string;
+  repo: string;
+}
+
+const valueOf = (read: { output: "named"; value: string } | { output: "unnamed" }): string => (read.output === "named" ? read.value : "");
 
 export const readRequest = (toolName: string, command: string): PrRequest => {
-  const [tool, text] = [v.parse(PrRequestToolNameSchema, toolName), v.parse(PrRequestCommandSchema, command)];
-  return parsePrRequest({
-    "tool-name": tool,
-    command: text,
-    "creates-pr": createsPullRequest(tool, text),
-    "head-branch": headBranchOf(text),
-    "base-branch": baseBranchOf(text),
-    repo: repoIn(text),
-  });
+  const call = v.parse(ToolCallSchema, { "tool-name": toolName, command });
+  const text = v.parse(CommandTextSchema, { command });
+  return {
+    "tool-name": toolName,
+    command,
+    "creates-pr": createsPullRequest(call),
+    "head-branch": valueOf(headOf(text)),
+    "base-branch": valueOf(baseOf(text)),
+    repo: valueOf(repo(text)),
+  };
 };
 
-const named = (value: string | undefined): string | undefined => (value === "" ? undefined : value);
+const named = (value: string): string | undefined => (value === "" ? undefined : value);
 
-export const createsPr = (toolName: string, command: string): boolean => readRequest(toolName, command)["creates-pr"] === true;
+export const createsPr = (toolName: string, command: string): boolean => readRequest(toolName, command)["creates-pr"];
 
 export const headBranch = (command: string): string | undefined => named(readRequest("", command)["head-branch"]);
 

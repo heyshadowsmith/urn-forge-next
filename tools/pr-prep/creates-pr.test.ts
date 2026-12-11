@@ -1,27 +1,44 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as v from "valibot";
-import { normalize } from "../../products/urn-forge/src/ir/normalize.ts";
-import { readContract } from "../../products/urn-forge/src/load/read.ts";
-import { baseBranch, createsPr, headBranch, readRequest, repoOf } from "./creates-pr.ts";
-import { baseBranchOf, createsPullRequest, headBranchOf, repoOf as repoIn } from "./pr-request.core.ts";
-import { PrRequestCommandSchema, PrRequestToolNameSchema } from "./pr-request.gen.ts";
+import { baseBranch, createsPr, headBranch, repoOf } from "./creates-pr.ts";
+import { baseBranch as baseOf, CommandTextSchema, createsPullRequest, headBranch as headOf, repo, ToolCallSchema } from "./pr-prep.gen.ts";
 
-const contract = normalize(readContract(new URL("../../products/urn-forge/contracts/urnforge/pr-request.domain-contract.yaml", import.meta.url)));
-const cases = (name: string) => contract.derivations.find((derivation) => derivation.name === name)?.cases ?? [];
-const command = (value: unknown) => v.parse(PrRequestCommandSchema, value);
+const text = (command: string) => v.parse(CommandTextSchema, { command });
 
-test("the core gives the output of each case of the pr-request contract", () => {
-  assert.equal(cases("creates-pull-request").length, 8);
-  for (const { inputs, output } of cases("creates-pull-request")) assert.equal(createsPullRequest(v.parse(PrRequestToolNameSchema, inputs["tool-name"]), command(inputs.command)), output, String(inputs.command));
-  for (const [name, derive, count] of [["head-branch-of", headBranchOf, 3], ["base-branch-of", baseBranchOf, 3], ["repo-of", repoIn, 2]] as const) {
-    assert.equal(cases(name).length, count, name);
-    for (const { inputs, output } of cases(name)) assert.equal(derive(command(inputs.command)), output, `${name} ${String(inputs.command)}`);
-  }
+test("creates-pull-request catches each way to create a pull request, and lets each read through", () => {
+  const cases: [string, string, boolean][] = [
+    ["Bash", "gh pr create --fill", true],
+    ["Bash", "gh api repos/o/r/pulls -f title=x -f head=b -f base=main", true],
+    ["Bash", "gh api -X POST repos/o/r/pulls --input body.json", true],
+    ["Bash", "cd a && gh api repos/o/r/pulls -F body=@b.md", true],
+    ["Bash", 'gh api "repos/o/r/pulls" -f head=b', true],
+    ["mcp__github__create_pull_request", "", true],
+    ["Bash", "git status", false],
+    ["Bash", "gh api repos/o/r/pulls/1", false],
+    ["Bash", "gh api -X GET repos/o/r/pulls", false],
+    ["Bash", "gh api --method GET repos/o/r/pulls", false],
+    ["Bash", "gh api repos/o/r/pulls/1/files", false],
+    ["Bash", "echo gh pr created", false],
+    ["Bash", "gh pr list", false],
+  ];
+  for (const [tool, command, expected] of cases) assert.equal(createsPullRequest(v.parse(ToolCallSchema, { "tool-name": tool, command })), expected, `${tool} ${command}`);
 });
 
-test("each request runs through the boundary built from the contract", () => {
-  assert.throws(() => readRequest("Bash", 7 as unknown as string), /urn:domain:urnforge:pr-request:shape:command/);
+test("head-branch, base-branch and repo give the value that the command names, and no value when it names none", () => {
+  assert.deepEqual(headOf(text("gh api repos/o/r/pulls -f title=x -f head=claude/a -f base=main")), { output: "named", value: "claude/a" });
+  assert.deepEqual(headOf(text("gh pr create --head claude/b --fill")), { output: "named", value: "claude/b" });
+  assert.deepEqual(headOf(text("gh pr create --fill")), { output: "unnamed" });
+  assert.deepEqual(baseOf(text("gh api repos/o/r/pulls -f title=x -f head=claude/a -f base=claude/b")), { output: "named", value: "claude/b" });
+  assert.deepEqual(baseOf(text("gh pr create --base main --fill")), { output: "named", value: "main" });
+  assert.deepEqual(baseOf(text("gh pr create -B main --fill")), { output: "named", value: "main" });
+  assert.deepEqual(baseOf(text("gh pr create --fill")), { output: "unnamed" });
+  assert.deepEqual(repo(text("gh api -X POST repos/o/r/pulls -f head=b")), { output: "named", value: "o/r" });
+  assert.deepEqual(repo(text("gh pr create --fill")), { output: "unnamed" });
+});
+
+test("each request runs through the boundary built from the pr-prep contract", () => {
+  assert.throws(() => createsPr("Bash", 7 as unknown as string), (error: unknown) => error instanceof v.ValiError && error.issues[0]?.path?.[0]?.key === "command");
 });
 
 test("pull request creation is caught", () => {
