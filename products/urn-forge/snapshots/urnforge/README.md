@@ -4,8 +4,6 @@ This directory contains the golden IR snapshots of the contracts that govern URN
 
 ## Contents
 
-- [`commit-rules.ir.json`](commit-rules.ir.json) holds the locked sections of `urn:domain:urnforge:commit-rules`.
 - [`linter.ir.json`](linter.ir.json) holds the locked sections of `urn:domain:urnforge:linter`.
 - [`parser.ir.json`](parser.ir.json) holds the locked sections of `urn:domain:urnforge:parser`.
-- [`pr-request.ir.json`](pr-request.ir.json) holds the locked sections of `urn:domain:urnforge:pr-request`.
 - [`ratchet.ir.json`](ratchet.ir.json) holds the locked sections of `urn:domain:urnforge:ratchet`.
