@@ -6,6 +6,8 @@ const CORE = "urn:urn-forge:core:operation:";
 
 export const SPECIAL = new Set(["if", "make", "apply", "has", "variant"].map((name) => `${CORE}${name}`));
 
+const LAZY: Record<string, string> = { [`${CORE}and`]: "&&", [`${CORE}or`]: "||" };
+
 interface Bound {
   code: string;
   type: TypeIr;
@@ -139,6 +141,9 @@ const call = (scope: Scope, node: { call: string; with: Record<string, BodyIr>; 
     if (condition === undefined || then === undefined || otherwise === undefined) return { code: "undefined", type: node.type };
     return { code: `(${compile(scope, condition)} ? ${compile(scope, then, target)} : ${compile(scope, otherwise, target)})`, type: target ?? node.type };
   }
+  const [left, right] = ["left", "right"].map(argument);
+  const joiner = LAZY[node.call];
+  if (joiner !== undefined && left !== undefined && right !== undefined) return { code: `(${compile(scope, left)} ${joiner} ${compile(scope, right)})`, type: node.type };
   const value = argument("value");
   if (node.call === `${CORE}has` && value !== undefined && "path" in value) {
     const [first = "", ...rest] = value.path;

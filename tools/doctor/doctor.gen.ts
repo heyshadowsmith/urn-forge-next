@@ -211,7 +211,7 @@ export function valeVersionOf(input: ValeTextFields): string {
  * @see urn:urn-forge:doctor:operation:node-ok
  */
 export function nodeOk(input: NodeCheckFields): boolean {
-  return core.and({ left: hasMajor({ version: input["node-version"] }), right: core.equals<rt.Decimal>({ left: majorOf({ version: input["node-range"] }), right: majorOf({ version: input["node-version"] }) }) });
+  return (hasMajor({ version: input["node-version"] }) && core.equals<rt.Decimal>({ left: majorOf({ version: input["node-range"] }), right: majorOf({ version: input["node-version"] }) }));
 }
 
 /**

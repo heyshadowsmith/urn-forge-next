@@ -213,7 +213,7 @@ export function isTransient(input: ErrorOutputFields): boolean {
  * @see urn:urn-forge:gh:operation:should-retry
  */
 export function shouldRetry(input: FailureFields): boolean {
-  return core.and({ left: core.lessThan<rt.Decimal>({ left: input.attempt, right: input.attempts }), right: isTransient({ stderr: input.stderr }) });
+  return (core.lessThan<rt.Decimal>({ left: input.attempt, right: input.attempts }) && isTransient({ stderr: input.stderr }));
 }
 
 /**
