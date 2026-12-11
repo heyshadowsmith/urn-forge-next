@@ -10,6 +10,7 @@ This directory contains the tools that humans and AI agents write for the URN Fo
 - [`gh/`](gh/README.md) calls the GitHub API for the pull request scripts, and tries a call again when it fails for a short time.
 - [`pr-prep/`](pr-prep/README.md) checks each commit on its own, lists the instruction files, and blocks a pull request until someone prepares its branch.
 - [`pr-summary/`](pr-summary/README.md) makes the pull request description and labels from the commits.
+- [`tool-build/`](tool-build/README.md) checks that the files of each tool are the same as the files that the public command of URN Forge writes.
 - [`why/`](why/README.md) records each answer of the human, and checks that each why comes from one.
 - [`prisk/`](prisk/README.md) scores the risk of each pull request, checks the commit message trailers, and says when to split a pull request.
 

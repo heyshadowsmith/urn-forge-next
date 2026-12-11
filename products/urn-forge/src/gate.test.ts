@@ -157,7 +157,6 @@ test("the tool check prints each problem of a tool contract the way the build co
   }
 });
 
-test("every tool in the list matches what the public build command writes", () => {
-  assert.deepEqual(TOOLS, [fileURLToPath(new URL("../../../tools/gh/", import.meta.url))]);
-  assert.deepEqual(toolDriftErrors(), []);
+test("the product lists no tool folder, since the repository checks the tools", () => {
+  assert.deepEqual(TOOLS, []);
 });

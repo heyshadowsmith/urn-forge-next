@@ -4,7 +4,7 @@ Status: accepted
 
 Date: 2026-12-10
 
-PR: pending
+PR: [#133](https://github.com/heyshadowsmith/urn-forge-next/pull/133)
 
 ## Context
 
@@ -45,7 +45,7 @@ The move removes the events.
 The cases of each derivation and each invariant move into the Node test file of the tool, until URN Forge runs Gherkin features.
 An integer becomes a decimal with the `scale` rule at 0 digits and a `minimum` rule.
 
-`TOOLS` in `src/gate.ts` lists the folder of the tool.
+The repository finds the folder of the tool by its contract, and checks its files with the public command ([decision 0037](0037-check-the-tool-files-from-the-repository.md)).
 The old `SELF_HOSTED` map no longer names the contract of the tool.
 The move removes the old contract in `contracts/urnforge/` and its snapshot in `snapshots/urnforge/`.
 
@@ -70,4 +70,4 @@ The check of a rule on a definition gets the value as `value`, so the input of t
 - [`tools/gh/gh.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/gh/gh.contract.yaml)
 - [`tools/gh/gh.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/gh/gh.ts)
 - [`tools/gh/gh.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/gh/gh.test.ts)
-- [`src/gate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/gate.ts)
+- [`tools/tool-build/check.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/tool-build/check.ts)

@@ -216,16 +216,9 @@ node products/urn-forge/src/cli.ts build --strict --out <tool folder> <tool fold
 ```
 
 The tool folder holds what the command writes, with its own copy of the four files that [the build](#build-the-files) copies.
-`TOOLS` in [`gate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/gate.ts) lists the tool folders.
-For now it lists only [the folder of the GitHub helper](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/gh), whose contract is `urn:urn-forge:gh`.
-The `build` script runs the same command into a scratch folder for each tool in the list.
-It fails when a file that the command writes is different from the file in the tool folder.
-It never compares the `<domain>.core.ts` hand file.
-It fails when the tool folder lacks a hand file that the command writes.
-It fails on each generated file in the tool folder that the command no longer writes.
-It also fails with each problem that the command prints, or with what the command wrote to stderr when it printed no problem.
-It runs the strict TypeScript check on what the command writes.
-It fails with each type error and the path of its file in the tool folder.
+For now, only [the folder of the GitHub helper](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/gh) holds a contract, `urn:urn-forge:gh`.
+URN Forge itself does not check the tool folders.
+The repository runs the command for each tool, and [the tool build page](https://github.com/heyshadowsmith/urn-forge-next/blob/main/knowledge/tool-build.md) tells how the repository checks the files.
 
 The contracts of URN Forge itself stay in the product.
 `SELF_HOSTED_DOMAIN` in [`hosted.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/emit/domain/hosted.ts) maps the name of each one to the folder of its code, and is empty for now.

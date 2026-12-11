@@ -22,7 +22,7 @@
     "lint": "eslint .",
     "lint:markdown": "markdownlint-cli2",
     "lint:prose": "vale --glob='{knowledge,products}/**/*.md' .",
-    "build": "npm run build --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present && node tools/tool-build/cli.ts",
     "doctor": "node tools/doctor/cli.ts"
   },
   "lint-staged": {

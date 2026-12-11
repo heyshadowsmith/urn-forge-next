@@ -74,7 +74,7 @@ export const hostedDriftErrors = (locations?: Record<string, string>, options: H
   return [...hosted.lines, ...Object.entries(hosted.files).filter(([path, text]) => read(path) !== text).map(([path]) => `${path} differs from what the build writes`)];
 };
 
-export const TOOLS: string[] = [fileURLToPath(new URL("../../../tools/gh/", import.meta.url))];
+export const TOOLS: string[] = [];
 
 const CLI = fileURLToPath(new URL("cli.ts", import.meta.url));
 
