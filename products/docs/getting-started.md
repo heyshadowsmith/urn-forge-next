@@ -31,13 +31,12 @@ For a domain contract, it gives a `load` finding.
 The product ships [the meta-schema of a capability domain contract](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/contracts/capability-domain-contract.meta.v1.json).
 It also ships three example contracts, for an account, an invoice and a shipment.
 
-The product also ships the contracts of its own parser, `urn:domain:urnforge:parser`, its ratchet, `urn:domain:urnforge:ratchet`, and its linter, `urn:domain:urnforge:linter`.
+The product also ships the contracts of its own parser, `urn:domain:urnforge:parser`, and its ratchet, `urn:domain:urnforge:ratchet`.
 `validate` checks them in CI with the three examples.
 The loader runs through the boundary that URN Forge builds from the parser contract, so each check of a contract also checks URN Forge.
 The snapshot check runs through the boundary built from the ratchet contract.
 
-The linter finds each comment in a TypeScript or YAML file that an agent writes.
-The `local/no-comments` ESLint rule does not use this linter.
+The `local/no-comments` ESLint rule finds each comment in a TypeScript or YAML file that an agent writes.
 The rule finds each comment through the code built from its own domain contract, `urn:urn-forge:no-comments`, which is in the folder of the rule.
 
 The GitHub helper decides each retry through the code built from its domain contract, `urn:urn-forge:gh`, which is in the folder of the helper.
@@ -47,12 +46,11 @@ This contract is in the folder of the doctor.
 The pr-prep checks read each commit and each command that makes a pull request through the code built from their domain contract, `urn:urn-forge:pr-prep`.
 This contract is in the folder of those checks.
 
-After a change to the parser, ratchet or linter contract, or to the compiler, run these commands in `products/urn-forge` to build their files again:
+After a change to the parser or ratchet contract, or to the compiler, run these commands in `products/urn-forge` to build their files again:
 
 ```sh
 node src/cli.ts build --out src/load contracts/urnforge/parser.domain-contract.yaml
 node src/cli.ts build --out src/ir contracts/urnforge/ratchet.domain-contract.yaml
-node src/cli.ts build --out src/lint contracts/urnforge/linter.domain-contract.yaml
 ```
 
 The `build` script fails when a committed generated file differs from what the build writes.
@@ -67,7 +65,7 @@ node products/urn-forge/src/cli.ts build --strict --out tools/pr-prep tools/pr-p
 node products/urn-forge/src/cli.ts build --strict --out tools/eslint-plugin-no-comments tools/eslint-plugin-no-comments
 ```
 
-The [contracts folder](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-forge/contracts) holds all seven files.
+The [contracts folder](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-forge/contracts) holds all six files.
 
 ## Names in a contract
 
