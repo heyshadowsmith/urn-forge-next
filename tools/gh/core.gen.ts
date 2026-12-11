@@ -2543,7 +2543,7 @@ export function size<T>(input: ListInputFields<T>): rt.Decimal {
  * @see urn:urn-forge:core:operation:all
  */
 export function all<T>(input: TestInputFields<T>): boolean {
-  return reduce<T, boolean>({ list: input.list, start: true, step: ({ total: soFar, item: candidate }) => { const holds = input.holds({ item: candidate }); return and({ left: soFar, right: holds }); } });
+  return reduce<T, boolean>({ list: input.list, start: true, step: ({ total: soFar, item: candidate }) => { const holds = input.holds({ item: candidate }); return (soFar && holds); } });
 }
 
 /**
@@ -2623,7 +2623,7 @@ export function length(input: TextInputFields): rt.Decimal {
  * @see urn:urn-forge:core:operation:slice
  */
 export function slice(input: SliceInputFields): string {
-  return (and({ left: atMost<rt.Decimal>({ left: rt.Decimal.of("0"), right: input.from }), right: and({ left: atMost<rt.Decimal>({ left: input.from, right: input.to }), right: atMost<rt.Decimal>({ left: input.to, right: length({ text: input.text }) }) }) }) ? (() => { const done = reduce<string, SliceStateFields>({ list: characters({ text: input.text }), start: rt.cast(SliceStateSchema, { position: rt.Decimal.of("0"), built: "" }, "urn:urn-forge:core:operation:slice"), step: ({ total: state, item: character }) => rt.cast(SliceStateSchema, { position: add({ left: state.position, right: rt.Decimal.of("1") }), built: (and({ left: atMost<rt.Decimal>({ left: input.from, right: state.position }), right: lessThan<rt.Decimal>({ left: state.position, right: input.to }) }) ? concat({ left: state.built, right: character }) : state.built) }, "urn:urn-forge:core:operation:slice") }); return done.built; })() : fail<string>({ because: "the range is outside the text" }));
+  return ((atMost<rt.Decimal>({ left: rt.Decimal.of("0"), right: input.from }) && (atMost<rt.Decimal>({ left: input.from, right: input.to }) && atMost<rt.Decimal>({ left: input.to, right: length({ text: input.text }) }))) ? (() => { const done = reduce<string, SliceStateFields>({ list: characters({ text: input.text }), start: rt.cast(SliceStateSchema, { position: rt.Decimal.of("0"), built: "" }, "urn:urn-forge:core:operation:slice"), step: ({ total: state, item: character }) => rt.cast(SliceStateSchema, { position: add({ left: state.position, right: rt.Decimal.of("1") }), built: ((atMost<rt.Decimal>({ left: input.from, right: state.position }) && lessThan<rt.Decimal>({ left: state.position, right: input.to })) ? concat({ left: state.built, right: character }) : state.built) }, "urn:urn-forge:core:operation:slice") }); return done.built; })() : fail<string>({ because: "the range is outside the text" }));
 }
 
 /**
@@ -2643,7 +2643,7 @@ export function indices<T>(input: ListInputFields<T>): ListOf<rt.Decimal> {
  * @see urn:urn-forge:core:operation:starts-with
  */
 export function startsWith(input: PartInputFields): boolean {
-  return and({ left: atMost<rt.Decimal>({ left: length({ text: input.part }), right: length({ text: input.text }) }), right: equals<string>({ left: slice({ text: input.text, from: rt.Decimal.of("0"), to: length({ text: input.part }) }), right: input.part }) });
+  return (atMost<rt.Decimal>({ left: length({ text: input.part }), right: length({ text: input.text }) }) && equals<string>({ left: slice({ text: input.text, from: rt.Decimal.of("0"), to: length({ text: input.part }) }), right: input.part }));
 }
 
 /**
@@ -2653,7 +2653,7 @@ export function startsWith(input: PartInputFields): boolean {
  * @see urn:urn-forge:core:operation:ends-with
  */
 export function endsWith(input: PartInputFields): boolean {
-  return and({ left: atMost<rt.Decimal>({ left: length({ text: input.part }), right: length({ text: input.text }) }), right: equals<string>({ left: slice({ text: input.text, from: subtract({ left: length({ text: input.text }), right: length({ text: input.part }) }), to: length({ text: input.text }) }), right: input.part }) });
+  return (atMost<rt.Decimal>({ left: length({ text: input.part }), right: length({ text: input.text }) }) && equals<string>({ left: slice({ text: input.text, from: subtract({ left: length({ text: input.text }), right: length({ text: input.part }) }), to: length({ text: input.text }) }), right: input.part }));
 }
 
 /**
@@ -2663,7 +2663,7 @@ export function endsWith(input: PartInputFields): boolean {
  * @see urn:urn-forge:core:operation:contains
  */
 export function contains(input: PartInputFields): boolean {
-  return or({ left: equals<string>({ left: input.part, right: "" }), right: exists<rt.Decimal>({ list: indices<string>({ list: characters({ text: input.text }) }), holds: ({ item: start }) => and({ left: atMost<rt.Decimal>({ left: add({ left: start, right: length({ text: input.part }) }), right: length({ text: input.text }) }), right: equals<string>({ left: slice({ text: input.text, from: start, to: add({ left: start, right: length({ text: input.part }) }) }), right: input.part }) }) }) });
+  return (equals<string>({ left: input.part, right: "" }) || exists<rt.Decimal>({ list: indices<string>({ list: characters({ text: input.text }) }), holds: ({ item: start }) => (atMost<rt.Decimal>({ left: add({ left: start, right: length({ text: input.part }) }), right: length({ text: input.text }) }) && equals<string>({ left: slice({ text: input.text, from: start, to: add({ left: start, right: length({ text: input.part }) }) }), right: input.part })) }));
 }
 
 /**

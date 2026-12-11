@@ -486,6 +486,12 @@ test("if compiles to a choice, has and variant to runtime reads, and a guarded p
   assert.ok(text.includes('(rt.read(input, ["shape", "radius"]) as rt.Decimal)'));
 });
 
+test("and and or compile to && and ||, so the right side runs only when the left side does not decide", () => {
+  const core = emitContract(coreModel(), [coreModel()]);
+  assert.match(core, /export function startsWith\(input: PartInputFields\): boolean \{\n {2}return \([^\n]* && [^\n]*;\n\}/);
+  assert.match(core, /export function contains\(input: PartInputFields\): boolean \{\n {2}return \([^\n]* \|\| [^\n]*;\n\}/);
+});
+
 test("a body-none operation delegates to the hand code, which implements the interface", () => {
   assert.ok(text.includes("export interface OrdersCore {"));
   assert.ok(text.includes('import { core as hand } from "./orders.core.ts";'));

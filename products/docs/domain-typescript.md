@@ -136,6 +136,7 @@ The body of the operation compiles to TypeScript:
 - A read of an optional property or of a variant, after its guard, becomes a cast read.
 - The code parses each value that moves into a different definition, with the rules of that definition.
 - The core operations `if`, `make`, `apply`, `has` and `variant` become inline code, not calls.
+- The core operations `and` and `or` become `&&` and `||`, so the right side runs only when the left side does not give the result.
 - A call to a generic operation names the type arguments that the check inferred, such as `core.atMost<rt.Decimal>(...)` or `core.reduce<LineFields, rt.Decimal>(...)`.
 - A type argument for an object definition is its `<Name>Fields` type, which fits a parsed value and the input of an operation.
 

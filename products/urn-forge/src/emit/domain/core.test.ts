@@ -82,6 +82,14 @@ test("the text primitives work one code point at a time", () => {
   assert.equal(core.sha256({ text: "abc" }), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
 });
 
+test("starts-with, ends-with and contains give false for a part that does not fit in the text", () => {
+  assert.equal(core.startsWith({ text: "ab", part: "abc" }), false);
+  assert.equal(core.endsWith({ text: "ab", part: "zab" }), false);
+  assert.equal(core.contains({ text: "abc", part: "xyz1" }), false);
+  assert.equal(core.contains({ text: "abcdef", part: "zz" }), false);
+  assert.equal(core.contains({ text: "abcdef", part: "ef" }), true);
+});
+
 test("matches reads an I-Regexp, where a dot never matches a line break", () => {
   const matches = (regex: string, text: string): boolean => core.matches({ regex: regex as core.Regex, text });
   assert.equal(matches("[a-z]+", "abc"), true);
