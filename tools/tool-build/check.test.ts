@@ -1,0 +1,123 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { CLI, toolBuildErrors, toolFolders } from "./check.ts";
+
+const MATH = fileURLToPath(new URL("../../products/urn-forge/fixtures/domain/math.contract.yaml", import.meta.url));
+const scratch = (): string => mkdtempSync(join(tmpdir(), "tool-build-"));
+const buildInto = (tool: string): void => {
+  const built = spawnSync(process.execPath, [CLI, "build", "--strict", "--out", tool, tool], { encoding: "utf8" });
+  assert.equal(built.status, 0, built.stdout);
+};
+
+test("a tool built by the public build command passes, and the check names each file that differs or is missing", () => {
+  const tool = scratch();
+  try {
+    cpSync(MATH, join(tool, "math.contract.yaml"));
+    buildInto(tool);
+    assert.deepEqual(toolBuildErrors([tool]), []);
+    writeFileSync(join(tool, "math.core.ts"), `${readFileSync(join(tool, "math.core.ts"), "utf8")}\n`);
+    assert.deepEqual(toolBuildErrors([tool]), []);
+    writeFileSync(join(tool, "math.gen.ts"), "export {};\n");
+    rmSync(join(tool, "runtime.ts"));
+    assert.deepEqual(toolBuildErrors([tool]), [`${join(tool, "math.gen.ts")} differs from what the build writes`, `${join(tool, "runtime.ts")} is missing`]);
+  } finally {
+    rmSync(tool, { recursive: true, force: true });
+  }
+});
+
+test("the check names a generated file the build no longer writes, and a hand file that is missing", () => {
+  const tool = scratch();
+  try {
+    cpSync(MATH, join(tool, "math.contract.yaml"));
+    buildInto(tool);
+    writeFileSync(join(tool, "old.gen.ts"), "export {};\n");
+    rmSync(join(tool, "math.core.ts"));
+    assert.deepEqual(toolBuildErrors([tool]), [`${join(tool, "math.core.ts")} is missing`, `${join(tool, "old.gen.ts")} is not written by the build`]);
+  } finally {
+    rmSync(tool, { recursive: true, force: true });
+  }
+});
+
+test("the check leaves the tool folder as it was", () => {
+  const tool = scratch();
+  try {
+    cpSync(MATH, join(tool, "math.contract.yaml"));
+    toolBuildErrors([tool]);
+    assert.deepEqual(spawnSync("ls", [tool], { encoding: "utf8" }).stdout, "math.contract.yaml\n");
+  } finally {
+    rmSync(tool, { recursive: true, force: true });
+  }
+});
+
+test("the check type-checks the hand file of the tool with the files that the build writes", () => {
+  const tool = scratch();
+  try {
+    cpSync(MATH, join(tool, "math.contract.yaml"));
+    buildInto(tool);
+    writeFileSync(join(tool, "math.core.ts"), "export const core = {};\n");
+    const errors = toolBuildErrors([tool]);
+    assert.ok(errors.length > 0 && errors.every((line) => line.startsWith(join(tool, ""))), errors.join("\n"));
+  } finally {
+    rmSync(tool, { recursive: true, force: true });
+  }
+});
+
+test("the check prints what the build command wrote to stderr when it fails with nothing on stdout", () => {
+  const tool = scratch();
+  try {
+    const crash = join(tool, "crash.ts");
+    writeFileSync(crash, 'process.stderr.write("it broke\\n");\nprocess.exit(2);\n');
+    assert.deepEqual(toolBuildErrors([tool], crash), [`${tool}: the build command failed: it broke`]);
+  } finally {
+    rmSync(tool, { recursive: true, force: true });
+  }
+});
+
+test("the check names each type error in what the build command writes", () => {
+  const tool = scratch();
+  try {
+    const fake = join(tool, "fake.ts");
+    writeFileSync(fake, 'import { writeFileSync } from "node:fs";\nconst out = process.argv[process.argv.indexOf("--out") + 1];\nwriteFileSync(`${out}/bad.gen.ts`, "export const n: number = \\"text\\";\\n");\nprocess.stdout.write(`wrote ${out}/bad.gen.ts\\n`);\n');
+    writeFileSync(join(tool, "bad.gen.ts"), 'export const n: number = "text";\n');
+    const errors = toolBuildErrors([tool], fake);
+    assert.equal(errors.length, 1, errors.join("\n"));
+    assert.ok((errors[0] ?? "").startsWith(`${join(tool, "bad.gen.ts")}(1,14): Type 'string' is not assignable to type 'number'.`), errors[0]);
+  } finally {
+    rmSync(tool, { recursive: true, force: true });
+  }
+});
+
+test("the check prints each problem of a tool contract the way the build command does", () => {
+  const tool = scratch();
+  try {
+    writeFileSync(join(tool, "billing.contract.yaml"), ["contract:", "  namespace: acme", "  domain: billing", "  version: 1.0.0", "  description: A domain of the test", "  intent: Gives the test a contract", "  compatibility:", "    callers: refuse-unknown", "uses:", "  urn:acme:catalog: 1.0.0", "definitions: none", "rules: none", "operations: none", ""].join("\n"));
+    const errors = toolBuildErrors([tool]);
+    assert.ok(errors.length > 0 && errors.every((line) => line.startsWith(`${join(tool, "billing.contract.yaml")}#`)), errors.join("\n"));
+  } finally {
+    rmSync(tool, { recursive: true, force: true });
+  }
+});
+
+test("each folder with a domain contract is a tool, and no other folder is", () => {
+  const root = scratch();
+  try {
+    for (const name of ["b", "a", "plain"]) mkdirSync(join(root, name));
+    writeFileSync(join(root, "a", "a.contract.yaml"), "");
+    writeFileSync(join(root, "b", "b.contract.yaml"), "");
+    writeFileSync(join(root, "plain", "plain.ts"), "");
+    writeFileSync(join(root, "top.contract.yaml"), "");
+    assert.deepEqual(toolFolders(root), [join(root, "a"), join(root, "b")]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("every tool of the repository matches what the public build command writes", () => {
+  assert.deepEqual(toolFolders(), [fileURLToPath(new URL("../gh", import.meta.url))]);
+  assert.deepEqual(toolBuildErrors(toolFolders()), []);
+});
