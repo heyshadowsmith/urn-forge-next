@@ -4,12 +4,9 @@ import { createRepo } from "../prisk/fixture.ts";
 import { checkBranch, recordDirs } from "./branch.ts";
 import { addedLinesBySection, checkMessage, checkReasons, checkTitle } from "./check.ts";
 import * as v from "valibot";
-import { normalize } from "../../products/urn-forge/src/ir/normalize.ts";
-import { readContract } from "../../products/urn-forge/src/load/read.ts";
-import { deletesBranchOf, hasTitleOf, isPushOf, pushedBranchOf, tamperingReason, titleOf } from "./why-guard.core.ts";
-import { WhyGuardCommandSchema } from "./why-guard.gen.ts";
+import { CommandCheckSchema, CommandTextSchema, deletesBranch, hasTitle, isPush, pushedBranch, tamperingReason, title } from "./why-guard.gen.ts";
 import { readCommand } from "./guard.ts";
-import { answersFrom, type HookInput } from "./ledger.ts";
+import { answersFrom, type HookInput, LEDGER_FILE } from "./ledger.ts";
 
 const QUESTIONS = [
   {
@@ -91,18 +88,73 @@ test("new reasons in a decision record must be picked answers", () => {
   assert.deepEqual(problems.map((p) => p.message), ['r.md: "An agent wrote this." is not the text of an option that the human picked']);
 });
 
-test("the guard core gives the output of each case of the why-guard contract", () => {
-  const contract = normalize(readContract(new URL("../../products/urn-forge/contracts/urnforge/why-guard.domain-contract.yaml", import.meta.url)));
-  const derive = { "tampering-reason": tamperingReason, "is-push-of": isPushOf, "deletes-branch-of": deletesBranchOf, "pushed-branch-of": pushedBranchOf, "has-title-of": hasTitleOf, "title-of": titleOf };
-  assert.deepEqual(contract.derivations.map((derivation) => derivation.cases.length), [10, 3, 4, 5, 3, 5]);
-  for (const { name, cases } of contract.derivations) {
-    for (const { inputs, output } of cases) assert.equal(derive[name as keyof typeof derive](v.parse(WhyGuardCommandSchema, inputs.command)), output, `${name} ${String(inputs.command)}`);
-  }
+const text = (command: string) => v.parse(CommandTextSchema, { command });
+
+test("tampering-reason names the first rule that a command breaks, or gives an empty text", () => {
+  const cases: [string, string][] = [
+    [`cat .git/${LEDGER_FILE}`, "only the hook that records the human's answers may touch the why ledger"],
+    ["git commit --no-verify -m x", "commits and pushes must run their hooks"],
+    ["git commit -nm x", "commits must run their hooks"],
+    ["git -c core.hooksPath=/dev/null commit -m x", "commits must run the hooks of the repository"],
+    ["HUSKY=0 git commit -m x", "commits must run their hooks"],
+    ["env -u CLAUDECODE git commit -m x", "the why check depends on the environment of the session"],
+    ["git commit -F msg.txt", ""],
+    ["git commit --amend -F m.txt", ""],
+    ["git log -n 5", ""],
+    ["git push -q origin b", ""],
+    ["git commit -n5 x", ""],
+    ["git commit -m x | grep -n y", ""],
+    ["gitcommit -n x", ""],
+    ["MYHUSKY=0 git commit -m x", ""],
+    ["git push --no-verifyx", ""],
+  ];
+  for (const [command, reason] of cases) assert.equal(tamperingReason(v.parse(CommandCheckSchema, { command, "ledger-file": LEDGER_FILE })), reason, command);
+});
+
+test("tampering-reason refuses an empty name of the ledger file", () => {
+  assert.throws(() => v.parse(CommandCheckSchema, { command: "git status", "ledger-file": "" }), /Must have at least 1 characters/);
+});
+
+test("is-push is true when a line of the command runs git push", () => {
+  const cases: [string, boolean][] = [["git push -q -u origin claude/x 2>&1 | grep -v remote", true], ["git push", true], ["git status", false], ["cd a\ngit push origin b", true], ["git pushx", false], ["legit push", false]];
+  for (const [command, expected] of cases) assert.equal(isPush(text(command)), expected, command);
+});
+
+test("deletes-branch is true only for a push with --delete or a -d flag", () => {
+  const cases: [string, boolean][] = [["git push origin --delete claude/x", true], ["git push -d origin claude/x", true], ["git push -q origin claude/x", false], ["git branch -d claude/x", false], ["git push origin --deleted", false]];
+  for (const [command, expected] of cases) assert.equal(deletesBranch(text(command)), expected, command);
+});
+
+test("pushed-branch gives the branch of a push, and no value for any other command", () => {
+  const cases: [string, string | undefined][] = [
+    ["git push -q -u origin claude/x 2>&1 | grep -v remote", "claude/x"],
+    ["git push --force-with-lease=a:b origin claude/y", "claude/y"],
+    ["git push origin +HEAD:refs/heads/claude/z", "claude/z"],
+    ["git push", ""],
+    ["git status", undefined],
+  ];
+  for (const [command, branch] of cases) assert.deepEqual(pushedBranch(text(command)), branch === undefined ? { output: "not-a-push" } : { output: "pushed", value: branch }, command);
+});
+
+test("has-title is true when the command holds a title field or a --title flag with a value", () => {
+  const cases: [string, boolean][] = [['gh api -X POST repos/o/r/pulls -f title="fix: keep it" -f head=b', true], ["gh pr create --title fix --fill", true], ['gh api repos/o/r/pulls -f title="" -f head=b', true], ["gh api repos/o/r/pulls --input body.json", false], ["gh pr create --title", false]];
+  for (const [command, expected] of cases) assert.equal(hasTitle(text(command)), expected, command);
+});
+
+test("title gives the title without its quotes, and no value for a command without one", () => {
+  const cases: [string, string | undefined][] = [
+    ['gh api -X POST repos/o/r/pulls -f title="fix: keep it" -f head=b', "fix: keep it"],
+    ["gh api repos/o/r/pulls -f title='docs: x y' -f head=b", "docs: x y"],
+    ['gh api repos/o/r/pulls -f title="say \\"hi\\"" -f head=b', 'say "hi"'],
+    ["gh pr create --title fix --fill", "fix"],
+    ["gh api repos/o/r/pulls --input body.json", undefined],
+  ];
+  for (const [command, expected] of cases) assert.deepEqual(title(text(command)), expected === undefined ? { output: "untitled" } : { output: "titled", value: expected }, command);
 });
 
 test("each command runs through the boundary built from the why-guard contract", () => {
   assert.deepEqual(readCommand("git status"), { command: "git status", tampering: "", "is-push": false, "deletes-branch": false, "has-title": false });
-  assert.throws(() => readCommand(7 as unknown as string), /urn:domain:urnforge:why-guard:shape:command/);
+  assert.throws(() => readCommand(7 as unknown as string), (error: unknown) => error instanceof v.ValiError && error.message === "urn-forge:shape:string" && error.issues[0]?.path?.[0]?.key === "command");
 });
 
 test("the guard tells a missing branch or title from an empty one", () => {
