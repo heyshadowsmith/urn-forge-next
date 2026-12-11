@@ -1,11 +1,10 @@
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ESLint } from "eslint";
-import { spawnSync } from "node:child_process";
 import ts from "typescript";
 import { build, contractName } from "./build.ts";
-import { buildDomain, SHIPPED } from "./emit/domain/build.ts";
+import { buildDomain } from "./emit/domain/build.ts";
 import { coreText, RUNTIME_DIRECTORY } from "./emit/domain/emit.ts";
 import { hostedFiles, type HostedOptions } from "./emit/domain/hosted.ts";
 import { emitTypeScript } from "./emit/ts/emit.ts";
@@ -73,32 +72,6 @@ export const hostedDriftErrors = (locations?: Record<string, string>, options: H
   const hosted = hostedFiles(locations, options);
   return [...hosted.lines, ...Object.entries(hosted.files).filter(([path, text]) => read(path) !== text).map(([path]) => `${path} differs from what the build writes`)];
 };
-
-export const TOOLS: string[] = [];
-
-const CLI = fileURLToPath(new URL("cli.ts", import.meta.url));
-
-export const toolDriftErrors = (folders: string[] = TOOLS, cli: string = CLI): string[] =>
-  folders.flatMap((folder) => {
-    mkdirSync(GENERATED, { recursive: true });
-    const out = mkdtempSync(join(GENERATED, "tool-"));
-    try {
-      const built = spawnSync(process.execPath, [cli, "build", "--strict", "--out", out, folder], { encoding: "utf8" });
-      if (built.status !== 0) {
-        const lines = built.stdout.split("\n").filter((line) => line !== "" && !line.startsWith("wrote "));
-        return lines.length > 0 ? lines : [`${folder}: the build command failed: ${built.stderr.trim()}`];
-      }
-      const written = readdirSync(out);
-      const hand = (file: string): boolean => file.endsWith(".core.ts") && !SHIPPED.includes(file);
-      const differ = written.filter((file) => !hand(file) && read(join(folder, file)) !== readFileSync(join(out, file), "utf8")).map((file) => ({ file, problem: "differs from what the build writes" }));
-      const missing = written.filter((file) => hand(file) && read(join(folder, file)) === undefined).map((file) => ({ file, problem: "is missing" }));
-      const left = readdirSync(folder).filter((file) => file.endsWith(".gen.ts") && !written.includes(file)).map((file) => ({ file, problem: "is not written by the build" }));
-      const drift = [...differ, ...missing, ...left].sort((a, b) => a.file.localeCompare(b.file)).map(({ file, problem }) => `${join(folder, file)} ${problem}`);
-      return [...drift, ...typeErrors(out).map((error) => (error.startsWith(join(out, "")) ? join(folder, error.slice(join(out, "").length)) : error))];
-    } finally {
-      rmSync(out, { recursive: true, force: true });
-    }
-  });
 
 export const snapshotErrors = (): string[] => [...ratchet(ratchetedContracts()), ...ratchetSections(ratchetedModels())];
 
