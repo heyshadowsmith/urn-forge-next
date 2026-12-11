@@ -12,6 +12,7 @@ For now, only these folders hold a contract:
 - [the folder of the doctor](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/doctor)
 - [the folder of the why guard](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/why)
 - [the folder of the pr-prep checks](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/pr-prep)
+- [the folder of the ESLint rule that bans comments](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/eslint-plugin-no-comments)
 
 ## Build each tool
 

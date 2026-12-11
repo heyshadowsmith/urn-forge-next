@@ -37,7 +37,8 @@ The loader runs through the boundary that URN Forge builds from the parser contr
 The snapshot check runs through the boundary built from the ratchet contract.
 
 The linter finds each comment in a TypeScript or YAML file that an agent writes.
-The `local/no-comments` ESLint rule reports and removes each comment that the linter finds.
+The `local/no-comments` ESLint rule does not use this linter.
+The rule finds each comment through the code built from its own domain contract, `urn:urn-forge:no-comments`, which is in the folder of the rule.
 
 The GitHub helper decides each retry through the code built from its domain contract, `urn:urn-forge:gh`, which is in the folder of the helper.
 The why guard reads each command through the code built from its domain contract, `urn:urn-forge:why-guard`, which is in the folder of the guard.
@@ -55,14 +56,15 @@ node src/cli.ts build --out src/lint contracts/urnforge/linter.domain-contract.y
 ```
 
 The `build` script fails when a committed generated file differs from what the build writes.
-The command in [Self-hosted contracts](domain-typescript.md#self-hosted-contracts) builds the files of the GitHub helper, of the doctor, of the why guard and of the pr-prep checks again.
-Run these four commands in the root folder of the repository:
+The command in [Self-hosted contracts](domain-typescript.md#self-hosted-contracts) builds the files of the five tools again.
+Run these five commands in the root folder of the repository:
 
 ```sh
 node products/urn-forge/src/cli.ts build --strict --out tools/gh tools/gh
 node products/urn-forge/src/cli.ts build --strict --out tools/doctor tools/doctor
 node products/urn-forge/src/cli.ts build --strict --out tools/why tools/why
 node products/urn-forge/src/cli.ts build --strict --out tools/pr-prep tools/pr-prep
+node products/urn-forge/src/cli.ts build --strict --out tools/eslint-plugin-no-comments tools/eslint-plugin-no-comments
 ```
 
 The [contracts folder](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-forge/contracts) holds all seven files.

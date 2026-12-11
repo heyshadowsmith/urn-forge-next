@@ -43,3 +43,4 @@ This directory contains the decision records of the URN Forge product, numbered 
 - [`0037-check-the-tool-files-from-the-repository.md`](0037-check-the-tool-files-from-the-repository.md) decides that a repository tool, not the product, checks the files of each tool.
 - [`0038-compute-a-value-that-the-contract-can-work-out.md`](0038-compute-a-value-that-the-contract-can-work-out.md) decides that an invariant becomes an operation when the contract can compute its value, and becomes a rule when the contract cannot.
 - [`0039-stop-and-and-or-as-soon-as-the-left-side-decides.md`](0039-stop-and-and-or-as-soon-as-the-left-side-decides.md) decides that the core operations `and` and `or` become `&&` and `||`, so the right side runs only when it is necessary.
+- [`0040-map-a-lifecycle-of-verdicts-to-guarded-outputs.md`](0040-map-a-lifecycle-of-verdicts-to-guarded-outputs.md) decides that a lifecycle of verdicts becomes one operation with a guarded output for each end state.

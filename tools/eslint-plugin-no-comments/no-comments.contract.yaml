@@ -1,0 +1,249 @@
+contract:
+  namespace: urn-forge
+  domain: no-comments
+  version: 1.0.0
+  description: Finds each comment in a TypeScript or YAML file that an agent writes, and skips each file with a gen marker
+  intent: Keeps agent code free of comments, so the code and its contract carry all intent, while generated files keep their doc comments
+  compatibility:
+    callers: refuse-unknown
+uses:
+  urn:urn-forge:core: 0.1.0
+definitions:
+  file-name:
+    description: The name of the file to lint, as the caller received it
+    intent: Decides whether the file is generated, and which parser reads it
+    type: string
+    type-parameters: none
+    rules: none
+  source:
+    description: The text of the file
+    intent: Holds the code whose comments the linter finds
+    type: string
+    type-parameters: none
+    rules: none
+  language:
+    description: The language of a file, which picks the parser that finds its comments
+    intent: Bans comments in YAML files as well as in code
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:enum:
+          choices:
+            - typescript
+            - yaml
+  line:
+    description: The line where a comment starts, counted from 1
+    intent: Points the reader at the comment to remove
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 1
+  column:
+    description: The column where a comment starts, counted from 1
+    intent: Points the reader at the exact place on the line
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 1
+  start:
+    description: The offset in the source of the first character of a comment, counted from 0
+    intent: Lets a fix remove exactly the text of the comment
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 0
+  end:
+    description: The offset in the source just after the last character of a comment
+    intent: Lets a fix remove exactly the text of the comment, and nothing after it
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 1
+  finding:
+    description: One comment in a file
+    intent: Holds one comment that the agent must remove
+    type: object
+    type-parameters: none
+    properties:
+      line: urn:urn-forge:no-comments:definition:line
+      column: urn:urn-forge:no-comments:definition:column
+      start: urn:urn-forge:no-comments:definition:start
+      end: urn:urn-forge:no-comments:definition:end
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - line
+            - column
+            - start
+            - end
+  findings:
+    description: The comments of a file, in the order of the file
+    intent: Gives the caller every comment it reports
+    type: array
+    type-parameters: none
+    items: urn:urn-forge:no-comments:definition:finding
+    rules: none
+  file-name-text:
+    description: One file name to read
+    intent: Gives language-of and has-gen-marker their input
+    type: object
+    type-parameters: none
+    properties:
+      file-name: urn:urn-forge:no-comments:definition:file-name
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - file-name
+  source-text:
+    description: The text of a file and its language
+    intent: Gives find-comments the text and the parser to use
+    type: object
+    type-parameters: none
+    properties:
+      source: urn:urn-forge:no-comments:definition:source
+      language: urn:urn-forge:no-comments:definition:language
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - source
+            - language
+  file:
+    description: The name and the text of one file to lint
+    intent: Gives has-comments and lint their input
+    type: object
+    type-parameters: none
+    properties:
+      file-name: urn:urn-forge:no-comments:definition:file-name
+      source: urn:urn-forge:no-comments:definition:source
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - file-name
+            - source
+rules: none
+operations:
+  language-of:
+    description: yaml when the file name ends with .yml or .yaml, and typescript otherwise
+    intent: Picks the parser that reads the file the way its tools read it
+    type-parameters: none
+    input: urn:urn-forge:no-comments:definition:file-name-text
+    outputs:
+      - result:
+          value: urn:urn-forge:no-comments:definition:language
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:if:
+        condition:
+          urn:urn-forge:core:operation:or:
+            left:
+              urn:urn-forge:core:operation:ends-with:
+                text:
+                  path: input.file-name
+                part:
+                  string: .yml
+            right:
+              urn:urn-forge:core:operation:ends-with:
+                text:
+                  path: input.file-name
+                part:
+                  string: .yaml
+        then:
+          string: yaml
+        else:
+          string: typescript
+  has-gen-marker:
+    description: True when the last part of the file name has .gen. or _gen. after at least one other character
+    intent: Uses the same marker as the build, so the linter skips exactly the files the build may write
+    type-parameters: none
+    input: urn:urn-forge:no-comments:definition:file-name-text
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:matches:
+        text:
+          path: input.file-name
+        regex:
+          string: "((.|\\n|\\r)*/)?[^./]+(\\.[^./]+)*[._]gen(\\.[^./]+)+"
+  find-comments:
+    description: The line and column, each counted from 1, and the start and end offsets of each comment of the source in its language, except a shebang, in the order of the source
+    intent: Finds every comment that the agent must remove, and never mistakes a string, a regular expression or a block scalar for one
+    type-parameters: none
+    input: urn:urn-forge:no-comments:definition:source-text
+    outputs:
+      - result:
+          value: urn:urn-forge:no-comments:definition:findings
+          rules: none
+          when: always
+    rules: none
+    body: none
+  has-comments:
+    description: True when the file has at least one comment in the language of its name
+    intent: Tells a file that the linter flags from a clean one
+    type-parameters: none
+    input: urn:urn-forge:no-comments:definition:file
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:greater-than:
+        left:
+          urn:urn-forge:core:operation:size:
+            list:
+              urn:urn-forge:no-comments:operation:find-comments:
+                source:
+                  path: input.source
+                language:
+                  urn:urn-forge:no-comments:operation:language-of:
+                    file-name:
+                      path: input.file-name
+        right:
+          decimal: 0
+  lint:
+    description: Skips a generated file, flags a file with comments with each comment, and passes a file with none
+    intent: Gives every file exactly one verdict, and points each failure at its comments
+    type-parameters: none
+    input: urn:urn-forge:no-comments:definition:file
+    outputs:
+      - skipped:
+          value: none
+          rules: none
+          when:
+            urn:urn-forge:no-comments:operation:has-gen-marker:
+              file-name:
+                path: input.file-name
+      - flagged:
+          value: urn:urn-forge:no-comments:definition:findings
+          rules: none
+          when:
+            urn:urn-forge:no-comments:operation:has-comments:
+              file-name:
+                path: input.file-name
+              source:
+                path: input.source
+      - clean:
+          value: none
+          rules: none
+          when: otherwise
+    rules: none
+    body: none

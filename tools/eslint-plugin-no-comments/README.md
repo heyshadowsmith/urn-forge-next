@@ -4,6 +4,15 @@ This directory contains the ESLint plugin that bans comments in code and YAML fi
 
 ## Contents
 
-- [`index.ts`](index.ts) holds the `no-comments` rule, which reports each comment that [the compiled linter](../../products/urn-forge/src/lint/README.md) finds and removes it as a fix.
+- [`index.ts`](index.ts) holds the `no-comments` rule, which reports each comment that [`comments.ts`](comments.ts) finds and removes it as a fix.
+- [`comments.ts`](comments.ts) holds `lintComments`, which runs one file through the `lint` operation and changes each finding of a flagged file to a comment position.
+- [`no-comments.contract.yaml`](no-comments.contract.yaml) is the domain contract `urn:urn-forge:no-comments`, which gives each file one verdict: skipped, flagged or clean.
+- [`no-comments.gen.ts`](no-comments.gen.ts) holds the boundary parsers and the compiled operations that URN Forge makes from the no-comments contract.
+- [`no-comments.core.ts`](no-comments.core.ts) holds the hand code of the findings of a flagged file, and of `find-comments`, which parses a file once and keeps its last result.
+- [`runtime.ts`](runtime.ts) is the copy of the URN Forge runtime that the no-comments boundary loads.
+- [`core.gen.ts`](core.gen.ts) is the copy of the URN Forge core contract that the no-comments boundary loads.
+- [`core.core.ts`](core.core.ts) is the copy of the hand-written URN Forge core primitives that this folder's `core.gen.ts` imports.
+- [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that this folder's core primitives load.
+- [`no-comments.test.ts`](no-comments.test.ts) checks each operation of the contract, and that the compiled linter finds the same comments as the parsers that ESLint uses.
 - [`fix.test.ts`](fix.test.ts) checks that the fix removes each comment of a TypeScript file and of a YAML file.
 - [`generated.test.ts`](generated.test.ts) checks that a doc comment passes in a generated file, as [decision 0025](../../knowledge/decisions/0025-allow-doc-comments-in-generated-files.md) allows, and fails in any other file.

@@ -1,5 +1,5 @@
 import type { ESLint, Rule } from 'eslint';
-import { lintComments } from '../../products/urn-forge/src/lint/lint.ts';
+import { lintComments } from './comments.ts';
 
 const rule: Rule.RuleModule = {
   meta: {
