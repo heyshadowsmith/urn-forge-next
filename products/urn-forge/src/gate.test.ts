@@ -35,8 +35,6 @@ test("the gate passes on the real build output and fails on a scratch copy with 
       "ratchet.gen.ts",
       "shipment.core.gen.ts",
       "shipment.gen.ts",
-      "why-guard.core.gen.ts",
-      "why-guard.gen.ts",
     ]);
     const passed = check(real);
     assert.equal(passed.status, 0, passed.stdout + passed.stderr);
