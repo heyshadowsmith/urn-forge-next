@@ -5,7 +5,6 @@ This directory contains the contracts of URN Forge itself, which URN Forge valid
 ## Contents
 
 - [`commit-rules.domain-contract.yaml`](commit-rules.domain-contract.yaml) is the contract for `urn:domain:urnforge:commit-rules`, the logic that reads the type of a commit and finds the Markdown it may not change.
-- [`doctor.domain-contract.yaml`](doctor.domain-contract.yaml) is the contract for `urn:domain:urnforge:doctor`, the logic that reads the pinned and installed versions of Node.js and Vale.
 - [`linter.domain-contract.yaml`](linter.domain-contract.yaml) is the contract for `urn:domain:urnforge:linter`, the logic that finds each comment in a file that an agent writes.
 - [`parser.domain-contract.yaml`](parser.domain-contract.yaml) is the contract for `urn:domain:urnforge:parser`, the logic that loads and checks a contract.
 - [`pr-request.domain-contract.yaml`](pr-request.domain-contract.yaml) is the contract for `urn:domain:urnforge:pr-request`, the logic that tells if a tool call creates a pull request and reads its branches.

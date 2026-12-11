@@ -5,7 +5,6 @@ This directory contains the golden IR snapshots of the contracts that govern URN
 ## Contents
 
 - [`commit-rules.ir.json`](commit-rules.ir.json) holds the locked sections of `urn:domain:urnforge:commit-rules`.
-- [`doctor.ir.json`](doctor.ir.json) holds the locked sections of `urn:domain:urnforge:doctor`.
 - [`linter.ir.json`](linter.ir.json) holds the locked sections of `urn:domain:urnforge:linter`.
 - [`parser.ir.json`](parser.ir.json) holds the locked sections of `urn:domain:urnforge:parser`.
 - [`pr-request.ir.json`](pr-request.ir.json) holds the locked sections of `urn:domain:urnforge:pr-request`.
