@@ -134,6 +134,20 @@ test("the tool check prints what the build command wrote to stderr when it fails
   }
 });
 
+test("the tool check names each type error in what the build command writes", () => {
+  const tool = scratch();
+  try {
+    const fake = join(tool, "fake.ts");
+    writeFileSync(fake, 'import { writeFileSync } from "node:fs";\nconst out = process.argv[process.argv.indexOf("--out") + 1];\nwriteFileSync(`${out}/bad.gen.ts`, "export const n: number = \\"text\\";\\n");\n');
+    writeFileSync(join(tool, "bad.gen.ts"), 'export const n: number = "text";\n');
+    const errors = toolDriftErrors([tool], fake);
+    assert.equal(errors.length, 1, errors.join("\n"));
+    assert.ok((errors[0] ?? "").startsWith(`${join(tool, "bad.gen.ts")}(1,14): Type 'string' is not assignable to type 'number'.`), errors[0]);
+  } finally {
+    rmSync(tool, { recursive: true, force: true });
+  }
+});
+
 test("the tool check prints each problem of a tool contract the way the build command does", () => {
   const tool = scratch();
   try {

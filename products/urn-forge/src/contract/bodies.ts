@@ -213,6 +213,7 @@ export const checkBodies = (operations: Record<string, unknown>, find: Find, res
       if (result !== undefined) return result;
     }
     const vars: Record<string, Type> = Object.fromEntries(entries(part["type-parameters"]).map(([name, kinds]) => [name, variable(kindsOf(kinds))]));
+    for (const [name, bound] of Object.entries(vars)) seen.set(`${at}#type/${name}`, bound);
     const input = prune(typeOf(part["input"], vars));
     const outputs = Array.isArray(part["outputs"]) ? part["outputs"] : [];
     const [[, output] = ["", undefined]] = outputs.length === 1 ? entries(outputs[0]) : [];

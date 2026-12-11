@@ -132,7 +132,7 @@ const mapsOf = (scope: Scope, root: BodyIr | undefined): string => {
   return `[${names.join(", ")}]`;
 };
 
-const call = (scope: Scope, node: { call: string; with: Record<string, BodyIr>; type: TypeIr }, target: TypeIr | undefined): Compiled => {
+const call = (scope: Scope, node: { call: string; with: Record<string, BodyIr>; typeArguments?: Record<string, TypeIr>; type: TypeIr }, target: TypeIr | undefined): Compiled => {
   const argument = (name: string): BodyIr | undefined => node.with[name];
   if (node.call === `${CORE}if`) {
     const [condition, then, otherwise] = ["condition", "then", "else"].map(argument);
@@ -155,7 +155,8 @@ const call = (scope: Scope, node: { call: string; with: Record<string, BodyIr>; 
   const input = operation?.input ?? { open: "any" as const };
   const output = operation?.outputs[0]?.value;
   const parameters = Object.keys(operation?.typeParameters ?? {});
-  const explicit = parameters.length > 0 && !hasParameter(input) ? `<${typeText(scope.context, node.type)}>` : "";
+  const inferred = parameters.map((parameter) => node.typeArguments?.[parameter]);
+  const explicit = inferred.length > 0 && inferred.every((type) => type !== undefined) ? `<${inferred.map((type) => fieldsText(scope.context, type ?? node.type)).join(", ")}>` : parameters.length > 0 && !hasParameter(input) ? `<${typeText(scope.context, node.type)}>` : "";
   const code = `${operationName(scope.context, node.call)}${explicit}(${checked(scope, input, object(scope, node.with, fieldsOf(scope.context, input)?.properties))}${maps})`;
   return { code, type: output !== undefined && ("ref" in output || !hasParameter(output)) ? output : node.type };
 };
@@ -234,7 +235,7 @@ export const emitOperation = (context: Context, name: string, operation: Operati
     const body = block(scope, operation.body);
     lines.push(...body.statements.map((statement) => `  ${statement}`), `  return ${finished(scope, first, compile(body.scope, body.last, first.value))};`);
   } else if (operation.outputs.length === 1 && first !== undefined) {
-    lines.push(`  return ${finished(scope, first, `hand.${escaped(camel(name))}(input${extra === "" ? "" : ", maps"})`)};`);
+    if (first.value !== undefined) lines.push(`  return ${finished(scope, first, `hand.${escaped(camel(name))}(input${extra === "" ? "" : ", maps"})`)};`);
   } else {
     const members = operation.outputs.map((output) => (output.value === undefined ? `{ output: ${quote(output.name)} }` : `{ output: ${quote(output.name)}; value: ${typeText(context, output.value)} }`));
     results.push(...doc(operation), `export type ${resultName(name, operation).replace(/<.*>$/, declared)} = ${members.join(" | ")};`, "");
@@ -244,7 +245,8 @@ export const emitOperation = (context: Context, name: string, operation: Operati
       lines.push(typeof output.when === "object" ? `  if (${compile(scope, output.when)}) ${result}` : `  ${result}`);
     }
   }
-  return [...results, ...doc(operation), header, ...checks, ...lines, "}"];
+  const used = checks.length > 0 || lines.length > 0 ? header : header.replace("(input: ", "(_input: ");
+  return [...results, ...doc(operation), used, ...checks, ...lines, "}"];
 };
 
 export const handMembers = (context: Context, operations: [string, OperationIr][]): string[] =>

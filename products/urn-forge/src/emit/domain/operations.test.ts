@@ -468,11 +468,16 @@ test("an operation with a body compiles to a function, with each let as a const 
     text.includes(
       [
         "export function total(input: OrderFields): rt.Decimal {",
-        "  const subtotal = core.reduce({ list: input.lines, start: rt.Decimal.of(\"0\"), step: ({ total: running, item: line }) => core.add({ left: running, right: line.price }) });",
+        "  const subtotal = core.reduce<LineFields, rt.Decimal>({ list: input.lines, start: rt.Decimal.of(\"0\"), step: ({ total: running, item: line }) => core.add({ left: running, right: line.price }) });",
       ].join("\n"),
     ),
     text,
   );
+});
+
+test("a generic call names the type arguments that the check inferred", () => {
+  assert.ok(text.includes("core.atLeast<rt.Decimal>({ left: input.value, right: input.floor })"), text);
+  assert.ok(text.includes("core.add({ left: running, right: line.price })"), text);
 });
 
 test("if compiles to a choice, has and variant to runtime reads, and a guarded path to a cast read", () => {
@@ -528,7 +533,7 @@ test("compiled bodies compute their results", async () => {
 });
 
 test("a call to descendants passes which children are maps", async () => {
-  assert.ok(text.includes('core.descendants({ root: input, children: rt.cast(core.listOfSchema(rt.string()), ["kids"], "urn:acme:orders:operation:nodes") }, ["kids"])'), text);
+  assert.ok(text.includes('core.descendants<NodeFields>({ root: input, children: rt.cast(core.listOfSchema(rt.string()), ["kids"], "urn:acme:orders:operation:nodes") }, ["kids"])'), text);
   const { directory, module, rt } = await loaded();
   try {
     const tree = rt.cast(module["NodeSchema"] as never, { name: "a", kids: { y: { name: "c" }, x: { name: "b", kids: {} } } }, "test");

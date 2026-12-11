@@ -1,0 +1,67 @@
+contract:
+  namespace: acme
+  domain: limits
+  version: 1.0.0
+  description: The limits that a call keeps
+  intent: Gives the tests a generic call on two named decimals, and an operation with no value
+  compatibility:
+    callers: refuse-unknown
+uses:
+  urn:urn-forge:core: 0.1.0
+definitions:
+  used:
+    description: A value of the fixture
+    intent: Gives the tests one named decimal
+    type: decimal
+    type-parameters: none
+    rules: none
+  most:
+    description: A value of the fixture
+    intent: Gives the tests a second named decimal
+    type: decimal
+    type-parameters: none
+    rules: none
+  span:
+    description: A value of the fixture
+    intent: Holds two named decimals that one call compares
+    type: object
+    type-parameters: none
+    properties:
+      used: urn:acme:limits:definition:used
+      most: urn:acme:limits:definition:most
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - used
+            - most
+rules: none
+operations:
+  within:
+    description: An operation of the fixture
+    intent: Calls a generic operation with two named decimals
+    type-parameters: none
+    input: urn:acme:limits:definition:span
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:at-most:
+        left:
+          path: input.used
+        right:
+          path: input.most
+  halt:
+    description: An operation of the fixture
+    intent: Gives the tests an operation whose one output holds no value
+    type-parameters: none
+    input: urn:acme:limits:definition:span
+    outputs:
+      - halted:
+          value: none
+          rules: none
+          when: always
+    rules: none
+    body: none

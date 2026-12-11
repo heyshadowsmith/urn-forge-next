@@ -94,7 +94,8 @@ export const toolDriftErrors = (folders: string[] = TOOLS, cli: string = CLI): s
       const differ = written.filter((file) => !hand(file) && read(join(folder, file)) !== readFileSync(join(out, file), "utf8")).map((file) => ({ file, problem: "differs from what the build writes" }));
       const missing = written.filter((file) => hand(file) && read(join(folder, file)) === undefined).map((file) => ({ file, problem: "is missing" }));
       const left = readdirSync(folder).filter((file) => file.endsWith(".gen.ts") && !written.includes(file)).map((file) => ({ file, problem: "is not written by the build" }));
-      return [...differ, ...missing, ...left].sort((a, b) => a.file.localeCompare(b.file)).map(({ file, problem }) => `${join(folder, file)} ${problem}`);
+      const drift = [...differ, ...missing, ...left].sort((a, b) => a.file.localeCompare(b.file)).map(({ file, problem }) => `${join(folder, file)} ${problem}`);
+      return [...drift, ...typeErrors(out).map((error) => (error.startsWith(join(out, "")) ? join(folder, error.slice(join(out, "").length)) : error))];
     } finally {
       rmSync(out, { recursive: true, force: true });
     }
