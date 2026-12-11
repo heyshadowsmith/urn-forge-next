@@ -216,7 +216,7 @@ node products/urn-forge/src/cli.ts build --strict --out <tool folder> <tool fold
 ```
 
 The tool folder holds what the command writes, with its own copy of the four files that [the build](#build-the-files) copies.
-For now, only [the folder of the GitHub helper](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/gh) holds a contract, `urn:urn-forge:gh`.
+The tool contracts so far are `urn:urn-forge:gh` and `urn:urn-forge:doctor`.
 URN Forge itself does not check the tool folders.
 The repository runs the command for each tool, and [the tool build page](https://github.com/heyshadowsmith/urn-forge-next/blob/main/knowledge/tool-build.md) tells how the repository checks the files.
 
@@ -237,6 +237,7 @@ The `build` script fails when one of these files is different from what the comm
 
 [Decision 0034](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0034-build-the-tools-with-the-public-command.md) tells why URN Forge uses this layout.
 [Decision 0036](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0036-move-a-tool-contract-to-a-domain-contract.md) tells how the contract of a tool moves from the capability format to a domain contract.
+[Decision 0038](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0038-compute-a-value-that-the-contract-can-work-out.md) tells when an invariant of the capability contract becomes an operation, and not a rule.
 
 ## Pinned data
 
