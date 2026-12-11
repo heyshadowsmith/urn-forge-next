@@ -8,8 +8,13 @@ This directory contains the ledger of the answers of the human, and the checks t
 - [`record.ts`](record.ts) is the Claude Code hook that writes each answer to the ledger after each question.
 - [`check.ts`](check.ts) checks a commit message, a pull request title and the new reasons in a decision record against the ledger.
 - [`branch.ts`](branch.ts) checks each new commit of a branch and the decision records that it changes.
-- [`guard.ts`](guard.ts) is the Claude Code hook that protects the ledger and the commit hooks, and checks each push and each new pull request, through [the why-guard contract](../../products/urn-forge/contracts/urnforge/why-guard.domain-contract.yaml).
-- [`why-guard.gen.ts`](why-guard.gen.ts) and [`why-guard.core.gen.ts`](why-guard.core.gen.ts) hold the boundary and the signatures that URN Forge builds from that contract.
-- [`why-guard.core.ts`](why-guard.core.ts) holds the logic of each derivation of that contract.
+- [`guard.ts`](guard.ts) is the Claude Code hook that keeps the ledger and the commit hooks safe, and checks pushes and new pull requests through its contract.
+- [`why-guard.contract.yaml`](why-guard.contract.yaml) is the domain contract `urn:urn-forge:why-guard` for commands that bypass the hooks or the ledger, pushes and branches, and the titles of new pull requests.
+- [`why-guard.gen.ts`](why-guard.gen.ts) holds the boundary parsers and the compiled operations that URN Forge builds from the why-guard contract.
+- [`why-guard.core.ts`](why-guard.core.ts) holds the hand code of `pushed-branch` and `title`, the two operations of the why-guard contract with no body.
+- [`runtime.ts`](runtime.ts) is the copy of the URN Forge runtime that `why-guard.gen.ts` imports.
+- [`core.gen.ts`](core.gen.ts) is the copy of the URN Forge core contract that `why-guard.gen.ts` imports.
+- [`core.core.ts`](core.core.ts) is the copy of the hand-written primitives of the URN Forge core, such as the `matches` primitive that the guard uses.
+- [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that the core primitives of the guard import.
 - [`answers.ts`](answers.ts) prints the latest options that the human picked.
 - [`commitlint-plugin.ts`](commitlint-plugin.ts) holds the `why-from-human` rule of commitlint.

@@ -1,0 +1,219 @@
+contract:
+  namespace: urn-forge
+  domain: why-guard
+  version: 1.0.0
+  description: Reads a shell command for a way around the hooks or the why ledger, a push and its branch, and the title of a new pull request
+  intent: Lets the why guard stop every attempt to skip the checks, and check each push and pull request against the answers of the human
+  compatibility:
+    callers: refuse-unknown
+uses:
+  urn:urn-forge:core: 0.1.0
+definitions:
+  command:
+    description: The shell command that the agent runs, or an empty text for a call with no command
+    intent: Holds the text that the guard reads
+    type: string
+    type-parameters: none
+    rules: none
+  ledger-file:
+    description: The name of the file that holds the answers of the human
+    intent: Lets the guard find each command that touches the ledger, with the name that the ledger code uses
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:min-length:
+          count: 1
+  command-text:
+    description: One command to read
+    intent: Gives each operation of the guard its one input
+    type: object
+    type-parameters: none
+    properties:
+      command: urn:urn-forge:why-guard:definition:command
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - command
+  command-check:
+    description: One command to check, and the name of the ledger file
+    intent: Gives tampering-reason the name to look for, so the contract holds no copy of it
+    type: object
+    type-parameters: none
+    properties:
+      command: urn:urn-forge:why-guard:definition:command
+      ledger-file: urn:urn-forge:why-guard:definition:ledger-file
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - command
+            - ledger-file
+rules: none
+operations:
+  tampering-reason:
+    description: The reason of the first rule that the command breaks, or an empty text. The rules ban the name of the ledger file, --no-verify, a git commit with -n, core.hooksPath, HUSKY=0 and CLAUDECODE, in this order
+    intent: Blocks every known way to skip the hooks or to write the ledger by hand
+    type-parameters: none
+    input: urn:urn-forge:why-guard:definition:command-check
+    outputs:
+      - result:
+          value: string
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:if:
+        condition:
+          urn:urn-forge:core:operation:contains:
+            text:
+              path: input.command
+            part:
+              path: input.ledger-file
+        then:
+          string: "only the hook that records the human's answers may touch the why ledger"
+        else:
+          urn:urn-forge:core:operation:if:
+            condition:
+              urn:urn-forge:core:operation:matches:
+                text:
+                  path: input.command
+                regex:
+                  string: '(.|\n|\r)*--no-verify([^a-zA-Z0-9_](.|\n|\r)*)?'
+            then:
+              string: 'commits and pushes must run their hooks'
+            else:
+              urn:urn-forge:core:operation:if:
+                condition:
+                  urn:urn-forge:core:operation:matches:
+                    text:
+                      path: input.command
+                    regex:
+                      string: '((.|\n|\r)*[^a-zA-Z0-9_])?git([^a-zA-Z0-9_|;&]|[^a-zA-Z0-9_|;&][^|;&]*[^a-zA-Z0-9_|;&])commit([^a-zA-Z0-9_|;&][^|;&]*)?[ \t\n\r]-[a-zA-Z]*n[a-zA-Z]*([^a-zA-Z0-9_](.|\n|\r)*)?'
+                then:
+                  string: 'commits must run their hooks'
+                else:
+                  urn:urn-forge:core:operation:if:
+                    condition:
+                      urn:urn-forge:core:operation:matches:
+                        text:
+                          path: input.command
+                        regex:
+                          string: '(.|\n|\r)*core\.hooksPath(.|\n|\r)*'
+                    then:
+                      string: 'commits must run the hooks of the repository'
+                    else:
+                      urn:urn-forge:core:operation:if:
+                        condition:
+                          urn:urn-forge:core:operation:matches:
+                            text:
+                              path: input.command
+                            regex:
+                              string: '((.|\n|\r)*[^a-zA-Z0-9_])?HUSKY=0([^a-zA-Z0-9_](.|\n|\r)*)?'
+                        then:
+                          string: 'commits must run their hooks'
+                        else:
+                          urn:urn-forge:core:operation:if:
+                            condition:
+                              urn:urn-forge:core:operation:matches:
+                                text:
+                                  path: input.command
+                                regex:
+                                  string: '((.|\n|\r)*[^a-zA-Z0-9_])?CLAUDECODE([^a-zA-Z0-9_](.|\n|\r)*)?'
+                            then:
+                              string: 'the why check depends on the environment of the session'
+                            else:
+                              string: ''
+  is-push:
+    description: True when a line of the command runs git push
+    intent: Finds each command that sends commits
+    type-parameters: none
+    input: urn:urn-forge:why-guard:definition:command-text
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:matches:
+        text:
+          path: input.command
+        regex:
+          string: '((.|\n|\r)*[^a-zA-Z0-9_])?git[ \t\n\r]+push([^a-zA-Z0-9_](.|\n|\r)*)?'
+  deletes-branch:
+    description: True when the command runs git push and holds --delete or a -d flag
+    intent: Finds the pushes that send no commits
+    type-parameters: none
+    input: urn:urn-forge:why-guard:definition:command-text
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:and:
+        left:
+          urn:urn-forge:why-guard:operation:is-push:
+            command:
+              path: input.command
+        right:
+          urn:urn-forge:core:operation:matches:
+            text:
+              path: input.command
+            regex:
+              string: '(.|\n|\r)*(--delete|[ \t\n\r]-d)([^a-zA-Z0-9_](.|\n|\r)*)?'
+  pushed-branch:
+    description: The destination of the second argument of git push that is not a flag, without refs/heads/ and a leading +, or an empty text when there is none
+    intent: Finds the branch whose commits the guard checks
+    type-parameters: none
+    input: urn:urn-forge:why-guard:definition:command-text
+    outputs:
+      - pushed:
+          value: string
+          rules: none
+          when:
+            urn:urn-forge:why-guard:operation:is-push:
+              command:
+                path: input.command
+      - not-a-push:
+          value: none
+          rules: none
+          when: otherwise
+    rules: none
+    body: none
+  has-title:
+    description: True when the command holds a -f title= field or a --title flag with a value
+    intent: Finds each command that opens a pull request with a title
+    type-parameters: none
+    input: urn:urn-forge:why-guard:definition:command-text
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:matches:
+        text:
+          path: input.command
+        regex:
+          string: '(.|\n|\r)*(-[fF][ \t\n\r]+title=|--title[= \t\n\r]+)[^ \t\n\r](.|\n|\r)*'
+  title:
+    description: The title of the -f title= field or the --title flag, without its quotes and with each escaped double quote unescaped
+    intent: Lets the guard check the title of a pull request against the answers of the human
+    type-parameters: none
+    input: urn:urn-forge:why-guard:definition:command-text
+    outputs:
+      - titled:
+          value: string
+          rules: none
+          when:
+            urn:urn-forge:why-guard:operation:has-title:
+              command:
+                path: input.command
+      - untitled:
+          value: none
+          rules: none
+          when: otherwise
+    rules: none
+    body: none

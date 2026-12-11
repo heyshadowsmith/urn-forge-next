@@ -4,8 +4,7 @@ import * as v from "valibot";
 import { createsPr, headBranch } from "../pr-prep/creates-pr.ts";
 import { checkBranch, describe } from "./branch.ts";
 import { checkTitle } from "./check.ts";
-import { deletesBranchOf, hasTitleOf, isPushOf, pushedBranchOf, tamperingReason, titleOf } from "./why-guard.core.ts";
-import { type WhyGuard, WhyGuardCommandSchema, parseWhyGuard } from "./why-guard.gen.ts";
+import { CommandCheckSchema, CommandTextSchema, deletesBranch, hasTitle, isPush, pushedBranch, tamperingReason, title } from "./why-guard.gen.ts";
 import { LEDGER_FILE, ledgerPath, readLedger } from "./ledger.ts";
 
 interface Input {
@@ -13,18 +12,29 @@ interface Input {
   tool_input: { command?: string; file_path?: string; notebook_path?: string; title?: string; head?: string };
 }
 
-export const readCommand = (command: string): WhyGuard => {
-  const text = v.parse(WhyGuardCommandSchema, command);
-  const [push, titled] = [isPushOf(text), hasTitleOf(text)];
-  return parseWhyGuard({
-    command: text,
-    tampering: tamperingReason(text),
-    "is-push": push,
-    "deletes-branch": deletesBranchOf(text),
-    ...(push ? { "pushed-branch": pushedBranchOf(text) } : {}),
-    "has-title": titled,
-    ...(titled ? { title: titleOf(text) } : {}),
-  });
+export interface CommandRead {
+  command: string;
+  tampering: string;
+  "is-push": boolean;
+  "deletes-branch": boolean;
+  "pushed-branch"?: string;
+  "has-title": boolean;
+  title?: string;
+}
+
+export const readCommand = (command: string): CommandRead => {
+  const text = v.parse(CommandTextSchema, { command });
+  const pushed = pushedBranch(text);
+  const titled = title(text);
+  return {
+    command,
+    tampering: tamperingReason(v.parse(CommandCheckSchema, { command, "ledger-file": LEDGER_FILE })),
+    "is-push": isPush(text),
+    "deletes-branch": deletesBranch(text),
+    ...(pushed.output === "pushed" ? { "pushed-branch": pushed.value } : {}),
+    "has-title": hasTitle(text),
+    ...(titled.output === "titled" ? { title: titled.value } : {}),
+  };
 };
 const deny = (reason: string): never => {
   process.stderr.write(`${reason}\n`);

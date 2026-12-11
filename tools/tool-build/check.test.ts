@@ -118,6 +118,6 @@ test("each folder with a domain contract is a tool, and no other folder is", () 
 });
 
 test("every tool of the repository matches what the public build command writes", () => {
-  assert.deepEqual(toolFolders(), [fileURLToPath(new URL("../doctor", import.meta.url)), fileURLToPath(new URL("../gh", import.meta.url))]);
+  assert.deepEqual(toolFolders(), [fileURLToPath(new URL("../doctor", import.meta.url)), fileURLToPath(new URL("../gh", import.meta.url)), fileURLToPath(new URL("../why", import.meta.url))]);
   assert.deepEqual(toolBuildErrors(toolFolders()), []);
 });

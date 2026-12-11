@@ -43,7 +43,6 @@ export const SELF_HOSTED: Record<string, string> = {
   "urnforge/parser": fileURLToPath(new URL("load/", import.meta.url)),
   "urnforge/pr-request": fileURLToPath(new URL("../../../tools/pr-prep/", import.meta.url)),
   "urnforge/ratchet": fileURLToPath(new URL("ir/", import.meta.url)),
-  "urnforge/why-guard": fileURLToPath(new URL("../../../tools/why/", import.meta.url)),
 };
 
 const read = (path: string): string | undefined => {

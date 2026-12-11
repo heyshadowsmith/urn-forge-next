@@ -1,167 +1,188 @@
 import * as v from "valibot";
+import * as rt from "./runtime.ts";
+import * as core from "./core.gen.ts";
+import { core as hand } from "./why-guard.core.ts";
 
-class Broken extends Error {}
+/**
+ * The shell command that the agent runs, or an empty text for a call with no command
+ *
+ * @intent Holds the text that the guard reads
+ * @see urn:urn-forge:why-guard:definition:command
+ */
+export type Command = string & v.Brand<"urn:urn-forge:why-guard:definition:command">;
 
-class Exact {
-  readonly units: bigint;
-  readonly scale: number;
+/**
+ * The shell command that the agent runs, or an empty text for a call with no command
+ *
+ * @intent Holds the text that the guard reads
+ * @see urn:urn-forge:why-guard:definition:command
+ */
+export const CommandSchema: v.GenericSchema<unknown, Command> = rt.define<Command>("urn:urn-forge:why-guard:definition:command", rt.string());
 
-  constructor(units: bigint, scale: number) {
-    this.units = units;
-    this.scale = scale;
-  }
+/**
+ * The name of the file that holds the answers of the human
+ *
+ * @intent Lets the guard find each command that touches the ledger, with the name that the ledger code uses
+ * @see urn:urn-forge:why-guard:definition:ledger-file
+ */
+export type LedgerFile = string & v.Brand<"urn:urn-forge:why-guard:definition:ledger-file">;
+
+/**
+ * The name of the file that holds the answers of the human
+ *
+ * @intent Lets the guard find each command that touches the ledger, with the name that the ledger code uses
+ * @see urn:urn-forge:why-guard:definition:ledger-file
+ */
+export const LedgerFileSchema: v.GenericSchema<unknown, LedgerFile> = rt.define<LedgerFile>("urn:urn-forge:why-guard:definition:ledger-file", rt.string(), rt.ruleCheck(core.minLengthRule, core.minLengthCheck, { count: rt.Decimal.of("1") }));
+
+/**
+ * One command to read
+ *
+ * @intent Gives each operation of the guard its one input
+ * @see urn:urn-forge:why-guard:definition:command-text
+ */
+export type CommandTextFields = {
+  command: Command;
+};
+
+/**
+ * One command to read
+ *
+ * @intent Gives each operation of the guard its one input
+ * @see urn:urn-forge:why-guard:definition:command-text
+ */
+export type CommandText = CommandTextFields & v.Brand<"urn:urn-forge:why-guard:definition:command-text">;
+
+/**
+ * One command to read
+ *
+ * @intent Gives each operation of the guard its one input
+ * @see urn:urn-forge:why-guard:definition:command-text
+ */
+export const CommandTextSchema: v.GenericSchema<unknown, CommandText> = rt.define<CommandText>("urn:urn-forge:why-guard:definition:command-text", rt.object({ command: CommandSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["command"] }));
+
+/**
+ * One command to check, and the name of the ledger file
+ *
+ * @intent Gives tampering-reason the name to look for, so the contract holds no copy of it
+ * @see urn:urn-forge:why-guard:definition:command-check
+ */
+export type CommandCheckFields = {
+  command: Command;
+  "ledger-file": LedgerFile;
+};
+
+/**
+ * One command to check, and the name of the ledger file
+ *
+ * @intent Gives tampering-reason the name to look for, so the contract holds no copy of it
+ * @see urn:urn-forge:why-guard:definition:command-check
+ */
+export type CommandCheck = CommandCheckFields & v.Brand<"urn:urn-forge:why-guard:definition:command-check">;
+
+/**
+ * One command to check, and the name of the ledger file
+ *
+ * @intent Gives tampering-reason the name to look for, so the contract holds no copy of it
+ * @see urn:urn-forge:why-guard:definition:command-check
+ */
+export const CommandCheckSchema: v.GenericSchema<unknown, CommandCheck> = rt.define<CommandCheck>("urn:urn-forge:why-guard:definition:command-check", rt.object({ command: CommandSchema, "ledger-file": LedgerFileSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["command", "ledger-file"] }));
+
+export interface WhyGuardCore {
+  /**
+   * The destination of the second argument of git push that is not a flag, without refs/heads/ and a leading +, or an empty text when there is none
+   *
+   * @intent Finds the branch whose commits the guard checks
+   * @see urn:urn-forge:why-guard:operation:pushed-branch
+   */
+  pushedBranch: {
+    pushed(input: CommandTextFields): string;
+  };
+  /**
+   * The title of the -f title= field or the --title flag, without its quotes and with each escaped double quote unescaped
+   *
+   * @intent Lets the guard check the title of a pull request against the answers of the human
+   * @see urn:urn-forge:why-guard:operation:title
+   */
+  title: {
+    titled(input: CommandTextFields): string;
+  };
 }
 
-type Value = Exact | string | boolean | null | object;
-
-const broken = (): never => {
-  throw new Broken();
-};
-
-const exact = (text: string): Exact => {
-  const parts = /^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i.exec(text);
-  if (parts === null) return broken();
-  const [, sign = "", whole = "", fraction = "", power = "0"] = parts;
-  const units = BigInt(`${sign}${whole}${fraction}`);
-  const scale = fraction.length - Number(power);
-  return scale >= 0 ? new Exact(units, scale) : new Exact(units * 10n ** BigInt(-scale), 0);
-};
-
-const lift = (value: unknown): Value => {
-  if (value === undefined || value === null) return null;
-  if (typeof value === "bigint") return new Exact(value, 0);
-  if (typeof value === "number") return exact(String(value));
-  if (typeof value === "string" || typeof value === "boolean" || typeof value === "object") return value;
-  return broken();
-};
-
-const member = (value: unknown, key: string): unknown =>
-  typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>)[key] : broken();
-
-const number = (value: Value): Exact => (value instanceof Exact ? value : broken());
-
-const truth = (value: Value): boolean => (typeof value === "boolean" ? value : broken());
-
-const aligned = (left: Value, right: Value): [bigint, bigint, number] => {
-  const [a, b] = [number(left), number(right)];
-  const scale = Math.max(a.scale, b.scale);
-  return [a.units * 10n ** BigInt(scale - a.scale), b.units * 10n ** BigInt(scale - b.scale), scale];
-};
-
-const order = (left: Value, right: Value): number => {
-  if (left instanceof Exact && right instanceof Exact) {
-    const [a, b] = aligned(left, right);
-    return a < b ? -1 : a > b ? 1 : 0;
-  }
-  if (typeof left !== "string" || typeof right !== "string") return broken();
-  const [a, b] = [[...left].map((char) => char.codePointAt(0) ?? 0), [...right].map((char) => char.codePointAt(0) ?? 0)];
-  const at = a.findIndex((point, index) => point !== b[index]);
-  if (at === -1) return a.length - b.length;
-  return at >= b.length ? 1 : (a[at] ?? 0) - (b[at] ?? 0);
-};
-
-const equal = (left: Value, right: Value): boolean => (left instanceof Exact && right instanceof Exact ? order(left, right) === 0 : left === right);
-
-const holds = (rule: () => Value): boolean => {
-  try {
-    return rule() === true;
-  } catch (error) {
-    if (error instanceof Broken) return false;
-    throw error;
-  }
-};
+/**
+ * The reason of the first rule that the command breaks, or an empty text. The rules ban the name of the ledger file, --no-verify, a git commit with -n, core.hooksPath, HUSKY=0 and CLAUDECODE, in this order
+ *
+ * @intent Blocks every known way to skip the hooks or to write the ledger by hand
+ * @see urn:urn-forge:why-guard:operation:tampering-reason
+ */
+export function tamperingReason(input: CommandCheckFields): string {
+  return (core.contains({ text: input.command, part: input["ledger-file"] }) ? "only the hook that records the human's answers may touch the why ledger" : (core.matches({ text: input.command, regex: rt.cast(core.RegexSchema, "(.|\\n|\\r)*--no-verify([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-forge:why-guard:operation:tampering-reason") }) ? "commits and pushes must run their hooks" : (core.matches({ text: input.command, regex: rt.cast(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?git([^a-zA-Z0-9_|;&]|[^a-zA-Z0-9_|;&][^|;&]*[^a-zA-Z0-9_|;&])commit([^a-zA-Z0-9_|;&][^|;&]*)?[ \\t\\n\\r]-[a-zA-Z]*n[a-zA-Z]*([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-forge:why-guard:operation:tampering-reason") }) ? "commits must run their hooks" : (core.matches({ text: input.command, regex: rt.cast(core.RegexSchema, "(.|\\n|\\r)*core\\.hooksPath(.|\\n|\\r)*", "urn:urn-forge:why-guard:operation:tampering-reason") }) ? "commits must run the hooks of the repository" : (core.matches({ text: input.command, regex: rt.cast(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?HUSKY=0([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-forge:why-guard:operation:tampering-reason") }) ? "commits must run their hooks" : (core.matches({ text: input.command, regex: rt.cast(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?CLAUDECODE([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-forge:why-guard:operation:tampering-reason") }) ? "the why check depends on the environment of the session" : ""))))));
+}
 
 /**
- * Only a push deletes a branch.
+ * True when a line of the command runs git push
  *
- * @domainIntent Keeps the delete exception from letting any other command through.
+ * @intent Finds each command that sends commits
+ * @see urn:urn-forge:why-guard:operation:is-push
  */
-const whyGuardInvWhyGuard01 = (record: unknown): boolean => holds(() => (truth(!equal(lift(member(record, "deletes-branch")), true)) || truth(equal(lift(member(record, "is-push")), true))));
+export function isPush(input: CommandTextFields): boolean {
+  return core.matches({ text: input.command, regex: rt.cast(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?git[ \\t\\n\\r]+push([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-forge:why-guard:operation:is-push") });
+}
 
 /**
- * Only a push has a pushed branch.
+ * True when the command runs git push and holds --delete or a -d flag
  *
- * @domainIntent Keeps the guard from checking a branch that no command sends.
+ * @intent Finds the pushes that send no commits
+ * @see urn:urn-forge:why-guard:operation:deletes-branch
  */
-const whyGuardInvWhyGuard02 = (record: unknown): boolean => holds(() => (truth(equal(lift(member(record, "is-push")), true)) || truth(equal(lift(member(record, "pushed-branch")), null))));
+export function deletesBranch(input: CommandTextFields): boolean {
+  return (isPush({ command: input.command }) && core.matches({ text: input.command, regex: rt.cast(core.RegexSchema, "(.|\\n|\\r)*(--delete|[ \\t\\n\\r]-d)([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-forge:why-guard:operation:deletes-branch") }));
+}
 
 /**
- * Only a command that passes a title has one.
+ * The destination of the second argument of git push that is not a flag, without refs/heads/ and a leading +, or an empty text when there is none
  *
- * @domainIntent Keeps a missing title from passing as an empty one.
+ * @intent Finds the branch whose commits the guard checks
+ * @see urn:urn-forge:why-guard:operation:pushed-branch
  */
-const whyGuardInvWhyGuard03 = (record: unknown): boolean => holds(() => (truth(equal(lift(member(record, "has-title")), true)) || truth(equal(lift(member(record, "title")), null))));
+export type PushedBranchResult = { output: "pushed"; value: string } | { output: "not-a-push" };
 
 /**
- * The shell command that the agent runs, or an empty string for a call with no command.
+ * The destination of the second argument of git push that is not a flag, without refs/heads/ and a leading +, or an empty text when there is none
  *
- * @domainIntent Holds the text that the guard reads.
+ * @intent Finds the branch whose commits the guard checks
+ * @see urn:urn-forge:why-guard:operation:pushed-branch
  */
-export const WhyGuardCommandSchema = v.pipe(v.string("urn:domain:urnforge:why-guard:shape:command: The shell command that the agent runs, or an empty string for a call with no command."), v.brand("urn:domain:urnforge:why-guard:shape:command"));
-export type WhyGuardCommand = v.InferOutput<typeof WhyGuardCommandSchema>;
+export function pushedBranch(input: CommandTextFields): PushedBranchResult {
+  if (isPush({ command: input.command })) return { output: "pushed", value: hand.pushedBranch.pushed(input) };
+  return { output: "not-a-push" };
+}
 
 /**
- * Whether the command is a git push that deletes a branch.
+ * True when the command holds a -f title= field or a --title flag with a value
  *
- * @domainIntent Lets a push that only deletes a branch through, because it sends no commits.
+ * @intent Finds each command that opens a pull request with a title
+ * @see urn:urn-forge:why-guard:operation:has-title
  */
-export const WhyGuardDeletesBranchSchema = v.pipe(v.boolean("urn:domain:urnforge:why-guard:shape:deletes-branch: Whether the command is a git push that deletes a branch."), v.brand("urn:domain:urnforge:why-guard:shape:deletes-branch"));
-export type WhyGuardDeletesBranch = v.InferOutput<typeof WhyGuardDeletesBranchSchema>;
+export function hasTitle(input: CommandTextFields): boolean {
+  return core.matches({ text: input.command, regex: rt.cast(core.RegexSchema, "(.|\\n|\\r)*(-[fF][ \\t\\n\\r]+title=|--title[= \\t\\n\\r]+)[^ \\t\\n\\r](.|\\n|\\r)*", "urn:urn-forge:why-guard:operation:has-title") });
+}
 
 /**
- * Whether the command passes a pull request title as a field or a flag.
+ * The title of the -f title= field or the --title flag, without its quotes and with each escaped double quote unescaped
  *
- * @domainIntent Tells a missing title from an empty one.
+ * @intent Lets the guard check the title of a pull request against the answers of the human
+ * @see urn:urn-forge:why-guard:operation:title
  */
-export const WhyGuardHasTitleSchema = v.pipe(v.boolean("urn:domain:urnforge:why-guard:shape:has-title: Whether the command passes a pull request title as a field or a flag."), v.brand("urn:domain:urnforge:why-guard:shape:has-title"));
-export type WhyGuardHasTitle = v.InferOutput<typeof WhyGuardHasTitleSchema>;
+export type TitleResult = { output: "titled"; value: string } | { output: "untitled" };
 
 /**
- * Whether the command runs git push.
+ * The title of the -f title= field or the --title flag, without its quotes and with each escaped double quote unescaped
  *
- * @domainIntent Decides whether the guard checks the commits of a branch.
+ * @intent Lets the guard check the title of a pull request against the answers of the human
+ * @see urn:urn-forge:why-guard:operation:title
  */
-export const WhyGuardIsPushSchema = v.pipe(v.boolean("urn:domain:urnforge:why-guard:shape:is-push: Whether the command runs git push."), v.brand("urn:domain:urnforge:why-guard:shape:is-push"));
-export type WhyGuardIsPush = v.InferOutput<typeof WhyGuardIsPushSchema>;
-
-/**
- * The branch that the push sends, or an empty string for the branch checked out.
- *
- * @domainIntent Tells the guard which commits to check.
- */
-export const WhyGuardPushedBranchSchema = v.pipe(v.string("urn:domain:urnforge:why-guard:shape:pushed-branch: The branch that the push sends, or an empty string for the branch checked out."), v.brand("urn:domain:urnforge:why-guard:shape:pushed-branch"));
-export type WhyGuardPushedBranch = v.InferOutput<typeof WhyGuardPushedBranchSchema>;
-
-/**
- * Why the command is blocked, or an empty string when it is not.
- *
- * @domainIntent Tells the agent which rule the command breaks.
- */
-export const WhyGuardTamperingSchema = v.pipe(v.string("urn:domain:urnforge:why-guard:shape:tampering: Why the command is blocked, or an empty string when it is not."), v.brand("urn:domain:urnforge:why-guard:shape:tampering"));
-export type WhyGuardTampering = v.InferOutput<typeof WhyGuardTamperingSchema>;
-
-/**
- * The pull request title that the command passes, without its quotes.
- *
- * @domainIntent Holds the title to check against the answers of the human.
- */
-export const WhyGuardTitleSchema = v.pipe(v.string("urn:domain:urnforge:why-guard:shape:title: The pull request title that the command passes, without its quotes."), v.brand("urn:domain:urnforge:why-guard:shape:title"));
-export type WhyGuardTitle = v.InferOutput<typeof WhyGuardTitleSchema>;
-
-/**
- * Reads a shell command for a way around the hooks or the why ledger, a push and its branch, and the title of a new pull request.
- *
- * @domainIntent Lets the why guard stop every attempt to skip the checks, and check each push and pull request against the answers of the human.
- * @agentDirective Keep this logic pure. Reading the hook input, running git and reading the ledger belong to the shell.
- * @agentDirective Return an empty string for a missing text value, and say with a boolean whether the value exists.
- */
-export const WhyGuardSchema = v.pipe(v.object({ "command": v.optional(WhyGuardCommandSchema), "deletes-branch": v.optional(WhyGuardDeletesBranchSchema), "has-title": v.optional(WhyGuardHasTitleSchema), "is-push": v.optional(WhyGuardIsPushSchema), "pushed-branch": v.optional(WhyGuardPushedBranchSchema), "tampering": v.optional(WhyGuardTamperingSchema), "title": v.optional(WhyGuardTitleSchema) }, "urn:domain:urnforge:why-guard: Reads a shell command for a way around the hooks or the why ledger, a push and its branch, and the title of a new pull request."), v.rawCheck(({ dataset, addIssue }) => {
-  if (!whyGuardInvWhyGuard01(dataset.value)) addIssue({ message: "urn:domain:urnforge:why-guard:invariant:inv-why-guard-01: Only a push deletes a branch." });
-}), v.rawCheck(({ dataset, addIssue }) => {
-  if (!whyGuardInvWhyGuard02(dataset.value)) addIssue({ message: "urn:domain:urnforge:why-guard:invariant:inv-why-guard-02: Only a push has a pushed branch." });
-}), v.rawCheck(({ dataset, addIssue }) => {
-  if (!whyGuardInvWhyGuard03(dataset.value)) addIssue({ message: "urn:domain:urnforge:why-guard:invariant:inv-why-guard-03: Only a command that passes a title has one." });
-}));
-export type WhyGuard = v.InferOutput<typeof WhyGuardSchema>;
-
-export const parseWhyGuard = (input: unknown): WhyGuard => v.parse(WhyGuardSchema, input);
+export function title(input: CommandTextFields): TitleResult {
+  if (hasTitle({ command: input.command })) return { output: "titled", value: hand.title.titled(input) };
+  return { output: "untitled" };
+}

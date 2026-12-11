@@ -6,7 +6,7 @@ The tool build check fails when the files of a tool are different from the files
 
 Each folder directly in `tools/` that holds a `<domain>.contract.yaml` file is a tool.
 No list names the tools.
-For now, only [the folder of the GitHub helper](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/gh) and [the folder of the doctor](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/doctor) hold a contract.
+For now, only [the folder of the GitHub helper](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/gh), [the folder of the doctor](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/doctor) and [the folder of the why guard](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/why) hold a contract.
 
 ## Build each tool
 
