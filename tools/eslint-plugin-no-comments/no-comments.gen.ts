@@ -1,0 +1,320 @@
+import * as v from "valibot";
+import * as rt from "./runtime.ts";
+import * as core from "./core.gen.ts";
+import { core as hand } from "./no-comments.core.ts";
+
+/**
+ * The name of the file to lint, as the caller received it
+ *
+ * @intent Decides whether the file is generated, and which parser reads it
+ * @see urn:urn-forge:no-comments:definition:file-name
+ */
+export type FileName = string & v.Brand<"urn:urn-forge:no-comments:definition:file-name">;
+
+/**
+ * The name of the file to lint, as the caller received it
+ *
+ * @intent Decides whether the file is generated, and which parser reads it
+ * @see urn:urn-forge:no-comments:definition:file-name
+ */
+export const FileNameSchema: v.GenericSchema<unknown, FileName> = rt.define<FileName>("urn:urn-forge:no-comments:definition:file-name", rt.string());
+
+/**
+ * The text of the file
+ *
+ * @intent Holds the code whose comments the linter finds
+ * @see urn:urn-forge:no-comments:definition:source
+ */
+export type Source = string & v.Brand<"urn:urn-forge:no-comments:definition:source">;
+
+/**
+ * The text of the file
+ *
+ * @intent Holds the code whose comments the linter finds
+ * @see urn:urn-forge:no-comments:definition:source
+ */
+export const SourceSchema: v.GenericSchema<unknown, Source> = rt.define<Source>("urn:urn-forge:no-comments:definition:source", rt.string());
+
+/**
+ * The language of a file, which picks the parser that finds its comments
+ *
+ * @intent Bans comments in YAML files as well as in code
+ * @see urn:urn-forge:no-comments:definition:language
+ */
+export type Language = string & v.Brand<"urn:urn-forge:no-comments:definition:language">;
+
+/**
+ * The language of a file, which picks the parser that finds its comments
+ *
+ * @intent Bans comments in YAML files as well as in code
+ * @see urn:urn-forge:no-comments:definition:language
+ */
+export const LanguageSchema: v.GenericSchema<unknown, Language> = rt.define<Language>("urn:urn-forge:no-comments:definition:language", rt.string(), rt.ruleCheck(core.enumRule, core.enumCheck, { choices: ["typescript", "yaml"] }));
+
+/**
+ * The line where a comment starts, counted from 1
+ *
+ * @intent Points the reader at the comment to remove
+ * @see urn:urn-forge:no-comments:definition:line
+ */
+export type Line = rt.Decimal & v.Brand<"urn:urn-forge:no-comments:definition:line">;
+
+/**
+ * The line where a comment starts, counted from 1
+ *
+ * @intent Points the reader at the comment to remove
+ * @see urn:urn-forge:no-comments:definition:line
+ */
+export const LineSchema: v.GenericSchema<unknown, Line> = rt.define<Line>("urn:urn-forge:no-comments:definition:line", rt.decimal(), rt.ruleCheck(core.scaleRule, core.scaleCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.minimumRule, core.minimumCheck, { bound: rt.Decimal.of("1") }));
+
+/**
+ * The column where a comment starts, counted from 1
+ *
+ * @intent Points the reader at the exact place on the line
+ * @see urn:urn-forge:no-comments:definition:column
+ */
+export type Column = rt.Decimal & v.Brand<"urn:urn-forge:no-comments:definition:column">;
+
+/**
+ * The column where a comment starts, counted from 1
+ *
+ * @intent Points the reader at the exact place on the line
+ * @see urn:urn-forge:no-comments:definition:column
+ */
+export const ColumnSchema: v.GenericSchema<unknown, Column> = rt.define<Column>("urn:urn-forge:no-comments:definition:column", rt.decimal(), rt.ruleCheck(core.scaleRule, core.scaleCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.minimumRule, core.minimumCheck, { bound: rt.Decimal.of("1") }));
+
+/**
+ * The offset in the source of the first character of a comment, counted from 0
+ *
+ * @intent Lets a fix remove exactly the text of the comment
+ * @see urn:urn-forge:no-comments:definition:start
+ */
+export type Start = rt.Decimal & v.Brand<"urn:urn-forge:no-comments:definition:start">;
+
+/**
+ * The offset in the source of the first character of a comment, counted from 0
+ *
+ * @intent Lets a fix remove exactly the text of the comment
+ * @see urn:urn-forge:no-comments:definition:start
+ */
+export const StartSchema: v.GenericSchema<unknown, Start> = rt.define<Start>("urn:urn-forge:no-comments:definition:start", rt.decimal(), rt.ruleCheck(core.scaleRule, core.scaleCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.minimumRule, core.minimumCheck, { bound: rt.Decimal.of("0") }));
+
+/**
+ * The offset in the source just after the last character of a comment
+ *
+ * @intent Lets a fix remove exactly the text of the comment, and nothing after it
+ * @see urn:urn-forge:no-comments:definition:end
+ */
+export type End = rt.Decimal & v.Brand<"urn:urn-forge:no-comments:definition:end">;
+
+/**
+ * The offset in the source just after the last character of a comment
+ *
+ * @intent Lets a fix remove exactly the text of the comment, and nothing after it
+ * @see urn:urn-forge:no-comments:definition:end
+ */
+export const EndSchema: v.GenericSchema<unknown, End> = rt.define<End>("urn:urn-forge:no-comments:definition:end", rt.decimal(), rt.ruleCheck(core.scaleRule, core.scaleCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.minimumRule, core.minimumCheck, { bound: rt.Decimal.of("1") }));
+
+/**
+ * One comment in a file
+ *
+ * @intent Holds one comment that the agent must remove
+ * @see urn:urn-forge:no-comments:definition:finding
+ */
+export type FindingFields = {
+  line: Line;
+  column: Column;
+  start: Start;
+  end: End;
+};
+
+/**
+ * One comment in a file
+ *
+ * @intent Holds one comment that the agent must remove
+ * @see urn:urn-forge:no-comments:definition:finding
+ */
+export type Finding = FindingFields & v.Brand<"urn:urn-forge:no-comments:definition:finding">;
+
+/**
+ * One comment in a file
+ *
+ * @intent Holds one comment that the agent must remove
+ * @see urn:urn-forge:no-comments:definition:finding
+ */
+export const FindingSchema: v.GenericSchema<unknown, Finding> = rt.define<Finding>("urn:urn-forge:no-comments:definition:finding", rt.object({ line: LineSchema, column: ColumnSchema, start: StartSchema, end: EndSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["line", "column", "start", "end"] }));
+
+/**
+ * The comments of a file, in the order of the file
+ *
+ * @intent Gives the caller every comment it reports
+ * @see urn:urn-forge:no-comments:definition:findings
+ */
+export type Findings = Finding[] & v.Brand<"urn:urn-forge:no-comments:definition:findings">;
+
+/**
+ * The comments of a file, in the order of the file
+ *
+ * @intent Gives the caller every comment it reports
+ * @see urn:urn-forge:no-comments:definition:findings
+ */
+export const FindingsSchema: v.GenericSchema<unknown, Findings> = rt.define<Findings>("urn:urn-forge:no-comments:definition:findings", rt.list(FindingSchema));
+
+/**
+ * One file name to read
+ *
+ * @intent Gives language-of and has-gen-marker their input
+ * @see urn:urn-forge:no-comments:definition:file-name-text
+ */
+export type FileNameTextFields = {
+  "file-name": FileName;
+};
+
+/**
+ * One file name to read
+ *
+ * @intent Gives language-of and has-gen-marker their input
+ * @see urn:urn-forge:no-comments:definition:file-name-text
+ */
+export type FileNameText = FileNameTextFields & v.Brand<"urn:urn-forge:no-comments:definition:file-name-text">;
+
+/**
+ * One file name to read
+ *
+ * @intent Gives language-of and has-gen-marker their input
+ * @see urn:urn-forge:no-comments:definition:file-name-text
+ */
+export const FileNameTextSchema: v.GenericSchema<unknown, FileNameText> = rt.define<FileNameText>("urn:urn-forge:no-comments:definition:file-name-text", rt.object({ "file-name": FileNameSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["file-name"] }));
+
+/**
+ * The text of a file and its language
+ *
+ * @intent Gives find-comments the text and the parser to use
+ * @see urn:urn-forge:no-comments:definition:source-text
+ */
+export type SourceTextFields = {
+  source: Source;
+  language: Language;
+};
+
+/**
+ * The text of a file and its language
+ *
+ * @intent Gives find-comments the text and the parser to use
+ * @see urn:urn-forge:no-comments:definition:source-text
+ */
+export type SourceText = SourceTextFields & v.Brand<"urn:urn-forge:no-comments:definition:source-text">;
+
+/**
+ * The text of a file and its language
+ *
+ * @intent Gives find-comments the text and the parser to use
+ * @see urn:urn-forge:no-comments:definition:source-text
+ */
+export const SourceTextSchema: v.GenericSchema<unknown, SourceText> = rt.define<SourceText>("urn:urn-forge:no-comments:definition:source-text", rt.object({ source: SourceSchema, language: LanguageSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["source", "language"] }));
+
+/**
+ * The name and the text of one file to lint
+ *
+ * @intent Gives has-comments and lint their input
+ * @see urn:urn-forge:no-comments:definition:file
+ */
+export type FileFields = {
+  "file-name": FileName;
+  source: Source;
+};
+
+/**
+ * The name and the text of one file to lint
+ *
+ * @intent Gives has-comments and lint their input
+ * @see urn:urn-forge:no-comments:definition:file
+ */
+export type File = FileFields & v.Brand<"urn:urn-forge:no-comments:definition:file">;
+
+/**
+ * The name and the text of one file to lint
+ *
+ * @intent Gives has-comments and lint their input
+ * @see urn:urn-forge:no-comments:definition:file
+ */
+export const FileSchema: v.GenericSchema<unknown, File> = rt.define<File>("urn:urn-forge:no-comments:definition:file", rt.object({ "file-name": FileNameSchema, source: SourceSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["file-name", "source"] }));
+
+export interface NoCommentsCore {
+  /**
+   * The line and column, each counted from 1, and the start and end offsets of each comment of the source in its language, except a shebang, in the order of the source
+   *
+   * @intent Finds every comment that the agent must remove, and never mistakes a string, a regular expression or a block scalar for one
+   * @see urn:urn-forge:no-comments:operation:find-comments
+   */
+  findComments(input: SourceTextFields): Findings;
+  /**
+   * Skips a generated file, flags a file with comments with each comment, and passes a file with none
+   *
+   * @intent Gives every file exactly one verdict, and points each failure at its comments
+   * @see urn:urn-forge:no-comments:operation:lint
+   */
+  lint: {
+    flagged(input: FileFields): Findings;
+  };
+}
+
+/**
+ * yaml when the file name ends with .yml or .yaml, and typescript otherwise
+ *
+ * @intent Picks the parser that reads the file the way its tools read it
+ * @see urn:urn-forge:no-comments:operation:language-of
+ */
+export function languageOf(input: FileNameTextFields): Language {
+  return ((core.endsWith({ text: input["file-name"], part: ".yml" }) || core.endsWith({ text: input["file-name"], part: ".yaml" })) ? rt.cast(LanguageSchema, "yaml", "urn:urn-forge:no-comments:operation:language-of") : rt.cast(LanguageSchema, "typescript", "urn:urn-forge:no-comments:operation:language-of"));
+}
+
+/**
+ * True when the last part of the file name has .gen. or _gen. after at least one other character
+ *
+ * @intent Uses the same marker as the build, so the linter skips exactly the files the build may write
+ * @see urn:urn-forge:no-comments:operation:has-gen-marker
+ */
+export function hasGenMarker(input: FileNameTextFields): boolean {
+  return core.matches({ text: input["file-name"], regex: rt.cast(core.RegexSchema, "((.|\\n|\\r)*/)?[^./]+(\\.[^./]+)*[._]gen(\\.[^./]+)+", "urn:urn-forge:no-comments:operation:has-gen-marker") });
+}
+
+/**
+ * The line and column, each counted from 1, and the start and end offsets of each comment of the source in its language, except a shebang, in the order of the source
+ *
+ * @intent Finds every comment that the agent must remove, and never mistakes a string, a regular expression or a block scalar for one
+ * @see urn:urn-forge:no-comments:operation:find-comments
+ */
+export function findComments(input: SourceTextFields): Findings {
+  return hand.findComments(input);
+}
+
+/**
+ * True when the file has at least one comment in the language of its name
+ *
+ * @intent Tells a file that the linter flags from a clean one
+ * @see urn:urn-forge:no-comments:operation:has-comments
+ */
+export function hasComments(input: FileFields): boolean {
+  return core.greaterThan<rt.Decimal>({ left: core.size<FindingFields>({ list: (findComments({ source: input.source, language: languageOf({ "file-name": input["file-name"] }) }) as never) }), right: rt.Decimal.of("0") });
+}
+
+/**
+ * Skips a generated file, flags a file with comments with each comment, and passes a file with none
+ *
+ * @intent Gives every file exactly one verdict, and points each failure at its comments
+ * @see urn:urn-forge:no-comments:operation:lint
+ */
+export type LintResult = { output: "skipped" } | { output: "flagged"; value: Findings } | { output: "clean" };
+
+/**
+ * Skips a generated file, flags a file with comments with each comment, and passes a file with none
+ *
+ * @intent Gives every file exactly one verdict, and points each failure at its comments
+ * @see urn:urn-forge:no-comments:operation:lint
+ */
+export function lint(input: FileFields): LintResult {
+  if (hasGenMarker({ "file-name": input["file-name"] })) return { output: "skipped" };
+  if (hasComments({ "file-name": input["file-name"], source: input.source })) return { output: "flagged", value: hand.lint.flagged(input) };
+  return { output: "clean" };
+}
