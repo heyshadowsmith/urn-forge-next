@@ -9,7 +9,6 @@ This directory contains the source code of the URN Forge product.
 - [`emit/`](emit/README.md) holds the emitters that turn the normalized model into code for each target language.
 - [`expr/`](expr/README.md) holds the code that reads the expression of an invariant or a precondition.
 - [`ir/`](ir/README.md) holds the code that turns a checked contract into the normalized model that every emitter reads.
-- [`lint/`](lint/README.md) holds the linter that finds each comment in a file that an agent writes.
 - [`load/`](load/README.md) holds the code that reads a contract file.
 - [`model/`](model/README.md) holds the code that turns a checked set of domain contracts into the model of each contract.
 - [`schema/`](schema/README.md) holds the code that checks a contract against the meta-schema.
