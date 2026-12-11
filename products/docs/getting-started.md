@@ -32,8 +32,6 @@ The product ships [the meta-schema of a capability domain contract](https://gith
 It also ships three example contracts, for an account, an invoice and a shipment.
 
 The product also ships the contracts of its own parser, `urn:domain:urnforge:parser`, its ratchet, `urn:domain:urnforge:ratchet`, and its linter, `urn:domain:urnforge:linter`.
-It also ships contracts for logic in the repository tools: two pr-prep checks.
-Those checks are `urn:domain:urnforge:pr-request`, which spots a call that creates a pull request, and `urn:domain:urnforge:commit-rules`.
 `validate` checks them in CI with the three examples.
 The loader runs through the boundary that URN Forge builds from the parser contract, so each check of a contract also checks URN Forge.
 The snapshot check runs through the boundary built from the ratchet contract.
@@ -67,7 +65,7 @@ node products/urn-forge/src/cli.ts build --strict --out tools/why tools/why
 node products/urn-forge/src/cli.ts build --strict --out tools/pr-prep tools/pr-prep
 ```
 
-The [contracts folder](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-forge/contracts) holds all nine files.
+The [contracts folder](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-forge/contracts) holds all seven files.
 
 ## Names in a contract
 
