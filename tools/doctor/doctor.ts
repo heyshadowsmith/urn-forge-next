@@ -1,6 +1,5 @@
 import * as v from "valibot";
-import { hasMajor, majorOf, valeVersionOf } from "./doctor.core.ts";
-import { DoctorValeOutputSchema, parseDoctor } from "./doctor.gen.ts";
+import { hasMajor, majorOf, NodeCheckSchema, nodeOk, ValeCheckSchema, valeOk, valeVersionOf, VersionTextSchema } from "./doctor.gen.ts";
 
 export interface Result {
   name: string;
@@ -22,20 +21,18 @@ export interface Manifest {
   config?: { vale?: string };
 }
 
-const major = (version: string): bigint | undefined => (hasMajor(version) ? majorOf(version) : undefined);
-
 export const checkNode = (manifest: Manifest, nodeVersion: string): Result => {
   const range = manifest.engines?.node ?? "";
-  const [wanted, actual] = [major(range), major(nodeVersion)];
-  if (wanted === undefined) return { name: "Node.js", ok: false, required: true, detail: "package.json has no engines.node", fix: "Add engines.node to package.json." };
-  const verdict = parseDoctor({ "node-range": range, "node-version": nodeVersion, "wanted-major": wanted, ...(actual === undefined ? {} : { "actual-major": actual }), "node-ok": actual === wanted });
-  const ok = verdict["node-ok"] === true;
+  const wanted = v.parse(VersionTextSchema, { version: range });
+  if (!hasMajor(wanted)) return { name: "Node.js", ok: false, required: true, detail: "package.json has no engines.node", fix: "Add engines.node to package.json." };
+  const major = majorOf(wanted).toString();
+  const ok = nodeOk(v.parse(NodeCheckSchema, { "node-range": range, "node-version": nodeVersion }));
   return {
     name: "Node.js",
     ok,
     required: true,
     detail: ok ? `${nodeVersion} matches ${manifest.engines!.node}` : `${nodeVersion} does not match ${manifest.engines!.node}`,
-    fix: ok ? undefined : `Install Node.js ${String(wanted)}. With Volta, run: volta install node@${String(wanted)}`,
+    fix: ok ? undefined : `Install Node.js ${major}. With Volta, run: volta install node@${major}`,
   };
 };
 
@@ -45,9 +42,9 @@ export const checkVale = (manifest: Manifest, probe: Probe): Result => {
   const install = `pipx install vale==${wanted}.0`;
   const result = probe.run("vale", ["--version"]);
   if (result.status !== 0) return { name: "Vale", ok: false, required: true, detail: "vale is not installed", fix: `Run: ${install}` };
-  const actual = valeVersionOf(v.parse(DoctorValeOutputSchema, result.stdout));
-  const verdict = parseDoctor({ "vale-wanted": wanted, "vale-output": result.stdout, "vale-version": actual, "vale-ok": actual === wanted });
-  const ok = verdict["vale-ok"] === true;
+  const check = v.parse(ValeCheckSchema, { "vale-wanted": wanted, "vale-output": result.stdout });
+  const actual = valeVersionOf(check);
+  const ok = valeOk(check);
   return {
     name: "Vale",
     ok,
