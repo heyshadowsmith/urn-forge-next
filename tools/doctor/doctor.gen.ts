@@ -1,174 +1,225 @@
 import * as v from "valibot";
+import * as rt from "./runtime.ts";
+import * as core from "./core.gen.ts";
+import { core as hand } from "./doctor.core.ts";
 
-class Broken extends Error {}
+/**
+ * A version as package.json pins it or as a tool prints it, such as 24.x or v24.21.0
+ *
+ * @intent Holds the text that a major version is read from
+ * @see urn:urn-forge:doctor:definition:version
+ */
+export type Version = string & v.Brand<"urn:urn-forge:doctor:definition:version">;
 
-class Exact {
-  readonly units: bigint;
-  readonly scale: number;
+/**
+ * A version as package.json pins it or as a tool prints it, such as 24.x or v24.21.0
+ *
+ * @intent Holds the text that a major version is read from
+ * @see urn:urn-forge:doctor:definition:version
+ */
+export const VersionSchema: v.GenericSchema<unknown, Version> = rt.define<Version>("urn:urn-forge:doctor:definition:version", rt.string());
 
-  constructor(units: bigint, scale: number) {
-    this.units = units;
-    this.scale = scale;
-  }
+/**
+ * The major number of a version, or 0 when the version has none
+ *
+ * @intent Compares Node.js versions by their major number only
+ * @see urn:urn-forge:doctor:definition:major
+ */
+export type Major = rt.Decimal & v.Brand<"urn:urn-forge:doctor:definition:major">;
+
+/**
+ * The major number of a version, or 0 when the version has none
+ *
+ * @intent Compares Node.js versions by their major number only
+ * @see urn:urn-forge:doctor:definition:major
+ */
+export const MajorSchema: v.GenericSchema<unknown, Major> = rt.define<Major>("urn:urn-forge:doctor:definition:major", rt.decimal(), rt.ruleCheck(core.scaleRule, core.scaleCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.minimumRule, core.minimumCheck, { bound: rt.Decimal.of("0") }));
+
+/**
+ * What vale --version prints
+ *
+ * @intent Holds the text that names the installed Vale version
+ * @see urn:urn-forge:doctor:definition:vale-output
+ */
+export type ValeOutput = string & v.Brand<"urn:urn-forge:doctor:definition:vale-output">;
+
+/**
+ * What vale --version prints
+ *
+ * @intent Holds the text that names the installed Vale version
+ * @see urn:urn-forge:doctor:definition:vale-output
+ */
+export const ValeOutputSchema: v.GenericSchema<unknown, ValeOutput> = rt.define<ValeOutput>("urn:urn-forge:doctor:definition:vale-output", rt.string());
+
+/**
+ * One version to read
+ *
+ * @intent Gives has-major and major-of their one input
+ * @see urn:urn-forge:doctor:definition:version-text
+ */
+export type VersionTextFields = {
+  version: Version;
+};
+
+/**
+ * One version to read
+ *
+ * @intent Gives has-major and major-of their one input
+ * @see urn:urn-forge:doctor:definition:version-text
+ */
+export type VersionText = VersionTextFields & v.Brand<"urn:urn-forge:doctor:definition:version-text">;
+
+/**
+ * One version to read
+ *
+ * @intent Gives has-major and major-of their one input
+ * @see urn:urn-forge:doctor:definition:version-text
+ */
+export const VersionTextSchema: v.GenericSchema<unknown, VersionText> = rt.define<VersionText>("urn:urn-forge:doctor:definition:version-text", rt.object({ version: VersionSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["version"] }));
+
+/**
+ * The output of vale --version
+ *
+ * @intent Gives vale-version-of its one input
+ * @see urn:urn-forge:doctor:definition:vale-text
+ */
+export type ValeTextFields = {
+  "vale-output": ValeOutput;
+};
+
+/**
+ * The output of vale --version
+ *
+ * @intent Gives vale-version-of its one input
+ * @see urn:urn-forge:doctor:definition:vale-text
+ */
+export type ValeText = ValeTextFields & v.Brand<"urn:urn-forge:doctor:definition:vale-text">;
+
+/**
+ * The output of vale --version
+ *
+ * @intent Gives vale-version-of its one input
+ * @see urn:urn-forge:doctor:definition:vale-text
+ */
+export const ValeTextSchema: v.GenericSchema<unknown, ValeText> = rt.define<ValeText>("urn:urn-forge:doctor:definition:vale-text", rt.object({ "vale-output": ValeOutputSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["vale-output"] }));
+
+/**
+ * The Node.js range that package.json pins and the version that runs
+ *
+ * @intent Holds what the decision about Node.js reads
+ * @see urn:urn-forge:doctor:definition:node-check
+ */
+export type NodeCheckFields = {
+  "node-range": Version;
+  "node-version": Version;
+};
+
+/**
+ * The Node.js range that package.json pins and the version that runs
+ *
+ * @intent Holds what the decision about Node.js reads
+ * @see urn:urn-forge:doctor:definition:node-check
+ */
+export type NodeCheck = NodeCheckFields & v.Brand<"urn:urn-forge:doctor:definition:node-check">;
+
+/**
+ * The Node.js range that package.json pins and the version that runs
+ *
+ * @intent Holds what the decision about Node.js reads
+ * @see urn:urn-forge:doctor:definition:node-check
+ */
+export const NodeCheckSchema: v.GenericSchema<unknown, NodeCheck> = rt.define<NodeCheck>("urn:urn-forge:doctor:definition:node-check", rt.object({ "node-range": VersionSchema, "node-version": VersionSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["node-range", "node-version"] }));
+
+/**
+ * The Vale version that package.json pins and what vale --version prints
+ *
+ * @intent Holds what the decision about Vale reads
+ * @see urn:urn-forge:doctor:definition:vale-check
+ */
+export type ValeCheckFields = {
+  "vale-wanted": Version;
+  "vale-output": ValeOutput;
+};
+
+/**
+ * The Vale version that package.json pins and what vale --version prints
+ *
+ * @intent Holds what the decision about Vale reads
+ * @see urn:urn-forge:doctor:definition:vale-check
+ */
+export type ValeCheck = ValeCheckFields & v.Brand<"urn:urn-forge:doctor:definition:vale-check">;
+
+/**
+ * The Vale version that package.json pins and what vale --version prints
+ *
+ * @intent Holds what the decision about Vale reads
+ * @see urn:urn-forge:doctor:definition:vale-check
+ */
+export const ValeCheckSchema: v.GenericSchema<unknown, ValeCheck> = rt.define<ValeCheck>("urn:urn-forge:doctor:definition:vale-check", rt.object({ "vale-wanted": VersionSchema, "vale-output": ValeOutputSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["vale-wanted", "vale-output"] }));
+
+export interface DoctorCore {
+  /**
+   * The digits at the start of the version, after any spaces and an optional v, or 0 when it has none
+   *
+   * @intent Compares Node.js versions by their major number only, as engines.node pins it
+   * @see urn:urn-forge:doctor:operation:major-of
+   */
+  majorOf(input: VersionTextFields): Major;
+  /**
+   * The first run of three dot-separated numbers in the output, or an empty text when it has none
+   *
+   * @intent Reads the installed Vale version however the release labels it
+   * @see urn:urn-forge:doctor:operation:vale-version-of
+   */
+  valeVersionOf(input: ValeTextFields): string;
 }
 
-type Value = Exact | string | boolean | null | object;
-
-const broken = (): never => {
-  throw new Broken();
-};
-
-const exact = (text: string): Exact => {
-  const parts = /^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i.exec(text);
-  if (parts === null) return broken();
-  const [, sign = "", whole = "", fraction = "", power = "0"] = parts;
-  const units = BigInt(`${sign}${whole}${fraction}`);
-  const scale = fraction.length - Number(power);
-  return scale >= 0 ? new Exact(units, scale) : new Exact(units * 10n ** BigInt(-scale), 0);
-};
-
-const lift = (value: unknown): Value => {
-  if (value === undefined || value === null) return null;
-  if (typeof value === "bigint") return new Exact(value, 0);
-  if (typeof value === "number") return exact(String(value));
-  if (typeof value === "string" || typeof value === "boolean" || typeof value === "object") return value;
-  return broken();
-};
-
-const member = (value: unknown, key: string): unknown =>
-  typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>)[key] : broken();
-
-const number = (value: Value): Exact => (value instanceof Exact ? value : broken());
-
-const truth = (value: Value): boolean => (typeof value === "boolean" ? value : broken());
-
-const aligned = (left: Value, right: Value): [bigint, bigint, number] => {
-  const [a, b] = [number(left), number(right)];
-  const scale = Math.max(a.scale, b.scale);
-  return [a.units * 10n ** BigInt(scale - a.scale), b.units * 10n ** BigInt(scale - b.scale), scale];
-};
-
-const order = (left: Value, right: Value): number => {
-  if (left instanceof Exact && right instanceof Exact) {
-    const [a, b] = aligned(left, right);
-    return a < b ? -1 : a > b ? 1 : 0;
-  }
-  if (typeof left !== "string" || typeof right !== "string") return broken();
-  const [a, b] = [[...left].map((char) => char.codePointAt(0) ?? 0), [...right].map((char) => char.codePointAt(0) ?? 0)];
-  const at = a.findIndex((point, index) => point !== b[index]);
-  if (at === -1) return a.length - b.length;
-  return at >= b.length ? 1 : (a[at] ?? 0) - (b[at] ?? 0);
-};
-
-const equal = (left: Value, right: Value): boolean => (left instanceof Exact && right instanceof Exact ? order(left, right) === 0 : left === right);
-
-const holds = (rule: () => Value): boolean => {
-  try {
-    return rule() === true;
-  } catch (error) {
-    if (error instanceof Broken) return false;
-    throw error;
-  }
-};
+/**
+ * True when the version, after any spaces at its start, starts with digits after an optional v
+ *
+ * @intent Tells a version with a major number from a missing or unreadable one
+ * @see urn:urn-forge:doctor:operation:has-major
+ */
+export function hasMajor(input: VersionTextFields): boolean {
+  return core.matches({ text: input.version, regex: rt.cast(core.RegexSchema, "[ \\t\\n\\r]*v?[0-9]+(.|\\n|\\r)*", "urn:urn-forge:doctor:operation:has-major") });
+}
 
 /**
- * Node.js passes only with the pinned major version.
+ * The digits at the start of the version, after any spaces and an optional v, or 0 when it has none
  *
- * @domainIntent Keeps a machine on another major version from passing.
+ * @intent Compares Node.js versions by their major number only, as engines.node pins it
+ * @see urn:urn-forge:doctor:operation:major-of
  */
-const doctorInvDoctor01 = (record: unknown): boolean => holds(() => (truth(!equal(lift(member(record, "node-ok")), true)) || truth(equal(lift(member(record, "wanted-major")), lift(member(record, "actual-major"))))));
+export function majorOf(input: VersionTextFields): Major {
+  return hand.majorOf(input);
+}
 
 /**
- * Vale passes only at the pinned version.
+ * The first run of three dot-separated numbers in the output, or an empty text when it has none
  *
- * @domainIntent Keeps a Vale with other rules from passing the prose check.
+ * @intent Reads the installed Vale version however the release labels it
+ * @see urn:urn-forge:doctor:operation:vale-version-of
  */
-const doctorInvDoctor02 = (record: unknown): boolean => holds(() => (truth(!equal(lift(member(record, "vale-ok")), true)) || truth(equal(lift(member(record, "vale-version")), lift(member(record, "vale-wanted"))))));
+export function valeVersionOf(input: ValeTextFields): string {
+  return hand.valeVersionOf(input);
+}
 
 /**
- * The major version of the Node.js that runs.
+ * True when the version that runs has a major number, and it is the major number of the range
  *
- * @domainIntent Holds the major version that the machine runs.
+ * @intent Lets Node.js pass only with the pinned major version
+ * @see urn:urn-forge:doctor:operation:node-ok
  */
-export const DoctorActualMajorSchema = v.pipe(v.union([v.bigint(), v.pipe(v.number(), v.integer(), v.transform((value: number) => BigInt(value)))], "urn:domain:urnforge:doctor:shape:actual-major: The major version of the Node.js that runs."), v.minValue(0n, "urn:domain:urnforge:doctor:shape:actual-major: The major version of the Node.js that runs."), v.brand("urn:domain:urnforge:doctor:shape:actual-major"));
-export type DoctorActualMajor = v.InferOutput<typeof DoctorActualMajorSchema>;
+export function nodeOk(input: NodeCheckFields): boolean {
+  return core.and({ left: hasMajor({ version: input["node-version"] }), right: core.equals<rt.Decimal>({ left: majorOf({ version: input["node-range"] }), right: majorOf({ version: input["node-version"] }) }) });
+}
 
 /**
- * Whether the Node.js that runs has the major version that the repository pins.
+ * True when the Vale version in the output is the pinned version
  *
- * @domainIntent Decides whether the doctor reports Node.js as missing.
+ * @intent Lets Vale pass only at the pinned version, so a Vale with other rules never passes the prose check
+ * @see urn:urn-forge:doctor:operation:vale-ok
  */
-export const DoctorNodeOkSchema = v.pipe(v.boolean("urn:domain:urnforge:doctor:shape:node-ok: Whether the Node.js that runs has the major version that the repository pins."), v.brand("urn:domain:urnforge:doctor:shape:node-ok"));
-export type DoctorNodeOk = v.InferOutput<typeof DoctorNodeOkSchema>;
-
-/**
- * The engines.node value of package.json, such as 24.x.
- *
- * @domainIntent Holds the Node.js major version that the repository pins.
- */
-export const DoctorNodeRangeSchema = v.pipe(v.string("urn:domain:urnforge:doctor:shape:node-range: The engines.node value of package.json, such as 24.x."), v.brand("urn:domain:urnforge:doctor:shape:node-range"));
-export type DoctorNodeRange = v.InferOutput<typeof DoctorNodeRangeSchema>;
-
-/**
- * The version of the Node.js that runs, such as v24.21.0.
- *
- * @domainIntent Holds the Node.js version to compare with the pin.
- */
-export const DoctorNodeVersionSchema = v.pipe(v.string("urn:domain:urnforge:doctor:shape:node-version: The version of the Node.js that runs, such as v24.21.0."), v.brand("urn:domain:urnforge:doctor:shape:node-version"));
-export type DoctorNodeVersion = v.InferOutput<typeof DoctorNodeVersionSchema>;
-
-/**
- * Whether the installed Vale has the pinned version.
- *
- * @domainIntent Decides whether the doctor reports Vale as missing.
- */
-export const DoctorValeOkSchema = v.pipe(v.boolean("urn:domain:urnforge:doctor:shape:vale-ok: Whether the installed Vale has the pinned version."), v.brand("urn:domain:urnforge:doctor:shape:vale-ok"));
-export type DoctorValeOk = v.InferOutput<typeof DoctorValeOkSchema>;
-
-/**
- * What vale --version prints.
- *
- * @domainIntent Holds the text that names the installed Vale version.
- */
-export const DoctorValeOutputSchema = v.pipe(v.string("urn:domain:urnforge:doctor:shape:vale-output: What vale --version prints."), v.brand("urn:domain:urnforge:doctor:shape:vale-output"));
-export type DoctorValeOutput = v.InferOutput<typeof DoctorValeOutputSchema>;
-
-/**
- * The first version number of three parts in the Vale output, or an empty string when it has none.
- *
- * @domainIntent Holds the Vale version to compare with the pin.
- */
-export const DoctorValeVersionSchema = v.pipe(v.string("urn:domain:urnforge:doctor:shape:vale-version: The first version number of three parts in the Vale output, or an empty string when it has none."), v.brand("urn:domain:urnforge:doctor:shape:vale-version"));
-export type DoctorValeVersion = v.InferOutput<typeof DoctorValeVersionSchema>;
-
-/**
- * The config.vale value of package.json, such as 3.29.0.
- *
- * @domainIntent Holds the Vale version that the repository pins.
- */
-export const DoctorValeWantedSchema = v.pipe(v.string("urn:domain:urnforge:doctor:shape:vale-wanted: The config.vale value of package.json, such as 3.29.0."), v.brand("urn:domain:urnforge:doctor:shape:vale-wanted"));
-export type DoctorValeWanted = v.InferOutput<typeof DoctorValeWantedSchema>;
-
-/**
- * The major version of the node range.
- *
- * @domainIntent Holds the major version that the machine must run.
- */
-export const DoctorWantedMajorSchema = v.pipe(v.union([v.bigint(), v.pipe(v.number(), v.integer(), v.transform((value: number) => BigInt(value)))], "urn:domain:urnforge:doctor:shape:wanted-major: The major version of the node range."), v.minValue(0n, "urn:domain:urnforge:doctor:shape:wanted-major: The major version of the node range."), v.brand("urn:domain:urnforge:doctor:shape:wanted-major"));
-export type DoctorWantedMajor = v.InferOutput<typeof DoctorWantedMajorSchema>;
-
-/**
- * Reads the versions of Node.js and Vale that the repository pins and that the machine runs, and decides whether they match.
- *
- * @domainIntent Tells a person or an agent at the start of a session which tool to install before the checks fail in a confusing way.
- * @agentDirective Keep this logic pure. Running a tool, reading package.json and printing results belong to the shell.
- * @agentDirective Return 0 for a missing major version and an empty string for a missing Vale version, and say with has-major whether a major exists.
- */
-export const DoctorSchema = v.pipe(v.object({ "actual-major": v.optional(DoctorActualMajorSchema), "node-ok": v.optional(DoctorNodeOkSchema), "node-range": v.optional(DoctorNodeRangeSchema), "node-version": v.optional(DoctorNodeVersionSchema), "vale-ok": v.optional(DoctorValeOkSchema), "vale-output": v.optional(DoctorValeOutputSchema), "vale-version": v.optional(DoctorValeVersionSchema), "vale-wanted": v.optional(DoctorValeWantedSchema), "wanted-major": v.optional(DoctorWantedMajorSchema) }, "urn:domain:urnforge:doctor: Reads the versions of Node.js and Vale that the repository pins and that the machine runs, and decides whether they match."), v.rawCheck(({ dataset, addIssue }) => {
-  if (!doctorInvDoctor01(dataset.value)) addIssue({ message: "urn:domain:urnforge:doctor:invariant:inv-doctor-01: Node.js passes only with the pinned major version." });
-}), v.rawCheck(({ dataset, addIssue }) => {
-  if (!doctorInvDoctor02(dataset.value)) addIssue({ message: "urn:domain:urnforge:doctor:invariant:inv-doctor-02: Vale passes only at the pinned version." });
-}));
-export type Doctor = v.InferOutput<typeof DoctorSchema>;
-
-export const parseDoctor = (input: unknown): Doctor => v.parse(DoctorSchema, input);
+export function valeOk(input: ValeCheckFields): boolean {
+  return core.equals<string>({ left: valeVersionOf({ "vale-output": input["vale-output"] }), right: input["vale-wanted"] });
+}

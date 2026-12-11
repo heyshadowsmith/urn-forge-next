@@ -1,9 +1,7 @@
-import type { HasMajor, MajorOf, ValeVersionOf } from "./doctor.core.gen.ts";
+import { type DoctorCore, MajorSchema } from "./doctor.gen.ts";
+import { cast, Decimal } from "./runtime.ts";
 
-const MAJOR = /^v?(\d+)/;
-
-export const hasMajor: HasMajor = (version) => MAJOR.test(version.trim());
-
-export const majorOf: MajorOf = (version) => BigInt(MAJOR.exec(version.trim())?.[1] ?? "0");
-
-export const valeVersionOf: ValeVersionOf = (valeOutput) => /(\d+\.\d+\.\d+)/.exec(valeOutput)?.[1] ?? "";
+export const core: DoctorCore = {
+  majorOf: ({ version }) => cast(MajorSchema, Decimal.of(/^[ \t\n\r]*v?(\d+)/.exec(version)?.[1] ?? "0"), "urn:urn-forge:doctor:operation:major-of"),
+  valeVersionOf: ({ "vale-output": output }) => /(\d+\.\d+\.\d+)/.exec(output)?.[1] ?? "",
+};
