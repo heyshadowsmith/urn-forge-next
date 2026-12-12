@@ -142,6 +142,11 @@ test("each value has the type that its place needs", () => {
   assert.deepEqual(problems("none", undefined, guards(decimal(1))), [`/operations/total/outputs/0/refused/when ${RULE}:type-match`]);
 });
 
+test("two values whose types are still open can meet in one call", () => {
+  const fail = { [C("fail")]: { because: { string: "never" } } };
+  assert.deepEqual(problems({ [C("equals")]: { left: fail, right: fail } }, "boolean"), []);
+});
+
 test("a read of an optional property needs a has guard on the left", () => {
   const length = { [C("length")]: { text: path("input.note") } };
   assert.deepEqual(problems(length), [`${AT}/${C("length")}/text ${RULE}:guarded-read`]);
@@ -155,4 +160,11 @@ test("a read of a property of one variant needs a variant guard on the left", ()
   assert.deepEqual(problems(path("input.shape.radius")), [`${AT} ${RULE}:guarded-read`]);
   assert.deepEqual(problems({ [C("if")]: { condition: isCircle, then: path("input.shape.radius"), else: decimal(0) } }), []);
   assert.deepEqual(problems({ [C("if")]: { condition: isCircle, then: path("input.shape.side"), else: decimal(0) } }), [`${AT}/${C("if")}/then ${RULE}:known-property`]);
+});
+
+test("a path to a union value after its variant guard has the type of that variant", () => {
+  const fail = { [C("fail")]: { because: { string: "never" } } };
+  assert.deepEqual(problems({ [C("if")]: { condition: isCircle, then: path("input.shape"), else: fail } }, `${OWN}:circle`), []);
+  assert.deepEqual(problems({ [C("if")]: { condition: isCircle, then: fail, else: path("input.shape") } }, `${OWN}:circle`), [`${AT} ${RULE}:type-match`]);
+  assert.deepEqual(problems(path("input.shape"), `${OWN}:circle`), [`${AT} ${RULE}:type-match`]);
 });

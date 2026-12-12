@@ -79,7 +79,9 @@ const path = (scope: Scope, node: { path: string[]; type: TypeIr }): Compiled =>
     if (property?.required !== true) return { code: `(rt.read(${base.code}, ${`[${rest.map(quote).join(", ")}]`}) as ${typeText(scope.context, node.type)})`, type: node.type };
     type = property.type;
   }
-  return { code: `${base.code}${rest.map(access).join("")}`, type };
+  const code = `${base.code}${rest.map(access).join("")}`;
+  const narrowed = "ref" in type && definitionOf(scope.context, type.ref)?.kind === "union" && !same(type, node.type);
+  return narrowed ? { code: `(${code} as ${typeText(scope.context, node.type)})`, type: node.type } : { code, type };
 };
 
 const same = (left: TypeIr, right: TypeIr): boolean => JSON.stringify(left) === JSON.stringify(right);
@@ -161,7 +163,8 @@ const call = (scope: Scope, node: { call: string; with: Record<string, BodyIr>; 
   const output = operation?.outputs[0]?.value;
   const parameters = Object.keys(operation?.typeParameters ?? {});
   const inferred = parameters.map((parameter) => node.typeArguments?.[parameter]);
-  const explicit = inferred.length > 0 && inferred.every((type) => type !== undefined) ? `<${inferred.map((type) => fieldsText(scope.context, type ?? node.type)).join(", ")}>` : parameters.length > 0 && !hasParameter(input) ? `<${typeText(scope.context, node.type)}>` : "";
+  const text = (parameter: string, type: TypeIr): string => (JSON.stringify(input).includes(JSON.stringify({ parameter })) ? fieldsText : typeText)(scope.context, type);
+  const explicit = inferred.length > 0 && inferred.every((type) => type !== undefined) ? `<${inferred.map((type, index) => text(parameters[index] ?? "", type ?? node.type)).join(", ")}>` : parameters.length > 0 && !hasParameter(input) ? `<${typeText(scope.context, node.type)}>` : "";
   const code = `${operationName(scope.context, node.call)}${explicit}(${checked(scope, input, object(scope, node.with, fieldsOf(scope.context, input)?.properties))}${maps})`;
   return { code, type: output !== undefined && ("ref" in output || !hasParameter(output)) ? output : node.type };
 };
