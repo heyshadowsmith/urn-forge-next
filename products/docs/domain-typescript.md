@@ -24,7 +24,7 @@ node products/urn-forge/src/cli.ts build --out generated products/urn-forge/fixt
 ```
 
 A folder adds each `<domain>.contract.yaml` file in it and in its subfolders.
-When the name of a file ends with domain-contract and then .yaml or .json, the command does the capability build that [Getting started](getting-started.md) describes.
+When you give the name of a file, the command reads that file as a domain contract.
 
 The command checks all the domain contracts as one set, as the `check` command does.
 It prints each problem in the format of [the check command](domain-contracts.md#the-check-command).
@@ -225,7 +225,7 @@ The contracts of URN Forge itself stay in the product.
 `SELF_HOSTED_DOMAIN` in [`hosted.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/emit/domain/hosted.ts) maps the name of each one to the folder of its code, and is empty for now.
 By convention, a name has a folder, such as `urnforge/linter`.
 The check refuses only the name `core`, because `core` names the snapshot of the core contract.
-The name of a contract gives its file, `products/urn-forge/contracts/<name>.contract.yaml`.
+The contract stays in the folder of its code, and the last part of its name gives its file name: `<last part>.contract.yaml`.
 URN Forge checks these contracts as one set.
 When the set has a problem, URN Forge writes none of their files, and a warning counts as a problem.
 Each folder gets the `<domain>.gen.ts` file of its contract.
@@ -237,8 +237,8 @@ The command in [Snapshots](domain-model.md#snapshots) writes these files, and ex
 The `build` script fails when one of these files is different from what the command writes, and prints each problem of the set.
 
 [Decision 0034](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0034-build-the-tools-with-the-public-command.md) tells why URN Forge uses this layout.
-[Decision 0036](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0036-move-a-tool-contract-to-a-domain-contract.md) tells how the contract of a tool moves from the capability format to a domain contract.
-[Decision 0038](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0038-compute-a-value-that-the-contract-can-work-out.md) tells when an invariant of the capability contract becomes an operation, and not a rule.
+[Decision 0036](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0036-move-a-tool-contract-to-a-domain-contract.md) tells how the contract of a tool moved from the earlier capability format to a domain contract.
+[Decision 0038](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0038-compute-a-value-that-the-contract-can-work-out.md) tells when an invariant of an earlier capability contract became an operation, and not a rule.
 
 ## Pinned data
 

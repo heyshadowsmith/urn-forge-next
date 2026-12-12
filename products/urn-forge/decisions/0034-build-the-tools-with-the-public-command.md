@@ -70,4 +70,4 @@ A warning in a contract of URN Forge or of a tool fails the build script.
 - [`src/check-build.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/check-build.ts)
 - [`src/emit/domain/hosted.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/emit/domain/hosted.ts)
 - [`src/model/snapshots.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/model/snapshots.ts)
-- [`src/ir/update-snapshots.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/ir/update-snapshots.ts)
+- [`src/model/update-snapshots.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/model/update-snapshots.ts)

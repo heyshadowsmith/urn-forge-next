@@ -3,7 +3,7 @@ import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { canonicalJson } from "./json.ts";
 import type { Sections } from "./ratchet.ts";
-import { hostedFiles, type HostedOptions } from "../emit/domain/hosted.ts";
+import { hostedFiles } from "../emit/domain/hosted.ts";
 import type { DomainModel } from "./model.ts";
 import { buildModels, coreModel } from "./normalize.ts";
 
@@ -32,8 +32,8 @@ export const modelSnapshotOf = (model: DomainModel): string => canonicalJson(Obj
 
 export const modelSnapshotFile = (name: string): URL => new URL(`${name}.ir.json`, snapshots);
 
-export const ratchetedModels = (locations?: Record<string, string>, options: HostedOptions = {}): Sections[] =>
-  [{ name: "domain/core", model: coreModel() }, ...Object.entries(hostedFiles(locations, options).models).map(([name, model]) => ({ name: `domain/${name}`, model })), ...exampleModels()].map(({ name, model }) => {
+export const ratchetedModels = (locations?: Record<string, string>): Sections[] =>
+  [{ name: "domain/core", model: coreModel() }, ...Object.entries(hostedFiles(locations).models).map(([name, model]) => ({ name: `domain/${name}`, model })), ...exampleModels()].map(({ name, model }) => {
     const file = modelSnapshotFile(name);
     const current = modelSnapshotOf(model);
     return existsSync(file) ? { name, current, snapshot: readFileSync(file, "utf8") } : { name, current };

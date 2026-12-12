@@ -40,5 +40,5 @@ The core depends on Node.js, through `node:crypto` and the Node types.
 - [`src/emit/domain/core.core.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/emit/domain/core.core.ts)
 - [`src/gate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/gate.ts)
 - [`src/check-build.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/check-build.ts)
-- [`src/ir/update-snapshots.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/ir/update-snapshots.ts)
+- [`src/model/update-snapshots.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/model/update-snapshots.ts)
 - [`package.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/package.json)

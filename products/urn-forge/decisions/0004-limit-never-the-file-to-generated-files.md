@@ -34,5 +34,4 @@ To start a core file over, delete it and build again.
 
 ## Code
 
-- [`src/emit/ts/signatures.ts`](../src/emit/ts/signatures.ts)
 - [`src/emit/domain/write.ts`](../src/emit/domain/write.ts)

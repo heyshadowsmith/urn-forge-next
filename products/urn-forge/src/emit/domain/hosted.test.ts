@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -7,7 +7,7 @@ import { GENERATED, hostedDriftErrors, typeErrors } from "../../gate.ts";
 import { ratchetedModels } from "../../model/snapshots.ts";
 import { hostedFiles, SELF_HOSTED_DOMAIN, writeHosted } from "./hosted.ts";
 
-const FIXTURES = fileURLToPath(new URL("../../../fixtures/domain/", import.meta.url));
+const MATH = fileURLToPath(new URL("../../../fixtures/domain/math.contract.yaml", import.meta.url));
 
 const scratch = (): string => {
   mkdirSync(GENERATED, { recursive: true });
@@ -37,12 +37,13 @@ const contract = (domain: string, uses: string[], definition: string): string =>
     "",
   ].join("\n");
 
-test("a self-hosted contract in the product imports the runtime and the core of the product, and type-checks", () => {
+test("a self-hosted contract beside its tool imports the runtime and the core of the product, and type-checks", () => {
   const out = scratch();
   try {
     const folder = join(out, "math");
     mkdirSync(folder);
-    const hosted = hostedFiles({ math: folder }, { contracts: FIXTURES });
+    copyFileSync(MATH, join(folder, "math.contract.yaml"));
+    const hosted = hostedFiles({ math: folder });
     assert.deepEqual(hosted.lines, []);
     assert.deepEqual(Object.keys(hosted.files), [join(folder, "math.gen.ts")]);
     assert.deepEqual(Object.keys(hosted.stubs), [join(folder, "math.core.ts")]);
@@ -59,11 +60,11 @@ test("a self-hosted contract in the product imports the runtime and the core of 
 test("self-hosted contracts in different folders import each other by relative path", () => {
   const out = scratch();
   try {
-    const [contracts, a, b] = ["contracts", "a", "b"].map((name) => join(out, name)) as [string, string, string];
-    for (const folder of [contracts, a, b]) mkdirSync(folder);
-    writeFileSync(join(contracts, "catalog.contract.yaml"), contract("catalog", [], "string"));
-    writeFileSync(join(contracts, "billing.contract.yaml"), contract("billing", ["urn:acme:catalog"], "urn:acme:catalog:definition:item"));
-    const hosted = hostedFiles({ catalog: a, billing: b }, { contracts });
+    const [a, b] = ["a", "b"].map((name) => join(out, name)) as [string, string];
+    for (const folder of [a, b]) mkdirSync(folder);
+    writeFileSync(join(a, "catalog.contract.yaml"), contract("catalog", [], "string"));
+    writeFileSync(join(b, "billing.contract.yaml"), contract("billing", ["urn:acme:catalog"], "urn:acme:catalog:definition:item"));
+    const hosted = hostedFiles({ catalog: a, billing: b });
     assert.deepEqual(hosted.lines, []);
     assert.deepEqual(Object.keys(hosted.files).sort(), [join(a, "catalog.gen.ts"), join(b, "billing.gen.ts")]);
     assert.match(hosted.files[join(b, "billing.gen.ts")] ?? "", /^import \* as catalog from "\.\.\/a\/catalog\.gen\.ts";$/m);
@@ -80,13 +81,13 @@ test("the drift check passes on the repository, and names each self-hosted file 
   try {
     const folder = join(out, "math");
     mkdirSync(folder);
+    copyFileSync(MATH, join(folder, "math.contract.yaml"));
     const locations = { math: folder };
-    const options = { contracts: FIXTURES };
-    assert.deepEqual(hostedDriftErrors(locations, options), [`${join(folder, "math.gen.ts")} differs from what the build writes`]);
-    writeHosted(hostedFiles(locations, options));
-    assert.deepEqual(hostedDriftErrors(locations, options), []);
+    assert.deepEqual(hostedDriftErrors(locations), [`${join(folder, "math.gen.ts")} differs from what the build writes`]);
+    writeHosted(hostedFiles(locations));
+    assert.deepEqual(hostedDriftErrors(locations), []);
     writeFileSync(join(folder, "math.gen.ts"), "export {};\n");
-    assert.deepEqual(hostedDriftErrors(locations, options), [`${join(folder, "math.gen.ts")} differs from what the build writes`]);
+    assert.deepEqual(hostedDriftErrors(locations), [`${join(folder, "math.gen.ts")} differs from what the build writes`]);
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
@@ -96,10 +97,10 @@ test("the drift check prints each problem of a self-hosted contract and writes n
   const out = scratch();
   try {
     writeFileSync(join(out, "billing.contract.yaml"), contract("billing", ["urn:acme:catalog"], "urn:acme:catalog:definition:item"));
-    const hosted = hostedFiles({ billing: out }, { contracts: out });
+    const hosted = hostedFiles({ billing: out });
     assert.deepEqual(hosted.files, {});
     assert.ok(hosted.lines.length > 0 && hosted.lines.every((line) => line.startsWith(`${join(out, "billing.contract.yaml")}#`)), hosted.lines.join("\n"));
-    assert.deepEqual(hostedDriftErrors({ billing: out }, { contracts: out }), hosted.lines);
+    assert.deepEqual(hostedDriftErrors({ billing: out }), hosted.lines);
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
@@ -109,7 +110,7 @@ test("a self-hosted contract may not take the key core, which names the snapshot
   const out = scratch();
   try {
     writeFileSync(join(out, "core.contract.yaml"), contract("core", [], "string"));
-    const hosted = hostedFiles({ core: out }, { contracts: out });
+    const hosted = hostedFiles({ core: out });
     assert.deepEqual({ lines: hosted.lines, models: hosted.models, files: hosted.files }, { lines: ["core: the key core names the snapshot of the core contract, so give the contract a folder, such as urnforge/core"], models: {}, files: {} });
   } finally {
     rmSync(out, { recursive: true, force: true });
@@ -123,10 +124,9 @@ test("the ratchet locks the model of each self-hosted contract by its name in th
   );
   const out = scratch();
   try {
-    mkdirSync(join(out, "acme"));
-    writeFileSync(join(out, "acme", "core.contract.yaml"), contract("core", [], "string"));
+    writeFileSync(join(out, "core.contract.yaml"), contract("core", [], "string"));
     assert.deepEqual(
-      ratchetedModels({ "acme/core": out }, { contracts: out }).map(({ name }) => name),
+      ratchetedModels({ "acme/core": out }).map(({ name }) => name),
       ["domain/core", "domain/acme/core", "examples/account-management", "examples/invoice-management", "examples/shipment-management"],
     );
   } finally {

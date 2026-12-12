@@ -16,7 +16,7 @@ Rules trapped in one language make every move to a new platform a rewrite.
 ## What you own
 
 You own and review contracts of a capability.
-Everything in a contract has a permanent name, a URN such as `urn:domain:billing:invoice`.
+Everything in a contract has a permanent name, a URN such as `urn:acme:invoice-management`.
 Each part of a contract says what it means, so that agents know the intent behind it.
 
 ## What URN Forge makes

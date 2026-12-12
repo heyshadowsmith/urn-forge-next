@@ -35,5 +35,5 @@ Every snapshot change sits in a reviewed pull request that says why.
 
 ## Code
 
-- [`src/ir/ratchet.ts`](../src/ir/ratchet.ts)
+- [`src/model/ratchet.ts`](../src/model/ratchet.ts)
 - [`snapshots/`](../snapshots/README.md)

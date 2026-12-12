@@ -34,4 +34,4 @@ Every name is lowercase with hyphens, so it appears in its URN exactly as writte
 
 ## Code
 
-- [`src/checks/references.ts`](../src/checks/references.ts)
+- [`src/contract/references.ts`](../src/contract/references.ts)

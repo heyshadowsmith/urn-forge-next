@@ -3,22 +3,13 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ESLint } from "eslint";
 import ts from "typescript";
-import { build, contractName } from "./build.ts";
 import { buildDomain } from "./emit/domain/build.ts";
 import { coreText, RUNTIME_DIRECTORY } from "./emit/domain/emit.ts";
-import { hostedFiles, type HostedOptions } from "./emit/domain/hosted.ts";
-import { emitTypeScript } from "./emit/ts/emit.ts";
-import { emitSignatures } from "./emit/ts/signatures.ts";
-import { normalize } from "./ir/normalize.ts";
-import { readContract } from "./load/read.ts";
-import { ratchet } from "./ir/ratchet.ts";
-import { ratchetedContracts, ratchetedNames } from "./ir/snapshots.ts";
+import { hostedFiles } from "./emit/domain/hosted.ts";
 import { ratchetSections } from "./model/ratchet.ts";
 import { ratchetedModels } from "./model/snapshots.ts";
-import { format } from "./validate.ts";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
-const CONTRACTS = fileURLToPath(new URL("../contracts/", import.meta.url));
 const DOMAIN_FIXTURES = fileURLToPath(new URL("../fixtures/domain/", import.meta.url));
 
 export const GENERATED = fileURLToPath(new URL("../generated/", import.meta.url));
@@ -29,20 +20,6 @@ const typeScriptFiles = (directory: string): string[] =>
     .sort()
     .map((file) => join(directory, file));
 
-export const buildAll = (out: string): string[] => {
-  rmSync(out, { recursive: true, force: true });
-  mkdirSync(out, { recursive: true });
-  return ratchetedNames().flatMap((name) => {
-    const file = join(CONTRACTS, `${name}.domain-contract.yaml`);
-    return build(file, readFileSync(file, "utf8"), out).findings.map(format);
-  });
-};
-
-export const SELF_HOSTED: Record<string, string> = {
-  "urnforge/parser": fileURLToPath(new URL("load/", import.meta.url)),
-  "urnforge/ratchet": fileURLToPath(new URL("ir/", import.meta.url)),
-};
-
 const read = (path: string): string | undefined => {
   try {
     return readFileSync(path, "utf8");
@@ -51,25 +28,17 @@ const read = (path: string): string | undefined => {
   }
 };
 
-export const driftErrors = (locations: Record<string, string> = SELF_HOSTED): string[] =>
-  Object.entries(locations).flatMap(([name, directory]) => {
-    const model = normalize(readContract(join(CONTRACTS, `${name}.domain-contract.yaml`)));
-    const base = contractName(name);
-    const expected: [string, string][] = [[`${base}.gen.ts`, emitTypeScript(model)], ...(model.derivations.length > 0 ? [[`${base}.core.gen.ts`, emitSignatures(model, base)] as [string, string]] : [])];
-    return expected.filter(([file, text]) => read(join(directory, file)) !== text).map(([file]) => `${join(directory, file)} differs from what the build writes`);
-  });
-
 export const coreDriftErrors = (directory: string = RUNTIME_DIRECTORY): string[] => {
   const path = join(directory, "core.gen.ts");
   return read(path) === coreText() ? [] : [`${path} differs from what the build writes`];
 };
 
-export const hostedDriftErrors = (locations?: Record<string, string>, options: HostedOptions = {}): string[] => {
-  const hosted = hostedFiles(locations, options);
+export const hostedDriftErrors = (locations?: Record<string, string>): string[] => {
+  const hosted = hostedFiles(locations);
   return [...hosted.lines, ...Object.entries(hosted.files).filter(([path, text]) => read(path) !== text).map(([path]) => `${path} differs from what the build writes`)];
 };
 
-export const snapshotErrors = (): string[] => [...ratchet(ratchetedContracts()), ...ratchetSections(ratchetedModels())];
+export const snapshotErrors = (): string[] => ratchetSections(ratchetedModels());
 
 export const typeErrors = (directory: string): string[] => {
   const options = { strict: true, noEmit: true, allowImportingTsExtensions: true, target: ts.ScriptTarget.ES2024, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, skipLibCheck: true, types: ["node"], typeRoots: [join(ROOT, "node_modules", "@types")] };
