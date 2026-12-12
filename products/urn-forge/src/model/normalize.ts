@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { checkBodies } from "../contract/bodies.ts";
 import { EMPTY, isRecord } from "../contract/check.ts";
 import { Decimal } from "../contract/decimal.ts";
@@ -266,6 +267,15 @@ export const coreModel = (): DomainModel => {
   const core = contracts.get("urn:urn-forge:core");
   if (core === undefined) throw new Error("The core contract does not load");
   return modelOf(core.contract, findIn(contracts));
+};
+
+export const CHECKING_FILE = "contract-checking.contract.yaml";
+
+export const checkingModel = (): DomainModel => {
+  const text = readFileSync(new URL(`../contract/${CHECKING_FILE}`, import.meta.url), "utf8");
+  const model = buildModels([{ name: CHECKING_FILE, text }]).models?.[CHECKING_FILE];
+  if (model === undefined) throw new Error("The contract-checking contract does not build");
+  return model;
 };
 
 export const buildModels = (files: ContractFile[]): Built => {

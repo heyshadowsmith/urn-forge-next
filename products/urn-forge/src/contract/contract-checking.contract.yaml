@@ -1,0 +1,2508 @@
+contract:
+  namespace: urn-forge
+  domain: contract-checking
+  version: 0.1.0
+  description: The definitions and rules that every domain contract follows, and the checks of those rules
+  intent: Checks each contract the same way, from one description of the contract language
+  compatibility:
+    callers: refuse-unknown
+uses:
+  urn:urn-forge:core: 0.1.0
+definitions:
+  domain-contract:
+    description: 'A domain contract: its header, the contracts it uses, and its definitions, rules and operations'
+    intent: Gives one file the whole description of one domain
+    type: object
+    type-parameters: none
+    properties:
+      contract: urn:urn-forge:contract-checking:definition:contract-header
+      uses: urn:urn-forge:contract-checking:definition:uses-or-none
+      definitions: urn:urn-forge:contract-checking:definition:definitions-or-none
+      rules: urn:urn-forge:contract-checking:definition:rule-declarations-or-none
+      operations: urn:urn-forge:contract-checking:definition:operations-or-none
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - contract
+            - uses
+            - definitions
+            - rules
+            - operations
+  contract-header:
+    description: 'The header of a contract: its name, its version, what it is for and how it treats callers'
+    intent: Names the contract and says why it exists
+    type: object
+    type-parameters: none
+    properties:
+      namespace: urn:urn-forge:contract-checking:definition:namespace
+      domain: urn:urn-forge:contract-checking:definition:name
+      version: urn:urn-forge:contract-checking:definition:version
+      description: urn:urn-forge:contract-checking:definition:text
+      intent: urn:urn-forge:contract-checking:definition:text
+      compatibility: urn:urn-forge:contract-checking:definition:compatibility
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - namespace
+            - domain
+            - version
+            - description
+            - intent
+            - compatibility
+  compatibility:
+    description: How the contract treats what its callers send
+    intent: States the promise of the contract to its callers
+    type: object
+    type-parameters: none
+    properties:
+      callers: urn:urn-forge:contract-checking:definition:callers
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - callers
+  namespace:
+    description: The owner of a contract, such as acme
+    intent: Keeps the URNs of two owners apart
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:min-length:
+          count: 2
+      - urn:urn-forge:core:rule:max-length:
+          count: 32
+      - urn:urn-forge:core:rule:pattern:
+          regex: '[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
+  name:
+    description: A name of lowercase words joined by hyphens
+    intent: Names a domain, a property, a variant or an output the same way everywhere
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:max-length:
+          count: 63
+      - urn:urn-forge:core:rule:pattern:
+          regex: '[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
+  part-name:
+    description: The name of a definition, a rule or an operation, which is not a kind or a reserved word
+    intent: Names a part so that its URN never reads as a kind or a word of the language
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:max-length:
+          count: 63
+      - urn:urn-forge:core:rule:pattern:
+          regex: '[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
+      - urn:urn-forge:contract-checking:rule:not-reserved: none
+  version:
+    description: A semantic version of three whole numbers, such as 1.2.0
+    intent: Lets a contract pin the version of each contract it uses
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:pattern:
+          regex: (0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)
+  text:
+    description: One line of text that is not blank
+    intent: Holds a description, an intent, a message or a fix
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:pattern:
+          regex: '[^\n\r]*[^ \t\n\r][^\n\r]*'
+  callers:
+    description: Whether the contract ignores or refuses a key that it does not know
+    intent: Says what happens to a value with an unknown key
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:enum:
+          choices:
+            - ignore-unknown
+            - refuse-unknown
+  deprecated:
+    description: True when a part is on its way out
+    intent: Warns each contract that still names the part
+    type: boolean
+    type-parameters: none
+    rules: none
+  definitions:
+    description: The definitions of a contract by name
+    intent: Holds each type that the contract declares
+    type: map
+    type-parameters: none
+    keys: urn:urn-forge:contract-checking:definition:part-name
+    values: urn:urn-forge:contract-checking:definition:definition
+    rules: none
+  definitions-or-none:
+    description: The definitions of a contract, or none when there are none
+    intent: Lets a contract write none where it has no definitions of a contract
+    type: union
+    type-parameters: none
+    variants:
+      none: urn:urn-forge:contract-checking:definition:none-word
+      some: urn:urn-forge:contract-checking:definition:definitions
+    rules: none
+  definition:
+    description: 'A definition: its kind or the type it narrows, and what that kind needs'
+    intent: Declares one type of the domain with its rules
+    type: object
+    type-parameters: none
+    properties:
+      description: urn:urn-forge:contract-checking:definition:text
+      intent: urn:urn-forge:contract-checking:definition:text
+      type: urn:urn-forge:contract-checking:definition:type-expression
+      type-parameters: urn:urn-forge:contract-checking:definition:type-parameters-or-none
+      properties: urn:urn-forge:contract-checking:definition:properties
+      items: urn:urn-forge:contract-checking:definition:type-expression
+      keys: urn:urn-forge:contract-checking:definition:type-expression
+      values: urn:urn-forge:contract-checking:definition:type-expression
+      variants: urn:urn-forge:contract-checking:definition:variants
+      tag: urn:urn-forge:contract-checking:definition:name
+      identifier: urn:urn-forge:contract-checking:definition:name
+      identifies: urn:urn-forge:contract-checking:definition:contract-urn
+      rules: urn:urn-forge:contract-checking:definition:rule-uses-or-none
+      deprecated: urn:urn-forge:contract-checking:definition:deprecated
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - description
+            - intent
+            - type
+            - type-parameters
+            - rules
+      - urn:urn-forge:contract-checking:rule:structure-of-an-object: none
+      - urn:urn-forge:contract-checking:rule:structure-of-an-array: none
+      - urn:urn-forge:contract-checking:rule:structure-of-a-map: none
+      - urn:urn-forge:contract-checking:rule:structure-of-a-union: none
+  type-expression:
+    description: 'A type: a name, or a definition applied to its type arguments'
+    intent: Types a property, an item, an input or an output
+    type: union
+    type-parameters: none
+    variants:
+      name: urn:urn-forge:contract-checking:definition:type-name
+      application: urn:urn-forge:contract-checking:definition:type-application
+    rules: none
+  type-application:
+    description: A definition with type parameters, applied to its type arguments
+    intent: Names a type such as a list of decimals
+    type: map
+    type-parameters: none
+    keys: urn:urn-forge:contract-checking:definition:type-name
+    values: urn:urn-forge:contract-checking:definition:type-arguments
+    rules:
+      - urn:urn-forge:contract-checking:rule:one-entry: none
+  type-arguments:
+    description: The type argument of each type parameter, by its name
+    intent: Fills in each type parameter of a definition
+    type: map
+    type-parameters: none
+    keys: urn:urn-forge:contract-checking:definition:type-name
+    values: urn:urn-forge:contract-checking:definition:type-argument
+    rules: none
+  type-argument:
+    description: 'A type argument: a name, or a definition applied to its own type arguments'
+    intent: Lets a type argument be a type of its own
+    type: union
+    type-parameters: none
+    variants:
+      name: urn:urn-forge:contract-checking:definition:type-name
+      arguments: urn:urn-forge:contract-checking:definition:type-arguments
+    rules: none
+  type-name:
+    description: A kind, a type parameter, or the URN of a definition
+    intent: Names a type in a type expression
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:pattern:
+          regex: '[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
+  type-parameters:
+    description: The type parameters of a part, each with the kinds it allows
+    intent: Lets one part work on values of more than one type
+    type: map
+    type-parameters: none
+    keys: urn:urn-forge:contract-checking:definition:part-name
+    values: urn:urn-forge:contract-checking:definition:kind-limit
+    rules: none
+  type-parameters-or-none:
+    description: The type parameters of a part, or none when there are none
+    intent: Lets a contract write none where it has no type parameters of a part
+    type: union
+    type-parameters: none
+    variants:
+      none: urn:urn-forge:contract-checking:definition:none-word
+      some: urn:urn-forge:contract-checking:definition:type-parameters
+    rules: none
+  kind-limit:
+    description: 'The kinds that a type parameter allows: any, or a list of kinds'
+    intent: Limits what a type parameter may be
+    type: union
+    type-parameters: none
+    variants:
+      any: urn:urn-forge:contract-checking:definition:any-kind
+      kinds: urn:urn-forge:contract-checking:definition:kinds
+    rules: none
+  any-kind:
+    description: The word any, which allows every kind
+    intent: Lets a type parameter take a value of any kind
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:enum:
+          choices:
+            - any
+  kinds:
+    description: A list of kinds, each at most once
+    intent: Lists the kinds that a type parameter allows
+    type: array
+    type-parameters: none
+    items: urn:urn-forge:contract-checking:definition:kind
+    rules:
+      - urn:urn-forge:core:rule:min-items:
+          count: 1
+      - urn:urn-forge:core:rule:unique-items: none
+  kind:
+    description: One of the seven kinds of value
+    intent: Names the kind of a definition or of a place
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:enum:
+          choices:
+            - boolean
+            - decimal
+            - string
+            - object
+            - array
+            - map
+            - union
+  properties:
+    description: The type of each property of an object, by its name
+    intent: Declares what an object holds
+    type: map
+    type-parameters: none
+    keys: urn:urn-forge:contract-checking:definition:name
+    values: urn:urn-forge:contract-checking:definition:type-expression
+    rules:
+      - urn:urn-forge:core:rule:min-entries:
+          count: 1
+  variants:
+    description: The type of each variant of a union, by its name
+    intent: Declares the values that a union may hold
+    type: map
+    type-parameters: none
+    keys: urn:urn-forge:contract-checking:definition:name
+    values: urn:urn-forge:contract-checking:definition:type-expression
+    rules:
+      - urn:urn-forge:core:rule:min-entries:
+          count: 2
+  contract-urn:
+    description: The URN of a contract, such as urn:acme:billing
+    intent: Names a contract in uses or in identifies
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:pattern:
+          regex: urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*
+  uses:
+    description: The version of each contract that this contract uses, by its URN
+    intent: Pins each contract whose parts this contract names
+    type: map
+    type-parameters: none
+    keys: urn:urn-forge:contract-checking:definition:contract-urn
+    values: urn:urn-forge:contract-checking:definition:version
+    rules: none
+  uses-or-none:
+    description: The contracts that a contract uses, or none when there are none
+    intent: Lets a contract write none where it has no contracts that a contract uses
+    type: union
+    type-parameters: none
+    variants:
+      none: urn:urn-forge:contract-checking:definition:none-word
+      some: urn:urn-forge:contract-checking:definition:uses
+    rules: none
+  part-urn:
+    description: The URN of a definition, a rule or an operation
+    intent: Names a part of this contract or of a contract it uses
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:pattern:
+          regex: urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*
+  rule-declarations:
+    description: The rules of a contract by name
+    intent: Holds each rule that the contract declares
+    type: map
+    type-parameters: none
+    keys: urn:urn-forge:contract-checking:definition:part-name
+    values: urn:urn-forge:contract-checking:definition:rule-declaration
+    rules: none
+  rule-declarations-or-none:
+    description: The rules of a contract, or none when there are none
+    intent: Lets a contract write none where it has no rules of a contract
+    type: union
+    type-parameters: none
+    variants:
+      none: urn:urn-forge:contract-checking:definition:none-word
+      some: urn:urn-forge:contract-checking:definition:rule-declarations
+    rules: none
+  rule-declaration:
+    description: 'A rule: where it applies, the operation that checks it, its message, its fix and its severity'
+    intent: Declares one constraint of the domain, with one meaning in every target
+    type: object
+    type-parameters: none
+    properties:
+      description: urn:urn-forge:contract-checking:definition:text
+      intent: urn:urn-forge:contract-checking:definition:text
+      applies-to: urn:urn-forge:contract-checking:definition:places
+      check: urn:urn-forge:contract-checking:definition:part-urn
+      failure-message: urn:urn-forge:contract-checking:definition:text
+      fix: urn:urn-forge:contract-checking:definition:text
+      severity: urn:urn-forge:contract-checking:definition:severity
+      deprecated: urn:urn-forge:contract-checking:definition:deprecated
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - description
+            - intent
+            - applies-to
+            - check
+            - failure-message
+            - fix
+            - severity
+  places:
+    description: A list of places, each at most once
+    intent: Lists where a rule may be used
+    type: array
+    type-parameters: none
+    items: urn:urn-forge:contract-checking:definition:place
+    rules:
+      - urn:urn-forge:core:rule:min-items:
+          count: 1
+      - urn:urn-forge:core:rule:unique-items: none
+  place:
+    description: A kind, an operation or an output
+    intent: Names a place where a rule may be used
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:enum:
+          choices:
+            - boolean
+            - decimal
+            - string
+            - object
+            - array
+            - map
+            - union
+            - operation
+            - output
+  severity:
+    description: Whether a broken rule is an error or a warning
+    intent: Says whether a broken rule refuses the value
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:enum:
+          choices:
+            - error
+            - warning
+  operations:
+    description: The operations of a contract by name
+    intent: Holds each operation that the contract declares
+    type: map
+    type-parameters: none
+    keys: urn:urn-forge:contract-checking:definition:part-name
+    values: urn:urn-forge:contract-checking:definition:operation
+    rules: none
+  operations-or-none:
+    description: The operations of a contract, or none when there are none
+    intent: Lets a contract write none where it has no operations of a contract
+    type: union
+    type-parameters: none
+    variants:
+      none: urn:urn-forge:contract-checking:definition:none-word
+      some: urn:urn-forge:contract-checking:definition:operations
+    rules: none
+  operation:
+    description: 'An operation: its input, its outputs, its rules and its body, or none when hand code computes it'
+    intent: Declares one computation of the domain
+    type: object
+    type-parameters: none
+    properties:
+      description: urn:urn-forge:contract-checking:definition:text
+      intent: urn:urn-forge:contract-checking:definition:text
+      type-parameters: urn:urn-forge:contract-checking:definition:type-parameters-or-none
+      input: urn:urn-forge:contract-checking:definition:type-expression
+      outputs: urn:urn-forge:contract-checking:definition:outputs
+      rules: urn:urn-forge:contract-checking:definition:rule-uses-or-none
+      body: urn:urn-forge:contract-checking:definition:body-or-none
+      deprecated: urn:urn-forge:contract-checking:definition:deprecated
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - description
+            - intent
+            - type-parameters
+            - input
+            - outputs
+            - rules
+            - body
+      - urn:urn-forge:contract-checking:rule:body-gives-result: none
+  outputs:
+    description: The outputs of an operation, in order, each with its guard
+    intent: Lets an operation give one of several results
+    type: array
+    type-parameters: none
+    items: urn:urn-forge:contract-checking:definition:output-entry
+    rules:
+      - urn:urn-forge:core:rule:min-items:
+          count: 1
+      - urn:urn-forge:contract-checking:rule:guards-in-order: none
+  output-entry:
+    description: One output, by its name
+    intent: Names an output of an operation
+    type: map
+    type-parameters: none
+    keys: urn:urn-forge:contract-checking:definition:name
+    values: urn:urn-forge:contract-checking:definition:output
+    rules:
+      - urn:urn-forge:contract-checking:rule:one-entry: none
+  output:
+    description: 'An output: the type of its value, its rules and the guard that chooses it'
+    intent: Declares one result of an operation
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:urn-forge:contract-checking:definition:type-expression
+      rules: urn:urn-forge:contract-checking:definition:rule-uses-or-none
+      when: urn:urn-forge:contract-checking:definition:guard
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+            - rules
+            - when
+  guard:
+    description: 'The guard of an output: a guard word, or a body that gives a boolean'
+    intent: Chooses the output that an operation gives
+    type: union
+    type-parameters: none
+    variants:
+      word: urn:urn-forge:contract-checking:definition:guard-word
+      body: urn:urn-forge:contract-checking:definition:body
+    rules: none
+  guard-word:
+    description: always or otherwise
+    intent: Marks the only output, or the last one
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:enum:
+          choices:
+            - always
+            - otherwise
+  body-or-none:
+    description: The body of an operation, or none when hand code computes it
+    intent: Lets an operation be compiled or written by hand
+    type: union
+    type-parameters: none
+    variants:
+      none: urn:urn-forge:contract-checking:definition:none-word
+      body: urn:urn-forge:contract-checking:definition:body
+    rules: none
+  none-word:
+    description: The word none
+    intent: Says that a part has nothing in a place
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:enum:
+          choices:
+            - none
+  body:
+    description: 'A body: one call, path, literal, let or function'
+    intent: Computes a value from the input
+    type: map
+    type-parameters: none
+    keys: urn:urn-forge:contract-checking:definition:body-key
+    values: urn:urn-forge:contract-checking:definition:tree
+    rules:
+      - urn:urn-forge:contract-checking:rule:one-entry: none
+  body-key:
+    description: A word of the body language, or the URN of an operation
+    intent: Names what a node of a body does
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:pattern:
+          regex: '[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
+  tree:
+    description: 'A node of a body: a map, a text, a number, a boolean or a list'
+    intent: Holds what each node of a body gives to the node above it
+    type: union
+    type-parameters: none
+    variants:
+      node: urn:urn-forge:contract-checking:definition:tree-map
+      text: string
+      number: decimal
+      flag: boolean
+      list: urn:urn-forge:contract-checking:definition:tree-list
+    rules: none
+  tree-map:
+    description: A node of a body as a map
+    intent: Holds the arguments of a call or the parts of a let
+    type: map
+    type-parameters: none
+    keys: urn:urn-forge:contract-checking:definition:body-key
+    values: urn:urn-forge:contract-checking:definition:tree
+    rules: none
+  tree-list:
+    description: A node of a body as a list
+    intent: Holds the items of a literal list
+    type: array
+    type-parameters: none
+    items: urn:urn-forge:contract-checking:definition:tree
+    rules: none
+  rule-uses:
+    description: The rules that a place uses, each with its arguments
+    intent: Constrains a definition, an operation or an output
+    type: array
+    type-parameters: none
+    items: urn:urn-forge:contract-checking:definition:rule-use
+    rules:
+      - urn:urn-forge:contract-checking:rule:one-bound-per-side: none
+      - urn:urn-forge:contract-checking:rule:bounds-in-order: none
+  rule-uses-or-none:
+    description: The rules that a place uses, or none when there are none
+    intent: Lets a contract write none where it has no rules that a place uses
+    type: union
+    type-parameters: none
+    variants:
+      none: urn:urn-forge:contract-checking:definition:none-word
+      some: urn:urn-forge:contract-checking:definition:rule-uses
+    rules: none
+  rule-use:
+    description: One rule, by its URN, with its arguments
+    intent: Applies a rule with the values that its check needs
+    type: map
+    type-parameters: none
+    keys: urn:urn-forge:contract-checking:definition:part-urn
+    values: urn:urn-forge:contract-checking:definition:arguments-or-none
+    rules:
+      - urn:urn-forge:contract-checking:rule:one-entry: none
+  arguments:
+    description: The argument of each parameter, by its name
+    intent: Gives a rule the values that its check needs
+    type: map
+    type-parameters: none
+    keys: urn:urn-forge:contract-checking:definition:name
+    values: urn:urn-forge:contract-checking:definition:argument
+    rules: none
+  arguments-or-none:
+    description: The arguments of a rule use, or none when there are none
+    intent: Lets a contract write none where it has no arguments of a rule use
+    type: union
+    type-parameters: none
+    variants:
+      none: urn:urn-forge:contract-checking:definition:none-word
+      some: urn:urn-forge:contract-checking:definition:arguments
+    rules: none
+  argument:
+    description: 'An argument: a text, a number, a boolean, a list or a map'
+    intent: Holds one value that a rule use gives
+    type: union
+    type-parameters: none
+    variants:
+      text: string
+      number: decimal
+      flag: boolean
+      list: urn:urn-forge:contract-checking:definition:argument-list
+      map: urn:urn-forge:contract-checking:definition:arguments
+    rules: none
+  argument-list:
+    description: An argument as a list
+    intent: Holds a list such as the choices of enum
+    type: array
+    type-parameters: none
+    items: urn:urn-forge:contract-checking:definition:argument
+    rules: none
+  contract-set:
+    description: The text of each contract file of a set, by its file name
+    intent: Gives the checks of the whole set every file at once
+    type: map
+    type-parameters: none
+    keys: string
+    values: string
+    rules: none
+  part-name-check-input:
+    description: A part name to check
+    intent: Types the input of the check of not-reserved
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:urn-forge:contract-checking:definition:part-name
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+  map-check-input:
+    description: A map to check
+    intent: Types the input of the check of one-entry
+    type: object
+    type-parameters:
+      t: any
+    properties:
+      value:
+        urn:urn-forge:core:definition:map-of:
+          t: t
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+  definition-check-input:
+    description: A definition to check
+    intent: Types the input of the checks of the four structure rules
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:urn-forge:contract-checking:definition:definition
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+  operation-check-input:
+    description: An operation to check
+    intent: Types the input of the check of body-gives-result
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:urn-forge:contract-checking:definition:operation
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+  outputs-check-input:
+    description: The outputs of an operation to check
+    intent: Types the input of the check of guards-in-order
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:urn-forge:contract-checking:definition:outputs
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+  rule-uses-check-input:
+    description: The rule uses of a place to check
+    intent: Types the input of the checks of the two bound rules
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:urn-forge:contract-checking:definition:rule-uses
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+  set-check-input:
+    description: A set of contract files to check
+    intent: Types the input of the check of each rule that reads the whole set
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:urn-forge:contract-checking:definition:contract-set
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+  output-entry-input:
+    description: One output by its name
+    intent: Types the input of guard-of
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:urn-forge:contract-checking:definition:output-entry
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+  guard-input:
+    description: A guard
+    intent: Types the input of guard-is-body
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:urn-forge:contract-checking:definition:guard
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+  guard-word-input:
+    description: A guard and a guard word
+    intent: Types the input of guard-is
+    type: object
+    type-parameters: none
+    properties:
+      guard: urn:urn-forge:contract-checking:definition:guard
+      word: string
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - guard
+            - word
+  rule-use-input:
+    description: One rule use
+    intent: Types the input of rule-name
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:urn-forge:contract-checking:definition:rule-use
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+  named-input:
+    description: A rule use and the two rule URNs it may have
+    intent: Types the input of is-named
+    type: object
+    type-parameters: none
+    properties:
+      use: urn:urn-forge:contract-checking:definition:rule-use
+      first: string
+      second: string
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - use
+            - first
+            - second
+  named-count-input:
+    description: The rule uses of a place and two rule URNs
+    intent: Types the input of named-count
+    type: object
+    type-parameters: none
+    properties:
+      uses: urn:urn-forge:contract-checking:definition:rule-uses
+      first: string
+      second: string
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - uses
+            - first
+            - second
+  bound-query:
+    description: A rule use and the name of its bound parameter
+    intent: Types the input of has-bound and bound-of
+    type: object
+    type-parameters: none
+    properties:
+      use: urn:urn-forge:contract-checking:definition:rule-use
+      parameter: string
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - use
+            - parameter
+  order-input:
+    description: A lower and an upper bound rule use, and the name of their bound parameter
+    intent: Types the input of in-order
+    type: object
+    type-parameters: none
+    properties:
+      low: urn:urn-forge:contract-checking:definition:rule-use
+      high: urn:urn-forge:contract-checking:definition:rule-use
+      parameter: string
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - low
+            - high
+            - parameter
+  measure-input:
+    description: The rule uses of a place, the two lower and the two upper rule URNs of a measure, and the name of its bound parameter
+    intent: Types the input of measure-in-order
+    type: object
+    type-parameters: none
+    properties:
+      uses: urn:urn-forge:contract-checking:definition:rule-uses
+      lower-first: string
+      lower-second: string
+      upper-first: string
+      upper-second: string
+      parameter: string
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - uses
+            - lower-first
+            - lower-second
+            - upper-first
+            - upper-second
+            - parameter
+rules:
+  acyclic-parts:
+    description: No part reaches itself through other parts
+    intent: Refuses a definition, a rule or an operation that depends on itself
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:acyclic-parts-check
+    failure-message: Must not reach the part itself through other parts
+    fix: Break the chain of parts that leads back to the part
+    severity: error
+  acyclic-uses:
+    description: No contract uses itself through the contracts it uses
+    intent: Keeps the contracts of a set in an order that builds
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:acyclic-uses-check
+    failure-message: Must not use a contract that uses this contract in turn
+    fix: Remove one entry of uses from the chain
+    severity: error
+  applies-to:
+    description: Each rule is used only at a place that its applies-to lists and that its check can read
+    intent: Keeps a rule from checking a value its check cannot read
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:applies-to-check
+    failure-message: Must use the rule only at a place that its applies-to lists and that its check can read
+    fix: Use the rule at another place, or add the place to its applies-to
+    severity: error
+  block-style:
+    description: Each map and list is written in block style
+    intent: Keeps a contract easy to read and to compare line by line
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:block-style-check
+    failure-message: Must be written in block style, one entry on each line, and none when empty
+    fix: Write one entry on each line, and none for an empty map or list
+    severity: error
+  body-form:
+    description: Each node of a body is a call, a path, a literal, a let or a function, each a map of one entry
+    intent: Gives each node of a body one meaning
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:body-form-check
+    failure-message: Must be a call, a path, a literal, a let or a function, each a map of one entry
+    fix: Write the node as a call, a path, a literal, a let or a function
+    severity: error
+  body-gives-result:
+    description: An operation with a body has exactly one output, named result, with the guard always
+    intent: Lets a compiled body fill the one output of its operation
+    applies-to:
+      - object
+    check: urn:urn-forge:contract-checking:operation:body-gives-result-check
+    failure-message: An operation with a body must have exactly one output, named result, with the guard always
+    fix: Give the operation one output named result with the guard always, or write its body by hand
+    severity: error
+  bound-name:
+    description: Each path starts at input or at a name that an enclosing let or function binds, and each bound name is new
+    intent: Makes each name of a body mean one value
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:bound-name-check
+    failure-message: Must start at input or at a name that an enclosing let or function binds, and bind only new names
+    fix: Start the path at input or at a bound name, and give each bound name a new name
+    severity: error
+  bounds-in-order:
+    description: Each lower bound of a measure is at most its upper bound, and below it when either is exclusive
+    intent: Refuses a range that no value can be in
+    applies-to:
+      - array
+    check: urn:urn-forge:contract-checking:operation:bounds-in-order-check
+    failure-message: Must have each lower bound at most its upper bound, and below it when either is exclusive
+    fix: Lower the lower bound or raise the upper bound
+    severity: error
+  call-arguments:
+    description: Each call gives each required property of the input of its operation, and only properties of that input
+    intent: Calls each operation with the input it declares
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:call-arguments-check
+    failure-message: Must give each required property of the input, and only properties of the input
+    fix: Give each required property of the input, and remove the others
+    severity: error
+  contract-file-name:
+    description: Each contract file is named after its domain, with the suffix .contract.yaml
+    intent: Lets a reader find a contract by its name
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:contract-file-name-check
+    failure-message: Must be named after the domain of the contract, with the suffix .contract.yaml
+    fix: Rename the file to the domain of the contract followed by .contract.yaml
+    severity: error
+  deprecated-part:
+    description: No contract names a part that its contract marks deprecated
+    intent: Warns each contract that still names a part on its way out
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:deprecated-part-check
+    failure-message: Must not name a part that its contract marks deprecated
+    fix: Name the part that replaces it
+    severity: warning
+  distinct-variants:
+    description: Each variant of a union without a tag has a JSON type that no other variant has
+    intent: Lets a reader tell the variants of a union apart
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:distinct-variants-check
+    failure-message: Must have a JSON type that no other variant has, or the union needs a tag
+    fix: Give the union a tag, or change the variant
+    severity: error
+  domain-matches-file:
+    description: The domain of each contract is the name of its file
+    intent: Keeps the name of a file and the URN of its contract the same
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:domain-matches-file-check
+    failure-message: Must be the name of the file
+    fix: Rename the domain or the file so that they match
+    severity: error
+  finite-definition:
+    description: Each definition has a finite value
+    intent: Refuses a definition that no value can have
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:finite-definition-check
+    failure-message: 'Must have a finite value: a list, a map, an optional property or another variant must end each chain back to it'
+    fix: Make a list, a map, an optional property or another variant end the chain
+    severity: error
+  guarded-read:
+    description: A body reads an optional property only after a has guard, and a variant only after a variant guard
+    intent: Keeps a body from reading a value that may not be there
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:guarded-read-check
+    failure-message: Must read an optional property only after a has guard, and a variant only after a variant guard
+    fix: Guard the read with has or with variant
+    severity: error
+  guards-in-order:
+    description: 'The guards of the outputs are in order: always for a single output, and otherwise a body for each output but the last, which has otherwise'
+    intent: Makes exactly one output apply to each input
+    applies-to:
+      - array
+    check: urn:urn-forge:contract-checking:operation:guards-in-order-check
+    failure-message: A single output has the guard always; with more, each has a body and only the last has otherwise
+    fix: Give each output but the last a body as its guard, and the last one otherwise
+    severity: error
+  identified-contract:
+    description: Each definition with identifies names a contract in uses that has a definition with an identifier
+    intent: Ties an identifier to the contract that owns it
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:identified-contract-check
+    failure-message: Must name a contract in uses that has a definition with an identifier
+    fix: Name a contract in uses that has a definition with an identifier
+    severity: error
+  identifier-property:
+    description: The identifier of an object is a required property that is a string or a decimal
+    intent: Gives each value of an object one key that names it
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:identifier-property-check
+    failure-message: Must name a required property of the object that is a string or a decimal
+    fix: Name a required property of the object that is a string or a decimal
+    severity: error
+  known-part:
+    description: Each name in a type is a kind, a type parameter of this part, or a part that exists
+    intent: Refuses a name that names nothing
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:known-part-check
+    failure-message: Must name a kind, a type parameter of this part, or a part of this contract that exists
+    fix: Name a kind, a type parameter or a part that exists
+    severity: error
+  known-property:
+    description: Each name of a path after its root is a property of the value that it reads
+    intent: Refuses a path that reads nothing
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:known-property-check
+    failure-message: Must name a property of the value that the path reads
+    fix: Name a property of the value
+    severity: error
+  listed-contract:
+    description: Each part URN of another contract names a contract that uses lists
+    intent: Pins each contract whose parts this contract names
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:listed-contract-check
+    failure-message: Must list the contract in uses with its version
+    fix: Add the contract to uses with its version
+    severity: error
+  loaded-contract:
+    description: Each contract in uses is a file of the set
+    intent: Lets the check read each contract that this contract names
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:loaded-contract-check
+    failure-message: Must give the file of each contract in uses with the contract
+    fix: Give the file of the contract with the set
+    severity: error
+  message-parameters:
+    description: The failure message and the fix of a rule name in braces only parameters of the rule
+    intent: Fills each name in braces from the rule use
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:message-parameters-check
+    failure-message: Must name in braces only parameters of the rule
+    fix: Remove each name in braces that is not a parameter of the rule
+    severity: error
+  named-contract:
+    description: Each contract in uses is another contract whose parts this contract names
+    intent: Keeps uses free of contracts that nothing names
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:named-contract-check
+    failure-message: Must be another contract whose parts this contract names
+    fix: Remove the entry from uses
+    severity: error
+  not-reserved:
+    description: The part name is not a kind or a reserved word
+    intent: Keeps the URN of a part from reading as a word of the language
+    applies-to:
+      - string
+    check: urn:urn-forge:contract-checking:operation:not-reserved-check
+    failure-message: Must not be a kind or one of none, always, otherwise, function and any
+    fix: Choose another name for the part
+    severity: error
+  one-bound-per-side:
+    description: A place uses at most one lower and one upper bound of each measure
+    intent: Keeps two bounds on one side from disagreeing
+    applies-to:
+      - array
+    check: urn:urn-forge:contract-checking:operation:one-bound-per-side-check
+    failure-message: Must have at most one lower and one upper bound for each measure
+    fix: Keep one bound on each side and remove the others
+    severity: error
+  one-entry:
+    description: The map has exactly one entry
+    intent: Keeps a map that names one thing from naming two
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:one-entry-check
+    failure-message: Must be one name with its value
+    fix: Keep one entry and remove the others
+    severity: error
+  one-file-per-contract:
+    description: Each contract has only one file in the set
+    intent: Gives each URN one contract
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:one-file-per-contract-check
+    failure-message: Must be the only file of the contract in the set
+    fix: Remove the other file of the contract
+    severity: error
+  pinned-version:
+    description: Each contract in uses pins the version of that contract in the set
+    intent: Builds each contract against the version that it names
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:pinned-version-check
+    failure-message: Must pin the version of the contract that is given
+    fix: Pin the version of the contract in the set
+    severity: error
+  plain-decimal:
+    description: Each number is written in its shortest plain form
+    intent: Reads each number exactly, the same way in every target
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:plain-decimal-check
+    failure-message: Must be digits with an optional minus and fraction, in the shortest form, with at most 100000 digits
+    fix: Write the number with digits, an optional minus and fraction, and no extra zeros
+    severity: error
+  right-sort:
+    description: Each part URN names a part of the sort that its place needs
+    intent: Refuses a rule where a definition belongs, and the like
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:right-sort-check
+    failure-message: Must name a part of the sort that this place needs
+    fix: Name a definition, a rule or an operation, as the place needs
+    severity: error
+  rule-arguments:
+    description: Each rule use gives each parameter that the check of its rule needs, with a value of its type, and no other
+    intent: Gives each check the values it needs
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:rule-arguments-check
+    failure-message: Must give each parameter that the check of the rule needs, with a value of its type, and no other
+    fix: Give each parameter that the check needs, and remove the others
+    severity: error
+  structure-of-a-map:
+    description: A definition of the kind map has what that kind needs, and no other definition has it
+    intent: Keeps the parts of a map on a map only
+    applies-to:
+      - object
+    check: urn:urn-forge:contract-checking:operation:structure-of-a-map-check
+    failure-message: A map needs keys and values, and only a map has keys or values
+    fix: Give a map keys and values, and remove them from any other kind
+    severity: error
+  structure-of-a-union:
+    description: A definition of the kind union has what that kind needs, and no other definition has it
+    intent: Keeps the parts of a union on a union only
+    applies-to:
+      - object
+    check: urn:urn-forge:contract-checking:operation:structure-of-a-union-check
+    failure-message: A union needs variants, and only a union has variants or a tag
+    fix: Give a union variants, and remove variants and tag from any other kind
+    severity: error
+  structure-of-an-array:
+    description: A definition of the kind array has what that kind needs, and no other definition has it
+    intent: Keeps the parts of a array on a array only
+    applies-to:
+      - object
+    check: urn:urn-forge:contract-checking:operation:structure-of-an-array-check
+    failure-message: An array needs items, and only an array has items
+    fix: Give an array items, and remove items from any other kind
+    severity: error
+  structure-of-an-object:
+    description: A definition of the kind object has what that kind needs, and no other definition has it
+    intent: Keeps the parts of a object on a object only
+    applies-to:
+      - object
+    check: urn:urn-forge:contract-checking:operation:structure-of-an-object-check
+    failure-message: An object needs properties, and only an object has properties or an identifier
+    fix: Give an object properties, and remove properties and identifier from any other kind
+    severity: error
+  tagged-variants:
+    description: Each variant of a tagged union is an object that does not have the tag as a property
+    intent: Lets the tag name the variant of each value
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:tagged-variants-check
+    failure-message: Must be an object that does not have the tag as a property
+    fix: Make the variant an object without the tag
+    severity: error
+  type-arguments-match:
+    description: Each type application gives each type parameter of its definition once, and no other
+    intent: Fills in every type parameter of a definition
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:type-arguments-match-check
+    failure-message: Must give each type parameter of the definition once, and no other
+    fix: Give each type parameter once, and remove the others
+    severity: error
+  type-match:
+    description: Each value of a body has the type that its place needs
+    intent: Keeps a body from giving a value of the wrong type
+    applies-to:
+      - map
+    check: urn:urn-forge:contract-checking:operation:type-match-check
+    failure-message: Must have the type that this place needs
+    fix: Give a value of the type that the place needs
+    severity: error
+operations:
+  not-reserved-check:
+    description: True when the part name is not a kind or a reserved word
+    intent: Checks the rule not-reserved
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:part-name-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:not:
+        value:
+          urn:urn-forge:core:operation:matches:
+            text:
+              path: input.value
+            regex:
+              string: boolean|decimal|string|object|array|map|union|none|always|otherwise|function|any
+  one-entry-check:
+    description: True when the map has exactly one entry
+    intent: Checks the rule one-entry
+    type-parameters:
+      t: any
+    input:
+      urn:urn-forge:contract-checking:definition:map-check-input:
+        t: t
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:equals:
+        left:
+          urn:urn-forge:core:operation:size:
+            list:
+              urn:urn-forge:core:operation:entries:
+                map:
+                  path: input.value
+        right:
+          decimal: 1
+  structure-of-an-object-check:
+    description: True when a definition of the kind object has properties, and no other definition has properties or identifier
+    intent: Checks the rule structure-of-an-object
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:definition-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:if:
+        condition:
+          urn:urn-forge:core:operation:and:
+            left:
+              urn:urn-forge:core:operation:equals:
+                left:
+                  urn:urn-forge:core:operation:variant:
+                    value:
+                      path: input.value.type
+                right:
+                  string: name
+            right:
+              urn:urn-forge:core:operation:equals:
+                left:
+                  path: input.value.type
+                right:
+                  string: object
+        then:
+          urn:urn-forge:core:operation:has:
+            value:
+              path: input.value.properties
+        else:
+          urn:urn-forge:core:operation:and:
+            left:
+              urn:urn-forge:core:operation:not:
+                value:
+                  urn:urn-forge:core:operation:has:
+                    value:
+                      path: input.value.properties
+            right:
+              urn:urn-forge:core:operation:not:
+                value:
+                  urn:urn-forge:core:operation:has:
+                    value:
+                      path: input.value.identifier
+  structure-of-an-array-check:
+    description: True when a definition of the kind array has items, and no other definition has items
+    intent: Checks the rule structure-of-an-array
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:definition-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:if:
+        condition:
+          urn:urn-forge:core:operation:and:
+            left:
+              urn:urn-forge:core:operation:equals:
+                left:
+                  urn:urn-forge:core:operation:variant:
+                    value:
+                      path: input.value.type
+                right:
+                  string: name
+            right:
+              urn:urn-forge:core:operation:equals:
+                left:
+                  path: input.value.type
+                right:
+                  string: array
+        then:
+          urn:urn-forge:core:operation:has:
+            value:
+              path: input.value.items
+        else:
+          urn:urn-forge:core:operation:not:
+            value:
+              urn:urn-forge:core:operation:has:
+                value:
+                  path: input.value.items
+  structure-of-a-map-check:
+    description: True when a definition of the kind map has keys and values, and no other definition has keys or values
+    intent: Checks the rule structure-of-a-map
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:definition-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:if:
+        condition:
+          urn:urn-forge:core:operation:and:
+            left:
+              urn:urn-forge:core:operation:equals:
+                left:
+                  urn:urn-forge:core:operation:variant:
+                    value:
+                      path: input.value.type
+                right:
+                  string: name
+            right:
+              urn:urn-forge:core:operation:equals:
+                left:
+                  path: input.value.type
+                right:
+                  string: map
+        then:
+          urn:urn-forge:core:operation:and:
+            left:
+              urn:urn-forge:core:operation:has:
+                value:
+                  path: input.value.keys
+            right:
+              urn:urn-forge:core:operation:has:
+                value:
+                  path: input.value.values
+        else:
+          urn:urn-forge:core:operation:and:
+            left:
+              urn:urn-forge:core:operation:not:
+                value:
+                  urn:urn-forge:core:operation:has:
+                    value:
+                      path: input.value.keys
+            right:
+              urn:urn-forge:core:operation:not:
+                value:
+                  urn:urn-forge:core:operation:has:
+                    value:
+                      path: input.value.values
+  structure-of-a-union-check:
+    description: True when a definition of the kind union has variants, and no other definition has variants or tag
+    intent: Checks the rule structure-of-a-union
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:definition-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:if:
+        condition:
+          urn:urn-forge:core:operation:and:
+            left:
+              urn:urn-forge:core:operation:equals:
+                left:
+                  urn:urn-forge:core:operation:variant:
+                    value:
+                      path: input.value.type
+                right:
+                  string: name
+            right:
+              urn:urn-forge:core:operation:equals:
+                left:
+                  path: input.value.type
+                right:
+                  string: union
+        then:
+          urn:urn-forge:core:operation:has:
+            value:
+              path: input.value.variants
+        else:
+          urn:urn-forge:core:operation:and:
+            left:
+              urn:urn-forge:core:operation:not:
+                value:
+                  urn:urn-forge:core:operation:has:
+                    value:
+                      path: input.value.variants
+            right:
+              urn:urn-forge:core:operation:not:
+                value:
+                  urn:urn-forge:core:operation:has:
+                    value:
+                      path: input.value.tag
+  guard-of:
+    description: The guard of an output entry
+    intent: Reads the guard of the one output that an entry names
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:output-entry-input
+    outputs:
+      - result:
+          value: urn:urn-forge:contract-checking:definition:guard
+          rules: none
+          when: always
+    rules: none
+    body:
+      let:
+        name: output
+        value:
+          urn:urn-forge:core:operation:at:
+            list:
+              urn:urn-forge:core:operation:entries:
+                map:
+                  path: input.value
+            index:
+              decimal: 0
+        in:
+          path: output.value.when
+  guard-is:
+    description: True when the guard is the guard word
+    intent: Tells always and otherwise from a body
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:guard-word-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:and:
+        left:
+          urn:urn-forge:core:operation:equals:
+            left:
+              urn:urn-forge:core:operation:variant:
+                value:
+                  path: input.guard
+            right:
+              string: word
+        right:
+          urn:urn-forge:core:operation:equals:
+            left:
+              path: input.guard
+            right:
+              path: input.word
+  guard-is-body:
+    description: True when the guard is a body
+    intent: Tells a body from a guard word
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:guard-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:equals:
+        left:
+          urn:urn-forge:core:operation:variant:
+            value:
+              path: input.value
+        right:
+          string: body
+  guards-in-order-check:
+    description: True when a single output has the guard always, or when each output but the last has a body and the last has otherwise
+    intent: Checks the rule guards-in-order
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:outputs-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:if:
+        condition:
+          urn:urn-forge:core:operation:equals:
+            left:
+              urn:urn-forge:core:operation:size:
+                list:
+                  path: input.value
+            right:
+              decimal: 1
+        then:
+          urn:urn-forge:contract-checking:operation:guard-is:
+            guard:
+              urn:urn-forge:contract-checking:operation:guard-of:
+                value:
+                  urn:urn-forge:core:operation:at:
+                    list:
+                      path: input.value
+                    index:
+                      decimal: 0
+            word:
+              string: always
+        else:
+          urn:urn-forge:core:operation:all:
+            list:
+              urn:urn-forge:core:operation:indices:
+                list:
+                  path: input.value
+            holds:
+              each:
+                item: position
+              gives:
+                urn:urn-forge:core:operation:if:
+                  condition:
+                    urn:urn-forge:core:operation:equals:
+                      left:
+                        path: position
+                      right:
+                        urn:urn-forge:core:operation:subtract:
+                          left:
+                            urn:urn-forge:core:operation:size:
+                              list:
+                                path: input.value
+                          right:
+                            decimal: 1
+                  then:
+                    urn:urn-forge:contract-checking:operation:guard-is:
+                      guard:
+                        urn:urn-forge:contract-checking:operation:guard-of:
+                          value:
+                            urn:urn-forge:core:operation:at:
+                              list:
+                                path: input.value
+                              index:
+                                path: position
+                      word:
+                        string: otherwise
+                  else:
+                    urn:urn-forge:contract-checking:operation:guard-is-body:
+                      value:
+                        urn:urn-forge:contract-checking:operation:guard-of:
+                          value:
+                            urn:urn-forge:core:operation:at:
+                              list:
+                                path: input.value
+                              index:
+                                path: position
+  body-gives-result-check:
+    description: True when the operation has no body, or has exactly one output, named result, with the guard always
+    intent: Checks the rule body-gives-result
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:operation-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:or:
+        left:
+          urn:urn-forge:core:operation:not:
+            value:
+              urn:urn-forge:core:operation:equals:
+                left:
+                  urn:urn-forge:core:operation:variant:
+                    value:
+                      path: input.value.body
+                right:
+                  string: body
+        right:
+          urn:urn-forge:core:operation:and:
+            left:
+              urn:urn-forge:core:operation:equals:
+                left:
+                  urn:urn-forge:core:operation:size:
+                    list:
+                      path: input.value.outputs
+                right:
+                  decimal: 1
+            right:
+              let:
+                name: only
+                value:
+                  urn:urn-forge:core:operation:at:
+                    list:
+                      urn:urn-forge:core:operation:entries:
+                        map:
+                          urn:urn-forge:core:operation:at:
+                            list:
+                              path: input.value.outputs
+                            index:
+                              decimal: 0
+                    index:
+                      decimal: 0
+                in:
+                  urn:urn-forge:core:operation:and:
+                    left:
+                      urn:urn-forge:core:operation:equals:
+                        left:
+                          path: only.key
+                        right:
+                          string: result
+                    right:
+                      urn:urn-forge:contract-checking:operation:guard-is:
+                        guard:
+                          path: only.value.when
+                        word:
+                          string: always
+  rule-name:
+    description: The URN of the rule that a rule use names
+    intent: Reads the one key of a rule use
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:rule-use-input
+    outputs:
+      - result:
+          value: string
+          rules: none
+          when: always
+    rules: none
+    body:
+      let:
+        name: named
+        value:
+          urn:urn-forge:core:operation:at:
+            list:
+              urn:urn-forge:core:operation:entries:
+                map:
+                  path: input.value
+            index:
+              decimal: 0
+        in:
+          path: named.key
+  is-named:
+    description: True when the rule use names one of the two rule URNs
+    intent: Picks the rule uses of one side of a measure
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:named-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      let:
+        name: rule
+        value:
+          urn:urn-forge:contract-checking:operation:rule-name:
+            value:
+              path: input.use
+        in:
+          urn:urn-forge:core:operation:or:
+            left:
+              urn:urn-forge:core:operation:equals:
+                left:
+                  path: rule
+                right:
+                  path: input.first
+            right:
+              urn:urn-forge:core:operation:equals:
+                left:
+                  path: rule
+                right:
+                  path: input.second
+  named-count:
+    description: The number of rule uses that name one of the two rule URNs
+    intent: Counts the bounds of one side of a measure
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:named-count-input
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:count:
+        list:
+          path: input.uses
+        holds:
+          each:
+            item: use
+          gives:
+            urn:urn-forge:contract-checking:operation:is-named:
+              use:
+                path: use
+              first:
+                path: input.first
+              second:
+                path: input.second
+  one-bound-per-side-check:
+    description: True when the rule uses have at most one lower and one upper bound of each measure
+    intent: Checks the rule one-bound-per-side
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:rule-uses-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:and:
+        left:
+          urn:urn-forge:core:operation:at-most:
+            left:
+              urn:urn-forge:contract-checking:operation:named-count:
+                uses:
+                  path: input.value
+                first:
+                  string: urn:urn-forge:core:rule:minimum
+                second:
+                  string: urn:urn-forge:core:rule:exclusive-minimum
+            right:
+              decimal: 1
+        right:
+          urn:urn-forge:core:operation:and:
+            left:
+              urn:urn-forge:core:operation:at-most:
+                left:
+                  urn:urn-forge:contract-checking:operation:named-count:
+                    uses:
+                      path: input.value
+                    first:
+                      string: urn:urn-forge:core:rule:maximum
+                    second:
+                      string: urn:urn-forge:core:rule:exclusive-maximum
+                right:
+                  decimal: 1
+            right:
+              urn:urn-forge:core:operation:and:
+                left:
+                  urn:urn-forge:core:operation:at-most:
+                    left:
+                      urn:urn-forge:contract-checking:operation:named-count:
+                        uses:
+                          path: input.value
+                        first:
+                          string: urn:urn-forge:core:rule:min-length
+                        second:
+                          string: urn:urn-forge:core:rule:min-length
+                    right:
+                      decimal: 1
+                right:
+                  urn:urn-forge:core:operation:and:
+                    left:
+                      urn:urn-forge:core:operation:at-most:
+                        left:
+                          urn:urn-forge:contract-checking:operation:named-count:
+                            uses:
+                              path: input.value
+                            first:
+                              string: urn:urn-forge:core:rule:max-length
+                            second:
+                              string: urn:urn-forge:core:rule:max-length
+                        right:
+                          decimal: 1
+                    right:
+                      urn:urn-forge:core:operation:and:
+                        left:
+                          urn:urn-forge:core:operation:at-most:
+                            left:
+                              urn:urn-forge:contract-checking:operation:named-count:
+                                uses:
+                                  path: input.value
+                                first:
+                                  string: urn:urn-forge:core:rule:min-items
+                                second:
+                                  string: urn:urn-forge:core:rule:min-items
+                            right:
+                              decimal: 1
+                        right:
+                          urn:urn-forge:core:operation:and:
+                            left:
+                              urn:urn-forge:core:operation:at-most:
+                                left:
+                                  urn:urn-forge:contract-checking:operation:named-count:
+                                    uses:
+                                      path: input.value
+                                    first:
+                                      string: urn:urn-forge:core:rule:max-items
+                                    second:
+                                      string: urn:urn-forge:core:rule:max-items
+                                right:
+                                  decimal: 1
+                            right:
+                              urn:urn-forge:core:operation:and:
+                                left:
+                                  urn:urn-forge:core:operation:at-most:
+                                    left:
+                                      urn:urn-forge:contract-checking:operation:named-count:
+                                        uses:
+                                          path: input.value
+                                        first:
+                                          string: urn:urn-forge:core:rule:min-entries
+                                        second:
+                                          string: urn:urn-forge:core:rule:min-entries
+                                    right:
+                                      decimal: 1
+                                right:
+                                  urn:urn-forge:core:operation:at-most:
+                                    left:
+                                      urn:urn-forge:contract-checking:operation:named-count:
+                                        uses:
+                                          path: input.value
+                                        first:
+                                          string: urn:urn-forge:core:rule:max-entries
+                                        second:
+                                          string: urn:urn-forge:core:rule:max-entries
+                                    right:
+                                      decimal: 1
+  has-bound:
+    description: True when the rule use gives the parameter as a number
+    intent: Tells whether a bound can be compared
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:bound-query
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      let:
+        name: named
+        value:
+          urn:urn-forge:core:operation:at:
+            list:
+              urn:urn-forge:core:operation:entries:
+                map:
+                  path: input.use
+            index:
+              decimal: 0
+        in:
+          urn:urn-forge:core:operation:and:
+            left:
+              urn:urn-forge:core:operation:equals:
+                left:
+                  urn:urn-forge:core:operation:variant:
+                    value:
+                      path: named.value
+                right:
+                  string: some
+            right:
+              urn:urn-forge:core:operation:and:
+                left:
+                  urn:urn-forge:core:operation:has-key:
+                    map:
+                      path: named.value
+                    key:
+                      path: input.parameter
+                right:
+                  urn:urn-forge:core:operation:equals:
+                    left:
+                      urn:urn-forge:core:operation:variant:
+                        value:
+                          urn:urn-forge:core:operation:get:
+                            map:
+                              path: named.value
+                            key:
+                              path: input.parameter
+                    right:
+                      string: number
+  bound-of:
+    description: The number that the rule use gives for the parameter. A rule use without it fails
+    intent: Reads the bound of a rule use
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:bound-query
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body:
+      let:
+        name: named
+        value:
+          urn:urn-forge:core:operation:at:
+            list:
+              urn:urn-forge:core:operation:entries:
+                map:
+                  path: input.use
+            index:
+              decimal: 0
+        in:
+          urn:urn-forge:core:operation:if:
+            condition:
+              urn:urn-forge:core:operation:equals:
+                left:
+                  urn:urn-forge:core:operation:variant:
+                    value:
+                      path: named.value
+                right:
+                  string: some
+            then:
+              let:
+                name: argument
+                value:
+                  urn:urn-forge:core:operation:get:
+                    map:
+                      path: named.value
+                    key:
+                      path: input.parameter
+                in:
+                  urn:urn-forge:core:operation:if:
+                    condition:
+                      urn:urn-forge:core:operation:equals:
+                        left:
+                          urn:urn-forge:core:operation:variant:
+                            value:
+                              path: argument
+                        right:
+                          string: number
+                    then:
+                      path: argument
+                    else:
+                      urn:urn-forge:core:operation:fail:
+                        because:
+                          string: The bound is not a number
+            else:
+              urn:urn-forge:core:operation:fail:
+                because:
+                  string: The rule use has no arguments
+  in-order:
+    description: True when both rule uses give their bound, and the lower is at most the upper, or below it when either is exclusive
+    intent: Compares a lower and an upper bound
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:order-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:and:
+        left:
+          urn:urn-forge:contract-checking:operation:has-bound:
+            use:
+              path: input.low
+            parameter:
+              path: input.parameter
+        right:
+          urn:urn-forge:core:operation:and:
+            left:
+              urn:urn-forge:contract-checking:operation:has-bound:
+                use:
+                  path: input.high
+                parameter:
+                  path: input.parameter
+            right:
+              let:
+                name: from
+                value:
+                  urn:urn-forge:contract-checking:operation:bound-of:
+                    use:
+                      path: input.low
+                    parameter:
+                      path: input.parameter
+                in:
+                  let:
+                    name: to
+                    value:
+                      urn:urn-forge:contract-checking:operation:bound-of:
+                        use:
+                          path: input.high
+                        parameter:
+                          path: input.parameter
+                    in:
+                      urn:urn-forge:core:operation:if:
+                        condition:
+                          urn:urn-forge:core:operation:or:
+                            left:
+                              urn:urn-forge:core:operation:starts-with:
+                                text:
+                                  urn:urn-forge:contract-checking:operation:rule-name:
+                                    value:
+                                      path: input.low
+                                part:
+                                  string: urn:urn-forge:core:rule:exclusive-
+                            right:
+                              urn:urn-forge:core:operation:starts-with:
+                                text:
+                                  urn:urn-forge:contract-checking:operation:rule-name:
+                                    value:
+                                      path: input.high
+                                part:
+                                  string: urn:urn-forge:core:rule:exclusive-
+                        then:
+                          urn:urn-forge:core:operation:less-than:
+                            left:
+                              path: from
+                            right:
+                              path: to
+                        else:
+                          urn:urn-forge:core:operation:at-most:
+                            left:
+                              path: from
+                            right:
+                              path: to
+  measure-in-order:
+    description: True when each lower bound of the measure is at most each upper bound, and below it when either is exclusive
+    intent: Checks the bounds of one measure
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:measure-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:all:
+        list:
+          urn:urn-forge:core:operation:filter:
+            list:
+              path: input.uses
+            holds:
+              each:
+                item: candidate
+              gives:
+                urn:urn-forge:contract-checking:operation:is-named:
+                  use:
+                    path: candidate
+                  first:
+                    path: input.lower-first
+                  second:
+                    path: input.lower-second
+        holds:
+          each:
+            item: low
+          gives:
+            urn:urn-forge:core:operation:all:
+              list:
+                urn:urn-forge:core:operation:filter:
+                  list:
+                    path: input.uses
+                  holds:
+                    each:
+                      item: other
+                    gives:
+                      urn:urn-forge:contract-checking:operation:is-named:
+                        use:
+                          path: other
+                        first:
+                          path: input.upper-first
+                        second:
+                          path: input.upper-second
+              holds:
+                each:
+                  item: high
+                gives:
+                  urn:urn-forge:contract-checking:operation:in-order:
+                    low:
+                      path: low
+                    high:
+                      path: high
+                    parameter:
+                      path: input.parameter
+  bounds-in-order-check:
+    description: True when each lower bound of each measure is at most its upper bound, and below it when either is exclusive
+    intent: Checks the rule bounds-in-order
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:rule-uses-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:and:
+        left:
+          urn:urn-forge:contract-checking:operation:measure-in-order:
+            uses:
+              path: input.value
+            lower-first:
+              string: urn:urn-forge:core:rule:minimum
+            lower-second:
+              string: urn:urn-forge:core:rule:exclusive-minimum
+            upper-first:
+              string: urn:urn-forge:core:rule:maximum
+            upper-second:
+              string: urn:urn-forge:core:rule:exclusive-maximum
+            parameter:
+              string: bound
+        right:
+          urn:urn-forge:core:operation:and:
+            left:
+              urn:urn-forge:contract-checking:operation:measure-in-order:
+                uses:
+                  path: input.value
+                lower-first:
+                  string: urn:urn-forge:core:rule:min-length
+                lower-second:
+                  string: urn:urn-forge:core:rule:min-length
+                upper-first:
+                  string: urn:urn-forge:core:rule:max-length
+                upper-second:
+                  string: urn:urn-forge:core:rule:max-length
+                parameter:
+                  string: count
+            right:
+              urn:urn-forge:core:operation:and:
+                left:
+                  urn:urn-forge:contract-checking:operation:measure-in-order:
+                    uses:
+                      path: input.value
+                    lower-first:
+                      string: urn:urn-forge:core:rule:min-items
+                    lower-second:
+                      string: urn:urn-forge:core:rule:min-items
+                    upper-first:
+                      string: urn:urn-forge:core:rule:max-items
+                    upper-second:
+                      string: urn:urn-forge:core:rule:max-items
+                    parameter:
+                      string: count
+                right:
+                  urn:urn-forge:contract-checking:operation:measure-in-order:
+                    uses:
+                      path: input.value
+                    lower-first:
+                      string: urn:urn-forge:core:rule:min-entries
+                    lower-second:
+                      string: urn:urn-forge:core:rule:min-entries
+                    upper-first:
+                      string: urn:urn-forge:core:rule:max-entries
+                    upper-second:
+                      string: urn:urn-forge:core:rule:max-entries
+                    parameter:
+                      string: count
+  acyclic-parts-check:
+    description: True when no file of the set breaks the rule acyclic-parts
+    intent: Checks the rule acyclic-parts across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  acyclic-uses-check:
+    description: True when no file of the set breaks the rule acyclic-uses
+    intent: Checks the rule acyclic-uses across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  applies-to-check:
+    description: True when no file of the set breaks the rule applies-to
+    intent: Checks the rule applies-to across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  block-style-check:
+    description: True when no file of the set breaks the rule block-style
+    intent: Checks the rule block-style across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  body-form-check:
+    description: True when no file of the set breaks the rule body-form
+    intent: Checks the rule body-form across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  bound-name-check:
+    description: True when no file of the set breaks the rule bound-name
+    intent: Checks the rule bound-name across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  call-arguments-check:
+    description: True when no file of the set breaks the rule call-arguments
+    intent: Checks the rule call-arguments across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  contract-file-name-check:
+    description: True when no file of the set breaks the rule contract-file-name
+    intent: Checks the rule contract-file-name across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  deprecated-part-check:
+    description: True when no file of the set breaks the rule deprecated-part
+    intent: Checks the rule deprecated-part across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  distinct-variants-check:
+    description: True when no file of the set breaks the rule distinct-variants
+    intent: Checks the rule distinct-variants across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  domain-matches-file-check:
+    description: True when no file of the set breaks the rule domain-matches-file
+    intent: Checks the rule domain-matches-file across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  finite-definition-check:
+    description: True when no file of the set breaks the rule finite-definition
+    intent: Checks the rule finite-definition across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  guarded-read-check:
+    description: True when no file of the set breaks the rule guarded-read
+    intent: Checks the rule guarded-read across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  identified-contract-check:
+    description: True when no file of the set breaks the rule identified-contract
+    intent: Checks the rule identified-contract across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  identifier-property-check:
+    description: True when no file of the set breaks the rule identifier-property
+    intent: Checks the rule identifier-property across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  known-part-check:
+    description: True when no file of the set breaks the rule known-part
+    intent: Checks the rule known-part across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  known-property-check:
+    description: True when no file of the set breaks the rule known-property
+    intent: Checks the rule known-property across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  listed-contract-check:
+    description: True when no file of the set breaks the rule listed-contract
+    intent: Checks the rule listed-contract across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  loaded-contract-check:
+    description: True when no file of the set breaks the rule loaded-contract
+    intent: Checks the rule loaded-contract across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  message-parameters-check:
+    description: True when no file of the set breaks the rule message-parameters
+    intent: Checks the rule message-parameters across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  named-contract-check:
+    description: True when no file of the set breaks the rule named-contract
+    intent: Checks the rule named-contract across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  one-file-per-contract-check:
+    description: True when no file of the set breaks the rule one-file-per-contract
+    intent: Checks the rule one-file-per-contract across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  pinned-version-check:
+    description: True when no file of the set breaks the rule pinned-version
+    intent: Checks the rule pinned-version across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  plain-decimal-check:
+    description: True when no file of the set breaks the rule plain-decimal
+    intent: Checks the rule plain-decimal across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  right-sort-check:
+    description: True when no file of the set breaks the rule right-sort
+    intent: Checks the rule right-sort across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  rule-arguments-check:
+    description: True when no file of the set breaks the rule rule-arguments
+    intent: Checks the rule rule-arguments across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  tagged-variants-check:
+    description: True when no file of the set breaks the rule tagged-variants
+    intent: Checks the rule tagged-variants across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  type-arguments-match-check:
+    description: True when no file of the set breaks the rule type-arguments-match
+    intent: Checks the rule type-arguments-match across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  type-match-check:
+    description: True when no file of the set breaks the rule type-match
+    intent: Checks the rule type-match across the whole set
+    type-parameters: none
+    input: urn:urn-forge:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none

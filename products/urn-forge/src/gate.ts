@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { ESLint } from "eslint";
 import ts from "typescript";
 import { buildDomain } from "./emit/domain/build.ts";
-import { coreText, RUNTIME_DIRECTORY } from "./emit/domain/emit.ts";
+import { RUNTIME_DIRECTORY, TOOL_FILES } from "./emit/domain/emit.ts";
 import { ratchetSections } from "./model/ratchet.ts";
 import { ratchetedModels } from "./model/snapshots.ts";
 
@@ -27,10 +27,11 @@ const read = (path: string): string | undefined => {
   }
 };
 
-export const coreDriftErrors = (directory: string = RUNTIME_DIRECTORY): string[] => {
-  const path = join(directory, "core.gen.ts");
-  return read(path) === coreText() ? [] : [`${path} differs from what the build writes`];
-};
+export const driftErrors = (directory: string = RUNTIME_DIRECTORY): string[] =>
+  Object.entries(TOOL_FILES).flatMap(([name, text]) => {
+    const path = join(directory, name);
+    return read(path) === text() ? [] : [`${path} differs from what the build writes`];
+  });
 
 export const snapshotErrors = (): string[] => ratchetSections(ratchetedModels());
 

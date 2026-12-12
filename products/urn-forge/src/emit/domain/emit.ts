@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import type { DomainModel } from "../../model/model.ts";
-import { coreModel } from "../../model/normalize.ts";
+import { checkingModel, coreModel } from "../../model/normalize.ts";
 import { type Context, escaped, quote } from "./context.ts";
 import { emitDefinition, emitRule, inOrder } from "./definitions.ts";
 import { camel, partName } from "./names.ts";
@@ -74,7 +74,14 @@ export const stubText = (model: DomainModel): string | undefined => {
 
 export const RUNTIME_DIRECTORY = fileURLToPath(new URL(".", import.meta.url));
 
-export const coreText = (): string => {
+const coreText = (): string => {
   const model = coreModel();
   return emitContract(model, [model]);
 };
+
+const checkingText = (): string => {
+  const model = checkingModel();
+  return emitContract(model, [model, coreModel()]);
+};
+
+export const TOOL_FILES: Record<string, () => string> = { "core.gen.ts": coreText, "contract-checking.gen.ts": checkingText };
