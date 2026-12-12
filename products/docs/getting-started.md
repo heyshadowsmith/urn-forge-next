@@ -2,11 +2,15 @@
 
 Welcome.
 
-At this time, URN Forge can check a set of domain contracts and build TypeScript from it.
+At this time, URN Forge can check a set of domain contracts and their feature files, and build TypeScript from the set.
 The `check` command checks the files and folders that it gets as one set, as [The check command](domain-contracts.md#the-check-command) tells.
-The `build` command checks the set as the `check` command does.
+The `build` command checks the contracts of the set as the `check` command does.
 Then it writes the TypeScript files of the set into the folder that `--out` names, as [Build the files](domain-typescript.md#build-the-files) tells.
-Each command reads only domain contracts, in files named `<domain>.contract.yaml`.
+
+The `check` command also reports the problems of the feature files beside each contract, as [Feature files](feature-files.md) tells.
+The `test` command does what `check` does without `--strict`, as [The check and test commands](feature-files.md#the-check-and-test-commands) tells.
+Each command reads domain contracts, in files named `<domain>.contract.yaml`.
+Only `check` and `test` read the feature files, in a `<domain>.features/` folder beside each contract.
 
 The [`examples/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/examples) folder at the root of the repository has three domain contracts.
 They are the account example (`urn:acme:account-management`), the invoice example (`urn:acme:invoice-management`) and the shipment example (`urn:acme:shipment-management`).
