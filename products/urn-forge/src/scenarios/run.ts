@@ -1,0 +1,149 @@
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { parse as parseYaml } from "yaml";
+import { coreMissingRule, coreThrewRule, contractViolationRule, scenarioBreaksContractRule, scenarioFailedRule } from "../emit/domain/scenario-checking.gen.ts";
+import { camel, partName, pascal } from "../emit/domain/names.ts";
+import type * as Runtime from "../emit/domain/runtime.ts";
+import type { DomainModel, OperationIr, TypeIr } from "../model/model.ts";
+import { type Domain, problemLines } from "./folder.ts";
+import { problem } from "./read.ts";
+import type { Rule } from "../emit/domain/runtime.ts";
+
+type Module = Record<string, unknown>;
+type Schema = Parameters<typeof Runtime.parse>[0];
+
+const NOT_WRITTEN = "is not written yet";
+
+const importFrom = async (path: string): Promise<Module> => (await import(pathToFileURL(path).href)) as Module;
+
+const same = (left: unknown, right: unknown): boolean => {
+  if (typeof (left as { equals?: unknown } | null)?.equals === "function") return typeof (right as { equals?: unknown } | null)?.equals === "function" && (left as Runtime.Decimal).equals(right as Runtime.Decimal);
+  if (Array.isArray(left)) return Array.isArray(right) && left.length === right.length && left.every((item, index) => same(item, right[index]));
+  if (typeof left === "object" && left !== null) {
+    if (typeof right !== "object" || right === null || Array.isArray(right)) return false;
+    const keys = Object.keys(left);
+    return keys.length === Object.keys(right).length && keys.every((key) => same((left as Module)[key], (right as Module)[key]));
+  }
+  return Object.is(left, right);
+};
+
+const yamlOf = (text: string): { ok: true; value: unknown } | { ok: false } => {
+  try {
+    return { ok: true, value: parseYaml(text) as unknown };
+  } catch {
+    return { ok: false };
+  }
+};
+
+interface Run {
+  rt: typeof Runtime;
+  modules: Map<string, Module>;
+  folder: string;
+}
+
+const moduleOf = async (run: Run, domain: string): Promise<Module> => {
+  const known = run.modules.get(domain);
+  if (known !== undefined) return known;
+  const loaded = await importFrom(join(run.folder, `${domain}.gen.ts`));
+  run.modules.set(domain, loaded);
+  return loaded;
+};
+
+const schemaOf = async (run: Run, type: TypeIr): Promise<Schema | undefined> => {
+  if ("kind" in type) return run.rt[type.kind]();
+  if ("ref" in type) {
+    const { domain, name } = partName(type.ref);
+    const schema = (await moduleOf(run, domain))[`${pascal(name)}Schema`];
+    return typeof schema === "object" && schema !== null ? (schema as Schema) : undefined;
+  }
+  if ("list" in type) {
+    const item = await schemaOf(run, type.list);
+    return item === undefined ? undefined : run.rt.list(item);
+  }
+  if ("map" in type) {
+    const value = await schemaOf(run, type.map);
+    return value === undefined ? undefined : run.rt.map(run.rt.string(), value);
+  }
+  return undefined;
+};
+
+const checked = async (run: Run, type: TypeIr, value: unknown): Promise<{ ok: true; value: unknown } | { ok: false }> => {
+  const schema = await schemaOf(run, type);
+  if (schema === undefined) return { ok: true, value };
+  const parsed = run.rt.parse(schema, value);
+  return parsed.ok ? { ok: true, value: parsed.value } : { ok: false };
+};
+
+const operationOf = (domain: Domain, urn: string): OperationIr | undefined => {
+  const { contract, name } = partName(urn);
+  const model: DomainModel | undefined = domain.byUrn.get(contract) ?? (domain.model.contract.urn === contract ? domain.model : undefined);
+  return model?.operations[name];
+};
+
+const runDomain = async (domain: Domain, callCore: boolean): Promise<string[]> => {
+  const folder = dirname(domain.contract);
+  const core = join(folder, `${domain.model.contract.domain}.core.ts`);
+  const lines: string[] = [];
+  let missing = false;
+  let run: Run;
+  try {
+    run = { rt: (await importFrom(join(folder, "runtime.ts"))) as unknown as typeof Runtime, modules: new Map(), folder };
+    await moduleOf(run, domain.model.contract.domain);
+  } catch {
+    return callCore ? problemLines(core, problem(0, existsSync(core) ? coreThrewRule : coreMissingRule)) : [];
+  }
+  const report = (place: string, rule: Rule): void => {
+    lines.push(...problemLines(place, problem(0, rule)));
+  };
+  for (const { path, read } of domain.features) {
+    for (const scenario of read.feature?.scenarios ?? []) {
+      const { when, then } = scenario;
+      if (when.kind !== "run" || then.kind !== "output") continue;
+      const at = (line: Runtime.Decimal): string => `${path}:${line.toString()}`;
+      const operation = operationOf(domain, when.operation);
+      const declared = operation?.outputs.find((output) => output.name === then.output);
+      const input = yamlOf(when.input ?? "");
+      const given = operation === undefined || !input.ok ? { ok: false as const } : await checked(run, operation.input, input.value);
+      if (!given.ok || operation === undefined) {
+        report(at(when.line), scenarioBreaksContractRule);
+        continue;
+      }
+      const expectedText = yamlOf(then.expected ?? "");
+      const expected = declared === undefined || !expectedText.ok ? { ok: false as const } : declared.value === undefined ? { ok: true as const, value: undefined } : await checked(run, declared.value, expectedText.value);
+      if (!expected.ok || declared === undefined) {
+        report(at(then.line), scenarioBreaksContractRule);
+        continue;
+      }
+      if (!callCore) continue;
+      const { domain: owner, name } = partName(when.operation);
+      const call = (await moduleOf(run, owner))[camel(name)] as (input: unknown) => unknown;
+      let result: unknown;
+      try {
+        result = call(given.value);
+      } catch (error) {
+        if (error instanceof run.rt.Failure && error.reason === NOT_WRITTEN) missing = true;
+        else report(at(scenario.line), error instanceof run.rt.Failure && error.issues.length > 0 ? contractViolationRule : coreThrewRule);
+        continue;
+      }
+      const [only] = operation.outputs;
+      const actual = (operation.outputs.length === 1 ? { output: only?.name, value: result } : result) as { output?: unknown; value?: unknown };
+      if (actual.output !== then.output) {
+        report(at(scenario.line), scenarioFailedRule);
+        continue;
+      }
+      if (declared.value === undefined) continue;
+      const gave = await checked(run, declared.value, actual.value);
+      if (!gave.ok) report(at(scenario.line), contractViolationRule);
+      else if (!same(gave.value, expected.value)) report(at(scenario.line), scenarioFailedRule);
+    }
+  }
+  if (missing) report(core, coreMissingRule);
+  return lines;
+};
+
+export const scenarioRunLines = async (domains: Domain[], callCore: boolean): Promise<string[]> => {
+  const lines: string[] = [];
+  for (const domain of domains) lines.push(...(await runDomain(domain, callCore)));
+  return lines;
+};

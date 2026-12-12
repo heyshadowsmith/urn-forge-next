@@ -3,7 +3,19 @@ import { basename, dirname, join } from "node:path";
 import type { ContractFile } from "../contract/header.ts";
 import type { DomainModel } from "../model/model.ts";
 import { buildModels, coreModel } from "../model/normalize.ts";
-import { type Parts, readFeature } from "./read.ts";
+import { type FeatureProblem, type Parts, type ReadFeature, readFeature } from "./read.ts";
+
+export interface FeatureFile {
+  path: string;
+  read: ReadFeature;
+}
+
+export interface Domain {
+  contract: string;
+  model: DomainModel;
+  byUrn: Map<string, DomainModel>;
+  features: FeatureFile[];
+}
 
 const featuresFolder = (contract: string): string => join(dirname(contract), `${basename(contract, ".contract.yaml")}.features`);
 
@@ -13,22 +25,27 @@ const partsOf = (model: DomainModel, byUrn: Map<string, DomainModel>): Parts => 
   return { operations: urns("operations"), definitions: urns("definitions"), rules: urns("rules") };
 };
 
-export const featureProblemLines = (files: ContractFile[]): string[] => {
+export const readDomains = (files: ContractFile[]): Domain[] => {
   const { models } = buildModels(files);
   if (models === undefined) return [];
-  const core = coreModel();
-  const byUrn = new Map([core, ...Object.values(models)].map((model) => [model.contract.urn, model]));
+  const byUrn = new Map([coreModel(), ...Object.values(models)].map((model) => [model.contract.urn, model]));
   return files.flatMap(({ name }) => {
     const model = models[name];
     const folder = featuresFolder(name);
     if (model === undefined || !existsSync(folder)) return [];
     const parts = partsOf(model, byUrn);
-    return readdirSync(folder)
+    const features = readdirSync(folder)
       .filter((file) => file.endsWith(".feature"))
       .sort()
-      .flatMap((file) => {
+      .map((file) => {
         const path = join(folder, file);
-        return readFeature(readFileSync(path, "utf8"), parts).problems.flatMap(({ line, rule, message, fix }) => [`${path}:${String(line)} error ${rule}: ${message}`, `  fix: ${fix}`]);
+        return { path, read: readFeature(readFileSync(path, "utf8"), parts) };
       });
+    return [{ contract: name, model, byUrn, features }];
   });
 };
+
+export const problemLines = (place: string, { rule, message, fix }: Omit<FeatureProblem, "line">): string[] => [`${place} error ${rule}: ${message}`, `  fix: ${fix}`];
+
+export const featureProblemLines = (domains: Domain[]): string[] =>
+  domains.flatMap(({ features }) => features.flatMap(({ path, read }) => read.problems.flatMap((found) => problemLines(`${path}:${String(found.line)}`, found))));
