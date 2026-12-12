@@ -1,0 +1,348 @@
+contract:
+  namespace: acme
+  domain: account-management
+  version: 1.0.0
+  description: The lifecycle of a user account, from email verification to deactivation, and the strength of a password
+  intent: Gives every service the same account states and the same checks on who may hold an active session
+  compatibility:
+    callers: refuse-unknown
+uses:
+  urn:urn-forge:core: 0.1.0
+definitions:
+  account-id:
+    description: The unique identifier of an account, a UUID
+    intent: Names the account in every token and every reference from another contract
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:format:
+          format: uuid
+  email:
+    description: The email address that the account holder logs in with
+    intent: Gives the account an address to verify before it can be active
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:format:
+          format: email
+  account-status:
+    description: The state of the account
+    intent: Decides whether the account may hold a session
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:enum:
+          choices:
+            - pending-verification
+            - active
+            - suspended
+            - deactivated
+  failed-login-attempts:
+    description: The number of failed logins in a row
+    intent: Suspends the account on the fifth failed login, to stop a brute-force attack
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 0
+  account:
+    description: An account, with its status, its email address and its count of failed logins
+    intent: Holds every value that the transitions and the rules of an account read
+    type: object
+    type-parameters: none
+    properties:
+      id: urn:acme:account-management:definition:account-id
+      email: urn:acme:account-management:definition:email
+      account-status: urn:acme:account-management:definition:account-status
+      email-verified: boolean
+      mfa-enabled: boolean
+      failed-login-attempts: urn:acme:account-management:definition:failed-login-attempts
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - id
+            - account-status
+            - email-verified
+            - mfa-enabled
+            - failed-login-attempts
+      - urn:acme:account-management:rule:active-under-limit: none
+      - urn:acme:account-management:rule:active-verified: none
+  account-check-input:
+    description: An account to check against a rule
+    intent: Types the input of the checks of the account rules
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:acme:account-management:definition:account
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+  password:
+    description: A password that the account holder chose, which the operation reads once and never keeps
+    intent: Scores a password without storing it, so no log and no record ever holds a raw password
+    type: string
+    type-parameters: none
+    rules: none
+  password-strength:
+    description: The strength of a password, from 0 to 100
+    intent: Lets a service refuse a weak password before it is set
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 0
+      - urn:urn-forge:core:rule:maximum:
+          bound: 100
+rules:
+  active-under-limit:
+    description: An active account has fewer than 5 failed login attempts
+    intent: Stops a brute-force attack, since the fifth failed login must suspend the account
+    applies-to:
+      - object
+    check: urn:acme:account-management:operation:active-under-limit-check
+    failure-message: An active account must have fewer than 5 failed login attempts
+    fix: Call suspend-account on the fifth failed login
+    severity: error
+  active-verified:
+    description: An active account has a verified email address
+    intent: Keeps an account with an unproven address from holding a session
+    applies-to:
+      - object
+    check: urn:acme:account-management:operation:active-verified-check
+    failure-message: An active account must have a verified email address
+    fix: Verify the email address before the account becomes active
+    severity: error
+operations:
+  active-under-limit-check:
+    description: True when the account is not active, or has fewer than 5 failed login attempts
+    intent: Checks the rule active-under-limit
+    type-parameters: none
+    input: urn:acme:account-management:definition:account-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:or:
+        left:
+          urn:urn-forge:core:operation:not-equals:
+            left:
+              path: input.value.account-status
+            right:
+              string: active
+        right:
+          urn:urn-forge:core:operation:less-than:
+            left:
+              path: input.value.failed-login-attempts
+            right:
+              decimal: 5
+  active-verified-check:
+    description: True when the account is not active, or its email address is verified
+    intent: Checks the rule active-verified
+    type-parameters: none
+    input: urn:acme:account-management:definition:account-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:or:
+        left:
+          urn:urn-forge:core:operation:not-equals:
+            left:
+              path: input.value.account-status
+            right:
+              string: active
+        right:
+          path: input.value.email-verified
+  verify-email:
+    description: Makes a pending account active once the holder proves they own the email address. The caller sets the status to active and email-verified to true
+    intent: Grants a session only to an address that someone can reach
+    type-parameters: none
+    input: urn:acme:account-management:definition:account
+    outputs:
+      - refused:
+          value: none
+          rules: none
+          when:
+            urn:urn-forge:core:operation:or:
+              left:
+                urn:urn-forge:core:operation:not-equals:
+                  left:
+                    path: input.account-status
+                  right:
+                    string: pending-verification
+              right:
+                urn:urn-forge:core:operation:not:
+                  value:
+                    urn:urn-forge:core:operation:has:
+                      value:
+                        path: input.email
+      - done:
+          value: none
+          rules: none
+          when: otherwise
+    rules: none
+    body: none
+  suspend-account:
+    description: Locks an active account at any count of failed logins. The caller sets the status to suspended
+    intent: Revokes access on an administrative decision, a security signal or the fifth failed login
+    type-parameters: none
+    input: urn:acme:account-management:definition:account
+    outputs:
+      - refused:
+          value: none
+          rules: none
+          when:
+            urn:urn-forge:core:operation:not-equals:
+              left:
+                path: input.account-status
+              right:
+                string: active
+      - done:
+          value: none
+          rules: none
+          when: otherwise
+    rules: none
+    body: none
+  restore-account:
+    description: Makes a suspended account active again after a review. The caller sets the status to active and failed-login-attempts to 0
+    intent: Gives a locked account a controlled way back, which keeps the rule active-under-limit
+    type-parameters: none
+    input: urn:acme:account-management:definition:account
+    outputs:
+      - refused:
+          value: none
+          rules: none
+          when:
+            urn:urn-forge:core:operation:not-equals:
+              left:
+                path: input.account-status
+              right:
+                string: suspended
+      - done:
+          value: none
+          rules: none
+          when: otherwise
+    rules: none
+    body: none
+  deactivate-account:
+    description: Closes an account for good. The caller sets the status to deactivated
+    intent: Honors a request to close an account, which never becomes active again
+    type-parameters: none
+    input: urn:acme:account-management:definition:account
+    outputs:
+      - refused:
+          value: none
+          rules: none
+          when:
+            urn:urn-forge:core:operation:equals:
+              left:
+                path: input.account-status
+              right:
+                string: deactivated
+      - done:
+          value: none
+          rules: none
+          when: otherwise
+    rules: none
+    body: none
+  evaluate-password-strength:
+    description: Gives 4 points for each code point, and 10 for each class that the password holds (a-z, A-Z, 0-9 and any other code point), up to 100
+    intent: Scores a password the same way in every service, and never stores or logs the password
+    type-parameters: none
+    input: urn:acme:account-management:definition:password
+    outputs:
+      - result:
+          value: urn:acme:account-management:definition:password-strength
+          rules: none
+          when: always
+    rules: none
+    body:
+      let:
+        name: score
+        value:
+          urn:urn-forge:core:operation:add:
+            left:
+              urn:urn-forge:core:operation:multiply:
+                left:
+                  urn:urn-forge:core:operation:length:
+                    text:
+                      path: input
+                right:
+                  decimal: 4
+            right:
+              urn:urn-forge:core:operation:add:
+                left:
+                  urn:urn-forge:core:operation:add:
+                    left:
+                      urn:urn-forge:core:operation:if:
+                        condition:
+                          urn:urn-forge:core:operation:matches:
+                            text:
+                              path: input
+                            regex:
+                              string: (.|\n|\r)*[a-z](.|\n|\r)*
+                        then:
+                          decimal: 10
+                        else:
+                          decimal: 0
+                    right:
+                      urn:urn-forge:core:operation:if:
+                        condition:
+                          urn:urn-forge:core:operation:matches:
+                            text:
+                              path: input
+                            regex:
+                              string: (.|\n|\r)*[A-Z](.|\n|\r)*
+                        then:
+                          decimal: 10
+                        else:
+                          decimal: 0
+                right:
+                  urn:urn-forge:core:operation:add:
+                    left:
+                      urn:urn-forge:core:operation:if:
+                        condition:
+                          urn:urn-forge:core:operation:matches:
+                            text:
+                              path: input
+                            regex:
+                              string: (.|\n|\r)*[0-9](.|\n|\r)*
+                        then:
+                          decimal: 10
+                        else:
+                          decimal: 0
+                    right:
+                      urn:urn-forge:core:operation:if:
+                        condition:
+                          urn:urn-forge:core:operation:matches:
+                            text:
+                              path: input
+                            regex:
+                              string: (.|\n|\r)*[^a-zA-Z0-9](.|\n|\r)*
+                        then:
+                          decimal: 10
+                        else:
+                          decimal: 0
+        in:
+          urn:urn-forge:core:operation:if:
+            condition:
+              urn:urn-forge:core:operation:at-most:
+                left:
+                  path: score
+                right:
+                  decimal: 100
+            then:
+              path: score
+            else:
+              decimal: 100

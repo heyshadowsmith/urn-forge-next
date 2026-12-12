@@ -119,7 +119,7 @@ test("a self-hosted contract may not take the key core, which names the snapshot
 test("the ratchet locks the model of each self-hosted contract by its name in the list, which never meets the core's", () => {
   assert.deepEqual(
     ratchetedModels().map(({ name }) => name),
-    ["domain/core", ...Object.keys(SELF_HOSTED_DOMAIN).map((name) => `domain/${name}`)],
+    ["domain/core", ...Object.keys(SELF_HOSTED_DOMAIN).map((name) => `domain/${name}`), "examples/account-management"],
   );
   const out = scratch();
   try {
@@ -127,7 +127,7 @@ test("the ratchet locks the model of each self-hosted contract by its name in th
     writeFileSync(join(out, "acme", "core.contract.yaml"), contract("core", [], "string"));
     assert.deepEqual(
       ratchetedModels({ "acme/core": out }, { contracts: out }).map(({ name }) => name),
-      ["domain/core", "domain/acme/core"],
+      ["domain/core", "domain/acme/core", "examples/account-management"],
     );
   } finally {
     rmSync(out, { recursive: true, force: true });

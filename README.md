@@ -9,6 +9,7 @@ This repository contains the knowledge, the products and the tools that humans a
 - [`.github/workflows/`](.github/workflows/README.md) holds the checks that run on each pull request.
 - [`.husky/`](.husky/README.md) holds the Git hooks that check each commit.
 - [`.vale/`](.vale/README.md) holds the Vale styles that check the writing.
+- [`examples/`](examples/README.md) holds the example domain contracts that the tests of the product build.
 - [`knowledge/`](knowledge/README.md) holds the knowledge that humans and AI agents use to make the products.
 - [`products/`](products/README.md) holds the products.
 - [`tools/`](tools/README.md) holds the tools that check each pull request and write its description.

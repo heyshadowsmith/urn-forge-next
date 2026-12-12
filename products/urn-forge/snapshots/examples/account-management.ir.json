@@ -1,0 +1,1082 @@
+{
+  "contract": {
+    "callers": "refuse-unknown",
+    "description": "The lifecycle of a user account, from email verification to deactivation, and the strength of a password",
+    "domain": "account-management",
+    "intent": "Gives every service the same account states and the same checks on who may hold an active session",
+    "namespace": "acme",
+    "urn": "urn:acme:account-management",
+    "version": "1.0.0"
+  },
+  "definitions": {
+    "account": {
+      "deprecated": false,
+      "description": "An account, with its status, its email address and its count of failed logins",
+      "intent": "Holds every value that the transitions and the rules of an account read",
+      "kind": "object",
+      "properties": {
+        "account-status": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:acme:account-management:definition:account-status"
+          }
+        },
+        "email": {
+          "required": false,
+          "type": {
+            "arguments": {},
+            "ref": "urn:acme:account-management:definition:email"
+          }
+        },
+        "email-verified": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        "failed-login-attempts": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:acme:account-management:definition:failed-login-attempts"
+          }
+        },
+        "id": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:acme:account-management:definition:account-id"
+          }
+        },
+        "mfa-enabled": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "id"
+                },
+                {
+                  "string": "account-status"
+                },
+                {
+                  "string": "email-verified"
+                },
+                {
+                  "string": "mfa-enabled"
+                },
+                {
+                  "string": "failed-login-attempts"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:required"
+        },
+        {
+          "arguments": {},
+          "rule": "urn:acme:account-management:rule:active-under-limit"
+        },
+        {
+          "arguments": {},
+          "rule": "urn:acme:account-management:rule:active-verified"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:acme:account-management:definition:account"
+    },
+    "account-check-input": {
+      "deprecated": false,
+      "description": "An account to check against a rule",
+      "intent": "Types the input of the checks of the account rules",
+      "kind": "object",
+      "properties": {
+        "value": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:acme:account-management:definition:account"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "value"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:required"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:acme:account-management:definition:account-check-input"
+    },
+    "account-id": {
+      "deprecated": false,
+      "description": "The unique identifier of an account, a UUID",
+      "intent": "Names the account in every token and every reference from another contract",
+      "kind": "string",
+      "rules": [
+        {
+          "arguments": {
+            "format": {
+              "string": "uuid"
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:format"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:acme:account-management:definition:account-id"
+    },
+    "account-status": {
+      "deprecated": false,
+      "description": "The state of the account",
+      "intent": "Decides whether the account may hold a session",
+      "kind": "string",
+      "rules": [
+        {
+          "arguments": {
+            "choices": {
+              "list": [
+                {
+                  "string": "pending-verification"
+                },
+                {
+                  "string": "active"
+                },
+                {
+                  "string": "suspended"
+                },
+                {
+                  "string": "deactivated"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:enum"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:acme:account-management:definition:account-status"
+    },
+    "email": {
+      "deprecated": false,
+      "description": "The email address that the account holder logs in with",
+      "intent": "Gives the account an address to verify before it can be active",
+      "kind": "string",
+      "rules": [
+        {
+          "arguments": {
+            "format": {
+              "string": "email"
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:format"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:acme:account-management:definition:email"
+    },
+    "failed-login-attempts": {
+      "deprecated": false,
+      "description": "The number of failed logins in a row",
+      "intent": "Suspends the account on the fifth failed login, to stop a brute-force attack",
+      "kind": "decimal",
+      "rules": [
+        {
+          "arguments": {
+            "digits": {
+              "decimal": "0"
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:scale"
+        },
+        {
+          "arguments": {
+            "bound": {
+              "decimal": "0"
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:minimum"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:acme:account-management:definition:failed-login-attempts"
+    },
+    "password": {
+      "deprecated": false,
+      "description": "A password that the account holder chose, which the operation reads once and never keeps",
+      "intent": "Scores a password without storing it, so no log and no record ever holds a raw password",
+      "kind": "string",
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:account-management:definition:password"
+    },
+    "password-strength": {
+      "deprecated": false,
+      "description": "The strength of a password, from 0 to 100",
+      "intent": "Lets a service refuse a weak password before it is set",
+      "kind": "decimal",
+      "rules": [
+        {
+          "arguments": {
+            "digits": {
+              "decimal": "0"
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:scale"
+        },
+        {
+          "arguments": {
+            "bound": {
+              "decimal": "0"
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:minimum"
+        },
+        {
+          "arguments": {
+            "bound": {
+              "decimal": "100"
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:maximum"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:acme:account-management:definition:password-strength"
+    }
+  },
+  "operations": {
+    "active-under-limit-check": {
+      "body": {
+        "call": "urn:urn-forge:core:operation:or",
+        "type": {
+          "kind": "boolean"
+        },
+        "with": {
+          "left": {
+            "call": "urn:urn-forge:core:operation:not-equals",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "string"
+              }
+            },
+            "with": {
+              "left": {
+                "path": [
+                  "input",
+                  "value",
+                  "account-status"
+                ],
+                "type": {
+                  "kind": "string"
+                }
+              },
+              "right": {
+                "literal": {
+                  "string": "active"
+                },
+                "type": {
+                  "kind": "string"
+                }
+              }
+            }
+          },
+          "right": {
+            "call": "urn:urn-forge:core:operation:less-than",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "decimal"
+              }
+            },
+            "with": {
+              "left": {
+                "path": [
+                  "input",
+                  "value",
+                  "failed-login-attempts"
+                ],
+                "type": {
+                  "kind": "decimal"
+                }
+              },
+              "right": {
+                "literal": {
+                  "decimal": "5"
+                },
+                "type": {
+                  "kind": "decimal"
+                }
+              }
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the account is not active, or has fewer than 5 failed login attempts",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:account-management:definition:account-check-input"
+      },
+      "intent": "Checks the rule active-under-limit",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:account-management:operation:active-under-limit-check"
+    },
+    "active-verified-check": {
+      "body": {
+        "call": "urn:urn-forge:core:operation:or",
+        "type": {
+          "kind": "boolean"
+        },
+        "with": {
+          "left": {
+            "call": "urn:urn-forge:core:operation:not-equals",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "string"
+              }
+            },
+            "with": {
+              "left": {
+                "path": [
+                  "input",
+                  "value",
+                  "account-status"
+                ],
+                "type": {
+                  "kind": "string"
+                }
+              },
+              "right": {
+                "literal": {
+                  "string": "active"
+                },
+                "type": {
+                  "kind": "string"
+                }
+              }
+            }
+          },
+          "right": {
+            "path": [
+              "input",
+              "value",
+              "email-verified"
+            ],
+            "type": {
+              "kind": "boolean"
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the account is not active, or its email address is verified",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:account-management:definition:account-check-input"
+      },
+      "intent": "Checks the rule active-verified",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:account-management:operation:active-verified-check"
+    },
+    "deactivate-account": {
+      "body": "none",
+      "deprecated": false,
+      "description": "Closes an account for good. The caller sets the status to deactivated",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:account-management:definition:account"
+      },
+      "intent": "Honors a request to close an account, which never becomes active again",
+      "outputs": [
+        {
+          "name": "refused",
+          "rules": [],
+          "when": {
+            "call": "urn:urn-forge:core:operation:equals",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "string"
+              }
+            },
+            "with": {
+              "left": {
+                "path": [
+                  "input",
+                  "account-status"
+                ],
+                "type": {
+                  "kind": "string"
+                }
+              },
+              "right": {
+                "literal": {
+                  "string": "deactivated"
+                },
+                "type": {
+                  "kind": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "done",
+          "rules": [],
+          "when": "otherwise"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:account-management:operation:deactivate-account"
+    },
+    "evaluate-password-strength": {
+      "body": {
+        "in": {
+          "call": "urn:urn-forge:core:operation:if",
+          "type": {
+            "kind": "decimal"
+          },
+          "typeArguments": {
+            "t": {
+              "kind": "decimal"
+            }
+          },
+          "with": {
+            "condition": {
+              "call": "urn:urn-forge:core:operation:at-most",
+              "type": {
+                "kind": "boolean"
+              },
+              "typeArguments": {
+                "t": {
+                  "kind": "decimal"
+                }
+              },
+              "with": {
+                "left": {
+                  "path": [
+                    "score"
+                  ],
+                  "type": {
+                    "kind": "decimal"
+                  }
+                },
+                "right": {
+                  "literal": {
+                    "decimal": "100"
+                  },
+                  "type": {
+                    "kind": "decimal"
+                  }
+                }
+              }
+            },
+            "else": {
+              "literal": {
+                "decimal": "100"
+              },
+              "type": {
+                "kind": "decimal"
+              }
+            },
+            "then": {
+              "path": [
+                "score"
+              ],
+              "type": {
+                "kind": "decimal"
+              }
+            }
+          }
+        },
+        "let": "score",
+        "type": {
+          "kind": "decimal"
+        },
+        "value": {
+          "call": "urn:urn-forge:core:operation:add",
+          "type": {
+            "kind": "decimal"
+          },
+          "with": {
+            "left": {
+              "call": "urn:urn-forge:core:operation:multiply",
+              "type": {
+                "kind": "decimal"
+              },
+              "with": {
+                "left": {
+                  "call": "urn:urn-forge:core:operation:length",
+                  "type": {
+                    "kind": "decimal"
+                  },
+                  "with": {
+                    "text": {
+                      "path": [
+                        "input"
+                      ],
+                      "type": {
+                        "kind": "string"
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "literal": {
+                    "decimal": "4"
+                  },
+                  "type": {
+                    "kind": "decimal"
+                  }
+                }
+              }
+            },
+            "right": {
+              "call": "urn:urn-forge:core:operation:add",
+              "type": {
+                "kind": "decimal"
+              },
+              "with": {
+                "left": {
+                  "call": "urn:urn-forge:core:operation:add",
+                  "type": {
+                    "kind": "decimal"
+                  },
+                  "with": {
+                    "left": {
+                      "call": "urn:urn-forge:core:operation:if",
+                      "type": {
+                        "kind": "decimal"
+                      },
+                      "typeArguments": {
+                        "t": {
+                          "kind": "decimal"
+                        }
+                      },
+                      "with": {
+                        "condition": {
+                          "call": "urn:urn-forge:core:operation:matches",
+                          "type": {
+                            "kind": "boolean"
+                          },
+                          "with": {
+                            "regex": {
+                              "literal": {
+                                "string": "(.|\\n|\\r)*[a-z](.|\\n|\\r)*"
+                              },
+                              "type": {
+                                "kind": "string"
+                              }
+                            },
+                            "text": {
+                              "path": [
+                                "input"
+                              ],
+                              "type": {
+                                "kind": "string"
+                              }
+                            }
+                          }
+                        },
+                        "else": {
+                          "literal": {
+                            "decimal": "0"
+                          },
+                          "type": {
+                            "kind": "decimal"
+                          }
+                        },
+                        "then": {
+                          "literal": {
+                            "decimal": "10"
+                          },
+                          "type": {
+                            "kind": "decimal"
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "call": "urn:urn-forge:core:operation:if",
+                      "type": {
+                        "kind": "decimal"
+                      },
+                      "typeArguments": {
+                        "t": {
+                          "kind": "decimal"
+                        }
+                      },
+                      "with": {
+                        "condition": {
+                          "call": "urn:urn-forge:core:operation:matches",
+                          "type": {
+                            "kind": "boolean"
+                          },
+                          "with": {
+                            "regex": {
+                              "literal": {
+                                "string": "(.|\\n|\\r)*[A-Z](.|\\n|\\r)*"
+                              },
+                              "type": {
+                                "kind": "string"
+                              }
+                            },
+                            "text": {
+                              "path": [
+                                "input"
+                              ],
+                              "type": {
+                                "kind": "string"
+                              }
+                            }
+                          }
+                        },
+                        "else": {
+                          "literal": {
+                            "decimal": "0"
+                          },
+                          "type": {
+                            "kind": "decimal"
+                          }
+                        },
+                        "then": {
+                          "literal": {
+                            "decimal": "10"
+                          },
+                          "type": {
+                            "kind": "decimal"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "call": "urn:urn-forge:core:operation:add",
+                  "type": {
+                    "kind": "decimal"
+                  },
+                  "with": {
+                    "left": {
+                      "call": "urn:urn-forge:core:operation:if",
+                      "type": {
+                        "kind": "decimal"
+                      },
+                      "typeArguments": {
+                        "t": {
+                          "kind": "decimal"
+                        }
+                      },
+                      "with": {
+                        "condition": {
+                          "call": "urn:urn-forge:core:operation:matches",
+                          "type": {
+                            "kind": "boolean"
+                          },
+                          "with": {
+                            "regex": {
+                              "literal": {
+                                "string": "(.|\\n|\\r)*[0-9](.|\\n|\\r)*"
+                              },
+                              "type": {
+                                "kind": "string"
+                              }
+                            },
+                            "text": {
+                              "path": [
+                                "input"
+                              ],
+                              "type": {
+                                "kind": "string"
+                              }
+                            }
+                          }
+                        },
+                        "else": {
+                          "literal": {
+                            "decimal": "0"
+                          },
+                          "type": {
+                            "kind": "decimal"
+                          }
+                        },
+                        "then": {
+                          "literal": {
+                            "decimal": "10"
+                          },
+                          "type": {
+                            "kind": "decimal"
+                          }
+                        }
+                      }
+                    },
+                    "right": {
+                      "call": "urn:urn-forge:core:operation:if",
+                      "type": {
+                        "kind": "decimal"
+                      },
+                      "typeArguments": {
+                        "t": {
+                          "kind": "decimal"
+                        }
+                      },
+                      "with": {
+                        "condition": {
+                          "call": "urn:urn-forge:core:operation:matches",
+                          "type": {
+                            "kind": "boolean"
+                          },
+                          "with": {
+                            "regex": {
+                              "literal": {
+                                "string": "(.|\\n|\\r)*[^a-zA-Z0-9](.|\\n|\\r)*"
+                              },
+                              "type": {
+                                "kind": "string"
+                              }
+                            },
+                            "text": {
+                              "path": [
+                                "input"
+                              ],
+                              "type": {
+                                "kind": "string"
+                              }
+                            }
+                          }
+                        },
+                        "else": {
+                          "literal": {
+                            "decimal": "0"
+                          },
+                          "type": {
+                            "kind": "decimal"
+                          }
+                        },
+                        "then": {
+                          "literal": {
+                            "decimal": "10"
+                          },
+                          "type": {
+                            "kind": "decimal"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "Gives 4 points for each code point, and 10 for each class that the password holds (a-z, A-Z, 0-9 and any other code point), up to 100",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:account-management:definition:password"
+      },
+      "intent": "Scores a password the same way in every service, and never stores or logs the password",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "arguments": {},
+            "ref": "urn:acme:account-management:definition:password-strength"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:account-management:operation:evaluate-password-strength"
+    },
+    "restore-account": {
+      "body": "none",
+      "deprecated": false,
+      "description": "Makes a suspended account active again after a review. The caller sets the status to active and failed-login-attempts to 0",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:account-management:definition:account"
+      },
+      "intent": "Gives a locked account a controlled way back, which keeps the rule active-under-limit",
+      "outputs": [
+        {
+          "name": "refused",
+          "rules": [],
+          "when": {
+            "call": "urn:urn-forge:core:operation:not-equals",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "string"
+              }
+            },
+            "with": {
+              "left": {
+                "path": [
+                  "input",
+                  "account-status"
+                ],
+                "type": {
+                  "kind": "string"
+                }
+              },
+              "right": {
+                "literal": {
+                  "string": "suspended"
+                },
+                "type": {
+                  "kind": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "done",
+          "rules": [],
+          "when": "otherwise"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:account-management:operation:restore-account"
+    },
+    "suspend-account": {
+      "body": "none",
+      "deprecated": false,
+      "description": "Locks an active account at any count of failed logins. The caller sets the status to suspended",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:account-management:definition:account"
+      },
+      "intent": "Revokes access on an administrative decision, a security signal or the fifth failed login",
+      "outputs": [
+        {
+          "name": "refused",
+          "rules": [],
+          "when": {
+            "call": "urn:urn-forge:core:operation:not-equals",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "string"
+              }
+            },
+            "with": {
+              "left": {
+                "path": [
+                  "input",
+                  "account-status"
+                ],
+                "type": {
+                  "kind": "string"
+                }
+              },
+              "right": {
+                "literal": {
+                  "string": "active"
+                },
+                "type": {
+                  "kind": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "done",
+          "rules": [],
+          "when": "otherwise"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:account-management:operation:suspend-account"
+    },
+    "verify-email": {
+      "body": "none",
+      "deprecated": false,
+      "description": "Makes a pending account active once the holder proves they own the email address. The caller sets the status to active and email-verified to true",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:account-management:definition:account"
+      },
+      "intent": "Grants a session only to an address that someone can reach",
+      "outputs": [
+        {
+          "name": "refused",
+          "rules": [],
+          "when": {
+            "call": "urn:urn-forge:core:operation:or",
+            "type": {
+              "kind": "boolean"
+            },
+            "with": {
+              "left": {
+                "call": "urn:urn-forge:core:operation:not-equals",
+                "type": {
+                  "kind": "boolean"
+                },
+                "typeArguments": {
+                  "t": {
+                    "kind": "string"
+                  }
+                },
+                "with": {
+                  "left": {
+                    "path": [
+                      "input",
+                      "account-status"
+                    ],
+                    "type": {
+                      "kind": "string"
+                    }
+                  },
+                  "right": {
+                    "literal": {
+                      "string": "pending-verification"
+                    },
+                    "type": {
+                      "kind": "string"
+                    }
+                  }
+                }
+              },
+              "right": {
+                "call": "urn:urn-forge:core:operation:not",
+                "type": {
+                  "kind": "boolean"
+                },
+                "with": {
+                  "value": {
+                    "call": "urn:urn-forge:core:operation:has",
+                    "type": {
+                      "kind": "boolean"
+                    },
+                    "with": {
+                      "value": {
+                        "path": [
+                          "input",
+                          "email"
+                        ],
+                        "type": {
+                          "kind": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "done",
+          "rules": [],
+          "when": "otherwise"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:account-management:operation:verify-email"
+    }
+  },
+  "rules": {
+    "active-under-limit": {
+      "appliesTo": [
+        "object"
+      ],
+      "check": "urn:acme:account-management:operation:active-under-limit-check",
+      "deprecated": false,
+      "description": "An active account has fewer than 5 failed login attempts",
+      "failureMessage": [
+        "An active account must have fewer than 5 failed login attempts"
+      ],
+      "fix": [
+        "Call suspend-account on the fifth failed login"
+      ],
+      "intent": "Stops a brute-force attack, since the fifth failed login must suspend the account",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:acme:account-management:rule:active-under-limit"
+    },
+    "active-verified": {
+      "appliesTo": [
+        "object"
+      ],
+      "check": "urn:acme:account-management:operation:active-verified-check",
+      "deprecated": false,
+      "description": "An active account has a verified email address",
+      "failureMessage": [
+        "An active account must have a verified email address"
+      ],
+      "fix": [
+        "Verify the email address before the account becomes active"
+      ],
+      "intent": "Keeps an account with an unproven address from holding a session",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:acme:account-management:rule:active-verified"
+    }
+  },
+  "uses": {
+    "urn:urn-forge:core": "0.1.0"
+  }
+}
