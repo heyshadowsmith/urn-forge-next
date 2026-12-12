@@ -29,9 +29,20 @@ interface Invoice {
   InvoiceSchema: Parse;
 }
 
+interface Shipment {
+  calculateEstimatedTransitDays: (input: unknown) => rt.Decimal;
+  dispatchShipment: (input: unknown) => Verdict;
+  startLocalDelivery: (input: unknown) => Verdict;
+  confirmDelivery: (input: unknown) => Verdict;
+  reportException: (input: unknown) => Verdict;
+  resolveException: (input: unknown) => Verdict;
+  ShipmentSchema: Parse;
+}
+
 let out = "";
 let account: Account;
 let invoice: Invoice;
+let shipment: Shipment;
 let lines: string[] = [];
 let decimal: (text: string) => rt.Decimal;
 
@@ -45,6 +56,7 @@ before(async () => {
   lines = buildDomain(files, out, true).lines;
   account = (await import(pathToFileURL(join(out, "account-management.gen.ts")).href)) as Account;
   invoice = (await import(pathToFileURL(join(out, "invoice-management.gen.ts")).href)) as Invoice;
+  shipment = (await import(pathToFileURL(join(out, "shipment-management.gen.ts")).href)) as Shipment;
   const runtime = (await import(pathToFileURL(join(out, "runtime.ts")).href)) as typeof rt;
   decimal = (text) => runtime.Decimal.of(text);
 });
@@ -179,4 +191,58 @@ test("each invoice transition is done from its states and refused from the other
   assert.deepEqual(invoice.voidInvoice(draft), { output: "done" });
   assert.deepEqual(invoice.voidInvoice(bill({})), { output: "done" });
   assert.deepEqual(invoice.voidInvoice(bill({ status: "paid" })), { output: "refused" });
+});
+
+const parcel = (fields: Record<string, unknown>): Record<string, unknown> => ({
+  id: "3e4f5a6b-7c8d-4e9f-8a0b-1c2d3e4f5a6b",
+  "order-id": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+  "shipping-status": "in-transit",
+  "weight-kg": decimal("2.5"),
+  "origin-postal-code": "10001",
+  "destination-postal-code": "94105",
+  ...fields,
+});
+
+const without = (value: Record<string, unknown>, key: string): Record<string, unknown> => {
+  const copy = { ...value };
+  delete copy[key];
+  return copy;
+};
+
+const shipped = (value: Record<string, unknown>): boolean => (shipment.ShipmentSchema["~standard"].validate(value).issues ?? []).length === 0;
+
+test("calculate-estimated-transit-days gives the days of each case of the old derivation", () => {
+  const cases: [string, string, string, string][] = [["10001", "94105", "2.5", "9"], ["94105", "10001", "2.5", "9"], ["10001", "12207", "2.5", "1"], ["10001", "12207", "31", "2"]];
+  for (const [origin, destination, weight, days] of cases) {
+    assert.equal(shipment.calculateEstimatedTransitDays({ "origin-postal-code": origin, "destination-postal-code": destination, "weight-kg": decimal(weight) }).toString(), days, `${origin} to ${destination} at ${weight}`);
+  }
+});
+
+test("a shipment keeps inv-log-01: past manifested, it has a weight", () => {
+  assert.equal(shipped(without(parcel({ "shipping-status": "manifested" }), "weight-kg")), true);
+  assert.equal(shipped(parcel({ "shipping-status": "delivered" })), true);
+  assert.equal(shipped(without(parcel({ "shipping-status": "delivered" }), "weight-kg")), false);
+});
+
+test("a shipment keeps inv-log-02 by the pattern of a postal code: five digits, never empty", () => {
+  assert.equal(shipped(parcel({ "origin-postal-code": "" })), false);
+  assert.equal(shipped(parcel({ "origin-postal-code": "1000" })), false);
+  assert.equal(shipped(parcel({ "weight-kg": decimal("0") })), false);
+  assert.equal(shipped(parcel({ "order-id": "not-a-uuid" })), false);
+});
+
+test("each shipment transition is done from its states and refused from the others", () => {
+  const manifested = parcel({ "shipping-status": "manifested" });
+  assert.deepEqual(shipment.dispatchShipment(manifested), { output: "done" });
+  assert.deepEqual(shipment.dispatchShipment(without(manifested, "weight-kg")), { output: "refused" });
+  assert.deepEqual(shipment.dispatchShipment(without(manifested, "destination-postal-code")), { output: "refused" });
+  assert.deepEqual(shipment.dispatchShipment(parcel({})), { output: "refused" });
+  assert.deepEqual(shipment.startLocalDelivery(parcel({})), { output: "done" });
+  assert.deepEqual(shipment.startLocalDelivery(manifested), { output: "refused" });
+  assert.deepEqual(shipment.confirmDelivery(parcel({ "shipping-status": "out-for-delivery" })), { output: "done" });
+  assert.deepEqual(shipment.confirmDelivery(parcel({})), { output: "refused" });
+  for (const status of ["in-transit", "out-for-delivery"]) assert.deepEqual(shipment.reportException(parcel({ "shipping-status": status })), { output: "done" });
+  assert.deepEqual(shipment.reportException(manifested), { output: "refused" });
+  assert.deepEqual(shipment.resolveException(parcel({ "shipping-status": "exception" })), { output: "done" });
+  assert.deepEqual(shipment.resolveException(parcel({})), { output: "refused" });
 });

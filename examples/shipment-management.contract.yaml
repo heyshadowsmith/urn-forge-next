@@ -1,0 +1,324 @@
+contract:
+  namespace: acme
+  domain: shipment-management
+  version: 1.0.0
+  description: The lifecycle of a shipment, from manifested to delivered, and the estimate of its days in transit
+  intent: Gives every warehouse and carrier the same tracking steps, and moves a shipment only after its weight and route are known
+  compatibility:
+    callers: refuse-unknown
+uses:
+  urn:urn-forge:core: 0.1.0
+  urn:acme:invoice-management: 1.0.0
+definitions:
+  shipment-id:
+    description: The unique tracking identifier of a shipment, a UUID
+    intent: Names the shipment in every warehouse and carrier system
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:format:
+          format: uuid
+  shipping-status:
+    description: The step of the shipment on its way to the recipient
+    intent: Moves the shipment through the steps in order, with a way back from an exception
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:enum:
+          choices:
+            - manifested
+            - in-transit
+            - out-for-delivery
+            - delivered
+            - exception
+  weight-kg:
+    description: The certified weight of the shipment in kilograms, at least 0.01
+    intent: Sets the carrier fee and the loading limits of a truck or a plane
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:minimum:
+          bound: 0.01
+  postal-code:
+    description: A US ZIP code of five digits
+    intent: Gives the routing zone of a warehouse or a delivery address, and is never an empty text
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:pattern:
+          regex: "[0-9]{5}"
+  shipment:
+    description: A shipment, with its order, its step, its weight and its two postal codes
+    intent: Holds every value that the transitions and the rules of a shipment read
+    type: object
+    type-parameters: none
+    properties:
+      id: urn:acme:shipment-management:definition:shipment-id
+      order-id: urn:acme:invoice-management:definition:order-id
+      shipping-status: urn:acme:shipment-management:definition:shipping-status
+      weight-kg: urn:acme:shipment-management:definition:weight-kg
+      origin-postal-code: urn:acme:shipment-management:definition:postal-code
+      destination-postal-code: urn:acme:shipment-management:definition:postal-code
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - id
+            - order-id
+            - shipping-status
+      - urn:acme:shipment-management:rule:weighed-past-manifest: none
+  shipment-check-input:
+    description: A shipment to check against a rule
+    intent: Types the input of the check of the shipment rule
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:acme:shipment-management:definition:shipment
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+  route:
+    description: The two postal codes and the weight of a shipment
+    intent: Types the input of calculate-estimated-transit-days
+    type: object
+    type-parameters: none
+    properties:
+      origin-postal-code: urn:acme:shipment-management:definition:postal-code
+      destination-postal-code: urn:acme:shipment-management:definition:postal-code
+      weight-kg: urn:acme:shipment-management:definition:weight-kg
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - origin-postal-code
+            - destination-postal-code
+            - weight-kg
+  transit-days:
+    description: An estimate of the whole days that a shipment takes from origin to destination
+    intent: Gives the customer one delivery estimate from a simple zone model
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 1
+rules:
+  weighed-past-manifest:
+    description: A shipment past manifested has a weight
+    intent: Keeps a shipment that nobody weighed from moving
+    applies-to:
+      - object
+    check: urn:acme:shipment-management:operation:weighed-past-manifest-check
+    failure-message: A shipment past manifested must have a weight
+    fix: Weigh the shipment before it is dispatched
+    severity: error
+operations:
+  weighed-past-manifest-check:
+    description: True when the shipment is manifested or has a weight
+    intent: Checks the rule weighed-past-manifest
+    type-parameters: none
+    input: urn:acme:shipment-management:definition:shipment-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:or:
+        left:
+          urn:urn-forge:core:operation:equals:
+            left:
+              path: input.value.shipping-status
+            right:
+              string: manifested
+        right:
+          urn:urn-forge:core:operation:has:
+            value:
+              path: input.value.weight-kg
+  calculate-estimated-transit-days:
+    description: 1, plus the absolute difference between the first digits of the two postal codes, plus 1 more when the weight is over 30 kg
+    intent: Gives every service the same delivery estimate
+    type-parameters: none
+    input: urn:acme:shipment-management:definition:route
+    outputs:
+      - result:
+          value: urn:acme:shipment-management:definition:transit-days
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:add:
+        left:
+          urn:urn-forge:core:operation:add:
+            left:
+              decimal: 1
+            right:
+              urn:urn-forge:core:operation:abs:
+                value:
+                  urn:urn-forge:core:operation:subtract:
+                    left:
+                      urn:urn-forge:core:operation:to-decimal:
+                        text:
+                          urn:urn-forge:core:operation:slice:
+                            text:
+                              path: input.origin-postal-code
+                            from:
+                              decimal: 0
+                            to:
+                              decimal: 1
+                    right:
+                      urn:urn-forge:core:operation:to-decimal:
+                        text:
+                          urn:urn-forge:core:operation:slice:
+                            text:
+                              path: input.destination-postal-code
+                            from:
+                              decimal: 0
+                            to:
+                              decimal: 1
+        right:
+          urn:urn-forge:core:operation:if:
+            condition:
+              urn:urn-forge:core:operation:greater-than:
+                left:
+                  path: input.weight-kg
+                right:
+                  decimal: 30
+            then:
+              decimal: 1
+            else:
+              decimal: 0
+  dispatch-shipment:
+    description: Hands a manifested shipment with a weight and both postal codes to the carrier. The caller sets the status to in-transit
+    intent: Gives the shipment to a carrier only after its weight and route are known
+    type-parameters: none
+    input: urn:acme:shipment-management:definition:shipment
+    outputs:
+      - refused:
+          value: none
+          rules: none
+          when:
+            urn:urn-forge:core:operation:or:
+              left:
+                urn:urn-forge:core:operation:not-equals:
+                  left:
+                    path: input.shipping-status
+                  right:
+                    string: manifested
+              right:
+                urn:urn-forge:core:operation:not:
+                  value:
+                    urn:urn-forge:core:operation:and:
+                      left:
+                        urn:urn-forge:core:operation:has:
+                          value:
+                            path: input.weight-kg
+                      right:
+                        urn:urn-forge:core:operation:and:
+                          left:
+                            urn:urn-forge:core:operation:has:
+                              value:
+                                path: input.origin-postal-code
+                          right:
+                            urn:urn-forge:core:operation:has:
+                              value:
+                                path: input.destination-postal-code
+      - done:
+          value: none
+          rules: none
+          when: otherwise
+    rules: none
+    body: none
+  start-local-delivery:
+    description: Gives a shipment in transit to the local courier. The caller sets the status to out-for-delivery
+    intent: Marks the hand-off to the courier of the last mile
+    type-parameters: none
+    input: urn:acme:shipment-management:definition:shipment
+    outputs:
+      - refused:
+          value: none
+          rules: none
+          when:
+            urn:urn-forge:core:operation:not-equals:
+              left:
+                path: input.shipping-status
+              right:
+                string: in-transit
+      - done:
+          value: none
+          rules: none
+          when: otherwise
+    rules: none
+    body: none
+  confirm-delivery:
+    description: Records that the recipient has the shipment. The caller sets the status to delivered
+    intent: Ends the shipment once it reaches the recipient
+    type-parameters: none
+    input: urn:acme:shipment-management:definition:shipment
+    outputs:
+      - refused:
+          value: none
+          rules: none
+          when:
+            urn:urn-forge:core:operation:not-equals:
+              left:
+                path: input.shipping-status
+              right:
+                string: out-for-delivery
+      - done:
+          value: none
+          rules: none
+          when: otherwise
+    rules: none
+    body: none
+  report-exception:
+    description: Flags a problem with a shipment in transit or out for delivery, such as a failed attempt or damage. The caller sets the status to exception
+    intent: Stops the normal steps until someone resolves the problem
+    type-parameters: none
+    input: urn:acme:shipment-management:definition:shipment
+    outputs:
+      - refused:
+          value: none
+          rules: none
+          when:
+            urn:urn-forge:core:operation:and:
+              left:
+                urn:urn-forge:core:operation:not-equals:
+                  left:
+                    path: input.shipping-status
+                  right:
+                    string: in-transit
+              right:
+                urn:urn-forge:core:operation:not-equals:
+                  left:
+                    path: input.shipping-status
+                  right:
+                    string: out-for-delivery
+      - done:
+          value: none
+          rules: none
+          when: otherwise
+    rules: none
+    body: none
+  resolve-exception:
+    description: Returns a shipment to transit once its problem is resolved. The caller sets the status to in-transit
+    intent: Lets a shipment with a problem that someone can fix go back to the normal steps
+    type-parameters: none
+    input: urn:acme:shipment-management:definition:shipment
+    outputs:
+      - refused:
+          value: none
+          rules: none
+          when:
+            urn:urn-forge:core:operation:not-equals:
+              left:
+                path: input.shipping-status
+              right:
+                string: exception
+      - done:
+          value: none
+          rules: none
+          when: otherwise
+    rules: none
+    body: none
