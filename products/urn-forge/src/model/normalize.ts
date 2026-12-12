@@ -278,6 +278,8 @@ const toolModel = (file: string): DomainModel => {
 
 export const checkingModel = (): DomainModel => toolModel("contract-checking.contract.yaml");
 
+export const scenarioModel = (): DomainModel => toolModel("scenario-checking.contract.yaml");
+
 export const buildModels = (files: ContractFile[]): Built => {
   const { problems, contracts } = checkContractSet(files);
   if (Object.values(problems).some((found) => found.some((problem) => problem.severity === "error"))) return { problems };

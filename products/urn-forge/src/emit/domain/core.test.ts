@@ -25,15 +25,16 @@ const failure = (run: () => unknown): string => {
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const SCRATCH = fileURLToPath(new URL("../../../generated/", import.meta.url));
 
-test("core.gen.ts and contract-checking.gen.ts are what the emitter writes for the tool's contracts", () => {
+test("core.gen.ts, contract-checking.gen.ts and scenario-checking.gen.ts are what the emitter writes for the tool's contracts", () => {
   assert.deepEqual(driftErrors(), []);
   mkdirSync(SCRATCH, { recursive: true });
   const directory = mkdtempSync(join(SCRATCH, "core-"));
   try {
-    for (const name of ["core.gen.ts", "contract-checking.gen.ts"]) writeFileSync(join(directory, name), "export {};\n");
+    for (const name of ["core.gen.ts", "contract-checking.gen.ts", "scenario-checking.gen.ts"]) writeFileSync(join(directory, name), "export {};\n");
     assert.deepEqual(driftErrors(directory), [
       `${join(directory, "core.gen.ts")} differs from what the build writes`,
       `${join(directory, "contract-checking.gen.ts")} differs from what the build writes`,
+      `${join(directory, "scenario-checking.gen.ts")} differs from what the build writes`,
     ]);
   } finally {
     rmSync(directory, { recursive: true, force: true });

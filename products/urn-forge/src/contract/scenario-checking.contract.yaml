@@ -1,0 +1,644 @@
+contract:
+  namespace: urn-forge
+  domain: scenario-checking
+  version: 0.1.0
+  description: The definitions of a parsed feature file, and the rules that the scenarios of a domain and its core follow
+  intent: Checks each feature file and grades each core the same way, from one description of the scenarios
+  compatibility:
+    callers: refuse-unknown
+uses:
+  urn:urn-forge:core: 0.1.0
+definitions:
+  text:
+    description: One line of text that is not blank
+    intent: Holds the name of a feature, the title of a scenario or the name of an output
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:pattern:
+          regex: '[^\n\r]*[^ \t\n\r][^\n\r]*'
+  part-urn:
+    description: The URN of an operation, a definition or a rule, such as urn:acme:grading:operation:double
+    intent: Names each part that a step uses by its full URN
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:pattern:
+          regex: 'urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
+  line-number:
+    description: The number of a line of a feature file, from 1
+    intent: Gives each problem of a step or a scenario its place
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 1
+  doc-string:
+    description: The YAML text between the two lines of three quotes after a step, which is empty when it is a hole
+    intent: Holds the input, the value or the expected output of a step
+    type: string
+    type-parameters: none
+    rules: none
+  run-step:
+    description: 'A When step that runs an operation: its line, the operation and the input'
+    intent: Gives an operation one input to run on
+    type: object
+    type-parameters: none
+    properties:
+      line: urn:urn-forge:scenario-checking:definition:line-number
+      operation: urn:urn-forge:scenario-checking:definition:part-urn
+      input: urn:urn-forge:scenario-checking:definition:doc-string
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - line
+            - operation
+  check-step:
+    description: 'A When step that checks a value: its line, the definition and the value'
+    intent: Gives a definition one value to check
+    type: object
+    type-parameters: none
+    properties:
+      line: urn:urn-forge:scenario-checking:definition:line-number
+      definition: urn:urn-forge:scenario-checking:definition:part-urn
+      value: urn:urn-forge:scenario-checking:definition:doc-string
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - line
+            - definition
+  when-step:
+    description: The When step of a scenario, which runs an operation or checks a value
+    intent: Says what a scenario does
+    type: union
+    type-parameters: none
+    variants:
+      run: urn:urn-forge:scenario-checking:definition:run-step
+      check: urn:urn-forge:scenario-checking:definition:check-step
+    tag: kind
+    rules: none
+  output-step:
+    description: 'A Then step that expects an output: its line, the name of the output and its value'
+    intent: Says which output an operation gives, and its value
+    type: object
+    type-parameters: none
+    properties:
+      line: urn:urn-forge:scenario-checking:definition:line-number
+      output: urn:urn-forge:scenario-checking:definition:text
+      expected: urn:urn-forge:scenario-checking:definition:doc-string
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - line
+            - output
+  refused-step:
+    description: 'A Then step that expects a refusal: its line and the rule that refuses'
+    intent: Says which rule refuses the input or the value
+    type: object
+    type-parameters: none
+    properties:
+      line: urn:urn-forge:scenario-checking:definition:line-number
+      rule: urn:urn-forge:scenario-checking:definition:part-urn
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - line
+            - rule
+  then-step:
+    description: The Then step of a scenario, which expects an output, a refused input or a refused value
+    intent: Says what a scenario expects
+    type: union
+    type-parameters: none
+    variants:
+      output: urn:urn-forge:scenario-checking:definition:output-step
+      input-refused: urn:urn-forge:scenario-checking:definition:refused-step
+      value-refused: urn:urn-forge:scenario-checking:definition:refused-step
+    tag: kind
+    rules: none
+  scenario:
+    description: 'A scenario: its title, its line, its When step and its Then step'
+    intent: Gives an operation or a definition one case that can fail on a wrong core
+    type: object
+    type-parameters: none
+    properties:
+      title: urn:urn-forge:scenario-checking:definition:text
+      line: urn:urn-forge:scenario-checking:definition:line-number
+      when: urn:urn-forge:scenario-checking:definition:when-step
+      then: urn:urn-forge:scenario-checking:definition:then-step
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - title
+            - line
+            - when
+            - then
+      - urn:urn-forge:scenario-checking:rule:scenario-shape: none
+      - urn:urn-forge:scenario-checking:rule:unfilled-input: none
+      - urn:urn-forge:scenario-checking:rule:unfilled-scenario: none
+  scenarios:
+    description: The scenarios of a feature file, in the order of the file
+    intent: Holds each case of one operation
+    type: array
+    type-parameters: none
+    items: urn:urn-forge:scenario-checking:definition:scenario
+    rules:
+      - urn:urn-forge:core:rule:min-items:
+          count: 1
+  feature:
+    description: 'A feature file: the name of its operation and its scenarios'
+    intent: Holds the cases of one operation in one file
+    type: object
+    type-parameters: none
+    properties:
+      name: urn:urn-forge:scenario-checking:definition:text
+      scenarios: urn:urn-forge:scenario-checking:definition:scenarios
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - name
+            - scenarios
+  domain-folder:
+    description: The text of each file of a domain folder, by its file name
+    intent: Gives the checks of the scenarios the contract, the generated file, the core and the features at once
+    type: map
+    type-parameters: none
+    keys: string
+    values: string
+    rules: none
+  scenario-check-input:
+    description: A scenario to check
+    intent: Types the input of the checks of the rules that a scenario shows
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:urn-forge:scenario-checking:definition:scenario
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+  folder-check-input:
+    description: A domain folder to check
+    intent: Types the input of the check of each rule that needs the core or the whole folder
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:urn-forge:scenario-checking:definition:domain-folder
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+rules:
+  body-disagrees:
+    description: A scenario of an operation with a compiled body expects the value that the body gives
+    intent: Shows a scenario that disagrees with the contract itself
+    applies-to:
+      - map
+    check: urn:urn-forge:scenario-checking:operation:body-disagrees-check
+    failure-message: Must expect the value that the compiled body gives
+    fix: Stop, and ask the person who owns the contract whether the body or the scenario is wrong
+    severity: error
+  contract-violation:
+    description: The core gives an output that passes the rules of the output
+    intent: Refuses a core that breaks the promise of its contract
+    applies-to:
+      - map
+    check: urn:urn-forge:scenario-checking:operation:contract-violation-check
+    failure-message: Must give an output that passes the rules of the output
+    fix: Change the core so that the output passes its rules
+    severity: error
+  core-missing:
+    description: The folder of a domain with features holds its core
+    intent: Refuses to grade a core that is not there
+    applies-to:
+      - map
+    check: urn:urn-forge:scenario-checking:operation:core-missing-check
+    failure-message: Must have the core file beside the contract
+    fix: Run urn-forge build to write the stub of the core, then write the core
+    severity: error
+  core-threw:
+    description: The core gives an output for each scenario and does not throw
+    intent: Shows the scenario at which the core stops
+    applies-to:
+      - map
+    check: urn:urn-forge:scenario-checking:operation:core-threw-check
+    failure-message: Must give an output, not throw
+    fix: Write the operation in the core, or fix the error that it throws
+    severity: error
+  property-failed:
+    description: The core gives an output that passes its rules for each generated input
+    intent: Finds a wrong core that the scenarios miss
+    applies-to:
+      - map
+    check: urn:urn-forge:scenario-checking:operation:property-failed-check
+    failure-message: Must give an output that passes its rules, and not throw, for each generated input
+    fix: Run urn-forge test again to see the input, then add a scenario for it and fix the core
+    severity: error
+  scenario-breaks-contract:
+    description: The doc string of each step is a value of the type that the step needs
+    intent: Refuses a scenario whose input or expected value the contract does not allow
+    applies-to:
+      - map
+    check: urn:urn-forge:scenario-checking:operation:scenario-breaks-contract-check
+    failure-message: Must be a value of the type that the step needs
+    fix: Change the doc string to a value of that type
+    severity: error
+  scenario-failed:
+    description: The core gives the output and the value that each scenario expects
+    intent: Grades the core on each case of its operation
+    applies-to:
+      - map
+    check: urn:urn-forge:scenario-checking:operation:scenario-failed-check
+    failure-message: Must give the output and the value that the scenario expects
+    fix: Change the core so that it gives what the scenario expects
+    severity: error
+  scenario-shape:
+    description: Each step of a scenario has the doc string that its kind needs, and each When step has a Then step that fits it
+    intent: Refuses a scenario that cannot run or that expects what its When step cannot give
+    applies-to:
+      - object
+    check: urn:urn-forge:scenario-checking:operation:scenario-shape-check
+    failure-message: Must give a run its input, a check its value and an output its expected value, and follow a check only with a refused value
+    fix: Add the doc string, or change the Then step to one that fits the When step
+    severity: error
+  surviving-mutant:
+    description: Each small change to the core makes a scenario fail
+    intent: Refuses scenarios that pass on a wrong core
+    applies-to:
+      - map
+    check: urn:urn-forge:scenario-checking:operation:surviving-mutant-check
+    failure-message: Must make a scenario fail when this line of the core changes
+    fix: Add a scenario that the changed line gives a wrong answer to
+    severity: error
+  uncovered-body:
+    description: Each operation with a compiled body has a filled scenario
+    intent: Makes each compiled body show its value in a scenario
+    applies-to:
+      - map
+    check: urn:urn-forge:scenario-checking:operation:uncovered-body-check
+    failure-message: Must have a filled scenario for the operation
+    fix: Add a scenario to the feature file of the operation
+    severity: error
+  uncovered-output:
+    description: Each output with a value, of each operation that hand code writes, has a filled scenario
+    intent: Makes each output of the core show its value in a scenario
+    applies-to:
+      - map
+    check: urn:urn-forge:scenario-checking:operation:uncovered-output-check
+    failure-message: Must have a filled scenario that expects the output
+    fix: Add a scenario that expects the output to the feature file of the operation
+    severity: error
+  unfilled-input:
+    description: The doc string of each When step is not empty
+    intent: Makes the agent fill each input hole that the generator left
+    applies-to:
+      - object
+    check: urn:urn-forge:scenario-checking:operation:unfilled-input-check
+    failure-message: Must have an input or a value, not an empty doc string
+    fix: Write the input or the value as YAML in the doc string
+    severity: error
+  unfilled-scenario:
+    description: The doc string of each output step is not empty
+    intent: Makes the agent fill each expected value hole that the build left
+    applies-to:
+      - object
+    check: urn:urn-forge:scenario-checking:operation:unfilled-scenario-check
+    failure-message: Must have an expected value, not an empty doc string
+    fix: Write the value that the contract says the operation gives, as YAML in the doc string
+    severity: error
+  unknown-step:
+    description: Each step is one of the five steps, and names a part of the domain or of a contract it uses
+    intent: Refuses a step that the test cannot run
+    applies-to:
+      - map
+    check: urn:urn-forge:scenario-checking:operation:unknown-step-check
+    failure-message: Must be one of the five steps and name a known part by its URN
+    fix: Write the step as one of the five steps, with the full URN of a known part
+    severity: error
+operations:
+  body-disagrees-check:
+    description: True when no file of the folder breaks the rule body-disagrees
+    intent: Checks the rule body-disagrees
+    type-parameters: none
+    input: urn:urn-forge:scenario-checking:definition:folder-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  contract-violation-check:
+    description: True when no file of the folder breaks the rule contract-violation
+    intent: Checks the rule contract-violation
+    type-parameters: none
+    input: urn:urn-forge:scenario-checking:definition:folder-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  core-missing-check:
+    description: True when no file of the folder breaks the rule core-missing
+    intent: Checks the rule core-missing
+    type-parameters: none
+    input: urn:urn-forge:scenario-checking:definition:folder-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  core-threw-check:
+    description: True when no file of the folder breaks the rule core-threw
+    intent: Checks the rule core-threw
+    type-parameters: none
+    input: urn:urn-forge:scenario-checking:definition:folder-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  property-failed-check:
+    description: True when no file of the folder breaks the rule property-failed
+    intent: Checks the rule property-failed
+    type-parameters: none
+    input: urn:urn-forge:scenario-checking:definition:folder-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  scenario-breaks-contract-check:
+    description: True when no file of the folder breaks the rule scenario-breaks-contract
+    intent: Checks the rule scenario-breaks-contract
+    type-parameters: none
+    input: urn:urn-forge:scenario-checking:definition:folder-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  scenario-failed-check:
+    description: True when no file of the folder breaks the rule scenario-failed
+    intent: Checks the rule scenario-failed
+    type-parameters: none
+    input: urn:urn-forge:scenario-checking:definition:folder-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  scenario-shape-check:
+    description: True when each step has the doc string that its kind needs, and the Then step fits the When step
+    intent: Checks the rule scenario-shape
+    type-parameters: none
+    input: urn:urn-forge:scenario-checking:definition:scenario-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:and:
+        left:
+          urn:urn-forge:core:operation:if:
+            condition:
+              urn:urn-forge:core:operation:equals:
+                left:
+                  urn:urn-forge:core:operation:variant:
+                    value:
+                      path: input.value.when
+                right:
+                  string: run
+            then:
+              urn:urn-forge:core:operation:has:
+                value:
+                  path: input.value.when.input
+            else:
+              urn:urn-forge:core:operation:if:
+                condition:
+                  urn:urn-forge:core:operation:equals:
+                    left:
+                      urn:urn-forge:core:operation:variant:
+                        value:
+                          path: input.value.when
+                    right:
+                      string: check
+                then:
+                  urn:urn-forge:core:operation:has:
+                    value:
+                      path: input.value.when.value
+                else:
+                  boolean: true
+        right:
+          urn:urn-forge:core:operation:and:
+            left:
+              urn:urn-forge:core:operation:if:
+                condition:
+                  urn:urn-forge:core:operation:equals:
+                    left:
+                      urn:urn-forge:core:operation:variant:
+                        value:
+                          path: input.value.then
+                    right:
+                      string: output
+                then:
+                  urn:urn-forge:core:operation:has:
+                    value:
+                      path: input.value.then.expected
+                else:
+                  boolean: true
+            right:
+              urn:urn-forge:core:operation:if:
+                condition:
+                  urn:urn-forge:core:operation:equals:
+                    left:
+                      urn:urn-forge:core:operation:variant:
+                        value:
+                          path: input.value.when
+                    right:
+                      string: check
+                then:
+                  urn:urn-forge:core:operation:equals:
+                    left:
+                      urn:urn-forge:core:operation:variant:
+                        value:
+                          path: input.value.then
+                    right:
+                      string: value-refused
+                else:
+                  urn:urn-forge:core:operation:not:
+                    value:
+                      urn:urn-forge:core:operation:equals:
+                        left:
+                          urn:urn-forge:core:operation:variant:
+                            value:
+                              path: input.value.then
+                        right:
+                          string: value-refused
+  surviving-mutant-check:
+    description: True when no file of the folder breaks the rule surviving-mutant
+    intent: Checks the rule surviving-mutant
+    type-parameters: none
+    input: urn:urn-forge:scenario-checking:definition:folder-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  uncovered-body-check:
+    description: True when no file of the folder breaks the rule uncovered-body
+    intent: Checks the rule uncovered-body
+    type-parameters: none
+    input: urn:urn-forge:scenario-checking:definition:folder-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  uncovered-output-check:
+    description: True when no file of the folder breaks the rule uncovered-output
+    intent: Checks the rule uncovered-output
+    type-parameters: none
+    input: urn:urn-forge:scenario-checking:definition:folder-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  unfilled-input-check:
+    description: True when the doc string of the When step is not empty
+    intent: Checks the rule unfilled-input
+    type-parameters: none
+    input: urn:urn-forge:scenario-checking:definition:scenario-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:if:
+        condition:
+          urn:urn-forge:core:operation:equals:
+            left:
+              urn:urn-forge:core:operation:variant:
+                value:
+                  path: input.value.when
+            right:
+              string: run
+        then:
+          urn:urn-forge:core:operation:if:
+            condition:
+              urn:urn-forge:core:operation:has:
+                value:
+                  path: input.value.when.input
+            then:
+              urn:urn-forge:core:operation:not:
+                value:
+                  urn:urn-forge:core:operation:equals:
+                    left:
+                      path: input.value.when.input
+                    right:
+                      string: ""
+            else:
+              boolean: true
+        else:
+          urn:urn-forge:core:operation:if:
+            condition:
+              urn:urn-forge:core:operation:equals:
+                left:
+                  urn:urn-forge:core:operation:variant:
+                    value:
+                      path: input.value.when
+                right:
+                  string: check
+            then:
+              urn:urn-forge:core:operation:if:
+                condition:
+                  urn:urn-forge:core:operation:has:
+                    value:
+                      path: input.value.when.value
+                then:
+                  urn:urn-forge:core:operation:not:
+                    value:
+                      urn:urn-forge:core:operation:equals:
+                        left:
+                          path: input.value.when.value
+                        right:
+                          string: ""
+                else:
+                  boolean: true
+            else:
+              boolean: true
+  unfilled-scenario-check:
+    description: True when the doc string of an output step is not empty
+    intent: Checks the rule unfilled-scenario
+    type-parameters: none
+    input: urn:urn-forge:scenario-checking:definition:scenario-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:if:
+        condition:
+          urn:urn-forge:core:operation:equals:
+            left:
+              urn:urn-forge:core:operation:variant:
+                value:
+                  path: input.value.then
+            right:
+              string: output
+        then:
+          urn:urn-forge:core:operation:if:
+            condition:
+              urn:urn-forge:core:operation:has:
+                value:
+                  path: input.value.then.expected
+            then:
+              urn:urn-forge:core:operation:not:
+                value:
+                  urn:urn-forge:core:operation:equals:
+                    left:
+                      path: input.value.then.expected
+                    right:
+                      string: ""
+            else:
+              boolean: true
+        else:
+          boolean: true
+  unknown-step-check:
+    description: True when no file of the folder breaks the rule unknown-step
+    intent: Checks the rule unknown-step
+    type-parameters: none
+    input: urn:urn-forge:scenario-checking:definition:folder-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none

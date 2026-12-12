@@ -1,0 +1,44 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { parse } from "yaml";
+import { checkContractFile } from "./header.ts";
+
+const FILE = "scenario-checking.contract.yaml";
+const TEXT = readFileSync(new URL(FILE, import.meta.url), "utf8");
+
+const VALUE_RULES = ["scenario-shape", "unfilled-input", "unfilled-scenario"];
+const RUN_RULES = [
+  "body-disagrees",
+  "contract-violation",
+  "core-missing",
+  "core-threw",
+  "property-failed",
+  "scenario-breaks-contract",
+  "scenario-failed",
+  "surviving-mutant",
+  "uncovered-body",
+  "uncovered-output",
+  "unknown-step",
+];
+
+test("the scenario-checking contract passes the check with no problem and no warning", () => {
+  assert.deepEqual(checkContractFile(FILE, TEXT), []);
+});
+
+test("the scenario-checking contract is urn:urn-forge:scenario-checking at 0.1.0", () => {
+  const contract = (parse(TEXT) as { contract: Record<string, string> }).contract;
+  assert.deepEqual([contract["namespace"], contract["domain"], contract["version"]], ["urn-forge", "scenario-checking", "0.1.0"]);
+});
+
+test("the contract declares each problem of the scenario check as a rule, and no other rule", () => {
+  const rules = (parse(TEXT) as { rules: Record<string, unknown> }).rules;
+  assert.deepEqual(Object.keys(rules).sort(), [...VALUE_RULES, ...RUN_RULES].sort());
+});
+
+test("each rule that a parsed feature shows has a compiled check, and each other rule a check that hand code runs", () => {
+  const { rules, operations } = parse(TEXT) as { rules: Record<string, { check: string }>; operations: Record<string, { body: unknown }> };
+  const bodyOf = (rule: string): unknown => operations[(rules[rule]?.check ?? "").split(":").at(-1) ?? ""]?.body;
+  for (const rule of VALUE_RULES) assert.notEqual(bodyOf(rule), "none", rule);
+  for (const rule of RUN_RULES) assert.equal(bodyOf(rule), "none", rule);
+});

@@ -1,0 +1,1918 @@
+{
+  "contract": {
+    "callers": "refuse-unknown",
+    "description": "The definitions of a parsed feature file, and the rules that the scenarios of a domain and its core follow",
+    "domain": "scenario-checking",
+    "intent": "Checks each feature file and grades each core the same way, from one description of the scenarios",
+    "namespace": "urn-forge",
+    "urn": "urn:urn-forge:scenario-checking",
+    "version": "0.1.0"
+  },
+  "definitions": {
+    "check-step": {
+      "deprecated": false,
+      "description": "A When step that checks a value: its line, the definition and the value",
+      "intent": "Gives a definition one value to check",
+      "kind": "object",
+      "properties": {
+        "definition": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:part-urn"
+          }
+        },
+        "line": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:line-number"
+          }
+        },
+        "value": {
+          "required": false,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:doc-string"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "line"
+                },
+                {
+                  "string": "definition"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:required"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:definition:check-step"
+    },
+    "doc-string": {
+      "deprecated": false,
+      "description": "The YAML text between the two lines of three quotes after a step, which is empty when it is a hole",
+      "intent": "Holds the input, the value or the expected output of a step",
+      "kind": "string",
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:definition:doc-string"
+    },
+    "domain-folder": {
+      "deprecated": false,
+      "description": "The text of each file of a domain folder, by its file name",
+      "intent": "Gives the checks of the scenarios the contract, the generated file, the core and the features at once",
+      "keys": {
+        "kind": "string"
+      },
+      "kind": "map",
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:definition:domain-folder",
+      "values": {
+        "kind": "string"
+      }
+    },
+    "feature": {
+      "deprecated": false,
+      "description": "A feature file: the name of its operation and its scenarios",
+      "intent": "Holds the cases of one operation in one file",
+      "kind": "object",
+      "properties": {
+        "name": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:text"
+          }
+        },
+        "scenarios": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:scenarios"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "name"
+                },
+                {
+                  "string": "scenarios"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:required"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:definition:feature"
+    },
+    "folder-check-input": {
+      "deprecated": false,
+      "description": "A domain folder to check",
+      "intent": "Types the input of the check of each rule that needs the core or the whole folder",
+      "kind": "object",
+      "properties": {
+        "value": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:domain-folder"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "value"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:required"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:definition:folder-check-input"
+    },
+    "line-number": {
+      "deprecated": false,
+      "description": "The number of a line of a feature file, from 1",
+      "intent": "Gives each problem of a step or a scenario its place",
+      "kind": "decimal",
+      "rules": [
+        {
+          "arguments": {
+            "digits": {
+              "decimal": "0"
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:scale"
+        },
+        {
+          "arguments": {
+            "bound": {
+              "decimal": "1"
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:minimum"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:definition:line-number"
+    },
+    "output-step": {
+      "deprecated": false,
+      "description": "A Then step that expects an output: its line, the name of the output and its value",
+      "intent": "Says which output an operation gives, and its value",
+      "kind": "object",
+      "properties": {
+        "expected": {
+          "required": false,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:doc-string"
+          }
+        },
+        "line": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:line-number"
+          }
+        },
+        "output": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:text"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "line"
+                },
+                {
+                  "string": "output"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:required"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:definition:output-step"
+    },
+    "part-urn": {
+      "deprecated": false,
+      "description": "The URN of an operation, a definition or a rule, such as urn:acme:grading:operation:double",
+      "intent": "Names each part that a step uses by its full URN",
+      "kind": "string",
+      "rules": [
+        {
+          "arguments": {
+            "regex": {
+              "string": "urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*"
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:pattern"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:definition:part-urn"
+    },
+    "refused-step": {
+      "deprecated": false,
+      "description": "A Then step that expects a refusal: its line and the rule that refuses",
+      "intent": "Says which rule refuses the input or the value",
+      "kind": "object",
+      "properties": {
+        "line": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:line-number"
+          }
+        },
+        "rule": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:part-urn"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "line"
+                },
+                {
+                  "string": "rule"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:required"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:definition:refused-step"
+    },
+    "run-step": {
+      "deprecated": false,
+      "description": "A When step that runs an operation: its line, the operation and the input",
+      "intent": "Gives an operation one input to run on",
+      "kind": "object",
+      "properties": {
+        "input": {
+          "required": false,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:doc-string"
+          }
+        },
+        "line": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:line-number"
+          }
+        },
+        "operation": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:part-urn"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "line"
+                },
+                {
+                  "string": "operation"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:required"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:definition:run-step"
+    },
+    "scenario": {
+      "deprecated": false,
+      "description": "A scenario: its title, its line, its When step and its Then step",
+      "intent": "Gives an operation or a definition one case that can fail on a wrong core",
+      "kind": "object",
+      "properties": {
+        "line": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:line-number"
+          }
+        },
+        "then": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:then-step"
+          }
+        },
+        "title": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:text"
+          }
+        },
+        "when": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:when-step"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "title"
+                },
+                {
+                  "string": "line"
+                },
+                {
+                  "string": "when"
+                },
+                {
+                  "string": "then"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:required"
+        },
+        {
+          "arguments": {},
+          "rule": "urn:urn-forge:scenario-checking:rule:scenario-shape"
+        },
+        {
+          "arguments": {},
+          "rule": "urn:urn-forge:scenario-checking:rule:unfilled-input"
+        },
+        {
+          "arguments": {},
+          "rule": "urn:urn-forge:scenario-checking:rule:unfilled-scenario"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:definition:scenario"
+    },
+    "scenario-check-input": {
+      "deprecated": false,
+      "description": "A scenario to check",
+      "intent": "Types the input of the checks of the rules that a scenario shows",
+      "kind": "object",
+      "properties": {
+        "value": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:scenario"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "value"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:required"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:definition:scenario-check-input"
+    },
+    "scenarios": {
+      "deprecated": false,
+      "description": "The scenarios of a feature file, in the order of the file",
+      "intent": "Holds each case of one operation",
+      "items": {
+        "arguments": {},
+        "ref": "urn:urn-forge:scenario-checking:definition:scenario"
+      },
+      "kind": "array",
+      "rules": [
+        {
+          "arguments": {
+            "count": {
+              "decimal": "1"
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:min-items"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:definition:scenarios"
+    },
+    "text": {
+      "deprecated": false,
+      "description": "One line of text that is not blank",
+      "intent": "Holds the name of a feature, the title of a scenario or the name of an output",
+      "kind": "string",
+      "rules": [
+        {
+          "arguments": {
+            "regex": {
+              "string": "[^\\n\\r]*[^ \\t\\n\\r][^\\n\\r]*"
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:pattern"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:definition:text"
+    },
+    "then-step": {
+      "deprecated": false,
+      "description": "The Then step of a scenario, which expects an output, a refused input or a refused value",
+      "intent": "Says what a scenario expects",
+      "kind": "union",
+      "rules": [],
+      "tag": "kind",
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:definition:then-step",
+      "variants": {
+        "input-refused": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:refused-step"
+          }
+        },
+        "output": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:output-step"
+          }
+        },
+        "value-refused": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:refused-step"
+          }
+        }
+      }
+    },
+    "when-step": {
+      "deprecated": false,
+      "description": "The When step of a scenario, which runs an operation or checks a value",
+      "intent": "Says what a scenario does",
+      "kind": "union",
+      "rules": [],
+      "tag": "kind",
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:definition:when-step",
+      "variants": {
+        "check": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:check-step"
+          }
+        },
+        "run": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:run-step"
+          }
+        }
+      }
+    }
+  },
+  "operations": {
+    "body-disagrees-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule body-disagrees",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-forge:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule body-disagrees",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:operation:body-disagrees-check"
+    },
+    "contract-violation-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule contract-violation",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-forge:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule contract-violation",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:operation:contract-violation-check"
+    },
+    "core-missing-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule core-missing",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-forge:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule core-missing",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:operation:core-missing-check"
+    },
+    "core-threw-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule core-threw",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-forge:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule core-threw",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:operation:core-threw-check"
+    },
+    "property-failed-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule property-failed",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-forge:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule property-failed",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:operation:property-failed-check"
+    },
+    "scenario-breaks-contract-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule scenario-breaks-contract",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-forge:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule scenario-breaks-contract",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:operation:scenario-breaks-contract-check"
+    },
+    "scenario-failed-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule scenario-failed",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-forge:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule scenario-failed",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:operation:scenario-failed-check"
+    },
+    "scenario-shape-check": {
+      "body": {
+        "call": "urn:urn-forge:core:operation:and",
+        "type": {
+          "kind": "boolean"
+        },
+        "with": {
+          "left": {
+            "call": "urn:urn-forge:core:operation:if",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "boolean"
+              }
+            },
+            "with": {
+              "condition": {
+                "call": "urn:urn-forge:core:operation:equals",
+                "type": {
+                  "kind": "boolean"
+                },
+                "typeArguments": {
+                  "t": {
+                    "kind": "string"
+                  }
+                },
+                "with": {
+                  "left": {
+                    "call": "urn:urn-forge:core:operation:variant",
+                    "type": {
+                      "kind": "string"
+                    },
+                    "with": {
+                      "value": {
+                        "path": [
+                          "input",
+                          "value",
+                          "when"
+                        ],
+                        "type": {
+                          "arguments": {},
+                          "ref": "urn:urn-forge:scenario-checking:definition:when-step"
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "literal": {
+                      "string": "run"
+                    },
+                    "type": {
+                      "kind": "string"
+                    }
+                  }
+                }
+              },
+              "else": {
+                "call": "urn:urn-forge:core:operation:if",
+                "type": {
+                  "kind": "boolean"
+                },
+                "typeArguments": {
+                  "t": {
+                    "kind": "boolean"
+                  }
+                },
+                "with": {
+                  "condition": {
+                    "call": "urn:urn-forge:core:operation:equals",
+                    "type": {
+                      "kind": "boolean"
+                    },
+                    "typeArguments": {
+                      "t": {
+                        "kind": "string"
+                      }
+                    },
+                    "with": {
+                      "left": {
+                        "call": "urn:urn-forge:core:operation:variant",
+                        "type": {
+                          "kind": "string"
+                        },
+                        "with": {
+                          "value": {
+                            "path": [
+                              "input",
+                              "value",
+                              "when"
+                            ],
+                            "type": {
+                              "arguments": {},
+                              "ref": "urn:urn-forge:scenario-checking:definition:when-step"
+                            }
+                          }
+                        }
+                      },
+                      "right": {
+                        "literal": {
+                          "string": "check"
+                        },
+                        "type": {
+                          "kind": "string"
+                        }
+                      }
+                    }
+                  },
+                  "else": {
+                    "literal": {
+                      "boolean": true
+                    },
+                    "type": {
+                      "kind": "boolean"
+                    }
+                  },
+                  "then": {
+                    "call": "urn:urn-forge:core:operation:has",
+                    "type": {
+                      "kind": "boolean"
+                    },
+                    "with": {
+                      "value": {
+                        "path": [
+                          "input",
+                          "value",
+                          "when",
+                          "value"
+                        ],
+                        "type": {
+                          "kind": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "then": {
+                "call": "urn:urn-forge:core:operation:has",
+                "type": {
+                  "kind": "boolean"
+                },
+                "with": {
+                  "value": {
+                    "path": [
+                      "input",
+                      "value",
+                      "when",
+                      "input"
+                    ],
+                    "type": {
+                      "kind": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right": {
+            "call": "urn:urn-forge:core:operation:and",
+            "type": {
+              "kind": "boolean"
+            },
+            "with": {
+              "left": {
+                "call": "urn:urn-forge:core:operation:if",
+                "type": {
+                  "kind": "boolean"
+                },
+                "typeArguments": {
+                  "t": {
+                    "kind": "boolean"
+                  }
+                },
+                "with": {
+                  "condition": {
+                    "call": "urn:urn-forge:core:operation:equals",
+                    "type": {
+                      "kind": "boolean"
+                    },
+                    "typeArguments": {
+                      "t": {
+                        "kind": "string"
+                      }
+                    },
+                    "with": {
+                      "left": {
+                        "call": "urn:urn-forge:core:operation:variant",
+                        "type": {
+                          "kind": "string"
+                        },
+                        "with": {
+                          "value": {
+                            "path": [
+                              "input",
+                              "value",
+                              "then"
+                            ],
+                            "type": {
+                              "arguments": {},
+                              "ref": "urn:urn-forge:scenario-checking:definition:then-step"
+                            }
+                          }
+                        }
+                      },
+                      "right": {
+                        "literal": {
+                          "string": "output"
+                        },
+                        "type": {
+                          "kind": "string"
+                        }
+                      }
+                    }
+                  },
+                  "else": {
+                    "literal": {
+                      "boolean": true
+                    },
+                    "type": {
+                      "kind": "boolean"
+                    }
+                  },
+                  "then": {
+                    "call": "urn:urn-forge:core:operation:has",
+                    "type": {
+                      "kind": "boolean"
+                    },
+                    "with": {
+                      "value": {
+                        "path": [
+                          "input",
+                          "value",
+                          "then",
+                          "expected"
+                        ],
+                        "type": {
+                          "kind": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "right": {
+                "call": "urn:urn-forge:core:operation:if",
+                "type": {
+                  "kind": "boolean"
+                },
+                "typeArguments": {
+                  "t": {
+                    "kind": "boolean"
+                  }
+                },
+                "with": {
+                  "condition": {
+                    "call": "urn:urn-forge:core:operation:equals",
+                    "type": {
+                      "kind": "boolean"
+                    },
+                    "typeArguments": {
+                      "t": {
+                        "kind": "string"
+                      }
+                    },
+                    "with": {
+                      "left": {
+                        "call": "urn:urn-forge:core:operation:variant",
+                        "type": {
+                          "kind": "string"
+                        },
+                        "with": {
+                          "value": {
+                            "path": [
+                              "input",
+                              "value",
+                              "when"
+                            ],
+                            "type": {
+                              "arguments": {},
+                              "ref": "urn:urn-forge:scenario-checking:definition:when-step"
+                            }
+                          }
+                        }
+                      },
+                      "right": {
+                        "literal": {
+                          "string": "check"
+                        },
+                        "type": {
+                          "kind": "string"
+                        }
+                      }
+                    }
+                  },
+                  "else": {
+                    "call": "urn:urn-forge:core:operation:not",
+                    "type": {
+                      "kind": "boolean"
+                    },
+                    "with": {
+                      "value": {
+                        "call": "urn:urn-forge:core:operation:equals",
+                        "type": {
+                          "kind": "boolean"
+                        },
+                        "typeArguments": {
+                          "t": {
+                            "kind": "string"
+                          }
+                        },
+                        "with": {
+                          "left": {
+                            "call": "urn:urn-forge:core:operation:variant",
+                            "type": {
+                              "kind": "string"
+                            },
+                            "with": {
+                              "value": {
+                                "path": [
+                                  "input",
+                                  "value",
+                                  "then"
+                                ],
+                                "type": {
+                                  "arguments": {},
+                                  "ref": "urn:urn-forge:scenario-checking:definition:then-step"
+                                }
+                              }
+                            }
+                          },
+                          "right": {
+                            "literal": {
+                              "string": "value-refused"
+                            },
+                            "type": {
+                              "kind": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "then": {
+                    "call": "urn:urn-forge:core:operation:equals",
+                    "type": {
+                      "kind": "boolean"
+                    },
+                    "typeArguments": {
+                      "t": {
+                        "kind": "string"
+                      }
+                    },
+                    "with": {
+                      "left": {
+                        "call": "urn:urn-forge:core:operation:variant",
+                        "type": {
+                          "kind": "string"
+                        },
+                        "with": {
+                          "value": {
+                            "path": [
+                              "input",
+                              "value",
+                              "then"
+                            ],
+                            "type": {
+                              "arguments": {},
+                              "ref": "urn:urn-forge:scenario-checking:definition:then-step"
+                            }
+                          }
+                        }
+                      },
+                      "right": {
+                        "literal": {
+                          "string": "value-refused"
+                        },
+                        "type": {
+                          "kind": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when each step has the doc string that its kind needs, and the Then step fits the When step",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-forge:scenario-checking:definition:scenario-check-input"
+      },
+      "intent": "Checks the rule scenario-shape",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:operation:scenario-shape-check"
+    },
+    "surviving-mutant-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule surviving-mutant",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-forge:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule surviving-mutant",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:operation:surviving-mutant-check"
+    },
+    "uncovered-body-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule uncovered-body",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-forge:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule uncovered-body",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:operation:uncovered-body-check"
+    },
+    "uncovered-output-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule uncovered-output",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-forge:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule uncovered-output",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:operation:uncovered-output-check"
+    },
+    "unfilled-input-check": {
+      "body": {
+        "call": "urn:urn-forge:core:operation:if",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "boolean"
+          }
+        },
+        "with": {
+          "condition": {
+            "call": "urn:urn-forge:core:operation:equals",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "string"
+              }
+            },
+            "with": {
+              "left": {
+                "call": "urn:urn-forge:core:operation:variant",
+                "type": {
+                  "kind": "string"
+                },
+                "with": {
+                  "value": {
+                    "path": [
+                      "input",
+                      "value",
+                      "when"
+                    ],
+                    "type": {
+                      "arguments": {},
+                      "ref": "urn:urn-forge:scenario-checking:definition:when-step"
+                    }
+                  }
+                }
+              },
+              "right": {
+                "literal": {
+                  "string": "run"
+                },
+                "type": {
+                  "kind": "string"
+                }
+              }
+            }
+          },
+          "else": {
+            "call": "urn:urn-forge:core:operation:if",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "boolean"
+              }
+            },
+            "with": {
+              "condition": {
+                "call": "urn:urn-forge:core:operation:equals",
+                "type": {
+                  "kind": "boolean"
+                },
+                "typeArguments": {
+                  "t": {
+                    "kind": "string"
+                  }
+                },
+                "with": {
+                  "left": {
+                    "call": "urn:urn-forge:core:operation:variant",
+                    "type": {
+                      "kind": "string"
+                    },
+                    "with": {
+                      "value": {
+                        "path": [
+                          "input",
+                          "value",
+                          "when"
+                        ],
+                        "type": {
+                          "arguments": {},
+                          "ref": "urn:urn-forge:scenario-checking:definition:when-step"
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "literal": {
+                      "string": "check"
+                    },
+                    "type": {
+                      "kind": "string"
+                    }
+                  }
+                }
+              },
+              "else": {
+                "literal": {
+                  "boolean": true
+                },
+                "type": {
+                  "kind": "boolean"
+                }
+              },
+              "then": {
+                "call": "urn:urn-forge:core:operation:if",
+                "type": {
+                  "kind": "boolean"
+                },
+                "typeArguments": {
+                  "t": {
+                    "kind": "boolean"
+                  }
+                },
+                "with": {
+                  "condition": {
+                    "call": "urn:urn-forge:core:operation:has",
+                    "type": {
+                      "kind": "boolean"
+                    },
+                    "with": {
+                      "value": {
+                        "path": [
+                          "input",
+                          "value",
+                          "when",
+                          "value"
+                        ],
+                        "type": {
+                          "kind": "string"
+                        }
+                      }
+                    }
+                  },
+                  "else": {
+                    "literal": {
+                      "boolean": true
+                    },
+                    "type": {
+                      "kind": "boolean"
+                    }
+                  },
+                  "then": {
+                    "call": "urn:urn-forge:core:operation:not",
+                    "type": {
+                      "kind": "boolean"
+                    },
+                    "with": {
+                      "value": {
+                        "call": "urn:urn-forge:core:operation:equals",
+                        "type": {
+                          "kind": "boolean"
+                        },
+                        "typeArguments": {
+                          "t": {
+                            "kind": "string"
+                          }
+                        },
+                        "with": {
+                          "left": {
+                            "path": [
+                              "input",
+                              "value",
+                              "when",
+                              "value"
+                            ],
+                            "type": {
+                              "kind": "string"
+                            }
+                          },
+                          "right": {
+                            "literal": {
+                              "string": ""
+                            },
+                            "type": {
+                              "kind": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "call": "urn:urn-forge:core:operation:if",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "boolean"
+              }
+            },
+            "with": {
+              "condition": {
+                "call": "urn:urn-forge:core:operation:has",
+                "type": {
+                  "kind": "boolean"
+                },
+                "with": {
+                  "value": {
+                    "path": [
+                      "input",
+                      "value",
+                      "when",
+                      "input"
+                    ],
+                    "type": {
+                      "kind": "string"
+                    }
+                  }
+                }
+              },
+              "else": {
+                "literal": {
+                  "boolean": true
+                },
+                "type": {
+                  "kind": "boolean"
+                }
+              },
+              "then": {
+                "call": "urn:urn-forge:core:operation:not",
+                "type": {
+                  "kind": "boolean"
+                },
+                "with": {
+                  "value": {
+                    "call": "urn:urn-forge:core:operation:equals",
+                    "type": {
+                      "kind": "boolean"
+                    },
+                    "typeArguments": {
+                      "t": {
+                        "kind": "string"
+                      }
+                    },
+                    "with": {
+                      "left": {
+                        "path": [
+                          "input",
+                          "value",
+                          "when",
+                          "input"
+                        ],
+                        "type": {
+                          "kind": "string"
+                        }
+                      },
+                      "right": {
+                        "literal": {
+                          "string": ""
+                        },
+                        "type": {
+                          "kind": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the doc string of the When step is not empty",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-forge:scenario-checking:definition:scenario-check-input"
+      },
+      "intent": "Checks the rule unfilled-input",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:operation:unfilled-input-check"
+    },
+    "unfilled-scenario-check": {
+      "body": {
+        "call": "urn:urn-forge:core:operation:if",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "boolean"
+          }
+        },
+        "with": {
+          "condition": {
+            "call": "urn:urn-forge:core:operation:equals",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "string"
+              }
+            },
+            "with": {
+              "left": {
+                "call": "urn:urn-forge:core:operation:variant",
+                "type": {
+                  "kind": "string"
+                },
+                "with": {
+                  "value": {
+                    "path": [
+                      "input",
+                      "value",
+                      "then"
+                    ],
+                    "type": {
+                      "arguments": {},
+                      "ref": "urn:urn-forge:scenario-checking:definition:then-step"
+                    }
+                  }
+                }
+              },
+              "right": {
+                "literal": {
+                  "string": "output"
+                },
+                "type": {
+                  "kind": "string"
+                }
+              }
+            }
+          },
+          "else": {
+            "literal": {
+              "boolean": true
+            },
+            "type": {
+              "kind": "boolean"
+            }
+          },
+          "then": {
+            "call": "urn:urn-forge:core:operation:if",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "boolean"
+              }
+            },
+            "with": {
+              "condition": {
+                "call": "urn:urn-forge:core:operation:has",
+                "type": {
+                  "kind": "boolean"
+                },
+                "with": {
+                  "value": {
+                    "path": [
+                      "input",
+                      "value",
+                      "then",
+                      "expected"
+                    ],
+                    "type": {
+                      "kind": "string"
+                    }
+                  }
+                }
+              },
+              "else": {
+                "literal": {
+                  "boolean": true
+                },
+                "type": {
+                  "kind": "boolean"
+                }
+              },
+              "then": {
+                "call": "urn:urn-forge:core:operation:not",
+                "type": {
+                  "kind": "boolean"
+                },
+                "with": {
+                  "value": {
+                    "call": "urn:urn-forge:core:operation:equals",
+                    "type": {
+                      "kind": "boolean"
+                    },
+                    "typeArguments": {
+                      "t": {
+                        "kind": "string"
+                      }
+                    },
+                    "with": {
+                      "left": {
+                        "path": [
+                          "input",
+                          "value",
+                          "then",
+                          "expected"
+                        ],
+                        "type": {
+                          "kind": "string"
+                        }
+                      },
+                      "right": {
+                        "literal": {
+                          "string": ""
+                        },
+                        "type": {
+                          "kind": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the doc string of an output step is not empty",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-forge:scenario-checking:definition:scenario-check-input"
+      },
+      "intent": "Checks the rule unfilled-scenario",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:operation:unfilled-scenario-check"
+    },
+    "unknown-step-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule unknown-step",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-forge:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule unknown-step",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:operation:unknown-step-check"
+    }
+  },
+  "rules": {
+    "body-disagrees": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-forge:scenario-checking:operation:body-disagrees-check",
+      "deprecated": false,
+      "description": "A scenario of an operation with a compiled body expects the value that the body gives",
+      "failureMessage": [
+        "Must expect the value that the compiled body gives"
+      ],
+      "fix": [
+        "Stop, and ask the person who owns the contract whether the body or the scenario is wrong"
+      ],
+      "intent": "Shows a scenario that disagrees with the contract itself",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-forge:scenario-checking:rule:body-disagrees"
+    },
+    "contract-violation": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-forge:scenario-checking:operation:contract-violation-check",
+      "deprecated": false,
+      "description": "The core gives an output that passes the rules of the output",
+      "failureMessage": [
+        "Must give an output that passes the rules of the output"
+      ],
+      "fix": [
+        "Change the core so that the output passes its rules"
+      ],
+      "intent": "Refuses a core that breaks the promise of its contract",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-forge:scenario-checking:rule:contract-violation"
+    },
+    "core-missing": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-forge:scenario-checking:operation:core-missing-check",
+      "deprecated": false,
+      "description": "The folder of a domain with features holds its core",
+      "failureMessage": [
+        "Must have the core file beside the contract"
+      ],
+      "fix": [
+        "Run urn-forge build to write the stub of the core, then write the core"
+      ],
+      "intent": "Refuses to grade a core that is not there",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-forge:scenario-checking:rule:core-missing"
+    },
+    "core-threw": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-forge:scenario-checking:operation:core-threw-check",
+      "deprecated": false,
+      "description": "The core gives an output for each scenario and does not throw",
+      "failureMessage": [
+        "Must give an output, not throw"
+      ],
+      "fix": [
+        "Write the operation in the core, or fix the error that it throws"
+      ],
+      "intent": "Shows the scenario at which the core stops",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-forge:scenario-checking:rule:core-threw"
+    },
+    "property-failed": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-forge:scenario-checking:operation:property-failed-check",
+      "deprecated": false,
+      "description": "The core gives an output that passes its rules for each generated input",
+      "failureMessage": [
+        "Must give an output that passes its rules, and not throw, for each generated input"
+      ],
+      "fix": [
+        "Run urn-forge test again to see the input, then add a scenario for it and fix the core"
+      ],
+      "intent": "Finds a wrong core that the scenarios miss",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-forge:scenario-checking:rule:property-failed"
+    },
+    "scenario-breaks-contract": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-forge:scenario-checking:operation:scenario-breaks-contract-check",
+      "deprecated": false,
+      "description": "The doc string of each step is a value of the type that the step needs",
+      "failureMessage": [
+        "Must be a value of the type that the step needs"
+      ],
+      "fix": [
+        "Change the doc string to a value of that type"
+      ],
+      "intent": "Refuses a scenario whose input or expected value the contract does not allow",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-forge:scenario-checking:rule:scenario-breaks-contract"
+    },
+    "scenario-failed": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-forge:scenario-checking:operation:scenario-failed-check",
+      "deprecated": false,
+      "description": "The core gives the output and the value that each scenario expects",
+      "failureMessage": [
+        "Must give the output and the value that the scenario expects"
+      ],
+      "fix": [
+        "Change the core so that it gives what the scenario expects"
+      ],
+      "intent": "Grades the core on each case of its operation",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-forge:scenario-checking:rule:scenario-failed"
+    },
+    "scenario-shape": {
+      "appliesTo": [
+        "object"
+      ],
+      "check": "urn:urn-forge:scenario-checking:operation:scenario-shape-check",
+      "deprecated": false,
+      "description": "Each step of a scenario has the doc string that its kind needs, and each When step has a Then step that fits it",
+      "failureMessage": [
+        "Must give a run its input, a check its value and an output its expected value, and follow a check only with a refused value"
+      ],
+      "fix": [
+        "Add the doc string, or change the Then step to one that fits the When step"
+      ],
+      "intent": "Refuses a scenario that cannot run or that expects what its When step cannot give",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-forge:scenario-checking:rule:scenario-shape"
+    },
+    "surviving-mutant": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-forge:scenario-checking:operation:surviving-mutant-check",
+      "deprecated": false,
+      "description": "Each small change to the core makes a scenario fail",
+      "failureMessage": [
+        "Must make a scenario fail when this line of the core changes"
+      ],
+      "fix": [
+        "Add a scenario that the changed line gives a wrong answer to"
+      ],
+      "intent": "Refuses scenarios that pass on a wrong core",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-forge:scenario-checking:rule:surviving-mutant"
+    },
+    "uncovered-body": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-forge:scenario-checking:operation:uncovered-body-check",
+      "deprecated": false,
+      "description": "Each operation with a compiled body has a filled scenario",
+      "failureMessage": [
+        "Must have a filled scenario for the operation"
+      ],
+      "fix": [
+        "Add a scenario to the feature file of the operation"
+      ],
+      "intent": "Makes each compiled body show its value in a scenario",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-forge:scenario-checking:rule:uncovered-body"
+    },
+    "uncovered-output": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-forge:scenario-checking:operation:uncovered-output-check",
+      "deprecated": false,
+      "description": "Each output with a value, of each operation that hand code writes, has a filled scenario",
+      "failureMessage": [
+        "Must have a filled scenario that expects the output"
+      ],
+      "fix": [
+        "Add a scenario that expects the output to the feature file of the operation"
+      ],
+      "intent": "Makes each output of the core show its value in a scenario",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-forge:scenario-checking:rule:uncovered-output"
+    },
+    "unfilled-input": {
+      "appliesTo": [
+        "object"
+      ],
+      "check": "urn:urn-forge:scenario-checking:operation:unfilled-input-check",
+      "deprecated": false,
+      "description": "The doc string of each When step is not empty",
+      "failureMessage": [
+        "Must have an input or a value, not an empty doc string"
+      ],
+      "fix": [
+        "Write the input or the value as YAML in the doc string"
+      ],
+      "intent": "Makes the agent fill each input hole that the generator left",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-forge:scenario-checking:rule:unfilled-input"
+    },
+    "unfilled-scenario": {
+      "appliesTo": [
+        "object"
+      ],
+      "check": "urn:urn-forge:scenario-checking:operation:unfilled-scenario-check",
+      "deprecated": false,
+      "description": "The doc string of each output step is not empty",
+      "failureMessage": [
+        "Must have an expected value, not an empty doc string"
+      ],
+      "fix": [
+        "Write the value that the contract says the operation gives, as YAML in the doc string"
+      ],
+      "intent": "Makes the agent fill each expected value hole that the build left",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-forge:scenario-checking:rule:unfilled-scenario"
+    },
+    "unknown-step": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-forge:scenario-checking:operation:unknown-step-check",
+      "deprecated": false,
+      "description": "Each step is one of the five steps, and names a part of the domain or of a contract it uses",
+      "failureMessage": [
+        "Must be one of the five steps and name a known part by its URN"
+      ],
+      "fix": [
+        "Write the step as one of the five steps, with the full URN of a known part"
+      ],
+      "intent": "Refuses a step that the test cannot run",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-forge:scenario-checking:rule:unknown-step"
+    }
+  },
+  "uses": {
+    "urn:urn-forge:core": "0.1.0"
+  }
+}
