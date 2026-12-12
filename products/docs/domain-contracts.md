@@ -209,6 +209,26 @@ The rules of this contract are of two sorts:
 The URN of each rule starts with `urn:urn-forge:contract-checking:rule:`.
 Unlike the core contract, a set does not hold this contract.
 
+## The scenario-checking contract
+
+The scenarios of a domain have their own domain contract, `urn:urn-forge:scenario-checking`, at version 0.1.0.
+It declares each definition of a parsed feature file, such as `feature`, `scenario` and `when-step`.
+It also declares each problem that a scenario or a core can have.
+[Decision 0044](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0044-grade-each-core-with-scenarios.md) tells how scenarios grade a core, and what each problem means.
+
+The rules of this contract are of two sorts:
+
+- A scenario rule checks one scenario of a feature file, and the contract holds its check as a body.
+  The scenario rules are `scenario-shape`, `unfilled-input` and `unfilled-scenario`.
+  The parse of the `feature` definition runs them on each scenario.
+- A folder rule, such as `core-threw` or `surviving-mutant`, checks all the files of a domain folder.
+  These files are the contract, the generated file, the core and the feature files.
+  The input of its check is a map from each file name to the text of the file.
+  This check has the body `none`, so [hand code](domain-typescript.md#the-scenario-checking-files) runs it.
+
+The URN of each rule starts with `urn:urn-forge:scenario-checking:rule:`.
+Like the contract-checking contract, a set does not hold this contract.
+
 ## Definitions
 
 The `definitions` section maps the name of each definition to the definition.

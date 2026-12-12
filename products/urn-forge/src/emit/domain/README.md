@@ -15,6 +15,8 @@ This directory contains the emitter that turns the model of each domain contract
 - [`core.core.ts`](core.core.ts) holds the hand-written primitives of the core contract, such as `sha256`, `fold` and the zone operations.
 - [`contract-checking.gen.ts`](contract-checking.gen.ts) is the file that the emitter writes from the contract-checking contract, whose parse checks the shape of each contract file.
 - [`contract-checking.core.ts`](contract-checking.core.ts) holds the hand code of each set rule of the contract-checking contract, which fails only on a problem of that rule.
+- [`scenario-checking.gen.ts`](scenario-checking.gen.ts) is the file that the emitter writes from the scenario-checking contract, whose parse checks each scenario of a feature file.
+- [`scenario-checking.core.ts`](scenario-checking.core.ts) is the stub that the build writes for the hand code of each folder rule of the scenario-checking contract.
 - [`fold-table.ts`](fold-table.ts) downloads the case folding file of the pinned Unicode version and writes `fold.gen.ts`.
 - [`fold.gen.ts`](fold.gen.ts) holds the simple case folding table of the pinned Unicode version, one pair of code points per line.
 - [`write.ts`](write.ts) writes only files with a `gen` marker, and writes a core file only when no file is at its path.
