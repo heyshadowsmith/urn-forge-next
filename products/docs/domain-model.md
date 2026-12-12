@@ -130,9 +130,9 @@ The build fails when the model is different from its snapshot.
 After an intended change, write the snapshots again with this command:
 
 ```sh
-node products/urn-forge/src/ir/update-snapshots.ts
+node products/urn-forge/src/model/update-snapshots.ts
 ```
 
-The command writes the snapshots of the capability contracts and of the domain contracts.
+The command writes the snapshot of each of these models.
 It also writes [`core.gen.ts`](domain-typescript.md#the-core-files) and the files of each contract in `SELF_HOSTED_DOMAIN` again.
 In the commit body, say why you made the change.
