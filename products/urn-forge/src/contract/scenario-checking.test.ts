@@ -42,3 +42,11 @@ test("each rule that a parsed feature shows has a compiled check, and each other
   for (const rule of VALUE_RULES) assert.notEqual(bodyOf(rule), "none", rule);
   for (const rule of RUN_RULES) assert.equal(bodyOf(rule), "none", rule);
 });
+
+test("core-missing asks for each operation that is not written yet, not only for the core file", () => {
+  const rules = (parse(TEXT) as { rules: Record<string, Record<string, string>> }).rules;
+  assert.deepEqual([rules["core-missing"]?.["failure-message"], rules["core-missing"]?.["fix"]], [
+    "Must have a core that writes each operation",
+    "Write each operation that is not written yet, or run urn-forge build to write the stub of the core",
+  ]);
+});
