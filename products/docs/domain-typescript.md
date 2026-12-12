@@ -111,6 +111,9 @@ A value with an incorrect shape gives a core issue, not a rule issue:
 
 The rules of a value run only when its parts have no errors.
 Thus, one bad property gives one issue, and not a second issue from a rule of the object that holds it.
+
+The `urn:urn-forge:core:rule:required` rule is the one exception: it runs even when a property of its object has an error.
+It gives one issue for each missing property, at the path of that property, such as `Must have id` at `["id"]`.
 A rule whose check throws a `Failure` is broken.
 
 ## Decimals
