@@ -16,7 +16,7 @@ For now, only these folders hold a contract:
 
 ## Build each tool
 
-For each tool, [`check.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/tool-build/check.ts) runs the public command, as the [product docs](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/docs/domain-typescript.md#self-hosted-contracts) give it:
+For each tool, [`check.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/tool-build/check.ts) runs the public command, as the [product docs](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/docs/domain-typescript.md#tool-contracts) give it:
 
 ```sh
 node products/urn-forge/src/cli.ts build --strict --out <out folder> <tool folder>

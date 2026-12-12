@@ -205,9 +205,7 @@ The core primitives work as follows:
 - `sha256` uses `node:crypto`, so the files work only with Node.js.
 - `descendants` walks the root and its children in pre-order, and walks the values of a map child in the code point order of their keys.
 
-## Self-hosted contracts
-
-URN Forge builds some domain contracts into code that its own tools and its own source use.
+## Tool contracts
 
 The tools in `tools/` are not part of URN Forge.
 Each tool keeps its domain contract in the folder of its code, and builds it with the public command:
@@ -221,22 +219,9 @@ The tool contracts so far are `urn:urn-forge:gh`, `urn:urn-forge:doctor`, `urn:u
 URN Forge itself does not check the tool folders.
 The repository runs the command for each tool, and [the tool build page](https://github.com/heyshadowsmith/urn-forge-next/blob/main/knowledge/tool-build.md) tells how the repository checks the files.
 
-The contracts of URN Forge itself stay in the product.
-`SELF_HOSTED_DOMAIN` in [`hosted.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/emit/domain/hosted.ts) maps the name of each one to the folder of its code, and is empty for now.
-By convention, a name has a folder, such as `urnforge/linter`.
-The check refuses only the name `core`, because `core` names the snapshot of the core contract.
-The contract stays in the folder of its code, and the last part of its name gives its file name: `<last part>.contract.yaml`.
-URN Forge checks these contracts as one set.
-When the set has a problem, URN Forge writes none of their files, and a warning counts as a problem.
-Each folder gets the `<domain>.gen.ts` file of its contract.
-When the contract has hand code and the folder has no `<domain>.core.ts` file, the folder also gets a stub of that file.
-Each generated file imports the runtime and the core from the folder of the domain emitter.
-It imports each other contract of the set by its relative path.
+Apart from [the core contract](#the-core-files), URN Forge builds no domain contract for its own source.
 
-The command in [Snapshots](domain-model.md#snapshots) writes these files, and exits with 1 when the set has a problem.
-The `build` script fails when one of these files is different from what the command writes, and prints each problem of the set.
-
-[Decision 0034](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0034-build-the-tools-with-the-public-command.md) tells why URN Forge uses this layout.
+[Decision 0042](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0042-build-no-contract-of-urn-forge-itself.md) tells why URN Forge builds no other contract of its own.
 [Decision 0036](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0036-move-a-tool-contract-to-a-domain-contract.md) tells how the contract of a tool moved from the earlier capability format to a domain contract.
 [Decision 0038](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0038-compute-a-value-that-the-contract-can-work-out.md) tells when an invariant of an earlier capability contract became an operation, and not a rule.
 
