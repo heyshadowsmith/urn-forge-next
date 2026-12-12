@@ -7,10 +7,10 @@ test("the locked sections of a model are all five sections of its contract", () 
   assert.deepEqual(MODEL_SECTIONS, ["contract", "uses", "definitions", "rules", "operations"]);
 });
 
-test("the core contract is ratcheted, and its model matches its snapshot", () => {
+test("the core contract and the examples are ratcheted, and each model matches its snapshot", () => {
   assert.deepEqual(
     ratchetedModels().map(({ name }) => name),
-    ["domain/core"],
+    ["domain/core", "examples/account-management"],
   );
   assert.deepEqual(ratchetSections(ratchetedModels()), []);
 });
