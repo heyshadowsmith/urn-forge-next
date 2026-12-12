@@ -1,0 +1,124 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const cli = fileURLToPath(new URL("cli.ts", import.meta.url));
+const at = (path: string): string => fileURLToPath(new URL(`../${path}`, import.meta.url));
+const GENERATED = at("generated");
+const RULE = "urn:urn-forge:scenario-checking:rule";
+const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
+
+let out = "";
+let checked = { stdout: "", status: 0 as number | null };
+let tested = { stdout: "", status: 0 as number | null };
+
+before(() => {
+  mkdirSync(GENERATED, { recursive: true });
+  out = mkdtempSync(join(GENERATED, "scenarios-"));
+  cpSync(at("fixtures/scenarios"), out, { recursive: true });
+  const built = run("build", "--out", out, out);
+  assert.equal(built.status, 0, built.stdout);
+  checked = run("check", out);
+  tested = run("test", out);
+});
+
+after(() => {
+  rmSync(out, { recursive: true, force: true });
+});
+
+const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+const feature = (operation: string): string => join(out, "grading.features", `${operation}.feature`);
+const lineOf = (path: string, text: string): string => {
+  const index = readFileSync(path, "utf8").split("\n").findIndex((line) => line.includes(text));
+  assert.ok(index >= 0, `${text} is not in ${path}`);
+  return `${path}:${String(index + 1)}`;
+};
+const contractAt = (path: string): string => `${join(out, "grading.contract.yaml")}#${path}`;
+const reports = (output: string, place: string, rule: string): void => {
+  assert.match(output, new RegExp(`^${escaped(place)} error ${escaped(`${RULE}:${rule}`)}: .+\\n {2}fix: .+$`, "mu"), output);
+};
+const reportsBoth = (place: string, rule: string): void => {
+  reports(checked.stdout, place, rule);
+  reports(tested.stdout, place, rule);
+};
+const unreported = (output: string, operation: string): void => {
+  assert.doesNotMatch(output, new RegExp(`${escaped(`${operation}.feature`)}|operations/${escaped(operation)}\\b`, "u"), output);
+};
+
+test("an operation whose scenarios use each of the five steps, and pass, gives no problem", { todo: true }, () => {
+  assert.notEqual(tested.status, 2, "test is not a command");
+  unreported(checked.stdout, "double");
+  unreported(tested.stdout, "double");
+});
+
+test("check and test fail when the features have a problem", { todo: true }, () => {
+  assert.equal(checked.status, 1);
+  assert.equal(tested.status, 1);
+});
+
+test("a step that is not one of the five is refused at its line", { todo: true }, () => {
+  reportsBoth(lineOf(feature("triple"), "When I triple"), "unknown-step");
+});
+
+test("a step with no doc string where it needs one is refused at its line", { todo: true }, () => {
+  reportsBoth(lineOf(feature("tenfold"), 'Then the output is "result":'), "scenario-shape");
+});
+
+test("a core that gives another value than the scenario fails the scenario", { todo: true }, () => {
+  reports(tested.stdout, lineOf(feature("increment"), "Scenario:"), "scenario-failed");
+});
+
+test("a core that breaks a rule of its output fails the scenario as a contract violation", { todo: true }, () => {
+  reports(tested.stdout, lineOf(feature("decrement"), "Scenario:"), "contract-violation");
+});
+
+test("a core that is not written yet is reported once, at the core file", { todo: true }, () => {
+  reports(tested.stdout, join(out, "grading.core.ts"), "core-missing");
+});
+
+test("a core that throws fails the scenario", { todo: true }, () => {
+  reports(tested.stdout, lineOf(feature("cube"), "Scenario:"), "core-threw");
+});
+
+test("an expected value that is not filled in is refused at its step", { todo: true }, () => {
+  reportsBoth(lineOf(feature("largest"), "Then the output is"), "unfilled-scenario");
+});
+
+test("an input that is not filled in is refused at its step", { todo: true }, () => {
+  reportsBoth(lineOf(feature("smallest"), "When I run"), "unfilled-input");
+});
+
+test("an output of a hand-written operation that no scenario covers is a gap", { todo: true }, () => {
+  reportsBoth(contractAt("/operations/difference/outputs/1"), "uncovered-output");
+});
+
+test("a compiled body with no scenario is a gap", { todo: true }, () => {
+  reportsBoth(contractAt("/operations/sum"), "uncovered-body");
+});
+
+test("an expected value that breaks the rules of its output is refused at its step", { todo: true }, () => {
+  reportsBoth(lineOf(feature("quadruple"), "Then the output is"), "scenario-breaks-contract");
+});
+
+test("a compiled body that disagrees with its scenario asks for the person who owns the contract", { todo: true }, () => {
+  reports(tested.stdout, lineOf(feature("bonus"), "Scenario:"), "body-disagrees");
+});
+
+test("a core that breaks a rule of its output for a generated input fails the property run", { todo: true }, () => {
+  reports(tested.stdout, contractAt("/operations/shrink"), "property-failed");
+});
+
+test("a change to the core that no scenario catches is a surviving mutant at its line", { todo: true }, () => {
+  reports(tested.stdout, lineOf(join(out, "grading.core.ts"), "next:"), "surviving-mutant");
+});
+
+test("each operation stops at its first failing gate", { todo: true }, () => {
+  const lines = tested.stdout.split("\n");
+  const placesOf = (rule: string): string[] => lines.filter((line) => line.includes(` ${RULE}:${rule}: `)).map((line) => line.split(" ")[0] ?? "");
+  assert.deepEqual([...new Set(placesOf("surviving-mutant"))], [lineOf(join(out, "grading.core.ts"), "next:")]);
+  assert.deepEqual(placesOf("property-failed"), [contractAt("/operations/shrink")]);
+  assert.equal(placesOf("core-missing").length, 1);
+});

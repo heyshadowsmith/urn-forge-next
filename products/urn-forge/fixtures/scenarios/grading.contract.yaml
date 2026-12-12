@@ -1,0 +1,246 @@
+contract:
+  namespace: acme
+  domain: grading
+  version: 1.0.0
+  description: Small counts that the scenarios of the tests grade
+  intent: Gives each problem of the scenario check one operation that shows it
+  compatibility:
+    callers: refuse-unknown
+uses:
+  urn:urn-forge:core: 0.1.0
+definitions:
+  count:
+    description: A whole number of things, never below zero
+    intent: Gives each operation of the fixture a value with a bound and a scale
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 0
+  one-count:
+    description: One count
+    intent: Gives the operations on one count their input
+    type: object
+    type-parameters: none
+    properties:
+      n: urn:acme:grading:definition:count
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - n
+  two-counts:
+    description: Two counts
+    intent: Gives the operations on two counts their input
+    type: object
+    type-parameters: none
+    properties:
+      left: urn:acme:grading:definition:count
+      right: urn:acme:grading:definition:count
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - left
+            - right
+rules: none
+operations:
+  double:
+    description: Two times n
+    intent: Shows scenarios of all five steps that pass
+    type-parameters: none
+    input: urn:acme:grading:definition:one-count
+    outputs:
+      - result:
+          value: urn:acme:grading:definition:count
+          rules: none
+          when: always
+    rules: none
+    body: none
+  triple:
+    description: Three times n
+    intent: Shows a step that is not one of the five
+    type-parameters: none
+    input: urn:acme:grading:definition:one-count
+    outputs:
+      - result:
+          value: urn:acme:grading:definition:count
+          rules: none
+          when: always
+    rules: none
+    body: none
+  quadruple:
+    description: Four times n
+    intent: Shows an expected value that breaks the rules of its output
+    type-parameters: none
+    input: urn:acme:grading:definition:one-count
+    outputs:
+      - result:
+          value: urn:acme:grading:definition:count
+          rules: none
+          when: always
+    rules: none
+    body: none
+  tenfold:
+    description: Ten times n
+    intent: Shows a scenario whose step has no doc string
+    type-parameters: none
+    input: urn:acme:grading:definition:one-count
+    outputs:
+      - result:
+          value: urn:acme:grading:definition:count
+          rules: none
+          when: always
+    rules: none
+    body: none
+  increment:
+    description: n plus 1
+    intent: Shows a core that gives a wrong value
+    type-parameters: none
+    input: urn:acme:grading:definition:one-count
+    outputs:
+      - result:
+          value: urn:acme:grading:definition:count
+          rules: none
+          when: always
+    rules: none
+    body: none
+  decrement:
+    description: n minus 1, or 0 when n is 0
+    intent: Shows a core that gives a value that breaks the rules of its output
+    type-parameters: none
+    input: urn:acme:grading:definition:one-count
+    outputs:
+      - result:
+          value: urn:acme:grading:definition:count
+          rules: none
+          when: always
+    rules: none
+    body: none
+  square:
+    description: n times n
+    intent: Shows a core that is not written yet
+    type-parameters: none
+    input: urn:acme:grading:definition:one-count
+    outputs:
+      - result:
+          value: urn:acme:grading:definition:count
+          rules: none
+          when: always
+    rules: none
+    body: none
+  cube:
+    description: n times n times n
+    intent: Shows a core that throws
+    type-parameters: none
+    input: urn:acme:grading:definition:one-count
+    outputs:
+      - result:
+          value: urn:acme:grading:definition:count
+          rules: none
+          when: always
+    rules: none
+    body: none
+  largest:
+    description: The larger of left and right
+    intent: Shows a scenario whose expected value is not filled in
+    type-parameters: none
+    input: urn:acme:grading:definition:two-counts
+    outputs:
+      - result:
+          value: urn:acme:grading:definition:count
+          rules: none
+          when: always
+    rules: none
+    body: none
+  smallest:
+    description: The smaller of left and right
+    intent: Shows a scenario whose input is not filled in
+    type-parameters: none
+    input: urn:acme:grading:definition:two-counts
+    outputs:
+      - result:
+          value: urn:acme:grading:definition:count
+          rules: none
+          when: always
+    rules: none
+    body: none
+  shrink:
+    description: n minus 10, or 0 when n is below 10
+    intent: Shows a core that breaks the rules of its output for an input that no scenario gives
+    type-parameters: none
+    input: urn:acme:grading:definition:one-count
+    outputs:
+      - result:
+          value: urn:acme:grading:definition:count
+          rules: none
+          when: always
+    rules: none
+    body: none
+  next:
+    description: n plus 1, but at most 100
+    intent: Shows a scenario too weak to catch a change to the core
+    type-parameters: none
+    input: urn:acme:grading:definition:one-count
+    outputs:
+      - result:
+          value: urn:acme:grading:definition:count
+          rules: none
+          when: always
+    rules: none
+    body: none
+  difference:
+    description: How far left is from right, as a count
+    intent: Shows an output that no scenario covers
+    type-parameters: none
+    input: urn:acme:grading:definition:two-counts
+    outputs:
+      - ahead:
+          value: urn:acme:grading:definition:count
+          rules: none
+          when:
+            urn:urn-forge:core:operation:at-least:
+              left:
+                path: input.left
+              right:
+                path: input.right
+      - behind:
+          value: urn:acme:grading:definition:count
+          rules: none
+          when: otherwise
+    rules: none
+    body: none
+  sum:
+    description: left plus right
+    intent: Shows a compiled body with no scenario
+    type-parameters: none
+    input: urn:acme:grading:definition:two-counts
+    outputs:
+      - result:
+          value: urn:acme:grading:definition:count
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:add:
+        left:
+          path: input.left
+        right:
+          path: input.right
+  bonus:
+    description: n plus 10
+    intent: Shows a compiled body that does not do what its description says
+    type-parameters: none
+    input: urn:acme:grading:definition:one-count
+    outputs:
+      - result:
+          value: urn:acme:grading:definition:count
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:add:
+        left:
+          path: input.n
+        right:
+          decimal: 1
