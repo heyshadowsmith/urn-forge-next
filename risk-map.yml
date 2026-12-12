@@ -33,7 +33,7 @@ surfaces:
     - /docs-map.yml
     - "!*.test.ts"
     - "!*.md"
-  test: ["*.test.*", "/products/urn-forge/fixtures/**", "/products/urn-forge/snapshots/**", "!*.md"]
+  test: ["*.test.*", "/products/urn-forge/fixtures/**", "/products/urn-forge/snapshots/**", "/examples/**", "!*.md"]
   docs: ["*.md"]
 
 instruction_imports: true
