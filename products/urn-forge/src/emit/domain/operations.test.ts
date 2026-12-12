@@ -355,6 +355,33 @@ operations:
               path: input.shape.side
             else:
               decimal: 0
+  only-circle:
+    description: The circle of a figure. A figure of another shape fails
+    intent: Gives a body that fails in the place of a value of a definition
+    type-parameters: none
+    input: ${OWN}:definition:figure
+    outputs:
+      - result:
+          value: ${OWN}:definition:circle
+          rules: none
+          when: always
+    rules: none
+    body:
+      ${CORE}:operation:if:
+        condition:
+          ${CORE}:operation:equals:
+            left:
+              ${CORE}:operation:variant:
+                value:
+                  path: input.shape
+            right:
+              string: circle
+        then:
+          path: input.shape
+        else:
+          ${CORE}:operation:fail:
+            because:
+              string: The figure is not a circle
   circle-of:
     description: The circle of a figure, or a circle of radius 0 for a figure of another shape
     intent: Gives a body that uses a guarded union value as its variant
@@ -519,6 +546,7 @@ test("if compiles to a choice, has and variant to runtime reads, and a guarded p
   assert.ok(text.includes('rt.variantOf(input.shape, "kind")'));
   assert.ok(text.includes('(rt.read(input, ["shape", "radius"]) as rt.Decimal)'));
   assert.ok(text.includes("(shape as Circle)"), text);
+  assert.ok(text.includes('core.fail<Circle>({ because: "The figure is not a circle" })'), text);
 });
 
 test("and and or compile to && and ||, so the right side runs only when the left side does not decide", () => {
@@ -568,6 +596,8 @@ test("compiled bodies compute their results", async () => {
     assert.equal(String(module["size"]?.(figure({ kind: "square", side: 3 }))), "3");
     assert.equal(String((module["circleOf"]?.(figure({ kind: "circle", radius: 2 })) as { radius: unknown }).radius), "2");
     assert.equal(String((module["circleOf"]?.(figure({ kind: "square", side: 3 })) as { radius: unknown }).radius), "0");
+    assert.equal(String((module["onlyCircle"]?.(figure({ kind: "circle", radius: 2 })) as { radius: unknown }).radius), "2");
+    assert.throws(() => module["onlyCircle"]?.(figure({ kind: "square", side: 3 })));
     const made = module["firstLine"]?.({ value: rt.Decimal.of("2"), floor: rt.Decimal.of("1") });
     assert.deepEqual(JSON.parse(JSON.stringify(made)), { price: "2" });
   } finally {
