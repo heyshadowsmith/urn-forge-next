@@ -2,16 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { coreText, RUNTIME_DIRECTORY } from "../emit/domain/emit.ts";
 import { hostedFiles, writeHosted } from "../emit/domain/hosted.ts";
-import { snapshotOf } from "./ratchet.ts";
-import { ratchetedContracts, snapshotFile } from "./snapshots.ts";
-import { modelSnapshotFile, ratchetedModels } from "../model/snapshots.ts";
-
-for (const { name, model } of ratchetedContracts()) {
-  const file = snapshotFile(name);
-  mkdirSync(new URL(".", file), { recursive: true });
-  writeFileSync(file, snapshotOf(model));
-  process.stdout.write(`${name}\n`);
-}
+import { modelSnapshotFile, ratchetedModels } from "./snapshots.ts";
 
 for (const { name, current } of ratchetedModels()) {
   const file = modelSnapshotFile(name);

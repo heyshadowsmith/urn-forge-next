@@ -1,6 +1,5 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { basename, dirname, join, relative, sep } from "node:path";
 import type { ContractFile } from "../../contract/header.ts";
 import type { DomainModel } from "../../model/model.ts";
 import { buildModels, coreModel } from "../../model/normalize.ts";
@@ -9,10 +8,6 @@ import { emitContract, fileName, handName, RUNTIME_DIRECTORY, stubText } from ".
 
 export const SELF_HOSTED_DOMAIN: Record<string, string> = {};
 
-export interface HostedOptions {
-  contracts?: string;
-}
-
 export interface Hosted {
   lines: string[];
   models: Record<string, DomainModel>;
@@ -20,19 +15,16 @@ export interface Hosted {
   stubs: Record<string, string>;
 }
 
-const CONTRACTS = fileURLToPath(new URL("../../../contracts/", import.meta.url));
-
 const importPath = (from: string, to: string): string => {
   const path = relative(from, to).split(sep).join("/");
   return path.startsWith(".") ? path : `./${path}`;
 };
 
-export const hostedFiles = (locations: Record<string, string> = SELF_HOSTED_DOMAIN, options: HostedOptions = {}): Hosted => {
-  const contracts = options.contracts ?? CONTRACTS;
+export const hostedFiles = (locations: Record<string, string> = SELF_HOSTED_DOMAIN): Hosted => {
   const names = Object.keys(locations);
   if (names.includes("core")) return { lines: ["core: the key core names the snapshot of the core contract, so give the contract a folder, such as urnforge/core"], models: {}, files: {}, stubs: {} };
   const files: ContractFile[] = names.map((name) => {
-    const path = join(contracts, `${name}.contract.yaml`);
+    const path = join(locations[name] ?? "", `${basename(name)}.contract.yaml`);
     return { name: path, text: readFileSync(path, "utf8") };
   });
   const built = buildModels(files);

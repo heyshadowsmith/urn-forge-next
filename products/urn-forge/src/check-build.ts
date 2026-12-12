@@ -1,10 +1,6 @@
-import { join } from "node:path";
-import { buildAll, coreDriftErrors, domainBuildErrors, hostedDriftErrors, driftErrors, GENERATED, lintErrors, snapshotErrors, typeErrors } from "./gate.ts";
+import { coreDriftErrors, domainBuildErrors, hostedDriftErrors, lintErrors, snapshotErrors, typeErrors } from "./gate.ts";
 
 const [given] = process.argv.slice(2);
-const directory = given ?? join(GENERATED, "build");
-const errors = given === undefined ? [...buildAll(directory), ...snapshotErrors(), ...driftErrors(), ...coreDriftErrors(), ...hostedDriftErrors()] : [];
-errors.push(...typeErrors(directory), ...(await lintErrors(directory)));
-if (given === undefined) errors.push(...(await domainBuildErrors()));
+const errors = given === undefined ? [...snapshotErrors(), ...coreDriftErrors(), ...hostedDriftErrors(), ...(await domainBuildErrors())] : [...typeErrors(given), ...(await lintErrors(given))];
 for (const error of errors) process.stdout.write(`${error}\n`);
 process.exit(errors.length > 0 ? 1 : 0);

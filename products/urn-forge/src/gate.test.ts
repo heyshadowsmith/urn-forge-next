@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildAll, domainBuildErrors, driftErrors, GENERATED } from "./gate.ts";
+import { buildDomain } from "./emit/domain/build.ts";
+import { domainBuildErrors, GENERATED } from "./gate.ts";
+import { EXAMPLES } from "./model/snapshots.ts";
 
 const shell = fileURLToPath(new URL("check-build.ts", import.meta.url));
 const scratch = (): string => {
@@ -13,27 +15,18 @@ const scratch = (): string => {
 };
 const check = (directory: string) => spawnSync(process.execPath, [shell, directory], { encoding: "utf8" });
 
-test("the gate passes on the real build output and fails on a scratch copy with one broken type", () => {
+test("the gate passes on the build of the examples and fails on a scratch copy with one broken type", () => {
   const real = scratch();
   const copy = scratch();
   try {
-    assert.deepEqual(buildAll(real), []);
-    assert.deepEqual(readdirSync(real).filter((file) => file.endsWith(".gen.ts")).sort(), [
-      "account.core.gen.ts",
-      "account.gen.ts",
-      "invoice.core.gen.ts",
-      "invoice.gen.ts",
-      "parser.core.gen.ts",
-      "parser.gen.ts",
-      "ratchet.core.gen.ts",
-      "ratchet.gen.ts",
-      "shipment.core.gen.ts",
-      "shipment.gen.ts",
-    ]);
+    const files = readdirSync(EXAMPLES)
+      .filter((file) => file.endsWith(".contract.yaml"))
+      .map((file) => ({ name: join(EXAMPLES, file), text: readFileSync(join(EXAMPLES, file), "utf8") }));
+    assert.equal(buildDomain(files, real, true).failed, false);
     const passed = check(real);
     assert.equal(passed.status, 0, passed.stdout + passed.stderr);
     cpSync(real, copy, { recursive: true });
-    writeFileSync(join(copy, "broken.gen.ts"), 'import type { Invoice } from "./invoice.gen.ts";\n\nexport const broken: Invoice = { status: 7 };\n');
+    writeFileSync(join(copy, "broken.gen.ts"), 'import type { Invoice } from "./invoice-management.gen.ts";\n\nexport const broken: Invoice = { status: 7 };\n');
     const failed = check(copy);
     assert.equal(failed.status, 1);
     assert.match(failed.stdout, /broken\.gen\.ts\(3,\d+\): .*not assignable/);
@@ -55,22 +48,12 @@ test("the gate fails on emitted code that ESLint rejects", () => {
   }
 });
 
-test("the build script builds every ratcheted contract into the generated folder and passes", () => {
+test("the build script checks the snapshots, the generated files and the domain fixtures, and passes", () => {
+  rmSync(join(GENERATED, "build"), { recursive: true, force: true });
   const result = spawnSync(process.execPath, [shell], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.equal(result.stdout, "");
-  assert.ok(readdirSync(join(GENERATED, "build")).includes("parser.core.ts"));
-});
-
-test("the committed generated files of each self-hosted contract match a fresh build", () => {
-  assert.deepEqual(driftErrors(), []);
-  const copy = scratch();
-  try {
-    writeFileSync(join(copy, "parser.gen.ts"), "edited by hand\n");
-    assert.deepEqual(driftErrors({ "urnforge/parser": copy }), [`${join(copy, "parser.gen.ts")} differs from what the build writes`, `${join(copy, "parser.core.gen.ts")} differs from what the build writes`]);
-  } finally {
-    rmSync(copy, { recursive: true, force: true });
-  }
+  assert.ok(!readdirSync(GENERATED).includes("build"));
 });
 
 test("the domain fixtures build into code that type-checks and passes lint", async () => {
