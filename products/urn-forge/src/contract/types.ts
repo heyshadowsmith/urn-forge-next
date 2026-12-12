@@ -1,5 +1,5 @@
 import { EMPTY, isRecord } from "./check.ts";
-import { Decimal } from "./decimal.ts";
+import { Decimal } from "../emit/domain/runtime.ts";
 
 export type Kinds = string[] | "any";
 

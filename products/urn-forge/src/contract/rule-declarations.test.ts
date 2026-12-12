@@ -3,6 +3,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { checkContractFiles } from "./header.ts";
 
+const ISSUE = "urn:urn-forge:core:issue";
+
 const FIXTURES = new URL("../../fixtures/domain/", import.meta.url);
 const fixtures = readdirSync(FIXTURES)
   .filter((name) => name.endsWith(".contract.yaml"))
@@ -55,7 +57,7 @@ const rule = (name: string, change: Record<string, string | undefined> = {}): st
 
 const problems = (rules: string): string[] => checkContractFile("billing.contract.yaml", contract(rules)).map((problem) => `${problem.path} ${problem.rule}`);
 
-const LANGUAGE = "urn:urn-forge:contract-language";
+const LANGUAGE = "urn:urn-forge:contract-checking";
 const STANDARD = "urn:urn-forge:core:rule";
 
 test("a rule with every field has no problems", () => {
@@ -70,7 +72,7 @@ test("a rule needs each field but deprecated", () => {
 });
 
 test("a rule with an unknown field is refused", () => {
-  assert.deepEqual(problems(rule("total-matches", { parameters: "none" })), [`/rules/total-matches/parameters ${LANGUAGE}:definition:rule-declaration`]);
+  assert.deepEqual(problems(rule("total-matches", { parameters: "none" })), [`/rules/total-matches/parameters ${ISSUE}:unknown-key`]);
 });
 
 test("a rule name is a name that is not reserved", () => {
@@ -79,15 +81,15 @@ test("a rule name is a name that is not reserved", () => {
 });
 
 test("applies-to lists kinds, operation or output, each once", () => {
-  assert.deepEqual(problems(rule("a", { "applies-to": "none" })), [`/rules/a/applies-to ${STANDARD}:min-items`]);
+  assert.deepEqual(problems(rule("a", { "applies-to": "none" })), [`/rules/a/applies-to ${ISSUE}:type`]);
   assert.deepEqual(problems(rule("a", { "applies-to": "- string\n- string" })), [`/rules/a/applies-to ${STANDARD}:unique-items`]);
   assert.deepEqual(problems(rule("a", { "applies-to": "- text" })), [`/rules/a/applies-to/0 ${STANDARD}:enum`]);
-  assert.deepEqual(problems(rule("a", { "applies-to": "object" })), [`/rules/a/applies-to ${LANGUAGE}:definition:places`]);
+  assert.deepEqual(problems(rule("a", { "applies-to": "object" })), [`/rules/a/applies-to ${ISSUE}:type`]);
 });
 
 test("check names an operation by its URN", () => {
   assert.deepEqual(problems(rule("a", { check: "total-check" })), [`/rules/a/check ${STANDARD}:pattern`]);
-  assert.deepEqual(problems(rule("a", { check: "urn:acme:checks:operation:total-check: none" })), [`/rules/a/check ${LANGUAGE}:definition:part-urn`]);
+  assert.deepEqual(problems(rule("a", { check: "urn:acme:checks:operation:total-check: none" })), [`/rules/a/check ${ISSUE}:type`]);
 });
 
 test("a failure message and a fix are one line of text", () => {

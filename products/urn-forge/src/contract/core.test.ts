@@ -5,7 +5,7 @@ import { parse } from "yaml";
 import { checkContractFile, checkContractFiles, type ContractFile } from "./header.ts";
 
 const CORE = readFileSync(new URL("core.contract.yaml", import.meta.url), "utf8");
-const RULE = "urn:urn-forge:contract-language:rule";
+const RULE = "urn:urn-forge:contract-checking:rule";
 const STANDARD_RULES = ["enum", "minimum", "exclusive-minimum", "maximum", "exclusive-maximum", "scale", "multiple-of", "min-length", "max-length", "pattern", "format", "min-items", "max-items", "unique-items", "min-entries", "max-entries", "required"];
 
 const billing = (version: string, type: string): ContractFile => ({

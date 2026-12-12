@@ -35,4 +35,4 @@ A measure with both bounds needs a number in each, or the pair is refused.
 
 ## Code
 
-- [`src/contract/language.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/contract/language.ts)
+- [`src/contract/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/contract/contract-checking.contract.yaml)

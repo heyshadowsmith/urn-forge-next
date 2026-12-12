@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { coreText, RUNTIME_DIRECTORY } from "../emit/domain/emit.ts";
+import { RUNTIME_DIRECTORY, TOOL_FILES } from "../emit/domain/emit.ts";
 import { modelSnapshotFile, ratchetedModels } from "./snapshots.ts";
 
 for (const { name, current } of ratchetedModels()) {
@@ -10,6 +10,8 @@ for (const { name, current } of ratchetedModels()) {
   process.stdout.write(`${name}\n`);
 }
 
-writeFileSync(join(RUNTIME_DIRECTORY, "core.gen.ts"), coreText());
-process.stdout.write("core.gen.ts\n");
+for (const [name, text] of Object.entries(TOOL_FILES)) {
+  writeFileSync(join(RUNTIME_DIRECTORY, name), text());
+  process.stdout.write(`${name}\n`);
+}
 

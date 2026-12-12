@@ -37,4 +37,4 @@ Each rule takes seven fields to write, even when its text is short.
 
 ## Code
 
-- [`src/contract/language.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/contract/language.ts)
+- [`src/contract/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/contract/contract-checking.contract.yaml)

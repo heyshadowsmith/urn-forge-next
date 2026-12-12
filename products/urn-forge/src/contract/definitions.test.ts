@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkContractFile } from "./header.ts";
 
+const ISSUE = "urn:urn-forge:core:issue";
+
 const contract = (definitions: string): string =>
   [
     "contract:",
@@ -28,7 +30,7 @@ const definition = (name: string, fields: string): string => {
 
 const rules = (definitions: string): string[] => checkContractFile("billing.contract.yaml", contract(definitions)).map((problem) => `${problem.path} ${problem.rule}`);
 
-const LANGUAGE = "urn:urn-forge:contract-language";
+const LANGUAGE = "urn:urn-forge:contract-checking";
 const STANDARD = "urn:urn-forge:core:rule";
 
 test("a definition of each kind with its structure has no problems", () => {
@@ -54,7 +56,7 @@ test("a definition needs its description, intent, type, type parameters and rule
 });
 
 test("a definition with an unknown key is refused", () => {
-  assert.deepEqual(rules(definition("amount", "type: decimal\nscale: 2")), [`/definitions/amount/scale ${LANGUAGE}:definition:definition`]);
+  assert.deepEqual(rules(definition("amount", "type: decimal\nscale: 2")), [`/definitions/amount/scale ${ISSUE}:unknown-key`]);
 });
 
 test("a definition name is a name that no kind or reserved word takes", () => {
@@ -78,16 +80,16 @@ test("each kind has its structure and no other", () => {
 });
 
 test("an object has at least one property, and a union at least two variants", () => {
-  assert.deepEqual(rules(definition("a", "type: object\nproperties: none")), [`/definitions/a/properties ${STANDARD}:min-entries`]);
+  assert.deepEqual(rules(definition("a", "type: object\nproperties: none")), [`/definitions/a/properties ${ISSUE}:type`]);
   assert.deepEqual(rules(definition("a", "type: union\nvariants:\n  x: string")), [`/definitions/a/variants ${STANDARD}:min-entries`]);
   assert.deepEqual(rules(definition("a", "type: object\nproperties:\n  Bad: string")), [`/definitions/a/properties/Bad ${STANDARD}:pattern`]);
 });
 
 test("a type is a name, or one generic definition with its type arguments", () => {
-  assert.deepEqual(rules(definition("a", "type: 7")), [`/definitions/a/type ${LANGUAGE}:definition:type-expression`]);
+  assert.deepEqual(rules(definition("a", "type: 7")), [`/definitions/a/type ${ISSUE}:type`]);
   assert.deepEqual(rules(definition("a", "type:\n  list-of:\n    t: string\n  map-of:\n    t: string")), [`/definitions/a/type ${LANGUAGE}:rule:one-entry`]);
-  assert.deepEqual(rules(definition("a", "type: array\nitems:\n  - string")), [`/definitions/a/items ${LANGUAGE}:definition:type-expression`]);
-  assert.deepEqual(rules(definition("a", "type: array\nitems:\n  list-of: string")), [`/definitions/a/items/list-of ${LANGUAGE}:definition:type-arguments`]);
+  assert.deepEqual(rules(definition("a", "type: array\nitems:\n  - string")), [`/definitions/a/items ${ISSUE}:type`]);
+  assert.deepEqual(rules(definition("a", "type: array\nitems:\n  list-of: string")), [`/definitions/a/items/list-of ${ISSUE}:type`]);
 });
 
 test("a type parameter takes any, or a list of kinds, each once", () => {
@@ -100,9 +102,9 @@ test("a type parameter takes any, or a list of kinds, each once", () => {
 
 test("identifies is the URN of a domain contract, and deprecated is a boolean", () => {
   assert.deepEqual(rules(definition("a", "type: string\nidentifies: urn:acme")), [`/definitions/a/identifies ${STANDARD}:pattern`]);
-  assert.deepEqual(rules(definition("a", "type: string\ndeprecated: yes")), [`/definitions/a/deprecated ${LANGUAGE}:definition:deprecated`]);
+  assert.deepEqual(rules(definition("a", "type: string\ndeprecated: yes")), [`/definitions/a/deprecated ${ISSUE}:type`]);
 });
 
 test("rules is a list", () => {
-  assert.deepEqual(rules(definition("a", "type: string\nrules:\n  urn:urn-forge:core:rule:minimum: none")), [`/definitions/a/rules ${LANGUAGE}:definition:rule-uses`]);
+  assert.deepEqual(rules(definition("a", "type: string\nrules:\n  urn:urn-forge:core:rule:minimum: none")), [`/definitions/a/rules ${ISSUE}:type`]);
 });

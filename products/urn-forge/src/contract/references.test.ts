@@ -3,6 +3,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { checkContractFiles } from "./header.ts";
 
+const ISSUE = "urn:urn-forge:core:issue";
+
 const FIXTURES = new URL("../../fixtures/domain/", import.meta.url);
 const fixtures = readdirSync(FIXTURES)
   .filter((name) => name.endsWith(".contract.yaml"))
@@ -64,7 +66,7 @@ const rule = (name: string, check: string): string =>
 
 const problems = (sections: Sections): string[] => checkContractFile("billing.contract.yaml", contract(sections)).map((problem) => `${problem.path} ${problem.rule}`);
 
-const RULE = "urn:urn-forge:contract-language:rule";
+const RULE = "urn:urn-forge:contract-checking:rule";
 const OWN = "urn:acme:billing";
 const own = (sort: string, name: string): string => `${OWN}:${sort}:${name}`;
 const LIST = definition("list-of", "type: array\ntype-parameters:\n  t: any\nitems: t");
@@ -136,7 +138,7 @@ test("the type arguments of a generic definition of this contract name each of i
   assert.deepEqual(uses(`    ${PAIR}:\n      k: string\n      v: decimal\n      w: decimal`), [`/definitions/use/properties/x/${PAIR} ${RULE}:type-arguments-match`]);
   assert.deepEqual(uses("    decimal:\n      t: string"), [`/definitions/use/properties/x/decimal ${RULE}:type-arguments-match`]);
   assert.deepEqual(uses(`    ${own("definition", "use")}:\n      t: string`), [`/definitions/use/properties/x/${own("definition", "use")} ${RULE}:type-arguments-match`]);
-  assert.deepEqual(uses(`    ${own("definition", "list-of")}: none`), [`/definitions/use/properties/x/${own("definition", "list-of")} ${RULE}:type-arguments-match`]);
+  assert.deepEqual(uses(`    ${own("definition", "list-of")}: none`), [`/definitions/use/properties/x/urn:acme:billing:definition:list-of ${ISSUE}:type`]);
   assert.deepEqual(problems({ definitions: [LIST, definition("use", `type: object\nproperties:\n  x: ${own("definition", "list-of")}`)].join("\n") }), [`/definitions/use/properties/x ${RULE}:type-arguments-match`]);
 });
 
@@ -155,5 +157,5 @@ test("a function type takes a map of inputs and gives one type", () => {
 });
 
 test("references are resolved only when the shape of the contract is right", () => {
-  assert.deepEqual(problems({ definitions: definition("line", "type: object\nproperties:\n  amount: amout\nscale: 2") }), ["/definitions/line/scale urn:urn-forge:contract-language:definition:definition"]);
+  assert.deepEqual(problems({ definitions: definition("line", "type: object\nproperties:\n  amount: amout\nscale: 2") }), [`/definitions/line/scale ${ISSUE}:unknown-key`]);
 });

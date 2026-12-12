@@ -3,6 +3,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { checkContractFiles } from "./header.ts";
 
+const ISSUE = "urn:urn-forge:core:issue";
+
 const FIXTURES = new URL("../../fixtures/domain/", import.meta.url);
 const fixtures = readdirSync(FIXTURES)
   .filter((name) => name.endsWith(".contract.yaml"))
@@ -65,7 +67,7 @@ const operation = (name: string, outputs: string, body = "none", extra = ""): st
 
 const problems = (operations: string): string[] => checkContractFile("billing.contract.yaml", contract(operations)).map((problem) => `${problem.path} ${problem.rule}`);
 
-const LANGUAGE = "urn:urn-forge:contract-language";
+const LANGUAGE = "urn:urn-forge:contract-checking";
 const STANDARD = "urn:urn-forge:core:rule";
 const ONE = ["- result:", "    value: urn:acme:payments:definition:receipt", "    rules: none", "    when: always"].join("\n");
 const COMPARE = (word: string): string[] => ["    when:", `      urn:urn-forge:core:operation:${word}:`, "        left:", "          path: input.amount", "        right:", "          path: input.owed"];
@@ -103,15 +105,15 @@ test("a literal in a body is a block list, and an empty one is none", () => {
 
 test("an operation needs each field but deprecated", () => {
   assert.deepEqual(problems("pay:\n  deprecated: true"), ["description", "intent", "type-parameters", "input", "outputs", "rules", "body"].map((name) => `/operations/pay/${name} ${STANDARD}:required`));
-  assert.deepEqual(problems(operation("pay", ONE, "none", "emits: paid")), [`/operations/pay/emits ${LANGUAGE}:definition:operation`]);
+  assert.deepEqual(problems(operation("pay", ONE, "none", "emits: paid")), [`/operations/pay/emits ${ISSUE}:unknown-key`]);
   assert.deepEqual(problems(operation("otherwise", ONE)), [`/operations/otherwise ${LANGUAGE}:rule:not-reserved`]);
 });
 
 test("each output is one name with its value, rules and guard", () => {
-  assert.deepEqual(problems(operation("pay", "none")), [`/operations/pay/outputs ${STANDARD}:min-items`]);
-  assert.deepEqual(problems(operation("pay", "- none")), [`/operations/pay/outputs ${LANGUAGE}:rule:guards-in-order`, `/operations/pay/outputs/0 ${LANGUAGE}:rule:one-entry`]);
+  assert.deepEqual(problems(operation("pay", "none")), [`/operations/pay/outputs ${ISSUE}:type`]);
+  assert.deepEqual(problems(operation("pay", "- none")), [`/operations/pay/outputs/0 ${ISSUE}:type`]);
   assert.deepEqual(problems(operation("pay", ONE.replace("    rules: none\n", ""))), [`/operations/pay/outputs/0/result/rules ${STANDARD}:required`]);
-  assert.deepEqual(problems(operation("pay", ONE.replace("always", "never"))), [`/operations/pay/outputs ${LANGUAGE}:rule:guards-in-order`, `/operations/pay/outputs/0/result/when ${STANDARD}:enum`]);
+  assert.deepEqual(problems(operation("pay", ONE.replace("always", "never"))), [`/operations/pay/outputs/0/result/when ${STANDARD}:enum`]);
 });
 
 test("one output has always, and of several only the last has otherwise", () => {
@@ -131,6 +133,6 @@ test("a body is none or one entry of a YAML tree", () => {
   assert.deepEqual(problems(operation("pay", ONE, "nothing")), [`/operations/pay/body ${STANDARD}:enum`]);
   const two = ["add:", "  left:", "    decimal: 1", "negate:", "  value:", "    decimal: 1"].join("\n");
   assert.deepEqual(problems(operation("pay", ONE, two)), [`/operations/pay/body ${LANGUAGE}:rule:one-entry`]);
-  assert.deepEqual(problems(operation("pay", ONE, "add:\n  left:\n    decimal: null")), [`/operations/pay/body/add/left/decimal ${LANGUAGE}:definition:tree`]);
+  assert.deepEqual(problems(operation("pay", ONE, "add:\n  left:\n    decimal: null")), [`/operations/pay/body/add/left/decimal ${ISSUE}:type`]);
   assert.deepEqual(problems(operation("pay", ONE, "Add: none")), [`/operations/pay/body/Add ${STANDARD}:pattern`]);
 });

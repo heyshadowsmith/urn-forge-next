@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
-import { checkValue, isRecord, LANGUAGE, type Problem as Found } from "./check.ts";
-import { CONTRACT_LANGUAGE } from "./language.ts";
+import { DomainContractSchema } from "../emit/domain/contract-checking.gen.ts";
+import { parse } from "../emit/domain/runtime.ts";
+import { isRecord, LANGUAGE, type Problem as Found } from "./check.ts";
 import { readYaml } from "./read.ts";
 import { checkReferences } from "./references.ts";
 
@@ -34,14 +35,14 @@ const readContract = ({ name, text }: ContractFile): Read => {
   if (!name.endsWith(SUFFIX) || stem === "") return { problems: [problem("", "contract-file-name", `Must be named <domain>${SUFFIX}`)] };
   const { value, problems: unread } = readYaml(text);
   if (unread.length > 0) return { problems: unread };
-  if (!isRecord(value)) return { problems: [{ path: "", rule: `${LANGUAGE}:definition:domain-contract`, message: "Must be a value of domain-contract" }] };
-  const problems = checkValue(CONTRACT_LANGUAGE, "domain-contract", value, "");
-  const header = isRecord(value["contract"]) ? value["contract"] : {};
+  const parsed = parse(DomainContractSchema, value);
+  const problems: Found[] = parsed.ok ? [] : parsed.issues.map(({ path, rule, message }) => ({ path: path.map((key) => `/${String(key)}`).join(""), rule, message }));
+  const header = isRecord(value) && isRecord(value["contract"]) ? value["contract"] : {};
   const { namespace, domain, version } = header;
   const urn = typeof namespace === "string" && typeof domain === "string" ? `urn:${namespace}:${domain}` : undefined;
   const shaped = problems.length === 0;
   if (typeof domain === "string" && domain !== stem) problems.push(problem("/contract/domain", "domain-matches-file", `Must be ${stem}, the name of the file`));
-  return { problems, ...(shaped ? { contract: value } : {}), ...(urn === undefined ? {} : { urn }), version };
+  return { problems, ...(shaped && isRecord(value) ? { contract: value } : {}), ...(urn === undefined ? {} : { urn }), version };
 };
 
 const usesOf = (contract: Record<string, unknown>): [string, unknown][] => (isRecord(contract["uses"]) ? Object.entries(contract["uses"]) : []);

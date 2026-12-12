@@ -33,7 +33,8 @@ node products/urn-forge/src/cli.ts check examples
 node products/urn-forge/src/cli.ts build --strict --out generated examples
 ```
 
-The model of each example has a golden snapshot in `products/urn-forge/snapshots/examples`, and the model of the core contract has one in `products/urn-forge/snapshots/domain`.
+The model of each example has a golden snapshot in `products/urn-forge/snapshots/examples`.
+The models of the core contract and the contract-checking contract have theirs in `products/urn-forge/snapshots/domain`.
 [Snapshots](domain-model.md#snapshots) tells how the build checks them and how to write them again.
 
 The `local/no-comments` ESLint rule finds each comment in a TypeScript or YAML file that an agent writes.

@@ -3,6 +3,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { checkContractFiles } from "./header.ts";
 
+const ISSUE = "urn:urn-forge:core:issue";
+
 const FIXTURES = new URL("../../fixtures/domain/", import.meta.url);
 const fixtures = readdirSync(FIXTURES)
   .filter((name) => name.endsWith(".contract.yaml"))
@@ -34,7 +36,7 @@ const contract = (uses: string, type = "urn:acme:catalog:definition:sku-code"): 
 
 const problems = (uses: string, type?: string): string[] => checkContractFile("billing.contract.yaml", contract(uses, type)).map((problem) => `${problem.path} ${problem.rule}`);
 
-const LANGUAGE = "urn:urn-forge:contract-language";
+const LANGUAGE = "urn:urn-forge:contract-checking";
 
 test("uses pins the version of each other contract that this contract names", () => {
   assert.deepEqual(problems("urn:acme:catalog: 2.1.0"), []);
@@ -59,5 +61,5 @@ test("each contract in uses is another contract that this contract names", () =>
 });
 
 test("uses is a map", () => {
-  assert.deepEqual(problems("- urn:acme:catalog"), [`/uses ${LANGUAGE}:definition:uses`]);
+  assert.deepEqual(problems("- urn:acme:catalog"), [`/uses ${ISSUE}:type`]);
 });

@@ -1,5 +1,5 @@
 import { EMPTY, isRecord, LANGUAGE, type Problem } from "./check.ts";
-import { Decimal } from "./decimal.ts";
+import { Decimal } from "../emit/domain/runtime.ts";
 import { CORE, createTypes, entries, type Find, keys, kindsOf, type Type, UNKNOWN, URN } from "./types.ts";
 
 interface Facts {

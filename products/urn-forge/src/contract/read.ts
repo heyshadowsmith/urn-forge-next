@@ -1,6 +1,11 @@
 import { isPair, isScalar, isSeq, parseDocument, visit } from "yaml";
 import { LANGUAGE, type Problem } from "./check.ts";
-import { readDecimal } from "./decimal.ts";
+import { Decimal } from "../emit/domain/runtime.ts";
+
+const PLAIN = /^-?(0|[1-9][0-9]*)(\.[0-9]*[1-9])?$/u;
+const MOST_DIGITS = 100000;
+
+const readDecimal = (source: string): Decimal | undefined => (source === "-0" || !PLAIN.test(source) || source.replace(/[^0-9]/gu, "").length > MOST_DIGITS ? undefined : Decimal.of(source));
 
 const step = (parent: unknown, child: unknown): string[] => {
   if (isPair(parent) && parent.value === child && isScalar(parent.key)) return [String(parent.key.value)];
