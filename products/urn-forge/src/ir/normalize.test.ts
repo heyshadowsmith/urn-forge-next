@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseContract } from "../load/parse.ts";
 import { readContract } from "../load/read.ts";
-import { canonicalJson } from "./json.ts";
+import { canonicalJson } from "../model/json.ts";
 import { normalize } from "./normalize.ts";
 
 const contracts = new URL("../../contracts/", import.meta.url);
@@ -78,10 +78,4 @@ test("an invariant that does not parse cannot be normalized", () => {
   const contract = structuredClone(read("account")) as { invariants: { expression: string }[] };
   contract.invariants[0]!.expression = "account.email !==";
   assert.throws(() => normalize(contract as unknown as ReturnType<typeof read>), /does not parse/);
-});
-
-test("canonical JSON sorts keys, keeps big integers exact and refuses what JSON cannot hold", () => {
-  assert.equal(canonicalJson({ b: 1, a: [12345678901234567890n, 0.5, "x", null, true], c: undefined }), '{\n  "a": [\n    12345678901234567890,\n    0.5,\n    "x",\n    null,\n    true\n  ],\n  "b": 1\n}\n');
-  assert.equal(canonicalJson({ a: [], b: {} }), '{\n  "a": [],\n  "b": {}\n}\n');
-  for (const value of [Number.NaN, () => 1, Symbol("s")]) assert.throws(() => canonicalJson({ value }), /JSON/);
 });

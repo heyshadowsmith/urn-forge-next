@@ -2,7 +2,7 @@ import { copyFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type ContractFile } from "../../contract/header.ts";
 import { buildModels, coreModel } from "../../model/normalize.ts";
-import { createCore, writeGenerated } from "../ts/write.ts";
+import { createCore, writeGenerated } from "./write.ts";
 import { emitContract, fileName, handName, RUNTIME_DIRECTORY, stubText } from "./emit.ts";
 
 export interface DomainBuild {

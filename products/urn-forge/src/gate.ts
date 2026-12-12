@@ -11,8 +11,9 @@ import { emitTypeScript } from "./emit/ts/emit.ts";
 import { emitSignatures } from "./emit/ts/signatures.ts";
 import { normalize } from "./ir/normalize.ts";
 import { readContract } from "./load/read.ts";
-import { ratchet, ratchetSections } from "./ir/ratchet.ts";
+import { ratchet } from "./ir/ratchet.ts";
 import { ratchetedContracts, ratchetedNames } from "./ir/snapshots.ts";
+import { ratchetSections } from "./model/ratchet.ts";
 import { ratchetedModels } from "./model/snapshots.ts";
 import { format } from "./validate.ts";
 

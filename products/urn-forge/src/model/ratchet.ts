@@ -1,0 +1,20 @@
+import { parse } from "yaml";
+import { canonicalJson } from "./json.ts";
+
+export interface Sections {
+  name: string;
+  current: string;
+  snapshot?: string;
+}
+
+const sections = (text: string): Record<string, unknown> => parse(text, { intAsBigInt: true, schema: "json" }) as Record<string, unknown>;
+
+const changedSections = (current: string, snapshot: string): string[] => {
+  const [now, saved] = [sections(current), sections(snapshot)];
+  return Object.keys(now).filter((name) => !(name in saved) || canonicalJson(now[name]) !== canonicalJson(saved[name]));
+};
+
+export const ratchetSections = (models: Sections[]): string[] =>
+  models.flatMap(({ name, current, snapshot }) =>
+    snapshot === undefined ? [`${name} has no snapshot`] : changedSections(current, snapshot).map((section) => `${name}: the locked section ${section} differs from its snapshot`),
+  );

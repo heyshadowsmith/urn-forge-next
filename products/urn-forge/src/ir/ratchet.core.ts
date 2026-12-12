@@ -1,5 +1,5 @@
 import { parse } from "yaml";
-import { canonicalJson } from "./json.ts";
+import { canonicalJson } from "../model/json.ts";
 import type { FindChangedSections } from "./ratchet.core.gen.ts";
 
 const sections = (text: string): Record<string, unknown> => parse(text, { intAsBigInt: true, schema: "json" }) as Record<string, unknown>;

@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { canonicalJson } from "./json.ts";
+import { canonicalJson } from "../model/json.ts";
 import type { CapabilityDomainModel } from "./model.ts";
 import { findChangedSections } from "./ratchet.core.ts";
 import { parseRatchet, RatchetCurrentSectionsSchema, RatchetSnapshotSchema } from "./ratchet.gen.ts";
