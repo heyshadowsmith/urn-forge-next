@@ -28,8 +28,8 @@ For all other paths, the same command builds domain contracts, as [Build the fil
 The `validate` command reads only capability contracts.
 For a domain contract, it gives a `load` finding.
 
-The [`examples/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/examples) folder at the root of the repository has two domain contracts.
-They are the account example, `urn:acme:account-management`, and the invoice example, `urn:acme:invoice-management`.
+The [`examples/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/examples) folder at the root of the repository has three domain contracts.
+They are the account example (`urn:acme:account-management`), the invoice example (`urn:acme:invoice-management`) and the shipment example (`urn:acme:shipment-management`).
 You can use the `check` and `build` commands on them:
 
 ```sh
@@ -42,6 +42,15 @@ Because the invoice example uses the account example, give the two files to each
 ```sh
 node products/urn-forge/src/cli.ts check examples/invoice-management.contract.yaml examples/account-management.contract.yaml
 node products/urn-forge/src/cli.ts build --strict --out generated examples/invoice-management.contract.yaml examples/account-management.contract.yaml
+```
+
+The shipment example uses the invoice example, and the invoice example uses the account example.
+Thus, a command on the shipment example must have all three files.
+To check or build all three examples, give the folder to each command:
+
+```sh
+node products/urn-forge/src/cli.ts check examples
+node products/urn-forge/src/cli.ts build --strict --out generated examples
 ```
 
 The model of each example has a snapshot (refer to [Snapshots](domain-model.md#snapshots)).

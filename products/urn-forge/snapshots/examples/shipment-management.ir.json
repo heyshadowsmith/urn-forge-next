@@ -1,0 +1,985 @@
+{
+  "contract": {
+    "callers": "refuse-unknown",
+    "description": "The lifecycle of a shipment, from manifested to delivered, and the estimate of its days in transit",
+    "domain": "shipment-management",
+    "intent": "Gives every warehouse and carrier the same tracking steps, and moves a shipment only after its weight and route are known",
+    "namespace": "acme",
+    "urn": "urn:acme:shipment-management",
+    "version": "1.0.0"
+  },
+  "definitions": {
+    "postal-code": {
+      "deprecated": false,
+      "description": "A US ZIP code of five digits",
+      "intent": "Gives the routing zone of a warehouse or a delivery address, and is never an empty text",
+      "kind": "string",
+      "rules": [
+        {
+          "arguments": {
+            "regex": {
+              "string": "[0-9]{5}"
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:pattern"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:acme:shipment-management:definition:postal-code"
+    },
+    "route": {
+      "deprecated": false,
+      "description": "The two postal codes and the weight of a shipment",
+      "intent": "Types the input of calculate-estimated-transit-days",
+      "kind": "object",
+      "properties": {
+        "destination-postal-code": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:acme:shipment-management:definition:postal-code"
+          }
+        },
+        "origin-postal-code": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:acme:shipment-management:definition:postal-code"
+          }
+        },
+        "weight-kg": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:acme:shipment-management:definition:weight-kg"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "origin-postal-code"
+                },
+                {
+                  "string": "destination-postal-code"
+                },
+                {
+                  "string": "weight-kg"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:required"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:acme:shipment-management:definition:route"
+    },
+    "shipment": {
+      "deprecated": false,
+      "description": "A shipment, with its order, its step, its weight and its two postal codes",
+      "intent": "Holds every value that the transitions and the rules of a shipment read",
+      "kind": "object",
+      "properties": {
+        "destination-postal-code": {
+          "required": false,
+          "type": {
+            "arguments": {},
+            "ref": "urn:acme:shipment-management:definition:postal-code"
+          }
+        },
+        "id": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:acme:shipment-management:definition:shipment-id"
+          }
+        },
+        "order-id": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:acme:invoice-management:definition:order-id"
+          }
+        },
+        "origin-postal-code": {
+          "required": false,
+          "type": {
+            "arguments": {},
+            "ref": "urn:acme:shipment-management:definition:postal-code"
+          }
+        },
+        "shipping-status": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:acme:shipment-management:definition:shipping-status"
+          }
+        },
+        "weight-kg": {
+          "required": false,
+          "type": {
+            "arguments": {},
+            "ref": "urn:acme:shipment-management:definition:weight-kg"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "id"
+                },
+                {
+                  "string": "order-id"
+                },
+                {
+                  "string": "shipping-status"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:required"
+        },
+        {
+          "arguments": {},
+          "rule": "urn:acme:shipment-management:rule:weighed-past-manifest"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:acme:shipment-management:definition:shipment"
+    },
+    "shipment-check-input": {
+      "deprecated": false,
+      "description": "A shipment to check against a rule",
+      "intent": "Types the input of the check of the shipment rule",
+      "kind": "object",
+      "properties": {
+        "value": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:acme:shipment-management:definition:shipment"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "value"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:required"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:acme:shipment-management:definition:shipment-check-input"
+    },
+    "shipment-id": {
+      "deprecated": false,
+      "description": "The unique tracking identifier of a shipment, a UUID",
+      "intent": "Names the shipment in every warehouse and carrier system",
+      "kind": "string",
+      "rules": [
+        {
+          "arguments": {
+            "format": {
+              "string": "uuid"
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:format"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:acme:shipment-management:definition:shipment-id"
+    },
+    "shipping-status": {
+      "deprecated": false,
+      "description": "The step of the shipment on its way to the recipient",
+      "intent": "Moves the shipment through the steps in order, with a way back from an exception",
+      "kind": "string",
+      "rules": [
+        {
+          "arguments": {
+            "choices": {
+              "list": [
+                {
+                  "string": "manifested"
+                },
+                {
+                  "string": "in-transit"
+                },
+                {
+                  "string": "out-for-delivery"
+                },
+                {
+                  "string": "delivered"
+                },
+                {
+                  "string": "exception"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:enum"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:acme:shipment-management:definition:shipping-status"
+    },
+    "transit-days": {
+      "deprecated": false,
+      "description": "An estimate of the whole days that a shipment takes from origin to destination",
+      "intent": "Gives the customer one delivery estimate from a simple zone model",
+      "kind": "decimal",
+      "rules": [
+        {
+          "arguments": {
+            "digits": {
+              "decimal": "0"
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:scale"
+        },
+        {
+          "arguments": {
+            "bound": {
+              "decimal": "1"
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:minimum"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:acme:shipment-management:definition:transit-days"
+    },
+    "weight-kg": {
+      "deprecated": false,
+      "description": "The certified weight of the shipment in kilograms, at least 0.01",
+      "intent": "Sets the carrier fee and the loading limits of a truck or a plane",
+      "kind": "decimal",
+      "rules": [
+        {
+          "arguments": {
+            "bound": {
+              "decimal": "0.01"
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:minimum"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:acme:shipment-management:definition:weight-kg"
+    }
+  },
+  "operations": {
+    "calculate-estimated-transit-days": {
+      "body": {
+        "call": "urn:urn-forge:core:operation:add",
+        "type": {
+          "kind": "decimal"
+        },
+        "with": {
+          "left": {
+            "call": "urn:urn-forge:core:operation:add",
+            "type": {
+              "kind": "decimal"
+            },
+            "with": {
+              "left": {
+                "literal": {
+                  "decimal": "1"
+                },
+                "type": {
+                  "kind": "decimal"
+                }
+              },
+              "right": {
+                "call": "urn:urn-forge:core:operation:abs",
+                "type": {
+                  "kind": "decimal"
+                },
+                "with": {
+                  "value": {
+                    "call": "urn:urn-forge:core:operation:subtract",
+                    "type": {
+                      "kind": "decimal"
+                    },
+                    "with": {
+                      "left": {
+                        "call": "urn:urn-forge:core:operation:to-decimal",
+                        "type": {
+                          "kind": "decimal"
+                        },
+                        "with": {
+                          "text": {
+                            "call": "urn:urn-forge:core:operation:slice",
+                            "type": {
+                              "kind": "string"
+                            },
+                            "with": {
+                              "from": {
+                                "literal": {
+                                  "decimal": "0"
+                                },
+                                "type": {
+                                  "kind": "decimal"
+                                }
+                              },
+                              "text": {
+                                "path": [
+                                  "input",
+                                  "origin-postal-code"
+                                ],
+                                "type": {
+                                  "kind": "string"
+                                }
+                              },
+                              "to": {
+                                "literal": {
+                                  "decimal": "1"
+                                },
+                                "type": {
+                                  "kind": "decimal"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "right": {
+                        "call": "urn:urn-forge:core:operation:to-decimal",
+                        "type": {
+                          "kind": "decimal"
+                        },
+                        "with": {
+                          "text": {
+                            "call": "urn:urn-forge:core:operation:slice",
+                            "type": {
+                              "kind": "string"
+                            },
+                            "with": {
+                              "from": {
+                                "literal": {
+                                  "decimal": "0"
+                                },
+                                "type": {
+                                  "kind": "decimal"
+                                }
+                              },
+                              "text": {
+                                "path": [
+                                  "input",
+                                  "destination-postal-code"
+                                ],
+                                "type": {
+                                  "kind": "string"
+                                }
+                              },
+                              "to": {
+                                "literal": {
+                                  "decimal": "1"
+                                },
+                                "type": {
+                                  "kind": "decimal"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right": {
+            "call": "urn:urn-forge:core:operation:if",
+            "type": {
+              "kind": "decimal"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "decimal"
+              }
+            },
+            "with": {
+              "condition": {
+                "call": "urn:urn-forge:core:operation:greater-than",
+                "type": {
+                  "kind": "boolean"
+                },
+                "typeArguments": {
+                  "t": {
+                    "kind": "decimal"
+                  }
+                },
+                "with": {
+                  "left": {
+                    "path": [
+                      "input",
+                      "weight-kg"
+                    ],
+                    "type": {
+                      "kind": "decimal"
+                    }
+                  },
+                  "right": {
+                    "literal": {
+                      "decimal": "30"
+                    },
+                    "type": {
+                      "kind": "decimal"
+                    }
+                  }
+                }
+              },
+              "else": {
+                "literal": {
+                  "decimal": "0"
+                },
+                "type": {
+                  "kind": "decimal"
+                }
+              },
+              "then": {
+                "literal": {
+                  "decimal": "1"
+                },
+                "type": {
+                  "kind": "decimal"
+                }
+              }
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "1, plus the absolute difference between the first digits of the two postal codes, plus 1 more when the weight is over 30 kg",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:shipment-management:definition:route"
+      },
+      "intent": "Gives every service the same delivery estimate",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "arguments": {},
+            "ref": "urn:acme:shipment-management:definition:transit-days"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:shipment-management:operation:calculate-estimated-transit-days"
+    },
+    "confirm-delivery": {
+      "body": "none",
+      "deprecated": false,
+      "description": "Records that the recipient has the shipment. The caller sets the status to delivered",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:shipment-management:definition:shipment"
+      },
+      "intent": "Ends the shipment once it reaches the recipient",
+      "outputs": [
+        {
+          "name": "refused",
+          "rules": [],
+          "when": {
+            "call": "urn:urn-forge:core:operation:not-equals",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "string"
+              }
+            },
+            "with": {
+              "left": {
+                "path": [
+                  "input",
+                  "shipping-status"
+                ],
+                "type": {
+                  "kind": "string"
+                }
+              },
+              "right": {
+                "literal": {
+                  "string": "out-for-delivery"
+                },
+                "type": {
+                  "kind": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "done",
+          "rules": [],
+          "when": "otherwise"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:shipment-management:operation:confirm-delivery"
+    },
+    "dispatch-shipment": {
+      "body": "none",
+      "deprecated": false,
+      "description": "Hands a manifested shipment with a weight and both postal codes to the carrier. The caller sets the status to in-transit",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:shipment-management:definition:shipment"
+      },
+      "intent": "Gives the shipment to a carrier only after its weight and route are known",
+      "outputs": [
+        {
+          "name": "refused",
+          "rules": [],
+          "when": {
+            "call": "urn:urn-forge:core:operation:or",
+            "type": {
+              "kind": "boolean"
+            },
+            "with": {
+              "left": {
+                "call": "urn:urn-forge:core:operation:not-equals",
+                "type": {
+                  "kind": "boolean"
+                },
+                "typeArguments": {
+                  "t": {
+                    "kind": "string"
+                  }
+                },
+                "with": {
+                  "left": {
+                    "path": [
+                      "input",
+                      "shipping-status"
+                    ],
+                    "type": {
+                      "kind": "string"
+                    }
+                  },
+                  "right": {
+                    "literal": {
+                      "string": "manifested"
+                    },
+                    "type": {
+                      "kind": "string"
+                    }
+                  }
+                }
+              },
+              "right": {
+                "call": "urn:urn-forge:core:operation:not",
+                "type": {
+                  "kind": "boolean"
+                },
+                "with": {
+                  "value": {
+                    "call": "urn:urn-forge:core:operation:and",
+                    "type": {
+                      "kind": "boolean"
+                    },
+                    "with": {
+                      "left": {
+                        "call": "urn:urn-forge:core:operation:has",
+                        "type": {
+                          "kind": "boolean"
+                        },
+                        "with": {
+                          "value": {
+                            "path": [
+                              "input",
+                              "weight-kg"
+                            ],
+                            "type": {
+                              "kind": "decimal"
+                            }
+                          }
+                        }
+                      },
+                      "right": {
+                        "call": "urn:urn-forge:core:operation:and",
+                        "type": {
+                          "kind": "boolean"
+                        },
+                        "with": {
+                          "left": {
+                            "call": "urn:urn-forge:core:operation:has",
+                            "type": {
+                              "kind": "boolean"
+                            },
+                            "with": {
+                              "value": {
+                                "path": [
+                                  "input",
+                                  "origin-postal-code"
+                                ],
+                                "type": {
+                                  "kind": "string"
+                                }
+                              }
+                            }
+                          },
+                          "right": {
+                            "call": "urn:urn-forge:core:operation:has",
+                            "type": {
+                              "kind": "boolean"
+                            },
+                            "with": {
+                              "value": {
+                                "path": [
+                                  "input",
+                                  "destination-postal-code"
+                                ],
+                                "type": {
+                                  "kind": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "done",
+          "rules": [],
+          "when": "otherwise"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:shipment-management:operation:dispatch-shipment"
+    },
+    "report-exception": {
+      "body": "none",
+      "deprecated": false,
+      "description": "Flags a problem with a shipment in transit or out for delivery, such as a failed attempt or damage. The caller sets the status to exception",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:shipment-management:definition:shipment"
+      },
+      "intent": "Stops the normal steps until someone resolves the problem",
+      "outputs": [
+        {
+          "name": "refused",
+          "rules": [],
+          "when": {
+            "call": "urn:urn-forge:core:operation:and",
+            "type": {
+              "kind": "boolean"
+            },
+            "with": {
+              "left": {
+                "call": "urn:urn-forge:core:operation:not-equals",
+                "type": {
+                  "kind": "boolean"
+                },
+                "typeArguments": {
+                  "t": {
+                    "kind": "string"
+                  }
+                },
+                "with": {
+                  "left": {
+                    "path": [
+                      "input",
+                      "shipping-status"
+                    ],
+                    "type": {
+                      "kind": "string"
+                    }
+                  },
+                  "right": {
+                    "literal": {
+                      "string": "in-transit"
+                    },
+                    "type": {
+                      "kind": "string"
+                    }
+                  }
+                }
+              },
+              "right": {
+                "call": "urn:urn-forge:core:operation:not-equals",
+                "type": {
+                  "kind": "boolean"
+                },
+                "typeArguments": {
+                  "t": {
+                    "kind": "string"
+                  }
+                },
+                "with": {
+                  "left": {
+                    "path": [
+                      "input",
+                      "shipping-status"
+                    ],
+                    "type": {
+                      "kind": "string"
+                    }
+                  },
+                  "right": {
+                    "literal": {
+                      "string": "out-for-delivery"
+                    },
+                    "type": {
+                      "kind": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "done",
+          "rules": [],
+          "when": "otherwise"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:shipment-management:operation:report-exception"
+    },
+    "resolve-exception": {
+      "body": "none",
+      "deprecated": false,
+      "description": "Returns a shipment to transit once its problem is resolved. The caller sets the status to in-transit",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:shipment-management:definition:shipment"
+      },
+      "intent": "Lets a shipment with a problem that someone can fix go back to the normal steps",
+      "outputs": [
+        {
+          "name": "refused",
+          "rules": [],
+          "when": {
+            "call": "urn:urn-forge:core:operation:not-equals",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "string"
+              }
+            },
+            "with": {
+              "left": {
+                "path": [
+                  "input",
+                  "shipping-status"
+                ],
+                "type": {
+                  "kind": "string"
+                }
+              },
+              "right": {
+                "literal": {
+                  "string": "exception"
+                },
+                "type": {
+                  "kind": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "done",
+          "rules": [],
+          "when": "otherwise"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:shipment-management:operation:resolve-exception"
+    },
+    "start-local-delivery": {
+      "body": "none",
+      "deprecated": false,
+      "description": "Gives a shipment in transit to the local courier. The caller sets the status to out-for-delivery",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:shipment-management:definition:shipment"
+      },
+      "intent": "Marks the hand-off to the courier of the last mile",
+      "outputs": [
+        {
+          "name": "refused",
+          "rules": [],
+          "when": {
+            "call": "urn:urn-forge:core:operation:not-equals",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "string"
+              }
+            },
+            "with": {
+              "left": {
+                "path": [
+                  "input",
+                  "shipping-status"
+                ],
+                "type": {
+                  "kind": "string"
+                }
+              },
+              "right": {
+                "literal": {
+                  "string": "in-transit"
+                },
+                "type": {
+                  "kind": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "done",
+          "rules": [],
+          "when": "otherwise"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:shipment-management:operation:start-local-delivery"
+    },
+    "weighed-past-manifest-check": {
+      "body": {
+        "call": "urn:urn-forge:core:operation:or",
+        "type": {
+          "kind": "boolean"
+        },
+        "with": {
+          "left": {
+            "call": "urn:urn-forge:core:operation:equals",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "string"
+              }
+            },
+            "with": {
+              "left": {
+                "path": [
+                  "input",
+                  "value",
+                  "shipping-status"
+                ],
+                "type": {
+                  "kind": "string"
+                }
+              },
+              "right": {
+                "literal": {
+                  "string": "manifested"
+                },
+                "type": {
+                  "kind": "string"
+                }
+              }
+            }
+          },
+          "right": {
+            "call": "urn:urn-forge:core:operation:has",
+            "type": {
+              "kind": "boolean"
+            },
+            "with": {
+              "value": {
+                "path": [
+                  "input",
+                  "value",
+                  "weight-kg"
+                ],
+                "type": {
+                  "kind": "decimal"
+                }
+              }
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the shipment is manifested or has a weight",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:shipment-management:definition:shipment-check-input"
+      },
+      "intent": "Checks the rule weighed-past-manifest",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:shipment-management:operation:weighed-past-manifest-check"
+    }
+  },
+  "rules": {
+    "weighed-past-manifest": {
+      "appliesTo": [
+        "object"
+      ],
+      "check": "urn:acme:shipment-management:operation:weighed-past-manifest-check",
+      "deprecated": false,
+      "description": "A shipment past manifested has a weight",
+      "failureMessage": [
+        "A shipment past manifested must have a weight"
+      ],
+      "fix": [
+        "Weigh the shipment before it is dispatched"
+      ],
+      "intent": "Keeps a shipment that nobody weighed from moving",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:acme:shipment-management:rule:weighed-past-manifest"
+    }
+  },
+  "uses": {
+    "urn:acme:invoice-management": "1.0.0",
+    "urn:urn-forge:core": "0.1.0"
+  }
+}
