@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Decimal } from "./decimal.ts";
+import { Decimal } from "../emit/domain/runtime.ts";
 import { readYaml } from "./read.ts";
 
-const PLAIN = "urn:urn-forge:contract-language:rule:plain-decimal";
-const BLOCK = "urn:urn-forge:contract-language:rule:block-style";
+const PLAIN = "urn:urn-forge:contract-checking:rule:plain-decimal";
+const BLOCK = "urn:urn-forge:contract-checking:rule:block-style";
 
 test("each number keeps every digit of its source text", () => {
   const { value, problems } = readYaml("a: 0.10000000000000000001\nb:\n  - 12345678901234567890.5\n  - -3\n  - 0\n");
@@ -33,12 +33,6 @@ test("a number of more than 100000 digits is refused", () => {
     readYaml(`a: 0.${"1".repeat(100000)}\n`).problems.map((problem) => problem.rule),
     [PLAIN],
   );
-});
-
-test("two decimals compare by value", () => {
-  assert.equal(new Decimal(150n, 2).compare(new Decimal(15n, 1)), 0);
-  assert.equal(new Decimal(-1n, 0).compare(new Decimal(1n, 30)), -1);
-  assert.equal(new Decimal(1n, 1).compare(new Decimal(99999999999999999999n, 21)), 1);
 });
 
 test("a map or a list in flow style is refused at its path", () => {

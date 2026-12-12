@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { stringify } from "yaml";
 import { checkContractFile } from "./header.ts";
 
-const RULE = "urn:urn-forge:contract-language:rule";
+const RULE = "urn:urn-forge:contract-checking:rule";
 const OWN = "urn:acme:billing";
 const CHECKED_HERE = [`${RULE}:acyclic-parts`, `${RULE}:finite-definition`];
 const block = (value: unknown, indent: number): string[] =>

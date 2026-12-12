@@ -3,6 +3,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { checkContractFiles } from "./header.ts";
 
+const ISSUE = "urn:urn-forge:core:issue";
+
 const FIXTURES = new URL("../../fixtures/domain/", import.meta.url);
 const fixtures = readdirSync(FIXTURES)
   .filter((name) => name.endsWith(".contract.yaml"))
@@ -41,7 +43,7 @@ const use = (rule: string, args: string): string => {
   return (args.includes(":") ? [`- ${name}:`, ...args.split("\n").map((line) => `    ${line}`)] : [`- ${name}: ${args}`]).join("\n");
 };
 
-const CHECKED_ELSEWHERE = ["urn:urn-forge:contract-language:rule:applies-to", "urn:urn-forge:contract-language:rule:rule-arguments"];
+const CHECKED_ELSEWHERE = ["urn:urn-forge:contract-checking:rule:applies-to", "urn:urn-forge:contract-checking:rule:rule-arguments"];
 
 const problems = (...uses: string[]): string[] =>
   checkContractFile("billing.contract.yaml", contract(uses.join("\n")))
@@ -49,7 +51,7 @@ const problems = (...uses: string[]): string[] =>
     .map((problem) => `${problem.path} ${problem.rule}`);
 
 const AT = "/definitions/amount/rules";
-const LANGUAGE = "urn:urn-forge:contract-language";
+const LANGUAGE = "urn:urn-forge:contract-checking";
 
 test("a rule use names one rule with its arguments", () => {
   assert.deepEqual(
@@ -59,17 +61,17 @@ test("a rule use names one rule with its arguments", () => {
 });
 
 test("a rule use with no rule or two rules is refused", () => {
-  assert.deepEqual(problems("- none"), [`${AT}/0 ${LANGUAGE}:rule:one-entry`]);
+  assert.deepEqual(problems("- none"), [`/definitions/amount/rules/0 ${ISSUE}:type`]);
   assert.deepEqual(problems(use("minimum", "bound: 0"), `  ${STANDARD_RULE}:maximum:\n    bound: 9`), [`${AT}/0 ${LANGUAGE}:rule:one-entry`]);
 });
 
 test("a rule use is a map from a rule URN to a map of arguments", () => {
-  assert.deepEqual(problems(`- ${STANDARD_RULE}:minimum`), [`${AT}/0 ${LANGUAGE}:definition:rule-use`]);
-  assert.deepEqual(problems(use("minimum", "0")), [`${AT}/0/${STANDARD_RULE}:minimum ${LANGUAGE}:definition:arguments`]);
+  assert.deepEqual(problems(`- ${STANDARD_RULE}:minimum`), [`/definitions/amount/rules/0 ${ISSUE}:type`]);
+  assert.deepEqual(problems(use("minimum", "0")), [`/definitions/amount/rules/0/${STANDARD_RULE}:minimum ${ISSUE}:type`]);
   assert.deepEqual(problems(use("none", "none")), [`${AT}/0/none urn:urn-forge:core:rule:pattern`]);
   assert.deepEqual(problems(use("minimum", "Bound: 0")), [`${AT}/0/${STANDARD_RULE}:minimum/Bound urn:urn-forge:core:rule:pattern`]);
-  assert.deepEqual(problems(use("minimum", "bound: null")), [`${AT}/0/${STANDARD_RULE}:minimum/bound ${LANGUAGE}:definition:argument`]);
-  assert.deepEqual(problems(use("enum", "choices:\n  - 1\n  - null")), [`${AT}/0/${STANDARD_RULE}:enum/choices/1 ${LANGUAGE}:definition:argument`]);
+  assert.deepEqual(problems(use("minimum", "bound: null")), [`/definitions/amount/rules/0/${STANDARD_RULE}:minimum/bound ${ISSUE}:type`]);
+  assert.deepEqual(problems(use("enum", "choices:\n  - 1\n  - null")), [`/definitions/amount/rules/0/${STANDARD_RULE}:enum/choices/1 ${ISSUE}:type`]);
 });
 
 test("each measure has at most one lower and one upper bound", () => {

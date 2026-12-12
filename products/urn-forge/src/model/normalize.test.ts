@@ -130,14 +130,14 @@ test("a definition keeps the contract it identifies and whether it is deprecated
 test("a set with a warning still builds, and a set with an error gives its problems and no model", () => {
   assert.deepEqual(
     (built.problems["billing.contract.yaml"] ?? []).map((problem) => `${problem.severity} ${problem.rule}`),
-    ["warning urn:urn-forge:contract-language:rule:deprecated-part"],
+    ["warning urn:urn-forge:contract-checking:rule:deprecated-part"],
   );
   assert.ok(built.models !== undefined);
   const broken = buildModels([file("billing", [], definition("line", ["type: urn:acme:billing:definition:missing", "type-parameters: none", "rules: none"]))]);
   assert.equal(broken.models, undefined);
   assert.deepEqual(
     (broken.problems["billing.contract.yaml"] ?? []).map((problem) => problem.rule),
-    ["urn:urn-forge:contract-language:rule:known-part"],
+    ["urn:urn-forge:contract-checking:rule:known-part"],
   );
 });
 

@@ -8,7 +8,7 @@ const fixtures = readdirSync(FIXTURES)
   .filter((name) => name.endsWith(".contract.yaml"))
   .map((name) => ({ name, text: readFileSync(new URL(name, FIXTURES), "utf8") }));
 
-const RULE = "urn:urn-forge:contract-language:rule";
+const RULE = "urn:urn-forge:contract-checking:rule";
 
 const contract = (domain: string, uses: string, type = "string", version = "1.0.0"): ContractFile => ({
   name: `${domain}.contract.yaml`,

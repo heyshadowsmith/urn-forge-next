@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { checkBodies } from "../contract/bodies.ts";
 import { EMPTY, isRecord } from "../contract/check.ts";
-import { Decimal } from "../contract/decimal.ts";
+import { Decimal } from "../emit/domain/runtime.ts";
 import { type CheckedSet, type ContractFile, checkContractSet, type Problem } from "../contract/header.ts";
 import type { Type } from "../contract/types.ts";
 import type { BodyIr, DefinitionIr, DomainModel, JsonType, Kind, MessageIr, OperationIr, OutputIr, PropertyIr, RuleIr, RuleUseIr, TypeIr, ValueIr, VariantIr } from "./model.ts";

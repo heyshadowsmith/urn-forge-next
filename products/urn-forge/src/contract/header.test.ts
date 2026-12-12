@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkContractFile } from "./header.ts";
 
+const ISSUE = "urn:urn-forge:core:issue";
+
 const header = (fields: Record<string, string>): string =>
   [
     "contract:",
@@ -30,12 +32,12 @@ test("a contract with a valid header has no findings", () => {
 
 test("a file whose name does not end in .contract.yaml is refused", () => {
   for (const name of ["billing.yaml", "billing.domain-contract.yaml", "billing.contract.json", ".contract.yaml", "x/.contract.yaml"]) {
-    assert.deepEqual(rules(name, header({})), [" urn:urn-forge:contract-language:rule:contract-file-name"]);
+    assert.deepEqual(rules(name, header({})), [" urn:urn-forge:contract-checking:rule:contract-file-name"]);
   }
 });
 
 test("a file that is not a mapping is refused", () => {
-  assert.deepEqual(rules("billing.contract.yaml", "- one\n"), [" urn:urn-forge:contract-language:definition:domain-contract"]);
+  assert.deepEqual(rules("billing.contract.yaml", "- one\n"), [` ${ISSUE}:type`]);
 });
 
 test("each missing section is a finding of required", () => {
@@ -45,13 +47,13 @@ test("each missing section is a finding of required", () => {
 
 test("an unknown section or header field is refused", () => {
   assert.deepEqual(rules("billing.contract.yaml", `${header({ owner: "finance" })}extra: none\n`), [
-    "/extra urn:urn-forge:contract-language:definition:domain-contract",
-    "/contract/owner urn:urn-forge:contract-language:definition:contract-header",
+    `/contract/owner ${ISSUE}:unknown-key`,
+    `/extra ${ISSUE}:unknown-key`,
   ]);
 });
 
 test("the domain must match the file name", () => {
-  assert.deepEqual(rules("invoice.contract.yaml", header({})), ["/contract/domain urn:urn-forge:contract-language:rule:domain-matches-file"]);
+  assert.deepEqual(rules("invoice.contract.yaml", header({})), ["/contract/domain urn:urn-forge:contract-checking:rule:domain-matches-file"]);
 });
 
 test("a namespace has 2 to 32 characters in lowercase words joined by hyphens", () => {
@@ -88,18 +90,18 @@ test("callers is ignore-unknown or refuse-unknown", () => {
 });
 
 test("a field of the wrong kind is refused by its definition", () => {
-  assert.deepEqual(rules("billing.contract.yaml", header({ version: "1" })), ["/contract/version urn:urn-forge:contract-language:definition:version"]);
-  assert.deepEqual(rules("billing.contract.yaml", "contract: 7\nuses: none\ndefinitions: none\nrules: none\noperations: none\n"), ["/contract urn:urn-forge:contract-language:definition:contract-header"]);
+  assert.deepEqual(rules("billing.contract.yaml", header({ version: "1" })), [`/contract/version ${ISSUE}:type`]);
+  assert.deepEqual(rules("billing.contract.yaml", "contract: 7\nuses: none\ndefinitions: none\nrules: none\noperations: none\n"), [`/contract ${ISSUE}:type`]);
 });
 
 test("a number that is not a plain decimal stops the check at its path", () => {
-  assert.deepEqual(rules("billing.contract.yaml", header({ version: "1e3" })), ["/contract/version urn:urn-forge:contract-language:rule:plain-decimal"]);
+  assert.deepEqual(rules("billing.contract.yaml", header({ version: "1e3" })), ["/contract/version urn:urn-forge:contract-checking:rule:plain-decimal"]);
 });
 
 test("a section in flow style is refused, and its empty form is none", () => {
   assert.deepEqual(rules("billing.contract.yaml", header({}).replace("uses: none", "uses: []").replace("rules: none", "rules: {}")), [
-    "/uses urn:urn-forge:contract-language:rule:block-style",
-    "/rules urn:urn-forge:contract-language:rule:block-style",
+    "/uses urn:urn-forge:contract-checking:rule:block-style",
+    "/rules urn:urn-forge:contract-checking:rule:block-style",
   ]);
-  assert.deepEqual(rules("billing.contract.yaml", header({}).replace("uses: none", "uses: nothing")), ["/uses urn:urn-forge:contract-language:definition:uses"]);
+  assert.deepEqual(rules("billing.contract.yaml", header({}).replace("uses: none", "uses: nothing")), ["/uses urn:urn-forge:core:rule:enum"]);
 });

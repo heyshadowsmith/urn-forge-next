@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const cli = fileURLToPath(new URL("cli.ts", import.meta.url));
 const at = (path: string): string => fileURLToPath(new URL(`../${path}`, import.meta.url));
 const run = (...args: string[]) => spawnSync(process.execPath, [cli, "check", ...args], { encoding: "utf8" });
-const RULE = "urn:urn-forge:contract-language:rule";
+const RULE = "urn:urn-forge:contract-checking:rule";
 
 const contract = (domain: string, uses: string, type: string, deprecated = false): string =>
   [

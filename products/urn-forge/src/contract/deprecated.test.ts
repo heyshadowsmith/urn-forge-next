@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkContractFiles } from "./header.ts";
 
-const RULE = "urn:urn-forge:contract-language:rule";
+const RULE = "urn:urn-forge:contract-checking:rule";
 
 const contract = (domain: string, uses: string[], definitions: string[]) => ({
   name: `${domain}.contract.yaml`,
