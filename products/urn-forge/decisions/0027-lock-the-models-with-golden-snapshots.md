@@ -33,5 +33,5 @@ Each URN Forge contract gets its snapshot when it moves to the new format.
 ## Code
 
 - [`src/model/snapshots.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/model/snapshots.ts)
-- [`src/ir/ratchet.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/ir/ratchet.ts)
+- [`src/model/ratchet.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/model/ratchet.ts)
 - [`src/gate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/gate.ts)
