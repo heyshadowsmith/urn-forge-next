@@ -20,8 +20,18 @@ interface Account {
   AccountSchema: Parse;
 }
 
+interface Invoice {
+  calculateSubtotal: (input: unknown) => rt.Decimal;
+  calculateTotal: (input: unknown) => rt.Decimal;
+  issueInvoice: (input: unknown) => Verdict;
+  settleInvoice: (input: unknown) => Verdict;
+  voidInvoice: (input: unknown) => Verdict;
+  InvoiceSchema: Parse;
+}
+
 let out = "";
 let account: Account;
+let invoice: Invoice;
 let lines: string[] = [];
 let decimal: (text: string) => rt.Decimal;
 
@@ -34,6 +44,7 @@ before(async () => {
     .map((file) => ({ name: join(EXAMPLES, file), text: readFileSync(join(EXAMPLES, file), "utf8") }));
   lines = buildDomain(files, out, true).lines;
   account = (await import(pathToFileURL(join(out, "account-management.gen.ts")).href)) as Account;
+  invoice = (await import(pathToFileURL(join(out, "invoice-management.gen.ts")).href)) as Invoice;
   const runtime = (await import(pathToFileURL(join(out, "runtime.ts")).href)) as typeof rt;
   decimal = (text) => runtime.Decimal.of(text);
 });
@@ -83,7 +94,7 @@ test("an account has a UUID id and an email address, and the email is optional",
   assert.equal((account.AccountSchema["~standard"].validate(rest).issues ?? []).length, 0);
 });
 
-test("each transition is done from its states and refused from the others", () => {
+test("each account transition is done from its states and refused from the others", () => {
   const pending = record({ "account-status": "pending-verification", "email-verified": false });
   const noEmail = { ...pending };
   delete noEmail["email"];
@@ -99,4 +110,73 @@ test("each transition is done from its states and refused from the others", () =
   assert.deepEqual(account.restoreAccount(active), { output: "refused" });
   for (const from of [pending, active, suspended]) assert.deepEqual(account.deactivateAccount(from), { output: "done" });
   assert.deepEqual(account.deactivateAccount(deactivated), { output: "refused" });
+});
+
+const line = (quantity: string, price: string): Record<string, unknown> => ({ "item-id": "5d1c3a52-7f0e-4b8a-9c1d-2e3f4a5b6c7d", description: "A line", quantity: decimal(quantity), "unit-price-cents": decimal(price) });
+
+const bill = (fields: Record<string, unknown>): Record<string, unknown> => ({
+  id: "8f2a6c1e-4b3d-4e5f-8a9b-0c1d2e3f4a5b",
+  "order-id": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+  "customer-id": "0b7e6f1e-3c1a-4c2e-9a51-2f4d6f0a9b11",
+  status: "issued",
+  currency: "USD",
+  "subtotal-cents": decimal("700"),
+  "line-items": [line("2", "100"), line("1", "500")],
+  "tax-rate-percent": decimal("8.25"),
+  ...fields,
+});
+
+const billed = (fields: Record<string, unknown>): boolean => (invoice.InvoiceSchema["~standard"].validate(bill(fields)).issues ?? []).length === 0;
+
+test("calculate-subtotal gives the sum of quantity times unit price over the line items", () => {
+  assert.equal(invoice.calculateSubtotal({ "line-items": [line("2", "100"), line("1", "500")] }).toString(), "700");
+  assert.equal(invoice.calculateSubtotal({ "line-items": [] }).toString(), "0");
+});
+
+test("calculate-total adds the tax, rounded half away from zero to a whole cent", () => {
+  const cases: [string, string, string][] = [["1000", "8.25", "1083"], ["1900", "5.5", "2005"], ["200", "8.25", "217"], ["0", "20", "0"]];
+  for (const [subtotal, rate, total] of cases) assert.equal(invoice.calculateTotal({ "subtotal-cents": decimal(subtotal), "tax-rate-percent": decimal(rate) }).toString(), total, `${subtotal} at ${rate}`);
+});
+
+test("an invoice keeps inv-01: past draft and not voided, it has a line item", () => {
+  assert.equal(billed({}), true);
+  assert.equal(billed({ "line-items": [], "subtotal-cents": decimal("0") }), false);
+  assert.equal(billed({ status: "draft", "line-items": [], "subtotal-cents": decimal("0") }), true);
+  assert.equal(billed({ status: "voided", "line-items": [], "subtotal-cents": decimal("0") }), true);
+});
+
+test("an invoice keeps inv-02: its subtotal is the sum of its line items", () => {
+  assert.equal(billed({ "subtotal-cents": decimal("700") }), true);
+  assert.equal(billed({ "subtotal-cents": decimal("699") }), false);
+});
+
+test("an invoice keeps inv-03: past draft and not voided, it has a tax rate", () => {
+  const untaxed = (status: string): Record<string, unknown> => {
+    const value = bill({ status });
+    delete value["tax-rate-percent"];
+    return value;
+  };
+  assert.equal((invoice.InvoiceSchema["~standard"].validate(untaxed("issued")).issues ?? []).length > 0, true);
+  assert.equal((invoice.InvoiceSchema["~standard"].validate(untaxed("draft")).issues ?? []).length, 0);
+});
+
+test("an invoice names its customer by the account-id of the account example", () => {
+  assert.equal(billed({ "customer-id": "not-a-uuid" }), false);
+  assert.equal(billed({ "tax-rate-percent": decimal("101") }), false);
+});
+
+test("each invoice transition is done from its states and refused from the others", () => {
+  const draft = bill({ status: "draft" });
+  const empty = bill({ status: "draft", "line-items": [], "subtotal-cents": decimal("0") });
+  const untaxed = bill({ status: "draft" });
+  delete untaxed["tax-rate-percent"];
+  assert.deepEqual(invoice.issueInvoice(draft), { output: "done" });
+  assert.deepEqual(invoice.issueInvoice(empty), { output: "refused" });
+  assert.deepEqual(invoice.issueInvoice(untaxed), { output: "refused" });
+  assert.deepEqual(invoice.issueInvoice(bill({})), { output: "refused" });
+  assert.deepEqual(invoice.settleInvoice(bill({})), { output: "done" });
+  assert.deepEqual(invoice.settleInvoice(draft), { output: "refused" });
+  assert.deepEqual(invoice.voidInvoice(draft), { output: "done" });
+  assert.deepEqual(invoice.voidInvoice(bill({})), { output: "done" });
+  assert.deepEqual(invoice.voidInvoice(bill({ status: "paid" })), { output: "refused" });
 });
