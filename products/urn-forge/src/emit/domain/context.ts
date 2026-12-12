@@ -24,7 +24,7 @@ const line = (text: string): string => text.replace(/\s+/g, " ").replaceAll("*/"
 export const doc = (part: { urn: string; description: string; intent: string; deprecated: boolean }, indent = ""): string[] =>
   ["/**", ` * ${line(part.description)}`, " *", ` * @intent ${line(part.intent)}`, ` * @see ${part.urn}`, ...(part.deprecated ? [" * @deprecated"] : []), " */"].map((text) => `${indent}${text}`);
 
-export const prefix = (context: Context, urn: string): string => {
+const prefix = (context: Context, urn: string): string => {
   const { contract, domain } = partName(urn);
   if (contract === context.model.contract.urn) return "";
   context.used.add(contract);
@@ -36,7 +36,7 @@ export const definitionOf = (context: Context, urn: string): DefinitionIr | unde
   return context.byUrn.get(contract)?.definitions[name];
 };
 
-export const ruleOf = (context: Context, urn: string): RuleIr | undefined => {
+const ruleOf = (context: Context, urn: string): RuleIr | undefined => {
   const { contract, name } = partName(urn);
   return context.byUrn.get(contract)?.rules[name];
 };
@@ -46,7 +46,7 @@ export const operationOf = (context: Context, urn: string): OperationIr | undefi
   return context.byUrn.get(contract)?.operations[name];
 };
 
-export const ordered = (context: Context, urn: string, values: Record<string, TypeIr>): TypeIr[] =>
+const ordered = (context: Context, urn: string, values: Record<string, TypeIr>): TypeIr[] =>
   Object.keys(definitionOf(context, urn)?.typeParameters ?? {}).map((parameter) => values[parameter] ?? { open: "any" });
 
 const generic = (context: Context, urn: string): boolean => Object.keys(definitionOf(context, urn)?.typeParameters ?? {}).length > 0;

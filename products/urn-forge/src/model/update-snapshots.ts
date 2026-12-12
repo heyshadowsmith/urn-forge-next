@@ -1,7 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { coreText, RUNTIME_DIRECTORY } from "../emit/domain/emit.ts";
-import { hostedFiles, writeHosted } from "../emit/domain/hosted.ts";
 import { modelSnapshotFile, ratchetedModels } from "./snapshots.ts";
 
 for (const { name, current } of ratchetedModels()) {
@@ -14,7 +13,3 @@ for (const { name, current } of ratchetedModels()) {
 writeFileSync(join(RUNTIME_DIRECTORY, "core.gen.ts"), coreText());
 process.stdout.write("core.gen.ts\n");
 
-const hosted = hostedFiles();
-for (const line of hosted.lines) process.stderr.write(`${line}\n`);
-for (const path of writeHosted(hosted)) process.stdout.write(`${path}\n`);
-if (hosted.lines.length > 0) process.exitCode = 1;

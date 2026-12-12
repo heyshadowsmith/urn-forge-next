@@ -32,8 +32,8 @@ export interface Summary {
   labels: string[];
 }
 
-export const START = "<!-- pr-summary:start -->";
-export const END = "<!-- pr-summary:end -->";
+const START = "<!-- pr-summary:start -->";
+const END = "<!-- pr-summary:end -->";
 
 const formatNumber = (n: number): string => n.toLocaleString("en-US");
 const plural = (n: number, one: string, many: string): string => `${formatNumber(n)} ${n === 1 ? one : many}`;

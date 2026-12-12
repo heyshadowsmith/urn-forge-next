@@ -2,7 +2,7 @@ import semver from "semver";
 
 const FIELDS = ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"];
 
-export const LOCKFILES: Record<string, string> = {
+const LOCKFILES: Record<string, string> = {
   "package-lock.json": "package.json",
   "npm-shrinkwrap.json": "package.json",
   "yarn.lock": "package.json",

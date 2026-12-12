@@ -6,11 +6,6 @@ import { emitDefinition, emitRule, inOrder } from "./definitions.ts";
 import { camel, partName } from "./names.ts";
 import { emitOperation, handInterface, handMembers, SPECIAL } from "./operations.ts";
 
-export interface EmitOptions {
-  runtime?: string;
-  path?: (contract: DomainModel) => string;
-}
-
 const aliasesOf = (model: DomainModel): Map<string, string> => {
   const contracts = Object.keys(model.uses);
   const domains = contracts.map((urn) => partName(urn).domain);
@@ -26,7 +21,7 @@ export const fileName = (model: DomainModel): string => `${model.contract.domain
 
 export const handName = (domain: string): string => `${domain}.core.ts`;
 
-export const emitContract = (model: DomainModel, set: DomainModel[], options: EmitOptions = {}): string => {
+export const emitContract = (model: DomainModel, set: DomainModel[]): string => {
   const byUrn = new Map(set.map((other) => [other.contract.urn, other]));
   const context: Context = { model, byUrn, aliases: aliasesOf(model), used: new Set(), pending: new Set() };
   const definitions = inOrder(model);
@@ -41,13 +36,13 @@ export const emitContract = (model: DomainModel, set: DomainModel[], options: Em
   const members = handMembers(context, operations.filter(([, operation]) => operation.body === "none"));
   const hand = members.length === 0 ? [] : ["", `export interface ${handInterface(model.contract.domain)} {`, ...members, "}"];
   const functions = operations.flatMap(([name, operation]) => ["", ...emitOperation(context, name, operation)]);
-  const path = options.path ?? ((other: DomainModel) => `./${fileName(other)}`);
+  const path = (other: DomainModel): string => `./${fileName(other)}`;
   const imports = [...context.used]
     .map((urn) => [context.aliases.get(urn) ?? camel(partName(urn).domain), byUrn.get(urn)] as const)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([alias, other]) => `import * as ${alias} from ${quote(other === undefined ? "" : path(other))};`);
   const handImport = members.length === 0 ? [] : [`import { core as hand } from ${quote(`./${handName(model.contract.domain)}`)};`];
-  return [`import * as v from "valibot";`, `import * as rt from ${quote(options.runtime ?? "./runtime.ts")};`, ...imports, ...handImport, ...rules, ...parts, ...hand, ...functions, ""].join("\n");
+  return [`import * as v from "valibot";`, `import * as rt from "./runtime.ts";`, ...imports, ...handImport, ...rules, ...parts, ...hand, ...functions, ""].join("\n");
 };
 
 export const stubText = (model: DomainModel): string | undefined => {

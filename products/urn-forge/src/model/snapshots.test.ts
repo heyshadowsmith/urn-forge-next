@@ -15,6 +15,10 @@ test("the core contract and the examples are ratcheted, and each model matches i
   assert.deepEqual(ratchetSections(ratchetedModels()), []);
 });
 
+test("the ratchet takes no folder of other contracts, so it locks only the core and the examples", () => {
+  assert.equal(ratchetedModels.length, 0);
+});
+
 test("a changed body in a scratch copy of the core model fails the ratchet at operations", () => {
   const core = coreModel();
   const snapshot = modelSnapshotOf(core);

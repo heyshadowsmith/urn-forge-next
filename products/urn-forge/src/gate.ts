@@ -5,7 +5,6 @@ import { ESLint } from "eslint";
 import ts from "typescript";
 import { buildDomain } from "./emit/domain/build.ts";
 import { coreText, RUNTIME_DIRECTORY } from "./emit/domain/emit.ts";
-import { hostedFiles } from "./emit/domain/hosted.ts";
 import { ratchetSections } from "./model/ratchet.ts";
 import { ratchetedModels } from "./model/snapshots.ts";
 
@@ -31,11 +30,6 @@ const read = (path: string): string | undefined => {
 export const coreDriftErrors = (directory: string = RUNTIME_DIRECTORY): string[] => {
   const path = join(directory, "core.gen.ts");
   return read(path) === coreText() ? [] : [`${path} differs from what the build writes`];
-};
-
-export const hostedDriftErrors = (locations?: Record<string, string>): string[] => {
-  const hosted = hostedFiles(locations);
-  return [...hosted.lines, ...Object.entries(hosted.files).filter(([path, text]) => read(path) !== text).map(([path]) => `${path} differs from what the build writes`)];
 };
 
 export const snapshotErrors = (): string[] => ratchetSections(ratchetedModels());

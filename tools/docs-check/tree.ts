@@ -16,7 +16,7 @@ export interface Tree {
   read(path: string): string | undefined;
 }
 
-export const RULES = [
+const RULES = [
   "readme-required",
   "readme-lists-children",
   "index-lists-pages",
@@ -42,7 +42,7 @@ export const sortFailures = (failures: Failure[]): Failure[] =>
       (a.line ?? 0) - (b.line ?? 0),
   );
 
-export const TOP_FILES = ["AGENTS.md"];
+const TOP_FILES = ["AGENTS.md"];
 
 const DECISION = /^(\d{4})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
 const EXTENSION = /\.(?:md|mdx|ts|mts|cts|js|mjs|cjs|json|ya?ml|ini|sh|txt|toml)$/;
@@ -213,7 +213,7 @@ const checkPageSummary = (path: string, doc: Doc): Failure | undefined => {
   return undefined;
 };
 
-export const DECISION_SECTIONS = ["Context", "Options considered", "Decision", "Consequences", "Code"];
+const DECISION_SECTIONS = ["Context", "Options considered", "Decision", "Consequences", "Code"];
 
 const checkDecision = (path: string, doc: Doc, numbers: Set<string>, index: Index, repoUrl: string | undefined): Failure[] => {
   const fail = (line: number | undefined, message: string): Failure => ({ rule: "decision-shape", path, line, message });

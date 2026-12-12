@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { DomainModel } from "../../model/model.ts";
 import { emitContract, fileName, handName } from "./emit.ts";
 
-export const CORE_HAND = `import type { CoreCore } from "./core.gen.ts";
+const CORE_HAND = `import type { CoreCore } from "./core.gen.ts";
 import { Decimal, Failure } from "./runtime.ts";
 
 const same = (left: unknown, right: unknown): boolean => {

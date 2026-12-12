@@ -48,7 +48,7 @@ const file = (name: string, source: string) => v.parse(FileSchema, { "file-name"
 const plain = (found: unknown) => JSON.parse(JSON.stringify(found)) as unknown;
 
 test("language-of gives yaml for a name that ends with .yml or .yaml, and typescript otherwise", () => {
-  const cases: [string, string][] = [["invoice.ts", "typescript"], ["eslint.config.mjs", "typescript"], [".github/workflows/ci.yml", "yaml"], ["invoice.domain-contract.yaml", "yaml"], ["a.yaml.ts", "typescript"]];
+  const cases: [string, string][] = [["invoice.ts", "typescript"], ["eslint.config.mjs", "typescript"], [".github/workflows/ci.yml", "yaml"], ["invoice.contract.yaml", "yaml"], ["a.yaml.ts", "typescript"]];
   for (const [name, language] of cases) assert.equal(languageOf(named(name)), language, name);
 });
 

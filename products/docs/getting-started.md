@@ -46,7 +46,7 @@ This contract is in the folder of the doctor.
 The pr-prep checks read each commit and each command that makes a pull request through the code built from their domain contract, `urn:urn-forge:pr-prep`.
 This contract is in the folder of those checks.
 
-The command in [Self-hosted contracts](domain-typescript.md#self-hosted-contracts) builds the files of the five tools again.
+The command in [Tool contracts](domain-typescript.md#tool-contracts) builds the files of the five tools again.
 Run these five commands in the root folder of the repository:
 
 ```sh

@@ -11,7 +11,7 @@ export interface DomainBuild {
   written: string[];
 }
 
-export const SHIPPED = ["core.core.ts", "core.gen.ts", "fold.gen.ts", "runtime.ts"];
+const SHIPPED = ["core.core.ts", "core.gen.ts", "fold.gen.ts", "runtime.ts"];
 
 const ship = (file: string, out: string): boolean => {
   const [from, to] = [join(RUNTIME_DIRECTORY, file), join(out, file)];
