@@ -52,6 +52,11 @@ test("golden IR snapshots are tests, and their READMEs are docs", () => {
   assert.equal(c.surface("products/urn-forge/snapshots/README.md").surface, "docs");
 });
 
+test("the example contracts are tests, and their READMEs are docs", () => {
+  assert.equal(c.surface("examples/account-management.contract.yaml").surface, "test");
+  assert.equal(c.surface("examples/README.md").surface, "docs");
+});
+
 test("generated files are code at tier 1, and the agent's core file keeps the default tier", () => {
   for (const path of ["products/urn-forge/src/load/parser.gen.ts", "products/urn-forge/src/load/parser.core.gen.ts", "products/urn-forge/src/load/parser_gen.go"]) {
     assert.equal(c.surface(path).surface, "code", path);
