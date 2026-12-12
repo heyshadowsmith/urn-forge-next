@@ -221,7 +221,7 @@ The repository runs the command for each tool, and [the tool build page](https:/
 
 Apart from [the core contract](#the-core-files), URN Forge builds no domain contract for its own source.
 
-[Decision 0042](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0042-build-no-contract-of-urn-forge-itself.md) tells why URN Forge builds no other contract of its own.
+[Decision 0034](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0034-build-the-tools-with-the-public-command.md) tells how each tool builds its contract with the public command.
 [Decision 0036](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0036-move-a-tool-contract-to-a-domain-contract.md) tells how the contract of a tool moved from the earlier capability format to a domain contract.
 [Decision 0038](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0038-compute-a-value-that-the-contract-can-work-out.md) tells when an invariant of an earlier capability contract became an operation, and not a rule.
 

@@ -1,6 +1,6 @@
 # 0034: Build the tools with the public command
 
-Status: superseded by 0042
+Status: accepted
 
 Date: 2026-12-10
 
