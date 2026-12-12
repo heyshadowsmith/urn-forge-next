@@ -79,7 +79,9 @@ const path = (scope: Scope, node: { path: string[]; type: TypeIr }): Compiled =>
     if (property?.required !== true) return { code: `(rt.read(${base.code}, ${`[${rest.map(quote).join(", ")}]`}) as ${typeText(scope.context, node.type)})`, type: node.type };
     type = property.type;
   }
-  return { code: `${base.code}${rest.map(access).join("")}`, type };
+  const code = `${base.code}${rest.map(access).join("")}`;
+  const narrowed = "ref" in type && definitionOf(scope.context, type.ref)?.kind === "union" && !same(type, node.type);
+  return narrowed ? { code: `(${code} as ${typeText(scope.context, node.type)})`, type: node.type } : { code, type };
 };
 
 const same = (left: TypeIr, right: TypeIr): boolean => JSON.stringify(left) === JSON.stringify(right);

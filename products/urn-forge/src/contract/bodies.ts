@@ -86,6 +86,9 @@ export const checkBodies = (operations: Record<string, unknown>, find: Find, res
       }
       type = members(current, "properties")[name] ?? UNKNOWN;
     }
+    const last = prune(type);
+    const variant = facts.variants.get(prefix);
+    if (last.k === "def" && last.kind === "union" && variant !== undefined) type = members(last, "variants")[variant] ?? UNKNOWN;
     return { type, optional };
   };
 

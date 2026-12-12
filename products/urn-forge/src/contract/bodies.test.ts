@@ -161,3 +161,10 @@ test("a read of a property of one variant needs a variant guard on the left", ()
   assert.deepEqual(problems({ [C("if")]: { condition: isCircle, then: path("input.shape.radius"), else: decimal(0) } }), []);
   assert.deepEqual(problems({ [C("if")]: { condition: isCircle, then: path("input.shape.side"), else: decimal(0) } }), [`${AT}/${C("if")}/then ${RULE}:known-property`]);
 });
+
+test("a path to a union value after its variant guard has the type of that variant", () => {
+  const fail = { [C("fail")]: { because: { string: "never" } } };
+  assert.deepEqual(problems({ [C("if")]: { condition: isCircle, then: path("input.shape"), else: fail } }, `${OWN}:circle`), []);
+  assert.deepEqual(problems({ [C("if")]: { condition: isCircle, then: fail, else: path("input.shape") } }, `${OWN}:circle`), [`${AT} ${RULE}:type-match`]);
+  assert.deepEqual(problems(path("input.shape"), `${OWN}:circle`), [`${AT} ${RULE}:type-match`]);
+});
