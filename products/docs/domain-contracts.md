@@ -474,6 +474,8 @@ condition:
       string: circle
 ```
 
+After the guard, a path that ends at the union value itself, such as `input.shape`, has the type of that variant.
+
 ### Problems in bodies
 
 The check reports these problems, each under `urn:urn-forge:contract-language:rule:`:

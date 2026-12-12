@@ -139,6 +139,8 @@ The body of the operation compiles to TypeScript:
 - The core operations `and` and `or` become `&&` and `||`, so the right side runs only when the left side does not give the result.
 - A call to a generic operation names the type arguments that the check inferred, such as `core.atMost<rt.Decimal>(...)` or `core.reduce<LineFields, rt.Decimal>(...)`.
 - A type argument for an object definition is its `<Name>Fields` type, which fits a parsed value and the input of an operation.
+- A type parameter that only the output of the operation names, as in `fail`, takes the branded type instead, such as `core.fail<Circle>(...)`.
+- After a variant guard, a path that ends at the union value becomes a cast to the type of the variant, such as `(shape as Circle)`.
 
 An operation with two or more outputs gives a result type, `<Name>Result`, with one member for each output:
 
