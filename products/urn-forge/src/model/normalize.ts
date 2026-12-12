@@ -269,14 +269,14 @@ export const coreModel = (): DomainModel => {
   return modelOf(core.contract, findIn(contracts));
 };
 
-export const CHECKING_FILE = "contract-checking.contract.yaml";
-
-export const checkingModel = (): DomainModel => {
-  const text = readFileSync(new URL(`../contract/${CHECKING_FILE}`, import.meta.url), "utf8");
-  const model = buildModels([{ name: CHECKING_FILE, text }]).models?.[CHECKING_FILE];
-  if (model === undefined) throw new Error("The contract-checking contract does not build");
+const toolModel = (file: string): DomainModel => {
+  const text = readFileSync(new URL(`../contract/${file}`, import.meta.url), "utf8");
+  const model = buildModels([{ name: file, text }]).models?.[file];
+  if (model === undefined) throw new Error(`The contract ${file} does not build`);
   return model;
 };
+
+export const checkingModel = (): DomainModel => toolModel("contract-checking.contract.yaml");
 
 export const buildModels = (files: ContractFile[]): Built => {
   const { problems, contracts } = checkContractSet(files);
