@@ -5,7 +5,7 @@ import type { DomainModel } from "../model/model.ts";
 import { buildModels, coreModel } from "../model/normalize.ts";
 import { type Parts, readFeature } from "./read.ts";
 
-export const featuresFolder = (contract: string): string => join(dirname(contract), `${basename(contract, ".contract.yaml")}.features`);
+const featuresFolder = (contract: string): string => join(dirname(contract), `${basename(contract, ".contract.yaml")}.features`);
 
 const partsOf = (model: DomainModel, byUrn: Map<string, DomainModel>): Parts => {
   const models = [model, ...Object.keys(model.uses).flatMap((urn) => byUrn.get(urn) ?? [])];
