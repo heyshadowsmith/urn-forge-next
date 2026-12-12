@@ -1,0 +1,104 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { type Parts, readFeature } from "./read.ts";
+
+const RULE = "urn:urn-forge:scenario-checking:rule:";
+const DOUBLE = "urn:acme:grading:operation:double";
+const COUNT = "urn:acme:grading:definition:count";
+const MINIMUM = "urn:urn-forge:core:rule:minimum";
+const SCALE = "urn:urn-forge:core:rule:scale";
+const PARTS: Parts = { operations: new Set([DOUBLE]), definitions: new Set([COUNT]), rules: new Set([MINIMUM, SCALE]) };
+
+const lines = (...text: string[]): string => `${text.join("\n")}\n`;
+const doc = (indent: string, ...body: string[]): string[] => [`${indent}"""`, ...body.map((line) => `${indent}${line}`), `${indent}"""`];
+const run = (input: string[] = doc("      ", "n: 2")): string[] => [`    When I run "${DOUBLE}" with:`, ...input];
+const output = (expected: string[] = doc("      ", "4")): string[] => ['    Then the output is "result":', ...expected];
+const feature = (...steps: string[]): string => lines("Feature: double", "  Two times n.", "", "  Scenario: Two times 2 is 4", ...steps);
+const found = (text: string): string[] => readFeature(text, PARTS).problems.map(({ line, rule }) => `${String(line)} ${rule.replace(RULE, "")}`);
+
+test("a feature of the five steps reads into its feature value, with the line of each step", () => {
+  const text = lines(
+    "Feature: double",
+    "  Two times n.",
+    "",
+    "  Scenario: Two times 2 is 4",
+    ...run(),
+    ...output(),
+    "",
+    "  Scenario: A count below zero is refused",
+    ...run(doc("      ", "n: -1")),
+    `    Then the input is refused by "${MINIMUM}"`,
+    "",
+    "  Scenario: A count with a fraction is refused",
+    `    When I check a "${COUNT}" with:`,
+    ...doc("      ", "1.5"),
+    `    Then the value is refused by "${SCALE}"`,
+  );
+  const { feature: read, problems } = readFeature(text, PARTS);
+  assert.deepEqual(problems, []);
+  assert.deepEqual(JSON.parse(JSON.stringify(read)), {
+    name: "double",
+    scenarios: [
+      { title: "Two times 2 is 4", line: "4", when: { kind: "run", line: "5", operation: DOUBLE, input: "n: 2" }, then: { kind: "output", line: "9", output: "result", expected: "4" } },
+      { title: "A count below zero is refused", line: "14", when: { kind: "run", line: "15", operation: DOUBLE, input: "n: -1" }, then: { kind: "input-refused", line: "19", rule: MINIMUM } },
+      { title: "A count with a fraction is refused", line: "21", when: { kind: "check", line: "22", definition: COUNT, value: "1.5" }, then: { kind: "value-refused", line: "26", rule: SCALE } },
+    ],
+  });
+});
+
+test("a doc string keeps the lines and the indents inside it", () => {
+  const { feature: read } = readFeature(feature(...run(doc("      ", "left: 2", "right:", "  - 3")), ...output()), PARTS);
+  assert.equal(read?.scenarios[0]?.when.kind === "run" ? read.scenarios[0].when.input : undefined, "left: 2\nright:\n  - 3");
+});
+
+test("a step that is not one of the five is refused at its line, and its scenario is not read", () => {
+  assert.deepEqual(found(feature("    When I triple 2", ...output())), ["5 unknown-step"]);
+  assert.deepEqual(found(feature(...run(), "    And the output is 4")), ["9 unknown-step"]);
+});
+
+test("a step that names no part of the kind that it needs is refused at its line", () => {
+  assert.deepEqual(found(feature('    When I run "urn:acme:grading:operation:halve" with:', ...doc("      ", "n: 2"), ...output())), ["5 unknown-step"]);
+  assert.deepEqual(found(feature(`    When I run "${COUNT}" with:`, ...doc("      ", "n: 2"), ...output())), ["5 unknown-step"]);
+  assert.deepEqual(found(feature(...run(), `    Then the input is refused by "${DOUBLE}"`)), ["9 unknown-step"]);
+});
+
+test("a step with no doc string where it needs one breaks scenario-shape at that step", () => {
+  assert.deepEqual(found(feature(...run(), '    Then the output is "result":')), ["9 scenario-shape"]);
+  assert.deepEqual(found(feature(`    When I run "${DOUBLE}" with:`, ...output())), ["5 scenario-shape"]);
+});
+
+test("a Then step that does not fit its When step breaks scenario-shape at the Then step", () => {
+  assert.deepEqual(found(feature(...run(), `    Then the value is refused by "${SCALE}"`)), ["9 scenario-shape"]);
+  assert.deepEqual(found(feature(`    When I check a "${COUNT}" with:`, ...doc("      ", "1.5"), ...output())), ["9 scenario-shape"]);
+});
+
+test("a scenario without one When step and then one Then step breaks scenario-shape", () => {
+  assert.deepEqual(found(feature(...run())), ["4 scenario-shape"]);
+  assert.deepEqual(found(feature(...output())), ["5 scenario-shape"]);
+  assert.deepEqual(found(feature(...run(), ...run(), ...output())), ["9 scenario-shape"]);
+  assert.deepEqual(found(feature(...run(), ...output(), ...output())), ["13 scenario-shape"]);
+});
+
+test("an empty doc string is a hole: unfilled-input at the When step, unfilled-scenario at the Then step", () => {
+  assert.deepEqual(found(feature(...run(['      """', '      """']), ...output())), ["5 unfilled-input"]);
+  assert.deepEqual(found(feature(...run(), ...output(['      """', '      """']))), ["9 unfilled-scenario"]);
+});
+
+test("a file without a Feature line, or a Feature without a scenario, is refused at its first line", () => {
+  assert.deepEqual(found(lines("  Scenario: Two times 2 is 4", ...run(), ...output())), ["1 unknown-step"]);
+  assert.deepEqual(found(lines("Feature: double", "  Two times n.")), ["1 scenario-shape"]);
+});
+
+test("a doc string that never closes is refused at its first line", () => {
+  assert.deepEqual(found(feature(...run(['      """', "      n: 2"]))), ["6 scenario-shape"]);
+});
+
+test("each problem carries the message and the fix of its rule in the contract", () => {
+  const [problem] = readFeature(feature("    When I triple 2", ...output()), PARTS).problems;
+  assert.deepEqual(problem, {
+    line: 5,
+    rule: `${RULE}unknown-step`,
+    message: "Must be one of the five steps and name a known part by its URN",
+    fix: "Write the step as one of the five steps, with the full URN of a known part",
+  });
+});
