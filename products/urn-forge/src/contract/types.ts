@@ -114,8 +114,9 @@ export const createTypes = (find: Find) => {
       if (type.id === variable.id) return true;
       const kinds = variable.kinds === "any" ? type.kinds : type.kinds === "any" ? variable.kinds : variable.kinds.filter((kind) => (type.kinds as string[]).includes(kind));
       if (kinds !== "any" && kinds.length === 0) return false;
-      bound.set(type.id, { ...type, kinds });
-      bound.set(variable.id, type);
+      const merged = { k: "var" as const, id: fresh++, kinds };
+      bound.set(type.id, merged);
+      bound.set(variable.id, merged);
       return true;
     }
     if (!allows(variable.kinds, type) || occurs(variable.id, type)) return false;

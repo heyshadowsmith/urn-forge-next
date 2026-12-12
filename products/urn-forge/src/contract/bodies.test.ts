@@ -142,6 +142,11 @@ test("each value has the type that its place needs", () => {
   assert.deepEqual(problems("none", undefined, guards(decimal(1))), [`/operations/total/outputs/0/refused/when ${RULE}:type-match`]);
 });
 
+test("two values whose types are still open can meet in one call", () => {
+  const fail = { [C("fail")]: { because: { string: "never" } } };
+  assert.deepEqual(problems({ [C("equals")]: { left: fail, right: fail } }, "boolean"), []);
+});
+
 test("a read of an optional property needs a has guard on the left", () => {
   const length = { [C("length")]: { text: path("input.note") } };
   assert.deepEqual(problems(length), [`${AT}/${C("length")}/text ${RULE}:guarded-read`]);
