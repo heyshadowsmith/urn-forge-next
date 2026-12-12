@@ -221,6 +221,17 @@ The build fails when the committed `contract-checking.gen.ts` is different from 
 The same command in [Snapshots](domain-model.md#snapshots) writes it again.
 The contract-checking contract belongs to URN Forge itself, so the `build` command never copies these two files into an out folder.
 
+## The scenario-checking files
+
+The [scenario-checking contract](domain-contracts.md#the-scenario-checking-contract) has two TypeScript files in the same folder as the core files.
+The emitter writes `scenario-checking.gen.ts`, whose `FeatureSchema` checks a parsed feature file and runs each scenario rule on each scenario.
+`scenario-checking.core.ts` holds the hand code of each folder rule.
+So far it is the stub that the build writes, so the check of each folder rule fails with `is not written yet`.
+
+The build fails when the committed `scenario-checking.gen.ts` is different from what the emitter writes, as it does for `core.gen.ts`.
+The same command in [Snapshots](domain-model.md#snapshots) writes it again.
+The scenario-checking contract belongs to URN Forge itself, so the `build` command never copies these two files into an out folder.
+
 ## Tool contracts
 
 The tools in `tools/` are not part of URN Forge.
@@ -235,7 +246,7 @@ The tool contracts so far are `urn:urn-forge:gh`, `urn:urn-forge:doctor`, `urn:u
 URN Forge itself does not check the tool folders.
 The repository runs the command for each tool, and [the tool build page](https://github.com/heyshadowsmith/urn-forge-next/blob/main/knowledge/tool-build.md) tells how the repository checks the files.
 
-Apart from [the core contract](#the-core-files) and [the contract-checking contract](#the-contract-checking-files), URN Forge builds no domain contract for its own source.
+Apart from [the core contract](#the-core-files), [the contract-checking contract](#the-contract-checking-files) and [the scenario-checking contract](#the-scenario-checking-files), URN Forge builds no domain contract for its own source.
 
 [Decision 0034](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0034-build-the-tools-with-the-public-command.md) tells how each tool builds its contract with the public command.
 [Decision 0036](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0036-move-a-tool-contract-to-a-domain-contract.md) tells how the contract of a tool moved from the earlier capability format to a domain contract.

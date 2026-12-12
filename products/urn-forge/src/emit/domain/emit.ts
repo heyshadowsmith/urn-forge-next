@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import type { DomainModel } from "../../model/model.ts";
-import { checkingModel, coreModel } from "../../model/normalize.ts";
+import { checkingModel, coreModel, scenarioModel } from "../../model/normalize.ts";
 import { type Context, escaped, quote } from "./context.ts";
 import { emitDefinition, emitRule, inOrder } from "./definitions.ts";
 import { camel, partName } from "./names.ts";
@@ -87,4 +87,5 @@ const toolText = (build: () => DomainModel) => (): string => {
 export const TOOL_FILES: Record<string, () => string> = {
   "core.gen.ts": coreText,
   "contract-checking.gen.ts": toolText(checkingModel),
+  "scenario-checking.gen.ts": toolText(scenarioModel),
 };

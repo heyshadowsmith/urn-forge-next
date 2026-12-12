@@ -1,0 +1,753 @@
+import * as v from "valibot";
+import * as rt from "./runtime.ts";
+import * as core from "./core.gen.ts";
+import { core as hand } from "./scenario-checking.core.ts";
+
+/**
+ * A scenario of an operation with a compiled body expects the value that the body gives
+ *
+ * @intent Shows a scenario that disagrees with the contract itself
+ * @see urn:urn-forge:scenario-checking:rule:body-disagrees
+ */
+export const bodyDisagreesRule: rt.Rule = {
+  urn: "urn:urn-forge:scenario-checking:rule:body-disagrees",
+  severity: "error",
+  message: ["Must expect the value that the compiled body gives"],
+  fix: ["Stop, and ask the person who owns the contract whether the body or the scenario is wrong"],
+};
+
+/**
+ * The core gives an output that passes the rules of the output
+ *
+ * @intent Refuses a core that breaks the promise of its contract
+ * @see urn:urn-forge:scenario-checking:rule:contract-violation
+ */
+export const contractViolationRule: rt.Rule = {
+  urn: "urn:urn-forge:scenario-checking:rule:contract-violation",
+  severity: "error",
+  message: ["Must give an output that passes the rules of the output"],
+  fix: ["Change the core so that the output passes its rules"],
+};
+
+/**
+ * The folder of a domain with features holds its core
+ *
+ * @intent Refuses to grade a core that is not there
+ * @see urn:urn-forge:scenario-checking:rule:core-missing
+ */
+export const coreMissingRule: rt.Rule = {
+  urn: "urn:urn-forge:scenario-checking:rule:core-missing",
+  severity: "error",
+  message: ["Must have the core file beside the contract"],
+  fix: ["Run urn-forge build to write the stub of the core, then write the core"],
+};
+
+/**
+ * The core gives an output for each scenario and does not throw
+ *
+ * @intent Shows the scenario at which the core stops
+ * @see urn:urn-forge:scenario-checking:rule:core-threw
+ */
+export const coreThrewRule: rt.Rule = {
+  urn: "urn:urn-forge:scenario-checking:rule:core-threw",
+  severity: "error",
+  message: ["Must give an output, not throw"],
+  fix: ["Write the operation in the core, or fix the error that it throws"],
+};
+
+/**
+ * The core gives an output that passes its rules for each generated input
+ *
+ * @intent Finds a wrong core that the scenarios miss
+ * @see urn:urn-forge:scenario-checking:rule:property-failed
+ */
+export const propertyFailedRule: rt.Rule = {
+  urn: "urn:urn-forge:scenario-checking:rule:property-failed",
+  severity: "error",
+  message: ["Must give an output that passes its rules, and not throw, for each generated input"],
+  fix: ["Run urn-forge test again to see the input, then add a scenario for it and fix the core"],
+};
+
+/**
+ * The doc string of each step is a value of the type that the step needs
+ *
+ * @intent Refuses a scenario whose input or expected value the contract does not allow
+ * @see urn:urn-forge:scenario-checking:rule:scenario-breaks-contract
+ */
+export const scenarioBreaksContractRule: rt.Rule = {
+  urn: "urn:urn-forge:scenario-checking:rule:scenario-breaks-contract",
+  severity: "error",
+  message: ["Must be a value of the type that the step needs"],
+  fix: ["Change the doc string to a value of that type"],
+};
+
+/**
+ * The core gives the output and the value that each scenario expects
+ *
+ * @intent Grades the core on each case of its operation
+ * @see urn:urn-forge:scenario-checking:rule:scenario-failed
+ */
+export const scenarioFailedRule: rt.Rule = {
+  urn: "urn:urn-forge:scenario-checking:rule:scenario-failed",
+  severity: "error",
+  message: ["Must give the output and the value that the scenario expects"],
+  fix: ["Change the core so that it gives what the scenario expects"],
+};
+
+/**
+ * Each step of a scenario has the doc string that its kind needs, and each When step has a Then step that fits it
+ *
+ * @intent Refuses a scenario that cannot run or that expects what its When step cannot give
+ * @see urn:urn-forge:scenario-checking:rule:scenario-shape
+ */
+export const scenarioShapeRule: rt.Rule = {
+  urn: "urn:urn-forge:scenario-checking:rule:scenario-shape",
+  severity: "error",
+  message: ["Must give a run its input, a check its value and an output its expected value, and follow a check only with a refused value"],
+  fix: ["Add the doc string, or change the Then step to one that fits the When step"],
+};
+
+/**
+ * Each small change to the core makes a scenario fail
+ *
+ * @intent Refuses scenarios that pass on a wrong core
+ * @see urn:urn-forge:scenario-checking:rule:surviving-mutant
+ */
+export const survivingMutantRule: rt.Rule = {
+  urn: "urn:urn-forge:scenario-checking:rule:surviving-mutant",
+  severity: "error",
+  message: ["Must make a scenario fail when this line of the core changes"],
+  fix: ["Add a scenario that the changed line gives a wrong answer to"],
+};
+
+/**
+ * Each operation with a compiled body has a filled scenario
+ *
+ * @intent Makes each compiled body show its value in a scenario
+ * @see urn:urn-forge:scenario-checking:rule:uncovered-body
+ */
+export const uncoveredBodyRule: rt.Rule = {
+  urn: "urn:urn-forge:scenario-checking:rule:uncovered-body",
+  severity: "error",
+  message: ["Must have a filled scenario for the operation"],
+  fix: ["Add a scenario to the feature file of the operation"],
+};
+
+/**
+ * Each output with a value, of each operation that hand code writes, has a filled scenario
+ *
+ * @intent Makes each output of the core show its value in a scenario
+ * @see urn:urn-forge:scenario-checking:rule:uncovered-output
+ */
+export const uncoveredOutputRule: rt.Rule = {
+  urn: "urn:urn-forge:scenario-checking:rule:uncovered-output",
+  severity: "error",
+  message: ["Must have a filled scenario that expects the output"],
+  fix: ["Add a scenario that expects the output to the feature file of the operation"],
+};
+
+/**
+ * The doc string of each When step is not empty
+ *
+ * @intent Makes the agent fill each input hole that the generator left
+ * @see urn:urn-forge:scenario-checking:rule:unfilled-input
+ */
+export const unfilledInputRule: rt.Rule = {
+  urn: "urn:urn-forge:scenario-checking:rule:unfilled-input",
+  severity: "error",
+  message: ["Must have an input or a value, not an empty doc string"],
+  fix: ["Write the input or the value as YAML in the doc string"],
+};
+
+/**
+ * The doc string of each output step is not empty
+ *
+ * @intent Makes the agent fill each expected value hole that the build left
+ * @see urn:urn-forge:scenario-checking:rule:unfilled-scenario
+ */
+export const unfilledScenarioRule: rt.Rule = {
+  urn: "urn:urn-forge:scenario-checking:rule:unfilled-scenario",
+  severity: "error",
+  message: ["Must have an expected value, not an empty doc string"],
+  fix: ["Write the value that the contract says the operation gives, as YAML in the doc string"],
+};
+
+/**
+ * Each step is one of the five steps, and names a part of the domain or of a contract it uses
+ *
+ * @intent Refuses a step that the test cannot run
+ * @see urn:urn-forge:scenario-checking:rule:unknown-step
+ */
+export const unknownStepRule: rt.Rule = {
+  urn: "urn:urn-forge:scenario-checking:rule:unknown-step",
+  severity: "error",
+  message: ["Must be one of the five steps and name a known part by its URN"],
+  fix: ["Write the step as one of the five steps, with the full URN of a known part"],
+};
+
+/**
+ * One line of text that is not blank
+ *
+ * @intent Holds the name of a feature, the title of a scenario or the name of an output
+ * @see urn:urn-forge:scenario-checking:definition:text
+ */
+export type Text = string & v.Brand<"urn:urn-forge:scenario-checking:definition:text">;
+
+/**
+ * One line of text that is not blank
+ *
+ * @intent Holds the name of a feature, the title of a scenario or the name of an output
+ * @see urn:urn-forge:scenario-checking:definition:text
+ */
+export const TextSchema: v.GenericSchema<unknown, Text> = rt.define<Text>("urn:urn-forge:scenario-checking:definition:text", rt.string(), rt.ruleCheck(core.patternRule, core.patternCheck, { regex: "[^\\n\\r]*[^ \\t\\n\\r][^\\n\\r]*" }));
+
+/**
+ * The URN of an operation, a definition or a rule, such as urn:acme:grading:operation:double
+ *
+ * @intent Names each part that a step uses by its full URN
+ * @see urn:urn-forge:scenario-checking:definition:part-urn
+ */
+export type PartUrn = string & v.Brand<"urn:urn-forge:scenario-checking:definition:part-urn">;
+
+/**
+ * The URN of an operation, a definition or a rule, such as urn:acme:grading:operation:double
+ *
+ * @intent Names each part that a step uses by its full URN
+ * @see urn:urn-forge:scenario-checking:definition:part-urn
+ */
+export const PartUrnSchema: v.GenericSchema<unknown, PartUrn> = rt.define<PartUrn>("urn:urn-forge:scenario-checking:definition:part-urn", rt.string(), rt.ruleCheck(core.patternRule, core.patternCheck, { regex: "urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }));
+
+/**
+ * The number of a line of a feature file, from 1
+ *
+ * @intent Gives each problem of a step or a scenario its place
+ * @see urn:urn-forge:scenario-checking:definition:line-number
+ */
+export type LineNumber = rt.Decimal & v.Brand<"urn:urn-forge:scenario-checking:definition:line-number">;
+
+/**
+ * The number of a line of a feature file, from 1
+ *
+ * @intent Gives each problem of a step or a scenario its place
+ * @see urn:urn-forge:scenario-checking:definition:line-number
+ */
+export const LineNumberSchema: v.GenericSchema<unknown, LineNumber> = rt.define<LineNumber>("urn:urn-forge:scenario-checking:definition:line-number", rt.decimal(), rt.ruleCheck(core.scaleRule, core.scaleCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.minimumRule, core.minimumCheck, { bound: rt.Decimal.of("1") }));
+
+/**
+ * The YAML text between the two lines of three quotes after a step, which is empty when it is a hole
+ *
+ * @intent Holds the input, the value or the expected output of a step
+ * @see urn:urn-forge:scenario-checking:definition:doc-string
+ */
+export type DocString = string & v.Brand<"urn:urn-forge:scenario-checking:definition:doc-string">;
+
+/**
+ * The YAML text between the two lines of three quotes after a step, which is empty when it is a hole
+ *
+ * @intent Holds the input, the value or the expected output of a step
+ * @see urn:urn-forge:scenario-checking:definition:doc-string
+ */
+export const DocStringSchema: v.GenericSchema<unknown, DocString> = rt.define<DocString>("urn:urn-forge:scenario-checking:definition:doc-string", rt.string());
+
+/**
+ * A When step that runs an operation: its line, the operation and the input
+ *
+ * @intent Gives an operation one input to run on
+ * @see urn:urn-forge:scenario-checking:definition:run-step
+ */
+export type RunStepFields = {
+  line: LineNumber;
+  operation: PartUrn;
+  input?: DocString;
+};
+
+/**
+ * A When step that runs an operation: its line, the operation and the input
+ *
+ * @intent Gives an operation one input to run on
+ * @see urn:urn-forge:scenario-checking:definition:run-step
+ */
+export type RunStep = RunStepFields & v.Brand<"urn:urn-forge:scenario-checking:definition:run-step">;
+
+/**
+ * A When step that runs an operation: its line, the operation and the input
+ *
+ * @intent Gives an operation one input to run on
+ * @see urn:urn-forge:scenario-checking:definition:run-step
+ */
+export const RunStepSchema: v.GenericSchema<unknown, RunStep> = rt.define<RunStep>("urn:urn-forge:scenario-checking:definition:run-step", rt.object({ line: LineNumberSchema, operation: PartUrnSchema, input: DocStringSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["line", "operation"] }));
+
+/**
+ * A When step that checks a value: its line, the definition and the value
+ *
+ * @intent Gives a definition one value to check
+ * @see urn:urn-forge:scenario-checking:definition:check-step
+ */
+export type CheckStepFields = {
+  line: LineNumber;
+  definition: PartUrn;
+  value?: DocString;
+};
+
+/**
+ * A When step that checks a value: its line, the definition and the value
+ *
+ * @intent Gives a definition one value to check
+ * @see urn:urn-forge:scenario-checking:definition:check-step
+ */
+export type CheckStep = CheckStepFields & v.Brand<"urn:urn-forge:scenario-checking:definition:check-step">;
+
+/**
+ * A When step that checks a value: its line, the definition and the value
+ *
+ * @intent Gives a definition one value to check
+ * @see urn:urn-forge:scenario-checking:definition:check-step
+ */
+export const CheckStepSchema: v.GenericSchema<unknown, CheckStep> = rt.define<CheckStep>("urn:urn-forge:scenario-checking:definition:check-step", rt.object({ line: LineNumberSchema, definition: PartUrnSchema, value: DocStringSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["line", "definition"] }));
+
+/**
+ * The When step of a scenario, which runs an operation or checks a value
+ *
+ * @intent Says what a scenario does
+ * @see urn:urn-forge:scenario-checking:definition:when-step
+ */
+export type WhenStep = (({ kind: "run" } & RunStep) | ({ kind: "check" } & CheckStep)) & v.Brand<"urn:urn-forge:scenario-checking:definition:when-step">;
+
+/**
+ * The When step of a scenario, which runs an operation or checks a value
+ *
+ * @intent Says what a scenario does
+ * @see urn:urn-forge:scenario-checking:definition:when-step
+ */
+export const WhenStepSchema: v.GenericSchema<unknown, WhenStep> = rt.define<WhenStep>("urn:urn-forge:scenario-checking:definition:when-step", rt.unionByTag("kind", { run: RunStepSchema, check: CheckStepSchema }));
+
+/**
+ * A Then step that expects an output: its line, the name of the output and its value
+ *
+ * @intent Says which output an operation gives, and its value
+ * @see urn:urn-forge:scenario-checking:definition:output-step
+ */
+export type OutputStepFields = {
+  line: LineNumber;
+  output: Text;
+  expected?: DocString;
+};
+
+/**
+ * A Then step that expects an output: its line, the name of the output and its value
+ *
+ * @intent Says which output an operation gives, and its value
+ * @see urn:urn-forge:scenario-checking:definition:output-step
+ */
+export type OutputStep = OutputStepFields & v.Brand<"urn:urn-forge:scenario-checking:definition:output-step">;
+
+/**
+ * A Then step that expects an output: its line, the name of the output and its value
+ *
+ * @intent Says which output an operation gives, and its value
+ * @see urn:urn-forge:scenario-checking:definition:output-step
+ */
+export const OutputStepSchema: v.GenericSchema<unknown, OutputStep> = rt.define<OutputStep>("urn:urn-forge:scenario-checking:definition:output-step", rt.object({ line: LineNumberSchema, output: TextSchema, expected: DocStringSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["line", "output"] }));
+
+/**
+ * A Then step that expects a refusal: its line and the rule that refuses
+ *
+ * @intent Says which rule refuses the input or the value
+ * @see urn:urn-forge:scenario-checking:definition:refused-step
+ */
+export type RefusedStepFields = {
+  line: LineNumber;
+  rule: PartUrn;
+};
+
+/**
+ * A Then step that expects a refusal: its line and the rule that refuses
+ *
+ * @intent Says which rule refuses the input or the value
+ * @see urn:urn-forge:scenario-checking:definition:refused-step
+ */
+export type RefusedStep = RefusedStepFields & v.Brand<"urn:urn-forge:scenario-checking:definition:refused-step">;
+
+/**
+ * A Then step that expects a refusal: its line and the rule that refuses
+ *
+ * @intent Says which rule refuses the input or the value
+ * @see urn:urn-forge:scenario-checking:definition:refused-step
+ */
+export const RefusedStepSchema: v.GenericSchema<unknown, RefusedStep> = rt.define<RefusedStep>("urn:urn-forge:scenario-checking:definition:refused-step", rt.object({ line: LineNumberSchema, rule: PartUrnSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["line", "rule"] }));
+
+/**
+ * The Then step of a scenario, which expects an output, a refused input or a refused value
+ *
+ * @intent Says what a scenario expects
+ * @see urn:urn-forge:scenario-checking:definition:then-step
+ */
+export type ThenStep = (({ kind: "output" } & OutputStep) | ({ kind: "input-refused" } & RefusedStep) | ({ kind: "value-refused" } & RefusedStep)) & v.Brand<"urn:urn-forge:scenario-checking:definition:then-step">;
+
+/**
+ * The Then step of a scenario, which expects an output, a refused input or a refused value
+ *
+ * @intent Says what a scenario expects
+ * @see urn:urn-forge:scenario-checking:definition:then-step
+ */
+export const ThenStepSchema: v.GenericSchema<unknown, ThenStep> = rt.define<ThenStep>("urn:urn-forge:scenario-checking:definition:then-step", rt.unionByTag("kind", { output: OutputStepSchema, "input-refused": RefusedStepSchema, "value-refused": RefusedStepSchema }));
+
+/**
+ * A scenario: its title, its line, its When step and its Then step
+ *
+ * @intent Gives an operation or a definition one case that can fail on a wrong core
+ * @see urn:urn-forge:scenario-checking:definition:scenario
+ */
+export type ScenarioFields = {
+  title: Text;
+  line: LineNumber;
+  when: WhenStep;
+  then: ThenStep;
+};
+
+/**
+ * A scenario: its title, its line, its When step and its Then step
+ *
+ * @intent Gives an operation or a definition one case that can fail on a wrong core
+ * @see urn:urn-forge:scenario-checking:definition:scenario
+ */
+export type Scenario = ScenarioFields & v.Brand<"urn:urn-forge:scenario-checking:definition:scenario">;
+
+/**
+ * A scenario: its title, its line, its When step and its Then step
+ *
+ * @intent Gives an operation or a definition one case that can fail on a wrong core
+ * @see urn:urn-forge:scenario-checking:definition:scenario
+ */
+export const ScenarioSchema: v.GenericSchema<unknown, Scenario> = rt.define<Scenario>("urn:urn-forge:scenario-checking:definition:scenario", rt.object({ title: TextSchema, line: LineNumberSchema, when: WhenStepSchema, then: ThenStepSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["title", "line", "when", "then"] }), rt.ruleCheck(scenarioShapeRule, scenarioShapeCheck, {}), rt.ruleCheck(unfilledInputRule, unfilledInputCheck, {}), rt.ruleCheck(unfilledScenarioRule, unfilledScenarioCheck, {}));
+
+/**
+ * The scenarios of a feature file, in the order of the file
+ *
+ * @intent Holds each case of one operation
+ * @see urn:urn-forge:scenario-checking:definition:scenarios
+ */
+export type Scenarios = Scenario[] & v.Brand<"urn:urn-forge:scenario-checking:definition:scenarios">;
+
+/**
+ * The scenarios of a feature file, in the order of the file
+ *
+ * @intent Holds each case of one operation
+ * @see urn:urn-forge:scenario-checking:definition:scenarios
+ */
+export const ScenariosSchema: v.GenericSchema<unknown, Scenarios> = rt.define<Scenarios>("urn:urn-forge:scenario-checking:definition:scenarios", rt.list(ScenarioSchema), rt.ruleCheck(core.minItemsRule, core.minItemsCheck, { count: rt.Decimal.of("1") }));
+
+/**
+ * A feature file: the name of its operation and its scenarios
+ *
+ * @intent Holds the cases of one operation in one file
+ * @see urn:urn-forge:scenario-checking:definition:feature
+ */
+export type FeatureFields = {
+  name: Text;
+  scenarios: Scenarios;
+};
+
+/**
+ * A feature file: the name of its operation and its scenarios
+ *
+ * @intent Holds the cases of one operation in one file
+ * @see urn:urn-forge:scenario-checking:definition:feature
+ */
+export type Feature = FeatureFields & v.Brand<"urn:urn-forge:scenario-checking:definition:feature">;
+
+/**
+ * A feature file: the name of its operation and its scenarios
+ *
+ * @intent Holds the cases of one operation in one file
+ * @see urn:urn-forge:scenario-checking:definition:feature
+ */
+export const FeatureSchema: v.GenericSchema<unknown, Feature> = rt.define<Feature>("urn:urn-forge:scenario-checking:definition:feature", rt.object({ name: TextSchema, scenarios: ScenariosSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["name", "scenarios"] }));
+
+/**
+ * The text of each file of a domain folder, by its file name
+ *
+ * @intent Gives the checks of the scenarios the contract, the generated file, the core and the features at once
+ * @see urn:urn-forge:scenario-checking:definition:domain-folder
+ */
+export type DomainFolder = Record<string, string> & v.Brand<"urn:urn-forge:scenario-checking:definition:domain-folder">;
+
+/**
+ * The text of each file of a domain folder, by its file name
+ *
+ * @intent Gives the checks of the scenarios the contract, the generated file, the core and the features at once
+ * @see urn:urn-forge:scenario-checking:definition:domain-folder
+ */
+export const DomainFolderSchema: v.GenericSchema<unknown, DomainFolder> = rt.define<DomainFolder>("urn:urn-forge:scenario-checking:definition:domain-folder", rt.map(rt.string(), rt.string()));
+
+/**
+ * A scenario to check
+ *
+ * @intent Types the input of the checks of the rules that a scenario shows
+ * @see urn:urn-forge:scenario-checking:definition:scenario-check-input
+ */
+export type ScenarioCheckInputFields = {
+  value: Scenario;
+};
+
+/**
+ * A scenario to check
+ *
+ * @intent Types the input of the checks of the rules that a scenario shows
+ * @see urn:urn-forge:scenario-checking:definition:scenario-check-input
+ */
+export type ScenarioCheckInput = ScenarioCheckInputFields & v.Brand<"urn:urn-forge:scenario-checking:definition:scenario-check-input">;
+
+/**
+ * A scenario to check
+ *
+ * @intent Types the input of the checks of the rules that a scenario shows
+ * @see urn:urn-forge:scenario-checking:definition:scenario-check-input
+ */
+export const ScenarioCheckInputSchema: v.GenericSchema<unknown, ScenarioCheckInput> = rt.define<ScenarioCheckInput>("urn:urn-forge:scenario-checking:definition:scenario-check-input", rt.object({ value: ScenarioSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
+
+/**
+ * A domain folder to check
+ *
+ * @intent Types the input of the check of each rule that needs the core or the whole folder
+ * @see urn:urn-forge:scenario-checking:definition:folder-check-input
+ */
+export type FolderCheckInputFields = {
+  value: DomainFolder;
+};
+
+/**
+ * A domain folder to check
+ *
+ * @intent Types the input of the check of each rule that needs the core or the whole folder
+ * @see urn:urn-forge:scenario-checking:definition:folder-check-input
+ */
+export type FolderCheckInput = FolderCheckInputFields & v.Brand<"urn:urn-forge:scenario-checking:definition:folder-check-input">;
+
+/**
+ * A domain folder to check
+ *
+ * @intent Types the input of the check of each rule that needs the core or the whole folder
+ * @see urn:urn-forge:scenario-checking:definition:folder-check-input
+ */
+export const FolderCheckInputSchema: v.GenericSchema<unknown, FolderCheckInput> = rt.define<FolderCheckInput>("urn:urn-forge:scenario-checking:definition:folder-check-input", rt.object({ value: DomainFolderSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
+
+export interface ScenarioCheckingCore {
+  /**
+   * True when no file of the folder breaks the rule body-disagrees
+   *
+   * @intent Checks the rule body-disagrees
+   * @see urn:urn-forge:scenario-checking:operation:body-disagrees-check
+   */
+  bodyDisagreesCheck(input: FolderCheckInputFields): boolean;
+  /**
+   * True when no file of the folder breaks the rule contract-violation
+   *
+   * @intent Checks the rule contract-violation
+   * @see urn:urn-forge:scenario-checking:operation:contract-violation-check
+   */
+  contractViolationCheck(input: FolderCheckInputFields): boolean;
+  /**
+   * True when no file of the folder breaks the rule core-missing
+   *
+   * @intent Checks the rule core-missing
+   * @see urn:urn-forge:scenario-checking:operation:core-missing-check
+   */
+  coreMissingCheck(input: FolderCheckInputFields): boolean;
+  /**
+   * True when no file of the folder breaks the rule core-threw
+   *
+   * @intent Checks the rule core-threw
+   * @see urn:urn-forge:scenario-checking:operation:core-threw-check
+   */
+  coreThrewCheck(input: FolderCheckInputFields): boolean;
+  /**
+   * True when no file of the folder breaks the rule property-failed
+   *
+   * @intent Checks the rule property-failed
+   * @see urn:urn-forge:scenario-checking:operation:property-failed-check
+   */
+  propertyFailedCheck(input: FolderCheckInputFields): boolean;
+  /**
+   * True when no file of the folder breaks the rule scenario-breaks-contract
+   *
+   * @intent Checks the rule scenario-breaks-contract
+   * @see urn:urn-forge:scenario-checking:operation:scenario-breaks-contract-check
+   */
+  scenarioBreaksContractCheck(input: FolderCheckInputFields): boolean;
+  /**
+   * True when no file of the folder breaks the rule scenario-failed
+   *
+   * @intent Checks the rule scenario-failed
+   * @see urn:urn-forge:scenario-checking:operation:scenario-failed-check
+   */
+  scenarioFailedCheck(input: FolderCheckInputFields): boolean;
+  /**
+   * True when no file of the folder breaks the rule surviving-mutant
+   *
+   * @intent Checks the rule surviving-mutant
+   * @see urn:urn-forge:scenario-checking:operation:surviving-mutant-check
+   */
+  survivingMutantCheck(input: FolderCheckInputFields): boolean;
+  /**
+   * True when no file of the folder breaks the rule uncovered-body
+   *
+   * @intent Checks the rule uncovered-body
+   * @see urn:urn-forge:scenario-checking:operation:uncovered-body-check
+   */
+  uncoveredBodyCheck(input: FolderCheckInputFields): boolean;
+  /**
+   * True when no file of the folder breaks the rule uncovered-output
+   *
+   * @intent Checks the rule uncovered-output
+   * @see urn:urn-forge:scenario-checking:operation:uncovered-output-check
+   */
+  uncoveredOutputCheck(input: FolderCheckInputFields): boolean;
+  /**
+   * True when no file of the folder breaks the rule unknown-step
+   *
+   * @intent Checks the rule unknown-step
+   * @see urn:urn-forge:scenario-checking:operation:unknown-step-check
+   */
+  unknownStepCheck(input: FolderCheckInputFields): boolean;
+}
+
+/**
+ * True when no file of the folder breaks the rule body-disagrees
+ *
+ * @intent Checks the rule body-disagrees
+ * @see urn:urn-forge:scenario-checking:operation:body-disagrees-check
+ */
+export function bodyDisagreesCheck(input: FolderCheckInputFields): boolean {
+  return hand.bodyDisagreesCheck(input);
+}
+
+/**
+ * True when no file of the folder breaks the rule contract-violation
+ *
+ * @intent Checks the rule contract-violation
+ * @see urn:urn-forge:scenario-checking:operation:contract-violation-check
+ */
+export function contractViolationCheck(input: FolderCheckInputFields): boolean {
+  return hand.contractViolationCheck(input);
+}
+
+/**
+ * True when no file of the folder breaks the rule core-missing
+ *
+ * @intent Checks the rule core-missing
+ * @see urn:urn-forge:scenario-checking:operation:core-missing-check
+ */
+export function coreMissingCheck(input: FolderCheckInputFields): boolean {
+  return hand.coreMissingCheck(input);
+}
+
+/**
+ * True when no file of the folder breaks the rule core-threw
+ *
+ * @intent Checks the rule core-threw
+ * @see urn:urn-forge:scenario-checking:operation:core-threw-check
+ */
+export function coreThrewCheck(input: FolderCheckInputFields): boolean {
+  return hand.coreThrewCheck(input);
+}
+
+/**
+ * True when no file of the folder breaks the rule property-failed
+ *
+ * @intent Checks the rule property-failed
+ * @see urn:urn-forge:scenario-checking:operation:property-failed-check
+ */
+export function propertyFailedCheck(input: FolderCheckInputFields): boolean {
+  return hand.propertyFailedCheck(input);
+}
+
+/**
+ * True when no file of the folder breaks the rule scenario-breaks-contract
+ *
+ * @intent Checks the rule scenario-breaks-contract
+ * @see urn:urn-forge:scenario-checking:operation:scenario-breaks-contract-check
+ */
+export function scenarioBreaksContractCheck(input: FolderCheckInputFields): boolean {
+  return hand.scenarioBreaksContractCheck(input);
+}
+
+/**
+ * True when no file of the folder breaks the rule scenario-failed
+ *
+ * @intent Checks the rule scenario-failed
+ * @see urn:urn-forge:scenario-checking:operation:scenario-failed-check
+ */
+export function scenarioFailedCheck(input: FolderCheckInputFields): boolean {
+  return hand.scenarioFailedCheck(input);
+}
+
+/**
+ * True when each step has the doc string that its kind needs, and the Then step fits the When step
+ *
+ * @intent Checks the rule scenario-shape
+ * @see urn:urn-forge:scenario-checking:operation:scenario-shape-check
+ */
+export function scenarioShapeCheck(input: ScenarioCheckInputFields): boolean {
+  return ((core.equals<string>({ left: rt.variantOf(input.value.when, "kind"), right: "run" }) ? rt.has(input, ["value", "when", "input"]) : (core.equals<string>({ left: rt.variantOf(input.value.when, "kind"), right: "check" }) ? rt.has(input, ["value", "when", "value"]) : true)) && ((core.equals<string>({ left: rt.variantOf(input.value.then, "kind"), right: "output" }) ? rt.has(input, ["value", "then", "expected"]) : true) && (core.equals<string>({ left: rt.variantOf(input.value.when, "kind"), right: "check" }) ? core.equals<string>({ left: rt.variantOf(input.value.then, "kind"), right: "value-refused" }) : core.not({ value: core.equals<string>({ left: rt.variantOf(input.value.then, "kind"), right: "value-refused" }) }))));
+}
+
+/**
+ * True when no file of the folder breaks the rule surviving-mutant
+ *
+ * @intent Checks the rule surviving-mutant
+ * @see urn:urn-forge:scenario-checking:operation:surviving-mutant-check
+ */
+export function survivingMutantCheck(input: FolderCheckInputFields): boolean {
+  return hand.survivingMutantCheck(input);
+}
+
+/**
+ * True when no file of the folder breaks the rule uncovered-body
+ *
+ * @intent Checks the rule uncovered-body
+ * @see urn:urn-forge:scenario-checking:operation:uncovered-body-check
+ */
+export function uncoveredBodyCheck(input: FolderCheckInputFields): boolean {
+  return hand.uncoveredBodyCheck(input);
+}
+
+/**
+ * True when no file of the folder breaks the rule uncovered-output
+ *
+ * @intent Checks the rule uncovered-output
+ * @see urn:urn-forge:scenario-checking:operation:uncovered-output-check
+ */
+export function uncoveredOutputCheck(input: FolderCheckInputFields): boolean {
+  return hand.uncoveredOutputCheck(input);
+}
+
+/**
+ * True when the doc string of the When step is not empty
+ *
+ * @intent Checks the rule unfilled-input
+ * @see urn:urn-forge:scenario-checking:operation:unfilled-input-check
+ */
+export function unfilledInputCheck(input: ScenarioCheckInputFields): boolean {
+  return (core.equals<string>({ left: rt.variantOf(input.value.when, "kind"), right: "run" }) ? (rt.has(input, ["value", "when", "input"]) ? core.not({ value: core.equals<string>({ left: (rt.read(input, ["value", "when", "input"]) as string), right: "" }) }) : true) : (core.equals<string>({ left: rt.variantOf(input.value.when, "kind"), right: "check" }) ? (rt.has(input, ["value", "when", "value"]) ? core.not({ value: core.equals<string>({ left: (rt.read(input, ["value", "when", "value"]) as string), right: "" }) }) : true) : true));
+}
+
+/**
+ * True when the doc string of an output step is not empty
+ *
+ * @intent Checks the rule unfilled-scenario
+ * @see urn:urn-forge:scenario-checking:operation:unfilled-scenario-check
+ */
+export function unfilledScenarioCheck(input: ScenarioCheckInputFields): boolean {
+  return (core.equals<string>({ left: rt.variantOf(input.value.then, "kind"), right: "output" }) ? (rt.has(input, ["value", "then", "expected"]) ? core.not({ value: core.equals<string>({ left: (rt.read(input, ["value", "then", "expected"]) as string), right: "" }) }) : true) : true);
+}
+
+/**
+ * True when no file of the folder breaks the rule unknown-step
+ *
+ * @intent Checks the rule unknown-step
+ * @see urn:urn-forge:scenario-checking:operation:unknown-step-check
+ */
+export function unknownStepCheck(input: FolderCheckInputFields): boolean {
+  return hand.unknownStepCheck(input);
+}
