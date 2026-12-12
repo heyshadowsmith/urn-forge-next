@@ -1,0 +1,150 @@
+import { type Feature, FeatureSchema, scenarioShapeRule, unfilledInputRule, unfilledScenarioRule, unknownStepRule } from "../emit/domain/scenario-checking.gen.ts";
+import { Decimal, type MessagePart, parse, type Rule } from "../emit/domain/runtime.ts";
+
+export interface Parts {
+  operations: ReadonlySet<string>;
+  definitions: ReadonlySet<string>;
+  rules: ReadonlySet<string>;
+}
+
+export interface FeatureProblem {
+  line: number;
+  rule: string;
+  message: string;
+  fix: string;
+}
+
+export interface ReadFeature {
+  feature?: Feature;
+  problems: FeatureProblem[];
+}
+
+type Kind = "run" | "check" | "output" | "input-refused" | "value-refused";
+
+interface Step {
+  kind: Kind;
+  line: number;
+  name: string;
+  doc?: string;
+}
+
+interface Scenario {
+  title: string;
+  line: number;
+  steps: Step[];
+}
+
+const STEPS: { kind: Kind; pattern: RegExp; part: keyof Parts | undefined; doc: boolean }[] = [
+  { kind: "run", pattern: /^When I run "([^"]+)" with:$/u, part: "operations", doc: true },
+  { kind: "check", pattern: /^When I check a "([^"]+)" with:$/u, part: "definitions", doc: true },
+  { kind: "output", pattern: /^Then the output is "([^"]+)":$/u, part: undefined, doc: true },
+  { kind: "input-refused", pattern: /^Then the input is refused by "([^"]+)"$/u, part: "rules", doc: false },
+  { kind: "value-refused", pattern: /^Then the value is refused by "([^"]+)"$/u, part: "rules", doc: false },
+];
+
+const WHEN: Kind[] = ["run", "check"];
+
+const text = (parts: MessagePart[]): string => parts.map((part) => (typeof part === "string" ? part : part.parameter)).join("");
+const problem = (line: number, rule: Rule): FeatureProblem => ({ line, rule: rule.urn, message: text(rule.message), fix: text(rule.fix) });
+
+const valueOf = (feature: string, scenarios: Scenario[]): unknown => ({
+  name: feature,
+  scenarios: scenarios.map((scenario) => {
+    const [when, then] = scenario.steps as [Step, Step];
+    const docOf = (key: string, step: Step) => (step.doc === undefined ? {} : { [key]: step.doc });
+    const whenValue = when.kind === "run" ? { kind: "run", line: Decimal.of(String(when.line)), operation: when.name, ...docOf("input", when) } : { kind: "check", line: Decimal.of(String(when.line)), definition: when.name, ...docOf("value", when) };
+    const thenValue = then.kind === "output" ? { kind: "output", line: Decimal.of(String(then.line)), output: then.name, ...docOf("expected", then) } : { kind: then.kind, line: Decimal.of(String(then.line)), rule: then.name };
+    return { title: scenario.title, line: Decimal.of(String(scenario.line)), when: whenValue, then: thenValue };
+  }),
+});
+
+const placeOf = (scenario: Scenario, rule: string): number => {
+  const [when, then] = scenario.steps as [Step, Step];
+  if (rule === unfilledInputRule.urn) return when.line;
+  if (rule === unfilledScenarioRule.urn) return then.line;
+  if (rule === scenarioShapeRule.urn) return when.doc === undefined ? when.line : then.line;
+  return scenario.line;
+};
+
+export const readFeature = (source: string, parts: Parts): ReadFeature => {
+  const lines = source.split("\n");
+  const problems: FeatureProblem[] = [];
+  const scenarios: Scenario[] = [];
+  const broken = new Set<Scenario>();
+  let feature: string | undefined;
+  let current: Scenario | undefined;
+  let index = 0;
+  const fail = (line: number, rule: Rule): void => {
+    problems.push(problem(line, rule));
+    if (current !== undefined) broken.add(current);
+  };
+  while (index < lines.length) {
+    const number = index + 1;
+    const line = (lines[index] ?? "").trim();
+    index += 1;
+    if (line === "") continue;
+    if (feature === undefined) {
+      const named = /^Feature: (.+)$/u.exec(line);
+      if (named?.[1] === undefined) return { problems: [problem(number, unknownStepRule)] };
+      feature = named[1].trim();
+      continue;
+    }
+    const titled = /^Scenario: (.+)$/u.exec(line);
+    if (titled?.[1] !== undefined) {
+      current = { title: titled[1].trim(), line: number, steps: [] };
+      scenarios.push(current);
+      continue;
+    }
+    if (current === undefined || broken.has(current)) continue;
+    const step = STEPS.map((candidate) => ({ candidate, match: candidate.pattern.exec(line) })).find(({ match }) => match !== null);
+    const name = step?.match?.[1];
+    if (step === undefined || name === undefined) {
+      fail(number, unknownStepRule);
+      continue;
+    }
+    const { kind, part, doc } = step.candidate;
+    const found: Step = { kind, line: number, name };
+    if (doc && (lines[index] ?? "").trim() === '"""') {
+      const indent = (lines[index] ?? "").indexOf('"""');
+      const close = lines.findIndex((text, at) => at > index && text.trim() === '"""');
+      if (close < 0) {
+        fail(index + 1, scenarioShapeRule);
+        break;
+      }
+      found.doc = lines
+        .slice(index + 1, close)
+        .map((text) => text.slice(Math.min(indent, text.length - text.trimStart().length)))
+        .join("\n");
+      index = close + 1;
+    }
+    if (part !== undefined && !parts[part].has(name)) {
+      fail(number, unknownStepRule);
+      continue;
+    }
+    const isWhen = WHEN.includes(kind);
+    const order = current.steps.length;
+    if ((isWhen && order !== 0) || (!isWhen && order !== 1)) {
+      fail(number, scenarioShapeRule);
+      continue;
+    }
+    current.steps.push(found);
+  }
+  if (feature === undefined) return { problems };
+  if (scenarios.length === 0) return { problems: [...problems, problem(1, scenarioShapeRule)] };
+  for (const scenario of scenarios) {
+    if (!broken.has(scenario) && scenario.steps.length < 2) {
+      problems.push(problem(scenario.line, scenarioShapeRule));
+      broken.add(scenario);
+    }
+  }
+  const whole = scenarios.filter((scenario) => !broken.has(scenario));
+  const sorted = (): FeatureProblem[] => problems.sort((a, b) => a.line - b.line);
+  if (whole.length === 0) return { problems: sorted() };
+  const parsed = parse(FeatureSchema, valueOf(feature, whole));
+  if (parsed.ok) return { feature: parsed.value, problems: sorted() };
+  for (const issue of parsed.issues) {
+    const scenario = issue.path[0] === "scenarios" && typeof issue.path[1] === "number" ? whole[issue.path[1]] : undefined;
+    problems.push({ line: scenario === undefined ? 1 : placeOf(scenario, issue.rule), rule: issue.rule, message: issue.message, fix: issue.fix });
+  }
+  return { problems: sorted() };
+};

@@ -54,16 +54,16 @@ test("an operation whose scenarios use each of the five steps, and pass, gives n
   unreported(tested.stdout, "double");
 });
 
-test("check and test fail when the features have a problem", { todo: true }, () => {
+test("check and test fail when the features have a problem", () => {
   assert.equal(checked.status, 1);
   assert.equal(tested.status, 1);
 });
 
-test("a step that is not one of the five is refused at its line", { todo: true }, () => {
+test("a step that is not one of the five is refused at its line", () => {
   reportsBoth(lineOf(feature("triple"), "When I triple"), "unknown-step");
 });
 
-test("a step with no doc string where it needs one is refused at its line", { todo: true }, () => {
+test("a step with no doc string where it needs one is refused at its line", () => {
   reportsBoth(lineOf(feature("tenfold"), 'Then the output is "result":'), "scenario-shape");
 });
 
@@ -83,11 +83,11 @@ test("a core that throws fails the scenario", { todo: true }, () => {
   reports(tested.stdout, lineOf(feature("cube"), "Scenario:"), "core-threw");
 });
 
-test("an expected value that is not filled in is refused at its step", { todo: true }, () => {
+test("an expected value that is not filled in is refused at its step", () => {
   reportsBoth(lineOf(feature("largest"), "Then the output is"), "unfilled-scenario");
 });
 
-test("an input that is not filled in is refused at its step", { todo: true }, () => {
+test("an input that is not filled in is refused at its step", () => {
   reportsBoth(lineOf(feature("smallest"), "When I run"), "unfilled-input");
 });
 

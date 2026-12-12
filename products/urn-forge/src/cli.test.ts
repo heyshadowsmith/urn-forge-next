@@ -8,9 +8,17 @@ import { fileURLToPath } from "node:url";
 
 const cli = fileURLToPath(new URL("cli.ts", import.meta.url));
 const at = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
-const USAGE = "usage: urn-forge build [--strict] --out <dir> <file or folder>...\n       urn-forge check [--strict] <file or folder>...\n";
+const USAGE = "usage: urn-forge build [--strict] --out <dir> <file or folder>...\n       urn-forge check [--strict] <file or folder>...\n       urn-forge test <file or folder>...\n";
 
-test("the usage names only build and check, so validate prints it and fails", () => {
+test("test takes no --strict, and without a path it prints the usage and fails", () => {
+  for (const args of [["test", "--strict", at("../../examples/account-management.contract.yaml")], ["test"]]) {
+    const result = spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
+    assert.equal(result.status, 2, args.join(" "));
+    assert.equal(result.stderr, USAGE);
+  }
+});
+
+test("the usage names only build, check and test, so validate prints it and fails", () => {
   for (const args of [["validate", at("../../examples/account-management.contract.yaml")], []]) {
     const result = spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
     assert.equal(result.status, 2, args.join(" "));

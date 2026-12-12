@@ -1,0 +1,100 @@
+# Feature Files
+
+A feature file holds the scenarios of one operation of a domain, and `check` and `test` report each problem in its steps.
+
+[Decision 0044](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0044-grade-each-core-with-scenarios.md) tells how feature files and the `test` command must work.
+At this time, URN Forge reads the feature files and reports the problems that it can find without a core.
+It does not run the scenarios against a core.
+
+## The features folder
+
+The feature files of a domain are in a `<domain>.features/` folder beside its `<domain>.contract.yaml` file.
+Each file in that folder whose name ends with `.feature` is a feature file.
+The commands read the features folder of each contract only when the set of contracts has no error.
+
+## The parts of a feature file
+
+A feature file holds these lines:
+
+- one `Feature:` line with the name of the feature, as the first line that is not empty.
+- lines of free text about the feature, after the `Feature:` line and before the first scenario.
+- a `Scenario:` line with the title of each scenario.
+- one When step and one Then step in each scenario.
+- a doc string after each step that has a value.
+
+The commands ignore empty lines and the indent of each line.
+
+The five steps are these:
+
+- `When I run "<operation URN>" with:`, with the input as a doc string.
+- `When I check a "<definition URN>" with:`, with the value as a doc string.
+- `Then the output is "<output>":`, with the expected value as a doc string.
+- `Then the input is refused by "<rule URN>"`, with no doc string.
+- `Then the value is refused by "<rule URN>"`, with no doc string.
+
+Each URN names an operation, a definition or a rule of the domain, or of a contract in its `uses`.
+
+A doc string starts on the line after its step, with a `"""` line, and ends at the next `"""` line.
+The commands remove the indent of the opening `"""` line from each line of the doc string.
+An empty doc string is a hole that an agent fills.
+
+For example:
+
+```gherkin
+Feature: double
+  Two times n.
+
+  Scenario: Two times 2 is 4
+    When I run "urn:acme:grading:operation:double" with:
+      """
+      n: 2
+      """
+    Then the output is "result":
+      """
+      4
+      """
+```
+
+## The problems of a feature file
+
+The commands report each of these problems at a line of the feature file:
+
+- `unknown-step` at a line in a scenario when that line is not one of the five steps.
+- `unknown-step` at a step when its URN does not name a part of the correct sort for that step.
+- `unknown-step` at the first line that is not empty, when that line is not a `Feature:` line.
+- `scenario-shape` at a second When step, at a Then step before a When step, and at a second Then step.
+- `scenario-shape` at the `Scenario:` line of a scenario that has fewer than two steps.
+- `scenario-shape` at line 1 of a feature file without a scenario.
+- `scenario-shape` at the opening line of a doc string that has no closing `"""` line.
+
+After one of these problems, the commands ignore the other lines of that scenario.
+After a doc string without a closing line, they ignore the other lines of the file.
+Then the parse of the `feature` definition runs the scenario rules of the [scenario-checking contract](domain-contracts.md#the-scenario-checking-contract) on each of the other scenarios:
+
+- `scenario-shape` at the When step when that step has no doc string, or else at the Then step.
+- `unfilled-input` at the When step.
+- `unfilled-scenario` at the Then step.
+
+Each problem is an error, with the message and the fix of its rule in the scenario-checking contract.
+
+## The check and test commands
+
+The `check` command reports the problems of the feature files after the problems of the contracts, as [The check command](domain-contracts.md#the-check-command) tells.
+The `test` command gets files and folders as the `check` command does:
+
+```sh
+node products/urn-forge/src/cli.ts test products/urn-forge/fixtures/scenarios
+```
+
+At this time, `test` does what `check` does without `--strict`.
+When `test` gets `--strict`, it prints the usage and exits with 2.
+
+Each command prints each problem of a feature file as two lines.
+The first line starts with the file and the line number, and the second line gives the fix:
+
+```text
+products/urn-forge/fixtures/scenarios/grading.features/triple.feature:5 error urn:urn-forge:scenario-checking:rule:unknown-step: Must be one of the five steps and name a known part by its URN
+  fix: Write the step as one of the five steps, with the full URN of a known part
+```
+
+Each command exits with 1 when a feature file has a problem.

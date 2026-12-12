@@ -18,3 +18,4 @@ These pages tell what the URN Forge product does for its users.
 - [Domain contracts](domain-contracts.md)
 - [The model of a domain contract](domain-model.md)
 - [The TypeScript of a domain contract](domain-typescript.md)
+- [Feature files](feature-files.md)

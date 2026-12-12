@@ -3,8 +3,14 @@ import { mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { checkContractFiles, type ContractFile } from "./contract/header.ts";
 import { buildDomain } from "./emit/domain/build.ts";
+import { featureProblemLines } from "./scenarios/folder.ts";
 
-const USAGE = "usage: urn-forge build [--strict] --out <dir> <file or folder>...\n       urn-forge check [--strict] <file or folder>...\n";
+const USAGE = [
+  "usage: urn-forge build [--strict] --out <dir> <file or folder>...",
+  "       urn-forge check [--strict] <file or folder>...",
+  "       urn-forge test <file or folder>...",
+  "",
+].join("\n");
 const [command, ...rest] = process.argv.slice(2);
 
 const contractFiles = (path: string): string[] =>
@@ -14,10 +20,10 @@ const contractFiles = (path: string): string[] =>
         .flatMap((entry) => (entry.isDirectory() ? contractFiles(join(path, entry.name)) : entry.name.endsWith(".contract.yaml") ? [join(path, entry.name)] : []))
     : [path];
 
-if (command === "check") {
-  const strict = rest[0] === "--strict";
+if (command === "check" || command === "test") {
+  const strict = command === "check" && rest[0] === "--strict";
   const paths = strict ? rest.slice(1) : rest;
-  if (paths.length === 0) {
+  if (paths.length === 0 || paths.includes("--strict")) {
     process.stderr.write(USAGE);
     process.exit(2);
   }
@@ -38,6 +44,9 @@ if (command === "check") {
       if (problem.severity === "error" || strict) failed = true;
     }
   }
+  const features = featureProblemLines(files);
+  if (features.length > 0) failed = true;
+  lines.push(...features);
   for (const line of lines) process.stdout.write(`${line}\n`);
   process.exit(failed ? 1 : 0);
 }
