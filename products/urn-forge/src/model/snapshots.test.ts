@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ratchetSections } from "../ir/ratchet.ts";
+import { ratchetSections } from "./ratchet.ts";
 import { coreModel, MODEL_SECTIONS, modelSnapshotOf, ratchetedModels } from "./snapshots.ts";
 
 test("the locked sections of a model are all five sections of its contract", () => {

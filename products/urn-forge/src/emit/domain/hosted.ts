@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { ContractFile } from "../../contract/header.ts";
 import type { DomainModel } from "../../model/model.ts";
 import { buildModels, coreModel } from "../../model/normalize.ts";
-import { createCore } from "../ts/write.ts";
+import { createCore } from "./write.ts";
 import { emitContract, fileName, handName, RUNTIME_DIRECTORY, stubText } from "./emit.ts";
 
 export const SELF_HOSTED_DOMAIN: Record<string, string> = {};

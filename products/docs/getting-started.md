@@ -61,7 +61,7 @@ It also ships three example contracts, for an account, an invoice and a shipment
 The product also ships the contracts of its own parser, `urn:domain:urnforge:parser`, and its ratchet, `urn:domain:urnforge:ratchet`.
 `validate` checks them in CI with the three examples.
 The loader runs through the boundary that URN Forge builds from the parser contract, so each check of a contract also checks URN Forge.
-The snapshot check runs through the boundary built from the ratchet contract.
+The snapshot check of these contracts runs through the boundary that URN Forge builds from the ratchet contract.
 
 The `local/no-comments` ESLint rule finds each comment in a TypeScript or YAML file that an agent writes.
 The rule finds each comment through the code built from its own domain contract, `urn:urn-forge:no-comments`, which is in the folder of the rule.

@@ -1,8 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { canonicalJson } from "../ir/json.ts";
-import type { Sections } from "../ir/ratchet.ts";
+import { canonicalJson } from "./json.ts";
+import type { Sections } from "./ratchet.ts";
 import { hostedFiles, type HostedOptions } from "../emit/domain/hosted.ts";
 import type { DomainModel } from "./model.ts";
 import { buildModels, coreModel } from "./normalize.ts";
