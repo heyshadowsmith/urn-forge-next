@@ -5,7 +5,7 @@ This directory contains the emitter that turns the model of each domain contract
 ## Contents
 
 - [`build.ts`](build.ts) builds a set of domain contracts into a folder, with the shipped runtime and core files, and a stub of each missing hand file.
-- [`emit.ts`](emit.ts) writes the `<domain>.gen.ts` file of a contract, the stub `<domain>.core.ts` file of its hand code, and the text of `core.gen.ts` that the build checks.
+- [`emit.ts`](emit.ts) writes the `<domain>.gen.ts` file of a contract, the stub `<domain>.core.ts` file of its hand code, and the text of each file in `TOOL_FILES` that the build checks.
 - [`context.ts`](context.ts) writes the type, the schema, the value, the doc comment and the rule checks of each part that a file names.
 - [`definitions.ts`](definitions.ts) writes a branded Valibot schema and a written-out type for each definition, and the metadata of each rule.
 - [`operations.ts`](operations.ts) compiles each body into a TypeScript function, and writes the interface of the hand code for each operation with no body.
@@ -13,6 +13,8 @@ This directory contains the emitter that turns the model of each domain contract
 - [`runtime.ts`](runtime.ts) is the runtime module that each generated file imports: the exact `Decimal`, `Failure`, `parse` and the schema helpers.
 - [`core.gen.ts`](core.gen.ts) is the file that the emitter writes from the core contract.
 - [`core.core.ts`](core.core.ts) holds the hand-written primitives of the core contract, such as `sha256`, `fold` and the zone operations.
+- [`contract-checking.gen.ts`](contract-checking.gen.ts) is the file that the emitter writes from the contract-checking contract, whose parse checks the shape of each contract file.
+- [`contract-checking.core.ts`](contract-checking.core.ts) holds the hand code of each set rule of the contract-checking contract, which fails only on a problem of that rule.
 - [`fold-table.ts`](fold-table.ts) downloads the case folding file of the pinned Unicode version and writes `fold.gen.ts`.
 - [`fold.gen.ts`](fold.gen.ts) holds the simple case folding table of the pinned Unicode version, one pair of code points per line.
 - [`write.ts`](write.ts) writes only files with a `gen` marker, and writes a core file only when no file is at its path.

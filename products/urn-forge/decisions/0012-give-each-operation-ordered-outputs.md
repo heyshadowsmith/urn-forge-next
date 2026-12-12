@@ -40,4 +40,4 @@ The last of several outputs answers every input that no earlier guard takes.
 
 ## Code
 
-- [`src/contract/language.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/contract/language.ts)
+- [`src/contract/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/contract/contract-checking.contract.yaml)

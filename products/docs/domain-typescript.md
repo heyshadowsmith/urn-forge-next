@@ -210,6 +210,17 @@ The core primitives work as follows:
 - `sha256` uses `node:crypto`, so the files work only with Node.js.
 - `descendants` walks the root and its children in pre-order, and walks the values of a map child in the code point order of their keys.
 
+## The contract-checking files
+
+The [contract-checking contract](domain-contracts.md#the-contract-checking-contract) has two TypeScript files in the same folder as the core files.
+The emitter writes `contract-checking.gen.ts`, and the check parses each contract file with its `DomainContractSchema`.
+`contract-checking.core.ts` holds the hand code of each set rule.
+The check of a set rule holds unless the check of the whole set finds a problem of that rule.
+
+The build fails when the committed `contract-checking.gen.ts` is different from what the emitter writes, as it does for `core.gen.ts`.
+The same command in [Snapshots](domain-model.md#snapshots) writes it again.
+The contract-checking contract belongs to URN Forge itself, so the `build` command never copies these two files into an out folder.
+
 ## Tool contracts
 
 The tools in `tools/` are not part of URN Forge.
@@ -224,7 +235,7 @@ The tool contracts so far are `urn:urn-forge:gh`, `urn:urn-forge:doctor`, `urn:u
 URN Forge itself does not check the tool folders.
 The repository runs the command for each tool, and [the tool build page](https://github.com/heyshadowsmith/urn-forge-next/blob/main/knowledge/tool-build.md) tells how the repository checks the files.
 
-Apart from [the core contract](#the-core-files), URN Forge builds no domain contract for its own source.
+Apart from [the core contract](#the-core-files) and [the contract-checking contract](#the-contract-checking-files), URN Forge builds no domain contract for its own source.
 
 [Decision 0034](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0034-build-the-tools-with-the-public-command.md) tells how each tool builds its contract with the public command.
 [Decision 0036](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0036-move-a-tool-contract-to-a-domain-contract.md) tells how the contract of a tool moved from the earlier capability format to a domain contract.

@@ -31,4 +31,4 @@ A contract names each listed part by its bare name, so a local part may not take
 
 ## Code
 
-- [`src/contract/language.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/contract/language.ts)
+- [`src/contract/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/contract/contract-checking.contract.yaml)

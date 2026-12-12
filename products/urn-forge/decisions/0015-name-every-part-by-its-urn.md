@@ -50,5 +50,5 @@ Moving to a new version of another contract is an edit to uses that a reviewer s
 
 ## Code
 
-- [`src/contract/language.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/contract/language.ts)
+- [`src/contract/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/contract/contract-checking.contract.yaml)
 - [`src/contract/references.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/contract/references.ts)
