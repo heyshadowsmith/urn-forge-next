@@ -28,15 +28,23 @@ For all other paths, the same command builds domain contracts, as [Build the fil
 The `validate` command reads only capability contracts.
 For a domain contract, it gives a `load` finding.
 
-The repository also has the account example as a domain contract, `urn:acme:account-management`, in the [`examples/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/examples) folder at the root of the repository.
-You can use the `check` and `build` commands on it:
+The [`examples/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/examples) folder at the root of the repository has two domain contracts.
+They are the account example, `urn:acme:account-management`, and the invoice example, `urn:acme:invoice-management`.
+You can use the `check` and `build` commands on them:
 
 ```sh
 node products/urn-forge/src/cli.ts check examples/account-management.contract.yaml
 node products/urn-forge/src/cli.ts build --strict --out generated examples/account-management.contract.yaml
 ```
 
-Its model has a snapshot (refer to [Snapshots](domain-model.md#snapshots)).
+Because the invoice example uses the account example, give the two files to each command:
+
+```sh
+node products/urn-forge/src/cli.ts check examples/invoice-management.contract.yaml examples/account-management.contract.yaml
+node products/urn-forge/src/cli.ts build --strict --out generated examples/invoice-management.contract.yaml examples/account-management.contract.yaml
+```
+
+The model of each example has a snapshot (refer to [Snapshots](domain-model.md#snapshots)).
 
 The product ships [the meta-schema of a capability domain contract](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/contracts/capability-domain-contract.meta.v1.json).
 It also ships three example contracts, for an account, an invoice and a shipment.

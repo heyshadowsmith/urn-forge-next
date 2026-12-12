@@ -1,0 +1,431 @@
+contract:
+  namespace: acme
+  domain: invoice-management
+  version: 1.0.0
+  description: The lifecycle of a customer invoice, from draft to paid or voided, and the exact sums of its line items and its tax
+  intent: Keeps every invoice auditable once it leaves draft, and computes each amount in whole cents so no ledger drifts
+  compatibility:
+    callers: refuse-unknown
+uses:
+  urn:urn-forge:core: 0.1.0
+  urn:acme:account-management: 1.0.0
+definitions:
+  invoice-id:
+    description: The unique identifier of an invoice, a UUID
+    intent: Names the invoice in every accounting system
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:format:
+          format: uuid
+  order-id:
+    description: The identifier of the order that the invoice bills, a UUID
+    intent: Lets fulfillment find the shipment of an issued invoice
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:format:
+          format: uuid
+  invoice-status:
+    description: The state of the invoice
+    intent: Decides whether the invoice may still change
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:enum:
+          choices:
+            - draft
+            - issued
+            - paid
+            - voided
+  currency:
+    description: The ISO 4217 code of the currency of every amount on the invoice
+    intent: Keeps amounts in different currencies from being added together
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:enum:
+          choices:
+            - USD
+            - EUR
+            - GBP
+  cents:
+    description: An amount of money in whole cents of the currency
+    intent: Keeps every amount exact, with no floating-point drift
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 0
+  quantity:
+    description: The number of units that a line bills, at least 1
+    intent: Keeps a zero or negative quantity out of the subtotal
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 1
+  item-id:
+    description: The identifier of the catalog item that a line bills, a UUID
+    intent: Links each charge to a product for tax and audit reports
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:format:
+          format: uuid
+  line-item:
+    description: One billed line, with its item, its text, its quantity and the price of one unit
+    intent: Groups the values that make up one charge
+    type: object
+    type-parameters: none
+    properties:
+      item-id: urn:acme:invoice-management:definition:item-id
+      description: string
+      quantity: urn:acme:invoice-management:definition:quantity
+      unit-price-cents: urn:acme:invoice-management:definition:cents
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - item-id
+            - description
+            - quantity
+            - unit-price-cents
+  line-items:
+    description: The billed lines of an invoice, in order
+    intent: Gives each charge on the invoice for tax and audit
+    type: array
+    type-parameters: none
+    items: urn:acme:invoice-management:definition:line-item
+    rules: none
+  tax-rate-percent:
+    description: The sales or VAT tax rate of the invoice, as a percentage from 0 to 100
+    intent: Stores the rate as people read it, such as 8.25, not as a multiplier
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:minimum:
+          bound: 0
+      - urn:urn-forge:core:rule:maximum:
+          bound: 100
+  invoice:
+    description: An invoice, with its customer, its status, its line items, its subtotal and its tax rate
+    intent: Holds every value that the transitions and the rules of an invoice read
+    type: object
+    type-parameters: none
+    properties:
+      id: urn:acme:invoice-management:definition:invoice-id
+      order-id: urn:acme:invoice-management:definition:order-id
+      customer-id: urn:acme:account-management:definition:account-id
+      status: urn:acme:invoice-management:definition:invoice-status
+      currency: urn:acme:invoice-management:definition:currency
+      subtotal-cents: urn:acme:invoice-management:definition:cents
+      line-items: urn:acme:invoice-management:definition:line-items
+      tax-rate-percent: urn:acme:invoice-management:definition:tax-rate-percent
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - id
+            - order-id
+            - customer-id
+            - status
+            - currency
+            - subtotal-cents
+            - line-items
+      - urn:acme:invoice-management:rule:billed-past-draft: none
+      - urn:acme:invoice-management:rule:subtotal-of-lines: none
+      - urn:acme:invoice-management:rule:taxed-past-draft: none
+  invoice-check-input:
+    description: An invoice to check against a rule
+    intent: Types the input of the checks of the invoice rules
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:acme:invoice-management:definition:invoice
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+  subtotal-input:
+    description: The line items to add up
+    intent: Types the input of calculate-subtotal
+    type: object
+    type-parameters: none
+    properties:
+      line-items: urn:acme:invoice-management:definition:line-items
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - line-items
+  total-input:
+    description: A subtotal and the tax rate to apply to it
+    intent: Types the input of calculate-total
+    type: object
+    type-parameters: none
+    properties:
+      subtotal-cents: urn:acme:invoice-management:definition:cents
+      tax-rate-percent: urn:acme:invoice-management:definition:tax-rate-percent
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - subtotal-cents
+            - tax-rate-percent
+rules:
+  billed-past-draft:
+    description: An invoice past draft, other than a voided one, has at least one line item
+    intent: Keeps an empty document from becoming a receivable, while a draft may start empty
+    applies-to:
+      - object
+    check: urn:acme:invoice-management:operation:billed-past-draft-check
+    failure-message: An invoice past draft must have at least one line item
+    fix: Add a line item, or keep the invoice in draft
+    severity: error
+  subtotal-of-lines:
+    description: The subtotal of an invoice is the exact sum of quantity times unit price over its line items
+    intent: Stops rounding drift between the itemized lines and the subtotal
+    applies-to:
+      - object
+    check: urn:acme:invoice-management:operation:subtotal-of-lines-check
+    failure-message: The subtotal must equal the sum of the line items
+    fix: Set the subtotal from calculate-subtotal
+    severity: error
+  taxed-past-draft:
+    description: An invoice past draft, other than a voided one, has a tax rate
+    intent: Collects the tax that the law requires before the invoice goes out
+    applies-to:
+      - object
+    check: urn:acme:invoice-management:operation:taxed-past-draft-check
+    failure-message: An invoice past draft must have a tax rate
+    fix: Set the tax rate, or keep the invoice in draft
+    severity: error
+operations:
+  billed-past-draft-check:
+    description: True when the invoice is a draft, is voided, or has at least one line item
+    intent: Checks the rule billed-past-draft
+    type-parameters: none
+    input: urn:acme:invoice-management:definition:invoice-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:or:
+        left:
+          urn:urn-forge:core:operation:or:
+            left:
+              urn:urn-forge:core:operation:equals:
+                left:
+                  path: input.value.status
+                right:
+                  string: draft
+            right:
+              urn:urn-forge:core:operation:equals:
+                left:
+                  path: input.value.status
+                right:
+                  string: voided
+        right:
+          urn:urn-forge:core:operation:greater-than:
+            left:
+              urn:urn-forge:core:operation:size:
+                list:
+                  path: input.value.line-items
+            right:
+              decimal: 0
+  subtotal-of-lines-check:
+    description: True when the subtotal of the invoice equals calculate-subtotal of its line items
+    intent: Checks the rule subtotal-of-lines with the same logic that callers use
+    type-parameters: none
+    input: urn:acme:invoice-management:definition:invoice-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:equals:
+        left:
+          path: input.value.subtotal-cents
+        right:
+          urn:acme:invoice-management:operation:calculate-subtotal:
+            line-items:
+              path: input.value.line-items
+  taxed-past-draft-check:
+    description: True when the invoice is a draft, is voided, or has a tax rate
+    intent: Checks the rule taxed-past-draft
+    type-parameters: none
+    input: urn:acme:invoice-management:definition:invoice-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:or:
+        left:
+          urn:urn-forge:core:operation:or:
+            left:
+              urn:urn-forge:core:operation:equals:
+                left:
+                  path: input.value.status
+                right:
+                  string: draft
+            right:
+              urn:urn-forge:core:operation:equals:
+                left:
+                  path: input.value.status
+                right:
+                  string: voided
+        right:
+          urn:urn-forge:core:operation:has:
+            value:
+              path: input.value.tax-rate-percent
+  calculate-subtotal:
+    description: The sum of quantity times unit-price-cents over the line items, and 0 for no line items
+    intent: Computes the subtotal in one place, for callers and for the rule subtotal-of-lines
+    type-parameters: none
+    input: urn:acme:invoice-management:definition:subtotal-input
+    outputs:
+      - result:
+          value: urn:acme:invoice-management:definition:cents
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:sum:
+        list:
+          path: input.line-items
+        of:
+          each:
+            item: line
+          gives:
+            urn:urn-forge:core:operation:multiply:
+              left:
+                path: line.quantity
+              right:
+                path: line.unit-price-cents
+  calculate-total:
+    description: The subtotal plus the tax, where the tax is the subtotal times the rate divided by 100, rounded half away from zero to a whole cent
+    intent: Gives every service the same total, to the cent
+    type-parameters: none
+    input: urn:acme:invoice-management:definition:total-input
+    outputs:
+      - result:
+          value: urn:acme:invoice-management:definition:cents
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:add:
+        left:
+          path: input.subtotal-cents
+        right:
+          urn:urn-forge:core:operation:div:
+            dividend:
+              urn:urn-forge:core:operation:multiply:
+                left:
+                  path: input.subtotal-cents
+                right:
+                  path: input.tax-rate-percent
+            divisor:
+              decimal: 100
+            scale:
+              decimal: 0
+            mode:
+              string: half-up
+  issue-invoice:
+    description: Makes a draft with line items and a tax rate an issued invoice. The caller sets the status to issued
+    intent: Turns an editable draft into a binding receivable
+    type-parameters: none
+    input: urn:acme:invoice-management:definition:invoice
+    outputs:
+      - refused:
+          value: none
+          rules: none
+          when:
+            urn:urn-forge:core:operation:or:
+              left:
+                urn:urn-forge:core:operation:not-equals:
+                  left:
+                    path: input.status
+                  right:
+                    string: draft
+              right:
+                urn:urn-forge:core:operation:or:
+                  left:
+                    urn:urn-forge:core:operation:equals:
+                      left:
+                        urn:urn-forge:core:operation:size:
+                          list:
+                            path: input.line-items
+                      right:
+                        decimal: 0
+                  right:
+                    urn:urn-forge:core:operation:not:
+                      value:
+                        urn:urn-forge:core:operation:has:
+                          value:
+                            path: input.tax-rate-percent
+      - done:
+          value: none
+          rules: none
+          when: otherwise
+    rules: none
+    body: none
+  settle-invoice:
+    description: Marks an issued invoice as paid once the payment clears. The caller sets the status to paid
+    intent: Closes the receivable once the money arrives
+    type-parameters: none
+    input: urn:acme:invoice-management:definition:invoice
+    outputs:
+      - refused:
+          value: none
+          rules: none
+          when:
+            urn:urn-forge:core:operation:not-equals:
+              left:
+                path: input.status
+              right:
+                string: issued
+      - done:
+          value: none
+          rules: none
+          when: otherwise
+    rules: none
+    body: none
+  void-invoice:
+    description: Cancels a draft or an issued invoice. The caller sets the status to voided
+    intent: Cancels a billing error and keeps the record for the audit trail
+    type-parameters: none
+    input: urn:acme:invoice-management:definition:invoice
+    outputs:
+      - refused:
+          value: none
+          rules: none
+          when:
+            urn:urn-forge:core:operation:and:
+              left:
+                urn:urn-forge:core:operation:not-equals:
+                  left:
+                    path: input.status
+                  right:
+                    string: draft
+              right:
+                urn:urn-forge:core:operation:not-equals:
+                  left:
+                    path: input.status
+                  right:
+                    string: issued
+      - done:
+          value: none
+          rules: none
+          when: otherwise
+    rules: none
+    body: none
