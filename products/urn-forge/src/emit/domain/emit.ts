@@ -79,9 +79,12 @@ const coreText = (): string => {
   return emitContract(model, [model]);
 };
 
-const checkingText = (): string => {
-  const model = checkingModel();
+const toolText = (build: () => DomainModel) => (): string => {
+  const model = build();
   return emitContract(model, [model, coreModel()]);
 };
 
-export const TOOL_FILES: Record<string, () => string> = { "core.gen.ts": coreText, "contract-checking.gen.ts": checkingText };
+export const TOOL_FILES: Record<string, () => string> = {
+  "core.gen.ts": coreText,
+  "contract-checking.gen.ts": toolText(checkingModel),
+};
