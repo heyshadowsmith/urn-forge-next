@@ -11,6 +11,28 @@ const minimum: Rule = {
 
 const atLeast = (input: { value: Decimal; bound: Decimal }): boolean => input.value.compare(input.bound) >= 0;
 
+const required: Rule = {
+  urn: "urn:urn-forge:core:rule:required",
+  severity: "error",
+  message: ["Must have ", { parameter: "properties" }],
+  fix: ["Add each property of ", { parameter: "properties" }],
+};
+
+const hasAll = (input: { value: Record<string, unknown>; properties: string[] }): boolean => input.properties.every((name) => name in input.value);
+
+test("the required rule reports each missing property at its own path, even when another property is wrong", () => {
+  const schema = define("urn:acme:test:definition:pair", object({ a: string(), b: string(), c: string() }, "refuse-unknown"), ruleCheck(required, hasAll, { properties: ["a", "b", "c"] }));
+  const found = (value: unknown): string[] => {
+    const parsed = parse(schema, value);
+    return parsed.ok ? [] : parsed.issues.map((issue) => `/${issue.path.join("/")} ${issue.rule} ${issue.message}`);
+  };
+  assert.deepEqual(found({ b: "x" }), ["/a urn:urn-forge:core:rule:required Must have a", "/c urn:urn-forge:core:rule:required Must have c"]);
+  assert.deepEqual(found({ a: 1, b: "x" }), ["/a urn:urn-forge:core:issue:type Must be a string", "/c urn:urn-forge:core:rule:required Must have c"]);
+  assert.deepEqual(found({ a: "x", b: "x", c: "x" }), []);
+  assert.deepEqual(found(Decimal.of("7")), ["/ urn:urn-forge:core:issue:type Must be an object"]);
+  assert.deepEqual(found(["a"]), ["/ urn:urn-forge:core:issue:type Must be an object"]);
+});
+
 test("a decimal keeps its shortest exact form", () => {
   assert.equal(Decimal.of("12.50").toString(), "12.5");
   assert.equal(Decimal.of("-0.0").toString(), "0");

@@ -158,13 +158,16 @@ test("the schemas parse values with every rule of their definitions", async () =
       return result.ok ? [] : result.issues.map((issue) => [issue.rule, issue.path.join("/")]);
     };
     assert.deepEqual(ok("LineSchema", { id: "a", price: 2, extra: true }), { id: "a", price: "2" });
-    assert.deepEqual(issues("LineSchema", { price: 1 }), [["urn:urn-forge:core:rule:minimum", "price"]]);
-    assert.deepEqual(issues("LineSchema", { price: 2 }), [["urn:urn-forge:core:rule:required", ""]]);
+    assert.deepEqual(issues("LineSchema", { price: 1 }), [
+      ["urn:urn-forge:core:rule:minimum", "price"],
+      ["urn:urn-forge:core:rule:required", "id"],
+    ]);
+    assert.deepEqual(issues("LineSchema", { price: 2 }), [["urn:urn-forge:core:rule:required", "id"]]);
     assert.deepEqual(issues("LineSchema", { id: "a", price: 2.001 }), [["urn:urn-forge:core:rule:scale", "price"]]);
     assert.deepEqual(ok("LinesSchema", [{ id: "a", price: 2 }]), [{ id: "a", price: "2" }]);
     assert.deepEqual(ok("BoxedLineSchema", { content: { id: "a", price: 2 } }), { content: { id: "a", price: "2" } });
     assert.deepEqual(ok("TreeSchema", { name: "a", children: [{ name: "b", children: [] }] }), { name: "a", children: [{ name: "b", children: [] }] });
-    assert.deepEqual(issues("TreeSchema", { name: "a", children: [{ children: [] }] }), [["urn:urn-forge:core:rule:required", "children/0"]]);
+    assert.deepEqual(issues("TreeSchema", { name: "a", children: [{ children: [] }] }), [["urn:urn-forge:core:rule:required", "children/0/name"]]);
     assert.deepEqual(ok("IndexSchema", { a: 2 }), { a: "2" });
     assert.deepEqual([ok("AmountOrTextSchema", 5), ok("AmountOrTextSchema", "x"), ok("AmountOrTextSchema", [])], ["5", "x", []]);
     assert.deepEqual(ok("TaggedSchema", { kind: "tree", name: "a" }), { kind: "tree", name: "a" });

@@ -210,19 +210,40 @@ const reported = new Map<string, Reported>();
 
 const isWarning = (issue: v.BaseIssue<unknown>): boolean => reported.get(issue.expected ?? "")?.severity === "warning";
 
+const REQUIRED = "urn:urn-forge:core:rule:required";
+
+const holdsFor = (check: (input: never) => boolean, input: Record<string, unknown>): boolean => {
+  try {
+    return check(input as never);
+  } catch (error) {
+    if (!(error instanceof Failure)) throw error;
+    return false;
+  }
+};
+
+const requiredCheck = <T>(rule: Rule, check: (input: never) => boolean, properties: string[]): v.RawCheckAction<T> => {
+  const tokens = properties.map((name) => {
+    const token = `${RULE}${reported.size}`;
+    reported.set(token, { urn: rule.urn, severity: rule.severity, message: fill(rule.message, { properties: [name] }), fix: fill(rule.fix, { properties: [name] }) });
+    return [name, token] as const;
+  });
+  return v.rawCheck(({ dataset, addIssue }) => {
+    const value = dataset.value;
+    if (typeof value !== "object" || value === null || Array.isArray(value) || value instanceof Decimal) return;
+    for (const [name, token] of tokens) {
+      if (holdsFor(check, { properties: [name], value })) continue;
+      addIssue({ expected: token, message: reported.get(token)?.message ?? "", path: [{ type: "object", origin: "value", input: value as Record<string, unknown>, key: name, value: undefined }] });
+    }
+  });
+};
+
 export const ruleCheck = <T>(rule: Rule, check: (input: never) => boolean, values: Record<string, unknown>, place: "value" | "input" | "output" = "value"): v.RawCheckAction<T> => {
+  if (rule.urn === REQUIRED && place === "value" && Array.isArray(values["properties"])) return requiredCheck(rule, check, values["properties"].map(String));
   const token = `${RULE}${reported.size}`;
   reported.set(token, { urn: rule.urn, severity: rule.severity, message: fill(rule.message, values), fix: fill(rule.fix, values) });
   return v.rawCheck(({ dataset, addIssue }) => {
     if (dataset.issues?.some((issue) => !isWarning(issue))) return;
-    let holds: boolean;
-    try {
-      holds = check({ ...values, [place]: dataset.value } as never);
-    } catch (error) {
-      if (!(error instanceof Failure)) throw error;
-      holds = false;
-    }
-    if (!holds) addIssue({ expected: token, message: reported.get(token)?.message ?? "" });
+    if (!holdsFor(check, { ...values, [place]: dataset.value })) addIssue({ expected: token, message: reported.get(token)?.message ?? "" });
   });
 };
 
