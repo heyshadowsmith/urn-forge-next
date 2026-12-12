@@ -1,7 +1,7 @@
 export const EFFECTS = ["none", "additive", "modify", "remove"] as const;
 export type Effect = (typeof EFFECTS)[number];
 
-export const TRAILER_KEYS = ["Effect", "Flag", "Reversible", "Incident", "Split-Of", "Risk-Score", "Risk-Band", "Docs", "Decision"];
+const TRAILER_KEYS = ["Effect", "Flag", "Reversible", "Incident", "Split-Of", "Risk-Score", "Risk-Band", "Docs", "Decision"];
 
 export interface Message {
   header: string;
@@ -61,7 +61,7 @@ const COMPAT: Record<string, Effect[]> = {
   revert: ["none", "additive", "modify", "remove"],
 };
 
-export const allowedEffects = (message: Message): Effect[] => {
+const allowedEffects = (message: Message): Effect[] => {
   if (message.type === "revert") return COMPAT.revert;
   if (message.breaking) return ["modify", "remove"];
   return COMPAT[message.type ?? ""] ?? [];

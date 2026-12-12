@@ -29,7 +29,7 @@ const valueIr = (value: unknown): ValueIr => {
 
 const strings = (value: ValueIr | undefined): string[] => (value !== undefined && "list" in value ? value.list.flatMap((item) => ("string" in item ? [item.string] : [])) : []);
 
-export const typeIr = (expression: unknown): TypeIr => {
+const typeIr = (expression: unknown): TypeIr => {
   if (typeof expression === "string") {
     if ((PRIMS as readonly string[]).includes(expression)) return { kind: expression as (typeof PRIMS)[number] };
     return URN.test(expression) ? { ref: expression, arguments: {} } : { parameter: expression };
@@ -222,7 +222,7 @@ const operationIr = (urn: string, name: string, part: Part, types: Map<string, T
   };
 };
 
-export const modelOf = (contract: Part, find: Find): DomainModel => {
+const modelOf = (contract: Part, find: Find): DomainModel => {
   const header = isRecord(contract["contract"]) ? contract["contract"] : {};
   const urn = `urn:${text(header["namespace"])}:${text(header["domain"])}`;
   const compatibility = isRecord(header["compatibility"]) ? header["compatibility"] : {};

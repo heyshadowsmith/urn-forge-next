@@ -62,7 +62,7 @@ interface Work {
   reversible: boolean;
 }
 
-export const bandOf = (map: RiskMap, rpn: number): Band =>
+const bandOf = (map: RiskMap, rpn: number): Band =>
   BANDS.find((band) => rpn >= map.bands[band][0] && rpn <= map.bands[band][1]) ?? "blocked";
 
 const stricter = (a: Band, b: Band): Band => (BANDS.indexOf(a) >= BANDS.indexOf(b) ? a : b);
@@ -670,7 +670,7 @@ const grepPaths = (git: Git, rev: string, needle: string, fixed = false): string
   return lines(out).map((line) => line.slice(rev.length + 1));
 };
 
-export const scoreGroup = (map: RiskMap, units: Unit[]): { risk: number; band: Band; overrides: string[] } => {
+const scoreGroup = (map: RiskMap, units: Unit[]): { risk: number; band: Band; overrides: string[] } => {
   const risk = units.reduce((n, u) => Math.max(n, u.rpn), 0);
   let band = bandOf(map, Math.max(risk, 1));
   const overrides: string[] = [];

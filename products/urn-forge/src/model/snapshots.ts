@@ -14,7 +14,7 @@ const snapshots = new URL("../../snapshots/", import.meta.url);
 
 export const EXAMPLES = fileURLToPath(new URL("../../../../examples/", import.meta.url));
 
-export const exampleModels = (directory: string = EXAMPLES): { name: string; model: DomainModel }[] => {
+const exampleModels = (directory: string = EXAMPLES): { name: string; model: DomainModel }[] => {
   const files = readdirSync(directory)
     .filter((file) => file.endsWith(".contract.yaml"))
     .sort()

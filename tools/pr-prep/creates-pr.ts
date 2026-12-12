@@ -12,7 +12,7 @@ export interface PrRequest {
 
 const valueOf = (read: { output: "named"; value: string } | { output: "unnamed" }): string => (read.output === "named" ? read.value : "");
 
-export const readRequest = (toolName: string, command: string): PrRequest => {
+const readRequest = (toolName: string, command: string): PrRequest => {
   const call = v.parse(ToolCallSchema, { "tool-name": toolName, command });
   const text = v.parse(CommandTextSchema, { command });
   return {

@@ -27,9 +27,9 @@ export const checkTitle = (title: string, ledger: Answer[]): Problem[] =>
     ? []
     : [{ rule: "why-title-from-human", message: `the pull request title "${title}" is not the text of an option that the human picked` }];
 
-export const REASON_SECTIONS = ["Options considered", "Consequences"];
+const REASON_SECTIONS = ["Options considered", "Consequences"];
 
-export const reasonLines = (added: { section: string; text: string }[]): string[] =>
+const reasonLines = (added: { section: string; text: string }[]): string[] =>
   added
     .filter((line) => REASON_SECTIONS.includes(line.section) && line.text.trim() !== "")
     .map((line) => {

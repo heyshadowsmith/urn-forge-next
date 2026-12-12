@@ -67,7 +67,7 @@ export const checkGh = (probe: Probe): Result => {
   };
 };
 
-export const VERCEL_KEYS = ["framework", "installCommand", "outputDirectory", "ignoreCommand"] as const;
+const VERCEL_KEYS = ["framework", "installCommand", "outputDirectory", "ignoreCommand"] as const;
 
 export const checkVercel = (site: string, probe: Probe): Result => {
   const name = `${site}/vercel.json`;
