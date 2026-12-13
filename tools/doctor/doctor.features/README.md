@@ -1,6 +1,6 @@
 # Doctor Features
 
-This directory contains one feature file for each operation of `urn:urn-forge:doctor`, with the examples of `doctor.test.ts` as scenarios that `urn-forge test tools/doctor` runs against the core.
+This directory contains one feature file for each operation of `urn:urn-forge:doctor`, with the scenarios that `urn-forge test tools/doctor` runs against the core.
 
 ## Contents
 
