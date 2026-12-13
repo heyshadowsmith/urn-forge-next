@@ -1,0 +1,172 @@
+contract:
+  namespace: acme
+  domain: edges
+  version: 1.0.0
+  description: The values at the edge of each standard rule
+  intent: Gives the tests of the value generator a definition for each standard rule but pattern and format
+  compatibility:
+    callers: refuse-unknown
+uses:
+  urn:urn-forge:core: 0.1.0
+definitions:
+  whole:
+    description: A whole number, 0 or more
+    intent: Holds a minimum and a scale of 0
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:minimum:
+          bound: 0
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+  above-half:
+    description: A number more than one half
+    intent: Holds an exclusive minimum with no scale, so the step comes from the bound
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:exclusive-minimum:
+          bound: 0.5
+  cents:
+    description: An amount in cents, 10 or less
+    intent: Holds a maximum and a scale of 2
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:maximum:
+          bound: 10
+      - urn:urn-forge:core:rule:scale:
+          digits: 2
+  below-one:
+    description: A number less than 1
+    intent: Holds an exclusive maximum
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:exclusive-maximum:
+          bound: 1
+  fives:
+    description: A multiple of 5, 1 or more
+    intent: Holds a multiple-of and a minimum that is not a multiple
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:multiple-of:
+          factor: 5
+      - urn:urn-forge:core:rule:minimum:
+          bound: 1
+  size:
+    description: A size of a shirt
+    intent: Holds an enum of decimals
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:enum:
+          choices:
+            - 38
+            - 40
+  name:
+    description: A name of 1 to 3 characters
+    intent: Holds a min-length and a max-length
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:min-length:
+          count: 1
+      - urn:urn-forge:core:rule:max-length:
+          count: 3
+  color:
+    description: A color
+    intent: Holds an enum of strings
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:enum:
+          choices:
+            - red
+            - green
+  on:
+    description: A switch that is on
+    intent: Holds an enum of booleans
+    type: boolean
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:enum:
+          choices:
+            - true
+  names:
+    description: One or two names, each once
+    intent: Holds a min-items, a max-items and unique-items, and the rules of its items
+    type: array
+    type-parameters: none
+    items: urn:acme:edges:definition:name
+    rules:
+      - urn:urn-forge:core:rule:min-items:
+          count: 1
+      - urn:urn-forge:core:rule:max-items:
+          count: 2
+      - urn:urn-forge:core:rule:unique-items: none
+  prices:
+    description: One or two prices in cents, by name
+    intent: Holds a min-entries and a max-entries, and the rules of its keys and its values
+    type: map
+    type-parameters: none
+    keys: urn:acme:edges:definition:name
+    values: urn:acme:edges:definition:cents
+    rules:
+      - urn:urn-forge:core:rule:min-entries:
+          count: 1
+      - urn:urn-forge:core:rule:max-entries:
+          count: 2
+  item:
+    description: An item with a name, and a price that may be absent
+    intent: Holds required, and the rules of its properties
+    type: object
+    type-parameters: none
+    properties:
+      name: urn:acme:edges:definition:name
+      price: urn:acme:edges:definition:cents
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - name
+  count-of:
+    description: A count of some items
+    intent: Narrows a definition of another contract, so its rules add to the rules of the core
+    type: urn:urn-forge:core:definition:count
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:maximum:
+          bound: 9
+  shape:
+    description: An item or a count
+    intent: Holds a union by a tag
+    type: union
+    type-parameters: none
+    variants:
+      item: urn:acme:edges:definition:item
+      sized: urn:acme:edges:definition:sized
+    tag: kind
+    rules: none
+  sized:
+    description: A count of items
+    intent: Gives the union by a tag its second variant
+    type: object
+    type-parameters: none
+    properties:
+      count: urn:acme:edges:definition:count-of
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - count
+  either:
+    description: A whole number or a name
+    intent: Holds a union by the JSON type
+    type: union
+    type-parameters: none
+    variants:
+      whole: urn:acme:edges:definition:whole
+      name: urn:acme:edges:definition:name
+    rules: none
+rules: none
+operations: none
