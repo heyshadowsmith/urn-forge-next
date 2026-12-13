@@ -2,10 +2,10 @@ import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parse as parseYaml } from "yaml";
-import { coreMissingRule, coreThrewRule, contractViolationRule, scenarioBreaksContractRule, scenarioFailedRule } from "../emit/domain/scenario-checking.gen.ts";
+import { bodyDisagreesRule, coreMissingRule, coreThrewRule, contractViolationRule, scenarioBreaksContractRule, scenarioFailedRule } from "../emit/domain/scenario-checking.gen.ts";
 import { camel, partName, pascal } from "../emit/domain/names.ts";
 import type * as Runtime from "../emit/domain/runtime.ts";
-import type { DomainModel, OperationIr, TypeIr } from "../model/model.ts";
+import type { BodyIr, DomainModel, OperationIr, TypeIr } from "../model/model.ts";
 import { type Domain, problemLines } from "./folder.ts";
 import { problem } from "./read.ts";
 import type { Rule } from "../emit/domain/runtime.ts";
@@ -81,6 +81,27 @@ const operationOf = (domain: Domain, urn: string): OperationIr | undefined => {
   const { contract, name } = partName(urn);
   const model: DomainModel | undefined = domain.byUrn.get(contract) ?? (domain.model.contract.urn === contract ? domain.model : undefined);
   return model?.operations[name];
+};
+
+const CORE = "urn:urn-forge:core";
+
+const callsOf = (body: BodyIr): string[] => {
+  if ("call" in body) return [body.call, ...Object.values(body.with).flatMap(callsOf)];
+  if ("let" in body) return [...callsOf(body.value), ...callsOf(body.in)];
+  if ("make" in body) return Object.values(body.properties).flatMap(callsOf);
+  if ("apply" in body) return [...callsOf(body.apply), ...Object.values(body.with).flatMap(callsOf)];
+  if ("gives" in body) return callsOf(body.gives);
+  return [];
+};
+
+const pure = (domain: Domain, operation: OperationIr, seen: Set<string>): boolean => {
+  if (operation.body === "none" || seen.has(operation.urn)) return operation.body !== "none";
+  seen.add(operation.urn);
+  return callsOf(operation.body).every((urn) => {
+    if (partName(urn).contract === CORE) return true;
+    const called = operationOf(domain, urn);
+    return called !== undefined && pure(domain, called, seen);
+  });
 };
 
 const runDomain = async (domain: Domain, callCore: boolean): Promise<string[]> => {
@@ -164,8 +185,20 @@ const runDomain = async (domain: Domain, callCore: boolean): Promise<string[]> =
           continue;
         }
       }
-      if (!callCore) continue;
       const call = (await moduleOf(run, owner))[camel(name)] as (input: unknown) => unknown;
+      if (operation.body !== "none" && pure(domain, operation, new Set())) {
+        let gave: unknown;
+        try {
+          gave = call(given.value);
+        } catch {
+          report(at(scenario.line), bodyDisagreesRule);
+          continue;
+        }
+        const value = declared.value === undefined ? { ok: true as const, value: undefined } : await checked(run, declared.value, gave);
+        if (!value.ok || !same(value.value, expected.value)) report(at(scenario.line), bodyDisagreesRule);
+        continue;
+      }
+      if (!callCore) continue;
       let result: unknown;
       try {
         result = call(given.value);
