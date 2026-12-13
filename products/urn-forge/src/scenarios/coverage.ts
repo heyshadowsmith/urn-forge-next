@@ -17,15 +17,23 @@ const coveredOf = (domain: Domain): Map<string, Set<string>> => {
   return covered;
 };
 
-export const coverageLines = (domains: Domain[]): string[] =>
-  domains.flatMap((domain) => {
-    const covered = coveredOf(domain);
-    const checks = checksOfRules(domain);
-    return Object.entries(domain.model.operations).flatMap(([name, operation]) => {
-      const place = `${domain.contract}#/operations/${name}`;
-      const outputs = covered.get(operation.urn) ?? new Set<string>();
-      if (checks.has(operation.urn)) return [];
-      if (operation.body !== "none") return outputs.size > 0 ? [] : problemLines(place, problem(0, uncoveredBodyRule));
-      return operation.outputs.flatMap((output, index) => (output.value === undefined || outputs.has(output.name) ? [] : problemLines(`${place}/outputs/${String(index)}`, problem(0, uncoveredOutputRule))));
-    });
-  });
+export const operationGaps = (domain: Domain): Map<string, string[]> => {
+  const covered = coveredOf(domain);
+  const checks = checksOfRules(domain);
+  const gaps = new Map<string, string[]>();
+  for (const [name, operation] of Object.entries(domain.model.operations)) {
+    const place = `${domain.contract}#/operations/${name}`;
+    const outputs = covered.get(operation.urn) ?? new Set<string>();
+    if (checks.has(operation.urn)) continue;
+    const lines =
+      operation.body !== "none"
+        ? outputs.size > 0
+          ? []
+          : problemLines(place, problem(0, uncoveredBodyRule))
+        : operation.outputs.flatMap((output, index) => (output.value === undefined || outputs.has(output.name) ? [] : problemLines(`${place}/outputs/${String(index)}`, problem(0, uncoveredOutputRule))));
+    if (lines.length > 0) gaps.set(operation.urn, lines);
+  }
+  return gaps;
+};
+
+export const coverageLines = (domains: Domain[]): string[] => domains.flatMap((domain) => [...operationGaps(domain).values()].flat());

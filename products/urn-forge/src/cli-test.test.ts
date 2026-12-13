@@ -130,11 +130,13 @@ test("the property run skips each operation whose scenarios have a problem, and 
   assert.doesNotMatch(checked.stdout, /property-failed/u);
 });
 
-test("a change to the core that no scenario catches is a surviving mutant at its line", { todo: true }, () => {
+test("a change to the core that no scenario catches is a surviving mutant at its line", () => {
   reports(tested.stdout, lineOf(join(out, "grading.core.ts"), "next:"), "surviving-mutant");
+  assert.match(tested.stdout, new RegExp(`^${escaped(lineOf(join(out, "grading.core.ts"), "next:"))} error .+\\n {2}fix: Add a scenario that the changed line gives a wrong answer to\\n {2}change: \`>=\` to \`>\`$`, "mu"), tested.stdout);
+  assert.doesNotMatch(checked.stdout, /surviving-mutant/u);
 });
 
-test("each operation stops at its first failing gate", { todo: true }, () => {
+test("each operation stops at its first failing gate", () => {
   const lines = tested.stdout.split("\n");
   const placesOf = (rule: string): string[] => lines.filter((line) => line.includes(` ${RULE}:${rule}: `)).map((line) => line.split(" ")[0] ?? "");
   assert.deepEqual([...new Set(placesOf("surviving-mutant"))], [lineOf(join(out, "grading.core.ts"), "next:")]);

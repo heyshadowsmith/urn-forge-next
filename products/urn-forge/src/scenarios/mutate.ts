@@ -71,3 +71,23 @@ export const mutantsOf = (source: string): Mutant[] => {
   visit(file);
   return mutants;
 };
+
+export const operationLines = (source: string): Map<string, [number, number]> => {
+  const file = ts.createSourceFile("core.ts", source, ts.ScriptTarget.Latest, true);
+  const lineOf = (position: number): number => file.getLineAndCharacterOfPosition(position).line + 1;
+  const ranges = new Map<string, [number, number]>();
+  for (const statement of file.statements) {
+    if (!ts.isVariableStatement(statement)) continue;
+    for (const declaration of statement.declarationList.declarations) {
+      let value = declaration.initializer;
+      while (value !== undefined && (ts.isAsExpression(value) || ts.isSatisfiesExpression(value) || ts.isParenthesizedExpression(value))) value = value.expression;
+      if (!ts.isIdentifier(declaration.name) || declaration.name.text !== "core" || value === undefined || !ts.isObjectLiteralExpression(value)) continue;
+      for (const property of value.properties) {
+        const { name } = property;
+        if (name === undefined || !(ts.isIdentifier(name) || ts.isStringLiteral(name))) continue;
+        ranges.set(name.text, [lineOf(property.getStart(file)), lineOf(property.getEnd())]);
+      }
+    }
+  }
+  return ranges;
+};
