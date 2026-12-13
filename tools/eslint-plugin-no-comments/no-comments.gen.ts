@@ -318,3 +318,15 @@ export function lint(input: FileFields): LintResult {
   if (hasComments({ "file-name": input["file-name"], source: input.source })) return { output: "flagged", value: hand.lint.flagged(input) };
   return { output: "clean" };
 }
+
+/**
+ * The name of the output of lint whose guard holds for the input, found without the core
+ *
+ * @intent Lets a tool find the output that an input reaches
+ * @see urn:urn-forge:no-comments:operation:lint
+ */
+export function lintOutput(input: FileFields): "skipped" | "flagged" | "clean" {
+  if (hasGenMarker({ "file-name": input["file-name"] })) return "skipped";
+  if (hasComments({ "file-name": input["file-name"], source: input.source })) return "flagged";
+  return "clean";
+}

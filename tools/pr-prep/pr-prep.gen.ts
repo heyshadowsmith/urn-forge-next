@@ -258,6 +258,17 @@ export function commitType(input: SubjectTextFields): CommitTypeResult {
 }
 
 /**
+ * The name of the output of commit-type whose guard holds for the input, found without the core
+ *
+ * @intent Lets a tool find the output that an input reaches
+ * @see urn:urn-forge:pr-prep:operation:commit-type
+ */
+export function commitTypeOutput(input: SubjectTextFields): "typed" | "untyped" {
+  if (isTyped({ subject: input.subject })) return "typed";
+  return "untyped";
+}
+
+/**
  * No paths for a docs or instruction commit, and otherwise the paths that end with .md in any case, in their order
  *
  * @intent Finds the Markdown that belongs in its own commit
@@ -307,6 +318,17 @@ export function headBranch(input: CommandTextFields): HeadBranchResult {
 }
 
 /**
+ * The name of the output of head-branch whose guard holds for the input, found without the core
+ *
+ * @intent Lets a tool find the output that an input reaches
+ * @see urn:urn-forge:pr-prep:operation:head-branch
+ */
+export function headBranchOutput(input: CommandTextFields): "named" | "unnamed" {
+  if (hasHead({ command: input.command })) return "named";
+  return "unnamed";
+}
+
+/**
  * True when the command holds a base field, a --base flag or a -B flag with a value
  *
  * @intent Tells a command that names its base branch from one that does not
@@ -336,6 +358,17 @@ export function baseBranch(input: CommandTextFields): BaseBranchResult {
 }
 
 /**
+ * The name of the output of base-branch whose guard holds for the input, found without the core
+ *
+ * @intent Lets a tool find the output that an input reaches
+ * @see urn:urn-forge:pr-prep:operation:base-branch
+ */
+export function baseBranchOutput(input: CommandTextFields): "named" | "unnamed" {
+  if (hasBase({ command: input.command })) return "named";
+  return "unnamed";
+}
+
+/**
  * True when the command holds a repos/owner/name/pulls path
  *
  * @intent Tells a command that names its repository from one that does not
@@ -362,4 +395,15 @@ export type RepoResult = { output: "named"; value: string } | { output: "unnamed
 export function repo(input: CommandTextFields): RepoResult {
   if (hasRepo({ command: input.command })) return { output: "named", value: hand.repo.named(input) };
   return { output: "unnamed" };
+}
+
+/**
+ * The name of the output of repo whose guard holds for the input, found without the core
+ *
+ * @intent Lets a tool find the output that an input reaches
+ * @see urn:urn-forge:pr-prep:operation:repo
+ */
+export function repoOutput(input: CommandTextFields): "named" | "unnamed" {
+  if (hasRepo({ command: input.command })) return "named";
+  return "unnamed";
 }

@@ -1,0 +1,185 @@
+contract:
+  namespace: acme
+  domain: tally
+  version: 1.0.0
+  description: Counts and signs of whole numbers
+  intent: Gives the tests of the scenario stubs an operation of each kind that build writes a stub for, or skips
+  compatibility:
+    callers: refuse-unknown
+uses:
+  urn:urn-forge:core: 0.1.0
+definitions:
+  count:
+    description: A whole number, 0 or more
+    intent: Types the counts of the fixture
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 0
+      - urn:acme:tally:rule:small: none
+  number:
+    description: A whole number
+    intent: Types the numbers of the fixture, which may be less than 0
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+  count-input:
+    description: A count to work on
+    intent: Types the input of each operation on a count
+    type: object
+    type-parameters: none
+    properties:
+      n: urn:acme:tally:definition:count
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - n
+  number-input:
+    description: A number to work on
+    intent: Types the input of each operation on a number
+    type: object
+    type-parameters: none
+    properties:
+      n: urn:acme:tally:definition:number
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - n
+  count-check-input:
+    description: A count to check against a rule
+    intent: Types the input of the check of the rule small
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:acme:tally:definition:count
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+rules:
+  small:
+    description: The count is 99 or less
+    intent: Gives the fixture a rule whose check has a compiled body, which gets no stub
+    applies-to:
+      - decimal
+    check: urn:acme:tally:operation:small-check
+    failure-message: Must be 99 or less
+    fix: Use a count of 99 or less
+    severity: error
+operations:
+  double:
+    description: Two times the count
+    intent: Gives the fixture an operation with one output and no body
+    type-parameters: none
+    input: urn:acme:tally:definition:count-input
+    outputs:
+      - result:
+          value: urn:acme:tally:definition:count
+          rules: none
+          when: always
+    rules: none
+    body: none
+  sign:
+    description: The size of the number, as negative or positive, or zero for 0
+    intent: Gives the fixture an operation whose outputs a guard picks, and an output with no value
+    type-parameters: none
+    input: urn:acme:tally:definition:number-input
+    outputs:
+      - negative:
+          value: urn:acme:tally:definition:count
+          rules: none
+          when:
+            urn:urn-forge:core:operation:less-than:
+              left:
+                path: input.n
+              right:
+                decimal: 0
+      - zero:
+          value: none
+          rules: none
+          when:
+            urn:urn-forge:core:operation:equals:
+              left:
+                path: input.n
+              right:
+                decimal: 0
+      - positive:
+          value: urn:acme:tally:definition:count
+          rules: none
+          when: otherwise
+    rules: none
+    body: none
+  unreachable:
+    description: An output that no number reaches, and the rest
+    intent: Gives the fixture a guard that no generated input holds
+    type-parameters: none
+    input: urn:acme:tally:definition:number-input
+    outputs:
+      - never:
+          value: urn:acme:tally:definition:count
+          rules: none
+          when:
+            urn:urn-forge:core:operation:equals:
+              left:
+                path: input.n
+              right:
+                urn:urn-forge:core:operation:add:
+                  left:
+                    path: input.n
+                  right:
+                    decimal: 1
+      - rest:
+          value: none
+          rules: none
+          when: otherwise
+    rules: none
+    body: none
+  ping:
+    description: An answer with no value
+    intent: Gives the fixture an operation that the contract decides, which gets no stub
+    type-parameters: none
+    input: urn:acme:tally:definition:count-input
+    outputs:
+      - ok:
+          value: none
+          rules: none
+          when: always
+    rules: none
+    body: none
+  flip:
+    description: The count with its sign changed
+    intent: Gives the fixture an operation with a compiled body
+    type-parameters: none
+    input: urn:acme:tally:definition:count-input
+    outputs:
+      - result:
+          value: urn:acme:tally:definition:number
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:negate:
+        value:
+          path: input.n
+  small-check:
+    description: True when the count is 99 or less
+    intent: Checks the rule small
+    type-parameters: none
+    input: urn:acme:tally:definition:count-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:at-most:
+        left:
+          path: input.value
+        right:
+          decimal: 99

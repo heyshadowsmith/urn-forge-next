@@ -1,9 +1,10 @@
 # URN Forge Scenarios
 
-This directory contains the code that reads the feature files of a domain and runs their scenarios against the contract and the core.
+This directory contains the code that writes the scenario stubs of a domain, and reads and runs its scenarios against the contract and the core.
 
 ## Contents
 
 - [`folder.ts`](folder.ts) reads the `<domain>.features/` folder beside each contract of a set that builds, and gives each problem as a `<file>:<line>` line and a `fix:` line.
 - [`read.ts`](read.ts) reads one feature file into the `feature` value of the scenario-checking contract, and finds each problem in it.
+- [`stubs.ts`](stubs.ts) writes a missing scenario stub for each operation that has an output with a value and is not the check of a rule.
 - [`run.ts`](run.ts) checks the values of each scenario against the contract, and the `test` command also runs the `When I run` scenarios against the operation.

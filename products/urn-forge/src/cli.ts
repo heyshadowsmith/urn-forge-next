@@ -5,6 +5,7 @@ import { checkContractFiles, type ContractFile } from "./contract/header.ts";
 import { buildDomain } from "./emit/domain/build.ts";
 import { featureProblemLines, readDomains } from "./scenarios/folder.ts";
 import { scenarioRunLines } from "./scenarios/run.ts";
+import { writeStubs } from "./scenarios/stubs.ts";
 
 const USAGE = [
   "usage: urn-forge build [--strict] --out <dir> <file or folder>...",
@@ -74,6 +75,7 @@ for (const path of paths) {
   }
 }
 const result = unread.length > 0 ? { written: [], lines: unread, failed: true } : buildDomain(loaded, out, strict);
-for (const path of result.written) process.stdout.write(`wrote ${path}\n`);
+const stubs = result.failed ? [] : await writeStubs(loaded, out);
+for (const path of [...result.written, ...stubs]) process.stdout.write(`wrote ${path}\n`);
 for (const line of result.lines) process.stdout.write(`${line}\n`);
 process.exit(result.failed ? 1 : 0);

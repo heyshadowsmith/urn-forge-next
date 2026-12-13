@@ -10,6 +10,26 @@ The feature files of a domain are in a `<domain>.features/` folder beside its `<
 Each file in that folder whose name ends with `.feature` is a feature file.
 The commands read the features folder of each contract only when the set of contracts has no error.
 
+## Scenario stubs
+
+When the `build` command succeeds, it writes a scenario stub into the out folder for each operation that has an output with a value.
+It skips each operation that is the check of a rule.
+The path of the stub of an operation is `<name>.features/<operation>.feature`, where `<name>` is the name of the contract file before its `.contract` suffix.
+The build writes a stub only when no file is at its path, so it never replaces a stub that you edit.
+When the out folder is the folder of the contract, the stubs go into its [features folder](#the-features-folder).
+
+A stub holds one scenario for each output with a value.
+An output with no value has no scenario, because the contract alone sets that output.
+Each scenario has a `When I run` step and a `Then the output is` step:
+
+- The When step holds a generated input as YAML, for which the guards of the operation select the output.
+- The Then step holds an empty doc string, so `check` reports `unfilled-scenario` until you write the expected value.
+
+The When step holds an empty doc string when the guards select the output for no generated input.
+It also holds an empty doc string when the files in the out folder cannot load.
+This occurs, for example, when Node.js cannot find Valibot from that folder.
+In these two conditions, `check` reports `unfilled-input` until you write an input.
+
 ## The parts of a feature file
 
 A feature file holds these lines:

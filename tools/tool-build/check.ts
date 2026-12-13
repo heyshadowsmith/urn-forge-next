@@ -48,7 +48,10 @@ export const toolBuildErrors = (folders: string[], cli: string = CLI): string[] 
       cpSync(folder, copy, { recursive: true });
       const rebuilt = run(cli, copy, folder);
       if (rebuilt.status !== 0) return failure(folder, rebuilt);
-      const names = readdirSync(fresh).sort();
+      const names = readdirSync(fresh, { withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => entry.name)
+        .sort();
       const changed = names.map((file) => ({ file, problem: read(join(folder, file)) === undefined ? "is missing" : read(join(folder, file)) === read(join(copy, file)) ? undefined : "differs from what the build writes" }));
       const left = readdirSync(folder)
         .filter((file) => file.endsWith(".gen.ts") && !names.includes(file))

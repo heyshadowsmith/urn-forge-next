@@ -8,3 +8,4 @@ This directory contains the contracts that the tests of the product use as input
 - [`edges/`](edges/README.md) holds the domain contract that the value generator tests build and check, with one definition per standard rule and a rule with a body.
 - [`refusals/`](refusals/README.md) holds a domain contract and its features, which the tests of the scenario run copy, build, check and test.
 - [`scenarios/`](scenarios/README.md) holds a domain contract, its hand-written core and its features, which the tests of the scenario check copy, build, check and test.
+- [`stubs/`](stubs/README.md) holds a domain contract, which the tests of the scenario stubs copy, build, check and test.

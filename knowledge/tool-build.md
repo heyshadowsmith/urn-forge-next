@@ -26,6 +26,7 @@ It runs the command two times:
 
 1. It runs the command into an empty scratch folder.
    This gives the names of the files that the build writes.
+   The check ignores the folders that the build writes, such as the folders of scenario stubs.
 2. It runs the command into a copy of the tool folder.
    When the copy holds a `<domain>.core.ts` hand file, the build keeps that file, so the copy shows what the build changes.
 

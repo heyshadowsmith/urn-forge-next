@@ -246,6 +246,17 @@ export function retry(input: FailureFields): RetryResult {
 }
 
 /**
+ * The name of the output of retry whose guard holds for the input, found without the core
+ *
+ * @intent Lets a tool find the output that an input reaches
+ * @see urn:urn-forge:gh:operation:retry
+ */
+export function retryOutput(input: FailureFields): "refused" | "retrying" {
+  if (core.atLeast<rt.Decimal>({ left: input.attempt, right: input.attempts })) return "refused";
+  return "retrying";
+}
+
+/**
  * Ends the request with the error
  *
  * @intent Shows the error at once when another call cannot help

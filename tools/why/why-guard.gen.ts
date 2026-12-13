@@ -159,6 +159,17 @@ export function pushedBranch(input: CommandTextFields): PushedBranchResult {
 }
 
 /**
+ * The name of the output of pushed-branch whose guard holds for the input, found without the core
+ *
+ * @intent Lets a tool find the output that an input reaches
+ * @see urn:urn-forge:why-guard:operation:pushed-branch
+ */
+export function pushedBranchOutput(input: CommandTextFields): "pushed" | "not-a-push" {
+  if (isPush({ command: input.command })) return "pushed";
+  return "not-a-push";
+}
+
+/**
  * True when the command holds a -f title= field or a --title flag with a value
  *
  * @intent Finds each command that opens a pull request with a title
@@ -185,4 +196,15 @@ export type TitleResult = { output: "titled"; value: string } | { output: "untit
 export function title(input: CommandTextFields): TitleResult {
   if (hasTitle({ command: input.command })) return { output: "titled", value: hand.title.titled(input) };
   return { output: "untitled" };
+}
+
+/**
+ * The name of the output of title whose guard holds for the input, found without the core
+ *
+ * @intent Lets a tool find the output that an input reaches
+ * @see urn:urn-forge:why-guard:operation:title
+ */
+export function titleOutput(input: CommandTextFields): "titled" | "untitled" {
+  if (hasTitle({ command: input.command })) return "titled";
+  return "untitled";
 }
