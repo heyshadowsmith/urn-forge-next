@@ -115,8 +115,8 @@ test("an operation whose outputs each have a filled scenario is no gap", () => {
   assert.doesNotMatch(checked.stdout, /operations\/difference\/outputs\/0/u, checked.stdout);
 });
 
-test("a compiled body that disagrees with its scenario asks for the person who owns the contract", { todo: true }, () => {
-  reports(tested.stdout, lineOf(feature("bonus"), "Scenario:"), "body-disagrees");
+test("a compiled body that disagrees with its scenario asks for the person who owns the contract", () => {
+  reportsBoth(lineOf(feature("bonus"), "Scenario:"), "body-disagrees");
 });
 
 test("a core that breaks a rule of its output for a generated input fails the property run", { todo: true }, () => {

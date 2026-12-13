@@ -38,6 +38,13 @@ node products/urn-forge/src/cli.ts check examples
 node products/urn-forge/src/cli.ts build --strict --out generated examples
 ```
 
+Each example has a `<domain>.features` folder.
+This folder holds a feature file for each operation with a compiled body.
+The Then steps of these scenarios hold the values that the descriptions of the operations give.
+The `check` and `test` commands run these scenarios only when the files that `build` writes are beside the contracts.
+[A pure compiled body](feature-files.md#a-pure-compiled-body) tells more.
+Without these files, `check` skips the run, and `test` reports `core-missing` for each example.
+
 The model of each example has a golden snapshot in `products/urn-forge/snapshots/examples`.
 The models of the core contract, the contract-checking contract and the scenario-checking contract have theirs in `products/urn-forge/snapshots/domain`.
 [Snapshots](domain-model.md#snapshots) tells how the build checks them and how to write them again.

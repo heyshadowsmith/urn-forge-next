@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const cli = fileURLToPath(new URL("../cli.ts", import.meta.url));
 const DOCTOR = fileURLToPath(new URL("../../../../tools/doctor", import.meta.url));
+const EXAMPLES = fileURLToPath(new URL("../../../../examples", import.meta.url));
 const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
 const RULE = "urn:urn-forge:scenario-checking:rule:";
 const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
@@ -70,6 +71,59 @@ test("removing the scenarios of a doctor operation with a compiled body fails ch
   assert.deepEqual(gapsWithout("node-ok.feature"), [`<folder>/doctor.contract.yaml#/operations/node-ok error ${RULE}uncovered-body: Must have a filled scenario for the operation`]);
 });
 
+const withExamples = (change: (folder: string) => void, check: (folder: string) => void): void => {
+  mkdirSync(GENERATED, { recursive: true });
+  const folder = mkdtempSync(join(GENERATED, "examples-"));
+  try {
+    cpSync(EXAMPLES, folder, { recursive: true, filter: (source) => !source.endsWith(".md") });
+    change(folder);
+    const built = run("build", "--out", folder, folder);
+    assert.equal(built.status, 0, built.stdout);
+    check(folder);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+};
+
+test("the scenarios of the examples agree with each compiled body, so check and test pass", () => {
+  withExamples(
+    () => undefined,
+    (folder) => {
+      for (const command of ["check", "test"]) {
+        const result = run(command, folder);
+        assert.equal(result.stdout, "", command);
+        assert.equal(result.status, 0, command);
+      }
+    },
+  );
+});
+
+test("a changed constant in a compiled body of an example fails check and test at each scenario it changes, with a fix that says to stop and ask", () => {
+  withExamples(
+    (folder) => {
+      const contract = join(folder, "account-management.contract.yaml");
+      const text = readFileSync(contract, "utf8");
+      const constant = "                right:\n                  decimal: 4\n";
+      assert.equal(text.split(constant).length, 2);
+      writeFileSync(contract, text.replace(constant, constant.replace("4", "5")));
+    },
+    (folder) => {
+      const lines = scenarioLines(join(folder, "account-management.features", "evaluate-password-strength.feature"));
+      for (const command of ["check", "test"]) {
+        const result = run(command, folder);
+        assert.equal(result.status, 1, command);
+        assert.equal(
+          result.stdout,
+          [lines[0], lines[1]]
+            .map((place) => `${place ?? ""} error ${RULE}body-disagrees: Must expect the value that the compiled body gives\n  fix: Stop, and ask the person who owns the contract whether the body or the scenario is wrong\n`)
+            .join(""),
+          command,
+        );
+      }
+    },
+  );
+});
+
 test("a doctor core that gives a wrong major number fails each scenario of major-of, and only those", () => {
   withDoctor(
     (folder) => {
@@ -97,6 +151,22 @@ test("a doctor core that throws fails each scenario that reaches it", () => {
       const result = run("test", folder);
       const threw = result.stdout.split("\n").filter((line) => line.includes(`${RULE}core-threw`)).length;
       assert.equal(threw, 6, result.stdout);
+    },
+  );
+});
+
+test("a compiled body that calls a wrong core fails as the core, not as the body", () => {
+  withDoctor(
+    (folder) => {
+      const core = join(folder, "doctor.core.ts");
+      writeFileSync(core, readFileSync(core, "utf8").replace(/valeVersionOf: .*$/mu, 'valeVersionOf: () => "0.0.1",'));
+    },
+    (folder) => {
+      const result = run("test", folder);
+      assert.doesNotMatch(result.stdout, /body-disagrees/u);
+      const failed = result.stdout.split("\n").filter((line) => line.includes(`${RULE}scenario-failed`)).map((line) => line.split(" ")[0] ?? "");
+      assert.ok(failed.some((place) => place.includes("vale-ok.feature")), result.stdout);
+      assert.equal(run("check", folder).stdout, "");
     },
   );
 });
