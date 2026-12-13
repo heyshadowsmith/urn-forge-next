@@ -11,3 +11,4 @@ This directory contains the helper that the pull request scripts use to call the
 - [`core.gen.ts`](core.gen.ts) is the copy of the URN Forge core contract that `gh.gen.ts` imports.
 - [`core.core.ts`](core.core.ts) is the copy of the hand-written primitives of the URN Forge core.
 - [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that the core uses.
+- [`tz.ts`](tz.ts) is the copy of the pinned tz database version that the core uses.

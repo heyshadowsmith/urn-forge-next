@@ -14,3 +14,4 @@ This directory contains the check that finds a missing tool or setting that the 
 - [`core.gen.ts`](core.gen.ts) is the copy of the URN Forge core contract that `doctor.gen.ts` imports.
 - [`core.core.ts`](core.core.ts) is the copy of the hand-written primitives of the URN Forge core that `core.gen.ts` imports.
 - [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that `core.core.ts` imports.
+- [`tz.ts`](tz.ts) is the copy of the pinned tz database version that `core.core.ts` imports.
