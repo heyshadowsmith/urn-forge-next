@@ -113,12 +113,13 @@ const block = (scope: Scope, node: BodyIr): Block => {
   return { statements, last: current, scope: inner };
 };
 
-const object = (scope: Scope, given: Record<string, BodyIr>, properties: Record<string, PropertyIr> | undefined): string => {
+const object = (scope: Scope, given: Record<string, BodyIr>, properties: Record<string, PropertyIr> | undefined, extra: string[] = []): string => {
   const entries = Object.entries(given).map(([name, value]) => {
     const target = properties?.[name]?.type;
     const code = compile(scope, value, target);
     return code === name ? name : `${key(name)}: ${code}`;
   });
+  entries.push(...extra);
   return entries.length === 0 ? "{}" : `{ ${entries.join(", ")} }`;
 };
 
@@ -130,10 +131,11 @@ const checked = (scope: Scope, type: TypeIr, code: string): string => {
 
 const isMap = (scope: Scope, type: TypeIr): boolean => "map" in type || ("ref" in type && definitionOf(scope.context, type.ref)?.kind === "map");
 
-const mapsOf = (scope: Scope, root: BodyIr | undefined): string => {
+const mapsOf = (scope: Scope, root: BodyIr | undefined): string[] => {
   const properties = root === undefined ? {} : (fieldsOf(scope.context, expression(scope, root).type)?.properties ?? {});
   const names = Object.entries(properties).filter(([, property]) => isMap(scope, property.type)).map(([name]) => quote(name));
-  return `[${names.join(", ")}]`;
+  const list: TypeIr = { ref: "urn:urn-forge:core:definition:list-of", arguments: { t: { kind: "string" } } };
+  return names.length === 0 ? [] : [`maps: rt.cast(${schemaText(scope.context, list)}, [${names.join(", ")}], ${quote(scope.operation)})`];
 };
 
 const call = (scope: Scope, node: { call: string; with: Record<string, BodyIr>; typeArguments?: Record<string, TypeIr>; type: TypeIr }, target: TypeIr | undefined): Compiled => {
@@ -157,7 +159,7 @@ const call = (scope: Scope, node: { call: string; with: Record<string, BodyIr>; 
     const by = fields?.tag === undefined ? `{ ${Object.entries(fields?.variants ?? {}).map(([json, name]) => `${json}: ${quote(name)}`).join(", ")} }` : quote(fields.tag);
     return { code: `rt.variantOf(${union.code}, ${by})`, type: node.type };
   }
-  const maps = node.call === `${CORE}descendants` ? `, ${mapsOf(scope, argument("root"))}` : "";
+  const maps = node.call === `${CORE}descendants` && argument("maps") === undefined ? mapsOf(scope, argument("root")) : [];
   const operation = operationOf(scope.context, node.call);
   const input = operation?.input ?? { open: "any" as const };
   const output = operation?.outputs[0]?.value;
@@ -165,7 +167,7 @@ const call = (scope: Scope, node: { call: string; with: Record<string, BodyIr>; 
   const inferred = parameters.map((parameter) => node.typeArguments?.[parameter]);
   const text = (parameter: string, type: TypeIr): string => (JSON.stringify(input).includes(JSON.stringify({ parameter })) ? fieldsText : typeText)(scope.context, type);
   const explicit = inferred.length > 0 && inferred.every((type) => type !== undefined) ? `<${inferred.map((type, index) => text(parameters[index] ?? "", type ?? node.type)).join(", ")}>` : parameters.length > 0 && !hasParameter(input) ? `<${typeText(scope.context, node.type)}>` : "";
-  const code = `${operationName(scope.context, node.call)}${explicit}(${checked(scope, input, object(scope, node.with, fieldsOf(scope.context, input)?.properties))}${maps})`;
+  const code = `${operationName(scope.context, node.call)}${explicit}(${checked(scope, input, object(scope, node.with, fieldsOf(scope.context, input)?.properties, maps))})`;
   return { code, type: output !== undefined && ("ref" in output || !hasParameter(output)) ? output : node.type };
 };
 
@@ -233,8 +235,7 @@ const outputType = (context: Context, name: string, operation: OperationIr): str
 export const emitOperation = (context: Context, name: string, operation: OperationIr): string[] => {
   const scope: Scope = { context, operation: operation.urn, names: new Map([["input", { code: "input", type: operation.input }]]) };
   const declared = typeParameters(operation.typeParameters);
-  const extra = operation.urn === `${CORE}descendants` ? ", maps: string[] = []" : "";
-  const header = `export function ${escaped(camel(name))}${declared}(input: ${fieldsText(context, operation.input)}${extra}): ${outputType(context, name, operation)} {`;
+  const header = `export function ${escaped(camel(name))}${declared}(input: ${fieldsText(context, operation.input)}): ${outputType(context, name, operation)} {`;
   const checks = operation.rules.length === 0 ? [] : [`  rt.ensure(${["input", quote(operation.urn), ...operation.rules.map((use) => ruleCheckText(context, use, "input"))].join(", ")});`];
   const lines: string[] = [];
   const results: string[] = [];
@@ -243,7 +244,7 @@ export const emitOperation = (context: Context, name: string, operation: Operati
     const body = block(scope, operation.body);
     lines.push(...body.statements.map((statement) => `  ${statement}`), `  return ${finished(scope, first, compile(body.scope, body.last, first.value))};`);
   } else if (operation.outputs.length === 1 && first !== undefined) {
-    if (first.value !== undefined) lines.push(`  return ${finished(scope, first, `hand.${escaped(camel(name))}(input${extra === "" ? "" : ", maps"})`)};`);
+    if (first.value !== undefined) lines.push(`  return ${finished(scope, first, `hand.${escaped(camel(name))}(input)`)};`);
   } else {
     const members = operation.outputs.map((output) => (output.value === undefined ? `{ output: ${quote(output.name)} }` : `{ output: ${quote(output.name)}; value: ${typeText(context, output.value)} }`));
     results.push(...doc(operation), `export type ${resultName(name, operation).replace(/<.*>$/, declared)} = ${members.join(" | ")};`, "");
@@ -272,8 +273,7 @@ export const handMembers = (context: Context, operations: [string, OperationIr][
     const input = fieldsText(context, operation.input);
     const outputs = valued(operation);
     const [only] = operation.outputs;
-    const extra = operation.urn === `${CORE}descendants` ? ", maps: string[]" : "";
-    if (operation.outputs.length === 1 && only?.value !== undefined) return [...doc(operation, "  "), `  ${escaped(camel(name))}${declared}(input: ${input}${extra}): ${typeText(context, only.value)};`];
+    if (operation.outputs.length === 1 && only?.value !== undefined) return [...doc(operation, "  "), `  ${escaped(camel(name))}${declared}(input: ${input}): ${typeText(context, only.value)};`];
     if (outputs.length === 0) return [];
     return [
       ...doc(operation, "  "),

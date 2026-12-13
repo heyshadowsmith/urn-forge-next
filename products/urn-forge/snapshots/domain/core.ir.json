@@ -317,12 +317,23 @@
     },
     "descendants-input": {
       "deprecated": false,
-      "description": "A root value and the names of the properties that hold its children",
+      "description": "A root value, the names of the properties that hold its children, and the names of those that hold a map of children",
       "intent": "Types the input of descendants",
       "kind": "object",
       "properties": {
         "children": {
           "required": true,
+          "type": {
+            "arguments": {
+              "t": {
+                "kind": "string"
+              }
+            },
+            "ref": "urn:urn-forge:core:definition:list-of"
+          }
+        },
+        "maps": {
+          "required": false,
           "type": {
             "arguments": {
               "t": {
@@ -4017,7 +4028,7 @@
     "descendants": {
       "body": "none",
       "deprecated": false,
-      "description": "The root and every value reached from it through the named child properties, in pre-order. A child property may be optional and may hold one value, a list or a map of values",
+      "description": "The root and every value reached from it through the named child properties, in pre-order. A child property may be optional and may hold one value, a list, or a map of values when maps names it",
       "input": {
         "arguments": {
           "t": {

@@ -216,7 +216,11 @@ The core primitives work as follows:
 - `matches` reads an I-Regexp, in which a dot never matches a line break.
 - `has-format` checks `date`, `date-time`, `time`, `uuid`, `email` and `uri` by the grammar of the RFC of each format.
 - `sha256` uses `node:crypto`, so the files work only with Node.js.
-- `descendants` walks the root and its children in pre-order, and walks the values of a map child in the code point order of their keys.
+- `descendants` walks the root and its children in pre-order.
+  It walks the values of each map child that `maps` names, in the code point order of their keys.
+  It walks any other child as one value or a list of values.
+  When a body has no `maps`, the emitter names each map property of the type of the root.
+  [Decision 0049](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0049-name-the-maps-of-descendants-in-its-input.md) tells why.
 
 ## The contract-checking files
 

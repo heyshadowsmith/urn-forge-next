@@ -411,7 +411,7 @@ definitions:
             - gives
 
   descendants-input:
-    description: A root value and the names of the properties that hold its children
+    description: A root value, the names of the properties that hold its children, and the names of those that hold a map of children
     intent: Types the input of descendants
     type: object
     type-parameters:
@@ -419,6 +419,9 @@ definitions:
     properties:
       root: t
       children:
+        urn:urn-forge:core:definition:list-of:
+          t: string
+      maps:
         urn:urn-forge:core:definition:list-of:
           t: string
     rules:
@@ -1536,7 +1539,7 @@ operations:
     body: none
 
   descendants:
-    description: The root and every value reached from it through the named child properties, in pre-order. A child property may be optional and may hold one value, a list or a map of values
+    description: The root and every value reached from it through the named child properties, in pre-order. A child property may be optional and may hold one value, a list, or a map of values when maps names it
     intent: Walks a recursive value of any depth, and always ends because each child is part of its parent
     type-parameters:
       t: any
