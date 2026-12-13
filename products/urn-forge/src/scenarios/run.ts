@@ -68,12 +68,14 @@ const schemaOf = async (run: Run, type: TypeIr): Promise<Schema | undefined> => 
   return undefined;
 };
 
-const checked = async (run: Run, type: TypeIr, value: unknown): Promise<{ ok: true; value: unknown } | { ok: false }> => {
+const checked = async (run: Run, type: TypeIr, value: unknown): Promise<{ ok: true; value: unknown } | { ok: false; rules: string[] }> => {
   const schema = await schemaOf(run, type);
   if (schema === undefined) return { ok: true, value };
   const parsed = run.rt.parse(schema, value);
-  return parsed.ok ? { ok: true, value: parsed.value } : { ok: false };
+  return parsed.ok ? { ok: true, value: parsed.value } : { ok: false, rules: parsed.issues.map((issue) => issue.rule) };
 };
+
+const refusedBy = (run: Run, error: unknown): string[] => (error instanceof run.rt.Failure ? error.issues.map((issue) => issue.rule) : []);
 
 const operationOf = (domain: Domain, urn: string): OperationIr | undefined => {
   const { contract, name } = partName(urn);
@@ -99,9 +101,41 @@ const runDomain = async (domain: Domain, callCore: boolean): Promise<string[]> =
   for (const { path, read } of domain.features) {
     for (const scenario of read.feature?.scenarios ?? []) {
       const { when, then } = scenario;
-      if (when.kind !== "run" || then.kind !== "output") continue;
       const at = (line: Runtime.Decimal): string => `${path}:${line.toString()}`;
+      if (when.kind === "check") {
+        const value = yamlOf(when.value ?? "");
+        if (!value.ok) {
+          report(at(when.line), scenarioBreaksContractRule);
+          continue;
+        }
+        const result = await checked(run, { ref: when.definition, arguments: {} }, value.value);
+        if (then.kind !== "value-refused" || result.ok || !result.rules.includes(then.rule)) report(at(then.line), scenarioBreaksContractRule);
+        continue;
+      }
       const operation = operationOf(domain, when.operation);
+      if (then.kind === "input-refused") {
+        const value = yamlOf(when.input ?? "");
+        if (operation === undefined || !value.ok) {
+          report(at(when.line), scenarioBreaksContractRule);
+          continue;
+        }
+        const result = await checked(run, operation.input, value.value);
+        if (!result.ok) {
+          if (!result.rules.includes(then.rule)) report(at(then.line), scenarioBreaksContractRule);
+          continue;
+        }
+        if (!callCore) continue;
+        const { domain: owner, name } = partName(when.operation);
+        const call = (await moduleOf(run, owner))[camel(name)] as (input: unknown) => unknown;
+        try {
+          call(result.value);
+          report(at(then.line), scenarioBreaksContractRule);
+        } catch (error) {
+          if (!refusedBy(run, error).includes(then.rule)) report(at(then.line), scenarioBreaksContractRule);
+        }
+        continue;
+      }
+      if (then.kind !== "output") continue;
       const declared = operation?.outputs.find((output) => output.name === then.output);
       const input = yamlOf(when.input ?? "");
       const given = operation === undefined || !input.ok ? { ok: false as const } : await checked(run, operation.input, input.value);

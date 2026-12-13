@@ -1,0 +1,93 @@
+contract:
+  namespace: acme
+  domain: spans
+  version: 1.0.0
+  description: The length of a span between two counts
+  intent: Gives the scenario tests an operation with a rule of its own on its input
+  compatibility:
+    callers: refuse-unknown
+uses:
+  urn:urn-forge:core: 0.1.0
+definitions:
+  count:
+    description: A whole number of things, never below zero
+    intent: Gives each end of a span a bound and a scale
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 0
+  ends:
+    description: The start and the end of a span
+    intent: Gives the length operation its input
+    type: object
+    type-parameters: none
+    properties:
+      start: urn:acme:spans:definition:count
+      end: urn:acme:spans:definition:count
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - start
+            - end
+  ends-check-input:
+    description: The ends of a span to check
+    intent: Types the input of the check of ordered
+    type: object
+    type-parameters: none
+    properties:
+      input: urn:acme:spans:definition:ends
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - input
+rules:
+  ordered:
+    description: The start of a span is not after its end
+    intent: Refuses a span that runs backwards
+    applies-to:
+      - operation
+    check: urn:acme:spans:operation:ordered-check
+    failure-message: Must not start after its end
+    fix: Swap the start and the end
+    severity: error
+operations:
+  ordered-check:
+    description: True when the start is not after the end
+    intent: Checks the rule ordered
+    type-parameters: none
+    input: urn:acme:spans:definition:ends-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:at-least:
+        left:
+          path: input.input.end
+        right:
+          path: input.input.start
+  length:
+    description: The end minus the start
+    intent: Gives the scenario tests a refusal that only the rule of an operation makes
+    type-parameters: none
+    input: urn:acme:spans:definition:ends
+    outputs:
+      - result:
+          value: urn:acme:spans:definition:count
+          rules: none
+          when: always
+    rules:
+      - urn:acme:spans:rule:ordered: none
+    body:
+      urn:urn-forge:core:operation:add:
+        left:
+          path: input.end
+        right:
+          urn:urn-forge:core:operation:negate:
+            value:
+              path: input.start

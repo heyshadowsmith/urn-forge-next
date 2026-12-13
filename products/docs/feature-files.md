@@ -3,8 +3,6 @@
 A feature file holds the scenarios of one operation of a domain, and `test` runs them against the core of the domain.
 
 [Decision 0044](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0044-grade-each-core-with-scenarios.md) tells how feature files and the `test` command must work.
-At this time, URN Forge runs only the scenarios with a `When I run` step and a `Then the output is` step.
-It reads the scenarios with the other three steps, but it does not run them.
 
 ## The features folder
 
@@ -72,6 +70,7 @@ After a doc string without a closing line, they ignore the other lines of the fi
 Then the parse of the `feature` definition runs the scenario rules of the [scenario-checking contract](domain-contracts.md#the-scenario-checking-contract) on each of the other scenarios:
 
 - `scenario-shape` at the When step when that step has no doc string, or else at the Then step.
+  A `When I check` step must have a `Then the value is refused by` step, and a `When I run` step must have one of the other two Then steps.
 - `unfilled-input` at the When step.
 - `unfilled-scenario` at the Then step.
 
@@ -79,13 +78,31 @@ Each problem is an error, with the message and the fix of its rule in the scenar
 
 ## The values of a scenario
 
-The commands check the values of each scenario that has a `When I run` step and a `Then the output is` step.
+The commands check the values of each scenario.
 They check only the scenarios that pass the checks above, so a scenario with a problem does not stop the other scenarios of its file.
-They read each doc string as YAML, and they report these problems:
+They read each doc string as YAML.
+
+For a scenario with a `When I run` step and a `Then the output is` step, they report these problems:
 
 - `scenario-breaks-contract` at the When step when the input is not YAML or does not pass the input type of the operation.
 - `scenario-breaks-contract` at the Then step when the operation has no output of that name.
 - `scenario-breaks-contract` at the Then step when the expected value is not YAML or does not pass the value type of the output.
+
+For a scenario with a `When I check` step and a `Then the value is refused by` step, they check the value against the definition.
+The scenario passes when the definition refuses the value and the named rule is one of the rules that refuse it.
+They report these problems:
+
+- `scenario-breaks-contract` at the When step when the value is not YAML.
+- `scenario-breaks-contract` at the Then step when the definition accepts the value.
+- `scenario-breaks-contract` at the Then step when the definition refuses the value, but the named rule is not one of the rules that refuse it.
+
+For a scenario with a `When I run` step and a `Then the input is refused by` step, they check the input against the input type of the operation.
+When the input type refuses the input, the scenario passes when the named rule is one of the rules that refuse it.
+When the input type accepts the input, only the `test` command continues, as [The run of a scenario](#the-run-of-a-scenario) tells.
+They report these problems:
+
+- `scenario-breaks-contract` at the When step when the input is not YAML.
+- `scenario-breaks-contract` at the Then step when the input type refuses the input, but the named rule is not one of the rules that refuse it.
 
 To check a value, the commands load the `<Name>Schema` exports of the `<domain>.gen.ts` files and the `runtime.ts` file beside the contract.
 Thus, these checks work only when the files that `build` writes are beside the contract.
@@ -93,7 +110,8 @@ When these files cannot load, `check` skips the checks.
 
 ## The run of a scenario
 
-After these checks, the `test` command gives the checked input of each scenario to the generated function of its operation.
+After these checks, the `test` command runs each scenario with a `Then the output is` step.
+It gives the checked input of the scenario to the generated function of its operation.
 That function calls the core.
 The `test` command reports these problems:
 
@@ -109,6 +127,13 @@ The `test` command reports these problems:
 The `test` command compares two decimals by their value.
 It compares lists item by item, and objects key by key.
 An output with no value passes when the run gives that output.
+
+The `test` command also runs each scenario with a `Then the input is refused by` step, when the input type accepts the input.
+It gives that input to the generated function of the operation.
+That function checks the rules of the operation before it calls the core.
+The scenario passes when the call throws a `Failure` with an issue of the named rule.
+When the call does not throw such a `Failure`, the `test` command reports `scenario-breaks-contract` at the Then step.
+The `check` command does not call the operation, so it reports no problem for such a scenario.
 
 ## The check and test commands
 
