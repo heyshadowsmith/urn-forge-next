@@ -4,5 +4,5 @@ This directory contains the value generator, which gives no values for a rule wi
 
 ## Contents
 
-- [`generate.ts`](generate.ts) gives a value that a type accepts, the last value accepted and the first value refused by each rule, and inputs near guard literals.
+- [`generate.ts`](generate.ts) gives accepted values, edge values for each rule, inputs near guard literals, and seeded random inputs for the property run.
 - [`regex.ts`](regex.ts) reads an I-Regexp ([RFC 9485](https://www.rfc-editor.org/rfc/rfc9485)), lists the strings that it accepts from the shortest up and turns it into a JavaScript regular expression.
