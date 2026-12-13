@@ -30,3 +30,4 @@ Each record tells why the repository works as it does.
 - [0026: Score generated files at tier 1 in the risk scan](0026-score-generated-files-at-tier-1.md)
 - [0027: Allow unused parameters with a leading underscore in generated files](0027-allow-unused-underscore-parameters-in-generated-files.md)
 - [0028: Score the examples as tests in the risk scan](0028-score-the-examples-as-tests.md)
+- [0029: Score the tests of the product as tests in the risk scan](0029-score-the-product-tests-as-tests.md)
