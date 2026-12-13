@@ -24,7 +24,7 @@ It exits with 1 when a problem is an error, or when a problem is a warning and `
 Otherwise it exits with 0.
 A path that it cannot read is an error with the word `load`.
 
-The `check` command also reports the problems of the feature files of each contract, as [Feature files](feature-files.md) tells.
+The `check` command also reports the problems of the feature files of each contract and the [coverage](feature-files.md#coverage) problems, as [Feature files](feature-files.md) tells.
 
 ## Sections
 
