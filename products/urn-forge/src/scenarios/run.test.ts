@@ -68,3 +68,71 @@ test("a doctor core that throws fails each scenario that reaches it", () => {
     },
   );
 });
+
+const REFUSALS = fileURLToPath(new URL("../../fixtures/refusals", import.meta.url));
+
+const withSpans = (change: (feature: string) => string, check: (folder: string, feature: string) => void): void => {
+  mkdirSync(GENERATED, { recursive: true });
+  const folder = mkdtempSync(join(GENERATED, "spans-"));
+  try {
+    cpSync(REFUSALS, folder, { recursive: true });
+    const feature = join(folder, "spans.features", "length.feature");
+    writeFileSync(feature, change(readFileSync(feature, "utf8")));
+    assert.equal(run("build", "--out", folder, folder).status, 0);
+    check(folder, feature);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+};
+
+const placesOf = (output: string): string[] =>
+  output
+    .split("\n")
+    .filter((line) => line.includes(" error "))
+    .map((line) => `${line.split(" ")[0] ?? ""} ${(line.split(" ")[2] ?? "").replace(RULE, "").replace(/:$/u, "")}`);
+
+const lineOf = (path: string, text: string): string => `${path}:${String(readFileSync(path, "utf8").split("\n").findIndex((line) => line.includes(text)) + 1)}`;
+
+test("an input refused by its definition or by the rule of its operation, and a value refused by its definition, pass", () => {
+  withSpans(
+    (text) => text,
+    (folder) => {
+      for (const command of ["check", "test"]) {
+        const result = run(command, folder);
+        assert.equal(result.stdout, "", command);
+        assert.equal(result.status, 0, command);
+      }
+    },
+  );
+});
+
+test("a refusal by another rule than the one that refuses breaks the contract at its Then step, in check and in test", () => {
+  withSpans(
+    (text) => text.replace('input is refused by "urn:urn-forge:core:rule:minimum"', 'input is refused by "urn:urn-forge:core:rule:scale"').replace('value is refused by "urn:urn-forge:core:rule:scale"', 'value is refused by "urn:urn-forge:core:rule:minimum"'),
+    (folder, feature) => {
+      const expected = [`${lineOf(feature, 'input is refused by "urn:urn-forge:core:rule:scale"')} scenario-breaks-contract`, `${lineOf(feature, 'value is refused by "urn:urn-forge:core:rule:minimum"')} scenario-breaks-contract`];
+      assert.deepEqual(placesOf(run("check", folder).stdout), expected);
+      assert.deepEqual(placesOf(run("test", folder).stdout), expected);
+    },
+  );
+});
+
+test("a refusal of a value that the contract accepts breaks the contract at its Then step", () => {
+  withSpans(
+    (text) => text.replace("start: -1", "start: 0").replace("      1.5\n", "      2\n"),
+    (folder, feature) => {
+      const expected = [`${lineOf(feature, 'refused by "urn:urn-forge:core:rule:minimum"')} scenario-breaks-contract`, `${lineOf(feature, 'refused by "urn:urn-forge:core:rule:scale"')} scenario-breaks-contract`];
+      assert.deepEqual(placesOf(run("test", folder).stdout), expected);
+    },
+  );
+});
+
+test("only test checks a refusal that the rule of an operation makes, because only test calls the operation", () => {
+  withSpans(
+    (text) => text.replace("start: 3\n      end: 1", "start: 1\n      end: 3"),
+    (folder, feature) => {
+      assert.deepEqual(placesOf(run("check", folder).stdout), []);
+      assert.deepEqual(placesOf(run("test", folder).stdout), [`${lineOf(feature, 'refused by "urn:acme:spans:rule:ordered"')} scenario-breaks-contract`]);
+    },
+  );
+});
