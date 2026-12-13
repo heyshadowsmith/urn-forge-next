@@ -181,7 +181,7 @@ Thus, `test` grades this body as a core, and `check` does not run its scenarios.
 For example, the `vale-ok` body of the doctor calls `vale-version-of`, so a core with a bug in `vale-version-of` fails `vale-ok` with `scenario-failed`.
 The `test` command reports these problems:
 
-- `core-missing` at the `<domain>.core.ts` path, one time, when the core throws a `Failure` with `is not written yet` for one or more scenarios.
+- `core-missing` at the `<domain>.core.ts` path, one time, when the core throws a `Failure` with `is not written yet` for one or more scenarios or in the [property run](#the-property-run).
 - `core-missing` at the `<domain>.core.ts` path when the generated file or `runtime.ts` cannot load and that file is not there.
 - `core-threw` at the `<domain>.core.ts` path when the generated file or `runtime.ts` cannot load and that file is there.
 - `contract-violation` at the `Scenario:` line when the run throws a `Failure` with issues of rules.
@@ -207,6 +207,40 @@ The scenario passes when the call throws a `Failure` with an issue of the named 
 When the call does not throw such a `Failure`, the `test` command reports `scenario-breaks-contract` at the Then step.
 The `check` command does not call the operation, so it reports no problem for such a scenario.
 
+## The property run
+
+After the scenarios of a domain, the `test` command runs the property run of the domain.
+The `check` command never runs it, because it does not call the core.
+
+The property run grades each operation with the body `none` whose scenarios have no problem.
+It skips an operation when its feature file has a problem of the file, or when one of its scenarios has a problem.
+When the core throws a `Failure` with `is not written yet`, the property run stops for that operation.
+It continues with the other operations.
+
+For each operation, the property run makes at most 100 inputs in this order:
+
+1. The sample input of the input type.
+2. The edge values that the input type accepts.
+3. Random values.
+
+It keeps each input that the input type accepts and for which the `<name>Output` function picks an output.
+The random values come from a seed of the contract URN, its version and the name of the operation.
+Thus, the same contract gives the same inputs on each run.
+
+The property run calls the core with each input.
+An input passes when the core does not throw and gives an output that the operation declares.
+The value of that output must also pass its value type.
+
+At the first input that fails, the `test` command reports `property-failed` at `<contract>#/operations/<name>`.
+Then it goes to the next operation.
+The problem has a third line with the input as flow YAML:
+
+```text
+products/urn-forge/fixtures/scenarios/grading.contract.yaml#/operations/shrink error urn:urn-forge:scenario-checking:rule:property-failed: Must give an output that passes its rules, and not throw, for each generated input
+  fix: Add a scenario for the input below, then fix the core
+  input: { n: 0 }
+```
+
 ## The check and test commands
 
 The `check` command reports the problems of the feature files after the problems of the contracts, as [The check command](domain-contracts.md#the-check-command) tells.
@@ -217,6 +251,7 @@ node products/urn-forge/src/cli.ts test products/urn-forge/fixtures/scenarios
 ```
 
 The `test` command does what `check` does without `--strict`, and then it runs the scenarios that need a core, as [A core](#a-core) tells.
+Then it runs the [property run](#the-property-run).
 When `test` gets `--strict`, it prints the usage and exits with 2.
 
 Each command prints each problem of a feature file as two lines.

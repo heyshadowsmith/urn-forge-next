@@ -1,8 +1,9 @@
 import { existsSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { parse as parseYaml } from "yaml";
-import { bodyDisagreesRule, coreMissingRule, coreThrewRule, contractViolationRule, scenarioBreaksContractRule, scenarioFailedRule } from "../emit/domain/scenario-checking.gen.ts";
+import { parse as parseYaml, stringify } from "yaml";
+import { type Checker, plainOf, propertyInputsOf, type Random } from "../generate/generate.ts";
+import { bodyDisagreesRule, coreMissingRule, propertyFailedRule, coreThrewRule, contractViolationRule, scenarioBreaksContractRule, scenarioFailedRule } from "../emit/domain/scenario-checking.gen.ts";
 import { camel, partName, pascal } from "../emit/domain/names.ts";
 import type * as Runtime from "../emit/domain/runtime.ts";
 import type { BodyIr, DomainModel, OperationIr, TypeIr } from "../model/model.ts";
@@ -104,6 +105,71 @@ const pure = (domain: Domain, operation: OperationIr, seen: Set<string>): boolea
   });
 };
 
+const seeded = (text: string): Random => {
+  let state = 2166136261;
+  for (const char of text) state = Math.imul(state ^ (char.codePointAt(0) ?? 0), 16777619) >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+  };
+};
+
+const PROPERTY_INPUTS = 100;
+
+const syncChecker = (run: Run): Checker => (type, value) => {
+  if (!("ref" in type) || Object.keys(type.arguments).length > 0) return undefined;
+  const { domain, name } = partName(type.ref);
+  const schema = run.modules.get(domain)?.[`${pascal(name)}Schema`];
+  if (typeof schema !== "object" || schema === null) return undefined;
+  const parsed = run.rt.parse(schema as Schema, plainOf(value, (decimal) => run.rt.Decimal.of(decimal)));
+  return parsed.ok ? [] : parsed.issues.map(({ rule, path }) => ({ rule, path }));
+};
+
+const propertyLines = async (run: Run, domain: Domain, troubled: Set<string>): Promise<{ lines: string[]; missing: boolean }> => {
+  const { model } = domain;
+  for (const used of [model, ...Object.keys(model.uses).flatMap((urn) => domain.byUrn.get(urn) ?? [])]) await moduleOf(run, used.contract.domain).catch(() => undefined);
+  const module = await moduleOf(run, model.contract.domain);
+  const lines: string[] = [];
+  let missing = false;
+  for (const [name, operation] of Object.entries(model.operations)) {
+    if (operation.body !== "none" || troubled.has(operation.urn)) continue;
+    const call = module[camel(name)] as (input: unknown) => unknown;
+    const pick = module[`${camel(name)}Output`];
+    const random = seeded(`${model.contract.urn}@${model.contract.version}#${name}`);
+    for (const input of propertyInputsOf(domain.byUrn, operation.input, syncChecker(run), random, PROPERTY_INPUTS)) {
+      const given = await checked(run, operation.input, plainOf(input, (decimal) => run.rt.Decimal.of(decimal)));
+      if (!given.ok) continue;
+      if (typeof pick === "function") {
+        try {
+          (pick as (value: unknown) => unknown)(given.value);
+        } catch {
+          continue;
+        }
+      }
+      let passed: boolean;
+      try {
+        const result = call(given.value);
+        const [only] = operation.outputs;
+        const actual = (operation.outputs.length === 1 ? { output: only?.name, value: result } : result) as { output?: unknown; value?: unknown };
+        const declared = operation.outputs.find((output) => output.name === actual.output);
+        passed = declared !== undefined && (declared.value === undefined || (await checked(run, declared.value, actual.value)).ok);
+      } catch (error) {
+        if (error instanceof run.rt.Failure && error.reason === NOT_WRITTEN) {
+          missing = true;
+          break;
+        }
+        passed = false;
+      }
+      if (passed) continue;
+      lines.push(...problemLines(`${domain.contract}#/operations/${name}`, problem(0, propertyFailedRule)), `  input: ${stringify(plainOf(input, Number), { collectionStyle: "flow" }).trim()}`);
+      break;
+    }
+  }
+  return { lines, missing };
+};
+
 const runDomain = async (domain: Domain, callCore: boolean): Promise<string[]> => {
   const folder = dirname(domain.contract);
   const core = join(folder, `${domain.model.contract.domain}.core.ts`);
@@ -116,12 +182,17 @@ const runDomain = async (domain: Domain, callCore: boolean): Promise<string[]> =
   } catch {
     return callCore ? problemLines(core, problem(0, existsSync(core) ? coreThrewRule : coreMissingRule)) : [];
   }
+  const troubled = new Set<string>();
+  let current: string | undefined;
   const report = (place: string, rule: Rule): void => {
     lines.push(...problemLines(place, problem(0, rule)));
+    if (current !== undefined) troubled.add(current);
   };
   for (const { path, read } of domain.features) {
+    if (read.problems.length > 0) troubled.add(`${domain.model.contract.urn}:operation:${basename(path, ".feature")}`);
     for (const scenario of read.feature?.scenarios ?? []) {
       const { when, then } = scenario;
+      current = when.operation;
       const at = (line: Runtime.Decimal): string => `${path}:${line.toString()}`;
       if (when.kind === "check") {
         const value = yamlOf(when.value ?? "");
@@ -203,8 +274,10 @@ const runDomain = async (domain: Domain, callCore: boolean): Promise<string[]> =
       try {
         result = call(given.value);
       } catch (error) {
-        if (error instanceof run.rt.Failure && error.reason === NOT_WRITTEN) missing = true;
-        else report(at(scenario.line), error instanceof run.rt.Failure && error.issues.length > 0 ? contractViolationRule : coreThrewRule);
+        if (error instanceof run.rt.Failure && error.reason === NOT_WRITTEN) {
+          missing = true;
+          troubled.add(when.operation);
+        } else report(at(scenario.line), error instanceof run.rt.Failure && error.issues.length > 0 ? contractViolationRule : coreThrewRule);
         continue;
       }
       const [only] = operation.outputs;
@@ -218,6 +291,12 @@ const runDomain = async (domain: Domain, callCore: boolean): Promise<string[]> =
       if (!gave.ok) report(at(scenario.line), contractViolationRule);
       else if (!same(gave.value, expected.value)) report(at(scenario.line), scenarioFailedRule);
     }
+  }
+  current = undefined;
+  if (callCore) {
+    const found = await propertyLines(run, domain, troubled);
+    lines.push(...found.lines);
+    missing ||= found.missing;
   }
   if (missing) report(core, coreMissingRule);
   return lines;

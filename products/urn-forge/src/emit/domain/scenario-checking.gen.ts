@@ -65,7 +65,7 @@ export const propertyFailedRule: rt.Rule = {
   urn: "urn:urn-forge:scenario-checking:rule:property-failed",
   severity: "error",
   message: ["Must give an output that passes its rules, and not throw, for each generated input"],
-  fix: ["Run urn-forge test again to see the input, then add a scenario for it and fix the core"],
+  fix: ["Add a scenario for the input below, then fix the core"],
 };
 
 /**

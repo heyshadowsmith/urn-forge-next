@@ -119,8 +119,15 @@ test("a compiled body that disagrees with its scenario asks for the person who o
   reportsBoth(lineOf(feature("bonus"), "Scenario:"), "body-disagrees");
 });
 
-test("a core that breaks a rule of its output for a generated input fails the property run", { todo: true }, () => {
+test("a core that breaks a rule of its output for a generated input fails the property run", () => {
   reports(tested.stdout, contractAt("/operations/shrink"), "property-failed");
+  assert.match(tested.stdout, new RegExp(`^${escaped(contractAt("/operations/shrink"))} error .+\\n {2}fix: Add a scenario for the input below, then fix the core\\n {2}input: \\{ n: 0 \\}$`, "mu"), tested.stdout);
+});
+
+test("the property run skips each operation whose scenarios have a problem, and check never runs it", () => {
+  const places = tested.stdout.split("\n").filter((line) => line.includes(`${RULE}:property-failed:`)).map((line) => line.split(" ")[0]);
+  assert.deepEqual(places, [contractAt("/operations/shrink")]);
+  assert.doesNotMatch(checked.stdout, /property-failed/u);
 });
 
 test("a change to the core that no scenario catches is a surviving mutant at its line", { todo: true }, () => {

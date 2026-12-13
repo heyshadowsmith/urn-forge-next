@@ -233,7 +233,7 @@ rules:
       - map
     check: urn:urn-forge:scenario-checking:operation:property-failed-check
     failure-message: Must give an output that passes its rules, and not throw, for each generated input
-    fix: Run urn-forge test again to see the input, then add a scenario for it and fix the core
+    fix: Add a scenario for the input below, then fix the core
     severity: error
   scenario-breaks-contract:
     description: The doc string of each step is a value of the type that the step needs
