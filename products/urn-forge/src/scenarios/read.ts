@@ -1,4 +1,4 @@
-import { type Feature, FeatureSchema, scenarioShapeRule, unfilledInputRule, unfilledScenarioRule, unknownStepRule } from "../emit/domain/scenario-checking.gen.ts";
+import { type Feature, type Scenario as ScenarioValue, ScenarioSchema, scenarioShapeRule, unfilledInputRule, unfilledScenarioRule, unknownStepRule } from "../emit/domain/scenario-checking.gen.ts";
 import { Decimal, type MessagePart, parse, type Rule } from "../emit/domain/runtime.ts";
 
 export interface Parts {
@@ -45,7 +45,7 @@ const STEPS: { kind: Kind; pattern: RegExp; part: keyof Parts | undefined; doc: 
 const WHEN: Kind[] = ["run", "check"];
 
 const text = (parts: MessagePart[]): string => parts.map((part) => (typeof part === "string" ? part : part.parameter)).join("");
-const problem = (line: number, rule: Rule): FeatureProblem => ({ line, rule: rule.urn, message: text(rule.message), fix: text(rule.fix) });
+export const problem = (line: number, rule: Rule): FeatureProblem => ({ line, rule: rule.urn, message: text(rule.message), fix: text(rule.fix) });
 
 const valueOf = (feature: string, scenarios: Scenario[]): unknown => ({
   name: feature,
@@ -140,11 +140,12 @@ export const readFeature = (source: string, parts: Parts): ReadFeature => {
   const whole = scenarios.filter((scenario) => !broken.has(scenario));
   const sorted = (): FeatureProblem[] => problems.sort((a, b) => a.line - b.line);
   if (whole.length === 0) return { problems: sorted() };
-  const parsed = parse(FeatureSchema, valueOf(feature, whole));
-  if (parsed.ok) return { feature: parsed.value, problems: sorted() };
-  for (const issue of parsed.issues) {
-    const scenario = issue.path[0] === "scenarios" && typeof issue.path[1] === "number" ? whole[issue.path[1]] : undefined;
-    problems.push({ line: scenario === undefined ? 1 : placeOf(scenario, issue.rule), rule: issue.rule, message: issue.message, fix: issue.fix });
-  }
-  return { problems: sorted() };
+  const values = (valueOf(feature, whole) as { scenarios: unknown[] }).scenarios;
+  const read: ScenarioValue[] = [];
+  whole.forEach((scenario, index) => {
+    const parsed = parse(ScenarioSchema, values[index]);
+    if (parsed.ok) read.push(parsed.value);
+    else for (const issue of parsed.issues) problems.push({ line: placeOf(scenario, issue.rule), rule: issue.rule, message: issue.message, fix: issue.fix });
+  });
+  return read.length === 0 ? { problems: sorted() } : { feature: { name: feature, scenarios: read } as Feature, problems: sorted() };
 };

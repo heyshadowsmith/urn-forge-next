@@ -209,13 +209,13 @@ rules:
     fix: Change the core so that the output passes its rules
     severity: error
   core-missing:
-    description: The folder of a domain with features holds its core
-    intent: Refuses to grade a core that is not there
+    description: The folder of a domain with features holds its core, and the core writes each operation that a scenario runs
+    intent: Refuses to grade a core that is not there or not written yet
     applies-to:
       - map
     check: urn:urn-forge:scenario-checking:operation:core-missing-check
-    failure-message: Must have the core file beside the contract
-    fix: Run urn-forge build to write the stub of the core, then write the core
+    failure-message: Must have a core that writes each operation
+    fix: Write each operation that is not written yet, or run urn-forge build to write the stub of the core
     severity: error
   core-threw:
     description: The core gives an output for each scenario and does not throw

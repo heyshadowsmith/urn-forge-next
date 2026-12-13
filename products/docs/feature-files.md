@@ -1,10 +1,10 @@
 # Feature Files
 
-A feature file holds the scenarios of one operation of a domain, and `check` and `test` report each problem in its steps.
+A feature file holds the scenarios of one operation of a domain, and `test` runs them against the core of the domain.
 
 [Decision 0044](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0044-grade-each-core-with-scenarios.md) tells how feature files and the `test` command must work.
-At this time, URN Forge reads the feature files and reports the problems that it can find without a core.
-It does not run the scenarios against a core.
+At this time, URN Forge runs only the scenarios with a `When I run` step and a `Then the output is` step.
+It reads the scenarios with the other three steps, but it does not run them.
 
 ## The features folder
 
@@ -77,6 +77,39 @@ Then the parse of the `feature` definition runs the scenario rules of the [scena
 
 Each problem is an error, with the message and the fix of its rule in the scenario-checking contract.
 
+## The values of a scenario
+
+The commands check the values of each scenario that has a `When I run` step and a `Then the output is` step.
+They check only the scenarios that pass the checks above, so a scenario with a problem does not stop the other scenarios of its file.
+They read each doc string as YAML, and they report these problems:
+
+- `scenario-breaks-contract` at the When step when the input is not YAML or does not pass the input type of the operation.
+- `scenario-breaks-contract` at the Then step when the operation has no output of that name.
+- `scenario-breaks-contract` at the Then step when the expected value is not YAML or does not pass the value type of the output.
+
+To check a value, the commands load the `<Name>Schema` exports of the `<domain>.gen.ts` files and the `runtime.ts` file beside the contract.
+Thus, these checks work only when the files that `build` writes are beside the contract.
+When these files cannot load, `check` skips the checks.
+
+## The run of a scenario
+
+After these checks, the `test` command gives the checked input of each scenario to the generated function of its operation.
+That function calls the core.
+The `test` command reports these problems:
+
+- `core-missing` at the `<domain>.core.ts` path, one time, when the core throws a `Failure` with `is not written yet` for one or more scenarios.
+- `core-missing` at the `<domain>.core.ts` path when the generated file or `runtime.ts` cannot load and that file is not there.
+- `core-threw` at the `<domain>.core.ts` path when the generated file or `runtime.ts` cannot load and that file is there.
+- `contract-violation` at the `Scenario:` line when the run throws a `Failure` with issues of rules.
+- `core-threw` at the `Scenario:` line when the run throws a different error.
+- `scenario-failed` at the `Scenario:` line when the run gives an output that is different from the output of the Then step.
+- `contract-violation` at the `Scenario:` line when the value of the output does not pass the value type of the output.
+- `scenario-failed` at the `Scenario:` line when the value of the output is not the expected value.
+
+The `test` command compares two decimals by their value.
+It compares lists item by item, and objects key by key.
+An output with no value passes when the run gives that output.
+
 ## The check and test commands
 
 The `check` command reports the problems of the feature files after the problems of the contracts, as [The check command](domain-contracts.md#the-check-command) tells.
@@ -86,7 +119,7 @@ The `test` command gets files and folders as the `check` command does:
 node products/urn-forge/src/cli.ts test products/urn-forge/fixtures/scenarios
 ```
 
-At this time, `test` does what `check` does without `--strict`.
+The `test` command does what `check` does without `--strict`, and then it runs the scenarios as [The run of a scenario](#the-run-of-a-scenario) tells.
 When `test` gets `--strict`, it prints the usage and exits with 2.
 
 Each command prints each problem of a feature file as two lines.
@@ -97,4 +130,5 @@ products/urn-forge/fixtures/scenarios/grading.features/triple.feature:5 error ur
   fix: Write the step as one of the five steps, with the full URN of a known part
 ```
 
-Each command exits with 1 when a feature file has a problem.
+A problem at the `<domain>.core.ts` path has no line number.
+Each command exits with 1 when a feature file or a core has a problem.

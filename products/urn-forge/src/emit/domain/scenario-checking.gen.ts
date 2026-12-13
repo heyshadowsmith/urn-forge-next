@@ -30,16 +30,16 @@ export const contractViolationRule: rt.Rule = {
 };
 
 /**
- * The folder of a domain with features holds its core
+ * The folder of a domain with features holds its core, and the core writes each operation that a scenario runs
  *
- * @intent Refuses to grade a core that is not there
+ * @intent Refuses to grade a core that is not there or not written yet
  * @see urn:urn-forge:scenario-checking:rule:core-missing
  */
 export const coreMissingRule: rt.Rule = {
   urn: "urn:urn-forge:scenario-checking:rule:core-missing",
   severity: "error",
-  message: ["Must have the core file beside the contract"],
-  fix: ["Run urn-forge build to write the stub of the core, then write the core"],
+  message: ["Must have a core that writes each operation"],
+  fix: ["Write each operation that is not written yet, or run urn-forge build to write the stub of the core"],
 };
 
 /**

@@ -102,3 +102,10 @@ test("each problem carries the message and the fix of its rule in the contract",
     fix: "Write the step as one of the five steps, with the full URN of a known part",
   });
 });
+
+test("a scenario with a hole leaves each other scenario of the file read", () => {
+  const text = lines("Feature: double", "", "  Scenario: Two times 2 is 4", ...run(), ...output(['      """', '      """']), "", "  Scenario: Two times 3 is 6", ...run(doc("      ", "n: 3")), ...output(doc("      ", "6")));
+  const { feature: read, problems } = readFeature(text, PARTS);
+  assert.deepEqual(problems.map(({ line, rule }) => `${String(line)} ${rule.replace(RULE, "")}`), ["8 unfilled-scenario"]);
+  assert.deepEqual(read?.scenarios.map(({ title }) => title), ["Two times 3 is 6"]);
+});

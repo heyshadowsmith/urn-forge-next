@@ -67,19 +67,19 @@ test("a step with no doc string where it needs one is refused at its line", () =
   reportsBoth(lineOf(feature("tenfold"), 'Then the output is "result":'), "scenario-shape");
 });
 
-test("a core that gives another value than the scenario fails the scenario", { todo: true }, () => {
+test("a core that gives another value than the scenario fails the scenario", () => {
   reports(tested.stdout, lineOf(feature("increment"), "Scenario:"), "scenario-failed");
 });
 
-test("a core that breaks a rule of its output fails the scenario as a contract violation", { todo: true }, () => {
+test("a core that breaks a rule of its output fails the scenario as a contract violation", () => {
   reports(tested.stdout, lineOf(feature("decrement"), "Scenario:"), "contract-violation");
 });
 
-test("a core that is not written yet is reported once, at the core file", { todo: true }, () => {
+test("a core that is not written yet is reported once, at the core file", () => {
   reports(tested.stdout, join(out, "grading.core.ts"), "core-missing");
 });
 
-test("a core that throws fails the scenario", { todo: true }, () => {
+test("a core that throws fails the scenario", () => {
   reports(tested.stdout, lineOf(feature("cube"), "Scenario:"), "core-threw");
 });
 
@@ -99,7 +99,7 @@ test("a compiled body with no scenario is a gap", { todo: true }, () => {
   reportsBoth(contractAt("/operations/sum"), "uncovered-body");
 });
 
-test("an expected value that breaks the rules of its output is refused at its step", { todo: true }, () => {
+test("an expected value that breaks the rules of its output is refused at its step", () => {
   reportsBoth(lineOf(feature("quadruple"), "Then the output is"), "scenario-breaks-contract");
 });
 

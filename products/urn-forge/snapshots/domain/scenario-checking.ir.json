@@ -1701,14 +1701,14 @@
       ],
       "check": "urn:urn-forge:scenario-checking:operation:core-missing-check",
       "deprecated": false,
-      "description": "The folder of a domain with features holds its core",
+      "description": "The folder of a domain with features holds its core, and the core writes each operation that a scenario runs",
       "failureMessage": [
-        "Must have the core file beside the contract"
+        "Must have a core that writes each operation"
       ],
       "fix": [
-        "Run urn-forge build to write the stub of the core, then write the core"
+        "Write each operation that is not written yet, or run urn-forge build to write the stub of the core"
       ],
-      "intent": "Refuses to grade a core that is not there",
+      "intent": "Refuses to grade a core that is not there or not written yet",
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-forge:scenario-checking:rule:core-missing"
