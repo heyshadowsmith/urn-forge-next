@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { driftErrors, typeErrors } from "../../gate.ts";
 import * as core from "./core.gen.ts";
-import { TZ } from "./core.core.ts";
+import { TZ } from "./tz.ts";
 import { UNICODE } from "./fold.gen.ts";
 import { Decimal, Failure, parse } from "./runtime.ts";
 
@@ -45,7 +45,7 @@ test("the core's gen file, hand file, fold table and runtime type-check together
   mkdirSync(SCRATCH, { recursive: true });
   const directory = mkdtempSync(join(SCRATCH, "core-"));
   try {
-    for (const name of ["core.gen.ts", "core.core.ts", "fold.gen.ts", "runtime.ts"]) copyFileSync(join(HERE, name), join(directory, name));
+    for (const name of ["core.gen.ts", "core.core.ts", "fold.gen.ts", "runtime.ts", "tz.ts"]) copyFileSync(join(HERE, name), join(directory, name));
     assert.deepEqual(typeErrors(directory), []);
   } finally {
     rmSync(directory, { recursive: true, force: true });

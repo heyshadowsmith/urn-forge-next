@@ -2,8 +2,9 @@ import { createHash } from "node:crypto";
 import { type CoreCore, DurationSchema, type Entry, type Link, type ListOf, type Timestamp, TimePartsSchema, TimestampSchema } from "./core.gen.ts";
 import { FOLDS } from "./fold.gen.ts";
 import { cast, Decimal, Failure, type Mode } from "./runtime.ts";
+import { needTz } from "./tz.ts";
 
-export const TZ = "2026c";
+export { TZ } from "./tz.ts";
 
 const OPERATION = "urn:urn-forge:core:operation:";
 
@@ -141,7 +142,7 @@ const fixedOffset = (text: string): number | undefined => {
 };
 
 const offsetsOf = (name: string, zone: string): ((seconds: number) => number) => {
-  if (process.versions.tz !== TZ) return fail(name, `needs the tz database ${TZ}, and Node has ${process.versions.tz ?? "none"}`);
+  needTz(`${OPERATION}${name}`);
   const fixed = fixedOffset(zone);
   if (fixed !== undefined) return () => fixed;
   if (!/^[A-Za-z]/.test(zone)) return fail(name, `${zone} is not a zone`);
