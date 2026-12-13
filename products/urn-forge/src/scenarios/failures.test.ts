@@ -104,3 +104,13 @@ test("a scenario reads each plain number of an input with no schema of its own a
     },
   );
 });
+
+test("a scenario compares an output with no schema of its own by the decimals it holds", () => {
+  withSplit(
+    () => undefined,
+    (folder) => {
+      const result = run("test", folder);
+      assert.ok(!result.stdout.includes("swap.feature"), result.stdout);
+    },
+  );
+});

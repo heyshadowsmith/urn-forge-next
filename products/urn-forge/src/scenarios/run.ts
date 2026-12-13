@@ -74,6 +74,7 @@ const schemaOf = async (run: Run, type: TypeIr): Promise<Schema | undefined> => 
 
 const decimals = (run: Run, value: unknown): unknown => {
   if (typeof value === "number") return run.rt.Decimal.of(String(value));
+  if (value instanceof run.rt.Decimal) return value;
   if (Array.isArray(value)) return value.map((item) => decimals(run, item));
   if (typeof value === "object" && value !== null) return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, decimals(run, item)]));
   return value;

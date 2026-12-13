@@ -8,4 +8,5 @@ export const core: SplitCore = {
     return half as never;
   },
   total: (input) => input.left.add(input.right),
+  swap: (input) => ({ left: input.right, right: input.left }),
 };
