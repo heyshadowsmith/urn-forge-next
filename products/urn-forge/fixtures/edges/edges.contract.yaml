@@ -3,7 +3,7 @@ contract:
   domain: edges
   version: 1.0.0
   description: The values at the edge of each standard rule
-  intent: Gives the tests of the value generator a definition for each standard rule but pattern and format
+  intent: Gives the tests of the value generator a definition for each standard rule, and a rule with a body
   compatibility:
     callers: refuse-unknown
 uses:
@@ -168,5 +168,120 @@ definitions:
       whole: urn:acme:edges:definition:whole
       name: urn:acme:edges:definition:name
     rules: none
-rules: none
-operations: none
+  day:
+    description: A day
+    intent: Holds the format date
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:format:
+          format: date
+  moment:
+    description: A moment
+    intent: Holds the format date-time
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:format:
+          format: date-time
+  clock:
+    description: A time of day
+    intent: Holds the format time
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:format:
+          format: time
+  id:
+    description: An identifier
+    intent: Holds the format uuid
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:format:
+          format: uuid
+  mail:
+    description: An email address
+    intent: Holds the format email
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:format:
+          format: email
+  link:
+    description: A link
+    intent: Holds the format uri
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:format:
+          format: uri
+  slug:
+    description: A name in lower case, with hyphens between its words
+    intent: Holds a pattern with a group and a repeat
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:pattern:
+          regex: '[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
+  zip:
+    description: A postal code of five digits
+    intent: Holds a pattern with a count
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:pattern:
+          regex: '[0-9]{5}'
+  range:
+    description: A low and a high whole number, the low one first
+    intent: Holds a rule with a body, which only the built schema can check
+    type: object
+    type-parameters: none
+    properties:
+      low: urn:acme:edges:definition:whole
+      high: urn:acme:edges:definition:whole
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - low
+            - high
+      - urn:acme:edges:rule:ordered: none
+  range-check-input:
+    description: A range to check against a rule
+    intent: Types the input of the check of the rule ordered
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:acme:edges:definition:range
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+rules:
+  ordered:
+    description: The low number is the high number or less
+    intent: Gives the tests of the value generator a rule with a body
+    applies-to:
+      - object
+    check: urn:acme:edges:operation:ordered-check
+    failure-message: The low number must not be more than the high number
+    fix: Swap the low and the high number
+    severity: error
+operations:
+  ordered-check:
+    description: True when the low number is the high number or less
+    intent: Checks the rule ordered
+    type-parameters: none
+    input: urn:acme:edges:definition:range-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:at-most:
+        left:
+          path: input.value.low
+        right:
+          path: input.value.high
