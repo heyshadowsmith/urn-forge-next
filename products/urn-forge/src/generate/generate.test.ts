@@ -4,14 +4,15 @@ import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildDomain } from "../emit/domain/build.ts";
-import { pascal } from "../emit/domain/names.ts";
+import { partName, pascal } from "../emit/domain/names.ts";
 import type * as Runtime from "../emit/domain/runtime.ts";
 import type { DomainModel } from "../model/model.ts";
 import { buildModels, checkingModel, coreModel, scenarioModel } from "../model/normalize.ts";
-import { type Edge, edgesOf, plainOf, sampleOf } from "./generate.ts";
+import { type Checker, type Edge, edgesOf, plainOf, sampleOf } from "./generate.ts";
 
 const EDGES = fileURLToPath(new URL("../../fixtures/edges/edges.contract.yaml", import.meta.url));
 const EXAMPLES = fileURLToPath(new URL("../../../../examples/", import.meta.url));
+const TOOLS = fileURLToPath(new URL("../../../../tools/", import.meta.url));
 const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
 const SHIPPED = fileURLToPath(new URL("../emit/domain/", import.meta.url));
 const CORE = "urn:urn-forge:core:rule:";
@@ -32,6 +33,8 @@ const STANDARD = [
   "min-entries",
   "max-entries",
   "required",
+  "pattern",
+  "format",
 ];
 
 const files = [
@@ -39,6 +42,13 @@ const files = [
   ...readdirSync(EXAMPLES)
     .filter((file) => file.endsWith(".contract.yaml"))
     .map((file) => ({ name: file, text: readFileSync(join(EXAMPLES, file), "utf8") })),
+  ...readdirSync(TOOLS, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .flatMap((entry) =>
+      readdirSync(join(TOOLS, entry.name))
+        .filter((file) => file.endsWith(".contract.yaml"))
+        .map((file) => ({ name: file, text: readFileSync(join(TOOLS, entry.name, file), "utf8") })),
+    ),
 ];
 const built = buildModels(files).models ?? {};
 const models = new Map([coreModel(), checkingModel(), scenarioModel(), ...Object.values(built)].map((model) => [model.contract.urn, model]));
@@ -50,11 +60,41 @@ after(() => {
 });
 assert.equal(buildDomain(files, out).failed, false);
 
+const SHIPPED_URNS = new Set(["urn:urn-forge:contract-checking", "urn:urn-forge:scenario-checking"]);
+
+interface Loaded {
+  rt: typeof Runtime;
+  module: Record<string, unknown>;
+}
+
+const loaded = new Map<string, Loaded>();
+for (const model of models.values()) {
+  const folder = SHIPPED_URNS.has(model.contract.urn) ? SHIPPED : out;
+  const rt = (await import(pathToFileURL(join(folder, "runtime.ts")).href)) as typeof Runtime;
+  const module = (await import(pathToFileURL(join(folder, `${model.contract.domain}.gen.ts`)).href)) as Record<string, unknown>;
+  loaded.set(model.contract.urn, { rt, module });
+}
+
+const schemaOf = (urn: string): { rt: typeof Runtime; schema: Parameters<typeof Runtime.parse>[0] } | undefined => {
+  const part = partName(urn);
+  const found = loaded.get(part.contract);
+  const schema = found?.module[`${pascal(part.name)}Schema`];
+  return found === undefined || typeof schema !== "object" || schema === null ? undefined : { rt: found.rt, schema: schema as Parameters<typeof Runtime.parse>[0] };
+};
+
+const checker: Checker = (type, value) => {
+  if (!("ref" in type) || Object.keys(type.arguments).length > 0) return undefined;
+  const found = schemaOf(type.ref);
+  if (found === undefined) return undefined;
+  const parsed = found.rt.parse(found.schema, plainOf(value, (decimal) => found.rt.Decimal.of(decimal)));
+  return parsed.ok ? [] : parsed.issues.map(({ rule, path }) => ({ rule, path }));
+};
+
 const text = (value: string): string => value;
 const plain = (value: Parameters<typeof plainOf>[0] | undefined): unknown => (value === undefined ? undefined : plainOf(value, text));
 const shown = (edges: Edge[]): Record<string, [unknown, unknown]> =>
   Object.fromEntries(edges.map((edge) => [`${edge.rule.replace(CORE, "")} ${JSON.stringify(edge.path)}`, [plain(edge.accepted), plain(edge.refused)]]));
-const edgesOfDefinition = (name: string): Record<string, [unknown, unknown]> => shown(edgesOf(models, { ref: `${ACME}${name}`, arguments: {} }));
+const edgesOfDefinition = (name: string): Record<string, [unknown, unknown]> => shown(edgesOf(models, { ref: `${ACME}${name}`, arguments: {} }, checker));
 
 test("a decimal gives its edge at each bound, on the step of its scale", () => {
   assert.deepEqual(edgesOfDefinition("whole"), { "minimum []": ["0", "-1"], "scale []": ["1", "0.1"] });
@@ -151,6 +191,38 @@ test("a union by the JSON type gives the edges of each variant", () => {
   assert.deepEqual(Object.keys(edgesOfDefinition("either")).sort(), ["max-length []", "min-length []", "minimum []", "scale []"]);
 });
 
+test("a format gives a value of the format, and the same value with one part broken", () => {
+  assert.deepEqual(edgesOfDefinition("day"), { "format []": ["2000-01-01", "2000-02-30"] });
+  assert.deepEqual(edgesOfDefinition("moment"), { "format []": ["2000-01-01T00:00:00Z", "2000-02-30T00:00:00Z"] });
+  assert.deepEqual(edgesOfDefinition("clock"), { "format []": ["00:00:00Z", "24:00:00Z"] });
+  assert.deepEqual(edgesOfDefinition("id"), { "format []": ["00000000-0000-0000-0000-000000000000", "00000000-0000-0000-0000-00000000000g"] });
+  assert.deepEqual(edgesOfDefinition("mail"), { "format []": ["a@example.com", "a.example.com"] });
+  assert.deepEqual(edgesOfDefinition("link"), { "format []": ["https://example.com", "https//example.com"] });
+});
+
+test("a pattern gives its shortest match, and the same match with its last character broken", () => {
+  assert.deepEqual(edgesOfDefinition("slug"), { "pattern []": ["a", "!"] });
+  assert.deepEqual(edgesOfDefinition("zip"), { "pattern []": ["00000", "0000!"] });
+});
+
+test("a rule with a body gives the values that the checker accepts and refuses, found by search", () => {
+  const edges = edgesOfDefinition("range");
+  assert.deepEqual(edges["urn:acme:edges:rule:ordered []"], [
+    { low: "0", high: "0" },
+    { low: "1", high: "0" },
+  ]);
+  assert.deepEqual(edges['scale ["low"]'], [
+    { low: "1", high: "1" },
+    { low: "0.1", high: "1" },
+  ]);
+});
+
+test("a rule with a body gives no values without a checker", () => {
+  const range = { ref: `${ACME}range`, arguments: {} };
+  assert.equal(sampleOf(models, range), undefined);
+  assert.deepEqual(edgesOf(models, range), []);
+});
+
 interface Subject {
   model: DomainModel;
   name: string;
@@ -158,13 +230,10 @@ interface Subject {
   rt: typeof Runtime;
 }
 
-const subjects = async (): Promise<Subject[]> => {
+const subjects = (): Subject[] => {
   const found: Subject[] = [];
-  const shipped = new Set(["urn:urn-forge:contract-checking", "urn:urn-forge:scenario-checking"]);
   for (const model of models.values()) {
-    const folder = shipped.has(model.contract.urn) ? SHIPPED : out;
-    const rt = (await import(pathToFileURL(join(folder, "runtime.ts")).href)) as typeof Runtime;
-    const module = (await import(pathToFileURL(join(folder, `${model.contract.domain}.gen.ts`)).href)) as Record<string, unknown>;
+    const { rt, module } = loaded.get(model.contract.urn) as Loaded;
     for (const [name, definition] of Object.entries(model.definitions)) {
       if (Object.keys(definition.typeParameters).length > 0) continue;
       found.push({ model, name, schema: module[`${pascal(name)}Schema`] as Subject["schema"], rt });
@@ -173,15 +242,16 @@ const subjects = async (): Promise<Subject[]> => {
   return found;
 };
 
-test("the built schema of each definition of the core, the tools, the examples and the fixture agrees with each edge", async () => {
+test("the built schema of each definition of the core, the tools, the examples and the fixture agrees with each edge", () => {
   const seen = new Set<string>();
+  const bodies = new Set<string>();
   let checked = 0;
-  for (const { model, name, schema, rt } of await subjects()) {
+  for (const { model, name, schema, rt } of subjects()) {
     const type = { ref: `${model.contract.urn}:definition:${name}`, arguments: {} };
     const as = (value: Parameters<typeof plainOf>[0]): unknown => plainOf(value, (decimal) => rt.Decimal.of(decimal));
-    const sample = sampleOf(models, type);
+    const sample = sampleOf(models, type, checker);
     if (sample !== undefined) assert.equal(rt.parse(schema, as(sample)).ok, true, `${type.ref} refuses its sample ${JSON.stringify(plain(sample))}`);
-    for (const edge of edgesOf(models, type)) {
+    for (const edge of edgesOf(models, type, checker)) {
       const where = `${type.ref} ${edge.rule} ${JSON.stringify(edge.path)}`;
       const accepted = rt.parse(schema, as(edge.accepted));
       assert.equal(accepted.ok, true, `${where} refuses ${JSON.stringify(plain(edge.accepted))}: ${JSON.stringify(accepted.ok ? [] : accepted.issues)}`);
@@ -190,9 +260,27 @@ test("the built schema of each definition of the core, the tools, the examples a
       const issues = refused.ok ? [] : refused.issues.map((issue) => `${issue.rule} ${JSON.stringify(issue.path)}`);
       assert.ok(issues.includes(`${edge.rule} ${JSON.stringify(edge.path)}`), `${where} does not refuse ${JSON.stringify(plain(edge.refused))} there: ${JSON.stringify(issues)}`);
       seen.add(edge.rule.replace(CORE, ""));
+      if (!edge.rule.startsWith(CORE)) bodies.add(edge.rule);
       checked += 1;
     }
   }
   assert.deepEqual([...seen].filter((rule) => STANDARD.includes(rule)).sort(), [...STANDARD].sort());
+  assert.deepEqual([...bodies].sort(), [
+    "urn:acme:account-management:rule:active-under-limit",
+    "urn:acme:account-management:rule:active-verified",
+    "urn:acme:edges:rule:ordered",
+    "urn:acme:invoice-management:rule:billed-past-draft",
+    "urn:acme:invoice-management:rule:subtotal-of-lines",
+    "urn:acme:invoice-management:rule:taxed-past-draft",
+    "urn:acme:shipment-management:rule:weighed-past-manifest",
+    "urn:urn-forge:contract-checking:rule:body-gives-result",
+    "urn:urn-forge:contract-checking:rule:guards-in-order",
+    "urn:urn-forge:contract-checking:rule:not-reserved",
+    "urn:urn-forge:contract-checking:rule:one-entry",
+    "urn:urn-forge:gh:rule:within-limit",
+    "urn:urn-forge:scenario-checking:rule:scenario-shape",
+    "urn:urn-forge:scenario-checking:rule:unfilled-input",
+    "urn:urn-forge:scenario-checking:rule:unfilled-scenario",
+  ]);
   assert.ok(checked > 100, `only ${String(checked)} edges were checked`);
 });

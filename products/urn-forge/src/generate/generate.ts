@@ -1,5 +1,6 @@
 import { partName } from "../emit/domain/names.ts";
-import type { DefinitionIr, DomainModel, RuleUseIr, TypeIr, ValueIr } from "../model/model.ts";
+import { matchesOf, regexOf } from "./regex.ts";
+import type { BodyIr, DefinitionIr, DomainModel, RuleUseIr, TypeIr, ValueIr } from "../model/model.ts";
 
 export interface Edge {
   rule: string;
@@ -8,16 +9,19 @@ export interface Edge {
   refused?: ValueIr;
 }
 
+export type Checker = (type: TypeIr, value: ValueIr) => { rule: string; path: (string | number)[] }[] | undefined;
+
 type Models = Map<string, DomainModel>;
 type Path = (string | number)[];
 
 const RULE = "urn:urn-forge:core:rule:";
 const KNOWN = new Set(
-  ["enum", "minimum", "exclusive-minimum", "maximum", "exclusive-maximum", "scale", "multiple-of", "min-length", "max-length", "min-items", "max-items", "unique-items", "min-entries", "max-entries", "required"].map(
+  ["enum", "minimum", "exclusive-minimum", "maximum", "exclusive-maximum", "scale", "multiple-of", "min-length", "max-length", "pattern", "format", "min-items", "max-items", "unique-items", "min-entries", "max-entries", "required"].map(
     (name) => `${RULE}${name}`,
   ),
 );
 const DEPTH = 8;
+const MATCHES = "urn:urn-forge:core:operation:matches";
 
 interface Typed {
   type: TypeIr;
@@ -34,7 +38,27 @@ type Shape =
 interface Node {
   shape: Shape;
   rules: RuleUseIr[];
+  source: Typed;
 }
+
+interface Ctx {
+  models: Models;
+  checker: Checker | undefined;
+  memo: Map<string, unknown>;
+}
+
+const remembered = <T>(ctx: Ctx, key: string, make: () => T): T => {
+  if (ctx.memo.has(key)) return ctx.memo.get(key) as T;
+  const made = make();
+  ctx.memo.set(key, made);
+  return made;
+};
+
+type Patch = [string[], ValueIr | undefined][];
+
+const POOL = 8;
+const SEARCH = 1500;
+const TRIPLE = 4;
 
 interface Dec {
   units: bigint;
@@ -115,9 +139,9 @@ const countOf = (value: ValueIr | undefined): number | undefined => {
 
 const listOf = (value: ValueIr | undefined): ValueIr[] => (value !== undefined && "list" in value ? value.list : []);
 
-const lookup = (models: Models, urn: string): DefinitionIr | undefined => {
+const lookup = (ctx: Ctx, urn: string): DefinitionIr | undefined => {
   const part = partName(urn);
-  return models.get(part.contract)?.definitions[part.name];
+  return ctx.models.get(part.contract)?.definitions[part.name];
 };
 
 const shapeOf = (definition: DefinitionIr, env: Record<string, Typed>): Shape | undefined => {
@@ -132,24 +156,32 @@ const shapeOf = (definition: DefinitionIr, env: Record<string, Typed>): Shape | 
   return definition.kind === "boolean" || definition.kind === "decimal" || definition.kind === "string" ? { kind: definition.kind } : undefined;
 };
 
-const resolve = (models: Models, { type, env }: Typed): Node | undefined => {
-  if ("kind" in type) return { shape: { kind: type.kind }, rules: [] };
+const resolve = (ctx: Ctx, typed: Typed): Node | undefined => remembered(ctx, `resolve ${JSON.stringify(typed)}`, () => resolveFresh(ctx, typed));
+
+const resolveFresh = (ctx: Ctx, typed: Typed): Node | undefined => {
+  const found = resolveShape(ctx, typed);
+  return found === undefined ? undefined : { ...found, source: "parameter" in typed.type ? found.source : typed };
+};
+
+const resolveShape = (ctx: Ctx, { type, env }: Typed): Node | undefined => {
+  const here = { type, env };
+  if ("kind" in type) return { shape: { kind: type.kind }, rules: [], source: here };
   if ("parameter" in type) {
     const given = env[type.parameter];
-    return given === undefined ? undefined : resolve(models, given);
+    return given === undefined ? undefined : resolve(ctx, given);
   }
-  if ("list" in type) return { shape: { items: { type: type.list, env } }, rules: [] };
-  if ("map" in type) return { shape: { keys: { type: { kind: "string" }, env }, values: { type: type.map, env } }, rules: [] };
+  if ("list" in type) return { shape: { items: { type: type.list, env } }, rules: [], source: here };
+  if ("map" in type) return { shape: { keys: { type: { kind: "string" }, env }, values: { type: type.map, env } }, rules: [], source: here };
   if (!("ref" in type)) return undefined;
-  const definition = lookup(models, type.ref);
+  const definition = lookup(ctx, type.ref);
   if (definition === undefined) return undefined;
   const inner = Object.fromEntries(Object.entries(type.arguments).map(([name, argument]) => [name, { type: argument, env }]));
   if (definition.narrows !== undefined) {
-    const narrowed = resolve(models, { type: definition.narrows, env: inner });
-    return narrowed === undefined ? undefined : { shape: narrowed.shape, rules: [...narrowed.rules, ...definition.rules] };
+    const narrowed = resolve(ctx, { type: definition.narrows, env: inner });
+    return narrowed === undefined ? undefined : { shape: narrowed.shape, rules: [...narrowed.rules, ...definition.rules], source: here };
   }
   const shape = shapeOf(definition, inner);
-  return shape === undefined ? undefined : { shape, rules: definition.rules };
+  return shape === undefined ? undefined : { shape, rules: definition.rules, source: here };
 };
 
 const uses = (node: Node, name: string): RuleUseIr[] => node.rules.filter((use) => use.rule === `${RULE}${name}`);
@@ -179,7 +211,28 @@ const sameValue = (left: ValueIr, right: ValueIr): boolean => {
 
 const inChoices = (node: Node, value: ValueIr): boolean => choicesOf(node).every((choices) => choices.some((choice) => sameValue(choice, value)));
 
-const known = (node: Node): boolean => node.rules.every((use) => KNOWN.has(use.rule));
+const bodyRules = (node: Node): RuleUseIr[] => node.rules.filter((use) => !KNOWN.has(use.rule));
+
+const issuesOf = (ctx: Ctx, node: Node, value: ValueIr): { rule: string; path: Path }[] | undefined =>
+  remembered(ctx, `issues ${JSON.stringify(node.source.type)} ${JSON.stringify(value)}`, () => {
+    try {
+      return ctx.checker?.(node.source.type, value);
+    } catch {
+      return undefined;
+    }
+  });
+
+const accepts = (ctx: Ctx, node: Node, value: ValueIr): boolean => issuesOf(ctx, node, value)?.length === 0;
+
+const samePath = (left: Path, right: Path): boolean => left.length === right.length && left.every((step, index) => step === right[index]);
+
+const refusesAt = (ctx: Ctx, node: Node, value: ValueIr, rule: string, path: Path): "only" | "also" | undefined => {
+  const issues = issuesOf(ctx, node, value) ?? [];
+  if (!issues.some((issue) => issue.rule === rule && samePath(issue.path, path))) return undefined;
+  return issues.every((issue) => issue.rule === rule) ? "only" : "also";
+};
+
+const unique = (values: ValueIr[]): ValueIr[] => values.filter((value, index) => values.findIndex((other) => sameValue(other, value)) === index);
 
 interface Bound {
   rule: string;
@@ -295,21 +348,79 @@ const decimalEdges = (node: Node): Edge[] => {
 
 const codePoints = (value: string): number => [...value].length;
 
-const stringHolds = (node: Node, value: string): boolean => codePoints(value) >= fewest(node, "min-length") && codePoints(value) <= most(node, "max-length") && inChoices(node, { string: value });
-
 const LETTERS = "abcdefghijklmnopqrstuvwxyz";
 
-const stringValues = (node: Node, count: number): string[] | undefined => {
+const pad = (value: number): string => String(value).padStart(2, "0");
+
+const FORMATS: Record<string, { value: (index: number) => string; miss: string }> = {
+  date: { value: (index) => `2000-01-${pad(index + 1)}`, miss: "2000-02-30" },
+  "date-time": { value: (index) => `2000-01-${pad(index + 1)}T00:00:00Z`, miss: "2000-02-30T00:00:00Z" },
+  time: { value: (index) => `00:00:${pad(index)}Z`, miss: "24:00:00Z" },
+  uuid: { value: (index) => `00000000-0000-0000-0000-${index.toString(16).padStart(12, "0")}`, miss: "00000000-0000-0000-0000-00000000000g" },
+  email: { value: (index) => `${LETTERS[index] ?? "a"}@example.com`, miss: "a.example.com" },
+  uri: { value: (index) => (index === 0 ? "https://example.com" : `https://example.com/${LETTERS[index] ?? "a"}`), miss: "https//example.com" },
+};
+
+const FORMAT_COUNT = LETTERS.length;
+
+const MISSES = ["!", " ", "A", "a", "0", "-"];
+
+const stringsOf = (node: Node, name: string, argument: string): string[] =>
+  uses(node, name).flatMap((use) => {
+    const value = use.arguments[argument];
+    return value !== undefined && "string" in value ? [value.string] : [];
+  });
+
+const formatValues = (format: string): string[] => {
+  const found = FORMATS[format];
+  return found === undefined ? [] : Array.from({ length: FORMAT_COUNT }, (_, index) => found.value(index));
+};
+
+const compiled = new Map<string, RegExp | undefined>();
+
+const regexFor = (source: string): RegExp | undefined => {
+  if (!compiled.has(source)) compiled.set(source, regexOf(source));
+  return compiled.get(source);
+};
+
+const lengthHolds = (node: Node, value: string): boolean => codePoints(value) >= fewest(node, "min-length") && codePoints(value) <= most(node, "max-length");
+
+const shapeHolds = (node: Node, value: string): boolean =>
+  inChoices(node, { string: value }) && stringsOf(node, "pattern", "regex").every((source) => regexFor(source)?.test(value) ?? false) && stringsOf(node, "format", "format").every((format) => formatValues(format).includes(value));
+
+const stringHolds = (node: Node, value: string): boolean => lengthHolds(node, value) && shapeHolds(node, value);
+
+const lengthOf = (node: Node): number => Math.min(Math.max(1, fewest(node, "min-length")), most(node, "max-length"));
+
+const stringCandidates = (node: Node, length: number): string[] => {
   const choices = choicesOf(node);
-  if (choices.length > 0) {
-    const found = choices.flat().flatMap((choice) => ("string" in choice && stringHolds(node, choice.string) ? [choice.string] : []));
-    const unique = [...new Set(found)];
-    return unique.length >= count ? unique.slice(0, count) : undefined;
+  if (choices.length > 0) return [...new Set(choices.flat().flatMap((choice) => ("string" in choice ? [choice.string] : [])))];
+  const [format] = stringsOf(node, "format", "format");
+  if (format !== undefined) return formatValues(format);
+  const [source] = stringsOf(node, "pattern", "regex");
+  if (source !== undefined) return matchesOf(source, length);
+  return length === 0 ? [""] : [...LETTERS].map((letter) => `${letter}${"a".repeat(length - 1)}`);
+};
+
+const stringValues = (node: Node, count: number): string[] | undefined => {
+  const found = [...new Set(stringCandidates(node, lengthOf(node)).filter((value) => stringHolds(node, value)))];
+  return found.length >= count ? found.slice(0, count) : undefined;
+};
+
+const ofLength = (node: Node, length: number, holds: (value: string) => boolean): string | undefined =>
+  [...stringCandidates(node, length), "a".repeat(length)].find((value) => codePoints(value) === length && holds(value));
+
+const nearMiss = (node: Node, sample: string, source: string): string | undefined => {
+  const regex = regexFor(source);
+  if (regex === undefined) return undefined;
+  const points = [...sample];
+  for (let index = points.length - 1; index >= 0; index -= 1) {
+    for (const miss of MISSES) {
+      const value = [...points.slice(0, index), miss, ...points.slice(index + 1)].join("");
+      if (!regex.test(value) && lengthHolds(node, value)) return value;
+    }
   }
-  const length = Math.min(Math.max(1, fewest(node, "min-length")), most(node, "max-length"));
-  if (length === 0) return count <= 1 ? [""] : undefined;
-  if (count > LETTERS.length) return undefined;
-  return [...LETTERS.slice(0, count)].map((letter) => `${letter}${"a".repeat(length - 1)}`);
+  return [`${sample}!`, ""].find((value) => !regex.test(value));
 };
 
 const stringEdges = (node: Node): Edge[] => {
@@ -317,18 +428,32 @@ const stringEdges = (node: Node): Edge[] => {
   if (sample === undefined) return [];
   return node.rules.flatMap((use): Edge[] => {
     const count = countOf(use.arguments["count"]) ?? 0;
-    const pair = (accepted: string, refused: string | undefined): Edge[] =>
-      stringHolds(node, accepted) ? [{ rule: use.rule, path: [], accepted: { string: accepted }, ...(refused === undefined ? {} : { refused: { string: refused } }) }] : [];
+    const pair = (accepted: string | undefined, refused: string | undefined): Edge[] =>
+      accepted !== undefined && stringHolds(node, accepted) ? [{ rule: use.rule, path: [], accepted: { string: accepted }, ...(refused === undefined ? {} : { refused: { string: refused } }) }] : [];
     switch (use.rule) {
       case `${RULE}min-length`:
-        return pair("a".repeat(count), count > 0 ? "a".repeat(count - 1) : undefined);
+        return pair(
+          ofLength(node, count, (value) => stringHolds(node, value)),
+          count > 0 ? ofLength(node, count - 1, (value) => shapeHolds(node, value)) ?? "a".repeat(count - 1) : undefined,
+        );
       case `${RULE}max-length`:
-        return pair("a".repeat(count), "a".repeat(count + 1));
+        return pair(
+          ofLength(node, count, (value) => stringHolds(node, value)),
+          ofLength(node, count + 1, (value) => shapeHolds(node, value)) ?? "a".repeat(count + 1),
+        );
       case `${RULE}enum`: {
         const choices = listOf(use.arguments["choices"]);
-        const length = Math.min(Math.max(1, fewest(node, "min-length")), most(node, "max-length"));
+        const length = lengthOf(node);
         const outside = [...LETTERS].map((letter) => `${letter}${"a".repeat(length - 1)}`).find((value) => !choices.some((choice) => sameValue(choice, { string: value })));
         return pair(sample, outside);
+      }
+      case `${RULE}pattern`: {
+        const source = use.arguments["regex"];
+        return source !== undefined && "string" in source ? pair(sample, nearMiss(node, sample, source.string)) : [];
+      }
+      case `${RULE}format`: {
+        const format = use.arguments["format"];
+        return format !== undefined && "string" in format ? pair(sample, FORMATS[format.string]?.miss) : [];
       }
       default:
         return [];
@@ -347,14 +472,20 @@ const booleanEdges = (node: Node): Edge[] => {
   });
 };
 
-const valuesOf = (models: Models, typed: Typed, count: number, distinct: boolean, depth: number): ValueIr[] | undefined => {
+const valuesOf = (ctx: Ctx, typed: Typed, count: number, distinct: boolean, depth: number): ValueIr[] | undefined => {
   if (count === 0) return [];
   if (depth > DEPTH) return undefined;
-  const node = resolve(models, typed);
-  if (node === undefined || !known(node)) return undefined;
+  const node = resolve(ctx, typed);
+  if (node === undefined) return undefined;
   const { shape } = node;
+  if (bodyRules(node).length > 0 && distinct && count > 1) {
+    const sample = sampleNode(ctx, node, depth);
+    if (sample === undefined) return undefined;
+    const found = unique([sample, ...candidatesOf(ctx, node, sample, depth)]).filter((value) => accepts(ctx, node, value));
+    return found.length >= count ? found.slice(0, count) : undefined;
+  }
   if (!distinct || count === 1) {
-    const one = sampleNode(models, node, depth);
+    const one = sampleNode(ctx, node, depth);
     return one === undefined ? undefined : Array.from({ length: count }, () => one);
   }
   if ("kind" in shape) {
@@ -363,20 +494,29 @@ const valuesOf = (models: Models, typed: Typed, count: number, distinct: boolean
     const values = booleanValues(node);
     return values.length >= count ? values.slice(0, count).map((value) => ({ boolean: value })) : undefined;
   }
-  const sample = sampleNode(models, node, depth);
+  const sample = sampleNode(ctx, node, depth);
   if (sample === undefined || !("map" in sample)) return undefined;
   if ("properties" in shape) {
     for (const [name, child] of shape.properties) {
       if (!(name in sample.map)) continue;
-      const values = valuesOf(models, child, count, true, depth + 1);
+      const values = valuesOf(ctx, child, count, true, depth + 1);
       if (values !== undefined) return values.map((value) => ({ map: { ...sample.map, [name]: value } }));
     }
   }
   return undefined;
 };
 
-const sampleNode = (models: Models, node: Node, depth: number): ValueIr | undefined => {
-  if (depth > DEPTH || !known(node)) return undefined;
+const sampleNode = (ctx: Ctx, node: Node, depth: number): ValueIr | undefined =>
+  depth > DEPTH ? undefined : remembered(ctx, `sample ${JSON.stringify(node.source)}`, () => sampleFresh(ctx, node, depth));
+
+const sampleFresh = (ctx: Ctx, node: Node, depth: number): ValueIr | undefined => {
+  const raw = rawSample(ctx, node, depth);
+  if (raw === undefined || bodyRules(node).length === 0) return raw;
+  if (accepts(ctx, node, raw)) return raw;
+  return candidatesOf(ctx, node, raw, depth).find((value) => accepts(ctx, node, value));
+};
+
+const rawSample = (ctx: Ctx, node: Node, depth: number): ValueIr | undefined => {
   const { shape } = node;
   if ("kind" in shape) {
     if (shape.kind === "decimal") {
@@ -393,26 +533,26 @@ const sampleNode = (models: Models, node: Node, depth: number): ValueIr | undefi
   if ("properties" in shape) {
     const entries: [string, ValueIr][] = [];
     for (const [name, child, required] of shape.properties) {
-      const value = sampleOf(models, child.type, child.env, depth + 1);
+      const value = sampleOf(ctx, child.type, child.env, depth + 1);
       if (value !== undefined) entries.push([name, value]);
       else if (required) return undefined;
     }
     return { map: Object.fromEntries(entries) };
   }
   if ("items" in shape) {
-    const items = valuesOf(models, shape.items, fewest(node, "min-items"), uses(node, "unique-items").length > 0, depth + 1);
+    const items = valuesOf(ctx, shape.items, fewest(node, "min-items"), uses(node, "unique-items").length > 0, depth + 1);
     return items === undefined || items.length > most(node, "max-items") ? undefined : { list: items };
   }
   if ("keys" in shape) {
     const count = fewest(node, "min-entries");
     if (count > most(node, "max-entries")) return undefined;
-    const keys = valuesOf(models, shape.keys, count, true, depth + 1);
-    const value = count === 0 ? undefined : sampleOf(models, shape.values.type, shape.values.env, depth + 1);
+    const keys = valuesOf(ctx, shape.keys, count, true, depth + 1);
+    const value = count === 0 ? undefined : sampleOf(ctx, shape.values.type, shape.values.env, depth + 1);
     if (keys === undefined || (count > 0 && value === undefined)) return undefined;
     return { map: Object.fromEntries(keys.flatMap((key) => ("string" in key && value !== undefined ? [[key.string, value]] : []))) };
   }
   for (const [name, variant] of shape.variants) {
-    const value = sampleOf(models, variant.type, variant.env, depth + 1);
+    const value = sampleOf(ctx, variant.type, variant.env, depth + 1);
     if (value === undefined) continue;
     if (shape.tag === undefined) return value;
     return "map" in value ? { map: { [shape.tag]: { string: name }, ...value.map } } : undefined;
@@ -420,9 +560,9 @@ const sampleNode = (models: Models, node: Node, depth: number): ValueIr | undefi
   return undefined;
 };
 
-function sampleOf(models: Models, type: TypeIr, env: Record<string, Typed> = {}, depth = 0): ValueIr | undefined {
-  const node = resolve(models, { type, env });
-  return node === undefined ? undefined : sampleNode(models, node, depth);
+function sampleOf(ctx: Ctx, type: TypeIr, env: Record<string, Typed>, depth: number): ValueIr | undefined {
+  const node = resolve(ctx, { type, env });
+  return node === undefined ? undefined : sampleNode(ctx, node, depth);
 }
 
 const wrap = (edges: Edge[], into: (value: ValueIr) => ValueIr, path: (edge: Edge) => Path): Edge[] =>
@@ -430,10 +570,10 @@ const wrap = (edges: Edge[], into: (value: ValueIr) => ValueIr, path: (edge: Edg
 
 const sized = (rule: string, path: Path, accepted: ValueIr | undefined, refused: ValueIr | undefined): Edge[] => (accepted === undefined ? [] : [{ rule, path, accepted, ...(refused === undefined ? {} : { refused }) }]);
 
-const listEdges = (models: Models, node: Node, items: Typed, sample: ValueIr[], depth: number): Edge[] => {
+const listEdges = (ctx: Ctx, node: Node, items: Typed, sample: ValueIr[], depth: number): Edge[] => {
   const unique = uses(node, "unique-items").length > 0;
   const list = (count: number): ValueIr | undefined => {
-    const values = count < 0 ? undefined : valuesOf(models, items, count, unique, depth + 1);
+    const values = count < 0 ? undefined : valuesOf(ctx, items, count, unique, depth + 1);
     return values === undefined ? undefined : { list: values };
   };
   const own = node.rules.flatMap((use): Edge[] => {
@@ -446,7 +586,7 @@ const listEdges = (models: Models, node: Node, items: Typed, sample: ValueIr[], 
       case `${RULE}unique-items`: {
         const size = Math.max(2, fewest(node, "min-items"));
         if (size > most(node, "max-items")) return [];
-        const values = valuesOf(models, items, size, true, depth + 1);
+        const values = valuesOf(ctx, items, size, true, depth + 1);
         const [first] = values ?? [];
         return values === undefined || first === undefined ? [] : sized(use.rule, [], { list: values }, { list: [first, ...values.slice(0, -1)] });
       }
@@ -454,16 +594,16 @@ const listEdges = (models: Models, node: Node, items: Typed, sample: ValueIr[], 
         return [];
     }
   });
-  const base = sample.length > 0 ? sample : most(node, "max-items") >= 1 ? (valuesOf(models, items, 1, false, depth + 1) ?? []) : [];
+  const base = sample.length > 0 ? sample : most(node, "max-items") >= 1 ? (valuesOf(ctx, items, 1, false, depth + 1) ?? []) : [];
   if (base.length === 0) return own;
-  return [...own, ...wrap(edgesAt(models, items, depth + 1), (value) => ({ list: [value, ...base.slice(1)] }), (edge) => [0, ...edge.path])];
+  return [...own, ...wrap(edgesAt(ctx, items, depth + 1), (value) => ({ list: [value, ...base.slice(1)] }), (edge) => [0, ...edge.path])];
 };
 
-const mapEdges = (models: Models, node: Node, keys: Typed, values: Typed, sample: Record<string, ValueIr>, depth: number): Edge[] => {
-  const value = sampleOf(models, values.type, values.env, depth + 1);
+const mapEdges = (ctx: Ctx, node: Node, keys: Typed, values: Typed, sample: Record<string, ValueIr>, depth: number): Edge[] => {
+  const value = sampleOf(ctx, values.type, values.env, depth + 1);
   if (value === undefined) return [];
   const map = (count: number): ValueIr | undefined => {
-    const found = count < 0 ? undefined : valuesOf(models, keys, count, true, depth + 1);
+    const found = count < 0 ? undefined : valuesOf(ctx, keys, count, true, depth + 1);
     return found === undefined ? undefined : { map: Object.fromEntries(found.flatMap((key) => ("string" in key ? [[key.string, value]] : []))) };
   };
   const own = node.rules.flatMap((use): Edge[] => {
@@ -477,51 +617,210 @@ const mapEdges = (models: Models, node: Node, keys: Typed, values: Typed, sample
         return [];
     }
   });
-  const first = Object.keys(sample)[0] ?? (most(node, "max-entries") >= 1 ? (valuesOf(models, keys, 1, false, depth + 1)?.[0] as { string: string } | undefined)?.string : undefined);
+  const first = Object.keys(sample)[0] ?? (most(node, "max-entries") >= 1 ? (valuesOf(ctx, keys, 1, false, depth + 1)?.[0] as { string: string } | undefined)?.string : undefined);
   if (first === undefined) return own;
   const rest = Object.fromEntries(Object.entries(sample).filter(([key]) => key !== first));
   const keyOf = (key: ValueIr): string => ("string" in key ? key.string : "");
-  const keyEdges = edgesAt(models, keys, depth + 1).map((edge) => ({
+  const keyEdges = edgesAt(ctx, keys, depth + 1).map((edge) => ({
     rule: edge.rule,
     path: [keyOf(edge.refused ?? edge.accepted), ...edge.path],
     accepted: { map: { ...rest, [keyOf(edge.accepted)]: sample[first] ?? value } },
     ...(edge.refused === undefined ? {} : { refused: { map: { ...rest, [keyOf(edge.refused)]: sample[first] ?? value } } }),
   }));
-  return [...own, ...keyEdges, ...wrap(edgesAt(models, values, depth + 1), (inner) => ({ map: { ...rest, [first]: inner } }), (edge) => [first, ...edge.path])];
+  return [...own, ...keyEdges, ...wrap(edgesAt(ctx, values, depth + 1), (inner) => ({ map: { ...rest, [first]: inner } }), (edge) => [first, ...edge.path])];
 };
 
-const objectEdges = (models: Models, node: Node, properties: [string, Typed, boolean][], sample: Record<string, ValueIr>, depth: number): Edge[] => {
+const objectEdges = (ctx: Ctx, node: Node, properties: [string, Typed, boolean][], sample: Record<string, ValueIr>, depth: number): Edge[] => {
   const own = uses(node, "required").flatMap((use) =>
     listOf(use.arguments["properties"]).flatMap((name): Edge[] => {
       if (!("string" in name) || !(name.string in sample)) return [];
       return [{ rule: use.rule, path: [name.string], accepted: { map: sample }, refused: { map: Object.fromEntries(Object.entries(sample).filter(([key]) => key !== name.string)) } }];
     }),
   );
-  const nested = properties.flatMap(([name, child]) => (name in sample ? wrap(edgesAt(models, child, depth + 1), (value) => ({ map: { ...sample, [name]: value } }), (edge) => [name, ...edge.path]) : []));
+  const nested = properties.flatMap(([name, child]) => (name in sample ? wrap(edgesAt(ctx, child, depth + 1), (value) => ({ map: { ...sample, [name]: value } }), (edge) => [name, ...edge.path]) : []));
   return [...own, ...nested];
 };
 
-const edgesAt = (models: Models, typed: Typed, depth: number): Edge[] => {
-  const node = resolve(models, typed);
-  if (node === undefined || depth > DEPTH) return [];
-  const sample = sampleNode(models, node, depth);
-  if (sample === undefined) return [];
+const shapeEdges = (ctx: Ctx, node: Node, sample: ValueIr, depth: number): Edge[] => {
   const { shape } = node;
   if ("kind" in shape) return shape.kind === "decimal" ? decimalEdges(node) : shape.kind === "string" ? stringEdges(node) : booleanEdges(node);
-  if ("items" in shape) return "list" in sample ? listEdges(models, node, shape.items, sample.list, depth) : [];
-  if ("keys" in shape) return "map" in sample ? mapEdges(models, node, shape.keys, shape.values, sample.map, depth) : [];
-  if ("properties" in shape) return "map" in sample ? objectEdges(models, node, shape.properties, sample.map, depth) : [];
+  if ("items" in shape) return "list" in sample ? listEdges(ctx, node, shape.items, sample.list, depth) : [];
+  if ("keys" in shape) return "map" in sample ? mapEdges(ctx, node, shape.keys, shape.values, sample.map, depth) : [];
+  if ("properties" in shape) return "map" in sample ? objectEdges(ctx, node, shape.properties, sample.map, depth) : [];
   const { tag } = shape;
   return shape.variants.flatMap(([name, variant]) =>
-    tag === undefined ? edgesAt(models, variant, depth + 1) : wrap(edgesAt(models, variant, depth + 1), (value) => ("map" in value ? { map: { [tag]: { string: name }, ...value.map } } : value), (edge) => edge.path),
+    tag === undefined ? edgesAt(ctx, variant, depth + 1) : wrap(edgesAt(ctx, variant, depth + 1), (value) => ("map" in value ? { map: { [tag]: { string: name }, ...value.map } } : value), (edge) => edge.path),
   );
 };
 
-const publicSample = (models: Models, type: TypeIr): ValueIr | undefined => sampleOf(models, type);
+const holds = (ctx: Ctx, node: Node, edge: Edge): boolean => accepts(ctx, node, edge.accepted) && (edge.refused === undefined || refusesAt(ctx, node, edge.refused, edge.rule, edge.path) !== undefined);
+
+const repaired = (ctx: Ctx, node: Node, edge: Edge, depth: number): Edge | undefined => {
+  if (holds(ctx, node, edge)) return edge;
+  if (!("map" in edge.accepted)) return undefined;
+  const { map } = edge.accepted;
+  const refused = edge.refused !== undefined && "map" in edge.refused ? edge.refused.map : undefined;
+  const [first] = edge.path;
+  for (const patch of patchesOf(ctx, node, map, depth, typeof first === "string" ? first : undefined)) {
+    const tried: Edge = { rule: edge.rule, path: edge.path, accepted: patched(edge.accepted, patch), ...(refused === undefined ? {} : { refused: patched({ map: refused }, patch) }) };
+    if (holds(ctx, node, tried)) return tried;
+  }
+  return undefined;
+};
+
+const bodyEdges = (ctx: Ctx, node: Node, sample: ValueIr, depth: number): Edge[] => {
+  const candidates = candidatesOf(ctx, node, sample, depth);
+  return bodyRules(node).map((use) => {
+    const refused = candidates.find((value) => refusesAt(ctx, node, value, use.rule, []) === "only") ?? candidates.find((value) => refusesAt(ctx, node, value, use.rule, []) !== undefined);
+    return { rule: use.rule, path: [], accepted: sample, ...(refused === undefined ? {} : { refused }) };
+  });
+};
+
+const edgesAt = (ctx: Ctx, typed: Typed, depth: number): Edge[] => (depth > DEPTH ? [] : remembered(ctx, `edges ${JSON.stringify(typed)}`, () => edgesFresh(ctx, typed, depth)));
+
+const edgesFresh = (ctx: Ctx, typed: Typed, depth: number): Edge[] => {
+  const node = resolve(ctx, typed);
+  if (node === undefined) return [];
+  const sample = sampleNode(ctx, node, depth);
+  if (sample === undefined) return [];
+  const edges = shapeEdges(ctx, node, sample, depth);
+  if (bodyRules(node).length === 0) return edges;
+  return [...bodyEdges(ctx, node, sample, depth), ...edges.flatMap((edge) => repaired(ctx, node, edge, depth) ?? [])];
+};
+
+const poolOf = (ctx: Ctx, typed: Typed, depth: number): ValueIr[] => (depth > DEPTH ? [] : remembered(ctx, `pool ${JSON.stringify(typed)}`, () => poolFresh(ctx, typed, depth)));
+
+const poolFresh = (ctx: Ctx, typed: Typed, depth: number): ValueIr[] => {
+  const node = resolve(ctx, typed);
+  if (node === undefined) return [];
+  const sample = sampleNode(ctx, node, depth);
+  const edges = sample === undefined ? [] : shapeEdges(ctx, node, sample, depth).map((edge) => edge.accepted);
+  return unique([...(sample === undefined ? [] : [sample]), ...edges, ...leafValues(node), ...(valuesOf(ctx, typed, 3, true, depth) ?? [])]).slice(0, POOL);
+};
+
+const setAt = (value: ValueIr, path: string[], next: ValueIr | undefined): ValueIr | undefined => {
+  const [name, ...rest] = path;
+  if (name === undefined) return next;
+  if (!("map" in value)) return undefined;
+  const result: Record<string, ValueIr> = { ...value.map };
+  const inner = rest.length === 0 ? next : result[name] === undefined ? undefined : setAt(result[name], rest, next);
+  if (rest.length > 0 && inner === undefined) return undefined;
+  if (inner === undefined) Reflect.deleteProperty(result, name);
+  else result[name] = inner;
+  return { map: result };
+};
+
+const patched = (value: ValueIr, patch: Patch): ValueIr => patch.reduce<ValueIr>((at, [path, next]) => setAt(at, path, next) ?? at, value);
+
+interface Hints {
+  paths: string[][];
+  literals: ValueIr[];
+}
+
+const walk = (body: BodyIr, hints: Hints): void => {
+  if ("path" in body) {
+    const [root, value, ...rest] = body.path;
+    if (root === "input" && value === "value") hints.paths.push(rest);
+  } else if ("literal" in body) hints.literals.push(body.literal, ...("list" in body.literal ? body.literal.list : []));
+  else if ("let" in body) {
+    walk(body.value, hints);
+    walk(body.in, hints);
+  } else if ("definition" in body) hints.literals.push(body.value);
+  else if ("call" in body) {
+    const regex = body.with["regex"];
+    if (body.call === MATCHES && regex !== undefined && "literal" in regex && "string" in regex.literal) hints.literals.push(...matchesOf(regex.literal.string, 1).map((match) => ({ string: match })));
+    Object.values(body.with).forEach((part) => walk(part, hints));
+  }
+  else if ("make" in body) Object.values(body.properties).forEach((part) => walk(part, hints));
+  else if ("apply" in body) [body.apply, ...Object.values(body.with)].forEach((part) => walk(part, hints));
+  else walk(body.gives, hints);
+};
+
+const hintsOf = (ctx: Ctx, node: Node): Hints =>
+  remembered(ctx, `hints ${bodyRules(node).map((use) => use.rule).join(" ")}`, () => {
+    const hints: Hints = { paths: [], literals: [] };
+    for (const use of bodyRules(node)) {
+      const rulePart = partName(use.rule);
+      const check = ctx.models.get(rulePart.contract)?.rules[rulePart.name]?.check;
+      const checkPart = check === undefined ? undefined : partName(check);
+      const body = checkPart === undefined ? undefined : ctx.models.get(checkPart.contract)?.operations[checkPart.name]?.body;
+      if (body !== undefined && body !== "none") walk(body, hints);
+    }
+    return { paths: hints.paths, literals: unique(hints.literals).slice(0, POOL) };
+  });
+
+const leafValues = (node: Node): ValueIr[] => {
+  const { shape } = node;
+  if (!("kind" in shape)) return [];
+  if (shape.kind === "decimal") return (decimalValues(node, 1) ?? []).concat(decimalValues(node, POOL) ?? []).map((value) => ({ decimal: text(value) }));
+  if (shape.kind === "string") return [...new Set(stringCandidates(node, lengthOf(node)).filter((value) => stringHolds(node, value)))].slice(0, POOL).map((value) => ({ string: value }));
+  return booleanValues(node).map((value) => ({ boolean: value }));
+};
+
+const candidatesOf = (ctx: Ctx, node: Node, sample: ValueIr, depth: number): ValueIr[] => {
+  const { shape } = node;
+  if ("map" in sample && "properties" in shape) return patchesOf(ctx, node, sample.map, depth).map((patch) => patched(sample, patch));
+  if ("items" in shape) {
+    const pool = unique([...hintsOf(ctx, node).literals.filter((value) => !("list" in value)), ...poolOf(ctx, shape.items, depth + 1)]);
+    const lists = [[], ...pool.map((item) => [item]), ...pool.flatMap((left) => pool.map((right) => [left, right]))];
+    return lists.map((list) => ({ list })).slice(0, SEARCH);
+  }
+  if ("keys" in shape) {
+    const keys = unique([...hintsOf(ctx, node).literals.filter((value) => "string" in value), ...poolOf(ctx, shape.keys, depth + 1)]).flatMap((key) => ("string" in key ? [key.string] : []));
+    const values = poolOf(ctx, shape.values, depth + 1);
+    const maps = [{}, ...keys.flatMap((key) => values.map((value) => ({ [key]: value }))), ...keys.flatMap((left) => keys.filter((right) => right !== left).map((right) => ({ [left]: values[0] as ValueIr, [right]: values[0] as ValueIr })))];
+    return values.length === 0 ? [] : maps.map((map) => ({ map })).slice(0, SEARCH);
+  }
+  if ("kind" in shape) return unique([...hintsOf(ctx, node).literals, ...leafValues(node)]);
+  return [];
+};
+
+const patchesOf = (ctx: Ctx, node: Node, map: Record<string, ValueIr>, depth: number, skip?: string): Patch[] => {
+  const { shape } = node;
+  if (!("properties" in shape)) return [];
+  const { paths, literals } = hintsOf(ctx, node);
+  const focus = new Set(paths.flatMap((path) => path.slice(0, 1)));
+  const properties = [...shape.properties].filter(([name]) => name !== skip).sort(([left], [right]) => Number(focus.has(right)) - Number(focus.has(left)));
+  const choices = properties.map(([name, child, required]): [string, (ValueIr | undefined)[]] => {
+    const current = map[name];
+    const pool = unique([...(focus.has(name) ? literals : []), ...poolOf(ctx, child, depth + 1)]).filter((value) => current === undefined || !sameValue(value, current));
+    return [name, [...pool, ...(required || current === undefined ? [] : [undefined])]];
+  });
+  const deep = paths.filter((path) => path.length > 1 && path[0] !== skip).flatMap((path) => literals.map((literal): Patch => [[path, literal]]));
+  const singlesOf = (part: [string, (ValueIr | undefined)[]][]): Patch[] => part.flatMap(([name, values]) => values.map((value): Patch => [[[name], value]]));
+  const pairsOf = (part: [string, (ValueIr | undefined)[]][]): Patch[] => {
+    const pairs: Patch[] = [];
+    for (let left = 0; left < part.length && pairs.length < SEARCH; left += 1) {
+      for (let right = left + 1; right < part.length && pairs.length < SEARCH; right += 1) {
+        const [leftName, leftValues] = part[left] as [string, (ValueIr | undefined)[]];
+        const [rightName, rightValues] = part[right] as [string, (ValueIr | undefined)[]];
+        for (const leftValue of leftValues) for (const rightValue of rightValues) pairs.push([[[leftName], leftValue], [[rightName], rightValue]]);
+      }
+    }
+    return pairs.slice(0, SEARCH);
+  };
+  const triplesOf = (part: [string, (ValueIr | undefined)[]][]): Patch[] => {
+    const short = part.map(([name, values]): [string, (ValueIr | undefined)[]] => [name, [...values.filter((value) => value !== undefined).slice(0, TRIPLE), ...values.filter((value) => value === undefined)]]);
+    const triples: Patch[] = [];
+    for (let first = 0; first < short.length; first += 1) {
+      for (let second = first + 1; second < short.length; second += 1) {
+        for (let third = second + 1; third < short.length && triples.length < SEARCH; third += 1) {
+          const [[a, aValues], [b, bValues], [c, cValues]] = [short[first], short[second], short[third]] as [string, (ValueIr | undefined)[]][];
+          for (const aValue of aValues) for (const bValue of bValues) for (const cValue of cValues) triples.push([[[a], aValue], [[b], bValue], [[c], cValue]]);
+        }
+      }
+    }
+    return triples.slice(0, SEARCH);
+  };
+  const focused = choices.filter(([name]) => focus.has(name));
+  return [...deep, ...singlesOf(focused), ...pairsOf(focused), ...triplesOf(focused), ...singlesOf(choices), ...pairsOf(choices)];
+};
+
+const publicSample = (models: Models, type: TypeIr, checker?: Checker): ValueIr | undefined => sampleOf({ models, checker, memo: new Map() }, type, {}, 0);
 
 export { publicSample as sampleOf };
 
-export const edgesOf = (models: Models, type: TypeIr): Edge[] => edgesAt(models, { type, env: {} }, 0);
+export const edgesOf = (models: Models, type: TypeIr, checker?: Checker): Edge[] => edgesAt({ models, checker, memo: new Map() }, { type, env: {} }, 0);
 
 export const plainOf = (value: ValueIr, decimal: (text: string) => unknown): unknown => {
   if ("decimal" in value) return decimal(value.decimal);
