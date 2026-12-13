@@ -79,7 +79,7 @@ operations:
     input: urn:acme:tally:definition:count-input
     outputs:
       - result:
-          value: urn:acme:tally:definition:count
+          value: urn:acme:tally:definition:number
           rules: none
           when: always
     rules: none
@@ -91,7 +91,7 @@ operations:
     input: urn:acme:tally:definition:number-input
     outputs:
       - negative:
-          value: urn:acme:tally:definition:count
+          value: urn:acme:tally:definition:number
           rules: none
           when:
             urn:urn-forge:core:operation:less-than:
@@ -109,7 +109,7 @@ operations:
               right:
                 decimal: 0
       - positive:
-          value: urn:acme:tally:definition:count
+          value: urn:acme:tally:definition:number
           rules: none
           when: otherwise
     rules: none
