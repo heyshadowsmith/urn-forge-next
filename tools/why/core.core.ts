@@ -23,68 +23,55 @@ const same = (left: unknown, right: unknown): boolean => {
   return left === right;
 };
 
-const codePoints = (text: string): number[] => Array.from(text, (character) => character.codePointAt(0) ?? 0);
+const codePoints = (text: string): number[] => Array.from(text, (character) => character.codePointAt(0)!);
 
 const byCodePoint = (left: string, right: string): number => {
-  const [a, b] = [codePoints(left), codePoints(right)];
-  for (let index = 0; index < Math.min(a.length, b.length); index += 1) {
-    const difference = (a[index] ?? 0) - (b[index] ?? 0);
-    if (difference !== 0) return difference;
-  }
-  return a.length - b.length;
+  const [a, b] = [[...codePoints(left), -Infinity], [...codePoints(right), -Infinity]];
+  return a.map((point, index) => point - b[index]!).find((difference) => difference !== 0)!;
 };
 
 const order = (left: Decimal | string, right: Decimal | string): number =>
   left instanceof Decimal && right instanceof Decimal ? left.compare(right) : byCodePoint(String(left), String(right));
 
-const whole = (value: Decimal, name: string): number => {
-  if (value.scale !== 0 || value.units > BigInt(Number.MAX_SAFE_INTEGER) || value.units < 0n) return fail(name, `${value.toString()} is not a whole number in range`);
-  return Number(value.units);
-};
-
-const regexes = new Map<string, RegExp>();
+const whole = (value: Decimal): number => Number(value.units);
 
 const iRegexp = (source: string): RegExp => {
-  const known = regexes.get(source);
-  if (known !== undefined) return known;
-  let text = "";
-  let inClass = false;
-  for (let index = 0; index < source.length; index += 1) {
-    const character = source[index] ?? "";
-    if (character === "\\") {
-      text += `${character}${source[index + 1] ?? ""}`;
-      index += 1;
-    } else if (character === "[") {
-      inClass = true;
-      text += character;
-    } else if (character === "]") {
-      inClass = false;
-      text += character;
-    } else text += character === "." && !inClass ? "[^\\n\\r]" : character;
-  }
-  let regex: RegExp;
+  const text = source.replace(/\\.|\[(?:\\.|[^\]\\])*\]|\./gsu, (token) => (token === "." ? "[^\\n\\r]" : token));
   try {
-    regex = new RegExp(`^(?:${text})$`, "u");
+    return new RegExp(`^(?:${text})$`, "u");
   } catch {
     return fail("matches", `${source} is not an I-Regexp`);
   }
-  regexes.set(source, regex);
-  return regex;
 };
 
-const DATE = "(\\d{4})-(\\d{2})-(\\d{2})";
+const SECOND = 1;
+const MINUTE = 60;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+const daysFromCivil = (year: number, month: number, day: number): number => {
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  return date.getTime() / (DAY * 1000);
+};
+
+const DATE = "(\\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])";
 const OFFSET = "([Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)";
 const TIME = `([01]\\d|2[0-3]):([0-5]\\d):([0-5]\\d|60)(\\.\\d+)?${OFFSET}`;
 const DATE_TIME = new RegExp(`^${DATE}[Tt]${TIME}$`);
 
-const leap = (year: number): boolean => (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+const validDate = (year: number, month: number, day: number): boolean => day <= daysFromCivil(year, month + 1, 1) - daysFromCivil(year, month, 1);
 
-const validDate = (year: number, month: number, day: number): boolean => month >= 1 && month <= 12 && day >= 1 && day <= [31, leap(year) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1]!;
+const DATE_ONLY = new RegExp(`^${DATE}$`);
 
-const datePart = (text: string): boolean => {
-  const [, year = "", month = "", day = ""] = new RegExp(`^${DATE}$`).exec(text) ?? [];
-  return year !== "" && validDate(Number(year), Number(month), Number(day));
+const dateOf = (text: string): [number, number, number] | undefined => {
+  const found = DATE_ONLY.exec(text);
+  if (found === null) return undefined;
+  const [year, month, day] = [Number(found[1]), Number(found[2]), Number(found[3])];
+  return validDate(year, month, day) ? [year, month, day] : undefined;
 };
+
+const datePart = (text: string): boolean => dateOf(text) !== undefined;
 
 const HEX = "[0-9A-Fa-f]";
 const H16 = `${HEX}{1,4}`;
@@ -129,60 +116,45 @@ const FORMATS: Record<string, (text: string) => boolean> = {
   uri: (text) => new RegExp(`^${URI}$`).test(text),
 };
 
-const daysFromCivil = (year: number, month: number, day: number): number => {
-  const y = month <= 2 ? year - 1 : year;
-  const era = Math.floor(y / 400);
-  const yearOfEra = y - era * 400;
-  const dayOfYear = Math.floor((153 * (month + (month > 2 ? -3 : 9)) + 2) / 5) + day - 1;
-  return era * 146097 + yearOfEra * 365 + Math.floor(yearOfEra / 4) - Math.floor(yearOfEra / 100) + dayOfYear - 719468;
-};
-
-const UNITS: Record<string, string> = { h: "3600", m: "60", s: "1", ms: "0.001", us: "0.000001", ns: "0.000000001" };
+const UNITS: Record<string, string> = { h: String(HOUR), m: String(MINUTE), s: String(SECOND), ms: "0.001", us: "0.000001", ns: "0.000000001" };
 
 const FOLD = new Map(
   FOLDS.trim()
     .split("\n")
     .map((line) => line.split(" ").map((point) => Number.parseInt(point, 16)))
-    .map(([from = 0, to = 0]) => [from, String.fromCodePoint(to)]),
+    .map(([from, to]) => [from!, String.fromCodePoint(to!)] as const),
 );
 
-const civilFromDays = (days: number): [number, number, number] => {
-  const shifted = days + 719468;
-  const era = Math.floor(shifted / 146097);
-  const dayOfEra = shifted - era * 146097;
-  const yearOfEra = Math.floor((dayOfEra - Math.floor(dayOfEra / 1460) + Math.floor(dayOfEra / 36524) - Math.floor(dayOfEra / 146096)) / 365);
-  const dayOfYear = dayOfEra - (365 * yearOfEra + Math.floor(yearOfEra / 4) - Math.floor(yearOfEra / 100));
-  const shiftedMonth = Math.floor((5 * dayOfYear + 2) / 153);
-  const month = shiftedMonth < 10 ? shiftedMonth + 3 : shiftedMonth - 9;
-  return [yearOfEra + era * 400 + (month <= 2 ? 1 : 0), month, dayOfYear - Math.floor((153 * shiftedMonth + 2) / 5) + 1];
+const civilFromDays = (days: number): [number, number, number, number] => {
+  const date = new Date(days * DAY * 1000);
+  return [date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate(), ((date.getUTCDay() + 6) % 7) + 1];
 };
 
 const FIXED_ZONE = /^([+-])([01]\d|2[0-3]):([0-5]\d)$/;
-const GMT = /^GMT(?:([+-])(\d\d):(\d\d)(?::(\d\d))?)?$/;
-const zones = new Map<string, Intl.DateTimeFormat>();
+const GMT = /^GMT([+-])(\d\d):(\d\d)(?::(\d\d))?$/;
+
+const signed = (sign: string, hours: string, minutes: string, seconds: string): number => (sign === "-" ? -1 : 1) * (Number(hours) * HOUR + Number(minutes) * MINUTE + Number(seconds));
+
+const fixedOffset = (text: string): number | undefined => {
+  const found = FIXED_ZONE.exec(text);
+  return found === null ? undefined : signed(found[1]!, found[2]!, found[3]!, "0");
+};
 
 const offsetsOf = (name: string, zone: string): ((seconds: number) => number) => {
   if (process.versions.tz !== TZ) return fail(name, `needs the tz database ${TZ}, and Node has ${process.versions.tz ?? "none"}`);
-  const fixed = FIXED_ZONE.exec(zone);
-  if (fixed !== null) {
-    const offset = (fixed[1] === "-" ? -1 : 1) * (Number(fixed[2]) * 3600 + Number(fixed[3]) * 60);
-    return () => offset;
-  }
+  const fixed = fixedOffset(zone);
+  if (fixed !== undefined) return () => fixed;
   if (!/^[A-Za-z]/.test(zone)) return fail(name, `${zone} is not a zone`);
-  let format = zones.get(zone);
-  if (format === undefined) {
-    try {
-      format = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "longOffset" });
-    } catch {
-      return fail(name, `${zone} is not a zone`);
-    }
-    zones.set(zone, format);
+  let format: Intl.DateTimeFormat;
+  try {
+    format = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "longOffset" });
+  } catch {
+    return fail(name, `${zone} is not a zone`);
   }
-  const known = format;
   return (seconds) => {
-    const text = known.formatToParts(new Date(seconds * 1000)).find((part) => part.type === "timeZoneName")?.value ?? "";
-    const [, sign = "+", hours = "0", minutes = "0", rest = "0"] = GMT.exec(text) ?? [];
-    return (sign === "-" ? -1 : 1) * (Number(hours) * 3600 + Number(minutes) * 60 + Number(rest));
+    const text = format.formatToParts(new Date(seconds * 1000)).find((part) => part.type === "timeZoneName")!.value;
+    const [, sign, hours, minutes, rest = "0"] = GMT.exec(text)!;
+    return signed(sign!, hours!, minutes!, rest);
   };
 };
 
@@ -198,24 +170,26 @@ const localOf = (name: string, at: Timestamp, zone: string) => {
   const [whole, fraction] = split(at.seconds);
   const offset = offsetAt(whole);
   const local = whole + offset;
-  const days = Math.floor(local / 86400);
-  const clock = local - days * 86400;
-  const [year, month, day] = civilFromDays(days);
-  return { year, month, day, hour: Math.floor(clock / 3600), minute: Math.floor((clock % 3600) / 60), second: clock % 60, fraction, days, offset };
+  const days = Math.floor(local / DAY);
+  const clock = local - days * DAY;
+  const [year, month, day, weekday] = civilFromDays(days);
+  return { year, month, day, weekday, hour: Math.floor(clock / HOUR), minute: Math.floor((clock % HOUR) / MINUTE), second: clock % MINUTE, fraction, days, offset };
 };
 
-const instantsAt = (offsetAt: (seconds: number) => number, local: number): number[] => {
-  const offsets = [...new Set([offsetAt(local - 86400), offsetAt(local), offsetAt(local + 86400)])];
-  return [...new Set(offsets.map((offset) => local - offset).filter((instant) => instant + offsetAt(instant) === local))].sort((a, b) => a - b);
-};
+const nearOffsets = (offsetAt: (seconds: number) => number, local: number): number[] => [...new Set([offsetAt(local - DAY), offsetAt(local), offsetAt(local + DAY)])];
+
+const instantsAt = (offsetAt: (seconds: number) => number, local: number): number[] =>
+  nearOffsets(offsetAt, local)
+    .map((offset) => local - offset)
+    .filter((instant) => instant + offsetAt(instant) === local);
 
 const firstAtOrAfter = (offsetAt: (seconds: number) => number, local: number): number => {
-  const offsets = [offsetAt(local - 86400), offsetAt(local), offsetAt(local + 86400)];
+  const offsets = nearOffsets(offsetAt, local);
   let [low, high] = [local - Math.max(...offsets), local - Math.min(...offsets)];
   while (low < high) {
     const middle = Math.floor((low + high) / 2);
     if (middle + offsetAt(middle) >= local) high = middle;
-    else low = middle + 1;
+    else low = middle + SECOND;
   }
   return low;
 };
@@ -228,9 +202,9 @@ export const core: CoreCore = {
   add: (input) => input.left.add(input.right),
   negate: (input) => input.value.negate(),
   multiply: (input) => input.left.multiply(input.right),
-  div: (input) => input.dividend.divide(input.divisor, whole(input.scale, "div"), input.mode as Mode),
-  pow: (input) => input.base.pow(whole(input.exponent, "pow")),
-  sqrt: (input) => input.value.sqrt(whole(input.scale, "sqrt"), input.mode as Mode),
+  div: (input) => input.dividend.divide(input.divisor, whole(input.scale), input.mode as Mode),
+  pow: (input) => input.base.pow(whole(input.exponent)),
+  sqrt: (input) => input.value.sqrt(whole(input.scale), input.mode as Mode),
   scaleOf: (input) => Decimal.of(String(input.value.scaleOf())),
   concat: (input) => `${input.left}${input.right}`,
   characters: (input) => Array.from(input.text) as ListOf<string>,
@@ -239,14 +213,14 @@ export const core: CoreCore = {
     return points.length === 1 ? Decimal.of(String(points[0])) : fail("code-point", "the text is not one code point");
   },
   matches: (input) => iRegexp(input.regex).test(input.text),
-  hasFormat: (input) => FORMATS[input.format]?.(input.text) ?? false,
-  fold: (input) => Array.from(input.text, (character) => FOLD.get(character.codePointAt(0) ?? 0) ?? character).join(""),
+  hasFormat: (input) => FORMATS[input.format]!(input.text),
+  fold: (input) => Array.from(input.text, (character) => FOLD.get(character.codePointAt(0)!) ?? character).join(""),
   toDecimal: (input) => Decimal.of(input.text),
   toString: (input) => input.value.toString(),
   sha256: (input) => createHash("sha256").update(input.text, "utf8").digest("hex"),
   at: (input) => {
-    const index = input.index.scale === 0 && input.index.units >= 0n && input.index.units < BigInt(input.list.length) ? Number(input.index.units) : -1;
-    return index < 0 ? fail("at", `${input.index.toString()} is not an index of the list`) : (input.list[index] as (typeof input.list)[number]);
+    const index = Number(input.index.units);
+    return input.index.scale === 0 && input.index.units >= 0n && index < input.list.length ? input.list[index]! : fail("at", `${input.index.toString()} is not an index of the list`);
   },
   append: (input) => [...input.list, input.item] as unknown as typeof input.list,
   reduce: (input) => input.list.reduce((total, item) => input.step({ item, total }), input.start),
@@ -297,59 +271,49 @@ export const core: CoreCore = {
       .map((key) => ({ key, value: input.map[key] })) as unknown as ListOf<Entry<(typeof input.map)[string]>>,
   fail: (input) => fail("fail", input.because),
   timestampOf: (input) => {
-    const parts = DATE_TIME.exec(input.text);
-    const [, year = "", month = "", day = "", hour = "", minute = "", second = "", fraction = "", offset = ""] = parts ?? [];
-    if (parts === null || !validDate(Number(year), Number(month), Number(day))) return fail("timestamp-of", `${input.text} is not an RFC 3339 date-time`);
-    if (second === "60") return fail("timestamp-of", "a leap second has no timestamp");
-    const shift = /^[Zz]$/.test(offset) ? 0 : (offset.startsWith("-") ? -1 : 1) * (Number(offset.slice(1, 3)) * 3600 + Number(offset.slice(4, 6)) * 60);
-    const seconds = daysFromCivil(Number(year), Number(month), Number(day)) * 86400 + Number(hour) * 3600 + Number(minute) * 60 + Number(second) - shift;
-    return cast(TimestampSchema, { seconds: Decimal.of(String(seconds)).add(Decimal.of(`0${fraction}`)) }, `${OPERATION}timestamp-of`);
+    const found = DATE_TIME.exec(input.text);
+    const date = dateOf(input.text.slice(0, 10));
+    if (found === null || date === undefined) return fail("timestamp-of", `${input.text} is not an RFC 3339 date-time`);
+    if (found[6] === "60") return fail("timestamp-of", "a leap second has no timestamp");
+    const shift = /^[Zz]$/.test(found[8]!) ? 0 : fixedOffset(found[8]!)!;
+    const seconds = daysFromCivil(...date) * DAY + Number(found[4]) * HOUR + Number(found[5]) * MINUTE + Number(found[6]) - shift;
+    return cast(TimestampSchema, { seconds: Decimal.of(String(seconds)).add(Decimal.of(`0${found[7] ?? ""}`)) }, `${OPERATION}timestamp-of`);
   },
   durationOf: (input) => {
-    const [, sign = "", rest = ""] = /^([+-]?)(.*)$/s.exec(input.text) ?? [];
-    const step = /(\d+(?:\.\d+)?)(h|ms|us|ns|m|s)/y;
-    let [total, at] = [Decimal.of("0"), 0];
-    while (at < rest.length) {
-      step.lastIndex = at;
-      const [whole = "", amount = "", unit = ""] = step.exec(rest) ?? [];
-      if (whole === "") return fail("duration-of", `${input.text} is not a duration`);
-      total = total.add(Decimal.of(amount).multiply(Decimal.of(UNITS[unit] ?? "0")));
-      at += whole.length;
-    }
-    if (rest === "") return fail("duration-of", "the text is empty");
-    return cast(DurationSchema, { seconds: sign === "-" ? total.negate() : total }, `${OPERATION}duration-of`);
+    const found = /^([+-]?)((?:\d+(?:\.\d+)?(?:h|ms|us|ns|m|s))+)$/.exec(input.text);
+    if (found === null) return fail("duration-of", `${input.text} is not a duration`);
+    const total = [...found[2]!.matchAll(/(\d+(?:\.\d+)?)(h|ms|us|ns|m|s)/g)].reduce((sum, [, amount, unit]) => sum.add(Decimal.of(amount!).multiply(Decimal.of(UNITS[unit!]!))), Decimal.of("0"));
+    return cast(DurationSchema, { seconds: found[1] === "-" ? total.negate() : total }, `${OPERATION}duration-of`);
   },
   date: (input) => {
     const offsetAt = offsetsOf("date", input.zone);
-    const [, year = "", month = "", day = ""] = new RegExp(`^${DATE}$`).exec(input.text) ?? [];
-    if (!datePart(input.text)) return fail("date", `${input.text} is not an RFC 3339 full-date`);
-    const local = daysFromCivil(Number(year), Number(month), Number(day)) * 86400;
-    const start = instantsAt(offsetAt, local)[0] ?? firstAtOrAfter(offsetAt, local);
+    const date = dateOf(input.text);
+    if (date === undefined) return fail("date", `${input.text} is not an RFC 3339 full-date`);
+    const start = firstAtOrAfter(offsetAt, daysFromCivil(...date) * DAY);
     return cast(TimestampSchema, { seconds: Decimal.of(String(start)) }, `${OPERATION}date`);
   },
   parts: (input) => {
     const time = localOf("parts", input.at, input.zone);
-    const weekday = (((time.days % 7) + 7 + 3) % 7) + 1;
     const dayOfYear = time.days - daysFromCivil(time.year, 1, 1) + 1;
-    const numbers = { year: time.year, month: time.month, day: time.day, hour: time.hour, minute: time.minute, weekday, "day-of-year": dayOfYear };
+    const numbers = { year: time.year, month: time.month, day: time.day, hour: time.hour, minute: time.minute, weekday: time.weekday, "day-of-year": dayOfYear };
     const parts = Object.fromEntries(Object.entries(numbers).map(([key, value]) => [key, Decimal.of(String(value))]));
     return cast(TimePartsSchema, { ...parts, second: Decimal.of(String(time.second)).add(time.fraction) }, `${OPERATION}parts`);
   },
   fromParts: (input) => {
     const offsetAt = offsetsOf("from-parts", input.zone);
     const { parts } = input;
-    const [year, month, day, hour, minute] = [parts.year, parts.month, parts.day, parts.hour, parts.minute].map((part) => whole(part, "from-parts")) as [number, number, number, number, number];
+    const [year, month, day, hour, minute] = [parts.year, parts.month, parts.day, parts.hour, parts.minute].map(whole) as [number, number, number, number, number];
     if (!validDate(year, month, day)) return fail("from-parts", `${String(year)}-${two(month)}-${two(day)} is not a date`);
     const [second, fraction] = split(parts.second);
-    const instants = instantsAt(offsetAt, daysFromCivil(year, month, day) * 86400 + hour * 3600 + minute * 60 + second);
-    if (instants.length !== 1) return fail("from-parts", `the time ${instants.length === 0 ? "does not exist" : "happens twice"} in ${input.zone}`);
+    const instants = instantsAt(offsetAt, daysFromCivil(year, month, day) * DAY + hour * HOUR + minute * MINUTE + second);
+    if (instants.length !== 1) return fail("from-parts", `the time does not happen exactly once in ${input.zone}`);
     return cast(TimestampSchema, { seconds: Decimal.of(String(instants[0])).add(fraction) }, `${OPERATION}from-parts`);
   },
   formatTime: (input) => {
     const time = localOf("format-time", input.at, input.zone);
-    if (time.offset % 60 !== 0) return fail("format-time", `the offset of ${input.zone} has seconds then, which RFC 3339 cannot write`);
-    const size = Math.abs(time.offset) / 60;
-    const offset = time.offset === 0 ? "Z" : `${time.offset < 0 ? "-" : "+"}${two(Math.floor(size / 60))}:${two(size % 60)}`;
+    if (time.offset % MINUTE !== 0) return fail("format-time", `the offset of ${input.zone} has seconds then, which RFC 3339 cannot write`);
+    const size = Math.abs(time.offset) / MINUTE;
+    const offset = time.offset === 0 ? "Z" : `${String(time.offset).startsWith("-") ? "-" : "+"}${two(Math.floor(size / MINUTE))}:${two(size % MINUTE)}`;
     const fraction = time.fraction.toString().replace(/^0/, "");
     return `${String(time.year).padStart(4, "0")}-${two(time.month)}-${two(time.day)}T${two(time.hour)}:${two(time.minute)}:${two(time.second)}${fraction}${offset}`;
   },
