@@ -35,6 +35,8 @@ A feature file uses only these five steps, and names each operation, definition 
 - `When I check a "<definition>" with:`
 - `Then the value is refused by "<rule>"`
 
+[Decision 0047](0047-expect-a-run-to-fail.md) adds a sixth step, `Then the run fails`, and lets the property run accept a failure in the name of the operation.
+
 A value is a YAML doc string.
 The doc string `none` gives the value `none`.
 An empty doc string is a hole that the agent fills.
