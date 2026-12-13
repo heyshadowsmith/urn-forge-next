@@ -19,11 +19,20 @@ export interface Domain {
 
 const featuresFolder = (contract: string): string => join(dirname(contract), `${basename(contract, ".contract.yaml")}.features`);
 
-const partsOf = (model: DomainModel, byUrn: Map<string, DomainModel>): Parts => {
+export const partsOf = (model: DomainModel, byUrn: Map<string, DomainModel>): Parts => {
   const models = [model, ...Object.keys(model.uses).flatMap((urn) => byUrn.get(urn) ?? [])];
   const urns = (section: "operations" | "definitions" | "rules"): Set<string> => new Set(models.flatMap((each) => Object.values(each[section]).map((part) => part.urn)));
   return { operations: urns("operations"), definitions: urns("definitions"), rules: urns("rules") };
 };
+
+export const featuresIn = (folder: string, parts: Parts): FeatureFile[] =>
+  readdirSync(folder)
+    .filter((file) => file.endsWith(".feature"))
+    .sort()
+    .map((file) => {
+      const path = join(folder, file);
+      return { path, read: readFeature(readFileSync(path, "utf8"), parts) };
+    });
 
 export const readDomains = (files: ContractFile[]): Domain[] => {
   const { models } = buildModels(files);
@@ -33,15 +42,7 @@ export const readDomains = (files: ContractFile[]): Domain[] => {
     const model = models[name];
     const folder = featuresFolder(name);
     if (model === undefined || !existsSync(folder)) return [];
-    const parts = partsOf(model, byUrn);
-    const features = readdirSync(folder)
-      .filter((file) => file.endsWith(".feature"))
-      .sort()
-      .map((file) => {
-        const path = join(folder, file);
-        return { path, read: readFeature(readFileSync(path, "utf8"), parts) };
-      });
-    return [{ contract: name, model, byUrn, features }];
+    return [{ contract: name, model, byUrn, features: featuresIn(folder, partsOf(model, byUrn)) }];
   });
 };
 
