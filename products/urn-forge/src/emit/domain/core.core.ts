@@ -225,7 +225,8 @@ export const core: CoreCore = {
   },
   append: (input) => [...input.list, input.item] as unknown as typeof input.list,
   reduce: (input) => input.list.reduce((total, item) => input.step({ item, total }), input.start),
-  descendants: (input, maps) => {
+  descendants: (input) => {
+    const maps: string[] = input.maps ?? [];
     const found: (typeof input.root)[] = [];
     const visit = (node: typeof input.root): void => {
       found.push(node);

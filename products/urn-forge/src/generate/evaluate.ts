@@ -300,7 +300,7 @@ const primitive = (name: string, input: Record<string, Val>, maps: string[]): Va
       return listOf(at("list")).reduce<Val>((total, item) => step({ item, total }), at("start"));
     }
     case "descendants":
-      return descendants(at("root"), listOf(at("children")).map((child) => textOf(child)), maps);
+      return descendants(at("root"), listOf(at("children")).map((child) => textOf(child)), at("maps") === undefined ? maps : listOf(at("maps")).map((child) => textOf(child)));
     case "reaches":
       return reaches(listOf(at("links")), fnOf(at("from")), fnOf(at("to")));
     case "entries": {

@@ -865,7 +865,7 @@ export const transformInputSchema = <T, U>(t: v.GenericSchema<unknown, T>, _u: v
   rt.define<TransformInput<T, U>>("urn:urn-forge:core:definition:transform-input", rt.object({ list: listOfSchema(t), gives: rt.fn() }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["list", "gives"] }));
 
 /**
- * A root value and the names of the properties that hold its children
+ * A root value, the names of the properties that hold its children, and the names of those that hold a map of children
  *
  * @intent Types the input of descendants
  * @see urn:urn-forge:core:definition:descendants-input
@@ -873,10 +873,11 @@ export const transformInputSchema = <T, U>(t: v.GenericSchema<unknown, T>, _u: v
 export type DescendantsInputFields<T> = {
   root: T;
   children: ListOf<string>;
+  maps?: ListOf<string>;
 };
 
 /**
- * A root value and the names of the properties that hold its children
+ * A root value, the names of the properties that hold its children, and the names of those that hold a map of children
  *
  * @intent Types the input of descendants
  * @see urn:urn-forge:core:definition:descendants-input
@@ -884,13 +885,13 @@ export type DescendantsInputFields<T> = {
 export type DescendantsInput<T> = DescendantsInputFields<T> & v.Brand<"urn:urn-forge:core:definition:descendants-input">;
 
 /**
- * A root value and the names of the properties that hold its children
+ * A root value, the names of the properties that hold its children, and the names of those that hold a map of children
  *
  * @intent Types the input of descendants
  * @see urn:urn-forge:core:definition:descendants-input
  */
 export const descendantsInputSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, DescendantsInput<T>> =>
-  rt.define<DescendantsInput<T>>("urn:urn-forge:core:definition:descendants-input", rt.object({ root: t, children: listOfSchema(rt.string()) }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["root", "children"] }));
+  rt.define<DescendantsInput<T>>("urn:urn-forge:core:definition:descendants-input", rt.object({ root: t, children: listOfSchema(rt.string()), maps: listOfSchema(rt.string()) }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["root", "children"] }));
 
 /**
  * A pair of keys that a chain of links joins
@@ -2028,12 +2029,12 @@ export interface CoreCore {
    */
   reduce<T, A>(input: ReduceInputFields<T, A>): A;
   /**
-   * The root and every value reached from it through the named child properties, in pre-order. A child property may be optional and may hold one value, a list or a map of values
+   * The root and every value reached from it through the named child properties, in pre-order. A child property may be optional and may hold one value, a list, or a map of values when maps names it
    *
    * @intent Walks a recursive value of any depth, and always ends because each child is part of its parent
    * @see urn:urn-forge:core:operation:descendants
    */
-  descendants<T>(input: DescendantsInputFields<T>, maps: string[]): ListOf<T>;
+  descendants<T>(input: DescendantsInputFields<T>): ListOf<T>;
   /**
    * Every pair of keys that a chain of one or more links joins, sorted by from and then by to
    *
@@ -2317,13 +2318,13 @@ export function reduce<T, A>(input: ReduceInputFields<T, A>): A {
 }
 
 /**
- * The root and every value reached from it through the named child properties, in pre-order. A child property may be optional and may hold one value, a list or a map of values
+ * The root and every value reached from it through the named child properties, in pre-order. A child property may be optional and may hold one value, a list, or a map of values when maps names it
  *
  * @intent Walks a recursive value of any depth, and always ends because each child is part of its parent
  * @see urn:urn-forge:core:operation:descendants
  */
-export function descendants<T>(input: DescendantsInputFields<T>, maps: string[] = []): ListOf<T> {
-  return hand.descendants(input, maps);
+export function descendants<T>(input: DescendantsInputFields<T>): ListOf<T> {
+  return hand.descendants(input);
 }
 
 /**

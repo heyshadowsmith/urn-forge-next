@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import type { DomainModel } from "../../model/model.ts";
 import { buildModels, coreModel } from "../../model/normalize.ts";
+import { evaluateOperation } from "../../generate/evaluate.ts";
 import { lintErrors, typeErrors } from "../../gate.ts";
 import { emitContract, stubText } from "./emit.ts";
 import { writeSet } from "./fixtures.ts";
@@ -288,6 +289,36 @@ operations:
                 t: string
             is:
               - kids
+  flat-nodes:
+    description: The node and its kids, with each map of kids as one value
+    intent: Gives a body that calls descendants and names its maps itself
+    type-parameters: none
+    input: ${OWN}:definition:node
+    outputs:
+      - result:
+          value:
+            ${CORE}:definition:list-of:
+              t: ${OWN}:definition:node
+          rules: none
+          when: always
+    rules: none
+    body:
+      ${CORE}:operation:descendants:
+        root:
+          path: input
+        children:
+          value:
+            definition:
+              ${CORE}:definition:list-of:
+                t: string
+            is:
+              - kids
+        maps:
+          value:
+            definition:
+              ${CORE}:definition:list-of:
+                t: string
+            is: none
   settle:
     description: Settles a payment that covers what is owed
     intent: Gives a body-none operation with a rule
@@ -606,7 +637,7 @@ test("compiled bodies compute their results", async () => {
 });
 
 test("a call to descendants passes which children are maps", async () => {
-  assert.ok(text.includes('core.descendants<NodeFields>({ root: input, children: rt.cast(core.listOfSchema(rt.string()), ["kids"], "urn:acme:orders:operation:nodes") }, ["kids"])'), text);
+  assert.ok(text.includes('core.descendants<NodeFields>({ root: input, children: rt.cast(core.listOfSchema(rt.string()), ["kids"], "urn:acme:orders:operation:nodes"), maps: rt.cast(core.listOfSchema(rt.string()), ["kids"], "urn:acme:orders:operation:nodes") })'), text);
   const { directory, module, rt } = await loaded();
   try {
     const tree = rt.cast(module["NodeSchema"] as never, { name: "a", kids: { y: { name: "c" }, x: { name: "b", kids: {} } } }, "test");
@@ -614,6 +645,18 @@ test("a call to descendants passes which children are maps", async () => {
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
+});
+
+test("a call to descendants that names its maps keeps them as the body gives them", () => {
+  assert.ok(text.includes('core.descendants<NodeFields>({ root: input, children: rt.cast(core.listOfSchema(rt.string()), ["kids"], "urn:acme:orders:operation:flat-nodes"), maps: rt.cast(core.listOfSchema(rt.string()), [], "urn:acme:orders:operation:flat-nodes") })'), text);
+});
+
+test("the reference evaluator walks the maps that a body names, not those the type of the root gives", () => {
+  const operation = orders.operations["flat-nodes"];
+  assert.ok(operation !== undefined);
+  const input = { map: { name: { string: "a" }, kids: { map: { x: { map: { name: { string: "b" } } } } } } };
+  const evaluated = evaluateOperation(new Map(SET.map((model) => [model.contract.urn, model])), operation, input);
+  assert.deepEqual(JSON.parse(JSON.stringify(evaluated)), { ok: false, rules: ["urn:urn-forge:core:issue:unknown-key", "urn:urn-forge:core:rule:required"] });
 });
 
 test("a seam, an input rule and an output rule each throw a Failure with the rule issue", async () => {

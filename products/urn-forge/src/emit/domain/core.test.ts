@@ -151,7 +151,7 @@ test("the list and map primitives keep their order", () => {
 
 test("descendants walks child properties in pre-order, and reaches joins chains of links", () => {
   const tree = { name: "a", kids: [{ name: "b", kids: [{ name: "c" }] }, { name: "d", only: { name: "e" } }], more: { y: { name: "g" }, x: { name: "f" } } };
-  const names = core.descendants({ root: tree, children: list(["kids", "only", "more"]) }, ["more"]).map((node) => node.name);
+  const names = core.descendants({ root: tree, children: list(["kids", "only", "more"]), maps: list(["more"]) }).map((node) => node.name);
   assert.deepEqual(names, ["a", "b", "c", "d", "e", "f", "g"]);
   const links = list([
     { up: "b", down: "c" },

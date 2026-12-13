@@ -26,7 +26,8 @@ const parts: Record<string, (input: any, extra?: any) => unknown> = {
   reduce: (input) => input.list.reduce((total: unknown, item: unknown) => input.step({ item, total }), input.start),
   scaleOf: (input) => Decimal.of(String(input.value.scaleOf())),
   requiredCheck: (input) => input.properties.every((name: string) => Object.hasOwn(input.value, name)),
-  descendants: (input, maps: string[]) => {
+  descendants: (input) => {
+    const maps: string[] = input.maps ?? [];
     const found: unknown[] = [];
     const visit = (node: any): void => {
       found.push(node);
