@@ -1,13 +1,16 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { registerHooks } from "node:module";
 import { basename, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parse as parseYaml, stringify } from "yaml";
 import { type Checker, plainOf, propertyInputsOf, type Random } from "../generate/generate.ts";
-import { bodyDisagreesRule, coreMissingRule, propertyFailedRule, coreThrewRule, contractViolationRule, scenarioBreaksContractRule, scenarioFailedRule } from "../emit/domain/scenario-checking.gen.ts";
+import { bodyDisagreesRule, coreMissingRule, propertyFailedRule, coreThrewRule, contractViolationRule, scenarioBreaksContractRule, scenarioFailedRule, survivingMutantRule } from "../emit/domain/scenario-checking.gen.ts";
 import { camel, partName, pascal } from "../emit/domain/names.ts";
 import type * as Runtime from "../emit/domain/runtime.ts";
 import type { BodyIr, DomainModel, OperationIr, TypeIr } from "../model/model.ts";
+import { operationGaps } from "./coverage.ts";
 import { type Domain, problemLines } from "./folder.ts";
+import { mutantsOf, operationLines } from "./mutate.ts";
 import { problem } from "./read.ts";
 import type { Rule } from "../emit/domain/runtime.ts";
 
@@ -127,11 +130,12 @@ const syncChecker = (run: Run): Checker => (type, value) => {
   return parsed.ok ? [] : parsed.issues.map(({ rule, path }) => ({ rule, path }));
 };
 
-const propertyLines = async (run: Run, domain: Domain, troubled: Set<string>): Promise<{ lines: string[]; missing: boolean }> => {
+const propertyLines = async (run: Run, domain: Domain, troubled: Set<string>): Promise<{ lines: string[]; missing: boolean; failed: string[] }> => {
   const { model } = domain;
   for (const used of [model, ...Object.keys(model.uses).flatMap((urn) => domain.byUrn.get(urn) ?? [])]) await moduleOf(run, used.contract.domain).catch(() => undefined);
   const module = await moduleOf(run, model.contract.domain);
   const lines: string[] = [];
+  const failed: string[] = [];
   let missing = false;
   for (const [name, operation] of Object.entries(model.operations)) {
     if (operation.body !== "none" || troubled.has(operation.urn)) continue;
@@ -158,30 +162,29 @@ const propertyLines = async (run: Run, domain: Domain, troubled: Set<string>): P
       } catch (error) {
         if (error instanceof run.rt.Failure && error.reason === NOT_WRITTEN) {
           missing = true;
+          failed.push(operation.urn);
           break;
         }
         passed = false;
       }
       if (passed) continue;
+      failed.push(operation.urn);
       lines.push(...problemLines(`${domain.contract}#/operations/${name}`, problem(0, propertyFailedRule)), `  input: ${stringify(plainOf(input, Number), { collectionStyle: "flow" }).trim()}`);
       break;
     }
   }
-  return { lines, missing };
+  return { lines, missing, failed };
 };
 
-const runDomain = async (domain: Domain, callCore: boolean): Promise<string[]> => {
-  const folder = dirname(domain.contract);
-  const core = join(folder, `${domain.model.contract.domain}.core.ts`);
+interface Outcome {
+  lines: string[];
+  troubled: Set<string>;
+  missing: boolean;
+}
+
+const scenarioOutcome = async (run: Run, domain: Domain, callCore: boolean, scope?: Set<string>): Promise<Outcome> => {
   const lines: string[] = [];
   let missing = false;
-  let run: Run;
-  try {
-    run = { rt: (await importFrom(join(folder, "runtime.ts"))) as unknown as typeof Runtime, modules: new Map(), folder };
-    await moduleOf(run, domain.model.contract.domain);
-  } catch {
-    return callCore ? problemLines(core, problem(0, existsSync(core) ? coreThrewRule : coreMissingRule)) : [];
-  }
   const troubled = new Set<string>();
   let current: string | undefined;
   const report = (place: string, rule: Rule): void => {
@@ -192,6 +195,7 @@ const runDomain = async (domain: Domain, callCore: boolean): Promise<string[]> =
     if (read.problems.length > 0) troubled.add(`${domain.model.contract.urn}:operation:${basename(path, ".feature")}`);
     for (const scenario of read.feature?.scenarios ?? []) {
       const { when, then } = scenario;
+      if (scope !== undefined && !scope.has(when.operation)) continue;
       current = when.operation;
       const at = (line: Runtime.Decimal): string => `${path}:${line.toString()}`;
       if (when.kind === "check") {
@@ -292,13 +296,90 @@ const runDomain = async (domain: Domain, callCore: boolean): Promise<string[]> =
       else if (!same(gave.value, expected.value)) report(at(scenario.line), scenarioFailedRule);
     }
   }
-  current = undefined;
-  if (callCore) {
-    const found = await propertyLines(run, domain, troubled);
-    lines.push(...found.lines);
-    missing ||= found.missing;
+  return { lines, troubled, missing };
+};
+
+const MUTANTS = new Map<string, { core: string; source: string }>();
+let hooked = false;
+let mutants = 0;
+
+const mutantOf = (url: string | undefined): { id: string; core: string; source: string } | undefined => {
+  if (url === undefined) return undefined;
+  const id = new URL(url).searchParams.get("mutant");
+  const entry = id === null ? undefined : MUTANTS.get(id);
+  return id === null || entry === undefined ? undefined : { id, ...entry };
+};
+
+const hook = (): void => {
+  if (hooked) return;
+  hooked = true;
+  registerHooks({
+    resolve: (specifier, context, next) => {
+      const resolved = next(specifier, context);
+      const mutant = mutantOf(context.parentURL);
+      return mutant !== undefined && resolved.url === mutant.core ? { ...resolved, url: `${resolved.url}?mutant=${mutant.id}`, shortCircuit: true } : resolved;
+    },
+    load: (url, context, next) => {
+      const mutant = mutantOf(url);
+      return mutant !== undefined && url.split("?")[0] === mutant.core ? { format: "module-typescript", source: mutant.source, shortCircuit: true } : next(url, context);
+    },
+  });
+};
+
+const mutationLines = async (run: Run, domain: Domain, troubled: Set<string>, core: string): Promise<string[]> => {
+  const { model } = domain;
+  const gaps = operationGaps(domain);
+  const graded = new Map<string, string>();
+  for (const [name, operation] of Object.entries(model.operations)) {
+    if (operation.body === "none" && !troubled.has(operation.urn) && !gaps.has(operation.urn)) graded.set(camel(name), operation.urn);
   }
-  if (missing) report(core, coreMissingRule);
+  if (graded.size === 0 || !existsSync(core)) return [];
+  const source = readFileSync(core, "utf8");
+  const ranges = [...operationLines(source)];
+  const coreUrl = pathToFileURL(core).href;
+  const genUrl = pathToFileURL(join(run.folder, `${model.contract.domain}.gen.ts`)).href;
+  hook();
+  const lines: string[] = [];
+  for (const mutant of mutantsOf(source)) {
+    const owner = ranges.find(([, [from, to]]) => mutant.line >= from && mutant.line <= to)?.[0];
+    const scope = owner === undefined ? [...graded.values()] : [graded.get(owner) ?? ""].filter((urn) => urn !== "");
+    if (scope.length === 0) continue;
+    mutants += 1;
+    const id = String(mutants);
+    MUTANTS.set(id, { core: coreUrl, source: mutant.source });
+    let killed: boolean;
+    try {
+      const modules = new Map(run.modules);
+      modules.set(model.contract.domain, (await import(`${genUrl}?mutant=${id}`)) as Module);
+      const outcome = await scenarioOutcome({ ...run, modules }, domain, true, new Set(scope));
+      killed = outcome.lines.length > 0 || outcome.missing;
+    } catch {
+      killed = true;
+    } finally {
+      MUTANTS.delete(id);
+    }
+    if (!killed) lines.push(...problemLines(`${core}:${String(mutant.line)}`, problem(0, survivingMutantRule)), `  change: ${mutant.change}`);
+  }
+  return lines;
+};
+
+const runDomain = async (domain: Domain, callCore: boolean): Promise<string[]> => {
+  const folder = dirname(domain.contract);
+  const core = join(folder, `${domain.model.contract.domain}.core.ts`);
+  let run: Run;
+  try {
+    run = { rt: (await importFrom(join(folder, "runtime.ts"))) as unknown as typeof Runtime, modules: new Map(), folder };
+    await moduleOf(run, domain.model.contract.domain);
+  } catch {
+    return callCore ? problemLines(core, problem(0, existsSync(core) ? coreThrewRule : coreMissingRule)) : [];
+  }
+  const { lines, troubled, missing } = await scenarioOutcome(run, domain, callCore);
+  if (!callCore) return lines;
+  const found = await propertyLines(run, domain, troubled);
+  lines.push(...found.lines);
+  for (const urn of found.failed) troubled.add(urn);
+  if (missing || found.missing) lines.push(...problemLines(core, problem(0, coreMissingRule)));
+  lines.push(...(await mutationLines(run, domain, troubled, core)));
   return lines;
 };
 

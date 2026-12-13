@@ -241,6 +241,38 @@ products/urn-forge/fixtures/scenarios/grading.contract.yaml#/operations/shrink e
   input: { n: 0 }
 ```
 
+## The mutation gate
+
+After the property run of a domain, the `test` command runs the mutation gate of the domain.
+The `check` command never runs it.
+
+The mutation gate grades each operation that has the body `none` and has no problem.
+It skips an operation when its feature file has a problem of the file, or when one of its scenarios has a problem.
+It also skips an operation with a [coverage](#coverage) problem or a `property-failed` problem.
+It skips an operation when the core throws a `Failure` with `is not written yet` in the property run of that operation.
+
+The gate makes the mutants of the `<domain>.core.ts` file, as [decision 0045](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0045-change-each-core-with-the-typescript-compiler.md) tells.
+It runs some scenarios against each mutant:
+
+- For a mutant in the property of an operation in the `core` object of the core, the gate runs only the scenarios of that operation.
+  When the gate does not grade that operation, it skips the mutant.
+- For a mutant in no operation, such as a mutant in a helper function, the gate runs the scenarios of each graded operation.
+
+The gate catches a mutant when one of these scenarios has a problem, or when the mutated core does not load.
+Otherwise, the mutant survives.
+The gate loads each mutant from memory through the module hooks of Node.js, so it writes no file in your folder.
+
+For each mutant that survives, the `test` command reports `surviving-mutant` at `<domain>.core.ts:<line>`, where `<line>` is the line of the change.
+The problem has a third line with the change:
+
+```text
+products/urn-forge/fixtures/scenarios/grading.core.ts:24 error urn:urn-forge:scenario-checking:rule:surviving-mutant: Must make a scenario fail when this line of the core changes
+  fix: Add a scenario that the changed line gives a wrong answer to
+  change: `>=` to `>`
+```
+
+A surviving mutant has no waiver, as [decision 0044](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0044-grade-each-core-with-scenarios.md) tells.
+
 ## The check and test commands
 
 The `check` command reports the problems of the feature files after the problems of the contracts, as [The check command](domain-contracts.md#the-check-command) tells.
@@ -251,7 +283,7 @@ node products/urn-forge/src/cli.ts test products/urn-forge/fixtures/scenarios
 ```
 
 The `test` command does what `check` does without `--strict`, and then it runs the scenarios that need a core, as [A core](#a-core) tells.
-Then it runs the [property run](#the-property-run).
+Then it runs the [property run](#the-property-run) and the [mutation gate](#the-mutation-gate).
 When `test` gets `--strict`, it prints the usage and exits with 2.
 
 Each command prints each problem of a feature file as two lines.
@@ -263,5 +295,6 @@ products/urn-forge/fixtures/scenarios/grading.features/triple.feature:5 error ur
 ```
 
 A problem at the `<domain>.core.ts` path has no line number.
+The one exception is `surviving-mutant`, which has the line of the change.
 A coverage problem has the path of the operation or the output in the contract, in place of the line number.
 Each command exits with 1 when a feature file, a core or the coverage has a problem.

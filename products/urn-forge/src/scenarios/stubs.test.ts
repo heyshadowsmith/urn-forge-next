@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -149,8 +149,21 @@ const fill = (path: string, answers: string[]): void => {
   );
 };
 
+const DOUBLE_TWO = `
+  Scenario: double gives 4 for 2
+    When I run "urn:acme:tally:operation:double" with:
+      """
+      n: 2
+      """
+    Then the output is "result":
+      """
+      4
+      """
+`;
+
 const fillAll = (folder: string, features: string, double: string): void => {
   fill(join(features, "double.feature"), [double]);
+  appendFileSync(join(features, "double.feature"), DOUBLE_TWO);
   fill(join(features, "flip.feature"), ["0"]);
   fill(join(features, "sign.feature"), ["1", "1"]);
   writeFileSync(join(folder, "tally.core.ts"), CORE);

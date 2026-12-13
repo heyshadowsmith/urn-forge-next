@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -27,6 +27,18 @@ export const core: TallyCore = {
 };
 `;
 
+const DOUBLE_TWO = `
+  Scenario: double gives 4 for 2
+    When I run "urn:acme:tally:operation:double" with:
+      """
+      n: 2
+      """
+    Then the output is "result":
+      """
+      4
+      """
+`;
+
 const filled = (folder: string): void => {
   const features = join(folder, "tally.features");
   const answers: Record<string, string[]> = { "double.feature": ["0"], "flip.feature": ["0"], "sign.feature": ["1", "1"] };
@@ -35,6 +47,7 @@ const filled = (folder: string): void => {
     const path = join(features, file);
     writeFileSync(path, readFileSync(path, "utf8").replace(/( {4}Then the output is "[a-z]+":\n {6}""")\n( {6}""")/gu, (_match, head: string, tail: string) => `${head}\n      ${values[index++] ?? ""}\n${tail}`));
   }
+  appendFileSync(join(features, "double.feature"), DOUBLE_TWO);
   rmSync(join(features, "unreachable.feature"));
   const contract = join(folder, "tally.contract.yaml");
   const text = readFileSync(contract, "utf8");
@@ -81,7 +94,7 @@ test("the property run finds an input past the edges of the input type, and give
 });
 
 test("a core that throws for a generated input fails the property run", () => {
-  withTally('(input) => { if (input.n.compare(Decimal.of("0")) === 0) return Decimal.of("0") as never; throw new Error("broken"); }', (folder) => {
+  withTally('(input) => { if (input.n.compare(Decimal.of("0")) === 0 || input.n.compare(Decimal.of("2")) === 0) return input.n.add(input.n) as never; throw new Error("broken"); }', (folder) => {
     const result = run("test", folder);
     assert.match(result.stdout, new RegExp(`#/operations/double error ${RULE}property-failed: .+\\n {2}fix: .+\\n {2}input: \\{ n: 1 \\}\\n$`, "u"), result.stdout);
   });
