@@ -29,16 +29,26 @@ test("the usage names only build, check and test, so validate prints it and fail
 const build = (out: string, ...paths: string[]) => spawnSync(process.execPath, [cli, "build", "--out", out, ...paths], { encoding: "utf8" });
 const EXAMPLES = at("../../examples");
 const files = (directory: string): Record<string, [string, number]> =>
-  Object.fromEntries(readdirSync(directory).map((file) => [file, [readFileSync(join(directory, file), "utf8"), statSync(join(directory, file)).mtimeMs]]));
+  Object.fromEntries(
+    readdirSync(directory, { recursive: true, encoding: "utf8" })
+      .filter((file) => statSync(join(directory, file)).isFile())
+      .map((file) => [file, [readFileSync(join(directory, file), "utf8"), statSync(join(directory, file)).mtimeMs]]),
+  );
 
-test("build writes the files of the examples, and a second build changes no file", () => {
+test("build writes the files of the examples and a scenario stub for each compiled body, and a second build changes no file", () => {
   const out = mkdtempSync(join(tmpdir(), "urn-forge-"));
   try {
     const first = build(out, EXAMPLES);
     assert.equal(first.status, 0, first.stdout + first.stderr);
     const names = [...["account", "invoice", "shipment"].map((name) => `${name}-management.gen.ts`), "core.core.ts", "core.gen.ts", "fold.gen.ts", "runtime.ts"];
-    assert.deepEqual(Object.keys(files(out)).sort(), names.sort());
-    assert.deepEqual(first.stdout.trim().split("\n").sort(), names.map((name) => `wrote ${join(out, name)}`).sort());
+    const stubs = [
+      "account-management.features/evaluate-password-strength.feature",
+      "invoice-management.features/calculate-subtotal.feature",
+      "invoice-management.features/calculate-total.feature",
+      "shipment-management.features/calculate-estimated-transit-days.feature",
+    ];
+    assert.deepEqual(Object.keys(files(out)).sort(), [...names, ...stubs].sort());
+    assert.deepEqual(first.stdout.trim().split("\n").sort(), [...names, ...stubs].map((name) => `wrote ${join(out, name)}`).sort());
     const before = files(out);
     const second = build(out, EXAMPLES);
     assert.equal(second.status, 0, second.stderr);

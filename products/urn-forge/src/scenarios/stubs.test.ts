@@ -1,0 +1,182 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const cli = fileURLToPath(new URL("../cli.ts", import.meta.url));
+const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
+const STUBS = fileURLToPath(new URL("../../fixtures/stubs", import.meta.url));
+const RULE = "urn:urn-forge:scenario-checking:rule:";
+const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
+
+const withTally = (check: (folder: string, features: string) => void): void => {
+  mkdirSync(GENERATED, { recursive: true });
+  const folder = mkdtempSync(join(GENERATED, "tally-"));
+  try {
+    cpSync(STUBS, folder, { recursive: true, filter: (source) => !source.endsWith(".md") });
+    const built = run("build", "--out", folder, folder);
+    assert.equal(built.status, 0, built.stdout + built.stderr);
+    check(folder, join(folder, "tally.features"));
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+};
+
+const lines = (...text: string[]): string => `${text.join("\n")}\n`;
+
+test("build writes a stub for each output with a value of each operation whose body is none, and one for each compiled body but the checks of rules", () => {
+  withTally((_folder, features) => {
+    assert.deepEqual(readdirSync(features).sort(), ["double.feature", "flip.feature", "sign.feature", "unreachable.feature"]);
+  });
+});
+
+test("a stub runs the operation with a generated input, and leaves its expected value as a hole", () => {
+  withTally((_folder, features) => {
+    assert.equal(
+      readFileSync(join(features, "double.feature"), "utf8"),
+      lines(
+        "Feature: double",
+        "  Two times the count",
+        "  Gives the fixture an operation with one output and no body",
+        "",
+        "  Scenario: double gives result",
+        '    When I run "urn:acme:tally:operation:double" with:',
+        '      """',
+        "      n: 0",
+        '      """',
+        '    Then the output is "result":',
+        '      """',
+        '      """',
+      ),
+    );
+  });
+});
+
+test("a stub of each output with a value has an input that the output's guard holds for", () => {
+  withTally((_folder, features) => {
+    assert.equal(
+      readFileSync(join(features, "sign.feature"), "utf8"),
+      lines(
+        "Feature: sign",
+        "  The size of the number, as negative or positive, or zero for 0",
+        "  Gives the fixture an operation whose outputs a guard picks, and an output with no value",
+        "",
+        "  Scenario: sign gives negative",
+        '    When I run "urn:acme:tally:operation:sign" with:',
+        '      """',
+        "      n: -1",
+        '      """',
+        '    Then the output is "negative":',
+        '      """',
+        '      """',
+        "",
+        "  Scenario: sign gives positive",
+        '    When I run "urn:acme:tally:operation:sign" with:',
+        '      """',
+        "      n: 1",
+        '      """',
+        '    Then the output is "positive":',
+        '      """',
+        '      """',
+      ),
+    );
+  });
+});
+
+test("a stub whose guard no generated input holds has a hole in its input too", () => {
+  withTally((folder, features) => {
+    const stub = join(features, "unreachable.feature");
+    assert.match(readFileSync(stub, "utf8"), /When I run "urn:acme:tally:operation:unreachable" with:\n {6}"""\n {6}"""\n/u);
+    const checked = run("check", folder);
+    assert.equal(checked.status, 1);
+    const unfilledInput = checked.stdout.split("\n").filter((line) => line.includes(`${RULE}unfilled-input`));
+    assert.deepEqual(unfilledInput.map((line) => line.split(" ")[0]), [`${stub}:6`]);
+    const unfilledScenario = checked.stdout.split("\n").filter((line) => line.includes(`${RULE}unfilled-scenario`));
+    assert.deepEqual(
+      unfilledScenario.map((line) => line.split(" ")[0]),
+      ["double.feature:10", "flip.feature:10", "sign.feature:10", "sign.feature:19"].map((place) => join(features, place)),
+    );
+  });
+});
+
+test("a build into a folder that cannot load valibot still writes each stub, with each input left as a hole", () => {
+  const folder = mkdtempSync(join(tmpdir(), "urn-forge-tally-"));
+  try {
+    const built = run("build", "--out", folder, STUBS);
+    assert.equal(built.status, 0, built.stdout + built.stderr);
+    const features = join(folder, "tally.features");
+    assert.deepEqual(readdirSync(features).sort(), ["double.feature", "flip.feature", "sign.feature", "unreachable.feature"]);
+    for (const file of readdirSync(features)) {
+      const text = readFileSync(join(features, file), "utf8");
+      assert.equal(text.match(/with:\n {6}"""\n {6}"""\n/gu)?.length, text.match(/When I run/gu)?.length, file);
+    }
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test("a second build keeps each stub as the agent left it", () => {
+  withTally((folder, features) => {
+    const stub = join(features, "double.feature");
+    const edited = readFileSync(stub, "utf8").replace('    Then the output is "result":\n      """\n      """', '    Then the output is "result":\n      """\n      0\n      """');
+    writeFileSync(stub, edited);
+    const again = run("build", "--out", folder, folder);
+    assert.equal(again.status, 0, again.stdout);
+    assert.equal(again.stdout, "");
+    assert.equal(readFileSync(stub, "utf8"), edited);
+  });
+});
+
+const CORE = `import type { TallyCore } from "./tally.gen.ts";
+
+export const core: TallyCore = {
+  double: (input) => input.n.add(input.n) as never,
+  sign: {
+    negative: (input) => input.n.negate() as never,
+    positive: (input) => input.n as never,
+  },
+  unreachable: {
+    never: (input) => input.n as never,
+  },
+};
+`;
+
+const fill = (path: string, answers: string[]): void => {
+  let index = 0;
+  writeFileSync(
+    path,
+    readFileSync(path, "utf8").replace(/( {4}Then the output is "[a-z]+":\n {6}""")\n( {6}""")/gu, (_match, head: string, tail: string) => `${head}\n      ${answers[index++] ?? ""}\n${tail}`),
+  );
+};
+
+test("an agent that fills each stub and writes the core passes test", () => {
+  withTally((folder, features) => {
+    fill(join(features, "double.feature"), ["0"]);
+    fill(join(features, "flip.feature"), ["0"]);
+    fill(join(features, "sign.feature"), ["1", "1"]);
+    rmSync(join(features, "unreachable.feature"));
+    writeFileSync(join(folder, "tally.core.ts"), CORE);
+    const tested = run("test", folder);
+    assert.equal(tested.stdout, "");
+    assert.equal(tested.status, 0);
+  });
+});
+
+test("an agent that fills a stub with a wrong answer fails test at that scenario", () => {
+  withTally((folder, features) => {
+    fill(join(features, "double.feature"), ["1"]);
+    fill(join(features, "flip.feature"), ["0"]);
+    fill(join(features, "sign.feature"), ["1", "1"]);
+    rmSync(join(features, "unreachable.feature"));
+    writeFileSync(join(folder, "tally.core.ts"), CORE);
+    const tested = run("test", folder);
+    assert.equal(tested.status, 1);
+    assert.deepEqual(
+      tested.stdout.split("\n").filter((line) => line.includes(" error ")).map((line) => line.split(" ")[0]),
+      [`${join(features, "double.feature")}:5`],
+    );
+  });
+});

@@ -254,7 +254,16 @@ export const emitOperation = (context: Context, name: string, operation: Operati
     }
   }
   const used = checks.length > 0 || lines.length > 0 ? header : header.replace("(input: ", "(_input: ");
-  return [...results, ...doc(operation), used, ...checks, ...lines, "}"];
+  return [...results, ...doc(operation), used, ...checks, ...lines, "}", ...picker(scope, name, operation, checks)];
+};
+
+const picker = (scope: Scope, name: string, operation: OperationIr, checks: string[]): string[] => {
+  if (operation.outputs.length < 2 && checks.length === 0) return [];
+  const names = operation.outputs.map((output) => quote(output.name));
+  const guarded = operation.outputs.some((output) => typeof output.when === "object");
+  const header = `export function ${escaped(`${camel(name)}Output`)}${typeParameters(operation.typeParameters)}(${guarded || checks.length > 0 ? "" : "_"}input: ${fieldsText(scope.context, operation.input)}): ${names.join(" | ")} {`;
+  const lines = operation.outputs.map((output) => (typeof output.when === "object" ? `  if (${compile(scope, output.when)}) return ${quote(output.name)};` : `  return ${quote(output.name)};`));
+  return ["", "/**", ` * The name of the output of ${name} whose guard holds for the input, found without the core`, " *", " * @intent Lets a tool find the output that an input reaches", ` * @see ${operation.urn}`, " */", header, ...checks, ...lines, "}"];
 };
 
 export const handMembers = (context: Context, operations: [string, OperationIr][]): string[] =>

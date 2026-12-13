@@ -717,23 +717,22 @@ interface Hints {
   literals: ValueIr[];
 }
 
-const walk = (body: BodyIr, hints: Hints): void => {
+const walk = (body: BodyIr, hints: Hints, root: string[] = ["input", "value"]): void => {
   if ("path" in body) {
-    const [root, value, ...rest] = body.path;
-    if (root === "input" && value === "value") hints.paths.push(rest);
+    if (root.every((part, index) => body.path[index] === part)) hints.paths.push(body.path.slice(root.length));
   } else if ("literal" in body) hints.literals.push(body.literal, ...("list" in body.literal ? body.literal.list : []));
   else if ("let" in body) {
-    walk(body.value, hints);
-    walk(body.in, hints);
+    walk(body.value, hints, root);
+    walk(body.in, hints, root);
   } else if ("definition" in body) hints.literals.push(body.value);
   else if ("call" in body) {
     const regex = body.with["regex"];
     if (body.call === MATCHES && regex !== undefined && "literal" in regex && "string" in regex.literal) hints.literals.push(...matchesOf(regex.literal.string, 1).map((match) => ({ string: match })));
-    Object.values(body.with).forEach((part) => walk(part, hints));
+    Object.values(body.with).forEach((part) => walk(part, hints, root));
   }
-  else if ("make" in body) Object.values(body.properties).forEach((part) => walk(part, hints));
-  else if ("apply" in body) [body.apply, ...Object.values(body.with)].forEach((part) => walk(part, hints));
-  else walk(body.gives, hints);
+  else if ("make" in body) Object.values(body.properties).forEach((part) => walk(part, hints, root));
+  else if ("apply" in body) [body.apply, ...Object.values(body.with)].forEach((part) => walk(part, hints, root));
+  else walk(body.gives, hints, root);
 };
 
 const hintsOf = (ctx: Ctx, node: Node): Hints =>
@@ -782,10 +781,12 @@ const candidatesOf = (ctx: Ctx, node: Node, sample: ValueIr, depth: number): Val
   return [];
 };
 
-const patchesOf = (ctx: Ctx, node: Node, map: Record<string, ValueIr>, depth: number, skip?: string): Patch[] => {
+const patchesOf = (ctx: Ctx, node: Node, map: Record<string, ValueIr>, depth: number, skip?: string, extra?: Hints): Patch[] => {
   const { shape } = node;
   if (!("properties" in shape)) return [];
-  const { paths, literals } = hintsOf(ctx, node);
+  const own = hintsOf(ctx, node);
+  const paths = [...(extra?.paths ?? []), ...own.paths];
+  const literals = unique([...(extra?.literals ?? []), ...own.literals]);
   const focus = new Set(paths.flatMap((path) => path.slice(0, 1)));
   const properties = [...shape.properties].filter(([name]) => name !== skip).sort(([left], [right]) => Number(focus.has(right)) - Number(focus.has(left)));
   const choices = properties.map(([name, child, required]): [string, (ValueIr | undefined)[]] => {
@@ -828,6 +829,18 @@ const publicSample = (models: Models, type: TypeIr, checker?: Checker): ValueIr 
 export { publicSample as sampleOf };
 
 export const edgesOf = (models: Models, type: TypeIr, checker?: Checker): Edge[] => edgesAt({ models, checker, memo: new Map() }, { type, env: {} }, 0);
+
+export const inputsOf = (models: Models, type: TypeIr, guards: BodyIr[], checker?: Checker): ValueIr[] => {
+  const ctx: Ctx = { models, checker, memo: new Map() };
+  const node = resolve(ctx, { type, env: {} });
+  const sample = node === undefined ? undefined : sampleNode(ctx, node, 0);
+  if (node === undefined || sample === undefined) return [];
+  const found: Hints = { paths: [], literals: [] };
+  for (const guard of guards) walk(guard, found, ["input"]);
+  const extra: Hints = { paths: found.paths, literals: unique(found.literals.flatMap(near)) };
+  const tried = "map" in sample ? patchesOf(ctx, node, sample.map, 0, undefined, extra).map((patch) => patched(sample, patch)) : candidatesOf(ctx, node, sample, 0);
+  return unique([sample, ...tried]);
+};
 
 export const plainOf = (value: ValueIr, decimal: (text: string) => unknown): unknown => {
   if ("decimal" in value) return decimal(value.decimal);
