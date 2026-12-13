@@ -155,9 +155,30 @@ The coverage check does not use the core, so `check` reports these problems too.
 
 ## The run of a scenario
 
-After these checks, the `test` command runs each scenario with a `Then the output is` step.
-It gives the checked input of the scenario to the generated function of its operation.
-That function calls the core.
+After these checks, the commands run each scenario with a `When I run` step and a `Then the output is` step.
+They give the checked input of the scenario to the generated function of its operation.
+
+### A pure compiled body
+
+A compiled body is pure when it calls no operation with the body `none`, directly or through other compiled bodies.
+When a body calls an operation of `urn:urn-forge:core`, the body stays pure.
+The generated function of an operation with a pure body does not use a core.
+The `check` and `test` commands run the scenarios of such an operation only when the files that `build` writes load beside the contract.
+They report `body-disagrees` at the `Scenario:` line when one of these things occurs:
+
+- The body throws.
+- The output has a value, and the value that the body gives does not pass the value type of the output.
+- The output has a value, and the value that the body gives is not equal to the value of the Then step.
+
+The fix of `body-disagrees` tells you to stop and ask the person who owns the contract if the body or the scenario is incorrect.
+
+### A core
+
+The `test` command runs each of the other scenarios.
+For these scenarios, the generated function of the operation calls the core.
+A compiled body that calls an operation with the body `none` also uses the core.
+Thus, `test` grades this body as a core, and `check` does not run its scenarios.
+For example, the `vale-ok` body of the doctor calls `vale-version-of`, so a core with a bug in `vale-version-of` fails `vale-ok` with `scenario-failed`.
 The `test` command reports these problems:
 
 - `core-missing` at the `<domain>.core.ts` path, one time, when the core throws a `Failure` with `is not written yet` for one or more scenarios.
@@ -172,9 +193,12 @@ The `test` command reports these problems:
 The run gives an output that is different from the output of the Then step only when the generated file has no `<name>Output` function.
 Otherwise, the commands report `scenario-breaks-contract` at the Then step before the run.
 
-The `test` command compares two decimals by their value.
-It compares lists item by item, and objects key by key.
 An output with no value passes when the run gives that output.
+
+### Values and refused inputs
+
+The commands compare two decimals by their value.
+They compare lists item by item, and objects key by key.
 
 The `test` command also runs each scenario with a `Then the input is refused by` step, when the input type accepts the input.
 It gives that input to the generated function of the operation.
@@ -192,7 +216,7 @@ The `test` command gets files and folders as the `check` command does:
 node products/urn-forge/src/cli.ts test products/urn-forge/fixtures/scenarios
 ```
 
-The `test` command does what `check` does without `--strict`, and then it runs the scenarios as [The run of a scenario](#the-run-of-a-scenario) tells.
+The `test` command does what `check` does without `--strict`, and then it runs the scenarios that need a core, as [A core](#a-core) tells.
 When `test` gets `--strict`, it prints the usage and exits with 2.
 
 Each command prints each problem of a feature file as two lines.
