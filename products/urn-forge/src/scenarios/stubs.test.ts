@@ -138,9 +138,6 @@ export const core: TallyCore = {
     negative: (input) => input.n.negate() as never,
     positive: (input) => input.n as never,
   },
-  unreachable: {
-    never: (input) => input.n as never,
-  },
 };
 `;
 
@@ -152,13 +149,41 @@ const fill = (path: string, answers: string[]): void => {
   );
 };
 
+const fillAll = (folder: string, features: string, double: string): void => {
+  fill(join(features, "double.feature"), [double]);
+  fill(join(features, "flip.feature"), ["0"]);
+  fill(join(features, "sign.feature"), ["1", "1"]);
+  writeFileSync(join(folder, "tally.core.ts"), CORE);
+};
+
+const withoutUnreachable = (folder: string, features: string): void => {
+  const contract = join(folder, "tally.contract.yaml");
+  const text = readFileSync(contract, "utf8");
+  writeFileSync(contract, text.slice(0, text.indexOf("  unreachable:\n")) + text.slice(text.indexOf("  ping:\n")));
+  rmSync(join(features, "unreachable.feature"));
+  const rebuilt = run("build", "--out", folder, folder);
+  assert.equal(rebuilt.status, 0, rebuilt.stdout);
+};
+
+const errorPlaces = (output: string): string[] => output.split("\n").filter((line) => line.includes(" error ")).map((line) => line.split(" ").slice(0, 3).join(" "));
+
+test("an output that no input reaches stays a gap, and an input that reaches another output breaks the contract", () => {
+  withTally((folder, features) => {
+    fillAll(folder, features, "0");
+    const stub = join(features, "unreachable.feature");
+    const contract = join(folder, "tally.contract.yaml");
+    writeFileSync(stub, readFileSync(stub, "utf8").replace('with:\n      """\n', 'with:\n      """\n      n: 0\n'));
+    fill(stub, ["0"]);
+    assert.deepEqual(errorPlaces(run("test", folder).stdout), [`${stub}:10 error ${RULE}scenario-breaks-contract:`]);
+    rmSync(stub);
+    assert.deepEqual(errorPlaces(run("test", folder).stdout), [`${contract}#/operations/unreachable/outputs/0 error ${RULE}uncovered-output:`]);
+  });
+});
+
 test("an agent that fills each stub and writes the core passes test", () => {
   withTally((folder, features) => {
-    fill(join(features, "double.feature"), ["0"]);
-    fill(join(features, "flip.feature"), ["0"]);
-    fill(join(features, "sign.feature"), ["1", "1"]);
-    rmSync(join(features, "unreachable.feature"));
-    writeFileSync(join(folder, "tally.core.ts"), CORE);
+    withoutUnreachable(folder, features);
+    fillAll(folder, features, "0");
     const tested = run("test", folder);
     assert.equal(tested.stdout, "");
     assert.equal(tested.status, 0);
@@ -167,11 +192,8 @@ test("an agent that fills each stub and writes the core passes test", () => {
 
 test("an agent that fills a stub with a wrong answer fails test at that scenario", () => {
   withTally((folder, features) => {
-    fill(join(features, "double.feature"), ["1"]);
-    fill(join(features, "flip.feature"), ["0"]);
-    fill(join(features, "sign.feature"), ["1", "1"]);
-    rmSync(join(features, "unreachable.feature"));
-    writeFileSync(join(folder, "tally.core.ts"), CORE);
+    withoutUnreachable(folder, features);
+    fillAll(folder, features, "1");
     const tested = run("test", folder);
     assert.equal(tested.status, 1);
     assert.deepEqual(

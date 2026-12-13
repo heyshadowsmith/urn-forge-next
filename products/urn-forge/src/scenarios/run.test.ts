@@ -38,6 +38,38 @@ test("doctor's core passes each of its scenarios", () => {
   assert.equal(result.status, 0);
 });
 
+test("doctor's scenarios cover each of its outputs, so check passes", () => {
+  const result = run("check", DOCTOR);
+  assert.equal(result.stdout, "");
+  assert.equal(result.status, 0);
+});
+
+const gapsWithout = (file: string): string[] => {
+  let gaps: string[] = [];
+  withDoctor(
+    (folder) => {
+      rmSync(join(folder, "doctor.features", file));
+    },
+    (folder) => {
+      const result = run("check", folder);
+      assert.equal(result.status, 1);
+      gaps = result.stdout
+        .split("\n")
+        .filter((line) => line.includes(` error ${RULE}`))
+        .map((line) => line.replace(folder, "<folder>"));
+    },
+  );
+  return gaps;
+};
+
+test("removing the scenarios of a doctor operation with no body fails check at its output", () => {
+  assert.deepEqual(gapsWithout("major-of.feature"), [`<folder>/doctor.contract.yaml#/operations/major-of/outputs/0 error ${RULE}uncovered-output: Must have a filled scenario that expects the output`]);
+});
+
+test("removing the scenarios of a doctor operation with a compiled body fails check at the operation", () => {
+  assert.deepEqual(gapsWithout("node-ok.feature"), [`<folder>/doctor.contract.yaml#/operations/node-ok error ${RULE}uncovered-body: Must have a filled scenario for the operation`]);
+});
+
 test("a doctor core that gives a wrong major number fails each scenario of major-of, and only those", () => {
   withDoctor(
     (folder) => {

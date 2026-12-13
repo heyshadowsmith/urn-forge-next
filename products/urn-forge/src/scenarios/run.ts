@@ -149,8 +149,22 @@ const runDomain = async (domain: Domain, callCore: boolean): Promise<string[]> =
         report(at(then.line), scenarioBreaksContractRule);
         continue;
       }
-      if (!callCore) continue;
       const { domain: owner, name } = partName(when.operation);
+      const pick = (await moduleOf(run, owner))[`${camel(name)}Output`];
+      if (typeof pick === "function") {
+        let picked: unknown;
+        try {
+          picked = (pick as (input: unknown) => unknown)(given.value);
+        } catch {
+          report(at(when.line), scenarioBreaksContractRule);
+          continue;
+        }
+        if (picked !== then.output) {
+          report(at(then.line), scenarioBreaksContractRule);
+          continue;
+        }
+      }
+      if (!callCore) continue;
       const call = (await moduleOf(run, owner))[camel(name)] as (input: unknown) => unknown;
       let result: unknown;
       try {

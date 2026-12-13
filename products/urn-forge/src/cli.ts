@@ -3,6 +3,7 @@ import { mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { checkContractFiles, type ContractFile } from "./contract/header.ts";
 import { buildDomain } from "./emit/domain/build.ts";
+import { coverageLines } from "./scenarios/coverage.ts";
 import { featureProblemLines, readDomains } from "./scenarios/folder.ts";
 import { scenarioRunLines } from "./scenarios/run.ts";
 import { writeStubs } from "./scenarios/stubs.ts";
@@ -47,7 +48,7 @@ if (command === "check" || command === "test") {
     }
   }
   const domains = readDomains(files);
-  const features = [...featureProblemLines(domains), ...(await scenarioRunLines(domains, command === "test"))];
+  const features = [...featureProblemLines(domains), ...(await scenarioRunLines(domains, command === "test")), ...coverageLines(domains)];
   if (features.length > 0) failed = true;
   lines.push(...features);
   for (const line of lines) process.stdout.write(`${line}\n`);
