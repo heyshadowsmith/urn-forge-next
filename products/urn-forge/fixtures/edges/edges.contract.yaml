@@ -246,6 +246,28 @@ definitions:
             - low
             - high
       - urn:acme:edges:rule:ordered: none
+  digit:
+    description: A whole number from 0 to 9
+    intent: Holds a rule with a body on a decimal, which only the built schema can check
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 0
+      - urn:acme:edges:rule:one-digit: none
+  digit-check-input:
+    description: A digit to check against a rule
+    intent: Types the input of the check of the rule one-digit
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:acme:edges:definition:digit
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
   range-check-input:
     description: A range to check against a rule
     intent: Types the input of the check of the rule ordered
@@ -267,7 +289,33 @@ rules:
     failure-message: The low number must not be more than the high number
     fix: Swap the low and the high number
     severity: error
+  one-digit:
+    description: The number is 9 or less
+    intent: Gives the tests of the value generator a rule with a body on a decimal
+    applies-to:
+      - decimal
+    check: urn:acme:edges:operation:one-digit-check
+    failure-message: Must be 9 or less
+    fix: Use a number of 9 or less
+    severity: error
 operations:
+  one-digit-check:
+    description: True when the number is 9 or less
+    intent: Checks the rule one-digit
+    type-parameters: none
+    input: urn:acme:edges:definition:digit-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:at-most:
+        left:
+          path: input.value
+        right:
+          decimal: 9
   ordered-check:
     description: True when the low number is the high number or less
     intent: Checks the rule ordered

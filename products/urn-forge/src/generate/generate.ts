@@ -277,7 +277,7 @@ const decimalHolds = (node: Node, value: Dec, except?: string): boolean =>
       case `${RULE}enum`:
         return listOf(use.arguments["choices"]).some((choice) => sameValue(choice, { decimal: text(value) }));
       default:
-        return false;
+        return !KNOWN.has(use.rule);
     }
   });
 
@@ -757,6 +757,13 @@ const leafValues = (node: Node): ValueIr[] => {
   return booleanValues(node).map((value) => ({ boolean: value }));
 };
 
+const near = (value: ValueIr): ValueIr[] => {
+  if (!("decimal" in value)) return [value];
+  const at = dec(value.decimal);
+  const step = unit(digitsOf(at));
+  return [value, { decimal: text(minus(at, step)) }, { decimal: text(add(at, step)) }];
+};
+
 const candidatesOf = (ctx: Ctx, node: Node, sample: ValueIr, depth: number): ValueIr[] => {
   const { shape } = node;
   if ("map" in sample && "properties" in shape) return patchesOf(ctx, node, sample.map, depth).map((patch) => patched(sample, patch));
@@ -771,7 +778,7 @@ const candidatesOf = (ctx: Ctx, node: Node, sample: ValueIr, depth: number): Val
     const maps = [{}, ...keys.flatMap((key) => values.map((value) => ({ [key]: value }))), ...keys.flatMap((left) => keys.filter((right) => right !== left).map((right) => ({ [left]: values[0] as ValueIr, [right]: values[0] as ValueIr })))];
     return values.length === 0 ? [] : maps.map((map) => ({ map })).slice(0, SEARCH);
   }
-  if ("kind" in shape) return unique([...hintsOf(ctx, node).literals, ...leafValues(node)]);
+  if ("kind" in shape) return unique([...hintsOf(ctx, node).literals.flatMap(near), ...leafValues(node)]);
   return [];
 };
 
