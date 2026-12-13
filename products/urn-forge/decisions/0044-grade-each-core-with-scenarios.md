@@ -93,3 +93,4 @@ Each problem of test comes with a fix line that tells the agent what to change.
 
 - [`products/urn-forge/fixtures/scenarios/grading.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/fixtures/scenarios/grading.contract.yaml)
 - [`products/urn-forge/src/cli-test.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/cli-test.test.ts)
+- [`products/urn-forge/src/generate/suite.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/generate/suite.test.ts)

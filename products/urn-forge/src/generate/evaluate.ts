@@ -679,3 +679,10 @@ export const evaluateGuard = (models: Models, operation: OperationIr, input: Val
     }
     return undefined;
   });
+
+export const evaluateValue = (models: Models, type: TypeIr, value: ValueIr): Evaluated | undefined =>
+  outcome(() => {
+    const checked = validate(models, type, fromValue(value));
+    const errors = checked.issues.filter((issue) => !issue.warning).map((issue) => issue.rule);
+    return errors.length > 0 ? refuse(...errors) : checked.value;
+  });

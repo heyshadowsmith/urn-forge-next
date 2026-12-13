@@ -1,0 +1,117 @@
+import { spawnSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import type * as Runtime from "../emit/domain/runtime.ts";
+import { partName, pascal } from "../emit/domain/names.ts";
+import type { DomainModel, TypeIr, ValueIr } from "../model/model.ts";
+import { buildModels, coreModel } from "../model/normalize.ts";
+import type { Evaluated } from "./evaluate.ts";
+import { type Checker, plainOf } from "./generate.ts";
+
+export const ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
+const CLI = fileURLToPath(new URL("../cli.ts", import.meta.url));
+const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
+
+export type Module = Record<string, unknown>;
+
+export const contractsIn = (folder: string): string[] =>
+  readdirSync(folder, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? [] : entry.name.endsWith(".contract.yaml") ? [join(folder, entry.name)] : []));
+
+const foldersIn = (folder: string): string[] => readdirSync(join(ROOT, folder)).filter((name) => statSync(join(ROOT, folder, name)).isDirectory());
+
+export const SETS: [string, string[]][] = [
+  ["examples", contractsIn(join(ROOT, "examples"))],
+  ...foldersIn("products/urn-forge/fixtures").map((name): [string, string[]] => [`fixtures/${name}`, contractsIn(join(ROOT, "products/urn-forge/fixtures", name))]),
+  ["contract", ["contract-checking", "scenario-checking"].map((name) => join(ROOT, `products/urn-forge/src/contract/${name}.contract.yaml`))],
+  ...foldersIn("tools").map((name): [string, string[]] => [`tools/${name}`, contractsIn(join(ROOT, "tools", name))]),
+];
+
+export const scopeOf = (name: string): "all" | "own" => (name === "examples" ? "all" : "own");
+
+const folders: string[] = [];
+
+export const removeBuilt = (): void => {
+  for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true });
+};
+
+export const built = (contracts: string[]): string => {
+  mkdirSync(GENERATED, { recursive: true });
+  const out = mkdtempSync(join(GENERATED, "agreement-"));
+  folders.push(out);
+  for (const contract of contracts) cpSync(contract, join(out, contract.split("/").at(-1) ?? ""));
+  const result = spawnSync(process.execPath, [CLI, "build", "--out", out, out], { encoding: "utf8" });
+  if (result.status !== 0) throw new Error(result.stdout + result.stderr);
+  return out;
+};
+
+export const modelsOf = (out: string): { byUrn: Map<string, DomainModel>; models: DomainModel[] } => {
+  const files = contractsIn(out).map((name) => ({ name, text: readFileSync(name, "utf8") }));
+  const { models } = buildModels(files);
+  const own = Object.values(models ?? {});
+  return { byUrn: new Map([coreModel(), ...own].map((model) => [model.contract.urn, model])), models: own };
+};
+
+const plain = (value: unknown, rt: typeof Runtime): unknown => {
+  if (value instanceof rt.Decimal) return { decimal: value.toString() };
+  if (Array.isArray(value)) return value.map((item) => plain(item, rt));
+  if (typeof value === "object" && value !== null) {
+    return Object.fromEntries(
+      Object.keys(value)
+        .filter((key) => (value as Module)[key] !== undefined)
+        .sort()
+        .map((key) => [key, plain((value as Module)[key], rt)]),
+    );
+  }
+  return value;
+};
+
+export const ordered = (outcome: Evaluated): Evaluated => (outcome.ok ? { ok: true, value: JSON.parse(JSON.stringify(outcome.value)) as unknown } : outcome);
+
+export const same = (left: Evaluated, right: Evaluated): boolean => JSON.stringify(ordered(left)) === JSON.stringify(ordered(right));
+
+export interface Loaded {
+  byUrn: Map<string, DomainModel>;
+  models: DomainModel[];
+  rt: typeof Runtime;
+  moduleOf: (domain: string) => Module;
+  checker: Checker;
+  given: (value: ValueIr) => unknown;
+  emitted: (run: () => unknown) => Evaluated;
+  parsed: (type: TypeIr, value: ValueIr) => { ok: true; value: Evaluated } | { ok: false; issues: { rule: string; path: (string | number)[] }[] } | undefined;
+  inScope: (scope: "all" | "own" | "core") => DomainModel[];
+}
+
+export const loaded = async (out: string): Promise<Loaded> => {
+  const { byUrn, models } = modelsOf(out);
+  const rt = (await import(pathToFileURL(join(out, "runtime.ts")).href)) as typeof Runtime;
+  const modules = new Map<string, Module>();
+  for (const model of [coreModel(), ...models]) {
+    const { domain } = model.contract;
+    if (!modules.has(domain)) modules.set(domain, (await import(pathToFileURL(join(out, `${domain}.gen.ts`)).href)) as Module);
+  }
+  const moduleOf = (domain: string): Module => modules.get(domain) ?? {};
+  const given = (value: ValueIr): unknown => plainOf(value, (text) => rt.Decimal.of(text));
+  const parsed: Loaded["parsed"] = (type, value) => {
+    if (!("ref" in type) || Object.keys(type.arguments).length > 0) return undefined;
+    const { domain, name } = partName(type.ref);
+    const schema = moduleOf(domain)[`${pascal(name)}Schema`];
+    if (typeof schema !== "object" || schema === null) return undefined;
+    const result = rt.parse(schema as Parameters<typeof rt.parse>[0], given(value));
+    return result.ok ? { ok: true, value: { ok: true, value: plain(result.value, rt) } } : { ok: false, issues: result.issues.map(({ rule, path }) => ({ rule, path })) };
+  };
+  const checker: Checker = (type, value) => {
+    const result = parsed(type, value);
+    return result === undefined ? undefined : result.ok ? [] : result.issues;
+  };
+  const emitted = (run: () => unknown): Evaluated => {
+    try {
+      return { ok: true, value: plain(run(), rt) };
+    } catch (error) {
+      if (!(error instanceof rt.Failure)) return { ok: false, rules: [] };
+      return { ok: false, rules: [...new Set(error.issues.map((issue) => issue.rule))].sort() };
+    }
+  };
+  const inScope = (scope: "all" | "own" | "core"): DomainModel[] => (scope === "core" ? [coreModel()] : scope === "own" ? models : [coreModel(), ...models]);
+  return { byUrn, models, rt, moduleOf, checker, given, emitted, parsed, inScope };
+};
