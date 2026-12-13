@@ -70,3 +70,10 @@ node products/urn-forge/src/cli.ts build --strict --out tools/pr-prep tools/pr-p
 node products/urn-forge/src/cli.ts build --strict --out tools/eslint-plugin-no-comments tools/eslint-plugin-no-comments
 ```
 
+The folders of the GitHub helper and the doctor also hold a `<domain>.features` folder.
+To test these scenarios, run these two commands in the root folder of the repository:
+
+```sh
+node products/urn-forge/src/cli.ts test tools/gh
+node products/urn-forge/src/cli.ts test tools/doctor
+```
