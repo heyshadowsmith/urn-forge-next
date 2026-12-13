@@ -48,7 +48,7 @@ const unreported = (output: string, operation: string): void => {
   assert.doesNotMatch(output, new RegExp(`${escaped(`${operation}.feature`)}|operations/${escaped(operation)}\\b`, "u"), output);
 };
 
-test("an operation whose scenarios use each of the five steps, and pass, gives no problem", () => {
+test("an operation whose scenarios use each step but the failed run, and pass, gives no problem", () => {
   assert.notEqual(tested.status, 2, "test is not a command");
   unreported(checked.stdout, "double");
   unreported(tested.stdout, "double");
@@ -59,7 +59,7 @@ test("check and test fail when the features have a problem", () => {
   assert.equal(tested.status, 1);
 });
 
-test("a step that is not one of the five is refused at its line", () => {
+test("a step that is not one of the six is refused at its line", () => {
   reportsBoth(lineOf(feature("triple"), "When I triple"), "unknown-step");
 });
 

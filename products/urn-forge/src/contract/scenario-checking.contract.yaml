@@ -106,8 +106,19 @@ definitions:
           properties:
             - line
             - rule
+  fails-step:
+    description: 'A Then step that expects the run to fail: its line'
+    intent: Says that the operation fails for the input, as its description says it does
+    type: object
+    type-parameters: none
+    properties:
+      line: urn:urn-forge:scenario-checking:definition:line-number
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - line
   then-step:
-    description: The Then step of a scenario, which expects an output, a refused input or a refused value
+    description: The Then step of a scenario, which expects an output, a refused input, a refused value or a failed run
     intent: Says what a scenario expects
     type: union
     type-parameters: none
@@ -115,6 +126,7 @@ definitions:
       output: urn:urn-forge:scenario-checking:definition:output-step
       input-refused: urn:urn-forge:scenario-checking:definition:refused-step
       value-refused: urn:urn-forge:scenario-checking:definition:refused-step
+      fails: urn:urn-forge:scenario-checking:definition:fails-step
     tag: kind
     rules: none
   scenario:
@@ -308,13 +320,13 @@ rules:
     fix: Write the value that the contract says the operation gives, as YAML in the doc string
     severity: error
   unknown-step:
-    description: Each step is one of the five steps, and names a part of the domain or of a contract it uses
+    description: Each step is one of the six steps, and names a part of the domain or of a contract it uses
     intent: Refuses a step that the test cannot run
     applies-to:
       - map
     check: urn:urn-forge:scenario-checking:operation:unknown-step-check
-    failure-message: Must be one of the five steps and name a known part by its URN
-    fix: Write the step as one of the five steps, with the full URN of a known part
+    failure-message: Must be one of the six steps and name a known part by its URN
+    fix: Write the step as one of the six steps, with the full URN of a known part
     severity: error
 operations:
   body-disagrees-check:

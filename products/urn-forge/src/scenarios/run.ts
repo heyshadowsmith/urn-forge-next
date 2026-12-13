@@ -72,12 +72,21 @@ const schemaOf = async (run: Run, type: TypeIr): Promise<Schema | undefined> => 
   return undefined;
 };
 
+const decimals = (run: Run, value: unknown): unknown => {
+  if (typeof value === "number") return run.rt.Decimal.of(String(value));
+  if (Array.isArray(value)) return value.map((item) => decimals(run, item));
+  if (typeof value === "object" && value !== null) return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, decimals(run, item)]));
+  return value;
+};
+
 const checked = async (run: Run, type: TypeIr, value: unknown): Promise<{ ok: true; value: unknown } | { ok: false; rules: string[] }> => {
   const schema = await schemaOf(run, type);
-  if (schema === undefined) return { ok: true, value };
+  if (schema === undefined) return { ok: true, value: decimals(run, value) };
   const parsed = run.rt.parse(schema, value);
   return parsed.ok ? { ok: true, value: parsed.value } : { ok: false, rules: parsed.issues.map((issue) => issue.rule) };
 };
+
+const failedAs = (run: Run, error: unknown, operation: string): boolean => error instanceof run.rt.Failure && error.operation === operation && error.issues.length === 0 && error.reason !== NOT_WRITTEN;
 
 const refusedBy = (run: Run, error: unknown): string[] => (error instanceof run.rt.Failure ? error.issues.map((issue) => issue.rule) : []);
 
@@ -154,7 +163,7 @@ const propertyLines = async (run: Run, domain: Domain, troubled: Set<string>): P
           failed.push(operation.urn);
           break;
         }
-        passed = false;
+        passed = failedAs(run, error, operation.urn);
       }
       if (passed) continue;
       failed.push(operation.urn);
@@ -217,6 +226,30 @@ const scenarioOutcome = async (run: Run, domain: Domain, callCore: boolean, scop
           report(at(then.line), scenarioBreaksContractRule);
         } catch (error) {
           if (!refusedBy(run, error).includes(then.rule)) report(at(then.line), scenarioBreaksContractRule);
+        }
+        continue;
+      }
+      if (then.kind === "fails") {
+        const input = yamlOf(when.input ?? "");
+        const given = operation === undefined || !input.ok ? { ok: false as const } : await checked(run, operation.input, input.value);
+        if (!given.ok || operation === undefined) {
+          report(at(when.line), scenarioBreaksContractRule);
+          continue;
+        }
+        const compiled = operation.body !== "none" && pure(domain, operation, new Set());
+        if (!compiled && !callCore) continue;
+        const { domain: owner, name } = partName(when.operation);
+        const call = (await moduleOf(run, owner))[camel(name)] as (input: unknown) => unknown;
+        try {
+          call(given.value);
+          report(at(scenario.line), compiled ? bodyDisagreesRule : scenarioFailedRule);
+        } catch (error) {
+          if (compiled) {
+            if (!(error instanceof run.rt.Failure) || error.issues.length > 0) report(at(scenario.line), bodyDisagreesRule);
+          } else if (error instanceof run.rt.Failure && error.reason === NOT_WRITTEN) {
+            missing = true;
+            troubled.add(when.operation);
+          } else if (!failedAs(run, error, when.operation)) report(at(scenario.line), error instanceof run.rt.Failure && error.issues.length > 0 ? contractViolationRule : coreThrewRule);
         }
         continue;
       }

@@ -3,6 +3,7 @@
 A feature file holds the scenarios of one operation of a domain, and `test` runs them against the core of the domain.
 
 [Decision 0044](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0044-grade-each-core-with-scenarios.md) tells how feature files and the `test` command must work.
+[Decision 0047](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0047-expect-a-run-to-fail.md) adds the step that expects a run to fail.
 
 ## The features folder
 
@@ -45,13 +46,14 @@ A feature file holds these lines:
 
 The commands ignore empty lines and the indent of each line.
 
-The five steps are these:
+The six steps are these:
 
 - `When I run "<operation URN>" with:`, with the input as a doc string.
 - `When I check a "<definition URN>" with:`, with the value as a doc string.
 - `Then the output is "<output>":`, with the expected value as a doc string.
 - `Then the input is refused by "<rule URN>"`, with no doc string.
 - `Then the value is refused by "<rule URN>"`, with no doc string.
+- `Then the run fails`, with no URN and no doc string.
 
 Each URN names an operation, a definition or a rule of the domain, or of a contract in its `uses`.
 
@@ -80,7 +82,7 @@ Feature: double
 
 The commands report each of these problems at a line of the feature file:
 
-- `unknown-step` at a line in a scenario when that line is not one of the five steps.
+- `unknown-step` at a line in a scenario when that line is not one of the six steps.
 - `unknown-step` at a step when its URN does not name a part of the correct sort for that step.
 - `unknown-step` at the first line that is not empty, when that line is not a `Feature:` line.
 - `scenario-shape` at a second When step, at a Then step before a When step, and at a second Then step.
@@ -93,7 +95,7 @@ After a doc string without a closing line, they ignore the other lines of the fi
 Then the parse of the `feature` definition runs the scenario rules of the [scenario-checking contract](domain-contracts.md#the-scenario-checking-contract) on each of the other scenarios:
 
 - `scenario-shape` at the When step when that step has no doc string, or else at the Then step.
-  A `When I check` step must have a `Then the value is refused by` step, and a `When I run` step must have one of the other two Then steps.
+  A `When I check` step must have a `Then the value is refused by` step, and a `When I run` step must have one of the other three Then steps.
 - `unfilled-input` at the When step.
 - `unfilled-scenario` at the Then step.
 
@@ -104,6 +106,9 @@ Each problem is an error, with the message and the fix of its rule in the scenar
 The commands check the values of each scenario.
 They check only the scenarios that pass the checks above, so a scenario with a problem does not stop the other scenarios of its file.
 They read each doc string as YAML.
+Some types have no schema of their own, such as the core definition `pair` with `t: decimal`.
+In a value of such a type, they read each YAML number as a decimal.
+Such a number keeps only the digits that a JavaScript number holds.
 
 For a scenario with a `When I run` step and a `Then the output is` step, they report these problems:
 
@@ -131,6 +136,11 @@ They report these problems:
 
 - `scenario-breaks-contract` at the When step when the input is not YAML.
 - `scenario-breaks-contract` at the Then step when the input type refuses the input, but the named rule is not one of the rules that refuse it.
+
+For a scenario with a `When I run` step and a `Then the run fails` step, they check the input against the input type of the operation.
+They report `scenario-breaks-contract` at the When step when the input is not YAML or does not pass the input type.
+They do not call the `<name>Output` function for such a scenario.
+Then they run the scenario, as [A run that fails](#a-run-that-fails) tells.
 
 To check a value, the commands load the `<Name>Schema` and `<name>Output` exports of the `<domain>.gen.ts` files and the `runtime.ts` file beside the contract.
 Thus, these checks work only when the files that `build` writes are beside the contract.
@@ -207,6 +217,25 @@ The scenario passes when the call throws a `Failure` with an issue of the named 
 When the call does not throw such a `Failure`, the `test` command reports `scenario-breaks-contract` at the Then step.
 The `check` command does not call the operation, so it reports no problem for such a scenario.
 
+### A run that fails
+
+A run fails in the name of its operation when the core throws a `Failure` with no rule issue.
+That `Failure` must name the operation of the When step.
+A core throws such a `Failure` when the operation fails on purpose for an input, as [Failures](domain-typescript.md#failures) tells.
+The commands run each scenario with a `Then the run fails` step as they run a scenario with a `Then the output is` step.
+
+For an operation with a pure compiled body, the scenario passes when the body throws a `Failure` with no rule issue.
+The commands report `body-disagrees` at the `Scenario:` line when the body gives an output or throws a different error.
+
+For the other operations, only the `test` command runs the scenario.
+The scenario passes when the run fails in the name of its operation.
+The `test` command reports these problems:
+
+- `core-missing` at the `<domain>.core.ts` path, one time, when the core throws a `Failure` with `is not written yet`.
+- `scenario-failed` at the `Scenario:` line when the run gives an output.
+- `contract-violation` at the `Scenario:` line when the run throws a `Failure` with issues of rules.
+- `core-threw` at the `Scenario:` line when the run throws a different error, such as a `Failure` that names a different operation.
+
 ## The property run
 
 After the scenarios of a domain, the `test` command runs the property run of the domain.
@@ -230,6 +259,8 @@ Thus, the same contract gives the same inputs on each run.
 The property run calls the core with each input.
 An input passes when the core does not throw and gives an output that the operation declares.
 The value of that output must also pass its value type.
+An input also passes when the run fails in the name of its operation, as [A run that fails](#a-run-that-fails) tells.
+A `Failure` in the name of a different operation fails the input.
 
 At the first input that fails, the `test` command reports `property-failed` at `<contract>#/operations/<name>`.
 Then it goes to the next operation.
@@ -290,8 +321,8 @@ Each command prints each problem of a feature file as two lines.
 The first line starts with the file and the line number, and the second line gives the fix:
 
 ```text
-products/urn-forge/fixtures/scenarios/grading.features/triple.feature:5 error urn:urn-forge:scenario-checking:rule:unknown-step: Must be one of the five steps and name a known part by its URN
-  fix: Write the step as one of the five steps, with the full URN of a known part
+products/urn-forge/fixtures/scenarios/grading.features/triple.feature:5 error urn:urn-forge:scenario-checking:rule:unknown-step: Must be one of the six steps and name a known part by its URN
+  fix: Write the step as one of the six steps, with the full URN of a known part
 ```
 
 A problem at the `<domain>.core.ts` path has no line number.

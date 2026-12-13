@@ -173,7 +173,7 @@ export const unfilledScenarioRule: rt.Rule = {
 };
 
 /**
- * Each step is one of the five steps, and names a part of the domain or of a contract it uses
+ * Each step is one of the six steps, and names a part of the domain or of a contract it uses
  *
  * @intent Refuses a step that the test cannot run
  * @see urn:urn-forge:scenario-checking:rule:unknown-step
@@ -181,8 +181,8 @@ export const unfilledScenarioRule: rt.Rule = {
 export const unknownStepRule: rt.Rule = {
   urn: "urn:urn-forge:scenario-checking:rule:unknown-step",
   severity: "error",
-  message: ["Must be one of the five steps and name a known part by its URN"],
-  fix: ["Write the step as one of the five steps, with the full URN of a known part"],
+  message: ["Must be one of the six steps and name a known part by its URN"],
+  fix: ["Write the step as one of the six steps, with the full URN of a known part"],
 };
 
 /**
@@ -377,20 +377,46 @@ export type RefusedStep = RefusedStepFields & v.Brand<"urn:urn-forge:scenario-ch
 export const RefusedStepSchema: v.GenericSchema<unknown, RefusedStep> = rt.define<RefusedStep>("urn:urn-forge:scenario-checking:definition:refused-step", rt.object({ line: LineNumberSchema, rule: PartUrnSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["line", "rule"] }));
 
 /**
- * The Then step of a scenario, which expects an output, a refused input or a refused value
+ * A Then step that expects the run to fail: its line
  *
- * @intent Says what a scenario expects
- * @see urn:urn-forge:scenario-checking:definition:then-step
+ * @intent Says that the operation fails for the input, as its description says it does
+ * @see urn:urn-forge:scenario-checking:definition:fails-step
  */
-export type ThenStep = (({ kind: "output" } & OutputStep) | ({ kind: "input-refused" } & RefusedStep) | ({ kind: "value-refused" } & RefusedStep)) & v.Brand<"urn:urn-forge:scenario-checking:definition:then-step">;
+export type FailsStepFields = {
+  line: LineNumber;
+};
 
 /**
- * The Then step of a scenario, which expects an output, a refused input or a refused value
+ * A Then step that expects the run to fail: its line
+ *
+ * @intent Says that the operation fails for the input, as its description says it does
+ * @see urn:urn-forge:scenario-checking:definition:fails-step
+ */
+export type FailsStep = FailsStepFields & v.Brand<"urn:urn-forge:scenario-checking:definition:fails-step">;
+
+/**
+ * A Then step that expects the run to fail: its line
+ *
+ * @intent Says that the operation fails for the input, as its description says it does
+ * @see urn:urn-forge:scenario-checking:definition:fails-step
+ */
+export const FailsStepSchema: v.GenericSchema<unknown, FailsStep> = rt.define<FailsStep>("urn:urn-forge:scenario-checking:definition:fails-step", rt.object({ line: LineNumberSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["line"] }));
+
+/**
+ * The Then step of a scenario, which expects an output, a refused input, a refused value or a failed run
  *
  * @intent Says what a scenario expects
  * @see urn:urn-forge:scenario-checking:definition:then-step
  */
-export const ThenStepSchema: v.GenericSchema<unknown, ThenStep> = rt.define<ThenStep>("urn:urn-forge:scenario-checking:definition:then-step", rt.unionByTag("kind", { output: OutputStepSchema, "input-refused": RefusedStepSchema, "value-refused": RefusedStepSchema }));
+export type ThenStep = (({ kind: "output" } & OutputStep) | ({ kind: "input-refused" } & RefusedStep) | ({ kind: "value-refused" } & RefusedStep) | ({ kind: "fails" } & FailsStep)) & v.Brand<"urn:urn-forge:scenario-checking:definition:then-step">;
+
+/**
+ * The Then step of a scenario, which expects an output, a refused input, a refused value or a failed run
+ *
+ * @intent Says what a scenario expects
+ * @see urn:urn-forge:scenario-checking:definition:then-step
+ */
+export const ThenStepSchema: v.GenericSchema<unknown, ThenStep> = rt.define<ThenStep>("urn:urn-forge:scenario-checking:definition:then-step", rt.unionByTag("kind", { output: OutputStepSchema, "input-refused": RefusedStepSchema, "value-refused": RefusedStepSchema, fails: FailsStepSchema }));
 
 /**
  * A scenario: its title, its line, its When step and its Then step

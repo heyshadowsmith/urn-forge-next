@@ -1,0 +1,106 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const cli = fileURLToPath(new URL("../cli.ts", import.meta.url));
+const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
+const SPLIT = fileURLToPath(new URL("../../fixtures/failures", import.meta.url));
+const RULE = "urn:urn-forge:scenario-checking:rule:";
+const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
+
+const withSplit = (change: (folder: string) => void, check: (folder: string) => void): void => {
+  mkdirSync(GENERATED, { recursive: true });
+  const folder = mkdtempSync(join(GENERATED, "failures-"));
+  try {
+    cpSync(SPLIT, folder, { recursive: true, filter: (source) => !source.endsWith(".md") });
+    const built = run("build", "--out", folder, folder);
+    assert.equal(built.status, 0, built.stdout + built.stderr);
+    change(folder);
+    check(folder);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+};
+
+const halve = (body: string) => (folder: string): void => {
+  const path = join(folder, "split.core.ts");
+  const text = readFileSync(path, "utf8");
+  const start = text.indexOf("  halve: (input) => {");
+  const end = text.indexOf("  },\n", start) + "  },\n".length;
+  writeFileSync(path, `${text.slice(0, start)}  halve: (input) => {\n${body}\n  },\n${text.slice(end)}`);
+};
+
+const oddScenario = (folder: string): string => {
+  const path = join(folder, "split.features", "halve.feature");
+  const line = readFileSync(path, "utf8").split("\n").findIndex((text) => text.includes("Scenario: An odd amount")) + 1;
+  return `${path}:${String(line)}`;
+};
+
+test("a core that fails where its scenario expects the run to fail passes, as does each generated input it fails on", () => {
+  withSplit(
+    () => undefined,
+    (folder) => {
+      const result = run("test", folder);
+      assert.equal(result.stdout, "");
+      assert.equal(result.status, 0);
+    },
+  );
+});
+
+test("a core that gives an output where the scenario expects the run to fail fails that scenario", () => {
+  withSplit(halve('    return input.n.divide(Decimal.of("2"), 0, "down") as never;'), (folder) => {
+    const result = run("test", folder);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout.split("\n")[0], `${oddScenario(folder)} error ${RULE}scenario-failed: Must give the output and the value that the scenario expects`);
+  });
+});
+
+test("a core that fails in the name of another operation throws, so the scenario reports core-threw", () => {
+  withSplit(halve('    throw new Failure("urn:acme:split:operation:total", "the amount is odd");'), (folder) => {
+    const result = run("test", folder);
+    assert.equal(result.status, 1);
+    assert.ok(result.stdout.split("\n").includes(`${oddScenario(folder)} error ${RULE}core-threw: Must give an output, not throw`), result.stdout);
+  });
+});
+
+test("a core that fails in the name of another operation for a generated input fails the property run", () => {
+  const body = [
+    '    const half = input.n.divide(Decimal.of("2"), 0, "down");',
+    '    if (half.multiply(Decimal.of("2")).compare(input.n) === 0) return half as never;',
+    '    if (input.n.compare(Decimal.of("7")) === 0) throw new Failure("urn:acme:split:operation:halve", "the amount is odd");',
+    '    throw new Failure("urn:acme:split:operation:total", "the amount is odd");',
+  ].join("\n");
+  withSplit(halve(body), (folder) => {
+    const result = run("test", folder);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout.split("\n")[0], `${join(folder, "split.contract.yaml")}#/operations/halve error ${RULE}property-failed: Must give an output that passes its rules, and not throw, for each generated input`);
+  });
+});
+
+test("a scenario of a check that expects the run to fail has the wrong shape", () => {
+  withSplit(
+    (folder) => {
+      appendFileSync(join(folder, "split.features", "halve.feature"), ['', '  Scenario: A checked amount', '    When I check a "urn:acme:split:definition:amount" with:', '      """', "      4", '      """', "    Then the run fails", ""].join("\n"));
+    },
+    (folder) => {
+      const path = join(folder, "split.features", "halve.feature");
+      const line = readFileSync(path, "utf8").split("\n").lastIndexOf("    Then the run fails") + 1;
+      const result = run("check", folder);
+      assert.equal(result.status, 1);
+      assert.equal(result.stdout.split("\n")[0], `${path}:${String(line)} error ${RULE}scenario-shape: Must give a run its input, a check its value and an output its expected value, and follow a check only with a refused value`);
+    },
+  );
+});
+
+test("a scenario reads each plain number of an input with no schema of its own as a decimal", () => {
+  withSplit(
+    () => undefined,
+    (folder) => {
+      const result = run("test", folder);
+      assert.ok(!result.stdout.includes("total.feature"), result.stdout);
+    },
+  );
+});

@@ -81,6 +81,37 @@
         "kind": "string"
       }
     },
+    "fails-step": {
+      "deprecated": false,
+      "description": "A Then step that expects the run to fail: its line",
+      "intent": "Says that the operation fails for the input, as its description says it does",
+      "kind": "object",
+      "properties": {
+        "line": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:line-number"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "line"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:required"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:scenario-checking:definition:fails-step"
+    },
     "feature": {
       "deprecated": false,
       "description": "A feature file: the name of its operation and its scenarios",
@@ -480,7 +511,7 @@
     },
     "then-step": {
       "deprecated": false,
-      "description": "The Then step of a scenario, which expects an output, a refused input or a refused value",
+      "description": "The Then step of a scenario, which expects an output, a refused input, a refused value or a failed run",
       "intent": "Says what a scenario expects",
       "kind": "union",
       "rules": [],
@@ -488,6 +519,12 @@
       "typeParameters": {},
       "urn": "urn:urn-forge:scenario-checking:definition:then-step",
       "variants": {
+        "fails": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:scenario-checking:definition:fails-step"
+          }
+        },
         "input-refused": {
           "type": {
             "arguments": {},
@@ -1899,12 +1936,12 @@
       ],
       "check": "urn:urn-forge:scenario-checking:operation:unknown-step-check",
       "deprecated": false,
-      "description": "Each step is one of the five steps, and names a part of the domain or of a contract it uses",
+      "description": "Each step is one of the six steps, and names a part of the domain or of a contract it uses",
       "failureMessage": [
-        "Must be one of the five steps and name a known part by its URN"
+        "Must be one of the six steps and name a known part by its URN"
       ],
       "fix": [
-        "Write the step as one of the five steps, with the full URN of a known part"
+        "Write the step as one of the six steps, with the full URN of a known part"
       ],
       "intent": "Refuses a step that the test cannot run",
       "parameters": {},

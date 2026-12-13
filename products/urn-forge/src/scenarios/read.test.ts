@@ -16,7 +16,7 @@ const output = (expected: string[] = doc("      ", "4")): string[] => ['    Then
 const feature = (...steps: string[]): string => lines("Feature: double", "  Two times n.", "", "  Scenario: Two times 2 is 4", ...steps);
 const found = (text: string): string[] => readFeature(text, PARTS).problems.map(({ line, rule }) => `${String(line)} ${rule.replace(RULE, "")}`);
 
-test("a feature of the five steps reads into its feature value, with the line of each step", () => {
+test("a feature of each step but the failed run reads into its feature value, with the line of each step", () => {
   const text = lines(
     "Feature: double",
     "  Two times n.",
@@ -51,7 +51,7 @@ test("a doc string keeps the lines and the indents inside it", () => {
   assert.equal(read?.scenarios[0]?.when.kind === "run" ? read.scenarios[0].when.input : undefined, "left: 2\nright:\n  - 3");
 });
 
-test("a step that is not one of the five is refused at its line, and its scenario is not read", () => {
+test("a step that is not one of the six is refused at its line, and its scenario is not read", () => {
   assert.deepEqual(found(feature("    When I triple 2", ...output())), ["5 unknown-step"]);
   assert.deepEqual(found(feature(...run(), "    And the output is 4")), ["9 unknown-step"]);
 });
@@ -98,8 +98,8 @@ test("each problem carries the message and the fix of its rule in the contract",
   assert.deepEqual(problem, {
     line: 5,
     rule: `${RULE}unknown-step`,
-    message: "Must be one of the five steps and name a known part by its URN",
-    fix: "Write the step as one of the five steps, with the full URN of a known part",
+    message: "Must be one of the six steps and name a known part by its URN",
+    fix: "Write the step as one of the six steps, with the full URN of a known part",
   });
 });
 

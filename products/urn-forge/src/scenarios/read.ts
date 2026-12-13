@@ -19,7 +19,7 @@ export interface ReadFeature {
   problems: FeatureProblem[];
 }
 
-type Kind = "run" | "check" | "output" | "input-refused" | "value-refused";
+type Kind = "run" | "check" | "output" | "input-refused" | "value-refused" | "fails";
 
 interface Step {
   kind: Kind;
@@ -40,6 +40,7 @@ const STEPS: { kind: Kind; pattern: RegExp; part: keyof Parts | undefined; doc: 
   { kind: "output", pattern: /^Then the output is "([^"]+)":$/u, part: undefined, doc: true },
   { kind: "input-refused", pattern: /^Then the input is refused by "([^"]+)"$/u, part: "rules", doc: false },
   { kind: "value-refused", pattern: /^Then the value is refused by "([^"]+)"$/u, part: "rules", doc: false },
+  { kind: "fails", pattern: /^Then the run fails$/u, part: undefined, doc: false },
 ];
 
 const WHEN: Kind[] = ["run", "check"];
@@ -53,7 +54,8 @@ const valueOf = (feature: string, scenarios: Scenario[]): unknown => ({
     const [when, then] = scenario.steps as [Step, Step];
     const docOf = (key: string, step: Step) => (step.doc === undefined ? {} : { [key]: step.doc });
     const whenValue = when.kind === "run" ? { kind: "run", line: Decimal.of(String(when.line)), operation: when.name, ...docOf("input", when) } : { kind: "check", line: Decimal.of(String(when.line)), definition: when.name, ...docOf("value", when) };
-    const thenValue = then.kind === "output" ? { kind: "output", line: Decimal.of(String(then.line)), output: then.name, ...docOf("expected", then) } : { kind: then.kind, line: Decimal.of(String(then.line)), rule: then.name };
+    const line = Decimal.of(String(then.line));
+    const thenValue = then.kind === "output" ? { kind: "output", line, output: then.name, ...docOf("expected", then) } : then.kind === "fails" ? { kind: "fails", line } : { kind: then.kind, line, rule: then.name };
     return { title: scenario.title, line: Decimal.of(String(scenario.line)), when: whenValue, then: thenValue };
   }),
 });
@@ -97,7 +99,7 @@ export const readFeature = (source: string, parts: Parts): ReadFeature => {
     }
     if (current === undefined || broken.has(current)) continue;
     const step = STEPS.map((candidate) => ({ candidate, match: candidate.pattern.exec(line) })).find(({ match }) => match !== null);
-    const name = step?.match?.[1];
+    const name = step?.match?.[1] ?? (step === undefined ? undefined : "");
     if (step === undefined || name === undefined) {
       fail(number, unknownStepRule);
       continue;

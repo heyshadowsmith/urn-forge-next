@@ -199,6 +199,9 @@ A `Failure` holds three fields:
 - `reason` says why it failed.
 - `issues` lists each rule issue, when rules broke.
 
+When an operation fails on purpose for an input, your core can throw a `Failure` with the URN of that operation and a reason.
+A scenario expects such a failure with the step `Then the run fails`, as [A run that fails](feature-files.md#a-run-that-fails) tells.
+
 ## The core files
 
 The core contract has two TypeScript files in [the folder of the domain emitter](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-forge/src/emit/domain).
