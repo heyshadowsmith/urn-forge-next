@@ -1,0 +1,58 @@
+contract:
+  namespace: acme
+  domain: split
+  version: 1.0.0
+  description: Halves and pairs of whole numbers
+  intent: Gives the tests of a failing run an operation that fails on purpose, and one that takes a pair of decimals
+  compatibility:
+    callers: refuse-unknown
+uses:
+  urn:urn-forge:core: 0.1.0
+definitions:
+  amount:
+    description: A whole number
+    intent: Types the amounts of the fixture
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+  amount-input:
+    description: An amount to work on
+    intent: Types the input of halve
+    type: object
+    type-parameters: none
+    properties:
+      n: urn:acme:split:definition:amount
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - n
+rules: none
+operations:
+  halve:
+    description: Half of the amount. An odd amount fails
+    intent: Gives the fixture an operation that fails on purpose for some inputs
+    type-parameters: none
+    input: urn:acme:split:definition:amount-input
+    outputs:
+      - result:
+          value: urn:acme:split:definition:amount
+          rules: none
+          when: always
+    rules: none
+    body: none
+  total:
+    description: The sum of left and right
+    intent: Gives the fixture an operation whose input has no schema of its own, so its scenarios give plain numbers
+    type-parameters: none
+    input:
+      urn:urn-forge:core:definition:pair:
+        t: decimal
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body: none

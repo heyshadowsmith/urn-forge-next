@@ -47,7 +47,7 @@ rules: none
 operations:
   double:
     description: Two times n
-    intent: Shows scenarios of all five steps that pass
+    intent: Shows scenarios that pass for each step except the failed run
     type-parameters: none
     input: urn:acme:grading:definition:one-count
     outputs:
@@ -59,7 +59,7 @@ operations:
     body: none
   triple:
     description: Three times n
-    intent: Shows a step that is not one of the five
+    intent: Shows a step that is not one of the six
     type-parameters: none
     input: urn:acme:grading:definition:one-count
     outputs:
