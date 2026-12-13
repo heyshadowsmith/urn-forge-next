@@ -22,6 +22,10 @@ export const core: GradingCore = {
   smallest: ({ left, right }) => count(left.compare(right) <= 0 ? left : right),
   shrink: ({ n }) => count(n.add(of("-10"))),
   next: ({ n }) => count(n.compare(of("100")) >= 0 ? of("100") : n.add(of("1"))),
+  order: {
+    first: ({ left }) => count(left),
+    second: ({ left }) => count(left),
+  },
   difference: {
     ahead: ({ left, right }) => count(left.add(right.negate())),
     behind: ({ left, right }) => count(right.add(left.negate())),

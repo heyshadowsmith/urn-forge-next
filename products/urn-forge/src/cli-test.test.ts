@@ -91,16 +91,28 @@ test("an input that is not filled in is refused at its step", () => {
   reportsBoth(lineOf(feature("smallest"), "When I run"), "unfilled-input");
 });
 
-test("an output of a hand-written operation that no scenario covers is a gap", { todo: true }, () => {
+test("an output of a hand-written operation that no scenario covers is a gap", () => {
   reportsBoth(contractAt("/operations/difference/outputs/1"), "uncovered-output");
 });
 
-test("a compiled body with no scenario is a gap", { todo: true }, () => {
+test("a compiled body with no scenario is a gap", () => {
   reportsBoth(contractAt("/operations/sum"), "uncovered-body");
 });
 
 test("an expected value that breaks the rules of its output is refused at its step", () => {
   reportsBoth(lineOf(feature("quadruple"), "Then the output is"), "scenario-breaks-contract");
+});
+
+test("an expected output whose guard the input does not reach is refused at its step", () => {
+  const text = readFileSync(feature("order"), "utf8").split("\n");
+  const place = `${feature("order")}:${String(text.lastIndexOf('    Then the output is "second":') + 1)}`;
+  reportsBoth(place, "scenario-breaks-contract");
+  assert.doesNotMatch(checked.stdout, new RegExp(`${escaped(feature("order"))}:${String(text.indexOf('    Then the output is "first":') + 1)} `, "u"));
+});
+
+test("an operation whose outputs each have a filled scenario is no gap", () => {
+  assert.doesNotMatch(checked.stdout, /operations\/(order|double|bonus)\b/u, checked.stdout);
+  assert.doesNotMatch(checked.stdout, /operations\/difference\/outputs\/0/u, checked.stdout);
 });
 
 test("a compiled body that disagrees with its scenario asks for the person who owns the contract", { todo: true }, () => {

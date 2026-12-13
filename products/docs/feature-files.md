@@ -9,6 +9,9 @@ A feature file holds the scenarios of one operation of a domain, and `test` runs
 The feature files of a domain are in a `<domain>.features/` folder beside its `<domain>.contract.yaml` file.
 Each file in that folder whose name ends with `.feature` is a feature file.
 The commands read the features folder of each contract only when the set of contracts has no error.
+A contract with no features folder has no feature files and no [coverage](#coverage) problems.
+Coverage applies only to a contract that has a features folder, as [decision 0044](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0044-grade-each-core-with-scenarios.md) tells.
+The `build` command writes this folder with the [stubs](#scenario-stubs).
 
 ## Scenario stubs
 
@@ -107,6 +110,11 @@ For a scenario with a `When I run` step and a `Then the output is` step, they re
 - `scenario-breaks-contract` at the When step when the input is not YAML or does not pass the input type of the operation.
 - `scenario-breaks-contract` at the Then step when the operation has no output of that name.
 - `scenario-breaks-contract` at the Then step when the expected value is not YAML or does not pass the value type of the output.
+- `scenario-breaks-contract` at the When step when the `<name>Output` function of the operation refuses the input.
+- `scenario-breaks-contract` at the Then step when the `<name>Output` function picks an output for the input that is not the output of the Then step.
+
+The `<name>Output` function is in the generated file of an operation with two or more outputs or with its own rules, as [Operations](domain-typescript.md#operations) tells.
+For the other operations, the commands skip the last two checks.
 
 For a scenario with a `When I check` step and a `Then the value is refused by` step, they check the value against the definition.
 The scenario passes when the definition refuses the value and the named rule is one of the rules that refuse it.
@@ -124,9 +132,26 @@ They report these problems:
 - `scenario-breaks-contract` at the When step when the input is not YAML.
 - `scenario-breaks-contract` at the Then step when the input type refuses the input, but the named rule is not one of the rules that refuse it.
 
-To check a value, the commands load the `<Name>Schema` exports of the `<domain>.gen.ts` files and the `runtime.ts` file beside the contract.
+To check a value, the commands load the `<Name>Schema` and `<name>Output` exports of the `<domain>.gen.ts` files and the `runtime.ts` file beside the contract.
 Thus, these checks work only when the files that `build` writes are beside the contract.
 When these files cannot load, `check` skips the checks.
+
+## Coverage
+
+After these checks, the commands examine each contract that has a features folder.
+They report each part of the contract that no filled scenario covers.
+A filled scenario has a `When I run` step and a `Then the output is` step.
+It has none of the [problems of a feature file](#the-problems-of-a-feature-file).
+The commands report these problems:
+
+- `uncovered-output` at `<contract>#/operations/<name>/outputs/<index>` for each output with a value that no filled scenario covers, when the body of the operation is `none`.
+- `uncovered-body` at `<contract>#/operations/<name>` for each operation with a compiled body and no filled scenario.
+
+They skip each operation that is the check of a rule, as `build` does when it writes the stubs.
+A filled scenario covers its output also when it breaks the contract.
+For example, the guards can pick a different output for its input.
+For such a scenario, the commands report `scenario-breaks-contract` at the step, but no `uncovered-output` for that output.
+The coverage check does not use the core, so `check` reports these problems too.
 
 ## The run of a scenario
 
@@ -143,6 +168,9 @@ The `test` command reports these problems:
 - `scenario-failed` at the `Scenario:` line when the run gives an output that is different from the output of the Then step.
 - `contract-violation` at the `Scenario:` line when the value of the output does not pass the value type of the output.
 - `scenario-failed` at the `Scenario:` line when the value of the output is not the expected value.
+
+The run gives an output that is different from the output of the Then step only when the generated file has no `<name>Output` function.
+Otherwise, the commands report `scenario-breaks-contract` at the Then step before the run.
 
 The `test` command compares two decimals by their value.
 It compares lists item by item, and objects key by key.
@@ -176,4 +204,5 @@ products/urn-forge/fixtures/scenarios/grading.features/triple.feature:5 error ur
 ```
 
 A problem at the `<domain>.core.ts` path has no line number.
-Each command exits with 1 when a feature file or a core has a problem.
+A coverage problem has the path of the operation or the output in the contract, in place of the line number.
+Each command exits with 1 when a feature file, a core or the coverage has a problem.

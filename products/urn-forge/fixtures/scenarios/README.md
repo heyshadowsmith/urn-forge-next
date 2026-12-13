@@ -5,5 +5,5 @@ This directory contains a domain whose core and features each show one problem o
 ## Contents
 
 - [`grading.features/`](grading.features/README.md) holds one feature file for each operation of `urn:acme:grading` except `sum`, so that the compiled body of `sum` has no scenario.
-- [`grading.contract.yaml`](grading.contract.yaml) is `urn:acme:grading` at version 1.0.0, with the `count` definition and 15 operations whose `intent` names the problem that each shows.
+- [`grading.contract.yaml`](grading.contract.yaml) is `urn:acme:grading` at version 1.0.0, with the `count` definition and 16 operations whose `intent` names the problem that each shows.
 - [`grading.core.ts`](grading.core.ts) is the hand-written core of `urn:acme:grading`, incorrect on purpose for `increment`, `decrement`, `square`, `cube` and `shrink`.

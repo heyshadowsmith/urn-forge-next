@@ -210,6 +210,27 @@ operations:
           when: otherwise
     rules: none
     body: none
+  order:
+    description: The smaller of left and right as first, or the larger as second when right is smaller
+    intent: Shows a scenario whose input reaches another output than the one it expects
+    type-parameters: none
+    input: urn:acme:grading:definition:two-counts
+    outputs:
+      - first:
+          value: urn:acme:grading:definition:count
+          rules: none
+          when:
+            urn:urn-forge:core:operation:at-most:
+              left:
+                path: input.left
+              right:
+                path: input.right
+      - second:
+          value: urn:acme:grading:definition:count
+          rules: none
+          when: otherwise
+    rules: none
+    body: none
   sum:
     description: left plus right
     intent: Shows a compiled body with no scenario

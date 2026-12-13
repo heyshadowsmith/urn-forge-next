@@ -12,6 +12,7 @@ This directory contains one feature file for each operation of `urn:acme:grading
 - [`increment.feature`](increment.feature) wants 4 for 3, but the core gives 5.
 - [`largest.feature`](largest.feature) has a scenario with an empty output value.
 - [`next.feature`](next.feature) has one scenario, and this scenario is too weak to catch a change to the core.
+- [`order.feature`](order.feature) wants `second` for an input for which the guards pick `first`, so the scenario breaks the contract.
 - [`quadruple.feature`](quadruple.feature) wants -8, a value that breaks the minimum of `count`.
 - [`shrink.feature`](shrink.feature) passes for 15, but the core gives a count below zero for each input below 10.
 - [`smallest.feature`](smallest.feature) has a scenario with an empty input.

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -48,6 +48,27 @@ test("check passes a folder of contracts that pass, and prints nothing", () => {
   const result = run(at("fixtures/domain"));
   assert.equal(result.stdout, "");
   assert.equal(result.status, 0, result.stderr);
+});
+
+test("check reports each operation with no scenario as a gap once its domain has a features folder, but the checks of rules", () => {
+  const domain = mkdtempSync(join(tmpdir(), "urn-forge-domain-"));
+  try {
+    cpSync(at("fixtures/domain"), domain, { recursive: true });
+    for (const file of readdirSync(domain).filter((name) => name.endsWith(".contract.yaml"))) mkdirSync(join(domain, file.replace(".contract.yaml", ".features")));
+    const result = run(domain);
+    assert.equal(result.status, 1);
+    const gaps = result.stdout
+      .split("\n")
+      .filter((line) => line.includes(" error "))
+      .map((line) => line.replace(domain, "").replace(/ error urn:urn-forge:scenario-checking:rule:(\S+): .*$/u, " $1"));
+    assert.deepEqual(gaps, [
+      "/checks.contract.yaml#/operations/total-check/outputs/0 uncovered-output",
+      "/limits.contract.yaml#/operations/within uncovered-body",
+      "/math.contract.yaml#/operations/add/outputs/0 uncovered-output",
+    ]);
+  } finally {
+    rmSync(domain, { recursive: true, force: true });
+  }
 });
 
 test("check reads each contract file in each folder as one set, and prints each problem with its file, path, severity and rule", () => {
