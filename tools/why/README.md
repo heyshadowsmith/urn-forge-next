@@ -16,5 +16,6 @@ This directory contains the ledger of the answers of the human, and the checks t
 - [`core.gen.ts`](core.gen.ts) is the copy of the URN Forge core contract that `why-guard.gen.ts` imports.
 - [`core.core.ts`](core.core.ts) is the copy of the hand-written primitives of the URN Forge core, such as the `matches` primitive that the guard uses.
 - [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that the core primitives of the guard import.
+- [`tz.ts`](tz.ts) is the copy of the pinned tz database version that the core primitives of the guard import.
 - [`answers.ts`](answers.ts) prints the latest options that the human picked.
 - [`commitlint-plugin.ts`](commitlint-plugin.ts) holds the `why-from-human` rule of commitlint.

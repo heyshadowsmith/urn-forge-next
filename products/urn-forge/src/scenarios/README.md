@@ -10,3 +10,4 @@ This directory contains the code that writes the scenario stubs of a domain, and
 - [`read.ts`](read.ts) reads one feature file into the `feature` value of the scenario-checking contract, and finds each problem in it.
 - [`stubs.ts`](stubs.ts) writes a missing scenario stub for each operation that has an output with a value and is not the check of a rule.
 - [`run.ts`](run.ts) checks the values of each scenario against the contract, and the `test` command also runs the scenarios, the property run and the mutation gate.
+- [`mutant-worker.ts`](mutant-worker.ts) is the worker thread that runs each mutant of the mutation gate, so that `run.ts` can stop a mutant at its time limit.

@@ -51,3 +51,4 @@ This directory contains the decision records of the URN Forge product, numbered 
 - [`0045-change-each-core-with-the-typescript-compiler.md`](0045-change-each-core-with-the-typescript-compiler.md) decides which changes the mutator makes to a core, and that it parses the core with the TypeScript compiler.
 - [`0046-check-the-emitter-with-a-reference-evaluator.md`](0046-check-the-emitter-with-a-reference-evaluator.md) decides that a test compares the answer of each body in the emitted code with a reference evaluator.
 - [`0047-expect-a-run-to-fail.md`](0047-expect-a-run-to-fail.md) decides that the step `Then the run fails` expects the core to fail in the name of its own operation.
+- [`0048-give-each-mutant-a-time-limit.md`](0048-give-each-mutant-a-time-limit.md) decides that a mutant in a worker counts as caught after ten times the unchanged run, and at least 2 seconds.

@@ -40,7 +40,7 @@ test("build writes the files of the examples and a scenario stub for each compil
   try {
     const first = build(out, EXAMPLES);
     assert.equal(first.status, 0, first.stdout + first.stderr);
-    const names = [...["account", "invoice", "shipment"].map((name) => `${name}-management.gen.ts`), "core.core.ts", "core.gen.ts", "fold.gen.ts", "runtime.ts"];
+    const names = [...["account", "invoice", "shipment"].map((name) => `${name}-management.gen.ts`), "core.core.ts", "core.gen.ts", "fold.gen.ts", "runtime.ts", "tz.ts"];
     const stubs = [
       "account-management.features/evaluate-password-strength.feature",
       "invoice-management.features/calculate-subtotal.feature",

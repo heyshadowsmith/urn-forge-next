@@ -106,3 +106,18 @@ test("the mutation gate writes no file in the folder of the core", () => {
     assert.deepEqual(readdirSync(folder, { recursive: true }).sort(), before);
   });
 });
+
+test("a change to a core that makes it run forever counts as caught once it runs past the time limit", () => {
+  const helper = `import { Decimal } from "./runtime.ts";
+const twice = (n: Decimal): Decimal => {
+  let sum = Decimal.of("0");
+  for (let index = 0; index < 2; index += 1) sum = sum.add(n);
+  return sum;
+};
+`;
+  withTally(helper, "(input) => twice(input.n) as never", scenario("double", "2", "result", "4"), (folder) => {
+    const result = spawnSync(process.execPath, [cli, "test", folder], { encoding: "utf8", timeout: 120_000 });
+    assert.equal(result.stdout, "");
+    assert.equal(result.status, 0);
+  });
+});

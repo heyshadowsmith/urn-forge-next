@@ -35,7 +35,7 @@ With `--strict`, a warning also stops the build, and the command writes nothing 
 The command writes these files into the out folder:
 
 - the `<domain>.gen.ts` file of each contract of the set.
-- a copy of `runtime.ts`, `core.gen.ts`, `core.core.ts` and `fold.gen.ts`, so the folder type-checks and runs with no file from outside it.
+- a copy of `runtime.ts`, `core.gen.ts`, `core.core.ts`, `fold.gen.ts` and `tz.ts`, so the folder type-checks and runs with no file from outside it.
 - a stub `<domain>.core.ts` file for each contract with an operation whose body is `none`, when the folder has no such file.
 - a [scenario stub](feature-files.md#scenario-stubs) for each operation that needs one, when the folder has no such file.
 
@@ -249,7 +249,7 @@ Each tool keeps its domain contract in the folder of its code, and builds it wit
 node products/urn-forge/src/cli.ts build --strict --out <tool folder> <tool folder>
 ```
 
-The tool folder holds what the command writes, with its own copy of the four files that [the build](#build-the-files) copies.
+The tool folder holds what the command writes, with its own copy of the five files that [the build](#build-the-files) copies.
 The tool contracts so far are `urn:urn-forge:gh`, `urn:urn-forge:doctor`, `urn:urn-forge:why-guard`, `urn:urn-forge:pr-prep` and `urn:urn-forge:no-comments`.
 URN Forge itself does not check the tool folders.
 The repository runs the command for each tool, and [the tool build page](https://github.com/heyshadowsmith/urn-forge-next/blob/main/knowledge/tool-build.md) tells how the repository checks the files.
@@ -274,7 +274,7 @@ node products/urn-forge/src/emit/domain/fold-table.ts
 ```
 
 The zone operations `date`, `parts`, `from-parts` and `format-time` read the tz database of Node.js.
-They work only with version `2026c` of the database.
+They work only with version `2026c` of the database, which `TZ` in `tz.ts` pins.
 Node.js 24.21.0 has this version, and the repository pins this Node.js version.
 With a different version, each zone operation throws a `Failure`.
 

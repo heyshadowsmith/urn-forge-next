@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import { basename, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { Worker } from "node:worker_threads";
 import { parse as parseYaml, stringify } from "yaml";
 import { type Checker, plainOf, propertyInputsOf, seeded } from "../generate/generate.ts";
 import { bodyDisagreesRule, coreMissingRule, propertyFailedRule, coreThrewRule, contractViolationRule, scenarioBreaksContractRule, scenarioFailedRule, survivingMutantRule } from "../emit/domain/scenario-checking.gen.ts";
@@ -9,9 +10,9 @@ import { camel, partName, pascal } from "../emit/domain/names.ts";
 import type * as Runtime from "../emit/domain/runtime.ts";
 import type { BodyIr, DomainModel, OperationIr, TypeIr } from "../model/model.ts";
 import { operationGaps } from "./coverage.ts";
-import { type Domain, problemLines } from "./folder.ts";
+import { type Domain, partsOf, problemLines } from "./folder.ts";
 import { mutantsOf, operationLines } from "./mutate.ts";
-import { problem } from "./read.ts";
+import { problem, readFeature } from "./read.ts";
 import type { Rule } from "../emit/domain/runtime.ts";
 
 type Module = Record<string, unknown>;
@@ -74,6 +75,7 @@ const schemaOf = async (run: Run, type: TypeIr): Promise<Schema | undefined> => 
 
 const decimals = (run: Run, value: unknown): unknown => {
   if (typeof value === "number") return run.rt.Decimal.of(String(value));
+  if (value instanceof run.rt.Decimal) return value;
   if (Array.isArray(value)) return value.map((item) => decimals(run, item));
   if (typeof value === "object" && value !== null) return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, decimals(run, item)]));
   return value;
@@ -348,7 +350,74 @@ const hook = (): void => {
   });
 };
 
-const mutationLines = async (run: Run, domain: Domain, troubled: Set<string>, core: string): Promise<string[]> => {
+export interface MutantSetup {
+  contract: string;
+  urn: string;
+  models: DomainModel[];
+  paths: string[];
+  core: string;
+}
+
+export type MutantJob = { scope: string[]; source?: string };
+
+const CLEAN_FACTOR = 10;
+const LEAST_LIMIT = 2000;
+
+export const mutantRunner = async (setup: MutantSetup): Promise<(job: MutantJob) => Promise<boolean>> => {
+  const byUrn = new Map(setup.models.map((model) => [model.contract.urn, model]));
+  const model = byUrn.get(setup.urn);
+  if (model === undefined) throw new Error(`no model for ${setup.urn}`);
+  const parts = partsOf(model, byUrn);
+  const domain: Domain = { contract: setup.contract, model, byUrn, features: setup.paths.map((path) => ({ path, read: readFeature(readFileSync(path, "utf8"), parts) })) };
+  const folder = dirname(setup.contract);
+  const run: Run = { rt: (await importFrom(join(folder, "runtime.ts"))) as unknown as typeof Runtime, modules: new Map(), folder };
+  await moduleOf(run, model.contract.domain);
+  const coreUrl = pathToFileURL(setup.core).href;
+  const genUrl = pathToFileURL(join(folder, `${model.contract.domain}.gen.ts`)).href;
+  hook();
+  return async ({ scope, source }) => {
+    if (source === undefined) {
+      const outcome = await scenarioOutcome(run, domain, true, new Set(scope));
+      return outcome.lines.length > 0 || outcome.missing;
+    }
+    mutants += 1;
+    const id = String(mutants);
+    MUTANTS.set(id, { core: coreUrl, source });
+    try {
+      const modules = new Map(run.modules);
+      modules.set(model.contract.domain, (await import(`${genUrl}?mutant=${id}`)) as Module);
+      const outcome = await scenarioOutcome({ ...run, modules }, domain, true, new Set(scope));
+      return outcome.lines.length > 0 || outcome.missing;
+    } catch {
+      return true;
+    } finally {
+      MUTANTS.delete(id);
+    }
+  };
+};
+
+const WORKER = new URL("mutant-worker.ts", import.meta.url);
+
+const asked = (worker: Worker, job: MutantJob, limit: number | undefined): Promise<boolean | undefined> =>
+  new Promise((resolve) => {
+    const done = (answer: boolean | undefined): void => {
+      clearTimeout(timer);
+      worker.off("message", onMessage);
+      worker.off("error", onError);
+      worker.off("exit", onExit);
+      resolve(answer);
+    };
+    const onMessage = (killed: boolean): void => done(killed);
+    const onError = (): void => done(undefined);
+    const onExit = (): void => done(undefined);
+    const timer = limit === undefined ? undefined : setTimeout(() => done(undefined), limit);
+    worker.on("message", onMessage);
+    worker.on("error", onError);
+    worker.on("exit", onExit);
+    worker.postMessage(job);
+  });
+
+const mutationLines = async (domain: Domain, troubled: Set<string>, core: string): Promise<string[]> => {
   const { model } = domain;
   const gaps = operationGaps(domain);
   const graded = new Map<string, string>();
@@ -358,29 +427,31 @@ const mutationLines = async (run: Run, domain: Domain, troubled: Set<string>, co
   if (graded.size === 0 || !existsSync(core)) return [];
   const source = readFileSync(core, "utf8");
   const ranges = [...operationLines(source)];
-  const coreUrl = pathToFileURL(core).href;
-  const genUrl = pathToFileURL(join(run.folder, `${model.contract.domain}.gen.ts`)).href;
-  hook();
+  const setup: MutantSetup = { contract: domain.contract, urn: model.contract.urn, models: [model, ...domain.byUrn.values()], paths: domain.features.map(({ path }) => path), core };
+  const spawn = (): Worker => new Worker(WORKER, { workerData: setup });
+  let worker = spawn();
+  const clean = new Map<string, number>();
   const lines: string[] = [];
-  for (const mutant of mutantsOf(source)) {
-    const owner = ranges.find(([, [from, to]]) => mutant.line >= from && mutant.line <= to)?.[0];
-    const scope = owner === undefined ? [...graded.values()] : [graded.get(owner) ?? ""].filter((urn) => urn !== "");
-    if (scope.length === 0) continue;
-    mutants += 1;
-    const id = String(mutants);
-    MUTANTS.set(id, { core: coreUrl, source: mutant.source });
-    let killed: boolean;
-    try {
-      const modules = new Map(run.modules);
-      modules.set(model.contract.domain, (await import(`${genUrl}?mutant=${id}`)) as Module);
-      const outcome = await scenarioOutcome({ ...run, modules }, domain, true, new Set(scope));
-      killed = outcome.lines.length > 0 || outcome.missing;
-    } catch {
-      killed = true;
-    } finally {
-      MUTANTS.delete(id);
+  try {
+    for (const mutant of mutantsOf(source)) {
+      const owner = ranges.find(([, [from, to]]) => mutant.line >= from && mutant.line <= to)?.[0];
+      const scope = owner === undefined ? [...graded.values()] : [graded.get(owner) ?? ""].filter((urn) => urn !== "");
+      if (scope.length === 0) continue;
+      const key = scope.join(" ");
+      if (!clean.has(key)) {
+        const started = performance.now();
+        await asked(worker, { scope }, undefined);
+        clean.set(key, performance.now() - started);
+      }
+      const killed = await asked(worker, { scope, source: mutant.source }, Math.max(LEAST_LIMIT, CLEAN_FACTOR * (clean.get(key) ?? 0)));
+      if (killed === undefined) {
+        await worker.terminate();
+        worker = spawn();
+      }
+      if (killed === false) lines.push(...problemLines(`${core}:${String(mutant.line)}`, problem(0, survivingMutantRule)), `  change: ${mutant.change}`);
     }
-    if (!killed) lines.push(...problemLines(`${core}:${String(mutant.line)}`, problem(0, survivingMutantRule)), `  change: ${mutant.change}`);
+  } finally {
+    await worker.terminate();
   }
   return lines;
 };
@@ -401,7 +472,7 @@ const runDomain = async (domain: Domain, callCore: boolean): Promise<string[]> =
   lines.push(...found.lines);
   for (const urn of found.failed) troubled.add(urn);
   if (missing || found.missing) lines.push(...problemLines(core, problem(0, coreMissingRule)));
-  lines.push(...(await mutationLines(run, domain, troubled, core)));
+  lines.push(...(await mutationLines(domain, troubled, core)));
   return lines;
 };
 

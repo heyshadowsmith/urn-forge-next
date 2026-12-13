@@ -290,6 +290,9 @@ It runs some scenarios against each mutant:
 - For a mutant in no operation, such as a mutant in a helper function, the gate runs the scenarios of each graded operation.
 
 The gate catches a mutant when one of these scenarios has a problem, or when the mutated core does not load.
+The gate runs each mutant in a worker thread, with a time limit.
+The limit is ten times the run time of the same scenarios against the unchanged core, and at least 2 seconds.
+A mutant also counts as caught when it runs longer than its limit or stops its worker, as [decision 0048](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0048-give-each-mutant-a-time-limit.md) tells.
 Otherwise, the mutant survives.
 The gate loads each mutant from memory through the module hooks of Node.js, so it writes no file in your folder.
 

@@ -15,6 +15,7 @@ This directory contains the checks that prepare a branch before it becomes a pul
 - [`core.gen.ts`](core.gen.ts) is the copy of the URN Forge core contract that the pr-prep boundary imports.
 - [`core.core.ts`](core.core.ts) is the copy of the hand-written core primitives of URN Forge, which the local `core.gen.ts` loads.
 - [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that the local `core.core.ts` loads.
+- [`tz.ts`](tz.ts) is the copy of the pinned tz database version that the local `core.core.ts` loads.
 - [`gate.ts`](gate.ts) is the Claude Code hook that blocks a pull request until the `pr-prep` skill prepares its branch, and blocks a pull request on another branch that cannot join a GitHub stack.
 - [`stack.ts`](stack.ts) tells if a pull request on another branch can join the GitHub stack of that branch.
 - [`instruction-files.ts`](instruction-files.ts) finds `AGENTS.md`, the Markdown files in `.agents` and `.claude`, and the files that they import.
