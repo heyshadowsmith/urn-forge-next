@@ -37,6 +37,7 @@ The command writes these files into the out folder:
 - the `<domain>.gen.ts` file of each contract of the set.
 - a copy of `runtime.ts`, `core.gen.ts`, `core.core.ts` and `fold.gen.ts`, so the folder type-checks and runs with no file from outside it.
 - a stub `<domain>.core.ts` file for each contract with an operation whose body is `none`, when the folder has no such file.
+- a [scenario stub](feature-files.md#scenario-stubs) for each operation that needs one, when the folder has no such file.
 
 The command prints `wrote` and the path of each file that it writes.
 It writes a file only when its text changes, so a second build of the same contracts writes nothing.
@@ -153,6 +154,10 @@ export type ClassifyResult = { output: "discounted"; value: TotalAmount } | { ou
 
 The function tries the guards in order, and gives the first output whose guard holds.
 An output with no value gives only its name.
+
+For an operation with two or more outputs or with its own rules, the file also holds a function `<name>Output`, such as `classifyOutput(input)`.
+It checks the rules of the operation, and then gives the name of the output whose guard holds.
+It never calls the core, so it works before you write the hand code.
 
 ## Hand code
 
