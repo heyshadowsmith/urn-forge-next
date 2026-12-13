@@ -6,7 +6,8 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const cli = fileURLToPath(new URL("../cli.ts", import.meta.url));
-const DOCTOR = fileURLToPath(new URL("../../../../tools/doctor", import.meta.url));
+const TOOLS = fileURLToPath(new URL("../../../../tools", import.meta.url));
+const DOCTOR = join(TOOLS, "doctor");
 const EXAMPLES = fileURLToPath(new URL("../../../../examples", import.meta.url));
 const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
 const RULE = "urn:urn-forge:scenario-checking:rule:";
@@ -33,10 +34,14 @@ test("doctor has a feature file for each of its operations", () => {
   assert.deepEqual(readdirSync(join(DOCTOR, "doctor.features")).filter((file) => file.endsWith(".feature")).sort(), ["has-major.feature", "major-of.feature", "node-ok.feature", "vale-ok.feature", "vale-version-of.feature"]);
 });
 
-test("doctor's core passes each of its scenarios", () => {
-  const result = run("test", DOCTOR);
-  assert.equal(result.stdout, "");
-  assert.equal(result.status, 0);
+test("each tool with a features folder passes its scenarios, its property run and its mutation gate", () => {
+  const tools = readdirSync(TOOLS, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() && readdirSync(join(TOOLS, entry.name)).some((file) => file.endsWith(".features")) ? [entry.name] : []));
+  assert.deepEqual(tools, ["doctor", "gh"]);
+  for (const name of tools) {
+    const result = run("test", join(TOOLS, name));
+    assert.equal(result.stdout, "", name);
+    assert.equal(result.status, 0, name);
+  }
 });
 
 test("doctor's scenarios cover each of its outputs, so check passes", () => {

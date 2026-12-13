@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, beforeEach, test } from "node:test";
 import * as v from "valibot";
-import { backoffMs, ErrorOutputSchema, FailureSchema, isTransient, retry, shouldRetry, stop, WaitSchema } from "./gh.gen.ts";
 import { GhError, ghApi, ghJson, retryWait } from "./gh.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "gh-retry-"));
@@ -60,47 +59,6 @@ test("an error that means the work is done counts as success", () => {
   fake(`process.stderr.write("HTTP 404: Label does not exist"); process.exit(1);`);
   assert.equal(ghApi(["-X", "DELETE", "repos/o/r/issues/1/labels/x"], { ok: /HTTP 404/, delayMs: 0 }), "");
   assert.equal(calls(), 1);
-});
-
-test("is-transient refuses a client error and lets every other failure pass", () => {
-  const cases: [string, boolean][] = [
-    ["error connecting to api.github.com", true],
-    ["HTTP 502: Bad Gateway", true],
-    ["", true],
-    ["HTTP 404: Not Found", false],
-    ["gh: Validation Failed (HTTP 422)", false],
-    ["first line\nHTTP 403: Forbidden\n", false],
-  ];
-  for (const [stderr, output] of cases) assert.equal(isTransient(v.parse(ErrorOutputSchema, { stderr })), output, stderr);
-});
-
-test("should-retry runs a call again only below the limit and only after a transient failure", () => {
-  const cases: [number, number, string, boolean][] = [
-    [1, 3, "HTTP 502: Bad Gateway", true],
-    [3, 3, "HTTP 502: Bad Gateway", false],
-    [1, 3, "HTTP 404: Not Found", false],
-    [1, 1, "timeout", false],
-  ];
-  for (const [attempt, attempts, stderr, output] of cases) assert.equal(shouldRetry(v.parse(FailureSchema, { attempt, attempts, stderr })), output, `${String(attempt)} of ${String(attempts)}: ${stderr}`);
-});
-
-test("backoff-ms doubles the delay after each failed call", () => {
-  const cases: [number, number, string][] = [
-    [1000, 1, "1000"],
-    [1000, 2, "2000"],
-    [1000, 3, "4000"],
-    [0, 2, "0"],
-  ];
-  for (const [delay, attempt, output] of cases) assert.equal(backoffMs(v.parse(WaitSchema, { "delay-ms": delay, attempt })).toString(), output);
-});
-
-test("a failed call is never past the limit, and retry refuses a call at the limit", () => {
-  assert.doesNotThrow(() => v.parse(FailureSchema, { attempt: 3, attempts: 3, stderr: "" }));
-  assert.throws(() => v.parse(FailureSchema, { attempt: 4, attempts: 3, stderr: "" }), /The attempt must not be past the limit/);
-  assert.deepEqual(retry(v.parse(FailureSchema, { attempt: 1, attempts: 3, stderr: "" })), { output: "retrying" });
-  assert.deepEqual(retry(v.parse(FailureSchema, { attempt: 2, attempts: 3, stderr: "" })), { output: "retrying" });
-  assert.deepEqual(retry(v.parse(FailureSchema, { attempt: 3, attempts: 3, stderr: "" })), { output: "refused" });
-  assert.equal(stop(v.parse(FailureSchema, { attempt: 3, attempts: 3, stderr: "" })), undefined);
 });
 
 test("each retry decision runs through the boundary built from the contract", () => {
