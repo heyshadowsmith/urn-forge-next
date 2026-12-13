@@ -45,6 +45,12 @@ test("product fixtures are tests, and the rest of the product is code", () => {
   assert.equal(c.surface("products/urn-forge/src/cli.ts").surface, "code");
 });
 
+test("the tests and the feature files of the product are tests", () => {
+  assert.equal(c.surface("products/urn-forge/src/cli.test.ts").surface, "test");
+  assert.equal(c.surface("products/urn-forge/src/emit/domain/core.features/add.feature").surface, "test");
+  assert.equal(c.surface("products/urn-forge/src/emit/domain/core.features/README.md").surface, "docs");
+});
+
 test("golden IR snapshots are tests, and their READMEs are docs", () => {
   assert.equal(c.surface("products/urn-forge/snapshots/domain/core.ir.json").surface, "test");
   assert.equal(c.surface("products/urn-forge/snapshots/examples/invoice-management.ir.json").surface, "test");
