@@ -13,8 +13,8 @@ export const core: WhyGuardCore = {
   },
   title: {
     titled: ({ command }) => {
-      const match = TITLE.exec(command);
-      return match === null ? "" : (match[1] ?? match[2] ?? match[3]).replace(/\\"/g, '"');
+      const match = TITLE.exec(command)!;
+      return (match[1] ?? match[2] ?? match[3]).replace(/\\"/g, '"');
     },
   },
 };
