@@ -76,9 +76,9 @@ export interface Loaded {
   rt: typeof Runtime;
   moduleOf: (domain: string) => Module;
   checker: Checker;
-  given: (value: ValueIr) => unknown;
+  given: (value: ValueIr | null) => unknown;
   emitted: (run: () => unknown) => Evaluated;
-  parsed: (type: TypeIr, value: ValueIr) => { ok: true; value: Evaluated } | { ok: false; issues: { rule: string; path: (string | number)[] }[] } | undefined;
+  parsed: (type: TypeIr, value: ValueIr | null) => { ok: true; value: Evaluated } | { ok: false; issues: { rule: string; path: (string | number)[] }[] } | undefined;
   inScope: (scope: "all" | "own" | "core") => DomainModel[];
 }
 
@@ -91,7 +91,7 @@ export const loaded = async (out: string): Promise<Loaded> => {
     if (!modules.has(domain)) modules.set(domain, (await import(pathToFileURL(join(out, `${domain}.gen.ts`)).href)) as Module);
   }
   const moduleOf = (domain: string): Module => modules.get(domain) ?? {};
-  const given = (value: ValueIr): unknown => plainOf(value, (text) => rt.Decimal.of(text));
+  const given = (value: ValueIr | null): unknown => (value === null ? null : plainOf(value, (text) => rt.Decimal.of(text)));
   const parsed: Loaded["parsed"] = (type, value) => {
     if (!("ref" in type) || Object.keys(type.arguments).length > 0) return undefined;
     const { domain, name } = partName(type.ref);

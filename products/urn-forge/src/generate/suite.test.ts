@@ -5,8 +5,8 @@ import { after, test } from "node:test";
 import { camel } from "../emit/domain/names.ts";
 import type { BodyIr, OperationIr, TypeIr, ValueIr } from "../model/model.ts";
 import { built, contractsIn, loaded, type Loaded, removeBuilt, ROOT, same, scopeOf, SETS } from "./agreement.ts";
-import { evaluable, evaluateGuard, evaluateOperation, evaluateValue, type Evaluated } from "./evaluate.ts";
-import { edgesOf, inputsOf } from "./generate.ts";
+import { evaluable, evaluateGuard, evaluateOperation, evaluateValue, refusalsOf, type Evaluated } from "./evaluate.ts";
+import { edgesOf, inputsOf, sampleOf } from "./generate.ts";
 
 after(removeBuilt);
 
@@ -38,6 +38,38 @@ const ruleCases = (loaded: Loaded, urn: string, type: TypeIr, report: (line: str
     if (evaluatedRefused !== undefined && (evaluatedRefused.ok || !evaluatedRefused.rules.includes(edge.rule))) {
       report(`${where}: the reference evaluator does not refuse ${shown(edge.refused)} by the rule`);
     }
+  }
+  return cases;
+};
+
+const KINDS: ValueIr[] = [{ string: "x" }, { decimal: "1" }, { boolean: true }, { list: [] }, { map: {} }];
+const kindOf = (value: ValueIr): string => Object.keys(value)[0] ?? "";
+const otherKind = (value: ValueIr): ValueIr => KINDS.find((kind) => kindOf(kind) !== kindOf(value)) ?? { string: "x" };
+
+const shapesOf = (sample: ValueIr): (ValueIr | null)[] => {
+  const shapes: (ValueIr | null)[] = [null, ...KINDS.filter((kind) => kindOf(kind) !== kindOf(sample))];
+  if (!("map" in sample)) return shapes;
+  for (const [key, value] of Object.entries(sample.map)) {
+    shapes.push({ map: { ...sample.map, [key]: otherKind(value) } });
+    if ("string" in value) shapes.push({ map: { ...sample.map, [key]: { string: "no-such-variant" } } });
+  }
+  shapes.push({ map: { ...sample.map, "no-such-key": { string: "x" } } });
+  return shapes;
+};
+
+const listed = (issues: { rule: string; path: (string | number)[] }[]): string[] => [...new Set(issues.map(({ rule, path }) => `${rule} ${shown(path.map(String))}`))].sort();
+
+const shapeCases = (loaded: Loaded, urn: string, type: TypeIr, report: (line: string) => void): number => {
+  const sample = sampleOf(loaded.byUrn, type, loaded.checker);
+  if (sample === undefined) return 0;
+  let cases = 0;
+  for (const value of shapesOf(sample)) {
+    const emitted = loaded.parsed(type, value);
+    const evaluated = refusalsOf(loaded.byUrn, type, value);
+    if (emitted === undefined || evaluated === undefined) continue;
+    cases += 1;
+    const [left, right] = [emitted.ok ? [] : listed(emitted.issues), listed(evaluated)];
+    if (shown(left) !== shown(right)) report(`${urn} shape ${shown(value)}: the emitted code gives ${shown(left)}, the reference evaluator ${shown(right)}`);
   }
   return cases;
 };
@@ -80,6 +112,7 @@ const generatedSuite = async (out: string, scope: "all" | "own" | "core"): Promi
       if (Object.keys(definition.typeParameters).length > 0) continue;
       parts += 1;
       cases += ruleCases(found, definition.urn, { ref: definition.urn, arguments: {} }, report);
+      cases += shapeCases(found, definition.urn, { ref: definition.urn, arguments: {} }, report);
     }
     for (const [name, operation] of Object.entries(model.operations)) {
       parts += 1;
@@ -124,5 +157,45 @@ test("a minimum check that accepts its bound minus one fails the generated suite
   assert.ok(
     failures.some((line) => line.includes(" urn:urn-forge:core:rule:minimum ") && line.includes("the emitted code does not refuse")),
     failures.join("\n"),
+  );
+});
+
+test("a runtime that names each shape issue unknown-key fails the generated suite", async () => {
+  const out = built(contractsIn(join(ROOT, "examples")));
+  const path = join(out, "runtime.ts");
+  const text = readFileSync(path, "utf8");
+  const broken = text.replace('if (issue.expected === "never") return', "if (true) return");
+  assert.notEqual(broken, text, "the unknown-key issue is not where the test expects it");
+  writeFileSync(path, broken);
+  const { failures } = await generatedSuite(out, "all");
+  assert.ok(
+    failures.some((line) => line.includes(" shape ") && line.includes("urn:urn-forge:core:issue:unknown-key")),
+    failures.slice(0, 5).join("\n"),
+  );
+});
+
+const brokenRuntime = async (folder: string, from: string, to: string): Promise<string[]> => {
+  const out = built(contractsIn(join(ROOT, folder)));
+  const path = join(out, "runtime.ts");
+  const text = readFileSync(path, "utf8");
+  const broken = text.replace(from, to);
+  assert.notEqual(broken, text, `${from} is not in the runtime`);
+  writeFileSync(path, broken);
+  return (await generatedSuite(out, "all")).failures;
+};
+
+test("a runtime that reads null as an object fails the generated suite", async () => {
+  const failures = await brokenRuntime("products/urn-forge/fixtures/edges", 'typeof value === "object" && value !== null ? "object" : undefined', '"object"');
+  assert.ok(
+    failures.some((line) => line.includes(" shape null")),
+    failures.slice(0, 5).join("\n"),
+  );
+});
+
+test("a runtime whose rules hold when their check fails while it runs fails the generated suite", async () => {
+  const failures = await brokenRuntime("products/urn-forge/fixtures/edges", "if (!(error instanceof Failure)) throw error;\n    return false;", "if (!(error instanceof Failure)) throw error;\n    return true;");
+  assert.ok(
+    failures.some((line) => line.includes("urn:acme:edges:rule:divides-twelve")),
+    failures.slice(0, 5).join("\n"),
   );
 });

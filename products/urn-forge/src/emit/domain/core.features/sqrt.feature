@@ -37,3 +37,23 @@ Feature: sqrt
       {"value": -1, "scale": 0, "mode": "down"}
       """
     Then the run fails
+
+  Scenario: A root of a value with a fraction
+    When I run "urn:urn-forge:core:operation:sqrt" with:
+      """
+      {"value": 6.25, "scale": 3, "mode": "half-even"}
+      """
+    Then the output is "result":
+      """
+      2.5
+      """
+
+  Scenario: A root of a value with an odd number of fraction digits
+    When I run "urn:urn-forge:core:operation:sqrt" with:
+      """
+      {"value": 0.4, "scale": 4, "mode": "down"}
+      """
+    Then the output is "result":
+      """
+      0.6324
+      """

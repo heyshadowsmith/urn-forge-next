@@ -7,7 +7,7 @@ export type Evaluated = { ok: true; value: unknown } | { ok: false; rules: strin
 
 type Models = Map<string, DomainModel>;
 type Fn = (input: Record<string, Val>) => Val;
-type Val = Dec | string | boolean | undefined | Val[] | { [key: string]: Val } | Fn;
+type Val = Dec | string | boolean | null | undefined | Val[] | { [key: string]: Val } | Fn;
 type Mode = "down" | "up" | "floor" | "ceiling" | "half-up" | "half-even";
 
 const CORE = "urn:urn-forge:core";
@@ -131,13 +131,13 @@ const root = (value: Dec, scale: number, mode: Mode): Dec => {
   return new Dec(up ? whole + 1n : whole, scale);
 };
 
-const isRecord = (value: Val): value is { [key: string]: Val } => typeof value === "object" && !Array.isArray(value) && !(value instanceof Dec);
+const isRecord = (value: Val): value is { [key: string]: Val } => typeof value === "object" && value !== null && !Array.isArray(value) && !(value instanceof Dec);
 
 const jsonType = (value: Val): string | undefined => {
   if (value instanceof Dec) return "number";
   if (typeof value === "string" || typeof value === "boolean") return typeof value;
   if (Array.isArray(value)) return "array";
-  return typeof value === "object" ? "object" : undefined;
+  return typeof value === "object" && value !== null ? "object" : undefined;
 };
 
 const points = (text: string): number[] => [...text].map((character) => character.codePointAt(0) ?? 0);
@@ -352,7 +352,10 @@ const operationOf = (models: Models, urn: string): OperationIr | undefined => {
 interface Issue {
   rule: string;
   warning: boolean;
+  path: (string | number)[];
 }
+
+const under = (key: string | number, issues: Issue[]): Issue[] => issues.map((issue) => ({ ...issue, path: [key, ...issue.path] }));
 
 interface Checked {
   value: Val;
@@ -385,19 +388,19 @@ const withRules = (models: Models, checked: Checked, uses: RuleUseIr[], extra: R
       const properties = listOf(argumentsOf(use)["properties"]);
       for (const property of properties) {
         const result = ruleHolds(models, use, { properties: [property], value: checked.value });
-        if (!result.holds) issues.push({ rule: result.rule, warning: result.warning });
+        if (!result.holds) issues.push({ rule: result.rule, warning: result.warning, path: [property] });
       }
       continue;
     }
     if (blocking(issues)) continue;
     const result = ruleHolds(models, use, { ...argumentsOf(use), ...extra, [place]: checked.value });
-    if (!result.holds) issues.push({ rule: result.rule, warning: result.warning });
+    if (!result.holds) issues.push({ rule: result.rule, warning: result.warning, path: [] });
   }
   return { value: checked.value, issues };
 };
 
 const validate = (models: Models, type: TypeIr, value: Val): Checked => {
-  const typeIssue = (): Checked => ({ value, issues: [{ rule: TYPE_ISSUE, warning: false }] });
+  const typeIssue = (path: (string | number)[] = []): Checked => ({ value, issues: [{ rule: TYPE_ISSUE, warning: false, path }] });
   if ("kind" in type) {
     if (type.kind === "decimal") return value instanceof Dec ? { value, issues: [] } : typeof value === "string" && PLAIN.test(value) ? { value: Dec.parse(value), issues: [] } : typeIssue();
     return typeof value === type.kind ? { value, issues: [] } : typeIssue();
@@ -405,7 +408,7 @@ const validate = (models: Models, type: TypeIr, value: Val): Checked => {
   if ("list" in type) {
     if (!Array.isArray(value)) return typeIssue();
     const items = value.map((item) => validate(models, type.list, item));
-    return { value: items.map((item) => item.value), issues: items.flatMap((item) => item.issues) };
+    return { value: items.map((item) => item.value), issues: items.flatMap((item, index) => under(index, item.issues)) };
   }
   if ("map" in type) return mapOf(models, { kind: "string" }, type.map, value);
   if ("function" in type) return typeof value === "function" ? { value, issues: [] } : typeIssue();
@@ -423,12 +426,12 @@ const validate = (models: Models, type: TypeIr, value: Val): Checked => {
     for (const [key, item] of Object.entries(value)) {
       const property = definition.properties[key];
       if (property === undefined) {
-        if (model.contract.callers === "refuse-unknown") issues.push({ rule: UNKNOWN_KEY, warning: false });
+        if (model.contract.callers === "refuse-unknown") issues.push({ rule: UNKNOWN_KEY, warning: false, path: [key] });
         continue;
       }
       const inner = validate(models, at(property.type), item);
       out[key] = inner.value;
-      issues.push(...inner.issues);
+      issues.push(...under(key, inner.issues));
     }
     base = { value: out, issues };
   } else if (definition.items !== undefined) base = validate(models, { list: at(definition.items) }, value);
@@ -439,7 +442,8 @@ const validate = (models: Models, type: TypeIr, value: Val): Checked => {
     if (tag !== undefined) {
       const name = isRecord(value) ? value[tag] : undefined;
       const variant = typeof name === "string" ? definition.variants[name] : undefined;
-      if (!isRecord(value) || variant === undefined) return typeIssue();
+      if (!isRecord(value)) return typeIssue();
+      if (variant === undefined) return typeIssue([tag]);
       const rest = Object.fromEntries(Object.entries(value).filter(([key]) => key !== tag));
       const inner = validate(models, at(variant.type), rest);
       base = { value: { [tag]: name, ...(inner.value as { [key: string]: Val }) }, issues: inner.issues };
@@ -453,14 +457,14 @@ const validate = (models: Models, type: TypeIr, value: Val): Checked => {
 };
 
 const mapOf = (models: Models, keys: TypeIr, values: TypeIr, value: Val): Checked => {
-  if (!isRecord(value)) return { value, issues: [{ rule: TYPE_ISSUE, warning: false }] };
+  if (!isRecord(value)) return { value, issues: [{ rule: TYPE_ISSUE, warning: false, path: [] }] };
   const issues: Issue[] = [];
   const out: { [key: string]: Val } = {};
   for (const [key, item] of Object.entries(value)) {
-    issues.push(...validate(models, keys, key).issues);
+    issues.push(...under(key, validate(models, keys, key).issues));
     const inner = validate(models, values, item);
     out[key] = inner.value;
-    issues.push(...inner.issues);
+    issues.push(...under(key, inner.issues));
   }
   return { value: out, issues };
 };
@@ -679,6 +683,17 @@ export const evaluateGuard = (models: Models, operation: OperationIr, input: Val
     }
     return undefined;
   });
+
+export const refusalsOf = (models: Models, type: TypeIr, value: ValueIr | null): { rule: string; path: (string | number)[] }[] | undefined => {
+  try {
+    return validate(models, type, value === null ? null : fromValue(value))
+      .issues.filter((issue) => !issue.warning)
+      .map(({ rule, path }) => ({ rule, path }));
+  } catch (error) {
+    if (error instanceof NotEvaluable) return undefined;
+    throw error;
+  }
+};
 
 export const evaluateValue = (models: Models, type: TypeIr, value: ValueIr): Evaluated | undefined =>
   outcome(() => {
