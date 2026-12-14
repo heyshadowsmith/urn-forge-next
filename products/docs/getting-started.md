@@ -70,12 +70,13 @@ node products/urn-forge/src/cli.ts build --strict --out tools/pr-prep tools/pr-p
 node products/urn-forge/src/cli.ts build --strict --out tools/eslint-plugin-no-comments tools/eslint-plugin-no-comments
 ```
 
-The folders of the GitHub helper, the doctor, the pr-prep checks and the why guard also hold a `<domain>.features` folder with scenarios.
-To test these scenarios, run these four commands in the root folder of the repository:
+The folders of the GitHub helper, the doctor, the pr-prep checks, the why guard and the `local/no-comments` rule also hold a `<domain>.features` folder with scenarios.
+To test these scenarios, run these five commands in the root folder of the repository:
 
 ```sh
 node products/urn-forge/src/cli.ts test tools/gh
 node products/urn-forge/src/cli.ts test tools/doctor
 node products/urn-forge/src/cli.ts test tools/pr-prep
 node products/urn-forge/src/cli.ts test tools/why
+node products/urn-forge/src/cli.ts test tools/eslint-plugin-no-comments
 ```
