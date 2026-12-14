@@ -39,7 +39,7 @@ const split = (urn: string): { contract: string; sort: string; name: string } =>
 
 const resolvePart = (contract: Contract, urn: string, sort: string, path: string): { problems: Problem[]; part?: unknown } => {
   const found = split(urn);
-  if (found.sort !== sort) return { problems: [problem(path, "right-sort", `Must name a ${sort}`)] };
+  if (found.sort !== sort) return { problems: [problem(path, "right-sort", `Must name ${sort === "operation" ? "an" : "a"} ${sort}`)] };
   let parts = contract.parts;
   if (found.contract !== contract.own) {
     if (!contract.uses.includes(found.contract)) return { problems: [problem(path, "listed-contract", `Must list ${found.contract} in uses with its version`)] };

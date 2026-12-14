@@ -113,6 +113,14 @@ test("each URN names a part of the sort that its place needs", () => {
   assert.deepEqual(problems({ uses, rules: rule("total-matches", "urn:acme:checks:rule:total") }), [`/rules/total-matches/check ${RULE}:right-sort`]);
 });
 
+test("a URN of the wrong sort is refused with a message that names the sort of its place", () => {
+  const uses = "urn:acme:checks: 1.0.0";
+  const messages = (sections: Sections): string[] => checkContractFile("billing.contract.yaml", contract(sections)).map((problem) => problem.message);
+  assert.deepEqual(messages({ uses, definitions: definition("line", "type: object\nproperties:\n  check: urn:acme:checks:operation:total") }), ["Must name a definition"]);
+  assert.deepEqual(messages({ uses, definitions: definition("total", "type: decimal\nrules:\n  - urn:acme:checks:definition:total: none") }), ["Must name a rule"]);
+  assert.deepEqual(messages({ uses, rules: rule("total-matches", "urn:acme:checks:rule:total") }), ["Must name an operation"]);
+});
+
 test("a URN of another contract needs that contract in uses", () => {
   assert.deepEqual(problems({ definitions: definition("total", "type: decimal\nrules:\n  - urn:urn-forge:core:rule:minimum:\n      bound: 0") }), [
     `/definitions/total/rules/0/urn:urn-forge:core:rule:minimum ${RULE}:listed-contract`,
