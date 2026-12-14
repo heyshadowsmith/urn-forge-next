@@ -138,7 +138,6 @@ test("the type arguments of a generic definition of this contract name each of i
   assert.deepEqual(uses(`    ${PAIR}:\n      k: string\n      v: decimal\n      w: decimal`), [`/definitions/use/properties/x/${PAIR} ${RULE}:type-arguments-match`]);
   assert.deepEqual(uses("    decimal:\n      t: string"), [`/definitions/use/properties/x/decimal ${RULE}:type-arguments-match`]);
   assert.deepEqual(uses(`    ${own("definition", "use")}:\n      t: string`), [`/definitions/use/properties/x/${own("definition", "use")} ${RULE}:type-arguments-match`]);
-  assert.deepEqual(uses(`    ${own("definition", "list-of")}: none`), [`/definitions/use/properties/x/urn:acme:billing:definition:list-of ${ISSUE}:type`]);
   assert.deepEqual(problems({ definitions: [LIST, definition("use", `type: object\nproperties:\n  x: ${own("definition", "list-of")}`)].join("\n") }), [`/definitions/use/properties/x ${RULE}:type-arguments-match`]);
 });
 

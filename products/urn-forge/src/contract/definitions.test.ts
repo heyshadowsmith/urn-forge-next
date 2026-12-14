@@ -2,8 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkContractFile } from "./header.ts";
 
-const ISSUE = "urn:urn-forge:core:issue";
-
 const contract = (definitions: string): string =>
   [
     "contract:",
@@ -30,6 +28,8 @@ const definition = (name: string, fields: string): string => {
 
 const rules = (definitions: string): string[] => checkContractFile("billing.contract.yaml", contract(definitions)).map((problem) => `${problem.path} ${problem.rule}`);
 
+const found = (definitions: string): string[] => checkContractFile("billing.contract.yaml", contract(definitions)).map((problem) => `${problem.path} ${problem.rule}: ${problem.message}`);
+
 const LANGUAGE = "urn:urn-forge:contract-checking";
 const STANDARD = "urn:urn-forge:core:rule";
 
@@ -51,60 +51,25 @@ test("a definition of each kind with its structure has no problems", () => {
   assert.deepEqual(rules(all), []);
 });
 
-test("a definition needs its description, intent, type, type parameters and rules", () => {
-  assert.deepEqual(rules("amount:\n  deprecated: false"), ["description", "intent", "type", "type-parameters", "rules"].map((field) => `/definitions/amount/${field} ${STANDARD}:required`));
+test("a reserved name is refused at its path, with the message of not-reserved", () => {
+  assert.deepEqual(found(definition("decimal", "type: string")), [`/definitions/decimal ${LANGUAGE}:rule:not-reserved: Must not be a kind or one of none, always, otherwise, function and any`]);
 });
 
-test("a definition with an unknown key is refused", () => {
-  assert.deepEqual(rules(definition("amount", "type: decimal\nscale: 2")), [`/definitions/amount/scale ${ISSUE}:unknown-key`]);
+test("a kind without its structure is refused at the definition, with the message of its structure", () => {
+  assert.deepEqual(found(definition("a", "type: object")), [`/definitions/a ${LANGUAGE}:rule:structure-of-an-object: An object needs properties, and only an object has properties or an identifier`]);
+  assert.deepEqual(found(definition("a", "type: array")), [`/definitions/a ${LANGUAGE}:rule:structure-of-an-array: An array needs items, and only an array has items`]);
+  assert.deepEqual(found(definition("a", "type: map\nvalues: string")), [`/definitions/a ${LANGUAGE}:rule:structure-of-a-map: A map needs keys and values, and only a map has keys or values`]);
+  assert.deepEqual(found(definition("a", "type: union")), [`/definitions/a ${LANGUAGE}:rule:structure-of-a-union: A union needs variants, and only a union has variants or a tag`]);
 });
 
-test("a definition name is a name that no kind or reserved word takes", () => {
-  for (const name of ["decimal", "map", "none", "always", "otherwise", "function", "any"]) {
-    assert.deepEqual(rules(definition(name, "type: string")), [`/definitions/${name} ${LANGUAGE}:rule:not-reserved`], name);
-  }
-  assert.deepEqual(rules(definition("Amount", "type: string")), [`/definitions/Amount ${STANDARD}:pattern`]);
+test("a union of one variant is refused at its variants, with the message of min-entries", () => {
+  assert.deepEqual(found(definition("a", "type: union\nvariants:\n  x: string")), [`/definitions/a/variants ${STANDARD}:min-entries: Must have at least 2 entries`]);
 });
 
-test("each kind has its structure and no other", () => {
-  assert.deepEqual(rules(definition("a", "type: object")), [`/definitions/a ${LANGUAGE}:rule:structure-of-an-object`]);
-  assert.deepEqual(rules(definition("a", "type: string\nproperties:\n  x: string")), [`/definitions/a ${LANGUAGE}:rule:structure-of-an-object`]);
-  assert.deepEqual(rules(definition("a", "type: string\nidentifier: x")), [`/definitions/a ${LANGUAGE}:rule:structure-of-an-object`]);
-  assert.deepEqual(rules(definition("a", "type: array")), [`/definitions/a ${LANGUAGE}:rule:structure-of-an-array`]);
-  assert.deepEqual(rules(definition("a", "type: decimal\nitems: string")), [`/definitions/a ${LANGUAGE}:rule:structure-of-an-array`]);
-  assert.deepEqual(rules(definition("a", "type: map\nvalues: string")), [`/definitions/a ${LANGUAGE}:rule:structure-of-a-map`]);
-  assert.deepEqual(rules(definition("a", "type: string\nkeys: string")), [`/definitions/a ${LANGUAGE}:rule:structure-of-a-map`]);
-  assert.deepEqual(rules(definition("a", "type: union")), [`/definitions/a ${LANGUAGE}:rule:structure-of-a-union`]);
-  assert.deepEqual(rules(definition("a", "type: b\ntag: kind")), [`/definitions/a ${LANGUAGE}:rule:structure-of-a-union`]);
-  assert.deepEqual(rules(definition("a", "type:\n  list-of:\n    t: string\nitems: string")), [`/definitions/a ${LANGUAGE}:rule:structure-of-an-array`]);
+test("a type of two generic definitions is refused at its type, with the message of one-entry", () => {
+  assert.deepEqual(found(definition("a", "type:\n  list-of:\n    t: string\n  map-of:\n    t: string")), [`/definitions/a/type ${LANGUAGE}:rule:one-entry: Must be one name with its value`]);
 });
 
-test("an object has at least one property, and a union at least two variants", () => {
-  assert.deepEqual(rules(definition("a", "type: object\nproperties: none")), [`/definitions/a/properties ${ISSUE}:type`]);
-  assert.deepEqual(rules(definition("a", "type: union\nvariants:\n  x: string")), [`/definitions/a/variants ${STANDARD}:min-entries`]);
-  assert.deepEqual(rules(definition("a", "type: object\nproperties:\n  Bad: string")), [`/definitions/a/properties/Bad ${STANDARD}:pattern`]);
-});
-
-test("a type is a name, or one generic definition with its type arguments", () => {
-  assert.deepEqual(rules(definition("a", "type: 7")), [`/definitions/a/type ${ISSUE}:type`]);
-  assert.deepEqual(rules(definition("a", "type:\n  list-of:\n    t: string\n  map-of:\n    t: string")), [`/definitions/a/type ${LANGUAGE}:rule:one-entry`]);
-  assert.deepEqual(rules(definition("a", "type: array\nitems:\n  - string")), [`/definitions/a/items ${ISSUE}:type`]);
-  assert.deepEqual(rules(definition("a", "type: array\nitems:\n  list-of: string")), [`/definitions/a/items/list-of ${ISSUE}:type`]);
-});
-
-test("a type parameter takes any, or a list of kinds, each once", () => {
-  assert.deepEqual(rules(definition("a", "type: string\ntype-parameters:\n  t: all")), [`/definitions/a/type-parameters/t ${STANDARD}:enum`]);
-  assert.deepEqual(rules(definition("a", "type: string\ntype-parameters:\n  t: none")), [`/definitions/a/type-parameters/t ${STANDARD}:enum`]);
-  assert.deepEqual(rules(definition("a", "type: string\ntype-parameters:\n  t:\n    - string\n    - string")), [`/definitions/a/type-parameters/t ${STANDARD}:unique-items`]);
-  assert.deepEqual(rules(definition("a", "type: string\ntype-parameters:\n  t:\n    - text")), [`/definitions/a/type-parameters/t/0 ${STANDARD}:enum`]);
-  assert.deepEqual(rules(definition("a", "type: string\ntype-parameters:\n  any: any")), [`/definitions/a/type-parameters/any ${LANGUAGE}:rule:not-reserved`]);
-});
-
-test("identifies is the URN of a domain contract, and deprecated is a boolean", () => {
-  assert.deepEqual(rules(definition("a", "type: string\nidentifies: urn:acme")), [`/definitions/a/identifies ${STANDARD}:pattern`]);
-  assert.deepEqual(rules(definition("a", "type: string\ndeprecated: yes")), [`/definitions/a/deprecated ${ISSUE}:type`]);
-});
-
-test("rules is a list", () => {
-  assert.deepEqual(rules(definition("a", "type: string\nrules:\n  urn:urn-forge:core:rule:minimum: none")), [`/definitions/a/rules ${ISSUE}:type`]);
+test("a type parameter that takes one kind twice is refused at its path, with the message of unique-items", () => {
+  assert.deepEqual(found(definition("a", "type: string\ntype-parameters:\n  t:\n    - string\n    - string")), [`/definitions/a/type-parameters/t ${STANDARD}:unique-items: Must not have an item two times`]);
 });
