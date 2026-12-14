@@ -311,3 +311,21 @@ Feature: operation
       """
       true
       """
+
+  Scenario: A node with a path and a decimal is refused
+    When I check a "urn:urn-forge:contract-checking:definition:body" with:
+      """
+      path: input.total
+      decimal: 1
+      """
+    Then the value is refused by "urn:urn-forge:contract-checking:rule:one-entry"
+
+  Scenario: A function at the root of a body is refused
+    When I check a "urn:urn-forge:contract-checking:definition:body" with:
+      """
+      each:
+        item: line
+      gives:
+        path: line
+      """
+    Then the value is refused by "urn:urn-forge:contract-checking:rule:one-entry"
