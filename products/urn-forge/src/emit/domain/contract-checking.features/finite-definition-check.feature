@@ -71,3 +71,84 @@ Feature: finite-definition-check
       """
       true
       """
+
+  Scenario: An object with a list of itself keeps finite-definition
+    When I run "urn:urn-forge:contract-checking:operation:finite-definition-check" with:
+      """
+      value:
+        billing.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: billing
+            version: 1.0.0
+            description: The invoices of a customer
+            intent: Bills each customer once for each order
+            compatibility:
+              callers: refuse-unknown
+          uses:
+            urn:urn-forge:core: 0.1.0
+          definitions:
+            node:
+              description: The node of the test
+              intent: Gives the test a part
+              type-parameters: none
+              rules:
+                - urn:urn-forge:core:rule:required:
+                    properties:
+                      - children
+              type: object
+              properties:
+                children:
+                  urn:urn-forge:core:definition:list-of:
+                    t: urn:acme:billing:definition:node
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      true
+      """
+
+  Scenario: An object that needs a union with a leaf keeps finite-definition
+    When I run "urn:urn-forge:contract-checking:operation:finite-definition-check" with:
+      """
+      value:
+        billing.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: billing
+            version: 1.0.0
+            description: The invoices of a customer
+            intent: Bills each customer once for each order
+            compatibility:
+              callers: refuse-unknown
+          uses:
+            urn:urn-forge:core: 0.1.0
+          definitions:
+            node:
+              description: The node of the test
+              intent: Gives the test a part
+              type-parameters: none
+              rules:
+                - urn:urn-forge:core:rule:required:
+                    properties:
+                      - child
+              type: object
+              properties:
+                child: urn:acme:billing:definition:tree
+            tree:
+              description: The tree of the test
+              intent: Gives the test a part
+              type-parameters: none
+              rules: none
+              type: union
+              variants:
+                node: urn:acme:billing:definition:node
+                leaf: string
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      true
+      """

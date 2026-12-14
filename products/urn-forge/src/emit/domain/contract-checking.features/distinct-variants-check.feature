@@ -64,3 +64,172 @@ Feature: distinct-variants-check
       """
       true
       """
+
+  Scenario: A union with no tag of two objects breaks distinct-variants
+    When I run "urn:urn-forge:contract-checking:operation:distinct-variants-check" with:
+      """
+      value:
+        billing.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: billing
+            version: 1.0.0
+            description: A domain of the test
+            intent: Gives the test a contract
+            compatibility:
+              callers: refuse-unknown
+          uses:
+            urn:urn-forge:core: 0.1.0
+          definitions:
+            circle:
+              description: The circle of the test
+              intent: Gives the test a definition
+              type-parameters: none
+              rules:
+                - urn:urn-forge:core:rule:required:
+                    properties:
+                      - radius
+              type: object
+              properties:
+                radius: decimal
+            square:
+              description: The square of the test
+              intent: Gives the test a definition
+              type-parameters: none
+              rules:
+                - urn:urn-forge:core:rule:required:
+                    properties:
+                      - side
+              type: object
+              properties:
+                side: decimal
+                kind: string
+            shape:
+              description: The shape of the test
+              intent: Gives the test a definition
+              type-parameters: none
+              rules: none
+              type: union
+              variants:
+                circle: urn:acme:billing:definition:circle
+                square: urn:acme:billing:definition:square
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
+  Scenario: A union with no tag of two decimals breaks distinct-variants
+    When I run "urn:urn-forge:contract-checking:operation:distinct-variants-check" with:
+      """
+      value:
+        billing.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: billing
+            version: 1.0.0
+            description: A domain of the test
+            intent: Gives the test a contract
+            compatibility:
+              callers: refuse-unknown
+          uses:
+            urn:urn-forge:core: 0.1.0
+          definitions:
+            circle:
+              description: The circle of the test
+              intent: Gives the test a definition
+              type-parameters: none
+              rules:
+                - urn:urn-forge:core:rule:required:
+                    properties:
+                      - radius
+              type: object
+              properties:
+                radius: decimal
+            square:
+              description: The square of the test
+              intent: Gives the test a definition
+              type-parameters: none
+              rules:
+                - urn:urn-forge:core:rule:required:
+                    properties:
+                      - side
+              type: object
+              properties:
+                side: decimal
+                kind: string
+            shape:
+              description: The shape of the test
+              intent: Gives the test a definition
+              type-parameters: none
+              rules: none
+              type: union
+              variants:
+                exact: decimal
+                rounded: decimal
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
+  Scenario: A union with no tag of an object, a string and a decimal keeps distinct-variants
+    When I run "urn:urn-forge:contract-checking:operation:distinct-variants-check" with:
+      """
+      value:
+        billing.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: billing
+            version: 1.0.0
+            description: A domain of the test
+            intent: Gives the test a contract
+            compatibility:
+              callers: refuse-unknown
+          uses:
+            urn:urn-forge:core: 0.1.0
+          definitions:
+            circle:
+              description: The circle of the test
+              intent: Gives the test a definition
+              type-parameters: none
+              rules:
+                - urn:urn-forge:core:rule:required:
+                    properties:
+                      - radius
+              type: object
+              properties:
+                radius: decimal
+            square:
+              description: The square of the test
+              intent: Gives the test a definition
+              type-parameters: none
+              rules:
+                - urn:urn-forge:core:rule:required:
+                    properties:
+                      - side
+              type: object
+              properties:
+                side: decimal
+                kind: string
+            shape:
+              description: The shape of the test
+              intent: Gives the test a definition
+              type-parameters: none
+              rules: none
+              type: union
+              variants:
+                circle: urn:acme:billing:definition:circle
+                label: string
+                size: decimal
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      true
+      """

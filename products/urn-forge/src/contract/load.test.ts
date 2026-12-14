@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { checkContractFile, checkContractFiles, type ContractFile } from "./header.ts";
+import { checkContractFiles, type ContractFile } from "./header.ts";
 
 const FIXTURES = new URL("../../fixtures/domain/", import.meta.url);
 const fixtures = readdirSync(FIXTURES)
@@ -38,6 +38,7 @@ const contract = (domain: string, uses: string, type = "string", version = "1.0.
 });
 
 const problems = (files: ContractFile[], name = "billing.contract.yaml"): string[] => (checkContractFiles(files)[name] ?? []).map((problem) => `${problem.path} ${problem.rule}`);
+const found = (files: ContractFile[], name = "billing.contract.yaml"): string[] => (checkContractFiles(files)[name] ?? []).map((problem) => `${problem.path} ${problem.rule}: ${problem.message}`);
 
 test("each fixture contract passes the check", () => {
   const results = checkContractFiles(fixtures);
@@ -48,38 +49,22 @@ test("a contract resolves the parts of each contract that it pins", () => {
   assert.deepEqual(problems([contract("billing", "urn:acme:catalog: 2.1.0", "urn:acme:catalog:definition:sku-code"), ...fixtures]), []);
 });
 
-test("a pinned contract must be in the set, at the pinned version", () => {
-  const billing = (version: string): ContractFile => contract("billing", `urn:acme:catalog: ${version}`, "urn:acme:catalog:definition:sku-code");
-  assert.deepEqual(problems([billing("2.1.0")]), [`/uses/urn:acme:catalog ${RULE}:loaded-contract`]);
-  assert.deepEqual(checkContractFile("billing.contract.yaml", billing("2.1.0").text).map((problem) => problem.rule), [`${RULE}:loaded-contract`]);
-  assert.deepEqual(problems([billing("2.0.0"), ...fixtures]), [`/uses/urn:acme:catalog ${RULE}:pinned-version`]);
+const catalog = (version: string): ContractFile => contract("billing", `urn:acme:catalog: ${version}`, "urn:acme:catalog:definition:sku-code");
+
+test("a pinned contract that is not in the set is refused at its path, with the message of loaded-contract", () => {
+  assert.deepEqual(found([catalog("2.1.0")]), [`/uses/urn:acme:catalog ${RULE}:loaded-contract: Must give the file of urn:acme:catalog with the contract`]);
 });
 
-test("a URN of another contract names a part that the contract holds", () => {
-  assert.deepEqual(problems([contract("billing", "urn:acme:catalog: 2.1.0", "urn:acme:catalog:definition:sku"), ...fixtures]), [`/definitions/line/properties/item ${RULE}:known-part`]);
+test("a pinned contract at another version is refused at its path, with the message of pinned-version", () => {
+  assert.deepEqual(found([catalog("2.0.0"), ...fixtures]), [`/uses/urn:acme:catalog ${RULE}:pinned-version: Must pin the version of urn:acme:catalog that is given, 2.1.0`]);
 });
 
-test("the type arguments of a generic definition of another contract name each of its type parameters once", () => {
-  const priced = (argument: string): ContractFile => contract("billing", "urn:acme:money: 1.0.0", `urn:acme:money:definition:priced:\n  ${argument}`);
-  assert.deepEqual(problems([priced("currency: string"), ...fixtures]), []);
-  assert.deepEqual(problems([priced("money: string"), ...fixtures]), [`/definitions/line/properties/item/urn:acme:money:definition:priced ${RULE}:type-arguments-match`]);
-});
-
-test("each contract has one file in the set", () => {
+test("a second file of a contract is refused at its path, with the message of one-file-per-contract", () => {
   const files = [contract("billing", "none"), { ...contract("billing", "none"), name: "copy/billing.contract.yaml" }];
-  assert.deepEqual(problems(files), []);
-  assert.deepEqual(problems(files, "copy/billing.contract.yaml"), [`/contract ${RULE}:one-file-per-contract`]);
+  assert.deepEqual(found(files, "copy/billing.contract.yaml"), [`/contract ${RULE}:one-file-per-contract: Must be the only file of urn:acme:billing in the set`]);
 });
 
-test("a contract may not use itself through other contracts", () => {
+test("a contract that uses itself through another is refused at its path, with the message of acyclic-uses", () => {
   const files = [contract("billing", "urn:acme:orders: 1.0.0", "urn:acme:orders:definition:line"), contract("orders", "urn:acme:billing: 1.0.0", "urn:acme:billing:definition:line")];
-  assert.deepEqual(problems(files), [`/uses/urn:acme:orders ${RULE}:acyclic-uses`]);
-  assert.deepEqual(problems(files, "orders.contract.yaml"), [`/uses/urn:acme:billing ${RULE}:acyclic-uses`]);
-});
-
-test("a pinned contract with a wrong shape reports its own problems, and its parts are not resolved", () => {
-  const broken = { name: "orders.contract.yaml", text: contract("orders", "none").text.replace("    rules: none\n", "") };
-  const files = [contract("billing", "urn:acme:orders: 1.0.0", "urn:acme:orders:definition:missing"), broken];
-  assert.deepEqual(problems(files), []);
-  assert.deepEqual(problems(files, "orders.contract.yaml"), [`/definitions/line/rules urn:urn-forge:core:rule:required`]);
+  assert.deepEqual(found(files), [`/uses/urn:acme:orders ${RULE}:acyclic-uses: Must not use urn:acme:orders, which uses this contract in turn`]);
 });

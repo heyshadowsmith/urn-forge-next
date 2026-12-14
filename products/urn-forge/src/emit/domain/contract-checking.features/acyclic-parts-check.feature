@@ -70,3 +70,272 @@ Feature: acyclic-parts-check
       """
       true
       """
+
+  Scenario: An operation that calls itself breaks acyclic-parts
+    When I run "urn:urn-forge:contract-checking:operation:acyclic-parts-check" with:
+      """
+      value:
+        billing.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: billing
+            version: 1.0.0
+            description: The invoices of a customer
+            intent: Bills each customer once for each order
+            compatibility:
+              callers: refuse-unknown
+          uses:
+            urn:urn-forge:core: 0.1.0
+          definitions:
+            arg:
+              description: The arg of the test
+              intent: Gives the test a part
+              type-parameters: none
+              rules:
+                - urn:urn-forge:core:rule:required:
+                    properties:
+                      - value
+              type: object
+              properties:
+                value: decimal
+          rules: none
+          operations:
+            a:
+              description: The a of the test
+              intent: Gives the test a part
+              type-parameters: none
+              input: urn:acme:billing:definition:arg
+              outputs:
+                - result:
+                    value: decimal
+                    rules: none
+                    when: always
+              rules: none
+              body:
+                urn:acme:billing:operation:a:
+                  value:
+                    decimal: 1
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
+  Scenario: Two operations that call each other breaks acyclic-parts
+    When I run "urn:urn-forge:contract-checking:operation:acyclic-parts-check" with:
+      """
+      value:
+        billing.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: billing
+            version: 1.0.0
+            description: The invoices of a customer
+            intent: Bills each customer once for each order
+            compatibility:
+              callers: refuse-unknown
+          uses:
+            urn:urn-forge:core: 0.1.0
+          definitions:
+            arg:
+              description: The arg of the test
+              intent: Gives the test a part
+              type-parameters: none
+              rules:
+                - urn:urn-forge:core:rule:required:
+                    properties:
+                      - value
+              type: object
+              properties:
+                value: decimal
+          rules: none
+          operations:
+            a:
+              description: The a of the test
+              intent: Gives the test a part
+              type-parameters: none
+              input: urn:acme:billing:definition:arg
+              outputs:
+                - result:
+                    value: decimal
+                    rules: none
+                    when: always
+              rules: none
+              body:
+                urn:acme:billing:operation:b:
+                  value:
+                    decimal: 1
+            b:
+              description: The b of the test
+              intent: Gives the test a part
+              type-parameters: none
+              input: urn:acme:billing:definition:arg
+              outputs:
+                - result:
+                    value: decimal
+                    rules: none
+                    when: always
+              rules: none
+              body:
+                urn:acme:billing:operation:a:
+                  value:
+                    decimal: 1
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
+  Scenario: A rule whose check uses the rule breaks acyclic-parts
+    When I run "urn:urn-forge:contract-checking:operation:acyclic-parts-check" with:
+      """
+      value:
+        billing.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: billing
+            version: 1.0.0
+            description: The invoices of a customer
+            intent: Bills each customer once for each order
+            compatibility:
+              callers: refuse-unknown
+          uses: none
+          definitions: none
+          rules:
+            r:
+              description: The r of the test
+              intent: Gives the test a part
+              applies-to:
+                - operation
+              check: urn:acme:billing:operation:c
+              failure-message: Must hold
+              fix: Change it
+              severity: error
+          operations:
+            c:
+              description: The c of the test
+              intent: Gives the test a part
+              type-parameters: none
+              input: decimal
+              outputs:
+                - result:
+                    value: decimal
+                    rules: none
+                    when: always
+              rules:
+                - urn:acme:billing:rule:r: none
+              body:
+                decimal: 1
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
+  Scenario: An operation that calls another keeps acyclic-parts
+    When I run "urn:urn-forge:contract-checking:operation:acyclic-parts-check" with:
+      """
+      value:
+        billing.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: billing
+            version: 1.0.0
+            description: The invoices of a customer
+            intent: Bills each customer once for each order
+            compatibility:
+              callers: refuse-unknown
+          uses:
+            urn:urn-forge:core: 0.1.0
+          definitions:
+            arg:
+              description: The arg of the test
+              intent: Gives the test a part
+              type-parameters: none
+              rules:
+                - urn:urn-forge:core:rule:required:
+                    properties:
+                      - value
+              type: object
+              properties:
+                value: decimal
+          rules: none
+          operations:
+            a:
+              description: The a of the test
+              intent: Gives the test a part
+              type-parameters: none
+              input: urn:acme:billing:definition:arg
+              outputs:
+                - result:
+                    value: decimal
+                    rules: none
+                    when: always
+              rules: none
+              body:
+                urn:acme:billing:operation:b:
+                  value:
+                    decimal: 1
+            b:
+              description: The b of the test
+              intent: Gives the test a part
+              type-parameters: none
+              input: urn:acme:billing:definition:arg
+              outputs:
+                - result:
+                    value: decimal
+                    rules: none
+                    when: always
+              rules: none
+              body:
+                decimal: 1
+      """
+    Then the output is "result":
+      """
+      true
+      """
+
+  Scenario: A rule whose check does not use the rule keeps acyclic-parts
+    When I run "urn:urn-forge:contract-checking:operation:acyclic-parts-check" with:
+      """
+      value:
+        billing.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: billing
+            version: 1.0.0
+            description: The invoices of a customer
+            intent: Bills each customer once for each order
+            compatibility:
+              callers: refuse-unknown
+          uses: none
+          definitions: none
+          rules:
+            r:
+              description: The r of the test
+              intent: Gives the test a part
+              applies-to:
+                - operation
+              check: urn:acme:billing:operation:c
+              failure-message: Must hold
+              fix: Change it
+              severity: error
+          operations:
+            c:
+              description: The c of the test
+              intent: Gives the test a part
+              type-parameters: none
+              input: decimal
+              outputs:
+                - result:
+                    value: decimal
+                    rules: none
+                    when: always
+              rules: none
+              body:
+                decimal: 1
+      """
+    Then the output is "result":
+      """
+      true
+      """

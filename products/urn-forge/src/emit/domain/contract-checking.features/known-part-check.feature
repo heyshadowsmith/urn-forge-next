@@ -696,3 +696,106 @@ Feature: known-part-check
       """
       true
       """
+
+  Scenario: A URN of another contract that names no part of it breaks known-part
+    When I run "urn:urn-forge:contract-checking:operation:known-part-check" with:
+      """
+      value:
+        billing.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: billing
+            version: 1.0.0
+            description: A domain of the test
+            intent: Gives the test a contract to load
+            compatibility:
+              callers: refuse-unknown
+          uses:
+            urn:acme:catalog: 2.1.0
+          definitions:
+            line:
+              description: One line
+              intent: Names one line
+              type: object
+              type-parameters: none
+              properties:
+                item: urn:acme:catalog:definition:sku
+              rules: none
+          rules: none
+          operations: none
+        catalog.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: catalog
+            version: 2.1.0
+            description: The products that a customer can order
+            intent: Names each product once
+            compatibility:
+              callers: refuse-unknown
+          uses: none
+          definitions:
+            sku-code:
+              description: A value of the fixture
+              intent: Gives the tests a part to name
+              type: string
+              type-parameters: none
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
+  Scenario: A URN of a contract with a wrong shape keeps known-part
+    When I run "urn:urn-forge:contract-checking:operation:known-part-check" with:
+      """
+      value:
+        billing.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: billing
+            version: 1.0.0
+            description: A domain of the test
+            intent: Gives the test a contract to load
+            compatibility:
+              callers: refuse-unknown
+          uses:
+            urn:acme:orders: 1.0.0
+          definitions:
+            line:
+              description: One line
+              intent: Names one line
+              type: object
+              type-parameters: none
+              properties:
+                item: urn:acme:orders:definition:missing
+              rules: none
+          rules: none
+          operations: none
+        orders.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: orders
+            version: 1.0.0
+            description: A domain of the test
+            intent: Gives the test a contract to load
+            compatibility:
+              callers: refuse-unknown
+          uses: none
+          definitions:
+            line:
+              description: One line
+              intent: Names one line
+              type: object
+              type-parameters: none
+              properties:
+                item: string
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      true
+      """

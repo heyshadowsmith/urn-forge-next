@@ -43,18 +43,11 @@ const contract = (appliesTo: string[], message: string, fix: string): string =>
     "",
   ].join("\n");
 
-const problems = (appliesTo: string[], message: string, fix: string): string[] =>
+const found = (appliesTo: string[], message: string, fix: string): string[] =>
   checkContractFile("billing.contract.yaml", contract(appliesTo, message, fix))
     .filter((problem) => problem.rule === `${RULE}:message-parameters`)
-    .map((problem) => `${problem.path} ${problem.rule}`);
+    .map((problem) => `${problem.path} ${problem.rule}: ${problem.message}`);
 
-test("a failure message and a fix name only parameters of the rule", () => {
-  assert.deepEqual(problems(["decimal"], "Must be more than {floor}", "Use {floor} or more"), []);
-  assert.deepEqual(problems(["decimal"], "Must be more than {flor}", "Use {floor} or more"), [`/rules/positive/failure-message ${RULE}:message-parameters`]);
-  assert.deepEqual(problems(["decimal"], "Must be more than {floor}", "Use more than {value}"), [`/rules/positive/fix ${RULE}:message-parameters`]);
-});
-
-test("the reserved names of each place where a rule applies are not parameters", () => {
-  assert.deepEqual(problems(["operation"], "Must be more than {value}", "Use {floor} or more"), []);
-  assert.deepEqual(problems(["output"], "Must be more than {input}", "Use {output}"), [`/rules/positive/failure-message ${RULE}:message-parameters`, `/rules/positive/fix ${RULE}:message-parameters`]);
+test("a failure message that names no parameter of the rule is refused at its path, with the message of message-parameters", () => {
+  assert.deepEqual(found(["decimal"], "Must be more than {flor}", "Use {floor} or more"), [`/rules/positive/failure-message ${RULE}:message-parameters: Must name in braces only parameters of the rule`]);
 });

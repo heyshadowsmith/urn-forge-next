@@ -434,3 +434,117 @@ Feature: type-arguments-match-check
       """
       true
       """
+
+  Scenario: A definition of another contract with a type argument that it does not take breaks type-arguments-match
+    When I run "urn:urn-forge:contract-checking:operation:type-arguments-match-check" with:
+      """
+      value:
+        billing.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: billing
+            version: 1.0.0
+            description: A domain of the test
+            intent: Gives the test a contract to load
+            compatibility:
+              callers: refuse-unknown
+          uses:
+            urn:acme:money: 1.0.0
+          definitions:
+            line:
+              description: One line
+              intent: Names one line
+              type: object
+              type-parameters: none
+              properties:
+                item:
+                  urn:acme:money:definition:priced:
+                    money: string
+              rules: none
+          rules: none
+          operations: none
+        money.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: money
+            version: 1.0.0
+            description: The amounts of money in each currency
+            intent: Keeps each amount with its currency
+            compatibility:
+              callers: refuse-unknown
+          uses: none
+          definitions:
+            priced:
+              description: A value of the fixture
+              intent: Gives the tests a part to name
+              type: object
+              type-parameters:
+                currency: any
+              properties:
+                amount: decimal
+                currency: currency
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
+  Scenario: A definition of another contract with its type argument keeps type-arguments-match
+    When I run "urn:urn-forge:contract-checking:operation:type-arguments-match-check" with:
+      """
+      value:
+        billing.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: billing
+            version: 1.0.0
+            description: A domain of the test
+            intent: Gives the test a contract to load
+            compatibility:
+              callers: refuse-unknown
+          uses:
+            urn:acme:money: 1.0.0
+          definitions:
+            line:
+              description: One line
+              intent: Names one line
+              type: object
+              type-parameters: none
+              properties:
+                item:
+                  urn:acme:money:definition:priced:
+                    currency: string
+              rules: none
+          rules: none
+          operations: none
+        money.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: money
+            version: 1.0.0
+            description: The amounts of money in each currency
+            intent: Keeps each amount with its currency
+            compatibility:
+              callers: refuse-unknown
+          uses: none
+          definitions:
+            priced:
+              description: A value of the fixture
+              intent: Gives the tests a part to name
+              type: object
+              type-parameters:
+                currency: any
+              properties:
+                amount: decimal
+                currency: currency
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      true
+      """
