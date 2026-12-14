@@ -99,3 +99,39 @@ Feature: deprecated-part-check
       """
       true
       """
+
+  Scenario: A definition that names a deprecated part of its own contract keeps deprecated-part
+    When I run "urn:urn-forge:contract-checking:operation:deprecated-part-check" with:
+      """
+      value:
+        billing.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: billing
+            version: 1.0.0
+            description: A domain of the test
+            intent: Gives the test a contract
+            compatibility:
+              callers: refuse-unknown
+          uses: none
+          definitions:
+            old:
+              description: The old of the test
+              intent: Gives the test a definition
+              type: string
+              type-parameters: none
+              rules: none
+              deprecated: true
+            line:
+              description: The line of the test
+              intent: Gives the test a definition
+              type: urn:acme:billing:definition:old
+              type-parameters: none
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      true
+      """

@@ -119,3 +119,134 @@ Feature: identified-contract-check
       """
       true
       """
+
+  Scenario: A definition that identifies a contract that uses does not list breaks identified-contract
+    When I run "urn:urn-forge:contract-checking:operation:identified-contract-check" with:
+      """
+      value:
+        billing.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: billing
+            version: 1.0.0
+            description: A domain of the test
+            intent: Gives the test a contract
+            compatibility:
+              callers: refuse-unknown
+          uses:
+            urn:urn-forge:core: 0.1.0
+          definitions:
+            invoice:
+              description: The invoice of the test
+              intent: Gives the test a definition
+              type-parameters: none
+              rules:
+                - urn:urn-forge:core:rule:required:
+                    properties:
+                      - number
+                      - total
+                      - lines
+              type: object
+              properties:
+                number: string
+                total: decimal
+                note: string
+                lines:
+                  urn:urn-forge:core:definition:list-of:
+                    t: decimal
+              identifier: number
+            customer-id:
+              description: The customer-id of the test
+              intent: Gives the test a definition
+              type-parameters: none
+              rules: none
+              type: string
+              identifies: urn:acme:customers
+          rules: none
+          operations: none
+        customers.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: customers
+            version: 1.0.0
+            description: A domain of the test
+            intent: Gives the test a contract
+            compatibility:
+              callers: refuse-unknown
+          uses:
+            urn:urn-forge:core: 0.1.0
+          definitions:
+            customer:
+              description: The customer of the test
+              intent: Gives the test a definition
+              type-parameters: none
+              rules:
+                - urn:urn-forge:core:rule:required:
+                    properties:
+                      - number
+                      - tags
+              type: object
+              properties:
+                number: string
+                note: string
+                tags:
+                  urn:urn-forge:core:definition:list-of:
+                    t: string
+              identifier: number
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
+  Scenario: A definition that identifies this contract keeps identified-contract
+    When I run "urn:urn-forge:contract-checking:operation:identified-contract-check" with:
+      """
+      value:
+        billing.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: billing
+            version: 1.0.0
+            description: A domain of the test
+            intent: Gives the test a contract
+            compatibility:
+              callers: refuse-unknown
+          uses:
+            urn:urn-forge:core: 0.1.0
+          definitions:
+            invoice:
+              description: The invoice of the test
+              intent: Gives the test a definition
+              type-parameters: none
+              rules:
+                - urn:urn-forge:core:rule:required:
+                    properties:
+                      - number
+                      - total
+                      - lines
+              type: object
+              properties:
+                number: string
+                total: decimal
+                note: string
+                lines:
+                  urn:urn-forge:core:definition:list-of:
+                    t: decimal
+              identifier: number
+            invoice-id:
+              description: The invoice-id of the test
+              intent: Gives the test a definition
+              type-parameters: none
+              rules: none
+              type: string
+              identifies: urn:acme:billing
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      true
+      """
