@@ -12,7 +12,7 @@ This directory contains one feature file for each hand-written primitive of `urn
 - [`concat.feature`](concat.feature) runs `concat` on two words and on an empty right text.
 - [`date.feature`](date.feature) runs `date` in named and fixed zones, on midnights that do not exist or occur two times, and on bad days and zones.
 - [`descendants.feature`](descendants.feature) runs `descendants` on a tree, one child, children of two names, a text, and maps of children.
-- [`div.feature`](div.feature) runs `div` on an exact quotient, quotients cut down or rounded by mode, and a divisor of 0.
+- [`div.feature`](div.feature) runs `div` on an exact quotient, quotients and ties rounded by each mode, negative quotients, and a divisor of 0.
 - [`duration-of.feature`](duration-of.feature) runs `duration-of` on each unit, a sign, a fraction, an empty text, a sign alone and an unknown unit.
 - [`entries.feature`](entries.feature) runs `entries` on keys out of order, keys by code point and an empty map.
 - [`equals.feature`](equals.feature) runs `equals` on pairs of decimals, strings, lists and maps that are equal or different, and on pairs of two types.
@@ -30,7 +30,7 @@ This directory contains one feature file for each hand-written primitive of `urn
 - [`required-check.feature`](required-check.feature) runs `required-check` on an object with each property and on an object with a missing property.
 - [`scale-of.feature`](scale-of.feature) runs `scale-of` on two digits, a whole number and a small fraction.
 - [`sha256.feature`](sha256.feature) runs `sha256` on an empty text and on the text `abc`.
-- [`sqrt.feature`](sqrt.feature) runs `sqrt` on a perfect square, roots cut down or rounded up, and a negative value.
+- [`sqrt.feature`](sqrt.feature) runs `sqrt` on a perfect square, roots cut down or rounded up, values with a fraction, and a negative value.
 - [`timestamp-of.feature`](timestamp-of.feature) runs `timestamp-of` on date-times with offsets, fractions and lowercase, a leap second, and bad texts.
 - [`to-decimal.feature`](to-decimal.feature) runs `to-decimal` on a fraction, a negative number, a word and an exponent.
 - [`to-string.feature`](to-string.feature) runs `to-string` on a fraction, a negative fraction and a whole number.
