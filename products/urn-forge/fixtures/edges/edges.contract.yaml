@@ -279,6 +279,28 @@ definitions:
       - urn:urn-forge:core:rule:required:
           properties:
             - value
+  parts-of-twelve:
+    description: A number of equal whole parts that 12 splits into
+    intent: Holds a rule whose check fails while it runs on 0, as 12 has no remainder by 0
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 0
+      - urn:urn-forge:core:rule:minimum:
+          bound: 0
+      - urn:acme:edges:rule:divides-twelve: none
+  parts-check-input:
+    description: A number of parts to check against a rule
+    intent: Types the input of the check of the rule divides-twelve
+    type: object
+    type-parameters: none
+    properties:
+      value: decimal
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
 rules:
   ordered:
     description: The low number is the high number or less
@@ -298,7 +320,37 @@ rules:
     failure-message: Must be 9 or less
     fix: Use a number of 9 or less
     severity: error
+  divides-twelve:
+    description: The number splits 12 into equal whole parts
+    intent: Gives the tests of the generated suite a rule whose check fails while it runs
+    applies-to:
+      - decimal
+    check: urn:acme:edges:operation:divides-twelve-check
+    failure-message: Must split 12 into equal whole parts
+    fix: Use 1, 2, 3, 4, 6 or 12
+    severity: error
 operations:
+  divides-twelve-check:
+    description: True when 12 has no remainder by the number
+    intent: Checks the rule divides-twelve, and fails while it runs on 0
+    type-parameters: none
+    input: urn:acme:edges:definition:parts-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:equals:
+        left:
+          urn:urn-forge:core:operation:remainder:
+            left:
+              decimal: 12
+            right:
+              path: input.value
+        right:
+          decimal: 0
   one-digit-check:
     description: True when the number is 9 or less
     intent: Checks the rule one-digit

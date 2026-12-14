@@ -225,6 +225,13 @@ test("a decimal with a rule with a body gives the edge of that rule, and of its 
   });
 });
 
+test("a rule whose check fails while it runs on 0 still gives its edge by search", () => {
+  assert.deepEqual(edgesOfDefinition("parts-of-twelve"), {
+    "scale []": ["1", "0.1"],
+    "urn:acme:edges:rule:divides-twelve []": ["12", "11"],
+  });
+});
+
 test("a rule with a body gives no values without a checker", () => {
   const range = { ref: `${ACME}range`, arguments: {} };
   assert.equal(sampleOf(models, range), undefined);
@@ -276,6 +283,7 @@ test("the built schema of each definition of the core, the tools, the examples a
   assert.deepEqual([...bodies].sort(), [
     "urn:acme:account-management:rule:active-under-limit",
     "urn:acme:account-management:rule:active-verified",
+    "urn:acme:edges:rule:divides-twelve",
     "urn:acme:edges:rule:one-digit",
     "urn:acme:edges:rule:ordered",
     "urn:acme:invoice-management:rule:billed-past-draft",
