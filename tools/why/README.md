@@ -10,6 +10,7 @@ This directory contains the ledger of the answers of the human, and the checks t
 - [`branch.ts`](branch.ts) checks each new commit of a branch and the decision records that it changes.
 - [`guard.ts`](guard.ts) is the Claude Code hook that keeps the ledger and the commit hooks safe, and checks pushes and new pull requests through its contract.
 - [`why-guard.contract.yaml`](why-guard.contract.yaml) is the domain contract `urn:urn-forge:why-guard` for commands that bypass the hooks or the ledger, pushes and branches, and the titles of new pull requests.
+- [`why-guard.features/`](why-guard.features/README.md) holds the scenarios that `urn-forge test tools/why` runs against each operation of the why-guard contract.
 - [`why-guard.gen.ts`](why-guard.gen.ts) holds the boundary parsers and the compiled operations that URN Forge builds from the why-guard contract.
 - [`why-guard.core.ts`](why-guard.core.ts) holds the hand code of `pushed-branch` and `title`, the two operations of the why-guard contract with no body.
 - [`runtime.ts`](runtime.ts) is the copy of the URN Forge runtime that `why-guard.gen.ts` imports.
