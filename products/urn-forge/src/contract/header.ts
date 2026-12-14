@@ -45,6 +45,10 @@ const readContract = ({ name, text }: ContractFile): Read => {
   return { problems, ...(shaped && isRecord(value) ? { contract: value } : {}), ...(urn === undefined ? {} : { urn }), version };
 };
 
+let core: Read | undefined;
+
+const coreRead = (): Read => (core ??= readContract(CORE));
+
 const usesOf = (contract: Record<string, unknown>): [string, unknown][] => (isRecord(contract["uses"]) ? Object.entries(contract["uses"]) : []);
 
 export interface CheckedSet {
@@ -53,7 +57,7 @@ export interface CheckedSet {
 }
 
 export const checkContractSet = (files: ContractFile[]): CheckedSet => {
-  const reads = [CORE, ...files].map((file) => ({ file, name: file.name, ...readContract(file) }));
+  const reads = [{ file: CORE, name: CORE.name, ...coreRead(), problems: [] }, ...files.map((file) => ({ file, name: file.name, ...readContract(file) }))];
   const index = new Map<string, Read & { name: string }>();
   for (const read of reads) {
     if (read.urn === undefined) continue;
@@ -80,7 +84,7 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
         else if (reaches(other, urn)) read.problems.push(problem(`/uses/${other}`, "acyclic-uses", `Must not use ${other}, which uses this contract in turn`));
       }
       const load = (other: string): Record<string, unknown> | undefined => (pins.get(other) === index.get(other)?.version ? index.get(other)?.contract : undefined);
-      read.problems.push(...checkReferences(contract, load));
+      if (read.file !== CORE) read.problems.push(...checkReferences(contract, load));
     }
     const graded = read.problems.map((found): Problem => ({ ...found, severity: WARNINGS.includes(found.rule) ? "warning" : "error" }));
     if (read.file !== CORE) result[read.name] = [...(result[read.name] ?? []), ...graded];
