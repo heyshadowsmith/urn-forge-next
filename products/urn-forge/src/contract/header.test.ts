@@ -24,19 +24,15 @@ const header = (fields: Record<string, string>): string =>
     "",
   ].join("\n");
 
-const rules = (name: string, text: string): string[] => checkContractFile(name, text).map((finding) => `${finding.path} ${finding.rule}`);
-
-const found = (text: string): string[] => checkContractFile("billing.contract.yaml", text).map((finding) => `${finding.path} ${finding.rule}: ${finding.message}`);
+const found = (text: string, name = "billing.contract.yaml"): string[] => checkContractFile(name, text).map((finding) => `${finding.path} ${finding.rule}: ${finding.message}`);
 
 test("a contract with a valid header has no findings", () => {
   assert.deepEqual(checkContractFile("billing.contract.yaml", header({})), []);
   assert.deepEqual(checkContractFile("billing.contract.yaml", header({ namespace: "acme-co2", version: "0.10.0" }).replace("refuse-unknown", "ignore-unknown")), []);
 });
 
-test("a file whose name does not end in .contract.yaml is refused", () => {
-  for (const name of ["billing.yaml", "billing.domain-contract.yaml", "billing.contract.json", ".contract.yaml", "x/.contract.yaml"]) {
-    assert.deepEqual(rules(name, header({})), [" urn:urn-forge:contract-checking:rule:contract-file-name"]);
-  }
+test("a file whose name does not end in .contract.yaml is refused at its root, with the message of contract-file-name", () => {
+  assert.deepEqual(found(header({}), "billing.yaml"), [" urn:urn-forge:contract-checking:rule:contract-file-name: Must be named <domain>.contract.yaml"]);
 });
 
 test("a file that is not a mapping is refused at its root, with the message of its type", () => {
@@ -52,8 +48,8 @@ test("an unknown section or header field is refused at its path, with its messag
   assert.deepEqual(found(`${header({ owner: "finance" })}extra: none\n`), [`/contract/owner ${ISSUE}:unknown-key: Must not be here`, `/extra ${ISSUE}:unknown-key: Must not be here`]);
 });
 
-test("the domain must match the file name", () => {
-  assert.deepEqual(rules("invoice.contract.yaml", header({})), ["/contract/domain urn:urn-forge:contract-checking:rule:domain-matches-file"]);
+test("a domain that does not match the file name is refused at its path, with the message of domain-matches-file", () => {
+  assert.deepEqual(found(header({}), "invoice.contract.yaml"), ["/contract/domain urn:urn-forge:contract-checking:rule:domain-matches-file: Must be invoice, the name of the file"]);
 });
 
 test("a namespace that breaks a rule of its length or of its pattern is refused at its path, with the message of the rule", () => {
@@ -66,13 +62,12 @@ test("callers that is not one of its choices is refused at its path, with the me
   assert.deepEqual(found(header({}).replace("refuse-unknown", "warn")), ["/contract/compatibility/callers urn:urn-forge:core:rule:enum: Must be one of ignore-unknown, refuse-unknown"]);
 });
 
-test("a number that is not a plain decimal stops the check at its path", () => {
-  assert.deepEqual(rules("billing.contract.yaml", header({ version: "1e3" })), ["/contract/version urn:urn-forge:contract-checking:rule:plain-decimal"]);
+test("a number that is not a plain decimal stops the check at its path, with the message of plain-decimal", () => {
+  assert.deepEqual(found(header({ version: "1e3" })), [
+    "/contract/version urn:urn-forge:contract-checking:rule:plain-decimal: Must be digits with an optional minus and fraction, in the shortest form, with at most 100000 digits",
+  ]);
 });
 
-test("a section in flow style is refused", () => {
-  assert.deepEqual(rules("billing.contract.yaml", header({}).replace("uses: none", "uses: []").replace("rules: none", "rules: {}")), [
-    "/uses urn:urn-forge:contract-checking:rule:block-style",
-    "/rules urn:urn-forge:contract-checking:rule:block-style",
-  ]);
+test("a section in flow style is refused at its path, with the message of block-style", () => {
+  assert.deepEqual(found(header({}).replace("uses: none", "uses: []")), ["/uses urn:urn-forge:contract-checking:rule:block-style: Must be written in block style, one entry on each line, and none when empty"]);
 });

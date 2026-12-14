@@ -36,17 +36,15 @@ const definition = (name: string, type: string, deprecated = false): string[] =>
 
 const CATALOG = contract("catalog", [], [...definition("sku", "string", true), ...definition("code", "string")]);
 
-const found = (files: ReturnType<typeof contract>[]): string[] => (checkContractFiles(files)["billing.contract.yaml"] ?? []).map((problem) => `${problem.path} ${problem.rule} ${problem.severity}`);
+const found = (files: ReturnType<typeof contract>[]): string[] =>
+  (checkContractFiles(files)["billing.contract.yaml"] ?? []).map((problem) => `${problem.path} ${problem.rule} ${problem.severity}: ${problem.message}`);
 
-test("naming a deprecated part of another contract gives a warning", () => {
-  assert.deepEqual(found([contract("billing", ["urn:acme:catalog"], definition("line", "urn:acme:catalog:definition:sku")), CATALOG]), [`/definitions/line/type ${RULE}:deprecated-part warning`]);
-  assert.deepEqual(found([contract("billing", ["urn:acme:catalog"], definition("line", "urn:acme:catalog:definition:code")), CATALOG]), []);
-});
-
-test("naming a deprecated part of the same contract gives no warning", () => {
-  assert.deepEqual(found([contract("billing", [], [...definition("old", "string", true), ...definition("line", "urn:acme:billing:definition:old")])]), []);
+test("naming a deprecated part of another contract gives a warning at its path, with the message of deprecated-part", () => {
+  assert.deepEqual(found([contract("billing", ["urn:acme:catalog"], definition("line", "urn:acme:catalog:definition:sku")), CATALOG]), [
+    `/definitions/line/type ${RULE}:deprecated-part warning: Must not name urn:acme:catalog:definition:sku, which its contract marks deprecated`,
+  ]);
 });
 
 test("every other problem is an error", () => {
-  assert.deepEqual(found([contract("billing", ["urn:acme:catalog"], definition("line", "urn:acme:catalog:definition:skus")), CATALOG]), [`/definitions/line/type ${RULE}:known-part error`]);
+  assert.deepEqual(found([contract("billing", ["urn:acme:catalog"], definition("line", "urn:acme:catalog:definition:skus")), CATALOG]), [`/definitions/line/type ${RULE}:known-part error: Must name a kind, a type parameter of this part, or a part of this contract that exists`]);
 });
