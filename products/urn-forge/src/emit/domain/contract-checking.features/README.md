@@ -1,6 +1,6 @@
 # Contract Checking Features
 
-This directory contains the scenarios of each rule of `urn:urn-forge:contract-checking` that one contract file can break on its own, and `checker-scenarios.test.ts` runs them.
+This directory contains the scenarios of each rule of `urn:urn-forge:contract-checking`, and `checker-scenarios.test.ts` runs them with the property run and the mutation gate.
 
 ## Contents
 
@@ -10,3 +10,32 @@ This directory contains the scenarios of each rule of `urn:urn-forge:contract-ch
 - [`operation.feature`](operation.feature) checks each field of an operation, its name, the guards of its outputs and its body.
 - [`rule-uses.feature`](rule-uses.feature) checks a rule use, its arguments and the bounds that the rules of a part set.
 - [`uses.feature`](uses.feature) checks the URN and the exact version of each contract that a contract uses.
+- [`acyclic-parts-check.feature`](acyclic-parts-check.feature) runs `acyclic-parts-check` on two definitions that name each other, and on files that do not break the rule.
+- [`acyclic-uses-check.feature`](acyclic-uses-check.feature) runs `acyclic-uses-check` on two contracts that use each other, and on files that do not break the rule.
+- [`applies-to-check.feature`](applies-to-check.feature) runs `applies-to-check` on a rule for decimals used on a string definition, and on files that do not break the rule.
+- [`block-style-check.feature`](block-style-check.feature) runs `block-style-check` on a section in flow style, and on files that do not break the rule.
+- [`body-form-check.feature`](body-form-check.feature) runs `body-form-check` on a decimal literal whose text is a word, and on files that do not break the rule.
+- [`bound-name-check.feature`](bound-name-check.feature) runs `bound-name-check` on a path from a name that nothing binds, and on files that do not break the rule.
+- [`call-arguments-check.feature`](call-arguments-check.feature) runs `call-arguments-check` on a call to `add` with no `right` argument, and on files that do not break the rule.
+- [`contract-file-name-check.feature`](contract-file-name-check.feature) runs `contract-file-name-check` on a file with no .contract.yaml suffix, and on files that do not break the rule.
+- [`deprecated-part-check.feature`](deprecated-part-check.feature) runs `deprecated-part-check` on a definition that names a deprecated part of another contract, and on files that do not break the rule.
+- [`distinct-variants-check.feature`](distinct-variants-check.feature) runs `distinct-variants-check` on a union with no tag of two strings, and on files that do not break the rule.
+- [`domain-matches-file-check.feature`](domain-matches-file-check.feature) runs `domain-matches-file-check` on a file named after another domain, and on files that do not break the rule.
+- [`finite-definition-check.feature`](finite-definition-check.feature) runs `finite-definition-check` on an object with a required property of its own type, and on files that do not break the rule.
+- [`guarded-read-check.feature`](guarded-read-check.feature) runs `guarded-read-check` on a read of an optional property with no guard, and on files that do not break the rule.
+- [`identified-contract-check.feature`](identified-contract-check.feature) runs `identified-contract-check` on a definition that identifies a contract with no identifier, and on files that do not break the rule.
+- [`identifier-property-check.feature`](identifier-property-check.feature) runs `identifier-property-check` on an identifier that is not a required property, and on files that do not break the rule.
+- [`known-part-check.feature`](known-part-check.feature) runs `known-part-check` on a type that names no part, and on files that do not break the rule.
+- [`known-property-check.feature`](known-property-check.feature) runs `known-property-check` on a path to a property that the input lacks, and on files that do not break the rule.
+- [`listed-contract-check.feature`](listed-contract-check.feature) runs `listed-contract-check` on a URN of a contract that the `uses` section does not list, and on files that do not break the rule.
+- [`loaded-contract-check.feature`](loaded-contract-check.feature) runs `loaded-contract-check` on a contract in the `uses` section with no file, and on files that do not break the rule.
+- [`message-parameters-check.feature`](message-parameters-check.feature) runs `message-parameters-check` on a message that names no parameter of the rule, and on files that do not break the rule.
+- [`named-contract-check.feature`](named-contract-check.feature) runs `named-contract-check` on a contract in the `uses` section that no part names, and on files that do not break the rule.
+- [`one-file-per-contract-check.feature`](one-file-per-contract-check.feature) runs `one-file-per-contract-check` on two files of one contract, and on files that do not break the rule.
+- [`pinned-version-check.feature`](pinned-version-check.feature) runs `pinned-version-check` on a `uses` version that the file of its contract does not have, and on files that do not break the rule.
+- [`plain-decimal-check.feature`](plain-decimal-check.feature) runs `plain-decimal-check` on a bound in exponent form, and on files that do not break the rule.
+- [`right-sort-check.feature`](right-sort-check.feature) runs `right-sort-check` on a type that names an operation, and on files that do not break the rule.
+- [`rule-arguments-check.feature`](rule-arguments-check.feature) runs `rule-arguments-check` on a minimum with no bound, and on files that do not break the rule.
+- [`tagged-variants-check.feature`](tagged-variants-check.feature) runs `tagged-variants-check` on a variant that has the tag as a property, and on files that do not break the rule.
+- [`type-arguments-match-check.feature`](type-arguments-match-check.feature) runs `type-arguments-match-check` on a generic definition with an incorrect type parameter, and on files that do not break the rule.
+- [`type-match-check.feature`](type-match-check.feature) runs `type-match-check` on a body that gives a string for a decimal, and on files that do not break the rule.
