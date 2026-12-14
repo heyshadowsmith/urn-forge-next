@@ -14,8 +14,17 @@ const checkerDomain = (): Domain => {
   return { contract: join(FOLDER, "contract-checking.contract.yaml"), model, byUrn, features: featuresIn(join(FOLDER, "contract-checking.features"), partsOf(model, byUrn)) };
 };
 
-test("the checker passes its scenarios", async () => {
-  assert.deepEqual(await scenarioRunLines([checkerDomain()], false), []);
+test("the checker passes its scenarios, the property run and the mutation gate", async () => {
+  assert.deepEqual(await scenarioRunLines([checkerDomain()], true), []);
+});
+
+test("the check of each set rule has a scenario of a set that breaks the rule and one of a set that keeps it", () => {
+  const model = checkingModel();
+  const scenarios = checkerDomain().features.flatMap(({ read }) => read.feature?.scenarios ?? []);
+  const results = (operation: string): Set<string> => new Set(scenarios.flatMap(({ when, then }) => (when.kind === "run" && when.operation === operation && then.kind === "output" ? [(then.expected ?? "").trim()] : [])));
+  const set = Object.values(model.rules).filter((rule) => model.operations[rule.check.slice(rule.check.lastIndexOf(":") + 1)]?.body === "none");
+  assert.equal(set.length, 29);
+  for (const rule of set) assert.deepEqual([...results(rule.check)].sort(), ["false", "true"], rule.check);
 });
 
 test("each rule of the checker that one file can break has a scenario that it refuses and one that its check accepts", () => {
