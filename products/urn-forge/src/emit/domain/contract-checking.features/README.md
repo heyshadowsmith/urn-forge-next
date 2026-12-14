@@ -12,7 +12,7 @@ This directory contains the scenarios of each rule of `urn:urn-forge:contract-ch
 - [`uses.feature`](uses.feature) checks the URN and the exact version of each contract that a contract uses.
 - [`acyclic-parts-check.feature`](acyclic-parts-check.feature) runs `acyclic-parts-check` on two definitions that name each other, and on files that do not break the rule.
 - [`acyclic-uses-check.feature`](acyclic-uses-check.feature) runs `acyclic-uses-check` on two contracts that use each other, and on files that do not break the rule.
-- [`applies-to-check.feature`](applies-to-check.feature) runs `applies-to-check` on a rule for decimals used on a string definition, and on files that do not break the rule.
+- [`applies-to-check.feature`](applies-to-check.feature) runs `applies-to-check` on rules at places that they do not apply to, and on rules at places that they apply to.
 - [`block-style-check.feature`](block-style-check.feature) runs `block-style-check` on a section in flow style, and on files that do not break the rule.
 - [`body-form-check.feature`](body-form-check.feature) runs `body-form-check` on each body form, and on a non-URN call, a misplaced function, a let with no `in` and a decimal in words.
 - [`bound-name-check.feature`](bound-name-check.feature) runs `bound-name-check` on a path from input, and on a path from an unbound name, and a let or a function that binds input.
@@ -25,17 +25,17 @@ This directory contains the scenarios of each rule of `urn:urn-forge:contract-ch
 - [`guarded-read-check.feature`](guarded-read-check.feature) runs `guarded-read-check` on reads of optional and variant properties with and without their has or variant guards.
 - [`identified-contract-check.feature`](identified-contract-check.feature) runs `identified-contract-check` on a definition that identifies a contract with no identifier, and on files that do not break the rule.
 - [`identifier-property-check.feature`](identifier-property-check.feature) runs `identifier-property-check` on an identifier that is not a required property, and on files that do not break the rule.
-- [`known-part-check.feature`](known-part-check.feature) runs `known-part-check` on a type and a call that name no part, and on a type that names a part.
+- [`known-part-check.feature`](known-part-check.feature) runs `known-part-check` on types, calls, rule uses, checks, outputs and type arguments that name no part, and on references that name a part.
 - [`known-property-check.feature`](known-property-check.feature) runs `known-property-check` on paths past a decimal, to a missing property and to the other variant, and on a path to a property.
-- [`listed-contract-check.feature`](listed-contract-check.feature) runs `listed-contract-check` on a URN of a contract that the `uses` section does not list, and on files that do not break the rule.
+- [`listed-contract-check.feature`](listed-contract-check.feature) runs `listed-contract-check` on URNs of contracts that the `uses` section does not list, and on URNs of contracts that it lists.
 - [`loaded-contract-check.feature`](loaded-contract-check.feature) runs `loaded-contract-check` on a contract in the `uses` section with no file, and on files that do not break the rule.
 - [`message-parameters-check.feature`](message-parameters-check.feature) runs `message-parameters-check` on a message that names no parameter of the rule, and on files that do not break the rule.
-- [`named-contract-check.feature`](named-contract-check.feature) runs `named-contract-check` on a contract in the `uses` section that no part names, and on files that do not break the rule.
+- [`named-contract-check.feature`](named-contract-check.feature) runs `named-contract-check` on a `uses` section that lists this contract or a contract that no part names, and on files that keep the rule.
 - [`one-file-per-contract-check.feature`](one-file-per-contract-check.feature) runs `one-file-per-contract-check` on two files of one contract, and on files that do not break the rule.
 - [`pinned-version-check.feature`](pinned-version-check.feature) runs `pinned-version-check` on a `uses` version that the file of its contract does not have, and on files that do not break the rule.
 - [`plain-decimal-check.feature`](plain-decimal-check.feature) runs `plain-decimal-check` on a bound in exponent form, and on files that do not break the rule.
-- [`right-sort-check.feature`](right-sort-check.feature) runs `right-sort-check` on a type that names an operation and a call to a definition, and on files that do not break the rule.
-- [`rule-arguments-check.feature`](rule-arguments-check.feature) runs `rule-arguments-check` on a minimum with no bound, and on files that do not break the rule.
+- [`right-sort-check.feature`](right-sort-check.feature) runs `right-sort-check` on types, rule uses, checks and calls that name a part of the wrong sort, and on correct ones.
+- [`rule-arguments-check.feature`](rule-arguments-check.feature) runs `rule-arguments-check` on rule uses with a missing, an extra or a wrong-type argument, and on rule uses with correct arguments.
 - [`tagged-variants-check.feature`](tagged-variants-check.feature) runs `tagged-variants-check` on a variant that has the tag as a property, and on files that do not break the rule.
-- [`type-arguments-match-check.feature`](type-arguments-match-check.feature) runs `type-arguments-match-check` on a generic definition with an incorrect type parameter, and on files that do not break the rule.
+- [`type-arguments-match-check.feature`](type-arguments-match-check.feature) runs `type-arguments-match-check` on a missing, an extra or an incorrect type argument, on a function type with no `gives`, and on correct ones.
 - [`type-match-check.feature`](type-match-check.feature) runs `type-match-check` on values of the wrong type in calls, literal lists, guards and union reads, and on values that match their place.
