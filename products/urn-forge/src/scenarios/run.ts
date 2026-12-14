@@ -3,7 +3,7 @@ import { registerHooks } from "node:module";
 import { basename, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Worker } from "node:worker_threads";
-import { parse as parseYaml, stringify } from "yaml";
+import { parseDocument, stringify, visit } from "yaml";
 import { type Checker, plainOf, propertyInputsOf, seeded } from "../generate/generate.ts";
 import { bodyDisagreesRule, coreMissingRule, propertyFailedRule, coreThrewRule, contractViolationRule, scenarioBreaksContractRule, scenarioFailedRule, survivingMutantRule } from "../emit/domain/scenario-checking.gen.ts";
 import { camel, partName, pascal } from "../emit/domain/names.ts";
@@ -33,19 +33,23 @@ const same = (left: unknown, right: unknown): boolean => {
   return Object.is(left, right);
 };
 
-const yamlOf = (text: string): { ok: true; value: unknown } | { ok: false } => {
-  try {
-    return { ok: true, value: parseYaml(text) as unknown };
-  } catch {
-    return { ok: false };
-  }
-};
 
 interface Run {
   rt: typeof Runtime;
   modules: Map<string, Module>;
   folder: string;
 }
+
+const yamlOf = (run: Run, text: string): { ok: true; value: unknown } | { ok: false } => {
+  const document = parseDocument(text);
+  if (document.errors.length > 0) return { ok: false };
+  visit(document, {
+    Scalar(_key, node) {
+      if (typeof node.value === "number") node.value = run.rt.Decimal.read(node.source ?? "") ?? node.value;
+    },
+  });
+  return { ok: true, value: document.toJS() as unknown };
+};
 
 const moduleOf = async (run: Run, domain: string): Promise<Module> => {
   const known = run.modules.get(domain);
@@ -199,7 +203,7 @@ const scenarioOutcome = async (run: Run, domain: Domain, callCore: boolean, scop
       current = when.operation;
       const at = (line: Runtime.Decimal): string => `${path}:${line.toString()}`;
       if (when.kind === "check") {
-        const value = yamlOf(when.value ?? "");
+        const value = yamlOf(run, when.value ?? "");
         if (!value.ok) {
           report(at(when.line), scenarioBreaksContractRule);
           continue;
@@ -210,7 +214,7 @@ const scenarioOutcome = async (run: Run, domain: Domain, callCore: boolean, scop
       }
       const operation = operationOf(domain, when.operation);
       if (then.kind === "input-refused") {
-        const value = yamlOf(when.input ?? "");
+        const value = yamlOf(run, when.input ?? "");
         if (operation === undefined || !value.ok) {
           report(at(when.line), scenarioBreaksContractRule);
           continue;
@@ -232,7 +236,7 @@ const scenarioOutcome = async (run: Run, domain: Domain, callCore: boolean, scop
         continue;
       }
       if (then.kind === "fails") {
-        const input = yamlOf(when.input ?? "");
+        const input = yamlOf(run, when.input ?? "");
         const given = operation === undefined || !input.ok ? { ok: false as const } : await checked(run, operation.input, input.value);
         if (!given.ok || operation === undefined) {
           report(at(when.line), scenarioBreaksContractRule);
@@ -257,13 +261,13 @@ const scenarioOutcome = async (run: Run, domain: Domain, callCore: boolean, scop
       }
       if (then.kind !== "output") continue;
       const declared = operation?.outputs.find((output) => output.name === then.output);
-      const input = yamlOf(when.input ?? "");
+      const input = yamlOf(run, when.input ?? "");
       const given = operation === undefined || !input.ok ? { ok: false as const } : await checked(run, operation.input, input.value);
       if (!given.ok || operation === undefined) {
         report(at(when.line), scenarioBreaksContractRule);
         continue;
       }
-      const expectedText = yamlOf(then.expected ?? "");
+      const expectedText = yamlOf(run, then.expected ?? "");
       const expected = declared === undefined || !expectedText.ok ? { ok: false as const } : declared.value === undefined ? { ok: true as const, value: undefined } : await checked(run, declared.value, expectedText.value);
       if (!expected.ok || declared === undefined) {
         report(at(then.line), scenarioBreaksContractRule);

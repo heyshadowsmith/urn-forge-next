@@ -105,10 +105,12 @@ Each problem is an error, with the message and the fix of its rule in the scenar
 
 The commands check the values of each scenario.
 They check only the scenarios that pass the checks above, so a scenario with a problem does not stop the other scenarios of its file.
-They read each doc string as YAML.
-Some types have no schema of their own, such as the core definition `pair` with `t: decimal`.
-In a value of such a type, they read each YAML number as a decimal.
-Such a number keeps only the digits that a JavaScript number holds.
+
+The commands read each doc string as YAML.
+They read a YAML number with only digits, an optional minus sign and an optional fraction as a decimal.
+This decimal keeps each digit of the YAML text.
+They read the other YAML numbers, such as `1e3`, through a JavaScript number.
+These decimals keep only the digits that a JavaScript number holds.
 
 For a scenario with a `When I run` step and a `Then the output is` step, they report these problems:
 

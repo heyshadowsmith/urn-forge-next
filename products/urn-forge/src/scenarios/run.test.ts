@@ -213,6 +213,19 @@ test("an input refused by its definition or by the rule of its operation, and a 
   );
 });
 
+test("a number in a doc string keeps each digit of its source text", () => {
+  withSpans(
+    (text) => text.replace("      1.5\n", "      1.00000000000000000001\n"),
+    (folder) => {
+      for (const command of ["check", "test"]) {
+        const result = run(command, folder);
+        assert.equal(result.stdout, "", command);
+        assert.equal(result.status, 0, command);
+      }
+    },
+  );
+});
+
 test("a refusal by another rule than the one that refuses breaks the contract at its Then step, in check and in test", () => {
   withSpans(
     (text) => text.replace('input is refused by "urn:urn-forge:core:rule:minimum"', 'input is refused by "urn:urn-forge:core:rule:scale"').replace('value is refused by "urn:urn-forge:core:rule:scale"', 'value is refused by "urn:urn-forge:core:rule:minimum"'),
