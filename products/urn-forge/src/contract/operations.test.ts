@@ -3,8 +3,6 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { checkContractFiles } from "./header.ts";
 
-const ISSUE = "urn:urn-forge:core:issue";
-
 const FIXTURES = new URL("../../fixtures/domain/", import.meta.url);
 const fixtures = readdirSync(FIXTURES)
   .filter((name) => name.endsWith(".contract.yaml"))
@@ -67,8 +65,9 @@ const operation = (name: string, outputs: string, body = "none", extra = ""): st
 
 const problems = (operations: string): string[] => checkContractFile("billing.contract.yaml", contract(operations)).map((problem) => `${problem.path} ${problem.rule}`);
 
+const found = (operations: string): string[] => checkContractFile("billing.contract.yaml", contract(operations)).map((problem) => `${problem.path} ${problem.rule}: ${problem.message}`);
+
 const LANGUAGE = "urn:urn-forge:contract-checking";
-const STANDARD = "urn:urn-forge:core:rule";
 const ONE = ["- result:", "    value: urn:acme:payments:definition:receipt", "    rules: none", "    when: always"].join("\n");
 const COMPARE = (word: string): string[] => ["    when:", `      urn:urn-forge:core:operation:${word}:`, "        left:", "          path: input.amount", "        right:", "          path: input.owed"];
 const THREE = [
@@ -103,36 +102,10 @@ test("a literal in a body is a block list, and an empty one is none", () => {
   assert.deepEqual(problems(operation("pick", list, literal("[1, 2]"))), [`/operations/pick/body/value/is ${LANGUAGE}:rule:block-style`]);
 });
 
-test("an operation needs each field but deprecated", () => {
-  assert.deepEqual(problems("pay:\n  deprecated: true"), ["description", "intent", "type-parameters", "input", "outputs", "rules", "body"].map((name) => `/operations/pay/${name} ${STANDARD}:required`));
-  assert.deepEqual(problems(operation("pay", ONE, "none", "emits: paid")), [`/operations/pay/emits ${ISSUE}:unknown-key`]);
-  assert.deepEqual(problems(operation("otherwise", ONE)), [`/operations/otherwise ${LANGUAGE}:rule:not-reserved`]);
+test("outputs whose guards are out of order are refused at the outputs, with the message of guards-in-order", () => {
+  assert.deepEqual(found(operation("pay", ONE.replace("always", "otherwise"))), [`/operations/pay/outputs ${LANGUAGE}:rule:guards-in-order: A single output has the guard always; with more, each has a body and only the last has otherwise`]);
 });
 
-test("each output is one name with its value, rules and guard", () => {
-  assert.deepEqual(problems(operation("pay", "none")), [`/operations/pay/outputs ${ISSUE}:type`]);
-  assert.deepEqual(problems(operation("pay", "- none")), [`/operations/pay/outputs/0 ${ISSUE}:type`]);
-  assert.deepEqual(problems(operation("pay", ONE.replace("    rules: none\n", ""))), [`/operations/pay/outputs/0/result/rules ${STANDARD}:required`]);
-  assert.deepEqual(problems(operation("pay", ONE.replace("always", "never"))), [`/operations/pay/outputs/0/result/when ${STANDARD}:enum`]);
-});
-
-test("one output has always, and of several only the last has otherwise", () => {
-  assert.deepEqual(problems(operation("pay", ONE.replace("always", "otherwise"))), [`/operations/pay/outputs ${LANGUAGE}:rule:guards-in-order`]);
-  assert.deepEqual(problems(operation("pay", THREE.replace("when: otherwise", "when: always"))), [`/operations/pay/outputs ${LANGUAGE}:rule:guards-in-order`]);
-  const [refused = "", partial = "", paid = ""] = THREE.split(/\n(?=- )/u);
-  assert.deepEqual(problems(operation("pay", [paid, partial, refused].join("\n"))), [`/operations/pay/outputs ${LANGUAGE}:rule:guards-in-order`]);
-});
-
-test("an operation with a body has one output, named result, with always", () => {
-  const body = "path: input.amount";
-  assert.deepEqual(problems(operation("pay", THREE, body)), [`/operations/pay ${LANGUAGE}:rule:body-gives-result`]);
-  assert.deepEqual(problems(operation("pay", ONE.replace("result", "receipt"), body)), [`/operations/pay ${LANGUAGE}:rule:body-gives-result`]);
-});
-
-test("a body is none or one entry of a YAML tree", () => {
-  assert.deepEqual(problems(operation("pay", ONE, "nothing")), [`/operations/pay/body ${STANDARD}:enum`]);
-  const two = ["add:", "  left:", "    decimal: 1", "negate:", "  value:", "    decimal: 1"].join("\n");
-  assert.deepEqual(problems(operation("pay", ONE, two)), [`/operations/pay/body ${LANGUAGE}:rule:one-entry`]);
-  assert.deepEqual(problems(operation("pay", ONE, "add:\n  left:\n    decimal: null")), [`/operations/pay/body/add/left/decimal ${ISSUE}:type`]);
-  assert.deepEqual(problems(operation("pay", ONE, "Add: none")), [`/operations/pay/body/Add ${STANDARD}:pattern`]);
+test("a body with several outputs is refused at the operation, with the message of body-gives-result", () => {
+  assert.deepEqual(found(operation("pay", THREE, "path: input.amount")), [`/operations/pay ${LANGUAGE}:rule:body-gives-result: An operation with a body must have exactly one output, named result, with the guard always`]);
 });

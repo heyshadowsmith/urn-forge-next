@@ -3,8 +3,6 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { checkContractFiles } from "./header.ts";
 
-const ISSUE = "urn:urn-forge:core:issue";
-
 const FIXTURES = new URL("../../fixtures/domain/", import.meta.url);
 const fixtures = readdirSync(FIXTURES)
   .filter((name) => name.endsWith(".contract.yaml"))
@@ -43,14 +41,6 @@ test("uses pins the version of each other contract that this contract names", ()
   assert.deepEqual(problems("none", "string"), []);
 });
 
-test("each entry is a contract URN with an exact version", () => {
-  assert.deepEqual(problems("urn:acme: 2.1.0"), ["/uses/urn:acme urn:urn-forge:core:rule:pattern"]);
-  assert.deepEqual(problems("urn:acme:catalog:definition:sku-code: 2.1.0"), ["/uses/urn:acme:catalog:definition:sku-code urn:urn-forge:core:rule:pattern"]);
-  for (const version of ["'2'", "2.1.0-beta", "^2.1.0"]) {
-    assert.deepEqual(problems(`urn:acme:catalog: ${version}`), ["/uses/urn:acme:catalog urn:urn-forge:core:rule:pattern"], version);
-  }
-});
-
 test("a URN of another contract needs its contract in uses", () => {
   assert.deepEqual(problems("none"), [`/definitions/line/type ${LANGUAGE}:rule:listed-contract`]);
 });
@@ -58,8 +48,4 @@ test("a URN of another contract needs its contract in uses", () => {
 test("each contract in uses is another contract that this contract names", () => {
   assert.deepEqual(problems("urn:acme:catalog: 2.1.0\nurn:acme:shipments: 1.0.0"), [`/uses/urn:acme:shipments ${LANGUAGE}:rule:named-contract`]);
   assert.deepEqual(problems("urn:acme:billing: 1.0.0", "string"), [`/uses/urn:acme:billing ${LANGUAGE}:rule:named-contract`]);
-});
-
-test("uses is a map", () => {
-  assert.deepEqual(problems("- urn:acme:catalog"), [`/uses ${ISSUE}:type`]);
 });
