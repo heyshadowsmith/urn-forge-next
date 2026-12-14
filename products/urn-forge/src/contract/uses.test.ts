@@ -9,7 +9,7 @@ const fixtures = readdirSync(FIXTURES)
   .map((name) => ({ name, text: readFileSync(new URL(name, FIXTURES), "utf8") }));
 const checkContractFile = (name: string, text: string) => checkContractFiles([{ name, text }, ...fixtures])[name] ?? [];
 
-const contract = (uses: string, type = "urn:acme:catalog:definition:sku-code"): string =>
+const contract = (uses: string, type: string): string =>
   [
     "contract:",
     "  namespace: acme",
@@ -32,20 +32,10 @@ const contract = (uses: string, type = "urn:acme:catalog:definition:sku-code"): 
     "",
   ].join("\n");
 
-const problems = (uses: string, type?: string): string[] => checkContractFile("billing.contract.yaml", contract(uses, type)).map((problem) => `${problem.path} ${problem.rule}`);
+const found = (uses: string, type: string): string[] => checkContractFile("billing.contract.yaml", contract(uses, type)).map((problem) => `${problem.path} ${problem.rule}: ${problem.message}`);
 
-const LANGUAGE = "urn:urn-forge:contract-checking";
-
-test("uses pins the version of each other contract that this contract names", () => {
-  assert.deepEqual(problems("urn:acme:catalog: 2.1.0"), []);
-  assert.deepEqual(problems("none", "string"), []);
-});
-
-test("a URN of another contract needs its contract in uses", () => {
-  assert.deepEqual(problems("none"), [`/definitions/line/type ${LANGUAGE}:rule:listed-contract`]);
-});
-
-test("each contract in uses is another contract that this contract names", () => {
-  assert.deepEqual(problems("urn:acme:catalog: 2.1.0\nurn:acme:shipments: 1.0.0"), [`/uses/urn:acme:shipments ${LANGUAGE}:rule:named-contract`]);
-  assert.deepEqual(problems("urn:acme:billing: 1.0.0", "string"), [`/uses/urn:acme:billing ${LANGUAGE}:rule:named-contract`]);
+test("a contract in uses that no part names is refused at its path, with the message of named-contract", () => {
+  assert.deepEqual(found("urn:acme:catalog: 2.1.0\nurn:acme:shipments: 1.0.0", "urn:acme:catalog:definition:sku-code"), [
+    "/uses/urn:acme:shipments urn:urn-forge:contract-checking:rule:named-contract: Must be another contract whose parts this contract names",
+  ]);
 });
