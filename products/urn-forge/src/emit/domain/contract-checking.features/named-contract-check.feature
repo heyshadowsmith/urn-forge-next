@@ -92,3 +92,102 @@ Feature: named-contract-check
       """
       true
       """
+
+  Scenario: Uses that lists this contract itself breaks named-contract
+    When I run "urn:urn-forge:contract-checking:operation:named-contract-check" with:
+      """
+      value:
+        billing.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: billing
+            version: 1.0.0
+            description: The invoices of a customer
+            intent: Bills each customer once for each order
+            compatibility:
+              callers: refuse-unknown
+          uses:
+            urn:acme:billing: 1.0.0
+          definitions:
+            line:
+              description: One line of an invoice
+              intent: Bills one product once
+              type: string
+              type-parameters: none
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
+  Scenario: Uses that lists one named and one unnamed contract breaks named-contract
+    When I run "urn:urn-forge:contract-checking:operation:named-contract-check" with:
+      """
+      value:
+        billing.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: billing
+            version: 1.0.0
+            description: The invoices of a customer
+            intent: Bills each customer once for each order
+            compatibility:
+              callers: refuse-unknown
+          uses:
+            urn:acme:catalog: 2.1.0
+            urn:acme:shipments: 1.0.0
+          definitions:
+            line:
+              description: One line of an invoice
+              intent: Bills one product once
+              type: urn:acme:catalog:definition:sku-code
+              type-parameters: none
+              rules: none
+          rules: none
+          operations: none
+        catalog.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: catalog
+            version: 2.1.0
+            description: The products that a customer can order
+            intent: Names each product once
+            compatibility:
+              callers: refuse-unknown
+          uses: none
+          definitions:
+            sku-code:
+              description: A value of the fixture
+              intent: Gives the tests a part to name
+              type: string
+              type-parameters: none
+              rules: none
+          rules: none
+          operations: none
+        shipments.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: shipments
+            version: 1.0.0
+            description: The parcels that carry each order
+            intent: Ships each order once
+            compatibility:
+              callers: refuse-unknown
+          uses: none
+          definitions:
+            parcel:
+              description: A value of the fixture
+              intent: Gives the tests a part to name
+              type: string
+              type-parameters: none
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      false
+      """
