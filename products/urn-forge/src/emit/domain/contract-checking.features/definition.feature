@@ -1,0 +1,351 @@
+Feature: definition
+  A definition: its fields, its name, its type and its type parameters.
+
+  Scenario: The name decimal is reserved
+    When I check a "urn:urn-forge:contract-checking:definition:part-name" with:
+      """
+      decimal
+      """
+    Then the value is refused by "urn:urn-forge:contract-checking:rule:not-reserved"
+
+  Scenario: The name map is reserved
+    When I check a "urn:urn-forge:contract-checking:definition:part-name" with:
+      """
+      map
+      """
+    Then the value is refused by "urn:urn-forge:contract-checking:rule:not-reserved"
+
+  Scenario: The name none is reserved
+    When I check a "urn:urn-forge:contract-checking:definition:part-name" with:
+      """
+      none
+      """
+    Then the value is refused by "urn:urn-forge:contract-checking:rule:not-reserved"
+
+  Scenario: The name always is reserved
+    When I check a "urn:urn-forge:contract-checking:definition:part-name" with:
+      """
+      always
+      """
+    Then the value is refused by "urn:urn-forge:contract-checking:rule:not-reserved"
+
+  Scenario: The name otherwise is reserved
+    When I check a "urn:urn-forge:contract-checking:definition:part-name" with:
+      """
+      otherwise
+      """
+    Then the value is refused by "urn:urn-forge:contract-checking:rule:not-reserved"
+
+  Scenario: The name function is reserved
+    When I check a "urn:urn-forge:contract-checking:definition:part-name" with:
+      """
+      function
+      """
+    Then the value is refused by "urn:urn-forge:contract-checking:rule:not-reserved"
+
+  Scenario: The name any is reserved
+    When I check a "urn:urn-forge:contract-checking:definition:part-name" with:
+      """
+      any
+      """
+    Then the value is refused by "urn:urn-forge:contract-checking:rule:not-reserved"
+
+  Scenario: A definition with no fields but deprecated is refused
+    When I check a "urn:urn-forge:contract-checking:definition:definition" with:
+      """
+      deprecated: false
+      """
+    Then the value is refused by "urn:urn-forge:core:rule:required"
+
+  Scenario: A definition name is not reserved
+    When I check a "urn:urn-forge:contract-checking:definition:definitions" with:
+      """
+      decimal:
+        description: A value
+        intent: Names a value
+        type-parameters: none
+        rules: none
+        type: string
+      """
+    Then the value is refused by "urn:urn-forge:contract-checking:rule:not-reserved"
+
+  Scenario: A definition name with a capital letter is refused
+    When I check a "urn:urn-forge:contract-checking:definition:definitions" with:
+      """
+      Amount:
+        description: A value
+        intent: Names a value
+        type-parameters: none
+        rules: none
+        type: string
+      """
+    Then the value is refused by "urn:urn-forge:core:rule:pattern"
+
+  Scenario: An object with no properties is refused
+    When I check a "urn:urn-forge:contract-checking:definition:definition" with:
+      """
+      description: A value
+      intent: Names a value
+      type-parameters: none
+      rules: none
+      type: object
+      """
+    Then the value is refused by "urn:urn-forge:contract-checking:rule:structure-of-an-object"
+
+  Scenario: A string with properties is refused
+    When I check a "urn:urn-forge:contract-checking:definition:definition" with:
+      """
+      description: A value
+      intent: Names a value
+      type-parameters: none
+      rules: none
+      type: string
+      properties:
+        x: string
+      """
+    Then the value is refused by "urn:urn-forge:contract-checking:rule:structure-of-an-object"
+
+  Scenario: A string with an identifier is refused
+    When I check a "urn:urn-forge:contract-checking:definition:definition" with:
+      """
+      description: A value
+      intent: Names a value
+      type-parameters: none
+      rules: none
+      type: string
+      identifier: x
+      """
+    Then the value is refused by "urn:urn-forge:contract-checking:rule:structure-of-an-object"
+
+  Scenario: An array with no items is refused
+    When I check a "urn:urn-forge:contract-checking:definition:definition" with:
+      """
+      description: A value
+      intent: Names a value
+      type-parameters: none
+      rules: none
+      type: array
+      """
+    Then the value is refused by "urn:urn-forge:contract-checking:rule:structure-of-an-array"
+
+  Scenario: A decimal with items is refused
+    When I check a "urn:urn-forge:contract-checking:definition:definition" with:
+      """
+      description: A value
+      intent: Names a value
+      type-parameters: none
+      rules: none
+      type: decimal
+      items: string
+      """
+    Then the value is refused by "urn:urn-forge:contract-checking:rule:structure-of-an-array"
+
+  Scenario: A generic definition with items is refused
+    When I check a "urn:urn-forge:contract-checking:definition:definition" with:
+      """
+      description: A value
+      intent: Names a value
+      type-parameters: none
+      rules: none
+      type:
+        list-of:
+          t: string
+      items: string
+      """
+    Then the value is refused by "urn:urn-forge:contract-checking:rule:structure-of-an-array"
+
+  Scenario: A map with no keys is refused
+    When I check a "urn:urn-forge:contract-checking:definition:definition" with:
+      """
+      description: A value
+      intent: Names a value
+      type-parameters: none
+      rules: none
+      type: map
+      values: string
+      """
+    Then the value is refused by "urn:urn-forge:contract-checking:rule:structure-of-a-map"
+
+  Scenario: A string with keys is refused
+    When I check a "urn:urn-forge:contract-checking:definition:definition" with:
+      """
+      description: A value
+      intent: Names a value
+      type-parameters: none
+      rules: none
+      type: string
+      keys: string
+      """
+    Then the value is refused by "urn:urn-forge:contract-checking:rule:structure-of-a-map"
+
+  Scenario: A union with no variants is refused
+    When I check a "urn:urn-forge:contract-checking:definition:definition" with:
+      """
+      description: A value
+      intent: Names a value
+      type-parameters: none
+      rules: none
+      type: union
+      """
+    Then the value is refused by "urn:urn-forge:contract-checking:rule:structure-of-a-union"
+
+  Scenario: A definition of another type with a tag is refused
+    When I check a "urn:urn-forge:contract-checking:definition:definition" with:
+      """
+      description: A value
+      intent: Names a value
+      type-parameters: none
+      rules: none
+      type: b
+      tag: kind
+      """
+    Then the value is refused by "urn:urn-forge:contract-checking:rule:structure-of-a-union"
+
+  Scenario: A union of one variant is refused
+    When I check a "urn:urn-forge:contract-checking:definition:variants" with:
+      """
+      x: string
+      """
+    Then the value is refused by "urn:urn-forge:core:rule:min-entries"
+
+  Scenario: A property name with a capital letter is refused
+    When I check a "urn:urn-forge:contract-checking:definition:properties" with:
+      """
+      Bad: string
+      """
+    Then the value is refused by "urn:urn-forge:core:rule:pattern"
+
+  Scenario: A type of two generic definitions is refused
+    When I check a "urn:urn-forge:contract-checking:definition:type-application" with:
+      """
+      list-of:
+        t: string
+      map-of:
+        t: string
+      """
+    Then the value is refused by "urn:urn-forge:contract-checking:rule:one-entry"
+
+  Scenario: A type parameter that takes all is refused
+    When I check a "urn:urn-forge:contract-checking:definition:type-parameters" with:
+      """
+      t: all
+      """
+    Then the value is refused by "urn:urn-forge:core:rule:enum"
+
+  Scenario: A type parameter that takes none is refused
+    When I check a "urn:urn-forge:contract-checking:definition:type-parameters" with:
+      """
+      t: none
+      """
+    Then the value is refused by "urn:urn-forge:core:rule:enum"
+
+  Scenario: A type parameter that takes one kind twice is refused
+    When I check a "urn:urn-forge:contract-checking:definition:type-parameters" with:
+      """
+      t:
+        - string
+        - string
+      """
+    Then the value is refused by "urn:urn-forge:core:rule:unique-items"
+
+  Scenario: A type parameter that takes an unknown kind is refused
+    When I check a "urn:urn-forge:contract-checking:definition:type-parameters" with:
+      """
+      t:
+        - text
+      """
+    Then the value is refused by "urn:urn-forge:core:rule:enum"
+
+  Scenario: A type parameter named any is refused
+    When I check a "urn:urn-forge:contract-checking:definition:type-parameters" with:
+      """
+      any: any
+      """
+    Then the value is refused by "urn:urn-forge:contract-checking:rule:not-reserved"
+
+  Scenario: Identifies with no domain is refused
+    When I check a "urn:urn-forge:contract-checking:definition:contract-urn" with:
+      """
+      urn:acme
+      """
+    Then the value is refused by "urn:urn-forge:core:rule:pattern"
+
+  Scenario: A name that is not reserved passes
+    When I run "urn:urn-forge:contract-checking:operation:not-reserved-check" with:
+      """
+      value: amount
+      """
+    Then the output is "result":
+      """
+      true
+      """
+
+  Scenario: An object with properties passes
+    When I run "urn:urn-forge:contract-checking:operation:structure-of-an-object-check" with:
+      """
+      value:
+        description: A value
+        intent: Names a value
+        type-parameters: none
+        rules: none
+        type: object
+        properties:
+          label: string
+        identifier: label
+      """
+    Then the output is "result":
+      """
+      true
+      """
+
+  Scenario: An array with items passes
+    When I run "urn:urn-forge:contract-checking:operation:structure-of-an-array-check" with:
+      """
+      value:
+        description: A value
+        intent: Names a value
+        type-parameters: none
+        rules: none
+        type: array
+        items: string
+      """
+    Then the output is "result":
+      """
+      true
+      """
+
+  Scenario: A map with keys and values passes
+    When I run "urn:urn-forge:contract-checking:operation:structure-of-a-map-check" with:
+      """
+      value:
+        description: A value
+        intent: Names a value
+        type-parameters: none
+        rules: none
+        type: map
+        keys: string
+        values: decimal
+      """
+    Then the output is "result":
+      """
+      true
+      """
+
+  Scenario: A union with a tag and variants passes
+    When I run "urn:urn-forge:contract-checking:operation:structure-of-a-union-check" with:
+      """
+      value:
+        description: A value
+        intent: Names a value
+        type-parameters: none
+        rules: none
+        type: union
+        tag: kind
+        variants:
+          card: string
+          cash: string
+      """
+    Then the output is "result":
+      """
+      true
+      """
