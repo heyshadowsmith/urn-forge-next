@@ -41,5 +41,5 @@ The functions and and or stay in core.gen.ts for hand code to call, and a call t
 
 - [`products/urn-forge/src/emit/domain/operations.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/emit/domain/operations.ts)
 - [`products/urn-forge/src/emit/domain/core.gen.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/emit/domain/core.gen.ts)
-- [`products/urn-forge/src/emit/domain/operations.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/emit/domain/operations.test.ts)
+- [`products/urn-forge/src/generate/suite.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/generate/suite.test.ts)
 - [`products/urn-forge/src/emit/domain/core.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/emit/domain/core.test.ts)

@@ -4,7 +4,7 @@ This directory contains the reference evaluator, the value generator and the hel
 
 ## Contents
 
-- [`agreement.ts`](agreement.ts) builds each contract set of the repository, loads the emitted code and compares its answers with the reference evaluator.
-- [`evaluate.ts`](evaluate.ts) checks values and calculates bodies from the model alone, and gives each issue its rule and path, so tests can check the emitted code.
+- [`agreement.ts`](agreement.ts) builds each contract set with the hand-written core of each fixture, loads the emitted code and compares it with the reference evaluator.
+- [`evaluate.ts`](evaluate.ts) checks values and calculates bodies from the model alone, gives each issue its rule and path, and names the operation of each refusal.
 - [`generate.ts`](generate.ts) gives accepted values, rule edges, guard inputs and seeded random inputs, but must have a checker for a rule with a body.
 - [`regex.ts`](regex.ts) reads an I-Regexp ([RFC 9485](https://www.rfc-editor.org/rfc/rfc9485)), lists the strings that it accepts with the shortest first, and changes it into a JavaScript regular expression.

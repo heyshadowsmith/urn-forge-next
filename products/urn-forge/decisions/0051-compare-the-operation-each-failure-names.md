@@ -1,0 +1,60 @@
+# 0051: Compare the operation each failure names
+
+Status: accepted
+
+Date: 2026-12-15
+
+PR: pending
+
+## Context
+
+[Decision 0046](0046-check-the-emitter-with-a-reference-evaluator.md) compares the emitted code with the reference evaluator on values and rule URNs.
+It skips each body that reaches hand code, and the generator gives no sample of a definition with a function property.
+A sample of mutants of the emitter showed three gaps that only Node tests of the emitter caught, or that no test caught:
+
+- A call that skips the check of its input fails in the name of the callee, with the same rules.
+- The gen code of an operation with no body picks its output with its guards before it calls the hand code.
+- A schema that accepts any value for a function property refuses nothing.
+
+## Options considered
+
+- The suite compares the operation that a Failure names with the one the reference evaluator names.
+- Keep comparing rules only, and record mutant 21 as equivalent for the suite.
+- Build each set with its .core.ts files, run the gen function, and compare the output it picks.
+- Run with the stubs, and compare only on inputs whose picked output has no value.
+- The suite sends each non-function kind to a function property, with a stand-in function elsewhere.
+- Keep one Node test that parses a non-function value for a function property, and expects a refusal.
+
+## Decision
+
+The reference evaluator names the operation of each refusal.
+A cast or a check in a body takes the name of the operation of that body.
+The checks of the input and the output of an operation take its name.
+A primitive of the core takes the name of its own operation.
+A failure that is not a refusal, such as a read of a missing value, names no operation.
+The two sides agree on a refusal only when they name the same rules and the same operation.
+
+When the suite builds a set from the product fixtures, it includes the hand file of each contract that has one.
+For an operation with no body and with guards, the suite then runs the gen function.
+It compares the output that the function picks with the output of the evaluator.
+The suite runs the gen function only for a set whose hand files it includes.
+
+An operation with two or more outputs, or with rules of its input, has a function that picks its output.
+The suite fails when an operation has this function and should not, or should have it and does not.
+It compares the output that each of these functions picks with the output of the evaluator.
+
+For each definition with a function property, the suite sends each kind that is not a function to that property.
+It gives each other function property a stand-in function.
+It compares the issues of the two sides by rule and path.
+
+## Consequences
+
+Emitted code that fails in the name of the wrong operation fails the generated suite.
+The gen code that calls hand code runs in the suite, so a wrong guard there fails it.
+
+## Code
+
+- [`products/urn-forge/src/generate/evaluate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/generate/evaluate.ts)
+- [`products/urn-forge/src/generate/agreement.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/generate/agreement.ts)
+- [`products/urn-forge/src/generate/suite.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/generate/suite.test.ts)
+- [`products/urn-forge/fixtures/emitter/orders.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/fixtures/emitter/orders.contract.yaml)
