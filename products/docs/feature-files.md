@@ -287,7 +287,8 @@ It skips an operation when the core throws a `Failure` with `is not written yet`
 The gate makes the mutants of the `<domain>.core.ts` file, as [decision 0045](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0045-change-each-core-with-the-typescript-compiler.md) tells.
 It runs some scenarios against each mutant:
 
-- For a mutant in the property of an operation in the `core` object of the core, the gate runs only the scenarios of that operation.
+- For a mutant in the property of an operation in the `core` object of the core, the gate runs the scenarios of that operation.
+  It also runs each check scenario whose definition has a rule that the operation checks.
   When the gate does not grade that operation, it skips the mutant.
 - For a mutant in no operation, such as a mutant in a helper function, the gate runs the scenarios of each graded operation.
 
