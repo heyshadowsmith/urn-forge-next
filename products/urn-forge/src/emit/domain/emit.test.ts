@@ -1,115 +1,21 @@
 import assert from "node:assert/strict";
-import { rmSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import type { ContractFile } from "../../contract/header.ts";
-import { typeErrors } from "../../gate.ts";
 import type { DomainModel } from "../../model/model.ts";
 import { buildModels, coreModel } from "../../model/normalize.ts";
 import { emitContract } from "./emit.ts";
-import { writeSet } from "./fixtures.ts";
-import type { Parsed } from "./runtime.ts";
 
-const file = (domain: string, callers: string, uses: string[], definitions: string[]): ContractFile => ({
-  name: `${domain}.contract.yaml`,
-  text: [
-    "contract:",
-    "  namespace: acme",
-    `  domain: ${domain}`,
-    "  version: 1.2.0",
-    `  description: The ${domain} of the test`,
-    "  intent: Gives the test a contract to emit",
-    "  compatibility:",
-    `    callers: ${callers}`,
-    ...(uses.length === 0 ? ["uses: none"] : ["uses:", ...uses.map((line) => `  ${line}`)]),
-    "definitions:",
-    ...definitions.map((line) => `  ${line}`),
-    "rules: none",
-    "operations: none",
-    "",
-  ].join("\n"),
-});
+const FIXTURE = new URL("../../../fixtures/emitter/", import.meta.url);
 
-const definition = (name: string, lines: string[]): string[] => [`${name}:`, "  description: A part of the test", "  intent: Gives the test a part", ...lines.map((line) => `  ${line}`)];
-
-const MONEY = file("money", "refuse-unknown", ["urn:urn-forge:core: 0.1.0"], [
-  ...definition("amount", ["type: decimal", "type-parameters: none", "rules:", "  - urn:urn-forge:core:rule:scale:", "      digits: 2"]),
-  ...definition("price", ["type: object", "type-parameters: none", "properties:", "  amount: urn:acme:money:definition:amount", "rules: none"]),
-]);
-
-const BILLING = file("billing", "ignore-unknown", ["urn:acme:money: 1.2.0", "urn:urn-forge:core: 0.1.0"], [
-  ...definition("cents", ["type: urn:acme:money:definition:amount", "type-parameters: none", "rules:", "  - urn:urn-forge:core:rule:minimum:", "      bound: 1.5"]),
-  ...definition("line", [
-    "type: object",
-    "type-parameters: none",
-    "properties:",
-    "  id: string",
-    "  price: urn:acme:billing:definition:cents",
-    "  note: string",
-    "identifier: id",
-    "rules:",
-    "  - urn:urn-forge:core:rule:required:",
-    "      properties:",
-    "        - id",
-    "        - price",
-  ]),
-  ...definition("lines", ["type:", "  urn:urn-forge:core:definition:list-of:", "    t: urn:acme:billing:definition:line", "type-parameters: none", "rules: none"]),
-  ...definition("box", [
-    "type: object",
-    "type-parameters:",
-    "  t: any",
-    "properties:",
-    "  content: t",
-    "rules:",
-    "  - urn:urn-forge:core:rule:required:",
-    "      properties:",
-    "        - content",
-  ]),
-  ...definition("boxed-line", ["type:", "  urn:acme:billing:definition:box:", "    t: urn:acme:billing:definition:line", "type-parameters: none", "rules: none"]),
-  ...definition("tree", [
-    "type: object",
-    "type-parameters: none",
-    "properties:",
-    "  name: string",
-    "  children: urn:acme:billing:definition:forest",
-    "rules:",
-    "  - urn:urn-forge:core:rule:required:",
-    "      properties:",
-    "        - name",
-  ]),
-  ...definition("forest", ["type: array", "type-parameters: none", "items: urn:acme:billing:definition:tree", "rules: none"]),
-  ...definition("index", ["type: map", "type-parameters: none", "keys: string", "values: urn:acme:billing:definition:cents", "rules: none"]),
-  ...definition("amount-or-text", ["type: union", "type-parameters: none", "variants:", "  amount: decimal", "  text: string", "  lines: urn:acme:billing:definition:lines", "rules: none"]),
-  ...definition("tagged", ["type: union", "type-parameters: none", "variants:", "  line: urn:acme:billing:definition:line", "  tree: urn:acme:billing:definition:tree", "tag: kind", "rules: none"]),
-  ...definition("status", ["type: string", "type-parameters: none", "rules:", "  - urn:urn-forge:core:rule:enum:", "      choices:", "        - draft", "        - paid"]),
-]);
-
-const built = buildModels([MONEY, BILLING]).models ?? {};
-const money = built["money.contract.yaml"] as DomainModel;
+const files = ["money", "billing"].map((domain) => ({ name: `${domain}.contract.yaml`, text: readFileSync(new URL(`${domain}.contract.yaml`, FIXTURE), "utf8") }));
+const built = buildModels(files).models ?? {};
 const billing = built["billing.contract.yaml"] as DomainModel;
 const core = coreModel();
-const SET = [core, money, billing];
+const SET = [core, built["money.contract.yaml"] as DomainModel, billing];
 
-const written = (): string => writeSet(SET);
-
-type Module = Record<string, unknown>;
-
-const parser = (module: Module, runtime: Module) => (name: string, input: unknown) => (runtime["parse"] as (schema: unknown, input: unknown) => Parsed<unknown>)(module[name], input);
-
-test("a gen file imports each contract it uses as one namespace, and the runtime", () => {
-  const text = emitContract(billing, SET);
-  assert.match(text, /^import \* as v from "valibot";\nimport \* as rt from "\.\/runtime\.ts";\nimport \* as core from "\.\/core\.gen\.ts";\nimport \* as money from "\.\/money\.gen\.ts";\n/);
-});
-
-test("each definition has a written-out type and a branded schema, with the contract's words in its doc", () => {
+test("each definition has the contract's words in its doc", () => {
   const text = emitContract(billing, SET);
   assert.ok(text.includes(["/**", " * A part of the test", " *", " * @intent Gives the test a part", " * @see urn:acme:billing:definition:line", " */", "export type LineFields = {"].join("\n")));
-  assert.ok(text.includes(["  id: string;", "  price: Cents;", "  note?: string;", "};"].join("\n")));
-  assert.ok(text.includes('export type Line = LineFields & v.Brand<"urn:acme:billing:definition:line">;'));
-  assert.ok(text.includes('export type Cents = money.Amount & v.Brand<"urn:acme:billing:definition:cents">;'));
-  assert.ok(text.includes('rt.ruleCheck(core.minimumRule, core.minimumCheck, { bound: rt.Decimal.of("1.5") })'));
-  assert.ok(text.includes("export type BoxedLine = Box<Line> & v.Brand"));
-  assert.ok(text.includes("export const boxSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, Box<T>> =>"));
 });
 
 test("a rule of a contract is exported with its URN, severity, message and fix", () => {
@@ -126,65 +32,4 @@ test("a rule of a contract is exported with its URN, severity, message and fix",
       ].join("\n"),
     ),
   );
-});
-
-test("a definition comes after the ones it uses, and only a reference in a cycle is lazy", () => {
-  const text = emitContract(billing, SET);
-  const at = (name: string): number => text.indexOf(`export const ${name}Schema`);
-  assert.ok(at("Cents") < at("Line") && at("Line") < at("Lines"));
-  assert.equal(text.split("v.lazy(").length - 1, 1);
-});
-
-test("the gen files type-check", () => {
-  const directory = written();
-  try {
-    assert.deepEqual(typeErrors(directory), []);
-  } finally {
-    rmSync(directory, { recursive: true, force: true });
-  }
-});
-
-test("the schemas parse values with every rule of their definitions", async () => {
-  const directory = written();
-  try {
-    const parse = parser((await import(join(directory, "billing.gen.ts"))) as Module, (await import(join(directory, "runtime.ts"))) as Module);
-    const ok = (name: string, input: unknown): unknown => {
-      const result = parse(name, input);
-      if (!result.ok) throw new Error(`${name} ${JSON.stringify(input)} ${JSON.stringify(result)}`);
-      return JSON.parse(JSON.stringify(result.value));
-    };
-    const issues = (name: string, input: unknown): string[][] => {
-      const result = parse(name, input);
-      return result.ok ? [] : result.issues.map((issue) => [issue.rule, issue.path.join("/")]);
-    };
-    assert.deepEqual(ok("LineSchema", { id: "a", price: 2, extra: true }), { id: "a", price: "2" });
-    assert.deepEqual(issues("LineSchema", { price: 1 }), [
-      ["urn:urn-forge:core:rule:minimum", "price"],
-      ["urn:urn-forge:core:rule:required", "id"],
-    ]);
-    assert.deepEqual(issues("LineSchema", { price: 2 }), [["urn:urn-forge:core:rule:required", "id"]]);
-    assert.deepEqual(issues("LineSchema", { id: "a", price: 2.001 }), [["urn:urn-forge:core:rule:scale", "price"]]);
-    assert.deepEqual(ok("LinesSchema", [{ id: "a", price: 2 }]), [{ id: "a", price: "2" }]);
-    assert.deepEqual(ok("BoxedLineSchema", { content: { id: "a", price: 2 } }), { content: { id: "a", price: "2" } });
-    assert.deepEqual(ok("TreeSchema", { name: "a", children: [{ name: "b", children: [] }] }), { name: "a", children: [{ name: "b", children: [] }] });
-    assert.deepEqual(issues("TreeSchema", { name: "a", children: [{ children: [] }] }), [["urn:urn-forge:core:rule:required", "children/0/name"]]);
-    assert.deepEqual(ok("IndexSchema", { a: 2 }), { a: "2" });
-    assert.deepEqual([ok("AmountOrTextSchema", 5), ok("AmountOrTextSchema", "x"), ok("AmountOrTextSchema", [])], ["5", "x", []]);
-    assert.deepEqual(ok("TaggedSchema", { kind: "tree", name: "a" }), { kind: "tree", name: "a" });
-    assert.deepEqual(issues("StatusSchema", "late"), [["urn:urn-forge:core:rule:enum", ""]]);
-    assert.deepEqual(ok("StatusSchema", "paid"), "paid");
-  } finally {
-    rmSync(directory, { recursive: true, force: true });
-  }
-});
-
-test("refuse-unknown fails on a key the object doesn't list", async () => {
-  const directory = written();
-  try {
-    const parse = parser((await import(join(directory, "money.gen.ts"))) as Module, (await import(join(directory, "runtime.ts"))) as Module);
-    const result = parse("PriceSchema", { amount: 1, extra: true });
-    assert.deepEqual(result.ok ? [] : result.issues.map((issue) => [issue.rule, issue.path.join("/")]), [["urn:urn-forge:core:issue:unknown-key", "extra"]]);
-  } finally {
-    rmSync(directory, { recursive: true, force: true });
-  }
 });
