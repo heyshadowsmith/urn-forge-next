@@ -1212,6 +1212,22 @@ rules:
     failure-message: Must have {properties}
     fix: Add each property of {properties}
     severity: error
+  type:
+    description: The value has the kind that its type names
+    intent: Names the problem of a value of the wrong kind, which the parse of each type refuses
+    applies-to: none
+    check: none
+    failure-message: Must be a value of its type
+    fix: Use a value of the type
+    severity: error
+  unknown-key:
+    description: The object has no key that its definition does not list
+    intent: Names the problem of a key that a definition with refuse-unknown callers does not list
+    applies-to: none
+    check: none
+    failure-message: Must not be here
+    fix: Remove the key
+    severity: error
 
 operations:
   if:

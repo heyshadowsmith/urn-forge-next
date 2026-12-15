@@ -368,6 +368,19 @@ export const oneFilePerContractRule: rt.Rule = {
 };
 
 /**
+ * Only the core holds a rule with no check and no places
+ *
+ * @intent Keeps the rules that the parse enforces in the core, so each other rule has a check that a scenario can grade
+ * @see urn:urn-forge:contract-checking:rule:parse-rule-in-core
+ */
+export const parseRuleInCoreRule: rt.Rule = {
+  urn: "urn:urn-forge:contract-checking:rule:parse-rule-in-core",
+  severity: "error",
+  message: ["Must have a check and places, since only the core holds rules that the parse enforces"],
+  fix: ["Name the operation that checks the rule and the places where it applies"],
+};
+
+/**
  * Each contract in uses pins the version of that contract in the set
  *
  * @intent Builds each contract against the version that it names
@@ -1183,6 +1196,38 @@ export type Places = Place[] & v.Brand<"urn:urn-forge:contract-checking:definiti
 export const PlacesSchema: v.GenericSchema<unknown, Places> = rt.define<Places>("urn:urn-forge:contract-checking:definition:places", rt.list(PlaceSchema), rt.ruleCheck(core.minItemsRule, core.minItemsCheck, { count: rt.Decimal.of("1") }), rt.ruleCheck(core.uniqueItemsRule, core.uniqueItemsCheck, {}));
 
 /**
+ * The places where a rule may be used, or none for a rule that the parse enforces
+ *
+ * @intent Lets the core write none for a rule that no contract uses
+ * @see urn:urn-forge:contract-checking:definition:places-or-none
+ */
+export type PlacesOrNone = (NoneWord | Places) & v.Brand<"urn:urn-forge:contract-checking:definition:places-or-none">;
+
+/**
+ * The places where a rule may be used, or none for a rule that the parse enforces
+ *
+ * @intent Lets the core write none for a rule that no contract uses
+ * @see urn:urn-forge:contract-checking:definition:places-or-none
+ */
+export const PlacesOrNoneSchema: v.GenericSchema<unknown, PlacesOrNone> = rt.define<PlacesOrNone>("urn:urn-forge:contract-checking:definition:places-or-none", rt.unionByJsonType({ string: NoneWordSchema, array: PlacesSchema }));
+
+/**
+ * The URN of the operation that checks a rule, or none for a rule that the parse enforces
+ *
+ * @intent Lets the core write none for a rule that no operation checks
+ * @see urn:urn-forge:contract-checking:definition:check-or-none
+ */
+export type CheckOrNone = string & v.Brand<"urn:urn-forge:contract-checking:definition:check-or-none">;
+
+/**
+ * The URN of the operation that checks a rule, or none for a rule that the parse enforces
+ *
+ * @intent Lets the core write none for a rule that no operation checks
+ * @see urn:urn-forge:contract-checking:definition:check-or-none
+ */
+export const CheckOrNoneSchema: v.GenericSchema<unknown, CheckOrNone> = rt.define<CheckOrNone>("urn:urn-forge:contract-checking:definition:check-or-none", rt.string(), rt.ruleCheck(core.patternRule, core.patternCheck, { regex: "none|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }));
+
+/**
  * Whether a broken rule is an error or a warning
  *
  * @intent Says whether a broken rule refuses the value
@@ -1207,8 +1252,8 @@ export const SeveritySchema: v.GenericSchema<unknown, Severity> = rt.define<Seve
 export type RuleDeclarationFields = {
   description: Text;
   intent: Text;
-  "applies-to": Places;
-  check: PartUrn;
+  "applies-to": PlacesOrNone;
+  check: CheckOrNone;
   "failure-message": Text;
   fix: Text;
   severity: Severity;
@@ -1229,7 +1274,7 @@ export type RuleDeclaration = RuleDeclarationFields & v.Brand<"urn:urn-forge:con
  * @intent Declares one constraint of the domain, with one meaning in every target
  * @see urn:urn-forge:contract-checking:definition:rule-declaration
  */
-export const RuleDeclarationSchema: v.GenericSchema<unknown, RuleDeclaration> = rt.define<RuleDeclaration>("urn:urn-forge:contract-checking:definition:rule-declaration", rt.object({ description: TextSchema, intent: TextSchema, "applies-to": PlacesSchema, check: PartUrnSchema, "failure-message": TextSchema, fix: TextSchema, severity: SeveritySchema, deprecated: DeprecatedSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["description", "intent", "applies-to", "check", "failure-message", "fix", "severity"] }));
+export const RuleDeclarationSchema: v.GenericSchema<unknown, RuleDeclaration> = rt.define<RuleDeclaration>("urn:urn-forge:contract-checking:definition:rule-declaration", rt.object({ description: TextSchema, intent: TextSchema, "applies-to": PlacesOrNoneSchema, check: CheckOrNoneSchema, "failure-message": TextSchema, fix: TextSchema, severity: SeveritySchema, deprecated: DeprecatedSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["description", "intent", "applies-to", "check", "failure-message", "fix", "severity"] }));
 
 /**
  * The rules of a contract by name
@@ -2148,6 +2193,13 @@ export interface ContractCheckingCore {
    */
   oneFilePerContractCheck(input: SetCheckInputFields): boolean;
   /**
+   * True when no file of the set breaks the rule parse-rule-in-core
+   *
+   * @intent Checks the rule parse-rule-in-core across the whole set
+   * @see urn:urn-forge:contract-checking:operation:parse-rule-in-core-check
+   */
+  parseRuleInCoreCheck(input: SetCheckInputFields): boolean;
+  /**
    * True when no file of the set breaks the rule pinned-version
    *
    * @intent Checks the rule pinned-version across the whole set
@@ -2621,6 +2673,16 @@ export function namedContractCheck(input: SetCheckInputFields): boolean {
  */
 export function oneFilePerContractCheck(input: SetCheckInputFields): boolean {
   return hand.oneFilePerContractCheck(input);
+}
+
+/**
+ * True when no file of the set breaks the rule parse-rule-in-core
+ *
+ * @intent Checks the rule parse-rule-in-core across the whole set
+ * @see urn:urn-forge:contract-checking:operation:parse-rule-in-core-check
+ */
+export function parseRuleInCoreCheck(input: SetCheckInputFields): boolean {
+  return hand.parseRuleInCoreCheck(input);
 }
 
 /**

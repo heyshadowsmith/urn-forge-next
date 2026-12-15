@@ -13,8 +13,8 @@ type Mode = "down" | "up" | "floor" | "ceiling" | "half-up" | "half-even";
 const CORE = "urn:urn-forge:core";
 const OPERATION = `${CORE}:operation:`;
 const REQUIRED = `${CORE}:rule:required`;
-const TYPE_ISSUE = `${CORE}:issue:type`;
-const UNKNOWN_KEY = `${CORE}:issue:unknown-key`;
+const TYPE_ISSUE = `${CORE}:rule:type`;
+const UNKNOWN_KEY = `${CORE}:rule:unknown-key`;
 const PLAIN = /^-?\d+(?:\.\d+)?$/;
 const NUMBER = /^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i;
 

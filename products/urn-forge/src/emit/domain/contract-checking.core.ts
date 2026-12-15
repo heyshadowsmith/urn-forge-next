@@ -33,6 +33,7 @@ export const core: ContractCheckingCore = {
   messageParametersCheck: holds("message-parameters"),
   namedContractCheck: holds("named-contract"),
   oneFilePerContractCheck: holds("one-file-per-contract"),
+  parseRuleInCoreCheck: holds("parse-rule-in-core"),
   pinnedVersionCheck: holds("pinned-version"),
   plainDecimalCheck: holds("plain-decimal"),
   rightSortCheck: holds("right-sort"),

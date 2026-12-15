@@ -39,6 +39,8 @@ The word `none` is valid only where the contract-checking contract allows it.
 This line replaces the last line of the decision of 0013.
 The reader of contract files makes each number a decimal of the runtime, so the check and the generated code share one decimal.
 
+[Decision 0052](0052-name-each-shape-problem-by-a-rule-of-the-core.md) names the shape problems by two rules of the core in place of the parse issues.
+
 ## Consequences
 
 The check, the docs and the generated code read one description of the language.

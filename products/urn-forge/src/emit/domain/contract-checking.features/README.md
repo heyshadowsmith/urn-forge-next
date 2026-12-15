@@ -32,6 +32,7 @@ This directory contains the scenarios of each rule of `urn:urn-forge:contract-ch
 - [`message-parameters-check.feature`](message-parameters-check.feature) runs `message-parameters-check` on failure messages and fixes that name something other than a parameter of the rule, and on files that keep the rule.
 - [`named-contract-check.feature`](named-contract-check.feature) runs `named-contract-check` on a `uses` section that lists this contract or a contract that no part names, and on files that keep the rule.
 - [`one-file-per-contract-check.feature`](one-file-per-contract-check.feature) runs `one-file-per-contract-check` on two files of one contract, and on files that do not break the rule.
+- [`parse-rule-in-core-check.feature`](parse-rule-in-core-check.feature) runs `parse-rule-in-core-check` on a rule with no check outside the core, and on a rule with a check.
 - [`pinned-version-check.feature`](pinned-version-check.feature) runs `pinned-version-check` on a `uses` version that the file of its contract does not have, and on files that do not break the rule.
 - [`plain-decimal-check.feature`](plain-decimal-check.feature) runs `plain-decimal-check` on versions and bounds in forms other than the shortest plain digits, and on files that keep the rule.
 - [`right-sort-check.feature`](right-sort-check.feature) runs `right-sort-check` on types, rule uses, checks and calls that name a part of the wrong sort, and on correct ones.

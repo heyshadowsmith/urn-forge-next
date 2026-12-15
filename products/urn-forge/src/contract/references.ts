@@ -8,6 +8,8 @@ const KINDS = ["boolean", "decimal", "string", "object", "array", "map", "union"
 const TYPE_FIELDS = ["type", "items", "keys", "values"];
 const TYPE_MAPS = ["properties", "variants"];
 const SECTIONS: Record<string, string> = { definition: "definitions", rule: "rules", operation: "operations" };
+const CORE_CONTRACT = "urn:urn-forge:core";
+
 const URN = /^urn:[a-z0-9-]+:[a-z0-9-]+:(definition|rule|operation):[a-z0-9-]+$/u;
 
 const problem = (path: string, rule: string, message: string): Problem => ({ path, rule: `${LANGUAGE}:rule:${rule}`, message });
@@ -110,6 +112,9 @@ export const checkReferences = (file: Record<string, unknown>, load: Load): Prob
     }),
     ...entries(contract.parts["rules"]).flatMap(([name, rule]) => {
       const check = isRecord(rule) ? rule["check"] : undefined;
+      const parsed = check === "none" || (isRecord(rule) && rule["applies-to"] === "none");
+      if (parsed && own === CORE_CONTRACT) return [];
+      if (parsed) return [problem(`/rules/${name}`, "parse-rule-in-core", "Must have a check and places, since only the core holds rules that the parse enforces")];
       return typeof check === "string" ? resolvePart(contract, check, "operation", `/rules/${name}/check`).problems : [];
     }),
     ...entries(contract.parts["operations"]).flatMap(([name, operation]) => {
