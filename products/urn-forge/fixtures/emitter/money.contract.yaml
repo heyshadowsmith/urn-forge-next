@@ -1,0 +1,29 @@
+contract:
+  namespace: acme
+  domain: money
+  version: 1.2.0
+  description: The money of the test
+  intent: Gives the test a contract to emit
+  compatibility:
+    callers: refuse-unknown
+uses:
+  urn:urn-forge:core: 0.1.0
+definitions:
+  amount:
+    description: A part of the test
+    intent: Gives the test a part
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:scale:
+          digits: 2
+  price:
+    description: A part of the test
+    intent: Gives the test a part
+    type: object
+    type-parameters: none
+    properties:
+      amount: urn:acme:money:definition:amount
+    rules: none
+rules: none
+operations: none

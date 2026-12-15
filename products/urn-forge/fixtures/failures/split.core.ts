@@ -1,5 +1,6 @@
 import type { SplitCore } from "./split.gen.ts";
-import { Decimal, Failure } from "./runtime.ts";
+import { pairSchema } from "./core.gen.ts";
+import { cast, Decimal, decimal, Failure } from "./runtime.ts";
 
 export const core: SplitCore = {
   halve: (input) => {
@@ -8,5 +9,5 @@ export const core: SplitCore = {
     return half as never;
   },
   total: (input) => input.left.add(input.right),
-  swap: (input) => ({ left: input.right, right: input.left }),
+  swap: (input) => cast(pairSchema(decimal()), { left: input.right, right: input.left }, "urn:acme:split:operation:swap"),
 };

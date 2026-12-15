@@ -38,6 +38,8 @@ The evaluator and the emitted code agree on an input when one of these condition
 - The two refuse the input with the same rule URNs.
 - The two fail for a reason other than a rule.
 
+[Decision 0051](0051-compare-the-operation-each-failure-names.md) also compares the operation that each refusal names.
+
 A test compares the evaluator and the emitted code on 25 inputs for each body.
 The generator of the property run gives these inputs.
 The test covers the examples, each fixtures folder, the contracts of URN Forge and each tool.

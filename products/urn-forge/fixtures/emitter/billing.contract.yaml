@@ -1,0 +1,122 @@
+contract:
+  namespace: acme
+  domain: billing
+  version: 1.2.0
+  description: The billing of the test
+  intent: Gives the test a contract to emit
+  compatibility:
+    callers: ignore-unknown
+uses:
+  urn:acme:money: 1.2.0
+  urn:urn-forge:core: 0.1.0
+definitions:
+  cents:
+    description: A part of the test
+    intent: Gives the test a part
+    type: urn:acme:money:definition:amount
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:minimum:
+          bound: 1.5
+  line:
+    description: A part of the test
+    intent: Gives the test a part
+    type: object
+    type-parameters: none
+    properties:
+      id: string
+      price: urn:acme:billing:definition:cents
+      note: string
+    identifier: id
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - id
+            - price
+  lines:
+    description: A part of the test
+    intent: Gives the test a part
+    type:
+      urn:urn-forge:core:definition:list-of:
+        t: urn:acme:billing:definition:line
+    type-parameters: none
+    rules: none
+  box:
+    description: A part of the test
+    intent: Gives the test a part
+    type: object
+    type-parameters:
+      t: any
+    properties:
+      content: t
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - content
+  boxed-line:
+    description: A part of the test
+    intent: Gives the test a part
+    type:
+      urn:acme:billing:definition:box:
+        t: urn:acme:billing:definition:line
+    type-parameters: none
+    rules: none
+  tree:
+    description: A part of the test
+    intent: Gives the test a part
+    type: object
+    type-parameters: none
+    properties:
+      name: string
+      children: urn:acme:billing:definition:forest
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - name
+  forest:
+    description: A part of the test
+    intent: Gives the test a part
+    type: array
+    type-parameters: none
+    items: urn:acme:billing:definition:tree
+    rules: none
+  index:
+    description: A part of the test
+    intent: Gives the test a part
+    type: map
+    type-parameters: none
+    keys: string
+    values: urn:acme:billing:definition:cents
+    rules: none
+  amount-or-text:
+    description: A part of the test
+    intent: Gives the test a part
+    type: union
+    type-parameters: none
+    variants:
+      amount: decimal
+      text: string
+      lines: urn:acme:billing:definition:lines
+    rules: none
+  tagged:
+    description: A part of the test
+    intent: Gives the test a part
+    type: union
+    type-parameters: none
+    variants:
+      line: urn:acme:billing:definition:line
+      tree: urn:acme:billing:definition:tree
+    tag: kind
+    rules: none
+  status:
+    description: A part of the test
+    intent: Gives the test a part
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:enum:
+          choices:
+            - draft
+            - paid
+rules: none
+operations: none
