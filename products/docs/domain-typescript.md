@@ -141,8 +141,11 @@ The body of the operation compiles to TypeScript:
 - The code parses each value that moves into a different definition, with the rules of that definition.
 - The core operations `if`, `make`, `apply`, `has` and `variant` become inline code, not calls.
 - The core operations `and` and `or` become `&&` and `||`, so the right side runs only when the left side does not give the result.
-- A call to a generic operation names the type arguments that the check inferred, such as `core.atMost<rt.Decimal>(...)` or `core.reduce<LineFields, rt.Decimal>(...)`.
-- A type argument for an object definition is its `<Name>Fields` type, which fits a parsed value and the input of an operation.
+- A call to a generic operation names the type arguments that the check inferred, such as `core.atMost<rt.Decimal>(...)` or `core.reduce<Line, rt.Decimal>(...)`.
+- When a property of the input has the type parameter as its type, a type argument for an object definition is its `<Name>Fields` type.
+  This type fits a plain value.
+- When a type parameter is only in a list, a map or another definition of the input, it takes the branded type.
+  The branded type fits the values that the list or the map holds.
 - A type parameter that only the output of the operation names, as in `fail`, takes the branded type instead, such as `core.fail<Circle>(...)`.
 - After a variant guard, a path that ends at the union value becomes a cast to the type of the variant, such as `(shape as Circle)`.
 

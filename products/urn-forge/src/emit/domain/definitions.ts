@@ -16,7 +16,7 @@ const shape = (context: Context, definition: DefinitionIr): { type: string; sche
   if (definition.items !== undefined) return { type: listOf(typeText(context, definition.items)), schema: `rt.list(${schemaText(context, definition.items)})` };
   if (definition.values !== undefined) {
     const keys = definition.keys ?? { kind: "string" };
-    return { type: `Record<${typeText(context, keys)}, ${typeText(context, definition.values)}>`, schema: `rt.map(${schemaText(context, keys)}, ${schemaText(context, definition.values)})` };
+    return { type: `{ [key: string]: ${typeText(context, definition.values)} }`, schema: `rt.map(${schemaText(context, keys)}, ${schemaText(context, definition.values)})` };
   }
   if (definition.variants !== undefined) {
     const variants = Object.entries(definition.variants);
