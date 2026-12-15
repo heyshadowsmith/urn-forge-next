@@ -3,7 +3,7 @@ Feature: has-gen-marker
   Uses the same marker as the build, so the linter skips exactly the files the build may write
 
   Scenario: A .gen. file
-    When I run "urn:urn-forge:no-comments:operation:has-gen-marker" with:
+    When I run "urn:urn-smith-tools:no-comments:operation:has-gen-marker" with:
       """
       file-name: "invoice.gen.ts"
       """
@@ -13,7 +13,7 @@ Feature: has-gen-marker
       """
 
   Scenario: A .gen. file in a folder
-    When I run "urn:urn-forge:no-comments:operation:has-gen-marker" with:
+    When I run "urn:urn-smith-tools:no-comments:operation:has-gen-marker" with:
       """
       file-name: "src/invoice.core.gen.ts"
       """
@@ -23,7 +23,7 @@ Feature: has-gen-marker
       """
 
   Scenario: A _gen file
-    When I run "urn:urn-forge:no-comments:operation:has-gen-marker" with:
+    When I run "urn:urn-smith-tools:no-comments:operation:has-gen-marker" with:
       """
       file-name: "invoice_gen.go"
       """
@@ -33,7 +33,7 @@ Feature: has-gen-marker
       """
 
   Scenario: A plain file
-    When I run "urn:urn-forge:no-comments:operation:has-gen-marker" with:
+    When I run "urn:urn-smith-tools:no-comments:operation:has-gen-marker" with:
       """
       file-name: "invoice.ts"
       """
@@ -43,7 +43,7 @@ Feature: has-gen-marker
       """
 
   Scenario: A .generated. file
-    When I run "urn:urn-forge:no-comments:operation:has-gen-marker" with:
+    When I run "urn:urn-smith-tools:no-comments:operation:has-gen-marker" with:
       """
       file-name: "invoice.generated.ts"
       """
@@ -53,7 +53,7 @@ Feature: has-gen-marker
       """
 
   Scenario: A gen folder
-    When I run "urn:urn-forge:no-comments:operation:has-gen-marker" with:
+    When I run "urn:urn-smith-tools:no-comments:operation:has-gen-marker" with:
       """
       file-name: "gen/invoice.ts"
       """
@@ -63,7 +63,7 @@ Feature: has-gen-marker
       """
 
   Scenario: A .gen folder
-    When I run "urn:urn-forge:no-comments:operation:has-gen-marker" with:
+    When I run "urn:urn-smith-tools:no-comments:operation:has-gen-marker" with:
       """
       file-name: "a.gen/b.ts"
       """
@@ -73,7 +73,7 @@ Feature: has-gen-marker
       """
 
   Scenario: A name that starts with .gen.
-    When I run "urn:urn-forge:no-comments:operation:has-gen-marker" with:
+    When I run "urn:urn-smith-tools:no-comments:operation:has-gen-marker" with:
       """
       file-name: ".gen.ts"
       """
@@ -83,7 +83,7 @@ Feature: has-gen-marker
       """
 
   Scenario: A name that starts with _gen
-    When I run "urn:urn-forge:no-comments:operation:has-gen-marker" with:
+    When I run "urn:urn-smith-tools:no-comments:operation:has-gen-marker" with:
       """
       file-name: "_gen.ts"
       """

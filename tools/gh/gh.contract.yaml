@@ -1,5 +1,5 @@
 contract:
-  namespace: urn-forge
+  namespace: urn-smith-tools
   domain: gh
   version: 1.0.0
   description: Decides whether a failed call to the GitHub API runs again, and how long the tools wait before it does
@@ -51,7 +51,7 @@ definitions:
     type: object
     type-parameters: none
     properties:
-      stderr: urn:urn-forge:gh:definition:stderr
+      stderr: urn:urn-smith-tools:gh:definition:stderr
     rules:
       - urn:urn-forge:core:rule:required:
           properties:
@@ -62,24 +62,24 @@ definitions:
     type: object
     type-parameters: none
     properties:
-      stderr: urn:urn-forge:gh:definition:stderr
-      attempt: urn:urn-forge:gh:definition:attempt
-      attempts: urn:urn-forge:gh:definition:attempts
+      stderr: urn:urn-smith-tools:gh:definition:stderr
+      attempt: urn:urn-smith-tools:gh:definition:attempt
+      attempts: urn:urn-smith-tools:gh:definition:attempts
     rules:
       - urn:urn-forge:core:rule:required:
           properties:
             - stderr
             - attempt
             - attempts
-      - urn:urn-forge:gh:rule:within-limit: none
+      - urn:urn-smith-tools:gh:rule:within-limit: none
   wait:
     description: The base wait and the number of the call that failed
     intent: Gives backoff-ms its inputs
     type: object
     type-parameters: none
     properties:
-      delay-ms: urn:urn-forge:gh:definition:delay-ms
-      attempt: urn:urn-forge:gh:definition:attempt
+      delay-ms: urn:urn-smith-tools:gh:definition:delay-ms
+      attempt: urn:urn-smith-tools:gh:definition:attempt
     rules:
       - urn:urn-forge:core:rule:required:
           properties:
@@ -91,7 +91,7 @@ definitions:
     type: object
     type-parameters: none
     properties:
-      value: urn:urn-forge:gh:definition:failure
+      value: urn:urn-smith-tools:gh:definition:failure
     rules:
       - urn:urn-forge:core:rule:required:
           properties:
@@ -102,7 +102,7 @@ rules:
     intent: Keeps a tool from making more calls than it may
     applies-to:
       - object
-    check: urn:urn-forge:gh:operation:within-limit-check
+    check: urn:urn-smith-tools:gh:operation:within-limit-check
     failure-message: The attempt must not be past the limit
     fix: Stop the request at the last attempt
     severity: error
@@ -111,7 +111,7 @@ operations:
     description: True when the attempt is at most the limit
     intent: Checks the rule within-limit
     type-parameters: none
-    input: urn:urn-forge:gh:definition:within-limit-input
+    input: urn:urn-smith-tools:gh:definition:within-limit-input
     outputs:
       - result:
           value: boolean
@@ -128,7 +128,7 @@ operations:
     description: False when the error output holds HTTP and a status from 400 to 499, and true otherwise
     intent: Retries a failure that can pass, and never a request that GitHub refused
     type-parameters: none
-    input: urn:urn-forge:gh:definition:error-output
+    input: urn:urn-smith-tools:gh:definition:error-output
     outputs:
       - result:
           value: boolean
@@ -147,7 +147,7 @@ operations:
     description: True when the attempt is below the limit and the error is transient, and false otherwise
     intent: Decides in one place whether a failed call runs again
     type-parameters: none
-    input: urn:urn-forge:gh:definition:failure
+    input: urn:urn-smith-tools:gh:definition:failure
     outputs:
       - result:
           value: boolean
@@ -163,14 +163,14 @@ operations:
             right:
               path: input.attempts
         right:
-          urn:urn-forge:gh:operation:is-transient:
+          urn:urn-smith-tools:gh:operation:is-transient:
             stderr:
               path: input.stderr
   backoff-ms:
     description: The delay times 2 to the power of the attempt minus 1
     intent: Doubles the wait after each failed call, so a busy GitHub gets room to recover
     type-parameters: none
-    input: urn:urn-forge:gh:definition:wait
+    input: urn:urn-smith-tools:gh:definition:wait
     outputs:
       - result:
           value: decimal
@@ -195,7 +195,7 @@ operations:
     description: Runs the call again after the wait, or refuses when the tool has made every call it may
     intent: Rides out a short outage, and ends the request at the limit
     type-parameters: none
-    input: urn:urn-forge:gh:definition:failure
+    input: urn:urn-smith-tools:gh:definition:failure
     outputs:
       - refused:
           value: none
@@ -216,7 +216,7 @@ operations:
     description: Ends the request with the error
     intent: Shows the error at once when another call cannot help
     type-parameters: none
-    input: urn:urn-forge:gh:definition:failure
+    input: urn:urn-smith-tools:gh:definition:failure
     outputs:
       - stopped:
           value: none

@@ -3,7 +3,7 @@ Feature: is-typed
   Tells a Conventional Commits subject from one with no type
 
   Scenario: A type and a colon
-    When I run "urn:urn-forge:pr-prep:operation:is-typed" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:is-typed" with:
       """
       subject: "feat: add a rule"
       """
@@ -13,7 +13,7 @@ Feature: is-typed
       """
 
   Scenario: A scope and a !
-    When I run "urn:urn-forge:pr-prep:operation:is-typed" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:is-typed" with:
       """
       subject: "fix(lint)!: stop a crash"
       """
@@ -23,7 +23,7 @@ Feature: is-typed
       """
 
   Scenario: A merge subject
-    When I run "urn:urn-forge:pr-prep:operation:is-typed" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:is-typed" with:
       """
       subject: "Merge pull request #1"
       """
@@ -33,7 +33,7 @@ Feature: is-typed
       """
 
   Scenario: A type with no colon
-    When I run "urn:urn-forge:pr-prep:operation:is-typed" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:is-typed" with:
       """
       subject: "feat add"
       """
@@ -43,7 +43,7 @@ Feature: is-typed
       """
 
   Scenario: A colon with no type
-    When I run "urn:urn-forge:pr-prep:operation:is-typed" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:is-typed" with:
       """
       subject: ": no type"
       """

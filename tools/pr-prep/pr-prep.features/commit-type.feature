@@ -3,7 +3,7 @@ Feature: commit-type
   Reads the type the same way for the commit rules and the pull request summary
 
   Scenario: A type and a colon
-    When I run "urn:urn-forge:pr-prep:operation:commit-type" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:commit-type" with:
       """
       subject: "feat: add a rule"
       """
@@ -13,7 +13,7 @@ Feature: commit-type
       """
 
   Scenario: A scope and a !
-    When I run "urn:urn-forge:pr-prep:operation:commit-type" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:commit-type" with:
       """
       subject: "fix(lint)!: stop a crash"
       """

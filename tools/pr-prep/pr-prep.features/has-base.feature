@@ -3,7 +3,7 @@ Feature: has-base
   Tells a command that names its base branch from one that does not
 
   Scenario: A base field
-    When I run "urn:urn-forge:pr-prep:operation:has-base" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:has-base" with:
       """
       command: "gh api repos/o/r/pulls -f title=x -f head=claude/a -f base=claude/b"
       """
@@ -13,7 +13,7 @@ Feature: has-base
       """
 
   Scenario: A --base flag
-    When I run "urn:urn-forge:pr-prep:operation:has-base" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:has-base" with:
       """
       command: "gh pr create --base main --fill"
       """
@@ -23,7 +23,7 @@ Feature: has-base
       """
 
   Scenario: A -B flag
-    When I run "urn:urn-forge:pr-prep:operation:has-base" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:has-base" with:
       """
       command: "gh pr create -B main --fill"
       """
@@ -33,7 +33,7 @@ Feature: has-base
       """
 
   Scenario: No base
-    When I run "urn:urn-forge:pr-prep:operation:has-base" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:has-base" with:
       """
       command: "gh pr create --fill"
       """

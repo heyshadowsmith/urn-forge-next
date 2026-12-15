@@ -3,7 +3,7 @@ Feature: has-comments
   Tells a file that the linter flags from a clean one
 
   Scenario: A YAML file with a comment
-    When I run "urn:urn-forge:no-comments:operation:has-comments" with:
+    When I run "urn:urn-smith-tools:no-comments:operation:has-comments" with:
       """
       file-name: "ci.yml"
       source: "# One.\n"
@@ -14,7 +14,7 @@ Feature: has-comments
       """
 
   Scenario: A YAML file with none
-    When I run "urn:urn-forge:no-comments:operation:has-comments" with:
+    When I run "urn:urn-smith-tools:no-comments:operation:has-comments" with:
       """
       file-name: "ci.yml"
       source: "a: 1\n"

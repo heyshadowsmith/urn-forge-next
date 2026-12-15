@@ -35,7 +35,7 @@ const comments = (source: string, language: string): Findings => {
       const line = lineStarts.findLastIndex((lineStart) => lineStart <= start);
       return { line: Decimal.of(String(line + 1)), column: Decimal.of(String(start - lineStarts[line]! + 1)), start: Decimal.of(String(start)), end: Decimal.of(String(end)) };
     });
-  return cast(FindingsSchema, found, "urn:urn-forge:no-comments:operation:find-comments");
+  return cast(FindingsSchema, found, "urn:urn-smith-tools:no-comments:operation:find-comments");
 };
 
 const cached = lastCall(comments);

@@ -1,5 +1,5 @@
 contract:
-  namespace: urn-forge
+  namespace: urn-smith-tools
   domain: doctor
   version: 1.0.0
   description: Reads the versions of Node.js and Vale that the repository pins and that the machine runs, and decides whether they match
@@ -37,7 +37,7 @@ definitions:
     type: object
     type-parameters: none
     properties:
-      version: urn:urn-forge:doctor:definition:version
+      version: urn:urn-smith-tools:doctor:definition:version
     rules:
       - urn:urn-forge:core:rule:required:
           properties:
@@ -48,7 +48,7 @@ definitions:
     type: object
     type-parameters: none
     properties:
-      vale-output: urn:urn-forge:doctor:definition:vale-output
+      vale-output: urn:urn-smith-tools:doctor:definition:vale-output
     rules:
       - urn:urn-forge:core:rule:required:
           properties:
@@ -59,8 +59,8 @@ definitions:
     type: object
     type-parameters: none
     properties:
-      node-range: urn:urn-forge:doctor:definition:version
-      node-version: urn:urn-forge:doctor:definition:version
+      node-range: urn:urn-smith-tools:doctor:definition:version
+      node-version: urn:urn-smith-tools:doctor:definition:version
     rules:
       - urn:urn-forge:core:rule:required:
           properties:
@@ -72,8 +72,8 @@ definitions:
     type: object
     type-parameters: none
     properties:
-      vale-wanted: urn:urn-forge:doctor:definition:version
-      vale-output: urn:urn-forge:doctor:definition:vale-output
+      vale-wanted: urn:urn-smith-tools:doctor:definition:version
+      vale-output: urn:urn-smith-tools:doctor:definition:vale-output
     rules:
       - urn:urn-forge:core:rule:required:
           properties:
@@ -85,7 +85,7 @@ operations:
     description: True when the version, after any spaces at its start, starts with digits after an optional v
     intent: Tells a version with a major number from a missing or unreadable one
     type-parameters: none
-    input: urn:urn-forge:doctor:definition:version-text
+    input: urn:urn-smith-tools:doctor:definition:version-text
     outputs:
       - result:
           value: boolean
@@ -102,10 +102,10 @@ operations:
     description: The digits at the start of the version, after any spaces and an optional v, or 0 when it has none
     intent: Compares Node.js versions by their major number only, as engines.node pins it
     type-parameters: none
-    input: urn:urn-forge:doctor:definition:version-text
+    input: urn:urn-smith-tools:doctor:definition:version-text
     outputs:
       - result:
-          value: urn:urn-forge:doctor:definition:major
+          value: urn:urn-smith-tools:doctor:definition:major
           rules: none
           when: always
     rules: none
@@ -114,7 +114,7 @@ operations:
     description: The first run of three dot-separated numbers in the output, or an empty text when it has none
     intent: Reads the installed Vale version however the release labels it
     type-parameters: none
-    input: urn:urn-forge:doctor:definition:vale-text
+    input: urn:urn-smith-tools:doctor:definition:vale-text
     outputs:
       - result:
           value: string
@@ -126,7 +126,7 @@ operations:
     description: True when the version that runs has a major number, and it is the major number of the range
     intent: Lets Node.js pass only with the pinned major version
     type-parameters: none
-    input: urn:urn-forge:doctor:definition:node-check
+    input: urn:urn-smith-tools:doctor:definition:node-check
     outputs:
       - result:
           value: boolean
@@ -136,24 +136,24 @@ operations:
     body:
       urn:urn-forge:core:operation:and:
         left:
-          urn:urn-forge:doctor:operation:has-major:
+          urn:urn-smith-tools:doctor:operation:has-major:
             version:
               path: input.node-version
         right:
           urn:urn-forge:core:operation:equals:
             left:
-              urn:urn-forge:doctor:operation:major-of:
+              urn:urn-smith-tools:doctor:operation:major-of:
                 version:
                   path: input.node-range
             right:
-              urn:urn-forge:doctor:operation:major-of:
+              urn:urn-smith-tools:doctor:operation:major-of:
                 version:
                   path: input.node-version
   vale-ok:
     description: True when the Vale version in the output is the pinned version
     intent: Lets Vale pass only at the pinned version, so a Vale with other rules never passes the prose check
     type-parameters: none
-    input: urn:urn-forge:doctor:definition:vale-check
+    input: urn:urn-smith-tools:doctor:definition:vale-check
     outputs:
       - result:
           value: boolean
@@ -163,7 +163,7 @@ operations:
     body:
       urn:urn-forge:core:operation:equals:
         left:
-          urn:urn-forge:doctor:operation:vale-version-of:
+          urn:urn-smith-tools:doctor:operation:vale-version-of:
             vale-output:
               path: input.vale-output
         right:

@@ -3,7 +3,7 @@ Feature: creates-pull-request
   Catches every way an agent can create a pull request, and lets every read through
 
   Scenario: gh pr create
-    When I run "urn:urn-forge:pr-prep:operation:creates-pull-request" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:creates-pull-request" with:
       """
       tool-name: "Bash"
       command: "gh pr create --fill"
@@ -14,7 +14,7 @@ Feature: creates-pull-request
       """
 
   Scenario: A gh api call to the pulls list
-    When I run "urn:urn-forge:pr-prep:operation:creates-pull-request" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:creates-pull-request" with:
       """
       tool-name: "Bash"
       command: "gh api repos/o/r/pulls -f title=x -f head=b -f base=main"
@@ -25,7 +25,7 @@ Feature: creates-pull-request
       """
 
   Scenario: A POST with a body file
-    When I run "urn:urn-forge:pr-prep:operation:creates-pull-request" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:creates-pull-request" with:
       """
       tool-name: "Bash"
       command: "gh api -X POST repos/o/r/pulls --input body.json"
@@ -36,7 +36,7 @@ Feature: creates-pull-request
       """
 
   Scenario: A gh api call after cd
-    When I run "urn:urn-forge:pr-prep:operation:creates-pull-request" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:creates-pull-request" with:
       """
       tool-name: "Bash"
       command: "cd a && gh api repos/o/r/pulls -F body=@b.md"
@@ -47,7 +47,7 @@ Feature: creates-pull-request
       """
 
   Scenario: A quoted path
-    When I run "urn:urn-forge:pr-prep:operation:creates-pull-request" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:creates-pull-request" with:
       """
       tool-name: "Bash"
       command: "gh api \"repos/o/r/pulls\" -f head=b"
@@ -58,7 +58,7 @@ Feature: creates-pull-request
       """
 
   Scenario: The create_pull_request tool
-    When I run "urn:urn-forge:pr-prep:operation:creates-pull-request" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:creates-pull-request" with:
       """
       tool-name: "mcp__github__create_pull_request"
       command: ""
@@ -69,7 +69,7 @@ Feature: creates-pull-request
       """
 
   Scenario: git status
-    When I run "urn:urn-forge:pr-prep:operation:creates-pull-request" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:creates-pull-request" with:
       """
       tool-name: "Bash"
       command: "git status"
@@ -80,7 +80,7 @@ Feature: creates-pull-request
       """
 
   Scenario: A read of one pull request
-    When I run "urn:urn-forge:pr-prep:operation:creates-pull-request" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:creates-pull-request" with:
       """
       tool-name: "Bash"
       command: "gh api repos/o/r/pulls/1"
@@ -91,7 +91,7 @@ Feature: creates-pull-request
       """
 
   Scenario: A GET of the pulls list
-    When I run "urn:urn-forge:pr-prep:operation:creates-pull-request" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:creates-pull-request" with:
       """
       tool-name: "Bash"
       command: "gh api -X GET repos/o/r/pulls"
@@ -102,7 +102,7 @@ Feature: creates-pull-request
       """
 
   Scenario: A GET with --method
-    When I run "urn:urn-forge:pr-prep:operation:creates-pull-request" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:creates-pull-request" with:
       """
       tool-name: "Bash"
       command: "gh api --method GET repos/o/r/pulls"
@@ -113,7 +113,7 @@ Feature: creates-pull-request
       """
 
   Scenario: A read of the files of a pull request
-    When I run "urn:urn-forge:pr-prep:operation:creates-pull-request" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:creates-pull-request" with:
       """
       tool-name: "Bash"
       command: "gh api repos/o/r/pulls/1/files"
@@ -124,7 +124,7 @@ Feature: creates-pull-request
       """
 
   Scenario: An echo of the words
-    When I run "urn:urn-forge:pr-prep:operation:creates-pull-request" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:creates-pull-request" with:
       """
       tool-name: "Bash"
       command: "echo gh pr created"
@@ -135,7 +135,7 @@ Feature: creates-pull-request
       """
 
   Scenario: gh pr list
-    When I run "urn:urn-forge:pr-prep:operation:creates-pull-request" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:creates-pull-request" with:
       """
       tool-name: "Bash"
       command: "gh pr list"

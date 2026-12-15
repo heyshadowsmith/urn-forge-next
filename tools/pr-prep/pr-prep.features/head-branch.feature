@@ -3,7 +3,7 @@ Feature: head-branch
   Finds the branch that must be prepared, even when it is not the branch checked out
 
   Scenario: A head field
-    When I run "urn:urn-forge:pr-prep:operation:head-branch" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:head-branch" with:
       """
       command: "gh api repos/o/r/pulls -f title=x -f head=claude/a -f base=main"
       """
@@ -13,7 +13,7 @@ Feature: head-branch
       """
 
   Scenario: A --head flag
-    When I run "urn:urn-forge:pr-prep:operation:head-branch" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:head-branch" with:
       """
       command: "gh pr create --head claude/b --fill"
       """

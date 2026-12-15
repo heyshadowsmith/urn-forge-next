@@ -3,7 +3,7 @@ Feature: language-of
   Picks the parser that reads the file the way its tools read it
 
   Scenario: A TypeScript file
-    When I run "urn:urn-forge:no-comments:operation:language-of" with:
+    When I run "urn:urn-smith-tools:no-comments:operation:language-of" with:
       """
       file-name: "invoice.ts"
       """
@@ -13,7 +13,7 @@ Feature: language-of
       """
 
   Scenario: A config module
-    When I run "urn:urn-forge:no-comments:operation:language-of" with:
+    When I run "urn:urn-smith-tools:no-comments:operation:language-of" with:
       """
       file-name: "eslint.config.mjs"
       """
@@ -23,7 +23,7 @@ Feature: language-of
       """
 
   Scenario: A workflow
-    When I run "urn:urn-forge:no-comments:operation:language-of" with:
+    When I run "urn:urn-smith-tools:no-comments:operation:language-of" with:
       """
       file-name: ".github/workflows/ci.yml"
       """
@@ -33,7 +33,7 @@ Feature: language-of
       """
 
   Scenario: A contract
-    When I run "urn:urn-forge:no-comments:operation:language-of" with:
+    When I run "urn:urn-smith-tools:no-comments:operation:language-of" with:
       """
       file-name: "invoice.contract.yaml"
       """
@@ -43,7 +43,7 @@ Feature: language-of
       """
 
   Scenario: A name with .yaml before its extension
-    When I run "urn:urn-forge:no-comments:operation:language-of" with:
+    When I run "urn:urn-smith-tools:no-comments:operation:language-of" with:
       """
       file-name: "a.yaml.ts"
       """

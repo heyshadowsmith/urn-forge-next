@@ -3,7 +3,7 @@ Feature: is-transient
   Retries a failure that can pass, and never a request that GitHub refused
 
   Scenario: A network error
-    When I run "urn:urn-forge:gh:operation:is-transient" with:
+    When I run "urn:urn-smith-tools:gh:operation:is-transient" with:
       """
       stderr: "error connecting to api.github.com"
       """
@@ -13,7 +13,7 @@ Feature: is-transient
       """
 
   Scenario: A server error
-    When I run "urn:urn-forge:gh:operation:is-transient" with:
+    When I run "urn:urn-smith-tools:gh:operation:is-transient" with:
       """
       stderr: "HTTP 502: Bad Gateway"
       """
@@ -23,7 +23,7 @@ Feature: is-transient
       """
 
   Scenario: An empty error output
-    When I run "urn:urn-forge:gh:operation:is-transient" with:
+    When I run "urn:urn-smith-tools:gh:operation:is-transient" with:
       """
       stderr: ""
       """
@@ -33,7 +33,7 @@ Feature: is-transient
       """
 
   Scenario: A missing resource
-    When I run "urn:urn-forge:gh:operation:is-transient" with:
+    When I run "urn:urn-smith-tools:gh:operation:is-transient" with:
       """
       stderr: "HTTP 404: Not Found"
       """
@@ -43,7 +43,7 @@ Feature: is-transient
       """
 
   Scenario: A status in brackets after the message
-    When I run "urn:urn-forge:gh:operation:is-transient" with:
+    When I run "urn:urn-smith-tools:gh:operation:is-transient" with:
       """
       stderr: "gh: Validation Failed (HTTP 422)"
       """
@@ -53,7 +53,7 @@ Feature: is-transient
       """
 
   Scenario: A client error on the second line
-    When I run "urn:urn-forge:gh:operation:is-transient" with:
+    When I run "urn:urn-smith-tools:gh:operation:is-transient" with:
       """
       stderr: "first line\nHTTP 403: Forbidden\n"
       """

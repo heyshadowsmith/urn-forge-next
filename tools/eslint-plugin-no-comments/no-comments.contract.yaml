@@ -1,5 +1,5 @@
 contract:
-  namespace: urn-forge
+  namespace: urn-smith-tools
   domain: no-comments
   version: 1.0.0
   description: Finds each comment in a TypeScript or YAML file that an agent writes, and skips each file with a gen marker
@@ -77,10 +77,10 @@ definitions:
     type: object
     type-parameters: none
     properties:
-      line: urn:urn-forge:no-comments:definition:line
-      column: urn:urn-forge:no-comments:definition:column
-      start: urn:urn-forge:no-comments:definition:start
-      end: urn:urn-forge:no-comments:definition:end
+      line: urn:urn-smith-tools:no-comments:definition:line
+      column: urn:urn-smith-tools:no-comments:definition:column
+      start: urn:urn-smith-tools:no-comments:definition:start
+      end: urn:urn-smith-tools:no-comments:definition:end
     rules:
       - urn:urn-forge:core:rule:required:
           properties:
@@ -93,7 +93,7 @@ definitions:
     intent: Gives the caller every comment it reports
     type: array
     type-parameters: none
-    items: urn:urn-forge:no-comments:definition:finding
+    items: urn:urn-smith-tools:no-comments:definition:finding
     rules: none
   file-name-text:
     description: One file name to read
@@ -101,7 +101,7 @@ definitions:
     type: object
     type-parameters: none
     properties:
-      file-name: urn:urn-forge:no-comments:definition:file-name
+      file-name: urn:urn-smith-tools:no-comments:definition:file-name
     rules:
       - urn:urn-forge:core:rule:required:
           properties:
@@ -112,8 +112,8 @@ definitions:
     type: object
     type-parameters: none
     properties:
-      source: urn:urn-forge:no-comments:definition:source
-      language: urn:urn-forge:no-comments:definition:language
+      source: urn:urn-smith-tools:no-comments:definition:source
+      language: urn:urn-smith-tools:no-comments:definition:language
     rules:
       - urn:urn-forge:core:rule:required:
           properties:
@@ -125,8 +125,8 @@ definitions:
     type: object
     type-parameters: none
     properties:
-      file-name: urn:urn-forge:no-comments:definition:file-name
-      source: urn:urn-forge:no-comments:definition:source
+      file-name: urn:urn-smith-tools:no-comments:definition:file-name
+      source: urn:urn-smith-tools:no-comments:definition:source
     rules:
       - urn:urn-forge:core:rule:required:
           properties:
@@ -138,10 +138,10 @@ operations:
     description: yaml when the file name ends with .yml or .yaml, and typescript otherwise
     intent: Picks the parser that reads the file the way its tools read it
     type-parameters: none
-    input: urn:urn-forge:no-comments:definition:file-name-text
+    input: urn:urn-smith-tools:no-comments:definition:file-name-text
     outputs:
       - result:
-          value: urn:urn-forge:no-comments:definition:language
+          value: urn:urn-smith-tools:no-comments:definition:language
           rules: none
           when: always
     rules: none
@@ -169,7 +169,7 @@ operations:
     description: True when the last part of the file name has .gen. or _gen. after at least one other character
     intent: Uses the same marker as the build, so the linter skips exactly the files the build may write
     type-parameters: none
-    input: urn:urn-forge:no-comments:definition:file-name-text
+    input: urn:urn-smith-tools:no-comments:definition:file-name-text
     outputs:
       - result:
           value: boolean
@@ -186,10 +186,10 @@ operations:
     description: The line and column, each counted from 1, and the start and end offsets of each comment of the source in its language, except a shebang, in the order of the source
     intent: Finds every comment that the agent must remove, and never mistakes a string, a regular expression or a block scalar for one
     type-parameters: none
-    input: urn:urn-forge:no-comments:definition:source-text
+    input: urn:urn-smith-tools:no-comments:definition:source-text
     outputs:
       - result:
-          value: urn:urn-forge:no-comments:definition:findings
+          value: urn:urn-smith-tools:no-comments:definition:findings
           rules: none
           when: always
     rules: none
@@ -198,7 +198,7 @@ operations:
     description: True when the file has at least one comment in the language of its name
     intent: Tells a file that the linter flags from a clean one
     type-parameters: none
-    input: urn:urn-forge:no-comments:definition:file
+    input: urn:urn-smith-tools:no-comments:definition:file
     outputs:
       - result:
           value: boolean
@@ -210,11 +210,11 @@ operations:
         left:
           urn:urn-forge:core:operation:size:
             list:
-              urn:urn-forge:no-comments:operation:find-comments:
+              urn:urn-smith-tools:no-comments:operation:find-comments:
                 source:
                   path: input.source
                 language:
-                  urn:urn-forge:no-comments:operation:language-of:
+                  urn:urn-smith-tools:no-comments:operation:language-of:
                     file-name:
                       path: input.file-name
         right:
@@ -223,20 +223,20 @@ operations:
     description: Skips a generated file, flags a file with comments with each comment, and passes a file with none
     intent: Gives every file exactly one verdict, and points each failure at its comments
     type-parameters: none
-    input: urn:urn-forge:no-comments:definition:file
+    input: urn:urn-smith-tools:no-comments:definition:file
     outputs:
       - skipped:
           value: none
           rules: none
           when:
-            urn:urn-forge:no-comments:operation:has-gen-marker:
+            urn:urn-smith-tools:no-comments:operation:has-gen-marker:
               file-name:
                 path: input.file-name
       - flagged:
-          value: urn:urn-forge:no-comments:definition:findings
+          value: urn:urn-smith-tools:no-comments:definition:findings
           rules: none
           when:
-            urn:urn-forge:no-comments:operation:has-comments:
+            urn:urn-smith-tools:no-comments:operation:has-comments:
               file-name:
                 path: input.file-name
               source:

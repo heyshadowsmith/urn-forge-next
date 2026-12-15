@@ -2,7 +2,7 @@ Feature: node-ok
   True when the version that runs has the major number of the range.
 
   Scenario: The pinned major version
-    When I run "urn:urn-forge:doctor:operation:node-ok" with:
+    When I run "urn:urn-smith-tools:doctor:operation:node-ok" with:
       """
       node-range: "24.x"
       node-version: "v24.21.0"
@@ -13,7 +13,7 @@ Feature: node-ok
       """
 
   Scenario: Another major version
-    When I run "urn:urn-forge:doctor:operation:node-ok" with:
+    When I run "urn:urn-smith-tools:doctor:operation:node-ok" with:
       """
       node-range: "24.x"
       node-version: "v26.0.0"
@@ -24,7 +24,7 @@ Feature: node-ok
       """
 
   Scenario: An unreadable version
-    When I run "urn:urn-forge:doctor:operation:node-ok" with:
+    When I run "urn:urn-smith-tools:doctor:operation:node-ok" with:
       """
       node-range: "24.x"
       node-version: "unknown"
@@ -35,7 +35,7 @@ Feature: node-ok
       """
 
   Scenario: A major version that starts with the pinned one
-    When I run "urn:urn-forge:doctor:operation:node-ok" with:
+    When I run "urn:urn-smith-tools:doctor:operation:node-ok" with:
       """
       node-range: "24.x"
       node-version: "v240.0.0"

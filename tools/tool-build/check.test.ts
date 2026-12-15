@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -120,4 +120,13 @@ test("each folder with a domain contract is a tool, and no other folder is", () 
 test("every tool of the repository matches what the public build command writes", () => {
   assert.deepEqual(toolFolders(), [fileURLToPath(new URL("../doctor", import.meta.url)), fileURLToPath(new URL("../eslint-plugin-no-comments", import.meta.url)), fileURLToPath(new URL("../gh", import.meta.url)), fileURLToPath(new URL("../pr-prep", import.meta.url)), fileURLToPath(new URL("../why", import.meta.url))]);
   assert.deepEqual(toolBuildErrors(toolFolders()), []);
+});
+
+test("each tool contract lives in the urn-smith-tools namespace, apart from the product's own contracts", () => {
+  for (const folder of toolFolders()) {
+    for (const file of readdirSync(folder).filter((name) => name.endsWith(".contract.yaml"))) {
+      const namespace = /^ {2}namespace: (\S+)$/mu.exec(readFileSync(join(folder, file), "utf8"))?.[1];
+      assert.equal(namespace, "urn-smith-tools", `${folder}/${file}`);
+    }
+  }
 });

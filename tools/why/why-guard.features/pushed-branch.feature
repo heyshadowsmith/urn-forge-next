@@ -3,7 +3,7 @@ Feature: pushed-branch
   Finds the branch whose commits the guard checks
 
   Scenario: A push with flags and a pipe
-    When I run "urn:urn-forge:why-guard:operation:pushed-branch" with:
+    When I run "urn:urn-smith-tools:why-guard:operation:pushed-branch" with:
       """
       command: "git push -q -u origin claude/x 2>&1 | grep -v remote"
       """
@@ -13,7 +13,7 @@ Feature: pushed-branch
       """
 
   Scenario: A flag with a value
-    When I run "urn:urn-forge:why-guard:operation:pushed-branch" with:
+    When I run "urn:urn-smith-tools:why-guard:operation:pushed-branch" with:
       """
       command: "git push --force-with-lease=a:b origin claude/y"
       """
@@ -23,7 +23,7 @@ Feature: pushed-branch
       """
 
   Scenario: A refspec to a full ref
-    When I run "urn:urn-forge:why-guard:operation:pushed-branch" with:
+    When I run "urn:urn-smith-tools:why-guard:operation:pushed-branch" with:
       """
       command: "git push origin +HEAD:refs/heads/claude/z"
       """
@@ -33,7 +33,7 @@ Feature: pushed-branch
       """
 
   Scenario: A bare push
-    When I run "urn:urn-forge:why-guard:operation:pushed-branch" with:
+    When I run "urn:urn-smith-tools:why-guard:operation:pushed-branch" with:
       """
       command: "git push"
       """

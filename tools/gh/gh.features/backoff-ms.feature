@@ -3,7 +3,7 @@ Feature: backoff-ms
   Doubles the wait after each failed call, so a busy GitHub gets room to recover
 
   Scenario: The first failed call
-    When I run "urn:urn-forge:gh:operation:backoff-ms" with:
+    When I run "urn:urn-smith-tools:gh:operation:backoff-ms" with:
       """
       delay-ms: 1000
       attempt: 1
@@ -14,7 +14,7 @@ Feature: backoff-ms
       """
 
   Scenario: The second failed call
-    When I run "urn:urn-forge:gh:operation:backoff-ms" with:
+    When I run "urn:urn-smith-tools:gh:operation:backoff-ms" with:
       """
       delay-ms: 1000
       attempt: 2
@@ -25,7 +25,7 @@ Feature: backoff-ms
       """
 
   Scenario: The third failed call
-    When I run "urn:urn-forge:gh:operation:backoff-ms" with:
+    When I run "urn:urn-smith-tools:gh:operation:backoff-ms" with:
       """
       delay-ms: 1000
       attempt: 3
@@ -36,7 +36,7 @@ Feature: backoff-ms
       """
 
   Scenario: No base wait
-    When I run "urn:urn-forge:gh:operation:backoff-ms" with:
+    When I run "urn:urn-smith-tools:gh:operation:backoff-ms" with:
       """
       delay-ms: 0
       attempt: 2

@@ -3,7 +3,7 @@ Feature: is-push
   Finds each command that sends commits
 
   Scenario: A push with flags and a pipe
-    When I run "urn:urn-forge:why-guard:operation:is-push" with:
+    When I run "urn:urn-smith-tools:why-guard:operation:is-push" with:
       """
       command: "git push -q -u origin claude/x 2>&1 | grep -v remote"
       """
@@ -13,7 +13,7 @@ Feature: is-push
       """
 
   Scenario: A bare push
-    When I run "urn:urn-forge:why-guard:operation:is-push" with:
+    When I run "urn:urn-smith-tools:why-guard:operation:is-push" with:
       """
       command: "git push"
       """
@@ -23,7 +23,7 @@ Feature: is-push
       """
 
   Scenario: git status
-    When I run "urn:urn-forge:why-guard:operation:is-push" with:
+    When I run "urn:urn-smith-tools:why-guard:operation:is-push" with:
       """
       command: "git status"
       """
@@ -33,7 +33,7 @@ Feature: is-push
       """
 
   Scenario: A push on a second line
-    When I run "urn:urn-forge:why-guard:operation:is-push" with:
+    When I run "urn:urn-smith-tools:why-guard:operation:is-push" with:
       """
       command: "cd a\ngit push origin b"
       """
@@ -43,7 +43,7 @@ Feature: is-push
       """
 
   Scenario: A longer word
-    When I run "urn:urn-forge:why-guard:operation:is-push" with:
+    When I run "urn:urn-smith-tools:why-guard:operation:is-push" with:
       """
       command: "git pushx"
       """
@@ -53,7 +53,7 @@ Feature: is-push
       """
 
   Scenario: A word that ends with git
-    When I run "urn:urn-forge:why-guard:operation:is-push" with:
+    When I run "urn:urn-smith-tools:why-guard:operation:is-push" with:
       """
       command: "legit push"
       """

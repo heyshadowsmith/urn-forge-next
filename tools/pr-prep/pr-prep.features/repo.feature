@@ -3,7 +3,7 @@ Feature: repo
   Finds the repository of the pull request without asking git
 
   Scenario: A pulls path
-    When I run "urn:urn-forge:pr-prep:operation:repo" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:repo" with:
       """
       command: "gh api -X POST repos/o/r/pulls -f head=b"
       """
