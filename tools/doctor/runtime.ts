@@ -336,9 +336,9 @@ const issueOf = (issue: v.BaseIssue<unknown>): RuleIssue => {
   const path = (issue.path ?? []).map((item) => item.key as string | number);
   const rule = reported.get(issue.expected ?? "");
   if (rule !== undefined) return { rule: rule.urn, path, message: rule.message, fix: rule.fix };
-  if (issue.expected === "never") return { rule: "urn:urn-forge:core:issue:unknown-key", path, message: "Must not be here", fix: "Remove the key" };
+  if (issue.expected === "never") return { rule: "urn:urn-forge:core:rule:unknown-key", path, message: "Must not be here", fix: "Remove the key" };
   const [message, fix] = SHAPES[issue.message.slice(SHAPE.length) as Shape] ?? SHAPES.union;
-  return { rule: "urn:urn-forge:core:issue:type", path, message, fix };
+  return { rule: "urn:urn-forge:core:rule:type", path, message, fix };
 };
 
 export const parse = <S extends v.GenericSchema>(schema: S, input: unknown): Parsed<v.InferOutput<S>> => {

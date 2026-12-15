@@ -56,11 +56,21 @@ test("the shipped core contract passes every check, and a set may not give anoth
   assert.deepEqual(problems([{ name: "core.contract.yaml", text: CORE }], "core.contract.yaml"), [`/contract ${RULE}:one-file-per-contract`]);
 });
 
-test("the core contract holds each standard rule, checked by its own operation", () => {
-  const core = parse(CORE) as { contract: Record<string, unknown>; rules: Record<string, { check: string }> };
+const PARSE_RULES = ["type", "unknown-key"];
+
+test("the core contract holds each standard rule, checked by its own operation, and each rule that the parse enforces", () => {
+  const core = parse(CORE) as { contract: Record<string, unknown>; rules: Record<string, { check: string; "applies-to": unknown }> };
   assert.equal(core.contract["version"], "0.1.0");
-  assert.deepEqual(Object.keys(core.rules).sort(), [...STANDARD_RULES].sort());
+  assert.deepEqual(Object.keys(core.rules).sort(), [...STANDARD_RULES, ...PARSE_RULES].sort());
   for (const name of STANDARD_RULES) assert.equal(core.rules[name]?.check, `urn:urn-forge:core:operation:${name}-check`, name);
+  for (const name of PARSE_RULES) assert.deepEqual([core.rules[name]?.check, core.rules[name]?.["applies-to"]], ["none", "none"], name);
+});
+
+test("a contract that uses a rule that the parse enforces breaks applies-to", () => {
+  const file = billing("0.1.0", "urn:urn-forge:core:definition:list-of");
+  const used = { ...file, text: file.text.replace("      - urn:urn-forge:core:rule:min-items:\n          count: 1", "      - urn:urn-forge:core:rule:type: none") };
+  assert.notEqual(used.text, file.text);
+  assert.deepEqual(problems([used]), [`/definitions/amounts/rules/0/urn:urn-forge:core:rule:type ${RULE}:applies-to`]);
 });
 
 test("a missing field breaks the required rule of the core contract", () => {

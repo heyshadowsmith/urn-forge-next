@@ -259,6 +259,24 @@
       "typeParameters": {},
       "urn": "urn:urn-forge:contract-checking:definition:callers"
     },
+    "check-or-none": {
+      "deprecated": false,
+      "description": "The URN of the operation that checks a rule, or none for a rule that the parse enforces",
+      "intent": "Lets the core write none for a rule that no operation checks",
+      "kind": "string",
+      "rules": [
+        {
+          "arguments": {
+            "regex": {
+              "string": "none|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*"
+            }
+          },
+          "rule": "urn:urn-forge:core:rule:pattern"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:contract-checking:definition:check-or-none"
+    },
     "compatibility": {
       "deprecated": false,
       "description": "How the contract treats what its callers send",
@@ -1749,6 +1767,31 @@
       "typeParameters": {},
       "urn": "urn:urn-forge:contract-checking:definition:places"
     },
+    "places-or-none": {
+      "deprecated": false,
+      "description": "The places where a rule may be used, or none for a rule that the parse enforces",
+      "intent": "Lets the core write none for a rule that no contract uses",
+      "kind": "union",
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:contract-checking:definition:places-or-none",
+      "variants": {
+        "none": {
+          "json": "string",
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:contract-checking:definition:none-word"
+          }
+        },
+        "some": {
+          "json": "array",
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-forge:contract-checking:definition:places"
+          }
+        }
+      }
+    },
     "properties": {
       "deprecated": false,
       "description": "The type of each property of an object, by its name",
@@ -1785,14 +1828,14 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:contract-checking:definition:places"
+            "ref": "urn:urn-forge:contract-checking:definition:places-or-none"
           }
         },
         "check": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:contract-checking:definition:part-urn"
+            "ref": "urn:urn-forge:contract-checking:definition:check-or-none"
           }
         },
         "deprecated": {
@@ -6325,6 +6368,29 @@
       "typeParameters": {},
       "urn": "urn:urn-forge:contract-checking:operation:one-file-per-contract-check"
     },
+    "parse-rule-in-core-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the set breaks the rule parse-rule-in-core",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-forge:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule parse-rule-in-core across the whole set",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-forge:contract-checking:operation:parse-rule-in-core-check"
+    },
     "pinned-version-check": {
       "body": "none",
       "deprecated": false,
@@ -7873,6 +7939,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-forge:contract-checking:rule:one-file-per-contract"
+    },
+    "parse-rule-in-core": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-forge:contract-checking:operation:parse-rule-in-core-check",
+      "deprecated": false,
+      "description": "Only the core holds a rule with no check and no places",
+      "failureMessage": [
+        "Must have a check and places, since only the core holds rules that the parse enforces"
+      ],
+      "fix": [
+        "Name the operation that checks the rule and the places where it applies"
+      ],
+      "intent": "Keeps the rules that the parse enforces in the core, so each other rule has a check that a scenario can grade",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-forge:contract-checking:rule:parse-rule-in-core"
     },
     "pinned-version": {
       "appliesTo": [

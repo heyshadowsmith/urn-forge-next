@@ -30,6 +30,10 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
     for (const [urn, given] of entries(use)) {
       const at = `${place.at}/rules/${index}/${urn}`;
       const rule = find(urn);
+      if (rule?.["check"] === "none") {
+        report(at, "applies-to");
+        continue;
+      }
       const check = typeof rule?.["check"] === "string" ? find(rule["check"]) : undefined;
       if (rule === undefined || check === undefined) continue;
       const appliesTo = Array.isArray(rule["applies-to"]) ? rule["applies-to"].map(String) : [];

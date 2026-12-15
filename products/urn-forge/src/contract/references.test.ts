@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { checkContractFiles } from "./header.ts";
 
-const ISSUE = "urn:urn-forge:core:issue";
+const ISSUE = "urn:urn-forge:core:rule";
 
 const FIXTURES = new URL("../../fixtures/domain/", import.meta.url);
 const fixtures = readdirSync(FIXTURES)

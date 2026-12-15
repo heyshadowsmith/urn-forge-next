@@ -9035,6 +9035,22 @@
       "severity": "error",
       "urn": "urn:urn-forge:core:rule:scale"
     },
+    "type": {
+      "appliesTo": [],
+      "check": "none",
+      "deprecated": false,
+      "description": "The value has the kind that its type names",
+      "failureMessage": [
+        "Must be a value of its type"
+      ],
+      "fix": [
+        "Use a value of the type"
+      ],
+      "intent": "Names the problem of a value of the wrong kind, which the parse of each type refuses",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-forge:core:rule:type"
+    },
     "unique-items": {
       "appliesTo": [
         "array"
@@ -9052,6 +9068,22 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-forge:core:rule:unique-items"
+    },
+    "unknown-key": {
+      "appliesTo": [],
+      "check": "none",
+      "deprecated": false,
+      "description": "The object has no key that its definition does not list",
+      "failureMessage": [
+        "Must not be here"
+      ],
+      "fix": [
+        "Remove the key"
+      ],
+      "intent": "Names the problem of a key that a definition with refuse-unknown callers does not list",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-forge:core:rule:unknown-key"
     }
   },
   "uses": {}

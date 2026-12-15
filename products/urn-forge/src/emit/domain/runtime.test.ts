@@ -48,6 +48,15 @@ test("each shape issue names its kind", () => {
   assert.equal(issue(fn(), 1), "Must be a function");
 });
 
+test("a shape issue names the core rule that the parse enforces", () => {
+  const rule = (schema: Parameters<typeof parse>[0], input: unknown) => {
+    const result = parse(schema, input);
+    return result.ok ? undefined : result.issues[0]?.rule;
+  };
+  assert.equal(rule(string(), 1), "urn:urn-forge:core:rule:type");
+  assert.equal(rule(object({}, "refuse-unknown"), { extra: true }), "urn:urn-forge:core:rule:unknown-key");
+});
+
 test("a cast parses a value into a definition, and throws a Failure that holds the issues", () => {
   const cents = define<Decimal>("urn:acme:billing:definition:cents", decimal(), ruleCheck(minimum, atLeast, { bound: Decimal.of("1") }));
   assert.ok(cast(cents, Decimal.of("2"), "urn:acme:billing:operation:total").equals(Decimal.of("2")));

@@ -198,7 +198,7 @@ test("a runtime that names each shape issue unknown-key fails the generated suit
   writeFileSync(path, broken);
   const { failures } = await generatedSuite(out, "all");
   assert.ok(
-    failures.some((line) => line.includes(" shape ") && line.includes("urn:urn-forge:core:issue:unknown-key")),
+    failures.some((line) => line.includes(" shape ") && line.includes("urn:urn-forge:core:rule:unknown-key")),
     failures.slice(0, 5).join("\n"),
   );
 });

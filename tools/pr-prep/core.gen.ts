@@ -224,6 +224,32 @@ export const requiredRule: rt.Rule = {
 };
 
 /**
+ * The value has the kind that its type names
+ *
+ * @intent Names the problem of a value of the wrong kind, which the parse of each type refuses
+ * @see urn:urn-forge:core:rule:type
+ */
+export const typeRule: rt.Rule = {
+  urn: "urn:urn-forge:core:rule:type",
+  severity: "error",
+  message: ["Must be a value of its type"],
+  fix: ["Use a value of the type"],
+};
+
+/**
+ * The object has no key that its definition does not list
+ *
+ * @intent Names the problem of a key that a definition with refuse-unknown callers does not list
+ * @see urn:urn-forge:core:rule:unknown-key
+ */
+export const unknownKeyRule: rt.Rule = {
+  urn: "urn:urn-forge:core:rule:unknown-key",
+  severity: "error",
+  message: ["Must not be here"],
+  fix: ["Remove the key"],
+};
+
+/**
  * A list whose items are values of t
  *
  * @intent Types every list that a core operation takes or gives

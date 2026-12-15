@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkContractFile } from "./header.ts";
 
-const ISSUE = "urn:urn-forge:core:issue";
+const ISSUE = "urn:urn-forge:core:rule";
 
 const header = (fields: Record<string, string>): string =>
   [

@@ -24,7 +24,7 @@ const narrowed = (type: unknown): string[] => {
 const edges = (urn: string, part: Record<string, unknown>): string[] => {
   const sort = sortOf(urn);
   if (sort === "definition") return narrowed(part["type"]);
-  if (sort === "rule") return typeof part["check"] === "string" ? [part["check"]] : [];
+  if (sort === "rule") return typeof part["check"] === "string" && part["check"] !== "none" ? [part["check"]] : [];
   const outputs = Array.isArray(part["outputs"]) ? part["outputs"] : [];
   return [
     ...urnsIn(part["body"], "operation"),

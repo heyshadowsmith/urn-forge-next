@@ -31,6 +31,7 @@ const SET_RULES = [
   "message-parameters",
   "named-contract",
   "one-file-per-contract",
+  "parse-rule-in-core",
   "pinned-version",
   "plain-decimal",
   "right-sort",
