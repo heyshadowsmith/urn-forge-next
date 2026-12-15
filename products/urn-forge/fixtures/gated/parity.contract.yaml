@@ -1,0 +1,52 @@
+contract:
+  namespace: acme
+  domain: parity
+  version: 1.0.0
+  description: Even numbers
+  intent: Gives the tests of the mutation gate a rule whose check is hand code and whose strongest scenario is a check step
+  compatibility:
+    callers: refuse-unknown
+uses:
+  urn:urn-forge:core: 0.1.0
+definitions:
+  even-number:
+    description: A number that 2 divides
+    intent: Gives a check scenario a definition whose rule has a hand-written check
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:acme:parity:rule:even: none
+  number-input:
+    description: A number to check
+    intent: Types the input of the even check
+    type: object
+    type-parameters: none
+    properties:
+      value: decimal
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+rules:
+  even:
+    description: The number is even
+    intent: Refuses an odd number
+    applies-to:
+      - decimal
+    check: urn:acme:parity:operation:even-check
+    failure-message: Must be even
+    fix: Use an even number
+    severity: error
+operations:
+  even-check:
+    description: True when 2 divides the value
+    intent: Checks the rule even in hand code
+    type-parameters: none
+    input: urn:acme:parity:definition:number-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none

@@ -121,3 +121,18 @@ const twice = (n: Decimal): Decimal => {
     assert.equal(result.status, 0);
   });
 });
+
+test("a check scenario of a definition kills a change to the hand-written check of its rule", () => {
+  mkdirSync(GENERATED, { recursive: true });
+  const folder = mkdtempSync(join(GENERATED, "gated-"));
+  try {
+    cpSync(fileURLToPath(new URL("../../fixtures/gated", import.meta.url)), folder, { recursive: true, filter: (source) => !source.endsWith(".md") });
+    const built = run("build", "--out", folder, folder);
+    assert.equal(built.status, 0, built.stdout);
+    const result = run("test", folder);
+    assert.equal(result.stdout, "");
+    assert.equal(result.status, 0);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});

@@ -96,10 +96,40 @@ const failedAs = (run: Run, error: unknown, operation: string): boolean => error
 
 const refusedBy = (run: Run, error: unknown): string[] => (error instanceof run.rt.Failure ? error.issues.map((issue) => issue.rule) : []);
 
+const modelOf = (domain: Domain, contract: string): DomainModel | undefined => domain.byUrn.get(contract) ?? (domain.model.contract.urn === contract ? domain.model : undefined);
+
 const operationOf = (domain: Domain, urn: string): OperationIr | undefined => {
   const { contract, name } = partName(urn);
-  const model: DomainModel | undefined = domain.byUrn.get(contract) ?? (domain.model.contract.urn === contract ? domain.model : undefined);
-  return model?.operations[name];
+  return modelOf(domain, contract)?.operations[name];
+};
+
+const refsOf = (type: TypeIr | undefined): string[] => (type === undefined ? [] : [...JSON.stringify(type).matchAll(/"ref":"([^"]*)"/gu)].map((found) => found[1] ?? ""));
+
+const checksOf = (domain: Domain, definition: string): Set<string> => {
+  const checks = new Set<string>();
+  const seen = new Set<string>();
+  const addCheck = (urn: string): void => {
+    if (checks.has(urn)) return;
+    checks.add(urn);
+    const operation = operationOf(domain, urn);
+    if (operation !== undefined && operation.body !== "none") for (const called of callsOf(operation.body)) addCheck(called);
+  };
+  const visit = (urn: string): void => {
+    if (seen.has(urn)) return;
+    seen.add(urn);
+    const { contract, name } = partName(urn);
+    const found = modelOf(domain, contract)?.definitions[name];
+    if (found === undefined) return;
+    for (const use of found.rules) {
+      const rule = partName(use.rule);
+      const check = modelOf(domain, rule.contract)?.rules[rule.name]?.check;
+      if (check !== undefined) addCheck(check);
+    }
+    const types = [found.narrows, found.items, found.keys, found.values, ...Object.values(found.properties ?? {}).map((property) => property.type), ...Object.values(found.variants ?? {}).map((variant) => variant.type)];
+    for (const type of types) for (const ref of refsOf(type)) visit(ref);
+  };
+  visit(definition);
+  return checks;
 };
 
 const CORE = "urn:urn-forge:core";
@@ -199,8 +229,9 @@ const scenarioOutcome = async (run: Run, domain: Domain, callCore: boolean, scop
     if (read.problems.length > 0) troubled.add(`${domain.model.contract.urn}:operation:${basename(path, ".feature")}`);
     for (const scenario of read.feature?.scenarios ?? []) {
       const { when, then } = scenario;
-      if (scope !== undefined && !scope.has(when.operation)) continue;
-      current = when.operation;
+      const reached = when.kind === "check" ? [...checksOf(domain, when.definition)] : [when.operation];
+      if (scope !== undefined && !reached.some((operation) => scope.has(operation))) continue;
+      current = when.kind === "check" ? undefined : when.operation;
       const at = (line: Runtime.Decimal): string => `${path}:${line.toString()}`;
       if (when.kind === "check") {
         const value = yamlOf(run, when.value ?? "");
