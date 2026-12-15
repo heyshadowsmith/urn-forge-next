@@ -496,7 +496,7 @@ export const FeatureSchema: v.GenericSchema<unknown, Feature> = rt.define<Featur
  * @intent Gives the checks of the scenarios the contract, the generated file, the core and the features at once
  * @see urn:urn-forge:scenario-checking:definition:domain-folder
  */
-export type DomainFolder = Record<string, string> & v.Brand<"urn:urn-forge:scenario-checking:definition:domain-folder">;
+export type DomainFolder = { [key: string]: string } & v.Brand<"urn:urn-forge:scenario-checking:definition:domain-folder">;
 
 /**
  * The text of each file of a domain folder, by its file name

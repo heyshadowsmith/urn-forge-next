@@ -560,7 +560,7 @@ test("an operation with a body compiles to a function, with each let as a const 
     text.includes(
       [
         "export function total(input: OrderFields): rt.Decimal {",
-        "  const subtotal = core.reduce<LineFields, rt.Decimal>({ list: input.lines, start: rt.Decimal.of(\"0\"), step: ({ total: running, item: line }) => core.add({ left: running, right: line.price }) });",
+        "  const subtotal = core.reduce<Line, rt.Decimal>({ list: input.lines, start: rt.Decimal.of(\"0\"), step: ({ total: running, item: line }) => core.add({ left: running, right: line.price }) });",
       ].join("\n"),
     ),
     text,

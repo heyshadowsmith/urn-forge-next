@@ -72,7 +72,7 @@ export const typeText = (context: Context, type: TypeIr): string => {
     return `(input: { ${takes.join("; ")} }) => ${typeText(context, type.function.gives)}`;
   }
   if ("list" in type) return listOf(typeText(context, type.list));
-  if ("map" in type) return `Record<string, ${typeText(context, type.map)}>`;
+  if ("map" in type) return `{ [key: string]: ${typeText(context, type.map)} }`;
   return "unknown";
 };
 

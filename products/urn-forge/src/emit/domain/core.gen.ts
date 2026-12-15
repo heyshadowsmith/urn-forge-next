@@ -246,7 +246,7 @@ export const listOfSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema
  * @intent Types every map that a core operation takes
  * @see urn:urn-forge:core:definition:map-of
  */
-export type MapOf<T> = Record<string, T> & v.Brand<"urn:urn-forge:core:definition:map-of">;
+export type MapOf<T> = { [key: string]: T } & v.Brand<"urn:urn-forge:core:definition:map-of">;
 
 /**
  * A map from strings to values of t
@@ -2674,7 +2674,7 @@ export function contains(input: PartInputFields): boolean {
  * @see urn:urn-forge:core:operation:has-key
  */
 export function hasKey<T>(input: KeyInputFields<T>): boolean {
-  return exists<EntryFields<T>>({ list: entries<T>({ map: input.map }), holds: ({ item: pair }) => equals<string>({ left: pair.key, right: input.key }) });
+  return exists<Entry<T>>({ list: entries<T>({ map: input.map }), holds: ({ item: pair }) => equals<string>({ left: pair.key, right: input.key }) });
 }
 
 /**
@@ -2684,7 +2684,7 @@ export function hasKey<T>(input: KeyInputFields<T>): boolean {
  * @see urn:urn-forge:core:operation:get
  */
 export function get<T>(input: KeyInputFields<T>): T {
-  const found = at<EntryFields<T>>({ list: filter<EntryFields<T>>({ list: entries<T>({ map: input.map }), holds: ({ item: pair }) => equals<string>({ left: pair.key, right: input.key }) }), index: rt.Decimal.of("0") });
+  const found = at<Entry<T>>({ list: filter<Entry<T>>({ list: entries<T>({ map: input.map }), holds: ({ item: pair }) => equals<string>({ left: pair.key, right: input.key }) }), index: rt.Decimal.of("0") });
   return found.value;
 }
 
@@ -2855,7 +2855,7 @@ export function uniqueItemsCheck<T>(input: UniqueInputFields<T>): boolean {
  * @see urn:urn-forge:core:operation:min-entries-check
  */
 export function minEntriesCheck<T>(input: EntriesInputFields<T>): boolean {
-  return atLeast<rt.Decimal>({ left: size<EntryFields<T>>({ list: entries<T>({ map: input.value }) }), right: input.count });
+  return atLeast<rt.Decimal>({ left: size<Entry<T>>({ list: entries<T>({ map: input.value }) }), right: input.count });
 }
 
 /**
@@ -2865,7 +2865,7 @@ export function minEntriesCheck<T>(input: EntriesInputFields<T>): boolean {
  * @see urn:urn-forge:core:operation:max-entries-check
  */
 export function maxEntriesCheck<T>(input: EntriesInputFields<T>): boolean {
-  return atMost<rt.Decimal>({ left: size<EntryFields<T>>({ list: entries<T>({ map: input.value }) }), right: input.count });
+  return atMost<rt.Decimal>({ left: size<Entry<T>>({ list: entries<T>({ map: input.value }) }), right: input.count });
 }
 
 /**

@@ -685,7 +685,7 @@ export const ContractUrnSchema: v.GenericSchema<unknown, ContractUrn> = rt.defin
  * @intent Pins each contract whose parts this contract names
  * @see urn:urn-forge:contract-checking:definition:uses
  */
-export type Uses = Record<ContractUrn, Version> & v.Brand<"urn:urn-forge:contract-checking:definition:uses">;
+export type Uses = { [key: string]: Version } & v.Brand<"urn:urn-forge:contract-checking:definition:uses">;
 
 /**
  * The version of each contract that this contract uses, by its URN
@@ -765,7 +765,7 @@ export const TypeArgumentSchema: v.GenericSchema<unknown, TypeArgument> = rt.def
  * @intent Fills in each type parameter of a definition
  * @see urn:urn-forge:contract-checking:definition:type-arguments
  */
-export type TypeArguments = Record<TypeName, TypeArgument> & v.Brand<"urn:urn-forge:contract-checking:definition:type-arguments">;
+export type TypeArguments = { [key: string]: TypeArgument } & v.Brand<"urn:urn-forge:contract-checking:definition:type-arguments">;
 
 /**
  * The type argument of each type parameter, by its name
@@ -781,7 +781,7 @@ export const TypeArgumentsSchema: v.GenericSchema<unknown, TypeArguments> = rt.d
  * @intent Names a type such as a list of decimals
  * @see urn:urn-forge:contract-checking:definition:type-application
  */
-export type TypeApplication = Record<TypeName, TypeArguments> & v.Brand<"urn:urn-forge:contract-checking:definition:type-application">;
+export type TypeApplication = { [key: string]: TypeArguments } & v.Brand<"urn:urn-forge:contract-checking:definition:type-application">;
 
 /**
  * A definition with type parameters, applied to its type arguments
@@ -877,7 +877,7 @@ export const KindLimitSchema: v.GenericSchema<unknown, KindLimit> = rt.define<Ki
  * @intent Lets one part work on values of more than one type
  * @see urn:urn-forge:contract-checking:definition:type-parameters
  */
-export type TypeParameters = Record<PartName, KindLimit> & v.Brand<"urn:urn-forge:contract-checking:definition:type-parameters">;
+export type TypeParameters = { [key: string]: KindLimit } & v.Brand<"urn:urn-forge:contract-checking:definition:type-parameters">;
 
 /**
  * The type parameters of a part, each with the kinds it allows
@@ -909,7 +909,7 @@ export const TypeParametersOrNoneSchema: v.GenericSchema<unknown, TypeParameters
  * @intent Declares what an object holds
  * @see urn:urn-forge:contract-checking:definition:properties
  */
-export type Properties = Record<Name, TypeExpression> & v.Brand<"urn:urn-forge:contract-checking:definition:properties">;
+export type Properties = { [key: string]: TypeExpression } & v.Brand<"urn:urn-forge:contract-checking:definition:properties">;
 
 /**
  * The type of each property of an object, by its name
@@ -925,7 +925,7 @@ export const PropertiesSchema: v.GenericSchema<unknown, Properties> = rt.define<
  * @intent Declares the values that a union may hold
  * @see urn:urn-forge:contract-checking:definition:variants
  */
-export type Variants = Record<Name, TypeExpression> & v.Brand<"urn:urn-forge:contract-checking:definition:variants">;
+export type Variants = { [key: string]: TypeExpression } & v.Brand<"urn:urn-forge:contract-checking:definition:variants">;
 
 /**
  * The type of each variant of a union, by its name
@@ -989,7 +989,7 @@ export const ArgumentSchema: v.GenericSchema<unknown, Argument> = rt.define<Argu
  * @intent Gives a rule the values that its check needs
  * @see urn:urn-forge:contract-checking:definition:arguments
  */
-export type Arguments = Record<Name, Argument> & v.Brand<"urn:urn-forge:contract-checking:definition:arguments">;
+export type Arguments = { [key: string]: Argument } & v.Brand<"urn:urn-forge:contract-checking:definition:arguments">;
 
 /**
  * The argument of each parameter, by its name
@@ -1021,7 +1021,7 @@ export const ArgumentsOrNoneSchema: v.GenericSchema<unknown, ArgumentsOrNone> = 
  * @intent Applies a rule with the values that its check needs
  * @see urn:urn-forge:contract-checking:definition:rule-use
  */
-export type RuleUse = Record<PartUrn, ArgumentsOrNone> & v.Brand<"urn:urn-forge:contract-checking:definition:rule-use">;
+export type RuleUse = { [key: string]: ArgumentsOrNone } & v.Brand<"urn:urn-forge:contract-checking:definition:rule-use">;
 
 /**
  * One rule, by its URN, with its arguments
@@ -1124,7 +1124,7 @@ export const DefinitionSchema: v.GenericSchema<unknown, Definition> = rt.define<
  * @intent Holds each type that the contract declares
  * @see urn:urn-forge:contract-checking:definition:definitions
  */
-export type Definitions = Record<PartName, Definition> & v.Brand<"urn:urn-forge:contract-checking:definition:definitions">;
+export type Definitions = { [key: string]: Definition } & v.Brand<"urn:urn-forge:contract-checking:definition:definitions">;
 
 /**
  * The definitions of a contract by name
@@ -1237,7 +1237,7 @@ export const RuleDeclarationSchema: v.GenericSchema<unknown, RuleDeclaration> = 
  * @intent Holds each rule that the contract declares
  * @see urn:urn-forge:contract-checking:definition:rule-declarations
  */
-export type RuleDeclarations = Record<PartName, RuleDeclaration> & v.Brand<"urn:urn-forge:contract-checking:definition:rule-declarations">;
+export type RuleDeclarations = { [key: string]: RuleDeclaration } & v.Brand<"urn:urn-forge:contract-checking:definition:rule-declarations">;
 
 /**
  * The rules of a contract by name
@@ -1301,7 +1301,7 @@ export const BodyKeySchema: v.GenericSchema<unknown, BodyKey> = rt.define<BodyKe
  * @intent Holds the arguments of a call or the parts of a let
  * @see urn:urn-forge:contract-checking:definition:tree-map
  */
-export type TreeMap = Record<BodyKey, Tree> & v.Brand<"urn:urn-forge:contract-checking:definition:tree-map">;
+export type TreeMap = { [key: string]: Tree } & v.Brand<"urn:urn-forge:contract-checking:definition:tree-map">;
 
 /**
  * A node of a body as a map
@@ -1349,7 +1349,7 @@ export const TreeSchema: v.GenericSchema<unknown, Tree> = rt.define<Tree>("urn:u
  * @intent Computes a value from the input
  * @see urn:urn-forge:contract-checking:definition:body
  */
-export type Body = Record<BodyKey, Tree> & v.Brand<"urn:urn-forge:contract-checking:definition:body">;
+export type Body = { [key: string]: Tree } & v.Brand<"urn:urn-forge:contract-checking:definition:body">;
 
 /**
  * A body: one call, path, literal, let or function
@@ -1409,7 +1409,7 @@ export const OutputSchema: v.GenericSchema<unknown, Output> = rt.define<Output>(
  * @intent Names an output of an operation
  * @see urn:urn-forge:contract-checking:definition:output-entry
  */
-export type OutputEntry = Record<Name, Output> & v.Brand<"urn:urn-forge:contract-checking:definition:output-entry">;
+export type OutputEntry = { [key: string]: Output } & v.Brand<"urn:urn-forge:contract-checking:definition:output-entry">;
 
 /**
  * One output, by its name
@@ -1490,7 +1490,7 @@ export const OperationSchema: v.GenericSchema<unknown, Operation> = rt.define<Op
  * @intent Holds each operation that the contract declares
  * @see urn:urn-forge:contract-checking:definition:operations
  */
-export type Operations = Record<PartName, Operation> & v.Brand<"urn:urn-forge:contract-checking:definition:operations">;
+export type Operations = { [key: string]: Operation } & v.Brand<"urn:urn-forge:contract-checking:definition:operations">;
 
 /**
  * The operations of a contract by name
@@ -1552,7 +1552,7 @@ export const DomainContractSchema: v.GenericSchema<unknown, DomainContract> = rt
  * @intent Gives the checks of the whole set every file at once
  * @see urn:urn-forge:contract-checking:definition:contract-set
  */
-export type ContractSet = Record<string, string> & v.Brand<"urn:urn-forge:contract-checking:definition:contract-set">;
+export type ContractSet = { [key: string]: string } & v.Brand<"urn:urn-forge:contract-checking:definition:contract-set">;
 
 /**
  * The text of each contract file of a set, by its file name
@@ -2215,7 +2215,7 @@ export function notReservedCheck(input: PartNameCheckInputFields): boolean {
  * @see urn:urn-forge:contract-checking:operation:one-entry-check
  */
 export function oneEntryCheck<T>(input: MapCheckInputFields<T>): boolean {
-  return core.equals<rt.Decimal>({ left: core.size<core.EntryFields<T>>({ list: core.entries<T>({ map: input.value }) }), right: rt.Decimal.of("1") });
+  return core.equals<rt.Decimal>({ left: core.size<core.Entry<T>>({ list: core.entries<T>({ map: input.value }) }), right: rt.Decimal.of("1") });
 }
 
 /**
@@ -2265,7 +2265,7 @@ export function structureOfAUnionCheck(input: DefinitionCheckInputFields): boole
  * @see urn:urn-forge:contract-checking:operation:guard-of
  */
 export function guardOf(input: OutputEntryInputFields): Guard {
-  const output = core.at<core.EntryFields<Output>>({ list: core.entries<OutputFields>({ map: (input.value as never) }), index: rt.Decimal.of("0") });
+  const output = core.at<core.Entry<Output>>({ list: core.entries<Output>({ map: (input.value as never) }), index: rt.Decimal.of("0") });
   return output.value.when;
 }
 
@@ -2296,7 +2296,7 @@ export function guardIsBody(input: GuardInputFields): boolean {
  * @see urn:urn-forge:contract-checking:operation:guards-in-order-check
  */
 export function guardsInOrderCheck(input: OutputsCheckInputFields): boolean {
-  return (core.equals<rt.Decimal>({ left: core.size<Record<string, Output>>({ list: (input.value as never) }), right: rt.Decimal.of("1") }) ? guardIs({ guard: guardOf({ value: rt.cast(OutputEntrySchema, core.at<Record<string, Output>>({ list: (input.value as never), index: rt.Decimal.of("0") }), "urn:urn-forge:contract-checking:operation:guards-in-order-check") }), word: "always" }) : core.all<rt.Decimal>({ list: core.indices<Record<string, Output>>({ list: (input.value as never) }), holds: ({ item: position }) => (core.equals<rt.Decimal>({ left: position, right: core.subtract({ left: core.size<Record<string, Output>>({ list: (input.value as never) }), right: rt.Decimal.of("1") }) }) ? guardIs({ guard: guardOf({ value: rt.cast(OutputEntrySchema, core.at<Record<string, Output>>({ list: (input.value as never), index: position }), "urn:urn-forge:contract-checking:operation:guards-in-order-check") }), word: "otherwise" }) : guardIsBody({ value: guardOf({ value: rt.cast(OutputEntrySchema, core.at<Record<string, Output>>({ list: (input.value as never), index: position }), "urn:urn-forge:contract-checking:operation:guards-in-order-check") }) })) }));
+  return (core.equals<rt.Decimal>({ left: core.size<{ [key: string]: Output }>({ list: (input.value as never) }), right: rt.Decimal.of("1") }) ? guardIs({ guard: guardOf({ value: rt.cast(OutputEntrySchema, core.at<{ [key: string]: Output }>({ list: (input.value as never), index: rt.Decimal.of("0") }), "urn:urn-forge:contract-checking:operation:guards-in-order-check") }), word: "always" }) : core.all<rt.Decimal>({ list: core.indices<{ [key: string]: Output }>({ list: (input.value as never) }), holds: ({ item: position }) => (core.equals<rt.Decimal>({ left: position, right: core.subtract({ left: core.size<{ [key: string]: Output }>({ list: (input.value as never) }), right: rt.Decimal.of("1") }) }) ? guardIs({ guard: guardOf({ value: rt.cast(OutputEntrySchema, core.at<{ [key: string]: Output }>({ list: (input.value as never), index: position }), "urn:urn-forge:contract-checking:operation:guards-in-order-check") }), word: "otherwise" }) : guardIsBody({ value: guardOf({ value: rt.cast(OutputEntrySchema, core.at<{ [key: string]: Output }>({ list: (input.value as never), index: position }), "urn:urn-forge:contract-checking:operation:guards-in-order-check") }) })) }));
 }
 
 /**
@@ -2306,7 +2306,7 @@ export function guardsInOrderCheck(input: OutputsCheckInputFields): boolean {
  * @see urn:urn-forge:contract-checking:operation:body-gives-result-check
  */
 export function bodyGivesResultCheck(input: OperationCheckInputFields): boolean {
-  return (core.not({ value: core.equals<string>({ left: rt.variantOf(input.value.body, { string: "none", object: "body" }), right: "body" }) }) || (core.equals<rt.Decimal>({ left: core.size<Record<string, Output>>({ list: (input.value.outputs as never) }), right: rt.Decimal.of("1") }) && (() => { const only = core.at<core.EntryFields<Output>>({ list: core.entries<OutputFields>({ map: (core.at<Record<string, Output>>({ list: (input.value.outputs as never), index: rt.Decimal.of("0") }) as never) }), index: rt.Decimal.of("0") }); return (core.equals<string>({ left: only.key, right: "result" }) && guardIs({ guard: only.value.when, word: "always" })); })()));
+  return (core.not({ value: core.equals<string>({ left: rt.variantOf(input.value.body, { string: "none", object: "body" }), right: "body" }) }) || (core.equals<rt.Decimal>({ left: core.size<{ [key: string]: Output }>({ list: (input.value.outputs as never) }), right: rt.Decimal.of("1") }) && (() => { const only = core.at<core.Entry<Output>>({ list: core.entries<Output>({ map: (core.at<{ [key: string]: Output }>({ list: (input.value.outputs as never), index: rt.Decimal.of("0") }) as never) }), index: rt.Decimal.of("0") }); return (core.equals<string>({ left: only.key, right: "result" }) && guardIs({ guard: only.value.when, word: "always" })); })()));
 }
 
 /**
@@ -2316,7 +2316,7 @@ export function bodyGivesResultCheck(input: OperationCheckInputFields): boolean 
  * @see urn:urn-forge:contract-checking:operation:rule-name
  */
 export function ruleName(input: RuleUseInputFields): string {
-  const named = core.at<core.EntryFields<ArgumentsOrNone>>({ list: core.entries<ArgumentsOrNone>({ map: (input.value as never) }), index: rt.Decimal.of("0") });
+  const named = core.at<core.Entry<ArgumentsOrNone>>({ list: core.entries<ArgumentsOrNone>({ map: (input.value as never) }), index: rt.Decimal.of("0") });
   return named.key;
 }
 
@@ -2338,7 +2338,7 @@ export function isNamed(input: NamedInputFields): boolean {
  * @see urn:urn-forge:contract-checking:operation:named-count
  */
 export function namedCount(input: NamedCountInputFields): rt.Decimal {
-  return core.count<Record<string, ArgumentsOrNone>>({ list: (input.uses as never), holds: ({ item: use }) => isNamed({ use: rt.cast(RuleUseSchema, use, "urn:urn-forge:contract-checking:operation:named-count"), first: input.first, second: input.second }) });
+  return core.count<{ [key: string]: ArgumentsOrNone }>({ list: (input.uses as never), holds: ({ item: use }) => isNamed({ use: rt.cast(RuleUseSchema, use, "urn:urn-forge:contract-checking:operation:named-count"), first: input.first, second: input.second }) });
 }
 
 /**
@@ -2358,8 +2358,8 @@ export function oneBoundPerSideCheck(input: RuleUsesCheckInputFields): boolean {
  * @see urn:urn-forge:contract-checking:operation:has-bound
  */
 export function hasBound(input: BoundQueryFields): boolean {
-  const named = core.at<core.EntryFields<ArgumentsOrNone>>({ list: core.entries<ArgumentsOrNone>({ map: (input.use as never) }), index: rt.Decimal.of("0") });
-  return (core.equals<string>({ left: rt.variantOf(named.value, { string: "none", object: "some" }), right: "some" }) && (core.hasKey<Argument>({ map: ((named.value as Record<string, Argument>) as never), key: input.parameter }) && core.equals<string>({ left: rt.variantOf(core.get<Argument>({ map: ((named.value as Record<string, Argument>) as never), key: input.parameter }), { string: "text", number: "number", boolean: "flag", array: "list", object: "map" }), right: "number" })));
+  const named = core.at<core.Entry<ArgumentsOrNone>>({ list: core.entries<ArgumentsOrNone>({ map: (input.use as never) }), index: rt.Decimal.of("0") });
+  return (core.equals<string>({ left: rt.variantOf(named.value, { string: "none", object: "some" }), right: "some" }) && (core.hasKey<Argument>({ map: ((named.value as { [key: string]: Argument }) as never), key: input.parameter }) && core.equals<string>({ left: rt.variantOf(core.get<Argument>({ map: ((named.value as { [key: string]: Argument }) as never), key: input.parameter }), { string: "text", number: "number", boolean: "flag", array: "list", object: "map" }), right: "number" })));
 }
 
 /**
@@ -2369,8 +2369,8 @@ export function hasBound(input: BoundQueryFields): boolean {
  * @see urn:urn-forge:contract-checking:operation:bound-of
  */
 export function boundOf(input: BoundQueryFields): rt.Decimal {
-  const named = core.at<core.EntryFields<ArgumentsOrNone>>({ list: core.entries<ArgumentsOrNone>({ map: (input.use as never) }), index: rt.Decimal.of("0") });
-  return (core.equals<string>({ left: rt.variantOf(named.value, { string: "none", object: "some" }), right: "some" }) ? (() => { const argument = core.get<Argument>({ map: ((named.value as Record<string, Argument>) as never), key: input.parameter }); return (core.equals<string>({ left: rt.variantOf(argument, { string: "text", number: "number", boolean: "flag", array: "list", object: "map" }), right: "number" }) ? (argument as rt.Decimal) : core.fail<rt.Decimal>({ because: "The bound is not a number" })); })() : core.fail<rt.Decimal>({ because: "The rule use has no arguments" }));
+  const named = core.at<core.Entry<ArgumentsOrNone>>({ list: core.entries<ArgumentsOrNone>({ map: (input.use as never) }), index: rt.Decimal.of("0") });
+  return (core.equals<string>({ left: rt.variantOf(named.value, { string: "none", object: "some" }), right: "some" }) ? (() => { const argument = core.get<Argument>({ map: ((named.value as { [key: string]: Argument }) as never), key: input.parameter }); return (core.equals<string>({ left: rt.variantOf(argument, { string: "text", number: "number", boolean: "flag", array: "list", object: "map" }), right: "number" }) ? (argument as rt.Decimal) : core.fail<rt.Decimal>({ because: "The bound is not a number" })); })() : core.fail<rt.Decimal>({ because: "The rule use has no arguments" }));
 }
 
 /**
@@ -2390,7 +2390,7 @@ export function inOrder(input: OrderInputFields): boolean {
  * @see urn:urn-forge:contract-checking:operation:measure-in-order
  */
 export function measureInOrder(input: MeasureInputFields): boolean {
-  return core.all<Record<string, ArgumentsOrNone>>({ list: core.filter<Record<string, ArgumentsOrNone>>({ list: (input.uses as never), holds: ({ item: candidate }) => isNamed({ use: rt.cast(RuleUseSchema, candidate, "urn:urn-forge:contract-checking:operation:measure-in-order"), first: input["lower-first"], second: input["lower-second"] }) }), holds: ({ item: low }) => core.all<Record<string, ArgumentsOrNone>>({ list: core.filter<Record<string, ArgumentsOrNone>>({ list: (input.uses as never), holds: ({ item: other }) => isNamed({ use: rt.cast(RuleUseSchema, other, "urn:urn-forge:contract-checking:operation:measure-in-order"), first: input["upper-first"], second: input["upper-second"] }) }), holds: ({ item: high }) => inOrder({ low: rt.cast(RuleUseSchema, low, "urn:urn-forge:contract-checking:operation:measure-in-order"), high: rt.cast(RuleUseSchema, high, "urn:urn-forge:contract-checking:operation:measure-in-order"), parameter: input.parameter }) }) });
+  return core.all<{ [key: string]: ArgumentsOrNone }>({ list: core.filter<{ [key: string]: ArgumentsOrNone }>({ list: (input.uses as never), holds: ({ item: candidate }) => isNamed({ use: rt.cast(RuleUseSchema, candidate, "urn:urn-forge:contract-checking:operation:measure-in-order"), first: input["lower-first"], second: input["lower-second"] }) }), holds: ({ item: low }) => core.all<{ [key: string]: ArgumentsOrNone }>({ list: core.filter<{ [key: string]: ArgumentsOrNone }>({ list: (input.uses as never), holds: ({ item: other }) => isNamed({ use: rt.cast(RuleUseSchema, other, "urn:urn-forge:contract-checking:operation:measure-in-order"), first: input["upper-first"], second: input["upper-second"] }) }), holds: ({ item: high }) => inOrder({ low: rt.cast(RuleUseSchema, low, "urn:urn-forge:contract-checking:operation:measure-in-order"), high: rt.cast(RuleUseSchema, high, "urn:urn-forge:contract-checking:operation:measure-in-order"), parameter: input.parameter }) }) });
 }
 
 /**

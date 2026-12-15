@@ -296,7 +296,7 @@ export function findComments(input: SourceTextFields): Findings {
  * @see urn:urn-forge:no-comments:operation:has-comments
  */
 export function hasComments(input: FileFields): boolean {
-  return core.greaterThan<rt.Decimal>({ left: core.size<FindingFields>({ list: (findComments({ source: input.source, language: languageOf({ "file-name": input["file-name"] }) }) as never) }), right: rt.Decimal.of("0") });
+  return core.greaterThan<rt.Decimal>({ left: core.size<Finding>({ list: (findComments({ source: input.source, language: languageOf({ "file-name": input["file-name"] }) }) as never) }), right: rt.Decimal.of("0") });
 }
 
 /**

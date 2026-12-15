@@ -285,8 +285,8 @@ export const fn = () => v.custom<(input: never) => unknown>((input) => typeof in
 
 export const list = <S extends v.GenericSchema>(item: S, ...checks: Check<v.InferOutput<S>[]>[]) => checked(v.array(item, shape("list")), ...checks);
 
-export const map = <K extends v.GenericSchema<string, string>, S extends v.GenericSchema>(key: K, value: S, ...checks: Check<Record<v.InferOutput<K>, v.InferOutput<S>>>[]) => {
-  const base = v.pipe(v.custom<Record<string, unknown>>((input) => jsonType(input) === "object", shape("map")), v.record(key, value, shape("map")));
+export const map = <K extends v.GenericSchema<unknown, string>, S extends v.GenericSchema>(key: K, value: S, ...checks: Check<Record<v.InferOutput<K>, v.InferOutput<S>>>[]) => {
+  const base = v.pipe(v.custom<Record<string, unknown>>((input) => jsonType(input) === "object", shape("map")), v.record(key as unknown as v.GenericSchema<string, v.InferOutput<K>>, value, shape("map")));
   return checked(base, ...(checks as unknown as Check<v.InferOutput<typeof base>>[]));
 };
 
