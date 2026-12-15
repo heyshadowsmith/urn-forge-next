@@ -31,8 +31,8 @@ test("each rule of the checker that one file can break has a scenario that it re
   const model = checkingModel();
   const domain = checkerDomain();
   const scenarios = domain.features.flatMap(({ read }) => read.feature?.scenarios ?? []);
-  const refused = new Set(scenarios.flatMap(({ then }) => (then.kind === "value-refused" ? [then.rule] : [])));
-  const accepted = new Set(scenarios.flatMap(({ when, then }) => (when.kind === "run" && then.kind === "output" ? [when.operation] : [])));
+  const refused = new Set<string>(scenarios.flatMap(({ then }) => (then.kind === "value-refused" ? [then.rule] : [])));
+  const accepted = new Set<string>(scenarios.flatMap(({ when, then }) => (when.kind === "run" && then.kind === "output" ? [when.operation] : [])));
   const compiled = Object.values(model.rules).filter((rule) => model.operations[rule.check.slice(rule.check.lastIndexOf(":") + 1)]?.body !== "none");
   assert.equal(compiled.length, 10);
   for (const rule of compiled) {

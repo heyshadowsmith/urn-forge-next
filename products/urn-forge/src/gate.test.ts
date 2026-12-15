@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { buildDomain } from "./emit/domain/build.ts";
-import { domainBuildErrors, GENERATED } from "./gate.ts";
+import { domainBuildErrors, GENERATED, sourceTypeErrors } from "./gate.ts";
 import { EXAMPLES } from "./model/snapshots.ts";
 
 const shell = fileURLToPath(new URL("check-build.ts", import.meta.url));
@@ -48,7 +48,21 @@ test("the gate fails on emitted code that ESLint rejects", () => {
   }
 });
 
-test("the build script checks the snapshots, the generated files and the domain fixtures, and passes", () => {
+test("the source type check reads each TypeScript file in each folder, tests included", () => {
+  const directory = scratch();
+  try {
+    mkdirSync(join(directory, "deep"));
+    writeFileSync(join(directory, "deep", "wrong.test.ts"), 'export const count: number = "seven";\n');
+    writeFileSync(join(directory, "right.ts"), "export const count: number = 7;\n");
+    const errors = sourceTypeErrors(directory);
+    assert.equal(errors.length, 1, errors.join("\n"));
+    assert.match(errors[0] ?? "", /deep\/wrong\.test\.ts\(1,\d+\): .*not assignable/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("the build script checks the snapshots, the generated files, the types of the source and the domain fixtures, and passes", () => {
   rmSync(join(GENERATED, "build"), { recursive: true, force: true });
   const result = spawnSync(process.execPath, [shell], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stdout + result.stderr);
