@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
+import { lintErrors, typeErrors } from "../gate.ts";
 import { camel } from "../emit/domain/names.ts";
 import type { BodyIr, OperationIr, TypeIr, ValueIr } from "../model/model.ts";
 import { built, contractsIn, loaded, type Loaded, removeBuilt, ROOT, same, scopeOf, SETS } from "./agreement.ts";
@@ -119,6 +120,7 @@ const generatedSuite = async (out: string, scope: "all" | "own" | "core"): Promi
       cases += operationCases(found, model.contract.domain, name, operation, report);
     }
   }
+  failures.push(...typeErrors(out), ...(await lintErrors(out)).filter((error) => error.includes(".gen.ts")));
   return { parts, cases, failures };
 };
 
