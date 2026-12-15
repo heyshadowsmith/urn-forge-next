@@ -39,6 +39,10 @@ The model keeps them on the call node as `typeArguments`, such as `{"t": {"kind"
 The emitter writes them as explicit TypeScript type arguments, such as `core.atMost<rt.Decimal>(...)` or `core.reduce<LineFields, rt.Decimal>(...)`.
 For an object definition, it writes the unbranded `<Name>Fields` type, so that a parsed value and the input of an operation fit.
 
+[Decision 0050](0050-brand-a-type-argument-inside-a-list-or-a-map.md) changes this rule.
+The emitter writes this type only when a property of the input has the type parameter itself as its type.
+When the type parameter is only in a list, a map or another definition of the input, the emitter writes the branded type.
+
 An operation whose body is `none` and whose outputs hold no value needs no hand code.
 It has no member in the hand interface and no member in the stub.
 With one output, it compiles to a function that returns nothing and calls no hand code.
