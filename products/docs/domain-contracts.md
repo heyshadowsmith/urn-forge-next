@@ -54,7 +54,7 @@ A contract writes `none` only in these places:
 - the `body` of an operation.
 - the `value` of an output that holds nothing.
 
-In each other place, `none` is a value of the wrong type, so an object with `properties: none` gives `urn:urn-forge:core:issue:type`.
+In each other place, `none` is a value of the wrong type, so an object with `properties: none` gives `urn:urn-forge:core:rule:type`.
 In one of these places, a word other than `none`, such as `uses: nothing`, breaks `urn:urn-forge:core:rule:enum`.
 
 The check refuses flow style, such as `{bound: 0}` or `[object]`, under `urn:urn-forge:contract-checking:rule:block-style`, and checks nothing else.
@@ -199,7 +199,7 @@ So the core contract means the same thing in each set.
 URN Forge describes the contract language itself in a domain contract, `urn:urn-forge:contract-checking`, at version 0.1.0.
 It declares each definition of a contract file, such as `domain-contract`, `definition` and `rule-use`, and each rule that the check reports.
 The check reads the shape of each file with the parse of the `domain-contract` definition.
-So a problem of shape is a problem of [parse](domain-typescript.md#parse-a-value), such as `urn:urn-forge:core:issue:type` or `urn:urn-forge:core:rule:required`.
+So a problem of shape is a problem of [parse](domain-typescript.md#parse-a-value), such as `urn:urn-forge:core:rule:type` or `urn:urn-forge:core:rule:required`.
 
 The rules of this contract are of two sorts:
 
@@ -394,6 +394,12 @@ Each `{name}` in `failure-message` and in `fix` names a parameter of the rule, s
 The reserved names of each place that `applies-to` lists are not parameters, so a message cannot name `{value}`.
 The check refuses another name under `urn:urn-forge:contract-checking:rule:message-parameters`.
 
+The core contract holds two rules, `type` and `unknown-key`, that no operation checks.
+The parse of each type refuses a value that breaks one of them.
+Each has `applies-to: none` and `check: none`, so no contract can use it.
+A problem of shape names one of them, such as `urn:urn-forge:core:rule:type`.
+In each other contract, the check refuses `none` in `applies-to` or `check` under `urn:urn-forge:contract-checking:rule:parse-rule-in-core`.
+
 ## Operations
 
 The `operations` section maps the name of each operation to the operation.
@@ -587,10 +593,10 @@ A deprecated part of the same contract gives no warning.
 
 A broken rule names the rule, such as `urn:urn-forge:core:rule:pattern` for a version like `1.2.3-beta`.
 Each missing section or field names `urn:urn-forge:core:rule:required` at its own path, such as `/definitions/line/intent` with the message `Must have intent`.
-A key that a definition does not list names `urn:urn-forge:core:issue:unknown-key`, with the message `Must not be here`.
-A value of the wrong kind names `urn:urn-forge:core:issue:type`, such as `Must be a string`.
+A key that a definition does not list names `urn:urn-forge:core:rule:unknown-key`, with the message `Must not be here`.
+A value of the wrong kind names `urn:urn-forge:core:rule:type`, such as `Must be a string`.
 
-A version of `1.2` without quotes is a number in YAML, so it names `urn:urn-forge:core:issue:type`.
-A file that is not a map also names `urn:urn-forge:core:issue:type`.
+A version of `1.2` without quotes is a number in YAML, so it names `urn:urn-forge:core:rule:type`.
+A file that is not a map also names `urn:urn-forge:core:rule:type`.
 A file with any other name names `urn:urn-forge:contract-checking:rule:contract-file-name`.
 A `domain` that differs from the file name names `urn:urn-forge:contract-checking:rule:domain-matches-file`.

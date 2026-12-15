@@ -107,8 +107,8 @@ Its issue goes in `warnings`, and the value stays in the result.
 
 A value with an incorrect shape gives a core issue, not a rule issue:
 
-- `urn:urn-forge:core:issue:type` is a value with an incorrect type, such as `Must be a string`.
-- `urn:urn-forge:core:issue:unknown-key` is a key that a `refuse-unknown` object does not list, with the message `Must not be here`.
+- `urn:urn-forge:core:rule:type` is a value with an incorrect type, such as `Must be a string`.
+- `urn:urn-forge:core:rule:unknown-key` is a key that a `refuse-unknown` object does not list, with the message `Must not be here`.
 
 The rules of a value run only when its parts have no errors.
 Thus, one bad property gives one issue, and not a second issue from a rule of the object that holds it.
