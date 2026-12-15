@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type * as Runtime from "../emit/domain/runtime.ts";
@@ -35,11 +35,17 @@ export const removeBuilt = (): void => {
   for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true });
 };
 
+const FIXTURES = join(ROOT, "products/urn-forge/fixtures");
+
+export const handsOf = (contracts: string[]): string[] =>
+  contracts.filter((contract) => contract.startsWith(FIXTURES)).map((contract) => contract.replace(/\.contract\.yaml$/, ".core.ts")).filter((hand) => existsSync(hand));
+
 export const built = (contracts: string[]): string => {
   mkdirSync(GENERATED, { recursive: true });
   const out = mkdtempSync(join(GENERATED, "agreement-"));
   folders.push(out);
   for (const contract of contracts) cpSync(contract, join(out, contract.split("/").at(-1) ?? ""));
+  for (const hand of handsOf(contracts)) cpSync(hand, join(out, hand.split("/").at(-1) ?? ""));
   const result = spawnSync(process.execPath, [CLI, "build", "--out", out, out], { encoding: "utf8" });
   if (result.status !== 0) throw new Error(result.stdout + result.stderr);
   return out;
@@ -79,6 +85,7 @@ export interface Loaded {
   given: (value: ValueIr | null) => unknown;
   emitted: (run: () => unknown) => Evaluated;
   parsed: (type: TypeIr, value: ValueIr | null) => { ok: true; value: Evaluated } | { ok: false; issues: { rule: string; path: (string | number)[] }[] } | undefined;
+  parsedWithFunctions: (type: TypeIr, entries: Record<string, ValueIr | "function">) => { ok: true; value: Evaluated } | { ok: false; issues: { rule: string; path: (string | number)[] }[] } | undefined;
   inScope: (scope: "all" | "own" | "core") => DomainModel[];
 }
 
@@ -92,14 +99,17 @@ export const loaded = async (out: string): Promise<Loaded> => {
   }
   const moduleOf = (domain: string): Module => modules.get(domain) ?? {};
   const given = (value: ValueIr | null): unknown => (value === null ? null : plainOf(value, (text) => rt.Decimal.of(text)));
-  const parsed: Loaded["parsed"] = (type, value) => {
+  const parsedPlain = (type: TypeIr, value: unknown): ReturnType<Loaded["parsed"]> => {
     if (!("ref" in type) || Object.keys(type.arguments).length > 0) return undefined;
     const { domain, name } = partName(type.ref);
     const schema = moduleOf(domain)[`${pascal(name)}Schema`];
     if (typeof schema !== "object" || schema === null) return undefined;
-    const result = rt.parse(schema as Parameters<typeof rt.parse>[0], given(value));
+    const result = rt.parse(schema as Parameters<typeof rt.parse>[0], value);
     return result.ok ? { ok: true, value: { ok: true, value: plain(result.value, rt) } } : { ok: false, issues: result.issues.map(({ rule, path }) => ({ rule, path })) };
   };
+  const parsed: Loaded["parsed"] = (type, value) => parsedPlain(type, given(value));
+  const parsedWithFunctions: Loaded["parsedWithFunctions"] = (type, entries) =>
+    parsedPlain(type, Object.fromEntries(Object.entries(entries).map(([key, entry]) => [key, entry === "function" ? () => undefined : given(entry)])));
   const checker: Checker = (type, value) => {
     const result = parsed(type, value);
     return result === undefined ? undefined : result.ok ? [] : result.issues;
@@ -109,9 +119,9 @@ export const loaded = async (out: string): Promise<Loaded> => {
       return { ok: true, value: plain(run(), rt) };
     } catch (error) {
       if (!(error instanceof rt.Failure)) return { ok: false, rules: [] };
-      return { ok: false, rules: [...new Set(error.issues.map((issue) => issue.rule))].sort() };
+      return { ok: false, rules: [...new Set(error.issues.map((issue) => issue.rule))].sort(), operation: error.operation };
     }
   };
   const inScope = (scope: "all" | "own" | "core"): DomainModel[] => (scope === "core" ? [coreModel()] : scope === "own" ? models : [coreModel(), ...models]);
-  return { byUrn, models, rt, moduleOf, checker, given, emitted, parsed, inScope };
+  return { byUrn, models, rt, moduleOf, checker, given, emitted, parsed, parsedWithFunctions, inScope };
 };

@@ -3,7 +3,7 @@ import { Decimal, Failure } from "../emit/domain/runtime.ts";
 import { partName } from "../emit/domain/names.ts";
 import type { BodyIr, DefinitionIr, DomainModel, OperationIr, OutputIr, RuleUseIr, TypeIr, ValueIr } from "../model/model.ts";
 
-export type Evaluated = { ok: true; value: unknown } | { ok: false; rules: string[] };
+export type Evaluated = { ok: true; value: unknown } | { ok: false; rules: string[]; operation?: string };
 
 type Models = Map<string, DomainModel>;
 type Fn = (input: Record<string, Val>) => Val;
@@ -20,17 +20,29 @@ const NUMBER = /^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i;
 
 class Refused extends Error {
   readonly rules: string[];
+  readonly crash: boolean;
+  operation: string | undefined;
 
-  constructor(rules: string[]) {
+  constructor(rules: string[], crash = false) {
     super(rules.join(", "));
     this.rules = rules;
+    this.crash = crash;
   }
 }
+
+const within = <T>(operation: string, run: () => T): T => {
+  try {
+    return run();
+  } catch (error) {
+    if (error instanceof Refused && !error.crash && error.operation === undefined) error.operation = operation;
+    throw error;
+  }
+};
 
 class NotEvaluable extends Error {}
 
 const refuse = (...rules: string[]): never => {
-  throw new Refused(rules);
+  throw new Refused(rules, rules.length === 0);
 };
 
 class Dec {
@@ -201,7 +213,7 @@ const shared = (name: keyof typeof hand, input: Record<string, Val>): Val => {
   try {
     return fromRuntime((hand[name] as (value: unknown) => unknown)(toRuntime(input)));
   } catch (error) {
-    if (error instanceof Failure) return refuse(...error.issues.map((issue) => issue.rule));
+    if (error instanceof Failure) throw new Refused(error.issues.map((issue) => issue.rule));
     throw error;
   }
 };
@@ -579,7 +591,7 @@ const callNode = (models: Models, env: Env, node: Extract<BodyIr, { call: string
   if (operation.body === "none" && partName(node.call).contract === CORE) {
     const root = argument("root");
     const maps = name === "descendants" && root !== undefined ? Object.entries(fieldsOf(models, staticType(models, env, root)) ?? {}).filter(([, property]) => isMapType(models, property.type)).map(([key]) => key) : [];
-    return primitive(name ?? "", given, maps);
+    return within(node.call, () => primitive(name ?? "", given, maps));
   }
   return callOperation(models, operation, given);
 };
@@ -604,15 +616,18 @@ const evaluate = (models: Models, env: Env, node: BodyIr, target?: TypeIr): Val 
 
 const callOperation = (models: Models, operation: OperationIr, input: Record<string, Val>): Val => {
   if (operation.body === "none") {
-    if (partName(operation.urn).contract === CORE) return primitive(operation.urn.slice(OPERATION.length), input, []);
+    if (partName(operation.urn).contract === CORE) return within(operation.urn, () => primitive(operation.urn.slice(OPERATION.length), input, []));
     throw new NotEvaluable(operation.urn);
   }
+  const { body } = operation;
   const [first] = operation.outputs;
   if (first === undefined) return undefined;
-  ensureInput(models, operation, input);
-  const result = compiled(models, rooted(input, operation.input), operation.body, first.value);
-  ensureOutput(models, operation, first, input, result);
-  return result;
+  return within(operation.urn, () => {
+    ensureInput(models, operation, input);
+    const result = compiled(models, rooted(input, operation.input), body, first.value);
+    ensureOutput(models, operation, first, input, result);
+    return result;
+  });
 };
 
 const ensureInput = (models: Models, operation: OperationIr, input: Val): void => {
@@ -642,7 +657,7 @@ const outcome = (run: () => Val): Evaluated | undefined => {
     return { ok: true, value: plain(run()) };
   } catch (error) {
     if (error instanceof NotEvaluable) return undefined;
-    if (error instanceof Refused) return { ok: false, rules: [...new Set(error.rules)].sort() };
+    if (error instanceof Refused) return { ok: false, rules: [...new Set(error.rules)].sort(), ...(error.operation === undefined ? {} : { operation: error.operation }) };
     return { ok: false, rules: [] };
   }
 };
@@ -675,18 +690,20 @@ export const evaluateOperation = (models: Models, operation: OperationIr, input:
   outcome(() => callOperation(models, operation, fromValue(input) as Record<string, Val>));
 
 export const evaluateGuard = (models: Models, operation: OperationIr, input: ValueIr): Evaluated | undefined =>
-  outcome(() => {
-    const given = fromValue(input);
-    ensureInput(models, operation, given);
-    for (const output of operation.outputs) {
-      if (typeof output.when !== "object" || evaluate(models, rooted(given, operation.input), output.when) === true) return output.name;
-    }
-    return undefined;
-  });
+  outcome(() =>
+    within(operation.urn, () => {
+      const given = fromValue(input);
+      ensureInput(models, operation, given);
+      for (const output of operation.outputs) {
+        if (typeof output.when !== "object" || evaluate(models, rooted(given, operation.input), output.when) === true) return output.name;
+      }
+      return undefined;
+    }),
+  );
 
-export const refusalsOf = (models: Models, type: TypeIr, value: ValueIr | null): { rule: string; path: (string | number)[] }[] | undefined => {
+const refusalsOfVal = (models: Models, type: TypeIr, value: Val): { rule: string; path: (string | number)[] }[] | undefined => {
   try {
-    return validate(models, type, value === null ? null : fromValue(value))
+    return validate(models, type, value)
       .issues.filter((issue) => !issue.warning)
       .map(({ rule, path }) => ({ rule, path }));
   } catch (error) {
@@ -694,6 +711,12 @@ export const refusalsOf = (models: Models, type: TypeIr, value: ValueIr | null):
     throw error;
   }
 };
+
+export const refusalsOf = (models: Models, type: TypeIr, value: ValueIr | null): { rule: string; path: (string | number)[] }[] | undefined =>
+  refusalsOfVal(models, type, value === null ? null : fromValue(value));
+
+export const refusalsWithFunctions = (models: Models, type: TypeIr, entries: Record<string, ValueIr | "function">): { rule: string; path: (string | number)[] }[] | undefined =>
+  refusalsOfVal(models, type, Object.fromEntries(Object.entries(entries).map(([key, entry]): [string, Val] => [key, entry === "function" ? () => undefined : fromValue(entry)])));
 
 export const evaluateValue = (models: Models, type: TypeIr, value: ValueIr): Evaluated | undefined =>
   outcome(() => {

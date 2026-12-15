@@ -656,7 +656,7 @@ test("the reference evaluator walks the maps that a body names, not those the ty
   assert.ok(operation !== undefined);
   const input = { map: { name: { string: "a" }, kids: { map: { x: { map: { name: { string: "b" } } } } } } };
   const evaluated = evaluateOperation(new Map(SET.map((model) => [model.contract.urn, model])), operation, input);
-  assert.deepEqual(JSON.parse(JSON.stringify(evaluated)), { ok: false, rules: ["urn:urn-forge:core:issue:unknown-key", "urn:urn-forge:core:rule:required"] });
+  assert.deepEqual(JSON.parse(JSON.stringify(evaluated)), { ok: false, rules: ["urn:urn-forge:core:issue:unknown-key", "urn:urn-forge:core:rule:required"], operation: "urn:acme:orders:operation:flat-nodes" });
 });
 
 test("a seam, an input rule and an output rule each throw a Failure with the rule issue", async () => {

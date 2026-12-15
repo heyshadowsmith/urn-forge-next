@@ -1,0 +1,785 @@
+contract:
+  namespace: acme
+  domain: orders
+  version: 1.0.0
+  description: The orders of the test
+  intent: Gives the test operations to model
+  compatibility:
+    callers: refuse-unknown
+uses:
+  urn:urn-forge:core: 0.1.0
+definitions:
+  line:
+    description: One line
+    intent: Holds a price
+    type: object
+    type-parameters: none
+    properties:
+      price: decimal
+      note: string
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - price
+  order:
+    description: One order
+    intent: Holds lines and a discount
+    type: object
+    type-parameters: none
+    properties:
+      lines:
+        urn:urn-forge:core:definition:list-of:
+          t: urn:acme:orders:definition:line
+      discount: decimal
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - lines
+  floor-input:
+    description: A value and its floor
+    intent: Types the input of the floor check
+    type: object
+    type-parameters: none
+    properties:
+      value: decimal
+      floor: decimal
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+            - floor
+  total-amount:
+    description: A total
+    intent: Keeps a total above its floor
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:acme:orders:rule:above-floor:
+          floor: 0.5
+  cents:
+    description: An amount that is not negative
+    intent: Keeps refunds from going below 0
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:minimum:
+          bound: 0
+  ledger:
+    description: Amounts by name
+    intent: Gives a map whose values have a definition that comes after it
+    type: map
+    type-parameters: none
+    keys: string
+    values: urn:acme:orders:definition:late-amount
+    rules: none
+  late-amount:
+    description: An amount that is not negative, defined after the map that holds it
+    intent: Makes the emitter order a definition by the values of a map
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-forge:core:rule:minimum:
+          bound: 0
+  box:
+    description: A box that holds one value
+    intent: Gives a generic definition whose property has its type parameter as its type
+    type: object
+    type-parameters:
+      t: any
+    properties:
+      content: t
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - content
+  boxed-cents:
+    description: A box of cents
+    intent: Narrows a generic definition, so a make of it checks its content as cents
+    type:
+      urn:acme:orders:definition:box:
+        t: urn:acme:orders:definition:cents
+    type-parameters: none
+    rules: none
+  bag:
+    description: A bag that holds a list of values
+    intent: Gives a generic definition whose property has a list of its type parameter as its type
+    type: object
+    type-parameters:
+      t: any
+    properties:
+      items:
+        urn:urn-forge:core:definition:list-of:
+          t: t
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - items
+  bagged-cents:
+    description: A bag of cents
+    intent: Narrows a generic definition, so a make of it checks each item as cents
+    type:
+      urn:acme:orders:definition:bag:
+        t: urn:acme:orders:definition:cents
+    type-parameters: none
+    rules: none
+  amounts:
+    description: A value and a list of values
+    intent: Types the input of the operations that box and bag amounts
+    type: object
+    type-parameters: none
+    properties:
+      value: decimal
+      values:
+        urn:urn-forge:core:definition:list-of:
+          t: decimal
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+            - values
+  span:
+    description: A low and a high value
+    intent: Gives an object definition with a rule of its own, so a call into it checks the rule
+    type: object
+    type-parameters: none
+    properties:
+      low: decimal
+      high: decimal
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - low
+            - high
+      - urn:acme:orders:rule:in-order: none
+  span-input:
+    description: A span to check
+    intent: Types the input of the in-order check
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:acme:orders:definition:span
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - value
+  stepper:
+    description: A start value and a step to apply to it
+    intent: Gives a definition with a function property, whose schema refuses a value that is not a function
+    type: object
+    type-parameters: none
+    properties:
+      start: decimal
+      step:
+        function:
+          takes:
+            value: decimal
+          gives: decimal
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - step
+  payment:
+    description: An amount paid and the amount owed
+    intent: Holds a payment
+    type: object
+    type-parameters: none
+    properties:
+      amount: decimal
+      owed: decimal
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - amount
+            - owed
+  receipt:
+    description: What a payment settled
+    intent: Holds a receipt
+    type: object
+    type-parameters: none
+    properties:
+      amount: decimal
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - amount
+  covers-input:
+    description: A payment to check
+    intent: Types the input of the covers check
+    type: object
+    type-parameters: none
+    properties:
+      input: urn:acme:orders:definition:payment
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - input
+  grown-input:
+    description: An order and its total
+    intent: Types the input of the grown check
+    type: object
+    type-parameters: none
+    properties:
+      input: urn:acme:orders:definition:order
+      output: decimal
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - input
+            - output
+  circle:
+    description: A circle
+    intent: Holds a radius
+    type: object
+    type-parameters: none
+    properties:
+      radius: decimal
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - radius
+  square:
+    description: A square
+    intent: Holds a side
+    type: object
+    type-parameters: none
+    properties:
+      side: decimal
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - side
+  shape:
+    description: A circle or a square
+    intent: Gives the test a tagged union
+    type: union
+    type-parameters: none
+    variants:
+      circle: urn:acme:orders:definition:circle
+      square: urn:acme:orders:definition:square
+    tag: kind
+    rules: none
+  figure:
+    description: A figure with a shape
+    intent: Holds a shape
+    type: object
+    type-parameters: none
+    properties:
+      shape: urn:acme:orders:definition:shape
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - shape
+  node:
+    description: A node whose kids are named
+    intent: Gives the test a tree with a map of children
+    type: object
+    type-parameters: none
+    properties:
+      name: string
+      kids:
+        urn:urn-forge:core:definition:map-of:
+          t: urn:acme:orders:definition:node
+    rules:
+      - urn:urn-forge:core:rule:required:
+          properties:
+            - name
+rules:
+  covers:
+    description: The payment covers what is owed
+    intent: Refuses a short payment
+    applies-to:
+      - operation
+    check: urn:acme:orders:operation:covers-check
+    failure-message: Must cover what is owed
+    fix: Pay what is owed
+    severity: error
+  grown:
+    description: The total is not negative
+    intent: Refuses a negative total
+    applies-to:
+      - output
+    check: urn:acme:orders:operation:grown-check
+    failure-message: Must not be negative
+    fix: Lower the discount
+    severity: error
+  in-order:
+    description: The low value is at most the high value
+    intent: Refuses a span whose ends are swapped
+    applies-to:
+      - object
+    check: urn:acme:orders:operation:in-order-check
+    failure-message: Must have its low value at most its high value
+    fix: Swap the low and the high value
+    severity: error
+  above-floor:
+    description: The value is the floor or more
+    intent: Keeps totals above a floor
+    applies-to:
+      - decimal
+    check: urn:acme:orders:operation:above-floor-check
+    failure-message: Must be at least {floor}
+    fix: Use {floor} or more
+    severity: warning
+operations:
+  above-floor-check:
+    description: True when the value is the floor or more
+    intent: Checks the rule above-floor
+    type-parameters: none
+    input: urn:acme:orders:definition:floor-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:at-least:
+        left:
+          path: input.value
+        right:
+          path: input.floor
+  covers-check:
+    description: True when the amount is what is owed or more
+    intent: Checks the rule covers
+    type-parameters: none
+    input: urn:acme:orders:definition:covers-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:at-least:
+        left:
+          path: input.input.amount
+        right:
+          path: input.input.owed
+  grown-check:
+    description: True when the total is 0 or more
+    intent: Checks the rule grown
+    type-parameters: none
+    input: urn:acme:orders:definition:grown-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:at-least:
+        left:
+          path: input.output
+        right:
+          decimal: 0
+  nodes:
+    description: The node and every node under it
+    intent: Gives a body that calls descendants
+    type-parameters: none
+    input: urn:acme:orders:definition:node
+    outputs:
+      - result:
+          value:
+            urn:urn-forge:core:definition:list-of:
+              t: urn:acme:orders:definition:node
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:descendants:
+        root:
+          path: input
+        children:
+          value:
+            definition:
+              urn:urn-forge:core:definition:list-of:
+                t: string
+            is:
+              - kids
+  flat-nodes:
+    description: The node and its kids, with each map of kids as one value
+    intent: Gives a body that calls descendants and names its maps itself
+    type-parameters: none
+    input: urn:acme:orders:definition:node
+    outputs:
+      - result:
+          value:
+            urn:urn-forge:core:definition:list-of:
+              t: urn:acme:orders:definition:node
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:descendants:
+        root:
+          path: input
+        children:
+          value:
+            definition:
+              urn:urn-forge:core:definition:list-of:
+                t: string
+            is:
+              - kids
+        maps:
+          value:
+            definition:
+              urn:urn-forge:core:definition:list-of:
+                t: string
+            is: none
+  settle:
+    description: Settles a payment that covers what is owed
+    intent: Gives a body-none operation with a rule
+    type-parameters: none
+    input: urn:acme:orders:definition:payment
+    outputs:
+      - result:
+          value: urn:acme:orders:definition:receipt
+          rules: none
+          when: always
+    rules:
+      - urn:acme:orders:rule:covers: none
+    body: none
+  refund:
+    description: The value less the floor
+    intent: Gives a body whose result narrows its type
+    type-parameters: none
+    input: urn:acme:orders:definition:floor-input
+    outputs:
+      - result:
+          value: urn:acme:orders:definition:cents
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:subtract:
+        left:
+          path: input.value
+        right:
+          path: input.floor
+  size:
+    description: The radius of a circle or the side of a square
+    intent: Gives a body with a variant guard
+    type-parameters: none
+    input: urn:acme:orders:definition:figure
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:if:
+        condition:
+          urn:urn-forge:core:operation:equals:
+            left:
+              urn:urn-forge:core:operation:variant:
+                value:
+                  path: input.shape
+            right:
+              string: circle
+        then:
+          path: input.shape.radius
+        else:
+          urn:urn-forge:core:operation:if:
+            condition:
+              urn:urn-forge:core:operation:equals:
+                left:
+                  urn:urn-forge:core:operation:variant:
+                    value:
+                      path: input.shape
+                right:
+                  string: square
+            then:
+              path: input.shape.side
+            else:
+              decimal: 0
+  only-circle:
+    description: The circle of a figure. A figure of another shape fails
+    intent: Gives a body that fails in the place of a value of a definition
+    type-parameters: none
+    input: urn:acme:orders:definition:figure
+    outputs:
+      - result:
+          value: urn:acme:orders:definition:circle
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:if:
+        condition:
+          urn:urn-forge:core:operation:equals:
+            left:
+              urn:urn-forge:core:operation:variant:
+                value:
+                  path: input.shape
+            right:
+              string: circle
+        then:
+          path: input.shape
+        else:
+          urn:urn-forge:core:operation:fail:
+            because:
+              string: The figure is not a circle
+  circle-of:
+    description: The circle of a figure, or a circle of radius 0 for a figure of another shape
+    intent: Gives a body that uses a guarded union value as its variant
+    type-parameters: none
+    input: urn:acme:orders:definition:figure
+    outputs:
+      - result:
+          value: urn:acme:orders:definition:circle
+          rules: none
+          when: always
+    rules: none
+    body:
+      let:
+        name: shape
+        value:
+          path: input.shape
+        in:
+          urn:urn-forge:core:operation:if:
+            condition:
+              urn:urn-forge:core:operation:equals:
+                left:
+                  urn:urn-forge:core:operation:variant:
+                    value:
+                      path: shape
+                right:
+                  string: circle
+            then:
+              path: shape
+            else:
+              urn:urn-forge:core:operation:make:
+                definition: urn:acme:orders:definition:circle
+                properties:
+                  radius:
+                    decimal: 0
+  total:
+    description: The total of the lines, less the discount when there is one
+    intent: Prices an order
+    type-parameters: none
+    input: urn:acme:orders:definition:order
+    outputs:
+      - result:
+          value: decimal
+          rules:
+            - urn:acme:orders:rule:grown: none
+          when: always
+    rules: none
+    body:
+      let:
+        name: subtotal
+        value:
+          urn:urn-forge:core:operation:reduce:
+            list:
+              path: input.lines
+            start:
+              decimal: 0
+            step:
+              each:
+                total: running
+                item: line
+              gives:
+                urn:urn-forge:core:operation:add:
+                  left:
+                    path: running
+                  right:
+                    path: line.price
+        in:
+          urn:urn-forge:core:operation:if:
+            condition:
+              urn:urn-forge:core:operation:has:
+                value:
+                  path: input.discount
+            then:
+              urn:urn-forge:core:operation:subtract:
+                left:
+                  path: subtotal
+                right:
+                  path: input.discount
+            else:
+              path: subtotal
+  first-line:
+    description: A line priced at the value
+    intent: Builds a line
+    type-parameters: none
+    input: urn:acme:orders:definition:floor-input
+    outputs:
+      - result:
+          value: urn:acme:orders:definition:line
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:make:
+        definition: urn:acme:orders:definition:line
+        properties:
+          price:
+            path: input.value
+  box-cents:
+    description: The value in a box of cents
+    intent: Gives a make of a narrowed generic definition, whose content the code checks as cents
+    type-parameters: none
+    input: urn:acme:orders:definition:amounts
+    outputs:
+      - result:
+          value: urn:acme:orders:definition:boxed-cents
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:make:
+        definition: urn:acme:orders:definition:boxed-cents
+        properties:
+          content:
+            path: input.value
+  bag-cents:
+    description: The values in a bag of cents
+    intent: Gives a make of a narrowed generic definition, whose items the code checks as cents
+    type-parameters: none
+    input: urn:acme:orders:definition:amounts
+    outputs:
+      - result:
+          value: urn:acme:orders:definition:bagged-cents
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:make:
+        definition: urn:acme:orders:definition:bagged-cents
+        properties:
+          items:
+            path: input.values
+  renamed:
+    description: The value plus one, through names that TypeScript or the code already uses
+    intent: Gives lets whose names the emitter must change, a reserved word and a name of the runtime
+    type-parameters: none
+    input: urn:acme:orders:definition:floor-input
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body:
+      let:
+        name: new
+        value:
+          path: input.value
+        in:
+          let:
+            name: rt
+            value:
+              urn:urn-forge:core:operation:add:
+                left:
+                  path: new
+                right:
+                  decimal: 1
+            in:
+              urn:urn-forge:core:operation:add:
+                left:
+                  path: rt
+                right:
+                  decimal: 0
+  in-order-check:
+    description: True when the low value is at most the high value
+    intent: Checks the rule in-order
+    type-parameters: none
+    input: urn:acme:orders:definition:span-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:at-most:
+        left:
+          path: input.value.low
+        right:
+          path: input.value.high
+  width:
+    description: The high value less the low value of a span
+    intent: Gives an operation whose input has a rule, which its callers check
+    type-parameters: none
+    input: urn:acme:orders:definition:span
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:subtract:
+        left:
+          path: input.high
+        right:
+          path: input.low
+  width-above-floor:
+    description: The width of the span from the floor to the value
+    intent: Calls an operation whose input has a rule, so the call checks the rule in the name of the caller
+    type-parameters: none
+    input: urn:acme:orders:definition:floor-input
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:acme:orders:operation:width:
+        low:
+          path: input.floor
+        high:
+          path: input.value
+  priced-lines:
+    description: The sum of the prices of the lines, each read through a let
+    intent: Gives a function whose result is a let that reads a name the function binds
+    type-parameters: none
+    input: urn:acme:orders:definition:order
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-forge:core:operation:reduce:
+        list:
+          path: input.lines
+        start:
+          decimal: 0
+        step:
+          each:
+            total: running
+            item: line
+          gives:
+            let:
+              name: price
+              value:
+                path: line.price
+              in:
+                urn:urn-forge:core:operation:add:
+                  left:
+                    path: running
+                  right:
+                    path: price
+  classify:
+    description: Sorts an order by its discount
+    intent: Gives an operation with guarded outputs
+    type-parameters: none
+    input: urn:acme:orders:definition:order
+    outputs:
+      - discounted:
+          value: urn:acme:orders:definition:total-amount
+          rules: none
+          when:
+            urn:urn-forge:core:operation:has:
+              value:
+                path: input.discount
+      - full:
+          value: none
+          rules: none
+          when: otherwise
+    rules: none
+    body: none

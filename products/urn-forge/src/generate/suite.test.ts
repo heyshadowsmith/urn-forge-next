@@ -4,9 +4,9 @@ import { join } from "node:path";
 import { after, test } from "node:test";
 import { lintErrors, typeErrors } from "../gate.ts";
 import { camel } from "../emit/domain/names.ts";
-import type { BodyIr, OperationIr, TypeIr, ValueIr } from "../model/model.ts";
-import { built, contractsIn, loaded, type Loaded, removeBuilt, ROOT, same, scopeOf, SETS } from "./agreement.ts";
-import { evaluable, evaluateGuard, evaluateOperation, evaluateValue, refusalsOf, type Evaluated } from "./evaluate.ts";
+import type { BodyIr, DefinitionIr, OperationIr, TypeIr, ValueIr } from "../model/model.ts";
+import { built, contractsIn, handsOf, loaded, type Loaded, removeBuilt, ROOT, same, scopeOf, SETS } from "./agreement.ts";
+import { evaluable, evaluateGuard, evaluateOperation, evaluateValue, refusalsOf, refusalsWithFunctions, type Evaluated } from "./evaluate.ts";
 import { edgesOf, inputsOf, sampleOf } from "./generate.ts";
 
 after(removeBuilt);
@@ -75,10 +75,31 @@ const shapeCases = (loaded: Loaded, urn: string, type: TypeIr, report: (line: st
   return cases;
 };
 
-const operationCases = (loaded: Loaded, domain: string, name: string, operation: OperationIr, report: (line: string) => void): number => {
+const functionCases = (loaded: Loaded, definition: DefinitionIr, report: (line: string) => void): number => {
+  const type: TypeIr = { ref: definition.urn, arguments: {} };
+  const functions = Object.entries(definition.properties ?? {}).flatMap(([name, property]) => ("function" in property.type ? [name] : []));
+  let cases = 0;
+  for (const name of functions) {
+    for (const kind of KINDS) {
+      const entries = Object.fromEntries(functions.map((other): [string, ValueIr | "function"] => [other, other === name ? kind : "function"]));
+      const emitted = loaded.parsedWithFunctions(type, entries);
+      const evaluated = refusalsWithFunctions(loaded.byUrn, type, entries);
+      if (emitted === undefined || evaluated === undefined) continue;
+      cases += 1;
+      const [left, right] = [emitted.ok ? [] : listed(emitted.issues), listed(evaluated)];
+      if (shown(left) !== shown(right)) report(`${definition.urn} ${name} as ${kindOf(kind)}: the emitted code gives ${shown(left)}, the reference evaluator ${shown(right)}`);
+    }
+  }
+  return cases;
+};
+
+const operationCases = (loaded: Loaded, domain: string, name: string, operation: OperationIr, hands: Set<string>, report: (line: string) => void): number => {
   const guards = operation.outputs.flatMap((output): BodyIr[] => (typeof output.when === "object" ? [output.when] : []));
-  if ((operation.body === "none" && guards.length === 0) || !evaluable(loaded.byUrn, operation)) return 0;
   const module = loaded.moduleOf(domain);
+  const picker = module[`${camel(name)}Output`];
+  const picks = operation.outputs.length > 1 || operation.rules.length > 0;
+  if ((typeof picker === "function") !== picks) report(`${operation.urn}: the emitted code ${picks ? "has no" : "has a"} function that picks its output`);
+  if ((operation.body === "none" && !picks) || !evaluable(loaded.byUrn, operation)) return 0;
   const compare = (urn: string, input: ValueIr, answer: Evaluated, evaluated: Evaluated | undefined): number => {
     if (evaluated === undefined) return 0;
     if (!same(answer, evaluated)) report(`${urn} ${shown(input)}: emitted ${shown(answer)}, evaluated ${shown(evaluated)}`);
@@ -92,15 +113,19 @@ const operationCases = (loaded: Loaded, domain: string, name: string, operation:
       const run = module[camel(name)] as (value: unknown) => unknown;
       cases += compare(operation.urn, input, loaded.emitted(() => run(loaded.given(input))), evaluateOperation(loaded.byUrn, operation, input));
     }
-    if (guards.length > 0) {
-      const picker = module[`${camel(name)}Output`] as (value: unknown) => unknown;
-      cases += compare(`${operation.urn}#guard`, input, loaded.emitted(() => picker(loaded.given(input))), evaluateGuard(loaded.byUrn, operation, input));
+    if (operation.body === "none" && guards.length > 0 && hands.has(domain)) {
+      const run = module[camel(name)] as (value: unknown) => { output: string };
+      cases += compare(`${operation.urn}#hand`, input, loaded.emitted(() => run(loaded.given(input)).output), evaluateGuard(loaded.byUrn, operation, input));
+    }
+    if (typeof picker === "function") {
+      const pick = picker as (value: unknown) => unknown;
+      cases += compare(`${operation.urn}#guard`, input, loaded.emitted(() => pick(loaded.given(input))), evaluateGuard(loaded.byUrn, operation, input));
     }
   }
   return cases;
 };
 
-const generatedSuite = async (out: string, scope: "all" | "own" | "core"): Promise<Suite> => {
+const generatedSuite = async (out: string, scope: "all" | "own" | "core", hands: Set<string> = new Set()): Promise<Suite> => {
   const found = await loaded(out);
   const failures: string[] = [];
   const report = (line: string): void => {
@@ -114,10 +139,11 @@ const generatedSuite = async (out: string, scope: "all" | "own" | "core"): Promi
       parts += 1;
       cases += ruleCases(found, definition.urn, { ref: definition.urn, arguments: {} }, report);
       cases += shapeCases(found, definition.urn, { ref: definition.urn, arguments: {} }, report);
+      cases += functionCases(found, definition, report);
     }
     for (const [name, operation] of Object.entries(model.operations)) {
       parts += 1;
-      cases += operationCases(found, model.contract.domain, name, operation, report);
+      cases += operationCases(found, model.contract.domain, name, operation, hands, report);
     }
   }
   failures.push(...typeErrors(out), ...(await lintErrors(out)).filter((error) => error.includes(".gen.ts")));
@@ -129,7 +155,8 @@ const results = new Map<string, Promise<Suite>>();
 const ofSet = (name: string, contracts: string[]): Promise<Suite> => {
   const known = results.get(name);
   if (known !== undefined) return known;
-  const fresh = generatedSuite(built(contracts), scopeOf(name));
+  const hands = new Set(handsOf(contracts).map((hand) => (hand.split("/").at(-1) ?? "").replace(/\.core\.ts$/, "")));
+  const fresh = generatedSuite(built(contracts), scopeOf(name), hands);
   results.set(name, fresh);
   return fresh;
 };
