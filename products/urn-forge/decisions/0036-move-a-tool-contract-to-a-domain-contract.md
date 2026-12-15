@@ -52,6 +52,8 @@ The move removes the old contract in `contracts/urnforge/` and its snapshot in `
 Each contract moves in its own stacked pull request.
 The `gh` tool moves first, then the other tools, and then the three examples.
 
+[Decision 0053](0053-keep-the-tool-contracts-in-their-own-namespace.md) moves each tool contract to the namespace `urn-smith-tools`.
+
 ## Consequences
 
 A number with a fraction, or a number below its minimum, fails at the boundary of the tool.

@@ -257,7 +257,7 @@ node products/urn-forge/src/cli.ts build --strict --out <tool folder> <tool fold
 ```
 
 The tool folder holds what the command writes, with its own copy of the five files that [the build](#build-the-files) copies.
-The tool contracts so far are `urn:urn-forge:gh`, `urn:urn-forge:doctor`, `urn:urn-forge:why-guard`, `urn:urn-forge:pr-prep` and `urn:urn-forge:no-comments`.
+The tool contracts so far are `urn:urn-smith-tools:gh`, `urn:urn-smith-tools:doctor`, `urn:urn-smith-tools:why-guard`, `urn:urn-smith-tools:pr-prep` and `urn:urn-smith-tools:no-comments`.
 URN Forge itself does not check the tool folders.
 The repository runs the command for each tool, and [the tool build page](https://github.com/heyshadowsmith/urn-forge-next/blob/main/knowledge/tool-build.md) tells how the repository checks the files.
 

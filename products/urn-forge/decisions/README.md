@@ -56,3 +56,4 @@ This directory contains the decision records of the URN Forge product, numbered 
 - [`0050-brand-a-type-argument-inside-a-list-or-a-map.md`](0050-brand-a-type-argument-inside-a-list-or-a-map.md) decides that a type argument inside a list or a map of the input takes the branded type.
 - [`0051-compare-the-operation-each-failure-names.md`](0051-compare-the-operation-each-failure-names.md) decides that the generated suite compares the operation that each failure names, and runs the gen code that calls hand code.
 - [`0052-name-each-shape-problem-by-a-rule-of-the-core.md`](0052-name-each-shape-problem-by-a-rule-of-the-core.md) decides that each shape problem names one of two rules of the core, `type` and `unknown-key`.
+- [`0053-keep-the-tool-contracts-in-their-own-namespace.md`](0053-keep-the-tool-contracts-in-their-own-namespace.md) decides that each tool contract has the namespace `urn-smith-tools`.
