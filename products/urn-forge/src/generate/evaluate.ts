@@ -400,7 +400,7 @@ const withRules = (models: Models, checked: Checked, uses: RuleUseIr[], extra: R
       const properties = listOf(argumentsOf(use)["properties"]);
       for (const property of properties) {
         const result = ruleHolds(models, use, { properties: [property], value: checked.value });
-        if (!result.holds) issues.push({ rule: result.rule, warning: result.warning, path: [property] });
+        if (!result.holds) issues.push({ rule: result.rule, warning: result.warning, path: [String(property)] });
       }
       continue;
     }

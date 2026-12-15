@@ -35,16 +35,27 @@ export const driftErrors = (directory: string = RUNTIME_DIRECTORY): string[] =>
 
 export const snapshotErrors = (): string[] => ratchetSections(ratchetedModels());
 
-export const typeErrors = (directory: string): string[] => {
-  const options = { strict: true, noEmit: true, allowImportingTsExtensions: true, target: ts.ScriptTarget.ES2024, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, skipLibCheck: true, types: ["node"], typeRoots: [join(ROOT, "node_modules", "@types")] };
-  const program = ts.createProgram(typeScriptFiles(directory), options);
-  return ts.getPreEmitDiagnostics(program).map((diagnostic) => {
+const OPTIONS: ts.CompilerOptions = { strict: true, noEmit: true, allowImportingTsExtensions: true, target: ts.ScriptTarget.ES2024, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, skipLibCheck: true, types: ["node"], typeRoots: [join(ROOT, "node_modules", "@types")] };
+
+const SOURCE = fileURLToPath(new URL("./", import.meta.url));
+
+const diagnosticsOf = (files: string[], options: ts.CompilerOptions): string[] =>
+  ts.getPreEmitDiagnostics(ts.createProgram(files, options)).map((diagnostic) => {
     const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, " ");
     if (diagnostic.file === undefined || diagnostic.start === undefined) return message;
     const { line, character } = diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start);
     return `${diagnostic.file.fileName}(${String(line + 1)},${String(character + 1)}): ${message}`;
   });
-};
+
+export const typeErrors = (directory: string): string[] => diagnosticsOf(typeScriptFiles(directory), OPTIONS);
+
+const everyTypeScriptFile = (directory: string): string[] =>
+  readdirSync(directory, { withFileTypes: true })
+    .sort((left, right) => left.name.localeCompare(right.name))
+    .flatMap((entry) => (entry.isDirectory() ? everyTypeScriptFile(join(directory, entry.name)) : entry.name.endsWith(".ts") ? [join(directory, entry.name)] : []));
+
+export const sourceTypeErrors = (directory: string = SOURCE): string[] =>
+  diagnosticsOf(everyTypeScriptFile(directory), { ...OPTIONS, erasableSyntaxOnly: true, verbatimModuleSyntax: true });
 
 export const lintErrors = async (directory: string): Promise<string[]> => {
   const eslint = new ESLint({ cwd: ROOT });
