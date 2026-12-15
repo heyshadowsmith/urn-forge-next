@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkContractFile } from "./header.ts";
 
-const ISSUE = "urn:urn-forge:core:rule";
+const CORE_RULE = "urn:urn-forge:core:rule";
 
 const header = (fields: Record<string, string>): string =>
   [
@@ -36,7 +36,7 @@ test("a file whose name does not end in .contract.yaml is refused at its root, w
 });
 
 test("a file that is not a mapping is refused at its root, with the message of its type", () => {
-  assert.deepEqual(found("- one\n"), [` ${ISSUE}:type: Must be an object`]);
+  assert.deepEqual(found("- one\n"), [` ${CORE_RULE}:type: Must be an object`]);
 });
 
 test("each missing section is a finding of required at its path, with its message", () => {
@@ -45,7 +45,7 @@ test("each missing section is a finding of required at its path, with its messag
 });
 
 test("an unknown section or header field is refused at its path, with its message", () => {
-  assert.deepEqual(found(`${header({ owner: "finance" })}extra: none\n`), [`/contract/owner ${ISSUE}:unknown-key: Must not be here`, `/extra ${ISSUE}:unknown-key: Must not be here`]);
+  assert.deepEqual(found(`${header({ owner: "finance" })}extra: none\n`), [`/contract/owner ${CORE_RULE}:unknown-key: Must not be here`, `/extra ${CORE_RULE}:unknown-key: Must not be here`]);
 });
 
 test("a domain that does not match the file name is refused at its path, with the message of domain-matches-file", () => {

@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { checkContractFiles } from "./header.ts";
 
-const ISSUE = "urn:urn-forge:core:rule";
+const CORE_RULE = "urn:urn-forge:core:rule";
 
 const FIXTURES = new URL("../../fixtures/domain/", import.meta.url);
 const fixtures = readdirSync(FIXTURES)
@@ -81,5 +81,5 @@ test("type arguments that miss a type parameter are refused at their path, with 
 });
 
 test("references are resolved only when the shape of the contract is right", () => {
-  assert.deepEqual(problems({ definitions: definition("line", "type: object\nproperties:\n  amount: amout\nscale: 2") }), [`/definitions/line/scale ${ISSUE}:unknown-key`]);
+  assert.deepEqual(problems({ definitions: definition("line", "type: object\nproperties:\n  amount: amout\nscale: 2") }), [`/definitions/line/scale ${CORE_RULE}:unknown-key`]);
 });
