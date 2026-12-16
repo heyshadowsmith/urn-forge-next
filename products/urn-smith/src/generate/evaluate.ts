@@ -337,8 +337,6 @@ const primitive = (name: string, input: Record<string, Val>, maps: string[]): Va
 const substitute = (type: TypeIr, values: Record<string, TypeIr>): TypeIr => {
   if ("parameter" in type) return values[type.parameter] ?? type;
   if ("ref" in type) return { ref: type.ref, arguments: Object.fromEntries(Object.entries(type.arguments).map(([name, value]) => [name, substitute(value, values)])) };
-  if ("list" in type) return { list: substitute(type.list, values) };
-  if ("map" in type) return { map: substitute(type.map, values) };
   return type;
 };
 
@@ -625,7 +623,7 @@ const callOperation = (models: Models, operation: OperationIr, input: Record<str
   return within(operation.urn, () => {
     ensureInput(models, operation, input);
     const result = compiled(models, rooted(input, operation.input), body, first.value);
-    ensureOutput(models, operation, first, input, result);
+    ensureOutput(models, first, input, result);
     return result;
   });
 };
@@ -634,7 +632,7 @@ const ensureInput = (models: Models, operation: OperationIr, input: Val): void =
   for (const use of operation.rules) ensure(models, input, [use], argumentsOf(use), "input");
 };
 
-const ensureOutput = (models: Models, operation: OperationIr, output: OutputIr, input: Val, result: Val): void => {
+const ensureOutput = (models: Models, output: OutputIr, input: Val, result: Val): void => {
   for (const use of output.rules) ensure(models, result, [use], { ...argumentsOf(use), input }, "output");
 };
 

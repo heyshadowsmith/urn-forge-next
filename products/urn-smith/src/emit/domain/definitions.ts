@@ -60,8 +60,6 @@ const references = (type: TypeIr | undefined): string[] => {
   if (type === undefined) return [];
   if ("ref" in type) return [type.ref, ...Object.values(type.arguments).flatMap(references)];
   if ("function" in type) return [...Object.values(type.function.takes).flatMap(references), ...references(type.function.gives)];
-  if ("list" in type) return references(type.list);
-  if ("map" in type) return references(type.map);
   return [];
 };
 

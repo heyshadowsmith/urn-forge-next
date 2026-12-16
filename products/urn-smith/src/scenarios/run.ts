@@ -74,14 +74,6 @@ const schemaOf = async (run: Run, type: TypeIr): Promise<Schema | undefined> => 
     const schema = (await moduleOf(run, domain))[`${pascal(name)}Schema`];
     return typeof schema === "object" && schema !== null ? (schema as Schema) : undefined;
   }
-  if ("list" in type) {
-    const item = await schemaOf(run, type.list);
-    return item === undefined ? undefined : run.rt.list(item);
-  }
-  if ("map" in type) {
-    const value = await schemaOf(run, type.map);
-    return value === undefined ? undefined : run.rt.map(run.rt.string(), value);
-  }
   return undefined;
 };
 

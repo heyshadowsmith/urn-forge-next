@@ -6,16 +6,7 @@ import { emitDefinition, emitRule, inOrder } from "./definitions.ts";
 import { camel, partName } from "./names.ts";
 import { emitOperation, handInterface, handMembers, SPECIAL } from "./operations.ts";
 
-const aliasesOf = (model: DomainModel): Map<string, string> => {
-  const contracts = Object.keys(model.uses);
-  const domains = contracts.map((urn) => partName(urn).domain);
-  return new Map(
-    contracts.map((urn) => {
-      const { namespace, domain } = partName(urn);
-      return [urn, domains.filter((other) => other === domain).length > 1 ? camel(`${namespace}-${domain}`) : camel(domain)];
-    }),
-  );
-};
+const aliasesOf = (model: DomainModel): Map<string, string> => new Map(Object.keys(model.uses).map((urn) => [urn, camel(partName(urn).domain)]));
 
 export const fileName = (model: DomainModel): string => `${model.contract.domain}.gen.ts`;
 
