@@ -43,7 +43,19 @@ This folder holds a feature file for each operation with a compiled body.
 The Then steps of these scenarios hold the values that the descriptions of the operations give.
 The `check` and `test` commands run these scenarios only when the files that `build` writes are beside the contracts.
 [A pure compiled body](feature-files.md#a-pure-compiled-body) tells more.
-Without these files, `check` skips the run, and `test` reports `core-missing` for each example.
+Without these files, `check` skips the run, and `test` reports `build-missing` for each example.
+
+These commands run the scenarios.
+The first command copies the `examples` folder to `my-examples`.
+The second command builds into `my-examples`, and the third command tests it:
+
+```sh
+cp -r examples my-examples
+node products/urn-smith/src/cli.ts build --strict --out my-examples my-examples
+node products/urn-smith/src/cli.ts test my-examples
+```
+
+The `test` command prints nothing and exits with 0, because the examples pass their scenarios.
 
 The model of each example has a golden snapshot in `products/urn-smith/snapshots/examples`.
 The models of the core contract, the contract-checking contract and the scenario-checking contract have theirs in `products/urn-smith/snapshots/domain`.
