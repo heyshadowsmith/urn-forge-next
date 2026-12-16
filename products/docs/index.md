@@ -1,8 +1,8 @@
 ---
 layout: home
 hero:
-  name: docs
-  tagline: Documentation powered by VitePress
+  name: URN Smith
+  tagline: Write a domain contract, and URN Smith builds and grades the code of the domain.
   actions:
     - theme: brand
       text: Get Started

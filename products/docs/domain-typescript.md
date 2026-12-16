@@ -1,4 +1,4 @@
-# The TypeScript of a Domain Contract
+# The TypeScript of a domain contract
 
 URN Smith turns the model of each domain contract into a TypeScript file that checks values and runs the operations of the contract.
 

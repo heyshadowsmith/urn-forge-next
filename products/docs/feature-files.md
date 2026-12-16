@@ -1,4 +1,4 @@
-# Feature Files
+# Feature files
 
 A feature file holds the scenarios of one operation of a domain, and `test` runs them against the core of the domain.
 

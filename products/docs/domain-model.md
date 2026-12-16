@@ -1,4 +1,4 @@
-# The Model of a Domain Contract
+# The model of a domain contract
 
 URN Smith turns each checked domain contract into a model, the input that each emitter reads.
 

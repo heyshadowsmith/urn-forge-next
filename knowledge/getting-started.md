@@ -1,4 +1,4 @@
-# Getting Started
+# Getting started
 
 Install the tools that the repository needs, and then check them.
 
