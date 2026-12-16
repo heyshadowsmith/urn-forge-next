@@ -2,7 +2,7 @@ Feature: deprecated-part-check
   True when no file of the set breaks the rule deprecated-part.
 
   Scenario: A definition that names a deprecated part of another contract breaks deprecated-part
-    When I run "urn:urn-forge:contract-checking:operation:deprecated-part-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:deprecated-part-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -52,7 +52,7 @@ Feature: deprecated-part-check
       """
 
   Scenario: A definition that names a part of another contract in use keeps deprecated-part
-    When I run "urn:urn-forge:contract-checking:operation:deprecated-part-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:deprecated-part-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -101,7 +101,7 @@ Feature: deprecated-part-check
       """
 
   Scenario: A definition that names a deprecated part of its own contract keeps deprecated-part
-    When I run "urn:urn-forge:contract-checking:operation:deprecated-part-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:deprecated-part-check" with:
       """
       value:
         billing.contract.yaml: |

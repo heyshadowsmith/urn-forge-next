@@ -7,7 +7,7 @@ contract:
   compatibility:
     callers: refuse-unknown
 uses:
-  urn:urn-forge:core: 0.1.0
+  urn:urn-smith:core: 0.1.0
 definitions:
   account-id:
     description: The unique identifier of an account, a UUID
@@ -15,7 +15,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:format:
+      - urn:urn-smith:core:rule:format:
           format: uuid
   email:
     description: The email address that the account holder logs in with
@@ -23,7 +23,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:format:
+      - urn:urn-smith:core:rule:format:
           format: email
   account-status:
     description: The state of the account
@@ -31,7 +31,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:enum:
+      - urn:urn-smith:core:rule:enum:
           choices:
             - pending-verification
             - active
@@ -43,9 +43,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 0
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 0
   account:
     description: An account, with its status, its email address and its count of failed logins
@@ -60,7 +60,7 @@ definitions:
       mfa-enabled: boolean
       failed-login-attempts: urn:acme:account-management:definition:failed-login-attempts
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - id
             - account-status
@@ -77,7 +77,7 @@ definitions:
     properties:
       value: urn:acme:account-management:definition:account
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - value
   password:
@@ -92,11 +92,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 0
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 0
-      - urn:urn-forge:core:rule:maximum:
+      - urn:urn-smith:core:rule:maximum:
           bound: 100
 rules:
   active-under-limit:
@@ -130,15 +130,15 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:or:
+      urn:urn-smith:core:operation:or:
         left:
-          urn:urn-forge:core:operation:not-equals:
+          urn:urn-smith:core:operation:not-equals:
             left:
               path: input.value.account-status
             right:
               string: active
         right:
-          urn:urn-forge:core:operation:less-than:
+          urn:urn-smith:core:operation:less-than:
             left:
               path: input.value.failed-login-attempts
             right:
@@ -155,9 +155,9 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:or:
+      urn:urn-smith:core:operation:or:
         left:
-          urn:urn-forge:core:operation:not-equals:
+          urn:urn-smith:core:operation:not-equals:
             left:
               path: input.value.account-status
             right:
@@ -174,17 +174,17 @@ operations:
           value: none
           rules: none
           when:
-            urn:urn-forge:core:operation:or:
+            urn:urn-smith:core:operation:or:
               left:
-                urn:urn-forge:core:operation:not-equals:
+                urn:urn-smith:core:operation:not-equals:
                   left:
                     path: input.account-status
                   right:
                     string: pending-verification
               right:
-                urn:urn-forge:core:operation:not:
+                urn:urn-smith:core:operation:not:
                   value:
-                    urn:urn-forge:core:operation:has:
+                    urn:urn-smith:core:operation:has:
                       value:
                         path: input.email
       - done:
@@ -203,7 +203,7 @@ operations:
           value: none
           rules: none
           when:
-            urn:urn-forge:core:operation:not-equals:
+            urn:urn-smith:core:operation:not-equals:
               left:
                 path: input.account-status
               right:
@@ -224,7 +224,7 @@ operations:
           value: none
           rules: none
           when:
-            urn:urn-forge:core:operation:not-equals:
+            urn:urn-smith:core:operation:not-equals:
               left:
                 path: input.account-status
               right:
@@ -245,7 +245,7 @@ operations:
           value: none
           rules: none
           when:
-            urn:urn-forge:core:operation:equals:
+            urn:urn-smith:core:operation:equals:
               left:
                 path: input.account-status
               right:
@@ -271,23 +271,23 @@ operations:
       let:
         name: score
         value:
-          urn:urn-forge:core:operation:add:
+          urn:urn-smith:core:operation:add:
             left:
-              urn:urn-forge:core:operation:multiply:
+              urn:urn-smith:core:operation:multiply:
                 left:
-                  urn:urn-forge:core:operation:length:
+                  urn:urn-smith:core:operation:length:
                     text:
                       path: input
                 right:
                   decimal: 4
             right:
-              urn:urn-forge:core:operation:add:
+              urn:urn-smith:core:operation:add:
                 left:
-                  urn:urn-forge:core:operation:add:
+                  urn:urn-smith:core:operation:add:
                     left:
-                      urn:urn-forge:core:operation:if:
+                      urn:urn-smith:core:operation:if:
                         condition:
-                          urn:urn-forge:core:operation:matches:
+                          urn:urn-smith:core:operation:matches:
                             text:
                               path: input
                             regex:
@@ -297,9 +297,9 @@ operations:
                         else:
                           decimal: 0
                     right:
-                      urn:urn-forge:core:operation:if:
+                      urn:urn-smith:core:operation:if:
                         condition:
-                          urn:urn-forge:core:operation:matches:
+                          urn:urn-smith:core:operation:matches:
                             text:
                               path: input
                             regex:
@@ -309,11 +309,11 @@ operations:
                         else:
                           decimal: 0
                 right:
-                  urn:urn-forge:core:operation:add:
+                  urn:urn-smith:core:operation:add:
                     left:
-                      urn:urn-forge:core:operation:if:
+                      urn:urn-smith:core:operation:if:
                         condition:
-                          urn:urn-forge:core:operation:matches:
+                          urn:urn-smith:core:operation:matches:
                             text:
                               path: input
                             regex:
@@ -323,9 +323,9 @@ operations:
                         else:
                           decimal: 0
                     right:
-                      urn:urn-forge:core:operation:if:
+                      urn:urn-smith:core:operation:if:
                         condition:
-                          urn:urn-forge:core:operation:matches:
+                          urn:urn-smith:core:operation:matches:
                             text:
                               path: input
                             regex:
@@ -335,9 +335,9 @@ operations:
                         else:
                           decimal: 0
         in:
-          urn:urn-forge:core:operation:if:
+          urn:urn-smith:core:operation:if:
             condition:
-              urn:urn-forge:core:operation:at-most:
+              urn:urn-smith:core:operation:at-most:
                 left:
                   path: score
                 right:

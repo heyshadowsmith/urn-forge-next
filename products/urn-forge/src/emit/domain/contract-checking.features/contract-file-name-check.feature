@@ -2,7 +2,7 @@ Feature: contract-file-name-check
   True when no file of the set breaks the rule contract-file-name.
 
   Scenario: A file with no .contract.yaml suffix breaks contract-file-name
-    When I run "urn:urn-forge:contract-checking:operation:contract-file-name-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:contract-file-name-check" with:
       """
       value:
         billing.yaml: |
@@ -25,7 +25,7 @@ Feature: contract-file-name-check
       """
 
   Scenario: A file with the suffix keeps contract-file-name
-    When I run "urn:urn-forge:contract-checking:operation:contract-file-name-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:contract-file-name-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -48,7 +48,7 @@ Feature: contract-file-name-check
       """
 
   Scenario: A file named billing.domain-contract.yaml breaks contract-file-name
-    When I run "urn:urn-forge:contract-checking:operation:contract-file-name-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:contract-file-name-check" with:
       """
       value:
         billing.domain-contract.yaml: |
@@ -71,7 +71,7 @@ Feature: contract-file-name-check
       """
 
   Scenario: A file named billing.contract.json breaks contract-file-name
-    When I run "urn:urn-forge:contract-checking:operation:contract-file-name-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:contract-file-name-check" with:
       """
       value:
         billing.contract.json: |
@@ -94,7 +94,7 @@ Feature: contract-file-name-check
       """
 
   Scenario: A file named .contract.yaml breaks contract-file-name
-    When I run "urn:urn-forge:contract-checking:operation:contract-file-name-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:contract-file-name-check" with:
       """
       value:
         .contract.yaml: |
@@ -117,7 +117,7 @@ Feature: contract-file-name-check
       """
 
   Scenario: A file named x/.contract.yaml breaks contract-file-name
-    When I run "urn:urn-forge:contract-checking:operation:contract-file-name-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:contract-file-name-check" with:
       """
       value:
         x/.contract.yaml: |

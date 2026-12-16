@@ -7,7 +7,7 @@ contract:
   compatibility:
     callers: refuse-unknown
 uses:
-  urn:urn-forge:core: 0.1.0
+  urn:urn-smith:core: 0.1.0
 definitions:
   version:
     description: A version as package.json pins it or as a tool prints it, such as 24.x or v24.21.0
@@ -21,9 +21,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 0
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 0
   vale-output:
     description: What vale --version prints
@@ -39,7 +39,7 @@ definitions:
     properties:
       version: urn:urn-smith-tools:doctor:definition:version
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - version
   vale-text:
@@ -50,7 +50,7 @@ definitions:
     properties:
       vale-output: urn:urn-smith-tools:doctor:definition:vale-output
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - vale-output
   node-check:
@@ -62,7 +62,7 @@ definitions:
       node-range: urn:urn-smith-tools:doctor:definition:version
       node-version: urn:urn-smith-tools:doctor:definition:version
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - node-range
             - node-version
@@ -75,7 +75,7 @@ definitions:
       vale-wanted: urn:urn-smith-tools:doctor:definition:version
       vale-output: urn:urn-smith-tools:doctor:definition:vale-output
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - vale-wanted
             - vale-output
@@ -93,7 +93,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:matches:
+      urn:urn-smith:core:operation:matches:
         text:
           path: input.version
         regex:
@@ -134,13 +134,13 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:and:
+      urn:urn-smith:core:operation:and:
         left:
           urn:urn-smith-tools:doctor:operation:has-major:
             version:
               path: input.node-version
         right:
-          urn:urn-forge:core:operation:equals:
+          urn:urn-smith:core:operation:equals:
             left:
               urn:urn-smith-tools:doctor:operation:major-of:
                 version:
@@ -161,7 +161,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:equals:
+      urn:urn-smith:core:operation:equals:
         left:
           urn:urn-smith-tools:doctor:operation:vale-version-of:
             vale-output:

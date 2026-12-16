@@ -2,7 +2,7 @@ Feature: descendants
   The root and every value reached from it through the named child properties, in pre-order.
 
   Scenario: A tree in pre-order
-    When I run "urn:urn-forge:core:operation:descendants" with:
+    When I run "urn:urn-smith:core:operation:descendants" with:
       """
       {"root": {"name": "a", "kids": [{"name": "b"}, {"name": "c", "kids": [{"name": "d"}]}]}, "children": ["kids"]}
       """
@@ -12,7 +12,7 @@ Feature: descendants
       """
 
   Scenario: A child that holds one value
-    When I run "urn:urn-forge:core:operation:descendants" with:
+    When I run "urn:urn-smith:core:operation:descendants" with:
       """
       {"root": {"name": "a", "next": {"name": "b"}}, "children": ["next"]}
       """
@@ -22,7 +22,7 @@ Feature: descendants
       """
 
   Scenario: Children of two names, in the order of the names
-    When I run "urn:urn-forge:core:operation:descendants" with:
+    When I run "urn:urn-smith:core:operation:descendants" with:
       """
       {"root": {"name": "a", "left": {"name": "l"}, "right": {"name": "r"}}, "children": ["right", "left"]}
       """
@@ -32,7 +32,7 @@ Feature: descendants
       """
 
   Scenario: A text has no children, even one named like a property of text
-    When I run "urn:urn-forge:core:operation:descendants" with:
+    When I run "urn:urn-smith:core:operation:descendants" with:
       """
       {"root": "abc", "children": ["length"]}
       """
@@ -42,7 +42,7 @@ Feature: descendants
       """
 
   Scenario: A map of children in the order of its keys
-    When I run "urn:urn-forge:core:operation:descendants" with:
+    When I run "urn:urn-smith:core:operation:descendants" with:
       """
       {"root": {"name": "a", "kids": {"y": {"name": "c"}, "x": {"name": "b"}}}, "children": ["kids"], "maps": ["kids"]}
       """
@@ -52,7 +52,7 @@ Feature: descendants
       """
 
   Scenario: A map that maps does not name is one child
-    When I run "urn:urn-forge:core:operation:descendants" with:
+    When I run "urn:urn-smith:core:operation:descendants" with:
       """
       {"root": {"name": "a", "kids": {"y": {"name": "c"}, "x": {"name": "b"}}}, "children": ["kids"]}
       """

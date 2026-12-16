@@ -2,7 +2,7 @@ Feature: code-point
   The code point of a text of one code point.
 
   Scenario: A letter
-    When I run "urn:urn-forge:core:operation:code-point" with:
+    When I run "urn:urn-smith:core:operation:code-point" with:
       """
       {"text": "A"}
       """
@@ -12,7 +12,7 @@ Feature: code-point
       """
 
   Scenario: A code point outside the basic plane
-    When I run "urn:urn-forge:core:operation:code-point" with:
+    When I run "urn:urn-smith:core:operation:code-point" with:
       """
       {"text": "😀"}
       """
@@ -22,14 +22,14 @@ Feature: code-point
       """
 
   Scenario: An empty text
-    When I run "urn:urn-forge:core:operation:code-point" with:
+    When I run "urn:urn-smith:core:operation:code-point" with:
       """
       {"text": ""}
       """
     Then the run fails
 
   Scenario: Two code points
-    When I run "urn:urn-forge:core:operation:code-point" with:
+    When I run "urn:urn-smith:core:operation:code-point" with:
       """
       {"text": "ab"}
       """

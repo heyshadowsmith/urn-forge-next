@@ -132,7 +132,7 @@ const checksOf = (domain: Domain, definition: string): Set<string> => {
   return checks;
 };
 
-const CORE = "urn:urn-forge:core";
+const CORE = "urn:urn-smith:core";
 
 const callsOf = (body: BodyIr): string[] => {
   if ("call" in body) return [body.call, ...Object.values(body.with).flatMap(callsOf)];

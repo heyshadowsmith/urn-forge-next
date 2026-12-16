@@ -2,7 +2,7 @@ Feature: parse-rule-in-core-check
   True when no file of the set breaks the rule parse-rule-in-core.
 
   Scenario: A rule with no check outside the core breaks parse-rule-in-core
-    When I run "urn:urn-forge:contract-checking:operation:parse-rule-in-core-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:parse-rule-in-core-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -33,7 +33,7 @@ Feature: parse-rule-in-core-check
       """
 
   Scenario: A rule with a check keeps parse-rule-in-core
-    When I run "urn:urn-forge:contract-checking:operation:parse-rule-in-core-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:parse-rule-in-core-check" with:
       """
       value:
         billing.contract.yaml: |

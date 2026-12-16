@@ -7,7 +7,7 @@ contract:
   compatibility:
     callers: refuse-unknown
 uses:
-  urn:urn-forge:core: 0.1.0
+  urn:urn-smith:core: 0.1.0
 definitions:
   amount:
     description: A whole number
@@ -15,7 +15,7 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 0
   amount-input:
     description: An amount to work on
@@ -25,7 +25,7 @@ definitions:
     properties:
       n: urn:acme:split:definition:amount
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - n
 rules: none
@@ -47,7 +47,7 @@ operations:
     intent: Gives the fixture an operation whose input has no schema of its own, so its scenarios give plain numbers
     type-parameters: none
     input:
-      urn:urn-forge:core:definition:pair:
+      urn:urn-smith:core:definition:pair:
         t: decimal
     outputs:
       - result:
@@ -61,12 +61,12 @@ operations:
     intent: Gives the fixture an operation whose output has no schema of its own, so its scenarios compare decimals inside a pair
     type-parameters: none
     input:
-      urn:urn-forge:core:definition:pair:
+      urn:urn-smith:core:definition:pair:
         t: decimal
     outputs:
       - result:
           value:
-            urn:urn-forge:core:definition:pair:
+            urn:urn-smith:core:definition:pair:
               t: decimal
           rules: none
           when: always

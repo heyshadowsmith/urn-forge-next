@@ -7,7 +7,7 @@ contract:
   compatibility:
     callers: refuse-unknown
 uses:
-  urn:urn-forge:core: 0.1.0
+  urn:urn-smith:core: 0.1.0
 definitions:
   count:
     description: A whole number, 0 or more
@@ -15,9 +15,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 0
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 0
       - urn:acme:tally:rule:small: none
   number:
@@ -26,7 +26,7 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 0
   count-input:
     description: A count to work on
@@ -36,7 +36,7 @@ definitions:
     properties:
       n: urn:acme:tally:definition:count
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - n
   number-input:
@@ -47,7 +47,7 @@ definitions:
     properties:
       n: urn:acme:tally:definition:number
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - n
   count-check-input:
@@ -58,7 +58,7 @@ definitions:
     properties:
       value: urn:acme:tally:definition:count
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - value
 rules:
@@ -94,7 +94,7 @@ operations:
           value: urn:acme:tally:definition:number
           rules: none
           when:
-            urn:urn-forge:core:operation:less-than:
+            urn:urn-smith:core:operation:less-than:
               left:
                 path: input.n
               right:
@@ -103,7 +103,7 @@ operations:
           value: none
           rules: none
           when:
-            urn:urn-forge:core:operation:equals:
+            urn:urn-smith:core:operation:equals:
               left:
                 path: input.n
               right:
@@ -124,11 +124,11 @@ operations:
           value: urn:acme:tally:definition:count
           rules: none
           when:
-            urn:urn-forge:core:operation:equals:
+            urn:urn-smith:core:operation:equals:
               left:
                 path: input.n
               right:
-                urn:urn-forge:core:operation:add:
+                urn:urn-smith:core:operation:add:
                   left:
                     path: input.n
                   right:
@@ -163,7 +163,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:negate:
+      urn:urn-smith:core:operation:negate:
         value:
           path: input.n
   small-check:
@@ -178,7 +178,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:at-most:
+      urn:urn-smith:core:operation:at-most:
         left:
           path: input.value
         right:

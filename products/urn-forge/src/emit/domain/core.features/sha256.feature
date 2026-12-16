@@ -2,7 +2,7 @@ Feature: sha256
   The SHA-256 of the UTF-8 bytes of the text.
 
   Scenario: An empty text
-    When I run "urn:urn-forge:core:operation:sha256" with:
+    When I run "urn:urn-smith:core:operation:sha256" with:
       """
       {"text": ""}
       """
@@ -12,7 +12,7 @@ Feature: sha256
       """
 
   Scenario: The text abc
-    When I run "urn:urn-forge:core:operation:sha256" with:
+    When I run "urn:urn-smith:core:operation:sha256" with:
       """
       {"text": "abc"}
       """

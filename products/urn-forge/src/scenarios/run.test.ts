@@ -10,7 +10,7 @@ const TOOLS = fileURLToPath(new URL("../../../../tools", import.meta.url));
 const DOCTOR = join(TOOLS, "doctor");
 const EXAMPLES = fileURLToPath(new URL("../../../../examples", import.meta.url));
 const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
-const RULE = "urn:urn-forge:scenario-checking:rule:";
+const RULE = "urn:urn-smith:scenario-checking:rule:";
 const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
 
 const scenarioLines = (path: string): string[] =>
@@ -228,9 +228,9 @@ test("a number in a doc string keeps each digit of its source text", () => {
 
 test("a refusal by another rule than the one that refuses breaks the contract at its Then step, in check and in test", () => {
   withSpans(
-    (text) => text.replace('input is refused by "urn:urn-forge:core:rule:minimum"', 'input is refused by "urn:urn-forge:core:rule:scale"').replace('value is refused by "urn:urn-forge:core:rule:scale"', 'value is refused by "urn:urn-forge:core:rule:minimum"'),
+    (text) => text.replace('input is refused by "urn:urn-smith:core:rule:minimum"', 'input is refused by "urn:urn-smith:core:rule:scale"').replace('value is refused by "urn:urn-smith:core:rule:scale"', 'value is refused by "urn:urn-smith:core:rule:minimum"'),
     (folder, feature) => {
-      const expected = [`${lineOf(feature, 'input is refused by "urn:urn-forge:core:rule:scale"')} scenario-breaks-contract`, `${lineOf(feature, 'value is refused by "urn:urn-forge:core:rule:minimum"')} scenario-breaks-contract`];
+      const expected = [`${lineOf(feature, 'input is refused by "urn:urn-smith:core:rule:scale"')} scenario-breaks-contract`, `${lineOf(feature, 'value is refused by "urn:urn-smith:core:rule:minimum"')} scenario-breaks-contract`];
       assert.deepEqual(placesOf(run("check", folder).stdout), expected);
       assert.deepEqual(placesOf(run("test", folder).stdout), expected);
     },
@@ -241,7 +241,7 @@ test("a refusal of a value that the contract accepts breaks the contract at its 
   withSpans(
     (text) => text.replace("start: -1", "start: 0").replace("      1.5\n", "      2\n"),
     (folder, feature) => {
-      const expected = [`${lineOf(feature, 'refused by "urn:urn-forge:core:rule:minimum"')} scenario-breaks-contract`, `${lineOf(feature, 'refused by "urn:urn-forge:core:rule:scale"')} scenario-breaks-contract`];
+      const expected = [`${lineOf(feature, 'refused by "urn:urn-smith:core:rule:minimum"')} scenario-breaks-contract`, `${lineOf(feature, 'refused by "urn:urn-smith:core:rule:scale"')} scenario-breaks-contract`];
       assert.deepEqual(placesOf(run("test", folder).stdout), expected);
     },
   );

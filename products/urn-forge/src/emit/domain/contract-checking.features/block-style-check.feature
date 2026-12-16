@@ -2,7 +2,7 @@ Feature: block-style-check
   True when no file of the set breaks the rule block-style.
 
   Scenario: A section in flow style breaks block-style
-    When I run "urn:urn-forge:contract-checking:operation:block-style-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:block-style-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -25,7 +25,7 @@ Feature: block-style-check
       """
 
   Scenario: A section that is none keeps block-style
-    When I run "urn:urn-forge:contract-checking:operation:block-style-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:block-style-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -48,7 +48,7 @@ Feature: block-style-check
       """
 
   Scenario: A section that is an empty list in flow style breaks block-style
-    When I run "urn:urn-forge:contract-checking:operation:block-style-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:block-style-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -71,7 +71,7 @@ Feature: block-style-check
       """
 
   Scenario: Properties in flow style breaks block-style
-    When I run "urn:urn-forge:contract-checking:operation:block-style-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:block-style-check" with:
       """
       value:
         billing.contract.yaml: |

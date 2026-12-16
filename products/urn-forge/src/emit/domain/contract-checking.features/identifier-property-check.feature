@@ -2,7 +2,7 @@ Feature: identifier-property-check
   True when no file of the set breaks the rule identifier-property.
 
   Scenario: An identifier that is not a required property breaks identifier-property
-    When I run "urn:urn-forge:contract-checking:operation:identifier-property-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:identifier-property-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -34,7 +34,7 @@ Feature: identifier-property-check
       """
 
   Scenario: An identifier that is a required string keeps identifier-property
-    When I run "urn:urn-forge:contract-checking:operation:identifier-property-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:identifier-property-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -47,7 +47,7 @@ Feature: identifier-property-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             line:
               description: The line of the scenario
@@ -58,7 +58,7 @@ Feature: identifier-property-check
                 sku: string
               identifier: sku
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - sku
           rules: none
@@ -70,7 +70,7 @@ Feature: identifier-property-check
       """
 
   Scenario: An identifier that names no property breaks identifier-property
-    When I run "urn:urn-forge:contract-checking:operation:identifier-property-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:identifier-property-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -83,14 +83,14 @@ Feature: identifier-property-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             invoice:
               description: The invoice of the test
               intent: Gives the test a definition
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - number
                       - total
@@ -101,7 +101,7 @@ Feature: identifier-property-check
                 total: decimal
                 note: string
                 lines:
-                  urn:urn-forge:core:definition:list-of:
+                  urn:urn-smith:core:definition:list-of:
                     t: decimal
               identifier: numbr
           rules: none
@@ -113,7 +113,7 @@ Feature: identifier-property-check
       """
 
   Scenario: An identifier that is a list breaks identifier-property
-    When I run "urn:urn-forge:contract-checking:operation:identifier-property-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:identifier-property-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -126,14 +126,14 @@ Feature: identifier-property-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             invoice:
               description: The invoice of the test
               intent: Gives the test a definition
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - number
                       - total
@@ -144,7 +144,7 @@ Feature: identifier-property-check
                 total: decimal
                 note: string
                 lines:
-                  urn:urn-forge:core:definition:list-of:
+                  urn:urn-smith:core:definition:list-of:
                     t: decimal
               identifier: lines
           rules: none
@@ -156,7 +156,7 @@ Feature: identifier-property-check
       """
 
   Scenario: An identifier that is not required breaks identifier-property
-    When I run "urn:urn-forge:contract-checking:operation:identifier-property-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:identifier-property-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -169,14 +169,14 @@ Feature: identifier-property-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             invoice:
               description: The invoice of the test
               intent: Gives the test a definition
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - number
                       - total
@@ -187,7 +187,7 @@ Feature: identifier-property-check
                 total: decimal
                 note: string
                 lines:
-                  urn:urn-forge:core:definition:list-of:
+                  urn:urn-smith:core:definition:list-of:
                     t: decimal
               identifier: note
           rules: none
@@ -199,7 +199,7 @@ Feature: identifier-property-check
       """
 
   Scenario: An identifier that is a required decimal keeps identifier-property
-    When I run "urn:urn-forge:contract-checking:operation:identifier-property-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:identifier-property-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -212,14 +212,14 @@ Feature: identifier-property-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             invoice:
               description: The invoice of the test
               intent: Gives the test a definition
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - number
                       - total
@@ -230,7 +230,7 @@ Feature: identifier-property-check
                 total: decimal
                 note: string
                 lines:
-                  urn:urn-forge:core:definition:list-of:
+                  urn:urn-smith:core:definition:list-of:
                     t: decimal
               identifier: total
           rules: none

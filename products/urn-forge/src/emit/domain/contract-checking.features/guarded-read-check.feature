@@ -2,7 +2,7 @@ Feature: guarded-read-check
   True when no file of the set breaks the rule guarded-read.
 
   Scenario: A read of an optional property with no guard breaks guarded-read
-    When I run "urn:urn-forge:contract-checking:operation:guarded-read-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:guarded-read-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -15,7 +15,7 @@ Feature: guarded-read-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             invoice:
               description: The invoice of the scenario
@@ -26,7 +26,7 @@ Feature: guarded-read-check
                 total: decimal
                 note: string
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -43,7 +43,7 @@ Feature: guarded-read-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:length:
+                urn:urn-smith:core:operation:length:
                   text:
                     path: input.note
       """
@@ -53,7 +53,7 @@ Feature: guarded-read-check
       """
 
   Scenario: A read of an optional property after its has guard keeps guarded-read
-    When I run "urn:urn-forge:contract-checking:operation:guarded-read-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:guarded-read-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -66,7 +66,7 @@ Feature: guarded-read-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             invoice:
               description: The invoice of the scenario
@@ -77,7 +77,7 @@ Feature: guarded-read-check
                 total: decimal
                 note: string
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -94,13 +94,13 @@ Feature: guarded-read-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:if:
+                urn:urn-smith:core:operation:if:
                   condition:
-                    urn:urn-forge:core:operation:has:
+                    urn:urn-smith:core:operation:has:
                       value:
                         path: input.note
                   then:
-                    urn:urn-forge:core:operation:length:
+                    urn:urn-smith:core:operation:length:
                       text:
                         path: input.note
                   else:
@@ -112,7 +112,7 @@ Feature: guarded-read-check
       """
 
   Scenario: A has guard on the left of and keeps guarded-read
-    When I run "urn:urn-forge:contract-checking:operation:guarded-read-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:guarded-read-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -125,7 +125,7 @@ Feature: guarded-read-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -136,7 +136,7 @@ Feature: guarded-read-check
                 total: decimal
                 note: string
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -153,13 +153,13 @@ Feature: guarded-read-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:and:
+                urn:urn-smith:core:operation:and:
                   left:
-                    urn:urn-forge:core:operation:has:
+                    urn:urn-smith:core:operation:has:
                       value:
                         path: input.note
                   right:
-                    urn:urn-forge:core:operation:equals:
+                    urn:urn-smith:core:operation:equals:
                       left:
                         path: input.note
                       right:
@@ -171,7 +171,7 @@ Feature: guarded-read-check
       """
 
   Scenario: A read in the else of its has guard breaks guarded-read
-    When I run "urn:urn-forge:contract-checking:operation:guarded-read-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:guarded-read-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -184,7 +184,7 @@ Feature: guarded-read-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -195,7 +195,7 @@ Feature: guarded-read-check
                 total: decimal
                 note: string
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -212,15 +212,15 @@ Feature: guarded-read-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:if:
+                urn:urn-smith:core:operation:if:
                   condition:
-                    urn:urn-forge:core:operation:has:
+                    urn:urn-smith:core:operation:has:
                       value:
                         path: input.note
                   then:
                     decimal: 0
                   else:
-                    urn:urn-forge:core:operation:length:
+                    urn:urn-smith:core:operation:length:
                       text:
                         path: input.note
       """
@@ -230,7 +230,7 @@ Feature: guarded-read-check
       """
 
   Scenario: A read of a variant property with no guard breaks guarded-read
-    When I run "urn:urn-forge:contract-checking:operation:guarded-read-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:guarded-read-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -243,7 +243,7 @@ Feature: guarded-read-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -254,7 +254,7 @@ Feature: guarded-read-check
                 total: decimal
                 shape: urn:acme:billing:definition:shape
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
                       - shape
@@ -276,7 +276,7 @@ Feature: guarded-read-check
               properties:
                 radius: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - radius
             square:
@@ -287,7 +287,7 @@ Feature: guarded-read-check
               properties:
                 side: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - side
           rules: none
@@ -312,7 +312,7 @@ Feature: guarded-read-check
       """
 
   Scenario: A read of a variant property after its variant guard keeps guarded-read
-    When I run "urn:urn-forge:contract-checking:operation:guarded-read-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:guarded-read-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -325,7 +325,7 @@ Feature: guarded-read-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -336,7 +336,7 @@ Feature: guarded-read-check
                 total: decimal
                 shape: urn:acme:billing:definition:shape
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
                       - shape
@@ -358,7 +358,7 @@ Feature: guarded-read-check
               properties:
                 radius: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - radius
             square:
@@ -369,7 +369,7 @@ Feature: guarded-read-check
               properties:
                 side: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - side
           rules: none
@@ -386,11 +386,11 @@ Feature: guarded-read-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:if:
+                urn:urn-smith:core:operation:if:
                   condition:
-                    urn:urn-forge:core:operation:equals:
+                    urn:urn-smith:core:operation:equals:
                       left:
-                        urn:urn-forge:core:operation:variant:
+                        urn:urn-smith:core:operation:variant:
                           value:
                             path: input.shape
                       right:

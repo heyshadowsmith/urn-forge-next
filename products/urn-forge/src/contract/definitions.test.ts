@@ -13,7 +13,7 @@ const contract = (definitions: string): string =>
     "  compatibility:",
     "    callers: refuse-unknown",
     "uses:",
-    "  urn:urn-forge:core: 0.1.0",
+    "  urn:urn-smith:core: 0.1.0",
     "definitions:",
     ...definitions.split("\n").map((line) => `  ${line}`),
     "rules: none",
@@ -30,8 +30,8 @@ const rules = (definitions: string): string[] => checkContractFile("billing.cont
 
 const found = (definitions: string): string[] => checkContractFile("billing.contract.yaml", contract(definitions)).map((problem) => `${problem.path} ${problem.rule}: ${problem.message}`);
 
-const LANGUAGE = "urn:urn-forge:contract-checking";
-const STANDARD = "urn:urn-forge:core:rule";
+const LANGUAGE = "urn:urn-smith:contract-checking";
+const STANDARD = "urn:urn-smith:core:rule";
 
 test("a definition of each kind with its structure has no problems", () => {
   const own = (name: string): string => `urn:acme:billing:definition:${name}`;
@@ -39,7 +39,7 @@ test("a definition of each kind with its structure has no problems", () => {
     definition("amount", "type: decimal"),
     definition("paid", "type: boolean"),
     definition("label", "type: string"),
-    definition("line", `type: object\nproperties:\n  label: ${own("label")}\n  amount: ${own("amount")}\nidentifier: label\nrules:\n  - urn:urn-forge:core:rule:required:\n      properties:\n        - label`),
+    definition("line", `type: object\nproperties:\n  label: ${own("label")}\n  amount: ${own("amount")}\nidentifier: label\nrules:\n  - urn:urn-smith:core:rule:required:\n      properties:\n        - label`),
     definition("lines", `type: array\nitems: ${own("line")}`),
     definition("totals", `type: map\nkeys: ${own("label")}\nvalues: ${own("amount")}`),
     definition("payment", `type: union\ntag: kind\nvariants:\n  card: ${own("line")}\n  cash: ${own("line")}`),

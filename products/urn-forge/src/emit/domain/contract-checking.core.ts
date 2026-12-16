@@ -1,7 +1,7 @@
 import { checkContractFiles } from "../../contract/header.ts";
 import type { ContractCheckingCore, SetCheckInputFields } from "./contract-checking.gen.ts";
 
-const RULE = "urn:urn-forge:contract-checking:rule:";
+const RULE = "urn:urn-smith:contract-checking:rule:";
 
 const holds =
   (rule: string) =>

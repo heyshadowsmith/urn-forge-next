@@ -2,7 +2,7 @@ Feature: right-sort-check
   True when no file of the set breaks the rule right-sort.
 
   Scenario: A type that names an operation breaks right-sort
-    When I run "urn:urn-forge:contract-checking:operation:right-sort-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:right-sort-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -15,13 +15,13 @@ Feature: right-sort-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             a:
               description: The a of the scenario
               intent: Gives the scenario a a
               type-parameters: none
-              type: urn:urn-forge:core:operation:add
+              type: urn:urn-smith:core:operation:add
               rules: none
           rules: none
           operations: none
@@ -32,7 +32,7 @@ Feature: right-sort-check
       """
 
   Scenario: A type that names a definition keeps right-sort
-    When I run "urn:urn-forge:contract-checking:operation:right-sort-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:right-sort-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -45,14 +45,14 @@ Feature: right-sort-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             a:
               description: The a of the scenario
               intent: Gives the scenario a a
               type-parameters: none
               type:
-                urn:urn-forge:core:definition:list-of:
+                urn:urn-smith:core:definition:list-of:
                   t: decimal
               rules: none
           rules: none
@@ -64,7 +64,7 @@ Feature: right-sort-check
       """
 
   Scenario: A call to a definition breaks right-sort
-    When I run "urn:urn-forge:contract-checking:operation:right-sort-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:right-sort-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -77,7 +77,7 @@ Feature: right-sort-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -87,7 +87,7 @@ Feature: right-sort-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -104,7 +104,7 @@ Feature: right-sort-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:definition:pair:
+                urn:urn-smith:core:definition:pair:
                   left:
                     decimal: 1
                   right:
@@ -116,7 +116,7 @@ Feature: right-sort-check
       """
 
   Scenario: A rule use that names a definition breaks right-sort
-    When I run "urn:urn-forge:contract-checking:operation:right-sort-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:right-sort-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -199,7 +199,7 @@ Feature: right-sort-check
       """
 
   Scenario: A check that names a rule breaks right-sort
-    When I run "urn:urn-forge:contract-checking:operation:right-sort-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:right-sort-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -284,7 +284,7 @@ Feature: right-sort-check
       """
 
   Scenario: A rule use and a check that name a rule and an operation keeps right-sort
-    When I run "urn:urn-forge:contract-checking:operation:right-sort-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:right-sort-check" with:
       """
       value:
         billing.contract.yaml: |

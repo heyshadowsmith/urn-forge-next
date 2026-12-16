@@ -4,8 +4,8 @@
     "description": "The definitions of a parsed feature file, and the rules that the scenarios of a domain and its core follow",
     "domain": "scenario-checking",
     "intent": "Checks each feature file and grades each core the same way, from one description of the scenarios",
-    "namespace": "urn-forge",
-    "urn": "urn:urn-forge:scenario-checking",
+    "namespace": "urn-smith",
+    "urn": "urn:urn-smith:scenario-checking",
     "version": "0.1.0"
   },
   "definitions": {
@@ -19,21 +19,21 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:part-urn"
+            "ref": "urn:urn-smith:scenario-checking:definition:part-urn"
           }
         },
         "line": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:line-number"
+            "ref": "urn:urn-smith:scenario-checking:definition:line-number"
           }
         },
         "value": {
           "required": false,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:doc-string"
+            "ref": "urn:urn-smith:scenario-checking:definition:doc-string"
           }
         }
       },
@@ -51,11 +51,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:definition:check-step"
+      "urn": "urn:urn-smith:scenario-checking:definition:check-step"
     },
     "doc-string": {
       "deprecated": false,
@@ -64,7 +64,7 @@
       "kind": "string",
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:definition:doc-string"
+      "urn": "urn:urn-smith:scenario-checking:definition:doc-string"
     },
     "domain-folder": {
       "deprecated": false,
@@ -76,7 +76,7 @@
       "kind": "map",
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:definition:domain-folder",
+      "urn": "urn:urn-smith:scenario-checking:definition:domain-folder",
       "values": {
         "kind": "string"
       }
@@ -91,7 +91,7 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:line-number"
+            "ref": "urn:urn-smith:scenario-checking:definition:line-number"
           }
         }
       },
@@ -106,11 +106,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:definition:fails-step"
+      "urn": "urn:urn-smith:scenario-checking:definition:fails-step"
     },
     "feature": {
       "deprecated": false,
@@ -122,14 +122,14 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:text"
+            "ref": "urn:urn-smith:scenario-checking:definition:text"
           }
         },
         "scenarios": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:scenarios"
+            "ref": "urn:urn-smith:scenario-checking:definition:scenarios"
           }
         }
       },
@@ -147,11 +147,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:definition:feature"
+      "urn": "urn:urn-smith:scenario-checking:definition:feature"
     },
     "folder-check-input": {
       "deprecated": false,
@@ -163,7 +163,7 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:domain-folder"
+            "ref": "urn:urn-smith:scenario-checking:definition:domain-folder"
           }
         }
       },
@@ -178,11 +178,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:definition:folder-check-input"
+      "urn": "urn:urn-smith:scenario-checking:definition:folder-check-input"
     },
     "line-number": {
       "deprecated": false,
@@ -196,7 +196,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-forge:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:scale"
         },
         {
           "arguments": {
@@ -204,11 +204,11 @@
               "decimal": "1"
             }
           },
-          "rule": "urn:urn-forge:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:minimum"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:definition:line-number"
+      "urn": "urn:urn-smith:scenario-checking:definition:line-number"
     },
     "output-step": {
       "deprecated": false,
@@ -220,21 +220,21 @@
           "required": false,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:doc-string"
+            "ref": "urn:urn-smith:scenario-checking:definition:doc-string"
           }
         },
         "line": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:line-number"
+            "ref": "urn:urn-smith:scenario-checking:definition:line-number"
           }
         },
         "output": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:text"
+            "ref": "urn:urn-smith:scenario-checking:definition:text"
           }
         }
       },
@@ -252,11 +252,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:definition:output-step"
+      "urn": "urn:urn-smith:scenario-checking:definition:output-step"
     },
     "part-urn": {
       "deprecated": false,
@@ -270,11 +270,11 @@
               "string": "urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*"
             }
           },
-          "rule": "urn:urn-forge:core:rule:pattern"
+          "rule": "urn:urn-smith:core:rule:pattern"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:definition:part-urn"
+      "urn": "urn:urn-smith:scenario-checking:definition:part-urn"
     },
     "refused-step": {
       "deprecated": false,
@@ -286,14 +286,14 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:line-number"
+            "ref": "urn:urn-smith:scenario-checking:definition:line-number"
           }
         },
         "rule": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:part-urn"
+            "ref": "urn:urn-smith:scenario-checking:definition:part-urn"
           }
         }
       },
@@ -311,11 +311,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:definition:refused-step"
+      "urn": "urn:urn-smith:scenario-checking:definition:refused-step"
     },
     "run-step": {
       "deprecated": false,
@@ -327,21 +327,21 @@
           "required": false,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:doc-string"
+            "ref": "urn:urn-smith:scenario-checking:definition:doc-string"
           }
         },
         "line": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:line-number"
+            "ref": "urn:urn-smith:scenario-checking:definition:line-number"
           }
         },
         "operation": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:part-urn"
+            "ref": "urn:urn-smith:scenario-checking:definition:part-urn"
           }
         }
       },
@@ -359,11 +359,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:definition:run-step"
+      "urn": "urn:urn-smith:scenario-checking:definition:run-step"
     },
     "scenario": {
       "deprecated": false,
@@ -375,28 +375,28 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:line-number"
+            "ref": "urn:urn-smith:scenario-checking:definition:line-number"
           }
         },
         "then": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:then-step"
+            "ref": "urn:urn-smith:scenario-checking:definition:then-step"
           }
         },
         "title": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:text"
+            "ref": "urn:urn-smith:scenario-checking:definition:text"
           }
         },
         "when": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:when-step"
+            "ref": "urn:urn-smith:scenario-checking:definition:when-step"
           }
         }
       },
@@ -420,23 +420,23 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         },
         {
           "arguments": {},
-          "rule": "urn:urn-forge:scenario-checking:rule:scenario-shape"
+          "rule": "urn:urn-smith:scenario-checking:rule:scenario-shape"
         },
         {
           "arguments": {},
-          "rule": "urn:urn-forge:scenario-checking:rule:unfilled-input"
+          "rule": "urn:urn-smith:scenario-checking:rule:unfilled-input"
         },
         {
           "arguments": {},
-          "rule": "urn:urn-forge:scenario-checking:rule:unfilled-scenario"
+          "rule": "urn:urn-smith:scenario-checking:rule:unfilled-scenario"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:definition:scenario"
+      "urn": "urn:urn-smith:scenario-checking:definition:scenario"
     },
     "scenario-check-input": {
       "deprecated": false,
@@ -448,7 +448,7 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:scenario"
+            "ref": "urn:urn-smith:scenario-checking:definition:scenario"
           }
         }
       },
@@ -463,11 +463,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:definition:scenario-check-input"
+      "urn": "urn:urn-smith:scenario-checking:definition:scenario-check-input"
     },
     "scenarios": {
       "deprecated": false,
@@ -475,7 +475,7 @@
       "intent": "Holds each case of one operation",
       "items": {
         "arguments": {},
-        "ref": "urn:urn-forge:scenario-checking:definition:scenario"
+        "ref": "urn:urn-smith:scenario-checking:definition:scenario"
       },
       "kind": "array",
       "rules": [
@@ -485,11 +485,11 @@
               "decimal": "1"
             }
           },
-          "rule": "urn:urn-forge:core:rule:min-items"
+          "rule": "urn:urn-smith:core:rule:min-items"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:definition:scenarios"
+      "urn": "urn:urn-smith:scenario-checking:definition:scenarios"
     },
     "text": {
       "deprecated": false,
@@ -503,11 +503,11 @@
               "string": "[^\\n\\r]*[^ \\t\\n\\r][^\\n\\r]*"
             }
           },
-          "rule": "urn:urn-forge:core:rule:pattern"
+          "rule": "urn:urn-smith:core:rule:pattern"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:definition:text"
+      "urn": "urn:urn-smith:scenario-checking:definition:text"
     },
     "then-step": {
       "deprecated": false,
@@ -517,30 +517,30 @@
       "rules": [],
       "tag": "kind",
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:definition:then-step",
+      "urn": "urn:urn-smith:scenario-checking:definition:then-step",
       "variants": {
         "fails": {
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:fails-step"
+            "ref": "urn:urn-smith:scenario-checking:definition:fails-step"
           }
         },
         "input-refused": {
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:refused-step"
+            "ref": "urn:urn-smith:scenario-checking:definition:refused-step"
           }
         },
         "output": {
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:output-step"
+            "ref": "urn:urn-smith:scenario-checking:definition:output-step"
           }
         },
         "value-refused": {
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:refused-step"
+            "ref": "urn:urn-smith:scenario-checking:definition:refused-step"
           }
         }
       }
@@ -553,18 +553,18 @@
       "rules": [],
       "tag": "kind",
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:definition:when-step",
+      "urn": "urn:urn-smith:scenario-checking:definition:when-step",
       "variants": {
         "check": {
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:check-step"
+            "ref": "urn:urn-smith:scenario-checking:definition:check-step"
           }
         },
         "run": {
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:scenario-checking:definition:run-step"
+            "ref": "urn:urn-smith:scenario-checking:definition:run-step"
           }
         }
       }
@@ -577,7 +577,7 @@
       "description": "True when no file of the folder breaks the rule body-disagrees",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
       },
       "intent": "Checks the rule body-disagrees",
       "outputs": [
@@ -592,7 +592,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:operation:body-disagrees-check"
+      "urn": "urn:urn-smith:scenario-checking:operation:body-disagrees-check"
     },
     "contract-violation-check": {
       "body": "none",
@@ -600,7 +600,7 @@
       "description": "True when no file of the folder breaks the rule contract-violation",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
       },
       "intent": "Checks the rule contract-violation",
       "outputs": [
@@ -615,7 +615,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:operation:contract-violation-check"
+      "urn": "urn:urn-smith:scenario-checking:operation:contract-violation-check"
     },
     "core-missing-check": {
       "body": "none",
@@ -623,7 +623,7 @@
       "description": "True when no file of the folder breaks the rule core-missing",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
       },
       "intent": "Checks the rule core-missing",
       "outputs": [
@@ -638,7 +638,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:operation:core-missing-check"
+      "urn": "urn:urn-smith:scenario-checking:operation:core-missing-check"
     },
     "core-threw-check": {
       "body": "none",
@@ -646,7 +646,7 @@
       "description": "True when no file of the folder breaks the rule core-threw",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
       },
       "intent": "Checks the rule core-threw",
       "outputs": [
@@ -661,7 +661,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:operation:core-threw-check"
+      "urn": "urn:urn-smith:scenario-checking:operation:core-threw-check"
     },
     "property-failed-check": {
       "body": "none",
@@ -669,7 +669,7 @@
       "description": "True when no file of the folder breaks the rule property-failed",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
       },
       "intent": "Checks the rule property-failed",
       "outputs": [
@@ -684,7 +684,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:operation:property-failed-check"
+      "urn": "urn:urn-smith:scenario-checking:operation:property-failed-check"
     },
     "scenario-breaks-contract-check": {
       "body": "none",
@@ -692,7 +692,7 @@
       "description": "True when no file of the folder breaks the rule scenario-breaks-contract",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
       },
       "intent": "Checks the rule scenario-breaks-contract",
       "outputs": [
@@ -707,7 +707,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:operation:scenario-breaks-contract-check"
+      "urn": "urn:urn-smith:scenario-checking:operation:scenario-breaks-contract-check"
     },
     "scenario-failed-check": {
       "body": "none",
@@ -715,7 +715,7 @@
       "description": "True when no file of the folder breaks the rule scenario-failed",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
       },
       "intent": "Checks the rule scenario-failed",
       "outputs": [
@@ -730,17 +730,17 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:operation:scenario-failed-check"
+      "urn": "urn:urn-smith:scenario-checking:operation:scenario-failed-check"
     },
     "scenario-shape-check": {
       "body": {
-        "call": "urn:urn-forge:core:operation:and",
+        "call": "urn:urn-smith:core:operation:and",
         "type": {
           "kind": "boolean"
         },
         "with": {
           "left": {
-            "call": "urn:urn-forge:core:operation:if",
+            "call": "urn:urn-smith:core:operation:if",
             "type": {
               "kind": "boolean"
             },
@@ -751,7 +751,7 @@
             },
             "with": {
               "condition": {
-                "call": "urn:urn-forge:core:operation:equals",
+                "call": "urn:urn-smith:core:operation:equals",
                 "type": {
                   "kind": "boolean"
                 },
@@ -762,7 +762,7 @@
                 },
                 "with": {
                   "left": {
-                    "call": "urn:urn-forge:core:operation:variant",
+                    "call": "urn:urn-smith:core:operation:variant",
                     "type": {
                       "kind": "string"
                     },
@@ -775,7 +775,7 @@
                         ],
                         "type": {
                           "arguments": {},
-                          "ref": "urn:urn-forge:scenario-checking:definition:when-step"
+                          "ref": "urn:urn-smith:scenario-checking:definition:when-step"
                         }
                       }
                     }
@@ -791,7 +791,7 @@
                 }
               },
               "else": {
-                "call": "urn:urn-forge:core:operation:if",
+                "call": "urn:urn-smith:core:operation:if",
                 "type": {
                   "kind": "boolean"
                 },
@@ -802,7 +802,7 @@
                 },
                 "with": {
                   "condition": {
-                    "call": "urn:urn-forge:core:operation:equals",
+                    "call": "urn:urn-smith:core:operation:equals",
                     "type": {
                       "kind": "boolean"
                     },
@@ -813,7 +813,7 @@
                     },
                     "with": {
                       "left": {
-                        "call": "urn:urn-forge:core:operation:variant",
+                        "call": "urn:urn-smith:core:operation:variant",
                         "type": {
                           "kind": "string"
                         },
@@ -826,7 +826,7 @@
                             ],
                             "type": {
                               "arguments": {},
-                              "ref": "urn:urn-forge:scenario-checking:definition:when-step"
+                              "ref": "urn:urn-smith:scenario-checking:definition:when-step"
                             }
                           }
                         }
@@ -850,7 +850,7 @@
                     }
                   },
                   "then": {
-                    "call": "urn:urn-forge:core:operation:has",
+                    "call": "urn:urn-smith:core:operation:has",
                     "type": {
                       "kind": "boolean"
                     },
@@ -871,7 +871,7 @@
                 }
               },
               "then": {
-                "call": "urn:urn-forge:core:operation:has",
+                "call": "urn:urn-smith:core:operation:has",
                 "type": {
                   "kind": "boolean"
                 },
@@ -892,13 +892,13 @@
             }
           },
           "right": {
-            "call": "urn:urn-forge:core:operation:and",
+            "call": "urn:urn-smith:core:operation:and",
             "type": {
               "kind": "boolean"
             },
             "with": {
               "left": {
-                "call": "urn:urn-forge:core:operation:if",
+                "call": "urn:urn-smith:core:operation:if",
                 "type": {
                   "kind": "boolean"
                 },
@@ -909,7 +909,7 @@
                 },
                 "with": {
                   "condition": {
-                    "call": "urn:urn-forge:core:operation:equals",
+                    "call": "urn:urn-smith:core:operation:equals",
                     "type": {
                       "kind": "boolean"
                     },
@@ -920,7 +920,7 @@
                     },
                     "with": {
                       "left": {
-                        "call": "urn:urn-forge:core:operation:variant",
+                        "call": "urn:urn-smith:core:operation:variant",
                         "type": {
                           "kind": "string"
                         },
@@ -933,7 +933,7 @@
                             ],
                             "type": {
                               "arguments": {},
-                              "ref": "urn:urn-forge:scenario-checking:definition:then-step"
+                              "ref": "urn:urn-smith:scenario-checking:definition:then-step"
                             }
                           }
                         }
@@ -957,7 +957,7 @@
                     }
                   },
                   "then": {
-                    "call": "urn:urn-forge:core:operation:has",
+                    "call": "urn:urn-smith:core:operation:has",
                     "type": {
                       "kind": "boolean"
                     },
@@ -978,7 +978,7 @@
                 }
               },
               "right": {
-                "call": "urn:urn-forge:core:operation:if",
+                "call": "urn:urn-smith:core:operation:if",
                 "type": {
                   "kind": "boolean"
                 },
@@ -989,7 +989,7 @@
                 },
                 "with": {
                   "condition": {
-                    "call": "urn:urn-forge:core:operation:equals",
+                    "call": "urn:urn-smith:core:operation:equals",
                     "type": {
                       "kind": "boolean"
                     },
@@ -1000,7 +1000,7 @@
                     },
                     "with": {
                       "left": {
-                        "call": "urn:urn-forge:core:operation:variant",
+                        "call": "urn:urn-smith:core:operation:variant",
                         "type": {
                           "kind": "string"
                         },
@@ -1013,7 +1013,7 @@
                             ],
                             "type": {
                               "arguments": {},
-                              "ref": "urn:urn-forge:scenario-checking:definition:when-step"
+                              "ref": "urn:urn-smith:scenario-checking:definition:when-step"
                             }
                           }
                         }
@@ -1029,13 +1029,13 @@
                     }
                   },
                   "else": {
-                    "call": "urn:urn-forge:core:operation:not",
+                    "call": "urn:urn-smith:core:operation:not",
                     "type": {
                       "kind": "boolean"
                     },
                     "with": {
                       "value": {
-                        "call": "urn:urn-forge:core:operation:equals",
+                        "call": "urn:urn-smith:core:operation:equals",
                         "type": {
                           "kind": "boolean"
                         },
@@ -1046,7 +1046,7 @@
                         },
                         "with": {
                           "left": {
-                            "call": "urn:urn-forge:core:operation:variant",
+                            "call": "urn:urn-smith:core:operation:variant",
                             "type": {
                               "kind": "string"
                             },
@@ -1059,7 +1059,7 @@
                                 ],
                                 "type": {
                                   "arguments": {},
-                                  "ref": "urn:urn-forge:scenario-checking:definition:then-step"
+                                  "ref": "urn:urn-smith:scenario-checking:definition:then-step"
                                 }
                               }
                             }
@@ -1077,7 +1077,7 @@
                     }
                   },
                   "then": {
-                    "call": "urn:urn-forge:core:operation:equals",
+                    "call": "urn:urn-smith:core:operation:equals",
                     "type": {
                       "kind": "boolean"
                     },
@@ -1088,7 +1088,7 @@
                     },
                     "with": {
                       "left": {
-                        "call": "urn:urn-forge:core:operation:variant",
+                        "call": "urn:urn-smith:core:operation:variant",
                         "type": {
                           "kind": "string"
                         },
@@ -1101,7 +1101,7 @@
                             ],
                             "type": {
                               "arguments": {},
-                              "ref": "urn:urn-forge:scenario-checking:definition:then-step"
+                              "ref": "urn:urn-smith:scenario-checking:definition:then-step"
                             }
                           }
                         }
@@ -1126,7 +1126,7 @@
       "description": "True when each step has the doc string that its kind needs, and the Then step fits the When step",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:scenario-checking:definition:scenario-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:scenario-check-input"
       },
       "intent": "Checks the rule scenario-shape",
       "outputs": [
@@ -1141,7 +1141,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:operation:scenario-shape-check"
+      "urn": "urn:urn-smith:scenario-checking:operation:scenario-shape-check"
     },
     "surviving-mutant-check": {
       "body": "none",
@@ -1149,7 +1149,7 @@
       "description": "True when no file of the folder breaks the rule surviving-mutant",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
       },
       "intent": "Checks the rule surviving-mutant",
       "outputs": [
@@ -1164,7 +1164,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:operation:surviving-mutant-check"
+      "urn": "urn:urn-smith:scenario-checking:operation:surviving-mutant-check"
     },
     "uncovered-body-check": {
       "body": "none",
@@ -1172,7 +1172,7 @@
       "description": "True when no file of the folder breaks the rule uncovered-body",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
       },
       "intent": "Checks the rule uncovered-body",
       "outputs": [
@@ -1187,7 +1187,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:operation:uncovered-body-check"
+      "urn": "urn:urn-smith:scenario-checking:operation:uncovered-body-check"
     },
     "uncovered-output-check": {
       "body": "none",
@@ -1195,7 +1195,7 @@
       "description": "True when no file of the folder breaks the rule uncovered-output",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
       },
       "intent": "Checks the rule uncovered-output",
       "outputs": [
@@ -1210,11 +1210,11 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:operation:uncovered-output-check"
+      "urn": "urn:urn-smith:scenario-checking:operation:uncovered-output-check"
     },
     "unfilled-input-check": {
       "body": {
-        "call": "urn:urn-forge:core:operation:if",
+        "call": "urn:urn-smith:core:operation:if",
         "type": {
           "kind": "boolean"
         },
@@ -1225,7 +1225,7 @@
         },
         "with": {
           "condition": {
-            "call": "urn:urn-forge:core:operation:equals",
+            "call": "urn:urn-smith:core:operation:equals",
             "type": {
               "kind": "boolean"
             },
@@ -1236,7 +1236,7 @@
             },
             "with": {
               "left": {
-                "call": "urn:urn-forge:core:operation:variant",
+                "call": "urn:urn-smith:core:operation:variant",
                 "type": {
                   "kind": "string"
                 },
@@ -1249,7 +1249,7 @@
                     ],
                     "type": {
                       "arguments": {},
-                      "ref": "urn:urn-forge:scenario-checking:definition:when-step"
+                      "ref": "urn:urn-smith:scenario-checking:definition:when-step"
                     }
                   }
                 }
@@ -1265,7 +1265,7 @@
             }
           },
           "else": {
-            "call": "urn:urn-forge:core:operation:if",
+            "call": "urn:urn-smith:core:operation:if",
             "type": {
               "kind": "boolean"
             },
@@ -1276,7 +1276,7 @@
             },
             "with": {
               "condition": {
-                "call": "urn:urn-forge:core:operation:equals",
+                "call": "urn:urn-smith:core:operation:equals",
                 "type": {
                   "kind": "boolean"
                 },
@@ -1287,7 +1287,7 @@
                 },
                 "with": {
                   "left": {
-                    "call": "urn:urn-forge:core:operation:variant",
+                    "call": "urn:urn-smith:core:operation:variant",
                     "type": {
                       "kind": "string"
                     },
@@ -1300,7 +1300,7 @@
                         ],
                         "type": {
                           "arguments": {},
-                          "ref": "urn:urn-forge:scenario-checking:definition:when-step"
+                          "ref": "urn:urn-smith:scenario-checking:definition:when-step"
                         }
                       }
                     }
@@ -1324,7 +1324,7 @@
                 }
               },
               "then": {
-                "call": "urn:urn-forge:core:operation:if",
+                "call": "urn:urn-smith:core:operation:if",
                 "type": {
                   "kind": "boolean"
                 },
@@ -1335,7 +1335,7 @@
                 },
                 "with": {
                   "condition": {
-                    "call": "urn:urn-forge:core:operation:has",
+                    "call": "urn:urn-smith:core:operation:has",
                     "type": {
                       "kind": "boolean"
                     },
@@ -1362,13 +1362,13 @@
                     }
                   },
                   "then": {
-                    "call": "urn:urn-forge:core:operation:not",
+                    "call": "urn:urn-smith:core:operation:not",
                     "type": {
                       "kind": "boolean"
                     },
                     "with": {
                       "value": {
-                        "call": "urn:urn-forge:core:operation:equals",
+                        "call": "urn:urn-smith:core:operation:equals",
                         "type": {
                           "kind": "boolean"
                         },
@@ -1406,7 +1406,7 @@
             }
           },
           "then": {
-            "call": "urn:urn-forge:core:operation:if",
+            "call": "urn:urn-smith:core:operation:if",
             "type": {
               "kind": "boolean"
             },
@@ -1417,7 +1417,7 @@
             },
             "with": {
               "condition": {
-                "call": "urn:urn-forge:core:operation:has",
+                "call": "urn:urn-smith:core:operation:has",
                 "type": {
                   "kind": "boolean"
                 },
@@ -1444,13 +1444,13 @@
                 }
               },
               "then": {
-                "call": "urn:urn-forge:core:operation:not",
+                "call": "urn:urn-smith:core:operation:not",
                 "type": {
                   "kind": "boolean"
                 },
                 "with": {
                   "value": {
-                    "call": "urn:urn-forge:core:operation:equals",
+                    "call": "urn:urn-smith:core:operation:equals",
                     "type": {
                       "kind": "boolean"
                     },
@@ -1491,7 +1491,7 @@
       "description": "True when the doc string of the When step is not empty",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:scenario-checking:definition:scenario-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:scenario-check-input"
       },
       "intent": "Checks the rule unfilled-input",
       "outputs": [
@@ -1506,11 +1506,11 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:operation:unfilled-input-check"
+      "urn": "urn:urn-smith:scenario-checking:operation:unfilled-input-check"
     },
     "unfilled-scenario-check": {
       "body": {
-        "call": "urn:urn-forge:core:operation:if",
+        "call": "urn:urn-smith:core:operation:if",
         "type": {
           "kind": "boolean"
         },
@@ -1521,7 +1521,7 @@
         },
         "with": {
           "condition": {
-            "call": "urn:urn-forge:core:operation:equals",
+            "call": "urn:urn-smith:core:operation:equals",
             "type": {
               "kind": "boolean"
             },
@@ -1532,7 +1532,7 @@
             },
             "with": {
               "left": {
-                "call": "urn:urn-forge:core:operation:variant",
+                "call": "urn:urn-smith:core:operation:variant",
                 "type": {
                   "kind": "string"
                 },
@@ -1545,7 +1545,7 @@
                     ],
                     "type": {
                       "arguments": {},
-                      "ref": "urn:urn-forge:scenario-checking:definition:then-step"
+                      "ref": "urn:urn-smith:scenario-checking:definition:then-step"
                     }
                   }
                 }
@@ -1569,7 +1569,7 @@
             }
           },
           "then": {
-            "call": "urn:urn-forge:core:operation:if",
+            "call": "urn:urn-smith:core:operation:if",
             "type": {
               "kind": "boolean"
             },
@@ -1580,7 +1580,7 @@
             },
             "with": {
               "condition": {
-                "call": "urn:urn-forge:core:operation:has",
+                "call": "urn:urn-smith:core:operation:has",
                 "type": {
                   "kind": "boolean"
                 },
@@ -1607,13 +1607,13 @@
                 }
               },
               "then": {
-                "call": "urn:urn-forge:core:operation:not",
+                "call": "urn:urn-smith:core:operation:not",
                 "type": {
                   "kind": "boolean"
                 },
                 "with": {
                   "value": {
-                    "call": "urn:urn-forge:core:operation:equals",
+                    "call": "urn:urn-smith:core:operation:equals",
                     "type": {
                       "kind": "boolean"
                     },
@@ -1654,7 +1654,7 @@
       "description": "True when the doc string of an output step is not empty",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:scenario-checking:definition:scenario-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:scenario-check-input"
       },
       "intent": "Checks the rule unfilled-scenario",
       "outputs": [
@@ -1669,7 +1669,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:operation:unfilled-scenario-check"
+      "urn": "urn:urn-smith:scenario-checking:operation:unfilled-scenario-check"
     },
     "unknown-step-check": {
       "body": "none",
@@ -1677,7 +1677,7 @@
       "description": "True when no file of the folder breaks the rule unknown-step",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
       },
       "intent": "Checks the rule unknown-step",
       "outputs": [
@@ -1692,7 +1692,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:scenario-checking:operation:unknown-step-check"
+      "urn": "urn:urn-smith:scenario-checking:operation:unknown-step-check"
     }
   },
   "rules": {
@@ -1700,7 +1700,7 @@
       "appliesTo": [
         "map"
       ],
-      "check": "urn:urn-forge:scenario-checking:operation:body-disagrees-check",
+      "check": "urn:urn-smith:scenario-checking:operation:body-disagrees-check",
       "deprecated": false,
       "description": "A scenario of an operation with a compiled body expects the value that the body gives",
       "failureMessage": [
@@ -1712,13 +1712,13 @@
       "intent": "Shows a scenario that disagrees with the contract itself",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-forge:scenario-checking:rule:body-disagrees"
+      "urn": "urn:urn-smith:scenario-checking:rule:body-disagrees"
     },
     "contract-violation": {
       "appliesTo": [
         "map"
       ],
-      "check": "urn:urn-forge:scenario-checking:operation:contract-violation-check",
+      "check": "urn:urn-smith:scenario-checking:operation:contract-violation-check",
       "deprecated": false,
       "description": "The core gives an output that passes the rules of the output",
       "failureMessage": [
@@ -1730,13 +1730,13 @@
       "intent": "Refuses a core that breaks the promise of its contract",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-forge:scenario-checking:rule:contract-violation"
+      "urn": "urn:urn-smith:scenario-checking:rule:contract-violation"
     },
     "core-missing": {
       "appliesTo": [
         "map"
       ],
-      "check": "urn:urn-forge:scenario-checking:operation:core-missing-check",
+      "check": "urn:urn-smith:scenario-checking:operation:core-missing-check",
       "deprecated": false,
       "description": "The folder of a domain with features holds its core, and the core writes each operation that a scenario runs",
       "failureMessage": [
@@ -1748,13 +1748,13 @@
       "intent": "Refuses to grade a core that is not there or not written yet",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-forge:scenario-checking:rule:core-missing"
+      "urn": "urn:urn-smith:scenario-checking:rule:core-missing"
     },
     "core-threw": {
       "appliesTo": [
         "map"
       ],
-      "check": "urn:urn-forge:scenario-checking:operation:core-threw-check",
+      "check": "urn:urn-smith:scenario-checking:operation:core-threw-check",
       "deprecated": false,
       "description": "The core gives an output for each scenario and does not throw",
       "failureMessage": [
@@ -1766,13 +1766,13 @@
       "intent": "Shows the scenario at which the core stops",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-forge:scenario-checking:rule:core-threw"
+      "urn": "urn:urn-smith:scenario-checking:rule:core-threw"
     },
     "property-failed": {
       "appliesTo": [
         "map"
       ],
-      "check": "urn:urn-forge:scenario-checking:operation:property-failed-check",
+      "check": "urn:urn-smith:scenario-checking:operation:property-failed-check",
       "deprecated": false,
       "description": "The core gives an output that passes its rules for each generated input",
       "failureMessage": [
@@ -1784,13 +1784,13 @@
       "intent": "Finds a wrong core that the scenarios miss",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-forge:scenario-checking:rule:property-failed"
+      "urn": "urn:urn-smith:scenario-checking:rule:property-failed"
     },
     "scenario-breaks-contract": {
       "appliesTo": [
         "map"
       ],
-      "check": "urn:urn-forge:scenario-checking:operation:scenario-breaks-contract-check",
+      "check": "urn:urn-smith:scenario-checking:operation:scenario-breaks-contract-check",
       "deprecated": false,
       "description": "The doc string of each step is a value of the type that the step needs",
       "failureMessage": [
@@ -1802,13 +1802,13 @@
       "intent": "Refuses a scenario whose input or expected value the contract does not allow",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-forge:scenario-checking:rule:scenario-breaks-contract"
+      "urn": "urn:urn-smith:scenario-checking:rule:scenario-breaks-contract"
     },
     "scenario-failed": {
       "appliesTo": [
         "map"
       ],
-      "check": "urn:urn-forge:scenario-checking:operation:scenario-failed-check",
+      "check": "urn:urn-smith:scenario-checking:operation:scenario-failed-check",
       "deprecated": false,
       "description": "The core gives the output and the value that each scenario expects",
       "failureMessage": [
@@ -1820,13 +1820,13 @@
       "intent": "Grades the core on each case of its operation",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-forge:scenario-checking:rule:scenario-failed"
+      "urn": "urn:urn-smith:scenario-checking:rule:scenario-failed"
     },
     "scenario-shape": {
       "appliesTo": [
         "object"
       ],
-      "check": "urn:urn-forge:scenario-checking:operation:scenario-shape-check",
+      "check": "urn:urn-smith:scenario-checking:operation:scenario-shape-check",
       "deprecated": false,
       "description": "Each step of a scenario has the doc string that its kind needs, and each When step has a Then step that fits it",
       "failureMessage": [
@@ -1838,13 +1838,13 @@
       "intent": "Refuses a scenario that cannot run or that expects what its When step cannot give",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-forge:scenario-checking:rule:scenario-shape"
+      "urn": "urn:urn-smith:scenario-checking:rule:scenario-shape"
     },
     "surviving-mutant": {
       "appliesTo": [
         "map"
       ],
-      "check": "urn:urn-forge:scenario-checking:operation:surviving-mutant-check",
+      "check": "urn:urn-smith:scenario-checking:operation:surviving-mutant-check",
       "deprecated": false,
       "description": "Each small change to the core makes a scenario fail",
       "failureMessage": [
@@ -1856,13 +1856,13 @@
       "intent": "Refuses scenarios that pass on a wrong core",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-forge:scenario-checking:rule:surviving-mutant"
+      "urn": "urn:urn-smith:scenario-checking:rule:surviving-mutant"
     },
     "uncovered-body": {
       "appliesTo": [
         "map"
       ],
-      "check": "urn:urn-forge:scenario-checking:operation:uncovered-body-check",
+      "check": "urn:urn-smith:scenario-checking:operation:uncovered-body-check",
       "deprecated": false,
       "description": "Each operation with a compiled body has a filled scenario",
       "failureMessage": [
@@ -1874,13 +1874,13 @@
       "intent": "Makes each compiled body show its value in a scenario",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-forge:scenario-checking:rule:uncovered-body"
+      "urn": "urn:urn-smith:scenario-checking:rule:uncovered-body"
     },
     "uncovered-output": {
       "appliesTo": [
         "map"
       ],
-      "check": "urn:urn-forge:scenario-checking:operation:uncovered-output-check",
+      "check": "urn:urn-smith:scenario-checking:operation:uncovered-output-check",
       "deprecated": false,
       "description": "Each output with a value, of each operation that hand code writes, has a filled scenario",
       "failureMessage": [
@@ -1892,13 +1892,13 @@
       "intent": "Makes each output of the core show its value in a scenario",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-forge:scenario-checking:rule:uncovered-output"
+      "urn": "urn:urn-smith:scenario-checking:rule:uncovered-output"
     },
     "unfilled-input": {
       "appliesTo": [
         "object"
       ],
-      "check": "urn:urn-forge:scenario-checking:operation:unfilled-input-check",
+      "check": "urn:urn-smith:scenario-checking:operation:unfilled-input-check",
       "deprecated": false,
       "description": "The doc string of each When step is not empty",
       "failureMessage": [
@@ -1910,13 +1910,13 @@
       "intent": "Makes the agent fill each input hole that the generator left",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-forge:scenario-checking:rule:unfilled-input"
+      "urn": "urn:urn-smith:scenario-checking:rule:unfilled-input"
     },
     "unfilled-scenario": {
       "appliesTo": [
         "object"
       ],
-      "check": "urn:urn-forge:scenario-checking:operation:unfilled-scenario-check",
+      "check": "urn:urn-smith:scenario-checking:operation:unfilled-scenario-check",
       "deprecated": false,
       "description": "The doc string of each output step is not empty",
       "failureMessage": [
@@ -1928,13 +1928,13 @@
       "intent": "Makes the agent fill each expected value hole that the build left",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-forge:scenario-checking:rule:unfilled-scenario"
+      "urn": "urn:urn-smith:scenario-checking:rule:unfilled-scenario"
     },
     "unknown-step": {
       "appliesTo": [
         "map"
       ],
-      "check": "urn:urn-forge:scenario-checking:operation:unknown-step-check",
+      "check": "urn:urn-smith:scenario-checking:operation:unknown-step-check",
       "deprecated": false,
       "description": "Each step is one of the six steps, and names a part of the domain or of a contract it uses",
       "failureMessage": [
@@ -1946,10 +1946,10 @@
       "intent": "Refuses a step that the test cannot run",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-forge:scenario-checking:rule:unknown-step"
+      "urn": "urn:urn-smith:scenario-checking:rule:unknown-step"
     }
   },
   "uses": {
-    "urn:urn-forge:core": "0.1.0"
+    "urn:urn-smith:core": "0.1.0"
   }
 }

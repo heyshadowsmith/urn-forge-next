@@ -2,7 +2,7 @@ Feature: call-arguments-check
   True when no file of the set breaks the rule call-arguments.
 
   Scenario: A call to add with no right breaks call-arguments
-    When I run "urn:urn-forge:contract-checking:operation:call-arguments-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:call-arguments-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -15,7 +15,7 @@ Feature: call-arguments-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             invoice:
               description: The invoice of the scenario
@@ -26,7 +26,7 @@ Feature: call-arguments-check
                 total: decimal
                 note: string
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -43,7 +43,7 @@ Feature: call-arguments-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:add:
+                urn:urn-smith:core:operation:add:
                   left:
                     decimal: 1
       """
@@ -53,7 +53,7 @@ Feature: call-arguments-check
       """
 
   Scenario: A call to add with left and right keeps call-arguments
-    When I run "urn:urn-forge:contract-checking:operation:call-arguments-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:call-arguments-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -66,7 +66,7 @@ Feature: call-arguments-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             invoice:
               description: The invoice of the scenario
@@ -77,7 +77,7 @@ Feature: call-arguments-check
                 total: decimal
                 note: string
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -94,7 +94,7 @@ Feature: call-arguments-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:add:
+                urn:urn-smith:core:operation:add:
                   left:
                     decimal: 1
                   right:
@@ -106,7 +106,7 @@ Feature: call-arguments-check
       """
 
   Scenario: A call with a name that its input does not have breaks call-arguments
-    When I run "urn:urn-forge:contract-checking:operation:call-arguments-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:call-arguments-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -119,7 +119,7 @@ Feature: call-arguments-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -129,7 +129,7 @@ Feature: call-arguments-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -146,7 +146,7 @@ Feature: call-arguments-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:add:
+                urn:urn-smith:core:operation:add:
                   left:
                     decimal: 1
                   right:
@@ -160,7 +160,7 @@ Feature: call-arguments-check
       """
 
   Scenario: A function that binds a name its call does not give breaks call-arguments
-    When I run "urn:urn-forge:contract-checking:operation:call-arguments-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:call-arguments-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -173,7 +173,7 @@ Feature: call-arguments-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -183,10 +183,10 @@ Feature: call-arguments-check
               properties:
                 total: decimal
                 lines:
-                  urn:urn-forge:core:definition:list-of:
+                  urn:urn-smith:core:definition:list-of:
                     t: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
                       - lines
@@ -204,7 +204,7 @@ Feature: call-arguments-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:sum:
+                urn:urn-smith:core:operation:sum:
                   list:
                     path: input.lines
                   of:
@@ -219,7 +219,7 @@ Feature: call-arguments-check
       """
 
   Scenario: A make with a property that the definition does not have breaks call-arguments
-    When I run "urn:urn-forge:contract-checking:operation:call-arguments-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:call-arguments-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -232,7 +232,7 @@ Feature: call-arguments-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -243,7 +243,7 @@ Feature: call-arguments-check
                 total: decimal
                 shape: urn:acme:billing:definition:shape
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
                       - shape
@@ -265,7 +265,7 @@ Feature: call-arguments-check
               properties:
                 radius: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - radius
             square:
@@ -276,7 +276,7 @@ Feature: call-arguments-check
               properties:
                 side: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - side
           rules: none
@@ -293,7 +293,7 @@ Feature: call-arguments-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:make:
+                urn:urn-smith:core:operation:make:
                   definition: urn:acme:billing:definition:circle
                   properties:
                     size:
@@ -305,7 +305,7 @@ Feature: call-arguments-check
       """
 
   Scenario: A has guard on a required property breaks call-arguments
-    When I run "urn:urn-forge:contract-checking:operation:call-arguments-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:call-arguments-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -318,7 +318,7 @@ Feature: call-arguments-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -328,7 +328,7 @@ Feature: call-arguments-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -345,7 +345,7 @@ Feature: call-arguments-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:has:
+                urn:urn-smith:core:operation:has:
                   value:
                     path: input.total
       """

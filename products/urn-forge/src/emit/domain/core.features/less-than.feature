@@ -2,7 +2,7 @@ Feature: less-than
   True when left comes before right.
 
   Scenario: A smaller decimal
-    When I run "urn:urn-forge:core:operation:less-than" with:
+    When I run "urn:urn-smith:core:operation:less-than" with:
       """
       {"left": 1, "right": 2}
       """
@@ -12,7 +12,7 @@ Feature: less-than
       """
 
   Scenario: A larger decimal
-    When I run "urn:urn-forge:core:operation:less-than" with:
+    When I run "urn:urn-smith:core:operation:less-than" with:
       """
       {"left": 2, "right": 1}
       """
@@ -22,7 +22,7 @@ Feature: less-than
       """
 
   Scenario: Equal decimals
-    When I run "urn:urn-forge:core:operation:less-than" with:
+    When I run "urn:urn-smith:core:operation:less-than" with:
       """
       {"left": 1, "right": 1}
       """
@@ -32,7 +32,7 @@ Feature: less-than
       """
 
   Scenario: Decimals by value, not by their text
-    When I run "urn:urn-forge:core:operation:less-than" with:
+    When I run "urn:urn-smith:core:operation:less-than" with:
       """
       {"left": 9, "right": 10}
       """
@@ -42,7 +42,7 @@ Feature: less-than
       """
 
   Scenario: A string that comes first
-    When I run "urn:urn-forge:core:operation:less-than" with:
+    When I run "urn:urn-smith:core:operation:less-than" with:
       """
       {"left": "a", "right": "b"}
       """
@@ -52,7 +52,7 @@ Feature: less-than
       """
 
   Scenario: A string that comes later
-    When I run "urn:urn-forge:core:operation:less-than" with:
+    When I run "urn:urn-smith:core:operation:less-than" with:
       """
       {"left": "b", "right": "a"}
       """
@@ -62,7 +62,7 @@ Feature: less-than
       """
 
   Scenario: Equal strings
-    When I run "urn:urn-forge:core:operation:less-than" with:
+    When I run "urn:urn-smith:core:operation:less-than" with:
       """
       {"left": "a", "right": "a"}
       """
@@ -72,7 +72,7 @@ Feature: less-than
       """
 
   Scenario: A prefix comes first
-    When I run "urn:urn-forge:core:operation:less-than" with:
+    When I run "urn:urn-smith:core:operation:less-than" with:
       """
       {"left": "a", "right": "ab"}
       """
@@ -82,7 +82,7 @@ Feature: less-than
       """
 
   Scenario: A longer string after its prefix
-    When I run "urn:urn-forge:core:operation:less-than" with:
+    When I run "urn:urn-smith:core:operation:less-than" with:
       """
       {"left": "ab", "right": "a"}
       """
@@ -92,7 +92,7 @@ Feature: less-than
       """
 
   Scenario: Strings by code point, not by UTF-16 unit
-    When I run "urn:urn-forge:core:operation:less-than" with:
+    When I run "urn:urn-smith:core:operation:less-than" with:
       """
       {"left": "～", "right": "😀"}
       """
@@ -102,7 +102,7 @@ Feature: less-than
       """
 
   Scenario: A later code point at the second place
-    When I run "urn:urn-forge:core:operation:less-than" with:
+    When I run "urn:urn-smith:core:operation:less-than" with:
       """
       {"left": "ab", "right": "aa"}
       """

@@ -7,7 +7,7 @@ contract:
   compatibility:
     callers: refuse-unknown
 uses:
-  urn:urn-forge:core: 0.1.0
+  urn:urn-smith:core: 0.1.0
 definitions:
   used:
     description: A value of the fixture
@@ -30,7 +30,7 @@ definitions:
       used: urn:acme:limits:definition:used
       most: urn:acme:limits:definition:most
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - used
             - most
@@ -48,7 +48,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:at-most:
+      urn:urn-smith:core:operation:at-most:
         left:
           path: input.used
         right:

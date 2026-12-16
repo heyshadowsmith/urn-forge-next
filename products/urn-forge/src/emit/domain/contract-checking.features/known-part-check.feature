@@ -2,7 +2,7 @@ Feature: known-part-check
   True when no file of the set breaks the rule known-part.
 
   Scenario: A type that names no part breaks known-part
-    When I run "urn:urn-forge:contract-checking:operation:known-part-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:known-part-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -31,7 +31,7 @@ Feature: known-part-check
       """
 
   Scenario: A type that names a part keeps known-part
-    When I run "urn:urn-forge:contract-checking:operation:known-part-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:known-part-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -66,7 +66,7 @@ Feature: known-part-check
       """
 
   Scenario: A call to an operation that does not exist breaks known-part
-    When I run "urn:urn-forge:contract-checking:operation:known-part-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:known-part-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -79,7 +79,7 @@ Feature: known-part-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -89,7 +89,7 @@ Feature: known-part-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -106,7 +106,7 @@ Feature: known-part-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:plus:
+                urn:urn-smith:core:operation:plus:
                   left:
                     decimal: 1
                   right:
@@ -118,7 +118,7 @@ Feature: known-part-check
       """
 
   Scenario: Kinds, type parameters and parts named by their URN keeps known-part
-    When I run "urn:urn-forge:contract-checking:operation:known-part-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:known-part-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -132,7 +132,7 @@ Feature: known-part-check
               callers: refuse-unknown
           uses:
             urn:acme:catalog: 2.1.0
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             list-of:
               description: A value
@@ -192,7 +192,7 @@ Feature: known-part-check
               type-parameters: none
               type: decimal
               rules:
-                - urn:urn-forge:core:rule:minimum:
+                - urn:urn-smith:core:rule:minimum:
                     bound: 0
                 - urn:acme:billing:rule:total-matches: none
           rules:
@@ -269,7 +269,7 @@ Feature: known-part-check
       """
 
   Scenario: A property type that is a bare name of a part breaks known-part
-    When I run "urn:urn-forge:contract-checking:operation:known-part-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:known-part-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -300,7 +300,7 @@ Feature: known-part-check
       """
 
   Scenario: A property type of none breaks known-part
-    When I run "urn:urn-forge:contract-checking:operation:known-part-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:known-part-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -331,7 +331,7 @@ Feature: known-part-check
       """
 
   Scenario: A property type of any breaks known-part
-    When I run "urn:urn-forge:contract-checking:operation:known-part-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:known-part-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -362,7 +362,7 @@ Feature: known-part-check
       """
 
   Scenario: A type parameter of another definition breaks known-part
-    When I run "urn:urn-forge:contract-checking:operation:known-part-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:known-part-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -402,7 +402,7 @@ Feature: known-part-check
       """
 
   Scenario: A use of a rule that does not exist breaks known-part
-    When I run "urn:urn-forge:contract-checking:operation:known-part-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:known-part-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -432,7 +432,7 @@ Feature: known-part-check
       """
 
   Scenario: A check that names no operation breaks known-part
-    When I run "urn:urn-forge:contract-checking:operation:known-part-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:known-part-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -464,7 +464,7 @@ Feature: known-part-check
       """
 
   Scenario: An output value that names no part breaks known-part
-    When I run "urn:urn-forge:contract-checking:operation:known-part-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:known-part-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -499,7 +499,7 @@ Feature: known-part-check
       """
 
   Scenario: A type argument of another contract that names no kind breaks known-part
-    When I run "urn:urn-forge:contract-checking:operation:known-part-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:known-part-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -556,7 +556,7 @@ Feature: known-part-check
       """
 
   Scenario: A type argument of another contract that names a kind keeps known-part
-    When I run "urn:urn-forge:contract-checking:operation:known-part-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:known-part-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -613,7 +613,7 @@ Feature: known-part-check
       """
 
   Scenario: A function input that names no part breaks known-part
-    When I run "urn:urn-forge:contract-checking:operation:known-part-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:known-part-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -648,7 +648,7 @@ Feature: known-part-check
       """
 
   Scenario: Parts of different sections that share a name keeps known-part
-    When I run "urn:urn-forge:contract-checking:operation:known-part-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:known-part-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -698,7 +698,7 @@ Feature: known-part-check
       """
 
   Scenario: A URN of another contract that names no part of it breaks known-part
-    When I run "urn:urn-forge:contract-checking:operation:known-part-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:known-part-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -749,7 +749,7 @@ Feature: known-part-check
       """
 
   Scenario: A URN of a contract with a wrong shape keeps known-part
-    When I run "urn:urn-forge:contract-checking:operation:known-part-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:known-part-check" with:
       """
       value:
         billing.contract.yaml: |

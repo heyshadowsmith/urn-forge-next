@@ -2,7 +2,7 @@ Feature: scale-of
   The number of digits after the point in the shortest exact form of the decimal.
 
   Scenario: Two digits
-    When I run "urn:urn-forge:core:operation:scale-of" with:
+    When I run "urn:urn-smith:core:operation:scale-of" with:
       """
       {"value": 1.25}
       """
@@ -12,7 +12,7 @@ Feature: scale-of
       """
 
   Scenario: A whole number
-    When I run "urn:urn-forge:core:operation:scale-of" with:
+    When I run "urn:urn-smith:core:operation:scale-of" with:
       """
       {"value": 3}
       """
@@ -22,7 +22,7 @@ Feature: scale-of
       """
 
   Scenario: A small fraction
-    When I run "urn:urn-forge:core:operation:scale-of" with:
+    When I run "urn:urn-smith:core:operation:scale-of" with:
       """
       {"value": 0.001}
       """

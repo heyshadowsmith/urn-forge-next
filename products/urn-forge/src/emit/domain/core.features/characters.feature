@@ -2,7 +2,7 @@ Feature: characters
   The code points of the text in order.
 
   Scenario: A code point outside the basic plane is one character
-    When I run "urn:urn-forge:core:operation:characters" with:
+    When I run "urn:urn-smith:core:operation:characters" with:
       """
       {"text": "a😀b"}
       """
@@ -12,7 +12,7 @@ Feature: characters
       """
 
   Scenario: An empty text
-    When I run "urn:urn-forge:core:operation:characters" with:
+    When I run "urn:urn-smith:core:operation:characters" with:
       """
       {"text": ""}
       """

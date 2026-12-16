@@ -2,7 +2,7 @@ Feature: equals
   True when the two values have the same structure.
 
   Scenario: Two equal decimals at different scales
-    When I run "urn:urn-forge:core:operation:equals" with:
+    When I run "urn:urn-smith:core:operation:equals" with:
       """
       {"left": 1, "right": 1.0}
       """
@@ -12,7 +12,7 @@ Feature: equals
       """
 
   Scenario: Two different decimals
-    When I run "urn:urn-forge:core:operation:equals" with:
+    When I run "urn:urn-smith:core:operation:equals" with:
       """
       {"left": 1, "right": 2}
       """
@@ -22,7 +22,7 @@ Feature: equals
       """
 
   Scenario: Two equal strings
-    When I run "urn:urn-forge:core:operation:equals" with:
+    When I run "urn:urn-smith:core:operation:equals" with:
       """
       {"left": "a", "right": "a"}
       """
@@ -32,7 +32,7 @@ Feature: equals
       """
 
   Scenario: Two different strings
-    When I run "urn:urn-forge:core:operation:equals" with:
+    When I run "urn:urn-smith:core:operation:equals" with:
       """
       {"left": "a", "right": "b"}
       """
@@ -42,7 +42,7 @@ Feature: equals
       """
 
   Scenario: A decimal and the string that writes it
-    When I run "urn:urn-forge:core:operation:equals" with:
+    When I run "urn:urn-smith:core:operation:equals" with:
       """
       {"left": 1, "right": "1"}
       """
@@ -52,7 +52,7 @@ Feature: equals
       """
 
   Scenario: Two equal lists
-    When I run "urn:urn-forge:core:operation:equals" with:
+    When I run "urn:urn-smith:core:operation:equals" with:
       """
       {"left": [1, 2], "right": [1, 2]}
       """
@@ -62,7 +62,7 @@ Feature: equals
       """
 
   Scenario: Lists of different lengths
-    When I run "urn:urn-forge:core:operation:equals" with:
+    When I run "urn:urn-smith:core:operation:equals" with:
       """
       {"left": [1, 2], "right": [1]}
       """
@@ -72,7 +72,7 @@ Feature: equals
       """
 
   Scenario: Lists that differ in one item
-    When I run "urn:urn-forge:core:operation:equals" with:
+    When I run "urn:urn-smith:core:operation:equals" with:
       """
       {"left": [1, 2], "right": [1, 3]}
       """
@@ -82,7 +82,7 @@ Feature: equals
       """
 
   Scenario: Two equal maps
-    When I run "urn:urn-forge:core:operation:equals" with:
+    When I run "urn:urn-smith:core:operation:equals" with:
       """
       {"left": {"a": 1, "b": 2}, "right": {"b": 2, "a": 1}}
       """
@@ -92,7 +92,7 @@ Feature: equals
       """
 
   Scenario: Maps with a different count of entries
-    When I run "urn:urn-forge:core:operation:equals" with:
+    When I run "urn:urn-smith:core:operation:equals" with:
       """
       {"left": {"a": 1}, "right": {"a": 1, "b": 2}}
       """
@@ -102,7 +102,7 @@ Feature: equals
       """
 
   Scenario: Maps that differ in one value
-    When I run "urn:urn-forge:core:operation:equals" with:
+    When I run "urn:urn-smith:core:operation:equals" with:
       """
       {"left": {"a": 1}, "right": {"a": 2}}
       """
@@ -112,7 +112,7 @@ Feature: equals
       """
 
   Scenario: Maps with different keys
-    When I run "urn:urn-forge:core:operation:equals" with:
+    When I run "urn:urn-smith:core:operation:equals" with:
       """
       {"left": {"a": 1}, "right": {"b": 1}}
       """
@@ -122,7 +122,7 @@ Feature: equals
       """
 
   Scenario: A list and a map
-    When I run "urn:urn-forge:core:operation:equals" with:
+    When I run "urn:urn-smith:core:operation:equals" with:
       """
       {"left": [1], "right": {"a": 1}}
       """

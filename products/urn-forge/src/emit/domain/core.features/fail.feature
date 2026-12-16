@@ -2,7 +2,7 @@ Feature: fail
   Fails the evaluation with the reason.
 
   Scenario: Any reason
-    When I run "urn:urn-forge:core:operation:fail" with:
+    When I run "urn:urn-smith:core:operation:fail" with:
       """
       {"because": "stop"}
       """

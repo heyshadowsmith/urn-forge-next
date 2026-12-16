@@ -2,7 +2,7 @@ Feature: listed-contract-check
   True when no file of the set breaks the rule listed-contract.
 
   Scenario: A URN of a contract that uses does not list breaks listed-contract
-    When I run "urn:urn-forge:contract-checking:operation:listed-contract-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:listed-contract-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -50,7 +50,7 @@ Feature: listed-contract-check
       """
 
   Scenario: A URN of a contract that uses lists keeps listed-contract
-    When I run "urn:urn-forge:contract-checking:operation:listed-contract-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:listed-contract-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -99,7 +99,7 @@ Feature: listed-contract-check
       """
 
   Scenario: A use of a core rule when uses does not list the core breaks listed-contract
-    When I run "urn:urn-forge:contract-checking:operation:listed-contract-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:listed-contract-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -119,7 +119,7 @@ Feature: listed-contract-check
               type-parameters: none
               type: decimal
               rules:
-                - urn:urn-forge:core:rule:minimum:
+                - urn:urn-smith:core:rule:minimum:
                     bound: 0
           rules: none
           operations: none
@@ -130,7 +130,7 @@ Feature: listed-contract-check
       """
 
   Scenario: A check of a contract that uses does not list breaks listed-contract
-    When I run "urn:urn-forge:contract-checking:operation:listed-contract-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:listed-contract-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -214,7 +214,7 @@ Feature: listed-contract-check
       """
 
   Scenario: A call in a body to a contract that uses lists keeps listed-contract
-    When I run "urn:urn-forge:contract-checking:operation:listed-contract-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:listed-contract-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -258,7 +258,7 @@ Feature: listed-contract-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             pair:
               description: A value of the fixture
@@ -269,7 +269,7 @@ Feature: listed-contract-check
                 left: decimal
                 right: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - left
                       - right

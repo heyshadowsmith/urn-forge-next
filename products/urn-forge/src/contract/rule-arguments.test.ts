@@ -3,8 +3,8 @@ import { test } from "node:test";
 import { stringify } from "yaml";
 import { checkContractFile } from "./header.ts";
 
-const RULE = "urn:urn-forge:contract-checking:rule";
-const CORE = "urn:urn-forge:core:rule";
+const RULE = "urn:urn-smith:contract-checking:rule";
+const CORE = "urn:urn-smith:core:rule";
 const block = (value: unknown, indent: number): string[] =>
   stringify(value, { indent: 2 })
     .trimEnd()
@@ -30,7 +30,7 @@ const contract = (definitions: string[], rules: string[] = [], operations: strin
     "  compatibility:",
     "    callers: refuse-unknown",
     "uses:",
-    "  urn:urn-forge:core: 0.1.0",
+    "  urn:urn-smith:core: 0.1.0",
     "definitions:",
     ...definitions,
     ...(rules.length === 0 ? ["rules: none"] : ["rules:", ...rules]),

@@ -2,7 +2,7 @@ Feature: duration-of
   The duration that a text such as 1h30m, -90s or 1.5h names.
 
   Scenario: Hours and minutes
-    When I run "urn:urn-forge:core:operation:duration-of" with:
+    When I run "urn:urn-smith:core:operation:duration-of" with:
       """
       {"text": "1h30m"}
       """
@@ -12,7 +12,7 @@ Feature: duration-of
       """
 
   Scenario: Negative seconds
-    When I run "urn:urn-forge:core:operation:duration-of" with:
+    When I run "urn:urn-smith:core:operation:duration-of" with:
       """
       {"text": "-90s"}
       """
@@ -22,7 +22,7 @@ Feature: duration-of
       """
 
   Scenario: A plus sign and a fraction of an hour
-    When I run "urn:urn-forge:core:operation:duration-of" with:
+    When I run "urn:urn-smith:core:operation:duration-of" with:
       """
       {"text": "+1.5h"}
       """
@@ -32,7 +32,7 @@ Feature: duration-of
       """
 
   Scenario: Milliseconds
-    When I run "urn:urn-forge:core:operation:duration-of" with:
+    When I run "urn:urn-smith:core:operation:duration-of" with:
       """
       {"text": "250ms"}
       """
@@ -42,7 +42,7 @@ Feature: duration-of
       """
 
   Scenario: Microseconds
-    When I run "urn:urn-forge:core:operation:duration-of" with:
+    When I run "urn:urn-smith:core:operation:duration-of" with:
       """
       {"text": "3us"}
       """
@@ -52,7 +52,7 @@ Feature: duration-of
       """
 
   Scenario: Nanoseconds
-    When I run "urn:urn-forge:core:operation:duration-of" with:
+    When I run "urn:urn-smith:core:operation:duration-of" with:
       """
       {"text": "7ns"}
       """
@@ -62,21 +62,21 @@ Feature: duration-of
       """
 
   Scenario: An empty text
-    When I run "urn:urn-forge:core:operation:duration-of" with:
+    When I run "urn:urn-smith:core:operation:duration-of" with:
       """
       {"text": ""}
       """
     Then the run fails
 
   Scenario: A sign alone
-    When I run "urn:urn-forge:core:operation:duration-of" with:
+    When I run "urn:urn-smith:core:operation:duration-of" with:
       """
       {"text": "-"}
       """
     Then the run fails
 
   Scenario: An unknown unit
-    When I run "urn:urn-forge:core:operation:duration-of" with:
+    When I run "urn:urn-smith:core:operation:duration-of" with:
       """
       {"text": "2d"}
       """

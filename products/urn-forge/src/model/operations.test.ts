@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildModels, coreModel } from "./normalize.ts";
 
-const CORE = "urn:urn-forge:core";
+const CORE = "urn:urn-smith:core";
 const OWN = "urn:acme:orders";
 
 const ORDERS = {

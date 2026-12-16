@@ -2,7 +2,7 @@ Feature: plain-decimal-check
   True when no file of the set breaks the rule plain-decimal.
 
   Scenario: A bound in exponent form breaks plain-decimal
-    When I run "urn:urn-forge:contract-checking:operation:plain-decimal-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:plain-decimal-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -15,7 +15,7 @@ Feature: plain-decimal-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             amount:
               description: The amount of the scenario
@@ -23,7 +23,7 @@ Feature: plain-decimal-check
               type-parameters: none
               type: decimal
               rules:
-                - urn:urn-forge:core:rule:minimum:
+                - urn:urn-smith:core:rule:minimum:
                     bound: 1e3
           rules: none
           operations: none
@@ -34,7 +34,7 @@ Feature: plain-decimal-check
       """
 
   Scenario: A bound in plain digits keeps plain-decimal
-    When I run "urn:urn-forge:contract-checking:operation:plain-decimal-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:plain-decimal-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -47,7 +47,7 @@ Feature: plain-decimal-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             amount:
               description: The amount of the scenario
@@ -55,7 +55,7 @@ Feature: plain-decimal-check
               type-parameters: none
               type: decimal
               rules:
-                - urn:urn-forge:core:rule:minimum:
+                - urn:urn-smith:core:rule:minimum:
                     bound: 1000
           rules: none
           operations: none
@@ -66,7 +66,7 @@ Feature: plain-decimal-check
       """
 
   Scenario: A version in exponent form breaks plain-decimal
-    When I run "urn:urn-forge:contract-checking:operation:plain-decimal-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:plain-decimal-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -89,7 +89,7 @@ Feature: plain-decimal-check
       """
 
   Scenario: A bound of .5 breaks plain-decimal
-    When I run "urn:urn-forge:contract-checking:operation:plain-decimal-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:plain-decimal-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -102,7 +102,7 @@ Feature: plain-decimal-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             total:
               description: The total of an invoice
@@ -110,7 +110,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:minimum:
+                - urn:urn-smith:core:rule:minimum:
                     bound: .5
           rules: none
           operations: none
@@ -121,7 +121,7 @@ Feature: plain-decimal-check
       """
 
   Scenario: A bound of 0x1F breaks plain-decimal
-    When I run "urn:urn-forge:contract-checking:operation:plain-decimal-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:plain-decimal-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -134,7 +134,7 @@ Feature: plain-decimal-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             total:
               description: The total of an invoice
@@ -142,7 +142,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:minimum:
+                - urn:urn-smith:core:rule:minimum:
                     bound: 0x1F
           rules: none
           operations: none
@@ -153,7 +153,7 @@ Feature: plain-decimal-check
       """
 
   Scenario: A bound of 0o17 breaks plain-decimal
-    When I run "urn:urn-forge:contract-checking:operation:plain-decimal-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:plain-decimal-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -166,7 +166,7 @@ Feature: plain-decimal-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             total:
               description: The total of an invoice
@@ -174,7 +174,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:minimum:
+                - urn:urn-smith:core:rule:minimum:
                     bound: 0o17
           rules: none
           operations: none
@@ -185,7 +185,7 @@ Feature: plain-decimal-check
       """
 
   Scenario: A bound of +5 breaks plain-decimal
-    When I run "urn:urn-forge:contract-checking:operation:plain-decimal-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:plain-decimal-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -198,7 +198,7 @@ Feature: plain-decimal-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             total:
               description: The total of an invoice
@@ -206,7 +206,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:minimum:
+                - urn:urn-smith:core:rule:minimum:
                     bound: +5
           rules: none
           operations: none
@@ -217,7 +217,7 @@ Feature: plain-decimal-check
       """
 
   Scenario: A bound of .inf breaks plain-decimal
-    When I run "urn:urn-forge:contract-checking:operation:plain-decimal-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:plain-decimal-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -230,7 +230,7 @@ Feature: plain-decimal-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             total:
               description: The total of an invoice
@@ -238,7 +238,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:minimum:
+                - urn:urn-smith:core:rule:minimum:
                     bound: .inf
           rules: none
           operations: none
@@ -249,7 +249,7 @@ Feature: plain-decimal-check
       """
 
   Scenario: A bound of -.inf breaks plain-decimal
-    When I run "urn:urn-forge:contract-checking:operation:plain-decimal-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:plain-decimal-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -262,7 +262,7 @@ Feature: plain-decimal-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             total:
               description: The total of an invoice
@@ -270,7 +270,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:minimum:
+                - urn:urn-smith:core:rule:minimum:
                     bound: -.inf
           rules: none
           operations: none
@@ -281,7 +281,7 @@ Feature: plain-decimal-check
       """
 
   Scenario: A bound of .nan breaks plain-decimal
-    When I run "urn:urn-forge:contract-checking:operation:plain-decimal-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:plain-decimal-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -294,7 +294,7 @@ Feature: plain-decimal-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             total:
               description: The total of an invoice
@@ -302,7 +302,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:minimum:
+                - urn:urn-smith:core:rule:minimum:
                     bound: .nan
           rules: none
           operations: none
@@ -313,7 +313,7 @@ Feature: plain-decimal-check
       """
 
   Scenario: A bound of -0 breaks plain-decimal
-    When I run "urn:urn-forge:contract-checking:operation:plain-decimal-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:plain-decimal-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -326,7 +326,7 @@ Feature: plain-decimal-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             total:
               description: The total of an invoice
@@ -334,7 +334,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:minimum:
+                - urn:urn-smith:core:rule:minimum:
                     bound: -0
           rules: none
           operations: none
@@ -345,7 +345,7 @@ Feature: plain-decimal-check
       """
 
   Scenario: A bound of 007 breaks plain-decimal
-    When I run "urn:urn-forge:contract-checking:operation:plain-decimal-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:plain-decimal-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -358,7 +358,7 @@ Feature: plain-decimal-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             total:
               description: The total of an invoice
@@ -366,7 +366,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:minimum:
+                - urn:urn-smith:core:rule:minimum:
                     bound: 007
           rules: none
           operations: none
@@ -377,7 +377,7 @@ Feature: plain-decimal-check
       """
 
   Scenario: A bound of 1.50 breaks plain-decimal
-    When I run "urn:urn-forge:contract-checking:operation:plain-decimal-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:plain-decimal-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -390,7 +390,7 @@ Feature: plain-decimal-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             total:
               description: The total of an invoice
@@ -398,7 +398,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:minimum:
+                - urn:urn-smith:core:rule:minimum:
                     bound: 1.50
           rules: none
           operations: none
@@ -409,7 +409,7 @@ Feature: plain-decimal-check
       """
 
   Scenario: A bound of 1.0 breaks plain-decimal
-    When I run "urn:urn-forge:contract-checking:operation:plain-decimal-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:plain-decimal-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -422,7 +422,7 @@ Feature: plain-decimal-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             total:
               description: The total of an invoice
@@ -430,7 +430,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:minimum:
+                - urn:urn-smith:core:rule:minimum:
                     bound: 1.0
           rules: none
           operations: none
@@ -441,7 +441,7 @@ Feature: plain-decimal-check
       """
 
   Scenario: A bound of -0.0 breaks plain-decimal
-    When I run "urn:urn-forge:contract-checking:operation:plain-decimal-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:plain-decimal-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -454,7 +454,7 @@ Feature: plain-decimal-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             total:
               description: The total of an invoice
@@ -462,7 +462,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:minimum:
+                - urn:urn-smith:core:rule:minimum:
                     bound: -0.0
           rules: none
           operations: none
@@ -473,7 +473,7 @@ Feature: plain-decimal-check
       """
 
   Scenario: A bound of a negative decimal keeps plain-decimal
-    When I run "urn:urn-forge:contract-checking:operation:plain-decimal-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:plain-decimal-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -486,7 +486,7 @@ Feature: plain-decimal-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             total:
               description: The total of an invoice
@@ -494,7 +494,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:minimum:
+                - urn:urn-smith:core:rule:minimum:
                     bound: -0.25
           rules: none
           operations: none

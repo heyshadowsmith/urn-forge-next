@@ -2,14 +2,14 @@ Feature: operation
   An operation: its fields, its name, its outputs and its body.
 
   Scenario: An operation with no fields but deprecated is refused
-    When I check a "urn:urn-forge:contract-checking:definition:operation" with:
+    When I check a "urn:urn-smith:contract-checking:definition:operation" with:
       """
       deprecated: true
       """
-    Then the value is refused by "urn:urn-forge:core:rule:required"
+    Then the value is refused by "urn:urn-smith:core:rule:required"
 
   Scenario: An operation name is not reserved
-    When I check a "urn:urn-forge:contract-checking:definition:operations" with:
+    When I check a "urn:urn-smith:contract-checking:definition:operations" with:
       """
       otherwise:
         description: Pays an invoice
@@ -24,41 +24,41 @@ Feature: operation
         rules: none
         body: none
       """
-    Then the value is refused by "urn:urn-forge:contract-checking:rule:not-reserved"
+    Then the value is refused by "urn:urn-smith:contract-checking:rule:not-reserved"
 
   Scenario: An output with no rules is refused
-    When I check a "urn:urn-forge:contract-checking:definition:output" with:
+    When I check a "urn:urn-smith:contract-checking:definition:output" with:
       """
       value: urn:acme:payments:definition:receipt
       when: always
       """
-    Then the value is refused by "urn:urn-forge:core:rule:required"
+    Then the value is refused by "urn:urn-smith:core:rule:required"
 
   Scenario: A guard word other than always or otherwise is refused
-    When I check a "urn:urn-forge:contract-checking:definition:guard-word" with:
+    When I check a "urn:urn-smith:contract-checking:definition:guard-word" with:
       """
       never
       """
-    Then the value is refused by "urn:urn-forge:core:rule:enum"
+    Then the value is refused by "urn:urn-smith:core:rule:enum"
 
   Scenario: One output with otherwise is refused
-    When I check a "urn:urn-forge:contract-checking:definition:outputs" with:
+    When I check a "urn:urn-smith:contract-checking:definition:outputs" with:
       """
       - result:
           value: urn:acme:payments:definition:receipt
           rules: none
           when: otherwise
       """
-    Then the value is refused by "urn:urn-forge:contract-checking:rule:guards-in-order"
+    Then the value is refused by "urn:urn-smith:contract-checking:rule:guards-in-order"
 
   Scenario: Two outputs with always are refused
-    When I check a "urn:urn-forge:contract-checking:definition:outputs" with:
+    When I check a "urn:urn-smith:contract-checking:definition:outputs" with:
       """
       - refused:
           value: none
           rules: none
           when:
-            urn:urn-forge:core:operation:greater-than:
+            urn:urn-smith:core:operation:greater-than:
               left:
                 path: input.amount
               right:
@@ -67,7 +67,7 @@ Feature: operation
           value: urn:acme:payments:definition:receipt
           rules: none
           when:
-            urn:urn-forge:core:operation:less-than:
+            urn:urn-smith:core:operation:less-than:
               left:
                 path: input.amount
               right:
@@ -78,10 +78,10 @@ Feature: operation
             - urn:acme:payments:rule:has-id: none
           when: always
       """
-    Then the value is refused by "urn:urn-forge:contract-checking:rule:guards-in-order"
+    Then the value is refused by "urn:urn-smith:contract-checking:rule:guards-in-order"
 
   Scenario: Otherwise before the last output is refused
-    When I check a "urn:urn-forge:contract-checking:definition:outputs" with:
+    When I check a "urn:urn-smith:contract-checking:definition:outputs" with:
       """
       - paid:
           value: urn:acme:payments:definition:receipt
@@ -92,7 +92,7 @@ Feature: operation
           value: urn:acme:payments:definition:receipt
           rules: none
           when:
-            urn:urn-forge:core:operation:less-than:
+            urn:urn-smith:core:operation:less-than:
               left:
                 path: input.amount
               right:
@@ -101,16 +101,16 @@ Feature: operation
           value: none
           rules: none
           when:
-            urn:urn-forge:core:operation:greater-than:
+            urn:urn-smith:core:operation:greater-than:
               left:
                 path: input.amount
               right:
                 path: input.owed
       """
-    Then the value is refused by "urn:urn-forge:contract-checking:rule:guards-in-order"
+    Then the value is refused by "urn:urn-smith:contract-checking:rule:guards-in-order"
 
   Scenario: A body with three outputs is refused
-    When I check a "urn:urn-forge:contract-checking:definition:operation" with:
+    When I check a "urn:urn-smith:contract-checking:definition:operation" with:
       """
       description: Pays an invoice
       intent: Settles what a customer owes
@@ -121,7 +121,7 @@ Feature: operation
             value: none
             rules: none
             when:
-              urn:urn-forge:core:operation:greater-than:
+              urn:urn-smith:core:operation:greater-than:
                 left:
                   path: input.amount
                 right:
@@ -130,7 +130,7 @@ Feature: operation
             value: urn:acme:payments:definition:receipt
             rules: none
             when:
-              urn:urn-forge:core:operation:less-than:
+              urn:urn-smith:core:operation:less-than:
                 left:
                   path: input.amount
                 right:
@@ -144,10 +144,10 @@ Feature: operation
       body:
         path: input.amount
       """
-    Then the value is refused by "urn:urn-forge:contract-checking:rule:body-gives-result"
+    Then the value is refused by "urn:urn-smith:contract-checking:rule:body-gives-result"
 
   Scenario: A body whose output is not named result is refused
-    When I check a "urn:urn-forge:contract-checking:definition:operation" with:
+    When I check a "urn:urn-smith:contract-checking:definition:operation" with:
       """
       description: Pays an invoice
       intent: Settles what a customer owes
@@ -162,17 +162,17 @@ Feature: operation
       body:
         path: input.amount
       """
-    Then the value is refused by "urn:urn-forge:contract-checking:rule:body-gives-result"
+    Then the value is refused by "urn:urn-smith:contract-checking:rule:body-gives-result"
 
   Scenario: A body that is neither a tree nor none is refused
-    When I check a "urn:urn-forge:contract-checking:definition:body-or-none" with:
+    When I check a "urn:urn-smith:contract-checking:definition:body-or-none" with:
       """
       nothing
       """
-    Then the value is refused by "urn:urn-forge:core:rule:enum"
+    Then the value is refused by "urn:urn-smith:core:rule:enum"
 
   Scenario: A body with two entries is refused
-    When I check a "urn:urn-forge:contract-checking:definition:body" with:
+    When I check a "urn:urn-smith:contract-checking:definition:body" with:
       """
       add:
         left:
@@ -181,17 +181,17 @@ Feature: operation
         value:
           decimal: 1
       """
-    Then the value is refused by "urn:urn-forge:contract-checking:rule:one-entry"
+    Then the value is refused by "urn:urn-smith:contract-checking:rule:one-entry"
 
   Scenario: A body key with a capital letter is refused
-    When I check a "urn:urn-forge:contract-checking:definition:body" with:
+    When I check a "urn:urn-smith:contract-checking:definition:body" with:
       """
       Add: none
       """
-    Then the value is refused by "urn:urn-forge:core:rule:pattern"
+    Then the value is refused by "urn:urn-smith:core:rule:pattern"
 
   Scenario: A body of one entry passes
-    When I run "urn:urn-forge:contract-checking:operation:one-entry-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:one-entry-check" with:
       """
       value:
         negate:
@@ -204,7 +204,7 @@ Feature: operation
       """
 
   Scenario: One output with always passes
-    When I run "urn:urn-forge:contract-checking:operation:guards-in-order-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:guards-in-order-check" with:
       """
       value:
         - result:
@@ -218,14 +218,14 @@ Feature: operation
       """
 
   Scenario: Outputs with guards and otherwise last pass
-    When I run "urn:urn-forge:contract-checking:operation:guards-in-order-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:guards-in-order-check" with:
       """
       value:
         - refused:
             value: none
             rules: none
             when:
-              urn:urn-forge:core:operation:greater-than:
+              urn:urn-smith:core:operation:greater-than:
                 left:
                   path: input.amount
                 right:
@@ -234,7 +234,7 @@ Feature: operation
             value: urn:acme:payments:definition:receipt
             rules: none
             when:
-              urn:urn-forge:core:operation:less-than:
+              urn:urn-smith:core:operation:less-than:
                 left:
                   path: input.amount
                 right:
@@ -251,7 +251,7 @@ Feature: operation
       """
 
   Scenario: A body with one output named result passes
-    When I run "urn:urn-forge:contract-checking:operation:body-gives-result-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:body-gives-result-check" with:
       """
       value:
         description: Pays an invoice
@@ -273,7 +273,7 @@ Feature: operation
       """
 
   Scenario: Several outputs with no body pass
-    When I run "urn:urn-forge:contract-checking:operation:body-gives-result-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:body-gives-result-check" with:
       """
       value:
         description: Pays an invoice
@@ -285,7 +285,7 @@ Feature: operation
               value: none
               rules: none
               when:
-                urn:urn-forge:core:operation:greater-than:
+                urn:urn-smith:core:operation:greater-than:
                   left:
                     path: input.amount
                   right:
@@ -294,7 +294,7 @@ Feature: operation
               value: urn:acme:payments:definition:receipt
               rules: none
               when:
-                urn:urn-forge:core:operation:less-than:
+                urn:urn-smith:core:operation:less-than:
                   left:
                     path: input.amount
                   right:
@@ -313,19 +313,19 @@ Feature: operation
       """
 
   Scenario: A node with a path and a decimal is refused
-    When I check a "urn:urn-forge:contract-checking:definition:body" with:
+    When I check a "urn:urn-smith:contract-checking:definition:body" with:
       """
       path: input.total
       decimal: 1
       """
-    Then the value is refused by "urn:urn-forge:contract-checking:rule:one-entry"
+    Then the value is refused by "urn:urn-smith:contract-checking:rule:one-entry"
 
   Scenario: A function at the root of a body is refused
-    When I check a "urn:urn-forge:contract-checking:definition:body" with:
+    When I check a "urn:urn-smith:contract-checking:definition:body" with:
       """
       each:
         item: line
       gives:
         path: line
       """
-    Then the value is refused by "urn:urn-forge:contract-checking:rule:one-entry"
+    Then the value is refused by "urn:urn-smith:contract-checking:rule:one-entry"

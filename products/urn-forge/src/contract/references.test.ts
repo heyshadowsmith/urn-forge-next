@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { checkContractFiles } from "./header.ts";
 
-const CORE_RULE = "urn:urn-forge:core:rule";
+const CORE_RULE = "urn:urn-smith:core:rule";
 
 const FIXTURES = new URL("../../fixtures/domain/", import.meta.url);
 const fixtures = readdirSync(FIXTURES)
@@ -50,7 +50,7 @@ const rule = (name: string, check: string): string =>
 const problems = (sections: Sections): string[] => checkContractFile("billing.contract.yaml", contract(sections)).map((problem) => `${problem.path} ${problem.rule}`);
 const found = (sections: Sections): string[] => checkContractFile("billing.contract.yaml", contract(sections)).map((problem) => `${problem.path} ${problem.rule}: ${problem.message}`);
 
-const RULE = "urn:urn-forge:contract-checking:rule";
+const RULE = "urn:urn-smith:contract-checking:rule";
 const OWN = "urn:acme:billing";
 const own = (sort: string, name: string): string => `${OWN}:${sort}:${name}`;
 const LIST = definition("list-of", "type: array\ntype-parameters:\n  t: any\nitems: t");

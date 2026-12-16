@@ -2,7 +2,7 @@ Feature: applies-to-check
   True when no file of the set breaks the rule applies-to.
 
   Scenario: A rule for decimals on a string breaks applies-to
-    When I run "urn:urn-forge:contract-checking:operation:applies-to-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:applies-to-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -15,7 +15,7 @@ Feature: applies-to-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             label:
               description: The label of the scenario
@@ -23,7 +23,7 @@ Feature: applies-to-check
               type-parameters: none
               type: string
               rules:
-                - urn:urn-forge:core:rule:minimum:
+                - urn:urn-smith:core:rule:minimum:
                     bound: 0
           rules: none
           operations: none
@@ -34,7 +34,7 @@ Feature: applies-to-check
       """
 
   Scenario: A rule for decimals on a decimal keeps applies-to
-    When I run "urn:urn-forge:contract-checking:operation:applies-to-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:applies-to-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -47,7 +47,7 @@ Feature: applies-to-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             amount:
               description: The amount of the scenario
@@ -55,7 +55,7 @@ Feature: applies-to-check
               type-parameters: none
               type: decimal
               rules:
-                - urn:urn-forge:core:rule:minimum:
+                - urn:urn-smith:core:rule:minimum:
                     bound: 0
           rules: none
           operations: none
@@ -66,7 +66,7 @@ Feature: applies-to-check
       """
 
   Scenario: A unique-items on a decimal breaks applies-to
-    When I run "urn:urn-forge:contract-checking:operation:applies-to-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:applies-to-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -79,7 +79,7 @@ Feature: applies-to-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             amount:
               description: The amount of the test
@@ -87,7 +87,7 @@ Feature: applies-to-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:unique-items: none
+                - urn:urn-smith:core:rule:unique-items: none
           rules: none
           operations: none
       """
@@ -97,7 +97,7 @@ Feature: applies-to-check
       """
 
   Scenario: A rule of this contract on a kind it lists keeps applies-to
-    When I run "urn:urn-forge:contract-checking:operation:applies-to-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:applies-to-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -110,7 +110,7 @@ Feature: applies-to-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             value-input:
               description: The value-input of the test
@@ -121,7 +121,7 @@ Feature: applies-to-check
                 value: decimal
                 floor: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - value
                       - floor
@@ -135,7 +135,7 @@ Feature: applies-to-check
                 output: decimal
                 floor: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - input
                       - output
@@ -178,7 +178,7 @@ Feature: applies-to-check
       """
 
   Scenario: A rule of this contract for outputs on an output keeps applies-to
-    When I run "urn:urn-forge:contract-checking:operation:applies-to-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:applies-to-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -191,7 +191,7 @@ Feature: applies-to-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             value-input:
               description: The value-input of the test
@@ -202,7 +202,7 @@ Feature: applies-to-check
                 value: decimal
                 floor: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - value
                       - floor
@@ -216,7 +216,7 @@ Feature: applies-to-check
                 output: decimal
                 floor: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - input
                       - output
@@ -271,7 +271,7 @@ Feature: applies-to-check
       """
 
   Scenario: A rule of this contract on a kind it does not list breaks applies-to
-    When I run "urn:urn-forge:contract-checking:operation:applies-to-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:applies-to-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -284,7 +284,7 @@ Feature: applies-to-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             value-input:
               description: The value-input of the test
@@ -295,7 +295,7 @@ Feature: applies-to-check
                 value: decimal
                 floor: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - value
                       - floor
@@ -309,7 +309,7 @@ Feature: applies-to-check
                 output: decimal
                 floor: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - input
                       - output
@@ -354,7 +354,7 @@ Feature: applies-to-check
       """
 
   Scenario: A rule for outputs whose check takes no output breaks applies-to
-    When I run "urn:urn-forge:contract-checking:operation:applies-to-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:applies-to-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -367,7 +367,7 @@ Feature: applies-to-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             value-input:
               description: The value-input of the test
@@ -378,7 +378,7 @@ Feature: applies-to-check
                 value: decimal
                 floor: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - value
                       - floor
@@ -392,7 +392,7 @@ Feature: applies-to-check
                 output: decimal
                 floor: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - input
                       - output

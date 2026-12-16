@@ -7,7 +7,7 @@ contract:
   compatibility:
     callers: refuse-unknown
 uses:
-  urn:urn-forge:core: 0.1.0
+  urn:urn-smith:core: 0.1.0
 definitions:
   stderr:
     description: The error output of the failed gh api call
@@ -21,9 +21,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 0
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 1
   attempts:
     description: The most calls that the tool may make
@@ -31,9 +31,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 0
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 1
   delay-ms:
     description: The wait in milliseconds after the first failed call
@@ -41,9 +41,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 0
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 0
   error-output:
     description: The error output of a failed call
@@ -53,7 +53,7 @@ definitions:
     properties:
       stderr: urn:urn-smith-tools:gh:definition:stderr
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - stderr
   failure:
@@ -66,7 +66,7 @@ definitions:
       attempt: urn:urn-smith-tools:gh:definition:attempt
       attempts: urn:urn-smith-tools:gh:definition:attempts
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - stderr
             - attempt
@@ -81,7 +81,7 @@ definitions:
       delay-ms: urn:urn-smith-tools:gh:definition:delay-ms
       attempt: urn:urn-smith-tools:gh:definition:attempt
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - delay-ms
             - attempt
@@ -93,7 +93,7 @@ definitions:
     properties:
       value: urn:urn-smith-tools:gh:definition:failure
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - value
 rules:
@@ -119,7 +119,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:at-most:
+      urn:urn-smith:core:operation:at-most:
         left:
           path: input.value.attempt
         right:
@@ -136,9 +136,9 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:not:
+      urn:urn-smith:core:operation:not:
         value:
-          urn:urn-forge:core:operation:matches:
+          urn:urn-smith:core:operation:matches:
             text:
               path: input.stderr
             regex:
@@ -155,9 +155,9 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:and:
+      urn:urn-smith:core:operation:and:
         left:
-          urn:urn-forge:core:operation:less-than:
+          urn:urn-smith:core:operation:less-than:
             left:
               path: input.attempt
             right:
@@ -178,15 +178,15 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:multiply:
+      urn:urn-smith:core:operation:multiply:
         left:
           path: input.delay-ms
         right:
-          urn:urn-forge:core:operation:pow:
+          urn:urn-smith:core:operation:pow:
             base:
               decimal: 2
             exponent:
-              urn:urn-forge:core:operation:subtract:
+              urn:urn-smith:core:operation:subtract:
                 left:
                   path: input.attempt
                 right:
@@ -201,7 +201,7 @@ operations:
           value: none
           rules: none
           when:
-            urn:urn-forge:core:operation:at-least:
+            urn:urn-smith:core:operation:at-least:
               left:
                 path: input.attempt
               right:

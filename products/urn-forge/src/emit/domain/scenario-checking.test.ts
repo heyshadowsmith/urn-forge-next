@@ -4,13 +4,13 @@ import { core } from "./scenario-checking.core.ts";
 import { type DomainFolder, FeatureSchema } from "./scenario-checking.gen.ts";
 import { Decimal, Failure, parse } from "./runtime.ts";
 
-const RULE = "urn:urn-forge:scenario-checking:rule";
+const RULE = "urn:urn-smith:scenario-checking:rule";
 const line = (n: number): Decimal => Decimal.of(String(n));
 const run = (input?: string) => ({ kind: "run", line: line(5), operation: "urn:acme:grading:operation:double", ...(input === undefined ? {} : { input }) });
 const output = (expected?: string) => ({ kind: "output", line: line(9), output: "result", ...(expected === undefined ? {} : { expected }) });
 const check = { kind: "check", line: line(5), definition: "urn:acme:grading:definition:count", value: "1.5" };
-const valueRefused = { kind: "value-refused", line: line(9), rule: "urn:urn-forge:core:rule:scale" };
-const inputRefused = { kind: "input-refused", line: line(9), rule: "urn:urn-forge:core:rule:minimum" };
+const valueRefused = { kind: "value-refused", line: line(9), rule: "urn:urn-smith:core:rule:scale" };
+const inputRefused = { kind: "input-refused", line: line(9), rule: "urn:urn-smith:core:rule:minimum" };
 const feature = (when: unknown, then: unknown) => ({ name: "double", scenarios: [{ title: "Two times 2 is 4", line: line(4), when, then }] });
 
 const rulesOf = (value: unknown): string[] => {

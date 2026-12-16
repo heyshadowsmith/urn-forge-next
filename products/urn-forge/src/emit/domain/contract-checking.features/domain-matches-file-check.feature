@@ -2,7 +2,7 @@ Feature: domain-matches-file-check
   True when no file of the set breaks the rule domain-matches-file.
 
   Scenario: A file named after another domain breaks domain-matches-file
-    When I run "urn:urn-forge:contract-checking:operation:domain-matches-file-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:domain-matches-file-check" with:
       """
       value:
         invoice.contract.yaml: |
@@ -25,7 +25,7 @@ Feature: domain-matches-file-check
       """
 
   Scenario: A file named after its domain keeps domain-matches-file
-    When I run "urn:urn-forge:contract-checking:operation:domain-matches-file-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:domain-matches-file-check" with:
       """
       value:
         billing.contract.yaml: |

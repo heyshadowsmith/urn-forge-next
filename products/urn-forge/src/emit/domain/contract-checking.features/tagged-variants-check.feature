@@ -2,7 +2,7 @@ Feature: tagged-variants-check
   True when no file of the set breaks the rule tagged-variants.
 
   Scenario: A variant that has the tag as a property breaks tagged-variants
-    When I run "urn:urn-forge:contract-checking:operation:tagged-variants-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:tagged-variants-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -15,7 +15,7 @@ Feature: tagged-variants-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             card:
               description: The card of the scenario
@@ -25,7 +25,7 @@ Feature: tagged-variants-check
               properties:
                 kind: string
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - kind
             payment:
@@ -47,7 +47,7 @@ Feature: tagged-variants-check
       """
 
   Scenario: Variants that do not have the tag keeps tagged-variants
-    When I run "urn:urn-forge:contract-checking:operation:tagged-variants-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:tagged-variants-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -60,7 +60,7 @@ Feature: tagged-variants-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             card:
               description: The card of the scenario
@@ -70,7 +70,7 @@ Feature: tagged-variants-check
               properties:
                 number: string
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - number
             payment:
@@ -92,7 +92,7 @@ Feature: tagged-variants-check
       """
 
   Scenario: A variant that is not an object breaks tagged-variants
-    When I run "urn:urn-forge:contract-checking:operation:tagged-variants-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:tagged-variants-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -105,14 +105,14 @@ Feature: tagged-variants-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             circle:
               description: The circle of the test
               intent: Gives the test a definition
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - radius
               type: object
@@ -123,7 +123,7 @@ Feature: tagged-variants-check
               intent: Gives the test a definition
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - side
               type: object

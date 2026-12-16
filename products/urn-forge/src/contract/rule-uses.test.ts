@@ -20,7 +20,7 @@ const contract = (rules: string): string =>
     "  compatibility:",
     "    callers: refuse-unknown",
     "uses:",
-    "  urn:urn-forge:core: 0.1.0",
+    "  urn:urn-smith:core: 0.1.0",
     "definitions:",
     "  amount:",
     "    description: An amount",
@@ -34,14 +34,14 @@ const contract = (rules: string): string =>
     "",
   ].join("\n");
 
-const STANDARD_RULE = "urn:urn-forge:core:rule";
+const STANDARD_RULE = "urn:urn-smith:core:rule";
 
 const use = (rule: string, args: string): string => {
   const name = rule.startsWith("urn:") || rule === "none" ? rule : `${STANDARD_RULE}:${rule}`;
   return (args.includes(":") ? [`- ${name}:`, ...args.split("\n").map((line) => `    ${line}`)] : [`- ${name}: ${args}`]).join("\n");
 };
 
-const CHECKED_ELSEWHERE = ["urn:urn-forge:contract-checking:rule:applies-to", "urn:urn-forge:contract-checking:rule:rule-arguments"];
+const CHECKED_ELSEWHERE = ["urn:urn-smith:contract-checking:rule:applies-to", "urn:urn-smith:contract-checking:rule:rule-arguments"];
 
 const problems = (...uses: string[]): string[] =>
   checkContractFile("billing.contract.yaml", contract(uses.join("\n")))
@@ -54,7 +54,7 @@ const found = (...uses: string[]): string[] =>
     .map((problem) => `${problem.path} ${problem.rule}: ${problem.message}`);
 
 const AT = "/definitions/amount/rules";
-const LANGUAGE = "urn:urn-forge:contract-checking";
+const LANGUAGE = "urn:urn-smith:contract-checking";
 
 test("a rule use names one rule with its arguments", () => {
   assert.deepEqual(

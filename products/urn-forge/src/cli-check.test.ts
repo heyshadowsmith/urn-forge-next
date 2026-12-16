@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const cli = fileURLToPath(new URL("cli.ts", import.meta.url));
 const at = (path: string): string => fileURLToPath(new URL(`../${path}`, import.meta.url));
 const run = (...args: string[]) => spawnSync(process.execPath, [cli, "check", ...args], { encoding: "utf8" });
-const RULE = "urn:urn-forge:contract-checking:rule";
+const RULE = "urn:urn-smith:contract-checking:rule";
 
 const contract = (domain: string, uses: string, type: string, deprecated = false): string =>
   [
@@ -60,7 +60,7 @@ test("check reports each operation with no scenario as a gap once its domain has
     const gaps = result.stdout
       .split("\n")
       .filter((line) => line.includes(" error "))
-      .map((line) => line.replace(domain, "").replace(/ error urn:urn-forge:scenario-checking:rule:(\S+): .*$/u, " $1"));
+      .map((line) => line.replace(domain, "").replace(/ error urn:urn-smith:scenario-checking:rule:(\S+): .*$/u, " $1"));
     assert.deepEqual(gaps, [
       "/checks.contract.yaml#/operations/total-check/outputs/0 uncovered-output",
       "/limits.contract.yaml#/operations/within uncovered-body",

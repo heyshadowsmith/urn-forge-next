@@ -2,7 +2,7 @@ Feature: entries
   The entries of the map as a list, sorted by key by code point.
 
   Scenario: Keys out of order
-    When I run "urn:urn-forge:core:operation:entries" with:
+    When I run "urn:urn-smith:core:operation:entries" with:
       """
       {"map": {"b": 2, "a": 1}}
       """
@@ -12,7 +12,7 @@ Feature: entries
       """
 
   Scenario: Keys by code point, not by UTF-16 unit
-    When I run "urn:urn-forge:core:operation:entries" with:
+    When I run "urn:urn-smith:core:operation:entries" with:
       """
       {"map": {"😀": 1, "～": 2}}
       """
@@ -22,7 +22,7 @@ Feature: entries
       """
 
   Scenario: An empty map
-    When I run "urn:urn-forge:core:operation:entries" with:
+    When I run "urn:urn-smith:core:operation:entries" with:
       """
       {"map": {}}
       """

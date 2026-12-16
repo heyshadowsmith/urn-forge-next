@@ -15,7 +15,7 @@ const EXAMPLES = fileURLToPath(new URL("../../../../examples/", import.meta.url)
 const TOOLS = fileURLToPath(new URL("../../../../tools/", import.meta.url));
 const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
 const SHIPPED = fileURLToPath(new URL("../emit/domain/", import.meta.url));
-const CORE = "urn:urn-forge:core:rule:";
+const CORE = "urn:urn-smith:core:rule:";
 const ACME = "urn:acme:edges:definition:";
 const STANDARD = [
   "enum",
@@ -60,7 +60,7 @@ after(() => {
 });
 assert.equal(buildDomain(files, out).failed, false);
 
-const SHIPPED_URNS = new Set(["urn:urn-forge:contract-checking", "urn:urn-forge:scenario-checking"]);
+const SHIPPED_URNS = new Set(["urn:urn-smith:contract-checking", "urn:urn-smith:scenario-checking"]);
 
 interface Loaded {
   rt: typeof Runtime;
@@ -290,14 +290,14 @@ test("the built schema of each definition of the core, the tools, the examples a
     "urn:acme:invoice-management:rule:subtotal-of-lines",
     "urn:acme:invoice-management:rule:taxed-past-draft",
     "urn:acme:shipment-management:rule:weighed-past-manifest",
-    "urn:urn-forge:contract-checking:rule:body-gives-result",
-    "urn:urn-forge:contract-checking:rule:guards-in-order",
-    "urn:urn-forge:contract-checking:rule:not-reserved",
-    "urn:urn-forge:contract-checking:rule:one-entry",
-    "urn:urn-forge:scenario-checking:rule:scenario-shape",
-    "urn:urn-forge:scenario-checking:rule:unfilled-input",
-    "urn:urn-forge:scenario-checking:rule:unfilled-scenario",
     "urn:urn-smith-tools:gh:rule:within-limit",
+    "urn:urn-smith:contract-checking:rule:body-gives-result",
+    "urn:urn-smith:contract-checking:rule:guards-in-order",
+    "urn:urn-smith:contract-checking:rule:not-reserved",
+    "urn:urn-smith:contract-checking:rule:one-entry",
+    "urn:urn-smith:scenario-checking:rule:scenario-shape",
+    "urn:urn-smith:scenario-checking:rule:unfilled-input",
+    "urn:urn-smith:scenario-checking:rule:unfilled-scenario",
   ]);
   assert.ok(checked > 100, `only ${String(checked)} edges were checked`);
 });

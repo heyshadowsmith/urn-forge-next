@@ -2,7 +2,7 @@ Feature: concat
   The left text followed by the right text.
 
   Scenario: Two words
-    When I run "urn:urn-forge:core:operation:concat" with:
+    When I run "urn:urn-smith:core:operation:concat" with:
       """
       {"left": "ab", "right": "cd"}
       """
@@ -12,7 +12,7 @@ Feature: concat
       """
 
   Scenario: An empty right
-    When I run "urn:urn-forge:core:operation:concat" with:
+    When I run "urn:urn-smith:core:operation:concat" with:
       """
       {"left": "ab", "right": ""}
       """

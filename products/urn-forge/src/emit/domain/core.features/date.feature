@@ -2,7 +2,7 @@ Feature: date
   The timestamp of the start of the day that a date text names, in the zone.
 
   Scenario: A day in winter in New York
-    When I run "urn:urn-forge:core:operation:date" with:
+    When I run "urn:urn-smith:core:operation:date" with:
       """
       {"text": "2024-03-10", "zone": "America/New_York"}
       """
@@ -12,7 +12,7 @@ Feature: date
       """
 
   Scenario: A day in summer in London
-    When I run "urn:urn-forge:core:operation:date" with:
+    When I run "urn:urn-smith:core:operation:date" with:
       """
       {"text": "2024-07-01", "zone": "Europe/London"}
       """
@@ -22,7 +22,7 @@ Feature: date
       """
 
   Scenario: A day in a fixed zone
-    When I run "urn:urn-forge:core:operation:date" with:
+    When I run "urn:urn-smith:core:operation:date" with:
       """
       {"text": "1970-01-02", "zone": "+05:30"}
       """
@@ -32,7 +32,7 @@ Feature: date
       """
 
   Scenario: A day in a fixed zone behind UTC
-    When I run "urn:urn-forge:core:operation:date" with:
+    When I run "urn:urn-smith:core:operation:date" with:
       """
       {"text": "1970-01-01", "zone": "-01:00"}
       """
@@ -42,7 +42,7 @@ Feature: date
       """
 
   Scenario: A day whose midnight does not exist
-    When I run "urn:urn-forge:core:operation:date" with:
+    When I run "urn:urn-smith:core:operation:date" with:
       """
       {"text": "2018-11-04", "zone": "America/Sao_Paulo"}
       """
@@ -52,7 +52,7 @@ Feature: date
       """
 
   Scenario: A day whose midnight happens twice
-    When I run "urn:urn-forge:core:operation:date" with:
+    When I run "urn:urn-smith:core:operation:date" with:
       """
       {"text": "2023-11-05", "zone": "America/Havana"}
       """
@@ -62,28 +62,28 @@ Feature: date
       """
 
   Scenario: A day that does not exist
-    When I run "urn:urn-forge:core:operation:date" with:
+    When I run "urn:urn-smith:core:operation:date" with:
       """
       {"text": "2023-02-29", "zone": "+00:00"}
       """
     Then the run fails
 
   Scenario: A zone that does not exist
-    When I run "urn:urn-forge:core:operation:date" with:
+    When I run "urn:urn-smith:core:operation:date" with:
       """
       {"text": "2024-01-01", "zone": "Nowhere/Land"}
       """
     Then the run fails
 
   Scenario: A zone that starts with a digit
-    When I run "urn:urn-forge:core:operation:date" with:
+    When I run "urn:urn-smith:core:operation:date" with:
       """
       {"text": "2024-01-01", "zone": "5x"}
       """
     Then the run fails
 
   Scenario: An offset without a colon
-    When I run "urn:urn-forge:core:operation:date" with:
+    When I run "urn:urn-smith:core:operation:date" with:
       """
       {"text": "2024-01-01", "zone": "+0530"}
       """

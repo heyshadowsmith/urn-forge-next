@@ -36,6 +36,6 @@ const found = (uses: string, type: string): string[] => checkContractFile("billi
 
 test("a contract in uses that no part names is refused at its path, with the message of named-contract", () => {
   assert.deepEqual(found("urn:acme:catalog: 2.1.0\nurn:acme:shipments: 1.0.0", "urn:acme:catalog:definition:sku-code"), [
-    "/uses/urn:acme:shipments urn:urn-forge:contract-checking:rule:named-contract: Must be another contract whose parts this contract names",
+    "/uses/urn:acme:shipments urn:urn-smith:contract-checking:rule:named-contract: Must be another contract whose parts this contract names",
   ]);
 });

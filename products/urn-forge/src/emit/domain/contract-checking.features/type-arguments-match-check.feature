@@ -2,7 +2,7 @@ Feature: type-arguments-match-check
   True when no file of the set breaks the rule type-arguments-match.
 
   Scenario: A generic definition with a wrong type parameter breaks type-arguments-match
-    When I run "urn:urn-forge:contract-checking:operation:type-arguments-match-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:type-arguments-match-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -15,14 +15,14 @@ Feature: type-arguments-match-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             lines:
               description: The lines of the scenario
               intent: Gives the scenario a lines
               type-parameters: none
               type:
-                urn:urn-forge:core:definition:list-of:
+                urn:urn-smith:core:definition:list-of:
                   s: decimal
               rules: none
           rules: none
@@ -34,7 +34,7 @@ Feature: type-arguments-match-check
       """
 
   Scenario: A generic definition with its type parameter keeps type-arguments-match
-    When I run "urn:urn-forge:contract-checking:operation:type-arguments-match-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:type-arguments-match-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -47,14 +47,14 @@ Feature: type-arguments-match-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             lines:
               description: The lines of the scenario
               intent: Gives the scenario a lines
               type-parameters: none
               type:
-                urn:urn-forge:core:definition:list-of:
+                urn:urn-smith:core:definition:list-of:
                   t: decimal
               rules: none
           rules: none
@@ -66,7 +66,7 @@ Feature: type-arguments-match-check
       """
 
   Scenario: A generic definition with each of its type arguments keeps type-arguments-match
-    When I run "urn:urn-forge:contract-checking:operation:type-arguments-match-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:type-arguments-match-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -119,7 +119,7 @@ Feature: type-arguments-match-check
       """
 
   Scenario: A generic definition that misses a type argument breaks type-arguments-match
-    When I run "urn:urn-forge:contract-checking:operation:type-arguments-match-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:type-arguments-match-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -171,7 +171,7 @@ Feature: type-arguments-match-check
       """
 
   Scenario: A generic definition with an extra type argument breaks type-arguments-match
-    When I run "urn:urn-forge:contract-checking:operation:type-arguments-match-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:type-arguments-match-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -225,7 +225,7 @@ Feature: type-arguments-match-check
       """
 
   Scenario: A kind with a type argument breaks type-arguments-match
-    When I run "urn:urn-forge:contract-checking:operation:type-arguments-match-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:type-arguments-match-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -277,7 +277,7 @@ Feature: type-arguments-match-check
       """
 
   Scenario: A definition with no type parameters given a type argument breaks type-arguments-match
-    When I run "urn:urn-forge:contract-checking:operation:type-arguments-match-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:type-arguments-match-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -329,7 +329,7 @@ Feature: type-arguments-match-check
       """
 
   Scenario: A generic definition named with no type arguments breaks type-arguments-match
-    When I run "urn:urn-forge:contract-checking:operation:type-arguments-match-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:type-arguments-match-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -368,7 +368,7 @@ Feature: type-arguments-match-check
       """
 
   Scenario: A function type with no gives breaks type-arguments-match
-    When I run "urn:urn-forge:contract-checking:operation:type-arguments-match-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:type-arguments-match-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -402,7 +402,7 @@ Feature: type-arguments-match-check
       """
 
   Scenario: A function type that takes none and gives a kind keeps type-arguments-match
-    When I run "urn:urn-forge:contract-checking:operation:type-arguments-match-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:type-arguments-match-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -436,7 +436,7 @@ Feature: type-arguments-match-check
       """
 
   Scenario: A definition of another contract with a type argument that it does not take breaks type-arguments-match
-    When I run "urn:urn-forge:contract-checking:operation:type-arguments-match-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:type-arguments-match-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -493,7 +493,7 @@ Feature: type-arguments-match-check
       """
 
   Scenario: A definition of another contract with its type argument keeps type-arguments-match
-    When I run "urn:urn-forge:contract-checking:operation:type-arguments-match-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:type-arguments-match-check" with:
       """
       value:
         billing.contract.yaml: |

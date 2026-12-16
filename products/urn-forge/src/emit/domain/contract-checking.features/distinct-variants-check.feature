@@ -2,7 +2,7 @@ Feature: distinct-variants-check
   True when no file of the set breaks the rule distinct-variants.
 
   Scenario: A union with no tag of two strings breaks distinct-variants
-    When I run "urn:urn-forge:contract-checking:operation:distinct-variants-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:distinct-variants-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -34,7 +34,7 @@ Feature: distinct-variants-check
       """
 
   Scenario: A union with no tag of a string and a decimal keeps distinct-variants
-    When I run "urn:urn-forge:contract-checking:operation:distinct-variants-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:distinct-variants-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -66,7 +66,7 @@ Feature: distinct-variants-check
       """
 
   Scenario: A union with no tag of two objects breaks distinct-variants
-    When I run "urn:urn-forge:contract-checking:operation:distinct-variants-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:distinct-variants-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -79,14 +79,14 @@ Feature: distinct-variants-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             circle:
               description: The circle of the test
               intent: Gives the test a definition
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - radius
               type: object
@@ -97,7 +97,7 @@ Feature: distinct-variants-check
               intent: Gives the test a definition
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - side
               type: object
@@ -122,7 +122,7 @@ Feature: distinct-variants-check
       """
 
   Scenario: A union with no tag of two decimals breaks distinct-variants
-    When I run "urn:urn-forge:contract-checking:operation:distinct-variants-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:distinct-variants-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -135,14 +135,14 @@ Feature: distinct-variants-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             circle:
               description: The circle of the test
               intent: Gives the test a definition
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - radius
               type: object
@@ -153,7 +153,7 @@ Feature: distinct-variants-check
               intent: Gives the test a definition
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - side
               type: object
@@ -178,7 +178,7 @@ Feature: distinct-variants-check
       """
 
   Scenario: A union with no tag of an object, a string and a decimal keeps distinct-variants
-    When I run "urn:urn-forge:contract-checking:operation:distinct-variants-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:distinct-variants-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -191,14 +191,14 @@ Feature: distinct-variants-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             circle:
               description: The circle of the test
               intent: Gives the test a definition
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - radius
               type: object
@@ -209,7 +209,7 @@ Feature: distinct-variants-check
               intent: Gives the test a definition
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - side
               type: object
