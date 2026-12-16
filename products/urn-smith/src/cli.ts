@@ -2,6 +2,7 @@
 import { mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { checkContractFiles, type ContractFile } from "./contract/header.ts";
+import { loadRule } from "./emit/domain/contract-checking.gen.ts";
 import { buildDomain } from "./emit/domain/build.ts";
 import { coverageLines } from "./scenarios/coverage.ts";
 import { featureProblemLines, readDomains } from "./scenarios/folder.ts";
@@ -15,6 +16,13 @@ const USAGE = [
   "",
 ].join("\n");
 const [command, ...rest] = process.argv.slice(2);
+
+const text = (parts: typeof loadRule.fix): string => parts.map((part) => (typeof part === "string" ? part : part.parameter)).join("");
+const unreadable = (path: string, error: unknown): string[] => [
+  `${path}# error ${loadRule.urn}: ${text(loadRule.message)}`,
+  `  fix: ${text(loadRule.fix)}`,
+  `  cause: ${error instanceof Error ? error.message : String(error)}`,
+];
 
 const contractFiles = (path: string): string[] =>
   statSync(path).isDirectory()
@@ -36,14 +44,14 @@ if (command === "check" || command === "test") {
     try {
       return contractFiles(path).map((name) => ({ name, text: readFileSync(name, "utf8") }));
     } catch (error) {
-      lines.push(`${path}# error load: ${error instanceof Error ? error.message : String(error)}`);
+      lines.push(...unreadable(path, error));
       failed = true;
       return [];
     }
   });
   for (const [name, problems] of Object.entries(checkContractFiles(files))) {
     for (const problem of problems) {
-      lines.push(`${name}#${problem.path} ${problem.severity} ${problem.rule}: ${problem.message}`);
+      lines.push(`${name}#${problem.path} ${problem.severity} ${problem.rule}: ${problem.message}`, `  fix: ${problem.fix}`);
       if (problem.severity === "error" || strict) failed = true;
     }
   }
@@ -72,7 +80,7 @@ for (const path of paths) {
   try {
     loaded.push(...contractFiles(path).map((name) => ({ name, text: readFileSync(name, "utf8") })));
   } catch (error) {
-    unread.push(`${path}# error load: ${error instanceof Error ? error.message : String(error)}`);
+    unread.push(...unreadable(path, error));
   }
 }
 const result = unread.length > 0 ? { written: [], lines: unread, failed: true } : buildDomain(loaded, out, strict);

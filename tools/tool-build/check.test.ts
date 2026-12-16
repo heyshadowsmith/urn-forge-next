@@ -97,7 +97,7 @@ test("the check prints each problem of a tool contract the way the build command
   try {
     writeFileSync(join(tool, "billing.contract.yaml"), ["contract:", "  namespace: acme", "  domain: billing", "  version: 1.0.0", "  description: A domain of the test", "  intent: Gives the test a contract", "  compatibility:", "    callers: refuse-unknown", "uses:", "  urn:acme:catalog: 1.0.0", "definitions: none", "rules: none", "operations: none", ""].join("\n"));
     const errors = toolBuildErrors([tool]);
-    assert.ok(errors.length > 0 && errors.every((line) => line.startsWith(`${join(tool, "billing.contract.yaml")}#`)), errors.join("\n"));
+    assert.ok(errors.length > 0 && errors.every((line, i) => (i % 2 === 0 ? line.startsWith(`${join(tool, "billing.contract.yaml")}#`) : line.startsWith("  fix: "))), errors.join("\n"));
   } finally {
     rmSync(tool, { recursive: true, force: true });
   }

@@ -277,6 +277,19 @@ export const listedContractRule: rt.Rule = {
 };
 
 /**
+ * Each path that the command gets is a file or a folder that it can read
+ *
+ * @intent Tells the person which path the command could not read
+ * @see urn:urn-smith:contract-checking:rule:load
+ */
+export const loadRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:load",
+  severity: "error",
+  message: ["Must be a file or folder that can be read"],
+  fix: ["Give the path of a contract file or of a folder"],
+};
+
+/**
  * Each contract in uses is a file of the set
  *
  * @intent Lets the check read each contract that this contract names
@@ -2037,6 +2050,33 @@ export type MeasureInput = MeasureInputFields & v.Brand<"urn:urn-smith:contract-
  */
 export const MeasureInputSchema: v.GenericSchema<unknown, MeasureInput> = rt.define<MeasureInput>("urn:urn-smith:contract-checking:definition:measure-input", rt.object({ uses: RuleUsesSchema, "lower-first": rt.string(), "lower-second": rt.string(), "upper-first": rt.string(), "upper-second": rt.string(), parameter: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["uses", "lower-first", "lower-second", "upper-first", "upper-second", "parameter"] }));
 
+/**
+ * A path that the command reads, and the error of the read, empty when the read worked
+ *
+ * @intent Types the input of load-check
+ * @see urn:urn-smith:contract-checking:definition:read-result
+ */
+export type ReadResultFields = {
+  path: string;
+  error: string;
+};
+
+/**
+ * A path that the command reads, and the error of the read, empty when the read worked
+ *
+ * @intent Types the input of load-check
+ * @see urn:urn-smith:contract-checking:definition:read-result
+ */
+export type ReadResult = ReadResultFields & v.Brand<"urn:urn-smith:contract-checking:definition:read-result">;
+
+/**
+ * A path that the command reads, and the error of the read, empty when the read worked
+ *
+ * @intent Types the input of load-check
+ * @see urn:urn-smith:contract-checking:definition:read-result
+ */
+export const ReadResultSchema: v.GenericSchema<unknown, ReadResult> = rt.define<ReadResult>("urn:urn-smith:contract-checking:definition:read-result", rt.object({ path: rt.string(), error: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "error"] }));
+
 export interface ContractCheckingCore {
   /**
    * True when no file of the set breaks the rule acyclic-parts
@@ -2453,6 +2493,16 @@ export function measureInOrder(input: MeasureInputFields): boolean {
  */
 export function boundsInOrderCheck(input: RuleUsesCheckInputFields): boolean {
   return (measureInOrder({ uses: input.value, "lower-first": "urn:urn-smith:core:rule:minimum", "lower-second": "urn:urn-smith:core:rule:exclusive-minimum", "upper-first": "urn:urn-smith:core:rule:maximum", "upper-second": "urn:urn-smith:core:rule:exclusive-maximum", parameter: "bound" }) && (measureInOrder({ uses: input.value, "lower-first": "urn:urn-smith:core:rule:min-length", "lower-second": "urn:urn-smith:core:rule:min-length", "upper-first": "urn:urn-smith:core:rule:max-length", "upper-second": "urn:urn-smith:core:rule:max-length", parameter: "count" }) && (measureInOrder({ uses: input.value, "lower-first": "urn:urn-smith:core:rule:min-items", "lower-second": "urn:urn-smith:core:rule:min-items", "upper-first": "urn:urn-smith:core:rule:max-items", "upper-second": "urn:urn-smith:core:rule:max-items", parameter: "count" }) && measureInOrder({ uses: input.value, "lower-first": "urn:urn-smith:core:rule:min-entries", "lower-second": "urn:urn-smith:core:rule:min-entries", "upper-first": "urn:urn-smith:core:rule:max-entries", "upper-second": "urn:urn-smith:core:rule:max-entries", parameter: "count" }))));
+}
+
+/**
+ * True when the read of the path gave no error
+ *
+ * @intent Checks the rule load
+ * @see urn:urn-smith:contract-checking:operation:load-check
+ */
+export function loadCheck(input: ReadResultFields): boolean {
+  return core.equals<string>({ left: input.error, right: "" });
 }
 
 /**

@@ -76,7 +76,10 @@ test("check reads each contract file in each folder as one set, and prints each 
   try {
     const result = run(root);
     assert.equal(result.status, 1);
-    assert.equal(result.stdout, `${join(root, "billing.contract.yaml")}#/definitions/line/type error ${RULE}:known-part: Must name a kind, a type parameter of this part, or a part of this contract that exists\n`);
+    assert.equal(
+      result.stdout,
+      `${join(root, "billing.contract.yaml")}#/definitions/line/type error ${RULE}:known-part: Must name a kind, a type parameter of this part, or a part of this contract that exists\n  fix: Name a kind, a type parameter or a part that exists\n`,
+    );
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -98,7 +101,7 @@ test("check reports a path that it cannot read, and fails", () => {
   const missing = at("fixtures/missing.contract.yaml");
   const result = run(missing);
   assert.equal(result.status, 1);
-  assert.ok(result.stdout.startsWith(`${missing}# error load: `), result.stdout);
+  assert.match(result.stdout, new RegExp(`^${missing}# error ${RULE}:load: Must be a file or folder that can be read\\n {2}fix: Give the path of a contract file or of a folder\\n {2}cause: ENOENT: `, "u"), result.stdout);
 });
 
 test("check without a path prints how to use it, and fails", () => {
@@ -106,5 +109,20 @@ test("check without a path prints how to use it, and fails", () => {
     const result = run(...args);
     assert.equal(result.status, 2);
     assert.match(result.stderr, /^ {7}urn-smith check \[--strict\] <file or folder>\.\.\.$/mu);
+  }
+});
+
+test("each problem of check is one line of place, severity, rule URN and message, then a fix line", () => {
+  const root = folder({ "billing.contract.yaml": contract("billing", "urn:acme:catalog", "urn:acme:catalog:definition:lines").replace("  description: A domain of the test\n", "  descriptionx: A domain of the test\n") });
+  try {
+    const lines = run(at("fixtures/missing.contract.yaml"), root).stdout.split("\n").filter((line) => line !== "");
+    const heads = lines.flatMap((line, i) => (line.startsWith("  ") ? [] : [i]));
+    assert.ok(heads.length >= 3, lines.join("\n"));
+    for (const i of heads) {
+      assert.match(lines[i] ?? "", /^\S+ (error|warning) urn:urn-smith:\S+: \S/u, lines[i]);
+      assert.match(lines[i + 1] ?? "", /^ {2}fix: \S/u, lines[i]);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });

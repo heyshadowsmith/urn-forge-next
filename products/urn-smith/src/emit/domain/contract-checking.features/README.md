@@ -28,6 +28,7 @@ This directory contains the scenarios of each rule of `urn:urn-smith:contract-ch
 - [`known-part-check.feature`](known-part-check.feature) runs `known-part-check` on types, calls, rule uses, checks, outputs and type arguments that name no part, and on references that name a part.
 - [`known-property-check.feature`](known-property-check.feature) runs `known-property-check` on paths past a decimal, to a missing property and to the other variant, and on a path to a property.
 - [`listed-contract-check.feature`](listed-contract-check.feature) runs `listed-contract-check` on URNs of contracts that the `uses` section does not list, and on URNs of contracts that it lists.
+- [`load-check.feature`](load-check.feature) runs `load-check` on a read that has an error and on a read that has no error.
 - [`loaded-contract-check.feature`](loaded-contract-check.feature) runs `loaded-contract-check` on a contract in the `uses` section with no file, and on files that do not break the rule.
 - [`message-parameters-check.feature`](message-parameters-check.feature) runs `message-parameters-check` on failure messages and fixes that name something other than a parameter of the rule, and on files that keep the rule.
 - [`named-contract-check.feature`](named-contract-check.feature) runs `named-contract-check` on a `uses` section that lists this contract or a contract that no part names, and on files that keep the rule.
