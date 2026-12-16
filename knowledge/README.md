@@ -14,5 +14,6 @@ This directory contains the knowledge that humans and AI agents use to make [URN
 ## Tools
 
 - [VitePress](https://vitepress.dev/) 1.6.4
+- [vitepress-sidebar](https://vitepress-sidebar.cdget.com/) 1.41.0, which builds the sidebar from the pages in the order of the index
 - [Tailwind CSS](https://tailwindcss.com/) 4.3.5
 - [ui-sdk](https://ui-sdk.dev/) 0.1.0-beta.24: read [the ui-sdk page](ui-sdk.md) before you use it

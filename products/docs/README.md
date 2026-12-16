@@ -14,5 +14,6 @@ This directory contains the docs that humans and AI agents use to understand the
 ## Tools
 
 - [VitePress](https://vitepress.dev/) 1.6.4
+- [vitepress-sidebar](https://vitepress-sidebar.cdget.com/) 1.41.0, which lists each page of the product docs in the sidebar, as the home page orders them
 - [Tailwind CSS](https://tailwindcss.com/) 4.3.5
 - [ui-sdk](https://ui-sdk.dev/) 0.1.0-beta.24, with [a knowledge page](../../knowledge/ui-sdk.md) on what to read first
