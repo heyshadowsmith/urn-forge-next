@@ -25,11 +25,11 @@ It runs four checks:
 
 The model of each ratcheted contract has a golden snapshot in [`products/urn-smith/snapshots/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-smith/snapshots):
 
-- The core contract has one in `products/urn-smith/snapshots/domain/core.ir.json`.
+- The core contract has one in `products/urn-smith/snapshots/domain/core.model.json`.
   A set of contracts gives no model of the core contract, so URN Smith builds this model separately for the snapshot.
-- The contract-checking contract has one in `products/urn-smith/snapshots/domain/contract-checking.ir.json`.
-- The scenario-checking contract has one in `products/urn-smith/snapshots/domain/scenario-checking.ir.json`.
-- Each example contract in the root [`examples/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/examples) folder has one in `products/urn-smith/snapshots/examples/<name>.ir.json`, named by the file name of the contract.
+- The contract-checking contract has one in `products/urn-smith/snapshots/domain/contract-checking.model.json`.
+- The scenario-checking contract has one in `products/urn-smith/snapshots/domain/scenario-checking.model.json`.
+- Each example contract in the root [`examples/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/examples) folder has one in `products/urn-smith/snapshots/examples/<name>.model.json`, named by the file name of the contract.
 
 The contract of a tool has no snapshot in the product.
 
