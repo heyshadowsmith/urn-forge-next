@@ -7,7 +7,7 @@ import { checkContractFile } from "./header.ts";
 const FILE = "contract-checking.contract.yaml";
 const TEXT = readFileSync(new URL(FILE, import.meta.url), "utf8");
 
-const VALUE_RULES = ["body-gives-result", "bounds-in-order", "guards-in-order", "not-reserved", "one-bound-per-side", "one-entry", "structure-of-a-map", "structure-of-a-union", "structure-of-an-array", "structure-of-an-object"];
+const VALUE_RULES = ["body-gives-result", "bounds-in-order", "free-key", "guards-in-order", "not-reserved", "one-bound-per-side", "one-entry", "structure-of-a-map", "structure-of-a-union", "structure-of-an-array", "structure-of-an-object"];
 const READ_RULES = ["load"];
 const SET_RULES = [
   "acyclic-parts",

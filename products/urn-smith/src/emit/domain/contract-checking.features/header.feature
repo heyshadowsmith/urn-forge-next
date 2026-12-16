@@ -142,3 +142,27 @@ Feature: header
       nothing
       """
     Then the value is refused by "urn:urn-smith:core:rule:enum"
+
+  Scenario: The name constructor is refused
+    When I check a "urn:urn-smith:contract-checking:definition:name" with:
+      """
+      constructor
+      """
+    Then the value is refused by "urn:urn-smith:contract-checking:rule:free-key"
+
+  Scenario: The name prototype is refused
+    When I check a "urn:urn-smith:contract-checking:definition:name" with:
+      """
+      prototype
+      """
+    Then the value is refused by "urn:urn-smith:contract-checking:rule:free-key"
+
+  Scenario: A name that no built-in object property has passes
+    When I run "urn:urn-smith:contract-checking:operation:free-key-check" with:
+      """
+      value: amount
+      """
+    Then the output is "result":
+      """
+      true
+      """
