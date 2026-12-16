@@ -8,6 +8,7 @@ const missing = (operation: string) => (): never => {
 export const core: ScenarioCheckingCore = {
   bodyDisagreesCheck: missing("urn:urn-smith:scenario-checking:operation:body-disagrees-check"),
   contractViolationCheck: missing("urn:urn-smith:scenario-checking:operation:contract-violation-check"),
+  buildMissingCheck: missing("urn:urn-smith:scenario-checking:operation:build-missing-check"),
   coreMissingCheck: missing("urn:urn-smith:scenario-checking:operation:core-missing-check"),
   coreThrewCheck: missing("urn:urn-smith:scenario-checking:operation:core-threw-check"),
   propertyFailedCheck: missing("urn:urn-smith:scenario-checking:operation:property-failed-check"),

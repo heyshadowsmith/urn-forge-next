@@ -143,3 +143,36 @@ test("each operation stops at its first failing gate", () => {
   assert.deepEqual(placesOf("property-failed"), [contractAt("/operations/shrink")]);
   assert.equal(placesOf("core-missing").length, 1);
 });
+
+test("a folder that build did not write into is reported as build-missing at each gen file, not as core-missing", () => {
+  const bare = mkdtempSync(join(GENERATED, "unbuilt-"));
+  try {
+    cpSync(at("fixtures/scenarios"), bare, { recursive: true });
+    rmSync(join(bare, "grading.core.ts"));
+    const result = run("test", bare);
+    assert.equal(result.status, 1);
+    reports(result.stdout, join(bare, "grading.gen.ts"), "build-missing");
+    assert.match(result.stdout, /^ {2}fix: Run urn-smith build with --out set to the folder of the contract$/mu);
+    assert.doesNotMatch(result.stdout, /core-missing/u);
+  } finally {
+    rmSync(bare, { recursive: true, force: true });
+  }
+});
+
+test("the examples, copied and built into their own folder, pass test with no output", () => {
+  const copy = mkdtempSync(join(GENERATED, "onboarding-"));
+  try {
+    cpSync(at("../../examples"), copy, { recursive: true });
+    const before = run("test", copy);
+    assert.deepEqual(before.stdout.split("\n").filter((line) => line.includes(" error ")).map((line) => line.split(" ")[2]), [
+      `${RULE}:build-missing:`,
+      `${RULE}:build-missing:`,
+      `${RULE}:build-missing:`,
+    ]);
+    assert.equal(run("build", "--strict", "--out", copy, copy).status, 0);
+    const after = run("test", copy);
+    assert.deepEqual([after.status, after.stdout], [0, ""]);
+  } finally {
+    rmSync(copy, { recursive: true, force: true });
+  }
+});

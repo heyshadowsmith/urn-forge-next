@@ -30,6 +30,19 @@ export const contractViolationRule: rt.Rule = {
 };
 
 /**
+ * The folder of a domain with features holds the files that build writes for the domain
+ *
+ * @intent Refuses to run scenarios against files that build has not written
+ * @see urn:urn-smith:scenario-checking:rule:build-missing
+ */
+export const buildMissingRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:build-missing",
+  severity: "error",
+  message: ["Must have the files that build writes beside the contract"],
+  fix: ["Run urn-smith build with --out set to the folder of the contract"],
+};
+
+/**
  * The folder of a domain with features holds its core, and the core writes each operation that a scenario runs
  *
  * @intent Refuses to grade a core that is not there or not written yet
@@ -574,6 +587,13 @@ export interface ScenarioCheckingCore {
    */
   contractViolationCheck(input: FolderCheckInputFields): boolean;
   /**
+   * True when no file of the folder breaks the rule build-missing
+   *
+   * @intent Checks the rule build-missing
+   * @see urn:urn-smith:scenario-checking:operation:build-missing-check
+   */
+  buildMissingCheck(input: FolderCheckInputFields): boolean;
+  /**
    * True when no file of the folder breaks the rule core-missing
    *
    * @intent Checks the rule core-missing
@@ -656,6 +676,16 @@ export function bodyDisagreesCheck(input: FolderCheckInputFields): boolean {
  */
 export function contractViolationCheck(input: FolderCheckInputFields): boolean {
   return hand.contractViolationCheck(input);
+}
+
+/**
+ * True when no file of the folder breaks the rule build-missing
+ *
+ * @intent Checks the rule build-missing
+ * @see urn:urn-smith:scenario-checking:operation:build-missing-check
+ */
+export function buildMissingCheck(input: FolderCheckInputFields): boolean {
+  return hand.buildMissingCheck(input);
 }
 
 /**
