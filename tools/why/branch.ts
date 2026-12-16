@@ -33,10 +33,15 @@ export const checkBranch = (cwd: string, base: string, head: string, ledger: Ans
     if (published.has(message.trim())) continue;
     for (const problem of checkMessage(message, ledger)) problems.push({ ...problem, commit: sha });
     const dirs = recordDirs(show(sha, "docs-map.yml"));
-    const records = git("diff-tree", "--no-commit-id", "-r", "--name-only", "--diff-filter=AM", sha).split("\n").filter((path) => dirs.includes(posix.dirname(path)) && RECORD.test(posix.basename(path)));
-    for (const path of records) {
+    const records = git("diff-tree", "--no-commit-id", "-r", "--name-status", "--find-renames", "--diff-filter=AMR", sha)
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => line.split("\t"))
+      .map((fields) => ({ path: fields[fields.length - 1]!, from: fields[1]! }))
+      .filter(({ path }) => dirs.includes(posix.dirname(path)) && RECORD.test(posix.basename(path)));
+    for (const { path, from } of records) {
       const after = show(sha, path) ?? "";
-      for (const problem of checkReasons(path, addedLinesBySection(show(`${sha}^`, path), after), ledger)) problems.push({ ...problem, commit: sha });
+      for (const problem of checkReasons(path, addedLinesBySection(show(`${sha}^`, from), after), ledger)) problems.push({ ...problem, commit: sha });
     }
   }
   return problems;

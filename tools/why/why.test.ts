@@ -111,6 +111,29 @@ test("a branch check skips published messages and checks every new commit", (t) 
   assert.deepEqual(problems.map((p) => p.rule), ["why-from-human"]);
 });
 
+const MOVE_MAP = "version: 1\nrollout: shadow\nsites: []\ndecisions: { dir: knowledge/decisions, dirs: [products/old/decisions, products/new/decisions], triggers: [] }\nreadme_optional: []\nunlisted: []\ndrift: []\nduplicates: { min_words: 8, exempt: [] }\n";
+const MOVED = "# 0001: X\n\nStatus: accepted\n\n## Options considered\n\n- An agent guessed this.\n\n## Consequences\n\nOld consequence.\n";
+
+test("a record that moves keeps its old lines, and only its new lines need picked answers", (t) => {
+  const repo = createRepo();
+  t.after(() => repo.remove());
+  repo.commit({ "docs-map.yml": MOVE_MAP, "products/old/decisions/0001-x.md": MOVED }, "chore: start\n\nBecause.\n\nEffect: none");
+  repo.branch("pr");
+  repo.commit({ "products/old/decisions/0001-x.md": null, "products/new/decisions/0001-x.md": MOVED }, commit("A brief glitch no longer turns a check red."));
+  assert.deepEqual(checkBranch(repo.dir, "main", "pr", LEDGER), []);
+  repo.commit({ "products/new/decisions/0001-x.md": MOVED.replace("Old consequence.\n", "Old consequence.\nAn agent wrote this.\n") }, commit("A brief glitch no longer turns a check red."));
+  assert.deepEqual(checkBranch(repo.dir, "main", "pr", LEDGER).map((p) => p.message), ['products/new/decisions/0001-x.md: "An agent wrote this." is not the text of an option that the human picked']);
+});
+
+test("a record that moves and changes in one commit is checked against its old text", (t) => {
+  const repo = createRepo();
+  t.after(() => repo.remove());
+  repo.commit({ "docs-map.yml": MOVE_MAP, "products/old/decisions/0001-x.md": MOVED }, "chore: start\n\nBecause.\n\nEffect: none");
+  repo.branch("pr");
+  repo.commit({ "products/old/decisions/0001-x.md": null, "products/new/decisions/0001-x.md": MOVED.replace("Old consequence.\n", "Old consequence.\nAn agent wrote this.\n") }, commit("A brief glitch no longer turns a check red."));
+  assert.deepEqual(checkBranch(repo.dir, "main", "pr", LEDGER).map((p) => p.message), ['products/new/decisions/0001-x.md: "An agent wrote this." is not the text of an option that the human picked']);
+});
+
 test("the records to check come from the docs map, with the folders of products", () => {
   assert.deepEqual(recordDirs(undefined), ["knowledge/decisions"]);
   const map = "version: 1\nrollout: shadow\nsites: []\ndecisions: { dir: knowledge/decisions, dirs: [products/p/decisions], triggers: [] }\nreadme_optional: []\nunlisted: []\ndrift: []\nduplicates: { min_words: 8, exempt: [] }\n";
