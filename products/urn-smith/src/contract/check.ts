@@ -4,6 +4,7 @@ export interface Problem {
   path: string;
   rule: string;
   message: string;
+  fix?: string;
 }
 
 export const LANGUAGE = "urn:urn-smith:contract-checking";

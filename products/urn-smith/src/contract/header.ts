@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
+import * as checking from "../emit/domain/contract-checking.gen.ts";
 import { DomainContractSchema } from "../emit/domain/contract-checking.gen.ts";
-import { parse } from "../emit/domain/runtime.ts";
+import * as standard from "../emit/domain/core.gen.ts";
+import { parse, type Rule } from "../emit/domain/runtime.ts";
 import { isRecord, LANGUAGE, type Problem as Found } from "./check.ts";
 import { readYaml } from "./read.ts";
 import { checkReferences } from "./references.ts";
@@ -9,7 +11,15 @@ export type Severity = "error" | "warning";
 
 export interface Problem extends Found {
   severity: Severity;
+  fix: string;
 }
+
+const isRule = (value: unknown): value is Rule => isRecord(value) && typeof value["urn"] === "string" && Array.isArray(value["fix"]);
+const FIXES = new Map(
+  [...Object.values(checking), ...Object.values(standard)].filter(isRule).map((rule) => [rule.urn, rule.fix.map((part) => (typeof part === "string" ? part : part.parameter)).join("")]),
+);
+
+export const fixOf = (rule: string): string => FIXES.get(rule) ?? "";
 
 const WARNINGS = [`${LANGUAGE}:rule:deprecated-part`];
 
@@ -36,7 +46,7 @@ const readContract = ({ name, text }: ContractFile): Read => {
   const { value, problems: unread } = readYaml(text);
   if (unread.length > 0) return { problems: unread };
   const parsed = parse(DomainContractSchema, value);
-  const problems: Found[] = parsed.ok ? [] : parsed.issues.map(({ path, rule, message }) => ({ path: path.map((key) => `/${String(key)}`).join(""), rule, message }));
+  const problems: Found[] = parsed.ok ? [] : parsed.issues.map(({ path, rule, message, fix }) => ({ path: path.map((key) => `/${String(key)}`).join(""), rule, message, fix }));
   const header = isRecord(value) && isRecord(value["contract"]) ? value["contract"] : {};
   const { namespace, domain, version } = header;
   const urn = typeof namespace === "string" && typeof domain === "string" ? `urn:${namespace}:${domain}` : undefined;
@@ -86,7 +96,7 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
       const load = (other: string): Record<string, unknown> | undefined => (pins.get(other) === index.get(other)?.version ? index.get(other)?.contract : undefined);
       if (read.file !== CORE) read.problems.push(...checkReferences(contract, load));
     }
-    const graded = read.problems.map((found): Problem => ({ ...found, severity: WARNINGS.includes(found.rule) ? "warning" : "error" }));
+    const graded = read.problems.map((found): Problem => ({ ...found, severity: WARNINGS.includes(found.rule) ? "warning" : "error", fix: found.fix ?? fixOf(found.rule) }));
     if (read.file !== CORE) result[read.name] = [...(result[read.name] ?? []), ...graded];
   }
   const contracts = new Map([...index].flatMap(([urn, { name, contract }]) => (contract === undefined ? [] : [[urn, { name, contract }] as const])));

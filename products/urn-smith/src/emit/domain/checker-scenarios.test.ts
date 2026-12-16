@@ -14,6 +14,8 @@ const checkerDomain = (): Domain => {
   return { contract: join(FOLDER, "contract-checking.contract.yaml"), model, byUrn, features: featuresIn(join(FOLDER, "contract-checking.features"), partsOf(model, byUrn)) };
 };
 
+const LOAD = "urn:urn-smith:contract-checking:rule:load";
+
 test("the checker passes its scenarios, the property run and the mutation gate", async () => {
   assert.deepEqual(await scenarioRunLines([checkerDomain()], true), []);
 });
@@ -27,13 +29,21 @@ test("the check of each set rule has a scenario of a set that breaks the rule an
   for (const rule of set) assert.deepEqual([...results(rule.check)].sort(), ["false", "true"], rule.check);
 });
 
+test("the load rule, which reads no value, has a scenario of a failed read and one of a read that worked", () => {
+  const domain = checkerDomain();
+  const outputs = domain.features
+    .flatMap(({ read }) => read.feature?.scenarios ?? [])
+    .flatMap(({ when, then }) => (when.kind === "run" && when.operation === `${LOAD}-check`.replace(":rule:", ":operation:") && then.kind === "output" ? [(then.expected ?? "").trim()] : []));
+  assert.deepEqual(outputs.sort(), ["false", "true"]);
+});
+
 test("each rule of the checker that one file can break has a scenario that it refuses and one that its check accepts", () => {
   const model = checkingModel();
   const domain = checkerDomain();
   const scenarios = domain.features.flatMap(({ read }) => read.feature?.scenarios ?? []);
   const refused = new Set<string>(scenarios.flatMap(({ then }) => (then.kind === "value-refused" ? [then.rule] : [])));
   const accepted = new Set<string>(scenarios.flatMap(({ when, then }) => (when.kind === "run" && then.kind === "output" ? [when.operation] : [])));
-  const compiled = Object.values(model.rules).filter((rule) => model.operations[rule.check.slice(rule.check.lastIndexOf(":") + 1)]?.body !== "none");
+  const compiled = Object.values(model.rules).filter((rule) => rule.urn !== LOAD && model.operations[rule.check.slice(rule.check.lastIndexOf(":") + 1)]?.body !== "none");
   assert.equal(compiled.length, 10);
   for (const rule of compiled) {
     assert.ok(refused.has(rule.urn), rule.urn);

@@ -8,6 +8,7 @@ const FILE = "contract-checking.contract.yaml";
 const TEXT = readFileSync(new URL(FILE, import.meta.url), "utf8");
 
 const VALUE_RULES = ["body-gives-result", "bounds-in-order", "guards-in-order", "not-reserved", "one-bound-per-side", "one-entry", "structure-of-a-map", "structure-of-a-union", "structure-of-an-array", "structure-of-an-object"];
+const READ_RULES = ["load"];
 const SET_RULES = [
   "acyclic-parts",
   "acyclic-uses",
@@ -52,12 +53,21 @@ test("the contract-checking contract is urn:urn-smith:contract-checking at 0.1.0
 
 test("the contract declares each rule that the checks print, and no other rule", () => {
   const rules = (parse(TEXT) as { rules: Record<string, unknown> }).rules;
-  assert.deepEqual(Object.keys(rules).sort(), [...VALUE_RULES, ...SET_RULES].sort());
+  assert.deepEqual(Object.keys(rules).sort(), [...VALUE_RULES, ...READ_RULES, ...SET_RULES].sort());
 });
 
 test("each value rule has a compiled check, and each set rule a check of the whole set that hand code runs", () => {
   const { rules, operations } = parse(TEXT) as { rules: Record<string, { check: string }>; operations: Record<string, { body: unknown }> };
   const bodyOf = (rule: string): unknown => operations[(rules[rule]?.check ?? "").split(":").at(-1) ?? ""]?.body;
-  for (const rule of VALUE_RULES) assert.notEqual(bodyOf(rule), "none", rule);
+  for (const rule of [...VALUE_RULES, ...READ_RULES]) assert.notEqual(bodyOf(rule), "none", rule);
   for (const rule of SET_RULES) assert.equal(bodyOf(rule), "none", rule);
+});
+
+test("load tells to give a path that can be read", () => {
+  const rules = (parse(TEXT) as { rules: Record<string, Record<string, string>> }).rules;
+  assert.deepEqual([rules["load"]?.["failure-message"], rules["load"]?.["fix"], rules["load"]?.["severity"]], [
+    "Must be a file or folder that can be read",
+    "Give the path of a contract file or of a folder",
+    "error",
+  ]);
 });

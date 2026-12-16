@@ -22,7 +22,7 @@ const ship = (file: string, out: string): boolean => {
 
 export const buildDomain = (files: ContractFile[], out: string, strict = false): DomainBuild => {
   const built = buildModels(files);
-  const lines = Object.entries(built.problems).flatMap(([name, problems]) => problems.map((problem) => `${name}#${problem.path} ${problem.severity} ${problem.rule}: ${problem.message}`));
+  const lines = Object.entries(built.problems).flatMap(([name, problems]) => problems.flatMap((problem) => [`${name}#${problem.path} ${problem.severity} ${problem.rule}: ${problem.message}`, `  fix: ${problem.fix}`]));
   if (built.models === undefined || (strict && lines.length > 0)) return { lines, failed: true, written: [] };
   const models = Object.values(built.models);
   const set = [...models, coreModel()];

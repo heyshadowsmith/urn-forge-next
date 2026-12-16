@@ -1818,6 +1818,45 @@
         "ref": "urn:urn-smith:contract-checking:definition:type-expression"
       }
     },
+    "read-result": {
+      "deprecated": false,
+      "description": "A path that the command reads, and the error of the read, empty when the read worked",
+      "intent": "Types the input of load-check",
+      "kind": "object",
+      "properties": {
+        "error": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "path": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "path"
+                },
+                {
+                  "string": "error"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:definition:read-result"
+    },
     "rule-declaration": {
       "deprecated": false,
       "description": "A rule: where it applies, the operation that checks it, its message, its fix and its severity",
@@ -5147,6 +5186,58 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:listed-contract-check"
     },
+    "load-check": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:equals",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "string"
+          }
+        },
+        "with": {
+          "left": {
+            "path": [
+              "input",
+              "error"
+            ],
+            "type": {
+              "kind": "string"
+            }
+          },
+          "right": {
+            "literal": {
+              "string": ""
+            },
+            "type": {
+              "kind": "string"
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the read of the path gave no error",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:read-result"
+      },
+      "intent": "Checks the rule load",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:load-check"
+    },
     "loaded-contract-check": {
       "body": "none",
       "deprecated": false,
@@ -7813,6 +7904,37 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:listed-contract"
+    },
+    "load": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:load-check",
+      "deprecated": false,
+      "description": "Each path that the command gets is a file or a folder that it can read",
+      "failureMessage": [
+        "Must be a file or folder that can be read"
+      ],
+      "fix": [
+        "Give the path of a contract file or of a folder"
+      ],
+      "intent": "Tells the person which path the command could not read",
+      "parameters": {
+        "error": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "path": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        }
+      },
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:load"
     },
     "loaded-contract": {
       "appliesTo": [

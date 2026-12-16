@@ -858,6 +858,19 @@ definitions:
             - upper-first
             - upper-second
             - parameter
+  read-result:
+    description: A path that the command reads, and the error of the read, empty when the read worked
+    intent: Types the input of load-check
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      error: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - path
+            - error
 rules:
   acyclic-parts:
     description: No part reaches itself through other parts
@@ -1047,6 +1060,15 @@ rules:
     check: urn:urn-smith:contract-checking:operation:listed-contract-check
     failure-message: Must list the contract in uses with its version
     fix: Add the contract to uses with its version
+    severity: error
+  load:
+    description: Each path that the command gets is a file or a folder that it can read
+    intent: Tells the person which path the command could not read
+    applies-to:
+      - map
+    check: urn:urn-smith:contract-checking:operation:load-check
+    failure-message: Must be a file or folder that can be read
+    fix: Give the path of a contract file or of a folder
     severity: error
   loaded-contract:
     description: Each contract in uses is a file of the set
@@ -2184,6 +2206,23 @@ operations:
                       string: urn:urn-smith:core:rule:max-entries
                     parameter:
                       string: count
+  load-check:
+    description: True when the read of the path gave no error
+    intent: Checks the rule load
+    type-parameters: none
+    input: urn:urn-smith:contract-checking:definition:read-result
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-smith:core:operation:equals:
+        left:
+          path: input.error
+        right:
+          string: ""
   acyclic-parts-check:
     description: True when no file of the set breaks the rule acyclic-parts
     intent: Checks the rule acyclic-parts across the whole set
