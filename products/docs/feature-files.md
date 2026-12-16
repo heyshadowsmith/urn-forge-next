@@ -106,8 +106,9 @@ They check only the scenarios that pass the checks above, so a scenario with a p
 The commands read each doc string as YAML.
 They read a YAML number with only digits, an optional minus sign and an optional fraction as a decimal.
 This decimal keeps each digit of the YAML text.
-They read the other YAML numbers, such as `1e3`, through a JavaScript number.
-These decimals keep only the digits that a JavaScript number holds.
+The decimals `1.50` and `1.5` have the same value.
+They refuse the other YAML numbers, such as `1e3`, because a JavaScript number can lose their digits.
+They report `plain-number` at the step of the doc string.
 
 For a scenario with a `When I run` step and a `Then the output is` step, they report these problems:
 
