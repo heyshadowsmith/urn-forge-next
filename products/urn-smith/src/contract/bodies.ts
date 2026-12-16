@@ -13,7 +13,7 @@ export type ResolveType = (parameters: string[], type: unknown, path: string) =>
 const BOOLEAN: Type = { k: "prim", name: "boolean" };
 const STRING: Type = { k: "prim", name: "string" };
 
-const MESSAGES: Record<string, string> = {
+const MESSAGES = {
   "body-form": "Must be a call, a path, a literal, a let or a function, each a map of one entry",
   "call-arguments": "Must give each required property of the input, and only properties of the input",
   "bound-name": "Must start at input or at a name that an enclosing let or function binds, and bind only new names",
@@ -30,8 +30,8 @@ export type RecordTypes = (operation: string, types: Map<string, Type>) => void;
 
 export const checkBodies = (operations: Record<string, unknown>, find: Find, resolve: Resolve, resolveType: ResolveType, recordTypes?: RecordTypes): Problem[] => {
   const problems: Problem[] = [];
-  const report = (path: string, rule: keyof typeof MESSAGES & string): void => {
-    problems.push({ path, rule: `${LANGUAGE}:rule:${rule}`, message: MESSAGES[rule] ?? "" });
+  const report = (path: string, rule: keyof typeof MESSAGES): void => {
+    problems.push({ path, rule: `${LANGUAGE}:rule:${rule}`, message: MESSAGES[rule] });
   };
   const { reset, variable, prune, typeOf, members, required, unify, literal: mismatches } = createTypes(find);
 
@@ -84,7 +84,7 @@ export const checkBodies = (operations: Record<string, unknown>, find: Find, res
         report(at, "guarded-read");
         return { type: UNKNOWN, optional: false };
       }
-      type = members(current, "properties")[name] ?? UNKNOWN;
+      type = members(current, "properties")[name];
     }
     const last = prune(type);
     const variant = facts.variants.get(prefix);

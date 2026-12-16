@@ -21,10 +21,7 @@ const exampleModels = (directory: string = EXAMPLES): { name: string; model: Dom
     .map((file) => ({ name: join(directory, file), text: readFileSync(join(directory, file), "utf8") }));
   const { problems, models } = buildModels(files);
   if (models === undefined) throw new Error(`the examples do not build: ${JSON.stringify(problems)}`);
-  return files.flatMap(({ name }) => {
-    const model = models[name];
-    return model === undefined ? [] : [{ name: `examples/${basename(name, ".contract.yaml")}`, model }];
-  });
+  return files.map(({ name }) => ({ name: `examples/${basename(name, ".contract.yaml")}`, model: models[name] }));
 };
 
 export const modelSnapshotOf = (model: DomainModel): string => canonicalJson(Object.fromEntries(MODEL_SECTIONS.map((section) => [section, model[section]])));

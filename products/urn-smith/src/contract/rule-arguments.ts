@@ -110,7 +110,7 @@ export const checkMessageParameters = (file: Record<string, unknown>, find: Find
     const parameters = Object.keys(members(input, "properties")).filter((parameter) => !reserved.includes(parameter));
     return ["failure-message", "fix"].flatMap((field) => {
       const text = rule[field];
-      const named = typeof text === "string" ? [...text.matchAll(PARAMETER)].map((match) => match[1] ?? "") : [];
+      const named = typeof text === "string" ? [...text.matchAll(PARAMETER)].map((match) => match[1]) : [];
       return named.every((parameter) => parameters.includes(parameter))
         ? []
         : [{ path: `/rules/${name}/${field}`, rule: `${LANGUAGE}:rule:message-parameters`, message: "Must name in braces only parameters of the rule" }];
