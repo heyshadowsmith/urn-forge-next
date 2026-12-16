@@ -41,4 +41,4 @@ The core that an agent completes stays pure, with no I/O, no database, no networ
 
 ## Code
 
-- [`products/docs/what-urn-forge-is.md`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/docs/what-urn-forge-is.md)
+- [`products/docs/what-urn-forge-is.md`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/docs/what-urn-smith-is.md)

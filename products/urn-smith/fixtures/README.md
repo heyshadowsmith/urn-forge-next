@@ -1,4 +1,4 @@
-# URN Forge Fixtures
+# URN Smith Fixtures
 
 This directory contains the contracts that the tests of the product use as input.
 

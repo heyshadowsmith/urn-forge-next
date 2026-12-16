@@ -2,7 +2,7 @@
 
 Welcome.
 
-At this time, URN Forge can check a set of domain contracts and their feature files.
+At this time, URN Smith can check a set of domain contracts and their feature files.
 It can also build TypeScript from the set and test a core with the scenarios.
 The `check` command checks the files and folders that it gets as one set, as [The check command](domain-contracts.md#the-check-command) tells.
 The `build` command checks the contracts of the set as the `check` command does.

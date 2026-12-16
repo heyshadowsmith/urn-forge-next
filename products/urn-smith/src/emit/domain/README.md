@@ -1,4 +1,4 @@
-# URN Forge Domain Emitter
+# URN Smith Domain Emitter
 
 This directory contains the emitter that turns the model of each domain contract into TypeScript, and the runtime and the core that its files share.
 

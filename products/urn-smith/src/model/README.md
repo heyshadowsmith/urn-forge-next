@@ -1,4 +1,4 @@
-# URN Forge Model
+# URN Smith Model
 
 This directory contains the code that turns a checked set of domain contracts into the model of each contract, which each emitter reads.
 

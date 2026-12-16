@@ -154,12 +154,12 @@ Thus, the check reports no problems for these URNs in the contract that uses it.
 The check of one file is the check of a set of one file.
 Thus, each contract in the `uses` of that file is not in the set, except the core contract.
 The check refuses each of these contracts under `urn:urn-smith:contract-checking:rule:loaded-contract`.
-Each set also holds the core contract that URN Forge ships.
+Each set also holds the core contract that URN Smith ships.
 Refer to [The core contract](#the-core-contract).
 
 ## The core contract
 
-URN Forge ships the core contract, `urn:urn-smith:core`, at version 0.1.0.
+URN Smith ships the core contract, `urn:urn-smith:core`, at version 0.1.0.
 It holds the operations that each body is built from, the standard rules, and the definitions that they use.
 Each standard rule has an operation that checks it, such as `urn:urn-smith:core:operation:minimum-check` for `urn:urn-smith:core:rule:minimum`.
 The standard rules are these:
@@ -196,7 +196,7 @@ So the core contract means the same thing in each set.
 
 ## The contract-checking contract
 
-URN Forge describes the contract language itself in a domain contract, `urn:urn-smith:contract-checking`, at version 0.1.0.
+URN Smith describes the contract language itself in a domain contract, `urn:urn-smith:contract-checking`, at version 0.1.0.
 It declares each definition of a contract file, such as `domain-contract`, `definition` and `rule-use`, and each rule that the check reports.
 The check reads the shape of each file with the parse of the `domain-contract` definition.
 So a problem of shape is a problem of [parse](domain-typescript.md#parse-a-value), such as `urn:urn-smith:core:rule:type` or `urn:urn-smith:core:rule:required`.
@@ -436,7 +436,7 @@ Each operation has `description`, `intent`, `type-parameters`, `input`, `outputs
 - `outputs` lists the answers of the operation in order, each as a map of one entry.
   The entry maps the name of the output to its `value`, its `rules` and its guard, `when`.
   The `value` of an output that holds nothing is `none`, and `none` is a type nowhere else.
-- `body` is `none` when the core of the agent computes the operation, or a body that URN Forge compiles.
+- `body` is `none` when the core of the agent computes the operation, or a body that URN Smith compiles.
 
 The guards say which output the operation gives:
 
@@ -564,7 +564,7 @@ The check refuses such a definition under `urn:urn-smith:contract-checking:rule:
 
 ## Numbers
 
-A contract writes each number as a plain decimal, such as `0`, `42`, `-3` or `0.25`, and URN Forge reads every digit exactly.
+A contract writes each number as a plain decimal, such as `0`, `42`, `-3` or `0.25`, and URN Smith reads every digit exactly.
 A plain decimal is digits, with an optional minus sign and an optional fraction, in its shortest form.
 
 The check refuses each of these forms:

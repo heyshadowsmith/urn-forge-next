@@ -9,11 +9,11 @@ hero:
       link: /getting-started
 ---
 
-# URN Forge Product Docs
+# URN Smith Product Docs
 
-These pages tell what the URN Forge product does for its users.
+These pages tell what the URN Smith product does for its users.
 
-- [What URN Forge is](what-urn-forge-is.md)
+- [What URN Smith is](what-urn-smith-is.md)
 - [Getting started](getting-started.md)
 - [Domain contracts](domain-contracts.md)
 - [The model of a domain contract](domain-model.md)

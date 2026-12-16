@@ -7,11 +7,11 @@ This directory contains the check that finds a missing tool or setting that the 
 - [`cli.ts`](cli.ts) runs the check, prints the result and exits with 1 when a required tool or setting fails the check.
 - [`doctor.ts`](doctor.ts) checks Node.js, Vale, the GitHub CLI and the `vercel.json` file of each docs site, and compares versions through the operations of the doctor contract.
 - [`doctor.contract.yaml`](doctor.contract.yaml) is the domain contract `urn:urn-smith-tools:doctor`, which reads the pinned and installed versions of Node.js and Vale and compares them.
-- [`doctor.features/`](doctor.features/README.md) holds the scenarios of each operation of the doctor contract, which `urn-forge test tools/doctor` runs against the core.
-- [`doctor.gen.ts`](doctor.gen.ts) holds the boundary parsers and the compiled operations that URN Forge builds from the doctor contract.
+- [`doctor.features/`](doctor.features/README.md) holds the scenarios of each operation of the doctor contract, which `urn-smith test tools/doctor` runs against the core.
+- [`doctor.gen.ts`](doctor.gen.ts) holds the boundary parsers and the compiled operations that URN Smith builds from the doctor contract.
 - [`doctor.core.ts`](doctor.core.ts) holds the hand code of `major-of` and `vale-version-of`, the two operations of the doctor contract with no body.
-- [`runtime.ts`](runtime.ts) is the copy of the URN Forge runtime that `doctor.gen.ts` imports.
-- [`core.gen.ts`](core.gen.ts) is the copy of the URN Forge core contract that `doctor.gen.ts` imports.
-- [`core.core.ts`](core.core.ts) is the copy of the hand-written primitives of the URN Forge core that `core.gen.ts` imports.
+- [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that `doctor.gen.ts` imports.
+- [`core.gen.ts`](core.gen.ts) is the copy of the URN Smith core contract that `doctor.gen.ts` imports.
+- [`core.core.ts`](core.core.ts) is the copy of the hand-written primitives of the URN Smith core that `core.gen.ts` imports.
 - [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that `core.core.ts` imports.
 - [`tz.ts`](tz.ts) is the copy of the pinned tz database version that `core.core.ts` imports.

@@ -10,6 +10,6 @@ export default defineConfig({
   },
   themeConfig: {
     nav: [{ text: 'Home', link: '/' }],
-    sidebar: [{ text: 'Guide', items: [{ text: 'What URN Forge is', link: '/what-urn-forge-is' }, { text: 'Getting Started', link: '/getting-started' }] }],
+    sidebar: [{ text: 'Guide', items: [{ text: 'What URN Smith is', link: '/what-urn-smith-is' }, { text: 'Getting Started', link: '/getting-started' }] }],
   },
 })

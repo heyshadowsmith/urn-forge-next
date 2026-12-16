@@ -1743,7 +1743,7 @@
         "Must have a core that writes each operation"
       ],
       "fix": [
-        "Write each operation that is not written yet, or run urn-forge build to write the stub of the core"
+        "Write each operation that is not written yet, or run urn-smith build to write the stub of the core"
       ],
       "intent": "Refuses to grade a core that is not there or not written yet",
       "parameters": {},

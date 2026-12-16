@@ -1,6 +1,6 @@
-# URN Forge Product Docs
+# URN Smith Product Docs
 
-This directory contains the docs that humans and AI agents use to understand the [URN Forge product](../urn-smith/README.md).
+This directory contains the docs that humans and AI agents use to understand the [URN Smith product](../urn-smith/README.md).
 
 ## Contents
 

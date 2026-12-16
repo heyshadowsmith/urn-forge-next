@@ -36,7 +36,7 @@ const contract = (domain: string, uses: string, type: string, deprecated = false
   ].join("\n");
 
 const folder = (files: Record<string, string>): string => {
-  const root = mkdtempSync(join(tmpdir(), "urn-forge-check-"));
+  const root = mkdtempSync(join(tmpdir(), "urn-smith-check-"));
   for (const [name, text] of Object.entries(files)) {
     mkdirSync(join(root, name, ".."), { recursive: true });
     writeFileSync(join(root, name), text);
@@ -51,7 +51,7 @@ test("check passes a folder of contracts that pass, and prints nothing", () => {
 });
 
 test("check reports each operation with no scenario as a gap once its domain has a features folder, but the checks of rules", () => {
-  const domain = mkdtempSync(join(tmpdir(), "urn-forge-domain-"));
+  const domain = mkdtempSync(join(tmpdir(), "urn-smith-domain-"));
   try {
     cpSync(at("fixtures/domain"), domain, { recursive: true });
     for (const file of readdirSync(domain).filter((name) => name.endsWith(".contract.yaml"))) mkdirSync(join(domain, file.replace(".contract.yaml", ".features")));
@@ -105,6 +105,6 @@ test("check without a path prints how to use it, and fails", () => {
   for (const args of [[], ["--strict"]]) {
     const result = run(...args);
     assert.equal(result.status, 2);
-    assert.match(result.stderr, /^ {7}urn-forge check \[--strict\] <file or folder>\.\.\.$/mu);
+    assert.match(result.stderr, /^ {7}urn-smith check \[--strict\] <file or folder>\.\.\.$/mu);
   }
 });

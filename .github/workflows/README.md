@@ -1,6 +1,6 @@
-# URN Forge Workflows
+# URN Smith Workflows
 
-This directory contains the GitHub Actions workflows that check each pull request in the URN Forge repository.
+This directory contains the GitHub Actions workflows that check each pull request in the URN Smith repository.
 
 ## Contents
 

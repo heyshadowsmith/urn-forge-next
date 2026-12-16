@@ -39,7 +39,7 @@ export const coreMissingRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:core-missing",
   severity: "error",
   message: ["Must have a core that writes each operation"],
-  fix: ["Write each operation that is not written yet, or run urn-forge build to write the stub of the core"],
+  fix: ["Write each operation that is not written yet, or run urn-smith build to write the stub of the core"],
 };
 
 /**

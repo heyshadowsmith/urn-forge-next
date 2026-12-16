@@ -1,4 +1,4 @@
-# URN Forge Emitters
+# URN Smith Emitters
 
 This directory contains the emitters that turn the normalized model into code for each target language.
 

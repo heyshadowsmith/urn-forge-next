@@ -1,6 +1,6 @@
 # tool-build
 
-This directory contains the [tool build check](../../knowledge/tool-build.md), which compares the files of each tool with what URN Forge writes.
+This directory contains the [tool build check](../../knowledge/tool-build.md), which compares the files of each tool with what URN Smith writes.
 
 ## Contents
 

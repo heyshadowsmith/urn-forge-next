@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const cli = fileURLToPath(new URL("cli.ts", import.meta.url));
 const at = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
-const USAGE = "usage: urn-forge build [--strict] --out <dir> <file or folder>...\n       urn-forge check [--strict] <file or folder>...\n       urn-forge test <file or folder>...\n";
+const USAGE = "usage: urn-smith build [--strict] --out <dir> <file or folder>...\n       urn-smith check [--strict] <file or folder>...\n       urn-smith test <file or folder>...\n";
 
 test("test takes no --strict, and without a path it prints the usage and fails", () => {
   for (const args of [["test", "--strict", at("../../examples/account-management.contract.yaml")], ["test"]]) {
@@ -36,7 +36,7 @@ const files = (directory: string): Record<string, [string, number]> =>
   );
 
 test("build writes the files of the examples and a scenario stub for each compiled body, and a second build changes no file", () => {
-  const out = mkdtempSync(join(tmpdir(), "urn-forge-"));
+  const out = mkdtempSync(join(tmpdir(), "urn-smith-"));
   try {
     const first = build(out, EXAMPLES);
     assert.equal(first.status, 0, first.stdout + first.stderr);
@@ -70,7 +70,7 @@ test("build without --out or a path prints how to use it, and fails", () => {
 const DOMAIN = at("fixtures/domain");
 
 test("build turns a folder of domain contracts into one set", () => {
-  const out = mkdtempSync(join(tmpdir(), "urn-forge-"));
+  const out = mkdtempSync(join(tmpdir(), "urn-smith-"));
   try {
     const result = build(out, DOMAIN);
     assert.equal(result.status, 0, result.stdout + result.stderr);
@@ -83,7 +83,7 @@ test("build turns a folder of domain contracts into one set", () => {
 });
 
 test("build prints a domain path it cannot read the way check does, writes nothing for the set, and fails", () => {
-  const out = mkdtempSync(join(tmpdir(), "urn-forge-"));
+  const out = mkdtempSync(join(tmpdir(), "urn-smith-"));
   try {
     const missing = at("fixtures/missing-folder");
     const result = build(out, DOMAIN, missing);
@@ -96,7 +96,7 @@ test("build prints a domain path it cannot read the way check does, writes nothi
 });
 
 test("build --strict stops on a warning in a domain set", () => {
-  const out = mkdtempSync(join(tmpdir(), "urn-forge-"));
+  const out = mkdtempSync(join(tmpdir(), "urn-smith-"));
   try {
     const result = spawnSync(process.execPath, [cli, "build", "--strict", "--out", out, DOMAIN], { encoding: "utf8" });
     assert.equal(result.status, 0, result.stdout + result.stderr);

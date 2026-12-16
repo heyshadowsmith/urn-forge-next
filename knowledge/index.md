@@ -9,9 +9,9 @@ hero:
       link: /getting-started
 ---
 
-# URN Forge Knowledge
+# URN Smith Knowledge
 
-These pages tell how humans and AI agents make URN Forge products.
+These pages tell how humans and AI agents make URN Smith products.
 
 - [Getting started](getting-started.md)
 - [Documentation](documentation.md)

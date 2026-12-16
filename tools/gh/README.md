@@ -6,10 +6,10 @@ This directory contains the helper that the pull request scripts use to call the
 
 - [`gh.ts`](gh.ts) runs `gh api`, and repeats a call that fails with a server error, a network error or an empty response.
 - [`gh.contract.yaml`](gh.contract.yaml) is the domain contract `urn:urn-smith-tools:gh`, which decides whether a failed call runs again and how long to wait.
-- [`gh.features/`](gh.features/README.md) holds the scenarios that `urn-forge test tools/gh` checks against the compiled bodies of three operations of the gh contract.
-- [`gh.gen.ts`](gh.gen.ts) holds the boundary parsers and the compiled operations that URN Forge builds from the gh contract.
-- [`runtime.ts`](runtime.ts) is the copy of the URN Forge runtime that `gh.gen.ts` imports.
-- [`core.gen.ts`](core.gen.ts) is the copy of the URN Forge core contract that `gh.gen.ts` imports.
-- [`core.core.ts`](core.core.ts) is the copy of the hand-written primitives of the URN Forge core.
+- [`gh.features/`](gh.features/README.md) holds the scenarios that `urn-smith test tools/gh` checks against the compiled bodies of three operations of the gh contract.
+- [`gh.gen.ts`](gh.gen.ts) holds the boundary parsers and the compiled operations that URN Smith builds from the gh contract.
+- [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that `gh.gen.ts` imports.
+- [`core.gen.ts`](core.gen.ts) is the copy of the URN Smith core contract that `gh.gen.ts` imports.
+- [`core.core.ts`](core.core.ts) is the copy of the hand-written primitives of the URN Smith core.
 - [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that the core uses.
 - [`tz.ts`](tz.ts) is the copy of the pinned tz database version that the core uses.

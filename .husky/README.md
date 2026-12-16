@@ -1,6 +1,6 @@
-# URN Forge Git Hooks
+# URN Smith Git Hooks
 
-This directory contains the Git hooks that check each commit in the URN Forge repository.
+This directory contains the Git hooks that check each commit in the URN Smith repository.
 
 ## Contents
 

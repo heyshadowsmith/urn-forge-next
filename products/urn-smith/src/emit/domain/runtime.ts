@@ -196,8 +196,8 @@ const SHAPES = {
 
 type Shape = keyof typeof SHAPES;
 
-const SHAPE = "urn-forge:shape:";
-const RULE = "urn-forge:rule:";
+const SHAPE = "urn-smith:shape:";
+const RULE = "urn-smith:rule:";
 
 interface Reported {
   urn: string;

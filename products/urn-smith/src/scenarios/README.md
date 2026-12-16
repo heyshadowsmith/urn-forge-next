@@ -1,4 +1,4 @@
-# URN Forge Scenarios
+# URN Smith Scenarios
 
 This directory contains the code that writes the scenario stubs of a domain, and reads and runs its scenarios against the contract and the core.
 

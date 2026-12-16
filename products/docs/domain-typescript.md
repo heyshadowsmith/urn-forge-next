@@ -1,6 +1,6 @@
 # The TypeScript of a Domain Contract
 
-URN Forge turns the model of each domain contract into a TypeScript file that checks values and runs the operations of the contract.
+URN Smith turns the model of each domain contract into a TypeScript file that checks values and runs the operations of the contract.
 
 ## The files
 
@@ -234,7 +234,7 @@ The check of a set rule holds unless the check of the whole set finds a problem 
 
 The build fails when the committed `contract-checking.gen.ts` is different from what the emitter writes, as it does for `core.gen.ts`.
 The same command in [Snapshots](domain-model.md#snapshots) writes it again.
-The contract-checking contract belongs to URN Forge itself, so the `build` command never copies these two files into an out folder.
+The contract-checking contract belongs to URN Smith itself, so the `build` command never copies these two files into an out folder.
 
 ## The scenario-checking files
 
@@ -245,11 +245,11 @@ So far it is the stub that the build writes, so the check of each folder rule fa
 
 The build fails when the committed `scenario-checking.gen.ts` is different from what the emitter writes, as it does for `core.gen.ts`.
 The same command in [Snapshots](domain-model.md#snapshots) writes it again.
-The scenario-checking contract belongs to URN Forge itself, so the `build` command never copies these two files into an out folder.
+The scenario-checking contract belongs to URN Smith itself, so the `build` command never copies these two files into an out folder.
 
 ## Tool contracts
 
-The tools in `tools/` are not part of URN Forge.
+The tools in `tools/` are not part of URN Smith.
 Each tool keeps its domain contract in the folder of its code, and builds it with the public command:
 
 ```sh
@@ -258,10 +258,10 @@ node products/urn-smith/src/cli.ts build --strict --out <tool folder> <tool fold
 
 The tool folder holds what the command writes, with its own copy of the five files that [the build](#build-the-files) copies.
 The tool contracts so far are `urn:urn-smith-tools:gh`, `urn:urn-smith-tools:doctor`, `urn:urn-smith-tools:why-guard`, `urn:urn-smith-tools:pr-prep` and `urn:urn-smith-tools:no-comments`.
-URN Forge itself does not check the tool folders.
+URN Smith itself does not check the tool folders.
 The repository runs the command for each tool, and [the tool build page](https://github.com/heyshadowsmith/urn-forge-next/blob/main/knowledge/tool-build.md) tells how the repository checks the files.
 
-Apart from [the core contract](#the-core-files), [the contract-checking contract](#the-contract-checking-files) and [the scenario-checking contract](#the-scenario-checking-files), URN Forge builds no domain contract for its own source.
+Apart from [the core contract](#the-core-files), [the contract-checking contract](#the-contract-checking-files) and [the scenario-checking contract](#the-scenario-checking-files), URN Smith builds no domain contract for its own source.
 
 [Decision 0034](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0034-build-the-tools-with-the-public-command.md) tells how each tool builds its contract with the public command.
 [Decision 0036](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0036-move-a-tool-contract-to-a-domain-contract.md) tells how the contract of a tool moved from the earlier capability format to a domain contract.
@@ -269,7 +269,7 @@ Apart from [the core contract](#the-core-files), [the contract-checking contract
 
 ## Pinned data
 
-Two primitives use data that changes with time, so URN Forge pins the version of the data.
+Two primitives use data that changes with time, so URN Smith pins the version of the data.
 
 `fold` maps each code point by simple case folding from Unicode 17.0.0.
 The table is in `fold.gen.ts`.

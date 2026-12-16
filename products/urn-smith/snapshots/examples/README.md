@@ -1,4 +1,4 @@
-# URN Forge Example Snapshots
+# URN Smith Example Snapshots
 
 This directory contains the golden snapshot of the model of each example contract in the root [`examples/`](../../../../examples/README.md) folder.
 

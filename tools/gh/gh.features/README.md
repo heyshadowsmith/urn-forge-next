@@ -1,6 +1,6 @@
 # gh Features
 
-This directory contains the feature files with the scenarios that `urn-forge test tools/gh` checks against the compiled bodies of three operations of `urn:urn-smith-tools:gh`.
+This directory contains the feature files with the scenarios that `urn-smith test tools/gh` checks against the compiled bodies of three operations of `urn:urn-smith-tools:gh`.
 
 ## Contents
 

@@ -10,12 +10,12 @@ This directory contains the ledger of the answers of the human, and the checks t
 - [`branch.ts`](branch.ts) checks each new commit of a branch and the new lines of each decision record that it adds, changes or moves.
 - [`guard.ts`](guard.ts) is the Claude Code hook that keeps the ledger and the commit hooks safe, and checks pushes and new pull requests through its contract.
 - [`why-guard.contract.yaml`](why-guard.contract.yaml) is the domain contract `urn:urn-smith-tools:why-guard` for commands that bypass the hooks or the ledger, pushes and branches, and the titles of new pull requests.
-- [`why-guard.features/`](why-guard.features/README.md) holds the scenarios that `urn-forge test tools/why` runs against each operation of the why-guard contract.
-- [`why-guard.gen.ts`](why-guard.gen.ts) holds the boundary parsers and the compiled operations that URN Forge builds from the why-guard contract.
+- [`why-guard.features/`](why-guard.features/README.md) holds the scenarios that `urn-smith test tools/why` runs against each operation of the why-guard contract.
+- [`why-guard.gen.ts`](why-guard.gen.ts) holds the boundary parsers and the compiled operations that URN Smith builds from the why-guard contract.
 - [`why-guard.core.ts`](why-guard.core.ts) holds the hand code of `pushed-branch` and `title`, the two operations of the why-guard contract with no body.
-- [`runtime.ts`](runtime.ts) is the copy of the URN Forge runtime that `why-guard.gen.ts` imports.
-- [`core.gen.ts`](core.gen.ts) is the copy of the URN Forge core contract that `why-guard.gen.ts` imports.
-- [`core.core.ts`](core.core.ts) is the copy of the hand-written primitives of the URN Forge core, such as the `matches` primitive that the guard uses.
+- [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that `why-guard.gen.ts` imports.
+- [`core.gen.ts`](core.gen.ts) is the copy of the URN Smith core contract that `why-guard.gen.ts` imports.
+- [`core.core.ts`](core.core.ts) is the copy of the hand-written primitives of the URN Smith core, such as the `matches` primitive that the guard uses.
 - [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that the core primitives of the guard import.
 - [`tz.ts`](tz.ts) is the copy of the pinned tz database version that the core primitives of the guard import.
 - [`answers.ts`](answers.ts) prints the latest options that the human picked.

@@ -50,5 +50,5 @@ Each record gives the date, a link to its pull request, the options that lost an
 `docs-check` checks those code links while the record has the status `accepted`.
 The [decision index](decisions/index.md) lists all decision records of the repository.
 
-The URN Forge product has its own records in `products/urn-smith/decisions/`, numbered from `0001`, as [decision 0020](decisions/0020-give-urn-forge-its-own-decision-records.md) explains.
+The URN Smith product has its own records in `products/urn-smith/decisions/`, numbered from `0001`, as [decision 0020](decisions/0020-give-urn-forge-its-own-decision-records.md) explains.
 `docs-check` and the why check check them the same way.

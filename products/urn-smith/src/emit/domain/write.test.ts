@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { createCore, writeGenerated } from "./write.ts";
 
 test("the writer refuses a path with no gen marker, and creates only a missing core file", () => {
-  const directory = mkdtempSync(join(tmpdir(), "urn-forge-"));
+  const directory = mkdtempSync(join(tmpdir(), "urn-smith-"));
   try {
     for (const file of ["invoice.ts", "invoice.core.ts", "gen.ts", "invoice.generated.ts", "gen/invoice.ts"]) {
       assert.throws(() => writeGenerated(join(directory, file), "x"), /has no gen marker/, file);
