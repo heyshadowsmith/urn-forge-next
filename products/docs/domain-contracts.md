@@ -14,15 +14,27 @@ The `check` command takes files and folders, and checks every `<domain>.contract
 node products/urn-smith/src/cli.ts check products/urn-smith/fixtures/domain
 ```
 
-It prints one line for each problem, with the file, the path, the severity, the URN of the rule and the message:
+It prints two lines for each problem.
+The first line has the file, the path, the severity, the URN of the rule and the message.
+The second line starts with `  fix:` and tells how to fix the problem:
 
 ```text
 billing.contract.yaml#/definitions/line/type error urn:urn-smith:contract-checking:rule:known-part: Must name a kind, a type parameter of this part, or a part of this contract that exists
+  fix: Name a kind, a type parameter or a part that exists
+```
+
+A path that it cannot read breaks the rule `urn:urn-smith:contract-checking:rule:load`.
+For that problem, a third line starts with `  cause:` and gives the error of the read:
+
+```text
+nope.contract.yaml# error urn:urn-smith:contract-checking:rule:load: Must be a file or folder that can be read
+  fix: Give the path of a contract file or of a folder
+  cause: ENOENT: no such file or directory, stat 'nope.contract.yaml'
 ```
 
 It exits with 1 when a problem is an error, or when a problem is a warning and `--strict` comes first.
+It exits with 2 and prints how to use it when it gets no path.
 Otherwise it exits with 0.
-A path that it cannot read is an error with the word `load`.
 
 The `check` command also reports the problems of the feature files of each contract and the [coverage](feature-files.md#coverage) problems, as [Feature files](feature-files.md) tells.
 
@@ -201,12 +213,14 @@ It declares each definition of a contract file, such as `domain-contract`, `defi
 The check reads the shape of each file with the parse of the `domain-contract` definition.
 So a problem of shape is a problem of [parse](domain-typescript.md#parse-a-value), such as `urn:urn-smith:core:rule:type` or `urn:urn-smith:core:rule:required`.
 
-The rules of this contract are of two sorts:
+The rules of this contract are of three sorts:
 
 - A value rule checks one value of a file, and the contract holds its check as a body.
   The value rules are `body-gives-result`, `bounds-in-order`, [`guards-in-order`](#operations), `not-reserved`, `one-bound-per-side`, `one-entry`, `structure-of-a-map`, `structure-of-a-union`, `structure-of-an-array` and `structure-of-an-object`.
 - A set rule, such as `known-part` or `type-match`, needs the whole set of files.
   Its check has the body `none`, so [hand code](domain-typescript.md#the-contract-checking-files) runs it.
+- The read rule `load` checks each path that the command gets, before the command adds a file to the set.
+  Its check gets the path and the error of the read, and holds when the error is empty, as [The check command](#the-check-command) shows.
 
 The URN of each rule starts with `urn:urn-smith:contract-checking:rule:`.
 Unlike the core contract, a set does not hold this contract.
