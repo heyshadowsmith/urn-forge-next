@@ -66,7 +66,7 @@ export const structure = (
       out.push(`id:${node.text}`);
       return;
     }
-    if (ts.isStringLiteral(node) && node.parent && (ts.isImportDeclaration(node.parent) || ts.isExportDeclaration(node.parent))) {
+    if (ts.isStringLiteral(node) && (ts.isImportDeclaration(node.parent) || ts.isExportDeclaration(node.parent))) {
       const target = moduleTarget(path, node.text);
       out.push(target === undefined ? `str:${node.text}` : `mod:${mapModule(target)}`);
       return;
