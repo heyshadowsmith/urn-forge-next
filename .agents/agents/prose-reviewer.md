@@ -109,7 +109,7 @@ You check the other rules.
   If you cannot make a sentence simpler without a change of meaning, do not change it.
   Tell the user in the report.
 - Do not change code blocks, inline code, links, tables of commands, or product and tool names.
-  Keep the spelling of names such as "VitePress", "Vale", and "URN Forge".
+  Keep the spelling of names such as "VitePress", "Vale", and "URN Smith".
 - Do not edit a file that the user did not name.
   Do not change the Vale rules or `.vale.ini`.
   The one exception is the exception list in `.vale/styles/urn-smith/NotApproved.yml`.

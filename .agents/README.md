@@ -1,6 +1,6 @@
-# URN Forge Agent Skills and Agents
+# URN Smith Agent Skills and Agents
 
-This directory contains the skills and agents that each coding agent can use in the URN Forge repository.
+This directory contains the skills and agents that each coding agent can use in the URN Smith repository.
 
 ## Contents
 

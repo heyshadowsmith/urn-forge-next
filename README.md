@@ -1,6 +1,6 @@
-# URN Forge
+# URN Smith
 
-This repository contains the knowledge, the products and the tools that humans and AI agents use to make URN Forge.
+This repository contains the knowledge, the products and the tools that humans and AI agents use to make URN Smith.
 
 ## Contents
 

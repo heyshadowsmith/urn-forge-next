@@ -1,4 +1,4 @@
-# URN Forge Claude Code Configuration
+# URN Smith Claude Code Configuration
 
 This directory contains the settings that only Claude Code reads, and the links that let Claude Code find the shared skills and agents.
 

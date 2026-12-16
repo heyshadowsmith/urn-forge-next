@@ -1,6 +1,6 @@
-# URN Forge Product
+# URN Smith Product
 
-This directory contains the URN Forge product.
+This directory contains the URN Smith product.
 
 ## Contents
 
@@ -8,7 +8,7 @@ This directory contains the URN Forge product.
 - [`fixtures/`](fixtures/README.md) holds the contracts that the tests use as input.
 - [`snapshots/`](snapshots/README.md) holds the golden snapshot of the model of each ratcheted contract.
 - [`src/`](src/README.md) holds the source code of the product.
-- [`package.json`](package.json) names the `urn-forge` workspace, makes it an ES module package, sets its Node.js version to 24 and holds its `build` script.
+- [`package.json`](package.json) names the `urn-smith` workspace, makes it an ES module package, sets its Node.js version to 24 and holds its `build` script.
 - [`tsconfig.json`](tsconfig.json) sets the strict TypeScript options that the source code must follow.
 
 ## Tools
