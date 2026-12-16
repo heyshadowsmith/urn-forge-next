@@ -14,7 +14,7 @@ surfaces:
     - "!*.test.ts"
     - "!*.md"
   deps: ["package.json", "package-lock.json", "skills-lock.json"]
-  code: ["/products/urn-smith/**", "!/products/urn-smith/fixtures/**", "!/products/urn-smith/snapshots/**", "!*.test.*", "!*.feature", "!*.md"]
+  code: ["/products/urn-smith/**", "!/products/urn-smith/fixtures/**", "!/products/urn-smith/snapshots/**", "!*.test.*", "!*.feature", "!*.md", "!LICENSE"]
   build:
     - /.github/**
     - /.husky/**
@@ -34,7 +34,7 @@ surfaces:
     - "!*.test.ts"
     - "!*.md"
   test: ["*.test.*", "*.feature", "/products/urn-smith/fixtures/**", "/products/urn-smith/snapshots/**", "/examples/**", "!*.md"]
-  docs: ["*.md"]
+  docs: ["*.md", "LICENSE"]
 
 instruction_imports: true
 

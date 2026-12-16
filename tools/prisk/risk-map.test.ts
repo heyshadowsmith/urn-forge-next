@@ -70,3 +70,8 @@ test("generated files are code at tier 1, and the agent's core file keeps the de
   assert.equal(c.tier("products/urn-smith/src/emit/domain/core.core.ts").tier, 3);
   assert.equal(c.tier("products/urn-smith/src/emit/domain/emit.ts").tier, 3);
 });
+
+test("the license files are docs, at the root and in the product", () => {
+  assert.equal(c.surface("LICENSE").surface, "docs");
+  assert.equal(c.surface("products/urn-smith/LICENSE").surface, "docs");
+});
