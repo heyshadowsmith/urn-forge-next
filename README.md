@@ -16,6 +16,7 @@ This repository contains the knowledge, the products and the tools that humans a
 - [`.markdownlint-cli2.yaml`](.markdownlint-cli2.yaml) configures markdownlint, with one sentence per line.
 - [`.vale.ini`](.vale.ini) applies the `urn-smith` Vale style to each Markdown file.
 - [`AGENTS.md`](AGENTS.md) holds only the `@` import lines of the READMEs that each coding agent loads.
+- [`LICENSE`](LICENSE) holds the MIT license of the repository and the product.
 - [`commitlint.config.ts`](commitlint.config.ts) configures commitlint and its commit message trailer rules.
 - [`docs-map.yml`](docs-map.yml) holds the rules of `docs-check`.
 - [`eslint.config.ts`](eslint.config.ts) configures ESLint for TypeScript, JavaScript and YAML files.
