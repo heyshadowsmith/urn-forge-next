@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { checkingModel, coreModel } from "../../model/normalize.ts";
-import { type Domain, featuresIn, partsOf } from "../../scenarios/folder.ts";
+import { type Domain, featureProblemLines, featuresIn, partsOf } from "../../scenarios/folder.ts";
 import { scenarioRunLines } from "../../scenarios/run.ts";
 
 const FOLDER = fileURLToPath(new URL(".", import.meta.url));
@@ -15,6 +15,10 @@ const checkerDomain = (): Domain => {
 };
 
 const LOAD = "urn:urn-smith:contract-checking:rule:load";
+
+test("each feature file of the checker reads with no problems", () => {
+  assert.deepEqual(featureProblemLines([checkerDomain()]), []);
+});
 
 test("the checker passes its scenarios, the property run and the mutation gate", async () => {
   assert.deepEqual(await scenarioRunLines([checkerDomain()], true), []);
