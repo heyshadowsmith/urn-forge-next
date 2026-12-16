@@ -98,8 +98,6 @@ export const schemaText = (context: Context, type: TypeIr): string => {
   }
   if ("parameter" in type) return camel(type.parameter);
   if ("function" in type) return "rt.fn()";
-  if ("list" in type) return `rt.list(${schemaText(context, type.list)})`;
-  if ("map" in type) return `rt.map(rt.string(), ${schemaText(context, type.map)})`;
   return "v.unknown()";
 };
 

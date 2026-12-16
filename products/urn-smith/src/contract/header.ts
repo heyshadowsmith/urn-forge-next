@@ -116,4 +116,4 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
 
 export const checkContractFiles = (files: ContractFile[]): Record<string, Problem[]> => checkContractSet(files).problems;
 
-export const checkContractFile = (fileName: string, text: string): Problem[] => checkContractFiles([{ name: fileName, text }])[fileName] ?? [];
+export const checkContractFile = (fileName: string, text: string): Problem[] => checkContractFiles([{ name: fileName, text }])[fileName];

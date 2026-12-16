@@ -40,8 +40,6 @@ const substitute = (type: TypeIr, values: Record<string, TypeIr>): TypeIr => {
     const takes = Object.fromEntries(Object.entries(type.function.takes).map(([name, value]) => [name, substitute(value, values)]));
     return { function: { takes, gives: substitute(type.function.gives, values) } };
   }
-  if ("list" in type) return { list: substitute(type.list, values) };
-  if ("map" in type) return { map: substitute(type.map, values) };
   return type;
 };
 

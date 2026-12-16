@@ -170,8 +170,6 @@ const resolveShape = (ctx: Ctx, { type, env }: Typed): Node | undefined => {
     const given = env[type.parameter];
     return given === undefined ? undefined : resolve(ctx, given);
   }
-  if ("list" in type) return { shape: { items: { type: type.list, env } }, rules: [], source: here };
-  if ("map" in type) return { shape: { keys: { type: { kind: "string" }, env }, values: { type: type.map, env } }, rules: [], source: here };
   if (!("ref" in type)) return undefined;
   const definition = lookup(ctx, type.ref);
   if (definition === undefined) return undefined;

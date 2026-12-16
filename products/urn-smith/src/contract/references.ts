@@ -49,7 +49,7 @@ const resolvePart = (contract: Contract, urn: string, sort: string, path: string
     if (other === undefined) return { problems: [] };
     parts = partsOf(other);
   }
-  const part = parts[SECTIONS[sort] ?? ""]?.[found.name];
+  const part = parts[SECTIONS[sort]][found.name];
   if (part === undefined) return { problems: [knownPart(path)] };
   const deprecated = found.contract !== contract.own && isRecord(part) && part["deprecated"] === true;
   return { problems: deprecated ? [problem(path, "deprecated-part", `Must not name ${urn}, which its contract marks deprecated`)] : [], part };
@@ -139,7 +139,7 @@ export const checkReferences = (file: Record<string, unknown>, load: Load): Prob
     ...checkMessageParameters(file, find),
     ...checkIdentity(own, file, find, (urn) => (urn === own ? file : load(urn))),
     ...checkBodies(
-      contract.parts["operations"] ?? {},
+      contract.parts["operations"],
       find,
       (urn, sort, path) => resolvePart(contract, urn, sort, path),
       (parameters, type, path) => resolveArgument(contract, parameters, type, path),

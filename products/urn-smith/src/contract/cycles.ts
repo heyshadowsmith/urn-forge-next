@@ -6,7 +6,7 @@ const REQUIRED = "urn:urn-smith:core:rule:required";
 const KINDS = ["boolean", "decimal", "string"];
 const DEPTH = 64;
 
-const sortOf = (urn: string): string => urn.split(":")[3] ?? "";
+const sortOf = (urn: string): string => urn.split(":")[3];
 
 const urnsIn = (value: unknown, sort: string): string[] => {
   if (typeof value === "string") return URN.test(value) && sortOf(value) === sort ? [value] : [];
