@@ -74,11 +74,6 @@ export interface SchemaAdapter {
   migrationChecks(input: { path: string; base: string | undefined; head: string | undefined }): boolean;
 }
 
-export interface ContractAdapter {
-  breakingChanges(input: { path: string; base: string | undefined; head: string | undefined }): number;
-}
-
 export interface Adapters {
   schema?: SchemaAdapter;
-  contract?: ContractAdapter;
 }

@@ -72,7 +72,7 @@ export interface Index {
   parsed(path: string): Doc;
 }
 
-export const indexTree = (tree: Tree, map: DocsMap, outputs: string[] = []): Index => {
+export const indexTree = (tree: Tree, map: DocsMap, outputs: string[]): Index => {
   const files = new Set(tree.paths);
   const dirs = new Set<string>();
   for (const path of tree.paths) for (let dir = dirOf(path); dir !== ""; dir = dirOf(dir)) dirs.add(dir);
@@ -88,9 +88,9 @@ export const indexTree = (tree: Tree, map: DocsMap, outputs: string[] = []): Ind
     if (isDecision(path)) return "decision";
     if (site(path) === undefined || !isMarkdown(path)) return "other";
     if (basename(path) === "index.md") return "index";
-    return isDecision(path) ? "decision" : "page";
+    return "page";
   };
-  const isOutput = picomatch(outputs.length > 0 ? outputs : ["\0"], { dot: true });
+  const isOutput = picomatch(outputs, { dot: true });
   const cache = new Map<string, Doc>();
   const parsed = (path: string): Doc => {
     let doc = cache.get(path);
@@ -268,7 +268,7 @@ const checkDecision = (path: string, doc: Doc, numbers: Set<string>, index: Inde
   return failures;
 };
 
-export const checkTree = (tree: Tree, map: DocsMap, index: Index = indexTree(tree, map)): Failure[] => {
+export const checkTree = (tree: Tree, map: DocsMap, index: Index): Failure[] => {
   const failures: Failure[] = [];
   const unlisted = gitignoreMatcher(map.unlisted);
   const optional = gitignoreMatcher(map.readme_optional);

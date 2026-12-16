@@ -169,5 +169,3 @@ export const createTypes = (find: Find) => {
 
   return { reset, variable, prune, typeOf, members, required, requiredOf, kindOf, unify, literal };
 };
-
-export type Types = ReturnType<typeof createTypes>;

@@ -24,7 +24,6 @@ const numstat = (text: string): FileChange[] =>
 const mergeBase = git("merge-base", base, head).trim();
 
 const commits: Commit[] = list(git("rev-list", "--reverse", "--no-merges", `${mergeBase}..${head}`)).map((sha) => ({
-  sha,
   subject: git("log", "-1", "--format=%s", sha).trim(),
   body: git("log", "-1", "--format=%b", sha).trim(),
   files: numstat(git("show", "--numstat", "--format=", "--no-renames", sha)),

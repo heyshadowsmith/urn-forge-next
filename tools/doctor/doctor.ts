@@ -11,7 +11,7 @@ export interface Result {
 
 export interface Probe {
   nodeVersion: string;
-  run: (command: string, args: string[]) => { status: number | null; stdout: string; stderr: string };
+  run: (command: string, args: string[]) => { status: number | null; stdout: string };
   read: (path: string) => string | undefined;
   ci: boolean;
 }

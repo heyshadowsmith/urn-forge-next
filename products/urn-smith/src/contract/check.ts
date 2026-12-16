@@ -9,6 +9,5 @@ export interface Problem {
 
 export const LANGUAGE = "urn:urn-smith:contract-checking";
 export const EMPTY = "none";
-export const STANDARD = "urn:urn-smith:core:rule";
 
 export const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value) && !(value instanceof Decimal);

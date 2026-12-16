@@ -23,7 +23,6 @@ export interface ScanInput {
   prBody?: string;
   openPrs?: number[];
   adapters?: Adapters;
-  configPath?: string;
 }
 
 export interface ScanResult {
@@ -67,11 +66,12 @@ const bandOf = (map: RiskMap, rpn: number): Band =>
 
 const stricter = (a: Band, b: Band): Band => (BANDS.indexOf(a) >= BANDS.indexOf(b) ? a : b);
 
-export const loadMap = (git: Git, mergeBase: string, head: string, configPath = "risk-map.yml"): { map: RiskMap; fromHead: boolean } => {
-  const fromBase = git.show(mergeBase, configPath);
-  const text = fromBase ?? git.show(head, configPath);
+const configPath = "risk-map.yml";
+
+export const loadMap = (git: Git, mergeBase: string, head: string): { map: RiskMap } => {
+  const text = git.show(mergeBase, configPath) ?? git.show(head, configPath);
   if (text === undefined) throw new ConfigError(`${configPath} was not found on the base or the head`);
-  return { map: parseRiskMap(text), fromHead: fromBase === undefined };
+  return { map: parseRiskMap(text) };
 };
 
 const readCommits = (git: Git, mergeBase: string, head: string): Commit[] =>
@@ -142,8 +142,7 @@ export const scan = (input: ScanInput): ScanResult => {
   const git = gitAt(input.cwd);
   const mergeBase = git.run("merge-base", input.base, input.head).trim();
   const head = git.run("rev-parse", input.head).trim();
-  const configPath = input.configPath ?? "risk-map.yml";
-  const { map } = loadMap(git, mergeBase, head, configPath);
+  const { map } = loadMap(git, mergeBase, head);
   const suite = input.suite ?? "unknown";
   const coverage: Coverage | undefined = input.coverage === undefined ? undefined : parseLcov(input.coverage, input.cwd);
   const adapters = input.adapters ?? {};
@@ -287,10 +286,6 @@ export const scan = (input: ScanInput): ScanResult => {
       const found = destructiveSchema(change.added.map((l) => l.text));
       if (found.length > 0) signals.push(`destructive schema operations: ${found.join(" | ")}`);
     }
-    if (w.surface === "contract" && adapters.contract) {
-      const breaking = adapters.contract.breakingChanges({ path: change.path, base: change.base, head: change.head });
-      if (breaking > 0) signals.push(`${breaking} breaking contract changes`);
-    }
     if (w.surface === "deps" && !w.lockfile) {
       const removed = dependencyChanges(change.base, change.head).removed;
       if (removed.length > 0) signals.push(`removed dependencies: ${removed.join(", ")}`);
@@ -307,8 +302,7 @@ export const scan = (input: ScanInput): ScanResult => {
       return problems;
     }
     if (w.surface === "contract") {
-      if (!adapters.contract) problems.push("no contract checker is configured");
-      else if (adapters.contract.breakingChanges({ path: change.path, base: change.base, head: change.head }) > 0) problems.push("the contract checker reports breaking changes");
+      problems.push("no contract checker is configured");
       return problems;
     }
     if (w.surface === "deps") {

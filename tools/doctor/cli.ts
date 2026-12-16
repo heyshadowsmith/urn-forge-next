@@ -24,7 +24,7 @@ const results = doctor(manifest, sites, {
   read,
   run: (command, args) => {
     const result = spawnSync(command, args, { encoding: "utf8" });
-    return { status: result.error === undefined ? result.status : null, stdout: result.stdout ?? "", stderr: result.stderr ?? "" };
+    return { status: result.error === undefined ? result.status : null, stdout: result.stdout ?? "" };
   },
 });
 
