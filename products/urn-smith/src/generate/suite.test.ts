@@ -214,7 +214,7 @@ const brokenRuntime = async (folder: string, from: string, to: string): Promise<
 };
 
 test("a runtime that reads null as an object fails the generated suite", async () => {
-  const failures = await brokenRuntime("products/urn-forge/fixtures/edges", 'typeof value === "object" && value !== null ? "object" : undefined', '"object"');
+  const failures = await brokenRuntime("products/urn-smith/fixtures/edges", 'typeof value === "object" && value !== null ? "object" : undefined', '"object"');
   assert.ok(
     failures.some((line) => line.includes(" shape null")),
     failures.slice(0, 5).join("\n"),
@@ -222,7 +222,7 @@ test("a runtime that reads null as an object fails the generated suite", async (
 });
 
 test("a runtime whose rules hold when their check fails while it runs fails the generated suite", async () => {
-  const failures = await brokenRuntime("products/urn-forge/fixtures/edges", "if (!(error instanceof Failure)) throw error;\n    return false;", "if (!(error instanceof Failure)) throw error;\n    return true;");
+  const failures = await brokenRuntime("products/urn-smith/fixtures/edges", "if (!(error instanceof Failure)) throw error;\n    return false;", "if (!(error instanceof Failure)) throw error;\n    return true;");
   assert.ok(
     failures.some((line) => line.includes("urn:acme:edges:rule:divides-twelve")),
     failures.slice(0, 5).join("\n"),

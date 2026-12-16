@@ -22,8 +22,8 @@ const foldersIn = (folder: string): string[] => readdirSync(join(ROOT, folder)).
 
 export const SETS: [string, string[]][] = [
   ["examples", contractsIn(join(ROOT, "examples"))],
-  ...foldersIn("products/urn-forge/fixtures").map((name): [string, string[]] => [`fixtures/${name}`, contractsIn(join(ROOT, "products/urn-forge/fixtures", name))]),
-  ["contract", ["contract-checking", "scenario-checking"].map((name) => join(ROOT, `products/urn-forge/src/contract/${name}.contract.yaml`))],
+  ...foldersIn("products/urn-smith/fixtures").map((name): [string, string[]] => [`fixtures/${name}`, contractsIn(join(ROOT, "products/urn-smith/fixtures", name))]),
+  ["contract", ["contract-checking", "scenario-checking"].map((name) => join(ROOT, `products/urn-smith/src/contract/${name}.contract.yaml`))],
   ...foldersIn("tools").map((name): [string, string[]] => [`tools/${name}`, contractsIn(join(ROOT, "tools", name))]),
 ];
 
@@ -35,7 +35,7 @@ export const removeBuilt = (): void => {
   for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true });
 };
 
-const FIXTURES = join(ROOT, "products/urn-forge/fixtures");
+const FIXTURES = join(ROOT, "products/urn-smith/fixtures");
 
 export const handsOf = (contracts: string[]): string[] =>
   contracts.filter((contract) => contract.startsWith(FIXTURES)).map((contract) => contract.replace(/\.contract\.yaml$/, ".core.ts")).filter((hand) => existsSync(hand));

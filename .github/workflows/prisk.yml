@@ -39,7 +39,7 @@ jobs:
             --test-coverage-exclude='**/node_modules/**' \
             --test-reporter=spec --test-reporter-destination=stdout \
             --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \
-            'tools/**/*.test.ts' 'products/urn-forge/**/*.test.ts'
+            'tools/**/*.test.ts' 'products/urn-smith/**/*.test.ts'
 
       - name: Scan
         id: scan

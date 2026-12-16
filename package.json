@@ -14,11 +14,11 @@
   "workspaces": [
     "knowledge",
     "products/docs",
-    "products/urn-forge"
+    "products/urn-smith"
   ],
   "scripts": {
     "prepare": "husky",
-    "test": "node --test 'tools/**/*.test.ts' 'products/urn-forge/**/*.test.ts'",
+    "test": "node --test 'tools/**/*.test.ts' 'products/urn-smith/**/*.test.ts'",
     "lint": "eslint .",
     "lint:markdown": "markdownlint-cli2",
     "lint:prose": "vale --glob='{knowledge,products}/**/*.md' .",
