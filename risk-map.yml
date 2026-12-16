@@ -14,7 +14,7 @@ surfaces:
     - "!*.test.ts"
     - "!*.md"
   deps: ["package.json", "package-lock.json", "skills-lock.json"]
-  code: ["/products/urn-forge/**", "!/products/urn-forge/fixtures/**", "!/products/urn-forge/snapshots/**", "!*.test.*", "!*.feature", "!*.md"]
+  code: ["/products/urn-forge/**", "!/products/urn-forge/fixtures/**", "!/products/urn-forge/snapshots/**", "/products/urn-smith/**", "!/products/urn-smith/fixtures/**", "!/products/urn-smith/snapshots/**", "!*.test.*", "!*.feature", "!*.md"]
   build:
     - /.github/**
     - /.husky/**
@@ -33,7 +33,7 @@ surfaces:
     - /docs-map.yml
     - "!*.test.ts"
     - "!*.md"
-  test: ["*.test.*", "*.feature", "/products/urn-forge/fixtures/**", "/products/urn-forge/snapshots/**", "/examples/**", "!*.md"]
+  test: ["*.test.*", "*.feature", "/products/urn-forge/fixtures/**", "/products/urn-forge/snapshots/**", "/products/urn-smith/fixtures/**", "/products/urn-smith/snapshots/**", "/examples/**", "!*.md"]
   docs: ["*.md"]
 
 instruction_imports: true
