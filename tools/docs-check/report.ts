@@ -28,7 +28,7 @@ export const comment = (report: Report): string => {
   if (report.rollout === "shadow") out.push("", "> [!NOTE]", "> Shadow mode: these gaps are reported but not enforced.");
   const rules = [...new Set(report.failures.map((f) => f.rule))];
   for (const rule of rules) {
-    out.push("", `**${TITLES[rule] ?? rule}** (\`${rule}\`)`, "");
+    out.push("", `**${TITLES[rule]}** (\`${rule}\`)`, "");
     for (const failure of report.failures.filter((f) => f.rule === rule)) {
       out.push(`- \`${failure.path}${failure.line === undefined ? "" : `:${failure.line}`}\` ${failure.message}`);
     }

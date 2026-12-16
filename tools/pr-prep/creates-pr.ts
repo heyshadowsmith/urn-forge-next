@@ -2,8 +2,6 @@ import * as v from "valibot";
 import { baseBranch as baseOf, CommandTextSchema, createsPullRequest, headBranch as headOf, repo, ToolCallSchema } from "./pr-prep.gen.ts";
 
 export interface PrRequest {
-  "tool-name": string;
-  command: string;
   "creates-pr": boolean;
   "head-branch": string;
   "base-branch": string;
@@ -16,8 +14,6 @@ const readRequest = (toolName: string, command: string): PrRequest => {
   const call = v.parse(ToolCallSchema, { "tool-name": toolName, command });
   const text = v.parse(CommandTextSchema, { command });
   return {
-    "tool-name": toolName,
-    command,
     "creates-pr": createsPullRequest(call),
     "head-branch": valueOf(headOf(text)),
     "base-branch": valueOf(baseOf(text)),

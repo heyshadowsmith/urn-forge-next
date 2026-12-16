@@ -9,7 +9,9 @@ export interface Stack {
   pull_requests: StackPull[];
 }
 
-export const stackProblem = (base: string, below: number | undefined, stacks: Stack[], defaultBranch = "main"): string | undefined => {
+const defaultBranch = "main";
+
+export const stackProblem = (base: string, below: number | undefined, stacks: Stack[]): string | undefined => {
   if (base === defaultBranch) return undefined;
   if (below === undefined) return `No open pull request has the branch ${base} as its head. Point the new pull request at ${defaultBranch}, or at the branch of an open pull request.\n`;
   const stack = stacks.find((candidate) => candidate.open && candidate.pull_requests.some((pull) => pull.number === below));

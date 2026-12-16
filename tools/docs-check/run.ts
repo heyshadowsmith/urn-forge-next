@@ -18,13 +18,12 @@ export interface RunInput {
   cwd: string;
   head: string;
   base?: string;
-  configPath?: string;
 }
 
 export const run = (input: RunInput): Report => {
   const git = gitAt(input.cwd);
   const head = git.run("rev-parse", input.head).trim();
-  const configPath = input.configPath ?? "docs-map.yml";
+  const configPath = "docs-map.yml";
   const mergeBase = input.base === undefined ? undefined : git.run("merge-base", input.base, head).trim();
   const text = (mergeBase === undefined ? undefined : git.show(mergeBase, configPath)) ?? git.show(head, configPath);
   if (text === undefined) throw new ConfigError(`${configPath} was not found`);

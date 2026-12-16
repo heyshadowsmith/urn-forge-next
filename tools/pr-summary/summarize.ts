@@ -16,7 +16,6 @@ export interface FileChange {
 }
 
 export interface Commit {
-  sha: string;
   subject: string;
   body: string;
   files: FileChange[];

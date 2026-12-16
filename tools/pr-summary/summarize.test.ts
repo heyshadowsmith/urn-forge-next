@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { test } from "node:test";
 import config from "./config.json" with { type: "json" };
 import type { Band, Surface } from "../prisk/config.ts";
@@ -12,7 +11,6 @@ const surfaceOf = (path: string): Surface =>
   path.endsWith(".md") ? "docs" : path.includes(".test.") ? "test" : path.startsWith("package") ? "deps" : path.startsWith(".github/") ? "build" : "code";
 
 const commit = (subject: string, files: [string, number][], body = "Because it helps.\n\nEffect: none"): Commit => ({
-  sha: createHash("sha1").update(subject).digest("hex"),
   subject,
   body,
   files: files.map(([path, added]) => ({ path, added, deleted: 0 })),
