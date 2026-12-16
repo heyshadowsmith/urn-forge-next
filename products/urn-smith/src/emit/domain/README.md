@@ -21,5 +21,5 @@ This directory contains the emitter that turns the model of each domain contract
 - [`core.features/`](core.features/README.md) holds the scenarios of each hand-written primitive of the core with no function in its input.
 - [`contract-checking.features/`](contract-checking.features/README.md) holds the scenarios of each rule of the contract-checking contract.
 - [`fold-table.ts`](fold-table.ts) downloads the case folding file of the pinned Unicode version and writes `fold.gen.ts`.
-- [`fold.gen.ts`](fold.gen.ts) holds the simple case folding table of the pinned Unicode version, one pair of code points per line.
+- [`fold.gen.ts`](fold.gen.ts) holds the Unicode License V3 notice and the simple case folding table of the pinned Unicode version, one pair of code points per line.
 - [`write.ts`](write.ts) writes only files with a `gen` marker, and writes a core file only when no file is at its path.
