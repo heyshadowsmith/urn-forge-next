@@ -2,7 +2,7 @@ Feature: vale-version-of
   The first run of three dot-separated numbers in the output, or an empty text.
 
   Scenario: A plain version
-    When I run "urn:urn-forge:doctor:operation:vale-version-of" with:
+    When I run "urn:urn-smith-tools:doctor:operation:vale-version-of" with:
       """
       vale-output: "vale version 3.29.0\n"
       """
@@ -12,7 +12,7 @@ Feature: vale-version-of
       """
 
   Scenario: A version with a v and a hash
-    When I run "urn:urn-forge:doctor:operation:vale-version-of" with:
+    When I run "urn:urn-smith-tools:doctor:operation:vale-version-of" with:
       """
       vale-output: "vale version v3.12.1 (abc)"
       """
@@ -22,7 +22,7 @@ Feature: vale-version-of
       """
 
   Scenario: No version
-    When I run "urn:urn-forge:doctor:operation:vale-version-of" with:
+    When I run "urn:urn-smith-tools:doctor:operation:vale-version-of" with:
       """
       vale-output: "vale version unknown"
       """

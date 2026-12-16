@@ -3,7 +3,7 @@ Feature: has-repo
   Tells a command that names its repository from one that does not
 
   Scenario: A pulls path
-    When I run "urn:urn-forge:pr-prep:operation:has-repo" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:has-repo" with:
       """
       command: "gh api -X POST repos/o/r/pulls -f head=b"
       """
@@ -13,7 +13,7 @@ Feature: has-repo
       """
 
   Scenario: No pulls path
-    When I run "urn:urn-forge:pr-prep:operation:has-repo" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:has-repo" with:
       """
       command: "gh pr create --fill"
       """

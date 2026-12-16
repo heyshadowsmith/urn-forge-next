@@ -1,5 +1,5 @@
 contract:
-  namespace: urn-forge
+  namespace: urn-smith-tools
   domain: why-guard
   version: 1.0.0
   description: Reads a shell command for a way around the hooks or the why ledger, a push and its branch, and the title of a new pull request
@@ -29,7 +29,7 @@ definitions:
     type: object
     type-parameters: none
     properties:
-      command: urn:urn-forge:why-guard:definition:command
+      command: urn:urn-smith-tools:why-guard:definition:command
     rules:
       - urn:urn-forge:core:rule:required:
           properties:
@@ -40,8 +40,8 @@ definitions:
     type: object
     type-parameters: none
     properties:
-      command: urn:urn-forge:why-guard:definition:command
-      ledger-file: urn:urn-forge:why-guard:definition:ledger-file
+      command: urn:urn-smith-tools:why-guard:definition:command
+      ledger-file: urn:urn-smith-tools:why-guard:definition:ledger-file
     rules:
       - urn:urn-forge:core:rule:required:
           properties:
@@ -53,7 +53,7 @@ operations:
     description: The reason of the first rule that the command breaks, or an empty text. The rules ban the name of the ledger file, --no-verify, a git commit with -n, core.hooksPath, HUSKY=0 and CLAUDECODE, in this order
     intent: Blocks every known way to skip the hooks or to write the ledger by hand
     type-parameters: none
-    input: urn:urn-forge:why-guard:definition:command-check
+    input: urn:urn-smith-tools:why-guard:definition:command-check
     outputs:
       - result:
           value: string
@@ -126,7 +126,7 @@ operations:
     description: True when a line of the command runs git push
     intent: Finds each command that sends commits
     type-parameters: none
-    input: urn:urn-forge:why-guard:definition:command-text
+    input: urn:urn-smith-tools:why-guard:definition:command-text
     outputs:
       - result:
           value: boolean
@@ -143,7 +143,7 @@ operations:
     description: True when the command runs git push and holds --delete or a -d flag
     intent: Finds the pushes that send no commits
     type-parameters: none
-    input: urn:urn-forge:why-guard:definition:command-text
+    input: urn:urn-smith-tools:why-guard:definition:command-text
     outputs:
       - result:
           value: boolean
@@ -153,7 +153,7 @@ operations:
     body:
       urn:urn-forge:core:operation:and:
         left:
-          urn:urn-forge:why-guard:operation:is-push:
+          urn:urn-smith-tools:why-guard:operation:is-push:
             command:
               path: input.command
         right:
@@ -166,13 +166,13 @@ operations:
     description: The destination of the second argument of git push that is not a flag, without refs/heads/ and a leading +, or an empty text when there is none
     intent: Finds the branch whose commits the guard checks
     type-parameters: none
-    input: urn:urn-forge:why-guard:definition:command-text
+    input: urn:urn-smith-tools:why-guard:definition:command-text
     outputs:
       - pushed:
           value: string
           rules: none
           when:
-            urn:urn-forge:why-guard:operation:is-push:
+            urn:urn-smith-tools:why-guard:operation:is-push:
               command:
                 path: input.command
       - not-a-push:
@@ -185,7 +185,7 @@ operations:
     description: True when the command holds a -f title= field or a --title flag with a value
     intent: Finds each command that opens a pull request with a title
     type-parameters: none
-    input: urn:urn-forge:why-guard:definition:command-text
+    input: urn:urn-smith-tools:why-guard:definition:command-text
     outputs:
       - result:
           value: boolean
@@ -202,13 +202,13 @@ operations:
     description: The title of the -f title= field or the --title flag, without its quotes and with each escaped double quote unescaped
     intent: Lets the guard check the title of a pull request against the answers of the human
     type-parameters: none
-    input: urn:urn-forge:why-guard:definition:command-text
+    input: urn:urn-smith-tools:why-guard:definition:command-text
     outputs:
       - titled:
           value: string
           rules: none
           when:
-            urn:urn-forge:why-guard:operation:has-title:
+            urn:urn-smith-tools:why-guard:operation:has-title:
               command:
                 path: input.command
       - untitled:

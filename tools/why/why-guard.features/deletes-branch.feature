@@ -3,7 +3,7 @@ Feature: deletes-branch
   Finds the pushes that send no commits
 
   Scenario: A push with --delete
-    When I run "urn:urn-forge:why-guard:operation:deletes-branch" with:
+    When I run "urn:urn-smith-tools:why-guard:operation:deletes-branch" with:
       """
       command: "git push origin --delete claude/x"
       """
@@ -13,7 +13,7 @@ Feature: deletes-branch
       """
 
   Scenario: A push with -d
-    When I run "urn:urn-forge:why-guard:operation:deletes-branch" with:
+    When I run "urn:urn-smith-tools:why-guard:operation:deletes-branch" with:
       """
       command: "git push -d origin claude/x"
       """
@@ -23,7 +23,7 @@ Feature: deletes-branch
       """
 
   Scenario: A push that keeps the branch
-    When I run "urn:urn-forge:why-guard:operation:deletes-branch" with:
+    When I run "urn:urn-smith-tools:why-guard:operation:deletes-branch" with:
       """
       command: "git push -q origin claude/x"
       """
@@ -33,7 +33,7 @@ Feature: deletes-branch
       """
 
   Scenario: A local branch delete
-    When I run "urn:urn-forge:why-guard:operation:deletes-branch" with:
+    When I run "urn:urn-smith-tools:why-guard:operation:deletes-branch" with:
       """
       command: "git branch -d claude/x"
       """
@@ -43,7 +43,7 @@ Feature: deletes-branch
       """
 
   Scenario: A longer flag
-    When I run "urn:urn-forge:why-guard:operation:deletes-branch" with:
+    When I run "urn:urn-smith-tools:why-guard:operation:deletes-branch" with:
       """
       command: "git push origin --deleted"
       """

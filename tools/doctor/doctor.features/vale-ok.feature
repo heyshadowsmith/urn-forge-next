@@ -2,7 +2,7 @@ Feature: vale-ok
   True when the Vale version in the output is the pinned version.
 
   Scenario: The pinned version
-    When I run "urn:urn-forge:doctor:operation:vale-ok" with:
+    When I run "urn:urn-smith-tools:doctor:operation:vale-ok" with:
       """
       vale-wanted: "3.29.0"
       vale-output: "vale version 3.29.0"
@@ -13,7 +13,7 @@ Feature: vale-ok
       """
 
   Scenario: Another version
-    When I run "urn:urn-forge:doctor:operation:vale-ok" with:
+    When I run "urn:urn-smith-tools:doctor:operation:vale-ok" with:
       """
       vale-wanted: "3.29.0"
       vale-output: "vale version 3.12.0"
@@ -24,7 +24,7 @@ Feature: vale-ok
       """
 
   Scenario: No version
-    When I run "urn:urn-forge:doctor:operation:vale-ok" with:
+    When I run "urn:urn-smith-tools:doctor:operation:vale-ok" with:
       """
       vale-wanted: "3.29.0"
       vale-output: "vale version unknown"

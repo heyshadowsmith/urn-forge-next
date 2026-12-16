@@ -3,7 +3,7 @@ Feature: markdown-in-code-commit
   Finds the Markdown that belongs in its own commit
 
   Scenario: A feat commit with a README
-    When I run "urn:urn-forge:pr-prep:operation:markdown-in-code-commit" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:markdown-in-code-commit" with:
       """
       subject: "feat: add a rule"
       paths: ["a.ts", "README.md"]
@@ -14,7 +14,7 @@ Feature: markdown-in-code-commit
       """
 
   Scenario: Markdown in any case, in its order
-    When I run "urn:urn-forge:pr-prep:operation:markdown-in-code-commit" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:markdown-in-code-commit" with:
       """
       subject: "feat: add a rule"
       paths: ["a.ts", "docs/Guide.MD", "b.md"]
@@ -25,7 +25,7 @@ Feature: markdown-in-code-commit
       """
 
   Scenario: A feat commit with no Markdown
-    When I run "urn:urn-forge:pr-prep:operation:markdown-in-code-commit" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:markdown-in-code-commit" with:
       """
       subject: "feat: add a rule"
       paths: ["a.ts"]
@@ -36,7 +36,7 @@ Feature: markdown-in-code-commit
       """
 
   Scenario: A docs commit
-    When I run "urn:urn-forge:pr-prep:operation:markdown-in-code-commit" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:markdown-in-code-commit" with:
       """
       subject: "docs: explain"
       paths: ["README.md"]
@@ -47,7 +47,7 @@ Feature: markdown-in-code-commit
       """
 
   Scenario: A docs commit with a scope and a !
-    When I run "urn:urn-forge:pr-prep:operation:markdown-in-code-commit" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:markdown-in-code-commit" with:
       """
       subject: "docs(x)!: explain"
       paths: ["README.md"]
@@ -58,7 +58,7 @@ Feature: markdown-in-code-commit
       """
 
   Scenario: An instruction commit
-    When I run "urn:urn-forge:pr-prep:operation:markdown-in-code-commit" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:markdown-in-code-commit" with:
       """
       subject: "instruction: steer"
       paths: ["AGENTS.md"]
@@ -69,7 +69,7 @@ Feature: markdown-in-code-commit
       """
 
   Scenario: A subject with no type
-    When I run "urn:urn-forge:pr-prep:operation:markdown-in-code-commit" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:markdown-in-code-commit" with:
       """
       subject: "Merge pull request #1"
       paths: ["README.md"]

@@ -6,10 +6,10 @@ import * as core from "./core.gen.ts";
  * A failed call is never past the limit
  *
  * @intent Keeps a tool from making more calls than it may
- * @see urn:urn-forge:gh:rule:within-limit
+ * @see urn:urn-smith-tools:gh:rule:within-limit
  */
 export const withinLimitRule: rt.Rule = {
-  urn: "urn:urn-forge:gh:rule:within-limit",
+  urn: "urn:urn-smith-tools:gh:rule:within-limit",
   severity: "error",
   message: ["The attempt must not be past the limit"],
   fix: ["Stop the request at the last attempt"],
@@ -19,71 +19,71 @@ export const withinLimitRule: rt.Rule = {
  * The error output of the failed gh api call
  *
  * @intent Tells a refused request from a failure that can pass
- * @see urn:urn-forge:gh:definition:stderr
+ * @see urn:urn-smith-tools:gh:definition:stderr
  */
-export type Stderr = string & v.Brand<"urn:urn-forge:gh:definition:stderr">;
+export type Stderr = string & v.Brand<"urn:urn-smith-tools:gh:definition:stderr">;
 
 /**
  * The error output of the failed gh api call
  *
  * @intent Tells a refused request from a failure that can pass
- * @see urn:urn-forge:gh:definition:stderr
+ * @see urn:urn-smith-tools:gh:definition:stderr
  */
-export const StderrSchema: v.GenericSchema<unknown, Stderr> = rt.define<Stderr>("urn:urn-forge:gh:definition:stderr", rt.string());
+export const StderrSchema: v.GenericSchema<unknown, Stderr> = rt.define<Stderr>("urn:urn-smith-tools:gh:definition:stderr", rt.string());
 
 /**
  * The number of the call that failed, counted from 1
  *
  * @intent Sets the wait before the next call and stops the calls at the limit
- * @see urn:urn-forge:gh:definition:attempt
+ * @see urn:urn-smith-tools:gh:definition:attempt
  */
-export type Attempt = rt.Decimal & v.Brand<"urn:urn-forge:gh:definition:attempt">;
+export type Attempt = rt.Decimal & v.Brand<"urn:urn-smith-tools:gh:definition:attempt">;
 
 /**
  * The number of the call that failed, counted from 1
  *
  * @intent Sets the wait before the next call and stops the calls at the limit
- * @see urn:urn-forge:gh:definition:attempt
+ * @see urn:urn-smith-tools:gh:definition:attempt
  */
-export const AttemptSchema: v.GenericSchema<unknown, Attempt> = rt.define<Attempt>("urn:urn-forge:gh:definition:attempt", rt.decimal(), rt.ruleCheck(core.scaleRule, core.scaleCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.minimumRule, core.minimumCheck, { bound: rt.Decimal.of("1") }));
+export const AttemptSchema: v.GenericSchema<unknown, Attempt> = rt.define<Attempt>("urn:urn-smith-tools:gh:definition:attempt", rt.decimal(), rt.ruleCheck(core.scaleRule, core.scaleCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.minimumRule, core.minimumCheck, { bound: rt.Decimal.of("1") }));
 
 /**
  * The most calls that the tool may make
  *
  * @intent Bounds the time that a tool can spend on one request
- * @see urn:urn-forge:gh:definition:attempts
+ * @see urn:urn-smith-tools:gh:definition:attempts
  */
-export type Attempts = rt.Decimal & v.Brand<"urn:urn-forge:gh:definition:attempts">;
+export type Attempts = rt.Decimal & v.Brand<"urn:urn-smith-tools:gh:definition:attempts">;
 
 /**
  * The most calls that the tool may make
  *
  * @intent Bounds the time that a tool can spend on one request
- * @see urn:urn-forge:gh:definition:attempts
+ * @see urn:urn-smith-tools:gh:definition:attempts
  */
-export const AttemptsSchema: v.GenericSchema<unknown, Attempts> = rt.define<Attempts>("urn:urn-forge:gh:definition:attempts", rt.decimal(), rt.ruleCheck(core.scaleRule, core.scaleCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.minimumRule, core.minimumCheck, { bound: rt.Decimal.of("1") }));
+export const AttemptsSchema: v.GenericSchema<unknown, Attempts> = rt.define<Attempts>("urn:urn-smith-tools:gh:definition:attempts", rt.decimal(), rt.ruleCheck(core.scaleRule, core.scaleCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.minimumRule, core.minimumCheck, { bound: rt.Decimal.of("1") }));
 
 /**
  * The wait in milliseconds after the first failed call
  *
  * @intent Sets the base of the wait, which doubles after each failed call
- * @see urn:urn-forge:gh:definition:delay-ms
+ * @see urn:urn-smith-tools:gh:definition:delay-ms
  */
-export type DelayMs = rt.Decimal & v.Brand<"urn:urn-forge:gh:definition:delay-ms">;
+export type DelayMs = rt.Decimal & v.Brand<"urn:urn-smith-tools:gh:definition:delay-ms">;
 
 /**
  * The wait in milliseconds after the first failed call
  *
  * @intent Sets the base of the wait, which doubles after each failed call
- * @see urn:urn-forge:gh:definition:delay-ms
+ * @see urn:urn-smith-tools:gh:definition:delay-ms
  */
-export const DelayMsSchema: v.GenericSchema<unknown, DelayMs> = rt.define<DelayMs>("urn:urn-forge:gh:definition:delay-ms", rt.decimal(), rt.ruleCheck(core.scaleRule, core.scaleCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.minimumRule, core.minimumCheck, { bound: rt.Decimal.of("0") }));
+export const DelayMsSchema: v.GenericSchema<unknown, DelayMs> = rt.define<DelayMs>("urn:urn-smith-tools:gh:definition:delay-ms", rt.decimal(), rt.ruleCheck(core.scaleRule, core.scaleCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.minimumRule, core.minimumCheck, { bound: rt.Decimal.of("0") }));
 
 /**
  * The error output of a failed call
  *
  * @intent Gives is-transient its one input
- * @see urn:urn-forge:gh:definition:error-output
+ * @see urn:urn-smith-tools:gh:definition:error-output
  */
 export type ErrorOutputFields = {
   stderr: Stderr;
@@ -93,23 +93,23 @@ export type ErrorOutputFields = {
  * The error output of a failed call
  *
  * @intent Gives is-transient its one input
- * @see urn:urn-forge:gh:definition:error-output
+ * @see urn:urn-smith-tools:gh:definition:error-output
  */
-export type ErrorOutput = ErrorOutputFields & v.Brand<"urn:urn-forge:gh:definition:error-output">;
+export type ErrorOutput = ErrorOutputFields & v.Brand<"urn:urn-smith-tools:gh:definition:error-output">;
 
 /**
  * The error output of a failed call
  *
  * @intent Gives is-transient its one input
- * @see urn:urn-forge:gh:definition:error-output
+ * @see urn:urn-smith-tools:gh:definition:error-output
  */
-export const ErrorOutputSchema: v.GenericSchema<unknown, ErrorOutput> = rt.define<ErrorOutput>("urn:urn-forge:gh:definition:error-output", rt.object({ stderr: StderrSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["stderr"] }));
+export const ErrorOutputSchema: v.GenericSchema<unknown, ErrorOutput> = rt.define<ErrorOutput>("urn:urn-smith-tools:gh:definition:error-output", rt.object({ stderr: StderrSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["stderr"] }));
 
 /**
  * A failed call, its number and the limit
  *
  * @intent Holds what a decision about a failed call reads
- * @see urn:urn-forge:gh:definition:failure
+ * @see urn:urn-smith-tools:gh:definition:failure
  */
 export type FailureFields = {
   stderr: Stderr;
@@ -121,23 +121,23 @@ export type FailureFields = {
  * A failed call, its number and the limit
  *
  * @intent Holds what a decision about a failed call reads
- * @see urn:urn-forge:gh:definition:failure
+ * @see urn:urn-smith-tools:gh:definition:failure
  */
-export type Failure = FailureFields & v.Brand<"urn:urn-forge:gh:definition:failure">;
+export type Failure = FailureFields & v.Brand<"urn:urn-smith-tools:gh:definition:failure">;
 
 /**
  * A failed call, its number and the limit
  *
  * @intent Holds what a decision about a failed call reads
- * @see urn:urn-forge:gh:definition:failure
+ * @see urn:urn-smith-tools:gh:definition:failure
  */
-export const FailureSchema: v.GenericSchema<unknown, Failure> = rt.define<Failure>("urn:urn-forge:gh:definition:failure", rt.object({ stderr: StderrSchema, attempt: AttemptSchema, attempts: AttemptsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["stderr", "attempt", "attempts"] }), rt.ruleCheck(withinLimitRule, withinLimitCheck, {}));
+export const FailureSchema: v.GenericSchema<unknown, Failure> = rt.define<Failure>("urn:urn-smith-tools:gh:definition:failure", rt.object({ stderr: StderrSchema, attempt: AttemptSchema, attempts: AttemptsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["stderr", "attempt", "attempts"] }), rt.ruleCheck(withinLimitRule, withinLimitCheck, {}));
 
 /**
  * The base wait and the number of the call that failed
  *
  * @intent Gives backoff-ms its inputs
- * @see urn:urn-forge:gh:definition:wait
+ * @see urn:urn-smith-tools:gh:definition:wait
  */
 export type WaitFields = {
   "delay-ms": DelayMs;
@@ -148,23 +148,23 @@ export type WaitFields = {
  * The base wait and the number of the call that failed
  *
  * @intent Gives backoff-ms its inputs
- * @see urn:urn-forge:gh:definition:wait
+ * @see urn:urn-smith-tools:gh:definition:wait
  */
-export type Wait = WaitFields & v.Brand<"urn:urn-forge:gh:definition:wait">;
+export type Wait = WaitFields & v.Brand<"urn:urn-smith-tools:gh:definition:wait">;
 
 /**
  * The base wait and the number of the call that failed
  *
  * @intent Gives backoff-ms its inputs
- * @see urn:urn-forge:gh:definition:wait
+ * @see urn:urn-smith-tools:gh:definition:wait
  */
-export const WaitSchema: v.GenericSchema<unknown, Wait> = rt.define<Wait>("urn:urn-forge:gh:definition:wait", rt.object({ "delay-ms": DelayMsSchema, attempt: AttemptSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["delay-ms", "attempt"] }));
+export const WaitSchema: v.GenericSchema<unknown, Wait> = rt.define<Wait>("urn:urn-smith-tools:gh:definition:wait", rt.object({ "delay-ms": DelayMsSchema, attempt: AttemptSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["delay-ms", "attempt"] }));
 
 /**
  * A failed call to check against the limit
  *
  * @intent Types the input of the within-limit check
- * @see urn:urn-forge:gh:definition:within-limit-input
+ * @see urn:urn-smith-tools:gh:definition:within-limit-input
  */
 export type WithinLimitInputFields = {
   value: Failure;
@@ -174,23 +174,23 @@ export type WithinLimitInputFields = {
  * A failed call to check against the limit
  *
  * @intent Types the input of the within-limit check
- * @see urn:urn-forge:gh:definition:within-limit-input
+ * @see urn:urn-smith-tools:gh:definition:within-limit-input
  */
-export type WithinLimitInput = WithinLimitInputFields & v.Brand<"urn:urn-forge:gh:definition:within-limit-input">;
+export type WithinLimitInput = WithinLimitInputFields & v.Brand<"urn:urn-smith-tools:gh:definition:within-limit-input">;
 
 /**
  * A failed call to check against the limit
  *
  * @intent Types the input of the within-limit check
- * @see urn:urn-forge:gh:definition:within-limit-input
+ * @see urn:urn-smith-tools:gh:definition:within-limit-input
  */
-export const WithinLimitInputSchema: v.GenericSchema<unknown, WithinLimitInput> = rt.define<WithinLimitInput>("urn:urn-forge:gh:definition:within-limit-input", rt.object({ value: FailureSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
+export const WithinLimitInputSchema: v.GenericSchema<unknown, WithinLimitInput> = rt.define<WithinLimitInput>("urn:urn-smith-tools:gh:definition:within-limit-input", rt.object({ value: FailureSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
 
 /**
  * True when the attempt is at most the limit
  *
  * @intent Checks the rule within-limit
- * @see urn:urn-forge:gh:operation:within-limit-check
+ * @see urn:urn-smith-tools:gh:operation:within-limit-check
  */
 export function withinLimitCheck(input: WithinLimitInputFields): boolean {
   return core.atMost<rt.Decimal>({ left: input.value.attempt, right: input.value.attempts });
@@ -200,17 +200,17 @@ export function withinLimitCheck(input: WithinLimitInputFields): boolean {
  * False when the error output holds HTTP and a status from 400 to 499, and true otherwise
  *
  * @intent Retries a failure that can pass, and never a request that GitHub refused
- * @see urn:urn-forge:gh:operation:is-transient
+ * @see urn:urn-smith-tools:gh:operation:is-transient
  */
 export function isTransient(input: ErrorOutputFields): boolean {
-  return core.not({ value: core.matches({ text: input.stderr, regex: rt.cast(core.RegexSchema, "(.|\\n|\\r)*HTTP 4[0-9][0-9](.|\\n|\\r)*", "urn:urn-forge:gh:operation:is-transient") }) });
+  return core.not({ value: core.matches({ text: input.stderr, regex: rt.cast(core.RegexSchema, "(.|\\n|\\r)*HTTP 4[0-9][0-9](.|\\n|\\r)*", "urn:urn-smith-tools:gh:operation:is-transient") }) });
 }
 
 /**
  * True when the attempt is below the limit and the error is transient, and false otherwise
  *
  * @intent Decides in one place whether a failed call runs again
- * @see urn:urn-forge:gh:operation:should-retry
+ * @see urn:urn-smith-tools:gh:operation:should-retry
  */
 export function shouldRetry(input: FailureFields): boolean {
   return (core.lessThan<rt.Decimal>({ left: input.attempt, right: input.attempts }) && isTransient({ stderr: input.stderr }));
@@ -220,17 +220,17 @@ export function shouldRetry(input: FailureFields): boolean {
  * The delay times 2 to the power of the attempt minus 1
  *
  * @intent Doubles the wait after each failed call, so a busy GitHub gets room to recover
- * @see urn:urn-forge:gh:operation:backoff-ms
+ * @see urn:urn-smith-tools:gh:operation:backoff-ms
  */
 export function backoffMs(input: WaitFields): rt.Decimal {
-  return core.multiply({ left: input["delay-ms"], right: core.pow({ base: rt.Decimal.of("2"), exponent: rt.cast(core.ExponentSchema, core.subtract({ left: input.attempt, right: rt.Decimal.of("1") }), "urn:urn-forge:gh:operation:backoff-ms") }) });
+  return core.multiply({ left: input["delay-ms"], right: core.pow({ base: rt.Decimal.of("2"), exponent: rt.cast(core.ExponentSchema, core.subtract({ left: input.attempt, right: rt.Decimal.of("1") }), "urn:urn-smith-tools:gh:operation:backoff-ms") }) });
 }
 
 /**
  * Runs the call again after the wait, or refuses when the tool has made every call it may
  *
  * @intent Rides out a short outage, and ends the request at the limit
- * @see urn:urn-forge:gh:operation:retry
+ * @see urn:urn-smith-tools:gh:operation:retry
  */
 export type RetryResult = { output: "refused" } | { output: "retrying" };
 
@@ -238,7 +238,7 @@ export type RetryResult = { output: "refused" } | { output: "retrying" };
  * Runs the call again after the wait, or refuses when the tool has made every call it may
  *
  * @intent Rides out a short outage, and ends the request at the limit
- * @see urn:urn-forge:gh:operation:retry
+ * @see urn:urn-smith-tools:gh:operation:retry
  */
 export function retry(input: FailureFields): RetryResult {
   if (core.atLeast<rt.Decimal>({ left: input.attempt, right: input.attempts })) return { output: "refused" };
@@ -249,7 +249,7 @@ export function retry(input: FailureFields): RetryResult {
  * The name of the output of retry whose guard holds for the input, found without the core
  *
  * @intent Lets a tool find the output that an input reaches
- * @see urn:urn-forge:gh:operation:retry
+ * @see urn:urn-smith-tools:gh:operation:retry
  */
 export function retryOutput(input: FailureFields): "refused" | "retrying" {
   if (core.atLeast<rt.Decimal>({ left: input.attempt, right: input.attempts })) return "refused";
@@ -260,7 +260,7 @@ export function retryOutput(input: FailureFields): "refused" | "retrying" {
  * Ends the request with the error
  *
  * @intent Shows the error at once when another call cannot help
- * @see urn:urn-forge:gh:operation:stop
+ * @see urn:urn-smith-tools:gh:operation:stop
  */
 export function stop(_input: FailureFields): void {
 }

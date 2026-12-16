@@ -1,5 +1,5 @@
 contract:
-  namespace: urn-forge
+  namespace: urn-smith-tools
   domain: pr-prep
   version: 1.0.0
   description: Reads the type of a commit and the Markdown it may not change, and tells if a tool call creates a pull request, with its head branch, its base branch and its repository
@@ -26,7 +26,7 @@ definitions:
     intent: Holds the files to check
     type: array
     type-parameters: none
-    items: urn:urn-forge:pr-prep:definition:path
+    items: urn:urn-smith-tools:pr-prep:definition:path
     rules: none
   tool-name:
     description: The name of the tool that the agent calls, such as Bash or an MCP tool
@@ -46,7 +46,7 @@ definitions:
     type: object
     type-parameters: none
     properties:
-      subject: urn:urn-forge:pr-prep:definition:subject
+      subject: urn:urn-smith-tools:pr-prep:definition:subject
     rules:
       - urn:urn-forge:core:rule:required:
           properties:
@@ -57,8 +57,8 @@ definitions:
     type: object
     type-parameters: none
     properties:
-      subject: urn:urn-forge:pr-prep:definition:subject
-      paths: urn:urn-forge:pr-prep:definition:paths
+      subject: urn:urn-smith-tools:pr-prep:definition:subject
+      paths: urn:urn-smith-tools:pr-prep:definition:paths
     rules:
       - urn:urn-forge:core:rule:required:
           properties:
@@ -70,8 +70,8 @@ definitions:
     type: object
     type-parameters: none
     properties:
-      tool-name: urn:urn-forge:pr-prep:definition:tool-name
-      command: urn:urn-forge:pr-prep:definition:command
+      tool-name: urn:urn-smith-tools:pr-prep:definition:tool-name
+      command: urn:urn-smith-tools:pr-prep:definition:command
     rules:
       - urn:urn-forge:core:rule:required:
           properties:
@@ -83,7 +83,7 @@ definitions:
     type: object
     type-parameters: none
     properties:
-      command: urn:urn-forge:pr-prep:definition:command
+      command: urn:urn-smith-tools:pr-prep:definition:command
     rules:
       - urn:urn-forge:core:rule:required:
           properties:
@@ -94,7 +94,7 @@ operations:
     description: True when the subject starts with a word, an optional scope in parentheses, an optional ! and a colon
     intent: Tells a Conventional Commits subject from one with no type
     type-parameters: none
-    input: urn:urn-forge:pr-prep:definition:subject-text
+    input: urn:urn-smith-tools:pr-prep:definition:subject-text
     outputs:
       - result:
           value: boolean
@@ -111,13 +111,13 @@ operations:
     description: The word at the start of a typed subject
     intent: Reads the type the same way for the commit rules and the pull request summary
     type-parameters: none
-    input: urn:urn-forge:pr-prep:definition:subject-text
+    input: urn:urn-smith-tools:pr-prep:definition:subject-text
     outputs:
       - typed:
           value: string
           rules: none
           when:
-            urn:urn-forge:pr-prep:operation:is-typed:
+            urn:urn-smith-tools:pr-prep:operation:is-typed:
               subject:
                 path: input.subject
       - untyped:
@@ -130,10 +130,10 @@ operations:
     description: No paths for a docs or instruction commit, and otherwise the paths that end with .md in any case, in their order
     intent: Finds the Markdown that belongs in its own commit
     type-parameters: none
-    input: urn:urn-forge:pr-prep:definition:commit-files
+    input: urn:urn-smith-tools:pr-prep:definition:commit-files
     outputs:
       - result:
-          value: urn:urn-forge:pr-prep:definition:paths
+          value: urn:urn-smith-tools:pr-prep:definition:paths
           rules: none
           when: always
     rules: none
@@ -166,7 +166,7 @@ operations:
     description: True for a tool whose name ends with create_pull_request, for gh pr create, and for a gh api call to the pulls list of a repository that is not a GET
     intent: Catches every way an agent can create a pull request, and lets every read through
     type-parameters: none
-    input: urn:urn-forge:pr-prep:definition:tool-call
+    input: urn:urn-smith-tools:pr-prep:definition:tool-call
     outputs:
       - result:
           value: boolean
@@ -217,7 +217,7 @@ operations:
     description: True when the command holds a head field or a --head flag with a value
     intent: Tells a command that names its head branch from one that does not
     type-parameters: none
-    input: urn:urn-forge:pr-prep:definition:command-text
+    input: urn:urn-smith-tools:pr-prep:definition:command-text
     outputs:
       - result:
           value: boolean
@@ -234,13 +234,13 @@ operations:
     description: The value of the head field or the --head flag
     intent: Finds the branch that must be prepared, even when it is not the branch checked out
     type-parameters: none
-    input: urn:urn-forge:pr-prep:definition:command-text
+    input: urn:urn-smith-tools:pr-prep:definition:command-text
     outputs:
       - named:
           value: string
           rules: none
           when:
-            urn:urn-forge:pr-prep:operation:has-head:
+            urn:urn-smith-tools:pr-prep:operation:has-head:
               command:
                 path: input.command
       - unnamed:
@@ -253,7 +253,7 @@ operations:
     description: True when the command holds a base field, a --base flag or a -B flag with a value
     intent: Tells a command that names its base branch from one that does not
     type-parameters: none
-    input: urn:urn-forge:pr-prep:definition:command-text
+    input: urn:urn-smith-tools:pr-prep:definition:command-text
     outputs:
       - result:
           value: boolean
@@ -270,13 +270,13 @@ operations:
     description: The value of the base field, the --base flag or the -B flag
     intent: Finds the branch that the pull request stacks on
     type-parameters: none
-    input: urn:urn-forge:pr-prep:definition:command-text
+    input: urn:urn-smith-tools:pr-prep:definition:command-text
     outputs:
       - named:
           value: string
           rules: none
           when:
-            urn:urn-forge:pr-prep:operation:has-base:
+            urn:urn-smith-tools:pr-prep:operation:has-base:
               command:
                 path: input.command
       - unnamed:
@@ -289,7 +289,7 @@ operations:
     description: True when the command holds a repos/owner/name/pulls path
     intent: Tells a command that names its repository from one that does not
     type-parameters: none
-    input: urn:urn-forge:pr-prep:definition:command-text
+    input: urn:urn-smith-tools:pr-prep:definition:command-text
     outputs:
       - result:
           value: boolean
@@ -306,13 +306,13 @@ operations:
     description: The owner and name from the repos/owner/name/pulls path of the command
     intent: Finds the repository of the pull request without asking git
     type-parameters: none
-    input: urn:urn-forge:pr-prep:definition:command-text
+    input: urn:urn-smith-tools:pr-prep:definition:command-text
     outputs:
       - named:
           value: string
           rules: none
           when:
-            urn:urn-forge:pr-prep:operation:has-repo:
+            urn:urn-smith-tools:pr-prep:operation:has-repo:
               command:
                 path: input.command
       - unnamed:

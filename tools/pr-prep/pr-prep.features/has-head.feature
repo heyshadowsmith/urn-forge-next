@@ -3,7 +3,7 @@ Feature: has-head
   Tells a command that names its head branch from one that does not
 
   Scenario: A head field
-    When I run "urn:urn-forge:pr-prep:operation:has-head" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:has-head" with:
       """
       command: "gh api repos/o/r/pulls -f title=x -f head=claude/a -f base=main"
       """
@@ -13,7 +13,7 @@ Feature: has-head
       """
 
   Scenario: A --head flag
-    When I run "urn:urn-forge:pr-prep:operation:has-head" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:has-head" with:
       """
       command: "gh pr create --head claude/b --fill"
       """
@@ -23,7 +23,7 @@ Feature: has-head
       """
 
   Scenario: No head
-    When I run "urn:urn-forge:pr-prep:operation:has-head" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:has-head" with:
       """
       command: "gh pr create --fill"
       """

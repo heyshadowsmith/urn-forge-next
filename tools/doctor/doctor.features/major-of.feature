@@ -2,7 +2,7 @@ Feature: major-of
   The digits at the start of the version, or 0 when it has none.
 
   Scenario: A version with a v
-    When I run "urn:urn-forge:doctor:operation:major-of" with:
+    When I run "urn:urn-smith-tools:doctor:operation:major-of" with:
       """
       version: "v24.21.0"
       """
@@ -12,7 +12,7 @@ Feature: major-of
       """
 
   Scenario: A range
-    When I run "urn:urn-forge:doctor:operation:major-of" with:
+    When I run "urn:urn-smith-tools:doctor:operation:major-of" with:
       """
       version: "24.x"
       """
@@ -22,7 +22,7 @@ Feature: major-of
       """
 
   Scenario: A space at the start
-    When I run "urn:urn-forge:doctor:operation:major-of" with:
+    When I run "urn:urn-smith-tools:doctor:operation:major-of" with:
       """
       version: " 26.0.0"
       """
@@ -32,7 +32,7 @@ Feature: major-of
       """
 
   Scenario: A tab at the start
-    When I run "urn:urn-forge:doctor:operation:major-of" with:
+    When I run "urn:urn-smith-tools:doctor:operation:major-of" with:
       """
       version: "\t24"
       """
@@ -42,7 +42,7 @@ Feature: major-of
       """
 
   Scenario: A no-break space at the start
-    When I run "urn:urn-forge:doctor:operation:major-of" with:
+    When I run "urn:urn-smith-tools:doctor:operation:major-of" with:
       """
       version: "\u00a024"
       """
@@ -52,7 +52,7 @@ Feature: major-of
       """
 
   Scenario: An empty version
-    When I run "urn:urn-forge:doctor:operation:major-of" with:
+    When I run "urn:urn-smith-tools:doctor:operation:major-of" with:
       """
       version: ""
       """
@@ -62,7 +62,7 @@ Feature: major-of
       """
 
   Scenario: A range with an operator
-    When I run "urn:urn-forge:doctor:operation:major-of" with:
+    When I run "urn:urn-smith-tools:doctor:operation:major-of" with:
       """
       version: ">=24"
       """

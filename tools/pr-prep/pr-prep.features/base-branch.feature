@@ -3,7 +3,7 @@ Feature: base-branch
   Finds the branch that the pull request stacks on
 
   Scenario: A base field
-    When I run "urn:urn-forge:pr-prep:operation:base-branch" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:base-branch" with:
       """
       command: "gh api repos/o/r/pulls -f title=x -f head=claude/a -f base=claude/b"
       """
@@ -13,7 +13,7 @@ Feature: base-branch
       """
 
   Scenario: A --base flag
-    When I run "urn:urn-forge:pr-prep:operation:base-branch" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:base-branch" with:
       """
       command: "gh pr create --base main --fill"
       """
@@ -23,7 +23,7 @@ Feature: base-branch
       """
 
   Scenario: A -B flag
-    When I run "urn:urn-forge:pr-prep:operation:base-branch" with:
+    When I run "urn:urn-smith-tools:pr-prep:operation:base-branch" with:
       """
       command: "gh pr create -B main --fill"
       """

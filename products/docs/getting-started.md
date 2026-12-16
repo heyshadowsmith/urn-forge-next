@@ -50,13 +50,13 @@ The models of the core contract, the contract-checking contract and the scenario
 [Snapshots](domain-model.md#snapshots) tells how the build checks them and how to write them again.
 
 The `local/no-comments` ESLint rule finds each comment in a TypeScript or YAML file that an agent writes.
-The rule finds each comment through the code built from its own domain contract, `urn:urn-forge:no-comments`, which is in the folder of the rule.
+The rule finds each comment through the code built from its own domain contract, `urn:urn-smith-tools:no-comments`, which is in the folder of the rule.
 
-The GitHub helper decides each retry through the code built from its domain contract, `urn:urn-forge:gh`, which is in the folder of the helper.
-The why guard reads each command through the code built from its domain contract, `urn:urn-forge:why-guard`, which is in the folder of the guard.
-The doctor compares the versions of Node.js and Vale through the code built from its domain contract, `urn:urn-forge:doctor`.
+The GitHub helper decides each retry through the code built from its domain contract, `urn:urn-smith-tools:gh`, which is in the folder of the helper.
+The why guard reads each command through the code built from its domain contract, `urn:urn-smith-tools:why-guard`, which is in the folder of the guard.
+The doctor compares the versions of Node.js and Vale through the code built from its domain contract, `urn:urn-smith-tools:doctor`.
 This contract is in the folder of the doctor.
-The pr-prep checks read each commit and each command that makes a pull request through the code built from their domain contract, `urn:urn-forge:pr-prep`.
+The pr-prep checks read each commit and each command that makes a pull request through the code built from their domain contract, `urn:urn-smith-tools:pr-prep`.
 This contract is in the folder of those checks.
 
 The command in [Tool contracts](domain-typescript.md#tool-contracts) builds the files of the five tools again.

@@ -3,7 +3,7 @@ Feature: should-retry
   Decides in one place whether a failed call runs again
 
   Scenario: A server error below the limit
-    When I run "urn:urn-forge:gh:operation:should-retry" with:
+    When I run "urn:urn-smith-tools:gh:operation:should-retry" with:
       """
       stderr: "HTTP 502: Bad Gateway"
       attempt: 1
@@ -15,7 +15,7 @@ Feature: should-retry
       """
 
   Scenario: A server error at the limit
-    When I run "urn:urn-forge:gh:operation:should-retry" with:
+    When I run "urn:urn-smith-tools:gh:operation:should-retry" with:
       """
       stderr: "HTTP 502: Bad Gateway"
       attempt: 3
@@ -27,7 +27,7 @@ Feature: should-retry
       """
 
   Scenario: A client error below the limit
-    When I run "urn:urn-forge:gh:operation:should-retry" with:
+    When I run "urn:urn-smith-tools:gh:operation:should-retry" with:
       """
       stderr: "HTTP 404: Not Found"
       attempt: 1
@@ -39,7 +39,7 @@ Feature: should-retry
       """
 
   Scenario: A limit of one call
-    When I run "urn:urn-forge:gh:operation:should-retry" with:
+    When I run "urn:urn-smith-tools:gh:operation:should-retry" with:
       """
       stderr: "timeout"
       attempt: 1
@@ -51,10 +51,10 @@ Feature: should-retry
       """
 
   Scenario: A failed call past the limit
-    When I check a "urn:urn-forge:gh:definition:failure" with:
+    When I check a "urn:urn-smith-tools:gh:definition:failure" with:
       """
       stderr: ""
       attempt: 4
       attempts: 3
       """
-    Then the value is refused by "urn:urn-forge:gh:rule:within-limit"
+    Then the value is refused by "urn:urn-smith-tools:gh:rule:within-limit"

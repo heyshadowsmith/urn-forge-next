@@ -3,7 +3,7 @@ Feature: lint
   Gives every file exactly one verdict, and points each failure at its comments
 
   Scenario: A file with a comment
-    When I run "urn:urn-forge:no-comments:operation:lint" with:
+    When I run "urn:urn-smith-tools:no-comments:operation:lint" with:
       """
       file-name: "a.ts"
       source: "// One.\nconst a = 1;\n"
