@@ -1,4 +1,4 @@
-# URN Forge Value Generator
+# URN Smith Value Generator
 
 This directory contains the reference evaluator, the value generator and the helpers that compare the emitted code with the evaluator.
 

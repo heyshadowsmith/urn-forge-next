@@ -1,6 +1,6 @@
-# URN Forge Source
+# URN Smith Source
 
-This directory contains the source code of the URN Forge product.
+This directory contains the source code of the URN Smith product.
 
 ## Contents
 
@@ -10,6 +10,6 @@ This directory contains the source code of the URN Forge product.
 - [`model/`](model/README.md) holds the code that turns a checked set of domain contracts into the model of each contract.
 - [`scenarios/`](scenarios/README.md) holds the code that reads the feature files of a domain, checks their scenarios and their coverage, and runs the scenarios against the core.
 - [`check-build.ts`](check-build.ts) runs the checks of `gate.ts` for the `build` script, or type-checks and lints a given folder.
-- [`cli.ts`](cli.ts) is the shell of the `urn-forge` command, with its `check`, `test` and `build` commands for domain contracts and their feature files: it reads files, prints the findings and the written files, and sets the exit code.
+- [`cli.ts`](cli.ts) is the shell of the `urn-smith` command, with its `check`, `test` and `build` commands for domain contracts and their feature files: it reads files, prints the findings and the written files, and sets the exit code.
 - [`gate.ts`](gate.ts) holds the checks of the build output, of the committed generated files, of the types of the source and of the domain fixtures.
 - [`index.ts`](index.ts) is the entry point of the product, and exports its name.

@@ -1,6 +1,6 @@
-# What URN Forge is
+# What URN Smith is
 
-URN Forge lets a person govern a capability through a contract instead of reviewing its code.
+URN Smith lets a person govern a capability through a contract instead of reviewing its code.
 
 ## The source of truth
 
@@ -19,9 +19,9 @@ You own and review contracts of a capability.
 Everything in a contract has a permanent name, a URN such as `urn:acme:invoice-management`.
 Each part of a contract says what it means, so that agents know the intent behind it.
 
-## What URN Forge makes
+## What URN Smith makes
 
-URN Forge compiles each contract into:
+URN Smith compiles each contract into:
 
 - the boundaries that check the data before the core runs
 - empty functions for the core, which a coding agent completes

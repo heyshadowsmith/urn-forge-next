@@ -1,6 +1,6 @@
-# URN Forge Examples
+# URN Smith Examples
 
-This directory contains the example domain contracts that the tests of the URN Forge product build, run and ratchet.
+This directory contains the example domain contracts that the tests of the URN Smith product build, run and ratchet.
 
 ## Contents
 

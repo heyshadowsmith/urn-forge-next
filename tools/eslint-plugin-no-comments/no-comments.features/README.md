@@ -1,6 +1,6 @@
 # no-comments Features
 
-This directory contains one feature file for each operation of `urn:urn-smith-tools:no-comments`, with the scenarios that `urn-forge test tools/eslint-plugin-no-comments` runs against the compiled bodies and the core.
+This directory contains one feature file for each operation of `urn:urn-smith-tools:no-comments`, with the scenarios that `urn-smith test tools/eslint-plugin-no-comments` runs against the compiled bodies and the core.
 
 ## Contents
 

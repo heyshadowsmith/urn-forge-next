@@ -1,6 +1,6 @@
-# URN Forge Writing
+# URN Smith Writing
 
-This directory contains the Vale styles that check the writing in [URN Forge Knowledge](../knowledge/README.md) and [URN Forge Products](../products/README.md).
+This directory contains the Vale styles that check the writing in [URN Smith Knowledge](../knowledge/README.md) and [URN Smith Products](../products/README.md).
 
 ## Contents
 

@@ -9,12 +9,12 @@ This directory contains the checks that prepare a branch before it becomes a pul
 - [`commit-rules.ts`](commit-rules.ts) reads the type of a commit through the pr-prep contract, and sorts the Markdown files of each commit that is not `docs` or `instruction`.
 - [`creates-pr.ts`](creates-pr.ts) tells if a command makes a pull request, and finds its head branch, its base branch and its repository, through the pr-prep contract.
 - [`pr-prep.contract.yaml`](pr-prep.contract.yaml) is the domain contract `urn:urn-smith-tools:pr-prep`, which reads commit subjects, changed paths and the commands that can make a pull request.
-- [`pr-prep.features/`](pr-prep.features/README.md) holds the scenarios that `urn-forge test tools/pr-prep` runs against each operation of the pr-prep contract.
-- [`pr-prep.gen.ts`](pr-prep.gen.ts) holds the boundary parsers and the compiled operations that URN Forge writes for the pr-prep contract.
+- [`pr-prep.features/`](pr-prep.features/README.md) holds the scenarios that `urn-smith test tools/pr-prep` runs against each operation of the pr-prep contract.
+- [`pr-prep.gen.ts`](pr-prep.gen.ts) holds the boundary parsers and the compiled operations that URN Smith writes for the pr-prep contract.
 - [`pr-prep.core.ts`](pr-prep.core.ts) holds the hand-written code of `commit-type`, `head-branch`, `base-branch` and `repo`, the four operations of the pr-prep contract with no body.
-- [`runtime.ts`](runtime.ts) is the copy of the URN Forge runtime that the pr-prep boundary imports.
-- [`core.gen.ts`](core.gen.ts) is the copy of the URN Forge core contract that the pr-prep boundary imports.
-- [`core.core.ts`](core.core.ts) is the copy of the hand-written core primitives of URN Forge, which the local `core.gen.ts` loads.
+- [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that the pr-prep boundary imports.
+- [`core.gen.ts`](core.gen.ts) is the copy of the URN Smith core contract that the pr-prep boundary imports.
+- [`core.core.ts`](core.core.ts) is the copy of the hand-written core primitives of URN Smith, which the local `core.gen.ts` loads.
 - [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that the local `core.core.ts` loads.
 - [`tz.ts`](tz.ts) is the copy of the pinned tz database version that the local `core.core.ts` loads.
 - [`gate.ts`](gate.ts) is the Claude Code hook that blocks a pull request until the `pr-prep` skill prepares its branch, and blocks a pull request on another branch that cannot join a GitHub stack.

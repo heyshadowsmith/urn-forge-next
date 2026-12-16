@@ -1,17 +1,17 @@
-# URN Forge Decisions
+# URN Smith Decisions
 
-This directory contains the decision records of the URN Forge product, numbered from 0001.
+This directory contains the decision records of the URN Smith product, numbered from 0001.
 
 ## Contents
 
-- [`0001-govern-capabilities-through-contracts.md`](0001-govern-capabilities-through-contracts.md) decides that a person governs each capability through its contract, and URN Forge compiles the rest.
+- [`0001-govern-capabilities-through-contracts.md`](0001-govern-capabilities-through-contracts.md) decides that a person governs each capability through its contract, and URN Smith compiles the rest.
 - [`0002-give-every-element-a-permanent-urn.md`](0002-give-every-element-a-permanent-urn.md) decides that each element of a contract has a URN of its own, made of the contract URN, a kind and a name.
 - [`0003-lock-ir-sections-with-golden-snapshots.md`](0003-lock-ir-sections-with-golden-snapshots.md) decides that a golden snapshot locks the IR sections of each ratcheted contract, and that only a reviewed update changes one.
 - [`0004-limit-never-the-file-to-generated-files.md`](0004-limit-never-the-file-to-generated-files.md) decides that a build rewrites only files with a `gen` marker, and creates the agent's core file once.
 - [`0005-build-a-tools-files-next-to-the-tool.md`](0005-build-a-tools-files-next-to-the-tool.md) decides that the build writes the files of a tool's contract next to the tool, while the contract stays in the contracts folder of the product.
 - [`0006-describe-each-domain-in-a-domain-contract.md`](0006-describe-each-domain-in-a-domain-contract.md) decides that a domain contract describes one domain in a `<domain>.contract.yaml` file, with five sections and a checked header.
 - [`0007-give-each-definition-one-exact-structure.md`](0007-give-each-definition-one-exact-structure.md) decides that each definition has a name, a kind or a narrowed definition, and only the structure of its kind.
-- [`0008-write-each-number-as-one-plain-decimal.md`](0008-write-each-number-as-one-plain-decimal.md) decides that a contract writes each number as one plain decimal, which URN Forge reads exactly.
+- [`0008-write-each-number-as-one-plain-decimal.md`](0008-write-each-number-as-one-plain-decimal.md) decides that a contract writes each number as one plain decimal, which URN Smith reads exactly.
 - [`0009-write-each-rule-use-in-one-form.md`](0009-write-each-rule-use-in-one-form.md) decides that each rule use names one rule with its arguments by name, and that bounds stay one per side and in order.
 - [`0010-make-every-rule-complete-and-actionable.md`](0010-make-every-rule-complete-and-actionable.md) decides that each rule states where it applies, its check, its failure message, its fix and its severity.
 - [`0011-list-each-part-a-contract-takes-from-others.md`](0011-list-each-part-a-contract-takes-from-others.md) decides that a contract lists by URN each part that it takes from another contract.
@@ -20,7 +20,7 @@ This directory contains the decision records of the URN Forge product, numbered 
 - [`0014-resolve-each-name-in-a-type.md`](0014-resolve-each-name-in-a-type.md) decides that each name in a type resolves to one part, and that the type arguments of a generic definition match its type parameters.
 - [`0015-name-every-part-by-its-urn.md`](0015-name-every-part-by-its-urn.md) decides that a contract names each part by its full URN, and pins the exact version of each other contract it names.
 - [`0016-check-contracts-as-one-given-set.md`](0016-check-contracts-as-one-given-set.md) decides that the check finds each contract of a given set of files by its URN, and resolves the parts of each pinned contract.
-- [`0017-ship-one-core-contract-in-each-set.md`](0017-ship-one-core-contract-in-each-set.md) decides that URN Forge ships one core contract with the standard rules, and that each set holds it.
+- [`0017-ship-one-core-contract-in-each-set.md`](0017-ship-one-core-contract-in-each-set.md) decides that URN Smith ships one core contract with the standard rules, and that each set holds it.
 - [`0018-check-the-names-types-and-guards-of-each-body.md`](0018-check-the-names-types-and-guards-of-each-body.md) decides that the check resolves and type-checks each body, and that each read of an optional property or a variant needs a guard.
 - [`0019-check-the-arguments-and-place-of-each-rule-use.md`](0019-check-the-arguments-and-place-of-each-rule-use.md) decides that the input of the check of a rule lists its parameters, and that each rule use gives literal arguments of their types at a place that its `applies-to` lists.
 - [`0020-refuse-cycles-and-definitions-with-no-finite-value.md`](0020-refuse-cycles-and-definitions-with-no-finite-value.md) decides that no part reaches itself through calls, narrowings and the checks of rules, and that each definition has a finite value.
@@ -28,7 +28,7 @@ This directory contains the decision records of the URN Forge product, numbered 
 - [`0022-check-identifiers-references-and-union-tags.md`](0022-check-identifiers-references-and-union-tags.md) decides that an identifier is a required string or decimal, that `identifies` names a contract with an identifier, and that a reader tells each union variant apart.
 - [`0023-warn-on-deprecated-parts-of-other-contracts.md`](0023-warn-on-deprecated-parts-of-other-contracts.md) decides that each problem has a severity, and that naming a deprecated part of another contract is a warning.
 - [`0024-check-a-set-of-domain-contracts-from-the-command-line.md`](0024-check-a-set-of-domain-contracts-from-the-command-line.md) decides that the `check` command checks the files and folders it gets as one set, prints a line for each problem and fails on errors, or on warnings with `--strict`.
-- [`0025-model-each-domain-contract-on-its-own.md`](0025-model-each-domain-contract-on-its-own.md) decides that URN Forge builds a model of each contract of a checked set with no errors, keeps its generics and narrowings, and writes each value with its kind.
+- [`0025-model-each-domain-contract-on-its-own.md`](0025-model-each-domain-contract-on-its-own.md) decides that URN Smith builds a model of each contract of a checked set with no errors, keeps its generics and narrowings, and writes each value with its kind.
 - [`0026-keep-each-body-as-a-typed-tree.md`](0026-keep-each-body-as-a-typed-tree.md) decides that the model keeps each body as a tree whose every node has its type, and each rule with its parameters and its messages in parts.
 - [`0027-lock-the-models-with-golden-snapshots.md`](0027-lock-the-models-with-golden-snapshots.md) decides that the model of the core contract has a golden snapshot that locks all five sections, written by the same update command.
 - [`0028-share-one-runtime-among-the-generated-files.md`](0028-share-one-runtime-among-the-generated-files.md) decides that each generated file imports one runtime with the exact decimal, `parse`, the rule issues and `Failure`.
@@ -37,16 +37,16 @@ This directory contains the decision records of the URN Forge product, numbered 
 - [`0031-build-the-core-through-the-emitter.md`](0031-build-the-core-through-the-emitter.md) decides that the emitter writes `core.gen.ts`, and that the build checks the committed file.
 - [`0032-pin-the-unicode-and-tz-data-of-the-core.md`](0032-pin-the-unicode-and-tz-data-of-the-core.md) decides that the core pins its Unicode version and its tz database version.
 - [`0033-build-a-set-of-domain-contracts-from-the-command-line.md`](0033-build-a-set-of-domain-contracts-from-the-command-line.md) decides that the `build` command picks the domain build by path suffix and writes the runtime, the core and a stub hand file, and that the `build` script builds the domain fixtures.
-- [`0034-build-the-tools-with-the-public-command.md`](0034-build-the-tools-with-the-public-command.md) decides that each tool builds its contract with the public command, and that `update-snapshots` builds the contracts of URN Forge itself.
+- [`0034-build-the-tools-with-the-public-command.md`](0034-build-the-tools-with-the-public-command.md) decides that each tool builds its contract with the public command, and that `update-snapshots` builds the contracts of URN Smith itself.
 - [`0035-emit-the-type-arguments-that-the-check-inferred.md`](0035-emit-the-type-arguments-that-the-check-inferred.md) decides that the emitter writes the inferred type arguments, and that a `none` body with no output value needs no hand code.
-- [`0036-move-a-tool-contract-to-a-domain-contract.md`](0036-move-a-tool-contract-to-a-domain-contract.md) decides how the capability contract of a tool moves to a domain contract `urn:urn-forge:<tool>` in the folder of the tool, with `gh` first.
+- [`0036-move-a-tool-contract-to-a-domain-contract.md`](0036-move-a-tool-contract-to-a-domain-contract.md) decides how the capability contract of a tool moves to a domain contract `urn:urn-smith:<tool>` in the folder of the tool, with `gh` first.
 - [`0037-check-the-tool-files-from-the-repository.md`](0037-check-the-tool-files-from-the-repository.md) decides that a repository tool, not the product, checks the files of each tool.
 - [`0038-compute-a-value-that-the-contract-can-work-out.md`](0038-compute-a-value-that-the-contract-can-work-out.md) decides that an invariant becomes an operation when the contract can compute its value, and becomes a rule when the contract cannot.
 - [`0039-stop-and-and-or-as-soon-as-the-left-side-decides.md`](0039-stop-and-and-or-as-soon-as-the-left-side-decides.md) decides that the core operations `and` and `or` become `&&` and `||`, so the right side runs only when it is necessary.
 - [`0040-map-a-lifecycle-of-verdicts-to-guarded-outputs.md`](0040-map-a-lifecycle-of-verdicts-to-guarded-outputs.md) decides that a lifecycle of verdicts becomes one operation with a guarded output for each end state.
 - [`0041-keep-the-examples-outside-the-product.md`](0041-keep-the-examples-outside-the-product.md) decides that the examples are `acme` domain contracts in the root `examples/` folder, and that the tests build, run and ratchet them.
 - [`0042-report-each-missing-property-at-its-path.md`](0042-report-each-missing-property-at-its-path.md) decides that the runtime reports each missing required property at its own path, even beside the errors of other properties.
-- [`0043-describe-the-contract-language-in-a-contract.md`](0043-describe-the-contract-language-in-a-contract.md) decides that the domain contract `urn:urn-forge:contract-checking` holds the contract language, that the check parses each file with it, and that the build locks it like the core contract.
+- [`0043-describe-the-contract-language-in-a-contract.md`](0043-describe-the-contract-language-in-a-contract.md) decides that the domain contract `urn:urn-smith:contract-checking` holds the contract language, that the check parses each file with it, and that the build locks it like the core contract.
 - [`0044-grade-each-core-with-scenarios.md`](0044-grade-each-core-with-scenarios.md) decides that scenarios, a property run and a mutation gate grade the core of a domain with a features folder. `build` writes the scenario stubs that the agent fills.
 - [`0045-change-each-core-with-the-typescript-compiler.md`](0045-change-each-core-with-the-typescript-compiler.md) decides which changes the mutator makes to a core, and that it parses the core with the TypeScript compiler.
 - [`0046-check-the-emitter-with-a-reference-evaluator.md`](0046-check-the-emitter-with-a-reference-evaluator.md) decides that a test compares the answer of each body in the emitted code with a reference evaluator.
@@ -58,3 +58,4 @@ This directory contains the decision records of the URN Forge product, numbered 
 - [`0052-name-each-shape-problem-by-a-rule-of-the-core.md`](0052-name-each-shape-problem-by-a-rule-of-the-core.md) decides that each shape problem names one of two rules of the core, `type` and `unknown-key`.
 - [`0053-keep-the-tool-contracts-in-their-own-namespace.md`](0053-keep-the-tool-contracts-in-their-own-namespace.md) decides that each tool contract has the namespace `urn-smith-tools`.
 - [`0054-name-the-product-in-each-urn.md`](0054-name-the-product-in-each-urn.md) decides that each URN of the product starts with `urn:urn-smith:`.
+- [`0055-name-the-product-urn-smith.md`](0055-name-the-product-urn-smith.md) decides that the product, its command, its package and its folder have the name URN Smith.

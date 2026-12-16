@@ -1,12 +1,12 @@
 # The Model of a Domain Contract
 
-URN Forge turns each checked domain contract into a model, the input that each emitter reads.
+URN Smith turns each checked domain contract into a model, the input that each emitter reads.
 
 The model is plain JSON, so an emitter in any language can read it.
 
-## When URN Forge builds a model
+## When URN Smith builds a model
 
-URN Forge builds a model only from a set with no errors.
+URN Smith builds a model only from a set with no errors.
 A set with only warnings, such as a deprecated part, also gives a model.
 Each file of the set gets its own model, and the core contract gets none.
 
