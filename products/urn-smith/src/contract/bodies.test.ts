@@ -115,6 +115,10 @@ test("a read of an optional property with no guard is refused at the read, with 
   assert.deepEqual(found({ [C("length")]: { text: path("input.note") } }), [`${AT}/${C("length")}/text ${RULE}:guarded-read: Must read an optional property only after a has guard, and a variant only after a variant guard`]);
 });
 
+test("a path to a name that only a built-in object property has is refused at the path, with the message of known-property", () => {
+  for (const name of ["constructor", "toString"]) assert.deepEqual(found(path(`input.${name}`)), [`${AT} ${RULE}:known-property: Must name a property of the value that the path reads`]);
+});
+
 const KEY = "urn:urn-smith:core:rule:type: Must not use the key constructor, prototype or __proto__";
 
 test("a call with an argument named constructor is refused at the name, as a key that no map may use", () => {

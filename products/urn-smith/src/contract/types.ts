@@ -74,7 +74,8 @@ export const createTypes = (find: Find) => {
     return typeOf(kind, scope, depth + 1);
   };
 
-  const members = (type: Type & { k: "def" }, field: string): Record<string, Type> => Object.fromEntries(entries(find(type.urn)?.[field]).map(([name, member]) => [name, typeOf(member, type.args)]));
+  const members = (type: Type & { k: "def" }, field: string): Record<string, Type> =>
+    Object.assign(Object.create(null) as Record<string, Type>, Object.fromEntries(entries(find(type.urn)?.[field]).map(([name, member]) => [name, typeOf(member, type.args)])));
 
   const requiredOf = (rules: unknown): string[] =>
     (Array.isArray(rules) ? rules : []).flatMap((use) => {
@@ -162,7 +163,7 @@ export const createTypes = (find: Find) => {
         const wanted = properties[key];
         return wanted === undefined ? [{ path: `${at}/${key}`, name: true }] : literal(wanted, item, `${at}/${key}`);
       });
-      return required(t).some((name) => !(name in value)) ? [...found, { path: at, name: true }] : found;
+      return required(t).some((name) => !Object.hasOwn(value, name)) ? [...found, { path: at, name: true }] : found;
     }
     return t.k === "fn" ? fails : [];
   };
