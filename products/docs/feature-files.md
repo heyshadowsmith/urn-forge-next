@@ -2,16 +2,13 @@
 
 A feature file holds the scenarios of one operation of a domain, and `test` runs them against the core of the domain.
 
-[Decision 0044](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0044-grade-each-core-with-scenarios.md) tells how feature files and the `test` command must work.
-[Decision 0047](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0047-expect-a-run-to-fail.md) adds the step that expects a run to fail.
-
 ## The features folder
 
 The feature files of a domain are in a `<domain>.features/` folder beside its `<domain>.contract.yaml` file.
 Each file in that folder whose name ends with `.feature` is a feature file.
 The commands read the features folder of each contract only when the set of contracts has no error.
 A contract with no features folder has no feature files and no [coverage](#coverage) problems.
-Coverage applies only to a contract that has a features folder, as [decision 0044](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0044-grade-each-core-with-scenarios.md) tells.
+Coverage applies only to a contract that has a features folder.
 The `build` command writes this folder with the [stubs](#scenario-stubs).
 
 ## Scenario stubs
@@ -190,7 +187,7 @@ The `test` command runs each of the other scenarios.
 For these scenarios, the generated function of the operation calls the core.
 A compiled body that calls an operation with the body `none` also uses the core.
 Thus, `test` grades this body as a core, and `check` does not run its scenarios.
-For example, the `vale-ok` body of the doctor calls `vale-version-of`, so a core with a bug in `vale-version-of` fails `vale-ok` with `scenario-failed`.
+For example, when the compiled body of `total` calls `discount-of`, whose body is `none`, a core with a bug in `discount-of` fails `total` with `scenario-failed`.
 The `test` command reports these problems:
 
 - `core-missing` at the `<domain>.core.ts` path, one time, when the core throws a `Failure` with `is not written yet` for one or more scenarios or in the [property run](#the-property-run).
@@ -285,7 +282,20 @@ It skips an operation when its feature file has a problem of the file, or when o
 It also skips an operation with a [coverage](#coverage) problem or a `property-failed` problem.
 It skips an operation when the core throws a `Failure` with `is not written yet` in the property run of that operation.
 
-The gate makes the mutants of the `<domain>.core.ts` file, as [decision 0045](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0045-change-each-core-with-the-typescript-compiler.md) tells.
+The gate reads the `<domain>.core.ts` file with the TypeScript compiler, and makes one mutant for each of these changes:
+
+- A comparison operator moves its boundary, such as `>=` to `>`, or turns into its opposite, such as `>=` to `<`.
+  `===` and `!==` turn into each other.
+- `+` and `-` turn into each other, and `*` and `/` turn into each other.
+  `%` turns into `*`.
+- A call of `add`, `negate`, `multiply`, `divide`, `pow` or `sqrt` turns into the value before its dot, so `n.add(m)` turns into `n`.
+- `true` and `false` turn into each other.
+- A number, or a string that holds a decimal, moves up by one and down by one, so `"10"` turns into `"11"` and `"9"`.
+- A conditional expression turns into its then side, and into its else side.
+- The condition of an `if` statement turns into `true`, and into `false`.
+
+The gate never changes a type, an import, an export or the name of a property.
+
 It runs some scenarios against each mutant:
 
 - For a mutant in the property of an operation in the `core` object of the core, the gate runs the scenarios of that operation.
@@ -296,7 +306,7 @@ It runs some scenarios against each mutant:
 The gate catches a mutant when one of these scenarios has a problem, or when the mutated core does not load.
 The gate runs each mutant in a worker thread, with a time limit.
 The limit is ten times the run time of the same scenarios against the unchanged core, and at least 2 seconds.
-A mutant also counts as caught when it runs longer than its limit or stops its worker, as [decision 0048](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0048-give-each-mutant-a-time-limit.md) tells.
+A mutant also counts as caught when it runs longer than its limit or stops its worker.
 Otherwise, the mutant survives.
 The gate loads each mutant from memory through the module hooks of Node.js, so it writes no file in your folder.
 
@@ -309,7 +319,7 @@ products/urn-smith/fixtures/scenarios/grading.core.ts:24 error urn:urn-smith:sce
   change: `>=` to `>`
 ```
 
-A surviving mutant has no waiver, as [decision 0044](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0044-grade-each-core-with-scenarios.md) tells.
+A surviving mutant has no waiver.
 
 ## The check and test commands
 

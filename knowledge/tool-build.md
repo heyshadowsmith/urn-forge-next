@@ -1,6 +1,17 @@
 # Tool build
 
-The tool build check fails when the files of a tool are different from the files that the public command writes for it.
+Each tool builds its domain contract with the public command, and a check fails when the tool files are different from what the command writes.
+
+## Tool contracts
+
+The tools in `tools/` are not part of URN Smith.
+Each tool keeps its domain contract in the folder of its code.
+The code of the tool does its work through the code built from that contract.
+Apart from the core contract, the contract-checking contract and the scenario-checking contract, URN Smith builds no domain contract for its own source.
+
+[Decision 0034](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0034-build-the-tools-with-the-public-command.md) tells how each tool builds its contract with the public command.
+[Decision 0036](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0036-move-a-tool-contract-to-a-domain-contract.md) tells how the contract of a tool moved from the earlier capability format to a domain contract.
+[Decision 0038](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0038-compute-a-value-that-the-contract-can-work-out.md) tells when an invariant of an earlier capability contract became an operation, and not a rule.
 
 ## Find the tools
 
@@ -8,21 +19,50 @@ Each folder directly in `tools/` that holds a `<domain>.contract.yaml` file is a
 No list names the tools.
 For now, only these folders hold a contract:
 
-- [the folder of the GitHub helper](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/gh)
-- [the folder of the doctor](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/doctor)
-- [the folder of the why guard](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/why)
-- [the folder of the pr-prep checks](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/pr-prep)
-- [the folder of the ESLint rule that bans comments](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/eslint-plugin-no-comments)
+- [The folder of the GitHub helper](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/gh) holds `urn:urn-smith-tools:gh`, which decides each retry.
+- [The folder of the doctor](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/doctor) holds `urn:urn-smith-tools:doctor`, which compares the versions of Node.js and Vale.
+- [The folder of the why guard](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/why) holds `urn:urn-smith-tools:why-guard`, which reads each command.
+- [The folder of the pr-prep checks](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/pr-prep) holds `urn:urn-smith-tools:pr-prep`, which reads each commit and each command that makes a pull request.
+- [The folder of the `local/no-comments` ESLint rule](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/eslint-plugin-no-comments) holds `urn:urn-smith-tools:no-comments`.
+  It finds each comment in a TypeScript or YAML file that an agent writes.
 
-## Build each tool
+Each of these folders also holds a `<domain>.features` folder with scenarios.
 
-For each tool, [`check.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/tool-build/check.ts) runs the public command, as the [product docs](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/docs/domain-typescript.md#tool-contracts) give it:
+## Build and test a tool
+
+Each tool builds its contract into its own folder with the public command:
 
 ```sh
-node products/urn-smith/src/cli.ts build --strict --out <out folder> <tool folder>
+node products/urn-smith/src/cli.ts build --strict --out <tool folder> <tool folder>
 ```
 
-It runs the command two times:
+The tool folder holds what the command writes, with its own copy of the five files that [the build](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/docs/domain-typescript.md#build-the-files) copies.
+To build the files of the five tools again, run these commands in the root folder of the repository:
+
+```sh
+node products/urn-smith/src/cli.ts build --strict --out tools/gh tools/gh
+node products/urn-smith/src/cli.ts build --strict --out tools/doctor tools/doctor
+node products/urn-smith/src/cli.ts build --strict --out tools/why tools/why
+node products/urn-smith/src/cli.ts build --strict --out tools/pr-prep tools/pr-prep
+node products/urn-smith/src/cli.ts build --strict --out tools/eslint-plugin-no-comments tools/eslint-plugin-no-comments
+```
+
+To test the scenarios of the five tools, run these commands in the root folder of the repository:
+
+```sh
+node products/urn-smith/src/cli.ts test tools/gh
+node products/urn-smith/src/cli.ts test tools/doctor
+node products/urn-smith/src/cli.ts test tools/pr-prep
+node products/urn-smith/src/cli.ts test tools/why
+node products/urn-smith/src/cli.ts test tools/eslint-plugin-no-comments
+```
+
+URN Smith itself does not check the tool folders.
+The repository checks them with the tool build check.
+
+## The tool build check
+
+For each tool, [`check.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/tool-build/check.ts) runs the public command of [Build and test a tool](#build-and-test-a-tool) two times, each time with a different out folder:
 
 1. It runs the command into an empty scratch folder.
    This gives the names of the files that the build writes.
