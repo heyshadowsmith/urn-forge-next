@@ -1449,7 +1449,7 @@ operations:
     body: none
 
   fold:
-    description: The text with each code point mapped by Unicode simple case folding, from the Unicode version URN Forge pins
+    description: The text with each code point mapped by Unicode simple case folding, from the Unicode version URN Smith pins
     intent: Compares texts without letter case, the same in every target
     type-parameters: none
     input: urn:urn-smith:core:definition:text-input
@@ -1736,7 +1736,7 @@ operations:
     body: none
 
   parts:
-    description: The calendar date and clock time of the timestamp in the zone, by the tz database URN Forge pins
+    description: The calendar date and clock time of the timestamp in the zone, by the tz database URN Smith pins
     intent: Reads months, weekdays and hours where the time is lived
     type-parameters: none
     input: urn:urn-smith:core:definition:zoned-time

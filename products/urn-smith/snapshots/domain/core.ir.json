@@ -4866,7 +4866,7 @@
     "fold": {
       "body": "none",
       "deprecated": false,
-      "description": "The text with each code point mapped by Unicode simple case folding, from the Unicode version URN Forge pins",
+      "description": "The text with each code point mapped by Unicode simple case folding, from the Unicode version URN Smith pins",
       "input": {
         "arguments": {},
         "ref": "urn:urn-smith:core:definition:text-input"
@@ -6691,7 +6691,7 @@
     "parts": {
       "body": "none",
       "deprecated": false,
-      "description": "The calendar date and clock time of the timestamp in the zone, by the tz database URN Forge pins",
+      "description": "The calendar date and clock time of the timestamp in the zone, by the tz database URN Smith pins",
       "input": {
         "arguments": {},
         "ref": "urn:urn-smith:core:definition:zoned-time"

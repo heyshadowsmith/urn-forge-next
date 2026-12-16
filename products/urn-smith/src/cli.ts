@@ -9,9 +9,9 @@ import { scenarioRunLines } from "./scenarios/run.ts";
 import { writeStubs } from "./scenarios/stubs.ts";
 
 const USAGE = [
-  "usage: urn-forge build [--strict] --out <dir> <file or folder>...",
-  "       urn-forge check [--strict] <file or folder>...",
-  "       urn-forge test <file or folder>...",
+  "usage: urn-smith build [--strict] --out <dir> <file or folder>...",
+  "       urn-smith check [--strict] <file or folder>...",
+  "       urn-smith test <file or folder>...",
   "",
 ].join("\n");
 const [command, ...rest] = process.argv.slice(2);

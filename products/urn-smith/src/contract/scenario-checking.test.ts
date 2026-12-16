@@ -47,6 +47,6 @@ test("core-missing asks for each operation that is not written yet, not only for
   const rules = (parse(TEXT) as { rules: Record<string, Record<string, string>> }).rules;
   assert.deepEqual([rules["core-missing"]?.["failure-message"], rules["core-missing"]?.["fix"]], [
     "Must have a core that writes each operation",
-    "Write each operation that is not written yet, or run urn-forge build to write the stub of the core",
+    "Write each operation that is not written yet, or run urn-smith build to write the stub of the core",
   ]);
 });

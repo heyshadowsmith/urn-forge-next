@@ -103,7 +103,7 @@ test("a stub whose guard no generated input holds has a hole in its input too", 
 });
 
 test("a build into a folder that cannot load valibot still writes each stub, with each input left as a hole", () => {
-  const folder = mkdtempSync(join(tmpdir(), "urn-forge-tally-"));
+  const folder = mkdtempSync(join(tmpdir(), "urn-smith-tally-"));
   try {
     const built = run("build", "--out", folder, STUBS);
     assert.equal(built.status, 0, built.stdout + built.stderr);

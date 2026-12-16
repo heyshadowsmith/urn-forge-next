@@ -89,7 +89,7 @@ test("new reasons in a decision record must be picked answers", () => {
 
 test("each command runs through the boundary built from the why-guard contract", () => {
   assert.deepEqual(readCommand("git status"), { command: "git status", tampering: "", "is-push": false, "deletes-branch": false, "has-title": false });
-  assert.throws(() => readCommand(7 as unknown as string), (error: unknown) => error instanceof v.ValiError && error.message === "urn-forge:shape:string" && error.issues[0]?.path?.[0]?.key === "command");
+  assert.throws(() => readCommand(7 as unknown as string), (error: unknown) => error instanceof v.ValiError && error.message === "urn-smith:shape:string" && error.issues[0]?.path?.[0]?.key === "command");
 });
 
 test("the guard tells a missing branch or title from an empty one", () => {

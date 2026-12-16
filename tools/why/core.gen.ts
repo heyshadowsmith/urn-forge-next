@@ -2006,7 +2006,7 @@ export interface CoreCore {
    */
   hasFormat(input: HasFormatInputFields): boolean;
   /**
-   * The text with each code point mapped by Unicode simple case folding, from the Unicode version URN Forge pins
+   * The text with each code point mapped by Unicode simple case folding, from the Unicode version URN Smith pins
    *
    * @intent Compares texts without letter case, the same in every target
    * @see urn:urn-smith:core:operation:fold
@@ -2104,7 +2104,7 @@ export interface CoreCore {
    */
   date(input: DateInputFields): Timestamp;
   /**
-   * The calendar date and clock time of the timestamp in the zone, by the tz database URN Forge pins
+   * The calendar date and clock time of the timestamp in the zone, by the tz database URN Smith pins
    *
    * @intent Reads months, weekdays and hours where the time is lived
    * @see urn:urn-smith:core:operation:parts
@@ -2274,7 +2274,7 @@ export function hasFormat(input: HasFormatInputFields): boolean {
 }
 
 /**
- * The text with each code point mapped by Unicode simple case folding, from the Unicode version URN Forge pins
+ * The text with each code point mapped by Unicode simple case folding, from the Unicode version URN Smith pins
  *
  * @intent Compares texts without letter case, the same in every target
  * @see urn:urn-smith:core:operation:fold
@@ -2414,7 +2414,7 @@ export function date(input: DateInputFields): Timestamp {
 }
 
 /**
- * The calendar date and clock time of the timestamp in the zone, by the tz database URN Forge pins
+ * The calendar date and clock time of the timestamp in the zone, by the tz database URN Smith pins
  *
  * @intent Reads months, weekdays and hours where the time is lived
  * @see urn:urn-smith:core:operation:parts

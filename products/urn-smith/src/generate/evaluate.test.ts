@@ -67,7 +67,7 @@ for (const [name, contracts] of SETS) {
   });
 }
 
-test("the bodies of the examples, the core and each contract of URN Forge are compared on many inputs", async () => {
+test("the bodies of the examples, the core and each contract of URN Smith are compared on many inputs", async () => {
   let total = 0;
   for (const [name, contracts] of SETS) total += (await ofSet(name, contracts)).compared;
   assert.ok(total >= 1500, `only ${String(total)} answers were compared`);
