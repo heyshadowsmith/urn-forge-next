@@ -17,7 +17,7 @@ node products/urn-forge/src/cli.ts check products/urn-forge/fixtures/domain
 It prints one line for each problem, with the file, the path, the severity, the URN of the rule and the message:
 
 ```text
-billing.contract.yaml#/definitions/line/type error urn:urn-forge:contract-checking:rule:known-part: Must name a kind, a type parameter of this part, or a part of this contract that exists
+billing.contract.yaml#/definitions/line/type error urn:urn-smith:contract-checking:rule:known-part: Must name a kind, a type parameter of this part, or a part of this contract that exists
 ```
 
 It exits with 1 when a problem is an error, or when a problem is a warning and `--strict` comes first.
@@ -54,10 +54,10 @@ A contract writes `none` only in these places:
 - the `body` of an operation.
 - the `value` of an output that holds nothing.
 
-In each other place, `none` is a value of the wrong type, so an object with `properties: none` gives `urn:urn-forge:core:rule:type`.
-In one of these places, a word other than `none`, such as `uses: nothing`, breaks `urn:urn-forge:core:rule:enum`.
+In each other place, `none` is a value of the wrong type, so an object with `properties: none` gives `urn:urn-smith:core:rule:type`.
+In one of these places, a word other than `none`, such as `uses: nothing`, breaks `urn:urn-smith:core:rule:enum`.
 
-The check refuses flow style, such as `{bound: 0}` or `[object]`, under `urn:urn-forge:contract-checking:rule:block-style`, and checks nothing else.
+The check refuses flow style, such as `{bound: 0}` or `[object]`, under `urn:urn-smith:contract-checking:rule:block-style`, and checks nothing else.
 
 ## Header
 
@@ -98,8 +98,8 @@ Each reference must name a part of the correct sort:
 - a rule use names a rule.
 - the `check` of a rule names an operation.
 
-The check refuses a URN of another sort under `urn:urn-forge:contract-checking:rule:right-sort`.
-When a URN of this contract names a part that the contract does not hold, the check refuses it under `urn:urn-forge:contract-checking:rule:known-part`.
+The check refuses a URN of another sort under `urn:urn-smith:contract-checking:rule:right-sort`.
+When a URN of this contract names a part that the contract does not hold, the check refuses it under `urn:urn-smith:contract-checking:rule:known-part`.
 Under the same rule, the check refuses a bare word that is not a kind or a type parameter of its part.
 Parts in different sections can share a name, because their URNs differ by sort.
 
@@ -113,14 +113,14 @@ A contract lists the core contract as it lists each other contract.
 ```yaml
 uses:
   urn:acme:catalog: 2.1.0
-  urn:urn-forge:core: 0.1.0
+  urn:urn-smith:core: 0.1.0
 ```
 
 When a contract names no part of another contract, it writes `uses: none`.
 The check refuses these problems:
 
-- a part URN of another contract that is not in `uses`, under `urn:urn-forge:contract-checking:rule:listed-contract`.
-- an entry for a contract that no URN in the file names, or for this contract, under `urn:urn-forge:contract-checking:rule:named-contract`.
+- a part URN of another contract that is not in `uses`, under `urn:urn-smith:contract-checking:rule:listed-contract`.
+- an entry for a contract that no URN in the file names, or for this contract, under `urn:urn-smith:contract-checking:rule:named-contract`.
 
 The check loads each contract in `uses` from the set of contract files that it checks.
 [A set of contracts](#a-set-of-contracts) gives more information.
@@ -134,17 +134,17 @@ The check examines each file of the set, and gives one list of problems for each
 
 The check refuses these problems:
 
-- a contract in `uses` that is not in the set, under `urn:urn-forge:contract-checking:rule:loaded-contract`.
-- a contract in `uses` whose version in the set is not the pinned version, under `urn:urn-forge:contract-checking:rule:pinned-version`.
-- a second file with the URN of a contract, at `/contract` of that file, under `urn:urn-forge:contract-checking:rule:one-file-per-contract`.
-- an entry in `uses` that starts a chain of `uses` through other contracts to this contract, under `urn:urn-forge:contract-checking:rule:acyclic-uses`.
+- a contract in `uses` that is not in the set, under `urn:urn-smith:contract-checking:rule:loaded-contract`.
+- a contract in `uses` whose version in the set is not the pinned version, under `urn:urn-smith:contract-checking:rule:pinned-version`.
+- a second file with the URN of a contract, at `/contract` of that file, under `urn:urn-smith:contract-checking:rule:one-file-per-contract`.
+- an entry in `uses` that starts a chain of `uses` through other contracts to this contract, under `urn:urn-smith:contract-checking:rule:acyclic-uses`.
 
 The check reports each problem in `uses` at the entry, such as `/uses/urn:acme:catalog`.
 The check reports a cycle in each contract of that cycle.
 
 When a contract in `uses` has the pinned version and the right shape, the check resolves each URN that names one of its parts.
-When a URN names a part that the contract does not hold, the check refuses it under `urn:urn-forge:contract-checking:rule:known-part`.
-The check refuses a URN of an incorrect sort under `urn:urn-forge:contract-checking:rule:right-sort`.
+When a URN names a part that the contract does not hold, the check refuses it under `urn:urn-smith:contract-checking:rule:known-part`.
+The check refuses a URN of an incorrect sort under `urn:urn-smith:contract-checking:rule:right-sort`.
 The type arguments of a generic definition from a contract in `uses` must name each of its type parameters one time.
 
 When a contract in `uses` does not have the right shape, the check reports its problems in its own file.
@@ -153,15 +153,15 @@ Thus, the check reports no problems for these URNs in the contract that uses it.
 
 The check of one file is the check of a set of one file.
 Thus, each contract in the `uses` of that file is not in the set, except the core contract.
-The check refuses each of these contracts under `urn:urn-forge:contract-checking:rule:loaded-contract`.
+The check refuses each of these contracts under `urn:urn-smith:contract-checking:rule:loaded-contract`.
 Each set also holds the core contract that URN Forge ships.
 Refer to [The core contract](#the-core-contract).
 
 ## The core contract
 
-URN Forge ships the core contract, `urn:urn-forge:core`, at version 0.1.0.
+URN Forge ships the core contract, `urn:urn-smith:core`, at version 0.1.0.
 It holds the operations that each body is built from, the standard rules, and the definitions that they use.
-Each standard rule has an operation that checks it, such as `urn:urn-forge:core:operation:minimum-check` for `urn:urn-forge:core:rule:minimum`.
+Each standard rule has an operation that checks it, such as `urn:urn-smith:core:operation:minimum-check` for `urn:urn-smith:core:rule:minimum`.
 The standard rules are these:
 
 - `enum`
@@ -188,18 +188,18 @@ A contract that names a part of the core contract pins its version in `uses`:
 
 ```yaml
 uses:
-  urn:urn-forge:core: 0.1.0
+  urn:urn-smith:core: 0.1.0
 ```
 
-When a given file of a set is also `urn:urn-forge:core`, the check refuses it under `urn:urn-forge:contract-checking:rule:one-file-per-contract`.
+When a given file of a set is also `urn:urn-smith:core`, the check refuses it under `urn:urn-smith:contract-checking:rule:one-file-per-contract`.
 So the core contract means the same thing in each set.
 
 ## The contract-checking contract
 
-URN Forge describes the contract language itself in a domain contract, `urn:urn-forge:contract-checking`, at version 0.1.0.
+URN Forge describes the contract language itself in a domain contract, `urn:urn-smith:contract-checking`, at version 0.1.0.
 It declares each definition of a contract file, such as `domain-contract`, `definition` and `rule-use`, and each rule that the check reports.
 The check reads the shape of each file with the parse of the `domain-contract` definition.
-So a problem of shape is a problem of [parse](domain-typescript.md#parse-a-value), such as `urn:urn-forge:core:rule:type` or `urn:urn-forge:core:rule:required`.
+So a problem of shape is a problem of [parse](domain-typescript.md#parse-a-value), such as `urn:urn-smith:core:rule:type` or `urn:urn-smith:core:rule:required`.
 
 The rules of this contract are of two sorts:
 
@@ -208,12 +208,12 @@ The rules of this contract are of two sorts:
 - A set rule, such as `known-part` or `type-match`, needs the whole set of files.
   Its check has the body `none`, so [hand code](domain-typescript.md#the-contract-checking-files) runs it.
 
-The URN of each rule starts with `urn:urn-forge:contract-checking:rule:`.
+The URN of each rule starts with `urn:urn-smith:contract-checking:rule:`.
 Unlike the core contract, a set does not hold this contract.
 
 ## The scenario-checking contract
 
-The scenarios of a domain have their own domain contract, `urn:urn-forge:scenario-checking`, at version 0.1.0.
+The scenarios of a domain have their own domain contract, `urn:urn-smith:scenario-checking`, at version 0.1.0.
 It declares each definition of a parsed feature file, such as `feature`, `scenario` and `when-step`.
 It also declares each problem that a scenario or a core can have.
 [Decision 0044](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0044-grade-each-core-with-scenarios.md) tells how scenarios grade a core, and what each problem means.
@@ -228,7 +228,7 @@ The rules of this contract are of two sorts:
   The input of its check is a map from each file name to the text of the file.
   This check has the body `none`, so [hand code](domain-typescript.md#the-scenario-checking-files) runs it.
 
-The URN of each rule starts with `urn:urn-forge:scenario-checking:rule:`.
+The URN of each rule starts with `urn:urn-smith:scenario-checking:rule:`.
 Like the contract-checking contract, a set does not hold this contract.
 
 ## Definitions
@@ -272,7 +272,7 @@ A contract writes a type in one of two forms:
 
 ```yaml
 type:
-  urn:urn-forge:core:definition:list-of:
+  urn:urn-smith:core:definition:list-of:
     t: decimal
 ```
 
@@ -283,7 +283,7 @@ A definition may also have `identifies`, the URN of another domain contract, and
 A generic definition takes one type argument for each of its type parameters, and no other.
 This rule also applies to a definition of a contract in `uses`, after the check loads that contract.
 A kind, a type parameter and a definition with no type parameter take no type argument.
-The check refuses other arguments under `urn:urn-forge:contract-checking:rule:type-arguments-match`.
+The check refuses other arguments under `urn:urn-smith:contract-checking:rule:type-arguments-match`.
 
 A function type has two entries:
 
@@ -305,21 +305,21 @@ The check resolves references only when the shape of the contract is right.
 
 An object may name one property as its `identifier`, the value that tells its records apart.
 The identifier is a required property whose kind is `string` or `decimal`.
-The check refuses another identifier under `urn:urn-forge:contract-checking:rule:identifier-property`.
+The check refuses another identifier under `urn:urn-smith:contract-checking:rule:identifier-property`.
 
 A definition may say that its value identifies a record of a contract, such as `identifies: urn:acme:customers`.
 That contract is in `uses`, or it is this contract, and it has a definition with an identifier.
-The check refuses another contract under `urn:urn-forge:contract-checking:rule:identified-contract`.
+The check refuses another contract under `urn:urn-smith:contract-checking:rule:identified-contract`.
 
 ### Unions
 
 A union with a `tag` stores the name of its variant in the property that the tag names.
 So each variant is an object definition that does not have that property.
-The check refuses another variant under `urn:urn-forge:contract-checking:rule:tagged-variants`.
+The check refuses another variant under `urn:urn-smith:contract-checking:rule:tagged-variants`.
 
 A union with no tag tells its variants apart by their JSON types, so no two variants have the same JSON type.
 A `decimal` is a number, a list is an array, and an object and a map are each an object.
-The check refuses a variant whose JSON type an earlier variant has, under `urn:urn-forge:contract-checking:rule:distinct-variants`.
+The check refuses a variant whose JSON type an earlier variant has, under `urn:urn-smith:contract-checking:rule:distinct-variants`.
 
 ## Rule uses
 
@@ -329,11 +329,11 @@ When a rule has no argument, its map of arguments is `none`, as for the standard
 
 ```yaml
 rules:
-  - urn:urn-forge:core:rule:minimum:
+  - urn:urn-smith:core:rule:minimum:
       bound: 0
-  - urn:urn-forge:core:rule:scale:
+  - urn:urn-smith:core:rule:scale:
       digits: 2
-  - urn:urn-forge:core:rule:unique-items: none
+  - urn:urn-smith:core:rule:unique-items: none
 ```
 
 An argument is a string, a number, `true` or `false`, a list of arguments or a map of arguments.
@@ -353,16 +353,16 @@ The parameters of a rule are the properties of the input of its check, except th
 - on an output, `input` and `output`.
 - on an operation, `input`.
 
-For example, the input of `urn:urn-forge:core:operation:minimum-check` has `value` and `bound`, so a use of `minimum` gives `bound`.
+For example, the input of `urn:urn-smith:core:operation:minimum-check` has `value` and `bound`, so a use of `minimum` gives `bound`.
 A rule use gives each required parameter of the rule, and no other name.
 Each argument is a literal of the type of its parameter.
 When the check has a type parameter, the type of the place sets it, so `enum` on a string takes a list of strings.
-The check refuses other arguments under `urn:urn-forge:contract-checking:rule:rule-arguments`.
+The check refuses other arguments under `urn:urn-smith:contract-checking:rule:rule-arguments`.
 
 A contract uses a rule only at a place that the `applies-to` of the rule lists.
 On a definition, the place is the kind of the definition, after each narrowing.
 The reserved inputs of the check must also take the values of the place.
-The check refuses another place under `urn:urn-forge:contract-checking:rule:applies-to`.
+The check refuses another place under `urn:urn-smith:contract-checking:rule:applies-to`.
 
 ## Rules
 
@@ -392,13 +392,13 @@ Each rule has every one of these fields, and may also have `deprecated`:
 
 Each `{name}` in `failure-message` and in `fix` names a parameter of the rule, such as `{bound}` for `minimum`.
 The reserved names of each place that `applies-to` lists are not parameters, so a message cannot name `{value}`.
-The check refuses another name under `urn:urn-forge:contract-checking:rule:message-parameters`.
+The check refuses another name under `urn:urn-smith:contract-checking:rule:message-parameters`.
 
 The core contract holds two rules, `type` and `unknown-key`, that no operation checks.
 The parse of each type refuses a value that breaks one of them.
 Each has `applies-to: none` and `check: none`, so no contract can use it.
-A problem of shape names one of them, such as `urn:urn-forge:core:rule:type`.
-In each other contract, the check refuses `none` in `applies-to` or `check` under `urn:urn-forge:contract-checking:rule:parse-rule-in-core`.
+A problem of shape names one of them, such as `urn:urn-smith:core:rule:type`.
+In each other contract, the check refuses `none` in `applies-to` or `check` under `urn:urn-smith:contract-checking:rule:parse-rule-in-core`.
 
 ## Operations
 
@@ -451,7 +451,7 @@ A body names each operation that it calls by its URN, such as this sum of 1 and 
 
 ```yaml
 body:
-  urn:urn-forge:core:operation:add:
+  urn:urn-smith:core:operation:add:
     left:
       decimal: 1
     right:
@@ -479,7 +479,7 @@ This sum of the lines binds the name `line` to each item:
 
 ```yaml
 body:
-  urn:urn-forge:core:operation:sum:
+  urn:urn-smith:core:operation:sum:
     list:
       path: input.lines
     of:
@@ -510,7 +510,7 @@ An object or a union fits only its own definition.
 ### Guards
 
 A path can read an optional property only after a `has` guard.
-A property is optional when the `urn:urn-forge:core:rule:required` use of its object does not name it.
+A property is optional when the `urn:urn-smith:core:rule:required` use of its object does not name it.
 The guard protects the `then` of an `if` whose `condition` contains the guard, and the `right` of an `and` whose `left` contains it.
 A condition contains a guard when the condition is the guard.
 An `and` also contains a guard when one of its two sides contains it.
@@ -520,9 +520,9 @@ The guard is an `equals` whose `left` calls `variant` on the path and whose `rig
 
 ```yaml
 condition:
-  urn:urn-forge:core:operation:equals:
+  urn:urn-smith:core:operation:equals:
     left:
-      urn:urn-forge:core:operation:variant:
+      urn:urn-smith:core:operation:variant:
         value:
           path: input.shape
     right:
@@ -533,7 +533,7 @@ After the guard, a path that ends at the union value itself, such as `input.shap
 
 ### Problems in bodies
 
-The check reports these problems, each under `urn:urn-forge:contract-checking:rule:`:
+The check reports these problems, each under `urn:urn-smith:contract-checking:rule:`:
 
 - `body-form`: a node that is not a call, a path, a literal, a `let` or a function.
 - `call-arguments`: a name that the input does not have, or a required property that the call does not give.
@@ -553,14 +553,14 @@ No part reaches itself through other parts:
 - a rule that its own check needs, through the check, the operations that its body calls, and the rules of those operations and their outputs.
 
 The check follows each chain into the other contracts of the set.
-It reports each part of this contract on a cycle under `urn:urn-forge:contract-checking:rule:acyclic-parts`.
+It reports each part of this contract on a cycle under `urn:urn-smith:contract-checking:rule:acyclic-parts`.
 A check reads its input as it is given, so the rules of the input of a check are not part of a chain.
 
 A definition can name itself, when it has a finite value.
 A list, a map, an optional property or another variant of a union ends a chain back to the definition.
 So a tree whose node has a list of child nodes has a finite value.
 A node whose required `next` property is a node has no finite value.
-The check refuses such a definition under `urn:urn-forge:contract-checking:rule:finite-definition`.
+The check refuses such a definition under `urn:urn-smith:contract-checking:rule:finite-definition`.
 
 ## Numbers
 
@@ -579,24 +579,24 @@ The check refuses each of these forms:
 - trailing zeros after the point, such as `1.50`.
 
 A number holds at most 100000 digits.
-When a number breaks this rule, the check reports it under `urn:urn-forge:contract-checking:rule:plain-decimal`, and checks nothing else.
+When a number breaks this rule, the check reports it under `urn:urn-smith:contract-checking:rule:plain-decimal`, and checks nothing else.
 A number in quotes, such as `'007'`, is a string.
 
 ## Problems
 
 Each problem has the path of the value, the URN of what it breaks, a message and a severity.
-Each problem is an `error`, except `urn:urn-forge:contract-checking:rule:deprecated-part`, which is a `warning`.
+Each problem is an `error`, except `urn:urn-smith:contract-checking:rule:deprecated-part`, which is a `warning`.
 
 A part may have `deprecated: true`.
-A contract that names a deprecated part of another contract gets a warning under `urn:urn-forge:contract-checking:rule:deprecated-part`.
+A contract that names a deprecated part of another contract gets a warning under `urn:urn-smith:contract-checking:rule:deprecated-part`.
 A deprecated part of the same contract gives no warning.
 
-A broken rule names the rule, such as `urn:urn-forge:core:rule:pattern` for a version like `1.2.3-beta`.
-Each missing section or field names `urn:urn-forge:core:rule:required` at its own path, such as `/definitions/line/intent` with the message `Must have intent`.
-A key that a definition does not list names `urn:urn-forge:core:rule:unknown-key`, with the message `Must not be here`.
-A value of the wrong kind names `urn:urn-forge:core:rule:type`, such as `Must be a string`.
+A broken rule names the rule, such as `urn:urn-smith:core:rule:pattern` for a version like `1.2.3-beta`.
+Each missing section or field names `urn:urn-smith:core:rule:required` at its own path, such as `/definitions/line/intent` with the message `Must have intent`.
+A key that a definition does not list names `urn:urn-smith:core:rule:unknown-key`, with the message `Must not be here`.
+A value of the wrong kind names `urn:urn-smith:core:rule:type`, such as `Must be a string`.
 
-A version of `1.2` without quotes is a number in YAML, so it names `urn:urn-forge:core:rule:type`.
-A file that is not a map also names `urn:urn-forge:core:rule:type`.
-A file with any other name names `urn:urn-forge:contract-checking:rule:contract-file-name`.
-A `domain` that differs from the file name names `urn:urn-forge:contract-checking:rule:domain-matches-file`.
+A version of `1.2` without quotes is a number in YAML, so it names `urn:urn-smith:core:rule:type`.
+A file that is not a map also names `urn:urn-smith:core:rule:type`.
+A file with any other name names `urn:urn-smith:contract-checking:rule:contract-file-name`.
+A `domain` that differs from the file name names `urn:urn-smith:contract-checking:rule:domain-matches-file`.
