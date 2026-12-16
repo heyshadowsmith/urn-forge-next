@@ -4,7 +4,7 @@ This directory contains the Vale styles that check the writing in [URN Forge Kno
 
 ## Contents
 
-- [`styles/urn-forge/`](styles/urn-forge/README.md) holds the rules of the `urn-forge` style.
+- [`styles/urn-smith/`](styles/urn-smith/README.md) holds the rules of the `urn-smith` style.
 
 ## Tools
 

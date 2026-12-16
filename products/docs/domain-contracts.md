@@ -11,7 +11,7 @@ The `build` command writes the TypeScript of a set of domain contracts, as [Buil
 The `check` command takes files and folders, and checks every `<domain>.contract.yaml` file in each folder and its subfolders as one set:
 
 ```sh
-node products/urn-forge/src/cli.ts check products/urn-forge/fixtures/domain
+node products/urn-smith/src/cli.ts check products/urn-smith/fixtures/domain
 ```
 
 It prints one line for each problem, with the file, the path, the severity, the URN of the rule and the message:
@@ -216,7 +216,7 @@ Unlike the core contract, a set does not hold this contract.
 The scenarios of a domain have their own domain contract, `urn:urn-smith:scenario-checking`, at version 0.1.0.
 It declares each definition of a parsed feature file, such as `feature`, `scenario` and `when-step`.
 It also declares each problem that a scenario or a core can have.
-[Decision 0044](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0044-grade-each-core-with-scenarios.md) tells how scenarios grade a core, and what each problem means.
+[Decision 0044](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0044-grade-each-core-with-scenarios.md) tells how scenarios grade a core, and what each problem means.
 
 The rules of this contract are of two sorts:
 

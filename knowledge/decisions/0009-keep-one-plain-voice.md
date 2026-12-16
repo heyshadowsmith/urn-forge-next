@@ -27,4 +27,4 @@ Banned words and the passive voice are caught before readers see them.
 ## Code
 
 - [`.vale.ini`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.vale.ini)
-- [`.vale/styles/urn-forge/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/.vale/styles/urn-forge)
+- [`.vale/styles/urn-forge/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/.vale/styles/urn-smith)

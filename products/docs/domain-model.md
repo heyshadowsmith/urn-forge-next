@@ -120,19 +120,19 @@ Because the check gives types by kind, a type in a body can also be one of these
 
 ## Snapshots
 
-The core contract has a golden snapshot of its model, in `products/urn-forge/snapshots/domain/core.ir.json`.
-The contract-checking contract has one in `products/urn-forge/snapshots/domain/contract-checking.ir.json`.
-The scenario-checking contract has one in `products/urn-forge/snapshots/domain/scenario-checking.ir.json`.
+The core contract has a golden snapshot of its model, in `products/urn-smith/snapshots/domain/core.ir.json`.
+The contract-checking contract has one in `products/urn-smith/snapshots/domain/contract-checking.ir.json`.
+The scenario-checking contract has one in `products/urn-smith/snapshots/domain/scenario-checking.ir.json`.
 The contract of a tool has no snapshot in the product.
 
-Each example contract in the root [`examples/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/examples) folder also has one, in `products/urn-forge/snapshots/examples/<name>.ir.json`, named by the file name of the contract.
+Each example contract in the root [`examples/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/examples) folder also has one, in `products/urn-smith/snapshots/examples/<name>.ir.json`, named by the file name of the contract.
 Each snapshot locks all five sections, so a change to a part or a body shows in a pull request.
 The build fails when the model is different from its snapshot.
 
 After an intended change, write the snapshots again with this command:
 
 ```sh
-node products/urn-forge/src/model/update-snapshots.ts
+node products/urn-smith/src/model/update-snapshots.ts
 ```
 
 The command writes the snapshot of each of these models.

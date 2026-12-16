@@ -6,7 +6,7 @@ URN Forge turns the model of each domain contract into a TypeScript file that ch
 
 Each contract becomes one file, `<domain>.gen.ts`, so the `billing` domain becomes billing.gen.ts.
 
-Each generated file imports Valibot, and the one shared runtime module, [`runtime.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/src/emit/domain/runtime.ts), as `rt`.
+Each generated file imports Valibot, and the one shared runtime module, [`runtime.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/runtime.ts), as `rt`.
 It imports each other contract that it uses as one namespace, named by its domain, such as `import * as money from "./money.gen.ts"`.
 When two contracts that it uses share a domain, the name of each namespace also includes the namespace of its contract, such as `acmeMoney`.
 
@@ -20,7 +20,7 @@ The `build` command writes these files, as [Build the files](#build-the-files) d
 The `build` command reads `--out` with the out folder, and then the files and folders of the domain contracts:
 
 ```sh
-node products/urn-forge/src/cli.ts build --out generated products/urn-forge/fixtures/domain
+node products/urn-smith/src/cli.ts build --out generated products/urn-smith/fixtures/domain
 ```
 
 A folder adds each `<domain>.contract.yaml` file in it and in its subfolders.
@@ -189,7 +189,7 @@ An operation whose body is `none` and whose outputs hold no value needs no hand 
 It has no member in the interface and no member in the stub.
 With one output, its function checks the rules of its input and returns nothing.
 Its parameter is `_input` when the function never reads the input.
-[Decision 0035](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0035-emit-the-type-arguments-that-the-check-inferred.md) tells why the code names the type arguments, and why this operation needs no hand code.
+[Decision 0035](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0035-emit-the-type-arguments-that-the-check-inferred.md) tells why the code names the type arguments, and why this operation needs no hand code.
 
 ## Failures
 
@@ -207,7 +207,7 @@ A scenario expects such a failure with the step `Then the run fails`, as [A run 
 
 ## The core files
 
-The core contract has two TypeScript files in [the folder of the domain emitter](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-forge/src/emit/domain).
+The core contract has two TypeScript files in [the folder of the domain emitter](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-smith/src/emit/domain).
 The emitter writes `core.gen.ts`, and `core.core.ts` holds the hand code of the core primitives.
 
 The build fails when the committed `core.gen.ts` is different from what the emitter writes.
@@ -223,7 +223,7 @@ The core primitives work as follows:
   It walks the values of each map child that `maps` names, in the code point order of their keys.
   It walks any other child as one value or a list of values.
   When a body has no `maps`, the emitter names each map property of the type of the root.
-  [Decision 0049](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0049-name-the-maps-of-descendants-in-its-input.md) tells why.
+  [Decision 0049](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0049-name-the-maps-of-descendants-in-its-input.md) tells why.
 
 ## The contract-checking files
 
@@ -253,7 +253,7 @@ The tools in `tools/` are not part of URN Forge.
 Each tool keeps its domain contract in the folder of its code, and builds it with the public command:
 
 ```sh
-node products/urn-forge/src/cli.ts build --strict --out <tool folder> <tool folder>
+node products/urn-smith/src/cli.ts build --strict --out <tool folder> <tool folder>
 ```
 
 The tool folder holds what the command writes, with its own copy of the five files that [the build](#build-the-files) copies.
@@ -263,9 +263,9 @@ The repository runs the command for each tool, and [the tool build page](https:/
 
 Apart from [the core contract](#the-core-files), [the contract-checking contract](#the-contract-checking-files) and [the scenario-checking contract](#the-scenario-checking-files), URN Forge builds no domain contract for its own source.
 
-[Decision 0034](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0034-build-the-tools-with-the-public-command.md) tells how each tool builds its contract with the public command.
-[Decision 0036](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0036-move-a-tool-contract-to-a-domain-contract.md) tells how the contract of a tool moved from the earlier capability format to a domain contract.
-[Decision 0038](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0038-compute-a-value-that-the-contract-can-work-out.md) tells when an invariant of an earlier capability contract became an operation, and not a rule.
+[Decision 0034](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0034-build-the-tools-with-the-public-command.md) tells how each tool builds its contract with the public command.
+[Decision 0036](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0036-move-a-tool-contract-to-a-domain-contract.md) tells how the contract of a tool moved from the earlier capability format to a domain contract.
+[Decision 0038](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0038-compute-a-value-that-the-contract-can-work-out.md) tells when an invariant of an earlier capability contract became an operation, and not a rule.
 
 ## Pinned data
 
@@ -277,7 +277,7 @@ To move to a new Unicode version, change `UNICODE` in `fold-table.ts`.
 Then, run this command in the root folder of the repository:
 
 ```sh
-node products/urn-forge/src/emit/domain/fold-table.ts
+node products/urn-smith/src/emit/domain/fold-table.ts
 ```
 
 The zone operations `date`, `parts`, `from-parts` and `format-time` read the tz database of Node.js.
