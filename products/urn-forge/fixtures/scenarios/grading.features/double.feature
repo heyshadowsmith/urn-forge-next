@@ -26,11 +26,11 @@ Feature: double
       """
       n: -1
       """
-    Then the input is refused by "urn:urn-forge:core:rule:minimum"
+    Then the input is refused by "urn:urn-smith:core:rule:minimum"
 
   Scenario: A count with a fraction is refused
     When I check a "urn:acme:grading:definition:count" with:
       """
       1.5
       """
-    Then the value is refused by "urn:urn-forge:core:rule:scale"
+    Then the value is refused by "urn:urn-smith:core:rule:scale"

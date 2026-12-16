@@ -2,7 +2,7 @@ Feature: at
   The item at the index, from 0.
 
   Scenario: The first item
-    When I run "urn:urn-forge:core:operation:at" with:
+    When I run "urn:urn-smith:core:operation:at" with:
       """
       {"list": ["a", "b", "c"], "index": 0}
       """
@@ -12,7 +12,7 @@ Feature: at
       """
 
   Scenario: The last item
-    When I run "urn:urn-forge:core:operation:at" with:
+    When I run "urn:urn-smith:core:operation:at" with:
       """
       {"list": ["a", "b", "c"], "index": 2}
       """
@@ -22,21 +22,21 @@ Feature: at
       """
 
   Scenario: An index past the end
-    When I run "urn:urn-forge:core:operation:at" with:
+    When I run "urn:urn-smith:core:operation:at" with:
       """
       {"list": ["a", "b", "c"], "index": 3}
       """
     Then the run fails
 
   Scenario: A negative index
-    When I run "urn:urn-forge:core:operation:at" with:
+    When I run "urn:urn-smith:core:operation:at" with:
       """
       {"list": ["a", "b", "c"], "index": -1}
       """
     Then the run fails
 
   Scenario: An index that is not whole
-    When I run "urn:urn-forge:core:operation:at" with:
+    When I run "urn:urn-smith:core:operation:at" with:
       """
       {"list": ["a", "b", "c"], "index": 1.5}
       """

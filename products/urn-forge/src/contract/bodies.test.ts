@@ -3,9 +3,9 @@ import { test } from "node:test";
 import { stringify } from "yaml";
 import { checkContractFile } from "./header.ts";
 
-const RULE = "urn:urn-forge:contract-checking:rule";
+const RULE = "urn:urn-smith:contract-checking:rule";
 const OWN = "urn:acme:billing:definition";
-const C = (name: string): string => `urn:urn-forge:core:operation:${name}`;
+const C = (name: string): string => `urn:urn-smith:core:operation:${name}`;
 const block = (value: unknown, indent: number): string[] =>
   stringify(value, { indent: 2 })
     .trimEnd()
@@ -21,7 +21,7 @@ const object = (name: string, properties: Record<string, unknown>, required: str
   "    properties:",
   ...block(properties, 6),
   "    rules:",
-  "      - urn:urn-forge:core:rule:required:",
+  "      - urn:urn-smith:core:rule:required:",
   "          properties:",
   ...required.map((property) => `            - ${property}`),
 ];
@@ -55,9 +55,9 @@ const contract = (operations: string[]): string =>
     "  compatibility:",
     "    callers: refuse-unknown",
     "uses:",
-    "  urn:urn-forge:core: 0.1.0",
+    "  urn:urn-smith:core: 0.1.0",
     "definitions:",
-    ...object("order", { total: "decimal", note: "string", lines: { "urn:urn-forge:core:definition:list-of": { t: "decimal" } }, shape: `${OWN}:shape` }, ["total", "lines", "shape"]),
+    ...object("order", { total: "decimal", note: "string", lines: { "urn:urn-smith:core:definition:list-of": { t: "decimal" } }, shape: `${OWN}:shape` }, ["total", "lines", "shape"]),
     "  shape:",
     "    description: The shape of the test",
     "    intent: Gives the bodies a union to read",
@@ -92,7 +92,7 @@ test("a call to an operation that does not exist is refused at the call, with th
 });
 
 test("a call to a definition is refused at the call, with the message of right-sort", () => {
-  assert.deepEqual(found({ "urn:urn-forge:core:definition:pair": { left: decimal(1), right: decimal(2) } }), [`${AT}/urn:urn-forge:core:definition:pair ${RULE}:right-sort: Must name an operation`]);
+  assert.deepEqual(found({ "urn:urn-smith:core:definition:pair": { left: decimal(1), right: decimal(2) } }), [`${AT}/urn:urn-smith:core:definition:pair ${RULE}:right-sort: Must name an operation`]);
 });
 
 test("a call with a name that its input does not have is refused at the name, with the message of call-arguments", () => {

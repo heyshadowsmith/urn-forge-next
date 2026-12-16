@@ -7,7 +7,7 @@ contract:
   compatibility:
     callers: refuse-unknown
 uses:
-  urn:urn-forge:core: 0.1.0
+  urn:urn-smith:core: 0.1.0
   urn:acme:invoice-management: 1.0.0
 definitions:
   shipment-id:
@@ -16,7 +16,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:format:
+      - urn:urn-smith:core:rule:format:
           format: uuid
   shipping-status:
     description: The step of the shipment on its way to the recipient
@@ -24,7 +24,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:enum:
+      - urn:urn-smith:core:rule:enum:
           choices:
             - manifested
             - in-transit
@@ -37,7 +37,7 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 0.01
   postal-code:
     description: A US ZIP code of five digits
@@ -45,7 +45,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:pattern:
+      - urn:urn-smith:core:rule:pattern:
           regex: "[0-9]{5}"
   shipment:
     description: A shipment, with its order, its step, its weight and its two postal codes
@@ -60,7 +60,7 @@ definitions:
       origin-postal-code: urn:acme:shipment-management:definition:postal-code
       destination-postal-code: urn:acme:shipment-management:definition:postal-code
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - id
             - order-id
@@ -74,7 +74,7 @@ definitions:
     properties:
       value: urn:acme:shipment-management:definition:shipment
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - value
   route:
@@ -87,7 +87,7 @@ definitions:
       destination-postal-code: urn:acme:shipment-management:definition:postal-code
       weight-kg: urn:acme:shipment-management:definition:weight-kg
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - origin-postal-code
             - destination-postal-code
@@ -98,9 +98,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 0
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 1
 rules:
   weighed-past-manifest:
@@ -125,15 +125,15 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:or:
+      urn:urn-smith:core:operation:or:
         left:
-          urn:urn-forge:core:operation:equals:
+          urn:urn-smith:core:operation:equals:
             left:
               path: input.value.shipping-status
             right:
               string: manifested
         right:
-          urn:urn-forge:core:operation:has:
+          urn:urn-smith:core:operation:has:
             value:
               path: input.value.weight-kg
   calculate-estimated-transit-days:
@@ -148,19 +148,19 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:add:
+      urn:urn-smith:core:operation:add:
         left:
-          urn:urn-forge:core:operation:add:
+          urn:urn-smith:core:operation:add:
             left:
               decimal: 1
             right:
-              urn:urn-forge:core:operation:abs:
+              urn:urn-smith:core:operation:abs:
                 value:
-                  urn:urn-forge:core:operation:subtract:
+                  urn:urn-smith:core:operation:subtract:
                     left:
-                      urn:urn-forge:core:operation:to-decimal:
+                      urn:urn-smith:core:operation:to-decimal:
                         text:
-                          urn:urn-forge:core:operation:slice:
+                          urn:urn-smith:core:operation:slice:
                             text:
                               path: input.origin-postal-code
                             from:
@@ -168,9 +168,9 @@ operations:
                             to:
                               decimal: 1
                     right:
-                      urn:urn-forge:core:operation:to-decimal:
+                      urn:urn-smith:core:operation:to-decimal:
                         text:
-                          urn:urn-forge:core:operation:slice:
+                          urn:urn-smith:core:operation:slice:
                             text:
                               path: input.destination-postal-code
                             from:
@@ -178,9 +178,9 @@ operations:
                             to:
                               decimal: 1
         right:
-          urn:urn-forge:core:operation:if:
+          urn:urn-smith:core:operation:if:
             condition:
-              urn:urn-forge:core:operation:greater-than:
+              urn:urn-smith:core:operation:greater-than:
                 left:
                   path: input.weight-kg
                 right:
@@ -199,29 +199,29 @@ operations:
           value: none
           rules: none
           when:
-            urn:urn-forge:core:operation:or:
+            urn:urn-smith:core:operation:or:
               left:
-                urn:urn-forge:core:operation:not-equals:
+                urn:urn-smith:core:operation:not-equals:
                   left:
                     path: input.shipping-status
                   right:
                     string: manifested
               right:
-                urn:urn-forge:core:operation:not:
+                urn:urn-smith:core:operation:not:
                   value:
-                    urn:urn-forge:core:operation:and:
+                    urn:urn-smith:core:operation:and:
                       left:
-                        urn:urn-forge:core:operation:has:
+                        urn:urn-smith:core:operation:has:
                           value:
                             path: input.weight-kg
                       right:
-                        urn:urn-forge:core:operation:and:
+                        urn:urn-smith:core:operation:and:
                           left:
-                            urn:urn-forge:core:operation:has:
+                            urn:urn-smith:core:operation:has:
                               value:
                                 path: input.origin-postal-code
                           right:
-                            urn:urn-forge:core:operation:has:
+                            urn:urn-smith:core:operation:has:
                               value:
                                 path: input.destination-postal-code
       - done:
@@ -240,7 +240,7 @@ operations:
           value: none
           rules: none
           when:
-            urn:urn-forge:core:operation:not-equals:
+            urn:urn-smith:core:operation:not-equals:
               left:
                 path: input.shipping-status
               right:
@@ -261,7 +261,7 @@ operations:
           value: none
           rules: none
           when:
-            urn:urn-forge:core:operation:not-equals:
+            urn:urn-smith:core:operation:not-equals:
               left:
                 path: input.shipping-status
               right:
@@ -282,15 +282,15 @@ operations:
           value: none
           rules: none
           when:
-            urn:urn-forge:core:operation:and:
+            urn:urn-smith:core:operation:and:
               left:
-                urn:urn-forge:core:operation:not-equals:
+                urn:urn-smith:core:operation:not-equals:
                   left:
                     path: input.shipping-status
                   right:
                     string: in-transit
               right:
-                urn:urn-forge:core:operation:not-equals:
+                urn:urn-smith:core:operation:not-equals:
                   left:
                     path: input.shipping-status
                   right:
@@ -311,7 +311,7 @@ operations:
           value: none
           rules: none
           when:
-            urn:urn-forge:core:operation:not-equals:
+            urn:urn-smith:core:operation:not-equals:
               left:
                 path: input.shipping-status
               right:

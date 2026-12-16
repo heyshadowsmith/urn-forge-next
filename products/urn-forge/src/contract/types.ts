@@ -20,7 +20,7 @@ export interface Mismatch {
   name: boolean;
 }
 
-export const CORE = "urn:urn-forge:core";
+export const CORE = "urn:urn-smith:core";
 export const URN = /^urn:[a-z0-9-]+:[a-z0-9-]+:(definition|rule|operation):[a-z0-9-]+$/u;
 export const UNKNOWN: Type = { k: "unknown" };
 const PRIMS = ["boolean", "decimal", "string"];

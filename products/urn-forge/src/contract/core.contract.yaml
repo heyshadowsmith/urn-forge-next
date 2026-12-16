@@ -1,5 +1,5 @@
 contract:
-  namespace: urn-forge
+  namespace: urn-smith
   domain: core
   version: 0.1.0
   description: The operations that every body is built from, the standard rules, and the definitions they need
@@ -38,7 +38,7 @@ definitions:
     properties:
       value: t
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - value
 
@@ -52,7 +52,7 @@ definitions:
       left: t
       right: t
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - left
             - right
@@ -68,7 +68,7 @@ definitions:
       then: t
       else: t
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - condition
             - then
@@ -80,7 +80,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:enum:
+      - urn:urn-smith:core:rule:enum:
           choices:
             - down
             - up
@@ -95,11 +95,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 0
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 0
-      - urn:urn-forge:core:rule:maximum:
+      - urn:urn-smith:core:rule:maximum:
           bound: 10000
 
   exponent:
@@ -108,11 +108,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 0
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 0
-      - urn:urn-forge:core:rule:maximum:
+      - urn:urn-smith:core:rule:maximum:
           bound: 10000
 
   div-input:
@@ -123,10 +123,10 @@ definitions:
     properties:
       dividend: decimal
       divisor: decimal
-      scale: urn:urn-forge:core:definition:result-scale
-      mode: urn:urn-forge:core:definition:rounding-mode
+      scale: urn:urn-smith:core:definition:result-scale
+      mode: urn:urn-smith:core:definition:rounding-mode
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - dividend
             - divisor
@@ -140,10 +140,10 @@ definitions:
     type-parameters: none
     properties:
       value: decimal
-      scale: urn:urn-forge:core:definition:result-scale
-      mode: urn:urn-forge:core:definition:rounding-mode
+      scale: urn:urn-smith:core:definition:result-scale
+      mode: urn:urn-smith:core:definition:rounding-mode
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - value
             - scale
@@ -156,9 +156,9 @@ definitions:
     type-parameters: none
     properties:
       base: decimal
-      exponent: urn:urn-forge:core:definition:exponent
+      exponent: urn:urn-smith:core:definition:exponent
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - base
             - exponent
@@ -176,7 +176,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:enum:
+      - urn:urn-smith:core:rule:enum:
           choices:
             - date
             - date-time
@@ -193,7 +193,7 @@ definitions:
     properties:
       text: string
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - text
 
@@ -207,7 +207,7 @@ definitions:
       from: decimal
       to: decimal
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - text
             - from
@@ -220,9 +220,9 @@ definitions:
     type-parameters: none
     properties:
       text: string
-      regex: urn:urn-forge:core:definition:regex
+      regex: urn:urn-smith:core:definition:regex
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - text
             - regex
@@ -234,9 +234,9 @@ definitions:
     type-parameters: none
     properties:
       text: string
-      format: urn:urn-forge:core:definition:format-name
+      format: urn:urn-smith:core:definition:format-name
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - text
             - format
@@ -250,7 +250,7 @@ definitions:
       text: string
       part: string
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - text
             - part
@@ -263,10 +263,10 @@ definitions:
       t: any
     properties:
       list:
-        urn:urn-forge:core:definition:list-of:
+        urn:urn-smith:core:definition:list-of:
           t: t
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - list
 
@@ -278,11 +278,11 @@ definitions:
       t: any
     properties:
       list:
-        urn:urn-forge:core:definition:list-of:
+        urn:urn-smith:core:definition:list-of:
           t: t
       index: decimal
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - list
             - index
@@ -295,11 +295,11 @@ definitions:
       t: any
     properties:
       list:
-        urn:urn-forge:core:definition:list-of:
+        urn:urn-smith:core:definition:list-of:
           t: t
       item: t
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - list
             - item
@@ -312,11 +312,11 @@ definitions:
       t: any
     properties:
       list:
-        urn:urn-forge:core:definition:list-of:
+        urn:urn-smith:core:definition:list-of:
           t: t
       item: t
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - list
             - item
@@ -330,7 +330,7 @@ definitions:
       a: any
     properties:
       list:
-        urn:urn-forge:core:definition:list-of:
+        urn:urn-smith:core:definition:list-of:
           t: t
       start: a
       step:
@@ -340,7 +340,7 @@ definitions:
             item: t
           gives: a
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - list
             - start
@@ -354,7 +354,7 @@ definitions:
       t: any
     properties:
       list:
-        urn:urn-forge:core:definition:list-of:
+        urn:urn-smith:core:definition:list-of:
           t: t
       holds:
         function:
@@ -362,7 +362,7 @@ definitions:
             item: t
           gives: boolean
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - list
             - holds
@@ -375,7 +375,7 @@ definitions:
       t: any
     properties:
       list:
-        urn:urn-forge:core:definition:list-of:
+        urn:urn-smith:core:definition:list-of:
           t: t
       of:
         function:
@@ -383,7 +383,7 @@ definitions:
             item: t
           gives: decimal
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - list
             - of
@@ -397,7 +397,7 @@ definitions:
       u: any
     properties:
       list:
-        urn:urn-forge:core:definition:list-of:
+        urn:urn-smith:core:definition:list-of:
           t: t
       gives:
         function:
@@ -405,7 +405,7 @@ definitions:
             item: t
           gives: u
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - list
             - gives
@@ -419,13 +419,13 @@ definitions:
     properties:
       root: t
       children:
-        urn:urn-forge:core:definition:list-of:
+        urn:urn-smith:core:definition:list-of:
           t: string
       maps:
-        urn:urn-forge:core:definition:list-of:
+        urn:urn-smith:core:definition:list-of:
           t: string
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - root
             - children
@@ -442,7 +442,7 @@ definitions:
       from: k
       to: k
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - from
             - to
@@ -458,7 +458,7 @@ definitions:
         - string
     properties:
       links:
-        urn:urn-forge:core:definition:list-of:
+        urn:urn-smith:core:definition:list-of:
           t: t
       from:
         function:
@@ -471,7 +471,7 @@ definitions:
             item: t
           gives: k
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - links
             - from
@@ -485,10 +485,10 @@ definitions:
       t: any
     properties:
       map:
-        urn:urn-forge:core:definition:map-of:
+        urn:urn-smith:core:definition:map-of:
           t: t
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - map
 
@@ -502,7 +502,7 @@ definitions:
       key: string
       value: t
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - key
             - value
@@ -515,11 +515,11 @@ definitions:
       t: any
     properties:
       map:
-        urn:urn-forge:core:definition:map-of:
+        urn:urn-smith:core:definition:map-of:
           t: t
       key: string
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - map
             - key
@@ -530,9 +530,9 @@ definitions:
     type: object
     type-parameters: none
     properties:
-      seconds: urn:urn-forge:core:definition:timestamp-seconds
+      seconds: urn:urn-smith:core:definition:timestamp-seconds
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - seconds
 
@@ -542,11 +542,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 9
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: -62135596800
-      - urn:urn-forge:core:rule:maximum:
+      - urn:urn-smith:core:rule:maximum:
           bound: 253402300799.999999999
 
   duration:
@@ -555,9 +555,9 @@ definitions:
     type: object
     type-parameters: none
     properties:
-      seconds: urn:urn-forge:core:definition:duration-seconds
+      seconds: urn:urn-smith:core:definition:duration-seconds
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - seconds
 
@@ -567,11 +567,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 9
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: -315576000000
-      - urn:urn-forge:core:rule:maximum:
+      - urn:urn-smith:core:rule:maximum:
           bound: 315576000000
 
   zone:
@@ -588,9 +588,9 @@ definitions:
     type-parameters: none
     properties:
       text: string
-      zone: urn:urn-forge:core:definition:zone
+      zone: urn:urn-smith:core:definition:zone
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - text
             - zone
@@ -601,10 +601,10 @@ definitions:
     type: object
     type-parameters: none
     properties:
-      at: urn:urn-forge:core:definition:timestamp
-      zone: urn:urn-forge:core:definition:zone
+      at: urn:urn-smith:core:definition:timestamp
+      zone: urn:urn-smith:core:definition:zone
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - at
             - zone
@@ -615,16 +615,16 @@ definitions:
     type: object
     type-parameters: none
     properties:
-      year: urn:urn-forge:core:definition:year
-      month: urn:urn-forge:core:definition:month
-      day: urn:urn-forge:core:definition:day
-      hour: urn:urn-forge:core:definition:hour
-      minute: urn:urn-forge:core:definition:minute
-      second: urn:urn-forge:core:definition:second
-      weekday: urn:urn-forge:core:definition:weekday
-      day-of-year: urn:urn-forge:core:definition:day-of-year
+      year: urn:urn-smith:core:definition:year
+      month: urn:urn-smith:core:definition:month
+      day: urn:urn-smith:core:definition:day
+      hour: urn:urn-smith:core:definition:hour
+      minute: urn:urn-smith:core:definition:minute
+      second: urn:urn-smith:core:definition:second
+      weekday: urn:urn-smith:core:definition:weekday
+      day-of-year: urn:urn-smith:core:definition:day-of-year
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - year
             - month
@@ -641,11 +641,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 0
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 1
-      - urn:urn-forge:core:rule:maximum:
+      - urn:urn-smith:core:rule:maximum:
           bound: 9999
 
   month:
@@ -654,11 +654,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 0
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 1
-      - urn:urn-forge:core:rule:maximum:
+      - urn:urn-smith:core:rule:maximum:
           bound: 12
 
   day:
@@ -667,11 +667,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 0
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 1
-      - urn:urn-forge:core:rule:maximum:
+      - urn:urn-smith:core:rule:maximum:
           bound: 31
 
   hour:
@@ -680,11 +680,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 0
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 0
-      - urn:urn-forge:core:rule:maximum:
+      - urn:urn-smith:core:rule:maximum:
           bound: 23
 
   minute:
@@ -693,11 +693,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 0
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 0
-      - urn:urn-forge:core:rule:maximum:
+      - urn:urn-smith:core:rule:maximum:
           bound: 59
 
   second:
@@ -706,11 +706,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 9
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 0
-      - urn:urn-forge:core:rule:maximum:
+      - urn:urn-smith:core:rule:maximum:
           bound: 59.999999999
 
   weekday:
@@ -719,11 +719,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 0
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 1
-      - urn:urn-forge:core:rule:maximum:
+      - urn:urn-smith:core:rule:maximum:
           bound: 7
 
   day-of-year:
@@ -732,11 +732,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 0
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 1
-      - urn:urn-forge:core:rule:maximum:
+      - urn:urn-smith:core:rule:maximum:
           bound: 366
 
   from-parts-input:
@@ -745,10 +745,10 @@ definitions:
     type: object
     type-parameters: none
     properties:
-      parts: urn:urn-forge:core:definition:time-parts
-      zone: urn:urn-forge:core:definition:zone
+      parts: urn:urn-smith:core:definition:time-parts
+      zone: urn:urn-smith:core:definition:zone
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - parts
             - zone
@@ -759,10 +759,10 @@ definitions:
     type: object
     type-parameters: none
     properties:
-      at: urn:urn-forge:core:definition:timestamp
-      by: urn:urn-forge:core:definition:duration
+      at: urn:urn-smith:core:definition:timestamp
+      by: urn:urn-smith:core:definition:duration
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - at
             - by
@@ -773,10 +773,10 @@ definitions:
     type: object
     type-parameters: none
     properties:
-      start: urn:urn-forge:core:definition:timestamp
-      end: urn:urn-forge:core:definition:timestamp
+      start: urn:urn-smith:core:definition:timestamp
+      end: urn:urn-smith:core:definition:timestamp
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - start
             - end
@@ -790,7 +790,7 @@ definitions:
       position: decimal
       built: string
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - position
             - built
@@ -803,7 +803,7 @@ definitions:
     properties:
       because: string
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - because
 
@@ -820,9 +820,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 0
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 0
 
   digits:
@@ -831,9 +831,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 0
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 0
 
   factor:
@@ -842,7 +842,7 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:exclusive-minimum:
+      - urn:urn-smith:core:rule:exclusive-minimum:
           bound: 0
 
   choices:
@@ -856,9 +856,9 @@ definitions:
         - string
     items: t
     rules:
-      - urn:urn-forge:core:rule:min-items:
+      - urn:urn-smith:core:rule:min-items:
           count: 1
-      - urn:urn-forge:core:rule:unique-items: none
+      - urn:urn-smith:core:rule:unique-items: none
 
   property-names:
     description: The names of properties of an object, each once
@@ -867,9 +867,9 @@ definitions:
     type-parameters: none
     items: string
     rules:
-      - urn:urn-forge:core:rule:min-items:
+      - urn:urn-smith:core:rule:min-items:
           count: 1
-      - urn:urn-forge:core:rule:unique-items: none
+      - urn:urn-smith:core:rule:unique-items: none
 
   enum-input:
     description: A value and the choices it must be one of
@@ -883,10 +883,10 @@ definitions:
     properties:
       value: t
       choices:
-        urn:urn-forge:core:definition:choices:
+        urn:urn-smith:core:definition:choices:
           t: t
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - value
             - choices
@@ -898,9 +898,9 @@ definitions:
     type-parameters: none
     properties:
       value: decimal
-      bound: urn:urn-forge:core:definition:bound
+      bound: urn:urn-smith:core:definition:bound
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - value
             - bound
@@ -912,9 +912,9 @@ definitions:
     type-parameters: none
     properties:
       value: decimal
-      digits: urn:urn-forge:core:definition:digits
+      digits: urn:urn-smith:core:definition:digits
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - value
             - digits
@@ -926,9 +926,9 @@ definitions:
     type-parameters: none
     properties:
       value: decimal
-      factor: urn:urn-forge:core:definition:factor
+      factor: urn:urn-smith:core:definition:factor
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - value
             - factor
@@ -940,9 +940,9 @@ definitions:
     type-parameters: none
     properties:
       value: string
-      count: urn:urn-forge:core:definition:count
+      count: urn:urn-smith:core:definition:count
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - value
             - count
@@ -954,9 +954,9 @@ definitions:
     type-parameters: none
     properties:
       value: string
-      regex: urn:urn-forge:core:definition:regex
+      regex: urn:urn-smith:core:definition:regex
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - value
             - regex
@@ -968,9 +968,9 @@ definitions:
     type-parameters: none
     properties:
       value: string
-      format: urn:urn-forge:core:definition:format-name
+      format: urn:urn-smith:core:definition:format-name
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - value
             - format
@@ -983,11 +983,11 @@ definitions:
       t: any
     properties:
       value:
-        urn:urn-forge:core:definition:list-of:
+        urn:urn-smith:core:definition:list-of:
           t: t
-      count: urn:urn-forge:core:definition:count
+      count: urn:urn-smith:core:definition:count
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - value
             - count
@@ -1000,10 +1000,10 @@ definitions:
       t: any
     properties:
       value:
-        urn:urn-forge:core:definition:list-of:
+        urn:urn-smith:core:definition:list-of:
           t: t
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - value
 
@@ -1015,11 +1015,11 @@ definitions:
       t: any
     properties:
       value:
-        urn:urn-forge:core:definition:map-of:
+        urn:urn-smith:core:definition:map-of:
           t: t
-      count: urn:urn-forge:core:definition:count
+      count: urn:urn-smith:core:definition:count
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - value
             - count
@@ -1033,9 +1033,9 @@ definitions:
         - object
     properties:
       value: t
-      properties: urn:urn-forge:core:definition:property-names
+      properties: urn:urn-smith:core:definition:property-names
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - value
             - properties
@@ -1048,7 +1048,7 @@ rules:
       - boolean
       - decimal
       - string
-    check: urn:urn-forge:core:operation:enum-check
+    check: urn:urn-smith:core:operation:enum-check
     failure-message: Must be one of {choices}
     fix: Use one of {choices}
     severity: error
@@ -1058,7 +1058,7 @@ rules:
     intent: States the lowest value allowed
     applies-to:
       - decimal
-    check: urn:urn-forge:core:operation:minimum-check
+    check: urn:urn-smith:core:operation:minimum-check
     failure-message: Must be at least {bound}
     fix: Use {bound} or more
     severity: error
@@ -1068,7 +1068,7 @@ rules:
     intent: States a lower limit that the value never reaches
     applies-to:
       - decimal
-    check: urn:urn-forge:core:operation:exclusive-minimum-check
+    check: urn:urn-smith:core:operation:exclusive-minimum-check
     failure-message: Must be more than {bound}
     fix: Use a number more than {bound}
     severity: error
@@ -1078,7 +1078,7 @@ rules:
     intent: States the highest value allowed
     applies-to:
       - decimal
-    check: urn:urn-forge:core:operation:maximum-check
+    check: urn:urn-smith:core:operation:maximum-check
     failure-message: Must be at most {bound}
     fix: Use {bound} or less
     severity: error
@@ -1088,7 +1088,7 @@ rules:
     intent: States an upper limit that the value never reaches
     applies-to:
       - decimal
-    check: urn:urn-forge:core:operation:exclusive-maximum-check
+    check: urn:urn-smith:core:operation:exclusive-maximum-check
     failure-message: Must be less than {bound}
     fix: Use a number less than {bound}
     severity: error
@@ -1098,7 +1098,7 @@ rules:
     intent: States whole numbers with 0, and amounts such as cents with 2
     applies-to:
       - decimal
-    check: urn:urn-forge:core:operation:scale-check
+    check: urn:urn-smith:core:operation:scale-check
     failure-message: Must have at most {digits} digits after the point
     fix: Round the number to {digits} digits after the point
     severity: error
@@ -1108,7 +1108,7 @@ rules:
     intent: States steps, such as quantities sold in fives
     applies-to:
       - decimal
-    check: urn:urn-forge:core:operation:multiple-of-check
+    check: urn:urn-smith:core:operation:multiple-of-check
     failure-message: Must be a multiple of {factor}
     fix: Use a multiple of {factor}
     severity: error
@@ -1118,7 +1118,7 @@ rules:
     intent: States the shortest text allowed
     applies-to:
       - string
-    check: urn:urn-forge:core:operation:min-length-check
+    check: urn:urn-smith:core:operation:min-length-check
     failure-message: Must have at least {count} characters
     fix: Write at least {count} characters
     severity: error
@@ -1128,7 +1128,7 @@ rules:
     intent: States the longest text allowed
     applies-to:
       - string
-    check: urn:urn-forge:core:operation:max-length-check
+    check: urn:urn-smith:core:operation:max-length-check
     failure-message: Must have at most {count} characters
     fix: Shorten the text to {count} characters or fewer
     severity: error
@@ -1138,7 +1138,7 @@ rules:
     intent: States the form of a text, the same way in every language
     applies-to:
       - string
-    check: urn:urn-forge:core:operation:pattern-check
+    check: urn:urn-smith:core:operation:pattern-check
     failure-message: Must match {regex}
     fix: Change the text so that all of it matches {regex}
     severity: error
@@ -1148,7 +1148,7 @@ rules:
     intent: States a date, a time, a UUID, an email address or a URI by its standard, not by a hand-written pattern
     applies-to:
       - string
-    check: urn:urn-forge:core:operation:format-check
+    check: urn:urn-smith:core:operation:format-check
     failure-message: Must be a {format}
     fix: Write a valid {format}
     severity: error
@@ -1158,7 +1158,7 @@ rules:
     intent: States the fewest items allowed
     applies-to:
       - array
-    check: urn:urn-forge:core:operation:min-items-check
+    check: urn:urn-smith:core:operation:min-items-check
     failure-message: Must have at least {count} items
     fix: Add items until there are {count} or more
     severity: error
@@ -1168,7 +1168,7 @@ rules:
     intent: States the most items allowed
     applies-to:
       - array
-    check: urn:urn-forge:core:operation:max-items-check
+    check: urn:urn-smith:core:operation:max-items-check
     failure-message: Must have at most {count} items
     fix: Remove items until there are {count} or fewer
     severity: error
@@ -1178,7 +1178,7 @@ rules:
     intent: States a list that is a set
     applies-to:
       - array
-    check: urn:urn-forge:core:operation:unique-items-check
+    check: urn:urn-smith:core:operation:unique-items-check
     failure-message: Must not have an item two times
     fix: Remove each item that repeats another
     severity: error
@@ -1188,7 +1188,7 @@ rules:
     intent: States the fewest entries allowed
     applies-to:
       - map
-    check: urn:urn-forge:core:operation:min-entries-check
+    check: urn:urn-smith:core:operation:min-entries-check
     failure-message: Must have at least {count} entries
     fix: Add entries until there are {count} or more
     severity: error
@@ -1198,7 +1198,7 @@ rules:
     intent: States the most entries allowed
     applies-to:
       - map
-    check: urn:urn-forge:core:operation:max-entries-check
+    check: urn:urn-smith:core:operation:max-entries-check
     failure-message: Must have at most {count} entries
     fix: Remove entries until there are {count} or fewer
     severity: error
@@ -1208,7 +1208,7 @@ rules:
     intent: States which properties every value has; every other property may be absent
     applies-to:
       - object
-    check: urn:urn-forge:core:operation:required-check
+    check: urn:urn-smith:core:operation:required-check
     failure-message: Must have {properties}
     fix: Add each property of {properties}
     severity: error
@@ -1236,7 +1236,7 @@ operations:
     type-parameters:
       t: any
     input:
-      urn:urn-forge:core:definition:if-input:
+      urn:urn-smith:core:definition:if-input:
         t: t
     outputs:
       - result:
@@ -1252,7 +1252,7 @@ operations:
     type-parameters:
       t: any
     input:
-      urn:urn-forge:core:definition:pair:
+      urn:urn-smith:core:definition:pair:
         t: t
     outputs:
       - result:
@@ -1270,7 +1270,7 @@ operations:
         - decimal
         - string
     input:
-      urn:urn-forge:core:definition:pair:
+      urn:urn-smith:core:definition:pair:
         t: t
     outputs:
       - result:
@@ -1285,7 +1285,7 @@ operations:
     intent: Adds without rounding
     type-parameters: none
     input:
-      urn:urn-forge:core:definition:pair:
+      urn:urn-smith:core:definition:pair:
         t: decimal
     outputs:
       - result:
@@ -1300,7 +1300,7 @@ operations:
     intent: Gives subtraction through add
     type-parameters: none
     input:
-      urn:urn-forge:core:definition:one-value:
+      urn:urn-smith:core:definition:one-value:
         t: decimal
     outputs:
       - result:
@@ -1315,7 +1315,7 @@ operations:
     intent: Multiplies without rounding
     type-parameters: none
     input:
-      urn:urn-forge:core:definition:pair:
+      urn:urn-smith:core:definition:pair:
         t: decimal
     outputs:
       - result:
@@ -1329,7 +1329,7 @@ operations:
     description: The dividend divided by the divisor, rounded to scale digits by mode. A divisor of 0 fails
     intent: Is the only division, so every division says how it rounds
     type-parameters: none
-    input: urn:urn-forge:core:definition:div-input
+    input: urn:urn-smith:core:definition:div-input
     outputs:
       - result:
           value: decimal
@@ -1342,7 +1342,7 @@ operations:
     description: The base multiplied by itself exponent times, exactly, and 1 when the exponent is 0
     intent: Gives whole powers, such as compound interest, without rounding
     type-parameters: none
-    input: urn:urn-forge:core:definition:pow-input
+    input: urn:urn-smith:core:definition:pow-input
     outputs:
       - result:
           value: decimal
@@ -1355,7 +1355,7 @@ operations:
     description: The square root of the value, rounded to scale digits by mode. A negative value fails
     intent: Gives distances and deviations with stated rounding
     type-parameters: none
-    input: urn:urn-forge:core:definition:round-input
+    input: urn:urn-smith:core:definition:round-input
     outputs:
       - result:
           value: decimal
@@ -1369,7 +1369,7 @@ operations:
     intent: Lets a rule check whole numbers and cents
     type-parameters: none
     input:
-      urn:urn-forge:core:definition:one-value:
+      urn:urn-smith:core:definition:one-value:
         t: decimal
     outputs:
       - result:
@@ -1384,7 +1384,7 @@ operations:
     intent: Joins two strings
     type-parameters: none
     input:
-      urn:urn-forge:core:definition:pair:
+      urn:urn-smith:core:definition:pair:
         t: string
     outputs:
       - result:
@@ -1398,11 +1398,11 @@ operations:
     description: The code points of the text in order, each as a string of one code point
     intent: Turns a string into a list, so that every string operation can be a body over lists
     type-parameters: none
-    input: urn:urn-forge:core:definition:text-input
+    input: urn:urn-smith:core:definition:text-input
     outputs:
       - result:
           value:
-            urn:urn-forge:core:definition:list-of:
+            urn:urn-smith:core:definition:list-of:
               t: string
           rules: none
           when: always
@@ -1413,7 +1413,7 @@ operations:
     description: The code point of a text of one code point, as a decimal. Any other text fails
     intent: Lets a rule compute check digits and character classes
     type-parameters: none
-    input: urn:urn-forge:core:definition:text-input
+    input: urn:urn-smith:core:definition:text-input
     outputs:
       - result:
           value: decimal
@@ -1426,7 +1426,7 @@ operations:
     description: True when the whole text matches the regular expression, one code point at a time
     intent: Checks the form of a text the same way in every target
     type-parameters: none
-    input: urn:urn-forge:core:definition:matches-input
+    input: urn:urn-smith:core:definition:matches-input
     outputs:
       - result:
           value: boolean
@@ -1439,7 +1439,7 @@ operations:
     description: True when the text has the format, by the grammar of its standard (RFC 3339, RFC 9562, RFC 5321 or RFC 3986)
     intent: Checks standard formats with one grammar in every target
     type-parameters: none
-    input: urn:urn-forge:core:definition:has-format-input
+    input: urn:urn-smith:core:definition:has-format-input
     outputs:
       - result:
           value: boolean
@@ -1452,7 +1452,7 @@ operations:
     description: The text with each code point mapped by Unicode simple case folding, from the Unicode version URN Forge pins
     intent: Compares texts without letter case, the same in every target
     type-parameters: none
-    input: urn:urn-forge:core:definition:text-input
+    input: urn:urn-smith:core:definition:text-input
     outputs:
       - result:
           value: string
@@ -1465,7 +1465,7 @@ operations:
     description: The decimal that the text writes, with an optional minus, digits and an optional fraction. Any other text fails
     intent: Reads numbers held in text, such as the digits of a code
     type-parameters: none
-    input: urn:urn-forge:core:definition:text-input
+    input: urn:urn-smith:core:definition:text-input
     outputs:
       - result:
           value: decimal
@@ -1479,7 +1479,7 @@ operations:
     intent: Writes a number into a text, such as a reference
     type-parameters: none
     input:
-      urn:urn-forge:core:definition:one-value:
+      urn:urn-smith:core:definition:one-value:
         t: decimal
     outputs:
       - result:
@@ -1493,7 +1493,7 @@ operations:
     description: The SHA-256 of the UTF-8 bytes of the text, as 64 lowercase hexadecimal digits
     intent: Lets a rule check a checksum or a content address
     type-parameters: none
-    input: urn:urn-forge:core:definition:text-input
+    input: urn:urn-smith:core:definition:text-input
     outputs:
       - result:
           value: string
@@ -1508,7 +1508,7 @@ operations:
     type-parameters:
       t: any
     input:
-      urn:urn-forge:core:definition:at-input:
+      urn:urn-smith:core:definition:at-input:
         t: t
     outputs:
       - result:
@@ -1524,12 +1524,12 @@ operations:
     type-parameters:
       t: any
     input:
-      urn:urn-forge:core:definition:append-input:
+      urn:urn-smith:core:definition:append-input:
         t: t
     outputs:
       - result:
           value:
-            urn:urn-forge:core:definition:list-of:
+            urn:urn-smith:core:definition:list-of:
               t: t
           rules: none
           when: always
@@ -1543,7 +1543,7 @@ operations:
       t: any
       a: any
     input:
-      urn:urn-forge:core:definition:reduce-input:
+      urn:urn-smith:core:definition:reduce-input:
         t: t
         a: a
     outputs:
@@ -1560,12 +1560,12 @@ operations:
     type-parameters:
       t: any
     input:
-      urn:urn-forge:core:definition:descendants-input:
+      urn:urn-smith:core:definition:descendants-input:
         t: t
     outputs:
       - result:
           value:
-            urn:urn-forge:core:definition:list-of:
+            urn:urn-smith:core:definition:list-of:
               t: t
           rules: none
           when: always
@@ -1581,15 +1581,15 @@ operations:
         - decimal
         - string
     input:
-      urn:urn-forge:core:definition:reaches-input:
+      urn:urn-smith:core:definition:reaches-input:
         t: t
         k: k
     outputs:
       - result:
           value:
-            urn:urn-forge:core:definition:list-of:
+            urn:urn-smith:core:definition:list-of:
               t:
-                urn:urn-forge:core:definition:link:
+                urn:urn-smith:core:definition:link:
                   k: k
           rules: none
           when: always
@@ -1602,14 +1602,14 @@ operations:
     type-parameters:
       t: any
     input:
-      urn:urn-forge:core:definition:map-input:
+      urn:urn-smith:core:definition:map-input:
         t: t
     outputs:
       - result:
           value:
-            urn:urn-forge:core:definition:list-of:
+            urn:urn-smith:core:definition:list-of:
               t:
-                urn:urn-forge:core:definition:entry:
+                urn:urn-smith:core:definition:entry:
                   t: t
           rules: none
           when: always
@@ -1622,7 +1622,7 @@ operations:
     type-parameters:
       t: any
     input:
-      urn:urn-forge:core:definition:one-value:
+      urn:urn-smith:core:definition:one-value:
         t: t
     outputs:
       - result:
@@ -1639,7 +1639,7 @@ operations:
       t:
         - union
     input:
-      urn:urn-forge:core:definition:one-value:
+      urn:urn-smith:core:definition:one-value:
         t: t
     outputs:
       - result:
@@ -1656,7 +1656,7 @@ operations:
       t:
         - object
     input:
-      urn:urn-forge:core:definition:one-value:
+      urn:urn-smith:core:definition:one-value:
         t: t
     outputs:
       - result:
@@ -1672,7 +1672,7 @@ operations:
     type-parameters:
       t: any
     input:
-      urn:urn-forge:core:definition:one-value:
+      urn:urn-smith:core:definition:one-value:
         t: t
     outputs:
       - result:
@@ -1687,7 +1687,7 @@ operations:
     intent: Lets a body refuse an input that has no answer, such as a position outside a text
     type-parameters:
       t: any
-    input: urn:urn-forge:core:definition:fail-input
+    input: urn:urn-smith:core:definition:fail-input
     outputs:
       - result:
           value: t
@@ -1700,10 +1700,10 @@ operations:
     description: The timestamp that an RFC 3339 date-time text names. Any other text fails
     intent: Reads instants from data, whatever their offset
     type-parameters: none
-    input: urn:urn-forge:core:definition:text-input
+    input: urn:urn-smith:core:definition:text-input
     outputs:
       - result:
-          value: urn:urn-forge:core:definition:timestamp
+          value: urn:urn-smith:core:definition:timestamp
           rules: none
           when: always
     rules: none
@@ -1713,10 +1713,10 @@ operations:
     description: The duration that a text such as 1h30m, -90s or 1.5h names, with the units h, m, s, ms, us and ns. Any other text fails
     intent: Writes lengths of time as people read them
     type-parameters: none
-    input: urn:urn-forge:core:definition:text-input
+    input: urn:urn-smith:core:definition:text-input
     outputs:
       - result:
-          value: urn:urn-forge:core:definition:duration
+          value: urn:urn-smith:core:definition:duration
           rules: none
           when: always
     rules: none
@@ -1726,10 +1726,10 @@ operations:
     description: The timestamp of the start of the day that a date text names, in the zone
     intent: Turns a date into the instant its day starts where it is lived
     type-parameters: none
-    input: urn:urn-forge:core:definition:date-input
+    input: urn:urn-smith:core:definition:date-input
     outputs:
       - result:
-          value: urn:urn-forge:core:definition:timestamp
+          value: urn:urn-smith:core:definition:timestamp
           rules: none
           when: always
     rules: none
@@ -1739,10 +1739,10 @@ operations:
     description: The calendar date and clock time of the timestamp in the zone, by the tz database URN Forge pins
     intent: Reads months, weekdays and hours where the time is lived
     type-parameters: none
-    input: urn:urn-forge:core:definition:zoned-time
+    input: urn:urn-smith:core:definition:zoned-time
     outputs:
       - result:
-          value: urn:urn-forge:core:definition:time-parts
+          value: urn:urn-smith:core:definition:time-parts
           rules: none
           when: always
     rules: none
@@ -1752,10 +1752,10 @@ operations:
     description: The timestamp of a calendar date and clock time in the zone. A time that does not exist or that happens twice in the zone fails
     intent: Builds instants such as one month later or the next Monday
     type-parameters: none
-    input: urn:urn-forge:core:definition:from-parts-input
+    input: urn:urn-smith:core:definition:from-parts-input
     outputs:
       - result:
-          value: urn:urn-forge:core:definition:timestamp
+          value: urn:urn-smith:core:definition:timestamp
           rules: none
           when: always
     rules: none
@@ -1765,7 +1765,7 @@ operations:
     description: The RFC 3339 text of the timestamp in the zone, with its offset and only the fraction digits it needs
     intent: Writes an instant into a text, such as a reference
     type-parameters: none
-    input: urn:urn-forge:core:definition:zoned-time
+    input: urn:urn-smith:core:definition:zoned-time
     outputs:
       - result:
           value: string
@@ -1779,7 +1779,7 @@ operations:
     intent: Gives negation through if
     type-parameters: none
     input:
-      urn:urn-forge:core:definition:one-value:
+      urn:urn-smith:core:definition:one-value:
         t: boolean
     outputs:
       - result:
@@ -1788,7 +1788,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:if:
+      urn:urn-smith:core:operation:if:
         condition:
           path: input.value
         then:
@@ -1801,7 +1801,7 @@ operations:
     intent: Lets a guard on the left protect the right
     type-parameters: none
     input:
-      urn:urn-forge:core:definition:pair:
+      urn:urn-smith:core:definition:pair:
         t: boolean
     outputs:
       - result:
@@ -1810,7 +1810,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:if:
+      urn:urn-smith:core:operation:if:
         condition:
           path: input.left
         then:
@@ -1823,7 +1823,7 @@ operations:
     intent: Lets a guard on the left protect the right
     type-parameters: none
     input:
-      urn:urn-forge:core:definition:pair:
+      urn:urn-smith:core:definition:pair:
         t: boolean
     outputs:
       - result:
@@ -1832,7 +1832,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:if:
+      urn:urn-smith:core:operation:if:
         condition:
           path: input.left
         then:
@@ -1846,7 +1846,7 @@ operations:
     type-parameters:
       t: any
     input:
-      urn:urn-forge:core:definition:pair:
+      urn:urn-smith:core:definition:pair:
         t: t
     outputs:
       - result:
@@ -1855,9 +1855,9 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:not:
+      urn:urn-smith:core:operation:not:
         value:
-          urn:urn-forge:core:operation:equals:
+          urn:urn-smith:core:operation:equals:
             left:
               path: input.left
             right:
@@ -1871,7 +1871,7 @@ operations:
         - decimal
         - string
     input:
-      urn:urn-forge:core:definition:pair:
+      urn:urn-smith:core:definition:pair:
         t: t
     outputs:
       - result:
@@ -1880,7 +1880,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:less-than:
+      urn:urn-smith:core:operation:less-than:
         left:
           path: input.right
         right:
@@ -1894,7 +1894,7 @@ operations:
         - decimal
         - string
     input:
-      urn:urn-forge:core:definition:pair:
+      urn:urn-smith:core:definition:pair:
         t: t
     outputs:
       - result:
@@ -1903,9 +1903,9 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:not:
+      urn:urn-smith:core:operation:not:
         value:
-          urn:urn-forge:core:operation:less-than:
+          urn:urn-smith:core:operation:less-than:
             left:
               path: input.right
             right:
@@ -1919,7 +1919,7 @@ operations:
         - decimal
         - string
     input:
-      urn:urn-forge:core:definition:pair:
+      urn:urn-smith:core:definition:pair:
         t: t
     outputs:
       - result:
@@ -1928,9 +1928,9 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:not:
+      urn:urn-smith:core:operation:not:
         value:
-          urn:urn-forge:core:operation:less-than:
+          urn:urn-smith:core:operation:less-than:
             left:
               path: input.left
             right:
@@ -1941,7 +1941,7 @@ operations:
     intent: Writes subtraction through add and negate
     type-parameters: none
     input:
-      urn:urn-forge:core:definition:pair:
+      urn:urn-smith:core:definition:pair:
         t: decimal
     outputs:
       - result:
@@ -1950,11 +1950,11 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:add:
+      urn:urn-smith:core:operation:add:
         left:
           path: input.left
         right:
-          urn:urn-forge:core:operation:negate:
+          urn:urn-smith:core:operation:negate:
             value:
               path: input.right
 
@@ -1962,7 +1962,7 @@ operations:
     description: The value rounded to scale digits by mode
     intent: Writes rounding through div
     type-parameters: none
-    input: urn:urn-forge:core:definition:round-input
+    input: urn:urn-smith:core:definition:round-input
     outputs:
       - result:
           value: decimal
@@ -1970,7 +1970,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:div:
+      urn:urn-smith:core:operation:div:
         dividend:
           path: input.value
         divisor:
@@ -1985,7 +1985,7 @@ operations:
     intent: Writes the remainder through div, as JavaScript, Go and Rust compute it
     type-parameters: none
     input:
-      urn:urn-forge:core:definition:pair:
+      urn:urn-smith:core:definition:pair:
         t: decimal
     outputs:
       - result:
@@ -1994,15 +1994,15 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:subtract:
+      urn:urn-smith:core:operation:subtract:
         left:
           path: input.left
         right:
-          urn:urn-forge:core:operation:multiply:
+          urn:urn-smith:core:operation:multiply:
             left:
               path: input.right
             right:
-              urn:urn-forge:core:operation:div:
+              urn:urn-smith:core:operation:div:
                 dividend:
                   path: input.left
                 divisor:
@@ -2017,7 +2017,7 @@ operations:
     intent: Writes the size of a difference
     type-parameters: none
     input:
-      urn:urn-forge:core:definition:one-value:
+      urn:urn-smith:core:definition:one-value:
         t: decimal
     outputs:
       - result:
@@ -2026,15 +2026,15 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:if:
+      urn:urn-smith:core:operation:if:
         condition:
-          urn:urn-forge:core:operation:less-than:
+          urn:urn-smith:core:operation:less-than:
             left:
               path: input.value
             right:
               decimal: 0
         then:
-          urn:urn-forge:core:operation:negate:
+          urn:urn-smith:core:operation:negate:
             value:
               path: input.value
         else:
@@ -2046,7 +2046,7 @@ operations:
     type-parameters:
       t: any
     input:
-      urn:urn-forge:core:definition:list-input:
+      urn:urn-smith:core:definition:list-input:
         t: t
     outputs:
       - result:
@@ -2055,7 +2055,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:reduce:
+      urn:urn-smith:core:operation:reduce:
         list:
           path: input.list
         start:
@@ -2065,7 +2065,7 @@ operations:
             total: counted
             item: ignored
           gives:
-            urn:urn-forge:core:operation:add:
+            urn:urn-smith:core:operation:add:
               left:
                 path: counted
               right:
@@ -2077,7 +2077,7 @@ operations:
     type-parameters:
       t: any
     input:
-      urn:urn-forge:core:definition:test-input:
+      urn:urn-smith:core:definition:test-input:
         t: t
     outputs:
       - result:
@@ -2086,7 +2086,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:reduce:
+      urn:urn-smith:core:operation:reduce:
         list:
           path: input.list
         start:
@@ -2099,14 +2099,14 @@ operations:
             let:
               name: holds
               value:
-                urn:urn-forge:core:operation:apply:
+                urn:urn-smith:core:operation:apply:
                   function:
                     path: input.holds
                   with:
                     item:
                       path: candidate
               in:
-                urn:urn-forge:core:operation:and:
+                urn:urn-smith:core:operation:and:
                   left:
                     path: so-far
                   right:
@@ -2118,7 +2118,7 @@ operations:
     type-parameters:
       t: any
     input:
-      urn:urn-forge:core:definition:test-input:
+      urn:urn-smith:core:definition:test-input:
         t: t
     outputs:
       - result:
@@ -2127,18 +2127,18 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:not:
+      urn:urn-smith:core:operation:not:
         value:
-          urn:urn-forge:core:operation:all:
+          urn:urn-smith:core:operation:all:
             list:
               path: input.list
             holds:
               each:
                 item: candidate
               gives:
-                urn:urn-forge:core:operation:not:
+                urn:urn-smith:core:operation:not:
                   value:
-                    urn:urn-forge:core:operation:apply:
+                    urn:urn-smith:core:operation:apply:
                       function:
                         path: input.holds
                       with:
@@ -2151,7 +2151,7 @@ operations:
     type-parameters:
       t: any
     input:
-      urn:urn-forge:core:definition:test-input:
+      urn:urn-smith:core:definition:test-input:
         t: t
     outputs:
       - result:
@@ -2160,7 +2160,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:reduce:
+      urn:urn-smith:core:operation:reduce:
         list:
           path: input.list
         start:
@@ -2170,16 +2170,16 @@ operations:
             total: counted
             item: candidate
           gives:
-            urn:urn-forge:core:operation:if:
+            urn:urn-smith:core:operation:if:
               condition:
-                urn:urn-forge:core:operation:apply:
+                urn:urn-smith:core:operation:apply:
                   function:
                     path: input.holds
                   with:
                     item:
                       path: candidate
               then:
-                urn:urn-forge:core:operation:add:
+                urn:urn-smith:core:operation:add:
                   left:
                     path: counted
                   right:
@@ -2193,7 +2193,7 @@ operations:
     type-parameters:
       t: any
     input:
-      urn:urn-forge:core:definition:sum-input:
+      urn:urn-smith:core:definition:sum-input:
         t: t
     outputs:
       - result:
@@ -2202,7 +2202,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:reduce:
+      urn:urn-smith:core:operation:reduce:
         list:
           path: input.list
         start:
@@ -2212,11 +2212,11 @@ operations:
             total: running
             item: candidate
           gives:
-            urn:urn-forge:core:operation:add:
+            urn:urn-smith:core:operation:add:
               left:
                 path: running
               right:
-                urn:urn-forge:core:operation:apply:
+                urn:urn-smith:core:operation:apply:
                   function:
                     path: input.of
                   with:
@@ -2229,24 +2229,24 @@ operations:
     type-parameters:
       t: any
     input:
-      urn:urn-forge:core:definition:test-input:
+      urn:urn-smith:core:definition:test-input:
         t: t
     outputs:
       - result:
           value:
-            urn:urn-forge:core:definition:list-of:
+            urn:urn-smith:core:definition:list-of:
               t: t
           rules: none
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:reduce:
+      urn:urn-smith:core:operation:reduce:
         list:
           path: input.list
         start:
           value:
             definition:
-              urn:urn-forge:core:definition:list-of:
+              urn:urn-smith:core:definition:list-of:
                 t: t
             is: none
         step:
@@ -2254,16 +2254,16 @@ operations:
             total: kept
             item: candidate
           gives:
-            urn:urn-forge:core:operation:if:
+            urn:urn-smith:core:operation:if:
               condition:
-                urn:urn-forge:core:operation:apply:
+                urn:urn-smith:core:operation:apply:
                   function:
                     path: input.holds
                   with:
                     item:
                       path: candidate
               then:
-                urn:urn-forge:core:operation:append:
+                urn:urn-smith:core:operation:append:
                   list:
                     path: kept
                   item:
@@ -2278,25 +2278,25 @@ operations:
       t: any
       u: any
     input:
-      urn:urn-forge:core:definition:transform-input:
+      urn:urn-smith:core:definition:transform-input:
         t: t
         u: u
     outputs:
       - result:
           value:
-            urn:urn-forge:core:definition:list-of:
+            urn:urn-smith:core:definition:list-of:
               t: u
           rules: none
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:reduce:
+      urn:urn-smith:core:operation:reduce:
         list:
           path: input.list
         start:
           value:
             definition:
-              urn:urn-forge:core:definition:list-of:
+              urn:urn-smith:core:definition:list-of:
                 t: u
             is: none
         step:
@@ -2304,11 +2304,11 @@ operations:
             total: done
             item: candidate
           gives:
-            urn:urn-forge:core:operation:append:
+            urn:urn-smith:core:operation:append:
               list:
                 path: done
               item:
-                urn:urn-forge:core:operation:apply:
+                urn:urn-smith:core:operation:apply:
                   function:
                     path: input.gives
                   with:
@@ -2321,7 +2321,7 @@ operations:
     type-parameters:
       t: any
     input:
-      urn:urn-forge:core:definition:item-input:
+      urn:urn-smith:core:definition:item-input:
         t: t
     outputs:
       - result:
@@ -2330,14 +2330,14 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:exists:
+      urn:urn-smith:core:operation:exists:
         list:
           path: input.list
         holds:
           each:
             item: candidate
           gives:
-            urn:urn-forge:core:operation:equals:
+            urn:urn-smith:core:operation:equals:
               left:
                 path: candidate
               right:
@@ -2347,7 +2347,7 @@ operations:
     description: The number of code points of the text
     intent: Measures a text the same way in every target
     type-parameters: none
-    input: urn:urn-forge:core:definition:text-input
+    input: urn:urn-smith:core:definition:text-input
     outputs:
       - result:
           value: decimal
@@ -2355,9 +2355,9 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:size:
+      urn:urn-smith:core:operation:size:
         list:
-          urn:urn-forge:core:operation:characters:
+          urn:urn-smith:core:operation:characters:
             text:
               path: input.text
 
@@ -2365,7 +2365,7 @@ operations:
     description: The code points of the text from position from up to position to, not included. A range outside the text fails
     intent: Reads a part of a text by position
     type-parameters: none
-    input: urn:urn-forge:core:definition:slice-input
+    input: urn:urn-smith:core:definition:slice-input
     outputs:
       - result:
           value: string
@@ -2373,43 +2373,43 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:if:
+      urn:urn-smith:core:operation:if:
         condition:
-          urn:urn-forge:core:operation:and:
+          urn:urn-smith:core:operation:and:
             left:
-              urn:urn-forge:core:operation:at-most:
+              urn:urn-smith:core:operation:at-most:
                 left:
                   decimal: 0
                 right:
                   path: input.from
             right:
-              urn:urn-forge:core:operation:and:
+              urn:urn-smith:core:operation:and:
                 left:
-                  urn:urn-forge:core:operation:at-most:
+                  urn:urn-smith:core:operation:at-most:
                     left:
                       path: input.from
                     right:
                       path: input.to
                 right:
-                  urn:urn-forge:core:operation:at-most:
+                  urn:urn-smith:core:operation:at-most:
                     left:
                       path: input.to
                     right:
-                      urn:urn-forge:core:operation:length:
+                      urn:urn-smith:core:operation:length:
                         text:
                           path: input.text
         then:
           let:
             name: done
             value:
-              urn:urn-forge:core:operation:reduce:
+              urn:urn-smith:core:operation:reduce:
                 list:
-                  urn:urn-forge:core:operation:characters:
+                  urn:urn-smith:core:operation:characters:
                     text:
                       path: input.text
                 start:
-                  urn:urn-forge:core:operation:make:
-                    definition: urn:urn-forge:core:definition:slice-state
+                  urn:urn-smith:core:operation:make:
+                    definition: urn:urn-smith:core:definition:slice-state
                     properties:
                       position:
                         decimal: 0
@@ -2420,33 +2420,33 @@ operations:
                     total: state
                     item: character
                   gives:
-                    urn:urn-forge:core:operation:make:
-                      definition: urn:urn-forge:core:definition:slice-state
+                    urn:urn-smith:core:operation:make:
+                      definition: urn:urn-smith:core:definition:slice-state
                       properties:
                         position:
-                          urn:urn-forge:core:operation:add:
+                          urn:urn-smith:core:operation:add:
                             left:
                               path: state.position
                             right:
                               decimal: 1
                         built:
-                          urn:urn-forge:core:operation:if:
+                          urn:urn-smith:core:operation:if:
                             condition:
-                              urn:urn-forge:core:operation:and:
+                              urn:urn-smith:core:operation:and:
                                 left:
-                                  urn:urn-forge:core:operation:at-most:
+                                  urn:urn-smith:core:operation:at-most:
                                     left:
                                       path: input.from
                                     right:
                                       path: state.position
                                 right:
-                                  urn:urn-forge:core:operation:less-than:
+                                  urn:urn-smith:core:operation:less-than:
                                     left:
                                       path: state.position
                                     right:
                                       path: input.to
                             then:
-                              urn:urn-forge:core:operation:concat:
+                              urn:urn-smith:core:operation:concat:
                                 left:
                                   path: state.built
                                 right:
@@ -2456,7 +2456,7 @@ operations:
             in:
               path: done.built
         else:
-          urn:urn-forge:core:operation:fail:
+          urn:urn-smith:core:operation:fail:
             because:
               string: the range is outside the text
 
@@ -2466,24 +2466,24 @@ operations:
     type-parameters:
       t: any
     input:
-      urn:urn-forge:core:definition:list-input:
+      urn:urn-smith:core:definition:list-input:
         t: t
     outputs:
       - result:
           value:
-            urn:urn-forge:core:definition:list-of:
+            urn:urn-smith:core:definition:list-of:
               t: decimal
           rules: none
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:reduce:
+      urn:urn-smith:core:operation:reduce:
         list:
           path: input.list
         start:
           value:
             definition:
-              urn:urn-forge:core:definition:list-of:
+              urn:urn-smith:core:definition:list-of:
                 t: decimal
             is: none
         step:
@@ -2491,11 +2491,11 @@ operations:
             total: positions
             item: ignored
           gives:
-            urn:urn-forge:core:operation:append:
+            urn:urn-smith:core:operation:append:
               list:
                 path: positions
               item:
-                urn:urn-forge:core:operation:size:
+                urn:urn-smith:core:operation:size:
                   list:
                     path: positions
 
@@ -2503,7 +2503,7 @@ operations:
     description: True when the text begins with the part
     intent: Checks a prefix
     type-parameters: none
-    input: urn:urn-forge:core:definition:part-input
+    input: urn:urn-smith:core:definition:part-input
     outputs:
       - result:
           value: boolean
@@ -2511,27 +2511,27 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:and:
+      urn:urn-smith:core:operation:and:
         left:
-          urn:urn-forge:core:operation:at-most:
+          urn:urn-smith:core:operation:at-most:
             left:
-              urn:urn-forge:core:operation:length:
+              urn:urn-smith:core:operation:length:
                 text:
                   path: input.part
             right:
-              urn:urn-forge:core:operation:length:
+              urn:urn-smith:core:operation:length:
                 text:
                   path: input.text
         right:
-          urn:urn-forge:core:operation:equals:
+          urn:urn-smith:core:operation:equals:
             left:
-              urn:urn-forge:core:operation:slice:
+              urn:urn-smith:core:operation:slice:
                 text:
                   path: input.text
                 from:
                   decimal: 0
                 to:
-                  urn:urn-forge:core:operation:length:
+                  urn:urn-smith:core:operation:length:
                     text:
                       path: input.part
             right:
@@ -2541,7 +2541,7 @@ operations:
     description: True when the text ends with the part
     intent: Checks a suffix
     type-parameters: none
-    input: urn:urn-forge:core:definition:part-input
+    input: urn:urn-smith:core:definition:part-input
     outputs:
       - result:
           value: boolean
@@ -2549,35 +2549,35 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:and:
+      urn:urn-smith:core:operation:and:
         left:
-          urn:urn-forge:core:operation:at-most:
+          urn:urn-smith:core:operation:at-most:
             left:
-              urn:urn-forge:core:operation:length:
+              urn:urn-smith:core:operation:length:
                 text:
                   path: input.part
             right:
-              urn:urn-forge:core:operation:length:
+              urn:urn-smith:core:operation:length:
                 text:
                   path: input.text
         right:
-          urn:urn-forge:core:operation:equals:
+          urn:urn-smith:core:operation:equals:
             left:
-              urn:urn-forge:core:operation:slice:
+              urn:urn-smith:core:operation:slice:
                 text:
                   path: input.text
                 from:
-                  urn:urn-forge:core:operation:subtract:
+                  urn:urn-smith:core:operation:subtract:
                     left:
-                      urn:urn-forge:core:operation:length:
+                      urn:urn-smith:core:operation:length:
                         text:
                           path: input.text
                     right:
-                      urn:urn-forge:core:operation:length:
+                      urn:urn-smith:core:operation:length:
                         text:
                           path: input.part
                 to:
-                  urn:urn-forge:core:operation:length:
+                  urn:urn-smith:core:operation:length:
                     text:
                       path: input.text
             right:
@@ -2587,7 +2587,7 @@ operations:
     description: True when the part occurs in the text, and true for an empty part
     intent: Checks that a text holds another
     type-parameters: none
-    input: urn:urn-forge:core:definition:part-input
+    input: urn:urn-smith:core:definition:part-input
     outputs:
       - result:
           value: boolean
@@ -2595,54 +2595,54 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:or:
+      urn:urn-smith:core:operation:or:
         left:
-          urn:urn-forge:core:operation:equals:
+          urn:urn-smith:core:operation:equals:
             left:
               path: input.part
             right:
               string: ''
         right:
-          urn:urn-forge:core:operation:exists:
+          urn:urn-smith:core:operation:exists:
             list:
-              urn:urn-forge:core:operation:indices:
+              urn:urn-smith:core:operation:indices:
                 list:
-                  urn:urn-forge:core:operation:characters:
+                  urn:urn-smith:core:operation:characters:
                     text:
                       path: input.text
             holds:
               each:
                 item: start
               gives:
-                urn:urn-forge:core:operation:and:
+                urn:urn-smith:core:operation:and:
                   left:
-                    urn:urn-forge:core:operation:at-most:
+                    urn:urn-smith:core:operation:at-most:
                       left:
-                        urn:urn-forge:core:operation:add:
+                        urn:urn-smith:core:operation:add:
                           left:
                             path: start
                           right:
-                            urn:urn-forge:core:operation:length:
+                            urn:urn-smith:core:operation:length:
                               text:
                                 path: input.part
                       right:
-                        urn:urn-forge:core:operation:length:
+                        urn:urn-smith:core:operation:length:
                           text:
                             path: input.text
                   right:
-                    urn:urn-forge:core:operation:equals:
+                    urn:urn-smith:core:operation:equals:
                       left:
-                        urn:urn-forge:core:operation:slice:
+                        urn:urn-smith:core:operation:slice:
                           text:
                             path: input.text
                           from:
                             path: start
                           to:
-                            urn:urn-forge:core:operation:add:
+                            urn:urn-smith:core:operation:add:
                               left:
                                 path: start
                               right:
-                                urn:urn-forge:core:operation:length:
+                                urn:urn-smith:core:operation:length:
                                   text:
                                     path: input.part
                       right:
@@ -2654,7 +2654,7 @@ operations:
     type-parameters:
       t: any
     input:
-      urn:urn-forge:core:definition:key-input:
+      urn:urn-smith:core:definition:key-input:
         t: t
     outputs:
       - result:
@@ -2663,16 +2663,16 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:exists:
+      urn:urn-smith:core:operation:exists:
         list:
-          urn:urn-forge:core:operation:entries:
+          urn:urn-smith:core:operation:entries:
             map:
               path: input.map
         holds:
           each:
             item: pair
           gives:
-            urn:urn-forge:core:operation:equals:
+            urn:urn-smith:core:operation:equals:
               left:
                 path: pair.key
               right:
@@ -2684,7 +2684,7 @@ operations:
     type-parameters:
       t: any
     input:
-      urn:urn-forge:core:definition:key-input:
+      urn:urn-smith:core:definition:key-input:
         t: t
     outputs:
       - result:
@@ -2696,18 +2696,18 @@ operations:
       let:
         name: found
         value:
-          urn:urn-forge:core:operation:at:
+          urn:urn-smith:core:operation:at:
             list:
-              urn:urn-forge:core:operation:filter:
+              urn:urn-smith:core:operation:filter:
                 list:
-                  urn:urn-forge:core:operation:entries:
+                  urn:urn-smith:core:operation:entries:
                     map:
                       path: input.map
                 holds:
                   each:
                     item: pair
                   gives:
-                    urn:urn-forge:core:operation:equals:
+                    urn:urn-smith:core:operation:equals:
                       left:
                         path: pair.key
                       right:
@@ -2721,19 +2721,19 @@ operations:
     description: The timestamp the duration after the given one
     intent: Adds a length of time to an instant exactly
     type-parameters: none
-    input: urn:urn-forge:core:definition:shift-input
+    input: urn:urn-smith:core:definition:shift-input
     outputs:
       - result:
-          value: urn:urn-forge:core:definition:timestamp
+          value: urn:urn-smith:core:definition:timestamp
           rules: none
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:make:
-        definition: urn:urn-forge:core:definition:timestamp
+      urn:urn-smith:core:operation:make:
+        definition: urn:urn-smith:core:definition:timestamp
         properties:
           seconds:
-            urn:urn-forge:core:operation:add:
+            urn:urn-smith:core:operation:add:
               left:
                 path: input.at.seconds
               right:
@@ -2743,19 +2743,19 @@ operations:
     description: The duration from start to end, negative when end is first
     intent: Measures the time between two instants exactly
     type-parameters: none
-    input: urn:urn-forge:core:definition:timestamps
+    input: urn:urn-smith:core:definition:timestamps
     outputs:
       - result:
-          value: urn:urn-forge:core:definition:duration
+          value: urn:urn-smith:core:definition:duration
           rules: none
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:make:
-        definition: urn:urn-forge:core:definition:duration
+      urn:urn-smith:core:operation:make:
+        definition: urn:urn-smith:core:definition:duration
         properties:
           seconds:
-            urn:urn-forge:core:operation:subtract:
+            urn:urn-smith:core:operation:subtract:
               left:
                 path: input.end.seconds
               right:
@@ -2770,7 +2770,7 @@ operations:
         - decimal
         - string
     input:
-      urn:urn-forge:core:definition:enum-input:
+      urn:urn-smith:core:definition:enum-input:
         t: t
     outputs:
       - result:
@@ -2779,7 +2779,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:contains-item:
+      urn:urn-smith:core:operation:contains-item:
         list:
           path: input.choices
         item:
@@ -2789,7 +2789,7 @@ operations:
     description: True when the value is the bound or more
     intent: Checks the rule minimum
     type-parameters: none
-    input: urn:urn-forge:core:definition:bound-input
+    input: urn:urn-smith:core:definition:bound-input
     outputs:
       - result:
           value: boolean
@@ -2797,7 +2797,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:at-least:
+      urn:urn-smith:core:operation:at-least:
         left:
           path: input.value
         right:
@@ -2807,7 +2807,7 @@ operations:
     description: True when the value is more than the bound
     intent: Checks the rule exclusive-minimum
     type-parameters: none
-    input: urn:urn-forge:core:definition:bound-input
+    input: urn:urn-smith:core:definition:bound-input
     outputs:
       - result:
           value: boolean
@@ -2815,7 +2815,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:greater-than:
+      urn:urn-smith:core:operation:greater-than:
         left:
           path: input.value
         right:
@@ -2825,7 +2825,7 @@ operations:
     description: True when the value is the bound or less
     intent: Checks the rule maximum
     type-parameters: none
-    input: urn:urn-forge:core:definition:bound-input
+    input: urn:urn-smith:core:definition:bound-input
     outputs:
       - result:
           value: boolean
@@ -2833,7 +2833,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:at-most:
+      urn:urn-smith:core:operation:at-most:
         left:
           path: input.value
         right:
@@ -2843,7 +2843,7 @@ operations:
     description: True when the value is less than the bound
     intent: Checks the rule exclusive-maximum
     type-parameters: none
-    input: urn:urn-forge:core:definition:bound-input
+    input: urn:urn-smith:core:definition:bound-input
     outputs:
       - result:
           value: boolean
@@ -2851,7 +2851,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:less-than:
+      urn:urn-smith:core:operation:less-than:
         left:
           path: input.value
         right:
@@ -2861,7 +2861,7 @@ operations:
     description: True when the value has at most the digits after the point
     intent: Checks the rule scale
     type-parameters: none
-    input: urn:urn-forge:core:definition:scale-input
+    input: urn:urn-smith:core:definition:scale-input
     outputs:
       - result:
           value: boolean
@@ -2869,9 +2869,9 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:at-most:
+      urn:urn-smith:core:operation:at-most:
         left:
-          urn:urn-forge:core:operation:scale-of:
+          urn:urn-smith:core:operation:scale-of:
             value:
               path: input.value
         right:
@@ -2881,7 +2881,7 @@ operations:
     description: True when the value is a whole number of times the factor
     intent: Checks the rule multiple-of
     type-parameters: none
-    input: urn:urn-forge:core:definition:multiple-input
+    input: urn:urn-smith:core:definition:multiple-input
     outputs:
       - result:
           value: boolean
@@ -2889,9 +2889,9 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:equals:
+      urn:urn-smith:core:operation:equals:
         left:
-          urn:urn-forge:core:operation:remainder:
+          urn:urn-smith:core:operation:remainder:
             left:
               path: input.value
             right:
@@ -2903,7 +2903,7 @@ operations:
     description: True when the text has the count of code points or more
     intent: Checks the rule min-length
     type-parameters: none
-    input: urn:urn-forge:core:definition:length-input
+    input: urn:urn-smith:core:definition:length-input
     outputs:
       - result:
           value: boolean
@@ -2911,9 +2911,9 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:at-least:
+      urn:urn-smith:core:operation:at-least:
         left:
-          urn:urn-forge:core:operation:length:
+          urn:urn-smith:core:operation:length:
             text:
               path: input.value
         right:
@@ -2923,7 +2923,7 @@ operations:
     description: True when the text has the count of code points or fewer
     intent: Checks the rule max-length
     type-parameters: none
-    input: urn:urn-forge:core:definition:length-input
+    input: urn:urn-smith:core:definition:length-input
     outputs:
       - result:
           value: boolean
@@ -2931,9 +2931,9 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:at-most:
+      urn:urn-smith:core:operation:at-most:
         left:
-          urn:urn-forge:core:operation:length:
+          urn:urn-smith:core:operation:length:
             text:
               path: input.value
         right:
@@ -2943,7 +2943,7 @@ operations:
     description: True when the whole text matches the regular expression, which the rule use writes as a literal
     intent: Checks the rule pattern
     type-parameters: none
-    input: urn:urn-forge:core:definition:pattern-input
+    input: urn:urn-smith:core:definition:pattern-input
     outputs:
       - result:
           value: boolean
@@ -2951,7 +2951,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:matches:
+      urn:urn-smith:core:operation:matches:
         text:
           path: input.value
         regex:
@@ -2961,7 +2961,7 @@ operations:
     description: True when the text has the standard format
     intent: Checks the rule format
     type-parameters: none
-    input: urn:urn-forge:core:definition:format-input
+    input: urn:urn-smith:core:definition:format-input
     outputs:
       - result:
           value: boolean
@@ -2969,7 +2969,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:has-format:
+      urn:urn-smith:core:operation:has-format:
         text:
           path: input.value
         format:
@@ -2981,7 +2981,7 @@ operations:
     type-parameters:
       t: any
     input:
-      urn:urn-forge:core:definition:items-input:
+      urn:urn-smith:core:definition:items-input:
         t: t
     outputs:
       - result:
@@ -2990,9 +2990,9 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:at-least:
+      urn:urn-smith:core:operation:at-least:
         left:
-          urn:urn-forge:core:operation:size:
+          urn:urn-smith:core:operation:size:
             list:
               path: input.value
         right:
@@ -3004,7 +3004,7 @@ operations:
     type-parameters:
       t: any
     input:
-      urn:urn-forge:core:definition:items-input:
+      urn:urn-smith:core:definition:items-input:
         t: t
     outputs:
       - result:
@@ -3013,9 +3013,9 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:at-most:
+      urn:urn-smith:core:operation:at-most:
         left:
-          urn:urn-forge:core:operation:size:
+          urn:urn-smith:core:operation:size:
             list:
               path: input.value
         right:
@@ -3027,7 +3027,7 @@ operations:
     type-parameters:
       t: any
     input:
-      urn:urn-forge:core:definition:unique-input:
+      urn:urn-smith:core:definition:unique-input:
         t: t
     outputs:
       - result:
@@ -3036,23 +3036,23 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:all:
+      urn:urn-smith:core:operation:all:
         list:
           path: input.value
         holds:
           each:
             item: candidate
           gives:
-            urn:urn-forge:core:operation:equals:
+            urn:urn-smith:core:operation:equals:
               left:
-                urn:urn-forge:core:operation:count:
+                urn:urn-smith:core:operation:count:
                   list:
                     path: input.value
                   holds:
                     each:
                       item: other
                     gives:
-                      urn:urn-forge:core:operation:equals:
+                      urn:urn-smith:core:operation:equals:
                         left:
                           path: other
                         right:
@@ -3066,7 +3066,7 @@ operations:
     type-parameters:
       t: any
     input:
-      urn:urn-forge:core:definition:entries-input:
+      urn:urn-smith:core:definition:entries-input:
         t: t
     outputs:
       - result:
@@ -3075,11 +3075,11 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:at-least:
+      urn:urn-smith:core:operation:at-least:
         left:
-          urn:urn-forge:core:operation:size:
+          urn:urn-smith:core:operation:size:
             list:
-              urn:urn-forge:core:operation:entries:
+              urn:urn-smith:core:operation:entries:
                 map:
                   path: input.value
         right:
@@ -3091,7 +3091,7 @@ operations:
     type-parameters:
       t: any
     input:
-      urn:urn-forge:core:definition:entries-input:
+      urn:urn-smith:core:definition:entries-input:
         t: t
     outputs:
       - result:
@@ -3100,11 +3100,11 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:at-most:
+      urn:urn-smith:core:operation:at-most:
         left:
-          urn:urn-forge:core:operation:size:
+          urn:urn-smith:core:operation:size:
             list:
-              urn:urn-forge:core:operation:entries:
+              urn:urn-smith:core:operation:entries:
                 map:
                   path: input.value
         right:
@@ -3117,7 +3117,7 @@ operations:
       t:
         - object
     input:
-      urn:urn-forge:core:definition:required-input:
+      urn:urn-smith:core:definition:required-input:
         t: t
     outputs:
       - result:

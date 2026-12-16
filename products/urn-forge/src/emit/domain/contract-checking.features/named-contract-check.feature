@@ -2,7 +2,7 @@ Feature: named-contract-check
   True when no file of the set breaks the rule named-contract.
 
   Scenario: A contract in uses that no part names breaks named-contract
-    When I run "urn:urn-forge:contract-checking:operation:named-contract-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:named-contract-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -45,7 +45,7 @@ Feature: named-contract-check
       """
 
   Scenario: A contract in uses that a part names keeps named-contract
-    When I run "urn:urn-forge:contract-checking:operation:named-contract-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:named-contract-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -94,7 +94,7 @@ Feature: named-contract-check
       """
 
   Scenario: Uses that lists this contract itself breaks named-contract
-    When I run "urn:urn-forge:contract-checking:operation:named-contract-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:named-contract-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -124,7 +124,7 @@ Feature: named-contract-check
       """
 
   Scenario: Uses that lists one named and one unnamed contract breaks named-contract
-    When I run "urn:urn-forge:contract-checking:operation:named-contract-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:named-contract-check" with:
       """
       value:
         billing.contract.yaml: |

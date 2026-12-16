@@ -184,7 +184,7 @@ test("a minimum check that accepts its bound minus one fails the generated suite
   writeFileSync(path, broken);
   const { failures } = await generatedSuite(out, "all");
   assert.ok(
-    failures.some((line) => line.includes(" urn:urn-forge:core:rule:minimum ") && line.includes("the emitted code does not refuse")),
+    failures.some((line) => line.includes(" urn:urn-smith:core:rule:minimum ") && line.includes("the emitted code does not refuse")),
     failures.join("\n"),
   );
 });
@@ -198,7 +198,7 @@ test("a runtime that names each shape issue unknown-key fails the generated suit
   writeFileSync(path, broken);
   const { failures } = await generatedSuite(out, "all");
   assert.ok(
-    failures.some((line) => line.includes(" shape ") && line.includes("urn:urn-forge:core:rule:unknown-key")),
+    failures.some((line) => line.includes(" shape ") && line.includes("urn:urn-smith:core:rule:unknown-key")),
     failures.slice(0, 5).join("\n"),
   );
 });

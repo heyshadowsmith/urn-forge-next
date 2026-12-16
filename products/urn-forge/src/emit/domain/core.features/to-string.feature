@@ -2,7 +2,7 @@ Feature: to-string
   The shortest exact text of the decimal.
 
   Scenario: A fraction
-    When I run "urn:urn-forge:core:operation:to-string" with:
+    When I run "urn:urn-smith:core:operation:to-string" with:
       """
       {"value": 1.5}
       """
@@ -12,7 +12,7 @@ Feature: to-string
       """
 
   Scenario: A negative fraction
-    When I run "urn:urn-forge:core:operation:to-string" with:
+    When I run "urn:urn-smith:core:operation:to-string" with:
       """
       {"value": -0.25}
       """
@@ -22,7 +22,7 @@ Feature: to-string
       """
 
   Scenario: A whole number
-    When I run "urn:urn-forge:core:operation:to-string" with:
+    When I run "urn:urn-smith:core:operation:to-string" with:
       """
       {"value": 100}
       """

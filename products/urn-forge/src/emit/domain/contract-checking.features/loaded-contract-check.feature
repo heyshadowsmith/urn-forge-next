@@ -2,7 +2,7 @@ Feature: loaded-contract-check
   True when no file of the set breaks the rule loaded-contract.
 
   Scenario: A contract in uses with no file breaks loaded-contract
-    When I run "urn:urn-forge:contract-checking:operation:loaded-contract-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:loaded-contract-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -32,7 +32,7 @@ Feature: loaded-contract-check
       """
 
   Scenario: A contract in uses with its file keeps loaded-contract
-    When I run "urn:urn-forge:contract-checking:operation:loaded-contract-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:loaded-contract-check" with:
       """
       value:
         billing.contract.yaml: |

@@ -7,7 +7,7 @@ contract:
   compatibility:
     callers: refuse-unknown
 uses:
-  urn:urn-forge:core: 0.1.0
+  urn:urn-smith:core: 0.1.0
 definitions:
   count:
     description: A whole number of things, never below zero
@@ -15,9 +15,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 0
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 0
   one-count:
     description: One count
@@ -27,7 +27,7 @@ definitions:
     properties:
       n: urn:acme:grading:definition:count
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - n
   two-counts:
@@ -39,7 +39,7 @@ definitions:
       left: urn:acme:grading:definition:count
       right: urn:acme:grading:definition:count
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - left
             - right
@@ -199,7 +199,7 @@ operations:
           value: urn:acme:grading:definition:count
           rules: none
           when:
-            urn:urn-forge:core:operation:at-least:
+            urn:urn-smith:core:operation:at-least:
               left:
                 path: input.left
               right:
@@ -220,7 +220,7 @@ operations:
           value: urn:acme:grading:definition:count
           rules: none
           when:
-            urn:urn-forge:core:operation:at-most:
+            urn:urn-smith:core:operation:at-most:
               left:
                 path: input.left
               right:
@@ -243,7 +243,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:add:
+      urn:urn-smith:core:operation:add:
         left:
           path: input.left
         right:
@@ -260,7 +260,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:add:
+      urn:urn-smith:core:operation:add:
         left:
           path: input.n
         right:

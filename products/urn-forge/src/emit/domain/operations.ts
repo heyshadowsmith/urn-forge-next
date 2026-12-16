@@ -2,7 +2,7 @@ import type { BodyIr, OperationIr, OutputIr, PropertyIr, TypeIr } from "../../mo
 import { type Context, definitionOf, doc, escaped, fieldsText, key, operationName, operationOf, quote, ruleCheckText, schemaText, typeParameters, typeText, valueText } from "./context.ts";
 import { camel, pascal } from "./names.ts";
 
-const CORE = "urn:urn-forge:core:operation:";
+const CORE = "urn:urn-smith:core:operation:";
 
 export const SPECIAL = new Set(["if", "make", "apply", "has", "variant"].map((name) => `${CORE}${name}`));
 
@@ -126,7 +126,7 @@ const object = (scope: Scope, given: Record<string, BodyIr>, properties: Record<
 const checked = (scope: Scope, type: TypeIr, code: string): string => {
   if (!("ref" in type) || hasParameter(type)) return code;
   const rules = definitionOf(scope.context, type.ref)?.rules ?? [];
-  return rules.some((use) => use.rule !== "urn:urn-forge:core:rule:required") ? `rt.cast(${schemaText(scope.context, type)}, ${code}, ${quote(scope.operation)})` : code;
+  return rules.some((use) => use.rule !== "urn:urn-smith:core:rule:required") ? `rt.cast(${schemaText(scope.context, type)}, ${code}, ${quote(scope.operation)})` : code;
 };
 
 const isMap = (scope: Scope, type: TypeIr): boolean => "map" in type || ("ref" in type && definitionOf(scope.context, type.ref)?.kind === "map");
@@ -134,7 +134,7 @@ const isMap = (scope: Scope, type: TypeIr): boolean => "map" in type || ("ref" i
 const mapsOf = (scope: Scope, root: BodyIr | undefined): string[] => {
   const properties = root === undefined ? {} : (fieldsOf(scope.context, expression(scope, root).type)?.properties ?? {});
   const names = Object.entries(properties).filter(([, property]) => isMap(scope, property.type)).map(([name]) => quote(name));
-  const list: TypeIr = { ref: "urn:urn-forge:core:definition:list-of", arguments: { t: { kind: "string" } } };
+  const list: TypeIr = { ref: "urn:urn-smith:core:definition:list-of", arguments: { t: { kind: "string" } } };
   return names.length === 0 ? [] : [`maps: rt.cast(${schemaText(scope.context, list)}, [${names.join(", ")}], ${quote(scope.operation)})`];
 };
 

@@ -14,14 +14,14 @@ export type Checker = (type: TypeIr, value: ValueIr) => { rule: string; path: (s
 type Models = Map<string, DomainModel>;
 type Path = (string | number)[];
 
-const RULE = "urn:urn-forge:core:rule:";
+const RULE = "urn:urn-smith:core:rule:";
 const KNOWN = new Set(
   ["enum", "minimum", "exclusive-minimum", "maximum", "exclusive-maximum", "scale", "multiple-of", "min-length", "max-length", "pattern", "format", "min-items", "max-items", "unique-items", "min-entries", "max-entries", "required"].map(
     (name) => `${RULE}${name}`,
   ),
 );
 const DEPTH = 8;
-const MATCHES = "urn:urn-forge:core:operation:matches";
+const MATCHES = "urn:urn-smith:core:operation:matches";
 
 interface Typed {
   type: TypeIr;

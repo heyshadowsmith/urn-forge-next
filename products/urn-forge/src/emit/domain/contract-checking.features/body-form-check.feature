@@ -2,7 +2,7 @@ Feature: body-form-check
   True when no file of the set breaks the rule body-form.
 
   Scenario: A literal decimal of a word breaks body-form
-    When I run "urn:urn-forge:contract-checking:operation:body-form-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:body-form-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -15,7 +15,7 @@ Feature: body-form-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             invoice:
               description: The invoice of the scenario
@@ -26,7 +26,7 @@ Feature: body-form-check
                 total: decimal
                 note: string
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -51,7 +51,7 @@ Feature: body-form-check
       """
 
   Scenario: A literal decimal of a number keeps body-form
-    When I run "urn:urn-forge:contract-checking:operation:body-form-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:body-form-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -64,7 +64,7 @@ Feature: body-form-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             invoice:
               description: The invoice of the scenario
@@ -75,7 +75,7 @@ Feature: body-form-check
                 total: decimal
                 note: string
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -100,7 +100,7 @@ Feature: body-form-check
       """
 
   Scenario: A call to add keeps body-form
-    When I run "urn:urn-forge:contract-checking:operation:body-form-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:body-form-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -113,7 +113,7 @@ Feature: body-form-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -123,7 +123,7 @@ Feature: body-form-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -140,7 +140,7 @@ Feature: body-form-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:add:
+                urn:urn-smith:core:operation:add:
                   left:
                     path: input.total
                   right:
@@ -152,7 +152,7 @@ Feature: body-form-check
       """
 
   Scenario: A let that binds a name keeps body-form
-    When I run "urn:urn-forge:contract-checking:operation:body-form-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:body-form-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -165,7 +165,7 @@ Feature: body-form-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -175,7 +175,7 @@ Feature: body-form-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -195,7 +195,7 @@ Feature: body-form-check
                 let:
                   name: doubled
                   value:
-                    urn:urn-forge:core:operation:multiply:
+                    urn:urn-smith:core:operation:multiply:
                       left:
                         path: input.total
                       right:
@@ -209,7 +209,7 @@ Feature: body-form-check
       """
 
   Scenario: A function given to sum keeps body-form
-    When I run "urn:urn-forge:contract-checking:operation:body-form-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:body-form-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -222,7 +222,7 @@ Feature: body-form-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -232,10 +232,10 @@ Feature: body-form-check
               properties:
                 total: decimal
                 lines:
-                  urn:urn-forge:core:definition:list-of:
+                  urn:urn-smith:core:definition:list-of:
                     t: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
                       - lines
@@ -253,7 +253,7 @@ Feature: body-form-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:sum:
+                urn:urn-smith:core:operation:sum:
                   list:
                     path: input.lines
                   of:
@@ -268,7 +268,7 @@ Feature: body-form-check
       """
 
   Scenario: A literal list of decimals keeps body-form
-    When I run "urn:urn-forge:contract-checking:operation:body-form-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:body-form-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -281,7 +281,7 @@ Feature: body-form-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -291,7 +291,7 @@ Feature: body-form-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -308,11 +308,11 @@ Feature: body-form-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:size:
+                urn:urn-smith:core:operation:size:
                   list:
                     value:
                       definition:
-                        urn:urn-forge:core:definition:list-of:
+                        urn:urn-smith:core:definition:list-of:
                           t: decimal
                       is:
                         - 1
@@ -324,7 +324,7 @@ Feature: body-form-check
       """
 
   Scenario: A make of a definition keeps body-form
-    When I run "urn:urn-forge:contract-checking:operation:body-form-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:body-form-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -337,7 +337,7 @@ Feature: body-form-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -348,7 +348,7 @@ Feature: body-form-check
                 total: decimal
                 shape: urn:acme:billing:definition:shape
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
                       - shape
@@ -370,7 +370,7 @@ Feature: body-form-check
               properties:
                 radius: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - radius
             square:
@@ -381,7 +381,7 @@ Feature: body-form-check
               properties:
                 side: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - side
           rules: none
@@ -398,7 +398,7 @@ Feature: body-form-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:make:
+                urn:urn-smith:core:operation:make:
                   definition: urn:acme:billing:definition:circle
                   properties:
                     radius:
@@ -410,7 +410,7 @@ Feature: body-form-check
       """
 
   Scenario: An if with a fail on one side keeps body-form
-    When I run "urn:urn-forge:contract-checking:operation:body-form-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:body-form-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -423,7 +423,7 @@ Feature: body-form-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -433,7 +433,7 @@ Feature: body-form-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -450,13 +450,13 @@ Feature: body-form-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:if:
+                urn:urn-smith:core:operation:if:
                   condition:
                     boolean: true
                   then:
                     decimal: 1
                   else:
-                    urn:urn-forge:core:operation:fail:
+                    urn:urn-smith:core:operation:fail:
                       because:
                         string: never
       """
@@ -466,7 +466,7 @@ Feature: body-form-check
       """
 
   Scenario: A call by a name that is not a URN breaks body-form
-    When I run "urn:urn-forge:contract-checking:operation:body-form-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:body-form-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -479,7 +479,7 @@ Feature: body-form-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -489,7 +489,7 @@ Feature: body-form-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -518,7 +518,7 @@ Feature: body-form-check
       """
 
   Scenario: A function where a value is needed breaks body-form
-    When I run "urn:urn-forge:contract-checking:operation:body-form-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:body-form-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -531,7 +531,7 @@ Feature: body-form-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -541,7 +541,7 @@ Feature: body-form-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -558,7 +558,7 @@ Feature: body-form-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:add:
+                urn:urn-smith:core:operation:add:
                   left:
                     each:
                       item: line
@@ -573,7 +573,7 @@ Feature: body-form-check
       """
 
   Scenario: A let with no in breaks body-form
-    When I run "urn:urn-forge:contract-checking:operation:body-form-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:body-form-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -586,7 +586,7 @@ Feature: body-form-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -596,7 +596,7 @@ Feature: body-form-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none

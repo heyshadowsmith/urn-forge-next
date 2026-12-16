@@ -8,7 +8,7 @@ const KINDS = ["boolean", "decimal", "string", "object", "array", "map", "union"
 const TYPE_FIELDS = ["type", "items", "keys", "values"];
 const TYPE_MAPS = ["properties", "variants"];
 const SECTIONS: Record<string, string> = { definition: "definitions", rule: "rules", operation: "operations" };
-const CORE_CONTRACT = "urn:urn-forge:core";
+const CORE_CONTRACT = "urn:urn-smith:core";
 
 const URN = /^urn:[a-z0-9-]+:[a-z0-9-]+:(definition|rule|operation):[a-z0-9-]+$/u;
 

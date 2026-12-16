@@ -7,7 +7,7 @@ contract:
   compatibility:
     callers: refuse-unknown
 uses:
-  urn:urn-forge:core: 0.1.0
+  urn:urn-smith:core: 0.1.0
 definitions:
   subject:
     description: The subject line of a commit
@@ -48,7 +48,7 @@ definitions:
     properties:
       subject: urn:urn-smith-tools:pr-prep:definition:subject
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - subject
   commit-files:
@@ -60,7 +60,7 @@ definitions:
       subject: urn:urn-smith-tools:pr-prep:definition:subject
       paths: urn:urn-smith-tools:pr-prep:definition:paths
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - subject
             - paths
@@ -73,7 +73,7 @@ definitions:
       tool-name: urn:urn-smith-tools:pr-prep:definition:tool-name
       command: urn:urn-smith-tools:pr-prep:definition:command
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - tool-name
             - command
@@ -85,7 +85,7 @@ definitions:
     properties:
       command: urn:urn-smith-tools:pr-prep:definition:command
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - command
 rules: none
@@ -102,7 +102,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:matches:
+      urn:urn-smith:core:operation:matches:
         text:
           path: input.subject
         regex:
@@ -138,26 +138,26 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:filter:
+      urn:urn-smith:core:operation:filter:
         list:
           path: input.paths
         holds:
           each:
             item: file
           gives:
-            urn:urn-forge:core:operation:and:
+            urn:urn-smith:core:operation:and:
               left:
-                urn:urn-forge:core:operation:not:
+                urn:urn-smith:core:operation:not:
                   value:
-                    urn:urn-forge:core:operation:matches:
+                    urn:urn-smith:core:operation:matches:
                       text:
                         path: input.subject
                       regex:
                         string: "(docs|instruction)(\\([^)]*\\))?!?:(.|\\n|\\r)*"
               right:
-                urn:urn-forge:core:operation:ends-with:
+                urn:urn-smith:core:operation:ends-with:
                   text:
-                    urn:urn-forge:core:operation:fold:
+                    urn:urn-smith:core:operation:fold:
                       text:
                         path: file
                   part:
@@ -174,41 +174,41 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:or:
+      urn:urn-smith:core:operation:or:
         left:
-          urn:urn-forge:core:operation:ends-with:
+          urn:urn-smith:core:operation:ends-with:
             text:
               path: input.tool-name
             part:
               string: create_pull_request
         right:
-          urn:urn-forge:core:operation:or:
+          urn:urn-smith:core:operation:or:
             left:
-              urn:urn-forge:core:operation:matches:
+              urn:urn-smith:core:operation:matches:
                 text:
                   path: input.command
                 regex:
                   string: "((.|\\n|\\r)*[^a-zA-Z0-9_])?gh[ \\t\\n\\r]+pr[ \\t\\n\\r]+create([^a-zA-Z0-9_](.|\\n|\\r)*)?"
             right:
-              urn:urn-forge:core:operation:and:
+              urn:urn-smith:core:operation:and:
                 left:
-                  urn:urn-forge:core:operation:matches:
+                  urn:urn-smith:core:operation:matches:
                     text:
                       path: input.command
                     regex:
                       string: "((.|\\n|\\r)*[^a-zA-Z0-9_])?gh[ \\t\\n\\r]+api([^a-zA-Z0-9_](.|\\n|\\r)*)?"
                 right:
-                  urn:urn-forge:core:operation:and:
+                  urn:urn-smith:core:operation:and:
                     left:
-                      urn:urn-forge:core:operation:matches:
+                      urn:urn-smith:core:operation:matches:
                         text:
                           path: input.command
                         regex:
                           string: "((.|\\n|\\r)*[^a-zA-Z0-9_])?repos/[^ \\t\\n\\r/]+/[^ \\t\\n\\r/]+/pulls([\"' \\t\\n\\r](.|\\n|\\r)*)?"
                     right:
-                      urn:urn-forge:core:operation:not:
+                      urn:urn-smith:core:operation:not:
                         value:
-                          urn:urn-forge:core:operation:matches:
+                          urn:urn-smith:core:operation:matches:
                             text:
                               path: input.command
                             regex:
@@ -225,7 +225,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:matches:
+      urn:urn-smith:core:operation:matches:
         text:
           path: input.command
         regex:
@@ -261,7 +261,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:matches:
+      urn:urn-smith:core:operation:matches:
         text:
           path: input.command
         regex:
@@ -297,7 +297,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:matches:
+      urn:urn-smith:core:operation:matches:
         text:
           path: input.command
         regex:

@@ -4,8 +4,8 @@
     "description": "The operations that every body is built from, the standard rules, and the definitions they need",
     "domain": "core",
     "intent": "Gives each construct of the rule language one meaning, declared once, so that every target computes it alike",
-    "namespace": "urn-forge",
-    "urn": "urn:urn-forge:core",
+    "namespace": "urn-smith",
+    "urn": "urn:urn-smith:core",
     "version": "0.1.0"
   },
   "definitions": {
@@ -29,7 +29,7 @@
                 "parameter": "t"
               }
             },
-            "ref": "urn:urn-forge:core:definition:list-of"
+            "ref": "urn:urn-smith:core:definition:list-of"
           }
         }
       },
@@ -47,13 +47,13 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:definition:append-input"
+      "urn": "urn:urn-smith:core:definition:append-input"
     },
     "at-input": {
       "deprecated": false,
@@ -75,7 +75,7 @@
                 "parameter": "t"
               }
             },
-            "ref": "urn:urn-forge:core:definition:list-of"
+            "ref": "urn:urn-smith:core:definition:list-of"
           }
         }
       },
@@ -93,13 +93,13 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:definition:at-input"
+      "urn": "urn:urn-smith:core:definition:at-input"
     },
     "bound": {
       "deprecated": false,
@@ -108,7 +108,7 @@
       "kind": "decimal",
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:bound"
+      "urn": "urn:urn-smith:core:definition:bound"
     },
     "bound-input": {
       "deprecated": false,
@@ -120,7 +120,7 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:bound"
+            "ref": "urn:urn-smith:core:definition:bound"
           }
         },
         "value": {
@@ -144,11 +144,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:bound-input"
+      "urn": "urn:urn-smith:core:definition:bound-input"
     },
     "choices": {
       "deprecated": false,
@@ -165,11 +165,11 @@
               "decimal": "1"
             }
           },
-          "rule": "urn:urn-forge:core:rule:min-items"
+          "rule": "urn:urn-smith:core:rule:min-items"
         },
         {
           "arguments": {},
-          "rule": "urn:urn-forge:core:rule:unique-items"
+          "rule": "urn:urn-smith:core:rule:unique-items"
         }
       ],
       "typeParameters": {
@@ -179,7 +179,7 @@
           "string"
         ]
       },
-      "urn": "urn:urn-forge:core:definition:choices"
+      "urn": "urn:urn-smith:core:definition:choices"
     },
     "count": {
       "deprecated": false,
@@ -193,7 +193,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-forge:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:scale"
         },
         {
           "arguments": {
@@ -201,11 +201,11 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-forge:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:minimum"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:count"
+      "urn": "urn:urn-smith:core:definition:count"
     },
     "date-input": {
       "deprecated": false,
@@ -223,7 +223,7 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:zone"
+            "ref": "urn:urn-smith:core:definition:zone"
           }
         }
       },
@@ -241,11 +241,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:date-input"
+      "urn": "urn:urn-smith:core:definition:date-input"
     },
     "day": {
       "deprecated": false,
@@ -259,7 +259,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-forge:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:scale"
         },
         {
           "arguments": {
@@ -267,7 +267,7 @@
               "decimal": "1"
             }
           },
-          "rule": "urn:urn-forge:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:minimum"
         },
         {
           "arguments": {
@@ -275,11 +275,11 @@
               "decimal": "31"
             }
           },
-          "rule": "urn:urn-forge:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:maximum"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:day"
+      "urn": "urn:urn-smith:core:definition:day"
     },
     "day-of-year": {
       "deprecated": false,
@@ -293,7 +293,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-forge:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:scale"
         },
         {
           "arguments": {
@@ -301,7 +301,7 @@
               "decimal": "1"
             }
           },
-          "rule": "urn:urn-forge:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:minimum"
         },
         {
           "arguments": {
@@ -309,11 +309,11 @@
               "decimal": "366"
             }
           },
-          "rule": "urn:urn-forge:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:maximum"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:day-of-year"
+      "urn": "urn:urn-smith:core:definition:day-of-year"
     },
     "descendants-input": {
       "deprecated": false,
@@ -329,7 +329,7 @@
                 "kind": "string"
               }
             },
-            "ref": "urn:urn-forge:core:definition:list-of"
+            "ref": "urn:urn-smith:core:definition:list-of"
           }
         },
         "maps": {
@@ -340,7 +340,7 @@
                 "kind": "string"
               }
             },
-            "ref": "urn:urn-forge:core:definition:list-of"
+            "ref": "urn:urn-smith:core:definition:list-of"
           }
         },
         "root": {
@@ -364,13 +364,13 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:definition:descendants-input"
+      "urn": "urn:urn-smith:core:definition:descendants-input"
     },
     "digits": {
       "deprecated": false,
@@ -384,7 +384,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-forge:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:scale"
         },
         {
           "arguments": {
@@ -392,11 +392,11 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-forge:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:minimum"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:digits"
+      "urn": "urn:urn-smith:core:definition:digits"
     },
     "div-input": {
       "deprecated": false,
@@ -420,14 +420,14 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:rounding-mode"
+            "ref": "urn:urn-smith:core:definition:rounding-mode"
           }
         },
         "scale": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:result-scale"
+            "ref": "urn:urn-smith:core:definition:result-scale"
           }
         }
       },
@@ -451,11 +451,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:div-input"
+      "urn": "urn:urn-smith:core:definition:div-input"
     },
     "duration": {
       "deprecated": false,
@@ -467,7 +467,7 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:duration-seconds"
+            "ref": "urn:urn-smith:core:definition:duration-seconds"
           }
         }
       },
@@ -482,11 +482,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:duration"
+      "urn": "urn:urn-smith:core:definition:duration"
     },
     "duration-seconds": {
       "deprecated": false,
@@ -500,7 +500,7 @@
               "decimal": "9"
             }
           },
-          "rule": "urn:urn-forge:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:scale"
         },
         {
           "arguments": {
@@ -508,7 +508,7 @@
               "decimal": "-315576000000"
             }
           },
-          "rule": "urn:urn-forge:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:minimum"
         },
         {
           "arguments": {
@@ -516,11 +516,11 @@
               "decimal": "315576000000"
             }
           },
-          "rule": "urn:urn-forge:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:maximum"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:duration-seconds"
+      "urn": "urn:urn-smith:core:definition:duration-seconds"
     },
     "entries-input": {
       "deprecated": false,
@@ -532,7 +532,7 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:count"
+            "ref": "urn:urn-smith:core:definition:count"
           }
         },
         "value": {
@@ -543,7 +543,7 @@
                 "parameter": "t"
               }
             },
-            "ref": "urn:urn-forge:core:definition:map-of"
+            "ref": "urn:urn-smith:core:definition:map-of"
           }
         }
       },
@@ -561,13 +561,13 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:definition:entries-input"
+      "urn": "urn:urn-smith:core:definition:entries-input"
     },
     "entry": {
       "deprecated": false,
@@ -602,13 +602,13 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:definition:entry"
+      "urn": "urn:urn-smith:core:definition:entry"
     },
     "enum-input": {
       "deprecated": false,
@@ -624,7 +624,7 @@
                 "parameter": "t"
               }
             },
-            "ref": "urn:urn-forge:core:definition:choices"
+            "ref": "urn:urn-smith:core:definition:choices"
           }
         },
         "value": {
@@ -648,7 +648,7 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {
@@ -658,7 +658,7 @@
           "string"
         ]
       },
-      "urn": "urn:urn-forge:core:definition:enum-input"
+      "urn": "urn:urn-smith:core:definition:enum-input"
     },
     "exponent": {
       "deprecated": false,
@@ -672,7 +672,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-forge:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:scale"
         },
         {
           "arguments": {
@@ -680,7 +680,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-forge:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:minimum"
         },
         {
           "arguments": {
@@ -688,11 +688,11 @@
               "decimal": "10000"
             }
           },
-          "rule": "urn:urn-forge:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:maximum"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:exponent"
+      "urn": "urn:urn-smith:core:definition:exponent"
     },
     "factor": {
       "deprecated": false,
@@ -706,11 +706,11 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-forge:core:rule:exclusive-minimum"
+          "rule": "urn:urn-smith:core:rule:exclusive-minimum"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:factor"
+      "urn": "urn:urn-smith:core:definition:factor"
     },
     "fail-input": {
       "deprecated": false,
@@ -736,11 +736,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:fail-input"
+      "urn": "urn:urn-smith:core:definition:fail-input"
     },
     "format-input": {
       "deprecated": false,
@@ -752,7 +752,7 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:format-name"
+            "ref": "urn:urn-smith:core:definition:format-name"
           }
         },
         "value": {
@@ -776,11 +776,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:format-input"
+      "urn": "urn:urn-smith:core:definition:format-input"
     },
     "format-name": {
       "deprecated": false,
@@ -813,11 +813,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:enum"
+          "rule": "urn:urn-smith:core:rule:enum"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:format-name"
+      "urn": "urn:urn-smith:core:definition:format-name"
     },
     "from-parts-input": {
       "deprecated": false,
@@ -829,14 +829,14 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:time-parts"
+            "ref": "urn:urn-smith:core:definition:time-parts"
           }
         },
         "zone": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:zone"
+            "ref": "urn:urn-smith:core:definition:zone"
           }
         }
       },
@@ -854,11 +854,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:from-parts-input"
+      "urn": "urn:urn-smith:core:definition:from-parts-input"
     },
     "has-format-input": {
       "deprecated": false,
@@ -870,7 +870,7 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:format-name"
+            "ref": "urn:urn-smith:core:definition:format-name"
           }
         },
         "text": {
@@ -894,11 +894,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:has-format-input"
+      "urn": "urn:urn-smith:core:definition:has-format-input"
     },
     "hour": {
       "deprecated": false,
@@ -912,7 +912,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-forge:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:scale"
         },
         {
           "arguments": {
@@ -920,7 +920,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-forge:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:minimum"
         },
         {
           "arguments": {
@@ -928,11 +928,11 @@
               "decimal": "23"
             }
           },
-          "rule": "urn:urn-forge:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:maximum"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:hour"
+      "urn": "urn:urn-smith:core:definition:hour"
     },
     "if-input": {
       "deprecated": false,
@@ -976,13 +976,13 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:definition:if-input"
+      "urn": "urn:urn-smith:core:definition:if-input"
     },
     "item-input": {
       "deprecated": false,
@@ -1004,7 +1004,7 @@
                 "parameter": "t"
               }
             },
-            "ref": "urn:urn-forge:core:definition:list-of"
+            "ref": "urn:urn-smith:core:definition:list-of"
           }
         }
       },
@@ -1022,13 +1022,13 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:definition:item-input"
+      "urn": "urn:urn-smith:core:definition:item-input"
     },
     "items-input": {
       "deprecated": false,
@@ -1040,7 +1040,7 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:count"
+            "ref": "urn:urn-smith:core:definition:count"
           }
         },
         "value": {
@@ -1051,7 +1051,7 @@
                 "parameter": "t"
               }
             },
-            "ref": "urn:urn-forge:core:definition:list-of"
+            "ref": "urn:urn-smith:core:definition:list-of"
           }
         }
       },
@@ -1069,13 +1069,13 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:definition:items-input"
+      "urn": "urn:urn-smith:core:definition:items-input"
     },
     "key-input": {
       "deprecated": false,
@@ -1097,7 +1097,7 @@
                 "parameter": "t"
               }
             },
-            "ref": "urn:urn-forge:core:definition:map-of"
+            "ref": "urn:urn-smith:core:definition:map-of"
           }
         }
       },
@@ -1115,13 +1115,13 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:definition:key-input"
+      "urn": "urn:urn-smith:core:definition:key-input"
     },
     "length-input": {
       "deprecated": false,
@@ -1133,7 +1133,7 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:count"
+            "ref": "urn:urn-smith:core:definition:count"
           }
         },
         "value": {
@@ -1157,11 +1157,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:length-input"
+      "urn": "urn:urn-smith:core:definition:length-input"
     },
     "link": {
       "deprecated": false,
@@ -1196,7 +1196,7 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {
@@ -1205,7 +1205,7 @@
           "string"
         ]
       },
-      "urn": "urn:urn-forge:core:definition:link"
+      "urn": "urn:urn-smith:core:definition:link"
     },
     "list-input": {
       "deprecated": false,
@@ -1221,7 +1221,7 @@
                 "parameter": "t"
               }
             },
-            "ref": "urn:urn-forge:core:definition:list-of"
+            "ref": "urn:urn-smith:core:definition:list-of"
           }
         }
       },
@@ -1236,13 +1236,13 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:definition:list-input"
+      "urn": "urn:urn-smith:core:definition:list-input"
     },
     "list-of": {
       "deprecated": false,
@@ -1256,7 +1256,7 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:definition:list-of"
+      "urn": "urn:urn-smith:core:definition:list-of"
     },
     "map-input": {
       "deprecated": false,
@@ -1272,7 +1272,7 @@
                 "parameter": "t"
               }
             },
-            "ref": "urn:urn-forge:core:definition:map-of"
+            "ref": "urn:urn-smith:core:definition:map-of"
           }
         }
       },
@@ -1287,13 +1287,13 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:definition:map-input"
+      "urn": "urn:urn-smith:core:definition:map-input"
     },
     "map-of": {
       "deprecated": false,
@@ -1307,7 +1307,7 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:definition:map-of",
+      "urn": "urn:urn-smith:core:definition:map-of",
       "values": {
         "parameter": "t"
       }
@@ -1322,7 +1322,7 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:regex"
+            "ref": "urn:urn-smith:core:definition:regex"
           }
         },
         "text": {
@@ -1346,11 +1346,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:matches-input"
+      "urn": "urn:urn-smith:core:definition:matches-input"
     },
     "minute": {
       "deprecated": false,
@@ -1364,7 +1364,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-forge:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:scale"
         },
         {
           "arguments": {
@@ -1372,7 +1372,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-forge:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:minimum"
         },
         {
           "arguments": {
@@ -1380,11 +1380,11 @@
               "decimal": "59"
             }
           },
-          "rule": "urn:urn-forge:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:maximum"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:minute"
+      "urn": "urn:urn-smith:core:definition:minute"
     },
     "month": {
       "deprecated": false,
@@ -1398,7 +1398,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-forge:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:scale"
         },
         {
           "arguments": {
@@ -1406,7 +1406,7 @@
               "decimal": "1"
             }
           },
-          "rule": "urn:urn-forge:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:minimum"
         },
         {
           "arguments": {
@@ -1414,11 +1414,11 @@
               "decimal": "12"
             }
           },
-          "rule": "urn:urn-forge:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:maximum"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:month"
+      "urn": "urn:urn-smith:core:definition:month"
     },
     "multiple-input": {
       "deprecated": false,
@@ -1430,7 +1430,7 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:factor"
+            "ref": "urn:urn-smith:core:definition:factor"
           }
         },
         "value": {
@@ -1454,11 +1454,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:multiple-input"
+      "urn": "urn:urn-smith:core:definition:multiple-input"
     },
     "one-value": {
       "deprecated": false,
@@ -1484,13 +1484,13 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:definition:one-value"
+      "urn": "urn:urn-smith:core:definition:one-value"
     },
     "pair": {
       "deprecated": false,
@@ -1525,13 +1525,13 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:definition:pair"
+      "urn": "urn:urn-smith:core:definition:pair"
     },
     "part-input": {
       "deprecated": false,
@@ -1566,11 +1566,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:part-input"
+      "urn": "urn:urn-smith:core:definition:part-input"
     },
     "pattern-input": {
       "deprecated": false,
@@ -1582,7 +1582,7 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:regex"
+            "ref": "urn:urn-smith:core:definition:regex"
           }
         },
         "value": {
@@ -1606,11 +1606,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:pattern-input"
+      "urn": "urn:urn-smith:core:definition:pattern-input"
     },
     "pow-input": {
       "deprecated": false,
@@ -1628,7 +1628,7 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:exponent"
+            "ref": "urn:urn-smith:core:definition:exponent"
           }
         }
       },
@@ -1646,11 +1646,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:pow-input"
+      "urn": "urn:urn-smith:core:definition:pow-input"
     },
     "property-names": {
       "deprecated": false,
@@ -1667,15 +1667,15 @@
               "decimal": "1"
             }
           },
-          "rule": "urn:urn-forge:core:rule:min-items"
+          "rule": "urn:urn-smith:core:rule:min-items"
         },
         {
           "arguments": {},
-          "rule": "urn:urn-forge:core:rule:unique-items"
+          "rule": "urn:urn-smith:core:rule:unique-items"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:property-names"
+      "urn": "urn:urn-smith:core:definition:property-names"
     },
     "reaches-input": {
       "deprecated": false,
@@ -1706,7 +1706,7 @@
                 "parameter": "t"
               }
             },
-            "ref": "urn:urn-forge:core:definition:list-of"
+            "ref": "urn:urn-smith:core:definition:list-of"
           }
         },
         "to": {
@@ -1742,7 +1742,7 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {
@@ -1752,7 +1752,7 @@
         ],
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:definition:reaches-input"
+      "urn": "urn:urn-smith:core:definition:reaches-input"
     },
     "reduce-input": {
       "deprecated": false,
@@ -1768,7 +1768,7 @@
                 "parameter": "t"
               }
             },
-            "ref": "urn:urn-forge:core:definition:list-of"
+            "ref": "urn:urn-smith:core:definition:list-of"
           }
         },
         "start": {
@@ -1813,14 +1813,14 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {
         "a": "any",
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:definition:reduce-input"
+      "urn": "urn:urn-smith:core:definition:reduce-input"
     },
     "regex": {
       "deprecated": false,
@@ -1829,7 +1829,7 @@
       "kind": "string",
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:regex"
+      "urn": "urn:urn-smith:core:definition:regex"
     },
     "required-input": {
       "deprecated": false,
@@ -1841,7 +1841,7 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:property-names"
+            "ref": "urn:urn-smith:core:definition:property-names"
           }
         },
         "value": {
@@ -1865,7 +1865,7 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {
@@ -1873,7 +1873,7 @@
           "object"
         ]
       },
-      "urn": "urn:urn-forge:core:definition:required-input"
+      "urn": "urn:urn-smith:core:definition:required-input"
     },
     "result-scale": {
       "deprecated": false,
@@ -1887,7 +1887,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-forge:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:scale"
         },
         {
           "arguments": {
@@ -1895,7 +1895,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-forge:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:minimum"
         },
         {
           "arguments": {
@@ -1903,11 +1903,11 @@
               "decimal": "10000"
             }
           },
-          "rule": "urn:urn-forge:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:maximum"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:result-scale"
+      "urn": "urn:urn-smith:core:definition:result-scale"
     },
     "round-input": {
       "deprecated": false,
@@ -1919,14 +1919,14 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:rounding-mode"
+            "ref": "urn:urn-smith:core:definition:rounding-mode"
           }
         },
         "scale": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:result-scale"
+            "ref": "urn:urn-smith:core:definition:result-scale"
           }
         },
         "value": {
@@ -1953,11 +1953,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:round-input"
+      "urn": "urn:urn-smith:core:definition:round-input"
     },
     "rounding-mode": {
       "deprecated": false,
@@ -1990,11 +1990,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:enum"
+          "rule": "urn:urn-smith:core:rule:enum"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:rounding-mode"
+      "urn": "urn:urn-smith:core:definition:rounding-mode"
     },
     "scale-input": {
       "deprecated": false,
@@ -2006,7 +2006,7 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:digits"
+            "ref": "urn:urn-smith:core:definition:digits"
           }
         },
         "value": {
@@ -2030,11 +2030,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:scale-input"
+      "urn": "urn:urn-smith:core:definition:scale-input"
     },
     "second": {
       "deprecated": false,
@@ -2048,7 +2048,7 @@
               "decimal": "9"
             }
           },
-          "rule": "urn:urn-forge:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:scale"
         },
         {
           "arguments": {
@@ -2056,7 +2056,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-forge:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:minimum"
         },
         {
           "arguments": {
@@ -2064,11 +2064,11 @@
               "decimal": "59.999999999"
             }
           },
-          "rule": "urn:urn-forge:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:maximum"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:second"
+      "urn": "urn:urn-smith:core:definition:second"
     },
     "shift-input": {
       "deprecated": false,
@@ -2080,14 +2080,14 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:timestamp"
+            "ref": "urn:urn-smith:core:definition:timestamp"
           }
         },
         "by": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:duration"
+            "ref": "urn:urn-smith:core:definition:duration"
           }
         }
       },
@@ -2105,11 +2105,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:shift-input"
+      "urn": "urn:urn-smith:core:definition:shift-input"
     },
     "slice-input": {
       "deprecated": false,
@@ -2153,11 +2153,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:slice-input"
+      "urn": "urn:urn-smith:core:definition:slice-input"
     },
     "slice-state": {
       "deprecated": false,
@@ -2192,11 +2192,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:slice-state"
+      "urn": "urn:urn-smith:core:definition:slice-state"
     },
     "sum-input": {
       "deprecated": false,
@@ -2212,7 +2212,7 @@
                 "parameter": "t"
               }
             },
-            "ref": "urn:urn-forge:core:definition:list-of"
+            "ref": "urn:urn-smith:core:definition:list-of"
           }
         },
         "of": {
@@ -2245,13 +2245,13 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:definition:sum-input"
+      "urn": "urn:urn-smith:core:definition:sum-input"
     },
     "test-input": {
       "deprecated": false,
@@ -2282,7 +2282,7 @@
                 "parameter": "t"
               }
             },
-            "ref": "urn:urn-forge:core:definition:list-of"
+            "ref": "urn:urn-smith:core:definition:list-of"
           }
         }
       },
@@ -2300,13 +2300,13 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:definition:test-input"
+      "urn": "urn:urn-smith:core:definition:test-input"
     },
     "text-input": {
       "deprecated": false,
@@ -2332,11 +2332,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:text-input"
+      "urn": "urn:urn-smith:core:definition:text-input"
     },
     "time-parts": {
       "deprecated": false,
@@ -2348,56 +2348,56 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:day"
+            "ref": "urn:urn-smith:core:definition:day"
           }
         },
         "day-of-year": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:day-of-year"
+            "ref": "urn:urn-smith:core:definition:day-of-year"
           }
         },
         "hour": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:hour"
+            "ref": "urn:urn-smith:core:definition:hour"
           }
         },
         "minute": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:minute"
+            "ref": "urn:urn-smith:core:definition:minute"
           }
         },
         "month": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:month"
+            "ref": "urn:urn-smith:core:definition:month"
           }
         },
         "second": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:second"
+            "ref": "urn:urn-smith:core:definition:second"
           }
         },
         "weekday": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:weekday"
+            "ref": "urn:urn-smith:core:definition:weekday"
           }
         },
         "year": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:year"
+            "ref": "urn:urn-smith:core:definition:year"
           }
         }
       },
@@ -2433,11 +2433,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:time-parts"
+      "urn": "urn:urn-smith:core:definition:time-parts"
     },
     "timestamp": {
       "deprecated": false,
@@ -2449,7 +2449,7 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:timestamp-seconds"
+            "ref": "urn:urn-smith:core:definition:timestamp-seconds"
           }
         }
       },
@@ -2464,11 +2464,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:timestamp"
+      "urn": "urn:urn-smith:core:definition:timestamp"
     },
     "timestamp-seconds": {
       "deprecated": false,
@@ -2482,7 +2482,7 @@
               "decimal": "9"
             }
           },
-          "rule": "urn:urn-forge:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:scale"
         },
         {
           "arguments": {
@@ -2490,7 +2490,7 @@
               "decimal": "-62135596800"
             }
           },
-          "rule": "urn:urn-forge:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:minimum"
         },
         {
           "arguments": {
@@ -2498,11 +2498,11 @@
               "decimal": "253402300799.999999999"
             }
           },
-          "rule": "urn:urn-forge:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:maximum"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:timestamp-seconds"
+      "urn": "urn:urn-smith:core:definition:timestamp-seconds"
     },
     "timestamps": {
       "deprecated": false,
@@ -2514,14 +2514,14 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:timestamp"
+            "ref": "urn:urn-smith:core:definition:timestamp"
           }
         },
         "start": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:timestamp"
+            "ref": "urn:urn-smith:core:definition:timestamp"
           }
         }
       },
@@ -2539,11 +2539,11 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:timestamps"
+      "urn": "urn:urn-smith:core:definition:timestamps"
     },
     "transform-input": {
       "deprecated": false,
@@ -2574,7 +2574,7 @@
                 "parameter": "t"
               }
             },
-            "ref": "urn:urn-forge:core:definition:list-of"
+            "ref": "urn:urn-smith:core:definition:list-of"
           }
         }
       },
@@ -2592,14 +2592,14 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {
         "t": "any",
         "u": "any"
       },
-      "urn": "urn:urn-forge:core:definition:transform-input"
+      "urn": "urn:urn-smith:core:definition:transform-input"
     },
     "unique-input": {
       "deprecated": false,
@@ -2615,7 +2615,7 @@
                 "parameter": "t"
               }
             },
-            "ref": "urn:urn-forge:core:definition:list-of"
+            "ref": "urn:urn-smith:core:definition:list-of"
           }
         }
       },
@@ -2630,13 +2630,13 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:definition:unique-input"
+      "urn": "urn:urn-smith:core:definition:unique-input"
     },
     "weekday": {
       "deprecated": false,
@@ -2650,7 +2650,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-forge:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:scale"
         },
         {
           "arguments": {
@@ -2658,7 +2658,7 @@
               "decimal": "1"
             }
           },
-          "rule": "urn:urn-forge:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:minimum"
         },
         {
           "arguments": {
@@ -2666,11 +2666,11 @@
               "decimal": "7"
             }
           },
-          "rule": "urn:urn-forge:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:maximum"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:weekday"
+      "urn": "urn:urn-smith:core:definition:weekday"
     },
     "year": {
       "deprecated": false,
@@ -2684,7 +2684,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-forge:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:scale"
         },
         {
           "arguments": {
@@ -2692,7 +2692,7 @@
               "decimal": "1"
             }
           },
-          "rule": "urn:urn-forge:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:minimum"
         },
         {
           "arguments": {
@@ -2700,11 +2700,11 @@
               "decimal": "9999"
             }
           },
-          "rule": "urn:urn-forge:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:maximum"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:year"
+      "urn": "urn:urn-smith:core:definition:year"
     },
     "zone": {
       "deprecated": false,
@@ -2713,7 +2713,7 @@
       "kind": "string",
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:zone"
+      "urn": "urn:urn-smith:core:definition:zone"
     },
     "zoned-time": {
       "deprecated": false,
@@ -2725,14 +2725,14 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:timestamp"
+            "ref": "urn:urn-smith:core:definition:timestamp"
           }
         },
         "zone": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:zone"
+            "ref": "urn:urn-smith:core:definition:zone"
           }
         }
       },
@@ -2750,17 +2750,17 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:definition:zoned-time"
+      "urn": "urn:urn-smith:core:definition:zoned-time"
     }
   },
   "operations": {
     "abs": {
       "body": {
-        "call": "urn:urn-forge:core:operation:if",
+        "call": "urn:urn-smith:core:operation:if",
         "type": {
           "kind": "decimal"
         },
@@ -2771,7 +2771,7 @@
         },
         "with": {
           "condition": {
-            "call": "urn:urn-forge:core:operation:less-than",
+            "call": "urn:urn-smith:core:operation:less-than",
             "type": {
               "kind": "boolean"
             },
@@ -2810,7 +2810,7 @@
             }
           },
           "then": {
-            "call": "urn:urn-forge:core:operation:negate",
+            "call": "urn:urn-smith:core:operation:negate",
             "type": {
               "kind": "decimal"
             },
@@ -2836,7 +2836,7 @@
             "kind": "decimal"
           }
         },
-        "ref": "urn:urn-forge:core:definition:one-value"
+        "ref": "urn:urn-smith:core:definition:one-value"
       },
       "intent": "Writes the size of a difference",
       "outputs": [
@@ -2851,7 +2851,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:abs"
+      "urn": "urn:urn-smith:core:operation:abs"
     },
     "add": {
       "body": "none",
@@ -2863,7 +2863,7 @@
             "kind": "decimal"
           }
         },
-        "ref": "urn:urn-forge:core:definition:pair"
+        "ref": "urn:urn-smith:core:definition:pair"
       },
       "intent": "Adds without rounding",
       "outputs": [
@@ -2878,11 +2878,11 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:add"
+      "urn": "urn:urn-smith:core:operation:add"
     },
     "all": {
       "body": {
-        "call": "urn:urn-forge:core:operation:reduce",
+        "call": "urn:urn-smith:core:operation:reduce",
         "type": {
           "kind": "boolean"
         },
@@ -2921,7 +2921,7 @@
             },
             "gives": {
               "in": {
-                "call": "urn:urn-forge:core:operation:and",
+                "call": "urn:urn-smith:core:operation:and",
                 "type": {
                   "kind": "boolean"
                 },
@@ -3008,7 +3008,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:test-input"
+        "ref": "urn:urn-smith:core:definition:test-input"
       },
       "intent": "States a rule about every item of a list",
       "outputs": [
@@ -3025,11 +3025,11 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:all"
+      "urn": "urn:urn-smith:core:operation:all"
     },
     "and": {
       "body": {
-        "call": "urn:urn-forge:core:operation:if",
+        "call": "urn:urn-smith:core:operation:if",
         "type": {
           "kind": "boolean"
         },
@@ -3075,7 +3075,7 @@
             "kind": "boolean"
           }
         },
-        "ref": "urn:urn-forge:core:definition:pair"
+        "ref": "urn:urn-smith:core:definition:pair"
       },
       "intent": "Lets a guard on the left protect the right",
       "outputs": [
@@ -3090,7 +3090,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:and"
+      "urn": "urn:urn-smith:core:operation:and"
     },
     "append": {
       "body": "none",
@@ -3102,7 +3102,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:append-input"
+        "ref": "urn:urn-smith:core:definition:append-input"
       },
       "intent": "Builds lists in reduce",
       "outputs": [
@@ -3115,7 +3115,7 @@
                 "parameter": "t"
               }
             },
-            "ref": "urn:urn-forge:core:definition:list-of"
+            "ref": "urn:urn-smith:core:definition:list-of"
           },
           "when": "always"
         }
@@ -3124,7 +3124,7 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:append"
+      "urn": "urn:urn-smith:core:operation:append"
     },
     "apply": {
       "body": "none",
@@ -3136,7 +3136,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:one-value"
+        "ref": "urn:urn-smith:core:definition:one-value"
       },
       "intent": "Lets core bodies run the test or step that they are given",
       "outputs": [
@@ -3153,7 +3153,7 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:apply"
+      "urn": "urn:urn-smith:core:operation:apply"
     },
     "at": {
       "body": "none",
@@ -3165,7 +3165,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:at-input"
+        "ref": "urn:urn-smith:core:definition:at-input"
       },
       "intent": "Reads one item of a list",
       "outputs": [
@@ -3182,17 +3182,17 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:at"
+      "urn": "urn:urn-smith:core:operation:at"
     },
     "at-least": {
       "body": {
-        "call": "urn:urn-forge:core:operation:not",
+        "call": "urn:urn-smith:core:operation:not",
         "type": {
           "kind": "boolean"
         },
         "with": {
           "value": {
-            "call": "urn:urn-forge:core:operation:less-than",
+            "call": "urn:urn-smith:core:operation:less-than",
             "type": {
               "kind": "boolean"
             },
@@ -3232,7 +3232,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:pair"
+        "ref": "urn:urn-smith:core:definition:pair"
       },
       "intent": "Writes a bound that includes its edge through less-than",
       "outputs": [
@@ -3252,17 +3252,17 @@
           "string"
         ]
       },
-      "urn": "urn:urn-forge:core:operation:at-least"
+      "urn": "urn:urn-smith:core:operation:at-least"
     },
     "at-most": {
       "body": {
-        "call": "urn:urn-forge:core:operation:not",
+        "call": "urn:urn-smith:core:operation:not",
         "type": {
           "kind": "boolean"
         },
         "with": {
           "value": {
-            "call": "urn:urn-forge:core:operation:less-than",
+            "call": "urn:urn-smith:core:operation:less-than",
             "type": {
               "kind": "boolean"
             },
@@ -3302,7 +3302,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:pair"
+        "ref": "urn:urn-smith:core:definition:pair"
       },
       "intent": "Writes a bound that includes its edge through less-than",
       "outputs": [
@@ -3322,17 +3322,17 @@
           "string"
         ]
       },
-      "urn": "urn:urn-forge:core:operation:at-most"
+      "urn": "urn:urn-smith:core:operation:at-most"
     },
     "between": {
       "body": {
         "make": {
           "arguments": {},
-          "ref": "urn:urn-forge:core:definition:duration"
+          "ref": "urn:urn-smith:core:definition:duration"
         },
         "properties": {
           "seconds": {
-            "call": "urn:urn-forge:core:operation:subtract",
+            "call": "urn:urn-smith:core:operation:subtract",
             "type": {
               "kind": "decimal"
             },
@@ -3362,14 +3362,14 @@
         },
         "type": {
           "arguments": {},
-          "ref": "urn:urn-forge:core:definition:duration"
+          "ref": "urn:urn-smith:core:definition:duration"
         }
       },
       "deprecated": false,
       "description": "The duration from start to end, negative when end is first",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:timestamps"
+        "ref": "urn:urn-smith:core:definition:timestamps"
       },
       "intent": "Measures the time between two instants exactly",
       "outputs": [
@@ -3378,14 +3378,14 @@
           "rules": [],
           "value": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:duration"
+            "ref": "urn:urn-smith:core:definition:duration"
           },
           "when": "always"
         }
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:between"
+      "urn": "urn:urn-smith:core:operation:between"
     },
     "characters": {
       "body": "none",
@@ -3393,7 +3393,7 @@
       "description": "The code points of the text in order, each as a string of one code point",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:text-input"
+        "ref": "urn:urn-smith:core:definition:text-input"
       },
       "intent": "Turns a string into a list, so that every string operation can be a body over lists",
       "outputs": [
@@ -3406,14 +3406,14 @@
                 "kind": "string"
               }
             },
-            "ref": "urn:urn-forge:core:definition:list-of"
+            "ref": "urn:urn-smith:core:definition:list-of"
           },
           "when": "always"
         }
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:characters"
+      "urn": "urn:urn-smith:core:operation:characters"
     },
     "code-point": {
       "body": "none",
@@ -3421,7 +3421,7 @@
       "description": "The code point of a text of one code point, as a decimal. Any other text fails",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:text-input"
+        "ref": "urn:urn-smith:core:definition:text-input"
       },
       "intent": "Lets a rule compute check digits and character classes",
       "outputs": [
@@ -3436,7 +3436,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:code-point"
+      "urn": "urn:urn-smith:core:operation:code-point"
     },
     "concat": {
       "body": "none",
@@ -3448,7 +3448,7 @@
             "kind": "string"
           }
         },
-        "ref": "urn:urn-forge:core:definition:pair"
+        "ref": "urn:urn-smith:core:definition:pair"
       },
       "intent": "Joins two strings",
       "outputs": [
@@ -3463,17 +3463,17 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:concat"
+      "urn": "urn:urn-smith:core:operation:concat"
     },
     "contains": {
       "body": {
-        "call": "urn:urn-forge:core:operation:or",
+        "call": "urn:urn-smith:core:operation:or",
         "type": {
           "kind": "boolean"
         },
         "with": {
           "left": {
-            "call": "urn:urn-forge:core:operation:equals",
+            "call": "urn:urn-smith:core:operation:equals",
             "type": {
               "kind": "boolean"
             },
@@ -3503,7 +3503,7 @@
             }
           },
           "right": {
-            "call": "urn:urn-forge:core:operation:exists",
+            "call": "urn:urn-smith:core:operation:exists",
             "type": {
               "kind": "boolean"
             },
@@ -3518,13 +3518,13 @@
                   "item": "start"
                 },
                 "gives": {
-                  "call": "urn:urn-forge:core:operation:and",
+                  "call": "urn:urn-smith:core:operation:and",
                   "type": {
                     "kind": "boolean"
                   },
                   "with": {
                     "left": {
-                      "call": "urn:urn-forge:core:operation:at-most",
+                      "call": "urn:urn-smith:core:operation:at-most",
                       "type": {
                         "kind": "boolean"
                       },
@@ -3535,7 +3535,7 @@
                       },
                       "with": {
                         "left": {
-                          "call": "urn:urn-forge:core:operation:add",
+                          "call": "urn:urn-smith:core:operation:add",
                           "type": {
                             "kind": "decimal"
                           },
@@ -3549,7 +3549,7 @@
                               }
                             },
                             "right": {
-                              "call": "urn:urn-forge:core:operation:length",
+                              "call": "urn:urn-smith:core:operation:length",
                               "type": {
                                 "kind": "decimal"
                               },
@@ -3568,7 +3568,7 @@
                           }
                         },
                         "right": {
-                          "call": "urn:urn-forge:core:operation:length",
+                          "call": "urn:urn-smith:core:operation:length",
                           "type": {
                             "kind": "decimal"
                           },
@@ -3587,7 +3587,7 @@
                       }
                     },
                     "right": {
-                      "call": "urn:urn-forge:core:operation:equals",
+                      "call": "urn:urn-smith:core:operation:equals",
                       "type": {
                         "kind": "boolean"
                       },
@@ -3598,7 +3598,7 @@
                       },
                       "with": {
                         "left": {
-                          "call": "urn:urn-forge:core:operation:slice",
+                          "call": "urn:urn-smith:core:operation:slice",
                           "type": {
                             "kind": "string"
                           },
@@ -3621,7 +3621,7 @@
                               }
                             },
                             "to": {
-                              "call": "urn:urn-forge:core:operation:add",
+                              "call": "urn:urn-smith:core:operation:add",
                               "type": {
                                 "kind": "decimal"
                               },
@@ -3635,7 +3635,7 @@
                                   }
                                 },
                                 "right": {
-                                  "call": "urn:urn-forge:core:operation:length",
+                                  "call": "urn:urn-smith:core:operation:length",
                                   "type": {
                                     "kind": "decimal"
                                   },
@@ -3682,7 +3682,7 @@
                 }
               },
               "list": {
-                "call": "urn:urn-forge:core:operation:indices",
+                "call": "urn:urn-smith:core:operation:indices",
                 "type": {
                   "list": {
                     "kind": "decimal"
@@ -3695,7 +3695,7 @@
                 },
                 "with": {
                   "list": {
-                    "call": "urn:urn-forge:core:operation:characters",
+                    "call": "urn:urn-smith:core:operation:characters",
                     "type": {
                       "list": {
                         "kind": "string"
@@ -3723,7 +3723,7 @@
       "description": "True when the part occurs in the text, and true for an empty part",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:part-input"
+        "ref": "urn:urn-smith:core:definition:part-input"
       },
       "intent": "Checks that a text holds another",
       "outputs": [
@@ -3738,11 +3738,11 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:contains"
+      "urn": "urn:urn-smith:core:operation:contains"
     },
     "contains-item": {
       "body": {
-        "call": "urn:urn-forge:core:operation:exists",
+        "call": "urn:urn-smith:core:operation:exists",
         "type": {
           "kind": "boolean"
         },
@@ -3757,7 +3757,7 @@
               "item": "candidate"
             },
             "gives": {
-              "call": "urn:urn-forge:core:operation:equals",
+              "call": "urn:urn-smith:core:operation:equals",
               "type": {
                 "kind": "boolean"
               },
@@ -3820,7 +3820,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:item-input"
+        "ref": "urn:urn-smith:core:definition:item-input"
       },
       "intent": "Checks membership, such as a value among the choices of enum",
       "outputs": [
@@ -3837,11 +3837,11 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:contains-item"
+      "urn": "urn:urn-smith:core:operation:contains-item"
     },
     "count": {
       "body": {
-        "call": "urn:urn-forge:core:operation:reduce",
+        "call": "urn:urn-smith:core:operation:reduce",
         "type": {
           "kind": "decimal"
         },
@@ -3879,7 +3879,7 @@
               "total": "counted"
             },
             "gives": {
-              "call": "urn:urn-forge:core:operation:if",
+              "call": "urn:urn-smith:core:operation:if",
               "type": {
                 "kind": "decimal"
               },
@@ -3931,7 +3931,7 @@
                   }
                 },
                 "then": {
-                  "call": "urn:urn-forge:core:operation:add",
+                  "call": "urn:urn-smith:core:operation:add",
                   "type": {
                     "kind": "decimal"
                   },
@@ -3982,7 +3982,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:test-input"
+        "ref": "urn:urn-smith:core:definition:test-input"
       },
       "intent": "Counts the items that pass a test",
       "outputs": [
@@ -3999,7 +3999,7 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:count"
+      "urn": "urn:urn-smith:core:operation:count"
     },
     "date": {
       "body": "none",
@@ -4007,7 +4007,7 @@
       "description": "The timestamp of the start of the day that a date text names, in the zone",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:date-input"
+        "ref": "urn:urn-smith:core:definition:date-input"
       },
       "intent": "Turns a date into the instant its day starts where it is lived",
       "outputs": [
@@ -4016,14 +4016,14 @@
           "rules": [],
           "value": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:timestamp"
+            "ref": "urn:urn-smith:core:definition:timestamp"
           },
           "when": "always"
         }
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:date"
+      "urn": "urn:urn-smith:core:operation:date"
     },
     "descendants": {
       "body": "none",
@@ -4035,7 +4035,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:descendants-input"
+        "ref": "urn:urn-smith:core:definition:descendants-input"
       },
       "intent": "Walks a recursive value of any depth, and always ends because each child is part of its parent",
       "outputs": [
@@ -4048,7 +4048,7 @@
                 "parameter": "t"
               }
             },
-            "ref": "urn:urn-forge:core:definition:list-of"
+            "ref": "urn:urn-smith:core:definition:list-of"
           },
           "when": "always"
         }
@@ -4057,7 +4057,7 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:descendants"
+      "urn": "urn:urn-smith:core:operation:descendants"
     },
     "div": {
       "body": "none",
@@ -4065,7 +4065,7 @@
       "description": "The dividend divided by the divisor, rounded to scale digits by mode. A divisor of 0 fails",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:div-input"
+        "ref": "urn:urn-smith:core:definition:div-input"
       },
       "intent": "Is the only division, so every division says how it rounds",
       "outputs": [
@@ -4080,7 +4080,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:div"
+      "urn": "urn:urn-smith:core:operation:div"
     },
     "duration-of": {
       "body": "none",
@@ -4088,7 +4088,7 @@
       "description": "The duration that a text such as 1h30m, -90s or 1.5h names, with the units h, m, s, ms, us and ns. Any other text fails",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:text-input"
+        "ref": "urn:urn-smith:core:definition:text-input"
       },
       "intent": "Writes lengths of time as people read them",
       "outputs": [
@@ -4097,24 +4097,24 @@
           "rules": [],
           "value": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:duration"
+            "ref": "urn:urn-smith:core:definition:duration"
           },
           "when": "always"
         }
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:duration-of"
+      "urn": "urn:urn-smith:core:operation:duration-of"
     },
     "ends-with": {
       "body": {
-        "call": "urn:urn-forge:core:operation:and",
+        "call": "urn:urn-smith:core:operation:and",
         "type": {
           "kind": "boolean"
         },
         "with": {
           "left": {
-            "call": "urn:urn-forge:core:operation:at-most",
+            "call": "urn:urn-smith:core:operation:at-most",
             "type": {
               "kind": "boolean"
             },
@@ -4125,7 +4125,7 @@
             },
             "with": {
               "left": {
-                "call": "urn:urn-forge:core:operation:length",
+                "call": "urn:urn-smith:core:operation:length",
                 "type": {
                   "kind": "decimal"
                 },
@@ -4142,7 +4142,7 @@
                 }
               },
               "right": {
-                "call": "urn:urn-forge:core:operation:length",
+                "call": "urn:urn-smith:core:operation:length",
                 "type": {
                   "kind": "decimal"
                 },
@@ -4161,7 +4161,7 @@
             }
           },
           "right": {
-            "call": "urn:urn-forge:core:operation:equals",
+            "call": "urn:urn-smith:core:operation:equals",
             "type": {
               "kind": "boolean"
             },
@@ -4172,19 +4172,19 @@
             },
             "with": {
               "left": {
-                "call": "urn:urn-forge:core:operation:slice",
+                "call": "urn:urn-smith:core:operation:slice",
                 "type": {
                   "kind": "string"
                 },
                 "with": {
                   "from": {
-                    "call": "urn:urn-forge:core:operation:subtract",
+                    "call": "urn:urn-smith:core:operation:subtract",
                     "type": {
                       "kind": "decimal"
                     },
                     "with": {
                       "left": {
-                        "call": "urn:urn-forge:core:operation:length",
+                        "call": "urn:urn-smith:core:operation:length",
                         "type": {
                           "kind": "decimal"
                         },
@@ -4201,7 +4201,7 @@
                         }
                       },
                       "right": {
-                        "call": "urn:urn-forge:core:operation:length",
+                        "call": "urn:urn-smith:core:operation:length",
                         "type": {
                           "kind": "decimal"
                         },
@@ -4229,7 +4229,7 @@
                     }
                   },
                   "to": {
-                    "call": "urn:urn-forge:core:operation:length",
+                    "call": "urn:urn-smith:core:operation:length",
                     "type": {
                       "kind": "decimal"
                     },
@@ -4264,7 +4264,7 @@
       "description": "True when the text ends with the part",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:part-input"
+        "ref": "urn:urn-smith:core:definition:part-input"
       },
       "intent": "Checks a suffix",
       "outputs": [
@@ -4279,7 +4279,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:ends-with"
+      "urn": "urn:urn-smith:core:operation:ends-with"
     },
     "entries": {
       "body": "none",
@@ -4291,7 +4291,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:map-input"
+        "ref": "urn:urn-smith:core:definition:map-input"
       },
       "intent": "Is the one primitive that reads a map",
       "outputs": [
@@ -4306,10 +4306,10 @@
                     "parameter": "t"
                   }
                 },
-                "ref": "urn:urn-forge:core:definition:entry"
+                "ref": "urn:urn-smith:core:definition:entry"
               }
             },
-            "ref": "urn:urn-forge:core:definition:list-of"
+            "ref": "urn:urn-smith:core:definition:list-of"
           },
           "when": "always"
         }
@@ -4318,11 +4318,11 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:entries"
+      "urn": "urn:urn-smith:core:operation:entries"
     },
     "enum-check": {
       "body": {
-        "call": "urn:urn-forge:core:operation:contains-item",
+        "call": "urn:urn-smith:core:operation:contains-item",
         "type": {
           "kind": "boolean"
         },
@@ -4362,7 +4362,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:enum-input"
+        "ref": "urn:urn-smith:core:definition:enum-input"
       },
       "intent": "Checks the rule enum",
       "outputs": [
@@ -4383,7 +4383,7 @@
           "string"
         ]
       },
-      "urn": "urn:urn-forge:core:operation:enum-check"
+      "urn": "urn:urn-smith:core:operation:enum-check"
     },
     "equals": {
       "body": "none",
@@ -4395,7 +4395,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:pair"
+        "ref": "urn:urn-smith:core:definition:pair"
       },
       "intent": "Gives each kind one equality",
       "outputs": [
@@ -4412,11 +4412,11 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:equals"
+      "urn": "urn:urn-smith:core:operation:equals"
     },
     "exclusive-maximum-check": {
       "body": {
-        "call": "urn:urn-forge:core:operation:less-than",
+        "call": "urn:urn-smith:core:operation:less-than",
         "type": {
           "kind": "boolean"
         },
@@ -4450,7 +4450,7 @@
       "description": "True when the value is less than the bound",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:bound-input"
+        "ref": "urn:urn-smith:core:definition:bound-input"
       },
       "intent": "Checks the rule exclusive-maximum",
       "outputs": [
@@ -4465,11 +4465,11 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:exclusive-maximum-check"
+      "urn": "urn:urn-smith:core:operation:exclusive-maximum-check"
     },
     "exclusive-minimum-check": {
       "body": {
-        "call": "urn:urn-forge:core:operation:greater-than",
+        "call": "urn:urn-smith:core:operation:greater-than",
         "type": {
           "kind": "boolean"
         },
@@ -4503,7 +4503,7 @@
       "description": "True when the value is more than the bound",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:bound-input"
+        "ref": "urn:urn-smith:core:definition:bound-input"
       },
       "intent": "Checks the rule exclusive-minimum",
       "outputs": [
@@ -4518,17 +4518,17 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:exclusive-minimum-check"
+      "urn": "urn:urn-smith:core:operation:exclusive-minimum-check"
     },
     "exists": {
       "body": {
-        "call": "urn:urn-forge:core:operation:not",
+        "call": "urn:urn-smith:core:operation:not",
         "type": {
           "kind": "boolean"
         },
         "with": {
           "value": {
-            "call": "urn:urn-forge:core:operation:all",
+            "call": "urn:urn-smith:core:operation:all",
             "type": {
               "kind": "boolean"
             },
@@ -4543,7 +4543,7 @@
                   "item": "candidate"
                 },
                 "gives": {
-                  "call": "urn:urn-forge:core:operation:not",
+                  "call": "urn:urn-smith:core:operation:not",
                   "type": {
                     "kind": "boolean"
                   },
@@ -4619,7 +4619,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:test-input"
+        "ref": "urn:urn-smith:core:definition:test-input"
       },
       "intent": "Writes the mirror of all through it",
       "outputs": [
@@ -4636,7 +4636,7 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:exists"
+      "urn": "urn:urn-smith:core:operation:exists"
     },
     "fail": {
       "body": "none",
@@ -4644,7 +4644,7 @@
       "description": "Fails the evaluation with the reason, so the rule breaks. It has the type that its place needs",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:fail-input"
+        "ref": "urn:urn-smith:core:definition:fail-input"
       },
       "intent": "Lets a body refuse an input that has no answer, such as a position outside a text",
       "outputs": [
@@ -4661,11 +4661,11 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:fail"
+      "urn": "urn:urn-smith:core:operation:fail"
     },
     "filter": {
       "body": {
-        "call": "urn:urn-forge:core:operation:reduce",
+        "call": "urn:urn-smith:core:operation:reduce",
         "type": {
           "list": {
             "parameter": "t"
@@ -4700,7 +4700,7 @@
                   "parameter": "t"
                 }
               },
-              "ref": "urn:urn-forge:core:definition:list-of"
+              "ref": "urn:urn-smith:core:definition:list-of"
             },
             "type": {
               "list": {
@@ -4717,7 +4717,7 @@
               "total": "kept"
             },
             "gives": {
-              "call": "urn:urn-forge:core:operation:if",
+              "call": "urn:urn-smith:core:operation:if",
               "type": {
                 "list": {
                   "parameter": "t"
@@ -4775,7 +4775,7 @@
                   }
                 },
                 "then": {
-                  "call": "urn:urn-forge:core:operation:append",
+                  "call": "urn:urn-smith:core:operation:append",
                   "type": {
                     "list": {
                       "parameter": "t"
@@ -4839,7 +4839,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:test-input"
+        "ref": "urn:urn-smith:core:definition:test-input"
       },
       "intent": "Keeps the items that pass a test",
       "outputs": [
@@ -4852,7 +4852,7 @@
                 "parameter": "t"
               }
             },
-            "ref": "urn:urn-forge:core:definition:list-of"
+            "ref": "urn:urn-smith:core:definition:list-of"
           },
           "when": "always"
         }
@@ -4861,7 +4861,7 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:filter"
+      "urn": "urn:urn-smith:core:operation:filter"
     },
     "fold": {
       "body": "none",
@@ -4869,7 +4869,7 @@
       "description": "The text with each code point mapped by Unicode simple case folding, from the Unicode version URN Forge pins",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:text-input"
+        "ref": "urn:urn-smith:core:definition:text-input"
       },
       "intent": "Compares texts without letter case, the same in every target",
       "outputs": [
@@ -4884,11 +4884,11 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:fold"
+      "urn": "urn:urn-smith:core:operation:fold"
     },
     "format-check": {
       "body": {
-        "call": "urn:urn-forge:core:operation:has-format",
+        "call": "urn:urn-smith:core:operation:has-format",
         "type": {
           "kind": "boolean"
         },
@@ -4917,7 +4917,7 @@
       "description": "True when the text has the standard format",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:format-input"
+        "ref": "urn:urn-smith:core:definition:format-input"
       },
       "intent": "Checks the rule format",
       "outputs": [
@@ -4932,7 +4932,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:format-check"
+      "urn": "urn:urn-smith:core:operation:format-check"
     },
     "format-time": {
       "body": "none",
@@ -4940,7 +4940,7 @@
       "description": "The RFC 3339 text of the timestamp in the zone, with its offset and only the fraction digits it needs",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:zoned-time"
+        "ref": "urn:urn-smith:core:definition:zoned-time"
       },
       "intent": "Writes an instant into a text, such as a reference",
       "outputs": [
@@ -4955,7 +4955,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:format-time"
+      "urn": "urn:urn-smith:core:operation:format-time"
     },
     "from-parts": {
       "body": "none",
@@ -4963,7 +4963,7 @@
       "description": "The timestamp of a calendar date and clock time in the zone. A time that does not exist or that happens twice in the zone fails",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:from-parts-input"
+        "ref": "urn:urn-smith:core:definition:from-parts-input"
       },
       "intent": "Builds instants such as one month later or the next Monday",
       "outputs": [
@@ -4972,14 +4972,14 @@
           "rules": [],
           "value": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:timestamp"
+            "ref": "urn:urn-smith:core:definition:timestamp"
           },
           "when": "always"
         }
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:from-parts"
+      "urn": "urn:urn-smith:core:operation:from-parts"
     },
     "get": {
       "body": {
@@ -4997,14 +4997,14 @@
           "parameter": "t"
         },
         "value": {
-          "call": "urn:urn-forge:core:operation:at",
+          "call": "urn:urn-smith:core:operation:at",
           "type": {
             "arguments": {
               "t": {
                 "parameter": "t"
               }
             },
-            "ref": "urn:urn-forge:core:definition:entry"
+            "ref": "urn:urn-smith:core:definition:entry"
           },
           "typeArguments": {
             "t": {
@@ -5013,7 +5013,7 @@
                   "parameter": "t"
                 }
               },
-              "ref": "urn:urn-forge:core:definition:entry"
+              "ref": "urn:urn-smith:core:definition:entry"
             }
           },
           "with": {
@@ -5026,7 +5026,7 @@
               }
             },
             "list": {
-              "call": "urn:urn-forge:core:operation:filter",
+              "call": "urn:urn-smith:core:operation:filter",
               "type": {
                 "list": {
                   "arguments": {
@@ -5034,7 +5034,7 @@
                       "parameter": "t"
                     }
                   },
-                  "ref": "urn:urn-forge:core:definition:entry"
+                  "ref": "urn:urn-smith:core:definition:entry"
                 }
               },
               "typeArguments": {
@@ -5044,7 +5044,7 @@
                       "parameter": "t"
                     }
                   },
-                  "ref": "urn:urn-forge:core:definition:entry"
+                  "ref": "urn:urn-smith:core:definition:entry"
                 }
               },
               "with": {
@@ -5053,7 +5053,7 @@
                     "item": "pair"
                   },
                   "gives": {
-                    "call": "urn:urn-forge:core:operation:equals",
+                    "call": "urn:urn-smith:core:operation:equals",
                     "type": {
                       "kind": "boolean"
                     },
@@ -5095,14 +5095,14 @@
                               "parameter": "t"
                             }
                           },
-                          "ref": "urn:urn-forge:core:definition:entry"
+                          "ref": "urn:urn-smith:core:definition:entry"
                         }
                       }
                     }
                   }
                 },
                 "list": {
-                  "call": "urn:urn-forge:core:operation:entries",
+                  "call": "urn:urn-smith:core:operation:entries",
                   "type": {
                     "list": {
                       "arguments": {
@@ -5110,7 +5110,7 @@
                           "parameter": "t"
                         }
                       },
-                      "ref": "urn:urn-forge:core:definition:entry"
+                      "ref": "urn:urn-smith:core:definition:entry"
                     }
                   },
                   "typeArguments": {
@@ -5145,7 +5145,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:key-input"
+        "ref": "urn:urn-smith:core:definition:key-input"
       },
       "intent": "Reads one value of a map",
       "outputs": [
@@ -5162,11 +5162,11 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:get"
+      "urn": "urn:urn-smith:core:operation:get"
     },
     "greater-than": {
       "body": {
-        "call": "urn:urn-forge:core:operation:less-than",
+        "call": "urn:urn-smith:core:operation:less-than",
         "type": {
           "kind": "boolean"
         },
@@ -5204,7 +5204,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:pair"
+        "ref": "urn:urn-smith:core:definition:pair"
       },
       "intent": "Writes the mirror of less-than through it",
       "outputs": [
@@ -5224,7 +5224,7 @@
           "string"
         ]
       },
-      "urn": "urn:urn-forge:core:operation:greater-than"
+      "urn": "urn:urn-smith:core:operation:greater-than"
     },
     "has": {
       "body": "none",
@@ -5236,7 +5236,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:one-value"
+        "ref": "urn:urn-smith:core:definition:one-value"
       },
       "intent": "Guards each read of an optional property",
       "outputs": [
@@ -5253,7 +5253,7 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:has"
+      "urn": "urn:urn-smith:core:operation:has"
     },
     "has-format": {
       "body": "none",
@@ -5261,7 +5261,7 @@
       "description": "True when the text has the format, by the grammar of its standard (RFC 3339, RFC 9562, RFC 5321 or RFC 3986)",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:has-format-input"
+        "ref": "urn:urn-smith:core:definition:has-format-input"
       },
       "intent": "Checks standard formats with one grammar in every target",
       "outputs": [
@@ -5276,11 +5276,11 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:has-format"
+      "urn": "urn:urn-smith:core:operation:has-format"
     },
     "has-key": {
       "body": {
-        "call": "urn:urn-forge:core:operation:exists",
+        "call": "urn:urn-smith:core:operation:exists",
         "type": {
           "kind": "boolean"
         },
@@ -5291,7 +5291,7 @@
                 "parameter": "t"
               }
             },
-            "ref": "urn:urn-forge:core:definition:entry"
+            "ref": "urn:urn-smith:core:definition:entry"
           }
         },
         "with": {
@@ -5300,7 +5300,7 @@
               "item": "pair"
             },
             "gives": {
-              "call": "urn:urn-forge:core:operation:equals",
+              "call": "urn:urn-smith:core:operation:equals",
               "type": {
                 "kind": "boolean"
               },
@@ -5342,14 +5342,14 @@
                         "parameter": "t"
                       }
                     },
-                    "ref": "urn:urn-forge:core:definition:entry"
+                    "ref": "urn:urn-smith:core:definition:entry"
                   }
                 }
               }
             }
           },
           "list": {
-            "call": "urn:urn-forge:core:operation:entries",
+            "call": "urn:urn-smith:core:operation:entries",
             "type": {
               "list": {
                 "arguments": {
@@ -5357,7 +5357,7 @@
                     "parameter": "t"
                   }
                 },
-                "ref": "urn:urn-forge:core:definition:entry"
+                "ref": "urn:urn-smith:core:definition:entry"
               }
             },
             "typeArguments": {
@@ -5389,7 +5389,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:key-input"
+        "ref": "urn:urn-smith:core:definition:key-input"
       },
       "intent": "Checks a key through entries",
       "outputs": [
@@ -5406,7 +5406,7 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:has-key"
+      "urn": "urn:urn-smith:core:operation:has-key"
     },
     "if": {
       "body": "none",
@@ -5418,7 +5418,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:if-input"
+        "ref": "urn:urn-smith:core:definition:if-input"
       },
       "intent": "Is the one primitive of logic, so a guard on the left always protects the right",
       "outputs": [
@@ -5435,11 +5435,11 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:if"
+      "urn": "urn:urn-smith:core:operation:if"
     },
     "indices": {
       "body": {
-        "call": "urn:urn-forge:core:operation:reduce",
+        "call": "urn:urn-smith:core:operation:reduce",
         "type": {
           "list": {
             "kind": "decimal"
@@ -5474,7 +5474,7 @@
                   "kind": "decimal"
                 }
               },
-              "ref": "urn:urn-forge:core:definition:list-of"
+              "ref": "urn:urn-smith:core:definition:list-of"
             },
             "type": {
               "list": {
@@ -5491,7 +5491,7 @@
               "total": "positions"
             },
             "gives": {
-              "call": "urn:urn-forge:core:operation:append",
+              "call": "urn:urn-smith:core:operation:append",
               "type": {
                 "list": {
                   "kind": "decimal"
@@ -5504,7 +5504,7 @@
               },
               "with": {
                 "item": {
-                  "call": "urn:urn-forge:core:operation:size",
+                  "call": "urn:urn-smith:core:operation:size",
                   "type": {
                     "kind": "decimal"
                   },
@@ -5568,7 +5568,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:list-input"
+        "ref": "urn:urn-smith:core:definition:list-input"
       },
       "intent": "Lets a rule refer to the position of each item",
       "outputs": [
@@ -5581,7 +5581,7 @@
                 "kind": "decimal"
               }
             },
-            "ref": "urn:urn-forge:core:definition:list-of"
+            "ref": "urn:urn-smith:core:definition:list-of"
           },
           "when": "always"
         }
@@ -5590,17 +5590,17 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:indices"
+      "urn": "urn:urn-smith:core:operation:indices"
     },
     "later": {
       "body": {
         "make": {
           "arguments": {},
-          "ref": "urn:urn-forge:core:definition:timestamp"
+          "ref": "urn:urn-smith:core:definition:timestamp"
         },
         "properties": {
           "seconds": {
-            "call": "urn:urn-forge:core:operation:add",
+            "call": "urn:urn-smith:core:operation:add",
             "type": {
               "kind": "decimal"
             },
@@ -5630,14 +5630,14 @@
         },
         "type": {
           "arguments": {},
-          "ref": "urn:urn-forge:core:definition:timestamp"
+          "ref": "urn:urn-smith:core:definition:timestamp"
         }
       },
       "deprecated": false,
       "description": "The timestamp the duration after the given one",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:shift-input"
+        "ref": "urn:urn-smith:core:definition:shift-input"
       },
       "intent": "Adds a length of time to an instant exactly",
       "outputs": [
@@ -5646,18 +5646,18 @@
           "rules": [],
           "value": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:timestamp"
+            "ref": "urn:urn-smith:core:definition:timestamp"
           },
           "when": "always"
         }
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:later"
+      "urn": "urn:urn-smith:core:operation:later"
     },
     "length": {
       "body": {
-        "call": "urn:urn-forge:core:operation:size",
+        "call": "urn:urn-smith:core:operation:size",
         "type": {
           "kind": "decimal"
         },
@@ -5668,7 +5668,7 @@
         },
         "with": {
           "list": {
-            "call": "urn:urn-forge:core:operation:characters",
+            "call": "urn:urn-smith:core:operation:characters",
             "type": {
               "list": {
                 "kind": "string"
@@ -5692,7 +5692,7 @@
       "description": "The number of code points of the text",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:text-input"
+        "ref": "urn:urn-smith:core:definition:text-input"
       },
       "intent": "Measures a text the same way in every target",
       "outputs": [
@@ -5707,7 +5707,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:length"
+      "urn": "urn:urn-smith:core:operation:length"
     },
     "less-than": {
       "body": "none",
@@ -5719,7 +5719,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:pair"
+        "ref": "urn:urn-smith:core:definition:pair"
       },
       "intent": "Is the one primitive of order",
       "outputs": [
@@ -5739,7 +5739,7 @@
           "string"
         ]
       },
-      "urn": "urn:urn-forge:core:operation:less-than"
+      "urn": "urn:urn-smith:core:operation:less-than"
     },
     "make": {
       "body": "none",
@@ -5751,7 +5751,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:one-value"
+        "ref": "urn:urn-smith:core:definition:one-value"
       },
       "intent": "Builds records, such as a timestamp or the total of a reduce",
       "outputs": [
@@ -5770,7 +5770,7 @@
           "object"
         ]
       },
-      "urn": "urn:urn-forge:core:operation:make"
+      "urn": "urn:urn-smith:core:operation:make"
     },
     "matches": {
       "body": "none",
@@ -5778,7 +5778,7 @@
       "description": "True when the whole text matches the regular expression, one code point at a time",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:matches-input"
+        "ref": "urn:urn-smith:core:definition:matches-input"
       },
       "intent": "Checks the form of a text the same way in every target",
       "outputs": [
@@ -5793,11 +5793,11 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:matches"
+      "urn": "urn:urn-smith:core:operation:matches"
     },
     "max-entries-check": {
       "body": {
-        "call": "urn:urn-forge:core:operation:at-most",
+        "call": "urn:urn-smith:core:operation:at-most",
         "type": {
           "kind": "boolean"
         },
@@ -5808,7 +5808,7 @@
         },
         "with": {
           "left": {
-            "call": "urn:urn-forge:core:operation:size",
+            "call": "urn:urn-smith:core:operation:size",
             "type": {
               "kind": "decimal"
             },
@@ -5819,12 +5819,12 @@
                     "parameter": "t"
                   }
                 },
-                "ref": "urn:urn-forge:core:definition:entry"
+                "ref": "urn:urn-smith:core:definition:entry"
               }
             },
             "with": {
               "list": {
-                "call": "urn:urn-forge:core:operation:entries",
+                "call": "urn:urn-smith:core:operation:entries",
                 "type": {
                   "list": {
                     "arguments": {
@@ -5832,7 +5832,7 @@
                         "parameter": "t"
                       }
                     },
-                    "ref": "urn:urn-forge:core:definition:entry"
+                    "ref": "urn:urn-smith:core:definition:entry"
                   }
                 },
                 "typeArguments": {
@@ -5875,7 +5875,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:entries-input"
+        "ref": "urn:urn-smith:core:definition:entries-input"
       },
       "intent": "Checks the rule max-entries",
       "outputs": [
@@ -5892,11 +5892,11 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:max-entries-check"
+      "urn": "urn:urn-smith:core:operation:max-entries-check"
     },
     "max-items-check": {
       "body": {
-        "call": "urn:urn-forge:core:operation:at-most",
+        "call": "urn:urn-smith:core:operation:at-most",
         "type": {
           "kind": "boolean"
         },
@@ -5907,7 +5907,7 @@
         },
         "with": {
           "left": {
-            "call": "urn:urn-forge:core:operation:size",
+            "call": "urn:urn-smith:core:operation:size",
             "type": {
               "kind": "decimal"
             },
@@ -5949,7 +5949,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:items-input"
+        "ref": "urn:urn-smith:core:definition:items-input"
       },
       "intent": "Checks the rule max-items",
       "outputs": [
@@ -5966,11 +5966,11 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:max-items-check"
+      "urn": "urn:urn-smith:core:operation:max-items-check"
     },
     "max-length-check": {
       "body": {
-        "call": "urn:urn-forge:core:operation:at-most",
+        "call": "urn:urn-smith:core:operation:at-most",
         "type": {
           "kind": "boolean"
         },
@@ -5981,7 +5981,7 @@
         },
         "with": {
           "left": {
-            "call": "urn:urn-forge:core:operation:length",
+            "call": "urn:urn-smith:core:operation:length",
             "type": {
               "kind": "decimal"
             },
@@ -6012,7 +6012,7 @@
       "description": "True when the text has the count of code points or fewer",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:length-input"
+        "ref": "urn:urn-smith:core:definition:length-input"
       },
       "intent": "Checks the rule max-length",
       "outputs": [
@@ -6027,11 +6027,11 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:max-length-check"
+      "urn": "urn:urn-smith:core:operation:max-length-check"
     },
     "maximum-check": {
       "body": {
-        "call": "urn:urn-forge:core:operation:at-most",
+        "call": "urn:urn-smith:core:operation:at-most",
         "type": {
           "kind": "boolean"
         },
@@ -6065,7 +6065,7 @@
       "description": "True when the value is the bound or less",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:bound-input"
+        "ref": "urn:urn-smith:core:definition:bound-input"
       },
       "intent": "Checks the rule maximum",
       "outputs": [
@@ -6080,11 +6080,11 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:maximum-check"
+      "urn": "urn:urn-smith:core:operation:maximum-check"
     },
     "min-entries-check": {
       "body": {
-        "call": "urn:urn-forge:core:operation:at-least",
+        "call": "urn:urn-smith:core:operation:at-least",
         "type": {
           "kind": "boolean"
         },
@@ -6095,7 +6095,7 @@
         },
         "with": {
           "left": {
-            "call": "urn:urn-forge:core:operation:size",
+            "call": "urn:urn-smith:core:operation:size",
             "type": {
               "kind": "decimal"
             },
@@ -6106,12 +6106,12 @@
                     "parameter": "t"
                   }
                 },
-                "ref": "urn:urn-forge:core:definition:entry"
+                "ref": "urn:urn-smith:core:definition:entry"
               }
             },
             "with": {
               "list": {
-                "call": "urn:urn-forge:core:operation:entries",
+                "call": "urn:urn-smith:core:operation:entries",
                 "type": {
                   "list": {
                     "arguments": {
@@ -6119,7 +6119,7 @@
                         "parameter": "t"
                       }
                     },
-                    "ref": "urn:urn-forge:core:definition:entry"
+                    "ref": "urn:urn-smith:core:definition:entry"
                   }
                 },
                 "typeArguments": {
@@ -6162,7 +6162,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:entries-input"
+        "ref": "urn:urn-smith:core:definition:entries-input"
       },
       "intent": "Checks the rule min-entries",
       "outputs": [
@@ -6179,11 +6179,11 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:min-entries-check"
+      "urn": "urn:urn-smith:core:operation:min-entries-check"
     },
     "min-items-check": {
       "body": {
-        "call": "urn:urn-forge:core:operation:at-least",
+        "call": "urn:urn-smith:core:operation:at-least",
         "type": {
           "kind": "boolean"
         },
@@ -6194,7 +6194,7 @@
         },
         "with": {
           "left": {
-            "call": "urn:urn-forge:core:operation:size",
+            "call": "urn:urn-smith:core:operation:size",
             "type": {
               "kind": "decimal"
             },
@@ -6236,7 +6236,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:items-input"
+        "ref": "urn:urn-smith:core:definition:items-input"
       },
       "intent": "Checks the rule min-items",
       "outputs": [
@@ -6253,11 +6253,11 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:min-items-check"
+      "urn": "urn:urn-smith:core:operation:min-items-check"
     },
     "min-length-check": {
       "body": {
-        "call": "urn:urn-forge:core:operation:at-least",
+        "call": "urn:urn-smith:core:operation:at-least",
         "type": {
           "kind": "boolean"
         },
@@ -6268,7 +6268,7 @@
         },
         "with": {
           "left": {
-            "call": "urn:urn-forge:core:operation:length",
+            "call": "urn:urn-smith:core:operation:length",
             "type": {
               "kind": "decimal"
             },
@@ -6299,7 +6299,7 @@
       "description": "True when the text has the count of code points or more",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:length-input"
+        "ref": "urn:urn-smith:core:definition:length-input"
       },
       "intent": "Checks the rule min-length",
       "outputs": [
@@ -6314,11 +6314,11 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:min-length-check"
+      "urn": "urn:urn-smith:core:operation:min-length-check"
     },
     "minimum-check": {
       "body": {
-        "call": "urn:urn-forge:core:operation:at-least",
+        "call": "urn:urn-smith:core:operation:at-least",
         "type": {
           "kind": "boolean"
         },
@@ -6352,7 +6352,7 @@
       "description": "True when the value is the bound or more",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:bound-input"
+        "ref": "urn:urn-smith:core:definition:bound-input"
       },
       "intent": "Checks the rule minimum",
       "outputs": [
@@ -6367,11 +6367,11 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:minimum-check"
+      "urn": "urn:urn-smith:core:operation:minimum-check"
     },
     "multiple-of-check": {
       "body": {
-        "call": "urn:urn-forge:core:operation:equals",
+        "call": "urn:urn-smith:core:operation:equals",
         "type": {
           "kind": "boolean"
         },
@@ -6382,7 +6382,7 @@
         },
         "with": {
           "left": {
-            "call": "urn:urn-forge:core:operation:remainder",
+            "call": "urn:urn-smith:core:operation:remainder",
             "type": {
               "kind": "decimal"
             },
@@ -6421,7 +6421,7 @@
       "description": "True when the value is a whole number of times the factor",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:multiple-input"
+        "ref": "urn:urn-smith:core:definition:multiple-input"
       },
       "intent": "Checks the rule multiple-of",
       "outputs": [
@@ -6436,7 +6436,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:multiple-of-check"
+      "urn": "urn:urn-smith:core:operation:multiple-of-check"
     },
     "multiply": {
       "body": "none",
@@ -6448,7 +6448,7 @@
             "kind": "decimal"
           }
         },
-        "ref": "urn:urn-forge:core:definition:pair"
+        "ref": "urn:urn-smith:core:definition:pair"
       },
       "intent": "Multiplies without rounding",
       "outputs": [
@@ -6463,7 +6463,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:multiply"
+      "urn": "urn:urn-smith:core:operation:multiply"
     },
     "negate": {
       "body": "none",
@@ -6475,7 +6475,7 @@
             "kind": "decimal"
           }
         },
-        "ref": "urn:urn-forge:core:definition:one-value"
+        "ref": "urn:urn-smith:core:definition:one-value"
       },
       "intent": "Gives subtraction through add",
       "outputs": [
@@ -6490,11 +6490,11 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:negate"
+      "urn": "urn:urn-smith:core:operation:negate"
     },
     "not": {
       "body": {
-        "call": "urn:urn-forge:core:operation:if",
+        "call": "urn:urn-smith:core:operation:if",
         "type": {
           "kind": "boolean"
         },
@@ -6539,7 +6539,7 @@
             "kind": "boolean"
           }
         },
-        "ref": "urn:urn-forge:core:definition:one-value"
+        "ref": "urn:urn-smith:core:definition:one-value"
       },
       "intent": "Gives negation through if",
       "outputs": [
@@ -6554,17 +6554,17 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:not"
+      "urn": "urn:urn-smith:core:operation:not"
     },
     "not-equals": {
       "body": {
-        "call": "urn:urn-forge:core:operation:not",
+        "call": "urn:urn-smith:core:operation:not",
         "type": {
           "kind": "boolean"
         },
         "with": {
           "value": {
-            "call": "urn:urn-forge:core:operation:equals",
+            "call": "urn:urn-smith:core:operation:equals",
             "type": {
               "kind": "boolean"
             },
@@ -6604,7 +6604,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:pair"
+        "ref": "urn:urn-smith:core:definition:pair"
       },
       "intent": "Writes inequality through equals",
       "outputs": [
@@ -6621,11 +6621,11 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:not-equals"
+      "urn": "urn:urn-smith:core:operation:not-equals"
     },
     "or": {
       "body": {
-        "call": "urn:urn-forge:core:operation:if",
+        "call": "urn:urn-smith:core:operation:if",
         "type": {
           "kind": "boolean"
         },
@@ -6671,7 +6671,7 @@
             "kind": "boolean"
           }
         },
-        "ref": "urn:urn-forge:core:definition:pair"
+        "ref": "urn:urn-smith:core:definition:pair"
       },
       "intent": "Lets a guard on the left protect the right",
       "outputs": [
@@ -6686,7 +6686,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:or"
+      "urn": "urn:urn-smith:core:operation:or"
     },
     "parts": {
       "body": "none",
@@ -6694,7 +6694,7 @@
       "description": "The calendar date and clock time of the timestamp in the zone, by the tz database URN Forge pins",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:zoned-time"
+        "ref": "urn:urn-smith:core:definition:zoned-time"
       },
       "intent": "Reads months, weekdays and hours where the time is lived",
       "outputs": [
@@ -6703,18 +6703,18 @@
           "rules": [],
           "value": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:time-parts"
+            "ref": "urn:urn-smith:core:definition:time-parts"
           },
           "when": "always"
         }
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:parts"
+      "urn": "urn:urn-smith:core:operation:parts"
     },
     "pattern-check": {
       "body": {
-        "call": "urn:urn-forge:core:operation:matches",
+        "call": "urn:urn-smith:core:operation:matches",
         "type": {
           "kind": "boolean"
         },
@@ -6743,7 +6743,7 @@
       "description": "True when the whole text matches the regular expression, which the rule use writes as a literal",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:pattern-input"
+        "ref": "urn:urn-smith:core:definition:pattern-input"
       },
       "intent": "Checks the rule pattern",
       "outputs": [
@@ -6758,7 +6758,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:pattern-check"
+      "urn": "urn:urn-smith:core:operation:pattern-check"
     },
     "pow": {
       "body": "none",
@@ -6766,7 +6766,7 @@
       "description": "The base multiplied by itself exponent times, exactly, and 1 when the exponent is 0",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:pow-input"
+        "ref": "urn:urn-smith:core:definition:pow-input"
       },
       "intent": "Gives whole powers, such as compound interest, without rounding",
       "outputs": [
@@ -6781,7 +6781,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:pow"
+      "urn": "urn:urn-smith:core:operation:pow"
     },
     "reaches": {
       "body": "none",
@@ -6796,7 +6796,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:reaches-input"
+        "ref": "urn:urn-smith:core:definition:reaches-input"
       },
       "intent": "States rules on hierarchies and cycles, such as no role inherits from itself",
       "outputs": [
@@ -6811,10 +6811,10 @@
                     "parameter": "k"
                   }
                 },
-                "ref": "urn:urn-forge:core:definition:link"
+                "ref": "urn:urn-smith:core:definition:link"
               }
             },
-            "ref": "urn:urn-forge:core:definition:list-of"
+            "ref": "urn:urn-smith:core:definition:list-of"
           },
           "when": "always"
         }
@@ -6827,7 +6827,7 @@
         ],
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:reaches"
+      "urn": "urn:urn-smith:core:operation:reaches"
     },
     "reduce": {
       "body": "none",
@@ -6842,7 +6842,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:reduce-input"
+        "ref": "urn:urn-smith:core:definition:reduce-input"
       },
       "intent": "Is the one primitive that walks a list, so every quantifier ends and errors on any item count",
       "outputs": [
@@ -6860,11 +6860,11 @@
         "a": "any",
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:reduce"
+      "urn": "urn:urn-smith:core:operation:reduce"
     },
     "remainder": {
       "body": {
-        "call": "urn:urn-forge:core:operation:subtract",
+        "call": "urn:urn-smith:core:operation:subtract",
         "type": {
           "kind": "decimal"
         },
@@ -6879,7 +6879,7 @@
             }
           },
           "right": {
-            "call": "urn:urn-forge:core:operation:multiply",
+            "call": "urn:urn-smith:core:operation:multiply",
             "type": {
               "kind": "decimal"
             },
@@ -6894,7 +6894,7 @@
                 }
               },
               "right": {
-                "call": "urn:urn-forge:core:operation:div",
+                "call": "urn:urn-smith:core:operation:div",
                 "type": {
                   "kind": "decimal"
                 },
@@ -6947,7 +6947,7 @@
             "kind": "decimal"
           }
         },
-        "ref": "urn:urn-forge:core:definition:pair"
+        "ref": "urn:urn-smith:core:definition:pair"
       },
       "intent": "Writes the remainder through div, as JavaScript, Go and Rust compute it",
       "outputs": [
@@ -6962,7 +6962,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:remainder"
+      "urn": "urn:urn-smith:core:operation:remainder"
     },
     "required-check": {
       "body": "none",
@@ -6974,7 +6974,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:required-input"
+        "ref": "urn:urn-smith:core:definition:required-input"
       },
       "intent": "Checks the rule required",
       "outputs": [
@@ -6993,11 +6993,11 @@
           "object"
         ]
       },
-      "urn": "urn:urn-forge:core:operation:required-check"
+      "urn": "urn:urn-smith:core:operation:required-check"
     },
     "round": {
       "body": {
-        "call": "urn:urn-forge:core:operation:div",
+        "call": "urn:urn-smith:core:operation:div",
         "type": {
           "kind": "decimal"
         },
@@ -7043,7 +7043,7 @@
       "description": "The value rounded to scale digits by mode",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:round-input"
+        "ref": "urn:urn-smith:core:definition:round-input"
       },
       "intent": "Writes rounding through div",
       "outputs": [
@@ -7058,11 +7058,11 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:round"
+      "urn": "urn:urn-smith:core:operation:round"
     },
     "scale-check": {
       "body": {
-        "call": "urn:urn-forge:core:operation:at-most",
+        "call": "urn:urn-smith:core:operation:at-most",
         "type": {
           "kind": "boolean"
         },
@@ -7073,7 +7073,7 @@
         },
         "with": {
           "left": {
-            "call": "urn:urn-forge:core:operation:scale-of",
+            "call": "urn:urn-smith:core:operation:scale-of",
             "type": {
               "kind": "decimal"
             },
@@ -7104,7 +7104,7 @@
       "description": "True when the value has at most the digits after the point",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:scale-input"
+        "ref": "urn:urn-smith:core:definition:scale-input"
       },
       "intent": "Checks the rule scale",
       "outputs": [
@@ -7119,7 +7119,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:scale-check"
+      "urn": "urn:urn-smith:core:operation:scale-check"
     },
     "scale-of": {
       "body": "none",
@@ -7131,7 +7131,7 @@
             "kind": "decimal"
           }
         },
-        "ref": "urn:urn-forge:core:definition:one-value"
+        "ref": "urn:urn-smith:core:definition:one-value"
       },
       "intent": "Lets a rule check whole numbers and cents",
       "outputs": [
@@ -7146,7 +7146,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:scale-of"
+      "urn": "urn:urn-smith:core:operation:scale-of"
     },
     "sha256": {
       "body": "none",
@@ -7154,7 +7154,7 @@
       "description": "The SHA-256 of the UTF-8 bytes of the text, as 64 lowercase hexadecimal digits",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:text-input"
+        "ref": "urn:urn-smith:core:definition:text-input"
       },
       "intent": "Lets a rule check a checksum or a content address",
       "outputs": [
@@ -7169,11 +7169,11 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:sha256"
+      "urn": "urn:urn-smith:core:operation:sha256"
     },
     "size": {
       "body": {
-        "call": "urn:urn-forge:core:operation:reduce",
+        "call": "urn:urn-smith:core:operation:reduce",
         "type": {
           "kind": "decimal"
         },
@@ -7211,7 +7211,7 @@
               "total": "counted"
             },
             "gives": {
-              "call": "urn:urn-forge:core:operation:add",
+              "call": "urn:urn-smith:core:operation:add",
               "type": {
                 "kind": "decimal"
               },
@@ -7260,7 +7260,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:list-input"
+        "ref": "urn:urn-smith:core:definition:list-input"
       },
       "intent": "Counts a list through reduce",
       "outputs": [
@@ -7277,11 +7277,11 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:size"
+      "urn": "urn:urn-smith:core:operation:size"
     },
     "slice": {
       "body": {
-        "call": "urn:urn-forge:core:operation:if",
+        "call": "urn:urn-smith:core:operation:if",
         "type": {
           "kind": "string"
         },
@@ -7292,13 +7292,13 @@
         },
         "with": {
           "condition": {
-            "call": "urn:urn-forge:core:operation:and",
+            "call": "urn:urn-smith:core:operation:and",
             "type": {
               "kind": "boolean"
             },
             "with": {
               "left": {
-                "call": "urn:urn-forge:core:operation:at-most",
+                "call": "urn:urn-smith:core:operation:at-most",
                 "type": {
                   "kind": "boolean"
                 },
@@ -7328,13 +7328,13 @@
                 }
               },
               "right": {
-                "call": "urn:urn-forge:core:operation:and",
+                "call": "urn:urn-smith:core:operation:and",
                 "type": {
                   "kind": "boolean"
                 },
                 "with": {
                   "left": {
-                    "call": "urn:urn-forge:core:operation:at-most",
+                    "call": "urn:urn-smith:core:operation:at-most",
                     "type": {
                       "kind": "boolean"
                     },
@@ -7365,7 +7365,7 @@
                     }
                   },
                   "right": {
-                    "call": "urn:urn-forge:core:operation:at-most",
+                    "call": "urn:urn-smith:core:operation:at-most",
                     "type": {
                       "kind": "boolean"
                     },
@@ -7385,7 +7385,7 @@
                         }
                       },
                       "right": {
-                        "call": "urn:urn-forge:core:operation:length",
+                        "call": "urn:urn-smith:core:operation:length",
                         "type": {
                           "kind": "decimal"
                         },
@@ -7408,7 +7408,7 @@
             }
           },
           "else": {
-            "call": "urn:urn-forge:core:operation:fail",
+            "call": "urn:urn-smith:core:operation:fail",
             "type": {
               "kind": "string"
             },
@@ -7443,15 +7443,15 @@
               "kind": "string"
             },
             "value": {
-              "call": "urn:urn-forge:core:operation:reduce",
+              "call": "urn:urn-smith:core:operation:reduce",
               "type": {
                 "arguments": {},
-                "ref": "urn:urn-forge:core:definition:slice-state"
+                "ref": "urn:urn-smith:core:definition:slice-state"
               },
               "typeArguments": {
                 "a": {
                   "arguments": {},
-                  "ref": "urn:urn-forge:core:definition:slice-state"
+                  "ref": "urn:urn-smith:core:definition:slice-state"
                 },
                 "t": {
                   "kind": "string"
@@ -7459,7 +7459,7 @@
               },
               "with": {
                 "list": {
-                  "call": "urn:urn-forge:core:operation:characters",
+                  "call": "urn:urn-smith:core:operation:characters",
                   "type": {
                     "list": {
                       "kind": "string"
@@ -7480,7 +7480,7 @@
                 "start": {
                   "make": {
                     "arguments": {},
-                    "ref": "urn:urn-forge:core:definition:slice-state"
+                    "ref": "urn:urn-smith:core:definition:slice-state"
                   },
                   "properties": {
                     "built": {
@@ -7502,7 +7502,7 @@
                   },
                   "type": {
                     "arguments": {},
-                    "ref": "urn:urn-forge:core:definition:slice-state"
+                    "ref": "urn:urn-smith:core:definition:slice-state"
                   }
                 },
                 "step": {
@@ -7513,11 +7513,11 @@
                   "gives": {
                     "make": {
                       "arguments": {},
-                      "ref": "urn:urn-forge:core:definition:slice-state"
+                      "ref": "urn:urn-smith:core:definition:slice-state"
                     },
                     "properties": {
                       "built": {
-                        "call": "urn:urn-forge:core:operation:if",
+                        "call": "urn:urn-smith:core:operation:if",
                         "type": {
                           "kind": "string"
                         },
@@ -7528,13 +7528,13 @@
                         },
                         "with": {
                           "condition": {
-                            "call": "urn:urn-forge:core:operation:and",
+                            "call": "urn:urn-smith:core:operation:and",
                             "type": {
                               "kind": "boolean"
                             },
                             "with": {
                               "left": {
-                                "call": "urn:urn-forge:core:operation:at-most",
+                                "call": "urn:urn-smith:core:operation:at-most",
                                 "type": {
                                   "kind": "boolean"
                                 },
@@ -7565,7 +7565,7 @@
                                 }
                               },
                               "right": {
-                                "call": "urn:urn-forge:core:operation:less-than",
+                                "call": "urn:urn-smith:core:operation:less-than",
                                 "type": {
                                   "kind": "boolean"
                                 },
@@ -7607,7 +7607,7 @@
                             }
                           },
                           "then": {
-                            "call": "urn:urn-forge:core:operation:concat",
+                            "call": "urn:urn-smith:core:operation:concat",
                             "type": {
                               "kind": "string"
                             },
@@ -7634,7 +7634,7 @@
                         }
                       },
                       "position": {
-                        "call": "urn:urn-forge:core:operation:add",
+                        "call": "urn:urn-smith:core:operation:add",
                         "type": {
                           "kind": "decimal"
                         },
@@ -7661,14 +7661,14 @@
                     },
                     "type": {
                       "arguments": {},
-                      "ref": "urn:urn-forge:core:definition:slice-state"
+                      "ref": "urn:urn-smith:core:definition:slice-state"
                     }
                   },
                   "type": {
                     "function": {
                       "gives": {
                         "arguments": {},
-                        "ref": "urn:urn-forge:core:definition:slice-state"
+                        "ref": "urn:urn-smith:core:definition:slice-state"
                       },
                       "takes": {
                         "item": {
@@ -7676,7 +7676,7 @@
                         },
                         "total": {
                           "arguments": {},
-                          "ref": "urn:urn-forge:core:definition:slice-state"
+                          "ref": "urn:urn-smith:core:definition:slice-state"
                         }
                       }
                     }
@@ -7691,7 +7691,7 @@
       "description": "The code points of the text from position from up to position to, not included. A range outside the text fails",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:slice-input"
+        "ref": "urn:urn-smith:core:definition:slice-input"
       },
       "intent": "Reads a part of a text by position",
       "outputs": [
@@ -7706,7 +7706,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:slice"
+      "urn": "urn:urn-smith:core:operation:slice"
     },
     "sqrt": {
       "body": "none",
@@ -7714,7 +7714,7 @@
       "description": "The square root of the value, rounded to scale digits by mode. A negative value fails",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:round-input"
+        "ref": "urn:urn-smith:core:definition:round-input"
       },
       "intent": "Gives distances and deviations with stated rounding",
       "outputs": [
@@ -7729,17 +7729,17 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:sqrt"
+      "urn": "urn:urn-smith:core:operation:sqrt"
     },
     "starts-with": {
       "body": {
-        "call": "urn:urn-forge:core:operation:and",
+        "call": "urn:urn-smith:core:operation:and",
         "type": {
           "kind": "boolean"
         },
         "with": {
           "left": {
-            "call": "urn:urn-forge:core:operation:at-most",
+            "call": "urn:urn-smith:core:operation:at-most",
             "type": {
               "kind": "boolean"
             },
@@ -7750,7 +7750,7 @@
             },
             "with": {
               "left": {
-                "call": "urn:urn-forge:core:operation:length",
+                "call": "urn:urn-smith:core:operation:length",
                 "type": {
                   "kind": "decimal"
                 },
@@ -7767,7 +7767,7 @@
                 }
               },
               "right": {
-                "call": "urn:urn-forge:core:operation:length",
+                "call": "urn:urn-smith:core:operation:length",
                 "type": {
                   "kind": "decimal"
                 },
@@ -7786,7 +7786,7 @@
             }
           },
           "right": {
-            "call": "urn:urn-forge:core:operation:equals",
+            "call": "urn:urn-smith:core:operation:equals",
             "type": {
               "kind": "boolean"
             },
@@ -7797,7 +7797,7 @@
             },
             "with": {
               "left": {
-                "call": "urn:urn-forge:core:operation:slice",
+                "call": "urn:urn-smith:core:operation:slice",
                 "type": {
                   "kind": "string"
                 },
@@ -7820,7 +7820,7 @@
                     }
                   },
                   "to": {
-                    "call": "urn:urn-forge:core:operation:length",
+                    "call": "urn:urn-smith:core:operation:length",
                     "type": {
                       "kind": "decimal"
                     },
@@ -7855,7 +7855,7 @@
       "description": "True when the text begins with the part",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:part-input"
+        "ref": "urn:urn-smith:core:definition:part-input"
       },
       "intent": "Checks a prefix",
       "outputs": [
@@ -7870,11 +7870,11 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:starts-with"
+      "urn": "urn:urn-smith:core:operation:starts-with"
     },
     "subtract": {
       "body": {
-        "call": "urn:urn-forge:core:operation:add",
+        "call": "urn:urn-smith:core:operation:add",
         "type": {
           "kind": "decimal"
         },
@@ -7889,7 +7889,7 @@
             }
           },
           "right": {
-            "call": "urn:urn-forge:core:operation:negate",
+            "call": "urn:urn-smith:core:operation:negate",
             "type": {
               "kind": "decimal"
             },
@@ -7915,7 +7915,7 @@
             "kind": "decimal"
           }
         },
-        "ref": "urn:urn-forge:core:definition:pair"
+        "ref": "urn:urn-smith:core:definition:pair"
       },
       "intent": "Writes subtraction through add and negate",
       "outputs": [
@@ -7930,11 +7930,11 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:subtract"
+      "urn": "urn:urn-smith:core:operation:subtract"
     },
     "sum": {
       "body": {
-        "call": "urn:urn-forge:core:operation:reduce",
+        "call": "urn:urn-smith:core:operation:reduce",
         "type": {
           "kind": "decimal"
         },
@@ -7972,7 +7972,7 @@
               "total": "running"
             },
             "gives": {
-              "call": "urn:urn-forge:core:operation:add",
+              "call": "urn:urn-smith:core:operation:add",
               "type": {
                 "kind": "decimal"
               },
@@ -8046,7 +8046,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:sum-input"
+        "ref": "urn:urn-smith:core:definition:sum-input"
       },
       "intent": "Totals a list, such as the amounts of its lines",
       "outputs": [
@@ -8063,7 +8063,7 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:sum"
+      "urn": "urn:urn-smith:core:operation:sum"
     },
     "timestamp-of": {
       "body": "none",
@@ -8071,7 +8071,7 @@
       "description": "The timestamp that an RFC 3339 date-time text names. Any other text fails",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:text-input"
+        "ref": "urn:urn-smith:core:definition:text-input"
       },
       "intent": "Reads instants from data, whatever their offset",
       "outputs": [
@@ -8080,14 +8080,14 @@
           "rules": [],
           "value": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:timestamp"
+            "ref": "urn:urn-smith:core:definition:timestamp"
           },
           "when": "always"
         }
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:timestamp-of"
+      "urn": "urn:urn-smith:core:operation:timestamp-of"
     },
     "to-decimal": {
       "body": "none",
@@ -8095,7 +8095,7 @@
       "description": "The decimal that the text writes, with an optional minus, digits and an optional fraction. Any other text fails",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-forge:core:definition:text-input"
+        "ref": "urn:urn-smith:core:definition:text-input"
       },
       "intent": "Reads numbers held in text, such as the digits of a code",
       "outputs": [
@@ -8110,7 +8110,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:to-decimal"
+      "urn": "urn:urn-smith:core:operation:to-decimal"
     },
     "to-string": {
       "body": "none",
@@ -8122,7 +8122,7 @@
             "kind": "decimal"
           }
         },
-        "ref": "urn:urn-forge:core:definition:one-value"
+        "ref": "urn:urn-smith:core:definition:one-value"
       },
       "intent": "Writes a number into a text, such as a reference",
       "outputs": [
@@ -8137,11 +8137,11 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-forge:core:operation:to-string"
+      "urn": "urn:urn-smith:core:operation:to-string"
     },
     "transform": {
       "body": {
-        "call": "urn:urn-forge:core:operation:reduce",
+        "call": "urn:urn-smith:core:operation:reduce",
         "type": {
           "list": {
             "parameter": "u"
@@ -8176,7 +8176,7 @@
                   "parameter": "u"
                 }
               },
-              "ref": "urn:urn-forge:core:definition:list-of"
+              "ref": "urn:urn-smith:core:definition:list-of"
             },
             "type": {
               "list": {
@@ -8193,7 +8193,7 @@
               "total": "done"
             },
             "gives": {
-              "call": "urn:urn-forge:core:operation:append",
+              "call": "urn:urn-smith:core:operation:append",
               "type": {
                 "list": {
                   "parameter": "u"
@@ -8283,7 +8283,7 @@
             "parameter": "u"
           }
         },
-        "ref": "urn:urn-forge:core:definition:transform-input"
+        "ref": "urn:urn-smith:core:definition:transform-input"
       },
       "intent": "Turns a list into the list of one property or computed value of each item",
       "outputs": [
@@ -8296,7 +8296,7 @@
                 "parameter": "u"
               }
             },
-            "ref": "urn:urn-forge:core:definition:list-of"
+            "ref": "urn:urn-smith:core:definition:list-of"
           },
           "when": "always"
         }
@@ -8306,11 +8306,11 @@
         "t": "any",
         "u": "any"
       },
-      "urn": "urn:urn-forge:core:operation:transform"
+      "urn": "urn:urn-smith:core:operation:transform"
     },
     "unique-items-check": {
       "body": {
-        "call": "urn:urn-forge:core:operation:all",
+        "call": "urn:urn-smith:core:operation:all",
         "type": {
           "kind": "boolean"
         },
@@ -8325,7 +8325,7 @@
               "item": "candidate"
             },
             "gives": {
-              "call": "urn:urn-forge:core:operation:equals",
+              "call": "urn:urn-smith:core:operation:equals",
               "type": {
                 "kind": "boolean"
               },
@@ -8336,7 +8336,7 @@
               },
               "with": {
                 "left": {
-                  "call": "urn:urn-forge:core:operation:count",
+                  "call": "urn:urn-smith:core:operation:count",
                   "type": {
                     "kind": "decimal"
                   },
@@ -8351,7 +8351,7 @@
                         "item": "other"
                       },
                       "gives": {
-                        "call": "urn:urn-forge:core:operation:equals",
+                        "call": "urn:urn-smith:core:operation:equals",
                         "type": {
                           "kind": "boolean"
                         },
@@ -8449,7 +8449,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:unique-input"
+        "ref": "urn:urn-smith:core:definition:unique-input"
       },
       "intent": "Checks the rule unique-items",
       "outputs": [
@@ -8466,7 +8466,7 @@
       "typeParameters": {
         "t": "any"
       },
-      "urn": "urn:urn-forge:core:operation:unique-items-check"
+      "urn": "urn:urn-smith:core:operation:unique-items-check"
     },
     "variant": {
       "body": "none",
@@ -8478,7 +8478,7 @@
             "parameter": "t"
           }
         },
-        "ref": "urn:urn-forge:core:definition:one-value"
+        "ref": "urn:urn-smith:core:definition:one-value"
       },
       "intent": "Guards each read of a property of one variant",
       "outputs": [
@@ -8497,7 +8497,7 @@
           "union"
         ]
       },
-      "urn": "urn:urn-forge:core:operation:variant"
+      "urn": "urn:urn-smith:core:operation:variant"
     }
   },
   "rules": {
@@ -8507,7 +8507,7 @@
         "decimal",
         "string"
       ],
-      "check": "urn:urn-forge:core:operation:enum-check",
+      "check": "urn:urn-smith:core:operation:enum-check",
       "deprecated": false,
       "description": "The value is one of the choices",
       "failureMessage": [
@@ -8532,18 +8532,18 @@
                 "parameter": "t"
               }
             },
-            "ref": "urn:urn-forge:core:definition:choices"
+            "ref": "urn:urn-smith:core:definition:choices"
           }
         }
       },
       "severity": "error",
-      "urn": "urn:urn-forge:core:rule:enum"
+      "urn": "urn:urn-smith:core:rule:enum"
     },
     "exclusive-maximum": {
       "appliesTo": [
         "decimal"
       ],
-      "check": "urn:urn-forge:core:operation:exclusive-maximum-check",
+      "check": "urn:urn-smith:core:operation:exclusive-maximum-check",
       "deprecated": false,
       "description": "The value is less than the bound",
       "failureMessage": [
@@ -8564,18 +8564,18 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:bound"
+            "ref": "urn:urn-smith:core:definition:bound"
           }
         }
       },
       "severity": "error",
-      "urn": "urn:urn-forge:core:rule:exclusive-maximum"
+      "urn": "urn:urn-smith:core:rule:exclusive-maximum"
     },
     "exclusive-minimum": {
       "appliesTo": [
         "decimal"
       ],
-      "check": "urn:urn-forge:core:operation:exclusive-minimum-check",
+      "check": "urn:urn-smith:core:operation:exclusive-minimum-check",
       "deprecated": false,
       "description": "The value is more than the bound",
       "failureMessage": [
@@ -8596,18 +8596,18 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:bound"
+            "ref": "urn:urn-smith:core:definition:bound"
           }
         }
       },
       "severity": "error",
-      "urn": "urn:urn-forge:core:rule:exclusive-minimum"
+      "urn": "urn:urn-smith:core:rule:exclusive-minimum"
     },
     "format": {
       "appliesTo": [
         "string"
       ],
-      "check": "urn:urn-forge:core:operation:format-check",
+      "check": "urn:urn-smith:core:operation:format-check",
       "deprecated": false,
       "description": "The text has the standard format",
       "failureMessage": [
@@ -8628,18 +8628,18 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:format-name"
+            "ref": "urn:urn-smith:core:definition:format-name"
           }
         }
       },
       "severity": "error",
-      "urn": "urn:urn-forge:core:rule:format"
+      "urn": "urn:urn-smith:core:rule:format"
     },
     "max-entries": {
       "appliesTo": [
         "map"
       ],
-      "check": "urn:urn-forge:core:operation:max-entries-check",
+      "check": "urn:urn-smith:core:operation:max-entries-check",
       "deprecated": false,
       "description": "The map has the count of entries or fewer",
       "failureMessage": [
@@ -8662,18 +8662,18 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:count"
+            "ref": "urn:urn-smith:core:definition:count"
           }
         }
       },
       "severity": "error",
-      "urn": "urn:urn-forge:core:rule:max-entries"
+      "urn": "urn:urn-smith:core:rule:max-entries"
     },
     "max-items": {
       "appliesTo": [
         "array"
       ],
-      "check": "urn:urn-forge:core:operation:max-items-check",
+      "check": "urn:urn-smith:core:operation:max-items-check",
       "deprecated": false,
       "description": "The list has the count of items or fewer",
       "failureMessage": [
@@ -8696,18 +8696,18 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:count"
+            "ref": "urn:urn-smith:core:definition:count"
           }
         }
       },
       "severity": "error",
-      "urn": "urn:urn-forge:core:rule:max-items"
+      "urn": "urn:urn-smith:core:rule:max-items"
     },
     "max-length": {
       "appliesTo": [
         "string"
       ],
-      "check": "urn:urn-forge:core:operation:max-length-check",
+      "check": "urn:urn-smith:core:operation:max-length-check",
       "deprecated": false,
       "description": "The text has the count of code points or fewer",
       "failureMessage": [
@@ -8730,18 +8730,18 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:count"
+            "ref": "urn:urn-smith:core:definition:count"
           }
         }
       },
       "severity": "error",
-      "urn": "urn:urn-forge:core:rule:max-length"
+      "urn": "urn:urn-smith:core:rule:max-length"
     },
     "maximum": {
       "appliesTo": [
         "decimal"
       ],
-      "check": "urn:urn-forge:core:operation:maximum-check",
+      "check": "urn:urn-smith:core:operation:maximum-check",
       "deprecated": false,
       "description": "The value is the bound or less",
       "failureMessage": [
@@ -8763,18 +8763,18 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:bound"
+            "ref": "urn:urn-smith:core:definition:bound"
           }
         }
       },
       "severity": "error",
-      "urn": "urn:urn-forge:core:rule:maximum"
+      "urn": "urn:urn-smith:core:rule:maximum"
     },
     "min-entries": {
       "appliesTo": [
         "map"
       ],
-      "check": "urn:urn-forge:core:operation:min-entries-check",
+      "check": "urn:urn-smith:core:operation:min-entries-check",
       "deprecated": false,
       "description": "The map has the count of entries or more",
       "failureMessage": [
@@ -8797,18 +8797,18 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:count"
+            "ref": "urn:urn-smith:core:definition:count"
           }
         }
       },
       "severity": "error",
-      "urn": "urn:urn-forge:core:rule:min-entries"
+      "urn": "urn:urn-smith:core:rule:min-entries"
     },
     "min-items": {
       "appliesTo": [
         "array"
       ],
-      "check": "urn:urn-forge:core:operation:min-items-check",
+      "check": "urn:urn-smith:core:operation:min-items-check",
       "deprecated": false,
       "description": "The list has the count of items or more",
       "failureMessage": [
@@ -8831,18 +8831,18 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:count"
+            "ref": "urn:urn-smith:core:definition:count"
           }
         }
       },
       "severity": "error",
-      "urn": "urn:urn-forge:core:rule:min-items"
+      "urn": "urn:urn-smith:core:rule:min-items"
     },
     "min-length": {
       "appliesTo": [
         "string"
       ],
-      "check": "urn:urn-forge:core:operation:min-length-check",
+      "check": "urn:urn-smith:core:operation:min-length-check",
       "deprecated": false,
       "description": "The text has the count of code points or more",
       "failureMessage": [
@@ -8865,18 +8865,18 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:count"
+            "ref": "urn:urn-smith:core:definition:count"
           }
         }
       },
       "severity": "error",
-      "urn": "urn:urn-forge:core:rule:min-length"
+      "urn": "urn:urn-smith:core:rule:min-length"
     },
     "minimum": {
       "appliesTo": [
         "decimal"
       ],
-      "check": "urn:urn-forge:core:operation:minimum-check",
+      "check": "urn:urn-smith:core:operation:minimum-check",
       "deprecated": false,
       "description": "The value is the bound or more",
       "failureMessage": [
@@ -8898,18 +8898,18 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:bound"
+            "ref": "urn:urn-smith:core:definition:bound"
           }
         }
       },
       "severity": "error",
-      "urn": "urn:urn-forge:core:rule:minimum"
+      "urn": "urn:urn-smith:core:rule:minimum"
     },
     "multiple-of": {
       "appliesTo": [
         "decimal"
       ],
-      "check": "urn:urn-forge:core:operation:multiple-of-check",
+      "check": "urn:urn-smith:core:operation:multiple-of-check",
       "deprecated": false,
       "description": "The value is a whole number of times the factor",
       "failureMessage": [
@@ -8930,18 +8930,18 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:factor"
+            "ref": "urn:urn-smith:core:definition:factor"
           }
         }
       },
       "severity": "error",
-      "urn": "urn:urn-forge:core:rule:multiple-of"
+      "urn": "urn:urn-smith:core:rule:multiple-of"
     },
     "pattern": {
       "appliesTo": [
         "string"
       ],
-      "check": "urn:urn-forge:core:operation:pattern-check",
+      "check": "urn:urn-smith:core:operation:pattern-check",
       "deprecated": false,
       "description": "The whole text matches the regular expression, which the rule use writes as a literal",
       "failureMessage": [
@@ -8962,18 +8962,18 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:regex"
+            "ref": "urn:urn-smith:core:definition:regex"
           }
         }
       },
       "severity": "error",
-      "urn": "urn:urn-forge:core:rule:pattern"
+      "urn": "urn:urn-smith:core:rule:pattern"
     },
     "required": {
       "appliesTo": [
         "object"
       ],
-      "check": "urn:urn-forge:core:operation:required-check",
+      "check": "urn:urn-smith:core:operation:required-check",
       "deprecated": false,
       "description": "The object has each of the properties",
       "failureMessage": [
@@ -8994,18 +8994,18 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:property-names"
+            "ref": "urn:urn-smith:core:definition:property-names"
           }
         }
       },
       "severity": "error",
-      "urn": "urn:urn-forge:core:rule:required"
+      "urn": "urn:urn-smith:core:rule:required"
     },
     "scale": {
       "appliesTo": [
         "decimal"
       ],
-      "check": "urn:urn-forge:core:operation:scale-check",
+      "check": "urn:urn-smith:core:operation:scale-check",
       "deprecated": false,
       "description": "The value has at most the digits after the point",
       "failureMessage": [
@@ -9028,12 +9028,12 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-forge:core:definition:digits"
+            "ref": "urn:urn-smith:core:definition:digits"
           }
         }
       },
       "severity": "error",
-      "urn": "urn:urn-forge:core:rule:scale"
+      "urn": "urn:urn-smith:core:rule:scale"
     },
     "type": {
       "appliesTo": [],
@@ -9049,13 +9049,13 @@
       "intent": "Names the problem of a value of the wrong kind, which the parse of each type refuses",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-forge:core:rule:type"
+      "urn": "urn:urn-smith:core:rule:type"
     },
     "unique-items": {
       "appliesTo": [
         "array"
       ],
-      "check": "urn:urn-forge:core:operation:unique-items-check",
+      "check": "urn:urn-smith:core:operation:unique-items-check",
       "deprecated": false,
       "description": "No item of the list occurs two times",
       "failureMessage": [
@@ -9067,7 +9067,7 @@
       "intent": "States a list that is a set",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-forge:core:rule:unique-items"
+      "urn": "urn:urn-smith:core:rule:unique-items"
     },
     "unknown-key": {
       "appliesTo": [],
@@ -9083,7 +9083,7 @@
       "intent": "Names the problem of a key that a definition with refuse-unknown callers does not list",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-forge:core:rule:unknown-key"
+      "urn": "urn:urn-smith:core:rule:unknown-key"
     }
   },
   "uses": {}

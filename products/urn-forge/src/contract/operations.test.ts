@@ -21,7 +21,7 @@ const contract = (operations: string): string =>
     "    callers: refuse-unknown",
     "uses:",
     "  urn:acme:payments: 1.0.0",
-    "  urn:urn-forge:core: 0.1.0",
+    "  urn:urn-smith:core: 0.1.0",
     "definitions:",
     "  invoice:",
     "    description: An invoice",
@@ -32,10 +32,10 @@ const contract = (operations: string): string =>
     "      amount: decimal",
     "      owed: decimal",
     "      lines:",
-    "        urn:urn-forge:core:definition:list-of:",
+    "        urn:urn-smith:core:definition:list-of:",
     "          t: decimal",
     "    rules:",
-    "      - urn:urn-forge:core:rule:required:",
+    "      - urn:urn-smith:core:rule:required:",
     "          properties:",
     "            - amount",
     "            - owed",
@@ -67,9 +67,9 @@ const problems = (operations: string): string[] => checkContractFile("billing.co
 
 const found = (operations: string): string[] => checkContractFile("billing.contract.yaml", contract(operations)).map((problem) => `${problem.path} ${problem.rule}: ${problem.message}`);
 
-const LANGUAGE = "urn:urn-forge:contract-checking";
+const LANGUAGE = "urn:urn-smith:contract-checking";
 const ONE = ["- result:", "    value: urn:acme:payments:definition:receipt", "    rules: none", "    when: always"].join("\n");
-const COMPARE = (word: string): string[] => ["    when:", `      urn:urn-forge:core:operation:${word}:`, "        left:", "          path: input.amount", "        right:", "          path: input.owed"];
+const COMPARE = (word: string): string[] => ["    when:", `      urn:urn-smith:core:operation:${word}:`, "        left:", "          path: input.amount", "        right:", "          path: input.owed"];
 const THREE = [
   "- refused:",
   "    value: none",
@@ -88,15 +88,15 @@ const THREE = [
 
 test("an operation with its input, outputs, rules and body or none has no problems", () => {
   assert.deepEqual(problems(operation("pay", THREE)), []);
-  const sum = ["urn:urn-forge:core:operation:sum:", "  list:", "    path: input.lines", "  of:", "    each:", "      item: line", "    gives:", "      path: line"].join("\n");
+  const sum = ["urn:urn-smith:core:operation:sum:", "  list:", "    path: input.lines", "  of:", "    each:", "      item: line", "    gives:", "      path: line"].join("\n");
   assert.deepEqual(problems(operation("total", ONE, sum, "deprecated: true")), []);
   const list = ONE.replace("value: urn:acme:payments:definition:receipt", "value:\n      urn:acme:payments:definition:list-of:\n        t: decimal");
-  const literal = ["value:", "  definition:", "    urn:urn-forge:core:definition:list-of:", "      t: decimal", "  is:", "    - 1", "    - 2.5", "    - -3"].join("\n");
+  const literal = ["value:", "  definition:", "    urn:urn-smith:core:definition:list-of:", "      t: decimal", "  is:", "    - 1", "    - 2.5", "    - -3"].join("\n");
   assert.deepEqual(problems(operation("pick", list, literal)), []);
 });
 
 test("a literal in a body is a block list, and an empty one is none", () => {
-  const literal = (is: string): string => ["value:", "  definition:", "    urn:urn-forge:core:definition:list-of:", "      t: decimal", `  is: ${is}`].join("\n");
+  const literal = (is: string): string => ["value:", "  definition:", "    urn:urn-smith:core:definition:list-of:", "      t: decimal", `  is: ${is}`].join("\n");
   const list = ONE.replace("value: urn:acme:payments:definition:receipt", "value:\n      urn:acme:payments:definition:list-of:\n        t: decimal");
   assert.deepEqual(problems(operation("pick", list, literal("none"))), []);
   assert.deepEqual(problems(operation("pick", list, literal("[1, 2]"))), [`/operations/pick/body/value/is ${LANGUAGE}:rule:block-style`]);

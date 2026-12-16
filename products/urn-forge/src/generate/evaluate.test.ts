@@ -82,7 +82,7 @@ test("a broken check of the rule minimum in the emitted code disagrees with the 
   writeFileSync(path, broken);
   const { disagreements } = await agreement(out, "core");
   assert.ok(
-    disagreements.some((line) => line.startsWith("urn:urn-forge:core:operation:minimum-check ")),
+    disagreements.some((line) => line.startsWith("urn:urn-smith:core:operation:minimum-check ")),
     disagreements.join("\n"),
   );
 });

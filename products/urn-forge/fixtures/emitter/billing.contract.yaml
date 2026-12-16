@@ -8,7 +8,7 @@ contract:
     callers: ignore-unknown
 uses:
   urn:acme:money: 1.2.0
-  urn:urn-forge:core: 0.1.0
+  urn:urn-smith:core: 0.1.0
 definitions:
   cents:
     description: A part of the test
@@ -16,7 +16,7 @@ definitions:
     type: urn:acme:money:definition:amount
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 1.5
   line:
     description: A part of the test
@@ -29,7 +29,7 @@ definitions:
       note: string
     identifier: id
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - id
             - price
@@ -37,7 +37,7 @@ definitions:
     description: A part of the test
     intent: Gives the test a part
     type:
-      urn:urn-forge:core:definition:list-of:
+      urn:urn-smith:core:definition:list-of:
         t: urn:acme:billing:definition:line
     type-parameters: none
     rules: none
@@ -50,7 +50,7 @@ definitions:
     properties:
       content: t
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - content
   boxed-line:
@@ -70,7 +70,7 @@ definitions:
       name: string
       children: urn:acme:billing:definition:forest
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - name
   forest:
@@ -114,7 +114,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:enum:
+      - urn:urn-smith:core:rule:enum:
           choices:
             - draft
             - paid

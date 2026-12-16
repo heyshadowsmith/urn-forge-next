@@ -7,7 +7,7 @@ contract:
   compatibility:
     callers: refuse-unknown
 uses:
-  urn:urn-forge:core: 0.1.0
+  urn:urn-smith:core: 0.1.0
 definitions:
   command:
     description: The shell command that the agent runs, or an empty text for a call with no command
@@ -21,7 +21,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:min-length:
+      - urn:urn-smith:core:rule:min-length:
           count: 1
   command-text:
     description: One command to read
@@ -31,7 +31,7 @@ definitions:
     properties:
       command: urn:urn-smith-tools:why-guard:definition:command
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - command
   command-check:
@@ -43,7 +43,7 @@ definitions:
       command: urn:urn-smith-tools:why-guard:definition:command
       ledger-file: urn:urn-smith-tools:why-guard:definition:ledger-file
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - command
             - ledger-file
@@ -61,9 +61,9 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:if:
+      urn:urn-smith:core:operation:if:
         condition:
-          urn:urn-forge:core:operation:contains:
+          urn:urn-smith:core:operation:contains:
             text:
               path: input.command
             part:
@@ -71,9 +71,9 @@ operations:
         then:
           string: "only the hook that records the human's answers may touch the why ledger"
         else:
-          urn:urn-forge:core:operation:if:
+          urn:urn-smith:core:operation:if:
             condition:
-              urn:urn-forge:core:operation:matches:
+              urn:urn-smith:core:operation:matches:
                 text:
                   path: input.command
                 regex:
@@ -81,9 +81,9 @@ operations:
             then:
               string: 'commits and pushes must run their hooks'
             else:
-              urn:urn-forge:core:operation:if:
+              urn:urn-smith:core:operation:if:
                 condition:
-                  urn:urn-forge:core:operation:matches:
+                  urn:urn-smith:core:operation:matches:
                     text:
                       path: input.command
                     regex:
@@ -91,9 +91,9 @@ operations:
                 then:
                   string: 'commits must run their hooks'
                 else:
-                  urn:urn-forge:core:operation:if:
+                  urn:urn-smith:core:operation:if:
                     condition:
-                      urn:urn-forge:core:operation:matches:
+                      urn:urn-smith:core:operation:matches:
                         text:
                           path: input.command
                         regex:
@@ -101,9 +101,9 @@ operations:
                     then:
                       string: 'commits must run the hooks of the repository'
                     else:
-                      urn:urn-forge:core:operation:if:
+                      urn:urn-smith:core:operation:if:
                         condition:
-                          urn:urn-forge:core:operation:matches:
+                          urn:urn-smith:core:operation:matches:
                             text:
                               path: input.command
                             regex:
@@ -111,9 +111,9 @@ operations:
                         then:
                           string: 'commits must run their hooks'
                         else:
-                          urn:urn-forge:core:operation:if:
+                          urn:urn-smith:core:operation:if:
                             condition:
-                              urn:urn-forge:core:operation:matches:
+                              urn:urn-smith:core:operation:matches:
                                 text:
                                   path: input.command
                                 regex:
@@ -134,7 +134,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:matches:
+      urn:urn-smith:core:operation:matches:
         text:
           path: input.command
         regex:
@@ -151,13 +151,13 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:and:
+      urn:urn-smith:core:operation:and:
         left:
           urn:urn-smith-tools:why-guard:operation:is-push:
             command:
               path: input.command
         right:
-          urn:urn-forge:core:operation:matches:
+          urn:urn-smith:core:operation:matches:
             text:
               path: input.command
             regex:
@@ -193,7 +193,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:matches:
+      urn:urn-smith:core:operation:matches:
         text:
           path: input.command
         regex:

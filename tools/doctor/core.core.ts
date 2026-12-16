@@ -6,7 +6,7 @@ import { needTz } from "./tz.ts";
 
 export { TZ } from "./tz.ts";
 
-const OPERATION = "urn:urn-forge:core:operation:";
+const OPERATION = "urn:urn-smith:core:operation:";
 
 const fail = (name: string, reason: string): never => {
   throw new Failure(`${OPERATION}${name}`, reason);

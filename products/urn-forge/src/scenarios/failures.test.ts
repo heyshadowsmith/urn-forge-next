@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const cli = fileURLToPath(new URL("../cli.ts", import.meta.url));
 const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
 const SPLIT = fileURLToPath(new URL("../../fixtures/failures", import.meta.url));
-const RULE = "urn:urn-forge:scenario-checking:rule:";
+const RULE = "urn:urn-smith:scenario-checking:rule:";
 const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
 
 const withSplit = (change: (folder: string) => void, check: (folder: string) => void): void => {

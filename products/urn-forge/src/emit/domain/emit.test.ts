@@ -24,7 +24,7 @@ test("a rule of a contract is exported with its URN, severity, message and fix",
     text.includes(
       [
         "export const minimumRule: rt.Rule = {",
-        '  urn: "urn:urn-forge:core:rule:minimum",',
+        '  urn: "urn:urn-smith:core:rule:minimum",',
         '  severity: "error",',
         '  message: ["Must be at least ", { parameter: "bound" }],',
         '  fix: ["Use ", { parameter: "bound" }, " or more"],',

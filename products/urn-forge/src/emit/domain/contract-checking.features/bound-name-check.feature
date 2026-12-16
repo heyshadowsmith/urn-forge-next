@@ -2,7 +2,7 @@ Feature: bound-name-check
   True when no file of the set breaks the rule bound-name.
 
   Scenario: A path from a name that nothing binds breaks bound-name
-    When I run "urn:urn-forge:contract-checking:operation:bound-name-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:bound-name-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -15,7 +15,7 @@ Feature: bound-name-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             invoice:
               description: The invoice of the scenario
@@ -26,7 +26,7 @@ Feature: bound-name-check
                 total: decimal
                 note: string
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -51,7 +51,7 @@ Feature: bound-name-check
       """
 
   Scenario: A path from input keeps bound-name
-    When I run "urn:urn-forge:contract-checking:operation:bound-name-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:bound-name-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -64,7 +64,7 @@ Feature: bound-name-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             invoice:
               description: The invoice of the scenario
@@ -75,7 +75,7 @@ Feature: bound-name-check
                 total: decimal
                 note: string
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -100,7 +100,7 @@ Feature: bound-name-check
       """
 
   Scenario: A let that binds input breaks bound-name
-    When I run "urn:urn-forge:contract-checking:operation:bound-name-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:bound-name-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -113,7 +113,7 @@ Feature: bound-name-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -123,7 +123,7 @@ Feature: bound-name-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -153,7 +153,7 @@ Feature: bound-name-check
       """
 
   Scenario: A function that binds input breaks bound-name
-    When I run "urn:urn-forge:contract-checking:operation:bound-name-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:bound-name-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -166,7 +166,7 @@ Feature: bound-name-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -176,10 +176,10 @@ Feature: bound-name-check
               properties:
                 total: decimal
                 lines:
-                  urn:urn-forge:core:definition:list-of:
+                  urn:urn-smith:core:definition:list-of:
                     t: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
                       - lines
@@ -197,7 +197,7 @@ Feature: bound-name-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:sum:
+                urn:urn-smith:core:operation:sum:
                   list:
                     path: input.lines
                   of:

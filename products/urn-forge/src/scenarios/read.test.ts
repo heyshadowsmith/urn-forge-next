@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { type Parts, readFeature } from "./read.ts";
 
-const RULE = "urn:urn-forge:scenario-checking:rule:";
+const RULE = "urn:urn-smith:scenario-checking:rule:";
 const DOUBLE = "urn:acme:grading:operation:double";
 const COUNT = "urn:acme:grading:definition:count";
-const MINIMUM = "urn:urn-forge:core:rule:minimum";
-const SCALE = "urn:urn-forge:core:rule:scale";
+const MINIMUM = "urn:urn-smith:core:rule:minimum";
+const SCALE = "urn:urn-smith:core:rule:scale";
 const PARTS: Parts = { operations: new Set([DOUBLE]), definitions: new Set([COUNT]), rules: new Set([MINIMUM, SCALE]) };
 
 const lines = (...text: string[]): string => `${text.join("\n")}\n`;

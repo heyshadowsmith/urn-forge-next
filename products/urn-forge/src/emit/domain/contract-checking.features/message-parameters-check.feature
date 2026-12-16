@@ -2,7 +2,7 @@ Feature: message-parameters-check
   True when no file of the set breaks the rule message-parameters.
 
   Scenario: A message that names no parameter of the rule breaks message-parameters
-    When I run "urn:urn-forge:contract-checking:operation:message-parameters-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:message-parameters-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -15,7 +15,7 @@ Feature: message-parameters-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             floor-input:
               description: The floor-input of the scenario
@@ -26,7 +26,7 @@ Feature: message-parameters-check
                 value: decimal
                 floor: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - value
                       - floor
@@ -53,7 +53,7 @@ Feature: message-parameters-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:less-than:
+                urn:urn-smith:core:operation:less-than:
                   left:
                     path: input.floor
                   right:
@@ -65,7 +65,7 @@ Feature: message-parameters-check
       """
 
   Scenario: A message that names a parameter of the rule keeps message-parameters
-    When I run "urn:urn-forge:contract-checking:operation:message-parameters-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:message-parameters-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -78,7 +78,7 @@ Feature: message-parameters-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             floor-input:
               description: The floor-input of the scenario
@@ -89,7 +89,7 @@ Feature: message-parameters-check
                 value: decimal
                 floor: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - value
                       - floor
@@ -116,7 +116,7 @@ Feature: message-parameters-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:less-than:
+                urn:urn-smith:core:operation:less-than:
                   left:
                     path: input.floor
                   right:
@@ -128,7 +128,7 @@ Feature: message-parameters-check
       """
 
   Scenario: A fix that names no parameter of the rule breaks message-parameters
-    When I run "urn:urn-forge:contract-checking:operation:message-parameters-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:message-parameters-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -141,7 +141,7 @@ Feature: message-parameters-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             floor-input:
               description: The input of the check
@@ -154,7 +154,7 @@ Feature: message-parameters-check
                 output: decimal
                 floor: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - floor
           rules:
@@ -187,7 +187,7 @@ Feature: message-parameters-check
       """
 
   Scenario: Messages of a rule for outputs that name its reserved names breaks message-parameters
-    When I run "urn:urn-forge:contract-checking:operation:message-parameters-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:message-parameters-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -200,7 +200,7 @@ Feature: message-parameters-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             floor-input:
               description: The input of the check
@@ -213,7 +213,7 @@ Feature: message-parameters-check
                 output: decimal
                 floor: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - floor
           rules:
@@ -246,7 +246,7 @@ Feature: message-parameters-check
       """
 
   Scenario: A message of a rule for operations that names the value keeps message-parameters
-    When I run "urn:urn-forge:contract-checking:operation:message-parameters-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:message-parameters-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -259,7 +259,7 @@ Feature: message-parameters-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             floor-input:
               description: The input of the check
@@ -272,7 +272,7 @@ Feature: message-parameters-check
                 output: decimal
                 floor: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - floor
           rules:

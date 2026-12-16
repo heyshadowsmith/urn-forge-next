@@ -118,4 +118,4 @@ Feature: find-comments
       source: ""
       language: "go"
       """
-    Then the value is refused by "urn:urn-forge:core:rule:enum"
+    Then the value is refused by "urn:urn-smith:core:rule:enum"

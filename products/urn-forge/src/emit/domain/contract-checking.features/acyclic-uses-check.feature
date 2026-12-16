@@ -2,7 +2,7 @@ Feature: acyclic-uses-check
   True when no file of the set breaks the rule acyclic-uses.
 
   Scenario: Two contracts that use each other breaks acyclic-uses
-    When I run "urn:urn-forge:contract-checking:operation:acyclic-uses-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:acyclic-uses-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -58,7 +58,7 @@ Feature: acyclic-uses-check
       """
 
   Scenario: A contract that uses one that does not use it keeps acyclic-uses
-    When I run "urn:urn-forge:contract-checking:operation:acyclic-uses-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:acyclic-uses-check" with:
       """
       value:
         billing.contract.yaml: |

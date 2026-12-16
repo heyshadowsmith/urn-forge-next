@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { boolean, cast, Decimal, decimal, define, Failure, fill, fn, list, map, object, parse, readJson, ruleCheck, string, unionByJsonType, type Rule } from "./runtime.ts";
 
 const minimum: Rule = {
-  urn: "urn:urn-forge:core:rule:minimum",
+  urn: "urn:urn-smith:core:rule:minimum",
   severity: "error",
   message: ["Must be at least ", { parameter: "bound" }],
   fix: ["Use ", { parameter: "bound" }, " or more"],
@@ -53,8 +53,8 @@ test("a shape issue names the core rule that the parse enforces", () => {
     const result = parse(schema, input);
     return result.ok ? undefined : result.issues[0]?.rule;
   };
-  assert.equal(rule(string(), 1), "urn:urn-forge:core:rule:type");
-  assert.equal(rule(object({}, "refuse-unknown"), { extra: true }), "urn:urn-forge:core:rule:unknown-key");
+  assert.equal(rule(string(), 1), "urn:urn-smith:core:rule:type");
+  assert.equal(rule(object({}, "refuse-unknown"), { extra: true }), "urn:urn-smith:core:rule:unknown-key");
 });
 
 test("a cast parses a value into a definition, and throws a Failure that holds the issues", () => {

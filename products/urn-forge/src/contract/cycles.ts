@@ -2,7 +2,7 @@ import { isRecord, LANGUAGE, type Problem } from "./check.ts";
 import { entries, type Find, keys, URN } from "./types.ts";
 
 const SECTIONS: Record<string, string> = { definitions: "definition", rules: "rule", operations: "operation" };
-const REQUIRED = "urn:urn-forge:core:rule:required";
+const REQUIRED = "urn:urn-smith:core:rule:required";
 const KINDS = ["boolean", "decimal", "string"];
 const DEPTH = 64;
 

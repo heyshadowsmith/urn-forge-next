@@ -2,7 +2,7 @@ Feature: to-decimal
   The decimal that the text writes.
 
   Scenario: A fraction
-    When I run "urn:urn-forge:core:operation:to-decimal" with:
+    When I run "urn:urn-smith:core:operation:to-decimal" with:
       """
       {"text": "1.50"}
       """
@@ -12,7 +12,7 @@ Feature: to-decimal
       """
 
   Scenario: A negative number
-    When I run "urn:urn-forge:core:operation:to-decimal" with:
+    When I run "urn:urn-smith:core:operation:to-decimal" with:
       """
       {"text": "-2"}
       """
@@ -22,14 +22,14 @@ Feature: to-decimal
       """
 
   Scenario: A word
-    When I run "urn:urn-forge:core:operation:to-decimal" with:
+    When I run "urn:urn-smith:core:operation:to-decimal" with:
       """
       {"text": "abc"}
       """
     Then the run fails
 
   Scenario: An exponent
-    When I run "urn:urn-forge:core:operation:to-decimal" with:
+    When I run "urn:urn-smith:core:operation:to-decimal" with:
       """
       {"text": "1e5"}
       """

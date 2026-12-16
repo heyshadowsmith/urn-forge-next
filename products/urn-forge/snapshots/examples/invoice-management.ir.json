@@ -21,7 +21,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-forge:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:scale"
         },
         {
           "arguments": {
@@ -29,7 +29,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-forge:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:minimum"
         }
       ],
       "typeParameters": {},
@@ -57,7 +57,7 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:enum"
+          "rule": "urn:urn-smith:core:rule:enum"
         }
       ],
       "typeParameters": {},
@@ -155,7 +155,7 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         },
         {
           "arguments": {},
@@ -198,7 +198,7 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
@@ -216,7 +216,7 @@
               "string": "uuid"
             }
           },
-          "rule": "urn:urn-forge:core:rule:format"
+          "rule": "urn:urn-smith:core:rule:format"
         }
       ],
       "typeParameters": {},
@@ -247,7 +247,7 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:enum"
+          "rule": "urn:urn-smith:core:rule:enum"
         }
       ],
       "typeParameters": {},
@@ -265,7 +265,7 @@
               "string": "uuid"
             }
           },
-          "rule": "urn:urn-forge:core:rule:format"
+          "rule": "urn:urn-smith:core:rule:format"
         }
       ],
       "typeParameters": {},
@@ -325,7 +325,7 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
@@ -356,7 +356,7 @@
               "string": "uuid"
             }
           },
-          "rule": "urn:urn-forge:core:rule:format"
+          "rule": "urn:urn-smith:core:rule:format"
         }
       ],
       "typeParameters": {},
@@ -374,7 +374,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-forge:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:scale"
         },
         {
           "arguments": {
@@ -382,7 +382,7 @@
               "decimal": "1"
             }
           },
-          "rule": "urn:urn-forge:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:minimum"
         }
       ],
       "typeParameters": {},
@@ -413,7 +413,7 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
@@ -431,7 +431,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-forge:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:minimum"
         },
         {
           "arguments": {
@@ -439,7 +439,7 @@
               "decimal": "100"
             }
           },
-          "rule": "urn:urn-forge:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:maximum"
         }
       ],
       "typeParameters": {},
@@ -480,7 +480,7 @@
               ]
             }
           },
-          "rule": "urn:urn-forge:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required"
         }
       ],
       "typeParameters": {},
@@ -490,19 +490,19 @@
   "operations": {
     "billed-past-draft-check": {
       "body": {
-        "call": "urn:urn-forge:core:operation:or",
+        "call": "urn:urn-smith:core:operation:or",
         "type": {
           "kind": "boolean"
         },
         "with": {
           "left": {
-            "call": "urn:urn-forge:core:operation:or",
+            "call": "urn:urn-smith:core:operation:or",
             "type": {
               "kind": "boolean"
             },
             "with": {
               "left": {
-                "call": "urn:urn-forge:core:operation:equals",
+                "call": "urn:urn-smith:core:operation:equals",
                 "type": {
                   "kind": "boolean"
                 },
@@ -533,7 +533,7 @@
                 }
               },
               "right": {
-                "call": "urn:urn-forge:core:operation:equals",
+                "call": "urn:urn-smith:core:operation:equals",
                 "type": {
                   "kind": "boolean"
                 },
@@ -566,7 +566,7 @@
             }
           },
           "right": {
-            "call": "urn:urn-forge:core:operation:greater-than",
+            "call": "urn:urn-smith:core:operation:greater-than",
             "type": {
               "kind": "boolean"
             },
@@ -577,7 +577,7 @@
             },
             "with": {
               "left": {
-                "call": "urn:urn-forge:core:operation:size",
+                "call": "urn:urn-smith:core:operation:size",
                 "type": {
                   "kind": "decimal"
                 },
@@ -638,7 +638,7 @@
     },
     "calculate-subtotal": {
       "body": {
-        "call": "urn:urn-forge:core:operation:sum",
+        "call": "urn:urn-smith:core:operation:sum",
         "type": {
           "kind": "decimal"
         },
@@ -666,7 +666,7 @@
               "item": "line"
             },
             "gives": {
-              "call": "urn:urn-forge:core:operation:multiply",
+              "call": "urn:urn-smith:core:operation:multiply",
               "type": {
                 "kind": "decimal"
               },
@@ -731,7 +731,7 @@
     },
     "calculate-total": {
       "body": {
-        "call": "urn:urn-forge:core:operation:add",
+        "call": "urn:urn-smith:core:operation:add",
         "type": {
           "kind": "decimal"
         },
@@ -746,13 +746,13 @@
             }
           },
           "right": {
-            "call": "urn:urn-forge:core:operation:div",
+            "call": "urn:urn-smith:core:operation:div",
             "type": {
               "kind": "decimal"
             },
             "with": {
               "dividend": {
-                "call": "urn:urn-forge:core:operation:multiply",
+                "call": "urn:urn-smith:core:operation:multiply",
                 "type": {
                   "kind": "decimal"
                 },
@@ -841,13 +841,13 @@
           "name": "refused",
           "rules": [],
           "when": {
-            "call": "urn:urn-forge:core:operation:or",
+            "call": "urn:urn-smith:core:operation:or",
             "type": {
               "kind": "boolean"
             },
             "with": {
               "left": {
-                "call": "urn:urn-forge:core:operation:not-equals",
+                "call": "urn:urn-smith:core:operation:not-equals",
                 "type": {
                   "kind": "boolean"
                 },
@@ -877,13 +877,13 @@
                 }
               },
               "right": {
-                "call": "urn:urn-forge:core:operation:or",
+                "call": "urn:urn-smith:core:operation:or",
                 "type": {
                   "kind": "boolean"
                 },
                 "with": {
                   "left": {
-                    "call": "urn:urn-forge:core:operation:equals",
+                    "call": "urn:urn-smith:core:operation:equals",
                     "type": {
                       "kind": "boolean"
                     },
@@ -894,7 +894,7 @@
                     },
                     "with": {
                       "left": {
-                        "call": "urn:urn-forge:core:operation:size",
+                        "call": "urn:urn-smith:core:operation:size",
                         "type": {
                           "kind": "decimal"
                         },
@@ -930,13 +930,13 @@
                     }
                   },
                   "right": {
-                    "call": "urn:urn-forge:core:operation:not",
+                    "call": "urn:urn-smith:core:operation:not",
                     "type": {
                       "kind": "boolean"
                     },
                     "with": {
                       "value": {
-                        "call": "urn:urn-forge:core:operation:has",
+                        "call": "urn:urn-smith:core:operation:has",
                         "type": {
                           "kind": "boolean"
                         },
@@ -983,7 +983,7 @@
           "name": "refused",
           "rules": [],
           "when": {
-            "call": "urn:urn-forge:core:operation:not-equals",
+            "call": "urn:urn-smith:core:operation:not-equals",
             "type": {
               "kind": "boolean"
             },
@@ -1025,7 +1025,7 @@
     },
     "subtotal-of-lines-check": {
       "body": {
-        "call": "urn:urn-forge:core:operation:equals",
+        "call": "urn:urn-smith:core:operation:equals",
         "type": {
           "kind": "boolean"
         },
@@ -1091,19 +1091,19 @@
     },
     "taxed-past-draft-check": {
       "body": {
-        "call": "urn:urn-forge:core:operation:or",
+        "call": "urn:urn-smith:core:operation:or",
         "type": {
           "kind": "boolean"
         },
         "with": {
           "left": {
-            "call": "urn:urn-forge:core:operation:or",
+            "call": "urn:urn-smith:core:operation:or",
             "type": {
               "kind": "boolean"
             },
             "with": {
               "left": {
-                "call": "urn:urn-forge:core:operation:equals",
+                "call": "urn:urn-smith:core:operation:equals",
                 "type": {
                   "kind": "boolean"
                 },
@@ -1134,7 +1134,7 @@
                 }
               },
               "right": {
-                "call": "urn:urn-forge:core:operation:equals",
+                "call": "urn:urn-smith:core:operation:equals",
                 "type": {
                   "kind": "boolean"
                 },
@@ -1167,7 +1167,7 @@
             }
           },
           "right": {
-            "call": "urn:urn-forge:core:operation:has",
+            "call": "urn:urn-smith:core:operation:has",
             "type": {
               "kind": "boolean"
             },
@@ -1221,13 +1221,13 @@
           "name": "refused",
           "rules": [],
           "when": {
-            "call": "urn:urn-forge:core:operation:and",
+            "call": "urn:urn-smith:core:operation:and",
             "type": {
               "kind": "boolean"
             },
             "with": {
               "left": {
-                "call": "urn:urn-forge:core:operation:not-equals",
+                "call": "urn:urn-smith:core:operation:not-equals",
                 "type": {
                   "kind": "boolean"
                 },
@@ -1257,7 +1257,7 @@
                 }
               },
               "right": {
-                "call": "urn:urn-forge:core:operation:not-equals",
+                "call": "urn:urn-smith:core:operation:not-equals",
                 "type": {
                   "kind": "boolean"
                 },
@@ -1358,6 +1358,6 @@
   },
   "uses": {
     "urn:acme:account-management": "1.0.0",
-    "urn:urn-forge:core": "0.1.0"
+    "urn:urn-smith:core": "0.1.0"
   }
 }

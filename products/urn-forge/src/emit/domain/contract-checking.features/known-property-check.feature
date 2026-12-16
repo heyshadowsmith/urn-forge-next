@@ -2,7 +2,7 @@ Feature: known-property-check
   True when no file of the set breaks the rule known-property.
 
   Scenario: A path to a property that the input lacks breaks known-property
-    When I run "urn:urn-forge:contract-checking:operation:known-property-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:known-property-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -15,7 +15,7 @@ Feature: known-property-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             invoice:
               description: The invoice of the scenario
@@ -26,7 +26,7 @@ Feature: known-property-check
                 total: decimal
                 note: string
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -51,7 +51,7 @@ Feature: known-property-check
       """
 
   Scenario: A path to a property of the input keeps known-property
-    When I run "urn:urn-forge:contract-checking:operation:known-property-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:known-property-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -64,7 +64,7 @@ Feature: known-property-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             invoice:
               description: The invoice of the scenario
@@ -75,7 +75,7 @@ Feature: known-property-check
                 total: decimal
                 note: string
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -100,7 +100,7 @@ Feature: known-property-check
       """
 
   Scenario: A path past a decimal breaks known-property
-    When I run "urn:urn-forge:contract-checking:operation:known-property-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:known-property-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -113,7 +113,7 @@ Feature: known-property-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -123,7 +123,7 @@ Feature: known-property-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -148,7 +148,7 @@ Feature: known-property-check
       """
 
   Scenario: A property of the other variant after a variant guard breaks known-property
-    When I run "urn:urn-forge:contract-checking:operation:known-property-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:known-property-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -161,7 +161,7 @@ Feature: known-property-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -172,7 +172,7 @@ Feature: known-property-check
                 total: decimal
                 shape: urn:acme:billing:definition:shape
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
                       - shape
@@ -194,7 +194,7 @@ Feature: known-property-check
               properties:
                 radius: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - radius
             square:
@@ -205,7 +205,7 @@ Feature: known-property-check
               properties:
                 side: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - side
           rules: none
@@ -222,11 +222,11 @@ Feature: known-property-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:if:
+                urn:urn-smith:core:operation:if:
                   condition:
-                    urn:urn-forge:core:operation:equals:
+                    urn:urn-smith:core:operation:equals:
                       left:
-                        urn:urn-forge:core:operation:variant:
+                        urn:urn-smith:core:operation:variant:
                           value:
                             path: input.shape
                       right:

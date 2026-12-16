@@ -45,9 +45,9 @@ test("the contract-checking contract passes the check with no problem and no war
   assert.deepEqual(checkContractFile(FILE, TEXT), []);
 });
 
-test("the contract-checking contract is urn:urn-forge:contract-checking at 0.1.0", () => {
+test("the contract-checking contract is urn:urn-smith:contract-checking at 0.1.0", () => {
   const contract = (parse(TEXT) as { contract: Record<string, string> }).contract;
-  assert.deepEqual([contract["namespace"], contract["domain"], contract["version"]], ["urn-forge", "contract-checking", "0.1.0"]);
+  assert.deepEqual([contract["namespace"], contract["domain"], contract["version"]], ["urn-smith", "contract-checking", "0.1.0"]);
 });
 
 test("the contract declares each rule that the checks print, and no other rule", () => {

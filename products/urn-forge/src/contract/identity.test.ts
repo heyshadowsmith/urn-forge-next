@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { stringify } from "yaml";
 import { checkContractFiles } from "./header.ts";
 
-const RULE = "urn:urn-forge:contract-checking:rule";
+const RULE = "urn:urn-smith:contract-checking:rule";
 const OWN = "urn:acme:billing:definition";
 const block = (value: unknown, indent: number): string[] =>
   stringify(value, { indent: 2 })
@@ -18,7 +18,7 @@ const definition = (name: string, fields: Record<string, unknown>): string[] => 
   ...block({ "type-parameters": "none", rules: "none", ...fields }, 4),
 ];
 
-const required = (...properties: string[]): unknown => [{ "urn:urn-forge:core:rule:required": { properties } }];
+const required = (...properties: string[]): unknown => [{ "urn:urn-smith:core:rule:required": { properties } }];
 
 const contract = (domain: string, uses: Record<string, string>, definitions: string[]) => ({
   name: `${domain}.contract.yaml`,
@@ -31,7 +31,7 @@ const contract = (domain: string, uses: Record<string, string>, definitions: str
     "  intent: Gives the test a contract",
     "  compatibility:",
     "    callers: refuse-unknown",
-    ...block({ uses: { "urn:urn-forge:core": "0.1.0", ...uses } }, 0),
+    ...block({ uses: { "urn:urn-smith:core": "0.1.0", ...uses } }, 0),
     "definitions:",
     ...definitions,
     "rules: none",
@@ -40,14 +40,14 @@ const contract = (domain: string, uses: Record<string, string>, definitions: str
   ].join("\n"),
 });
 
-const CUSTOMER = definition("customer", { type: "object", properties: { number: "string", note: "string", tags: { "urn:urn-forge:core:definition:list-of": { t: "string" } } }, identifier: "number", rules: required("number", "tags") });
+const CUSTOMER = definition("customer", { type: "object", properties: { number: "string", note: "string", tags: { "urn:urn-smith:core:definition:list-of": { t: "string" } } }, identifier: "number", rules: required("number", "tags") });
 const customers = (identified = true): ReturnType<typeof contract> =>
   contract("customers", {}, identified ? CUSTOMER : definition("customer", { type: "object", properties: { number: "string" }, rules: required("number") }));
 
 const found = (definitions: string[], uses: Record<string, string> = {}, others = [customers()]): string[] =>
   (checkContractFiles([contract("billing", uses, definitions), ...others])["billing.contract.yaml"] ?? []).map((problem) => `${problem.path} ${problem.rule}: ${problem.message}`);
 
-const object = (identifier: string): string[] => definition("invoice", { type: "object", properties: { number: "string", total: "decimal", note: "string", lines: { "urn:urn-forge:core:definition:list-of": { t: "decimal" } } }, identifier, rules: required("number", "total", "lines") });
+const object = (identifier: string): string[] => definition("invoice", { type: "object", properties: { number: "string", total: "decimal", note: "string", lines: { "urn:urn-smith:core:definition:list-of": { t: "decimal" } } }, identifier, rules: required("number", "total", "lines") });
 
 test("an identifier that names no property is refused at its path, with the message of identifier-property", () => {
   assert.deepEqual(found(object("numbr")), [`/definitions/invoice/identifier ${RULE}:identifier-property: Must name a required property of the object that is a string or a decimal`]);

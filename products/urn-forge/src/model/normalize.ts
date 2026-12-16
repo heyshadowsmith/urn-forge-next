@@ -9,8 +9,8 @@ import type { BodyIr, DefinitionIr, DomainModel, JsonType, Kind, MessageIr, Oper
 const KINDS: Kind[] = ["boolean", "decimal", "string", "object", "array", "map", "union"];
 const PRIMS = ["boolean", "decimal", "string"] as const;
 const URN = /^urn:[a-z0-9-]+:[a-z0-9-]+:(definition|rule|operation):[a-z0-9-]+$/u;
-const CORE_OPERATION = "urn:urn-forge:core:operation:";
-const REQUIRED = "urn:urn-forge:core:rule:required";
+const CORE_OPERATION = "urn:urn-smith:core:operation:";
+const REQUIRED = "urn:urn-smith:core:rule:required";
 const RESERVED: Record<string, string[]> = { operation: ["input"], output: ["input", "output"] };
 const JSON_OF: Record<Kind, JsonType | undefined> = { boolean: "boolean", decimal: "number", string: "string", object: "object", map: "object", array: "array", union: undefined };
 
@@ -264,7 +264,7 @@ const findIn =
 
 export const coreModel = (): DomainModel => {
   const { contracts } = checkContractSet([]);
-  const core = contracts.get("urn:urn-forge:core");
+  const core = contracts.get("urn:urn-smith:core");
   if (core === undefined) throw new Error("The core contract does not load");
   return modelOf(core.contract, findIn(contracts));
 };

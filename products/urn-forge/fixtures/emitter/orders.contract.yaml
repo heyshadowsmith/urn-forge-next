@@ -7,7 +7,7 @@ contract:
   compatibility:
     callers: refuse-unknown
 uses:
-  urn:urn-forge:core: 0.1.0
+  urn:urn-smith:core: 0.1.0
 definitions:
   line:
     description: One line
@@ -18,7 +18,7 @@ definitions:
       price: decimal
       note: string
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - price
   order:
@@ -28,11 +28,11 @@ definitions:
     type-parameters: none
     properties:
       lines:
-        urn:urn-forge:core:definition:list-of:
+        urn:urn-smith:core:definition:list-of:
           t: urn:acme:orders:definition:line
       discount: decimal
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - lines
   floor-input:
@@ -44,7 +44,7 @@ definitions:
       value: decimal
       floor: decimal
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - value
             - floor
@@ -62,7 +62,7 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 0
   ledger:
     description: Amounts by name
@@ -78,7 +78,7 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 0
   box:
     description: A box that holds one value
@@ -89,7 +89,7 @@ definitions:
     properties:
       content: t
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - content
   boxed-cents:
@@ -108,10 +108,10 @@ definitions:
       t: any
     properties:
       items:
-        urn:urn-forge:core:definition:list-of:
+        urn:urn-smith:core:definition:list-of:
           t: t
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - items
   bagged-cents:
@@ -130,10 +130,10 @@ definitions:
     properties:
       value: decimal
       values:
-        urn:urn-forge:core:definition:list-of:
+        urn:urn-smith:core:definition:list-of:
           t: decimal
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - value
             - values
@@ -146,7 +146,7 @@ definitions:
       low: decimal
       high: decimal
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - low
             - high
@@ -159,7 +159,7 @@ definitions:
     properties:
       value: urn:acme:orders:definition:span
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - value
   stepper:
@@ -175,7 +175,7 @@ definitions:
             value: decimal
           gives: decimal
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - step
   payment:
@@ -187,7 +187,7 @@ definitions:
       amount: decimal
       owed: decimal
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - amount
             - owed
@@ -199,7 +199,7 @@ definitions:
     properties:
       amount: decimal
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - amount
   covers-input:
@@ -210,7 +210,7 @@ definitions:
     properties:
       input: urn:acme:orders:definition:payment
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - input
   grown-input:
@@ -222,7 +222,7 @@ definitions:
       input: urn:acme:orders:definition:order
       output: decimal
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - input
             - output
@@ -234,7 +234,7 @@ definitions:
     properties:
       radius: decimal
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - radius
   square:
@@ -245,7 +245,7 @@ definitions:
     properties:
       side: decimal
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - side
   shape:
@@ -266,7 +266,7 @@ definitions:
     properties:
       shape: urn:acme:orders:definition:shape
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - shape
   node:
@@ -277,10 +277,10 @@ definitions:
     properties:
       name: string
       kids:
-        urn:urn-forge:core:definition:map-of:
+        urn:urn-smith:core:definition:map-of:
           t: urn:acme:orders:definition:node
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - name
 rules:
@@ -333,7 +333,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:at-least:
+      urn:urn-smith:core:operation:at-least:
         left:
           path: input.value
         right:
@@ -350,7 +350,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:at-least:
+      urn:urn-smith:core:operation:at-least:
         left:
           path: input.input.amount
         right:
@@ -367,7 +367,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:at-least:
+      urn:urn-smith:core:operation:at-least:
         left:
           path: input.output
         right:
@@ -380,19 +380,19 @@ operations:
     outputs:
       - result:
           value:
-            urn:urn-forge:core:definition:list-of:
+            urn:urn-smith:core:definition:list-of:
               t: urn:acme:orders:definition:node
           rules: none
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:descendants:
+      urn:urn-smith:core:operation:descendants:
         root:
           path: input
         children:
           value:
             definition:
-              urn:urn-forge:core:definition:list-of:
+              urn:urn-smith:core:definition:list-of:
                 t: string
             is:
               - kids
@@ -404,26 +404,26 @@ operations:
     outputs:
       - result:
           value:
-            urn:urn-forge:core:definition:list-of:
+            urn:urn-smith:core:definition:list-of:
               t: urn:acme:orders:definition:node
           rules: none
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:descendants:
+      urn:urn-smith:core:operation:descendants:
         root:
           path: input
         children:
           value:
             definition:
-              urn:urn-forge:core:definition:list-of:
+              urn:urn-smith:core:definition:list-of:
                 t: string
             is:
               - kids
         maps:
           value:
             definition:
-              urn:urn-forge:core:definition:list-of:
+              urn:urn-smith:core:definition:list-of:
                 t: string
             is: none
   settle:
@@ -451,7 +451,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:subtract:
+      urn:urn-smith:core:operation:subtract:
         left:
           path: input.value
         right:
@@ -468,11 +468,11 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:if:
+      urn:urn-smith:core:operation:if:
         condition:
-          urn:urn-forge:core:operation:equals:
+          urn:urn-smith:core:operation:equals:
             left:
-              urn:urn-forge:core:operation:variant:
+              urn:urn-smith:core:operation:variant:
                 value:
                   path: input.shape
             right:
@@ -480,11 +480,11 @@ operations:
         then:
           path: input.shape.radius
         else:
-          urn:urn-forge:core:operation:if:
+          urn:urn-smith:core:operation:if:
             condition:
-              urn:urn-forge:core:operation:equals:
+              urn:urn-smith:core:operation:equals:
                 left:
-                  urn:urn-forge:core:operation:variant:
+                  urn:urn-smith:core:operation:variant:
                     value:
                       path: input.shape
                 right:
@@ -505,11 +505,11 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:if:
+      urn:urn-smith:core:operation:if:
         condition:
-          urn:urn-forge:core:operation:equals:
+          urn:urn-smith:core:operation:equals:
             left:
-              urn:urn-forge:core:operation:variant:
+              urn:urn-smith:core:operation:variant:
                 value:
                   path: input.shape
             right:
@@ -517,7 +517,7 @@ operations:
         then:
           path: input.shape
         else:
-          urn:urn-forge:core:operation:fail:
+          urn:urn-smith:core:operation:fail:
             because:
               string: The figure is not a circle
   circle-of:
@@ -537,11 +537,11 @@ operations:
         value:
           path: input.shape
         in:
-          urn:urn-forge:core:operation:if:
+          urn:urn-smith:core:operation:if:
             condition:
-              urn:urn-forge:core:operation:equals:
+              urn:urn-smith:core:operation:equals:
                 left:
-                  urn:urn-forge:core:operation:variant:
+                  urn:urn-smith:core:operation:variant:
                     value:
                       path: shape
                 right:
@@ -549,7 +549,7 @@ operations:
             then:
               path: shape
             else:
-              urn:urn-forge:core:operation:make:
+              urn:urn-smith:core:operation:make:
                 definition: urn:acme:orders:definition:circle
                 properties:
                   radius:
@@ -570,7 +570,7 @@ operations:
       let:
         name: subtotal
         value:
-          urn:urn-forge:core:operation:reduce:
+          urn:urn-smith:core:operation:reduce:
             list:
               path: input.lines
             start:
@@ -580,19 +580,19 @@ operations:
                 total: running
                 item: line
               gives:
-                urn:urn-forge:core:operation:add:
+                urn:urn-smith:core:operation:add:
                   left:
                     path: running
                   right:
                     path: line.price
         in:
-          urn:urn-forge:core:operation:if:
+          urn:urn-smith:core:operation:if:
             condition:
-              urn:urn-forge:core:operation:has:
+              urn:urn-smith:core:operation:has:
                 value:
                   path: input.discount
             then:
-              urn:urn-forge:core:operation:subtract:
+              urn:urn-smith:core:operation:subtract:
                 left:
                   path: subtotal
                 right:
@@ -611,7 +611,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:make:
+      urn:urn-smith:core:operation:make:
         definition: urn:acme:orders:definition:line
         properties:
           price:
@@ -628,7 +628,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:make:
+      urn:urn-smith:core:operation:make:
         definition: urn:acme:orders:definition:boxed-cents
         properties:
           content:
@@ -645,7 +645,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:make:
+      urn:urn-smith:core:operation:make:
         definition: urn:acme:orders:definition:bagged-cents
         properties:
           items:
@@ -670,13 +670,13 @@ operations:
           let:
             name: rt
             value:
-              urn:urn-forge:core:operation:add:
+              urn:urn-smith:core:operation:add:
                 left:
                   path: new
                 right:
                   decimal: 1
             in:
-              urn:urn-forge:core:operation:add:
+              urn:urn-smith:core:operation:add:
                 left:
                   path: rt
                 right:
@@ -693,7 +693,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:at-most:
+      urn:urn-smith:core:operation:at-most:
         left:
           path: input.value.low
         right:
@@ -710,7 +710,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:subtract:
+      urn:urn-smith:core:operation:subtract:
         left:
           path: input.high
         right:
@@ -744,7 +744,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:reduce:
+      urn:urn-smith:core:operation:reduce:
         list:
           path: input.lines
         start:
@@ -759,7 +759,7 @@ operations:
               value:
                 path: line.price
               in:
-                urn:urn-forge:core:operation:add:
+                urn:urn-smith:core:operation:add:
                   left:
                     path: running
                   right:
@@ -774,7 +774,7 @@ operations:
           value: urn:acme:orders:definition:total-amount
           rules: none
           when:
-            urn:urn-forge:core:operation:has:
+            urn:urn-smith:core:operation:has:
               value:
                 path: input.discount
       - full:

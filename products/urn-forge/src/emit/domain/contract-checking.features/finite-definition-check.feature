@@ -2,7 +2,7 @@ Feature: finite-definition-check
   True when no file of the set breaks the rule finite-definition.
 
   Scenario: An object that needs itself breaks finite-definition
-    When I run "urn:urn-forge:contract-checking:operation:finite-definition-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:finite-definition-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -15,7 +15,7 @@ Feature: finite-definition-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             node:
               description: The node of the scenario
@@ -25,7 +25,7 @@ Feature: finite-definition-check
               properties:
                 next: urn:acme:billing:definition:node
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - next
           rules: none
@@ -37,7 +37,7 @@ Feature: finite-definition-check
       """
 
   Scenario: An object that may end the chain keeps finite-definition
-    When I run "urn:urn-forge:contract-checking:operation:finite-definition-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:finite-definition-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -50,7 +50,7 @@ Feature: finite-definition-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             node:
               description: The node of the scenario
@@ -61,7 +61,7 @@ Feature: finite-definition-check
                 next: urn:acme:billing:definition:node
                 label: string
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - label
           rules: none
@@ -73,7 +73,7 @@ Feature: finite-definition-check
       """
 
   Scenario: An object with a list of itself keeps finite-definition
-    When I run "urn:urn-forge:contract-checking:operation:finite-definition-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:finite-definition-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -86,20 +86,20 @@ Feature: finite-definition-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             node:
               description: The node of the test
               intent: Gives the test a part
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - children
               type: object
               properties:
                 children:
-                  urn:urn-forge:core:definition:list-of:
+                  urn:urn-smith:core:definition:list-of:
                     t: urn:acme:billing:definition:node
           rules: none
           operations: none
@@ -110,7 +110,7 @@ Feature: finite-definition-check
       """
 
   Scenario: An object that needs a union with a leaf keeps finite-definition
-    When I run "urn:urn-forge:contract-checking:operation:finite-definition-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:finite-definition-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -123,14 +123,14 @@ Feature: finite-definition-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             node:
               description: The node of the test
               intent: Gives the test a part
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - child
               type: object

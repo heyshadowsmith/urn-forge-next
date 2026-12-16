@@ -2,7 +2,7 @@ Feature: negate
   The decimal with its sign changed.
 
   Scenario: A positive decimal
-    When I run "urn:urn-forge:core:operation:negate" with:
+    When I run "urn:urn-smith:core:operation:negate" with:
       """
       {"value": 2}
       """
@@ -12,7 +12,7 @@ Feature: negate
       """
 
   Scenario: A negative fraction
-    When I run "urn:urn-forge:core:operation:negate" with:
+    When I run "urn:urn-smith:core:operation:negate" with:
       """
       {"value": -1.5}
       """

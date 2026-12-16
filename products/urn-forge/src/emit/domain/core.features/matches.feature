@@ -2,7 +2,7 @@ Feature: matches
   True when the whole text matches the regular expression.
 
   Scenario: A dot matches a letter
-    When I run "urn:urn-forge:core:operation:matches" with:
+    When I run "urn:urn-smith:core:operation:matches" with:
       """
       {"text": "abc", "regex": "a.c"}
       """
@@ -12,7 +12,7 @@ Feature: matches
       """
 
   Scenario: A dot does not match a line break
-    When I run "urn:urn-forge:core:operation:matches" with:
+    When I run "urn:urn-smith:core:operation:matches" with:
       """
       {"text": "a\nc", "regex": "a.c"}
       """
@@ -22,7 +22,7 @@ Feature: matches
       """
 
   Scenario: A dot does not match a carriage return
-    When I run "urn:urn-forge:core:operation:matches" with:
+    When I run "urn:urn-smith:core:operation:matches" with:
       """
       {"text": "a\rc", "regex": "a.c"}
       """
@@ -32,7 +32,7 @@ Feature: matches
       """
 
   Scenario: A dot matches a line separator
-    When I run "urn:urn-forge:core:operation:matches" with:
+    When I run "urn:urn-smith:core:operation:matches" with:
       """
       {"text": " ", "regex": "."}
       """
@@ -42,7 +42,7 @@ Feature: matches
       """
 
   Scenario: A dot after a class matches a line separator
-    When I run "urn:urn-forge:core:operation:matches" with:
+    When I run "urn:urn-smith:core:operation:matches" with:
       """
       {"text": "a ", "regex": "[a]."}
       """
@@ -52,7 +52,7 @@ Feature: matches
       """
 
   Scenario: A dot in a class does not match a line separator
-    When I run "urn:urn-forge:core:operation:matches" with:
+    When I run "urn:urn-smith:core:operation:matches" with:
       """
       {"text": " ", "regex": "[.]"}
       """
@@ -62,7 +62,7 @@ Feature: matches
       """
 
   Scenario: An escaped dot does not match a line separator
-    When I run "urn:urn-forge:core:operation:matches" with:
+    When I run "urn:urn-smith:core:operation:matches" with:
       """
       {"text": " ", "regex": "\\."}
       """
@@ -72,7 +72,7 @@ Feature: matches
       """
 
   Scenario: A dot in a class matches only a dot
-    When I run "urn:urn-forge:core:operation:matches" with:
+    When I run "urn:urn-smith:core:operation:matches" with:
       """
       {"text": ".", "regex": "[.]"}
       """
@@ -82,7 +82,7 @@ Feature: matches
       """
 
   Scenario: A dot in a class does not match a letter
-    When I run "urn:urn-forge:core:operation:matches" with:
+    When I run "urn:urn-smith:core:operation:matches" with:
       """
       {"text": "a", "regex": "[.]"}
       """
@@ -92,7 +92,7 @@ Feature: matches
       """
 
   Scenario: A dot after a class matches any letter
-    When I run "urn:urn-forge:core:operation:matches" with:
+    When I run "urn:urn-smith:core:operation:matches" with:
       """
       {"text": "ab", "regex": "[a]."}
       """
@@ -102,7 +102,7 @@ Feature: matches
       """
 
   Scenario: An escaped dot matches only a dot
-    When I run "urn:urn-forge:core:operation:matches" with:
+    When I run "urn:urn-smith:core:operation:matches" with:
       """
       {"text": "a", "regex": "\\."}
       """
@@ -112,7 +112,7 @@ Feature: matches
       """
 
   Scenario: An escaped dot matches a dot
-    When I run "urn:urn-forge:core:operation:matches" with:
+    When I run "urn:urn-smith:core:operation:matches" with:
       """
       {"text": ".", "regex": "\\."}
       """
@@ -122,7 +122,7 @@ Feature: matches
       """
 
   Scenario: The whole text must match
-    When I run "urn:urn-forge:core:operation:matches" with:
+    When I run "urn:urn-smith:core:operation:matches" with:
       """
       {"text": "abcd", "regex": "abc"}
       """
@@ -132,7 +132,7 @@ Feature: matches
       """
 
   Scenario: A choice matches the whole text
-    When I run "urn:urn-forge:core:operation:matches" with:
+    When I run "urn:urn-smith:core:operation:matches" with:
       """
       {"text": "b", "regex": "a|b"}
       """
@@ -142,7 +142,7 @@ Feature: matches
       """
 
   Scenario: A code point outside the basic plane is one character
-    When I run "urn:urn-forge:core:operation:matches" with:
+    When I run "urn:urn-smith:core:operation:matches" with:
       """
       {"text": "😀", "regex": "."}
       """
@@ -152,7 +152,7 @@ Feature: matches
       """
 
   Scenario: The same regex twice gives the same answer
-    When I run "urn:urn-forge:core:operation:matches" with:
+    When I run "urn:urn-smith:core:operation:matches" with:
       """
       {"text": "abd", "regex": "a.c"}
       """
@@ -162,7 +162,7 @@ Feature: matches
       """
 
   Scenario: A regex that does not parse
-    When I run "urn:urn-forge:core:operation:matches" with:
+    When I run "urn:urn-smith:core:operation:matches" with:
       """
       {"text": "a", "regex": "("}
       """

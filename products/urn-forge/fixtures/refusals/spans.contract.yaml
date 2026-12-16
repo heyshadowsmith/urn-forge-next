@@ -7,7 +7,7 @@ contract:
   compatibility:
     callers: refuse-unknown
 uses:
-  urn:urn-forge:core: 0.1.0
+  urn:urn-smith:core: 0.1.0
 definitions:
   count:
     description: A whole number of things, never below zero
@@ -15,9 +15,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-forge:core:rule:scale:
+      - urn:urn-smith:core:rule:scale:
           digits: 0
-      - urn:urn-forge:core:rule:minimum:
+      - urn:urn-smith:core:rule:minimum:
           bound: 0
   ends:
     description: The start and the end of a span
@@ -28,7 +28,7 @@ definitions:
       start: urn:acme:spans:definition:count
       end: urn:acme:spans:definition:count
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - start
             - end
@@ -40,7 +40,7 @@ definitions:
     properties:
       input: urn:acme:spans:definition:ends
     rules:
-      - urn:urn-forge:core:rule:required:
+      - urn:urn-smith:core:rule:required:
           properties:
             - input
 rules:
@@ -66,7 +66,7 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-forge:core:operation:at-least:
+      urn:urn-smith:core:operation:at-least:
         left:
           path: input.input.end
         right:
@@ -84,10 +84,10 @@ operations:
     rules:
       - urn:acme:spans:rule:ordered: none
     body:
-      urn:urn-forge:core:operation:add:
+      urn:urn-smith:core:operation:add:
         left:
           path: input.end
         right:
-          urn:urn-forge:core:operation:negate:
+          urn:urn-smith:core:operation:negate:
             value:
               path: input.start

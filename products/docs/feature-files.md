@@ -173,7 +173,7 @@ They give the checked input of the scenario to the generated function of its ope
 ### A pure compiled body
 
 A compiled body is pure when it calls no operation with the body `none`, directly or through other compiled bodies.
-When a body calls an operation of `urn:urn-forge:core`, the body stays pure.
+When a body calls an operation of `urn:urn-smith:core`, the body stays pure.
 The generated function of an operation with a pure body does not use a core.
 The `check` and `test` commands run the scenarios of such an operation only when the files that `build` writes load beside the contract.
 They report `body-disagrees` at the `Scenario:` line when one of these things occurs:
@@ -269,7 +269,7 @@ Then it goes to the next operation.
 The problem has a third line with the input as flow YAML:
 
 ```text
-products/urn-forge/fixtures/scenarios/grading.contract.yaml#/operations/shrink error urn:urn-forge:scenario-checking:rule:property-failed: Must give an output that passes its rules, and not throw, for each generated input
+products/urn-forge/fixtures/scenarios/grading.contract.yaml#/operations/shrink error urn:urn-smith:scenario-checking:rule:property-failed: Must give an output that passes its rules, and not throw, for each generated input
   fix: Add a scenario for the input below, then fix the core
   input: { n: 0 }
 ```
@@ -303,7 +303,7 @@ For each mutant that survives, the `test` command reports `surviving-mutant` at 
 The problem has a third line with the change:
 
 ```text
-products/urn-forge/fixtures/scenarios/grading.core.ts:24 error urn:urn-forge:scenario-checking:rule:surviving-mutant: Must make a scenario fail when this line of the core changes
+products/urn-forge/fixtures/scenarios/grading.core.ts:24 error urn:urn-smith:scenario-checking:rule:surviving-mutant: Must make a scenario fail when this line of the core changes
   fix: Add a scenario that the changed line gives a wrong answer to
   change: `>=` to `>`
 ```
@@ -327,7 +327,7 @@ Each command prints each problem of a feature file as two lines.
 The first line starts with the file and the line number, and the second line gives the fix:
 
 ```text
-products/urn-forge/fixtures/scenarios/grading.features/triple.feature:5 error urn:urn-forge:scenario-checking:rule:unknown-step: Must be one of the six steps and name a known part by its URN
+products/urn-forge/fixtures/scenarios/grading.features/triple.feature:5 error urn:urn-smith:scenario-checking:rule:unknown-step: Must be one of the six steps and name a known part by its URN
   fix: Write the step as one of the six steps, with the full URN of a known part
 ```
 

@@ -2,7 +2,7 @@ Feature: pinned-version-check
   True when no file of the set breaks the rule pinned-version.
 
   Scenario: A version in uses that the file does not have breaks pinned-version
-    When I run "urn:urn-forge:contract-checking:operation:pinned-version-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:pinned-version-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -51,7 +51,7 @@ Feature: pinned-version-check
       """
 
   Scenario: A version in uses that the file has keeps pinned-version
-    When I run "urn:urn-forge:contract-checking:operation:pinned-version-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:pinned-version-check" with:
       """
       value:
         billing.contract.yaml: |

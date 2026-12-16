@@ -2,7 +2,7 @@ Feature: timestamp-of
   The timestamp that an RFC 3339 date-time text names.
 
   Scenario: The start of 1970
-    When I run "urn:urn-forge:core:operation:timestamp-of" with:
+    When I run "urn:urn-smith:core:operation:timestamp-of" with:
       """
       {"text": "1970-01-01T00:00:00Z"}
       """
@@ -12,7 +12,7 @@ Feature: timestamp-of
       """
 
   Scenario: A leap day with a fraction and a positive offset
-    When I run "urn:urn-forge:core:operation:timestamp-of" with:
+    When I run "urn:urn-smith:core:operation:timestamp-of" with:
       """
       {"text": "2024-02-29T12:30:15.5+01:00"}
       """
@@ -22,7 +22,7 @@ Feature: timestamp-of
       """
 
   Scenario: A date-time in lowercase in March
-    When I run "urn:urn-forge:core:operation:timestamp-of" with:
+    When I run "urn:urn-smith:core:operation:timestamp-of" with:
       """
       {"text": "2000-03-01t00:00:00z"}
       """
@@ -32,7 +32,7 @@ Feature: timestamp-of
       """
 
   Scenario: A negative offset of half an hour
-    When I run "urn:urn-forge:core:operation:timestamp-of" with:
+    When I run "urn:urn-smith:core:operation:timestamp-of" with:
       """
       {"text": "1969-12-31T23:59:59-00:30"}
       """
@@ -42,21 +42,21 @@ Feature: timestamp-of
       """
 
   Scenario: A leap second
-    When I run "urn:urn-forge:core:operation:timestamp-of" with:
+    When I run "urn:urn-smith:core:operation:timestamp-of" with:
       """
       {"text": "2016-12-31T23:59:60Z"}
       """
     Then the run fails
 
   Scenario: A day that does not exist
-    When I run "urn:urn-forge:core:operation:timestamp-of" with:
+    When I run "urn:urn-smith:core:operation:timestamp-of" with:
       """
       {"text": "2023-02-29T00:00:00Z"}
       """
     Then the run fails
 
   Scenario: A text that is not a date-time
-    When I run "urn:urn-forge:core:operation:timestamp-of" with:
+    When I run "urn:urn-smith:core:operation:timestamp-of" with:
       """
       {"text": "noon"}
       """

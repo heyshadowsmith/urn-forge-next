@@ -3,8 +3,8 @@ import { test } from "node:test";
 import { Decimal } from "../emit/domain/runtime.ts";
 import { readYaml } from "./read.ts";
 
-const PLAIN = "urn:urn-forge:contract-checking:rule:plain-decimal";
-const BLOCK = "urn:urn-forge:contract-checking:rule:block-style";
+const PLAIN = "urn:urn-smith:contract-checking:rule:plain-decimal";
+const BLOCK = "urn:urn-smith:contract-checking:rule:block-style";
 
 test("each number keeps every digit of its source text", () => {
   const { value, problems } = readYaml("a: 0.10000000000000000001\nb:\n  - 12345678901234567890.5\n  - -3\n  - 0\n");

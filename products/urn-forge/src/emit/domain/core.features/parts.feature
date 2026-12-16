@@ -2,7 +2,7 @@ Feature: parts
   The calendar date and clock time of the timestamp in the zone.
 
   Scenario: The start of 1970
-    When I run "urn:urn-forge:core:operation:parts" with:
+    When I run "urn:urn-smith:core:operation:parts" with:
       """
       {"at": {"seconds": 0}, "zone": "+00:00"}
       """
@@ -12,7 +12,7 @@ Feature: parts
       """
 
   Scenario: A leap day in Kolkata
-    When I run "urn:urn-forge:core:operation:parts" with:
+    When I run "urn:urn-smith:core:operation:parts" with:
       """
       {"at": {"seconds": 1709206215.5}, "zone": "Asia/Kolkata"}
       """
@@ -22,7 +22,7 @@ Feature: parts
       """
 
   Scenario: Half a second before 1970
-    When I run "urn:urn-forge:core:operation:parts" with:
+    When I run "urn:urn-smith:core:operation:parts" with:
       """
       {"at": {"seconds": -0.5}, "zone": "+00:00"}
       """
@@ -32,7 +32,7 @@ Feature: parts
       """
 
   Scenario: An offset with seconds
-    When I run "urn:urn-forge:core:operation:parts" with:
+    When I run "urn:urn-smith:core:operation:parts" with:
       """
       {"at": {"seconds": 0}, "zone": "Africa/Monrovia"}
       """
@@ -42,7 +42,7 @@ Feature: parts
       """
 
   Scenario: The last day of a leap year
-    When I run "urn:urn-forge:core:operation:parts" with:
+    When I run "urn:urn-smith:core:operation:parts" with:
       """
       {"at": {"seconds": 1735646400}, "zone": "-03:00"}
       """

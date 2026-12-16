@@ -6,15 +6,15 @@ const missing = (operation: string) => (): never => {
 };
 
 export const core: ScenarioCheckingCore = {
-  bodyDisagreesCheck: missing("urn:urn-forge:scenario-checking:operation:body-disagrees-check"),
-  contractViolationCheck: missing("urn:urn-forge:scenario-checking:operation:contract-violation-check"),
-  coreMissingCheck: missing("urn:urn-forge:scenario-checking:operation:core-missing-check"),
-  coreThrewCheck: missing("urn:urn-forge:scenario-checking:operation:core-threw-check"),
-  propertyFailedCheck: missing("urn:urn-forge:scenario-checking:operation:property-failed-check"),
-  scenarioBreaksContractCheck: missing("urn:urn-forge:scenario-checking:operation:scenario-breaks-contract-check"),
-  scenarioFailedCheck: missing("urn:urn-forge:scenario-checking:operation:scenario-failed-check"),
-  survivingMutantCheck: missing("urn:urn-forge:scenario-checking:operation:surviving-mutant-check"),
-  uncoveredBodyCheck: missing("urn:urn-forge:scenario-checking:operation:uncovered-body-check"),
-  uncoveredOutputCheck: missing("urn:urn-forge:scenario-checking:operation:uncovered-output-check"),
-  unknownStepCheck: missing("urn:urn-forge:scenario-checking:operation:unknown-step-check"),
+  bodyDisagreesCheck: missing("urn:urn-smith:scenario-checking:operation:body-disagrees-check"),
+  contractViolationCheck: missing("urn:urn-smith:scenario-checking:operation:contract-violation-check"),
+  coreMissingCheck: missing("urn:urn-smith:scenario-checking:operation:core-missing-check"),
+  coreThrewCheck: missing("urn:urn-smith:scenario-checking:operation:core-threw-check"),
+  propertyFailedCheck: missing("urn:urn-smith:scenario-checking:operation:property-failed-check"),
+  scenarioBreaksContractCheck: missing("urn:urn-smith:scenario-checking:operation:scenario-breaks-contract-check"),
+  scenarioFailedCheck: missing("urn:urn-smith:scenario-checking:operation:scenario-failed-check"),
+  survivingMutantCheck: missing("urn:urn-smith:scenario-checking:operation:surviving-mutant-check"),
+  uncoveredBodyCheck: missing("urn:urn-smith:scenario-checking:operation:uncovered-body-check"),
+  uncoveredOutputCheck: missing("urn:urn-smith:scenario-checking:operation:uncovered-output-check"),
+  unknownStepCheck: missing("urn:urn-smith:scenario-checking:operation:unknown-step-check"),
 };

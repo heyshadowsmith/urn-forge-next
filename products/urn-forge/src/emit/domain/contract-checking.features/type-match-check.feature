@@ -2,7 +2,7 @@ Feature: type-match-check
   True when no file of the set breaks the rule type-match.
 
   Scenario: A body that gives a string for a decimal breaks type-match
-    When I run "urn:urn-forge:contract-checking:operation:type-match-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:type-match-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -15,7 +15,7 @@ Feature: type-match-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             invoice:
               description: The invoice of the scenario
@@ -26,7 +26,7 @@ Feature: type-match-check
                 total: decimal
                 note: string
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -51,7 +51,7 @@ Feature: type-match-check
       """
 
   Scenario: A body that gives a decimal keeps type-match
-    When I run "urn:urn-forge:contract-checking:operation:type-match-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:type-match-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -64,7 +64,7 @@ Feature: type-match-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             invoice:
               description: The invoice of the scenario
@@ -75,7 +75,7 @@ Feature: type-match-check
                 total: decimal
                 note: string
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -100,7 +100,7 @@ Feature: type-match-check
       """
 
   Scenario: A string given to add breaks type-match
-    When I run "urn:urn-forge:contract-checking:operation:type-match-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:type-match-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -113,7 +113,7 @@ Feature: type-match-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -123,7 +123,7 @@ Feature: type-match-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -140,7 +140,7 @@ Feature: type-match-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:add:
+                urn:urn-smith:core:operation:add:
                   left:
                     path: input.total
                   right:
@@ -152,7 +152,7 @@ Feature: type-match-check
       """
 
   Scenario: Booleans given to less-than breaks type-match
-    When I run "urn:urn-forge:contract-checking:operation:type-match-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:type-match-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -165,7 +165,7 @@ Feature: type-match-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -175,7 +175,7 @@ Feature: type-match-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -192,7 +192,7 @@ Feature: type-match-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:less-than:
+                urn:urn-smith:core:operation:less-than:
                   left:
                     boolean: true
                   right:
@@ -204,7 +204,7 @@ Feature: type-match-check
       """
 
   Scenario: A literal list of decimals with a word in it breaks type-match
-    When I run "urn:urn-forge:contract-checking:operation:type-match-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:type-match-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -217,7 +217,7 @@ Feature: type-match-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -227,7 +227,7 @@ Feature: type-match-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -244,11 +244,11 @@ Feature: type-match-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:size:
+                urn:urn-smith:core:operation:size:
                   list:
                     value:
                       definition:
-                        urn:urn-forge:core:definition:list-of:
+                        urn:urn-smith:core:definition:list-of:
                           t: decimal
                       is:
                         - one
@@ -259,7 +259,7 @@ Feature: type-match-check
       """
 
   Scenario: A guard that gives a boolean keeps type-match
-    When I run "urn:urn-forge:contract-checking:operation:type-match-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:type-match-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -272,7 +272,7 @@ Feature: type-match-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -282,7 +282,7 @@ Feature: type-match-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -297,7 +297,7 @@ Feature: type-match-check
                     value: none
                     rules: none
                     when:
-                      urn:urn-forge:core:operation:less-than:
+                      urn:urn-smith:core:operation:less-than:
                         left:
                           path: input.total
                         right:
@@ -315,7 +315,7 @@ Feature: type-match-check
       """
 
   Scenario: A guard that gives a decimal breaks type-match
-    When I run "urn:urn-forge:contract-checking:operation:type-match-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:type-match-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -328,7 +328,7 @@ Feature: type-match-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -338,7 +338,7 @@ Feature: type-match-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -367,7 +367,7 @@ Feature: type-match-check
       """
 
   Scenario: Two fails given to equals keeps type-match
-    When I run "urn:urn-forge:contract-checking:operation:type-match-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:type-match-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -380,7 +380,7 @@ Feature: type-match-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -390,7 +390,7 @@ Feature: type-match-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
           rules: none
@@ -407,9 +407,9 @@ Feature: type-match-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:equals:
+                urn:urn-smith:core:operation:equals:
                   left: &a1
-                    urn:urn-forge:core:operation:fail:
+                    urn:urn-smith:core:operation:fail:
                       because:
                         string: never
                   right: *a1
@@ -420,7 +420,7 @@ Feature: type-match-check
       """
 
   Scenario: A union value after its variant guard keeps type-match
-    When I run "urn:urn-forge:contract-checking:operation:type-match-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:type-match-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -433,7 +433,7 @@ Feature: type-match-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -444,7 +444,7 @@ Feature: type-match-check
                 total: decimal
                 shape: urn:acme:billing:definition:shape
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
                       - shape
@@ -466,7 +466,7 @@ Feature: type-match-check
               properties:
                 radius: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - radius
             square:
@@ -477,7 +477,7 @@ Feature: type-match-check
               properties:
                 side: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - side
           rules: none
@@ -494,11 +494,11 @@ Feature: type-match-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:if:
+                urn:urn-smith:core:operation:if:
                   condition:
-                    urn:urn-forge:core:operation:equals:
+                    urn:urn-smith:core:operation:equals:
                       left:
-                        urn:urn-forge:core:operation:variant:
+                        urn:urn-smith:core:operation:variant:
                           value:
                             path: input.shape
                       right:
@@ -506,7 +506,7 @@ Feature: type-match-check
                   then:
                     path: input.shape
                   else:
-                    urn:urn-forge:core:operation:fail:
+                    urn:urn-smith:core:operation:fail:
                       because:
                         string: never
       """
@@ -516,7 +516,7 @@ Feature: type-match-check
       """
 
   Scenario: A union value on the other side of its variant guard breaks type-match
-    When I run "urn:urn-forge:contract-checking:operation:type-match-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:type-match-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -529,7 +529,7 @@ Feature: type-match-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -540,7 +540,7 @@ Feature: type-match-check
                 total: decimal
                 shape: urn:acme:billing:definition:shape
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
                       - shape
@@ -562,7 +562,7 @@ Feature: type-match-check
               properties:
                 radius: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - radius
             square:
@@ -573,7 +573,7 @@ Feature: type-match-check
               properties:
                 side: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - side
           rules: none
@@ -590,17 +590,17 @@ Feature: type-match-check
                     when: always
               rules: none
               body:
-                urn:urn-forge:core:operation:if:
+                urn:urn-smith:core:operation:if:
                   condition:
-                    urn:urn-forge:core:operation:equals:
+                    urn:urn-smith:core:operation:equals:
                       left:
-                        urn:urn-forge:core:operation:variant:
+                        urn:urn-smith:core:operation:variant:
                           value:
                             path: input.shape
                       right:
                         string: circle
                   then:
-                    urn:urn-forge:core:operation:fail:
+                    urn:urn-smith:core:operation:fail:
                       because:
                         string: never
                   else:
@@ -612,7 +612,7 @@ Feature: type-match-check
       """
 
   Scenario: A union value with no variant guard breaks type-match
-    When I run "urn:urn-forge:contract-checking:operation:type-match-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:type-match-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -625,7 +625,7 @@ Feature: type-match-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             order:
               description: The order of the scenario
@@ -636,7 +636,7 @@ Feature: type-match-check
                 total: decimal
                 shape: urn:acme:billing:definition:shape
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - total
                       - shape
@@ -658,7 +658,7 @@ Feature: type-match-check
               properties:
                 radius: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - radius
             square:
@@ -669,7 +669,7 @@ Feature: type-match-check
               properties:
                 side: decimal
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - side
           rules: none

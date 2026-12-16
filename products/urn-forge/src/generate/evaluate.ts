@@ -10,7 +10,7 @@ type Fn = (input: Record<string, Val>) => Val;
 type Val = Dec | string | boolean | null | undefined | Val[] | { [key: string]: Val } | Fn;
 type Mode = "down" | "up" | "floor" | "ceiling" | "half-up" | "half-even";
 
-const CORE = "urn:urn-forge:core";
+const CORE = "urn:urn-smith:core";
 const OPERATION = `${CORE}:operation:`;
 const REQUIRED = `${CORE}:rule:required`;
 const TYPE_ISSUE = `${CORE}:rule:type`;

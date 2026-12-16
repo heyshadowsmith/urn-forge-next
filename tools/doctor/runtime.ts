@@ -59,7 +59,7 @@ export class Decimal {
 
   
   static of(text: string): Decimal {
-    if (!PLAIN.test(text)) throw new Failure("urn:urn-forge:core:operation:to-decimal", `"${text}" is not a plain decimal`);
+    if (!PLAIN.test(text)) throw new Failure("urn:urn-smith:core:operation:to-decimal", `"${text}" is not a plain decimal`);
     return Decimal.number(text);
   }
 
@@ -104,7 +104,7 @@ export class Decimal {
 
   
   divide(divisor: Decimal, scale: number, mode: Mode): Decimal {
-    if (divisor.units === 0n) throw new Failure("urn:urn-forge:core:operation:div", "the divisor is 0");
+    if (divisor.units === 0n) throw new Failure("urn:urn-smith:core:operation:div", "the divisor is 0");
     const numerator = this.units * 10n ** BigInt(scale + divisor.scale);
     const denominator = divisor.units * 10n ** BigInt(this.scale);
     const negative = numerator < 0n !== denominator < 0n && numerator !== 0n;
@@ -119,7 +119,7 @@ export class Decimal {
 
   
   sqrt(scale: number, mode: Mode): Decimal {
-    if (this.units < 0n) throw new Failure("urn:urn-forge:core:operation:sqrt", "the value is negative");
+    if (this.units < 0n) throw new Failure("urn:urn-smith:core:operation:sqrt", "the value is negative");
     const work = Math.max(scale, Math.ceil(this.scale / 2));
     const square = this.units * 10n ** BigInt(2 * work - this.scale);
     const root = isqrt(square);
@@ -210,7 +210,7 @@ const reported = new Map<string, Reported>();
 
 const isWarning = (issue: v.BaseIssue<unknown>): boolean => reported.get(issue.expected ?? "")?.severity === "warning";
 
-const REQUIRED = "urn:urn-forge:core:rule:required";
+const REQUIRED = "urn:urn-smith:core:rule:required";
 
 const holdsFor = (check: (input: never) => boolean, input: Record<string, unknown>): boolean => {
   try {
@@ -336,9 +336,9 @@ const issueOf = (issue: v.BaseIssue<unknown>): RuleIssue => {
   const path = (issue.path ?? []).map((item) => item.key as string | number);
   const rule = reported.get(issue.expected ?? "");
   if (rule !== undefined) return { rule: rule.urn, path, message: rule.message, fix: rule.fix };
-  if (issue.expected === "never") return { rule: "urn:urn-forge:core:rule:unknown-key", path, message: "Must not be here", fix: "Remove the key" };
+  if (issue.expected === "never") return { rule: "urn:urn-smith:core:rule:unknown-key", path, message: "Must not be here", fix: "Remove the key" };
   const [message, fix] = SHAPES[issue.message.slice(SHAPE.length) as Shape] ?? SHAPES.union;
-  return { rule: "urn:urn-forge:core:rule:type", path, message, fix };
+  return { rule: "urn:urn-smith:core:rule:type", path, message, fix };
 };
 
 export const parse = <S extends v.GenericSchema>(schema: S, input: unknown): Parsed<v.InferOutput<S>> => {

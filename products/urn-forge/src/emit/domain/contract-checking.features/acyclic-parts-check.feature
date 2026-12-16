@@ -2,7 +2,7 @@ Feature: acyclic-parts-check
   True when no file of the set breaks the rule acyclic-parts.
 
   Scenario: Two definitions that name each other breaks acyclic-parts
-    When I run "urn:urn-forge:contract-checking:operation:acyclic-parts-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:acyclic-parts-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -37,7 +37,7 @@ Feature: acyclic-parts-check
       """
 
   Scenario: Two definitions in a chain that ends keeps acyclic-parts
-    When I run "urn:urn-forge:contract-checking:operation:acyclic-parts-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:acyclic-parts-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -72,7 +72,7 @@ Feature: acyclic-parts-check
       """
 
   Scenario: An operation that calls itself breaks acyclic-parts
-    When I run "urn:urn-forge:contract-checking:operation:acyclic-parts-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:acyclic-parts-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -85,14 +85,14 @@ Feature: acyclic-parts-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             arg:
               description: The arg of the test
               intent: Gives the test a part
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - value
               type: object
@@ -122,7 +122,7 @@ Feature: acyclic-parts-check
       """
 
   Scenario: Two operations that call each other breaks acyclic-parts
-    When I run "urn:urn-forge:contract-checking:operation:acyclic-parts-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:acyclic-parts-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -135,14 +135,14 @@ Feature: acyclic-parts-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             arg:
               description: The arg of the test
               intent: Gives the test a part
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - value
               type: object
@@ -187,7 +187,7 @@ Feature: acyclic-parts-check
       """
 
   Scenario: A rule whose check uses the rule breaks acyclic-parts
-    When I run "urn:urn-forge:contract-checking:operation:acyclic-parts-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:acyclic-parts-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -233,7 +233,7 @@ Feature: acyclic-parts-check
       """
 
   Scenario: An operation that calls another keeps acyclic-parts
-    When I run "urn:urn-forge:contract-checking:operation:acyclic-parts-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:acyclic-parts-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -246,14 +246,14 @@ Feature: acyclic-parts-check
             compatibility:
               callers: refuse-unknown
           uses:
-            urn:urn-forge:core: 0.1.0
+            urn:urn-smith:core: 0.1.0
           definitions:
             arg:
               description: The arg of the test
               intent: Gives the test a part
               type-parameters: none
               rules:
-                - urn:urn-forge:core:rule:required:
+                - urn:urn-smith:core:rule:required:
                     properties:
                       - value
               type: object
@@ -296,7 +296,7 @@ Feature: acyclic-parts-check
       """
 
   Scenario: A rule whose check does not use the rule keeps acyclic-parts
-    When I run "urn:urn-forge:contract-checking:operation:acyclic-parts-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:acyclic-parts-check" with:
       """
       value:
         billing.contract.yaml: |

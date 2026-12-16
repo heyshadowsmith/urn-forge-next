@@ -2,7 +2,7 @@ Feature: sqrt
   The square root of the value, rounded to scale digits by mode.
 
   Scenario: A perfect square
-    When I run "urn:urn-forge:core:operation:sqrt" with:
+    When I run "urn:urn-smith:core:operation:sqrt" with:
       """
       {"value": 4, "scale": 0, "mode": "down"}
       """
@@ -12,7 +12,7 @@ Feature: sqrt
       """
 
   Scenario: A root cut down to three digits
-    When I run "urn:urn-forge:core:operation:sqrt" with:
+    When I run "urn:urn-smith:core:operation:sqrt" with:
       """
       {"value": 2, "scale": 3, "mode": "down"}
       """
@@ -22,7 +22,7 @@ Feature: sqrt
       """
 
   Scenario: A root rounded up
-    When I run "urn:urn-forge:core:operation:sqrt" with:
+    When I run "urn:urn-smith:core:operation:sqrt" with:
       """
       {"value": 2, "scale": 2, "mode": "up"}
       """
@@ -32,14 +32,14 @@ Feature: sqrt
       """
 
   Scenario: A negative value
-    When I run "urn:urn-forge:core:operation:sqrt" with:
+    When I run "urn:urn-smith:core:operation:sqrt" with:
       """
       {"value": -1, "scale": 0, "mode": "down"}
       """
     Then the run fails
 
   Scenario: A root of a value with a fraction
-    When I run "urn:urn-forge:core:operation:sqrt" with:
+    When I run "urn:urn-smith:core:operation:sqrt" with:
       """
       {"value": 6.25, "scale": 3, "mode": "half-even"}
       """
@@ -49,7 +49,7 @@ Feature: sqrt
       """
 
   Scenario: A root of a value with an odd number of fraction digits
-    When I run "urn:urn-forge:core:operation:sqrt" with:
+    When I run "urn:urn-smith:core:operation:sqrt" with:
       """
       {"value": 0.4, "scale": 4, "mode": "down"}
       """

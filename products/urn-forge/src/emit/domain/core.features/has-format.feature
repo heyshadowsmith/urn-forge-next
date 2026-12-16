@@ -2,7 +2,7 @@ Feature: has-format
   True when the text has the format, by the grammar of its standard.
 
   Scenario: A date
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "2024-12-31", "format": "date"}
       """
@@ -12,7 +12,7 @@ Feature: has-format
       """
 
   Scenario: A leap day
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "2024-02-29", "format": "date"}
       """
@@ -22,7 +22,7 @@ Feature: has-format
       """
 
   Scenario: A leap day in a year that is not a leap year
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "2023-02-29", "format": "date"}
       """
@@ -32,7 +32,7 @@ Feature: has-format
       """
 
   Scenario: A leap day in a year divisible by 400
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "2000-02-29", "format": "date"}
       """
@@ -42,7 +42,7 @@ Feature: has-format
       """
 
   Scenario: A leap day in a year divisible by 100 only
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "1900-02-29", "format": "date"}
       """
@@ -52,7 +52,7 @@ Feature: has-format
       """
 
   Scenario: The last day of February in a year that is not a leap year
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "2023-02-28", "format": "date"}
       """
@@ -62,7 +62,7 @@ Feature: has-format
       """
 
   Scenario: Month 13
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "2024-13-01", "format": "date"}
       """
@@ -72,7 +72,7 @@ Feature: has-format
       """
 
   Scenario: Month 0
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "2024-00-10", "format": "date"}
       """
@@ -82,7 +82,7 @@ Feature: has-format
       """
 
   Scenario: Day 0
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "2024-01-00", "format": "date"}
       """
@@ -92,7 +92,7 @@ Feature: has-format
       """
 
   Scenario: April 31
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "2024-04-31", "format": "date"}
       """
@@ -102,7 +102,7 @@ Feature: has-format
       """
 
   Scenario: January 31
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "2024-01-31", "format": "date"}
       """
@@ -112,7 +112,7 @@ Feature: has-format
       """
 
   Scenario: A date with text after it
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "2024-01-01x", "format": "date"}
       """
@@ -122,7 +122,7 @@ Feature: has-format
       """
 
   Scenario: A date-time
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "2024-01-01T00:00:00Z", "format": "date-time"}
       """
@@ -132,7 +132,7 @@ Feature: has-format
       """
 
   Scenario: A date-time in lowercase
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "2024-01-01t00:00:00z", "format": "date-time"}
       """
@@ -142,7 +142,7 @@ Feature: has-format
       """
 
   Scenario: A date-time with a fraction and an offset
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "2024-01-01T23:59:60.25+05:30", "format": "date-time"}
       """
@@ -152,7 +152,7 @@ Feature: has-format
       """
 
   Scenario: A date-time on a day that does not exist
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "2024-02-30T00:00:00Z", "format": "date-time"}
       """
@@ -162,7 +162,7 @@ Feature: has-format
       """
 
   Scenario: A date-time at hour 24
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "2024-01-01T24:00:00Z", "format": "date-time"}
       """
@@ -172,7 +172,7 @@ Feature: has-format
       """
 
   Scenario: A time
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "12:00:00.5+01:00", "format": "time"}
       """
@@ -182,7 +182,7 @@ Feature: has-format
       """
 
   Scenario: A time with no offset
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "12:00:00", "format": "time"}
       """
@@ -192,7 +192,7 @@ Feature: has-format
       """
 
   Scenario: A UUID
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "123e4567-e89b-12d3-a456-426614174000", "format": "uuid"}
       """
@@ -202,7 +202,7 @@ Feature: has-format
       """
 
   Scenario: A UUID with a letter that is not hexadecimal
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "123e4567-e89b-12d3-a456-42661417400g", "format": "uuid"}
       """
@@ -212,7 +212,7 @@ Feature: has-format
       """
 
   Scenario: An email address
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "a.b@example.com", "format": "email"}
       """
@@ -222,7 +222,7 @@ Feature: has-format
       """
 
   Scenario: An email address with a quoted local part
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "\"a b\"@example.com", "format": "email"}
       """
@@ -232,7 +232,7 @@ Feature: has-format
       """
 
   Scenario: An email address with an address literal
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "a@[192.0.2.1]", "format": "email"}
       """
@@ -242,7 +242,7 @@ Feature: has-format
       """
 
   Scenario: An email address with two at signs
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "a@@example.com", "format": "email"}
       """
@@ -252,7 +252,7 @@ Feature: has-format
       """
 
   Scenario: A URI
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "https://example.com/a?b#c", "format": "uri"}
       """
@@ -262,7 +262,7 @@ Feature: has-format
       """
 
   Scenario: A URI with an IPv6 host
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "http://[::1]/", "format": "uri"}
       """
@@ -272,7 +272,7 @@ Feature: has-format
       """
 
   Scenario: A URI with no scheme
-    When I run "urn:urn-forge:core:operation:has-format" with:
+    When I run "urn:urn-smith:core:operation:has-format" with:
       """
       {"text": "example.com", "format": "uri"}
       """

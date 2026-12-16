@@ -2,7 +2,7 @@ Feature: one-file-per-contract-check
   True when no file of the set breaks the rule one-file-per-contract.
 
   Scenario: Two files of one contract breaks one-file-per-contract
-    When I run "urn:urn-forge:contract-checking:operation:one-file-per-contract-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:one-file-per-contract-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -38,7 +38,7 @@ Feature: one-file-per-contract-check
       """
 
   Scenario: One file of each contract keeps one-file-per-contract
-    When I run "urn:urn-forge:contract-checking:operation:one-file-per-contract-check" with:
+    When I run "urn:urn-smith:contract-checking:operation:one-file-per-contract-check" with:
       """
       value:
         billing.contract.yaml: |

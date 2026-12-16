@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const cli = fileURLToPath(new URL("cli.ts", import.meta.url));
 const at = (path: string): string => fileURLToPath(new URL(`../${path}`, import.meta.url));
 const GENERATED = at("generated");
-const RULE = "urn:urn-forge:scenario-checking:rule";
+const RULE = "urn:urn-smith:scenario-checking:rule";
 const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
 
 let out = "";
