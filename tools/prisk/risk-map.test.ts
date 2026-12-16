@@ -52,8 +52,8 @@ test("the tests and the feature files of the product are tests", () => {
 });
 
 test("golden IR snapshots are tests, and their READMEs are docs", () => {
-  assert.equal(c.surface("products/urn-smith/snapshots/domain/core.ir.json").surface, "test");
-  assert.equal(c.surface("products/urn-smith/snapshots/examples/invoice-management.ir.json").surface, "test");
+  assert.equal(c.surface("products/urn-smith/snapshots/domain/core.model.json").surface, "test");
+  assert.equal(c.surface("products/urn-smith/snapshots/examples/invoice-management.model.json").surface, "test");
   assert.equal(c.surface("products/urn-smith/snapshots/README.md").surface, "docs");
 });
 

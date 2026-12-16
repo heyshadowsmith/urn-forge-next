@@ -4,6 +4,6 @@ This directory contains the golden snapshot of the model of each example contrac
 
 ## Contents
 
-- [`account-management.ir.json`](account-management.ir.json) holds the model of `urn:acme:account-management`.
-- [`invoice-management.ir.json`](invoice-management.ir.json) holds the model of `urn:acme:invoice-management`.
-- [`shipment-management.ir.json`](shipment-management.ir.json) holds the model of `urn:acme:shipment-management`.
+- [`account-management.model.json`](account-management.model.json) holds the model of `urn:acme:account-management`.
+- [`invoice-management.model.json`](invoice-management.model.json) holds the model of `urn:acme:invoice-management`.
+- [`shipment-management.model.json`](shipment-management.model.json) holds the model of `urn:acme:shipment-management`.

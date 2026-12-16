@@ -29,7 +29,7 @@ const exampleModels = (directory: string = EXAMPLES): { name: string; model: Dom
 
 export const modelSnapshotOf = (model: DomainModel): string => canonicalJson(Object.fromEntries(MODEL_SECTIONS.map((section) => [section, model[section]])));
 
-export const modelSnapshotFile = (name: string): URL => new URL(`${name}.ir.json`, snapshots);
+export const modelSnapshotFile = (name: string): URL => new URL(`${name}.model.json`, snapshots);
 
 export const ratchetedModels = (): Sections[] =>
   [{ name: "domain/core", model: coreModel() }, { name: "domain/contract-checking", model: checkingModel() }, { name: "domain/scenario-checking", model: scenarioModel() }, ...exampleModels()].map(({ name, model }) => {
