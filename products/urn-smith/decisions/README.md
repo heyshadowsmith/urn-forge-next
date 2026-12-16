@@ -61,3 +61,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0055-name-the-product-urn-smith.md`](0055-name-the-product-urn-smith.md) decides that the product, its command, its package and its folder have the name URN Smith.
 - [`0056-name-a-folder-that-build-did-not-write.md`](0056-name-a-folder-that-build-did-not-write.md) decides that `test` reports `build-missing` when the files that `build` writes are not beside the contract.
 - [`0057-give-each-problem-a-rule-and-a-fix.md`](0057-give-each-problem-a-rule-and-a-fix.md) decides that each problem names its rule URN and has a fix line, and that `load` is a rule.
+- [`0058-give-each-generated-file-its-own-name.md`](0058-give-each-generated-file-its-own-name.md) decides that a set refuses two contracts with one domain, and a domain named `core` or `fold`.
