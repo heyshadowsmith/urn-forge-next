@@ -57,6 +57,16 @@ test("a shape issue names the core rule that the parse enforces", () => {
   assert.equal(rule(object({}, "refuse-unknown"), { extra: true }), "urn:urn-smith:core:rule:unknown-key");
 });
 
+test("a map refuses the keys constructor, prototype and __proto__ at the key, in place of dropping them", () => {
+  for (const key of ["constructor", "prototype", "__proto__"]) {
+    assert.deepEqual(parse(map(string(), string()), readJson(`{"${key}": "a", "b": "c"}`)), {
+      ok: false,
+      issues: [{ rule: "urn:urn-smith:core:rule:type", path: [key], message: "Must not use the key constructor, prototype or __proto__", fix: "Use another key" }],
+      warnings: [],
+    });
+  }
+});
+
 test("a cast parses a value into a definition, and throws a Failure that holds the issues", () => {
   const cents = define<Decimal>("urn:acme:billing:definition:cents", decimal(), ruleCheck(minimum, atLeast, { bound: Decimal.of("1") }));
   assert.ok(cast(cents, Decimal.of("2"), "urn:acme:billing:operation:total").equals(Decimal.of("2")));

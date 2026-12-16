@@ -114,3 +114,13 @@ test("a value of the wrong type is refused at its place, with the message of typ
 test("a read of an optional property with no guard is refused at the read, with the message of guarded-read", () => {
   assert.deepEqual(found({ [C("length")]: { text: path("input.note") } }), [`${AT}/${C("length")}/text ${RULE}:guarded-read: Must read an optional property only after a has guard, and a variant only after a variant guard`]);
 });
+
+const KEY = "urn:urn-smith:core:rule:type: Must not use the key constructor, prototype or __proto__";
+
+test("a call with an argument named constructor is refused at the name, as a key that no map may use", () => {
+  assert.deepEqual(found({ [C("add")]: { left: decimal(1), right: decimal(2), constructor: decimal(3) } }), [`${AT}/${C("add")}/constructor ${KEY}`]);
+});
+
+test("a literal with a key named constructor is refused at the key, as a key that no map may use", () => {
+  assert.deepEqual(found({ value: { definition: `${OWN}:circle`, is: { radius: decimal(1), constructor: decimal(2) } } }), [`${AT}/value/is/constructor ${KEY}`]);
+});

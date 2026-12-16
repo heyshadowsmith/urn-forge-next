@@ -192,6 +192,7 @@ const SHAPES = {
   map: ["Must be a map", "Use an object"],
   union: ["Must be one of its variants", "Use a value of one of its variants"],
   function: ["Must be a function", "Use a function"],
+  key: ["Must not use the key constructor, prototype or __proto__", "Use another key"],
 } as const;
 
 type Shape = keyof typeof SHAPES;
@@ -285,8 +286,17 @@ export const fn = () => v.custom<(input: never) => unknown>((input) => typeof in
 
 export const list = <S extends v.GenericSchema>(item: S, ...checks: Check<v.InferOutput<S>[]>[]) => checked(v.array(item, shape("list")), ...checks);
 
+const OBJECT_KEYS = ["constructor", "prototype", "__proto__"];
+
+const freeKeys = v.rawCheck<Record<string, unknown>>(({ dataset, addIssue }) => {
+  if (!dataset.typed) return;
+  for (const name of Object.keys(Object(dataset.value))) {
+    if (OBJECT_KEYS.includes(name)) addIssue({ message: shape("key"), path: [{ type: "object", origin: "value", input: dataset.value, key: name, value: dataset.value[name] }] });
+  }
+});
+
 export const map = <K extends v.GenericSchema<unknown, string>, S extends v.GenericSchema>(key: K, value: S, ...checks: Check<Record<v.InferOutput<K>, v.InferOutput<S>>>[]) => {
-  const base = v.pipe(v.custom<Record<string, unknown>>((input) => jsonType(input) === "object", shape("map")), v.record(key as unknown as v.GenericSchema<string, v.InferOutput<K>>, value, shape("map")));
+  const base = v.pipe(v.custom<Record<string, unknown>>((input) => jsonType(input) === "object", shape("map")), freeKeys, v.record(key as unknown as v.GenericSchema<string, v.InferOutput<K>>, value, shape("map")));
   return checked(base, ...(checks as unknown as Check<v.InferOutput<typeof base>>[]));
 };
 
