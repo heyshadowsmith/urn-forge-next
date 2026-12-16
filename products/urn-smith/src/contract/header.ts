@@ -23,6 +23,8 @@ export const fixOf = (rule: string): string => FIXES.get(rule) ?? "";
 
 const WARNINGS = [`${LANGUAGE}:rule:deprecated-part`];
 
+export const SHIPPED_DOMAINS = ["core", "fold"];
+
 export interface ContractFile {
   name: string;
   text: string;
@@ -73,6 +75,15 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
     if (read.urn === undefined) continue;
     if (index.has(read.urn)) read.problems.push(problem("/contract", "one-file-per-contract", `Must be the only file of ${read.urn} in the set`));
     else index.set(read.urn, read);
+  }
+  const domains = new Map<string, string>();
+  for (const read of reads) {
+    if (read.urn === undefined) continue;
+    const domain = read.urn.slice(read.urn.lastIndexOf(":") + 1);
+    const first = domains.get(domain);
+    if (first === undefined) domains.set(domain, read.urn);
+    else if (first !== read.urn) read.problems.push(problem("/contract/domain", "unique-domain", "Must be a domain that no other contract of the set has"));
+    if (read.urn !== coreRead().urn && SHIPPED_DOMAINS.includes(domain)) read.problems.push(problem("/contract/domain", "free-domain-name", `Must not be the name of a file that build ships, such as ${domain}`));
   }
   const reaches = (from: string, to: string, seen = new Set<string>()): boolean => {
     if (from === to) return true;

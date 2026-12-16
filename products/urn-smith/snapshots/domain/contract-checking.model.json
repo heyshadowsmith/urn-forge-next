@@ -3678,6 +3678,29 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:finite-definition-check"
     },
+    "free-domain-name-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the set breaks the rule free-domain-name",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule free-domain-name across the whole set",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:free-domain-name-check"
+    },
     "guard-is": {
       "body": {
         "call": "urn:urn-smith:core:operation:and",
@@ -7524,6 +7547,29 @@
       "rules": [],
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:type-match-check"
+    },
+    "unique-domain-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the set breaks the rule unique-domain",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule unique-domain across the whole set",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:unique-domain-check"
     }
   },
   "rules": {
@@ -7778,6 +7824,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:finite-definition"
+    },
+    "free-domain-name": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:free-domain-name-check",
+      "deprecated": false,
+      "description": "No domain has the name of a file that build ships, such as fold",
+      "failureMessage": [
+        "Must not be the name of a file that build ships, such as fold"
+      ],
+      "fix": [
+        "Rename the domain"
+      ],
+      "intent": "Keeps build from writing the file of a domain over a file that it ships",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:free-domain-name"
     },
     "guarded-read": {
       "appliesTo": [
@@ -8277,6 +8341,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:type-match"
+    },
+    "unique-domain": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:unique-domain-check",
+      "deprecated": false,
+      "description": "No two contracts of the set have the same domain",
+      "failureMessage": [
+        "Must be a domain that no other contract of the set has"
+      ],
+      "fix": [
+        "Rename the domain of one of the two contracts"
+      ],
+      "intent": "Keeps build from writing the files of two contracts to the same names",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:unique-domain"
     }
   },
   "uses": {

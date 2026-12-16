@@ -8,7 +8,8 @@ Each contract becomes one file, `<domain>.gen.ts`, so the `billing` domain becom
 
 Each generated file imports Valibot, and the one shared runtime module, `runtime.ts`, as `rt`.
 It imports each other contract that it uses as one namespace, named by its domain, such as `import * as money from "./money.gen.ts"`.
-When two contracts that it uses share a domain, the name of each namespace also includes the namespace of its contract, such as `acmeMoney`.
+[The check](domain-contracts.md#a-set-of-contracts) makes sure that no two contracts of a set share a domain.
+Thus no two files or namespaces share a name.
 
 A contract with an operation whose body is `none` also needs a file that you write, `<domain>.core.ts`.
 [Hand code](#hand-code) tells what it holds.

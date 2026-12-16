@@ -1,0 +1,48 @@
+Feature: free-domain-name-check
+  True when no file of the set breaks the rule free-domain-name.
+
+  Scenario: A domain named fold breaks free-domain-name
+    When I run "urn:urn-smith:contract-checking:operation:free-domain-name-check" with:
+      """
+      value:
+        fold.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: fold
+            version: 1.0.0
+            description: The ledger of a customer
+            intent: Gives the scenario a contract to check
+            compatibility:
+              callers: refuse-unknown
+          uses: none
+          definitions: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
+  Scenario: A domain with another name keeps free-domain-name
+    When I run "urn:urn-smith:contract-checking:operation:free-domain-name-check" with:
+      """
+      value:
+        ledger.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: ledger
+            version: 1.0.0
+            description: The ledger of a customer
+            intent: Gives the scenario a contract to check
+            compatibility:
+              callers: refuse-unknown
+          uses: none
+          definitions: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      true
+      """

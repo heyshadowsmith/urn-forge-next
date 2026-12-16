@@ -23,6 +23,7 @@ export const core: ContractCheckingCore = {
   distinctVariantsCheck: holds("distinct-variants"),
   domainMatchesFileCheck: holds("domain-matches-file"),
   finiteDefinitionCheck: holds("finite-definition"),
+  freeDomainNameCheck: holds("free-domain-name"),
   guardedReadCheck: holds("guarded-read"),
   identifiedContractCheck: holds("identified-contract"),
   identifierPropertyCheck: holds("identifier-property"),
@@ -41,4 +42,5 @@ export const core: ContractCheckingCore = {
   taggedVariantsCheck: holds("tagged-variants"),
   typeArgumentsMatchCheck: holds("type-arguments-match"),
   typeMatchCheck: holds("type-match"),
+  uniqueDomainCheck: holds("unique-domain"),
 };
