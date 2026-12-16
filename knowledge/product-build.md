@@ -1,0 +1,68 @@
+# Product build
+
+The product `build` script fails when a model is different from its snapshot, or a committed generated file is different from what the emitter writes.
+
+## Run it
+
+Run the script in the `products/urn-smith` folder:
+
+```sh
+npm run build
+```
+
+The script runs [`products/urn-smith/src/check-build.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/check-build.ts).
+The root `build` script also runs it, through the `build` script of each workspace.
+The script prints one line for each problem, and exits with 1 when it prints a problem.
+
+It runs four checks:
+
+- It compares the model of each ratcheted contract with its [snapshot](#snapshots).
+- It compares each [committed generated file](#generated-files) with what the emitter writes.
+- It runs the strict TypeScript check on the source of the product.
+- It builds the domain fixtures with `--strict`, and then type-checks and lints the files that the build writes.
+
+## Snapshots
+
+The model of each ratcheted contract has a golden snapshot in [`products/urn-smith/snapshots/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-smith/snapshots):
+
+- The core contract has one in `products/urn-smith/snapshots/domain/core.ir.json`.
+  A set of contracts gives no model of the core contract, so URN Smith builds this model separately for the snapshot.
+- The contract-checking contract has one in `products/urn-smith/snapshots/domain/contract-checking.ir.json`.
+- The scenario-checking contract has one in `products/urn-smith/snapshots/domain/scenario-checking.ir.json`.
+- Each example contract in the root [`examples/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/examples) folder has one in `products/urn-smith/snapshots/examples/<name>.ir.json`, named by the file name of the contract.
+
+The contract of a tool has no snapshot in the product.
+
+Each snapshot locks all five sections of its model, so a change to a part or a body shows in a pull request.
+The `build` script fails when a section of a model is different from its snapshot, or when a model has no snapshot.
+[Decision 0027](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0027-lock-the-models-with-golden-snapshots.md) tells why the models have snapshots.
+
+After an intended change, write the snapshots again with this command, in the root folder of the repository:
+
+```sh
+node products/urn-smith/src/model/update-snapshots.ts
+```
+
+The command writes the snapshot of each of these models.
+It also writes each [generated file](#generated-files) of URN Smith again.
+In the commit body, say why you made the change.
+
+## Generated files
+
+The core contract, the contract-checking contract and the scenario-checking contract each have a generated file in [`products/urn-smith/src/emit/domain/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-smith/src/emit/domain).
+The files are `core.gen.ts`, `contract-checking.gen.ts` and `scenario-checking.gen.ts`.
+
+The `build` script fails when a committed file is different from what the emitter writes.
+After a change to one of these contracts or to the emitter, write the files again with the command in [Snapshots](#snapshots).
+
+## The fold table
+
+`fold.gen.ts` holds the table of simple case folding that `fold` uses.
+To move to a new Unicode version, change `UNICODE` in `fold-table.ts`.
+Then, run this command in the root folder of the repository:
+
+```sh
+node products/urn-smith/src/emit/domain/fold-table.ts
+```
+
+The command downloads the case folding data of that version from the Unicode website, and writes `fold.gen.ts` again.

@@ -8,7 +8,8 @@ The model is plain JSON, so an emitter in any language can read it.
 
 URN Smith builds a model only from a set with no errors.
 A set with only warnings, such as a deprecated part, also gives a model.
-Each file of the set gets its own model, and the core contract gets none.
+Each file that you give gets its own model.
+The check adds the core contract to each set, but you do not give it, so the core contract gets no model.
 
 A model holds only the parts of its own contract.
 It names each part of a different contract by its URN, and `uses` gives the version of that contract.
@@ -117,24 +118,3 @@ Because the check gives types by kind, a type in a body can also be one of these
 - `{"list": <type>}` is a list of values of the type.
 - `{"map": <type>}` is a map of values of the type.
 - `{"open": "any"}` is a type that the body does not set, with the kinds that it can take.
-
-## Snapshots
-
-The core contract has a golden snapshot of its model, in `products/urn-smith/snapshots/domain/core.ir.json`.
-The contract-checking contract has one in `products/urn-smith/snapshots/domain/contract-checking.ir.json`.
-The scenario-checking contract has one in `products/urn-smith/snapshots/domain/scenario-checking.ir.json`.
-The contract of a tool has no snapshot in the product.
-
-Each example contract in the root [`examples/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/examples) folder also has one, in `products/urn-smith/snapshots/examples/<name>.ir.json`, named by the file name of the contract.
-Each snapshot locks all five sections, so a change to a part or a body shows in a pull request.
-The build fails when the model is different from its snapshot.
-
-After an intended change, write the snapshots again with this command:
-
-```sh
-node products/urn-smith/src/model/update-snapshots.ts
-```
-
-The command writes the snapshot of each of these models.
-It also writes [`core.gen.ts`](domain-typescript.md#the-core-files), [`contract-checking.gen.ts`](domain-typescript.md#the-contract-checking-files) and [`scenario-checking.gen.ts`](domain-typescript.md#the-scenario-checking-files) again.
-In the commit body, say why you made the change.

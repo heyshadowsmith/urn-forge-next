@@ -6,7 +6,7 @@ URN Smith turns the model of each domain contract into a TypeScript file that ch
 
 Each contract becomes one file, `<domain>.gen.ts`, so the `billing` domain becomes billing.gen.ts.
 
-Each generated file imports Valibot, and the one shared runtime module, [`runtime.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/runtime.ts), as `rt`.
+Each generated file imports Valibot, and the one shared runtime module, `runtime.ts`, as `rt`.
 It imports each other contract that it uses as one namespace, named by its domain, such as `import * as money from "./money.gen.ts"`.
 When two contracts that it uses share a domain, the name of each namespace also includes the namespace of its contract, such as `acmeMoney`.
 
@@ -189,7 +189,6 @@ An operation whose body is `none` and whose outputs hold no value needs no hand 
 It has no member in the interface and no member in the stub.
 With one output, its function checks the rules of its input and returns nothing.
 Its parameter is `_input` when the function never reads the input.
-[Decision 0035](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0035-emit-the-type-arguments-that-the-check-inferred.md) tells why the code names the type arguments, and why this operation needs no hand code.
 
 ## Failures
 
@@ -207,11 +206,8 @@ A scenario expects such a failure with the step `Then the run fails`, as [A run 
 
 ## The core files
 
-The core contract has two TypeScript files in [the folder of the domain emitter](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-smith/src/emit/domain).
+The core contract has two TypeScript files, which [the build](#build-the-files) copies into each out folder.
 The emitter writes `core.gen.ts`, and `core.core.ts` holds the hand code of the core primitives.
-
-The build fails when the committed `core.gen.ts` is different from what the emitter writes.
-After a change to the core contract or to the emitter, write it again with the command in [Snapshots](domain-model.md#snapshots).
 
 The core primitives work as follows:
 
@@ -223,66 +219,33 @@ The core primitives work as follows:
   It walks the values of each map child that `maps` names, in the code point order of their keys.
   It walks any other child as one value or a list of values.
   When a body has no `maps`, the emitter names each map property of the type of the root.
-  [Decision 0049](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0049-name-the-maps-of-descendants-in-its-input.md) tells why.
 
 ## The contract-checking files
 
-The [contract-checking contract](domain-contracts.md#the-contract-checking-contract) has two TypeScript files in the same folder as the core files.
+The [contract-checking contract](domain-contracts.md#the-contract-checking-contract) has two TypeScript files in URN Smith.
 The emitter writes `contract-checking.gen.ts`, and the check parses each contract file with its `DomainContractSchema`.
 `contract-checking.core.ts` holds the hand code of each set rule.
 The check of a set rule holds unless the check of the whole set finds a problem of that rule.
-
-The build fails when the committed `contract-checking.gen.ts` is different from what the emitter writes, as it does for `core.gen.ts`.
-The same command in [Snapshots](domain-model.md#snapshots) writes it again.
 The contract-checking contract belongs to URN Smith itself, so the `build` command never copies these two files into an out folder.
 
 ## The scenario-checking files
 
-The [scenario-checking contract](domain-contracts.md#the-scenario-checking-contract) has two TypeScript files in the same folder as the core files.
+The [scenario-checking contract](domain-contracts.md#the-scenario-checking-contract) has two TypeScript files in URN Smith.
 The emitter writes `scenario-checking.gen.ts`, whose `FeatureSchema` checks a parsed feature file and runs each scenario rule on each scenario.
 `scenario-checking.core.ts` holds the hand code of each folder rule.
 So far it is the stub that the build writes, so the check of each folder rule fails with `is not written yet`.
-
-The build fails when the committed `scenario-checking.gen.ts` is different from what the emitter writes, as it does for `core.gen.ts`.
-The same command in [Snapshots](domain-model.md#snapshots) writes it again.
 The scenario-checking contract belongs to URN Smith itself, so the `build` command never copies these two files into an out folder.
-
-## Tool contracts
-
-The tools in `tools/` are not part of URN Smith.
-Each tool keeps its domain contract in the folder of its code, and builds it with the public command:
-
-```sh
-node products/urn-smith/src/cli.ts build --strict --out <tool folder> <tool folder>
-```
-
-The tool folder holds what the command writes, with its own copy of the five files that [the build](#build-the-files) copies.
-The tool contracts so far are `urn:urn-smith-tools:gh`, `urn:urn-smith-tools:doctor`, `urn:urn-smith-tools:why-guard`, `urn:urn-smith-tools:pr-prep` and `urn:urn-smith-tools:no-comments`.
-URN Smith itself does not check the tool folders.
-The repository runs the command for each tool, and [the tool build page](https://github.com/heyshadowsmith/urn-forge-next/blob/main/knowledge/tool-build.md) tells how the repository checks the files.
-
-Apart from [the core contract](#the-core-files), [the contract-checking contract](#the-contract-checking-files) and [the scenario-checking contract](#the-scenario-checking-files), URN Smith builds no domain contract for its own source.
-
-[Decision 0034](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0034-build-the-tools-with-the-public-command.md) tells how each tool builds its contract with the public command.
-[Decision 0036](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0036-move-a-tool-contract-to-a-domain-contract.md) tells how the contract of a tool moved from the earlier capability format to a domain contract.
-[Decision 0038](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0038-compute-a-value-that-the-contract-can-work-out.md) tells when an invariant of an earlier capability contract became an operation, and not a rule.
 
 ## Pinned data
 
 Two primitives use data that changes with time, so URN Smith pins the version of the data.
 
 `fold` maps each code point by simple case folding from Unicode 17.0.0.
-The table is in `fold.gen.ts`.
-To move to a new Unicode version, change `UNICODE` in `fold-table.ts`.
-Then, run this command in the root folder of the repository:
-
-```sh
-node products/urn-smith/src/emit/domain/fold-table.ts
-```
+The table is in `fold.gen.ts`, which [the build](#build-the-files) copies into each out folder.
 
 The zone operations `date`, `parts`, `from-parts` and `format-time` read the tz database of Node.js.
 They work only with version `2026c` of the database, which `TZ` in `tz.ts` pins.
-Node.js 24.21.0 has this version, and the repository pins this Node.js version.
+Node.js 24.21.0 has this version.
 With a different version, each zone operation throws a `Failure`.
 
 A zone is an IANA name, such as `Europe/Paris`, or a fixed offset, such as `+02:00`.

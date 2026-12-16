@@ -56,39 +56,3 @@ node products/urn-smith/src/cli.ts test my-examples
 ```
 
 The `test` command prints nothing and exits with 0, because the examples pass their scenarios.
-
-The model of each example has a golden snapshot in `products/urn-smith/snapshots/examples`.
-The models of the core contract, the contract-checking contract and the scenario-checking contract have theirs in `products/urn-smith/snapshots/domain`.
-[Snapshots](domain-model.md#snapshots) tells how the build checks them and how to write them again.
-
-The `local/no-comments` ESLint rule finds each comment in a TypeScript or YAML file that an agent writes.
-The rule finds each comment through the code built from its own domain contract, `urn:urn-smith-tools:no-comments`, which is in the folder of the rule.
-
-The GitHub helper decides each retry through the code built from its domain contract, `urn:urn-smith-tools:gh`, which is in the folder of the helper.
-The why guard reads each command through the code built from its domain contract, `urn:urn-smith-tools:why-guard`, which is in the folder of the guard.
-The doctor compares the versions of Node.js and Vale through the code built from its domain contract, `urn:urn-smith-tools:doctor`.
-This contract is in the folder of the doctor.
-The pr-prep checks read each commit and each command that makes a pull request through the code built from their domain contract, `urn:urn-smith-tools:pr-prep`.
-This contract is in the folder of those checks.
-
-The command in [Tool contracts](domain-typescript.md#tool-contracts) builds the files of the five tools again.
-Run these five commands in the root folder of the repository:
-
-```sh
-node products/urn-smith/src/cli.ts build --strict --out tools/gh tools/gh
-node products/urn-smith/src/cli.ts build --strict --out tools/doctor tools/doctor
-node products/urn-smith/src/cli.ts build --strict --out tools/why tools/why
-node products/urn-smith/src/cli.ts build --strict --out tools/pr-prep tools/pr-prep
-node products/urn-smith/src/cli.ts build --strict --out tools/eslint-plugin-no-comments tools/eslint-plugin-no-comments
-```
-
-The folders of the GitHub helper, the doctor, the pr-prep checks, the why guard and the `local/no-comments` rule also hold a `<domain>.features` folder with scenarios.
-To test these scenarios, run these five commands in the root folder of the repository:
-
-```sh
-node products/urn-smith/src/cli.ts test tools/gh
-node products/urn-smith/src/cli.ts test tools/doctor
-node products/urn-smith/src/cli.ts test tools/pr-prep
-node products/urn-smith/src/cli.ts test tools/why
-node products/urn-smith/src/cli.ts test tools/eslint-plugin-no-comments
-```

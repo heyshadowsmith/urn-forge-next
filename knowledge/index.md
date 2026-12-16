@@ -22,4 +22,5 @@ These pages tell how humans and AI agents make URN Smith products.
 - [ui-sdk](ui-sdk.md)
 - [Why ledger](why-ledger.md)
 - [Tool build](tool-build.md)
+- [Product build](product-build.md)
 - [Decisions](decisions/index.md)

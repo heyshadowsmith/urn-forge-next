@@ -204,7 +204,7 @@ So a problem of shape is a problem of [parse](domain-typescript.md#parse-a-value
 The rules of this contract are of two sorts:
 
 - A value rule checks one value of a file, and the contract holds its check as a body.
-  The value rules are `body-gives-result`, `bounds-in-order`, `guards-in-order`, `not-reserved`, `one-bound-per-side`, `one-entry`, `structure-of-a-map`, `structure-of-a-union`, `structure-of-an-array` and `structure-of-an-object`.
+  The value rules are `body-gives-result`, `bounds-in-order`, [`guards-in-order`](#operations), `not-reserved`, `one-bound-per-side`, `one-entry`, `structure-of-a-map`, `structure-of-a-union`, `structure-of-an-array` and `structure-of-an-object`.
 - A set rule, such as `known-part` or `type-match`, needs the whole set of files.
   Its check has the body `none`, so [hand code](domain-typescript.md#the-contract-checking-files) runs it.
 
@@ -216,7 +216,7 @@ Unlike the core contract, a set does not hold this contract.
 The scenarios of a domain have their own domain contract, `urn:urn-smith:scenario-checking`, at version 0.1.0.
 It declares each definition of a parsed feature file, such as `feature`, `scenario` and `when-step`.
 It also declares each problem that a scenario or a core can have.
-[Decision 0044](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0044-grade-each-core-with-scenarios.md) tells how scenarios grade a core, and what each problem means.
+[Feature files](feature-files.md) tells how scenarios grade a core, and what each problem means.
 
 The rules of this contract are of two sorts:
 
@@ -443,6 +443,9 @@ The guards say which output the operation gives:
 - A single output has the guard `always`.
 - With two or more outputs, each output but the last has a body as its guard, and the last has `otherwise`.
   The operation gives the first output whose guard holds.
+
+These rules make exactly one output apply to each input.
+When the guards of an operation break these rules, the check reports the error `urn:urn-smith:contract-checking:rule:guards-in-order`.
 
 An operation with a body has exactly one output, named `result`, with the guard `always`.
 
