@@ -194,8 +194,9 @@ For example, the `vale-ok` body of the doctor calls `vale-version-of`, so a core
 The `test` command reports these problems:
 
 - `core-missing` at the `<domain>.core.ts` path, one time, when the core throws a `Failure` with `is not written yet` for one or more scenarios or in the [property run](#the-property-run).
-- `core-missing` at the `<domain>.core.ts` path when the generated file or `runtime.ts` cannot load and that file is not there.
-- `core-threw` at the `<domain>.core.ts` path when the generated file or `runtime.ts` cannot load and that file is there.
+- `build-missing` at the `<domain>.gen.ts` path when that file or `runtime.ts` is not in the folder of the contract.
+- `core-missing` at the `<domain>.core.ts` path when the generated file or `runtime.ts` cannot load and the core file is not there.
+- `core-threw` at the `<domain>.core.ts` path when the generated file or `runtime.ts` cannot load and the core file is there.
 - `contract-violation` at the `Scenario:` line when the run throws a `Failure` with issues of rules.
 - `core-threw` at the `Scenario:` line when the run throws a different error.
 - `scenario-failed` at the `Scenario:` line when the run gives an output that is different from the output of the Then step.

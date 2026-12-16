@@ -594,6 +594,29 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:body-disagrees-check"
     },
+    "build-missing-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule build-missing",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule build-missing",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:operation:build-missing-check"
+    },
     "contract-violation-check": {
       "body": "none",
       "deprecated": false,
@@ -1713,6 +1736,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:body-disagrees"
+    },
+    "build-missing": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:scenario-checking:operation:build-missing-check",
+      "deprecated": false,
+      "description": "The folder of a domain with features holds the files that build writes for the domain",
+      "failureMessage": [
+        "Must have the files that build writes beside the contract"
+      ],
+      "fix": [
+        "Run urn-smith build with --out set to the folder of the contract"
+      ],
+      "intent": "Refuses to run scenarios against files that build has not written",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:build-missing"
     },
     "contract-violation": {
       "appliesTo": [

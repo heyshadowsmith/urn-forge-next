@@ -10,6 +10,7 @@ const TEXT = readFileSync(new URL(FILE, import.meta.url), "utf8");
 const VALUE_RULES = ["scenario-shape", "unfilled-input", "unfilled-scenario"];
 const RUN_RULES = [
   "body-disagrees",
+  "build-missing",
   "contract-violation",
   "core-missing",
   "core-threw",
@@ -48,5 +49,13 @@ test("core-missing asks for each operation that is not written yet, not only for
   assert.deepEqual([rules["core-missing"]?.["failure-message"], rules["core-missing"]?.["fix"]], [
     "Must have a core that writes each operation",
     "Write each operation that is not written yet, or run urn-smith build to write the stub of the core",
+  ]);
+});
+
+test("build-missing tells to build into the folder of the contract", () => {
+  const rules = (parse(TEXT) as { rules: Record<string, Record<string, string>> }).rules;
+  assert.deepEqual([rules["build-missing"]?.["failure-message"], rules["build-missing"]?.["fix"]], [
+    "Must have the files that build writes beside the contract",
+    "Run urn-smith build with --out set to the folder of the contract",
   ]);
 });

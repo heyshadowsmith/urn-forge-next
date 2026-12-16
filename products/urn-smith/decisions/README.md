@@ -59,3 +59,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0053-keep-the-tool-contracts-in-their-own-namespace.md`](0053-keep-the-tool-contracts-in-their-own-namespace.md) decides that each tool contract has the namespace `urn-smith-tools`.
 - [`0054-name-the-product-in-each-urn.md`](0054-name-the-product-in-each-urn.md) decides that each URN of the product starts with `urn:urn-smith:`.
 - [`0055-name-the-product-urn-smith.md`](0055-name-the-product-urn-smith.md) decides that the product, its command, its package and its folder have the name URN Smith.
+- [`0056-name-a-folder-that-build-did-not-write.md`](0056-name-a-folder-that-build-did-not-write.md) decides that `test` reports `build-missing` when the files that `build` writes are not beside the contract.

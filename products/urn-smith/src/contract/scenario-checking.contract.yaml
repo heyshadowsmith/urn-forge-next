@@ -220,6 +220,15 @@ rules:
     failure-message: Must give an output that passes the rules of the output
     fix: Change the core so that the output passes its rules
     severity: error
+  build-missing:
+    description: The folder of a domain with features holds the files that build writes for the domain
+    intent: Refuses to run scenarios against files that build has not written
+    applies-to:
+      - map
+    check: urn:urn-smith:scenario-checking:operation:build-missing-check
+    failure-message: Must have the files that build writes beside the contract
+    fix: Run urn-smith build with --out set to the folder of the contract
+    severity: error
   core-missing:
     description: The folder of a domain with features holds its core, and the core writes each operation that a scenario runs
     intent: Refuses to grade a core that is not there or not written yet
@@ -344,6 +353,18 @@ operations:
   contract-violation-check:
     description: True when no file of the folder breaks the rule contract-violation
     intent: Checks the rule contract-violation
+    type-parameters: none
+    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  build-missing-check:
+    description: True when no file of the folder breaks the rule build-missing
+    intent: Checks the rule build-missing
     type-parameters: none
     input: urn:urn-smith:scenario-checking:definition:folder-check-input
     outputs:

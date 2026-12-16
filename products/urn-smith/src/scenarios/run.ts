@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { Worker } from "node:worker_threads";
 import { parseDocument, stringify, visit } from "yaml";
 import { type Checker, plainOf, propertyInputsOf, seeded } from "../generate/generate.ts";
-import { bodyDisagreesRule, coreMissingRule, propertyFailedRule, coreThrewRule, contractViolationRule, scenarioBreaksContractRule, scenarioFailedRule, survivingMutantRule } from "../emit/domain/scenario-checking.gen.ts";
+import { bodyDisagreesRule, buildMissingRule, coreMissingRule, propertyFailedRule, coreThrewRule, contractViolationRule, scenarioBreaksContractRule, scenarioFailedRule, survivingMutantRule } from "../emit/domain/scenario-checking.gen.ts";
 import { camel, partName, pascal } from "../emit/domain/names.ts";
 import type * as Runtime from "../emit/domain/runtime.ts";
 import type { BodyIr, DomainModel, OperationIr, TypeIr } from "../model/model.ts";
@@ -494,6 +494,8 @@ const mutationLines = async (domain: Domain, troubled: Set<string>, core: string
 const runDomain = async (domain: Domain, callCore: boolean): Promise<string[]> => {
   const folder = dirname(domain.contract);
   const core = join(folder, `${domain.model.contract.domain}.core.ts`);
+  const gen = join(folder, `${domain.model.contract.domain}.gen.ts`);
+  if (!existsSync(gen) || !existsSync(join(folder, "runtime.ts"))) return callCore ? problemLines(gen, problem(0, buildMissingRule)) : [];
   let run: Run;
   try {
     run = { rt: (await importFrom(join(folder, "runtime.ts"))) as unknown as typeof Runtime, modules: new Map(), folder };
