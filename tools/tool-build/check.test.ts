@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { CLI, toolBuildErrors, toolFolders } from "./check.ts";
 
-const MATH = fileURLToPath(new URL("../../products/urn-forge/fixtures/domain/math.contract.yaml", import.meta.url));
+const MATH = fileURLToPath(new URL("../../products/urn-smith/fixtures/domain/math.contract.yaml", import.meta.url));
 const scratch = (): string => mkdtempSync(join(tmpdir(), "tool-build-"));
 const buildInto = (tool: string): void => {
   const built = spawnSync(process.execPath, [CLI, "build", "--strict", "--out", tool, tool], { encoding: "utf8" });

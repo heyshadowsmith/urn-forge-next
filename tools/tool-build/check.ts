@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
-export const CLI = fileURLToPath(new URL("../../products/urn-forge/src/cli.ts", import.meta.url));
+export const CLI = fileURLToPath(new URL("../../products/urn-smith/src/cli.ts", import.meta.url));
 const TOOLS = fileURLToPath(new URL("..", import.meta.url));
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const SCRATCH = join(ROOT, "node_modules", ".cache", "tool-build");

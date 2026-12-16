@@ -18,15 +18,15 @@ They are the account example (`urn:acme:account-management`), the invoice exampl
 You can use the `check` and `build` commands on them:
 
 ```sh
-node products/urn-forge/src/cli.ts check examples/account-management.contract.yaml
-node products/urn-forge/src/cli.ts build --strict --out generated examples/account-management.contract.yaml
+node products/urn-smith/src/cli.ts check examples/account-management.contract.yaml
+node products/urn-smith/src/cli.ts build --strict --out generated examples/account-management.contract.yaml
 ```
 
 Because the invoice example uses the account example, give the two files to each command:
 
 ```sh
-node products/urn-forge/src/cli.ts check examples/invoice-management.contract.yaml examples/account-management.contract.yaml
-node products/urn-forge/src/cli.ts build --strict --out generated examples/invoice-management.contract.yaml examples/account-management.contract.yaml
+node products/urn-smith/src/cli.ts check examples/invoice-management.contract.yaml examples/account-management.contract.yaml
+node products/urn-smith/src/cli.ts build --strict --out generated examples/invoice-management.contract.yaml examples/account-management.contract.yaml
 ```
 
 The shipment example uses the invoice example, and the invoice example uses the account example.
@@ -34,8 +34,8 @@ Thus, a command on the shipment example must have all three files.
 To check or build all three examples, give the folder to each command:
 
 ```sh
-node products/urn-forge/src/cli.ts check examples
-node products/urn-forge/src/cli.ts build --strict --out generated examples
+node products/urn-smith/src/cli.ts check examples
+node products/urn-smith/src/cli.ts build --strict --out generated examples
 ```
 
 Each example has a `<domain>.features` folder.
@@ -45,8 +45,8 @@ The `check` and `test` commands run these scenarios only when the files that `bu
 [A pure compiled body](feature-files.md#a-pure-compiled-body) tells more.
 Without these files, `check` skips the run, and `test` reports `core-missing` for each example.
 
-The model of each example has a golden snapshot in `products/urn-forge/snapshots/examples`.
-The models of the core contract, the contract-checking contract and the scenario-checking contract have theirs in `products/urn-forge/snapshots/domain`.
+The model of each example has a golden snapshot in `products/urn-smith/snapshots/examples`.
+The models of the core contract, the contract-checking contract and the scenario-checking contract have theirs in `products/urn-smith/snapshots/domain`.
 [Snapshots](domain-model.md#snapshots) tells how the build checks them and how to write them again.
 
 The `local/no-comments` ESLint rule finds each comment in a TypeScript or YAML file that an agent writes.
@@ -63,20 +63,20 @@ The command in [Tool contracts](domain-typescript.md#tool-contracts) builds the 
 Run these five commands in the root folder of the repository:
 
 ```sh
-node products/urn-forge/src/cli.ts build --strict --out tools/gh tools/gh
-node products/urn-forge/src/cli.ts build --strict --out tools/doctor tools/doctor
-node products/urn-forge/src/cli.ts build --strict --out tools/why tools/why
-node products/urn-forge/src/cli.ts build --strict --out tools/pr-prep tools/pr-prep
-node products/urn-forge/src/cli.ts build --strict --out tools/eslint-plugin-no-comments tools/eslint-plugin-no-comments
+node products/urn-smith/src/cli.ts build --strict --out tools/gh tools/gh
+node products/urn-smith/src/cli.ts build --strict --out tools/doctor tools/doctor
+node products/urn-smith/src/cli.ts build --strict --out tools/why tools/why
+node products/urn-smith/src/cli.ts build --strict --out tools/pr-prep tools/pr-prep
+node products/urn-smith/src/cli.ts build --strict --out tools/eslint-plugin-no-comments tools/eslint-plugin-no-comments
 ```
 
 The folders of the GitHub helper, the doctor, the pr-prep checks, the why guard and the `local/no-comments` rule also hold a `<domain>.features` folder with scenarios.
 To test these scenarios, run these five commands in the root folder of the repository:
 
 ```sh
-node products/urn-forge/src/cli.ts test tools/gh
-node products/urn-forge/src/cli.ts test tools/doctor
-node products/urn-forge/src/cli.ts test tools/pr-prep
-node products/urn-forge/src/cli.ts test tools/why
-node products/urn-forge/src/cli.ts test tools/eslint-plugin-no-comments
+node products/urn-smith/src/cli.ts test tools/gh
+node products/urn-smith/src/cli.ts test tools/doctor
+node products/urn-smith/src/cli.ts test tools/pr-prep
+node products/urn-smith/src/cli.ts test tools/why
+node products/urn-smith/src/cli.ts test tools/eslint-plugin-no-comments
 ```

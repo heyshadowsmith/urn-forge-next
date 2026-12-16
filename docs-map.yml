@@ -6,7 +6,7 @@ sites: [knowledge, products/docs]
 
 decisions:
   dir: knowledge/decisions
-  dirs: [products/urn-forge/decisions, products/urn-smith/decisions]
+  dirs: [products/urn-smith/decisions]
   triggers:
     - /risk-map.yml
     - /docs-map.yml
@@ -34,7 +34,7 @@ vendored_dropped:
 
 drift:
   - paths: [/tools/**, /.github/workflows/**, /.husky/**, /.agents/**, /.claude/**, "!*.md", "!*.test.ts"]
-  - paths: [/products/urn-forge/**, /products/urn-smith/**, "!*.md"]
+  - paths: [/products/urn-smith/**, "!*.md"]
     docs: [/products/docs/**]
 
 duplicates:

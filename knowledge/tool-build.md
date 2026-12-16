@@ -19,7 +19,7 @@ For now, only these folders hold a contract:
 For each tool, [`check.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/tool-build/check.ts) runs the public command, as the [product docs](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/docs/domain-typescript.md#tool-contracts) give it:
 
 ```sh
-node products/urn-forge/src/cli.ts build --strict --out <out folder> <tool folder>
+node products/urn-smith/src/cli.ts build --strict --out <out folder> <tool folder>
 ```
 
 It runs the command two times:
@@ -59,4 +59,4 @@ To run only the check, run `node tools/tool-build/cli.ts` in the root folder of 
 It exits with 1 when it prints a problem.
 The test of the check, which `npm test` runs, also checks the tools in `tools/`.
 
-[Decision 0037](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-forge/decisions/0037-check-the-tool-files-from-the-repository.md) tells why the repository, not the product, runs this check.
+[Decision 0037](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0037-check-the-tool-files-from-the-repository.md) tells why the repository, not the product, runs this check.

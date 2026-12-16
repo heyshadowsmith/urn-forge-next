@@ -13,12 +13,12 @@ const ruleIds = async (filePath: string): Promise<(string | null)[]> => {
 
 test("a doc comment passes in a generated file", async () => {
   assert.deepEqual(await ruleIds("x.gen.ts"), []);
-  assert.deepEqual(await ruleIds("products/urn-forge/src/x_gen.ts"), []);
+  assert.deepEqual(await ruleIds("products/urn-smith/src/x_gen.ts"), []);
 });
 
 test("the same doc comment fails in a file an agent writes", async () => {
   assert.deepEqual(await ruleIds("x.ts"), ["local/no-comments"]);
-  assert.deepEqual(await ruleIds("products/urn-forge/src/x.generated.ts"), ["local/no-comments"]);
+  assert.deepEqual(await ruleIds("products/urn-smith/src/x.generated.ts"), ["local/no-comments"]);
 });
 
 test("a generated file still gets the other rules", async () => {
