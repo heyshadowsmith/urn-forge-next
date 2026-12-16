@@ -7,7 +7,7 @@ This directory contains the ledger of the answers of the human, and the checks t
 - [`ledger.ts`](ledger.ts) turns the result of each question to the human into answers, and reads and appends the ledger.
 - [`record.ts`](record.ts) is the Claude Code hook that writes each answer to the ledger after each question.
 - [`check.ts`](check.ts) checks a commit message, a pull request title and the new reasons in a decision record against the ledger.
-- [`branch.ts`](branch.ts) checks each new commit of a branch and the decision records that it changes.
+- [`branch.ts`](branch.ts) checks each new commit of a branch and the new lines of each decision record that it adds, changes or moves.
 - [`guard.ts`](guard.ts) is the Claude Code hook that keeps the ledger and the commit hooks safe, and checks pushes and new pull requests through its contract.
 - [`why-guard.contract.yaml`](why-guard.contract.yaml) is the domain contract `urn:urn-smith-tools:why-guard` for commands that bypass the hooks or the ledger, pushes and branches, and the titles of new pull requests.
 - [`why-guard.features/`](why-guard.features/README.md) holds the scenarios that `urn-forge test tools/why` runs against each operation of the why-guard contract.

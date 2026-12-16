@@ -18,6 +18,7 @@ Subagents cannot ask the human, so they cannot add an entry.
   A commit that follows a decision record can also hold the line `Follows decision NNNN.`, with its `Decision: NNNN` trailer.
 - A pull request title is the text of a picked option.
 - Each new reason in `## Options considered` and each new line in `## Consequences` of a decision record is the text of a picked option.
+  A record that moves to another folder keeps its old lines, so only the lines that the move adds count as new.
 
 The `why-from-human` rule of commitlint checks each commit that an agent makes.
 It does not check a commit that a human makes outside Claude Code.
