@@ -69,6 +69,19 @@ export const coreThrewRule: rt.Rule = {
 };
 
 /**
+ * Each number in a doc string of a feature file is a plain decimal, so that test reads it exactly
+ *
+ * @intent Refuses a number that test would read as a binary float, which can lose digits
+ * @see urn:urn-smith:scenario-checking:rule:plain-number
+ */
+export const plainNumberRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:plain-number",
+  severity: "error",
+  message: ["Must write each number as a plain decimal, such as 1000"],
+  fix: ["Write the number as digits with an optional minus and fraction"],
+};
+
+/**
  * The core gives an output that passes its rules for each generated input
  *
  * @intent Finds a wrong core that the scenarios miss
@@ -608,6 +621,13 @@ export interface ScenarioCheckingCore {
    */
   coreThrewCheck(input: FolderCheckInputFields): boolean;
   /**
+   * True when no file of the folder breaks the rule plain-number
+   *
+   * @intent Checks the rule plain-number
+   * @see urn:urn-smith:scenario-checking:operation:plain-number-check
+   */
+  plainNumberCheck(input: FolderCheckInputFields): boolean;
+  /**
    * True when no file of the folder breaks the rule property-failed
    *
    * @intent Checks the rule property-failed
@@ -706,6 +726,16 @@ export function coreMissingCheck(input: FolderCheckInputFields): boolean {
  */
 export function coreThrewCheck(input: FolderCheckInputFields): boolean {
   return hand.coreThrewCheck(input);
+}
+
+/**
+ * True when no file of the folder breaks the rule plain-number
+ *
+ * @intent Checks the rule plain-number
+ * @see urn:urn-smith:scenario-checking:operation:plain-number-check
+ */
+export function plainNumberCheck(input: FolderCheckInputFields): boolean {
+  return hand.plainNumberCheck(input);
 }
 
 /**

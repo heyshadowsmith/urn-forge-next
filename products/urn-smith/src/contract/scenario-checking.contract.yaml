@@ -247,6 +247,15 @@ rules:
     failure-message: Must give an output, not throw
     fix: Write the operation in the core, or fix the error that it throws
     severity: error
+  plain-number:
+    description: Each number in a doc string of a feature file is a plain decimal, so that test reads it exactly
+    intent: Refuses a number that test would read as a binary float, which can lose digits
+    applies-to:
+      - map
+    check: urn:urn-smith:scenario-checking:operation:plain-number-check
+    failure-message: Must write each number as a plain decimal, such as 1000
+    fix: Write the number as digits with an optional minus and fraction
+    severity: error
   property-failed:
     description: The core gives an output that passes its rules for each generated input
     intent: Finds a wrong core that the scenarios miss
@@ -389,6 +398,18 @@ operations:
   core-threw-check:
     description: True when no file of the folder breaks the rule core-threw
     intent: Checks the rule core-threw
+    type-parameters: none
+    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  plain-number-check:
+    description: True when no file of the folder breaks the rule plain-number
+    intent: Checks the rule plain-number
     type-parameters: none
     input: urn:urn-smith:scenario-checking:definition:folder-check-input
     outputs:

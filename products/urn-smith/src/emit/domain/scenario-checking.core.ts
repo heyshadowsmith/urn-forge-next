@@ -11,6 +11,7 @@ export const core: ScenarioCheckingCore = {
   buildMissingCheck: missing("urn:urn-smith:scenario-checking:operation:build-missing-check"),
   coreMissingCheck: missing("urn:urn-smith:scenario-checking:operation:core-missing-check"),
   coreThrewCheck: missing("urn:urn-smith:scenario-checking:operation:core-threw-check"),
+  plainNumberCheck: missing("urn:urn-smith:scenario-checking:operation:plain-number-check"),
   propertyFailedCheck: missing("urn:urn-smith:scenario-checking:operation:property-failed-check"),
   scenarioBreaksContractCheck: missing("urn:urn-smith:scenario-checking:operation:scenario-breaks-contract-check"),
   scenarioFailedCheck: missing("urn:urn-smith:scenario-checking:operation:scenario-failed-check"),
