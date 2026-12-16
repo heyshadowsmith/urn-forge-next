@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ratchetSections } from "./ratchet.ts";
-import { coreModel, MODEL_SECTIONS, modelSnapshotOf, ratchetedModels } from "./snapshots.ts";
+import { coreModel, MODEL_SECTIONS, modelSnapshotFile, modelSnapshotOf, ratchetedModels } from "./snapshots.ts";
 
 test("the locked sections of a model are all five sections of its contract", () => {
   assert.deepEqual(MODEL_SECTIONS, ["contract", "uses", "definitions", "rules", "operations"]);
+});
+
+test("each snapshot file is named for the model that it holds", () => {
+  assert.match(modelSnapshotFile("domain/core").pathname, /\/snapshots\/domain\/core\.model\.json$/u);
 });
 
 test("the core, contract-checking, scenario-checking and the examples are ratcheted, and each model matches its snapshot", () => {
