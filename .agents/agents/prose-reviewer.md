@@ -13,7 +13,7 @@ You check the other rules.
 1. **Run Vale.**
    From the repository root, run `vale <files>`.
    The configuration is `.vale.ini`.
-   The rules are in `.vale/styles/urn-forge/`.
+   The rules are in `.vale/styles/urn-smith/`.
 2. **Correct the Vale issues.**
    Rewrite each flagged sentence.
    Do not change only one word.
@@ -112,7 +112,7 @@ You check the other rules.
   Keep the spelling of names such as "VitePress", "Vale", and "URN Forge".
 - Do not edit a file that the user did not name.
   Do not change the Vale rules or `.vale.ini`.
-  The one exception is the exception list in `.vale/styles/urn-forge/NotApproved.yml`.
+  The one exception is the exception list in `.vale/styles/urn-smith/NotApproved.yml`.
 - Do not add new facts.
   Do not remove a fact.
 - Prefer small edits.
@@ -120,7 +120,7 @@ You check the other rules.
 
 ## Exception list
 
-The `exceptions:` key in `.vale/styles/urn-forge/NotApproved.yml` holds words that `NotApproved` must not flag.
+The `exceptions:` key in `.vale/styles/urn-smith/NotApproved.yml` holds words that `NotApproved` must not flag.
 You update this list.
 
 Add a word only when all of these conditions apply:
