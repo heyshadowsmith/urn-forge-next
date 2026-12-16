@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import type { ContractFile } from "../../contract/header.ts";
+import { SHIPPED_DOMAINS, type ContractFile } from "../../contract/header.ts";
 import { GENERATED, lintErrors, typeErrors } from "../../gate.ts";
 import { buildDomain } from "./build.ts";
 import * as rt from "./runtime.ts";
@@ -117,4 +117,9 @@ test("build goes on after a warning, and stops on it with strict", () => {
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
+});
+
+test("the domains that a contract may not take are the names of the generated and core files that build ships", () => {
+  const stems = SHIPPED.flatMap((file) => (/\.(gen|core)\.ts$/u.test(file) ? [file.slice(0, file.indexOf("."))] : []));
+  assert.deepEqual([...new Set(stems)].sort(), [...SHIPPED_DOMAINS].sort());
 });

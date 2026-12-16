@@ -186,6 +186,19 @@ export const finiteDefinitionRule: rt.Rule = {
 };
 
 /**
+ * No domain has the name of a file that build ships, such as fold
+ *
+ * @intent Keeps build from writing the file of a domain over a file that it ships
+ * @see urn:urn-smith:contract-checking:rule:free-domain-name
+ */
+export const freeDomainNameRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:free-domain-name",
+  severity: "error",
+  message: ["Must not be the name of a file that build ships, such as fold"],
+  fix: ["Rename the domain"],
+};
+
+/**
  * A body reads an optional property only after a has guard, and a variant only after a variant guard
  *
  * @intent Keeps a body from reading a value that may not be there
@@ -534,6 +547,19 @@ export const typeMatchRule: rt.Rule = {
   severity: "error",
   message: ["Must have the type that this place needs"],
   fix: ["Give a value of the type that the place needs"],
+};
+
+/**
+ * No two contracts of the set have the same domain
+ *
+ * @intent Keeps build from writing the files of two contracts to the same names
+ * @see urn:urn-smith:contract-checking:rule:unique-domain
+ */
+export const uniqueDomainRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:unique-domain",
+  severity: "error",
+  message: ["Must be a domain that no other contract of the set has"],
+  fix: ["Rename the domain of one of the two contracts"],
 };
 
 /**
@@ -2163,6 +2189,13 @@ export interface ContractCheckingCore {
    */
   finiteDefinitionCheck(input: SetCheckInputFields): boolean;
   /**
+   * True when no file of the set breaks the rule free-domain-name
+   *
+   * @intent Checks the rule free-domain-name across the whole set
+   * @see urn:urn-smith:contract-checking:operation:free-domain-name-check
+   */
+  freeDomainNameCheck(input: SetCheckInputFields): boolean;
+  /**
    * True when no file of the set breaks the rule guarded-read
    *
    * @intent Checks the rule guarded-read across the whole set
@@ -2288,6 +2321,13 @@ export interface ContractCheckingCore {
    * @see urn:urn-smith:contract-checking:operation:type-match-check
    */
   typeMatchCheck(input: SetCheckInputFields): boolean;
+  /**
+   * True when no file of the set breaks the rule unique-domain
+   *
+   * @intent Checks the rule unique-domain across the whole set
+   * @see urn:urn-smith:contract-checking:operation:unique-domain-check
+   */
+  uniqueDomainCheck(input: SetCheckInputFields): boolean;
 }
 
 /**
@@ -2626,6 +2666,16 @@ export function finiteDefinitionCheck(input: SetCheckInputFields): boolean {
 }
 
 /**
+ * True when no file of the set breaks the rule free-domain-name
+ *
+ * @intent Checks the rule free-domain-name across the whole set
+ * @see urn:urn-smith:contract-checking:operation:free-domain-name-check
+ */
+export function freeDomainNameCheck(input: SetCheckInputFields): boolean {
+  return hand.freeDomainNameCheck(input);
+}
+
+/**
  * True when no file of the set breaks the rule guarded-read
  *
  * @intent Checks the rule guarded-read across the whole set
@@ -2803,4 +2853,14 @@ export function typeArgumentsMatchCheck(input: SetCheckInputFields): boolean {
  */
 export function typeMatchCheck(input: SetCheckInputFields): boolean {
   return hand.typeMatchCheck(input);
+}
+
+/**
+ * True when no file of the set breaks the rule unique-domain
+ *
+ * @intent Checks the rule unique-domain across the whole set
+ * @see urn:urn-smith:contract-checking:operation:unique-domain-check
+ */
+export function uniqueDomainCheck(input: SetCheckInputFields): boolean {
+  return hand.uniqueDomainCheck(input);
 }

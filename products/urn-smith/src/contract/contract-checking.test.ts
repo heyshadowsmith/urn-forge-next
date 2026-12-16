@@ -22,6 +22,7 @@ const SET_RULES = [
   "distinct-variants",
   "domain-matches-file",
   "finite-definition",
+  "free-domain-name",
   "guarded-read",
   "identified-contract",
   "identifier-property",
@@ -40,6 +41,7 @@ const SET_RULES = [
   "tagged-variants",
   "type-arguments-match",
   "type-match",
+  "unique-domain",
 ];
 
 test("the contract-checking contract passes the check with no problem and no warning", () => {
