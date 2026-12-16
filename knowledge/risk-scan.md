@@ -58,7 +58,8 @@ Before you use `bands`, set these rulesets in the repository settings.
 - The scan reads the risk map from the merge base, so a pull request cannot loosen its own rules.
   An edit to it scores a Detection of 2 when the new map validates and the suite passes.
 - The scan uses the TypeScript compiler for the structural check, complexity and exports, so the mechanical check covers scripts, JSON and YAML.
-- Schema and contract checks are adapters.
-  This repository configures none, so schema files score a Detection of 4 and `additive` contracts fail.
+- A schema check is an adapter.
+  This repository configures no schema adapter, so schema files score a Detection of 4.
+- The scan has no contract check, so `additive` contracts fail.
 
 [Decision 0012](decisions/0012-credit-detection-only-for-real-checks.md) tells why a file gets Detection credit only from an actual check.
