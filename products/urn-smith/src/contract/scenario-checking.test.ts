@@ -14,6 +14,7 @@ const RUN_RULES = [
   "contract-violation",
   "core-missing",
   "core-threw",
+  "plain-number",
   "property-failed",
   "scenario-breaks-contract",
   "scenario-failed",
@@ -57,5 +58,13 @@ test("build-missing tells to build into the folder of the contract", () => {
   assert.deepEqual([rules["build-missing"]?.["failure-message"], rules["build-missing"]?.["fix"]], [
     "Must have the files that build writes beside the contract",
     "Run urn-smith build with --out set to the folder of the contract",
+  ]);
+});
+
+test("plain-number asks for each number of a doc string as a plain decimal", () => {
+  const rules = (parse(TEXT) as { rules: Record<string, Record<string, string>> }).rules;
+  assert.deepEqual([rules["plain-number"]?.["failure-message"], rules["plain-number"]?.["fix"]], [
+    "Must write each number as a plain decimal, such as 1000",
+    "Write the number as digits with an optional minus and fraction",
   ]);
 });

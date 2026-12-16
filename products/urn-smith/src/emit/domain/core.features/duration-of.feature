@@ -48,7 +48,7 @@ Feature: duration-of
       """
     Then the output is "result":
       """
-      {"seconds": 3e-06}
+      {"seconds": 0.000003}
       """
 
   Scenario: Nanoseconds
@@ -58,7 +58,7 @@ Feature: duration-of
       """
     Then the output is "result":
       """
-      {"seconds": 7e-09}
+      {"seconds": 0.000000007}
       """
 
   Scenario: An empty text

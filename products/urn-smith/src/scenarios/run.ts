@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { Worker } from "node:worker_threads";
 import { parseDocument, stringify, visit } from "yaml";
 import { type Checker, plainOf, propertyInputsOf, seeded } from "../generate/generate.ts";
-import { bodyDisagreesRule, buildMissingRule, coreMissingRule, propertyFailedRule, coreThrewRule, contractViolationRule, scenarioBreaksContractRule, scenarioFailedRule, survivingMutantRule } from "../emit/domain/scenario-checking.gen.ts";
+import { bodyDisagreesRule, buildMissingRule, coreMissingRule, plainNumberRule, propertyFailedRule, coreThrewRule, contractViolationRule, scenarioBreaksContractRule, scenarioFailedRule, survivingMutantRule } from "../emit/domain/scenario-checking.gen.ts";
 import { camel, partName, pascal } from "../emit/domain/names.ts";
 import type * as Runtime from "../emit/domain/runtime.ts";
 import type { BodyIr, DomainModel, OperationIr, TypeIr } from "../model/model.ts";
@@ -40,16 +40,24 @@ interface Run {
   folder: string;
 }
 
-const yamlOf = (run: Run, text: string): { ok: true; value: unknown } | { ok: false } => {
+type Read = { ok: true; value: unknown } | { ok: false; rule?: typeof plainNumberRule };
+
+const yamlOf = (run: Run, text: string): Read => {
   const document = parseDocument(text);
   if (document.errors.length > 0) return { ok: false };
+  let plain = true;
   visit(document, {
     Scalar(_key, node) {
-      if (typeof node.value === "number") node.value = run.rt.Decimal.read(node.source ?? "") ?? node.value;
+      if (typeof node.value !== "number") return;
+      const exact = run.rt.Decimal.read(node.source ?? "");
+      if (exact === undefined) plain = false;
+      else node.value = exact;
     },
   });
-  return { ok: true, value: document.toJS() as unknown };
+  return plain ? { ok: true, value: document.toJS() as unknown } : { ok: false, rule: plainNumberRule };
 };
+
+const unread = (read: Read): typeof plainNumberRule => (!read.ok && read.rule !== undefined ? read.rule : scenarioBreaksContractRule);
 
 const moduleOf = async (run: Run, domain: string): Promise<Module> => {
   const known = run.modules.get(domain);
@@ -236,7 +244,7 @@ const scenarioOutcome = async (run: Run, domain: Domain, callCore: boolean, scop
       if (when.kind === "check") {
         const value = yamlOf(run, when.value ?? "");
         if (!value.ok) {
-          report(at(when.line), scenarioBreaksContractRule);
+          report(at(when.line), unread(value));
           continue;
         }
         const result = await checked(run, { ref: when.definition, arguments: {} }, value.value);
@@ -247,7 +255,7 @@ const scenarioOutcome = async (run: Run, domain: Domain, callCore: boolean, scop
       if (then.kind === "input-refused") {
         const value = yamlOf(run, when.input ?? "");
         if (operation === undefined || !value.ok) {
-          report(at(when.line), scenarioBreaksContractRule);
+          report(at(when.line), unread(value));
           continue;
         }
         const result = await checked(run, operation.input, value.value);
@@ -270,7 +278,7 @@ const scenarioOutcome = async (run: Run, domain: Domain, callCore: boolean, scop
         const input = yamlOf(run, when.input ?? "");
         const given = operation === undefined || !input.ok ? { ok: false as const } : await checked(run, operation.input, input.value);
         if (!given.ok || operation === undefined) {
-          report(at(when.line), scenarioBreaksContractRule);
+          report(at(when.line), unread(input));
           continue;
         }
         const compiled = operation.body !== "none" && pure(domain, operation, new Set());
@@ -295,13 +303,13 @@ const scenarioOutcome = async (run: Run, domain: Domain, callCore: boolean, scop
       const input = yamlOf(run, when.input ?? "");
       const given = operation === undefined || !input.ok ? { ok: false as const } : await checked(run, operation.input, input.value);
       if (!given.ok || operation === undefined) {
-        report(at(when.line), scenarioBreaksContractRule);
+        report(at(when.line), unread(input));
         continue;
       }
       const expectedText = yamlOf(run, then.expected ?? "");
       const expected = declared === undefined || !expectedText.ok ? { ok: false as const } : declared.value === undefined ? { ok: true as const, value: undefined } : await checked(run, declared.value, expectedText.value);
       if (!expected.ok || declared === undefined) {
-        report(at(then.line), scenarioBreaksContractRule);
+        report(at(then.line), unread(expectedText));
         continue;
       }
       const { domain: owner, name } = partName(when.operation);

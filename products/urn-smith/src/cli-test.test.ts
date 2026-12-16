@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -172,6 +172,21 @@ test("the examples, copied and built into their own folder, pass test with no ou
     assert.equal(run("build", "--strict", "--out", copy, copy).status, 0);
     const after = run("test", copy);
     assert.deepEqual([after.status, after.stdout], [0, ""]);
+  } finally {
+    rmSync(copy, { recursive: true, force: true });
+  }
+});
+
+test("a number in a doc string that is not a plain decimal is refused at its step, even when its float equals the output", () => {
+  const copy = mkdtempSync(join(GENERATED, "exponent-"));
+  try {
+    cpSync(out, copy, { recursive: true });
+    const bonus = join(copy, "grading.features", "bonus.feature");
+    writeFileSync(bonus, readFileSync(bonus, "utf8").replace("      11\n", "      11.0000000000000001e0\n"));
+    const result = run("test", copy);
+    assert.equal(result.status, 1);
+    reports(result.stdout, lineOf(bonus, 'Then the output is "result":'), "plain-number");
+    assert.match(result.stdout, /^ {2}fix: Write the number as digits with an optional minus and fraction$/mu);
   } finally {
     rmSync(copy, { recursive: true, force: true });
   }

@@ -686,6 +686,29 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:core-threw-check"
     },
+    "plain-number-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule plain-number",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule plain-number",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:operation:plain-number-check"
+    },
     "property-failed-check": {
       "body": "none",
       "deprecated": false,
@@ -1808,6 +1831,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:core-threw"
+    },
+    "plain-number": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:scenario-checking:operation:plain-number-check",
+      "deprecated": false,
+      "description": "Each number in a doc string of a feature file is a plain decimal, so that test reads it exactly",
+      "failureMessage": [
+        "Must write each number as a plain decimal, such as 1000"
+      ],
+      "fix": [
+        "Write the number as digits with an optional minus and fraction"
+      ],
+      "intent": "Refuses a number that test would read as a binary float, which can lose digits",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:plain-number"
     },
     "property-failed": {
       "appliesTo": [
