@@ -1,8 +1,8 @@
 ---
 layout: home
 hero:
-  name: knowledge
-  tagline: Documentation powered by VitePress
+  name: URN Smith Knowledge
+  tagline: How humans and AI agents make URN Smith.
   actions:
     - theme: brand
       text: Get Started

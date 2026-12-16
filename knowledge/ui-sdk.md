@@ -1,6 +1,8 @@
 # ui-sdk
 
-The knowledge site and the product docs site use ui-sdk components, and this page tells an agent what to read before it uses them.
+The knowledge site and the product docs site load only the CSS layers of ui-sdk, and they use no ui-sdk component.
+
+This page tells an agent what to read before it adds a ui-sdk component.
 
 ## Read first
 

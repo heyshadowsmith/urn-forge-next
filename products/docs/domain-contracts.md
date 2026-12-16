@@ -1,4 +1,4 @@
-# Domain Contracts
+# Domain contracts
 
 A domain contract describes one domain in a file named `<domain>.contract.yaml`.
 
