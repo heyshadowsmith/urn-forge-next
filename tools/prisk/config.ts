@@ -35,7 +35,7 @@ export interface RiskMap {
 
 export class ConfigError extends Error {}
 
-const validate = new Ajv({ allErrors: true }).compile(schema);
+const validate = new Ajv({ allErrors: true }).compile<RiskMap>(schema);
 
 export const parseRiskMap = (text: string): RiskMap => {
   let data: unknown;
@@ -48,7 +48,7 @@ export const parseRiskMap = (text: string): RiskMap => {
     const problems = (validate.errors ?? []).map((e) => `${e.instancePath || "/"} ${e.message}`).join("; ");
     throw new ConfigError(`risk-map.yml fails its schema: ${problems}`);
   }
-  const map = data as RiskMap;
+  const map = data;
   for (const pattern of map.occurrence.concurrency_patterns) {
     try {
       new RegExp(pattern);

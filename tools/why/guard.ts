@@ -36,7 +36,7 @@ export const readCommand = (command: string): CommandRead => {
     ...(titled.output === "titled" ? { title: titled.value } : {}),
   };
 };
-const deny = (reason: string): never => {
+const deny: (reason: string) => never = (reason) => {
   process.stderr.write(`${reason}\n`);
   process.exit(2);
 };

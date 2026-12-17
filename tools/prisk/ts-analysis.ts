@@ -147,7 +147,7 @@ export const exportedNames = (path: string, text: string): Set<string> => {
         statement.exportClause.elements.forEach((e) => names.add(e.name.text));
       } else names.add(`* from ${statement.moduleSpecifier && ts.isStringLiteral(statement.moduleSpecifier) ? statement.moduleSpecifier.text : "?"}`);
     } else if (hasExport(statement)) {
-      const isDefault = (ts.getModifiers(statement) ?? []).some((m) => m.kind === ts.SyntaxKind.DefaultKeyword);
+      const isDefault = ((ts.canHaveModifiers(statement) ? ts.getModifiers(statement) : undefined) ?? []).some((m) => m.kind === ts.SyntaxKind.DefaultKeyword);
       if (isDefault) names.add("default");
       declaredNames(statement).forEach((name) => names.add(name));
     }
