@@ -1071,10 +1071,45 @@
             }
           },
           "rule": "urn:urn-smith:core:rule:pattern"
+        },
+        {
+          "arguments": {},
+          "rule": "urn:urn-smith:contract-checking:rule:free-key"
         }
       ],
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:definition:name"
+    },
+    "name-check-input": {
+      "deprecated": false,
+      "description": "A name to check",
+      "intent": "Types the input of the check of free-key",
+      "kind": "object",
+      "properties": {
+        "value": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:contract-checking:definition:name"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "value"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:definition:name-check-input"
     },
     "named-count-input": {
       "deprecated": false,
@@ -3700,6 +3735,61 @@
       "rules": [],
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:free-domain-name-check"
+    },
+    "free-key-check": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:not",
+        "type": {
+          "kind": "boolean"
+        },
+        "with": {
+          "value": {
+            "call": "urn:urn-smith:core:operation:matches",
+            "type": {
+              "kind": "boolean"
+            },
+            "with": {
+              "regex": {
+                "literal": {
+                  "string": "constructor|prototype"
+                },
+                "type": {
+                  "kind": "string"
+                }
+              },
+              "text": {
+                "path": [
+                  "input",
+                  "value"
+                ],
+                "type": {
+                  "kind": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the name is not constructor or prototype",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:name-check-input"
+      },
+      "intent": "Checks the rule free-key",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:free-key-check"
     },
     "guard-is": {
       "body": {
@@ -7842,6 +7932,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:free-domain-name"
+    },
+    "free-key": {
+      "appliesTo": [
+        "string"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:free-key-check",
+      "deprecated": false,
+      "description": "The name is not constructor or prototype",
+      "failureMessage": [
+        "Must not be constructor or prototype"
+      ],
+      "fix": [
+        "Choose another name"
+      ],
+      "intent": "Keeps a name from clashing with a property that every object has",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:free-key"
     },
     "guarded-read": {
       "appliesTo": [

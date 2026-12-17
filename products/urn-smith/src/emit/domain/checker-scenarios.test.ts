@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { checkingModel, coreModel } from "../../model/normalize.ts";
-import { type Domain, featuresIn, partsOf } from "../../scenarios/folder.ts";
+import { type Domain, featureProblemLines, featuresIn, partsOf } from "../../scenarios/folder.ts";
 import { scenarioRunLines } from "../../scenarios/run.ts";
 
 const FOLDER = fileURLToPath(new URL(".", import.meta.url));
@@ -15,6 +15,10 @@ const checkerDomain = (): Domain => {
 };
 
 const LOAD = "urn:urn-smith:contract-checking:rule:load";
+
+test("each feature file of the checker reads with no problems", () => {
+  assert.deepEqual(featureProblemLines([checkerDomain()]), []);
+});
 
 test("the checker passes its scenarios, the property run and the mutation gate", async () => {
   assert.deepEqual(await scenarioRunLines([checkerDomain()], true), []);
@@ -44,7 +48,7 @@ test("each rule of the checker that one file can break has a scenario that it re
   const refused = new Set<string>(scenarios.flatMap(({ then }) => (then.kind === "value-refused" ? [then.rule] : [])));
   const accepted = new Set<string>(scenarios.flatMap(({ when, then }) => (when.kind === "run" && then.kind === "output" ? [when.operation] : [])));
   const compiled = Object.values(model.rules).filter((rule) => rule.urn !== LOAD && model.operations[rule.check.slice(rule.check.lastIndexOf(":") + 1)]?.body !== "none");
-  assert.equal(compiled.length, 10);
+  assert.equal(compiled.length, 11);
   for (const rule of compiled) {
     assert.ok(refused.has(rule.urn), rule.urn);
     assert.ok(accepted.has(rule.check), rule.check);

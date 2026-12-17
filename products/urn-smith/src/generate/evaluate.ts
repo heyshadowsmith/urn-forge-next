@@ -466,8 +466,12 @@ const validate = (models: Models, type: TypeIr, value: Val): Checked => {
   return withRules(models, base, definition.rules);
 };
 
+const OBJECT_KEYS = ["constructor", "prototype", "__proto__"];
+
 const mapOf = (models: Models, keys: TypeIr, values: TypeIr, value: Val): Checked => {
   if (!isRecord(value)) return { value, issues: [{ rule: TYPE_ISSUE, warning: false, path: [] }] };
+  const objectKeys = Object.keys(value).filter((key) => OBJECT_KEYS.includes(key));
+  if (objectKeys.length > 0) return { value, issues: objectKeys.map((key) => ({ rule: TYPE_ISSUE, warning: false, path: [key] })) };
   const issues: Issue[] = [];
   const out: { [key: string]: Val } = {};
   for (const [key, item] of Object.entries(value)) {

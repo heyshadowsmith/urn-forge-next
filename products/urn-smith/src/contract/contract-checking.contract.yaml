@@ -82,6 +82,7 @@ definitions:
           count: 63
       - urn:urn-smith:core:rule:pattern:
           regex: '[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
+      - urn:urn-smith:contract-checking:rule:free-key: none
   part-name:
     description: The name of a definition, a rule or an operation, which is not a kind or a reserved word
     intent: Names a part so that its URN never reads as a kind or a word of the language
@@ -653,6 +654,17 @@ definitions:
     keys: string
     values: string
     rules: none
+  name-check-input:
+    description: A name to check
+    intent: Types the input of the check of free-key
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:urn-smith:contract-checking:definition:name
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - value
   part-name-check-input:
     description: A part name to check
     intent: Types the input of the check of not-reserved
@@ -1006,6 +1018,15 @@ rules:
     check: urn:urn-smith:contract-checking:operation:free-domain-name-check
     failure-message: Must not be the name of a file that build ships, such as fold
     fix: Rename the domain
+    severity: error
+  free-key:
+    description: The name is not constructor or prototype
+    intent: Keeps a name from clashing with a property that every object has
+    applies-to:
+      - string
+    check: urn:urn-smith:contract-checking:operation:free-key-check
+    failure-message: Must not be constructor or prototype
+    fix: Choose another name
     severity: error
   guarded-read:
     description: A body reads an optional property only after a has guard, and a variant only after a variant guard
@@ -2397,6 +2418,25 @@ operations:
           when: always
     rules: none
     body: none
+  free-key-check:
+    description: True when the name is not constructor or prototype
+    intent: Checks the rule free-key
+    type-parameters: none
+    input: urn:urn-smith:contract-checking:definition:name-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-smith:core:operation:not:
+        value:
+          urn:urn-smith:core:operation:matches:
+            text:
+              path: input.value
+            regex:
+              string: constructor|prototype
   guarded-read-check:
     description: True when no file of the set breaks the rule guarded-read
     intent: Checks the rule guarded-read across the whole set

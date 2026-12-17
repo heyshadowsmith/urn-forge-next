@@ -86,6 +86,8 @@ contract:
 
 - `namespace` has 2 to 32 characters, and `domain` has at most 63.
 - Each is in lowercase words joined by hyphens, and each word starts with a letter.
+- No name of a domain, a property, a variant or an output is `constructor` or `prototype`, because each JavaScript object has these properties.
+  The check refuses such a name under `urn:urn-smith:contract-checking:rule:free-key`.
 - `domain` is the `<domain>` part of the file name.
 - `version` is `major.minor.patch`, with no suffix and no leading zero.
 - `description` says what the domain is, and `intent` says why it exists, each in one line of text that is not blank.
@@ -219,7 +221,7 @@ So a problem of shape is a problem of [parse](domain-typescript.md#parse-a-value
 The rules of this contract are of three sorts:
 
 - A value rule checks one value of a file, and the contract holds its check as a body.
-  The value rules are `body-gives-result`, `bounds-in-order`, [`guards-in-order`](#operations), `not-reserved`, `one-bound-per-side`, `one-entry`, `structure-of-a-map`, `structure-of-a-union`, `structure-of-an-array` and `structure-of-an-object`.
+  The value rules are `body-gives-result`, `bounds-in-order`, `free-key`, [`guards-in-order`](#operations), `not-reserved`, `one-bound-per-side`, `one-entry`, `structure-of-a-map`, `structure-of-a-union`, `structure-of-an-array` and `structure-of-an-object`.
 - A set rule, such as `known-part` or `type-match`, needs the whole set of files.
   Its check has the body `none`, so [hand code](domain-typescript.md#the-contract-checking-files) runs it.
 - The read rule `load` checks each path that the command gets, before the command adds a file to the set.

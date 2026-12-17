@@ -235,7 +235,7 @@ export const checkBodies = (operations: Record<string, unknown>, find: Find, res
       const extra = (urn === `${CORE}:operation:if` && key === "then") || (urn === `${CORE}:operation:and` && key === "right") ? factsOf(given[urn === `${CORE}:operation:if` ? "condition" : "left"]) : NO_FACTS;
       argument(wanted, node, `${at}/${key}`, env, merge(facts, extra));
     }
-    if (required(input).some((property) => !(property in given))) report(at, "call-arguments");
+    if (required(input).some((property) => !Object.hasOwn(given, property))) report(at, "call-arguments");
     if (value === undefined || value === "none") {
       report(at, "type-match");
       return UNKNOWN;

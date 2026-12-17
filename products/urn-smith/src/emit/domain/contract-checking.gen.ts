@@ -199,6 +199,19 @@ export const freeDomainNameRule: rt.Rule = {
 };
 
 /**
+ * The name is not constructor or prototype
+ *
+ * @intent Keeps a name from clashing with a property that every object has
+ * @see urn:urn-smith:contract-checking:rule:free-key
+ */
+export const freeKeyRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:free-key",
+  severity: "error",
+  message: ["Must not be constructor or prototype"],
+  fix: ["Choose another name"],
+};
+
+/**
  * A body reads an optional property only after a has guard, and a variant only after a variant guard
  *
  * @intent Keeps a body from reading a value that may not be there
@@ -592,7 +605,7 @@ export type Name = string & v.Brand<"urn:urn-smith:contract-checking:definition:
  * @intent Names a domain, a property, a variant or an output the same way everywhere
  * @see urn:urn-smith:contract-checking:definition:name
  */
-export const NameSchema: v.GenericSchema<unknown, Name> = rt.define<Name>("urn:urn-smith:contract-checking:definition:name", rt.string(), rt.ruleCheck(core.maxLengthRule, core.maxLengthCheck, { count: rt.Decimal.of("63") }), rt.ruleCheck(core.patternRule, core.patternCheck, { regex: "[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }));
+export const NameSchema: v.GenericSchema<unknown, Name> = rt.define<Name>("urn:urn-smith:contract-checking:definition:name", rt.string(), rt.ruleCheck(core.maxLengthRule, core.maxLengthCheck, { count: rt.Decimal.of("63") }), rt.ruleCheck(core.patternRule, core.patternCheck, { regex: "[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }), rt.ruleCheck(freeKeyRule, freeKeyCheck, {}));
 
 /**
  * A semantic version of three whole numbers, such as 1.2.0
@@ -1647,6 +1660,32 @@ export type ContractSet = { [key: string]: string } & v.Brand<"urn:urn-smith:con
 export const ContractSetSchema: v.GenericSchema<unknown, ContractSet> = rt.define<ContractSet>("urn:urn-smith:contract-checking:definition:contract-set", rt.map(rt.string(), rt.string()));
 
 /**
+ * A name to check
+ *
+ * @intent Types the input of the check of free-key
+ * @see urn:urn-smith:contract-checking:definition:name-check-input
+ */
+export type NameCheckInputFields = {
+  value: Name;
+};
+
+/**
+ * A name to check
+ *
+ * @intent Types the input of the check of free-key
+ * @see urn:urn-smith:contract-checking:definition:name-check-input
+ */
+export type NameCheckInput = NameCheckInputFields & v.Brand<"urn:urn-smith:contract-checking:definition:name-check-input">;
+
+/**
+ * A name to check
+ *
+ * @intent Types the input of the check of free-key
+ * @see urn:urn-smith:contract-checking:definition:name-check-input
+ */
+export const NameCheckInputSchema: v.GenericSchema<unknown, NameCheckInput> = rt.define<NameCheckInput>("urn:urn-smith:contract-checking:definition:name-check-input", rt.object({ value: NameSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
+
+/**
  * A part name to check
  *
  * @intent Types the input of the check of not-reserved
@@ -2673,6 +2712,16 @@ export function finiteDefinitionCheck(input: SetCheckInputFields): boolean {
  */
 export function freeDomainNameCheck(input: SetCheckInputFields): boolean {
   return hand.freeDomainNameCheck(input);
+}
+
+/**
+ * True when the name is not constructor or prototype
+ *
+ * @intent Checks the rule free-key
+ * @see urn:urn-smith:contract-checking:operation:free-key-check
+ */
+export function freeKeyCheck(input: NameCheckInputFields): boolean {
+  return core.not({ value: core.matches({ text: input.value, regex: rt.cast(core.RegexSchema, "constructor|prototype", "urn:urn-smith:contract-checking:operation:free-key-check") }) });
 }
 
 /**
