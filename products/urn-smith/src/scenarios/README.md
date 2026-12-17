@@ -7,6 +7,7 @@ This directory contains the code that writes the scenario stubs of a domain, and
 - [`coverage.ts`](coverage.ts) reports each output and compiled body of each domain operation that no filled `When I run` scenario covers, and skips the checks of rules.
 - [`folder.ts`](folder.ts) reads the `<domain>.features/` folder beside each contract of a set that builds, and gives each problem as a `<file>:<line>` line and a `fix:` line.
 - [`mutate.ts`](mutate.ts) parses a core with the TypeScript compiler, gives each mutant with its line, change and source, and gives the lines of each operation.
+- [`purity.ts`](purity.ts) parses a core and its relative imports with the TypeScript compiler, and gives each line that breaks the pure subset to `test` as `pure-core`.
 - [`read.ts`](read.ts) reads one feature file into the `feature` value of the scenario-checking contract, and finds each problem in it.
 - [`stubs.ts`](stubs.ts) writes a missing scenario stub for each operation that has an output with a value and is not the check of a rule.
 - [`run.ts`](run.ts) checks the values of each scenario against the contract, and the `test` command also runs the scenarios, the property run and the mutation gate.

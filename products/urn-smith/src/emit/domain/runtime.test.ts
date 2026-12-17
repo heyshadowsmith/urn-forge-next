@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { boolean, cast, Decimal, decimal, define, Failure, fill, fn, list, map, object, parse, readJson, ruleCheck, string, unionByJsonType, valueOf, type Rule } from "./runtime.ts";
+import { boolean, cast, Decimal, decimal, define, Failure, fill, fn, list, map, object, parse, read, readJson, ruleCheck, string, unionByJsonType, valueOf, has, type Rule } from "./runtime.ts";
 
 const minimum: Rule = {
   urn: "urn:urn-smith:core:rule:minimum",
@@ -72,6 +72,21 @@ test("valueOf gives the own value of a key of a record, and undefined for each o
   assert.equal(valueOf({ uses: "none" }, "rules"), undefined);
   for (const key of ["constructor", "toString", "__proto__", "hasOwnProperty"]) assert.equal(valueOf({}, key), undefined);
   for (const value of [null, undefined, "text", ["a"], Decimal.of("1")]) assert.equal(valueOf(value, "length"), undefined);
+});
+
+test("read and has step only through own keys, so an inherited name such as constructor is not there", () => {
+  assert.equal(read({ a: { b: 1 } }, ["a", "b"]), 1);
+  assert.deepEqual(read({ a: 1 }, []), { a: 1 });
+  assert.equal(has({ a: { b: 1 } }, ["a", "b"]), true);
+  assert.equal(has({ a: { b: undefined } }, ["a", "b"]), false);
+  assert.equal(has({ a: {} }, ["a", "b"]), false);
+  for (const key of ["constructor", "toString", "__proto__", "hasOwnProperty"]) {
+    assert.equal(read({}, [key]), undefined);
+    assert.equal(read({ a: {} }, ["a", key]), undefined);
+    assert.equal(has({}, [key]), false);
+    assert.equal(has({ a: {} }, ["a", key, "name"]), false);
+  }
+  assert.equal(read({ a: undefined }, ["a", "b"]), undefined);
 });
 
 test("a cast parses a value into a definition, and throws a Failure that holds the issues", () => {

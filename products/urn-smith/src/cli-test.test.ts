@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -189,5 +189,35 @@ test("a number in a doc string that is not a plain decimal is refused at its ste
     assert.match(result.stdout, /^ {2}fix: Write the number as digits with an optional minus and fraction$/mu);
   } finally {
     rmSync(copy, { recursive: true, force: true });
+  }
+});
+
+test("a core that uses only the pure subset gives no pure-core problem", () => {
+  assert.doesNotMatch(tested.stdout, /pure-core/u, tested.stdout);
+  assert.doesNotMatch(checked.stdout, /pure-core/u, checked.stdout);
+});
+
+test("a core that is not pure is refused by test at each line that breaks the subset, with the fix", () => {
+  const impure = mkdtempSync(join(GENERATED, "impure-"));
+  try {
+    cpSync(at("fixtures/scenarios"), impure, { recursive: true });
+    const core = join(impure, "grading.core.ts");
+    appendFileSync(core, 'export const clock = (): number => Date.now();\nexport const pick = (value: Record<string, number>, key: string): number | undefined => value[key];\n');
+    const built = run("build", "--out", impure, impure);
+    assert.equal(built.status, 0, built.stdout);
+    const result = run("test", impure);
+    assert.equal(result.status, 1);
+    const lines = readFileSync(core, "utf8").split("\n").length - 1;
+    for (const line of [lines - 1, lines]) {
+      assert.match(
+        result.stdout,
+        new RegExp(`^${escaped(`${core}:${String(line)}`)} error ${escaped(`${RULE}:pure-core`)}: Must use only the pure subset: no other import, no impure global, no x\\[key\\], no constructor\\n {2}fix: Import only the gen files and runtime, read keys with valueOf, and take the clock or randomness as input$`, "mu"),
+        result.stdout,
+      );
+    }
+    assert.equal(result.stdout.split("\n").filter((line) => line.includes(`${RULE}:pure-core:`)).length, 2);
+    assert.doesNotMatch(run("check", impure).stdout, /pure-core/u);
+  } finally {
+    rmSync(impure, { recursive: true, force: true });
   }
 });

@@ -39,7 +39,7 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
       const check = typeof declared === "string" ? find(declared) : undefined;
       if (rule === undefined || check === undefined) continue;
       const places = valueOf(rule, "applies-to");
-      const appliesTo = Array.isArray(places) ? places.map(String) : [];
+      const appliesTo = Array.isArray(places) ? places.map((item) => String(item)) : [];
       if (place.name !== "" && !appliesTo.includes(place.name)) report(at, "applies-to");
       reset();
       const vars = Object.fromEntries(entries(valueOf(check, "type-parameters")).map(([name, kinds]) => [name, variable(kindsOf(kinds))]));
@@ -115,7 +115,7 @@ export const checkMessageParameters = (file: Record<string, unknown>, find: Find
     const input = prune(typeOf(valueOf(check, "input"), vars));
     if (input.k !== "def" || input.kind !== "object") return [];
     const appliesTo = valueOf(rule, "applies-to");
-    const places = Array.isArray(appliesTo) ? appliesTo.map(String) : [];
+    const places = Array.isArray(appliesTo) ? appliesTo.map((item) => String(item)) : [];
     const reserved = places.flatMap((place) => RESERVED.get(place) ?? ["value"]);
     const parameters = [...members(input, "properties").keys()].filter((parameter) => !reserved.includes(parameter));
     return ["failure-message", "fix"].flatMap((field) => {

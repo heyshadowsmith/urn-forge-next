@@ -5,13 +5,14 @@ import { pathToFileURL } from "node:url";
 import { Worker } from "node:worker_threads";
 import { parseDocument, stringify, visit } from "yaml";
 import { type Checker, plainOf, propertyInputsOf, seeded } from "../generate/generate.ts";
-import { bodyDisagreesRule, buildMissingRule, coreMissingRule, plainNumberRule, propertyFailedRule, coreThrewRule, contractViolationRule, scenarioBreaksContractRule, scenarioFailedRule, survivingMutantRule } from "../emit/domain/scenario-checking.gen.ts";
+import { bodyDisagreesRule, buildMissingRule, coreMissingRule, plainNumberRule, propertyFailedRule, pureCoreRule, coreThrewRule, contractViolationRule, scenarioBreaksContractRule, scenarioFailedRule, survivingMutantRule } from "../emit/domain/scenario-checking.gen.ts";
 import { camel, partName, pascal } from "../emit/domain/names.ts";
 import type * as Runtime from "../emit/domain/runtime.ts";
 import type { BodyIr, DomainModel, OperationIr, TypeIr } from "../model/model.ts";
 import { operationGaps } from "./coverage.ts";
 import { type Domain, partsOf, problemLines } from "./folder.ts";
 import { mutantsOf, operationLines } from "./mutate.ts";
+import { impurePlaces } from "./purity.ts";
 import { problem, readFeature } from "./read.ts";
 import type { Rule } from "../emit/domain/runtime.ts";
 
@@ -496,15 +497,18 @@ const runDomain = async (domain: Domain, callCore: boolean): Promise<string[]> =
   const core = join(folder, `${domain.model.contract.domain}.core.ts`);
   const gen = join(folder, `${domain.model.contract.domain}.gen.ts`);
   if (!existsSync(gen) || !existsSync(join(folder, "runtime.ts"))) return callCore ? problemLines(gen, problem(0, buildMissingRule)) : [];
+  const impure = callCore ? impurePlaces(core).flatMap((place) => problemLines(place, problem(0, pureCoreRule))) : [];
   let run: Run;
   try {
     run = { rt: (await importFrom(join(folder, "runtime.ts"))) as unknown as typeof Runtime, modules: new Map(), folder };
     await moduleOf(run, domain.model.contract.domain);
   } catch {
-    return callCore ? problemLines(core, problem(0, existsSync(core) ? coreThrewRule : coreMissingRule)) : [];
+    return callCore ? [...impure, ...problemLines(core, problem(0, existsSync(core) ? coreThrewRule : coreMissingRule))] : [];
   }
-  const { lines, troubled, missing } = await scenarioOutcome(run, domain, callCore);
-  if (!callCore) return lines;
+  const outcome = await scenarioOutcome(run, domain, callCore);
+  const { troubled, missing } = outcome;
+  if (!callCore) return outcome.lines;
+  const lines = [...impure, ...outcome.lines];
   const found = await propertyLines(run, domain, troubled);
   lines.push(...found.lines);
   for (const urn of found.failed) troubled.add(urn);

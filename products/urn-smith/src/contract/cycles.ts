@@ -80,7 +80,7 @@ export const checkCycles = (own: string, file: Record<string, unknown>, find: Fi
       const uses = Array.isArray(rules) ? rules : [];
       const required = uses.flatMap((use) => {
         const names = valueOf(valueOf(use, REQUIRED), "properties");
-        return Array.isArray(names) ? names.map(String) : [];
+        return Array.isArray(names) ? names.map((item) => String(item)) : [];
       });
       return entries(valueOf(part, "properties")).every(([name, property]) => !required.includes(name) || finite(property, scope, inner, depth + 1));
     }

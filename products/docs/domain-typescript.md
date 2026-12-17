@@ -188,6 +188,7 @@ When the out folder has no such file, the build writes a stub of it.
 In the stub, each member throws a `Failure` with the URN of its operation and the reason `is not written yet`.
 Replace each member with your code.
 The build never writes the file again.
+Your code must use only the [pure subset](feature-files.md#a-pure-core), or `test` reports `pure-core`.
 
 The generated function checks the rules of the input, calls your code, and checks the rules of the output.
 For an operation with two or more outputs, the generated code runs the guards.

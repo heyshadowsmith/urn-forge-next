@@ -13,6 +13,7 @@ export const core: ScenarioCheckingCore = {
   coreThrewCheck: missing("urn:urn-smith:scenario-checking:operation:core-threw-check"),
   plainNumberCheck: missing("urn:urn-smith:scenario-checking:operation:plain-number-check"),
   propertyFailedCheck: missing("urn:urn-smith:scenario-checking:operation:property-failed-check"),
+  pureCoreCheck: missing("urn:urn-smith:scenario-checking:operation:pure-core-check"),
   scenarioBreaksContractCheck: missing("urn:urn-smith:scenario-checking:operation:scenario-breaks-contract-check"),
   scenarioFailedCheck: missing("urn:urn-smith:scenario-checking:operation:scenario-failed-check"),
   survivingMutantCheck: missing("urn:urn-smith:scenario-checking:operation:surviving-mutant-check"),

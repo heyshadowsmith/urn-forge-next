@@ -1,0 +1,150 @@
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { impurePlaces } from "./purity.ts";
+
+const folders: string[] = [];
+
+const folderWith = (files: Record<string, string>): string => {
+  const folder = mkdtempSync(join(tmpdir(), "purity-"));
+  folders.push(folder);
+  for (const [name, text] of Object.entries(files)) writeFileSync(join(folder, name), text);
+  return folder;
+};
+
+after(() => {
+  for (const folder of folders) rmSync(folder, { recursive: true, force: true });
+});
+
+const PURE = [
+  'import type { Stats } from "node:fs";',
+  'import { Decimal } from "./runtime.ts";',
+  'import type { TallyCore } from "./tally.gen.ts";',
+  "const KEYS = new Set([\"a\", \"b\"]);",
+  "export const core = {",
+  "  total: (input: { items: number[]; note?: string }): number => input.items.reduce((sum, item) => sum + Math.floor(item), 0),",
+  "  size: (input: Stats): number => Number.parseInt(String(input.size), 10),",
+  "  keys: (input: Record<string, number>): string[] => Object.keys(input).filter((key) => KEYS.has(key)),",
+  "  max: (input: { items: number[] }): number => { try { return Math.max(...input.items, NaN, Infinity); } catch (error) { throw new Error(String(error)); } },",
+  "  json: (input: string): unknown => JSON.parse(input) ?? undefined,",
+  "  local: (process: number): number => { const Date = process; return Date + isNaN(process) ? 1 : 0; },",
+  "  decimal: (input: string): Decimal => Decimal.of(input),",
+  "  depth: (input: string[]): number => { const stack = [...input]; return stack.length; },",
+  "  each: (input: { list: string[] }): string[] => { const out: string[] = []; outer: for (const item of input.list) { if (item === \"\") continue outer; out.push(item); } return [...out, ...Array.from(new Map([[1, 2]]).keys(), (key) => String(key))]; },",
+  "} satisfies Partial<TallyCore> & Record<string, unknown>;",
+  "",
+].join("\n");
+
+test("a core that uses only the pure subset has no problem", () => {
+  const folder = folderWith({ "tally.core.ts": PURE });
+  assert.deepEqual(impurePlaces(join(folder, "tally.core.ts")), []);
+});
+
+const REFUSED: [string, string][] = [
+  ["an import of a package", 'import { parse } from "yaml";'],
+  ["an import of a node module", 'import { readFileSync } from "node:fs";'],
+  ["an import of a relative file that is not there", 'import { gone } from "./gone.ts";'],
+  ["a dynamic import", 'export const load = () => import("./runtime.ts");'],
+  ["an export from a module that is not trusted", 'export { helper } from "./helper.ts";'],
+  ["a require", 'export const load = () => require("node:fs");'],
+  ["an impure global", "export const quit = () => process.exit(1);"],
+  ["globalThis", "export const all = () => globalThis;"],
+  ["Date", "export const now = () => Date.now();"],
+  ["eval", 'export const run = () => eval("1");'],
+  ["Function", 'export const make = () => new Function("return 1");'],
+  ["Reflect", "export const own = (value: object) => Reflect.ownKeys(value);"],
+  ["Symbol", 'export const mark = () => Symbol("a");'],
+  ["Promise", "export const later = () => Promise.resolve(1);"],
+  ["console", "export const say = () => console.log(1);"],
+  ["arguments", "export function count() { return arguments.length; }"],
+  ["a global that a nested block declares but this place does not", "export const now = () => { { const Date = 1; } return Date; };"],
+  ["a global in a shorthand property", "export const box = () => ({ process });"],
+  ["an ambient declaration", "declare const clock: () => number;"],
+  ["Math.random", "export const roll = () => Math.random();"],
+  ["a member of Object that is not in the allowlist", 'export const own = () => Object.getOwnPropertyDescriptor({}, "a");'],
+  ["a member of JSON that is not in the allowlist", "export const raw = () => JSON.rawJSON;"],
+  ["a static member of Map", "export const group = (items: number[]) => Map.groupBy(items, (item) => item);"],
+  ["an allowlisted global as a bare value", "export const object = Object;"],
+  ["an allowlisted function as a bare value", "export const parse = parseInt;"],
+  ["a computed member access", "export const at = (value: Record<string, number>, key: string) => value[key];"],
+  ["an optional computed member access", "export const first = (value?: number[]) => value?.[0];"],
+  ["a computed key in a destructuring", "export const pick = (key: string, { [key]: found }: Record<string, number>) => found;"],
+  ["a constructor property access", "export const maker = (value: object) => value.constructor;"],
+  ["a prototype key of an object literal", "export const box = { prototype: 1 };"],
+  ["a __proto__ destructuring key", "export const parent = ({ __proto__: found }: { __proto__: unknown }) => found;"],
+  ["a constructor method", "export const box = { constructor() { return 1; } };"],
+  ["a string that holds constructor", 'export const name = "the constructor";'],
+  ["a template part that holds prototype", "export const name = (value: number) => `${String(value)}.prototype`;"],
+  ["new.target", "export function made() { return new.target; }"],
+  ["a stack property access", "export const where = (error: Error) => error.stack;"],
+  ["a stack destructuring key", "export const where = ({ stack }: { stack?: string }) => stack;"],
+  ["a localeCompare call", "export const order = (left: string, right: string) => left.localeCompare(right);"],
+  ["a toLocaleString call", "export const shown = (value: number) => value.toLocaleString();"],
+  ["a toLocaleUpperCase call", "export const loud = (value: string) => value.toLocaleUpperCase();"],
+  ["import.meta", "export const where = () => import.meta.url;"],
+];
+
+for (const [kind, line] of REFUSED) {
+  test(`a core is refused at the line of ${kind}`, () => {
+    const folder = folderWith({ "tally.core.ts": ['import { Decimal } from "./runtime.ts";', line, "export const one = Decimal.of(\"1\");", ""].join("\n"), "runtime.ts": "export class Decimal {}\n", "helper.ts": "export const helper = 1;\n" });
+    assert.deepEqual(impurePlaces(join(folder, "tally.core.ts")), [`${join(folder, "tally.core.ts")}:2`]);
+  });
+}
+
+test("a core is refused once at each line that breaks the subset, in the order of the lines", () => {
+  const core = ["export const a = (value: number[]) => value[0];", "export const b = 1;", "export const c = () => Date.now() + Math.random();", ""].join("\n");
+  const folder = folderWith({ "tally.core.ts": core });
+  assert.deepEqual(impurePlaces(join(folder, "tally.core.ts")), [1, 3].map((line) => `${join(folder, "tally.core.ts")}:${String(line)}`));
+});
+
+test("a relative module that the core imports is checked, and its problem is reported in that file", () => {
+  const folder = folderWith({
+    "tally.core.ts": 'import { helper } from "./helper.ts";\nexport const one = helper;\n',
+    "helper.ts": 'import { deeper } from "./deeper.ts";\nexport const helper = deeper;\nexport const all = globalThis;\n',
+    "deeper.ts": "export const deeper = 1;\nexport const at = (value: number[]) => value[0];\n",
+  });
+  assert.deepEqual(impurePlaces(join(folder, "tally.core.ts")), [`${join(folder, "helper.ts")}:3`, `${join(folder, "deeper.ts")}:2`]);
+});
+
+test("a module that two files import is checked once", () => {
+  const folder = folderWith({
+    "tally.core.ts": 'import { helper } from "./helper.ts";\nimport { deeper } from "./deeper.ts";\nexport const one = helper + deeper;\n',
+    "helper.ts": 'import { deeper } from "./deeper.ts";\nexport const helper = deeper;\n',
+    "deeper.ts": "export const deeper = Date.now();\n",
+  });
+  assert.deepEqual(impurePlaces(join(folder, "tally.core.ts")), [`${join(folder, "deeper.ts")}:1`]);
+});
+
+test("a file that URN Smith writes or ships is trusted and not checked", () => {
+  const impure = 'import { readFileSync } from "node:fs";\nexport const text = readFileSync("x", "utf8");\n';
+  const folder = folderWith({
+    "tally.core.ts": ['import "./runtime.ts";', 'import "./core.core.ts";', 'import "./tz.ts";', 'import "./fold.gen.ts";', 'import "./yaml.ts";', 'import "./tally.gen.ts";', 'export * from "./other.gen.ts";', ""].join("\n"),
+    ...Object.fromEntries(["runtime.ts", "core.core.ts", "tz.ts", "fold.gen.ts", "yaml.ts", "tally.gen.ts", "other.gen.ts"].map((name) => [name, impure])),
+  });
+  assert.deepEqual(impurePlaces(join(folder, "tally.core.ts")), []);
+});
+
+test("a file named as a shipped file outside the folder of the core is checked", () => {
+  const folder = folderWith({ "tally.core.ts": 'import { now } from "./nested/runtime.ts";\nexport const one = now;\n' });
+  const nested = join(folder, "nested");
+  mkdirSync(nested);
+  writeFileSync(join(nested, "runtime.ts"), "export const now = Date.now();\n");
+  assert.deepEqual(impurePlaces(join(folder, "tally.core.ts")), [`${join(nested, "runtime.ts")}:1`]);
+});
+
+test("a core that is not there has no problem of purity", () => {
+  const folder = folderWith({});
+  assert.deepEqual(impurePlaces(join(folder, "tally.core.ts")), []);
+});
+
+test("each core that URN Smith and its tools ship uses only the pure subset", () => {
+  const root = fileURLToPath(new URL("../../../../", import.meta.url));
+  const tools = readdirSync(join(root, "tools"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).flatMap((tool) => readdirSync(join(root, "tools", tool)).filter((file) => file.endsWith(".core.ts") && file !== "core.core.ts").map((file) => join(root, "tools", tool, file)));
+  const domain = join(root, "products/urn-smith/src/emit/domain");
+  const cores = [...tools, join(domain, "contract-checking.core.ts"), join(domain, "scenario-checking.core.ts")];
+  assert.equal(tools.length, 4);
+  for (const core of cores) assert.deepEqual(impurePlaces(core), [], core);
+});

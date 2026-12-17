@@ -95,6 +95,19 @@ export const propertyFailedRule: rt.Rule = {
 };
 
 /**
+ * The hand core and each relative module that it imports use only the pure subset of TypeScript
+ *
+ * @intent Refuses hand code that can read the clock, randomness, files or the network, or reach Function
+ * @see urn:urn-smith:scenario-checking:rule:pure-core
+ */
+export const pureCoreRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:pure-core",
+  severity: "error",
+  message: ["Must use only the pure subset: no other import, no impure global, no x[key], no constructor"],
+  fix: ["Import only the gen files and runtime, read keys with valueOf, and take the clock or randomness as input"],
+};
+
+/**
  * The doc string of each step is a value of the type that the step needs
  *
  * @intent Refuses a scenario whose input or expected value the contract does not allow
@@ -635,6 +648,13 @@ export interface ScenarioCheckingCore {
    */
   propertyFailedCheck(input: FolderCheckInputFields): boolean;
   /**
+   * True when no file of the folder breaks the rule pure-core
+   *
+   * @intent Checks the rule pure-core
+   * @see urn:urn-smith:scenario-checking:operation:pure-core-check
+   */
+  pureCoreCheck(input: FolderCheckInputFields): boolean;
+  /**
    * True when no file of the folder breaks the rule scenario-breaks-contract
    *
    * @intent Checks the rule scenario-breaks-contract
@@ -746,6 +766,16 @@ export function plainNumberCheck(input: FolderCheckInputFields): boolean {
  */
 export function propertyFailedCheck(input: FolderCheckInputFields): boolean {
   return hand.propertyFailedCheck(input);
+}
+
+/**
+ * True when no file of the folder breaks the rule pure-core
+ *
+ * @intent Checks the rule pure-core
+ * @see urn:urn-smith:scenario-checking:operation:pure-core-check
+ */
+export function pureCoreCheck(input: FolderCheckInputFields): boolean {
+  return hand.pureCoreCheck(input);
 }
 
 /**

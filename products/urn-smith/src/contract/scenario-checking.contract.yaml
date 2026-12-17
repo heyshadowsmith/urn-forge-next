@@ -265,6 +265,15 @@ rules:
     failure-message: Must give an output that passes its rules, and not throw, for each generated input
     fix: Add a scenario for the input below, then fix the core
     severity: error
+  pure-core:
+    description: The hand core and each relative module that it imports use only the pure subset of TypeScript
+    intent: Refuses hand code that can read the clock, randomness, files or the network, or reach Function
+    applies-to:
+      - map
+    check: urn:urn-smith:scenario-checking:operation:pure-core-check
+    failure-message: "Must use only the pure subset: no other import, no impure global, no x[key], no constructor"
+    fix: Import only the gen files and runtime, read keys with valueOf, and take the clock or randomness as input
+    severity: error
   scenario-breaks-contract:
     description: The doc string of each step is a value of the type that the step needs
     intent: Refuses a scenario whose input or expected value the contract does not allow
@@ -422,6 +431,18 @@ operations:
   property-failed-check:
     description: True when no file of the folder breaks the rule property-failed
     intent: Checks the rule property-failed
+    type-parameters: none
+    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  pure-core-check:
+    description: True when no file of the folder breaks the rule pure-core
+    intent: Checks the rule pure-core
     type-parameters: none
     input: urn:urn-smith:scenario-checking:definition:folder-check-input
     outputs:
