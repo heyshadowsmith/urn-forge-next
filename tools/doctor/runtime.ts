@@ -372,12 +372,9 @@ export const ensure = <T>(value: T, operation: string, ...checks: v.GenericValid
 
 export const valueOf = (record: unknown, key: string): unknown => (jsonType(record) === "object" && Object.hasOwn(record as object, key) ? (record as Record<string, unknown>)[key] : undefined);
 
-export const read = (value: unknown, path: string[]): unknown => path.reduce<unknown>((at, name) => (at as Record<string, unknown>)[name], value);
+export const read = (value: unknown, path: string[]): unknown => path.reduce<unknown>((at, name) => valueOf(at, name), value);
 
-export const has = (value: unknown, path: string[]): boolean => {
-  const parent = read(value, path.slice(0, -1));
-  return jsonType(parent) === "object" && Object.hasOwn(parent as object, path.at(-1) ?? "") && (parent as Record<string, unknown>)[path.at(-1) ?? ""] !== undefined;
-};
+export const has = (value: unknown, path: string[]): boolean => valueOf(read(value, path.slice(0, -1)), path.at(-1) ?? "") !== undefined;
 
 export const variantOf = (value: unknown, by: string | Partial<Record<JsonType, string>>): string =>
   (typeof by === "string" ? (value as Record<string, string>)[by] : by[jsonType(value) as JsonType]) ?? "";
