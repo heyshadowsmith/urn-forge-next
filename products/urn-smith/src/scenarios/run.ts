@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
+import { availableParallelism } from "node:os";
 import { Worker } from "node:worker_threads";
 import { parseDocument, stringify, visit } from "yaml";
 import { type Checker, plainOf, propertyInputsOf, seeded } from "../generate/generate.ts";
@@ -386,6 +387,8 @@ export type MutantJob = { scope: string[]; source?: string };
 const CLEAN_FACTOR = 3;
 const LEAST_LIMIT = 2000;
 
+const POOL = Math.max(1, Math.min(4, availableParallelism() - 1));
+
 export const mutantLimit = (clean: number): number => Math.max(LEAST_LIMIT, CLEAN_FACTOR * clean);
 
 export const mutantRunner = async (setup: MutantSetup): Promise<(job: MutantJob) => Promise<boolean>> => {
@@ -446,30 +449,40 @@ const mutationLines = async (domain: Domain, troubled: Set<string>, core: string
   const ranges = [...operationLines(source)];
   const setup: MutantSetup = { contract: domain.contract, urn: model.contract.urn, models: [model, ...domain.byUrn.values()], paths: domain.features.map(({ path }) => path), core };
   const spawn = (): Worker => new Worker(WORKER, { workerData: setup });
-  let worker = spawn();
+  const jobs = mutantsOf(source).flatMap((mutant) => {
+    const owner = ranges.find(([, [from, to]]) => mutant.line >= from && mutant.line <= to)?.[0];
+    const scope = owner === undefined ? [...graded.values()] : [graded.get(owner) ?? ""].filter((urn) => urn !== "");
+    return scope.length === 0 ? [] : [{ mutant, scope, key: scope.join(" ") }];
+  });
+  if (jobs.length === 0) return [];
+  const workers = Array.from({ length: Math.min(POOL, jobs.length) }, spawn);
   const clean = new Map<string, number>();
-  const lines: string[] = [];
+  const survived: boolean[] = [];
   try {
-    for (const mutant of mutantsOf(source)) {
-      const owner = ranges.find(([, [from, to]]) => mutant.line >= from && mutant.line <= to)?.[0];
-      const scope = owner === undefined ? [...graded.values()] : [graded.get(owner) ?? ""].filter((urn) => urn !== "");
-      if (scope.length === 0) continue;
-      const key = scope.join(" ");
-      if (!clean.has(key)) {
-        const started = performance.now();
-        await asked(worker, { scope }, undefined);
-        clean.set(key, performance.now() - started);
-      }
-      const killed = await asked(worker, { scope, source: mutant.source }, mutantLimit(clean.get(key) ?? 0));
-      if (killed === undefined) {
-        await worker.terminate();
-        worker = spawn();
-      }
-      if (killed === false) lines.push(...problemLines(`${core}:${String(mutant.line)}`, problem(0, survivingMutantRule)), `  change: ${mutant.change}`);
+    for (const { scope, key } of jobs) {
+      if (clean.has(key)) continue;
+      const started = performance.now();
+      await asked(workers[0]!, { scope }, undefined);
+      clean.set(key, performance.now() - started);
     }
+    let next = 0;
+    await Promise.all(
+      workers.map(async (_, slot) => {
+        for (let index = next++; index < jobs.length; index = next++) {
+          const { mutant, scope, key } = jobs[index]!;
+          const killed = await asked(workers[slot]!, { scope, source: mutant.source }, mutantLimit(clean.get(key) ?? 0));
+          if (killed === undefined) {
+            await workers[slot]!.terminate();
+            workers[slot] = spawn();
+          }
+          survived[index] = killed === false;
+        }
+      }),
+    );
   } finally {
-    await worker.terminate();
+    await Promise.all(workers.map((worker) => worker.terminate()));
   }
+  const lines = jobs.flatMap(({ mutant }, index) => (survived[index] === true ? [...problemLines(`${core}:${String(mutant.line)}`, problem(0, survivingMutantRule)), `  change: ${mutant.change}`] : []));
   return lines;
 };
 
@@ -500,6 +513,6 @@ const runDomain = async (domain: Domain, callCore: boolean): Promise<string[]> =
 
 export const scenarioRunLines = async (domains: Domain[], callCore: boolean): Promise<string[]> => {
   const lines: string[] = [];
-  for (const domain of domains) lines.push(...(await runDomain(domain, callCore)));
+  for (const found of await Promise.all(domains.map((domain) => runDomain(domain, callCore)))) lines.push(...found);
   return lines;
 };

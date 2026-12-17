@@ -371,7 +371,7 @@ It runs some scenarios against each mutant:
 - For a mutant in no operation, such as a mutant in a helper function, the gate runs the scenarios of each graded operation.
 
 The gate catches a mutant when one of these scenarios has a problem, or when the mutated core does not load.
-The gate runs each mutant in a worker thread, with a time limit.
+The gate runs the mutants in a few worker threads at the same time, and each mutant has a time limit.
 The limit is three times the run time of the same scenarios against the unchanged core, with a minimum of 2 seconds.
 A mutant also counts as caught when it runs longer than its limit or stops its worker.
 Otherwise, the mutant survives.
