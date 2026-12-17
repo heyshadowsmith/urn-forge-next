@@ -39,8 +39,22 @@ const OPTIONS: ts.CompilerOptions = { strict: true, noEmit: true, allowImporting
 
 const SOURCE = fileURLToPath(new URL("./", import.meta.url));
 
+const SHARED = new Map<string, ts.SourceFile | undefined>();
+
+const hostOf = (options: ts.CompilerOptions): ts.CompilerHost => {
+  const host = ts.createCompilerHost(options);
+  const own = host.getSourceFile.bind(host);
+  host.getSourceFile = (name, version, onError, fresh) => {
+    if (!name.includes(join("node_modules", ""))) return own(name, version, onError, fresh);
+    const key = `${JSON.stringify(version)} ${name}`;
+    if (!SHARED.has(key)) SHARED.set(key, own(name, version, onError, fresh));
+    return SHARED.get(key);
+  };
+  return host;
+};
+
 const diagnosticsOf = (files: string[], options: ts.CompilerOptions): string[] =>
-  ts.getPreEmitDiagnostics(ts.createProgram(files, options)).map((diagnostic) => {
+  ts.getPreEmitDiagnostics(ts.createProgram(files, options, hostOf(options))).map((diagnostic) => {
     const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, " ");
     if (diagnostic.file === undefined || diagnostic.start === undefined) return message;
     const { line, character } = diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start);
