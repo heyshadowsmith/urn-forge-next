@@ -6,15 +6,19 @@ const TITLE = /(?:-[fF]\s+title=|--title[=\s]+)(?:"((?:[^"\\]|\\.)*)"|'([^']*)'|
 export const core: WhyGuardCore = {
   pushedBranch: {
     pushed: ({ command }) => {
-      const args = (PUSH.exec(command)?.[1] ?? "").split(/[|;&]/)[0].trim().split(/\s+/).filter((arg) => arg !== "" && !arg.startsWith("-"));
-      const ref = args[1]?.replace(/^\+/, "") ?? "";
-      return ref.includes(":") ? ref.split(":")[1].replace(/^refs\/heads\//, "") : ref;
+      const [, rest = ""] = PUSH.exec(command) ?? [];
+      const [segment = ""] = rest.split(/[|;&]/);
+      const [, second = ""] = segment.trim().split(/\s+/).filter((arg) => arg !== "" && !arg.startsWith("-"));
+      const ref = second.replace(/^\+/, "");
+      if (!ref.includes(":")) return ref;
+      const [, target = ""] = ref.split(":");
+      return target.replace(/^refs\/heads\//, "");
     },
   },
   title: {
     titled: ({ command }) => {
-      const match = TITLE.exec(command)!;
-      return (match[1] ?? match[2] ?? match[3]).replace(/\\"/g, '"');
+      const [, double, single, bare] = TITLE.exec(command)!;
+      return (double ?? single ?? bare).replace(/\\"/g, '"');
     },
   },
 };

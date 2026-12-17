@@ -1,6 +1,9 @@
 import type { PrPrepCore } from "./pr-prep.gen.ts";
 
-const first = (pattern: RegExp, text: string): string => pattern.exec(text)?.[1] ?? "";
+const first = (pattern: RegExp, text: string): string => {
+  const [, found = ""] = pattern.exec(text) ?? [];
+  return found;
+};
 
 export const core: PrPrepCore = {
   commitType: {
