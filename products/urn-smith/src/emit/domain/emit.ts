@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { DomainModel } from "../../model/model.ts";
 import { checkingModel, coreModel, scenarioModel } from "../../model/normalize.ts";
@@ -70,6 +71,8 @@ const coreText = (): string => {
   return emitContract(model, [model]);
 };
 
+const coreContractText = (): string => `export const CORE_CONTRACT = ${JSON.stringify(readFileSync(new URL("../../contract/core.contract.yaml", import.meta.url), "utf8"))};\n`;
+
 const toolText = (build: () => DomainModel) => (): string => {
   const model = build();
   return emitContract(model, [model, coreModel()]);
@@ -77,6 +80,7 @@ const toolText = (build: () => DomainModel) => (): string => {
 
 export const TOOL_FILES: Record<string, () => string> = {
   "core.gen.ts": coreText,
+  "core-contract.gen.ts": coreContractText,
   "contract-checking.gen.ts": toolText(checkingModel),
   "scenario-checking.gen.ts": toolText(scenarioModel),
 };

@@ -12,6 +12,7 @@ This directory contains the emitter that turns the model of each domain contract
 - [`names.ts`](names.ts) turns each name of a contract into a PascalCase or camelCase name, and splits each URN into its parts.
 - [`runtime.ts`](runtime.ts) is the runtime module that each generated file imports: the exact `Decimal`, `Failure`, `parse` and the schema helpers.
 - [`core.gen.ts`](core.gen.ts) is the file that the emitter writes from the core contract.
+- [`core-contract.gen.ts`](core-contract.gen.ts) holds the text of the core contract, so the check reads it without reading a file.
 - [`core.core.ts`](core.core.ts) holds the hand-written primitives of the core contract, such as `sha256`, `fold` and the zone operations.
 - [`contract-checking.gen.ts`](contract-checking.gen.ts) is the file that the emitter writes from the contract-checking contract, whose parse checks the shape of each contract file.
 - [`contract-checking.core.ts`](contract-checking.core.ts) holds the hand code of each set rule of the contract-checking contract, which fails only on a problem of that rule.
