@@ -1,0 +1,216 @@
+contract:
+  namespace: urn-smith-tools
+  domain: prisk
+  version: 1.0.0
+  description: Reads the message of a commit, and checks its trailers, its body and the Effect that its type allows
+  intent: Gives the risk scan, the commit hooks and the other tools one reading of each commit message
+  compatibility:
+    callers: refuse-unknown
+uses:
+  urn:urn-smith:core: 0.1.0
+definitions:
+  raw-message:
+    description: The full text of a commit message, as git gives it
+    intent: Holds the text that the message is read from
+    type: string
+    type-parameters: none
+    rules: none
+  trailer:
+    description: One line of the last paragraph of a message, such as Effect, a colon, a space and modify
+    intent: Holds one key and its value, in the order of the message
+    type: object
+    type-parameters: none
+    properties:
+      key: string
+      value: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - key
+            - value
+  trailers:
+    description: The trailers of a message, in their order
+    intent: Keeps each trailer, with each repeated key
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:prisk:definition:trailer
+    rules: none
+  message:
+    description: A commit message read into its header, its Conventional Commits type and scope, its body and its trailers
+    intent: Gives each check of a commit one reading of its message
+    type: object
+    type-parameters: none
+    properties:
+      header: string
+      type: string
+      scope: string
+      breaking: boolean
+      body: string
+      trailers: urn:urn-smith-tools:prisk:definition:trailers
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - header
+            - breaking
+            - body
+            - trailers
+  effect:
+    description: The strongest change that a commit makes to the behavior of the code
+    intent: Names the four Effects that a commit can declare
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:enum:
+          choices:
+            - none
+            - additive
+            - modify
+            - remove
+  problem:
+    description: A broken commitlint rule and the message that tells how
+    intent: Reports one problem of a commit message under its own rule
+    type: object
+    type-parameters: none
+    properties:
+      rule: string
+      message: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - rule
+            - message
+  problems:
+    description: The problems of a commit message, in the order of the checks
+    intent: Lists every problem of one check
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:prisk:definition:problem
+    rules: none
+  values:
+    description: The values of the trailers with one key, in their order
+    intent: Lists what each trailer with the key says
+    type: array
+    type-parameters: none
+    items: string
+    rules: none
+  message-text:
+    description: The text of one commit message
+    intent: Gives each operation that reads a message its one input
+    type: object
+    type-parameters: none
+    properties:
+      raw: urn:urn-smith-tools:prisk:definition:raw-message
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - raw
+  trailer-key:
+    description: A read message and the key of the trailers to find
+    intent: Gives trailer-values its inputs
+    type: object
+    type-parameters: none
+    properties:
+      message: urn:urn-smith-tools:prisk:definition:message
+      key: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - message
+            - key
+  read-message:
+    description: A read message
+    intent: Gives declared-effect its one input
+    type: object
+    type-parameters: none
+    properties:
+      message: urn:urn-smith-tools:prisk:definition:message
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - message
+rules: none
+operations:
+  parse-message:
+    description: Reads a message into its header, its type, scope and bang, its body and the trailers of its last paragraph
+    intent: Reads every commit message the same way, after carriage returns and comment lines are gone
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:message-text
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:message
+          rules: none
+          when: always
+    rules: none
+    body: none
+  trailer-values:
+    description: The values of the trailers whose key is the given key in any case, in their order
+    intent: Finds what a message says under one trailer, as git reads trailer keys
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:trailer-key
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:values
+          rules: none
+          when: always
+    rules: none
+    body: none
+  has-declared-effect:
+    description: True when the message has exactly one Effect trailer, and its value is one of the four Effects
+    intent: Tells a clear claim of an Effect from a missing, repeated or unknown one
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:read-message
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  declared-effect:
+    description: The Effect of the one Effect trailer, or an empty text when the message has none, more than one or an unknown value
+    intent: Gives the risk scan the Effect that a commit claims, only when the claim is clear
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:read-message
+    outputs:
+      - result:
+          value: string
+          rules: none
+          when: always
+    rules: none
+    body: none
+  lint-trailers:
+    description: The problems of the Effect, Flag, Reversible, Docs and Decision trailers of a message
+    intent: Keeps each commit to one known Effect that its type allows, and each trailer to its form
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:message-text
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:problems
+          rules: none
+          when: always
+    rules: none
+    body: none
+  lint-footer:
+    description: A problem for each trailer whose key is not one of the trailers that the tools read
+    intent: Keeps trailers to the keys that the risk scan and the other tools know
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:message-text
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:problems
+          rules: none
+          when: always
+    rules: none
+    body: none
+  lint-body:
+    description: A problem when the body of a message is empty
+    intent: Makes each commit say why the change matters
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:message-text
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:problems
+          rules: none
+          when: always
+    rules: none
+    body: none
