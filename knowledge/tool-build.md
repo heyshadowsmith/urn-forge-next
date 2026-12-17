@@ -87,6 +87,13 @@ The check prints one line for each problem:
 When the command fails, the check prints each problem line of the command.
 When the command fails and prints no problem, the check prints what the command wrote to stderr.
 
+## Type-check each tool file
+
+The check also type-checks each TypeScript file in `tools/`.
+This includes the files of the tools that have no contract.
+The type check uses the strict TypeScript options of the product source, and also `erasableSyntaxOnly` and `verbatimModuleSyntax`.
+Each type error gives one line, with the path of its file.
+
 ## Run it
 
 The root `build` script runs the check after the `build` script of each workspace:

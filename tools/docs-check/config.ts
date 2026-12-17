@@ -18,7 +18,7 @@ export interface DocsMap {
 
 export class ConfigError extends Error {}
 
-const validate = new Ajv({ allErrors: true }).compile(schema);
+const validate = new Ajv({ allErrors: true }).compile<DocsMap>(schema);
 
 export const parseDocsMap = (text: string): DocsMap => {
   let data: unknown;
@@ -31,5 +31,5 @@ export const parseDocsMap = (text: string): DocsMap => {
     const problems = (validate.errors ?? []).map((e) => `${e.instancePath || "/"} ${e.message}`).join("; ");
     throw new ConfigError(`docs-map.yml fails its schema: ${problems}`);
   }
-  return data as DocsMap;
+  return data;
 };

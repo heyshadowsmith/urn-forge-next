@@ -46,7 +46,7 @@ test("only the listed trailers are allowed, and a body is required", () => {
 test("the commitlint rules report each problem under its own rule", () => {
   const raw = "fix: x\n\nWhy.\n\nEffect: additive\nReversible: maybe";
   const run = (name: keyof typeof plugin.rules, message: string, when?: "always" | "never") =>
-    (plugin.rules[name] as (parsed: { raw: string }, when?: string) => [boolean, string?])({ raw: message }, when);
+    (plugin.rules[name] as unknown as (parsed: { raw: string }, when?: string) => [boolean, string?])({ raw: message }, when);
   assert.equal(run("trailer-effect-type-compat", raw)[0], false);
   assert.equal(run("trailer-reversible-enum", raw)[0], false);
   assert.equal(run("trailer-effect-required", raw)[0], true);

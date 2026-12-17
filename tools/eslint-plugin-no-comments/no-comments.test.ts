@@ -23,7 +23,7 @@ const eslintComments = (name: string, source: string): { line: number; column: n
     create: (context) => ({
       Program: () => {
         for (const comment of context.sourceCode.getAllComments()) {
-          if (comment.type === "Shebang" || comment.range === undefined || comment.loc == null) continue;
+          if ((comment.type as string) === "Shebang" || comment.range === undefined || comment.loc == null) continue;
           found.push({ line: comment.loc.start.line, column: comment.loc.start.column + 1, start: comment.range[0], end: comment.range[1] });
         }
       },

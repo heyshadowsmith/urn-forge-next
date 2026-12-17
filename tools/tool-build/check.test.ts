@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { CLI, toolBuildErrors, toolFolders } from "./check.ts";
+import { CLI, toolBuildErrors, toolFolders, toolTypeErrors } from "./check.ts";
 
 const MATH = fileURLToPath(new URL("../../products/urn-smith/fixtures/domain/math.contract.yaml", import.meta.url));
 const scratch = (): string => mkdtempSync(join(tmpdir(), "tool-build-"));
@@ -115,6 +115,25 @@ test("each folder with a domain contract is a tool, and no other folder is", () 
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("the type check names each type error in each TypeScript file under the tools folder, in tools with no contract too", () => {
+  const root = scratch();
+  try {
+    mkdirSync(join(root, "plain"));
+    writeFileSync(join(root, "package.json"), '{ "type": "module" }\n');
+    writeFileSync(join(root, "plain", "good.ts"), "export const n: number = 1;\n");
+    writeFileSync(join(root, "plain", "bad.ts"), 'export const n: number = "text";\n');
+    const errors = toolTypeErrors(root);
+    assert.equal(errors.length, 1, errors.join("\n"));
+    assert.ok((errors[0] ?? "").startsWith(`${join(root, "plain", "bad.ts")}(1,14): Type 'string' is not assignable to type 'number'.`), errors[0]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("each TypeScript file of the tools passes the strict type check", () => {
+  assert.deepEqual(toolTypeErrors(), []);
 });
 
 test("every tool of the repository matches what the public build command writes", () => {
