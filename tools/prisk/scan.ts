@@ -11,7 +11,10 @@ import { logicLines } from "./logic-lines.ts";
 import { EFFECTS, declaredEffect, lintTrailers, parseMessage, trailerValues, type Effect, type Message } from "./message.ts";
 import { flagFlips, onlyValuesChanged, parseRegistry, removedFlags, type Registry } from "./registry.ts";
 import { additiveShape, complexity, exportedNames, flagGuardedLines, identifierPairs, importedPaths, isScript, structure, typeOnly } from "./ts-analysis.ts";
+import * as v from "valibot";
 import type { Adapters, Failure, Report, SplitPlan, Unit, Verdict, Verification } from "./types.ts";
+import * as prisk from "./prisk.gen.ts";
+import { Decimal } from "./runtime.ts";
 import { planSplit } from "./split.ts";
 
 export interface ScanInput {
@@ -61,10 +64,13 @@ interface Work {
   reversible: boolean;
 }
 
-const bandOf = (map: RiskMap, rpn: number): Band =>
-  BANDS.find((band) => rpn >= map.bands[band][0] && rpn <= map.bands[band][1]) ?? "blocked";
-
 const stricter = (a: Band, b: Band): Band => (BANDS.indexOf(a) >= BANDS.indexOf(b) ? a : b);
+
+const decimal = (value: number): Decimal => Decimal.of(String(value));
+
+const bandsOf = (map: RiskMap) => ({ auto: map.bands.auto.map(decimal), review: map.bands.review.map(decimal), elevated: map.bands.elevated.map(decimal), blocked: map.bands.blocked.map(decimal) });
+
+const bandOf = (map: RiskMap, rpn: number): Band => prisk.bandOf(v.parse(prisk.BandQuerySchema, { bands: bandsOf(map), rpn: decimal(rpn) })) as Band;
 
 const configPath = "risk-map.yml";
 
@@ -409,124 +415,60 @@ export const scan = (input: ScanInput): ScanResult => {
     }
   })();
 
+  const thresholds = {
+    "logic-o3-max": decimal(map.occurrence.logic_lines.o3_max),
+    "logic-o4-max": decimal(map.occurrence.logic_lines.o4_max),
+    "complexity-o3-max": decimal(map.occurrence.complexity_delta.o3_max),
+    "complexity-o4-max": decimal(map.occurrence.complexity_delta.o4_max),
+    "hotspot-o4": decimal(map.occurrence.hotspot.o4_incidents),
+    "hotspot-o5": decimal(map.occurrence.hotspot.o5_incidents),
+    "d2-min-coverage": decimal(map.detection.d2_min_coverage),
+    "d3-min-coverage": decimal(map.detection.d3_min_coverage),
+  };
   const units: Unit[] = work.map((w) => {
     const { change } = w;
-    const reasons: string[] = [];
     const flagGated = w.flag !== undefined && (baseRegistry.get(w.flag) === false || headRegistry.get(w.flag) === false);
-    const rollout = flagGated || classify.canary(change.path);
     const cx = isScript(change.path) && change.head !== undefined
       ? safe(() => complexity(change.path, change.head!) - (change.base === undefined ? 0 : complexity(change.oldPath, change.base)), 0)
       : 0;
     const hotspots = change.status === "A" || w.companion ? 0 : hotspotIncidents(git, mergeBase, change.oldPath, map);
-    const cov = executable(w) ? coverageOf(w) : undefined;
-    const covValue = cov === undefined ? (executable(w) && coverage !== undefined ? 0 : null) : cov;
-
-    let S: number;
-    let O: number;
-    let D: number;
-    if (w.lockfile) {
-      S = 1;
-      O = 1;
-      D = 1;
-      reasons.push("S, O, D: lockfile scored with its manifest");
-    } else {
-      const t = w.tier;
-      switch (w.surface) {
-        case "docs":
-        case "test":
-          S = 1;
-          reasons.push(`S: ${w.surface}`);
-          break;
-        case "build":
-          S = Math.min(t, 2);
-          reasons.push(`S: build, tier ${t} capped at 2`);
-          break;
-        case "deps":
-          S = Math.max(t, 3);
-          reasons.push(`S: deps, tier ${t} raised to at least 3`);
-          break;
-        case "contract":
-        case "schema":
-          S = Math.max(t, 4);
-          reasons.push(`S: ${w.surface}, tier ${t} raised to at least 4`);
-          break;
-        case "instruction":
-          S = Math.max(t, 4);
-          reasons.push(`S: instruction, tier ${t} raised to at least 4`);
-          break;
-        default:
-          S = t;
-          reasons.push(`S: tier ${t}`);
-      }
-      if (!w.reversible) {
-        S = Math.min(5, S + 1);
-        reasons.push("S: +1, not reversible");
-      }
-
-      if (w.companion) {
-        O = 1;
-        reasons.push(`O: ${w.surface}`);
-      } else {
-        const rows: { o: number; why: string }[] = [];
-        if (w.effect === "none" && (w.verification === "mechanical" || w.verification === "test-backed")) rows.push({ o: 1, why: `none, ${w.verification}` });
-        else if (w.effect === "additive" && w.verification === "verified") rows.push({ o: 2, why: "additive, verified unreachable" });
-        else {
-          const deps = w.surface === "deps" ? dependencyOccurrence(dependencyChanges(change.base, change.head)) : undefined;
-          if (deps !== undefined) rows.push({ o: deps, why: "dependency changes" });
-          else if (w.surface === "deps" && manifestOf(change.path) !== undefined) rows.push({ o: 3, why: "lockfile without its manifest" });
-          else {
-            const { o3_max, o4_max } = map.occurrence.logic_lines;
-            const size = w.logic <= o3_max ? 3 : w.logic <= o4_max ? 4 : 5;
-            rows.push({ o: size, why: `${w.effect}${w.verification === "unverified" ? " (unverified)" : ""}, ${w.logic} logic lines` });
-            const c = map.occurrence.complexity_delta;
-            const byCx = cx <= c.o3_max ? 3 : cx <= c.o4_max ? 4 : 5;
-            if (byCx > 3) rows.push({ o: byCx, why: `complexity +${cx}` });
-          }
-        }
-        const h = map.occurrence.hotspot;
-        if (hotspots >= h.o5_incidents) rows.push({ o: 5, why: `hotspot, ${hotspots} incidents` });
-        else if (hotspots >= h.o4_incidents) rows.push({ o: 4, why: `hotspot, ${hotspots} incident${hotspots === 1 ? "" : "s"}` });
-        const pattern = map.occurrence.concurrency_patterns.find((p) => change.added.some((l) => new RegExp(p).test(l.text)));
-        if (pattern !== undefined) rows.push({ o: 5, why: `concurrency pattern ${pattern}` });
-        const top = rows.reduce((a, b) => (b.o > a.o ? b : a), { o: 1, why: "no risk signal" });
-        O = top.o;
-        reasons.push(`O: ${top.why}`);
-      }
-
-      const d = ((): { d: number; why: string } => {
-        if (w.surface === "docs") return { d: 1, why: "docs" };
-        if (w.verification === "mechanical") return { d: 1, why: "none, mechanical check" };
-        if (covValue === 100 && flagGated) return { d: 1, why: "full coverage behind a default-off flag" };
-        if (w.surface === "test") return { d: 2, why: "test, run by CI" };
-        if (w.surface === "build") return { d: 2, why: "build, run by CI" };
-        if (w.surface === "instruction") return { d: 3, why: "instruction, read by agents with no test signal" };
-        if (change.path === configPath) return headMapValid && suite === "passed" ? { d: 2, why: "risk map validates and the suite passes" } : { d: 5, why: "risk map fails validation or the suite" };
-        if (w.surface === "config" && registryPath !== undefined && change.path === registryPath && onlyValuesChanged(baseRegistry, headRegistry)) return { d: 2, why: "flag registry values only" };
-        if (w.surface === "deps") {
-          if (suite !== "passed") return { d: 5, why: "deps, suite not passing" };
-          return classify.canary(change.path) ? { d: 2, why: "deps, canary" } : { d: 3, why: "deps, suite passes" };
-        }
-        if (w.surface === "schema") {
-          const pass = adapters.schema?.migrationChecks({ path: change.path, base: change.base, head: change.head }) ?? false;
-          return pass ? { d: 2, why: "schema, migration checks pass" } : { d: 4, why: adapters.schema ? "schema, migration checks fail" : "schema, no migration checker configured" };
-        }
-        if (runsOnPullRequest(change)) return { d: 2, why: "workflow, runs on this pull request" };
-        if (covValue === null && !isScript(change.path) && testedImports.has(change.path)) {
-          return suite === "passed" ? { d: 3, why: "loaded by tested code, suite passes" } : { d: 5, why: "loaded by tested code, suite not passing" };
-        }
-        if (covValue === null) return w.surface === "code" ? { d: 5, why: "no coverage data" } : { d: 4, why: "not executable, no test signal" };
-        const { d2_min_coverage: d2, d3_min_coverage: d3 } = map.detection;
-        const control = rollout ? " with rollout control" : "";
-        if (covValue >= d2 && rollout) return { d: 2, why: `coverage ${covValue}%${control}` };
-        if ((covValue >= d2 && !rollout) || (covValue >= d3 && rollout)) return { d: 3, why: `coverage ${covValue}%${control}` };
-        if (covValue >= 1) return { d: 4, why: `coverage ${covValue}%` };
-        return w.logic > 0 ? { d: 5, why: "coverage 0%" } : { d: 4, why: "coverage 0%, no logic lines" };
-      })();
-      D = d.d;
-      reasons.push(`D: ${d.why}`);
-    }
-
-    const rpn = S * O * D;
+    const isExecutable = executable(w);
+    const measured = isExecutable && coverage !== undefined ? diffCoverage(coverage, change.path, change.added.map((l) => l.number)) : undefined;
+    const typeOnlyFile = isExecutable && coverage !== undefined && measured === undefined && change.head !== undefined && safe(() => typeOnly(change.path, change.head!), false);
+    const value = prisk.coverageValue(v.parse(prisk.CoverageFactsSchema, { executable: isExecutable, report: coverage !== undefined, ...(measured === undefined ? {} : { measured: decimal(measured) }), "type-only": typeOnlyFile }));
+    const covValue = value.known ? Number(value.value.toString()) : null;
+    const deps = w.surface === "deps" && !w.lockfile ? dependencyOccurrence(dependencyChanges(change.base, change.head)) : undefined;
+    const facts = {
+      path: change.path,
+      surface: w.surface,
+      tier: decimal(w.tier),
+      lockfile: w.lockfile,
+      companion: w.companion,
+      reversible: w.reversible,
+      effect: w.effect,
+      ...(w.verification === null ? {} : { verification: w.verification }),
+      ...(deps === undefined ? {} : { "dependency-occurrence": decimal(deps) }),
+      "lockfile-alone": w.surface === "deps" && manifestOf(change.path) !== undefined,
+      logic: decimal(w.logic),
+      complexity: decimal(cx),
+      hotspots: decimal(hotspots),
+      "concurrency-patterns": map.occurrence.concurrency_patterns,
+      "added-texts": change.added.map((line) => line.text),
+      ...(covValue === null ? {} : { coverage: decimal(covValue) }),
+      "flag-gated": flagGated,
+      "risk-map": change.path === configPath,
+      "map-valid": headMapValid,
+      suite,
+      "registry-values-only": registryPath !== undefined && change.path === registryPath && onlyValuesChanged(baseRegistry, headRegistry),
+      canary: classify.canary(change.path),
+      "schema-check": w.surface !== "schema" ? "none" : adapters.schema === undefined ? "none" : adapters.schema.migrationChecks({ path: change.path, base: change.base, head: change.head }) ? "pass" : "fail",
+      "runs-on-pull-request": runsOnPullRequest(change),
+      "loaded-by-tested-code": testedImports.has(change.path),
+      script: isScript(change.path),
+      thresholds,
+    };
+    const score = prisk.unitScore(v.parse(prisk.UnitFactsSchema, facts));
+    const rpn = Number(score.rpn.toString());
     return {
       path: change.path,
       ...(change.status === "R" ? { old_path: change.oldPath } : {}),
@@ -540,14 +482,14 @@ export const scan = (input: ScanInput): ScanResult => {
       complexity_delta: cx,
       hotspot_incidents: hotspots,
       diff_coverage: covValue,
-      rollout_control: rollout,
+      rollout_control: score.rollout,
       verification: w.verification,
-      S,
-      O,
-      D,
+      S: Number(score.s.toString()),
+      O: Number(score.o.toString()),
+      D: Number(score.d.toString()),
       rpn,
       band: bandOf(map, rpn),
-      reasons,
+      reasons: [...score.reasons],
       commits: w.commits.map((c) => c.sha),
     };
   });
@@ -616,9 +558,9 @@ export const scan = (input: ScanInput): ScanResult => {
     });
   }
 
-  const rollbackMissing = scored.band === "elevated" && !/^##\s+Rollback\b/m.test(input.prBody ?? "");
-  const verdict: Verdict =
-    invalid.length > 0 ? "invalid" : homogeneity.failed.length > 0 ? "split" : atomicity.failed.length > 0 ? "blocked" : scored.band;
+  const rollbackMissing = prisk.rollbackMissing(v.parse(prisk.RollbackInputSchema, { band: scored.band, body: input.prBody ?? "" }));
+  const decided = prisk.verdictOf(v.parse(prisk.VerdictInputSchema, { invalid: decimal(invalid.length), split: homogeneity.failed.length > 0, atomicity: atomicity.failed.length > 0, band: scored.band }));
+  const verdict = decided.verdict as Verdict;
   const report: Report = {
     schema_version: 1,
     rollout: rollout(map),
@@ -636,7 +578,7 @@ export const scan = (input: ScanInput): ScanResult => {
     rollback_missing: rollbackMissing,
     split_plan: split,
   };
-  return { report, map, exitCode: verdict === "invalid" ? 2 : verdict === "split" || verdict === "blocked" ? 1 : 0 };
+  return { report, map, exitCode: Number(decided["exit-code"].toString()) as 0 | 1 | 2 };
 };
 
 export const verdictOrder = ORDER;
@@ -665,15 +607,6 @@ const grepPaths = (git: Git, rev: string, needle: string, fixed = false): string
 };
 
 const scoreGroup = (map: RiskMap, units: Unit[]): { risk: number; band: Band; overrides: string[] } => {
-  const risk = units.reduce((n, u) => Math.max(n, u.rpn), 0);
-  let band = bandOf(map, Math.max(risk, 1));
-  const overrides: string[] = [];
-  const raise = (name: string, to: Band): void => {
-    overrides.push(name);
-    band = stricter(band, to);
-  };
-  if (units.some((u) => u.S >= 4)) raise("S4_min_review", "review");
-  if (units.some((u) => u.S === 5)) raise("S5_min_elevated", "elevated");
-  if (units.some((u) => u.S >= 4 && u.D === 5)) raise("S4_D5_blocked", "blocked");
-  return { risk, band, overrides };
+  const group = prisk.scoreGroup(v.parse(prisk.GroupInputSchema, { units: units.map((unit) => ({ s: decimal(unit.S), d: decimal(unit.D), rpn: decimal(unit.rpn) })), bands: bandsOf(map) }));
+  return { risk: Number(group.risk.toString()), band: group.band as Band, overrides: [...group.overrides] };
 };

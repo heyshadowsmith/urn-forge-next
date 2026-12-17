@@ -1,8 +1,8 @@
 contract:
   namespace: urn-smith-tools
   domain: prisk
-  version: 1.2.0
-  description: Reads the message of a commit and checks its trailers, sorts each changed path into its Surface and tier, and reads the diff, coverage, dependencies and flags of a change
+  version: 1.3.0
+  description: Reads the message of a commit and checks its trailers, sorts each changed path into its Surface and tier, reads the diff, coverage, dependencies and flags of a change, and scores its risk
   intent: Gives the risk scan, the commit hooks and the other tools one reading of each commit message and each changed path
   compatibility:
     callers: refuse-unknown
@@ -759,6 +759,353 @@ definitions:
           properties:
             - base
             - head
+  band:
+    description: The band of a risk score, from the safest to the most risky
+    intent: Names the four bands that a pull request falls in
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:enum:
+          choices:
+            - auto
+            - review
+            - elevated
+            - blocked
+  verification:
+    description: How the scan proved the Effect of a file
+    intent: Names the four ways that a change can be checked
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:enum:
+          choices:
+            - mechanical
+            - test-backed
+            - verified
+            - unverified
+  suite:
+    description: Whether the test suite passed on the head
+    intent: Tells a passing suite from a failing or unknown one
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:enum:
+          choices:
+            - passed
+            - failed
+            - unknown
+  schema-check:
+    description: The result of the migration checks of a schema file
+    intent: Tells a passing migration check from a failing or missing one
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:enum:
+          choices:
+            - pass
+            - fail
+            - none
+  verdict:
+    description: What the scan decides about a pull request
+    intent: Names the six verdicts, from a broken claim to a safe change
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:enum:
+          choices:
+            - invalid
+            - split
+            - blocked
+            - elevated
+            - review
+            - auto
+  score:
+    description: One of Severity, Occurrence and Detection, from 1 to 5
+    intent: Holds one factor of the risk score
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:scale:
+          digits: 0
+      - urn:urn-smith:core:rule:minimum:
+          bound: 1
+      - urn:urn-smith:core:rule:maximum:
+          bound: 5
+  count:
+    description: A count of lines, incidents or items
+    intent: Holds a size that a threshold compares
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:scale:
+          digits: 0
+      - urn:urn-smith:core:rule:minimum:
+          bound: 0
+  thresholds:
+    description: The limits of the risk map for Occurrence and Detection
+    intent: Gives unit-score the limits that the map sets
+    type: object
+    type-parameters: none
+    properties:
+      logic-o3-max: urn:urn-smith-tools:prisk:definition:count
+      logic-o4-max: urn:urn-smith-tools:prisk:definition:count
+      complexity-o3-max: decimal
+      complexity-o4-max: decimal
+      hotspot-o4: urn:urn-smith-tools:prisk:definition:count
+      hotspot-o5: urn:urn-smith-tools:prisk:definition:count
+      d2-min-coverage: decimal
+      d3-min-coverage: decimal
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - logic-o3-max
+            - logic-o4-max
+            - complexity-o3-max
+            - complexity-o4-max
+            - hotspot-o4
+            - hotspot-o5
+            - d2-min-coverage
+            - d3-min-coverage
+  unit-facts:
+    description: Every fact that the shell found about one changed file
+    intent: Gives unit-score what it scores
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      surface: urn:urn-smith-tools:prisk:definition:surface
+      tier: urn:urn-smith-tools:prisk:definition:tier
+      lockfile: boolean
+      companion: boolean
+      reversible: boolean
+      effect: urn:urn-smith-tools:prisk:definition:effect
+      verification: urn:urn-smith-tools:prisk:definition:verification
+      dependency-occurrence: urn:urn-smith-tools:prisk:definition:score
+      lockfile-alone: boolean
+      logic: urn:urn-smith-tools:prisk:definition:count
+      complexity: decimal
+      hotspots: urn:urn-smith-tools:prisk:definition:count
+      concurrency-patterns: urn:urn-smith-tools:prisk:definition:values
+      added-texts: urn:urn-smith-tools:prisk:definition:values
+      coverage: decimal
+      flag-gated: boolean
+      risk-map: boolean
+      map-valid: boolean
+      suite: urn:urn-smith-tools:prisk:definition:suite
+      registry-values-only: boolean
+      canary: boolean
+      schema-check: urn:urn-smith-tools:prisk:definition:schema-check
+      runs-on-pull-request: boolean
+      loaded-by-tested-code: boolean
+      script: boolean
+      thresholds: urn:urn-smith-tools:prisk:definition:thresholds
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - path
+            - surface
+            - tier
+            - lockfile
+            - companion
+            - reversible
+            - effect
+            - lockfile-alone
+            - logic
+            - complexity
+            - hotspots
+            - concurrency-patterns
+            - added-texts
+            - flag-gated
+            - risk-map
+            - map-valid
+            - suite
+            - registry-values-only
+            - canary
+            - schema-check
+            - runs-on-pull-request
+            - loaded-by-tested-code
+            - script
+            - thresholds
+  unit-score:
+    description: The Severity, Occurrence and Detection of a changed file, their product, whether a flag or a canary controls its rollout, and the reason for each
+    intent: Scores one changed file by the FMEA method
+    type: object
+    type-parameters: none
+    properties:
+      s: urn:urn-smith-tools:prisk:definition:score
+      o: urn:urn-smith-tools:prisk:definition:score
+      d: urn:urn-smith-tools:prisk:definition:score
+      rpn: urn:urn-smith-tools:prisk:definition:count
+      rollout: boolean
+      reasons: urn:urn-smith-tools:prisk:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - s
+            - o
+            - d
+            - rpn
+            - rollout
+            - reasons
+  coverage-facts:
+    description: Whether a file is executable, whether a coverage report was given, the coverage that it measured, and whether the file holds only types
+    intent: Gives coverage-value its inputs
+    type: object
+    type-parameters: none
+    properties:
+      executable: boolean
+      report: boolean
+      measured: decimal
+      type-only: boolean
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - executable
+            - report
+            - type-only
+  coverage-value:
+    description: Whether a coverage value is known, and the value
+    intent: Gives unit-score the coverage of a file, or no value when the scan has no signal
+    type: object
+    type-parameters: none
+    properties:
+      known: boolean
+      value: decimal
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - known
+            - value
+  range:
+    description: The lowest and the highest risk score of a band
+    intent: Holds the scores that one band covers
+    type: array
+    type-parameters: none
+    items: decimal
+    rules: none
+  bands:
+    description: The range of each band of the risk map
+    intent: Maps a risk score to its band
+    type: object
+    type-parameters: none
+    properties:
+      auto: urn:urn-smith-tools:prisk:definition:range
+      review: urn:urn-smith-tools:prisk:definition:range
+      elevated: urn:urn-smith-tools:prisk:definition:range
+      blocked: urn:urn-smith-tools:prisk:definition:range
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - auto
+            - review
+            - elevated
+            - blocked
+  band-query:
+    description: The bands of the map and a risk score
+    intent: Gives band-of its inputs
+    type: object
+    type-parameters: none
+    properties:
+      bands: urn:urn-smith-tools:prisk:definition:bands
+      rpn: urn:urn-smith-tools:prisk:definition:count
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - bands
+            - rpn
+  scored-unit:
+    description: The Severity, the Detection and the risk score of one changed file
+    intent: Gives score-group one file
+    type: object
+    type-parameters: none
+    properties:
+      s: urn:urn-smith-tools:prisk:definition:score
+      d: urn:urn-smith-tools:prisk:definition:score
+      rpn: urn:urn-smith-tools:prisk:definition:count
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - s
+            - d
+            - rpn
+  scored-units:
+    description: The scored files of a pull request or of one group of a split
+    intent: Lists the files that a group score reads
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:prisk:definition:scored-unit
+    rules: none
+  group-input:
+    description: The scored files of a group and the bands of the map
+    intent: Gives score-group its inputs
+    type: object
+    type-parameters: none
+    properties:
+      units: urn:urn-smith-tools:prisk:definition:scored-units
+      bands: urn:urn-smith-tools:prisk:definition:bands
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - units
+            - bands
+  group-score:
+    description: The highest risk score of a group, its band after the overrides, and the overrides that apply
+    intent: Scores a whole pull request by its riskiest file, with floors for severe changes
+    type: object
+    type-parameters: none
+    properties:
+      risk: urn:urn-smith-tools:prisk:definition:count
+      band: urn:urn-smith-tools:prisk:definition:band
+      overrides: urn:urn-smith-tools:prisk:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - risk
+            - band
+            - overrides
+  verdict-input:
+    description: The number of failed checks, whether the pull request must split, whether an atomicity check failed, and its band
+    intent: Gives verdict-of its inputs
+    type: object
+    type-parameters: none
+    properties:
+      invalid: urn:urn-smith-tools:prisk:definition:count
+      split: boolean
+      atomicity: boolean
+      band: urn:urn-smith-tools:prisk:definition:band
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - invalid
+            - split
+            - atomicity
+            - band
+  verdict-result:
+    description: The verdict and the exit code of the scan, 2 for invalid, 1 for split or blocked and 0 otherwise
+    intent: Gives the shell the verdict and how to exit
+    type: object
+    type-parameters: none
+    properties:
+      verdict: urn:urn-smith-tools:prisk:definition:verdict
+      exit-code: decimal
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - verdict
+            - exit-code
+  rollback-input:
+    description: The band of a pull request and its description
+    intent: Gives rollback-missing its inputs
+    type: object
+    type-parameters: none
+    properties:
+      band: urn:urn-smith-tools:prisk:definition:band
+      body: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - band
+            - body
 rules: none
 operations:
   parse-message:
@@ -1066,6 +1413,78 @@ operations:
     intent: Tells a change of flag values from a change of which flags exist
     type-parameters: none
     input: urn:urn-smith-tools:prisk:definition:registry-pair
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  unit-score:
+    description: The Severity from the Surface, tier and reversibility, the highest Occurrence signal, and the Detection from the strongest check of a file
+    intent: Scores one changed file by the FMEA method of the risk map
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:unit-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:unit-score
+          rules: none
+          when: always
+    rules: none
+    body: none
+  coverage-value:
+    description: The measured coverage, or 100 for a file of only types, or 0 for an executable file that a given report lacks, or no value
+    intent: Tells a file with no coverage signal from a file that no test runs
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:coverage-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:coverage-value
+          rules: none
+          when: always
+    rules: none
+    body: none
+  band-of:
+    description: The band whose range holds the score, or blocked when no range holds it
+    intent: Maps a risk score to the band that sets the review
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:band-query
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:band
+          rules: none
+          when: always
+    rules: none
+    body: none
+  score-group:
+    description: The highest risk score of the files, with review for a Severity of 4, elevated for 5, and blocked for a Severity of 4 or more with a Detection of 5
+    intent: Scores a whole pull request by its riskiest file, with floors for severe changes
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:group-input
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:group-score
+          rules: none
+          when: always
+    rules: none
+    body: none
+  verdict-of:
+    description: Invalid when a check failed, then split, then blocked when atomicity failed, and otherwise the band
+    intent: Decides what happens to a pull request, from the worst problem down
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:verdict-input
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:verdict-result
+          rules: none
+          when: always
+    rules: none
+    body: none
+  rollback-missing:
+    description: True when the band is elevated and the description has no Rollback heading
+    intent: Makes each elevated pull request say how to undo it
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:rollback-input
     outputs:
       - result:
           value: boolean

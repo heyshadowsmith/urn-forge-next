@@ -1537,6 +1537,544 @@ export type RegistryPair = RegistryPairFields & v.Brand<"urn:urn-smith-tools:pri
  */
 export const RegistryPairSchema: v.GenericSchema<unknown, RegistryPair> = rt.define<RegistryPair>("urn:urn-smith-tools:prisk:definition:registry-pair", rt.object({ base: RegistrySchema, head: RegistrySchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["base", "head"] }));
 
+/**
+ * The band of a risk score, from the safest to the most risky
+ *
+ * @intent Names the four bands that a pull request falls in
+ * @see urn:urn-smith-tools:prisk:definition:band
+ */
+export type Band = string & v.Brand<"urn:urn-smith-tools:prisk:definition:band">;
+
+/**
+ * The band of a risk score, from the safest to the most risky
+ *
+ * @intent Names the four bands that a pull request falls in
+ * @see urn:urn-smith-tools:prisk:definition:band
+ */
+export const BandSchema: v.GenericSchema<unknown, Band> = rt.define<Band>("urn:urn-smith-tools:prisk:definition:band", rt.string(), rt.ruleCheck(core.enumRule, core.enumCheck, { choices: ["auto", "review", "elevated", "blocked"] }));
+
+/**
+ * How the scan proved the Effect of a file
+ *
+ * @intent Names the four ways that a change can be checked
+ * @see urn:urn-smith-tools:prisk:definition:verification
+ */
+export type Verification = string & v.Brand<"urn:urn-smith-tools:prisk:definition:verification">;
+
+/**
+ * How the scan proved the Effect of a file
+ *
+ * @intent Names the four ways that a change can be checked
+ * @see urn:urn-smith-tools:prisk:definition:verification
+ */
+export const VerificationSchema: v.GenericSchema<unknown, Verification> = rt.define<Verification>("urn:urn-smith-tools:prisk:definition:verification", rt.string(), rt.ruleCheck(core.enumRule, core.enumCheck, { choices: ["mechanical", "test-backed", "verified", "unverified"] }));
+
+/**
+ * Whether the test suite passed on the head
+ *
+ * @intent Tells a passing suite from a failing or unknown one
+ * @see urn:urn-smith-tools:prisk:definition:suite
+ */
+export type Suite = string & v.Brand<"urn:urn-smith-tools:prisk:definition:suite">;
+
+/**
+ * Whether the test suite passed on the head
+ *
+ * @intent Tells a passing suite from a failing or unknown one
+ * @see urn:urn-smith-tools:prisk:definition:suite
+ */
+export const SuiteSchema: v.GenericSchema<unknown, Suite> = rt.define<Suite>("urn:urn-smith-tools:prisk:definition:suite", rt.string(), rt.ruleCheck(core.enumRule, core.enumCheck, { choices: ["passed", "failed", "unknown"] }));
+
+/**
+ * The result of the migration checks of a schema file
+ *
+ * @intent Tells a passing migration check from a failing or missing one
+ * @see urn:urn-smith-tools:prisk:definition:schema-check
+ */
+export type SchemaCheck = string & v.Brand<"urn:urn-smith-tools:prisk:definition:schema-check">;
+
+/**
+ * The result of the migration checks of a schema file
+ *
+ * @intent Tells a passing migration check from a failing or missing one
+ * @see urn:urn-smith-tools:prisk:definition:schema-check
+ */
+export const SchemaCheckSchema: v.GenericSchema<unknown, SchemaCheck> = rt.define<SchemaCheck>("urn:urn-smith-tools:prisk:definition:schema-check", rt.string(), rt.ruleCheck(core.enumRule, core.enumCheck, { choices: ["pass", "fail", "none"] }));
+
+/**
+ * What the scan decides about a pull request
+ *
+ * @intent Names the six verdicts, from a broken claim to a safe change
+ * @see urn:urn-smith-tools:prisk:definition:verdict
+ */
+export type Verdict = string & v.Brand<"urn:urn-smith-tools:prisk:definition:verdict">;
+
+/**
+ * What the scan decides about a pull request
+ *
+ * @intent Names the six verdicts, from a broken claim to a safe change
+ * @see urn:urn-smith-tools:prisk:definition:verdict
+ */
+export const VerdictSchema: v.GenericSchema<unknown, Verdict> = rt.define<Verdict>("urn:urn-smith-tools:prisk:definition:verdict", rt.string(), rt.ruleCheck(core.enumRule, core.enumCheck, { choices: ["invalid", "split", "blocked", "elevated", "review", "auto"] }));
+
+/**
+ * One of Severity, Occurrence and Detection, from 1 to 5
+ *
+ * @intent Holds one factor of the risk score
+ * @see urn:urn-smith-tools:prisk:definition:score
+ */
+export type Score = rt.Decimal & v.Brand<"urn:urn-smith-tools:prisk:definition:score">;
+
+/**
+ * One of Severity, Occurrence and Detection, from 1 to 5
+ *
+ * @intent Holds one factor of the risk score
+ * @see urn:urn-smith-tools:prisk:definition:score
+ */
+export const ScoreSchema: v.GenericSchema<unknown, Score> = rt.define<Score>("urn:urn-smith-tools:prisk:definition:score", rt.decimal(), rt.ruleCheck(core.scaleRule, core.scaleCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.minimumRule, core.minimumCheck, { bound: rt.Decimal.of("1") }), rt.ruleCheck(core.maximumRule, core.maximumCheck, { bound: rt.Decimal.of("5") }));
+
+/**
+ * A count of lines, incidents or items
+ *
+ * @intent Holds a size that a threshold compares
+ * @see urn:urn-smith-tools:prisk:definition:count
+ */
+export type Count = rt.Decimal & v.Brand<"urn:urn-smith-tools:prisk:definition:count">;
+
+/**
+ * A count of lines, incidents or items
+ *
+ * @intent Holds a size that a threshold compares
+ * @see urn:urn-smith-tools:prisk:definition:count
+ */
+export const CountSchema: v.GenericSchema<unknown, Count> = rt.define<Count>("urn:urn-smith-tools:prisk:definition:count", rt.decimal(), rt.ruleCheck(core.scaleRule, core.scaleCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.minimumRule, core.minimumCheck, { bound: rt.Decimal.of("0") }));
+
+/**
+ * The limits of the risk map for Occurrence and Detection
+ *
+ * @intent Gives unit-score the limits that the map sets
+ * @see urn:urn-smith-tools:prisk:definition:thresholds
+ */
+export type ThresholdsFields = {
+  "logic-o3-max": Count;
+  "logic-o4-max": Count;
+  "complexity-o3-max": rt.Decimal;
+  "complexity-o4-max": rt.Decimal;
+  "hotspot-o4": Count;
+  "hotspot-o5": Count;
+  "d2-min-coverage": rt.Decimal;
+  "d3-min-coverage": rt.Decimal;
+};
+
+/**
+ * The limits of the risk map for Occurrence and Detection
+ *
+ * @intent Gives unit-score the limits that the map sets
+ * @see urn:urn-smith-tools:prisk:definition:thresholds
+ */
+export type Thresholds = ThresholdsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:thresholds">;
+
+/**
+ * The limits of the risk map for Occurrence and Detection
+ *
+ * @intent Gives unit-score the limits that the map sets
+ * @see urn:urn-smith-tools:prisk:definition:thresholds
+ */
+export const ThresholdsSchema: v.GenericSchema<unknown, Thresholds> = rt.define<Thresholds>("urn:urn-smith-tools:prisk:definition:thresholds", rt.object({ "logic-o3-max": CountSchema, "logic-o4-max": CountSchema, "complexity-o3-max": rt.decimal(), "complexity-o4-max": rt.decimal(), "hotspot-o4": CountSchema, "hotspot-o5": CountSchema, "d2-min-coverage": rt.decimal(), "d3-min-coverage": rt.decimal() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["logic-o3-max", "logic-o4-max", "complexity-o3-max", "complexity-o4-max", "hotspot-o4", "hotspot-o5", "d2-min-coverage", "d3-min-coverage"] }));
+
+/**
+ * Every fact that the shell found about one changed file
+ *
+ * @intent Gives unit-score what it scores
+ * @see urn:urn-smith-tools:prisk:definition:unit-facts
+ */
+export type UnitFactsFields = {
+  path: string;
+  surface: Surface;
+  tier: Tier;
+  lockfile: boolean;
+  companion: boolean;
+  reversible: boolean;
+  effect: Effect;
+  verification?: Verification;
+  "dependency-occurrence"?: Score;
+  "lockfile-alone": boolean;
+  logic: Count;
+  complexity: rt.Decimal;
+  hotspots: Count;
+  "concurrency-patterns": Values;
+  "added-texts": Values;
+  coverage?: rt.Decimal;
+  "flag-gated": boolean;
+  "risk-map": boolean;
+  "map-valid": boolean;
+  suite: Suite;
+  "registry-values-only": boolean;
+  canary: boolean;
+  "schema-check": SchemaCheck;
+  "runs-on-pull-request": boolean;
+  "loaded-by-tested-code": boolean;
+  script: boolean;
+  thresholds: Thresholds;
+};
+
+/**
+ * Every fact that the shell found about one changed file
+ *
+ * @intent Gives unit-score what it scores
+ * @see urn:urn-smith-tools:prisk:definition:unit-facts
+ */
+export type UnitFacts = UnitFactsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:unit-facts">;
+
+/**
+ * Every fact that the shell found about one changed file
+ *
+ * @intent Gives unit-score what it scores
+ * @see urn:urn-smith-tools:prisk:definition:unit-facts
+ */
+export const UnitFactsSchema: v.GenericSchema<unknown, UnitFacts> = rt.define<UnitFacts>("urn:urn-smith-tools:prisk:definition:unit-facts", rt.object({ path: rt.string(), surface: SurfaceSchema, tier: TierSchema, lockfile: rt.boolean(), companion: rt.boolean(), reversible: rt.boolean(), effect: EffectSchema, verification: VerificationSchema, "dependency-occurrence": ScoreSchema, "lockfile-alone": rt.boolean(), logic: CountSchema, complexity: rt.decimal(), hotspots: CountSchema, "concurrency-patterns": ValuesSchema, "added-texts": ValuesSchema, coverage: rt.decimal(), "flag-gated": rt.boolean(), "risk-map": rt.boolean(), "map-valid": rt.boolean(), suite: SuiteSchema, "registry-values-only": rt.boolean(), canary: rt.boolean(), "schema-check": SchemaCheckSchema, "runs-on-pull-request": rt.boolean(), "loaded-by-tested-code": rt.boolean(), script: rt.boolean(), thresholds: ThresholdsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "surface", "tier", "lockfile", "companion", "reversible", "effect", "lockfile-alone", "logic", "complexity", "hotspots", "concurrency-patterns", "added-texts", "flag-gated", "risk-map", "map-valid", "suite", "registry-values-only", "canary", "schema-check", "runs-on-pull-request", "loaded-by-tested-code", "script", "thresholds"] }));
+
+/**
+ * The Severity, Occurrence and Detection of a changed file, their product, whether a flag or a canary controls its rollout, and the reason for each
+ *
+ * @intent Scores one changed file by the FMEA method
+ * @see urn:urn-smith-tools:prisk:definition:unit-score
+ */
+export type UnitScoreFields = {
+  s: Score;
+  o: Score;
+  d: Score;
+  rpn: Count;
+  rollout: boolean;
+  reasons: Values;
+};
+
+/**
+ * The Severity, Occurrence and Detection of a changed file, their product, whether a flag or a canary controls its rollout, and the reason for each
+ *
+ * @intent Scores one changed file by the FMEA method
+ * @see urn:urn-smith-tools:prisk:definition:unit-score
+ */
+export type UnitScore = UnitScoreFields & v.Brand<"urn:urn-smith-tools:prisk:definition:unit-score">;
+
+/**
+ * The Severity, Occurrence and Detection of a changed file, their product, whether a flag or a canary controls its rollout, and the reason for each
+ *
+ * @intent Scores one changed file by the FMEA method
+ * @see urn:urn-smith-tools:prisk:definition:unit-score
+ */
+export const UnitScoreSchema: v.GenericSchema<unknown, UnitScore> = rt.define<UnitScore>("urn:urn-smith-tools:prisk:definition:unit-score", rt.object({ s: ScoreSchema, o: ScoreSchema, d: ScoreSchema, rpn: CountSchema, rollout: rt.boolean(), reasons: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["s", "o", "d", "rpn", "rollout", "reasons"] }));
+
+/**
+ * Whether a file is executable, whether a coverage report was given, the coverage that it measured, and whether the file holds only types
+ *
+ * @intent Gives coverage-value its inputs
+ * @see urn:urn-smith-tools:prisk:definition:coverage-facts
+ */
+export type CoverageFactsFields = {
+  executable: boolean;
+  report: boolean;
+  measured?: rt.Decimal;
+  "type-only": boolean;
+};
+
+/**
+ * Whether a file is executable, whether a coverage report was given, the coverage that it measured, and whether the file holds only types
+ *
+ * @intent Gives coverage-value its inputs
+ * @see urn:urn-smith-tools:prisk:definition:coverage-facts
+ */
+export type CoverageFacts = CoverageFactsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:coverage-facts">;
+
+/**
+ * Whether a file is executable, whether a coverage report was given, the coverage that it measured, and whether the file holds only types
+ *
+ * @intent Gives coverage-value its inputs
+ * @see urn:urn-smith-tools:prisk:definition:coverage-facts
+ */
+export const CoverageFactsSchema: v.GenericSchema<unknown, CoverageFacts> = rt.define<CoverageFacts>("urn:urn-smith-tools:prisk:definition:coverage-facts", rt.object({ executable: rt.boolean(), report: rt.boolean(), measured: rt.decimal(), "type-only": rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["executable", "report", "type-only"] }));
+
+/**
+ * Whether a coverage value is known, and the value
+ *
+ * @intent Gives unit-score the coverage of a file, or no value when the scan has no signal
+ * @see urn:urn-smith-tools:prisk:definition:coverage-value
+ */
+export type CoverageValueFields = {
+  known: boolean;
+  value: rt.Decimal;
+};
+
+/**
+ * Whether a coverage value is known, and the value
+ *
+ * @intent Gives unit-score the coverage of a file, or no value when the scan has no signal
+ * @see urn:urn-smith-tools:prisk:definition:coverage-value
+ */
+export type CoverageValue = CoverageValueFields & v.Brand<"urn:urn-smith-tools:prisk:definition:coverage-value">;
+
+/**
+ * Whether a coverage value is known, and the value
+ *
+ * @intent Gives unit-score the coverage of a file, or no value when the scan has no signal
+ * @see urn:urn-smith-tools:prisk:definition:coverage-value
+ */
+export const CoverageValueSchema: v.GenericSchema<unknown, CoverageValue> = rt.define<CoverageValue>("urn:urn-smith-tools:prisk:definition:coverage-value", rt.object({ known: rt.boolean(), value: rt.decimal() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["known", "value"] }));
+
+/**
+ * The lowest and the highest risk score of a band
+ *
+ * @intent Holds the scores that one band covers
+ * @see urn:urn-smith-tools:prisk:definition:range
+ */
+export type Range = rt.Decimal[] & v.Brand<"urn:urn-smith-tools:prisk:definition:range">;
+
+/**
+ * The lowest and the highest risk score of a band
+ *
+ * @intent Holds the scores that one band covers
+ * @see urn:urn-smith-tools:prisk:definition:range
+ */
+export const RangeSchema: v.GenericSchema<unknown, Range> = rt.define<Range>("urn:urn-smith-tools:prisk:definition:range", rt.list(rt.decimal()));
+
+/**
+ * The range of each band of the risk map
+ *
+ * @intent Maps a risk score to its band
+ * @see urn:urn-smith-tools:prisk:definition:bands
+ */
+export type BandsFields = {
+  auto: Range;
+  review: Range;
+  elevated: Range;
+  blocked: Range;
+};
+
+/**
+ * The range of each band of the risk map
+ *
+ * @intent Maps a risk score to its band
+ * @see urn:urn-smith-tools:prisk:definition:bands
+ */
+export type Bands = BandsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:bands">;
+
+/**
+ * The range of each band of the risk map
+ *
+ * @intent Maps a risk score to its band
+ * @see urn:urn-smith-tools:prisk:definition:bands
+ */
+export const BandsSchema: v.GenericSchema<unknown, Bands> = rt.define<Bands>("urn:urn-smith-tools:prisk:definition:bands", rt.object({ auto: RangeSchema, review: RangeSchema, elevated: RangeSchema, blocked: RangeSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["auto", "review", "elevated", "blocked"] }));
+
+/**
+ * The bands of the map and a risk score
+ *
+ * @intent Gives band-of its inputs
+ * @see urn:urn-smith-tools:prisk:definition:band-query
+ */
+export type BandQueryFields = {
+  bands: Bands;
+  rpn: Count;
+};
+
+/**
+ * The bands of the map and a risk score
+ *
+ * @intent Gives band-of its inputs
+ * @see urn:urn-smith-tools:prisk:definition:band-query
+ */
+export type BandQuery = BandQueryFields & v.Brand<"urn:urn-smith-tools:prisk:definition:band-query">;
+
+/**
+ * The bands of the map and a risk score
+ *
+ * @intent Gives band-of its inputs
+ * @see urn:urn-smith-tools:prisk:definition:band-query
+ */
+export const BandQuerySchema: v.GenericSchema<unknown, BandQuery> = rt.define<BandQuery>("urn:urn-smith-tools:prisk:definition:band-query", rt.object({ bands: BandsSchema, rpn: CountSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["bands", "rpn"] }));
+
+/**
+ * The Severity, the Detection and the risk score of one changed file
+ *
+ * @intent Gives score-group one file
+ * @see urn:urn-smith-tools:prisk:definition:scored-unit
+ */
+export type ScoredUnitFields = {
+  s: Score;
+  d: Score;
+  rpn: Count;
+};
+
+/**
+ * The Severity, the Detection and the risk score of one changed file
+ *
+ * @intent Gives score-group one file
+ * @see urn:urn-smith-tools:prisk:definition:scored-unit
+ */
+export type ScoredUnit = ScoredUnitFields & v.Brand<"urn:urn-smith-tools:prisk:definition:scored-unit">;
+
+/**
+ * The Severity, the Detection and the risk score of one changed file
+ *
+ * @intent Gives score-group one file
+ * @see urn:urn-smith-tools:prisk:definition:scored-unit
+ */
+export const ScoredUnitSchema: v.GenericSchema<unknown, ScoredUnit> = rt.define<ScoredUnit>("urn:urn-smith-tools:prisk:definition:scored-unit", rt.object({ s: ScoreSchema, d: ScoreSchema, rpn: CountSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["s", "d", "rpn"] }));
+
+/**
+ * The scored files of a pull request or of one group of a split
+ *
+ * @intent Lists the files that a group score reads
+ * @see urn:urn-smith-tools:prisk:definition:scored-units
+ */
+export type ScoredUnits = ScoredUnit[] & v.Brand<"urn:urn-smith-tools:prisk:definition:scored-units">;
+
+/**
+ * The scored files of a pull request or of one group of a split
+ *
+ * @intent Lists the files that a group score reads
+ * @see urn:urn-smith-tools:prisk:definition:scored-units
+ */
+export const ScoredUnitsSchema: v.GenericSchema<unknown, ScoredUnits> = rt.define<ScoredUnits>("urn:urn-smith-tools:prisk:definition:scored-units", rt.list(ScoredUnitSchema));
+
+/**
+ * The scored files of a group and the bands of the map
+ *
+ * @intent Gives score-group its inputs
+ * @see urn:urn-smith-tools:prisk:definition:group-input
+ */
+export type GroupInputFields = {
+  units: ScoredUnits;
+  bands: Bands;
+};
+
+/**
+ * The scored files of a group and the bands of the map
+ *
+ * @intent Gives score-group its inputs
+ * @see urn:urn-smith-tools:prisk:definition:group-input
+ */
+export type GroupInput = GroupInputFields & v.Brand<"urn:urn-smith-tools:prisk:definition:group-input">;
+
+/**
+ * The scored files of a group and the bands of the map
+ *
+ * @intent Gives score-group its inputs
+ * @see urn:urn-smith-tools:prisk:definition:group-input
+ */
+export const GroupInputSchema: v.GenericSchema<unknown, GroupInput> = rt.define<GroupInput>("urn:urn-smith-tools:prisk:definition:group-input", rt.object({ units: ScoredUnitsSchema, bands: BandsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["units", "bands"] }));
+
+/**
+ * The highest risk score of a group, its band after the overrides, and the overrides that apply
+ *
+ * @intent Scores a whole pull request by its riskiest file, with floors for severe changes
+ * @see urn:urn-smith-tools:prisk:definition:group-score
+ */
+export type GroupScoreFields = {
+  risk: Count;
+  band: Band;
+  overrides: Values;
+};
+
+/**
+ * The highest risk score of a group, its band after the overrides, and the overrides that apply
+ *
+ * @intent Scores a whole pull request by its riskiest file, with floors for severe changes
+ * @see urn:urn-smith-tools:prisk:definition:group-score
+ */
+export type GroupScore = GroupScoreFields & v.Brand<"urn:urn-smith-tools:prisk:definition:group-score">;
+
+/**
+ * The highest risk score of a group, its band after the overrides, and the overrides that apply
+ *
+ * @intent Scores a whole pull request by its riskiest file, with floors for severe changes
+ * @see urn:urn-smith-tools:prisk:definition:group-score
+ */
+export const GroupScoreSchema: v.GenericSchema<unknown, GroupScore> = rt.define<GroupScore>("urn:urn-smith-tools:prisk:definition:group-score", rt.object({ risk: CountSchema, band: BandSchema, overrides: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["risk", "band", "overrides"] }));
+
+/**
+ * The number of failed checks, whether the pull request must split, whether an atomicity check failed, and its band
+ *
+ * @intent Gives verdict-of its inputs
+ * @see urn:urn-smith-tools:prisk:definition:verdict-input
+ */
+export type VerdictInputFields = {
+  invalid: Count;
+  split: boolean;
+  atomicity: boolean;
+  band: Band;
+};
+
+/**
+ * The number of failed checks, whether the pull request must split, whether an atomicity check failed, and its band
+ *
+ * @intent Gives verdict-of its inputs
+ * @see urn:urn-smith-tools:prisk:definition:verdict-input
+ */
+export type VerdictInput = VerdictInputFields & v.Brand<"urn:urn-smith-tools:prisk:definition:verdict-input">;
+
+/**
+ * The number of failed checks, whether the pull request must split, whether an atomicity check failed, and its band
+ *
+ * @intent Gives verdict-of its inputs
+ * @see urn:urn-smith-tools:prisk:definition:verdict-input
+ */
+export const VerdictInputSchema: v.GenericSchema<unknown, VerdictInput> = rt.define<VerdictInput>("urn:urn-smith-tools:prisk:definition:verdict-input", rt.object({ invalid: CountSchema, split: rt.boolean(), atomicity: rt.boolean(), band: BandSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["invalid", "split", "atomicity", "band"] }));
+
+/**
+ * The verdict and the exit code of the scan, 2 for invalid, 1 for split or blocked and 0 otherwise
+ *
+ * @intent Gives the shell the verdict and how to exit
+ * @see urn:urn-smith-tools:prisk:definition:verdict-result
+ */
+export type VerdictResultFields = {
+  verdict: Verdict;
+  "exit-code": rt.Decimal;
+};
+
+/**
+ * The verdict and the exit code of the scan, 2 for invalid, 1 for split or blocked and 0 otherwise
+ *
+ * @intent Gives the shell the verdict and how to exit
+ * @see urn:urn-smith-tools:prisk:definition:verdict-result
+ */
+export type VerdictResult = VerdictResultFields & v.Brand<"urn:urn-smith-tools:prisk:definition:verdict-result">;
+
+/**
+ * The verdict and the exit code of the scan, 2 for invalid, 1 for split or blocked and 0 otherwise
+ *
+ * @intent Gives the shell the verdict and how to exit
+ * @see urn:urn-smith-tools:prisk:definition:verdict-result
+ */
+export const VerdictResultSchema: v.GenericSchema<unknown, VerdictResult> = rt.define<VerdictResult>("urn:urn-smith-tools:prisk:definition:verdict-result", rt.object({ verdict: VerdictSchema, "exit-code": rt.decimal() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["verdict", "exit-code"] }));
+
+/**
+ * The band of a pull request and its description
+ *
+ * @intent Gives rollback-missing its inputs
+ * @see urn:urn-smith-tools:prisk:definition:rollback-input
+ */
+export type RollbackInputFields = {
+  band: Band;
+  body: string;
+};
+
+/**
+ * The band of a pull request and its description
+ *
+ * @intent Gives rollback-missing its inputs
+ * @see urn:urn-smith-tools:prisk:definition:rollback-input
+ */
+export type RollbackInput = RollbackInputFields & v.Brand<"urn:urn-smith-tools:prisk:definition:rollback-input">;
+
+/**
+ * The band of a pull request and its description
+ *
+ * @intent Gives rollback-missing its inputs
+ * @see urn:urn-smith-tools:prisk:definition:rollback-input
+ */
+export const RollbackInputSchema: v.GenericSchema<unknown, RollbackInput> = rt.define<RollbackInput>("urn:urn-smith-tools:prisk:definition:rollback-input", rt.object({ band: BandSchema, body: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["band", "body"] }));
+
 export interface PriskCore {
   /**
    * Reads a message into its header, its type, scope and bang, its body and the trailers of its last paragraph
@@ -1720,6 +2258,48 @@ export interface PriskCore {
    * @see urn:urn-smith-tools:prisk:operation:only-values-changed
    */
   onlyValuesChanged(input: RegistryPairFields): boolean;
+  /**
+   * The Severity from the Surface, tier and reversibility, the highest Occurrence signal, and the Detection from the strongest check of a file
+   *
+   * @intent Scores one changed file by the FMEA method of the risk map
+   * @see urn:urn-smith-tools:prisk:operation:unit-score
+   */
+  unitScore(input: UnitFactsFields): UnitScore;
+  /**
+   * The measured coverage, or 100 for a file of only types, or 0 for an executable file that a given report lacks, or no value
+   *
+   * @intent Tells a file with no coverage signal from a file that no test runs
+   * @see urn:urn-smith-tools:prisk:operation:coverage-value
+   */
+  coverageValue(input: CoverageFactsFields): CoverageValue;
+  /**
+   * The band whose range holds the score, or blocked when no range holds it
+   *
+   * @intent Maps a risk score to the band that sets the review
+   * @see urn:urn-smith-tools:prisk:operation:band-of
+   */
+  bandOf(input: BandQueryFields): Band;
+  /**
+   * The highest risk score of the files, with review for a Severity of 4, elevated for 5, and blocked for a Severity of 4 or more with a Detection of 5
+   *
+   * @intent Scores a whole pull request by its riskiest file, with floors for severe changes
+   * @see urn:urn-smith-tools:prisk:operation:score-group
+   */
+  scoreGroup(input: GroupInputFields): GroupScore;
+  /**
+   * Invalid when a check failed, then split, then blocked when atomicity failed, and otherwise the band
+   *
+   * @intent Decides what happens to a pull request, from the worst problem down
+   * @see urn:urn-smith-tools:prisk:operation:verdict-of
+   */
+  verdictOf(input: VerdictInputFields): VerdictResult;
+  /**
+   * True when the band is elevated and the description has no Rollback heading
+   *
+   * @intent Makes each elevated pull request say how to undo it
+   * @see urn:urn-smith-tools:prisk:operation:rollback-missing
+   */
+  rollbackMissing(input: RollbackInputFields): boolean;
 }
 
 /**
@@ -1980,4 +2560,64 @@ export function removedFlags(input: RegistryPairFields): Values {
  */
 export function onlyValuesChanged(input: RegistryPairFields): boolean {
   return hand.onlyValuesChanged(input);
+}
+
+/**
+ * The Severity from the Surface, tier and reversibility, the highest Occurrence signal, and the Detection from the strongest check of a file
+ *
+ * @intent Scores one changed file by the FMEA method of the risk map
+ * @see urn:urn-smith-tools:prisk:operation:unit-score
+ */
+export function unitScore(input: UnitFactsFields): UnitScore {
+  return hand.unitScore(input);
+}
+
+/**
+ * The measured coverage, or 100 for a file of only types, or 0 for an executable file that a given report lacks, or no value
+ *
+ * @intent Tells a file with no coverage signal from a file that no test runs
+ * @see urn:urn-smith-tools:prisk:operation:coverage-value
+ */
+export function coverageValue(input: CoverageFactsFields): CoverageValue {
+  return hand.coverageValue(input);
+}
+
+/**
+ * The band whose range holds the score, or blocked when no range holds it
+ *
+ * @intent Maps a risk score to the band that sets the review
+ * @see urn:urn-smith-tools:prisk:operation:band-of
+ */
+export function bandOf(input: BandQueryFields): Band {
+  return hand.bandOf(input);
+}
+
+/**
+ * The highest risk score of the files, with review for a Severity of 4, elevated for 5, and blocked for a Severity of 4 or more with a Detection of 5
+ *
+ * @intent Scores a whole pull request by its riskiest file, with floors for severe changes
+ * @see urn:urn-smith-tools:prisk:operation:score-group
+ */
+export function scoreGroup(input: GroupInputFields): GroupScore {
+  return hand.scoreGroup(input);
+}
+
+/**
+ * Invalid when a check failed, then split, then blocked when atomicity failed, and otherwise the band
+ *
+ * @intent Decides what happens to a pull request, from the worst problem down
+ * @see urn:urn-smith-tools:prisk:operation:verdict-of
+ */
+export function verdictOf(input: VerdictInputFields): VerdictResult {
+  return hand.verdictOf(input);
+}
+
+/**
+ * True when the band is elevated and the description has no Rollback heading
+ *
+ * @intent Makes each elevated pull request say how to undo it
+ * @see urn:urn-smith-tools:prisk:operation:rollback-missing
+ */
+export function rollbackMissing(input: RollbackInputFields): boolean {
+  return hand.rollbackMissing(input);
 }
