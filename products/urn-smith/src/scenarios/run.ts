@@ -1,7 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { registerHooks } from "node:module";
 import { basename, dirname, join } from "node:path";
-import { pathToFileURL } from "node:url";
 import { Worker } from "node:worker_threads";
 import { parseDocument, stringify, visit } from "yaml";
 import { type Checker, plainOf, propertyInputsOf, seeded } from "../generate/generate.ts";
@@ -14,14 +12,13 @@ import { type Domain, partsOf, problemLines } from "./folder.ts";
 import { mutantsOf, operationLines } from "./mutate.ts";
 import { impurePlaces } from "./purity.ts";
 import { problem, readFeature } from "./read.ts";
+import { type Sandbox, sandboxFor } from "./sandbox.ts";
 import type { Rule } from "../emit/domain/runtime.ts";
 
 type Module = Record<string, unknown>;
 type Schema = Parameters<typeof Runtime.parse>[0];
 
 const NOT_WRITTEN = "is not written yet";
-
-const importFrom = async (path: string): Promise<Module> => (await import(pathToFileURL(path).href)) as Module;
 
 const same = (left: unknown, right: unknown): boolean => {
   if (typeof (left as { equals?: unknown } | null)?.equals === "function") return typeof (right as { equals?: unknown } | null)?.equals === "function" && (left as Runtime.Decimal).equals(right as Runtime.Decimal);
@@ -39,7 +36,13 @@ interface Run {
   rt: typeof Runtime;
   modules: Map<string, Module>;
   folder: string;
+  sandbox: Sandbox;
 }
+
+const runIn = (folder: string, overrides?: Map<string, string>): Run => {
+  const sandbox = sandboxFor(folder, overrides);
+  return { rt: sandbox.load(join(folder, "runtime.ts")) as unknown as typeof Runtime, modules: new Map(), folder, sandbox };
+};
 
 type Read = { ok: true; value: unknown } | { ok: false; rule?: typeof plainNumberRule };
 
@@ -63,9 +66,20 @@ const unread = (read: Read): typeof plainNumberRule => (!read.ok && read.rule !=
 const moduleOf = async (run: Run, domain: string): Promise<Module> => {
   const known = run.modules.get(domain);
   if (known !== undefined) return known;
-  const loaded = await importFrom(join(run.folder, `${domain}.gen.ts`));
+  const loaded = domainIn(run.sandbox, run.folder, domain);
   run.modules.set(domain, loaded);
   return loaded;
+};
+
+const domainIn = (sandbox: Sandbox, folder: string, domain: string): Module => {
+  const core = join(folder, `${domain}.core.ts`);
+  if (existsSync(core)) sandbox.load(core);
+  return sandbox.load(join(folder, `${domain}.gen.ts`));
+};
+
+const callOf = (run: Run, domain: string, name: string) => (input: unknown): unknown => {
+  const call = domainIn(run.sandbox.fresh(), run.folder, domain)[camel(name)] as (input: unknown) => unknown;
+  return call(run.sandbox.enter(input));
 };
 
 const schemaOf = async (run: Run, type: TypeIr): Promise<Schema | undefined> => {
@@ -88,8 +102,8 @@ const decimals = (run: Run, value: unknown): unknown => {
 
 const checked = async (run: Run, type: TypeIr, value: unknown): Promise<{ ok: true; value: unknown } | { ok: false; rules: string[] }> => {
   const schema = await schemaOf(run, type);
-  if (schema === undefined) return { ok: true, value: decimals(run, value) };
-  const parsed = run.rt.parse(schema, value);
+  if (schema === undefined) return { ok: true, value: run.sandbox.enter(decimals(run, value)) };
+  const parsed = run.rt.parse(schema, run.sandbox.enter(value));
   return parsed.ok ? { ok: true, value: parsed.value } : { ok: false, rules: parsed.issues.map((issue) => issue.rule) };
 };
 
@@ -161,7 +175,7 @@ const syncChecker = (run: Run): Checker => (type, value) => {
   const { domain, name } = partName(type.ref);
   const schema = run.modules.get(domain)?.[`${pascal(name)}Schema`];
   if (typeof schema !== "object" || schema === null) return undefined;
-  const parsed = run.rt.parse(schema as Schema, plainOf(value, (decimal) => run.rt.Decimal.of(decimal)));
+  const parsed = run.rt.parse(schema as Schema, run.sandbox.enter(plainOf(value, (decimal) => run.rt.Decimal.of(decimal))));
   return parsed.ok ? [] : parsed.issues.map(({ rule, path }) => ({ rule, path }));
 };
 
@@ -174,7 +188,7 @@ const propertyLines = async (run: Run, domain: Domain, troubled: Set<string>): P
   let missing = false;
   for (const [name, operation] of Object.entries(model.operations)) {
     if (operation.body !== "none" || troubled.has(operation.urn)) continue;
-    const call = module[camel(name)] as (input: unknown) => unknown;
+    const call = callOf(run, model.contract.domain, name);
     const pick = module[`${camel(name)}Output`];
     const random = seeded(`${model.contract.urn}@${model.contract.version}#${name}`);
     for (const input of propertyInputsOf(domain.byUrn, operation.input, syncChecker(run), random, PROPERTY_INPUTS)) {
@@ -258,7 +272,7 @@ const scenarioOutcome = async (run: Run, domain: Domain, callCore: boolean, scop
         }
         if (!callCore) continue;
         const { domain: owner, name } = partName(when.operation);
-        const call = (await moduleOf(run, owner))[camel(name)] as (input: unknown) => unknown;
+        const call = callOf(run, owner, name);
         try {
           call(result.value);
           report(at(then.line), scenarioBreaksContractRule);
@@ -277,7 +291,7 @@ const scenarioOutcome = async (run: Run, domain: Domain, callCore: boolean, scop
         const compiled = operation.body !== "none" && pure(domain, operation, new Set());
         if (!compiled && !callCore) continue;
         const { domain: owner, name } = partName(when.operation);
-        const call = (await moduleOf(run, owner))[camel(name)] as (input: unknown) => unknown;
+        const call = callOf(run, owner, name);
         try {
           call(given.value);
           report(at(scenario.line), compiled ? bodyDisagreesRule : scenarioFailedRule);
@@ -320,7 +334,7 @@ const scenarioOutcome = async (run: Run, domain: Domain, callCore: boolean, scop
           continue;
         }
       }
-      const call = (await moduleOf(run, owner))[camel(name)] as (input: unknown) => unknown;
+      const call = callOf(run, owner, name);
       if (operation.body !== "none" && pure(domain, operation, new Set())) {
         let gave: unknown;
         try {
@@ -359,33 +373,6 @@ const scenarioOutcome = async (run: Run, domain: Domain, callCore: boolean, scop
   return { lines, troubled, missing };
 };
 
-const MUTANTS = new Map<string, { core: string; source: string }>();
-let hooked = false;
-let mutants = 0;
-
-const mutantOf = (url: string | undefined): { id: string; core: string; source: string } | undefined => {
-  if (url === undefined) return undefined;
-  const id = new URL(url).searchParams.get("mutant");
-  const entry = id === null ? undefined : MUTANTS.get(id);
-  return id === null || entry === undefined ? undefined : { id, ...entry };
-};
-
-const hook = (): void => {
-  if (hooked) return;
-  hooked = true;
-  registerHooks({
-    resolve: (specifier, context, next) => {
-      const resolved = next(specifier, context);
-      const mutant = mutantOf(context.parentURL);
-      return mutant !== undefined && resolved.url === mutant.core ? { ...resolved, url: `${resolved.url}?mutant=${mutant.id}`, shortCircuit: true } : resolved;
-    },
-    load: (url, context, next) => {
-      const mutant = mutantOf(url);
-      return mutant !== undefined && url.split("?")[0] === mutant.core ? { format: "module-typescript", source: mutant.source, shortCircuit: true } : next(url, context);
-    },
-  });
-};
-
 export interface MutantSetup {
   contract: string;
   urn: string;
@@ -406,28 +393,20 @@ export const mutantRunner = async (setup: MutantSetup): Promise<(job: MutantJob)
   const parts = partsOf(model, byUrn);
   const domain: Domain = { contract: setup.contract, model, byUrn, features: setup.paths.map((path) => ({ path, read: readFeature(readFileSync(path, "utf8"), parts) })) };
   const folder = dirname(setup.contract);
-  const run: Run = { rt: (await importFrom(join(folder, "runtime.ts"))) as unknown as typeof Runtime, modules: new Map(), folder };
+  const run = runIn(folder);
   await moduleOf(run, model.contract.domain);
-  const coreUrl = pathToFileURL(setup.core).href;
-  const genUrl = pathToFileURL(join(folder, `${model.contract.domain}.gen.ts`)).href;
-  hook();
   return async ({ scope, source }) => {
     if (source === undefined) {
       const outcome = await scenarioOutcome(run, domain, true, new Set(scope));
       return outcome.lines.length > 0 || outcome.missing;
     }
-    mutants += 1;
-    const id = String(mutants);
-    MUTANTS.set(id, { core: coreUrl, source });
     try {
-      const modules = new Map(run.modules);
-      modules.set(model.contract.domain, (await import(`${genUrl}?mutant=${id}`)) as Module);
-      const outcome = await scenarioOutcome({ ...run, modules }, domain, true, new Set(scope));
+      const changed = runIn(folder, new Map([[setup.core, source]]));
+      await moduleOf(changed, model.contract.domain);
+      const outcome = await scenarioOutcome(changed, domain, true, new Set(scope));
       return outcome.lines.length > 0 || outcome.missing;
     } catch {
       return true;
-    } finally {
-      MUTANTS.delete(id);
     }
   };
 };
@@ -500,7 +479,7 @@ const runDomain = async (domain: Domain, callCore: boolean): Promise<string[]> =
   const impure = callCore ? impurePlaces(core).flatMap((place) => problemLines(place, problem(0, pureCoreRule))) : [];
   let run: Run;
   try {
-    run = { rt: (await importFrom(join(folder, "runtime.ts"))) as unknown as typeof Runtime, modules: new Map(), folder };
+    run = runIn(folder);
     await moduleOf(run, domain.model.contract.domain);
   } catch {
     return callCore ? [...impure, ...problemLines(core, problem(0, existsSync(core) ? coreThrewRule : coreMissingRule))] : [];

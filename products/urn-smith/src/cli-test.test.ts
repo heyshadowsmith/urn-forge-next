@@ -197,6 +197,31 @@ test("a core that uses only the pure subset gives no pure-core problem", () => {
   assert.doesNotMatch(checked.stdout, /pure-core/u, checked.stdout);
 });
 
+test("a core that hides a value from one call for the next gets a fresh core for each call from test", () => {
+  const kept = mkdtempSync(join(GENERATED, "kept-"));
+  try {
+    cpSync(at("fixtures/scenarios"), kept, { recursive: true });
+    const core = join(kept, "grading.core.ts");
+    const text = readFileSync(core, "utf8");
+    const plain = '  double: ({ n }) => count(n.multiply(of("2"))),';
+    assert.ok(text.includes(plain));
+    const hidden = [
+      '  double: ({ n }) => {',
+      '    calls().set("calls", (calls().get("calls") ?? 0) + 1);',
+      '    return count(n.multiply(of(calls().get("calls") === 1 ? "2" : "3")));',
+      "  },",
+    ].join("\n");
+    writeFileSync(core, text.replace(plain, hidden).replace("export const core", "const seen = new Map<string, number>();\nconst calls = (): Map<string, number> => seen;\n\nexport const core"));
+    const built = run("build", "--out", kept, kept);
+    assert.equal(built.status, 0, built.stdout);
+    const result = run("test", kept);
+    assert.doesNotMatch(result.stdout, /pure-core/u, result.stdout);
+    unreported(result.stdout, "double");
+  } finally {
+    rmSync(kept, { recursive: true, force: true });
+  }
+});
+
 test("a core that is not pure is refused by test at each line that breaks the subset, with the fix", () => {
   const impure = mkdtempSync(join(GENERATED, "impure-"));
   try {
