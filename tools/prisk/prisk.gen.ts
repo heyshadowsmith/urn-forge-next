@@ -2075,6 +2075,380 @@ export type RollbackInput = RollbackInputFields & v.Brand<"urn:urn-smith-tools:p
  */
 export const RollbackInputSchema: v.GenericSchema<unknown, RollbackInput> = rt.define<RollbackInput>("urn:urn-smith-tools:prisk:definition:rollback-input", rt.object({ band: BandSchema, body: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["band", "body"] }));
 
+/**
+ * The Effects that the commits of a file declare, in their order
+ *
+ * @intent Lists each Effect that a file takes from its commits
+ * @see urn:urn-smith-tools:prisk:definition:effects
+ */
+export type Effects = Effect[] & v.Brand<"urn:urn-smith-tools:prisk:definition:effects">;
+
+/**
+ * The Effects that the commits of a file declare, in their order
+ *
+ * @intent Lists each Effect that a file takes from its commits
+ * @see urn:urn-smith-tools:prisk:definition:effects
+ */
+export const EffectsSchema: v.GenericSchema<unknown, Effects> = rt.define<Effects>("urn:urn-smith-tools:prisk:definition:effects", rt.list(EffectSchema));
+
+/**
+ * The Surfaces of the files that a commit changes
+ *
+ * @intent Tells which kinds of file one commit touches
+ * @see urn:urn-smith-tools:prisk:definition:surfaces
+ */
+export type Surfaces = Surface[] & v.Brand<"urn:urn-smith-tools:prisk:definition:surfaces">;
+
+/**
+ * The Surfaces of the files that a commit changes
+ *
+ * @intent Tells which kinds of file one commit touches
+ * @see urn:urn-smith-tools:prisk:definition:surfaces
+ */
+export const SurfacesSchema: v.GenericSchema<unknown, Surfaces> = rt.define<Surfaces>("urn:urn-smith-tools:prisk:definition:surfaces", rt.list(SurfaceSchema));
+
+/**
+ * The Surface of a file, whether it is a lockfile that comes with its manifest, and the Effects of its commits
+ *
+ * @intent Gives unit-effect what it reads
+ * @see urn:urn-smith-tools:prisk:definition:effect-facts
+ */
+export type EffectFactsFields = {
+  surface: Surface;
+  lockfile: boolean;
+  effects: Effects;
+};
+
+/**
+ * The Surface of a file, whether it is a lockfile that comes with its manifest, and the Effects of its commits
+ *
+ * @intent Gives unit-effect what it reads
+ * @see urn:urn-smith-tools:prisk:definition:effect-facts
+ */
+export type EffectFacts = EffectFactsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:effect-facts">;
+
+/**
+ * The Surface of a file, whether it is a lockfile that comes with its manifest, and the Effects of its commits
+ *
+ * @intent Gives unit-effect what it reads
+ * @see urn:urn-smith-tools:prisk:definition:effect-facts
+ */
+export const EffectFactsSchema: v.GenericSchema<unknown, EffectFacts> = rt.define<EffectFacts>("urn:urn-smith-tools:prisk:definition:effect-facts", rt.object({ surface: SurfaceSchema, lockfile: rt.boolean(), effects: EffectsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["surface", "lockfile", "effects"] }));
+
+/**
+ * The strongest Effect that the commits of a file declare, the Effect that the scan checks, and whether the file only comes with a change
+ *
+ * @intent Holds the Effect of one file before its checks
+ * @see urn:urn-smith-tools:prisk:definition:unit-effect
+ */
+export type UnitEffectFields = {
+  declared: Effect;
+  effect: Effect;
+  companion: boolean;
+};
+
+/**
+ * The strongest Effect that the commits of a file declare, the Effect that the scan checks, and whether the file only comes with a change
+ *
+ * @intent Holds the Effect of one file before its checks
+ * @see urn:urn-smith-tools:prisk:definition:unit-effect
+ */
+export type UnitEffect = UnitEffectFields & v.Brand<"urn:urn-smith-tools:prisk:definition:unit-effect">;
+
+/**
+ * The strongest Effect that the commits of a file declare, the Effect that the scan checks, and whether the file only comes with a change
+ *
+ * @intent Holds the Effect of one file before its checks
+ * @see urn:urn-smith-tools:prisk:definition:unit-effect
+ */
+export const UnitEffectSchema: v.GenericSchema<unknown, UnitEffect> = rt.define<UnitEffect>("urn:urn-smith-tools:prisk:definition:unit-effect", rt.object({ declared: EffectSchema, effect: EffectSchema, companion: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["declared", "effect", "companion"] }));
+
+/**
+ * The check that a failure comes from, lint for the form of a commit and verify for the proof of its claims
+ *
+ * @intent Names the two checks that make a pull request invalid
+ * @see urn:urn-smith-tools:prisk:definition:check-kind
+ */
+export type CheckKind = string & v.Brand<"urn:urn-smith-tools:prisk:definition:check-kind">;
+
+/**
+ * The check that a failure comes from, lint for the form of a commit and verify for the proof of its claims
+ *
+ * @intent Names the two checks that make a pull request invalid
+ * @see urn:urn-smith-tools:prisk:definition:check-kind
+ */
+export const CheckKindSchema: v.GenericSchema<unknown, CheckKind> = rt.define<CheckKind>("urn:urn-smith-tools:prisk:definition:check-kind", rt.string(), rt.ruleCheck(core.enumRule, core.enumCheck, { choices: ["lint", "verify"] }));
+
+/**
+ * A failed check, the rule that it breaks and the message that tells how
+ *
+ * @intent Reports one reason that a pull request is invalid
+ * @see urn:urn-smith-tools:prisk:definition:check-failure
+ */
+export type CheckFailureFields = {
+  check: CheckKind;
+  rule: string;
+  message: string;
+};
+
+/**
+ * A failed check, the rule that it breaks and the message that tells how
+ *
+ * @intent Reports one reason that a pull request is invalid
+ * @see urn:urn-smith-tools:prisk:definition:check-failure
+ */
+export type CheckFailure = CheckFailureFields & v.Brand<"urn:urn-smith-tools:prisk:definition:check-failure">;
+
+/**
+ * A failed check, the rule that it breaks and the message that tells how
+ *
+ * @intent Reports one reason that a pull request is invalid
+ * @see urn:urn-smith-tools:prisk:definition:check-failure
+ */
+export const CheckFailureSchema: v.GenericSchema<unknown, CheckFailure> = rt.define<CheckFailure>("urn:urn-smith-tools:prisk:definition:check-failure", rt.object({ check: CheckKindSchema, rule: rt.string(), message: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["check", "rule", "message"] }));
+
+/**
+ * Failed checks, in the order of the checks
+ *
+ * @intent Lists every reason that a pull request is invalid
+ * @see urn:urn-smith-tools:prisk:definition:check-failures
+ */
+export type CheckFailures = CheckFailure[] & v.Brand<"urn:urn-smith-tools:prisk:definition:check-failures">;
+
+/**
+ * Failed checks, in the order of the checks
+ *
+ * @intent Lists every reason that a pull request is invalid
+ * @see urn:urn-smith-tools:prisk:definition:check-failures
+ */
+export const CheckFailuresSchema: v.GenericSchema<unknown, CheckFailures> = rt.define<CheckFailures>("urn:urn-smith-tools:prisk:definition:check-failures", rt.list(CheckFailureSchema));
+
+/**
+ * The type and Effect of a commit, the Surfaces of the files it changes, its Flag trailers and the flags that the registry turns off
+ *
+ * @intent Gives commit-checks what it checks
+ * @see urn:urn-smith-tools:prisk:definition:commit-facts
+ */
+export type CommitFactsFields = {
+  type: string;
+  effect?: Effect;
+  surfaces: Surfaces;
+  flags: Values;
+  "off-flags": Values;
+};
+
+/**
+ * The type and Effect of a commit, the Surfaces of the files it changes, its Flag trailers and the flags that the registry turns off
+ *
+ * @intent Gives commit-checks what it checks
+ * @see urn:urn-smith-tools:prisk:definition:commit-facts
+ */
+export type CommitFacts = CommitFactsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:commit-facts">;
+
+/**
+ * The type and Effect of a commit, the Surfaces of the files it changes, its Flag trailers and the flags that the registry turns off
+ *
+ * @intent Gives commit-checks what it checks
+ * @see urn:urn-smith-tools:prisk:definition:commit-facts
+ */
+export const CommitFactsSchema: v.GenericSchema<unknown, CommitFacts> = rt.define<CommitFacts>("urn:urn-smith-tools:prisk:definition:commit-facts", rt.object({ type: rt.string(), effect: EffectSchema, surfaces: SurfacesSchema, flags: ValuesSchema, "off-flags": ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["type", "surfaces", "flags", "off-flags"] }));
+
+/**
+ * Every fact that the shell found about a file whose commits declare Effect additive
+ *
+ * @intent Gives additive-problems what it checks
+ * @see urn:urn-smith-tools:prisk:definition:additive-facts
+ */
+export type AdditiveFactsFields = {
+  "tests-touched": boolean;
+  surface: Surface;
+  status: Status;
+  "schema-additive": boolean;
+  "dependencies-narrowed": boolean;
+  parsed: boolean;
+  "lines-deleted": boolean;
+  head: boolean;
+  script: boolean;
+  offending: LineNumbers;
+  structured: boolean;
+  subset: boolean;
+};
+
+/**
+ * Every fact that the shell found about a file whose commits declare Effect additive
+ *
+ * @intent Gives additive-problems what it checks
+ * @see urn:urn-smith-tools:prisk:definition:additive-facts
+ */
+export type AdditiveFacts = AdditiveFactsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:additive-facts">;
+
+/**
+ * Every fact that the shell found about a file whose commits declare Effect additive
+ *
+ * @intent Gives additive-problems what it checks
+ * @see urn:urn-smith-tools:prisk:definition:additive-facts
+ */
+export const AdditiveFactsSchema: v.GenericSchema<unknown, AdditiveFacts> = rt.define<AdditiveFacts>("urn:urn-smith-tools:prisk:definition:additive-facts", rt.object({ "tests-touched": rt.boolean(), surface: SurfaceSchema, status: StatusSchema, "schema-additive": rt.boolean(), "dependencies-narrowed": rt.boolean(), parsed: rt.boolean(), "lines-deleted": rt.boolean(), head: rt.boolean(), script: rt.boolean(), offending: LineNumbersSchema, structured: rt.boolean(), subset: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["tests-touched", "surface", "status", "schema-additive", "dependencies-narrowed", "parsed", "lines-deleted", "head", "script", "offending", "structured", "subset"] }));
+
+/**
+ * Every fact that the shell found to check the Effect of one file
+ *
+ * @intent Gives effect-check what it checks
+ * @see urn:urn-smith-tools:prisk:definition:verify-facts
+ */
+export type VerifyFactsFields = {
+  surface: Surface;
+  effect: Effect;
+  companion: boolean;
+  mechanical: boolean;
+  "tests-touched": boolean;
+  suite: Suite;
+  coverage?: rt.Decimal;
+  "d2-min-coverage": rt.Decimal;
+  "additive-problems": Values;
+  deleted: boolean;
+  "exports-unreadable": boolean;
+  "gone-exports": Values;
+  "removed-flags": Values;
+  destructive: Values;
+  "removed-dependencies": Values;
+};
+
+/**
+ * Every fact that the shell found to check the Effect of one file
+ *
+ * @intent Gives effect-check what it checks
+ * @see urn:urn-smith-tools:prisk:definition:verify-facts
+ */
+export type VerifyFacts = VerifyFactsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:verify-facts">;
+
+/**
+ * Every fact that the shell found to check the Effect of one file
+ *
+ * @intent Gives effect-check what it checks
+ * @see urn:urn-smith-tools:prisk:definition:verify-facts
+ */
+export const VerifyFactsSchema: v.GenericSchema<unknown, VerifyFacts> = rt.define<VerifyFacts>("urn:urn-smith-tools:prisk:definition:verify-facts", rt.object({ surface: SurfaceSchema, effect: EffectSchema, companion: rt.boolean(), mechanical: rt.boolean(), "tests-touched": rt.boolean(), suite: SuiteSchema, coverage: rt.decimal(), "d2-min-coverage": rt.decimal(), "additive-problems": ValuesSchema, deleted: rt.boolean(), "exports-unreadable": rt.boolean(), "gone-exports": ValuesSchema, "removed-flags": ValuesSchema, destructive: ValuesSchema, "removed-dependencies": ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["surface", "effect", "companion", "mechanical", "tests-touched", "suite", "d2-min-coverage", "additive-problems", "deleted", "exports-unreadable", "gone-exports", "removed-flags", "destructive", "removed-dependencies"] }));
+
+/**
+ * The Effect of a file after its checks, how the scan proved it, whether the additive checks ran, and the checks that failed
+ *
+ * @intent Holds what the scan learned about the Effect of one file
+ * @see urn:urn-smith-tools:prisk:definition:verify-result
+ */
+export type VerifyResultFields = {
+  effect: Effect;
+  verification?: Verification;
+  "additive-checked": boolean;
+  failures: CheckFailures;
+};
+
+/**
+ * The Effect of a file after its checks, how the scan proved it, whether the additive checks ran, and the checks that failed
+ *
+ * @intent Holds what the scan learned about the Effect of one file
+ * @see urn:urn-smith-tools:prisk:definition:verify-result
+ */
+export type VerifyResult = VerifyResultFields & v.Brand<"urn:urn-smith-tools:prisk:definition:verify-result">;
+
+/**
+ * The Effect of a file after its checks, how the scan proved it, whether the additive checks ran, and the checks that failed
+ *
+ * @intent Holds what the scan learned about the Effect of one file
+ * @see urn:urn-smith-tools:prisk:definition:verify-result
+ */
+export const VerifyResultSchema: v.GenericSchema<unknown, VerifyResult> = rt.define<VerifyResult>("urn:urn-smith-tools:prisk:definition:verify-result", rt.object({ effect: EffectSchema, verification: VerificationSchema, "additive-checked": rt.boolean(), failures: CheckFailuresSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["effect", "additive-checked", "failures"] }));
+
+/**
+ * The added lines of a file, the lines behind its flag, and the modules and names that additive changes add
+ *
+ * @intent Gives call-site what it checks
+ * @see urn:urn-smith-tools:prisk:definition:call-site-facts
+ */
+export type CallSiteFactsFields = {
+  path: string;
+  status: Status;
+  companion: boolean;
+  verified: boolean;
+  added: Lines;
+  guarded: LineNumbers;
+  "new-modules": Values;
+  "new-names": Values;
+};
+
+/**
+ * The added lines of a file, the lines behind its flag, and the modules and names that additive changes add
+ *
+ * @intent Gives call-site what it checks
+ * @see urn:urn-smith-tools:prisk:definition:call-site-facts
+ */
+export type CallSiteFacts = CallSiteFactsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:call-site-facts">;
+
+/**
+ * The added lines of a file, the lines behind its flag, and the modules and names that additive changes add
+ *
+ * @intent Gives call-site what it checks
+ * @see urn:urn-smith-tools:prisk:definition:call-site-facts
+ */
+export const CallSiteFactsSchema: v.GenericSchema<unknown, CallSiteFacts> = rt.define<CallSiteFacts>("urn:urn-smith-tools:prisk:definition:call-site-facts", rt.object({ path: rt.string(), status: StatusSchema, companion: rt.boolean(), verified: rt.boolean(), added: LinesSchema, guarded: LineNumbersSchema, "new-modules": ValuesSchema, "new-names": ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "status", "companion", "verified", "added", "guarded", "new-modules", "new-names"] }));
+
+/**
+ * The Surface and Effect of a file, its destructive schema lines, whether the risk map marks its path irreversible, and its Reversible trailers
+ *
+ * @intent Gives reversible-check what it checks
+ * @see urn:urn-smith-tools:prisk:definition:reversible-facts
+ */
+export type ReversibleFactsFields = {
+  surface: Surface;
+  effect: Effect;
+  destructive: Values;
+  "irreversible-path": boolean;
+  declared: Values;
+};
+
+/**
+ * The Surface and Effect of a file, its destructive schema lines, whether the risk map marks its path irreversible, and its Reversible trailers
+ *
+ * @intent Gives reversible-check what it checks
+ * @see urn:urn-smith-tools:prisk:definition:reversible-facts
+ */
+export type ReversibleFacts = ReversibleFactsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:reversible-facts">;
+
+/**
+ * The Surface and Effect of a file, its destructive schema lines, whether the risk map marks its path irreversible, and its Reversible trailers
+ *
+ * @intent Gives reversible-check what it checks
+ * @see urn:urn-smith-tools:prisk:definition:reversible-facts
+ */
+export const ReversibleFactsSchema: v.GenericSchema<unknown, ReversibleFacts> = rt.define<ReversibleFacts>("urn:urn-smith-tools:prisk:definition:reversible-facts", rt.object({ surface: SurfaceSchema, effect: EffectSchema, destructive: ValuesSchema, "irreversible-path": rt.boolean(), declared: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["surface", "effect", "destructive", "irreversible-path", "declared"] }));
+
+/**
+ * Whether a deploy of the file can be undone, and the checks that failed
+ *
+ * @intent Holds the reversibility of one file
+ * @see urn:urn-smith-tools:prisk:definition:reversible-result
+ */
+export type ReversibleResultFields = {
+  reversible: boolean;
+  failures: CheckFailures;
+};
+
+/**
+ * Whether a deploy of the file can be undone, and the checks that failed
+ *
+ * @intent Holds the reversibility of one file
+ * @see urn:urn-smith-tools:prisk:definition:reversible-result
+ */
+export type ReversibleResult = ReversibleResultFields & v.Brand<"urn:urn-smith-tools:prisk:definition:reversible-result">;
+
+/**
+ * Whether a deploy of the file can be undone, and the checks that failed
+ *
+ * @intent Holds the reversibility of one file
+ * @see urn:urn-smith-tools:prisk:definition:reversible-result
+ */
+export const ReversibleResultSchema: v.GenericSchema<unknown, ReversibleResult> = rt.define<ReversibleResult>("urn:urn-smith-tools:prisk:definition:reversible-result", rt.object({ reversible: rt.boolean(), failures: CheckFailuresSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["reversible", "failures"] }));
+
 export interface PriskCore {
   /**
    * Reads a message into its header, its type, scope and bang, its body and the trailers of its last paragraph
@@ -2300,6 +2674,48 @@ export interface PriskCore {
    * @see urn:urn-smith-tools:prisk:operation:rollback-missing
    */
   rollbackMissing(input: RollbackInputFields): boolean;
+  /**
+   * The strongest Effect of the commits of a file, and none for a test, a docs file or a lockfile that comes with its manifest
+   *
+   * @intent Finds the Effect that the scan checks for each file
+   * @see urn:urn-smith-tools:prisk:operation:unit-effect
+   */
+  unitEffect(input: EffectFactsFields): UnitEffect;
+  /**
+   * The failures of a commit that claims an Effect on only test or docs files, a chore that changes more than dependencies, or a Flag that the registry does not turn off
+   *
+   * @intent Keeps each commit to an Effect and a Flag that its files allow
+   * @see urn:urn-smith-tools:prisk:operation:commit-checks
+   */
+  commitChecks(input: CommitFactsFields): CheckFailures;
+  /**
+   * The reasons that a file of Effect additive may change existing behavior, in the order of the checks
+   *
+   * @intent Proves that an additive change only adds
+   * @see urn:urn-smith-tools:prisk:operation:additive-problems
+   */
+  additiveProblems(input: AdditiveFactsFields): Values;
+  /**
+   * How the scan proves the Effect of a file, and the failures of an Effect none or additive that no check proves, or of a removal under a weaker Effect
+   *
+   * @intent Checks that each file does no more than its Effect says
+   * @see urn:urn-smith-tools:prisk:operation:effect-check
+   */
+  effectCheck(input: VerifyFactsFields): VerifyResult;
+  /**
+   * The failure of the first added line that calls a new module or a new name outside a flag check
+   *
+   * @intent Keeps new code unreachable until its flag turns on
+   * @see urn:urn-smith-tools:prisk:operation:call-site
+   */
+  callSite(input: CallSiteFactsFields): CheckFailures;
+  /**
+   * False when a detector or a Reversible trailer marks the file irreversible, with a failure for Reversible yes on a file that a detector marks
+   *
+   * @intent Finds each change that a deploy cannot undo
+   * @see urn:urn-smith-tools:prisk:operation:reversible-check
+   */
+  reversibleCheck(input: ReversibleFactsFields): ReversibleResult;
 }
 
 /**
@@ -2620,4 +3036,64 @@ export function verdictOf(input: VerdictInputFields): VerdictResult {
  */
 export function rollbackMissing(input: RollbackInputFields): boolean {
   return hand.rollbackMissing(input);
+}
+
+/**
+ * The strongest Effect of the commits of a file, and none for a test, a docs file or a lockfile that comes with its manifest
+ *
+ * @intent Finds the Effect that the scan checks for each file
+ * @see urn:urn-smith-tools:prisk:operation:unit-effect
+ */
+export function unitEffect(input: EffectFactsFields): UnitEffect {
+  return hand.unitEffect(input);
+}
+
+/**
+ * The failures of a commit that claims an Effect on only test or docs files, a chore that changes more than dependencies, or a Flag that the registry does not turn off
+ *
+ * @intent Keeps each commit to an Effect and a Flag that its files allow
+ * @see urn:urn-smith-tools:prisk:operation:commit-checks
+ */
+export function commitChecks(input: CommitFactsFields): CheckFailures {
+  return hand.commitChecks(input);
+}
+
+/**
+ * The reasons that a file of Effect additive may change existing behavior, in the order of the checks
+ *
+ * @intent Proves that an additive change only adds
+ * @see urn:urn-smith-tools:prisk:operation:additive-problems
+ */
+export function additiveProblems(input: AdditiveFactsFields): Values {
+  return hand.additiveProblems(input);
+}
+
+/**
+ * How the scan proves the Effect of a file, and the failures of an Effect none or additive that no check proves, or of a removal under a weaker Effect
+ *
+ * @intent Checks that each file does no more than its Effect says
+ * @see urn:urn-smith-tools:prisk:operation:effect-check
+ */
+export function effectCheck(input: VerifyFactsFields): VerifyResult {
+  return hand.effectCheck(input);
+}
+
+/**
+ * The failure of the first added line that calls a new module or a new name outside a flag check
+ *
+ * @intent Keeps new code unreachable until its flag turns on
+ * @see urn:urn-smith-tools:prisk:operation:call-site
+ */
+export function callSite(input: CallSiteFactsFields): CheckFailures {
+  return hand.callSite(input);
+}
+
+/**
+ * False when a detector or a Reversible trailer marks the file irreversible, with a failure for Reversible yes on a file that a detector marks
+ *
+ * @intent Finds each change that a deploy cannot undo
+ * @see urn:urn-smith-tools:prisk:operation:reversible-check
+ */
+export function reversibleCheck(input: ReversibleFactsFields): ReversibleResult {
+  return hand.reversibleCheck(input);
 }

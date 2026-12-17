@@ -1,4 +1,4 @@
-import { CoverageValueSchema, GroupScoreSchema, UnitScoreSchema, type UnitFactsFields, VerdictResultSchema, CoverageResultSchema, CoverageSchema, DependencyDiffSchema, GlobRuleSchema, HunksSchema, ChangeEntriesSchema, ImportNextSchema, LogicResultSchema, OccurrenceResultSchema, RegistrySchema, MessageSchema, type Message, type PriskCore, type Problem, ProblemsSchema, type Problems, SurfacePickSchema, TierPickSchema, type Trailer, ValuesSchema } from "./prisk.gen.ts";
+import { CheckFailuresSchema, type CheckFailure, ReversibleResultSchema, UnitEffectSchema, VerifyResultSchema, type VerifyFactsFields, CoverageValueSchema, GroupScoreSchema, UnitScoreSchema, type UnitFactsFields, VerdictResultSchema, CoverageResultSchema, CoverageSchema, DependencyDiffSchema, GlobRuleSchema, HunksSchema, ChangeEntriesSchema, ImportNextSchema, LogicResultSchema, OccurrenceResultSchema, RegistrySchema, MessageSchema, type Message, type PriskCore, type Problem, ProblemsSchema, type Problems, SurfacePickSchema, TierPickSchema, type Trailer, ValuesSchema } from "./prisk.gen.ts";
 import { cast, Decimal, valueOf } from "./runtime.ts";
 
 const OPERATION = "urn:urn-smith-tools:prisk:operation:";
@@ -271,6 +271,48 @@ const bandOf = (bands: { auto: readonly Decimal[]; review: readonly Decimal[]; e
 
 const listed = (problems: Problem[], operation: string): Problems => cast(ProblemsSchema, problems, `${OPERATION}${operation}`);
 
+const RUNTIME = ["code", "config", "deps", "schema", "contract"];
+const CALL = /from\s+["']([^"']+)["']|require\(\s*["']([^"']+)["']|import\(\s*["']([^"']+)["']/;
+
+const failure = (check: string, rule: string, message: string): CheckFailure => ({ check, rule, message }) as CheckFailure;
+
+const failed = (failures: CheckFailure[], operation: string) => cast(CheckFailuresSchema, failures, `${OPERATION}${operation}`);
+
+const strongest = (effects: readonly string[]): string => EFFECTS.at(Math.max(0, ...effects.map((effect) => EFFECTS.indexOf(effect)))) as string;
+
+const removalSignals = ({ surface, deleted, "exports-unreadable": unreadable, "gone-exports": gone, "removed-flags": flags, destructive, "removed-dependencies": dependencies }: VerifyFactsFields): string[] => [
+  ...(deleted ? ["file deleted"] : []),
+  ...(unreadable ? ["exports could not be parsed"] : gone.length > 0 ? [`deleted exports: ${[...gone].sort().join(", ")}`] : []),
+  ...(flags.length > 0 ? [`removed flags: ${flags.join(", ")}`] : []),
+  ...(surface === "schema" && destructive.length > 0 ? [`destructive schema operations: ${destructive.join(" | ")}`] : []),
+  ...(surface === "deps" && dependencies.length > 0 ? [`removed dependencies: ${dependencies.join(", ")}`] : []),
+];
+
+const proof = ({ surface, effect, "tests-touched": testsTouched, suite, coverage, "d2-min-coverage": minimum, "additive-problems": problems }: VerifyFactsFields): [string | undefined, boolean, CheckFailure[]] => {
+  const runtime = RUNTIME.includes(surface);
+  if (effect === "none") {
+    const tested = !testsTouched && suite === "passed" && coverage !== undefined && whole(coverage) >= whole(minimum);
+    if ((surface === "code" || surface === "build") && tested) return ["test-backed", false, []];
+    if (!runtime) return ["unverified", false, []];
+    const message = surface === "code" ? "Effect: none needs a mechanical check or tests: no existing test edited, suite passing and diff coverage at least the minimum" : `Effect: none on a ${surface} file needs a mechanical check, which did not pass`;
+    return [undefined, false, [failure("verify", "effect-none", message)]];
+  }
+  if (effect !== "additive") return [undefined, false, []];
+  if (!runtime) return ["unverified", false, []];
+  return [problems.length === 0 ? "verified" : undefined, true, problems.map((message) => failure("verify", "effect-additive", message))];
+};
+
+const joined = (folder: string, target: string): string => posixNormal(folder === "" ? target : `${folder}/${target}`).replace(/\.[^./]+$/, "");
+
+const callTarget = (text: string): string | undefined => {
+  const found = CALL.exec(text);
+  if (found === null) return undefined;
+  const [, from, required, imported] = found;
+  return from ?? required ?? imported;
+};
+
+const names = (text: string, list: readonly string[]): boolean => list.some((name) => new RegExp(`\\b${name.replace(/[$]/g, "\\$")}\\b`).test(text));
+
 export const core: PriskCore = {
   parseMessage: ({ raw }) => read(raw),
   trailerValues: ({ message, key }) => cast(ValuesSchema, valuesOf(message, key), `${OPERATION}trailer-values`),
@@ -481,5 +523,60 @@ export const core: PriskCore = {
     return cast(VerdictResultSchema, { verdict, "exit-code": decimal(code) }, `${OPERATION}verdict-of`);
   },
   rollbackMissing: ({ band, body }) => band === "elevated" && !/^##\s+Rollback\b/m.test(body),
+  unitEffect: ({ surface, lockfile, effects }) => {
+    const declared = strongest(effects);
+    const companion = COMPANIONS.includes(surface) || lockfile;
+    return cast(UnitEffectSchema, { declared, effect: companion ? "none" : declared, companion }, `${OPERATION}unit-effect`);
+  },
+  commitChecks: ({ type, effect, surfaces, flags, "off-flags": off }) =>
+    failed(
+      [
+        ...(surfaces.length > 0 && surfaces.every((surface) => COMPANIONS.includes(surface)) && effect !== undefined && effect !== "none" ? [failure("lint", "trailer-effect-companion", "commits that touch only test or docs files must use Effect: none")] : []),
+        ...(type === "chore" && (effect === "modify" || effect === "remove") && !surfaces.every((surface) => surface === "deps") ? [failure("lint", "trailer-effect-type-compat", "chore allows Effect: modify or remove only for dependency changes")] : []),
+        ...flags.filter((flag) => !off.includes(flag)).map((flag) => failure("verify", "flag-registered-off", `Flag: ${flag} is not in the flag registry with default: off`)),
+      ],
+      "commit-checks",
+    ),
+  additiveProblems: ({ "tests-touched": testsTouched, surface, status, "schema-additive": schemaAdditive, "dependencies-narrowed": narrowed, parsed, "lines-deleted": linesDeleted, head, script, offending, structured, subset }) => {
+    const touched = testsTouched ? ["an existing test file was modified or deleted"] : [];
+    const own = (): string[] => {
+      if (surface === "schema") return schemaAdditive ? [] : ["the migration does more than add tables, nullable columns, defaulted columns or concurrent indexes"];
+      if (surface === "contract") return ["no contract checker is configured"];
+      if (surface === "deps") return narrowed ? ["dependencies were bumped or removed, not only added"] : [];
+      if (status === "A") return script && !parsed ? ["the new file could not be parsed"] : [];
+      const deleted = linesDeleted ? ["existing lines were changed or deleted"] : [];
+      if (!head) return [...deleted, "the file was deleted"];
+      if (script) return offending.length > 0 ? [...deleted, `lines ${offending.map((line) => line.toString()).join(", ")} edit existing behavior outside a flag check`] : deleted;
+      if (structured) return subset ? deleted : [...deleted, "existing values were changed"];
+      return [...deleted, "additive changes can only be proven for scripts, JSON, YAML, schema and contracts"];
+    };
+    return cast(ValuesSchema, [...touched, ...own()], `${OPERATION}additive-problems`);
+  },
+  effectCheck: (facts) => {
+    const { surface, effect, companion, mechanical } = facts;
+    const result = (fields: object) => cast(VerifyResultSchema, fields, `${OPERATION}effect-check`);
+    if (companion) return result({ effect, "additive-checked": false, failures: [] });
+    if (mechanical) return result({ effect: "none", verification: "mechanical", "additive-checked": false, failures: [] });
+    const [verification, checked, failures] = proof(facts);
+    const signals = RUNTIME.includes(surface) && effect !== "remove" ? removalSignals(facts) : [];
+    const under = signals.map((signal) => failure("verify", "effect-under-declared", `declared ${effect}, but found ${signal}`));
+    return result({ effect, ...(verification === undefined ? {} : { verification }), "additive-checked": checked, failures: [...failures, ...under] });
+  },
+  callSite: ({ path, status, companion, verified, added, guarded, "new-modules": modules, "new-names": newNames }) => {
+    if (companion || status !== "M") return failed([], "call-site");
+    const folder = folderOf(path);
+    const first = added.find(({ number, text }) => {
+      if (guarded.some((line) => line.equals(number))) return false;
+      const target = callTarget(text);
+      const module = target?.startsWith(".") === true && modules.includes(joined(folder, target));
+      return module || (!verified && names(text, newNames));
+    });
+    return failed(first === undefined ? [] : [failure("verify", "effect-additive", `line ${first.number.toString()} adds a call site for new code outside a flag check`)], "call-site");
+  },
+  reversibleCheck: ({ surface, effect, destructive, "irreversible-path": marked, declared }) => {
+    const flagged = (surface === "schema" && destructive.length > 0) || (surface === "contract" && (effect === "remove" || effect === "modify")) || marked;
+    const failures = flagged && declared.includes("yes") ? [failure("verify", "reversible", "Reversible: yes on a change a detector marks irreversible")] : [];
+    return cast(ReversibleResultSchema, { reversible: !(flagged || declared.includes("no")), failures }, `${OPERATION}reversible-check`);
+  },
   lintBody: ({ raw }) => listed(read(raw).body.trim() === "" ? [problem("body-required", "the body must say why the change matters")] : [], "lint-body"),
 };
