@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -6,11 +5,11 @@ import type * as Runtime from "../emit/domain/runtime.ts";
 import { partName, pascal } from "../emit/domain/names.ts";
 import type { DomainModel, TypeIr, ValueIr } from "../model/model.ts";
 import { buildModels, coreModel } from "../model/normalize.ts";
+import { buildDomain } from "../emit/domain/build.ts";
 import type { Evaluated } from "./evaluate.ts";
 import { type Checker, plainOf } from "./generate.ts";
 
 export const ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
-const CLI = fileURLToPath(new URL("../cli.ts", import.meta.url));
 const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
 
 export type Module = Record<string, unknown>;
@@ -46,8 +45,9 @@ export const built = (contracts: string[]): string => {
   folders.push(out);
   for (const contract of contracts) cpSync(contract, join(out, contract.split("/").at(-1) ?? ""));
   for (const hand of handsOf(contracts)) cpSync(hand, join(out, hand.split("/").at(-1) ?? ""));
-  const result = spawnSync(process.execPath, [CLI, "build", "--out", out, out], { encoding: "utf8" });
-  if (result.status !== 0) throw new Error(result.stdout + result.stderr);
+  const files = contractsIn(out).map((name) => ({ name, text: readFileSync(name, "utf8") }));
+  const result = buildDomain(files, out, false);
+  if (result.failed) throw new Error(result.lines.join("\n"));
   return out;
 };
 
