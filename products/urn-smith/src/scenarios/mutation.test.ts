@@ -141,3 +141,9 @@ test("the time limit of a mutant is three times the unchanged run, and at least 
   const { mutantLimit } = await import("./run.ts");
   assert.deepEqual([mutantLimit(0), mutantLimit(500), mutantLimit(698), mutantLimit(2000)], [2000, 2000, 2094, 6000]);
 });
+
+test("the pool replaces a mutant worker once its heap passes 512 MB", async () => {
+  const { workerSpent } = await import("./run.ts");
+  const mb = 1024 * 1024;
+  assert.deepEqual([workerSpent(0), workerSpent(512 * mb), workerSpent(512 * mb + 1), workerSpent(900 * mb)], [false, false, true, true]);
+});
