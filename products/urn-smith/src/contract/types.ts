@@ -29,7 +29,7 @@ const DEPTH = 64;
 
 export const entries = (value: unknown): [string, unknown][] => (isRecord(value) ? Object.entries(value) : []);
 export const keys = (value: unknown): string[] => (value === EMPTY ? [] : Object.keys(isRecord(value) ? value : {}));
-export const kindsOf = (value: unknown): Kinds => (Array.isArray(value) ? value.map(String) : "any");
+export const kindsOf = (value: unknown): Kinds => (Array.isArray(value) ? value.map((item) => String(item)) : "any");
 export const typeIn = (types: Record<string, Type>, name: string): Type | undefined => new Map(Object.entries(types)).get(name);
 
 export const createTypes = (find: Find) => {
@@ -80,7 +80,7 @@ export const createTypes = (find: Find) => {
   const requiredOf = (rules: unknown): string[] =>
     (Array.isArray(rules) ? rules : []).flatMap((use) => {
       const names = valueOf(valueOf(use, REQUIRED), "properties");
-      return Array.isArray(names) ? names.map(String) : [];
+      return Array.isArray(names) ? names.map((item) => String(item)) : [];
     });
 
   const required = (type: Type & { k: "def" }): string[] => requiredOf(valueOf(find(type.urn), "rules"));

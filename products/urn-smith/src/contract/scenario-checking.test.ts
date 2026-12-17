@@ -16,6 +16,7 @@ const RUN_RULES = [
   "core-threw",
   "plain-number",
   "property-failed",
+  "pure-core",
   "scenario-breaks-contract",
   "scenario-failed",
   "surviving-mutant",
@@ -50,6 +51,16 @@ test("core-missing asks for each operation that is not written yet, not only for
   assert.deepEqual([rules["core-missing"]?.["failure-message"], rules["core-missing"]?.["fix"]], [
     "Must have a core that writes each operation",
     "Write each operation that is not written yet, or run urn-smith build to write the stub of the core",
+  ]);
+});
+
+test("pure-core names the pure subset and tells what to use instead", () => {
+  const rules = (parse(TEXT) as { rules: Record<string, Record<string, unknown>> }).rules;
+  assert.deepEqual([rules["pure-core"]?.["failure-message"], rules["pure-core"]?.["fix"], rules["pure-core"]?.["severity"], rules["pure-core"]?.["applies-to"]], [
+    "Must use only the pure subset: no other import, no impure global, no x[key], no constructor",
+    "Import only the gen files and runtime, read keys with valueOf, and take the clock or randomness as input",
+    "error",
+    ["map"],
   ]);
 });
 

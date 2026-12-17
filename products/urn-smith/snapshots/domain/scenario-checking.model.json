@@ -732,6 +732,29 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:property-failed-check"
     },
+    "pure-core-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule pure-core",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule pure-core",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:operation:pure-core-check"
+    },
     "scenario-breaks-contract-check": {
       "body": "none",
       "deprecated": false,
@@ -1867,6 +1890,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:property-failed"
+    },
+    "pure-core": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:scenario-checking:operation:pure-core-check",
+      "deprecated": false,
+      "description": "The hand core and each relative module that it imports use only the pure subset of TypeScript",
+      "failureMessage": [
+        "Must use only the pure subset: no other import, no impure global, no x[key], no constructor"
+      ],
+      "fix": [
+        "Import only the gen files and runtime, read keys with valueOf, and take the clock or randomness as input"
+      ],
+      "intent": "Refuses hand code that can read the clock, randomness, files or the network, or reach Function",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:pure-core"
     },
     "scenario-breaks-contract": {
       "appliesTo": [
