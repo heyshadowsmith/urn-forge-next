@@ -375,6 +375,9 @@ The gate runs the mutants in a few worker threads at the same time, and each mut
 The limit is three times the run time of the same scenarios against the unchanged core, with a minimum of 2 seconds.
 A mutant also counts as caught when it runs longer than its limit or stops its worker.
 Otherwise, the mutant survives.
+
+The gate replaces a worker when the heap of that worker is larger than 512 MB.
+Thus, a long run does not use all the memory.
 The gate loads each mutant from memory into a sandbox of its own, so it writes no file in your folder.
 
 For each mutant that survives, the `test` command reports `surviving-mutant` at `<domain>.core.ts:<line>`, where `<line>` is the line of the change.
