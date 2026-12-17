@@ -77,6 +77,43 @@ const memberName = (node: ts.Identifier): boolean => {
   return false;
 };
 
+const MUTATORS = new Set(["push", "pop", "shift", "unshift", "splice", "sort", "reverse", "fill", "copyWithin", "set", "add", "delete", "clear"]);
+
+const scopeOf = (node: ts.Node): ts.Node | undefined => {
+  let current = node.parent as ts.Node | undefined;
+  while (current !== undefined && !ts.isFunctionLike(current) && !ts.isClassElement(current) && !ts.isSourceFile(current)) current = current.parent;
+  return current;
+};
+
+const rootOf = (node: ts.Expression): ts.Expression => {
+  let current = node;
+  while (ts.isPropertyAccessExpression(current) || ts.isElementAccessExpression(current) || ts.isParenthesizedExpression(current) || ts.isNonNullExpression(current) || ts.isAsExpression(current) || ts.isSatisfiesExpression(current) || ts.isTypeAssertionExpression(current)) current = current.expression;
+  return current;
+};
+
+const targetsOf = (node: ts.Expression): ts.Expression[] => {
+  if (ts.isParenthesizedExpression(node)) return targetsOf(node.expression);
+  if (ts.isArrayLiteralExpression(node)) return node.elements.flatMap((element) => targetsOf(ts.isSpreadElement(element) ? element.expression : element));
+  if (ts.isObjectLiteralExpression(node)) {
+    return node.properties.flatMap((property) => {
+      if (ts.isPropertyAssignment(property)) return targetsOf(property.initializer);
+      if (ts.isShorthandPropertyAssignment(property)) return [property.name];
+      return ts.isSpreadAssignment(property) ? targetsOf(property.expression) : [];
+    });
+  }
+  if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken) return targetsOf(node.left);
+  return [node];
+};
+
+const changedBy = (node: ts.Node): ts.Expression[] => {
+  if (ts.isBinaryExpression(node) && node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && node.operatorToken.kind <= ts.SyntaxKind.LastAssignment) return targetsOf(node.left);
+  if ((ts.isPrefixUnaryExpression(node) || ts.isPostfixUnaryExpression(node)) && (node.operator === ts.SyntaxKind.PlusPlusToken || node.operator === ts.SyntaxKind.MinusMinusToken)) return [node.operand];
+  if (ts.isDeleteExpression(node)) return [node.expression];
+  if ((ts.isForOfStatement(node) || ts.isForInStatement(node)) && !ts.isVariableDeclarationList(node.initializer)) return targetsOf(node.initializer);
+  if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && MUTATORS.has(node.expression.name.text)) return [node.expression.expression];
+  return [];
+};
+
 const isTemplatePart = (node: ts.Node): node is ts.TemplateLiteralLikeNode => ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node);
 
 const linesOf = (path: string, folder: string, imported: (path: string) => void): number[] => {
@@ -92,6 +129,11 @@ const linesOf = (path: string, folder: string, imported: (path: string) => void)
     return checker.getSymbolAtLocation(node);
   };
   const declaredHere = (node: ts.Identifier): boolean => symbolOf(node)?.declarations?.some((declaration) => declaration.getSourceFile() === file) ?? false;
+  const moduleLevel = (node: ts.Expression): boolean => {
+    const root = rootOf(node);
+    if (root.kind === ts.SyntaxKind.ThisKeyword) return true;
+    return ts.isIdentifier(root) && (symbolOf(root)?.declarations?.some((declaration) => scopeOf(declaration) !== undefined && ts.isSourceFile(scopeOf(declaration) as ts.Node)) ?? false);
+  };
   const moduleOf = (node: ts.Node, specifier: ts.Expression, follow: boolean): void => {
     const target = ts.isStringLiteral(specifier) ? located(path, specifier.text) : undefined;
     if (target !== undefined && trusted(folder, target)) return;
@@ -124,6 +166,8 @@ const linesOf = (path: string, folder: string, imported: (path: string) => void)
     const computedKey = ts.isBindingElement(node) && node.propertyName !== undefined && ts.isComputedPropertyName(node.propertyName);
     const banned = ts.isElementAccessExpression(node) || ts.isMetaProperty(node) || ts.isWithStatement(node) || ts.isDebuggerStatement(node) || ts.isConstructorDeclaration(node);
     if (dynamic || computedKey || banned) refuse(node);
+    if (ts.isVariableStatement(node) && ts.isSourceFile(node.parent) && (node.declarationList.flags & ts.NodeFlags.BlockScoped) !== ts.NodeFlags.Const) refuse(node);
+    if (!ts.isSourceFile(scopeOf(node) ?? file) && changedBy(node).some(moduleLevel)) refuse(node);
     if (ts.isIdentifier(node)) {
       if (FORBIDDEN.includes(node.text) || (fromMachine(node.text) && memberName(node))) refuse(node);
       else if (isReference(node) && !declaredHere(node) && !allowedGlobal(node)) refuse(node);

@@ -97,14 +97,14 @@ export const propertyFailedRule: rt.Rule = {
 /**
  * The hand core and each relative module that it imports use only the pure subset of TypeScript
  *
- * @intent Refuses hand code that can read the clock, randomness, files or the network, or reach Function
+ * @intent Refuses hand code that can read the clock, randomness, files or the network, reach Function, or keep state between calls
  * @see urn:urn-smith:scenario-checking:rule:pure-core
  */
 export const pureCoreRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:pure-core",
   severity: "error",
-  message: ["Must use only the pure subset: no other import, no impure global, no x[key], no constructor"],
-  fix: ["Import only the gen files and runtime, read keys with valueOf, and take the clock or randomness as input"],
+  message: ["Must use only the pure subset: no other import, no impure global, no x[key], no constructor, no state"],
+  fix: ["Import only the gen files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls"],
 };
 
 /**

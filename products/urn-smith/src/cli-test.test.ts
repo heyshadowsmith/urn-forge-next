@@ -211,7 +211,7 @@ test("a core that is not pure is refused by test at each line that breaks the su
     for (const line of [lines - 1, lines]) {
       assert.match(
         result.stdout,
-        new RegExp(`^${escaped(`${core}:${String(line)}`)} error ${escaped(`${RULE}:pure-core`)}: Must use only the pure subset: no other import, no impure global, no x\\[key\\], no constructor\\n {2}fix: Import only the gen files and runtime, read keys with valueOf, and take the clock or randomness as input$`, "mu"),
+        new RegExp(`^${escaped(`${core}:${String(line)}`)} error ${escaped(`${RULE}:pure-core`)}: Must use only the pure subset: no other import, no impure global, no x\\[key\\], no constructor, no state\\n {2}fix: Import only the gen files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls$`, "mu"),
         result.stdout,
       );
     }

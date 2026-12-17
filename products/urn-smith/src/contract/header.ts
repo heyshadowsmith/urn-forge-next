@@ -58,9 +58,7 @@ const readContract = ({ name, text }: ContractFile): Read => {
   return { problems, ...(shaped && isRecord(value) ? { contract: value } : {}), ...(urn === undefined ? {} : { urn }), version };
 };
 
-let core: Read | undefined;
-
-const coreRead = (): Read => (core ??= readContract(CORE));
+const CORE_READ = readContract(CORE);
 
 const usesOf = (contract: Record<string, unknown>): [string, unknown][] => {
   const uses = valueOf(contract, "uses");
@@ -73,7 +71,7 @@ export interface CheckedSet {
 }
 
 export const checkContractSet = (files: ContractFile[]): CheckedSet => {
-  const reads = [{ file: CORE, name: CORE.name, ...coreRead(), problems: [] }, ...files.map((file) => ({ file, name: file.name, ...readContract(file) }))];
+  const reads = [{ file: CORE, name: CORE.name, ...CORE_READ, problems: [] }, ...files.map((file) => ({ file, name: file.name, ...readContract(file) }))];
   const index = new Map<string, Read & { name: string }>();
   for (const read of reads) {
     if (read.urn === undefined) continue;
@@ -87,7 +85,7 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
     const first = domains.get(domain);
     if (first === undefined) domains.set(domain, read.urn);
     else if (first !== read.urn) read.problems.push(problem("/contract/domain", "unique-domain", "Must be a domain that no other contract of the set has"));
-    if (read.urn !== coreRead().urn && SHIPPED_DOMAINS.includes(domain)) read.problems.push(problem("/contract/domain", "free-domain-name", `Must not be the name of a file that build ships, such as ${domain}`));
+    if (read.urn !== CORE_READ.urn && SHIPPED_DOMAINS.includes(domain)) read.problems.push(problem("/contract/domain", "free-domain-name", `Must not be the name of a file that build ships, such as ${domain}`));
   }
   const reaches = (from: string, to: string, seen = new Set<string>()): boolean => {
     if (from === to) return true;
