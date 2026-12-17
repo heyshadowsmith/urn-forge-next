@@ -19,15 +19,22 @@ export const toolFolders = (root: string = TOOLS): string[] =>
     .filter((path) => statSync(path).isDirectory() && readdirSync(path).some((file) => file.endsWith(".contract.yaml")))
     .sort();
 
-const typeErrors = (files: string[]): string[] => {
-  const options = { strict: true, noEmit: true, allowImportingTsExtensions: true, target: ts.ScriptTarget.ES2024, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, skipLibCheck: true, types: ["node"], typeRoots: [join(ROOT, "node_modules", "@types")] };
-  return ts.getPreEmitDiagnostics(ts.createProgram(files, options)).map((diagnostic) => {
+const OPTIONS: ts.CompilerOptions = { strict: true, noEmit: true, allowImportingTsExtensions: true, target: ts.ScriptTarget.ES2024, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, skipLibCheck: true, types: ["node"], typeRoots: [join(ROOT, "node_modules", "@types")] };
+
+const typeErrors = (files: string[], options: ts.CompilerOptions = OPTIONS): string[] =>
+  ts.getPreEmitDiagnostics(ts.createProgram(files, options)).map((diagnostic) => {
     const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, " ");
     if (diagnostic.file === undefined || diagnostic.start === undefined) return message;
     const { line, character } = diagnostic.file.getLineAndCharacterOfPosition(diagnostic.start);
     return `${diagnostic.file.fileName}(${String(line + 1)},${String(character + 1)}): ${message}`;
   });
-};
+
+const typeScriptFiles = (directory: string): string[] =>
+  readdirSync(directory, { withFileTypes: true })
+    .sort((left, right) => left.name.localeCompare(right.name))
+    .flatMap((entry) => (entry.isDirectory() ? typeScriptFiles(join(directory, entry.name)) : entry.name.endsWith(".ts") ? [join(directory, entry.name)] : []));
+
+export const toolTypeErrors = (root: string = TOOLS): string[] => typeErrors(typeScriptFiles(root), { ...OPTIONS, erasableSyntaxOnly: true, verbatimModuleSyntax: true });
 
 const read = (path: string): string | undefined => (existsSync(path) ? readFileSync(path, "utf8") : undefined);
 
