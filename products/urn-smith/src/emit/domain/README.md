@@ -19,6 +19,7 @@ This directory contains the emitter that turns the model of each domain contract
 - [`scenario-checking.gen.ts`](scenario-checking.gen.ts) is the file that the emitter writes from the scenario-checking contract, whose parse checks each scenario of a feature file.
 - [`scenario-checking.core.ts`](scenario-checking.core.ts) is the stub that the build writes for the hand code of each folder rule of the scenario-checking contract.
 - [`tz.ts`](tz.ts) holds the pinned tz database version and `needTz`, which makes each zone operation fail with a different version.
+- [`yaml.ts`](yaml.ts) reads YAML text into a tree that keeps the source text of each number and lists each flow collection, for the check.
 - [`core.features/`](core.features/README.md) holds the scenarios of each hand-written primitive of the core with no function in its input.
 - [`contract-checking.features/`](contract-checking.features/README.md) holds the scenarios of each rule of the contract-checking contract.
 - [`fold-table.ts`](fold-table.ts) downloads the case folding file of the pinned Unicode version and writes `fold.gen.ts`.
