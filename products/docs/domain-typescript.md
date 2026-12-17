@@ -134,6 +134,9 @@ The schema of a decimal reads a JSON number, a plain decimal string such as `"0.
 `rt.readJson(text)` reads JSON text and makes each number a decimal from its digits in the text.
 To keep each number exact, read JSON with `rt.readJson`.
 
+`rt.valueOf(record, key)` gives the own value of a key of a record, such as `rt.valueOf(file, "uses")`.
+It gives `undefined` for any other key, such as `constructor` or `toString`, and for a value that is not a record.
+
 ## Operations
 
 An operation with a body becomes a function with the input of the operation as its parameter, such as `total(input: OrderFields): rt.Decimal`.

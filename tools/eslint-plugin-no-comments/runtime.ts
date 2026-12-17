@@ -370,6 +370,8 @@ export const ensure = <T>(value: T, operation: string, ...checks: v.GenericValid
   return value;
 };
 
+export const valueOf = (record: unknown, key: string): unknown => (jsonType(record) === "object" && Object.hasOwn(record as object, key) ? (record as Record<string, unknown>)[key] : undefined);
+
 export const read = (value: unknown, path: string[]): unknown => path.reduce<unknown>((at, name) => (at as Record<string, unknown>)[name], value);
 
 export const has = (value: unknown, path: string[]): boolean => {
