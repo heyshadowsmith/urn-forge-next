@@ -9,8 +9,7 @@ This directory contains the ESLint plugin that bans comments in code and YAML fi
 - [`no-comments.contract.yaml`](no-comments.contract.yaml) is the domain contract `urn:urn-smith-tools:no-comments`, which gives each file one verdict: skipped, flagged or clean.
 - [`no-comments.gen.ts`](no-comments.gen.ts) holds the boundary parsers and the compiled operations that URN Smith makes from the no-comments contract.
 - [`no-comments.features/`](no-comments.features/README.md) holds the scenarios that `urn-smith test tools/eslint-plugin-no-comments` runs against each operation of the no-comments contract.
-- [`no-comments.core.ts`](no-comments.core.ts) holds the hand code of `find-comments` and of the findings of a flagged file.
-- [`last-call.ts`](last-call.ts) keeps the result of the last call of a function, so that `find-comments` parses a file only once.
+- [`no-comments.core.ts`](no-comments.core.ts) holds the hand code of `find-comments`, a pure scanner of TypeScript and YAML comments, and of the findings of a flagged file.
 - [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that the no-comments boundary loads.
 - [`core.gen.ts`](core.gen.ts) is the copy of the URN Smith core contract that the no-comments boundary loads.
 - [`core.core.ts`](core.core.ts) is the copy of the hand-written URN Smith core primitives that this folder's `core.gen.ts` imports.
