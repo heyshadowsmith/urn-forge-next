@@ -256,6 +256,22 @@ To use a value in a subsequent call, put it in the output of the operation.
 Then add it to the input of that call.
 The `check` command does not read the core, so it does not report `pure-core`.
 
+The `test` command also runs each core in a sandbox, so a core cannot get what the pure subset refuses.
+The sandbox holds only the globals of the pure subset.
+Thus, it has no `Date`, `Intl`, `process`, `console`, `Promise`, `Symbol`, `Reflect`, `Proxy`, timer, `eval` or `Function`.
+It also has no `Math.random`, no `localeCompare` and no member whose name starts with `toLocale`.
+An error in the sandbox has no stack trace, and the sandbox cannot make code from a string.
+Each built-in object in the sandbox is frozen, so a core cannot change it.
+
+Only a trusted file gets the other globals, and only a trusted file can import `valibot` or `yaml`.
+Each other file can import only a relative file.
+The `test` command copies each value that it gives a core into the sandbox.
+
+Each call of an operation loads the core again, with each file that it imports.
+Thus, a value that the core keeps in one call is gone in the next call.
+But `runtime.ts`, `core.gen.ts`, `core.core.ts`, `tz.ts`, `fold.gen.ts` and `yaml.ts` load one time for each run, and the sandbox freezes them.
+When a core uses what the sandbox does not hold, the core throws, as [A core](#a-core) tells.
+
 ### Values and refused inputs
 
 The commands compare two decimals by their value.
@@ -359,7 +375,7 @@ The gate runs each mutant in a worker thread, with a time limit.
 The limit is ten times the run time of the same scenarios against the unchanged core, and at least 2 seconds.
 A mutant also counts as caught when it runs longer than its limit or stops its worker.
 Otherwise, the mutant survives.
-The gate loads each mutant from memory through the module hooks of Node.js, so it writes no file in your folder.
+The gate loads each mutant from memory into a sandbox of its own, so it writes no file in your folder.
 
 For each mutant that survives, the `test` command reports `surviving-mutant` at `<domain>.core.ts:<line>`, where `<line>` is the line of the change.
 The problem has a third line with the change:
