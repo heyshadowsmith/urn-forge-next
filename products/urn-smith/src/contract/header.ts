@@ -31,7 +31,7 @@ export interface ContractFile {
 }
 
 const SUFFIX = ".contract.yaml";
-const CORE: ContractFile = { name: "core.contract.yaml", text: CORE_CONTRACT };
+const CORE: ContractFile = { name: "core.contract.yaml", text: "" };
 
 interface Read {
   problems: Found[];
@@ -42,6 +42,13 @@ interface Read {
 
 const problem = (path: string, rule: string, message: string): Found => ({ path, rule: `${LANGUAGE}:rule:${rule}`, message });
 
+const identityOf = (value: unknown): { urn?: string; version: unknown; domain: unknown } => {
+  const declared = valueOf(value, "contract");
+  const header = isRecord(value) && isRecord(declared) ? declared : {};
+  const { namespace, domain, version } = header;
+  return { ...(typeof namespace === "string" && typeof domain === "string" ? { urn: `urn:${namespace}:${domain}` } : {}), version, domain };
+};
+
 const readContract = ({ name, text }: ContractFile): Read => {
   const stem = name.slice(name.lastIndexOf("/") + 1, -SUFFIX.length);
   if (!name.endsWith(SUFFIX) || stem === "") return { problems: [problem("", "contract-file-name", `Must be named <domain>${SUFFIX}`)] };
@@ -49,16 +56,13 @@ const readContract = ({ name, text }: ContractFile): Read => {
   if (unread.length > 0) return { problems: unread };
   const parsed = parse(DomainContractSchema, value);
   const problems: Found[] = parsed.ok ? [] : parsed.issues.map(({ path, rule, message, fix }) => ({ path: path.map((key) => `/${String(key)}`).join(""), rule, message, fix }));
-  const declared = valueOf(value, "contract");
-  const header = isRecord(value) && isRecord(declared) ? declared : {};
-  const { namespace, domain, version } = header;
-  const urn = typeof namespace === "string" && typeof domain === "string" ? `urn:${namespace}:${domain}` : undefined;
+  const { urn, version, domain } = identityOf(value);
   const shaped = problems.length === 0;
   if (typeof domain === "string" && domain !== stem) problems.push(problem("/contract/domain", "domain-matches-file", `Must be ${stem}, the name of the file`));
   return { problems, ...(shaped && isRecord(value) ? { contract: value } : {}), ...(urn === undefined ? {} : { urn }), version };
 };
 
-const CORE_READ = readContract(CORE);
+const CORE_READ: Read = { problems: [], contract: CORE_CONTRACT, ...identityOf(CORE_CONTRACT) };
 
 const usesOf = (contract: Record<string, unknown>): [string, unknown][] => {
   const uses = valueOf(contract, "uses");
