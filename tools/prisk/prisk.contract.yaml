@@ -1,9 +1,9 @@
 contract:
   namespace: urn-smith-tools
   domain: prisk
-  version: 1.0.0
-  description: Reads the message of a commit, and checks its trailers, its body and the Effect that its type allows
-  intent: Gives the risk scan, the commit hooks and the other tools one reading of each commit message
+  version: 1.2.0
+  description: Reads the message of a commit and checks its trailers, sorts each changed path into its Surface and tier, and reads the diff, coverage, dependencies and flags of a change
+  intent: Gives the risk scan, the commit hooks and the other tools one reading of each commit message and each changed path
   compatibility:
     callers: refuse-unknown
 uses:
@@ -128,6 +128,637 @@ definitions:
       - urn:urn-smith:core:rule:required:
           properties:
             - message
+  pattern:
+    description: A pattern in the style of .gitignore, such as /tools/**, *.md or !*.test.ts
+    intent: Holds one line of a list of globs in the risk map or the docs map
+    type: string
+    type-parameters: none
+    rules: none
+  glob-rule:
+    description: A pattern read into its negation and the glob that a glob matcher tests a path against
+    intent: Lets the shell test a path with the glob, and the core decide what the tests mean
+    type: object
+    type-parameters: none
+    properties:
+      negated: boolean
+      glob: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - negated
+            - glob
+  pattern-text:
+    description: One pattern to read
+    intent: Gives glob-rule its one input
+    type: object
+    type-parameters: none
+    properties:
+      pattern: urn:urn-smith-tools:prisk:definition:pattern
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - pattern
+  rule-hit:
+    description: Whether a path matches the glob of one pattern, and whether the pattern is a negation
+    intent: Gives globs-match one fact for each pattern, in the order of the list
+    type: object
+    type-parameters: none
+    properties:
+      negated: boolean
+      hit: boolean
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - negated
+            - hit
+  rule-hits:
+    description: The facts of each pattern of a list, in its order
+    intent: Lets a later pattern win over an earlier one
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:prisk:definition:rule-hit
+    rules: none
+  hits-input:
+    description: The facts of each pattern of a list for one path
+    intent: Gives globs-match its one input
+    type: object
+    type-parameters: none
+    properties:
+      hits: urn:urn-smith-tools:prisk:definition:rule-hits
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - hits
+  surface:
+    description: The kind of file that a path is, which sets how much its change can hurt
+    intent: Names the nine Surfaces of the risk map, in the order in which they win
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:enum:
+          choices:
+            - schema
+            - contract
+            - instruction
+            - config
+            - deps
+            - code
+            - build
+            - test
+            - docs
+  surface-hits:
+    description: For each Surface, whether its globs match the path, and the Surface of a path that no glob matches
+    intent: Gives pick-surface the facts of one path
+    type: object
+    type-parameters: none
+    properties:
+      matched:
+        urn:urn-smith:core:definition:map-of:
+          t: boolean
+      fallback: urn:urn-smith-tools:prisk:definition:surface
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - matched
+            - fallback
+  surface-pick:
+    description: The Surface of a path, and whether a glob of the risk map matched it
+    intent: Tells a path that the map sorts from a path that falls back to the default
+    type: object
+    type-parameters: none
+    properties:
+      surface: urn:urn-smith-tools:prisk:definition:surface
+      matched: boolean
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - surface
+            - matched
+  tier:
+    description: How much a part of the repository matters, from 1 to 5
+    intent: Scales the Severity of a change by where it lands
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:scale:
+          digits: 0
+      - urn:urn-smith:core:rule:minimum:
+          bound: 1
+      - urn:urn-smith:core:rule:maximum:
+          bound: 5
+  tier-hit:
+    description: Whether the globs of one tier match a path
+    intent: Gives pick-tier one fact for each tier of the map
+    type: object
+    type-parameters: none
+    properties:
+      tier: urn:urn-smith-tools:prisk:definition:tier
+      matched: boolean
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - tier
+            - matched
+  tier-hits:
+    description: The facts of each tier of the map for one path, in any order
+    intent: Lets the highest tier that matches win
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:prisk:definition:tier-hit
+    rules: none
+  tier-facts:
+    description: The facts of each tier for one path, and the tier of a path that no tier matches
+    intent: Gives pick-tier its inputs
+    type: object
+    type-parameters: none
+    properties:
+      tiers: urn:urn-smith-tools:prisk:definition:tier-hits
+      fallback: urn:urn-smith-tools:prisk:definition:tier
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - tiers
+            - fallback
+  tier-pick:
+    description: The tier of a path, and whether a glob of the risk map matched it
+    intent: Tells a path that the map sorts from a path that falls back to the default
+    type: object
+    type-parameters: none
+    properties:
+      tier: urn:urn-smith-tools:prisk:definition:tier
+      matched: boolean
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - tier
+            - matched
+  paths:
+    description: Paths of files of the repository, relative to its root and with forward slashes
+    intent: Lists the files that a step reads or finds
+    type: array
+    type-parameters: none
+    items: string
+    rules: none
+  file-text:
+    description: A path and the text of its file
+    intent: Gives the core the text of a file that the shell read
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      text: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - path
+            - text
+  file-texts:
+    description: The text of each file that the shell read
+    intent: Gives import-step the files that it reads
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:prisk:definition:file-text
+    rules: none
+  import-state:
+    description: The files of the head, the files found so far and the text of the files found last
+    intent: Gives import-step what it needs to find the next files
+    type: object
+    type-parameters: none
+    properties:
+      existing: urn:urn-smith-tools:prisk:definition:paths
+      found: urn:urn-smith-tools:prisk:definition:paths
+      texts: urn:urn-smith-tools:prisk:definition:file-texts
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - existing
+            - found
+            - texts
+  import-next:
+    description: Every file found so far, sorted, and the files found in this step, whose text the shell reads next
+    intent: Lets the shell read each file once and stop when a step finds nothing new
+    type: object
+    type-parameters: none
+    properties:
+      found: urn:urn-smith-tools:prisk:definition:paths
+      fresh: urn:urn-smith-tools:prisk:definition:paths
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - found
+            - fresh
+  sql-lines:
+    description: The added lines of a schema file
+    intent: Gives destructive-schema the lines that it reads
+    type: object
+    type-parameters: none
+    properties:
+      lines: urn:urn-smith-tools:prisk:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - lines
+  sql-text:
+    description: The full text of a schema file at the head
+    intent: Gives additive-schema the text that it reads
+    type: object
+    type-parameters: none
+    properties:
+      text: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - text
+  line-number:
+    description: The number of a line in a file, counted from 1
+    intent: Places a changed line in its file
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:scale:
+          digits: 0
+      - urn:urn-smith:core:rule:minimum:
+          bound: 0
+  line-numbers:
+    description: Numbers of lines of one file
+    intent: Lists the changed lines, or the lines that hold code
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:prisk:definition:line-number
+    rules: none
+  line:
+    description: One added or deleted line and its number in its file
+    intent: Holds one line of a diff
+    type: object
+    type-parameters: none
+    properties:
+      number: urn:urn-smith-tools:prisk:definition:line-number
+      text: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - number
+            - text
+  lines:
+    description: Lines of a diff, in their order
+    intent: Lists the added or the deleted lines of one file
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:prisk:definition:line
+    rules: none
+  patch-text:
+    description: The output of git diff -U0 for one file
+    intent: Gives parse-hunks the patch that it reads
+    type: object
+    type-parameters: none
+    properties:
+      patch: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - patch
+  hunks:
+    description: The added lines with their numbers at the head, and the deleted lines with their numbers at the base
+    intent: Holds what one file of a change adds and deletes
+    type: object
+    type-parameters: none
+    properties:
+      added: urn:urn-smith-tools:prisk:definition:lines
+      deleted: urn:urn-smith-tools:prisk:definition:lines
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - added
+            - deleted
+  status:
+    description: How a file changes, A for added, M for modified, D for deleted and R for renamed
+    intent: Names the four kinds of change that the scan scores
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:enum:
+          choices:
+            - A
+            - M
+            - D
+            - R
+  change-entry:
+    description: A changed file, how it changes, and its path at the base and at the head
+    intent: Holds one line of git diff --name-status
+    type: object
+    type-parameters: none
+    properties:
+      status: urn:urn-smith-tools:prisk:definition:status
+      old-path: string
+      path: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - status
+            - old-path
+            - path
+  change-entries:
+    description: The changed files of a diff, in the order of git
+    intent: Lists each file that the scan scores
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:prisk:definition:change-entry
+    rules: none
+  name-status:
+    description: The fields of git diff --name-status -z, split at each NUL byte
+    intent: Gives parse-name-status the fields that it reads
+    type: object
+    type-parameters: none
+    properties:
+      fields: urn:urn-smith-tools:prisk:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - fields
+  line-hits:
+    description: A line of a file and the most times that a test ran it
+    intent: Holds one DA line of an LCOV report
+    type: object
+    type-parameters: none
+    properties:
+      line: urn:urn-smith-tools:prisk:definition:line-number
+      hits: decimal
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - line
+            - hits
+  line-hit-list:
+    description: The covered lines of one file, by line number
+    intent: Lists the lines that a coverage report knows
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:prisk:definition:line-hits
+    rules: none
+  file-coverage:
+    description: A file of an LCOV report, relative to the root, and its lines
+    intent: Holds the coverage of one file
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      lines: urn:urn-smith-tools:prisk:definition:line-hit-list
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - path
+            - lines
+  coverage:
+    description: The files of an LCOV report, sorted by path
+    intent: Holds the coverage that the scan reads
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:prisk:definition:file-coverage
+    rules: none
+  lcov-text:
+    description: The text of an LCOV report and the root of the repository
+    intent: Gives parse-lcov its inputs
+    type: object
+    type-parameters: none
+    properties:
+      text: string
+      root: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - text
+            - root
+  coverage-query:
+    description: A coverage report, a file and its added lines
+    intent: Gives diff-coverage its inputs
+    type: object
+    type-parameters: none
+    properties:
+      coverage: urn:urn-smith-tools:prisk:definition:coverage
+      path: string
+      added: urn:urn-smith-tools:prisk:definition:line-numbers
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - coverage
+            - path
+            - added
+  coverage-result:
+    description: Whether the report has the file, and the share of its executable added lines that tests ran, from 0 to 100
+    intent: Tells a file with no coverage data from a file whose added lines no test runs
+    type: object
+    type-parameters: none
+    properties:
+      measured: boolean
+      percent: decimal
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - measured
+            - percent
+  path-text:
+    description: The path of one file
+    intent: Gives manifest-of its one input
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - path
+  manifest-texts:
+    description: The text of a manifest at the base and at the head, when the file is there
+    intent: Gives dependency-diff its inputs
+    type: object
+    type-parameters: none
+    properties:
+      base: string
+      head: string
+    rules: none
+  bump:
+    description: A dependency whose range changes, and its range before and after
+    intent: Lets the shell ask semver whether the change is a major one
+    type: object
+    type-parameters: none
+    properties:
+      name: string
+      from: string
+      to: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - name
+            - from
+            - to
+  bumps:
+    description: The dependencies whose range changes, sorted by name
+    intent: Lists the ranges that the shell compares
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:prisk:definition:bump
+    rules: none
+  dependency-diff:
+    description: The direct dependencies that a change adds, removes and moves to another range
+    intent: Holds what a change does to a manifest
+    type: object
+    type-parameters: none
+    properties:
+      added: urn:urn-smith-tools:prisk:definition:values
+      removed: urn:urn-smith-tools:prisk:definition:values
+      bumped: urn:urn-smith-tools:prisk:definition:bumps
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - added
+            - removed
+            - bumped
+  graded-bump:
+    description: A dependency whose range changes, and whether its major version changes
+    intent: Holds one fact that the shell found with semver
+    type: object
+    type-parameters: none
+    properties:
+      name: string
+      major: boolean
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - name
+            - major
+  graded-bumps:
+    description: The dependencies whose range changes, with their facts
+    intent: Gives dependency-occurrence the bumps
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:prisk:definition:graded-bump
+    rules: none
+  dependency-changes:
+    description: The dependencies that a change adds and removes, and those whose range changes
+    intent: Gives dependency-occurrence its inputs
+    type: object
+    type-parameters: none
+    properties:
+      added: urn:urn-smith-tools:prisk:definition:values
+      removed: urn:urn-smith-tools:prisk:definition:values
+      bumped: urn:urn-smith-tools:prisk:definition:graded-bumps
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - added
+            - removed
+            - bumped
+  occurrence-result:
+    description: Whether the change touches a dependency, and the Occurrence that it scores, from 3 to 5
+    intent: Scores how often a dependency change goes wrong
+    type: object
+    type-parameters: none
+    properties:
+      changed: boolean
+      occurrence: decimal
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - changed
+            - occurrence
+  logic-input:
+    description: A changed file, its added and deleted lines, and for a script the lines that hold code at the head and at the base
+    intent: Gives logic-lines what it needs
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      old-path: string
+      added: urn:urn-smith-tools:prisk:definition:lines
+      deleted: urn:urn-smith-tools:prisk:definition:lines
+      added-code: urn:urn-smith-tools:prisk:definition:line-numbers
+      deleted-code: urn:urn-smith-tools:prisk:definition:line-numbers
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - path
+            - old-path
+            - added
+            - deleted
+  logic-result:
+    description: The added and deleted lines that hold logic, and their count
+    intent: Scores a change by the logic that it adds or removes, not its blank lines, comments or formatting
+    type: object
+    type-parameters: none
+    properties:
+      added: urn:urn-smith-tools:prisk:definition:lines
+      deleted: urn:urn-smith-tools:prisk:definition:lines
+      count: decimal
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - added
+            - deleted
+            - count
+  registry-entry:
+    description: A key of the flag registry and its value as JSON
+    intent: Gives read-registry one entry of the YAML that the shell read
+    type: object
+    type-parameters: none
+    properties:
+      key: string
+      json: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - key
+            - json
+  registry-entries:
+    description: The entries of the flag registry, in their order
+    intent: Gives read-registry the registry that the shell read
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:prisk:definition:registry-entry
+    rules: none
+  registry-text:
+    description: The entries of a flag registry
+    intent: Gives read-registry its one input
+    type: object
+    type-parameters: none
+    properties:
+      entries: urn:urn-smith-tools:prisk:definition:registry-entries
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - entries
+  flag:
+    description: A flag of the registry and whether it is on by default
+    intent: Holds one flag of the registry
+    type: object
+    type-parameters: none
+    properties:
+      key: string
+      on: boolean
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - key
+            - on
+  registry:
+    description: The flags of a registry, in their order
+    intent: Holds the registry at the base or at the head
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:prisk:definition:flag
+    rules: none
+  registry-pair:
+    description: The flag registry at the base and at the head
+    intent: Gives flag-flips, removed-flags and only-values-changed their inputs
+    type: object
+    type-parameters: none
+    properties:
+      base: urn:urn-smith-tools:prisk:definition:registry
+      head: urn:urn-smith-tools:prisk:definition:registry
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - base
+            - head
 rules: none
 operations:
   parse-message:
@@ -210,6 +841,234 @@ operations:
     outputs:
       - result:
           value: urn:urn-smith-tools:prisk:definition:problems
+          rules: none
+          when: always
+    rules: none
+    body: none
+  glob-rule:
+    description: The negation of a pattern, and its glob, with no slash at the end, no slash at the start, and **/ before a pattern with no slash
+    intent: Reads a pattern as .gitignore does, rooted when it starts with a slash and matched at any depth when it has no slash
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:pattern-text
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:glob-rule
+          rules: none
+          when: always
+    rules: none
+    body: none
+  globs-match:
+    description: True when the last pattern that hits the path is not a negation
+    intent: Lets a later negation, such as !*.test.ts, take a path back out of a list
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:hits-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  pick-surface:
+    description: The first Surface in the order schema, contract, instruction, config, deps, code, build, test and docs that matches the path, or the fallback
+    intent: Gives each path one Surface, the earliest that its globs name
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:surface-hits
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:surface-pick
+          rules: none
+          when: always
+    rules: none
+    body: none
+  pick-tier:
+    description: The highest tier whose globs match the path, or the fallback
+    intent: Gives each path the tier of the most important part that names it
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:tier-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:tier-pick
+          rules: none
+          when: always
+    rules: none
+    body: none
+  import-step:
+    description: Adds each file of the head that a line of the form @path in the texts names, relative to the folder of its file, to the files found
+    intent: Treats each file that an instruction file imports as an instruction too
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:import-state
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:import-next
+          rules: none
+          when: always
+    rules: none
+    body: none
+  destructive-schema:
+    description: Each added line, trimmed, that drops, renames, updates or deletes, changes a column type, or adds NOT NULL with no DEFAULT
+    intent: Finds the schema changes that lose data or break the code that reads them
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:sql-lines
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:values
+          rules: none
+          when: always
+    rules: none
+    body: none
+  additive-schema:
+    description: True when each statement of the file, after comments, creates a table, adds a column that is not NOT NULL with no DEFAULT, or creates an index concurrently
+    intent: Lets a schema change that only adds count as additive
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:sql-text
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  parse-hunks:
+    description: The added and deleted lines of a patch, numbered from the start of each hunk
+    intent: Reads which lines of a file a change touches
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:patch-text
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:hunks
+          rules: none
+          when: always
+    rules: none
+    body: none
+  parse-name-status:
+    description: Each changed file of the fields, with R for a rename and its two paths, and M for each code that is not A, D or R
+    intent: Reads which files a change touches, and how
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:name-status
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:change-entries
+          rules: none
+          when: always
+    rules: none
+    body: none
+  parse-lcov:
+    description: The coverage of each file of an LCOV report, with paths relative to the root, and the most hits of each line
+    intent: Reads which lines the tests ran
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:lcov-text
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:coverage
+          rules: none
+          when: always
+    rules: none
+    body: none
+  diff-coverage:
+    description: The share of the added lines that the report knows that tests ran, rounded down, or 100 when it knows none of them
+    intent: Gives Detection credit for added code that a test runs
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:coverage-query
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:coverage-result
+          rules: none
+          when: always
+    rules: none
+    body: none
+  manifest-of:
+    description: The manifest next to a lockfile, such as package.json for package-lock.json, or an empty text for another file
+    intent: Scores a lockfile change through the dependencies of its manifest
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:path-text
+    outputs:
+      - result:
+          value: string
+          rules: none
+          when: always
+    rules: none
+    body: none
+  dependency-diff:
+    description: The direct dependencies of a package.json that a change adds, removes and moves to another range, each sorted by name
+    intent: Finds the dependency changes that need review
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:manifest-texts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:dependency-diff
+          rules: none
+          when: always
+    rules: none
+    body: none
+  dependency-occurrence:
+    description: 5 for more than five changes, 4 for more than one, an added dependency or a major bump, 3 otherwise, and no score for none
+    intent: Scores how often a dependency change goes wrong
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:dependency-changes
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:occurrence-result
+          rules: none
+          when: always
+    rules: none
+    body: none
+  logic-lines:
+    description: The added and deleted lines that hold code or text that is not a comment, minus the pairs that differ only in white space
+    intent: Scores a change by the logic that it adds or removes
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:logic-input
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:logic-result
+          rules: none
+          when: always
+    rules: none
+    body: none
+  read-registry:
+    description: Each flag of the registry, on when its value, or the default of an object value, is true, on or the text true
+    intent: Reads which flags are on by default
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:registry-text
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:registry
+          rules: none
+          when: always
+    rules: none
+    body: none
+  flag-flips:
+    description: The flags that are off at the base and on at the head, sorted
+    intent: Finds the changes that turn a flag on for everyone
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:registry-pair
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:values
+          rules: none
+          when: always
+    rules: none
+    body: none
+  removed-flags:
+    description: The flags of the base that the head does not have, sorted
+    intent: Finds the flags that a change removes
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:registry-pair
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:values
+          rules: none
+          when: always
+    rules: none
+    body: none
+  only-values-changed:
+    description: True when the base and the head have the same flags, in any order
+    intent: Tells a change of flag values from a change of which flags exist
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:registry-pair
+    outputs:
+      - result:
+          value: boolean
           rules: none
           when: always
     rules: none

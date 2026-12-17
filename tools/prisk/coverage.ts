@@ -1,32 +1,18 @@
-import { posix } from "node:path";
+import * as v from "valibot";
+import * as prisk from "./prisk.gen.ts";
+import { Decimal } from "./runtime.ts";
 
 export type Coverage = Map<string, Map<number, number>>;
 
-export const parseLcov = (text: string, root: string): Coverage => {
-  const coverage: Coverage = new Map();
-  let current: Map<number, number> | undefined;
-  const prefix = root.endsWith("/") ? root : `${root}/`;
-  for (const raw of text.split("\n")) {
-    const line = raw.trim();
-    if (line.startsWith("SF:")) {
-      let path = line.slice(3).replace(/\\/g, "/");
-      if (path.startsWith(prefix)) path = path.slice(prefix.length);
-      path = posix.normalize(path).replace(/^\.\//, "");
-      current = coverage.get(path) ?? new Map();
-      coverage.set(path, current);
-    } else if (line.startsWith("DA:") && current) {
-      const [number, hits] = line.slice(3).split(",");
-      current.set(Number(number), Math.max(current.get(Number(number)) ?? 0, Number(hits)));
-    } else if (line === "end_of_record") current = undefined;
-  }
-  return coverage;
-};
+const number = (value: Decimal): number => Number(value.toString());
+
+export const parseLcov = (text: string, root: string): Coverage =>
+  new Map(prisk.parseLcov(v.parse(prisk.LcovTextSchema, { text, root })).map(({ path, lines }) => [path, new Map(lines.map(({ line, hits }) => [number(line), number(hits)]))]));
+
+const decimal = (value: number): Decimal => Decimal.of(String(value));
 
 export const diffCoverage = (coverage: Coverage, path: string, addedLines: number[]): number | undefined => {
-  const file = coverage.get(path);
-  if (file === undefined) return undefined;
-  const executable = addedLines.filter((line) => file.has(line));
-  if (executable.length === 0) return 100;
-  const covered = executable.filter((line) => (file.get(line) ?? 0) > 0).length;
-  return Math.floor((covered * 100) / executable.length);
+  const files = [...coverage.entries()].map(([file, lines]) => ({ path: file, lines: [...lines.entries()].map(([line, hits]) => ({ line: decimal(line), hits: decimal(hits) })) }));
+  const { measured, percent } = prisk.diffCoverage(v.parse(prisk.CoverageQuerySchema, { coverage: files, path, added: addedLines.map(decimal) }));
+  return measured ? number(percent) : undefined;
 };
