@@ -51,7 +51,7 @@ In the commit body, say why you made the change.
 
 The core contract, the contract-checking contract and the scenario-checking contract each have a generated file in [`products/urn-smith/src/emit/domain/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-smith/src/emit/domain).
 The files are `core.gen.ts`, `contract-checking.gen.ts` and `scenario-checking.gen.ts`.
-The build also writes the text of the core contract into `core-contract.gen.ts`, so the check reads no file.
+The build also writes the core contract into `core-contract.gen.ts` as the value that the contract reader gives, so the check reads no file.
 
 The `build` script fails when a committed file is different from what the emitter writes.
 After a change to one of these contracts or to the emitter, write the files again with the command in [Snapshots](#snapshots).
