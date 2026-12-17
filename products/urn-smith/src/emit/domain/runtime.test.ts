@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { boolean, cast, Decimal, decimal, define, Failure, fill, fn, list, map, object, parse, readJson, ruleCheck, string, unionByJsonType, type Rule } from "./runtime.ts";
+import { boolean, cast, Decimal, decimal, define, Failure, fill, fn, list, map, object, parse, readJson, ruleCheck, string, unionByJsonType, valueOf, type Rule } from "./runtime.ts";
 
 const minimum: Rule = {
   urn: "urn:urn-smith:core:rule:minimum",
@@ -65,6 +65,13 @@ test("a map refuses the keys constructor, prototype and __proto__ at the key, in
       warnings: [],
     });
   }
+});
+
+test("valueOf gives the own value of a key of a record, and undefined for each other key or value", () => {
+  assert.equal(valueOf({ uses: "none" }, "uses"), "none");
+  assert.equal(valueOf({ uses: "none" }, "rules"), undefined);
+  for (const key of ["constructor", "toString", "__proto__", "hasOwnProperty"]) assert.equal(valueOf({}, key), undefined);
+  for (const value of [null, undefined, "text", ["a"], Decimal.of("1")]) assert.equal(valueOf(value, "length"), undefined);
 });
 
 test("a cast parses a value into a definition, and throws a Failure that holds the issues", () => {
