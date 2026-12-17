@@ -5,7 +5,7 @@ This directory contains the risk scan that scores each pull request, and the [ri
 ## Contents
 
 - [`cli.ts`](cli.ts) runs the scan and writes `prisk-report.json` and the pull request comment.
-- [`scan.ts`](scan.ts) scores each changed file and gives the verdict of the pull request.
+- [`scan.ts`](scan.ts) finds the facts of each changed file, and scores it and the pull request through the operations of the prisk contract.
 - [`classify.ts`](classify.ts) gives each path its Surface and tier from `risk-map.yml`, through the operations of the prisk contract.
 - [`commitlint-plugin.ts`](commitlint-plugin.ts) adds the commitlint rules for the body and the trailers of a commit message.
 - [`config.ts`](config.ts) reads and validates `risk-map.yml`.
@@ -19,7 +19,7 @@ This directory contains the risk scan that scores each pull request, and the [ri
 - [`instructions.ts`](instructions.ts) reads the files that steer agents, and follows their `@` imports through the prisk contract.
 - [`logic-lines.ts`](logic-lines.ts) finds the code lines of a script with the TypeScript compiler, and the changed lines that hold logic through the prisk contract.
 - [`message.ts`](message.ts) reads a commit message and checks its trailers through the operations of the prisk contract.
-- [`prisk.contract.yaml`](prisk.contract.yaml) is the domain contract `urn:urn-smith-tools:prisk`, which reads a commit message, checks its trailers and its body, sorts each changed path into its Surface and tier, and reads the diff, coverage, dependencies and flags of a change.
+- [`prisk.contract.yaml`](prisk.contract.yaml) is the domain contract `urn:urn-smith-tools:prisk`, which reads a commit message, checks its trailers and its body, sorts each changed path into its Surface and tier, and reads the diff, coverage, dependencies and flags of a change, and scores its risk.
 - [`prisk.features/`](prisk.features/README.md) holds the scenarios of each operation of the prisk contract, which `urn-smith test tools/prisk` runs against the core.
 - [`prisk.gen.ts`](prisk.gen.ts) holds the boundary parsers and the operations that URN Smith builds from the prisk contract.
 - [`prisk.core.ts`](prisk.core.ts) holds the hand code of the operations of the prisk contract.
