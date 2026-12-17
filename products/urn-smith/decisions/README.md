@@ -65,3 +65,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0059-read-each-number-of-a-scenario-exactly.md`](0059-read-each-number-of-a-scenario-exactly.md) decides that a feature file writes each number as a plain decimal, under the rule `plain-number`.
 - [`0060-refuse-the-keys-of-every-javascript-object.md`](0060-refuse-the-keys-of-every-javascript-object.md) decides that each map refuses the keys `constructor`, `prototype` and `__proto__`, and that the rule `free-key` refuses the names `constructor` and `prototype`.
 - [`0061-write-each-core-in-a-pure-subset-of-typescript.md`](0061-write-each-core-in-a-pure-subset-of-typescript.md) decides that `test` reports the rule `pure-core` for each core that uses more than the pure subset of TypeScript.
+- [`0062-keep-no-state-in-a-core-between-calls.md`](0062-keep-no-state-in-a-core-between-calls.md) decides that the rule `pure-core` refuses state that a core keeps between calls.
