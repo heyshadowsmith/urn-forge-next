@@ -17,7 +17,7 @@ const pathOf = (path: readonly unknown[], node: unknown): string => {
   const chain = [...path, node];
   return chain
     .slice(1)
-    .flatMap((child, index) => step(chain[index], child))
+    .flatMap((child, index) => step(chain.at(index), child))
     .map((part) => `/${part}`)
     .join("");
 };

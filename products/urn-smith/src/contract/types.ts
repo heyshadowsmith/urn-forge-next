@@ -1,5 +1,5 @@
 import { EMPTY, isRecord } from "./check.ts";
-import { Decimal } from "../emit/domain/runtime.ts";
+import { Decimal, valueOf } from "../emit/domain/runtime.ts";
 
 export type Kinds = string[] | "any";
 
@@ -30,6 +30,7 @@ const DEPTH = 64;
 export const entries = (value: unknown): [string, unknown][] => (isRecord(value) ? Object.entries(value) : []);
 export const keys = (value: unknown): string[] => (value === EMPTY ? [] : Object.keys(isRecord(value) ? value : {}));
 export const kindsOf = (value: unknown): Kinds => (Array.isArray(value) ? value.map(String) : "any");
+export const typeIn = (types: Record<string, Type>, name: string): Type | undefined => new Map(Object.entries(types)).get(name);
 
 export const createTypes = (find: Find) => {
   let fresh = 0;
@@ -50,14 +51,14 @@ export const createTypes = (find: Find) => {
   const typeOf = (expression: unknown, scope: Record<string, Type>, depth = 0): Type => {
     if (depth > DEPTH) return UNKNOWN;
     if (typeof expression === "string") {
-      const named = scope[expression];
+      const named = typeIn(scope, expression);
       if (named !== undefined) return named;
       if (PRIMS.includes(expression)) return { k: "prim", name: expression };
       return URN.test(expression) ? definition(expression, {}, depth) : UNKNOWN;
     }
     const [[name, given] = ["", undefined]] = entries(expression);
     if (name === "function" && isRecord(given)) {
-      return { k: "fn", takes: Object.fromEntries(entries(given["takes"]).map(([key, type]) => [key, typeOf(type, scope, depth + 1)])), gives: typeOf(given["gives"], scope, depth + 1) };
+      return { k: "fn", takes: Object.fromEntries(entries(valueOf(given, "takes")).map(([key, type]) => [key, typeOf(type, scope, depth + 1)])), gives: typeOf(valueOf(given, "gives"), scope, depth + 1) };
     }
     if (!URN.test(name)) return UNKNOWN;
     return definition(name, Object.fromEntries(entries(given).map(([key, type]) => [key, typeOf(type, scope, depth + 1)])), depth);
@@ -66,25 +67,23 @@ export const createTypes = (find: Find) => {
   const definition = (urn: string, args: Record<string, Type>, depth: number): Type => {
     const part = find(urn);
     if (part === undefined) return UNKNOWN;
-    const scope = Object.fromEntries(keys(part["type-parameters"]).map((name) => [name, args[name] ?? UNKNOWN]));
-    const kind = part["type"];
+    const scope = Object.fromEntries(keys(valueOf(part, "type-parameters")).map((name) => [name, typeIn(args, name) ?? UNKNOWN]));
+    const kind = valueOf(part, "type");
     if (kind === "object" || kind === "union") return { k: "def", urn, kind, args: scope };
-    if (kind === "array") return { k: "list", item: typeOf(part["items"], scope, depth + 1) };
-    if (kind === "map") return { k: "map", value: typeOf(part["values"], scope, depth + 1) };
+    if (kind === "array") return { k: "list", item: typeOf(valueOf(part, "items"), scope, depth + 1) };
+    if (kind === "map") return { k: "map", value: typeOf(valueOf(part, "values"), scope, depth + 1) };
     return typeOf(kind, scope, depth + 1);
   };
 
-  const members = (type: Type & { k: "def" }, field: string): Record<string, Type> =>
-    Object.assign(Object.create(null) as Record<string, Type>, Object.fromEntries(entries(find(type.urn)?.[field]).map(([name, member]) => [name, typeOf(member, type.args)])));
+  const members = (type: Type & { k: "def" }, field: string): Map<string, Type> => new Map(entries(valueOf(find(type.urn), field)).map(([name, member]) => [name, typeOf(member, type.args)]));
 
   const requiredOf = (rules: unknown): string[] =>
     (Array.isArray(rules) ? rules : []).flatMap((use) => {
-      const args = isRecord(use) ? use[REQUIRED] : undefined;
-      const names = isRecord(args) ? args["properties"] : undefined;
+      const names = valueOf(valueOf(use, REQUIRED), "properties");
       return Array.isArray(names) ? names.map(String) : [];
     });
 
-  const required = (type: Type & { k: "def" }): string[] => requiredOf(find(type.urn)?.["rules"]);
+  const required = (type: Type & { k: "def" }): string[] => requiredOf(valueOf(find(type.urn), "rules"));
 
   const kindOf = (type: Type): string => {
     if (type.k === "prim") return type.name;
@@ -135,9 +134,9 @@ export const createTypes = (find: Find) => {
     if (a.k === "prim") return b.k === "prim" && a.name === b.name;
     if (a.k === "list") return b.k === "list" && unify(a.item, b.item);
     if (a.k === "map") return b.k === "map" && unify(a.value, b.value);
-    if (a.k === "def") return b.k === "def" && a.urn === b.urn && Object.keys(a.args).every((name) => unify(a.args[name] ?? UNKNOWN, b.args[name] ?? UNKNOWN));
+    if (a.k === "def") return b.k === "def" && a.urn === b.urn && Object.entries(a.args).every(([name, arg]) => unify(arg, typeIn(b.args, name) ?? UNKNOWN));
     if (b.k !== "fn" || keys(a.takes).join() !== keys(b.takes).join()) return false;
-    return Object.keys(a.takes).every((name) => unify(a.takes[name] ?? UNKNOWN, b.takes[name] ?? UNKNOWN)) && unify(a.gives, b.gives);
+    return Object.entries(a.takes).every(([name, arg]) => unify(arg, typeIn(b.takes, name) ?? UNKNOWN)) && unify(a.gives, b.gives);
   };
 
   const literal = (type: Type, value: unknown, at: string): Mismatch[] => {
@@ -160,7 +159,7 @@ export const createTypes = (find: Find) => {
       if (!isRecord(value)) return fails;
       const properties = members(t, "properties");
       const found = Object.entries(value).flatMap(([key, item]) => {
-        const wanted = properties[key];
+        const wanted = properties.get(key);
         return wanted === undefined ? [{ path: `${at}/${key}`, name: true }] : literal(wanted, item, `${at}/${key}`);
       });
       return required(t).some((name) => !Object.hasOwn(value, name)) ? [...found, { path: at, name: true }] : found;
