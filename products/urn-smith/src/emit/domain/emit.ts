@@ -5,6 +5,8 @@ import { checkingModel, coreModel, scenarioModel } from "../../model/normalize.t
 import { type Context, escaped, quote } from "./context.ts";
 import { emitDefinition, emitRule, inOrder } from "./definitions.ts";
 import { camel, partName } from "./names.ts";
+import { readYaml } from "../../contract/read.ts";
+import { Decimal } from "./runtime.ts";
 import { emitOperation, handInterface, handMembers, SPECIAL } from "./operations.ts";
 
 const aliasesOf = (model: DomainModel): Map<string, string> => new Map(Object.keys(model.uses).map((urn) => [urn, camel(partName(urn).domain)]));
@@ -71,7 +73,21 @@ const coreText = (): string => {
   return emitContract(model, [model]);
 };
 
-const coreContractText = (): string => `export const CORE_CONTRACT = ${JSON.stringify(readFileSync(new URL("../../contract/core.contract.yaml", import.meta.url), "utf8"))};\n`;
+const literal = (value: unknown, indent: string): string => {
+  if (value instanceof Decimal) return `Decimal.of(${JSON.stringify(value.toString())})`;
+  const inner = `${indent}  `;
+  if (Array.isArray(value)) return value.length === 0 ? "[]" : `[\n${value.map((item) => `${inner}${literal(item, inner)},\n`).join("")}${indent}]`;
+  if (typeof value === "object" && value !== null) {
+    const entries = Object.entries(value);
+    return entries.length === 0 ? "{}" : `{\n${entries.map(([key, item]) => `${inner}${JSON.stringify(key)}: ${literal(item, inner)},\n`).join("")}${indent}}`;
+  }
+  return JSON.stringify(value);
+};
+
+const coreContractText = (): string => {
+  const { value } = readYaml(readFileSync(new URL("../../contract/core.contract.yaml", import.meta.url), "utf8"));
+  return `import { Decimal } from "./runtime.ts";\n\nexport const CORE_CONTRACT: Record<string, unknown> = ${literal(value, "")};\n`;
+};
 
 const toolText = (build: () => DomainModel) => (): string => {
   const model = build();
