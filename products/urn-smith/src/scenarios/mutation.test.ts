@@ -136,3 +136,8 @@ test("a check scenario of a definition kills a change to the hand-written check 
     rmSync(folder, { recursive: true, force: true });
   }
 });
+
+test("the time limit of a mutant is three times the unchanged run, and at least 2 seconds", async () => {
+  const { mutantLimit } = await import("./run.ts");
+  assert.deepEqual([mutantLimit(0), mutantLimit(500), mutantLimit(698), mutantLimit(2000)], [2000, 2000, 2094, 6000]);
+});

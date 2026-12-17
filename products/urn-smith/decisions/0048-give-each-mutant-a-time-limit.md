@@ -1,6 +1,6 @@
 # 0048: Give each mutant a time limit
 
-Status: accepted
+Status: superseded by 0063
 
 Date: 2026-12-13
 

@@ -383,8 +383,10 @@ export interface MutantSetup {
 
 export type MutantJob = { scope: string[]; source?: string };
 
-const CLEAN_FACTOR = 10;
+const CLEAN_FACTOR = 3;
 const LEAST_LIMIT = 2000;
+
+export const mutantLimit = (clean: number): number => Math.max(LEAST_LIMIT, CLEAN_FACTOR * clean);
 
 export const mutantRunner = async (setup: MutantSetup): Promise<(job: MutantJob) => Promise<boolean>> => {
   const byUrn = new Map(setup.models.map((model) => [model.contract.urn, model]));
@@ -458,7 +460,7 @@ const mutationLines = async (domain: Domain, troubled: Set<string>, core: string
         await asked(worker, { scope }, undefined);
         clean.set(key, performance.now() - started);
       }
-      const killed = await asked(worker, { scope, source: mutant.source }, Math.max(LEAST_LIMIT, CLEAN_FACTOR * (clean.get(key) ?? 0)));
+      const killed = await asked(worker, { scope, source: mutant.source }, mutantLimit(clean.get(key) ?? 0));
       if (killed === undefined) {
         await worker.terminate();
         worker = spawn();

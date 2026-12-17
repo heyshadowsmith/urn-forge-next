@@ -372,7 +372,7 @@ It runs some scenarios against each mutant:
 
 The gate catches a mutant when one of these scenarios has a problem, or when the mutated core does not load.
 The gate runs each mutant in a worker thread, with a time limit.
-The limit is ten times the run time of the same scenarios against the unchanged core, and at least 2 seconds.
+The limit is three times the run time of the same scenarios against the unchanged core, with a minimum of 2 seconds.
 A mutant also counts as caught when it runs longer than its limit or stops its worker.
 Otherwise, the mutant survives.
 The gate loads each mutant from memory into a sandbox of its own, so it writes no file in your folder.
