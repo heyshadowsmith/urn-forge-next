@@ -33,3 +33,10 @@ test("a rule of a contract is exported with its URN, severity, message and fix",
     ),
   );
 });
+
+test("the build writes the text of the core contract into core-contract.gen.ts, so the check reads no file", async () => {
+  const { TOOL_FILES } = await import("./emit.ts");
+  const text = readFileSync(new URL("../../contract/core.contract.yaml", import.meta.url), "utf8");
+  assert.equal(TOOL_FILES["core-contract.gen.ts"]?.(), `export const CORE_CONTRACT = ${JSON.stringify(text)};\n`);
+  assert.doesNotMatch(readFileSync(new URL("../../contract/header.ts", import.meta.url), "utf8"), /node:fs/);
+});

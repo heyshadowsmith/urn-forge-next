@@ -1,5 +1,5 @@
-import { readFileSync } from "node:fs";
 import * as checking from "../emit/domain/contract-checking.gen.ts";
+import { CORE_CONTRACT } from "../emit/domain/core-contract.gen.ts";
 import { DomainContractSchema } from "../emit/domain/contract-checking.gen.ts";
 import * as standard from "../emit/domain/core.gen.ts";
 import { parse, type Rule, valueOf } from "../emit/domain/runtime.ts";
@@ -31,7 +31,7 @@ export interface ContractFile {
 }
 
 const SUFFIX = ".contract.yaml";
-const CORE: ContractFile = { name: "core.contract.yaml", text: readFileSync(new URL("core.contract.yaml", import.meta.url), "utf8") };
+const CORE: ContractFile = { name: "core.contract.yaml", text: CORE_CONTRACT };
 
 interface Read {
   problems: Found[];
