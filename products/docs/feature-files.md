@@ -200,11 +200,51 @@ The `test` command reports these problems:
 - `scenario-failed` at the `Scenario:` line when the run gives an output that is different from the output of the Then step.
 - `contract-violation` at the `Scenario:` line when the value of the output does not pass the value type of the output.
 - `scenario-failed` at the `Scenario:` line when the value of the output is not the expected value.
+- `pure-core` at `<file>:<line>` for each line of the core, or of a module that it imports, that breaks the [pure subset](#a-pure-core).
 
 The run gives an output that is different from the output of the Then step only when the generated file has no `<name>Output` function.
 Otherwise, the commands report `scenario-breaks-contract` at the Then step before the run.
 
 An output with no value passes when the run gives that output.
+
+### A pure core
+
+The `test` command reads the `<domain>.core.ts` file with the TypeScript compiler before it runs the core.
+It also reads each relative module that the core imports, and each module that those modules import.
+It does not read a trusted file.
+A trusted file is a `<name>.gen.ts` file, or a `runtime.ts`, `core.core.ts`, `tz.ts`, `fold.gen.ts` or `yaml.ts` file in the folder of the core.
+URN Smith writes or ships each trusted file.
+
+Each file that `test` reads must use only the pure subset of TypeScript.
+The pure subset refuses these things:
+
+- An import of a package or a `node:` module, a dynamic `import()`, and an `export ... from` a file that is not trusted.
+- A name that the file does not declare, except a global from the two lists below.
+  A file can use the objects `Math`, `JSON`, `Number`, `String`, `Boolean`, `Array`, `Object`, `Map`, `Set`, `RegExp`, `BigInt`, `Error`, `TypeError` and `RangeError`.
+  A file can also use the values and functions `undefined`, `NaN`, `Infinity`, `isNaN`, `isFinite`, `parseInt` and `parseFloat`.
+  Thus, the subset refuses `Date`, `process`, `globalThis`, `console` and `Promise`.
+- A member of one of these globals that is not on its list, such as `Math.random` or `Object.getPrototypeOf`.
+  A file can use each member of `Math` except `random`, and the members `parse` and `stringify` of `JSON`.
+  A file can use the pure static members of `Number`, `String`, `Array`, `Object` and `BigInt`, such as `Number.isInteger` and `Object.keys`.
+  A file can use no static member of `Map`, `Set`, `RegExp`, `Error`, `TypeError`, `RangeError` or `Boolean`.
+- A global that the file uses as a plain value, such as `const make = Object` or `list.map(String)`.
+- A member access with a key in brackets, `x[key]` or `x?.[key]`, and a key in brackets in a destructuring.
+- The name `constructor`, `prototype` or `__proto__` as a member, a key or a class constructor, and a string or template that holds one of them.
+- The member `stack`, the member `localeCompare` and each member whose name starts with `toLocale`, because their result is not the same on each computer.
+- An ambient `declare`, `new.target` and `import.meta`.
+
+The pure subset never refuses a type, an interface or an `import type`.
+For each line that breaks the subset, `test` reports one `pure-core` problem.
+For example, when line 34 of `grading.core.ts` holds `Date.now()`, `test` gives this problem:
+
+```text
+products/urn-smith/fixtures/scenarios/grading.core.ts:34 error urn:urn-smith:scenario-checking:rule:pure-core: Must use only the pure subset: no other import, no impure global, no x[key], no constructor
+  fix: Import only the gen files and runtime, read keys with valueOf, and take the clock or randomness as input
+```
+
+To read a key of a record, use `valueOf` from `runtime.ts`.
+When an operation must have the time or a random value, add it to the input of the operation.
+The `check` command does not read the core, so it does not report `pure-core`.
 
 ### Values and refused inputs
 
@@ -344,6 +384,6 @@ products/urn-smith/fixtures/scenarios/grading.features/triple.feature:5 error ur
 ```
 
 A problem at the `<domain>.core.ts` path has no line number.
-The one exception is `surviving-mutant`, which has the line of the change.
+The exceptions are `surviving-mutant`, which has the line of the change, and `pure-core`, which has the line that breaks the pure subset.
 A coverage problem has the path of the operation or the output in the contract, in place of the line number.
 Each command exits with 1 when a feature file, a core or the coverage has a problem.
