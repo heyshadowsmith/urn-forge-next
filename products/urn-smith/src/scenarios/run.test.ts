@@ -133,7 +133,7 @@ test("a doctor core that gives a wrong major number fails each scenario of major
   withDoctor(
     (folder) => {
       const core = join(folder, "doctor.core.ts");
-      writeFileSync(core, readFileSync(core, "utf8").replace('?.[1] ?? "0"', '?.[1] ?? "1"'));
+      writeFileSync(core, readFileSync(core, "utf8").replace(/ \?\? "0"\)/u, ' ?? "1")'));
     },
     (folder) => {
       const result = run("test", folder);
