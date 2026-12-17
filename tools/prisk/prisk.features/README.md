@@ -36,3 +36,9 @@ This directory contains one feature file for each operation of `urn:urn-smith-to
 - [`score-group.feature`](score-group.feature) runs `score-group` on the highest score, each override, and a group with no file.
 - [`verdict-of.feature`](verdict-of.feature) runs `verdict-of` on each verdict in its order, and on each exit code.
 - [`rollback-missing.feature`](rollback-missing.feature) runs `rollback-missing` on each band, and on headings that are and are not a Rollback section.
+- [`unit-effect.feature`](unit-effect.feature) runs `unit-effect` on the strongest Effect of the commits of a file, and on files that only come with a change.
+- [`commit-checks.feature`](commit-checks.feature) runs `commit-checks` on commits of only tests or docs, on chores, and on flags that the registry does or does not turn off.
+- [`additive-problems.feature`](additive-problems.feature) runs `additive-problems` on each kind of file that an additive change can prove, and on each problem in its order.
+- [`effect-check.feature`](effect-check.feature) runs `effect-check` on each proof of an Effect, on each failure of an Effect, and on each removal signal.
+- [`call-site.feature`](call-site.feature) runs `call-site` on imports, requires and names of new code, inside and outside a flag check.
+- [`reversible-check.feature`](reversible-check.feature) runs `reversible-check` on each detector of an irreversible change, and on each Reversible trailer.
