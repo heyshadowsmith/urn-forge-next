@@ -232,18 +232,28 @@ The pure subset refuses these things:
 - The name `constructor`, `prototype` or `__proto__` as a member, a key or a class constructor, and a string or template that holds one of them.
 - The member `stack`, the member `localeCompare` and each member whose name starts with `toLocale`, because their result is not the same on each computer.
 - An ambient `declare`, `new.target` and `import.meta`.
+- A `let`, `var`, `using` or `await using` at the top level of a file, because it keeps a value from one call to the next.
+- A change, in a function, to a value that the file declares or imports at the top level, or to `this`.
+  A change is one of these:
+  - An assignment, `++`, `--` or `delete`.
+  - A `for ... of` or `for ... in` that writes the value.
+  - A call of `push`, `pop`, `shift`, `unshift`, `splice`, `sort`, `reverse`, `fill`, `copyWithin`, `set`, `add`, `delete` or `clear` on the value.
+
+  But the top level of a file can change its values, and a function can change its own values and its input.
 
 The pure subset never refuses a type, an interface or an `import type`.
 For each line that breaks the subset, `test` reports one `pure-core` problem.
 For example, when line 34 of `grading.core.ts` holds `Date.now()`, `test` gives this problem:
 
 ```text
-products/urn-smith/fixtures/scenarios/grading.core.ts:34 error urn:urn-smith:scenario-checking:rule:pure-core: Must use only the pure subset: no other import, no impure global, no x[key], no constructor
-  fix: Import only the gen files and runtime, read keys with valueOf, and take the clock or randomness as input
+products/urn-smith/fixtures/scenarios/grading.core.ts:34 error urn:urn-smith:scenario-checking:rule:pure-core: Must use only the pure subset: no other import, no impure global, no x[key], no constructor, no state
+  fix: Import only the gen files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls
 ```
 
 To read a key of a record, use `valueOf` from `runtime.ts`.
 When an operation must have the time or a random value, add it to the input of the operation.
+To use a value in a subsequent call, put it in the output of the operation.
+Then add it to the input of that call.
 The `check` command does not read the core, so it does not report `pure-core`.
 
 ### Values and refused inputs
