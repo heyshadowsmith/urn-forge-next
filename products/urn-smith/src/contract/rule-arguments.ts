@@ -1,10 +1,11 @@
+import { valueOf } from "../emit/domain/runtime.ts";
 import { EMPTY, isRecord, LANGUAGE, type Problem } from "./check.ts";
 import { createTypes, entries, type Find, keys, kindsOf, type Type, UNKNOWN } from "./types.ts";
 
-const MESSAGES = {
-  "rule-arguments": "Must give each parameter that the check of the rule needs, with a value of its type, and no other",
-  "applies-to": "Must use the rule only at a place that its applies-to lists and that its check can read",
-};
+const MESSAGES = new Map([
+  ["rule-arguments", "Must give each parameter that the check of the rule needs, with a value of its type, and no other"],
+  ["applies-to", "Must use the rule only at a place that its applies-to lists and that its check can read"],
+] as const);
 
 interface Place {
   at: string;
@@ -16,10 +17,10 @@ interface Place {
 export const checkRuleArguments = (own: string, file: Record<string, unknown>, find: Find): Problem[] => {
   const problems: Problem[] = [];
   const reported = new Set<string>();
-  const report = (path: string, rule: keyof typeof MESSAGES): void => {
+  const report = (path: string, rule: Parameters<typeof MESSAGES.get>[0]): void => {
     if (reported.has(`${path} ${rule}`)) return;
     reported.add(`${path} ${rule}`);
-    problems.push({ path, rule: `${LANGUAGE}:rule:${rule}`, message: MESSAGES[rule] });
+    problems.push({ path, rule: `${LANGUAGE}:rule:${rule}`, message: MESSAGES.get(rule) ?? "" });
   };
   const types = createTypes(find);
   const { reset, variable, prune, typeOf, members, required, kindOf, unify, literal } = types;
@@ -30,21 +31,23 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
     for (const [urn, given] of entries(use)) {
       const at = `${place.at}/rules/${index}/${urn}`;
       const rule = find(urn);
-      if (rule?.["check"] === "none") {
+      const declared = valueOf(rule, "check");
+      if (declared === "none") {
         report(at, "applies-to");
         continue;
       }
-      const check = typeof rule?.["check"] === "string" ? find(rule["check"]) : undefined;
+      const check = typeof declared === "string" ? find(declared) : undefined;
       if (rule === undefined || check === undefined) continue;
-      const appliesTo = Array.isArray(rule["applies-to"]) ? rule["applies-to"].map(String) : [];
+      const places = valueOf(rule, "applies-to");
+      const appliesTo = Array.isArray(places) ? places.map(String) : [];
       if (place.name !== "" && !appliesTo.includes(place.name)) report(at, "applies-to");
       reset();
-      const vars = Object.fromEntries(entries(check["type-parameters"]).map(([name, kinds]) => [name, variable(kindsOf(kinds))]));
-      const input = prune(typeOf(check["input"], vars));
+      const vars = Object.fromEntries(entries(valueOf(check, "type-parameters")).map(([name, kinds]) => [name, variable(kindsOf(kinds))]));
+      const input = prune(typeOf(valueOf(check, "input"), vars));
       if (input.k !== "def" || input.kind !== "object") continue;
       const properties = members(input, "properties");
       const fits = Object.entries(place.reserved).every(([name, type]) => {
-        const wanted = properties[name];
+        const wanted = properties.get(name);
         return wanted !== undefined && unify(wanted, type);
       });
       if (!fits) {
@@ -53,9 +56,9 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
       }
       const args = given === EMPTY ? {} : given;
       if (!isRecord(args)) continue;
-      const parameters = Object.keys(properties).filter((name) => !(name in place.reserved));
+      const parameters = [...properties.keys()].filter((name) => !(name in place.reserved));
       for (const [name, value] of Object.entries(args)) {
-        const wanted = properties[name];
+        const wanted = properties.get(name);
         if (wanted === undefined || !parameters.includes(name)) report(`${at}/${name}`, "rule-arguments");
         else for (const mismatch of literal(wanted, value, `${at}/${name}`)) report(mismatch.path, "rule-arguments");
       }
@@ -67,50 +70,57 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
     (Array.isArray(place.uses) ? place.uses : []).forEach((use, index) => checkUse(place, index, use));
   };
 
-  for (const [name, definition] of entries(file["definitions"])) {
+  for (const [name, definition] of entries(valueOf(file, "definitions"))) {
     if (!isRecord(definition)) continue;
-    const scope = rigid(definition["type-parameters"]);
+    const scope = rigid(valueOf(definition, "type-parameters"));
     const urn = `${own}:definition:${name}`;
-    const parameters = keys(definition["type-parameters"]);
+    const parameters = keys(valueOf(definition, "type-parameters"));
     const value = prune(typeOf(parameters.length === 0 ? urn : { [urn]: Object.fromEntries(parameters.map((parameter) => [parameter, parameter])) }, scope));
-    checkPlace({ at: `/definitions/${name}`, name: value.k === "unknown" || value.k === "param" ? "" : kindOf(value), reserved: { value }, uses: definition["rules"] });
+    checkPlace({ at: `/definitions/${name}`, name: value.k === "unknown" || value.k === "param" ? "" : kindOf(value), reserved: { value }, uses: valueOf(definition, "rules") });
   }
 
-  for (const [name, operation] of entries(file["operations"])) {
+  for (const [name, operation] of entries(valueOf(file, "operations"))) {
     if (!isRecord(operation)) continue;
-    const scope = rigid(operation["type-parameters"]);
-    const input = typeOf(operation["input"], scope);
+    const scope = rigid(valueOf(operation, "type-parameters"));
+    const input = typeOf(valueOf(operation, "input"), scope);
     const at = `/operations/${name}`;
-    checkPlace({ at, name: "operation", reserved: { input }, uses: operation["rules"] });
-    (Array.isArray(operation["outputs"]) ? operation["outputs"] : []).forEach((output, index) => {
+    checkPlace({ at, name: "operation", reserved: { input }, uses: valueOf(operation, "rules") });
+    const outputs = valueOf(operation, "outputs");
+    (Array.isArray(outputs) ? outputs : []).forEach((output, index) => {
       for (const [outputName, fields] of entries(output)) {
         if (!isRecord(fields)) continue;
-        const output = fields["value"] === EMPTY ? UNKNOWN : typeOf(fields["value"], scope);
-        checkPlace({ at: `${at}/outputs/${index}/${outputName}`, name: "output", reserved: { input, output }, uses: fields["rules"] });
+        const value = valueOf(fields, "value");
+        const output = value === EMPTY ? UNKNOWN : typeOf(value, scope);
+        checkPlace({ at: `${at}/outputs/${index}/${outputName}`, name: "output", reserved: { input, output }, uses: valueOf(fields, "rules") });
       }
     });
   }
   return problems;
 };
 
-const RESERVED: Record<string, string[]> = { operation: ["input"], output: ["input", "output"] };
+const RESERVED = new Map([
+  ["operation", ["input"]],
+  ["output", ["input", "output"]],
+]);
 const PARAMETER = /\{([^{}]*)\}/gu;
 
 export const checkMessageParameters = (file: Record<string, unknown>, find: Find): Problem[] => {
   const { typeOf, prune, members, variable } = createTypes(find);
-  return entries(file["rules"]).flatMap(([name, rule]) => {
-    if (!isRecord(rule) || typeof rule["check"] !== "string") return [];
-    const check = find(rule["check"]);
+  return entries(valueOf(file, "rules")).flatMap(([name, rule]) => {
+    const declared = valueOf(rule, "check");
+    if (!isRecord(rule) || typeof declared !== "string") return [];
+    const check = find(declared);
     if (check === undefined) return [];
-    const vars = Object.fromEntries(entries(check["type-parameters"]).map(([parameter, kinds]) => [parameter, variable(kindsOf(kinds))]));
-    const input = prune(typeOf(check["input"], vars));
+    const vars = Object.fromEntries(entries(valueOf(check, "type-parameters")).map(([parameter, kinds]) => [parameter, variable(kindsOf(kinds))]));
+    const input = prune(typeOf(valueOf(check, "input"), vars));
     if (input.k !== "def" || input.kind !== "object") return [];
-    const places = Array.isArray(rule["applies-to"]) ? rule["applies-to"].map(String) : [];
-    const reserved = places.flatMap((place) => RESERVED[place] ?? ["value"]);
-    const parameters = Object.keys(members(input, "properties")).filter((parameter) => !reserved.includes(parameter));
+    const appliesTo = valueOf(rule, "applies-to");
+    const places = Array.isArray(appliesTo) ? appliesTo.map(String) : [];
+    const reserved = places.flatMap((place) => RESERVED.get(place) ?? ["value"]);
+    const parameters = [...members(input, "properties").keys()].filter((parameter) => !reserved.includes(parameter));
     return ["failure-message", "fix"].flatMap((field) => {
-      const text = rule[field];
-      const named = typeof text === "string" ? [...text.matchAll(PARAMETER)].map((match) => match[1]) : [];
+      const text = valueOf(rule, field);
+      const named = typeof text === "string" ? [...text.matchAll(PARAMETER)].map(([, parameter = ""]) => parameter) : [];
       return named.every((parameter) => parameters.includes(parameter))
         ? []
         : [{ path: `/rules/${name}/${field}`, rule: `${LANGUAGE}:rule:message-parameters`, message: "Must name in braces only parameters of the rule" }];

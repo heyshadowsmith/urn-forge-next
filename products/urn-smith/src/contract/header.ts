@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import * as checking from "../emit/domain/contract-checking.gen.ts";
 import { DomainContractSchema } from "../emit/domain/contract-checking.gen.ts";
 import * as standard from "../emit/domain/core.gen.ts";
-import { parse, type Rule } from "../emit/domain/runtime.ts";
+import { parse, type Rule, valueOf } from "../emit/domain/runtime.ts";
 import { isRecord, LANGUAGE, type Problem as Found } from "./check.ts";
 import { readYaml } from "./read.ts";
 import { checkReferences } from "./references.ts";
@@ -14,7 +14,7 @@ export interface Problem extends Found {
   fix: string;
 }
 
-const isRule = (value: unknown): value is Rule => isRecord(value) && typeof value["urn"] === "string" && Array.isArray(value["fix"]);
+const isRule = (value: unknown): value is Rule => isRecord(value) && typeof valueOf(value, "urn") === "string" && Array.isArray(valueOf(value, "fix"));
 const FIXES = new Map(
   [...Object.values(checking), ...Object.values(standard)].filter(isRule).map((rule) => [rule.urn, rule.fix.map((part) => (typeof part === "string" ? part : part.parameter)).join("")]),
 );
@@ -49,7 +49,8 @@ const readContract = ({ name, text }: ContractFile): Read => {
   if (unread.length > 0) return { problems: unread };
   const parsed = parse(DomainContractSchema, value);
   const problems: Found[] = parsed.ok ? [] : parsed.issues.map(({ path, rule, message, fix }) => ({ path: path.map((key) => `/${String(key)}`).join(""), rule, message, fix }));
-  const header = isRecord(value) && isRecord(value["contract"]) ? value["contract"] : {};
+  const declared = valueOf(value, "contract");
+  const header = isRecord(value) && isRecord(declared) ? declared : {};
   const { namespace, domain, version } = header;
   const urn = typeof namespace === "string" && typeof domain === "string" ? `urn:${namespace}:${domain}` : undefined;
   const shaped = problems.length === 0;
@@ -61,7 +62,10 @@ let core: Read | undefined;
 
 const coreRead = (): Read => (core ??= readContract(CORE));
 
-const usesOf = (contract: Record<string, unknown>): [string, unknown][] => (isRecord(contract["uses"]) ? Object.entries(contract["uses"]) : []);
+const usesOf = (contract: Record<string, unknown>): [string, unknown][] => {
+  const uses = valueOf(contract, "uses");
+  return isRecord(uses) ? Object.entries(uses) : [];
+};
 
 export interface CheckedSet {
   problems: Record<string, Problem[]>;
@@ -92,7 +96,7 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
     const contract = index.get(from)?.contract;
     return contract !== undefined && usesOf(contract).some(([next]) => reaches(next, to, seen));
   };
-  const result: Record<string, Problem[]> = {};
+  const result = new Map<string, Problem[]>();
   for (const read of reads) {
     const { contract, urn = "" } = read;
     if (contract !== undefined) {
@@ -108,12 +112,12 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
       if (read.file !== CORE) read.problems.push(...checkReferences(contract, load));
     }
     const graded = read.problems.map((found): Problem => ({ ...found, severity: WARNINGS.includes(found.rule) ? "warning" : "error", fix: found.fix ?? fixOf(found.rule) }));
-    if (read.file !== CORE) result[read.name] = [...(result[read.name] ?? []), ...graded];
+    if (read.file !== CORE) result.set(read.name, [...(result.get(read.name) ?? []), ...graded]);
   }
   const contracts = new Map([...index].flatMap(([urn, { name, contract }]) => (contract === undefined ? [] : [[urn, { name, contract }] as const])));
-  return { problems: result, contracts };
+  return { problems: Object.fromEntries(result), contracts };
 };
 
 export const checkContractFiles = (files: ContractFile[]): Record<string, Problem[]> => checkContractSet(files).problems;
 
-export const checkContractFile = (fileName: string, text: string): Problem[] => checkContractFiles([{ name: fileName, text }])[fileName];
+export const checkContractFile = (fileName: string, text: string): Problem[] => new Map(Object.entries(checkContractFiles([{ name: fileName, text }]))).get(fileName) ?? [];
