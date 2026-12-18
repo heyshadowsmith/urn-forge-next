@@ -45,3 +45,4 @@ This directory contains one feature file for each operation of `urn:urn-smith-to
 - [`homogeneity.feature`](homogeneity.feature) runs `homogeneity` on rules H1 to H4, on the edges of the dilution limits, and on files that only come with a change.
 - [`dropped-names.feature`](dropped-names.feature) runs `dropped-names` on each form of DROP TABLE and DROP COLUMN, and on lines that drop nothing.
 - [`atomicity.feature`](atomicity.feature) runs `atomicity` on each check in its order, and on a pull request that must split.
+- [`split-plan.feature`](split-plan.feature) runs `split-plan` on each rollout step, on the group of each test, docs file and lockfile, and on each split strategy.
