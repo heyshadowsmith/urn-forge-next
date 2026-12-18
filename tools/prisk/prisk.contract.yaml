@@ -1,8 +1,8 @@
 contract:
   namespace: urn-smith-tools
   domain: prisk
-  version: 1.5.0
-  description: Reads the message of a commit and checks its trailers, sorts each changed path into its Surface and tier, reads the diff, coverage, dependencies and flags of a change, checks the Effect of each file, scores its risk, and checks that it is safe to merge alone
+  version: 1.6.0
+  description: Reads the message of a commit and checks its trailers, sorts each changed path into its Surface and tier, reads the diff, coverage, dependencies and flags of a change, checks the Effect of each file, scores its risk, checks that it is safe to merge alone, and plans its split
   intent: Gives the risk scan, the commit hooks and the other tools one reading of each commit message and each changed path
   compatibility:
     callers: refuse-unknown
@@ -1489,6 +1489,148 @@ definitions:
             - dropped-used
             - contracts
             - flips
+  split-unit:
+    description: One changed file as the split plan sees it, with the head text of a docs file
+    intent: Gives the split plan the facts of one file
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      effect: urn:urn-smith-tools:prisk:definition:effect
+      surface: urn:urn-smith-tools:prisk:definition:surface
+      band: urn:urn-smith-tools:prisk:definition:band
+      companion: boolean
+      s: urn:urn-smith-tools:prisk:definition:score
+      d: urn:urn-smith-tools:prisk:definition:score
+      rpn: urn:urn-smith-tools:prisk:definition:count
+      text: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - path
+            - effect
+            - surface
+            - band
+            - companion
+            - s
+            - d
+            - rpn
+  split-units:
+    description: The changed files of a pull request, in the order of the diff
+    intent: Lists every file that the split plan places
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:prisk:definition:split-unit
+    rules: none
+  commit-paths:
+    description: A commit and the paths that it changes
+    intent: Tells the split plan which group each commit belongs to
+    type: object
+    type-parameters: none
+    properties:
+      sha: string
+      paths: urn:urn-smith-tools:prisk:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - sha
+            - paths
+  commit-path-list:
+    description: The commits of a pull request, oldest first
+    intent: Lists every commit that the split plan places
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:prisk:definition:commit-paths
+    rules: none
+  split-facts:
+    description: The files and commits of a pull request, its base and head, the flag registry that it flips, and the bands of the risk map
+    intent: Gives split-plan what it plans
+    type: object
+    type-parameters: none
+    properties:
+      units: urn:urn-smith-tools:prisk:definition:split-units
+      commits: urn:urn-smith-tools:prisk:definition:commit-path-list
+      merge-base: string
+      head: string
+      flips: string
+      bands: urn:urn-smith-tools:prisk:definition:bands
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - units
+            - commits
+            - merge-base
+            - head
+            - bands
+  split-step:
+    description: The step of a safe rollout that a group of files belongs to
+    intent: Orders the groups of a split from safest to riskiest
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:enum:
+          choices:
+            - prepare
+            - expand-schema
+            - add-dark
+            - flip
+            - modify
+            - contract
+  strategy:
+    description: How to rebuild each group, by cherry-pick when each commit fits one group, and file by file otherwise
+    intent: Names the two ways to split a pull request
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:enum:
+          choices:
+            - cherry-pick
+            - file-level
+  split-group:
+    description: One pull request of a split, with its step, Effect, risk, band, paths and commits
+    intent: Holds one part of a split plan
+    type: object
+    type-parameters: none
+    properties:
+      step: urn:urn-smith-tools:prisk:definition:split-step
+      effect: urn:urn-smith-tools:prisk:definition:effect
+      risk: urn:urn-smith-tools:prisk:definition:count
+      band: urn:urn-smith-tools:prisk:definition:band
+      paths: urn:urn-smith-tools:prisk:definition:values
+      commits: urn:urn-smith-tools:prisk:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - step
+            - effect
+            - risk
+            - band
+            - paths
+            - commits
+  split-groups:
+    description: The pull requests of a split, in the order to merge them
+    intent: Lists every part of a split plan
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:prisk:definition:split-group
+    rules: none
+  split-plan:
+    description: The strategy, groups, commits that span groups, and git commands of a split
+    intent: Tells the author how to split a pull request
+    type: object
+    type-parameters: none
+    properties:
+      strategy: urn:urn-smith-tools:prisk:definition:strategy
+      groups: urn:urn-smith-tools:prisk:definition:split-groups
+      manual: urn:urn-smith-tools:prisk:definition:values
+      commands: urn:urn-smith-tools:prisk:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - strategy
+            - groups
+            - manual
+            - commands
 rules: none
 operations:
   parse-message:
@@ -1979,6 +2121,18 @@ operations:
     outputs:
       - result:
           value: urn:urn-smith-tools:prisk:definition:values
+          rules: none
+          when: always
+    rules: none
+    body: none
+  split-plan:
+    description: Groups the files by rollout step, band and Effect, places each test, docs file and lockfile with the code it names, and writes the git commands of each group
+    intent: Shows how to split a pull request into parts that are each safe to merge
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:split-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:split-plan
           rules: none
           when: always
     rules: none

@@ -1,4 +1,4 @@
-import { MixResultSchema, CheckFailuresSchema, type CheckFailure, ReversibleResultSchema, UnitEffectSchema, VerifyResultSchema, type VerifyFactsFields, CoverageValueSchema, GroupScoreSchema, UnitScoreSchema, type UnitFactsFields, VerdictResultSchema, CoverageResultSchema, CoverageSchema, DependencyDiffSchema, GlobRuleSchema, HunksSchema, ChangeEntriesSchema, ImportNextSchema, LogicResultSchema, OccurrenceResultSchema, RegistrySchema, MessageSchema, type Message, type PriskCore, type Problem, ProblemsSchema, type Problems, SurfacePickSchema, TierPickSchema, type Trailer, ValuesSchema } from "./prisk.gen.ts";
+import { SplitPlanSchema, MixResultSchema, CheckFailuresSchema, type CheckFailure, ReversibleResultSchema, UnitEffectSchema, VerifyResultSchema, type VerifyFactsFields, CoverageValueSchema, GroupScoreSchema, UnitScoreSchema, type UnitFactsFields, VerdictResultSchema, CoverageResultSchema, CoverageSchema, DependencyDiffSchema, GlobRuleSchema, HunksSchema, ChangeEntriesSchema, ImportNextSchema, LogicResultSchema, OccurrenceResultSchema, RegistrySchema, MessageSchema, type Message, type PriskCore, type Problem, ProblemsSchema, type Problems, SurfacePickSchema, TierPickSchema, type Trailer, ValuesSchema } from "./prisk.gen.ts";
 import { cast, Decimal, valueOf } from "./runtime.ts";
 
 const OPERATION = "urn:urn-smith-tools:prisk:operation:";
@@ -318,6 +318,64 @@ const DEPENDS = /^Depends-On:\s*#?(\d+)/gim;
 
 const lineSum = (units: readonly { logic: Decimal }[]): number => units.reduce((total, { logic }) => total + whole(logic), 0);
 
+type Scored = { s: Decimal; d: Decimal; rpn: Decimal };
+type Ranges = { auto: readonly Decimal[]; review: readonly Decimal[]; elevated: readonly Decimal[]; blocked: readonly Decimal[] };
+
+const grouped = (units: readonly Scored[], bands: Ranges): { risk: number; band: string; overrides: string[] } => {
+  const risk = units.reduce((top, unit) => Math.max(top, whole(unit.rpn)), 0);
+  const overrides: [string, string, boolean][] = [
+    ["S4_min_review", "review", units.some((unit) => whole(unit.s) >= 4)],
+    ["S5_min_elevated", "elevated", units.some((unit) => whole(unit.s) === 5)],
+    ["S4_D5_blocked", "blocked", units.some((unit) => whole(unit.s) >= 4 && whole(unit.d) === 5)],
+  ];
+  const applied = overrides.filter(([, , applies]) => applies);
+  const band = BANDS.at(Math.max(ranked(bandOf(bands, Math.max(risk, 1))), ...applied.map(([, floor]) => ranked(floor)))) as string;
+  return { risk, band, overrides: applied.map(([name]) => name) };
+};
+
+const STEPS = ["prepare", "expand-schema", "add-dark", "flip", "modify", "contract"];
+const STRICTEST = ["blocked", "elevated", "review", "auto"];
+
+type Placed = { path: string; effect: string; surface: string; band: string; companion: boolean; s: Decimal; d: Decimal; rpn: Decimal; text?: string };
+type Part = { step: string; effect: string; band: number; units: Placed[] };
+
+const stepOf = ({ effect, surface, path }: Placed, flips: string | undefined): string => {
+  if (effect === "none") return "prepare";
+  if (effect === "additive") return surface === "schema" ? "expand-schema" : "add-dark";
+  if (effect === "remove") return "contract";
+  return path === flips ? "flip" : "modify";
+};
+
+const baseName = (path: string): string => path.replace(/\.[^/]*$/, "").split("/").at(-1) as string;
+
+const homeOf = (parts: readonly Part[], { path, surface, text }: Placed): Part | undefined => {
+  if (surface === "test") {
+    const name = baseName(path).replace(/[._-]test$|[._-]spec$|^test[._-]/, "");
+    return parts.find(({ units }) => units.some((unit) => baseName(unit.path) === name));
+  }
+  if (surface === "docs") {
+    const said = text ?? "";
+    return parts.find(({ units }) => units.some((unit) => said.includes(unit.path) || said.includes(baseName(unit.path))));
+  }
+  const folder = path.slice(0, path.lastIndexOf("/") + 1);
+  return parts.find(({ units }) => units.some((unit) => unit.surface === "deps" && unit.path.startsWith(folder) && !unit.path.slice(folder.length).includes("/")));
+};
+
+const partsOf = (units: readonly Placed[], flips: string | undefined): Part[] => {
+  const parts: Part[] = [];
+  for (const unit of units.filter(({ companion }) => !companion)) {
+    const step = stepOf(unit, flips);
+    const band = STRICTEST.indexOf(step === "modify" ? unit.band : "");
+    const part = parts.find((known) => known.step === step && known.band === band && known.effect === unit.effect);
+    if (part === undefined) parts.push({ step, effect: unit.effect, band, units: [unit] });
+    else part.units.push(unit);
+  }
+  parts.sort((a, b) => STEPS.indexOf(a.step) - STEPS.indexOf(b.step) || a.band - b.band);
+  const last = parts.at(-1);
+  for (const companion of units.filter(({ companion }) => companion)) (homeOf(parts, companion) ?? last)?.units.push(companion);
+  return parts;
+};
+
 export const core: PriskCore = {
   parseMessage: ({ raw }) => read(raw),
   trailerValues: ({ message, key }) => cast(ValuesSchema, valuesOf(message, key), `${OPERATION}trailer-values`),
@@ -512,15 +570,8 @@ export const core: PriskCore = {
   },
   bandOf: ({ bands, rpn }) => bandOf(bands, whole(rpn)) as never,
   scoreGroup: ({ units, bands }) => {
-    const risk = units.reduce((top, unit) => Math.max(top, whole(unit.rpn)), 0);
-    const overrides: [string, string, boolean][] = [
-      ["S4_min_review", "review", units.some((unit) => whole(unit.s) >= 4)],
-      ["S5_min_elevated", "elevated", units.some((unit) => whole(unit.s) === 5)],
-      ["S4_D5_blocked", "blocked", units.some((unit) => whole(unit.s) >= 4 && whole(unit.d) === 5)],
-    ];
-    const applied = overrides.filter(([, , applies]) => applies);
-    const band = BANDS.at(Math.max(ranked(bandOf(bands, Math.max(risk, 1))), ...applied.map(([, floor]) => ranked(floor))));
-    return cast(GroupScoreSchema, { risk: decimal(risk), band, overrides: applied.map(([name]) => name) }, `${OPERATION}score-group`);
+    const { risk, band, overrides } = grouped(units, bands);
+    return cast(GroupScoreSchema, { risk: decimal(risk), band, overrides }, `${OPERATION}score-group`);
   },
   verdictOf: ({ invalid, split, atomicity, band }) => {
     const verdict = whole(invalid) > 0 ? "invalid" : split ? "split" : atomicity ? "blocked" : band;
@@ -615,6 +666,28 @@ export const core: PriskCore = {
       ...(flips.some(({ "on-main": onMain, "added-here": addedHere }) => !onMain || addedHere) ? ["flag-flips-last"] : []),
     ];
     return cast(ValuesSchema, split ? [] : failed, `${OPERATION}atomicity`);
+  },
+  splitPlan: ({ units, commits, "merge-base": mergeBase, head, flips, bands }) => {
+    const parts = partsOf(units, flips);
+    const homes = new Map(parts.flatMap((part, index) => part.units.map(({ path }) => [path, index] as const)));
+    const manual: string[] = [];
+    const placed = parts.map(() => [] as string[]);
+    for (const { sha, paths } of commits) {
+      const touched = [...new Set(paths.flatMap((path) => homes.get(path) ?? []))];
+      if (touched.length > 1) manual.push(sha);
+      for (const index of touched) placed.at(index)?.push(sha);
+    }
+    const strategy = manual.length === 0 ? "cherry-pick" : "file-level";
+    const groups = parts.map(({ step, effect, units: members }, index) => {
+      const { risk, band } = grouped(members, bands);
+      return { step, effect, risk: decimal(risk), band, paths: members.map(({ path }) => path).sort(), commits: placed.at(index) ?? [] };
+    });
+    const commands = groups.flatMap(({ step, paths, commits: shas }, index) => {
+      const from = index === 0 ? mergeBase : `split/${String(index)}-${groups.at(index - 1)?.step ?? ""}`;
+      const rebuild = strategy === "cherry-pick" ? [`git cherry-pick ${shas.join(" ")}`] : [`git checkout ${head} -- ${paths.join(" ")}`, "git commit"];
+      return [`git switch -c split/${String(index + 1)}-${step} ${from}`, ...rebuild];
+    });
+    return cast(SplitPlanSchema, { strategy, groups, manual, commands }, `${OPERATION}split-plan`);
   },
   lintBody: ({ raw }) => listed(read(raw).body.trim() === "" ? [problem("body-required", "the body must say why the change matters")] : [], "lint-body"),
 };

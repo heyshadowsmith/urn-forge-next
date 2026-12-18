@@ -2716,6 +2716,238 @@ export type AtomicityFacts = AtomicityFactsFields & v.Brand<"urn:urn-smith-tools
  */
 export const AtomicityFactsSchema: v.GenericSchema<unknown, AtomicityFacts> = rt.define<AtomicityFacts>("urn:urn-smith-tools:prisk:definition:atomicity-facts", rt.object({ split: rt.boolean(), suite: SuiteSchema, body: rt.string(), "open-prs": PrNumbersSchema, effects: EffectsSchema, "schema-lines": ValuesSchema, "dropped-used": rt.boolean(), contracts: ContractUsesSchema, flips: FlipUsesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["split", "suite", "body", "effects", "schema-lines", "dropped-used", "contracts", "flips"] }));
 
+/**
+ * One changed file as the split plan sees it, with the head text of a docs file
+ *
+ * @intent Gives the split plan the facts of one file
+ * @see urn:urn-smith-tools:prisk:definition:split-unit
+ */
+export type SplitUnitFields = {
+  path: string;
+  effect: Effect;
+  surface: Surface;
+  band: Band;
+  companion: boolean;
+  s: Score;
+  d: Score;
+  rpn: Count;
+  text?: string;
+};
+
+/**
+ * One changed file as the split plan sees it, with the head text of a docs file
+ *
+ * @intent Gives the split plan the facts of one file
+ * @see urn:urn-smith-tools:prisk:definition:split-unit
+ */
+export type SplitUnit = SplitUnitFields & v.Brand<"urn:urn-smith-tools:prisk:definition:split-unit">;
+
+/**
+ * One changed file as the split plan sees it, with the head text of a docs file
+ *
+ * @intent Gives the split plan the facts of one file
+ * @see urn:urn-smith-tools:prisk:definition:split-unit
+ */
+export const SplitUnitSchema: v.GenericSchema<unknown, SplitUnit> = rt.define<SplitUnit>("urn:urn-smith-tools:prisk:definition:split-unit", rt.object({ path: rt.string(), effect: EffectSchema, surface: SurfaceSchema, band: BandSchema, companion: rt.boolean(), s: ScoreSchema, d: ScoreSchema, rpn: CountSchema, text: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "effect", "surface", "band", "companion", "s", "d", "rpn"] }));
+
+/**
+ * The changed files of a pull request, in the order of the diff
+ *
+ * @intent Lists every file that the split plan places
+ * @see urn:urn-smith-tools:prisk:definition:split-units
+ */
+export type SplitUnits = SplitUnit[] & v.Brand<"urn:urn-smith-tools:prisk:definition:split-units">;
+
+/**
+ * The changed files of a pull request, in the order of the diff
+ *
+ * @intent Lists every file that the split plan places
+ * @see urn:urn-smith-tools:prisk:definition:split-units
+ */
+export const SplitUnitsSchema: v.GenericSchema<unknown, SplitUnits> = rt.define<SplitUnits>("urn:urn-smith-tools:prisk:definition:split-units", rt.list(SplitUnitSchema));
+
+/**
+ * A commit and the paths that it changes
+ *
+ * @intent Tells the split plan which group each commit belongs to
+ * @see urn:urn-smith-tools:prisk:definition:commit-paths
+ */
+export type CommitPathsFields = {
+  sha: string;
+  paths: Values;
+};
+
+/**
+ * A commit and the paths that it changes
+ *
+ * @intent Tells the split plan which group each commit belongs to
+ * @see urn:urn-smith-tools:prisk:definition:commit-paths
+ */
+export type CommitPaths = CommitPathsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:commit-paths">;
+
+/**
+ * A commit and the paths that it changes
+ *
+ * @intent Tells the split plan which group each commit belongs to
+ * @see urn:urn-smith-tools:prisk:definition:commit-paths
+ */
+export const CommitPathsSchema: v.GenericSchema<unknown, CommitPaths> = rt.define<CommitPaths>("urn:urn-smith-tools:prisk:definition:commit-paths", rt.object({ sha: rt.string(), paths: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["sha", "paths"] }));
+
+/**
+ * The commits of a pull request, oldest first
+ *
+ * @intent Lists every commit that the split plan places
+ * @see urn:urn-smith-tools:prisk:definition:commit-path-list
+ */
+export type CommitPathList = CommitPaths[] & v.Brand<"urn:urn-smith-tools:prisk:definition:commit-path-list">;
+
+/**
+ * The commits of a pull request, oldest first
+ *
+ * @intent Lists every commit that the split plan places
+ * @see urn:urn-smith-tools:prisk:definition:commit-path-list
+ */
+export const CommitPathListSchema: v.GenericSchema<unknown, CommitPathList> = rt.define<CommitPathList>("urn:urn-smith-tools:prisk:definition:commit-path-list", rt.list(CommitPathsSchema));
+
+/**
+ * The files and commits of a pull request, its base and head, the flag registry that it flips, and the bands of the risk map
+ *
+ * @intent Gives split-plan what it plans
+ * @see urn:urn-smith-tools:prisk:definition:split-facts
+ */
+export type SplitFactsFields = {
+  units: SplitUnits;
+  commits: CommitPathList;
+  "merge-base": string;
+  head: string;
+  flips?: string;
+  bands: Bands;
+};
+
+/**
+ * The files and commits of a pull request, its base and head, the flag registry that it flips, and the bands of the risk map
+ *
+ * @intent Gives split-plan what it plans
+ * @see urn:urn-smith-tools:prisk:definition:split-facts
+ */
+export type SplitFacts = SplitFactsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:split-facts">;
+
+/**
+ * The files and commits of a pull request, its base and head, the flag registry that it flips, and the bands of the risk map
+ *
+ * @intent Gives split-plan what it plans
+ * @see urn:urn-smith-tools:prisk:definition:split-facts
+ */
+export const SplitFactsSchema: v.GenericSchema<unknown, SplitFacts> = rt.define<SplitFacts>("urn:urn-smith-tools:prisk:definition:split-facts", rt.object({ units: SplitUnitsSchema, commits: CommitPathListSchema, "merge-base": rt.string(), head: rt.string(), flips: rt.string(), bands: BandsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["units", "commits", "merge-base", "head", "bands"] }));
+
+/**
+ * The step of a safe rollout that a group of files belongs to
+ *
+ * @intent Orders the groups of a split from safest to riskiest
+ * @see urn:urn-smith-tools:prisk:definition:split-step
+ */
+export type SplitStep = string & v.Brand<"urn:urn-smith-tools:prisk:definition:split-step">;
+
+/**
+ * The step of a safe rollout that a group of files belongs to
+ *
+ * @intent Orders the groups of a split from safest to riskiest
+ * @see urn:urn-smith-tools:prisk:definition:split-step
+ */
+export const SplitStepSchema: v.GenericSchema<unknown, SplitStep> = rt.define<SplitStep>("urn:urn-smith-tools:prisk:definition:split-step", rt.string(), rt.ruleCheck(core.enumRule, core.enumCheck, { choices: ["prepare", "expand-schema", "add-dark", "flip", "modify", "contract"] }));
+
+/**
+ * How to rebuild each group, by cherry-pick when each commit fits one group, and file by file otherwise
+ *
+ * @intent Names the two ways to split a pull request
+ * @see urn:urn-smith-tools:prisk:definition:strategy
+ */
+export type Strategy = string & v.Brand<"urn:urn-smith-tools:prisk:definition:strategy">;
+
+/**
+ * How to rebuild each group, by cherry-pick when each commit fits one group, and file by file otherwise
+ *
+ * @intent Names the two ways to split a pull request
+ * @see urn:urn-smith-tools:prisk:definition:strategy
+ */
+export const StrategySchema: v.GenericSchema<unknown, Strategy> = rt.define<Strategy>("urn:urn-smith-tools:prisk:definition:strategy", rt.string(), rt.ruleCheck(core.enumRule, core.enumCheck, { choices: ["cherry-pick", "file-level"] }));
+
+/**
+ * One pull request of a split, with its step, Effect, risk, band, paths and commits
+ *
+ * @intent Holds one part of a split plan
+ * @see urn:urn-smith-tools:prisk:definition:split-group
+ */
+export type SplitGroupFields = {
+  step: SplitStep;
+  effect: Effect;
+  risk: Count;
+  band: Band;
+  paths: Values;
+  commits: Values;
+};
+
+/**
+ * One pull request of a split, with its step, Effect, risk, band, paths and commits
+ *
+ * @intent Holds one part of a split plan
+ * @see urn:urn-smith-tools:prisk:definition:split-group
+ */
+export type SplitGroup = SplitGroupFields & v.Brand<"urn:urn-smith-tools:prisk:definition:split-group">;
+
+/**
+ * One pull request of a split, with its step, Effect, risk, band, paths and commits
+ *
+ * @intent Holds one part of a split plan
+ * @see urn:urn-smith-tools:prisk:definition:split-group
+ */
+export const SplitGroupSchema: v.GenericSchema<unknown, SplitGroup> = rt.define<SplitGroup>("urn:urn-smith-tools:prisk:definition:split-group", rt.object({ step: SplitStepSchema, effect: EffectSchema, risk: CountSchema, band: BandSchema, paths: ValuesSchema, commits: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["step", "effect", "risk", "band", "paths", "commits"] }));
+
+/**
+ * The pull requests of a split, in the order to merge them
+ *
+ * @intent Lists every part of a split plan
+ * @see urn:urn-smith-tools:prisk:definition:split-groups
+ */
+export type SplitGroups = SplitGroup[] & v.Brand<"urn:urn-smith-tools:prisk:definition:split-groups">;
+
+/**
+ * The pull requests of a split, in the order to merge them
+ *
+ * @intent Lists every part of a split plan
+ * @see urn:urn-smith-tools:prisk:definition:split-groups
+ */
+export const SplitGroupsSchema: v.GenericSchema<unknown, SplitGroups> = rt.define<SplitGroups>("urn:urn-smith-tools:prisk:definition:split-groups", rt.list(SplitGroupSchema));
+
+/**
+ * The strategy, groups, commits that span groups, and git commands of a split
+ *
+ * @intent Tells the author how to split a pull request
+ * @see urn:urn-smith-tools:prisk:definition:split-plan
+ */
+export type SplitPlanFields = {
+  strategy: Strategy;
+  groups: SplitGroups;
+  manual: Values;
+  commands: Values;
+};
+
+/**
+ * The strategy, groups, commits that span groups, and git commands of a split
+ *
+ * @intent Tells the author how to split a pull request
+ * @see urn:urn-smith-tools:prisk:definition:split-plan
+ */
+export type SplitPlan = SplitPlanFields & v.Brand<"urn:urn-smith-tools:prisk:definition:split-plan">;
+
+/**
+ * The strategy, groups, commits that span groups, and git commands of a split
+ *
+ * @intent Tells the author how to split a pull request
+ * @see urn:urn-smith-tools:prisk:definition:split-plan
+ */
+export const SplitPlanSchema: v.GenericSchema<unknown, SplitPlan> = rt.define<SplitPlan>("urn:urn-smith-tools:prisk:definition:split-plan", rt.object({ strategy: StrategySchema, groups: SplitGroupsSchema, manual: ValuesSchema, commands: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["strategy", "groups", "manual", "commands"] }));
+
 export interface PriskCore {
   /**
    * Reads a message into its header, its type, scope and bang, its body and the trailers of its last paragraph
@@ -3004,6 +3236,13 @@ export interface PriskCore {
    * @see urn:urn-smith-tools:prisk:operation:atomicity
    */
   atomicity(input: AtomicityFactsFields): Values;
+  /**
+   * Groups the files by rollout step, band and Effect, places each test, docs file and lockfile with the code it names, and writes the git commands of each group
+   *
+   * @intent Shows how to split a pull request into parts that are each safe to merge
+   * @see urn:urn-smith-tools:prisk:operation:split-plan
+   */
+  splitPlan(input: SplitFactsFields): SplitPlan;
 }
 
 /**
@@ -3414,4 +3653,14 @@ export function droppedNames(input: SchemaLinesFields): Values {
  */
 export function atomicity(input: AtomicityFactsFields): Values {
   return hand.atomicity(input);
+}
+
+/**
+ * Groups the files by rollout step, band and Effect, places each test, docs file and lockfile with the code it names, and writes the git commands of each group
+ *
+ * @intent Shows how to split a pull request into parts that are each safe to merge
+ * @see urn:urn-smith-tools:prisk:operation:split-plan
+ */
+export function splitPlan(input: SplitFactsFields): SplitPlan {
+  return hand.splitPlan(input);
 }
