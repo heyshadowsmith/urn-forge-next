@@ -1,8 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { ghApi, ghJson } from "../gh/gh.ts";
+import * as v from "valibot";
+import * as prisk from "./prisk.gen.ts";
 import { MARKER, squashTrailers } from "./report.ts";
-import { verdictOrder } from "./scan.ts";
-import type { Report, Verdict } from "./types.ts";
+import { Decimal } from "./runtime.ts";
+import type { Report } from "./types.ts";
 
 const [repo, number, sha, reportPath, commentPath] = process.argv.slice(2);
 
@@ -25,8 +27,6 @@ if (!existsSync(reportPath)) {
 
 const report: Report = JSON.parse(readFileSync(reportPath, "utf8"));
 const body = readFileSync(commentPath, "utf8");
-const shadow = report.rollout === "shadow";
-const enforcesBands = report.rollout === "bands" || report.rollout === "auto";
 
 const comments = pages<{ id: number; body: string }>(`repos/${repo}/issues/${number}/comments`);
 const existing = comments.find((c) => c.body.includes(MARKER));
@@ -34,25 +34,20 @@ if (existing === undefined) ghApi(["-X", "POST", `repos/${repo}/issues/${number}
 else if (existing.body !== body) gh("-X", "PATCH", `repos/${repo}/issues/comments/${existing.id}`, "-f", `body=${body}`);
 
 const pr = json<{ node_id: string; labels: { name: string }[] }>(`repos/${repo}/pulls/${number}`);
-const label = `risk:${report.verdict}`;
-const stale = pr.labels.map((l) => l.name).filter((name) => name.startsWith("risk:") && name !== label);
-const previous = stale.map((name) => name.slice(5) as Verdict).find((v) => verdictOrder.includes(v));
-for (const name of stale) ghApi(["-X", "DELETE", `repos/${repo}/issues/${number}/labels/${encodeURIComponent(name)}`], { ok: /HTTP 404/ });
-if (!pr.labels.some((l) => l.name === label)) gh("-X", "POST", `repos/${repo}/issues/${number}/labels`, "-f", `labels[]=${label}`);
+const facts = { verdict: report.verdict, risk: Decimal.of(String(report.risk)), rollout: report.rollout, "rollback-missing": report.rollback_missing, labels: pr.labels.map((l) => l.name) };
+const status = prisk.prStatus(v.parse(prisk.StatusFactsSchema, facts));
+for (const name of status.stale) ghApi(["-X", "DELETE", `repos/${repo}/issues/${number}/labels/${encodeURIComponent(name)}`], { ok: /HTTP 404/ });
+if (!pr.labels.some((l) => l.name === status.label)) gh("-X", "POST", `repos/${repo}/issues/${number}/labels`, "-f", `labels[]=${status.label}`);
 
-const failing = ["invalid", "split", "blocked"].includes(report.verdict) || (report.verdict === "elevated" && report.rollback_missing);
-const enforced = !shadow && (report.rollout !== "hygiene" || ["invalid", "split"].includes(report.verdict));
-const state = enforced && failing ? "failure" : "success";
-const description = `${shadow ? "shadow: " : ""}${report.verdict}, risk ${report.risk}${report.rollback_missing && report.verdict === "elevated" ? ", needs ## Rollback" : ""}`;
-gh("-X", "POST", `repos/${repo}/statuses/${sha}`, "-f", `state=${state}`, "-f", "context=prisk", "-f", `description=${description.slice(0, 140)}`);
+gh("-X", "POST", `repos/${repo}/statuses/${sha}`, "-f", `state=${status.state}`, "-f", "context=prisk", "-f", `description=${status.description}`);
 
-if (enforcesBands && previous !== undefined && verdictOrder.indexOf(report.verdict) < verdictOrder.indexOf(previous)) {
+if (status.dismiss) {
   for (const review of pages<{ id: number; state: string }>(`repos/${repo}/pulls/${number}/reviews`).filter((r) => r.state === "APPROVED")) {
-    gh("-X", "PUT", `repos/${repo}/pulls/${number}/reviews/${review.id}/dismissals`, "-f", `message=The risk verdict rose from ${previous} to ${report.verdict}, so approvals were cleared.`);
+    gh("-X", "PUT", `repos/${repo}/pulls/${number}/reviews/${review.id}/dismissals`, "-f", `message=The risk verdict rose from ${status.previous ?? ""} to ${report.verdict}, so approvals were cleared.`);
   }
 }
 
-if (report.rollout === "auto" && report.verdict === "auto") {
+if (status.automerge) {
   gh(
     "graphql",
     "-f",

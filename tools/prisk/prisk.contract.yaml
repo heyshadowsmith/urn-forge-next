@@ -1,8 +1,8 @@
 contract:
   namespace: urn-smith-tools
   domain: prisk
-  version: 1.7.0
-  description: Reads the message of a commit and checks its trailers, sorts each changed path into its Surface and tier, reads the diff, coverage, dependencies and flags of a change, checks the Effect of each file, scores its risk, checks that it is safe to merge alone, plans its split, and writes its report
+  version: 1.8.0
+  description: Reads the message of a commit and checks its trailers, sorts each changed path into its Surface and tier, reads the diff, coverage, dependencies and flags of a change, checks the Effect of each file, scores its risk, checks that it is safe to merge alone, plans its split, writes its report, and sets the status of its pull request
   intent: Gives the risk scan, the commit hooks and the other tools one reading of each commit message and each changed path
   compatibility:
     callers: refuse-unknown
@@ -1739,6 +1739,126 @@ definitions:
             - effects
             - risk
             - band
+  hotspot-facts:
+    description: The git log of a file, one record for each commit with its time, subject and Incident trailers, and the window of time that counts
+    intent: Gives hotspot-count what it counts
+    type: object
+    type-parameters: none
+    properties:
+      log: string
+      until: urn:urn-smith-tools:prisk:definition:count
+      lookback-days: urn:urn-smith-tools:prisk:definition:count
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - log
+            - until
+            - lookback-days
+  reference-facts:
+    description: The text of a file, its path, and the contract files that it can import
+    intent: Gives contract-references what it reads
+    type: object
+    type-parameters: none
+    properties:
+      text: string
+      from: string
+      targets: urn:urn-smith-tools:prisk:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - from
+            - targets
+  structure-facts:
+    description: The path of a file, and the JSON of its base and head when the shell could read them as JSON or YAML
+    intent: Gives structure-compare what it compares
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      base: string
+      head: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - path
+  structure-result:
+    description: Whether a file holds JSON or YAML, whether its base and head hold the same data, and whether its head keeps every value of its base
+    intent: Tells the Effect checks how the data of a file changed
+    type: object
+    type-parameters: none
+    properties:
+      structured: boolean
+      equal: boolean
+      subset: boolean
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - structured
+            - equal
+            - subset
+  rollout:
+    description: How far the scan enforces its verdict, from a shadow report to automatic merges
+    intent: Names the four stages of the rollout of the scan
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:enum:
+          choices:
+            - shadow
+            - hygiene
+            - bands
+            - auto
+  status-facts:
+    description: The verdict, risk and rollout of a scan, whether its Rollback is missing, and the labels of its pull request
+    intent: Gives pr-status what it decides
+    type: object
+    type-parameters: none
+    properties:
+      verdict: urn:urn-smith-tools:prisk:definition:verdict
+      risk: urn:urn-smith-tools:prisk:definition:count
+      rollout: urn:urn-smith-tools:prisk:definition:rollout
+      rollback-missing: boolean
+      labels: urn:urn-smith-tools:prisk:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - verdict
+            - risk
+            - rollout
+            - rollback-missing
+            - labels
+  status-state:
+    description: The state of the commit status of the scan
+    intent: Names the two states that the scan sets
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:enum:
+          choices:
+            - success
+            - failure
+  pr-status:
+    description: The risk label of a pull request, its stale risk labels, the state and description of its commit status, the verdict before this scan, and whether to clear approvals and merge on its own
+    intent: Tells the shell what to change on the pull request
+    type: object
+    type-parameters: none
+    properties:
+      label: string
+      stale: urn:urn-smith-tools:prisk:definition:values
+      state: urn:urn-smith-tools:prisk:definition:status-state
+      description: string
+      previous: urn:urn-smith-tools:prisk:definition:verdict
+      dismiss: boolean
+      automerge: boolean
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - label
+            - stale
+            - state
+            - description
+            - dismiss
+            - automerge
 rules: none
 operations:
   parse-message:
@@ -2265,6 +2385,54 @@ operations:
     outputs:
       - result:
           value: string
+          rules: none
+          when: always
+    rules: none
+    body: none
+  hotspot-count:
+    description: The number of commits in the window that fix, revert or carry an Incident trailer
+    intent: Finds how often a file broke before
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:hotspot-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:count
+          rules: none
+          when: always
+    rules: none
+    body: none
+  contract-references:
+    description: The contract files that the text of a file imports, by a relative or a bare specifier, with or without its extension
+    intent: Finds which files use a contract
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:reference-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:values
+          rules: none
+          when: always
+    rules: none
+    body: none
+  structure-compare:
+    description: Whether a JSON or YAML file holds the same data at its base and head, and whether its head keeps every value of its base
+    intent: Tells a change of values from a change of shape
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:structure-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:structure-result
+          rules: none
+          when: always
+    rules: none
+    body: none
+  pr-status:
+    description: The label, commit status, approvals and automatic merge that a scan sets on its pull request, by its rollout
+    intent: Applies the verdict to the pull request
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:status-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:pr-status
           rules: none
           when: always
     rules: none
