@@ -1,8 +1,8 @@
 contract:
   namespace: urn-smith-tools
   domain: docs-check
-  version: 1.1.0
-  description: Reads the Markdown files of a repository, checks their shape and their facts, and writes the comment that lists their gaps
+  version: 1.2.0
+  description: Reads the Markdown files of a repository, checks their shape, their facts and the docs of each change, and writes the comment that lists their gaps
   intent: Keeps each fact of the docs in one true place
   compatibility:
     callers: refuse-unknown
@@ -349,6 +349,93 @@ definitions:
             - path
             - lines
             - scripts
+  pr-commit:
+    description: A commit of a pull request, with its sha, its Effect when it has one, whether it says its docs are unchanged, and the records it follows
+    intent: Gives pr-gaps what the trailers of one commit say
+    type: object
+    type-parameters: none
+    properties:
+      sha: string
+      effect: string
+      docs-unchanged: boolean
+      decisions: urn:urn-smith-tools:docs-check:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - sha
+            - docs-unchanged
+            - decisions
+  pr-commits:
+    description: The commits of a pull request, oldest first
+    intent: Lists each commit that pr-gaps reads
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:docs-check:definition:pr-commit
+    rules: none
+  commit-paths:
+    description: The paths that one commit changes and that a rule of the docs map matches
+    intent: Gives pr-gaps the matching paths of one commit
+    type: object
+    type-parameters: none
+    properties:
+      sha: string
+      paths: urn:urn-smith-tools:docs-check:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - sha
+            - paths
+  commit-paths-list:
+    description: The matching paths of each commit, oldest first
+    intent: Lists the paths that a rule matches in each commit
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:docs-check:definition:commit-paths
+    rules: none
+  drift-rule:
+    description: A drift rule of the docs map, with its docs when it names them, whether a change matches those docs, and the paths it matches in each commit
+    intent: Gives pr-gaps one rule that ties code to its docs
+    type: object
+    type-parameters: none
+    properties:
+      docs: urn:urn-smith-tools:docs-check:definition:values
+      docs-changed: boolean
+      matches: urn:urn-smith-tools:docs-check:definition:commit-paths-list
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - docs-changed
+            - matches
+  drift-rules:
+    description: The drift rules of the docs map, in their order
+    intent: Lists each rule that ties code to its docs
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:docs-check:definition:drift-rule
+    rules: none
+  pr-facts:
+    description: The commits of a pull request, its drift rules, the targets of its changed docs, the existing records, the records folder, the paths that need a record, and whether the pull request adds or changes a record
+    intent: Gives pr-gaps what it checks
+    type: object
+    type-parameters: none
+    properties:
+      commits: urn:urn-smith-tools:docs-check:definition:pr-commits
+      drift: urn:urn-smith-tools:docs-check:definition:drift-rules
+      linked: urn:urn-smith-tools:docs-check:definition:values
+      records: urn:urn-smith-tools:docs-check:definition:values
+      decisions-dir: string
+      triggered: urn:urn-smith-tools:docs-check:definition:commit-paths-list
+      recorded: boolean
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - commits
+            - drift
+            - linked
+            - records
+            - decisions-dir
+            - triggered
+            - recorded
 rules: none
 operations:
   parse-doc:
@@ -464,6 +551,18 @@ operations:
     intent: Keeps each command in the docs runnable
     type-parameters: none
     input: urn:urn-smith-tools:docs-check:definition:script-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:docs-check:definition:failures
+          rules: none
+          when: always
+    rules: none
+    body: none
+  pr-gaps:
+    description: The drift and decision gaps of a pull request, from its commits, its changed docs and the rules of the docs map
+    intent: Keeps the docs and the decision records in step with each change
+    type-parameters: none
+    input: urn:urn-smith-tools:docs-check:definition:pr-facts
     outputs:
       - result:
           value: urn:urn-smith-tools:docs-check:definition:failures
