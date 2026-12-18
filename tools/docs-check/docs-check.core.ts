@@ -1,4 +1,4 @@
-import { BlocksSchema, type DocLine, DocSchema, type DocsCheckCore } from "./docs-check.gen.ts";
+import { type Block, BlocksSchema, type DocLine, DocSchema, type DocsCheckCore, FailuresSchema } from "./docs-check.gen.ts";
 import { cast, Decimal } from "./runtime.ts";
 
 const OPERATION = "urn:urn-smith-tools:docs-check:operation:";
@@ -31,6 +31,89 @@ const count = (value: number): Decimal => Decimal.of(String(value));
 
 const kindOf = (text: string): "list" | "table" | "other" | "paragraph" =>
   /^\s*([-*+]|\d+\.)\s/.test(text) ? "list" : /^\s*\|/.test(text) ? "table" : /^\s*(<|>)/.test(text) ? "other" : "paragraph";
+
+const RULES = [...TITLES.keys()];
+const DECISION_SECTIONS = ["Context", "Options considered", "Decision", "Consequences", "Code"];
+const SHORT_MONTHS = ["04", "06", "09", "11"];
+
+type Gap = { rule: string; path: string; line?: Decimal; message: string };
+
+const whole = (value: Decimal): number => Number(value.toString());
+const failed = (gaps: Gap[], operation: string) => cast(FailuresSchema, gaps, `${OPERATION}${operation}`);
+const gap = (rule: string, path: string, line: Decimal | undefined, message: string): Gap => ({ rule, path, ...(line === undefined ? {} : { line }), message });
+
+const plain = (text: string): string =>
+  text
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/`([^`]*)`/g, "$1")
+    .replace(/[*_~]/g, "")
+    .replace(/^\s*(#{1,6}|[-*+]|\d+\.|>)\s+/, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s'-]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const firstLine = (block: Block | undefined): Decimal | undefined => block?.lines.at(0)?.number;
+const isH1 = (block: Block | undefined): boolean => block !== undefined && String(block.kind) === "heading" && block.level !== undefined && whole(block.level) === 1;
+const oneLineParagraph = (block: Block | undefined): boolean => block !== undefined && String(block.kind) === "paragraph" && block.lines.length === 1;
+const opening = (all: readonly Block[]): { line: Decimal | undefined; h1: boolean; purpose: boolean } => {
+  const [title, purpose] = all;
+  return { line: firstLine(purpose) ?? firstLine(title), h1: isH1(title), purpose: oneLineParagraph(purpose) };
+};
+
+const readmeShape = (path: string, all: readonly Block[]): Gap[] => {
+  const fail = (line: Decimal | undefined, message: string): Gap[] => [gap("readme-shape", path, line, message)];
+  const start = opening(all);
+  if (!start.h1) return fail(firstLine(all.at(0)), "a README starts with one H1");
+  if (!start.purpose) return fail(start.line, "the H1 is followed by exactly one purpose sentence");
+  let section: string | undefined;
+  for (const block of all.slice(2)) {
+    const line = firstLine(block);
+    if (String(block.kind) === "heading") {
+      if (block.level === undefined || whole(block.level) !== 2 || (block.title !== "Contents" && block.title !== "Tools")) {
+        return fail(line, `only "## Contents" and "## Tools" sections are allowed; move "${block.title ?? ""}" to a page and link it`);
+      }
+      section = block.title;
+    } else if (section === undefined || String(block.kind) !== "list") return fail(line, "everything after the purpose sentence is a list under ## Contents or ## Tools");
+    else {
+      const item = (text: string): boolean => /^[-*+]\s/.test(text);
+      const bad = block.lines.find((line) => !item(line.text) || (section === "Contents" && !/^[-*+]\s+\[[^\]]+\]\([^)]+\)/.test(line.text)));
+      if (bad !== undefined) return fail(bad.number, item(bad.text) ? "each Contents item starts with a link" : "each list item is one line");
+    }
+  }
+  return [];
+};
+
+const indexShape = (path: string, all: readonly Block[]): Gap[] => {
+  const fail = (line: Decimal | undefined, message: string): Gap[] => [gap("index-shape", path, line, message)];
+  const start = opening(all);
+  if (!start.h1) return fail(firstLine(all.at(0)), "an index starts with one H1");
+  if (!start.purpose) return fail(start.line, "the H1 is followed by exactly one purpose sentence");
+  const extra = all.slice(2).find((block) => String(block.kind) !== "heading" && String(block.kind) !== "list");
+  return extra === undefined ? [] : fail(firstLine(extra), "after the purpose sentence, an index holds only headings and lists of links");
+};
+
+const pageSummary = (path: string, all: readonly Block[]): Gap[] => {
+  const start = opening(all);
+  if (!start.h1) return [gap("page-summary", path, firstLine(all.at(0)), "a page starts with one H1")];
+  return start.purpose ? [] : [gap("page-summary", path, start.line, "the H1 is followed by a one-sentence summary")];
+};
+
+const SHAPES = new Map([
+  ["readme", readmeShape],
+  ["index", indexShape],
+  ["page", pageSummary],
+]);
+
+const realDate = (text: string): boolean => {
+  const found = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (found === null) return false;
+  const [, year = "", month = "", day = ""] = found;
+  const y = Number(year);
+  const leap = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
+  const days = month === "02" ? (leap ? 29 : 28) : SHORT_MONTHS.includes(month) ? 30 : 31;
+  return Number(month) >= 1 && Number(month) <= 12 && Number(day) >= 1 && Number(day) <= days;
+};
 
 export const core: DocsCheckCore = {
   parseDoc: ({ text }) => {
@@ -77,16 +160,7 @@ export const core: DocsCheckCore = {
     }
     return cast(BlocksSchema, out, `${OPERATION}doc-blocks`);
   },
-  plainText: ({ text }) =>
-    text
-      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
-      .replace(/`([^`]*)`/g, "$1")
-      .replace(/[*_~]/g, "")
-      .replace(/^\s*(#{1,6}|[-*+]|\d+\.|>)\s+/, "")
-      .toLowerCase()
-      .replace(/[^\p{L}\p{N}\s'-]/gu, " ")
-      .replace(/\s+/g, " ")
-      .trim(),
+  plainText: ({ text }) => plain(text),
   docsComment: ({ rollout, failures }) => {
     const gaps = failures.length;
     const verdict =
@@ -108,4 +182,106 @@ export const core: DocsCheckCore = {
       ]),
     ].join("\n")}\n`;
   },
+  sortFailures: ({ failures }) => {
+    const paths = [...new Set(failures.map((failure) => failure.path))].sort();
+    const lineOf = (line: Decimal | undefined): number => (line === undefined ? 0 : whole(line));
+    return failed(
+      [...failures].sort(
+        (a, b) =>
+          RULES.indexOf(String(a.rule)) - RULES.indexOf(String(b.rule)) || paths.indexOf(a.path) - paths.indexOf(b.path) || lineOf(a.line) - lineOf(b.line),
+      ),
+      "sort-failures",
+    );
+  },
+  docShape: ({ path, layer, blocks }) => failed((SHAPES.get(String(layer)) ?? pageSummary)(path, blocks), "doc-shape"),
+  decisionShape: ({ path, prose, blocks, links, numbers, "repo-url": repoUrl, "in-site": inSite }) => {
+    const fail = (line: Decimal | undefined, message: string): Gap => gap("decision-shape", path, line, message);
+    if (!isH1(blocks.at(0))) return failed([fail(firstLine(blocks.at(0)), "a decision record starts with one H1")], "decision-shape");
+    const field = (name: string): { line: Decimal | undefined; value: string | undefined } => {
+      const found = prose.find((line) => line.text.startsWith(`${name}: `));
+      return { line: found?.number, value: found?.text.slice(name.length + 2) };
+    };
+    const gaps: Gap[] = [];
+    const status = field("Status");
+    const [, replacement] = /^superseded by (\d{4})$/.exec(status.value ?? "") ?? [];
+    if (status.value !== "accepted" && (replacement === undefined || !numbers.includes(replacement))) {
+      gaps.push(fail(status.line, 'needs a "Status: accepted" or "Status: superseded by NNNN" line naming an existing record'));
+    }
+    const date = field("Date");
+    if (!realDate(date.value ?? "")) gaps.push(fail(date.line, 'needs a "Date: YYYY-MM-DD" line with the day of the decision'));
+    const pr = field("PR");
+    const [, shown, repo, number] = /^\[#(\d+)\]\((\S+)\/pull\/(\d+)\)$/.exec(pr.value ?? "") ?? [];
+    if (pr.value === "pending") {
+      gaps.push(fail(pr.line, 'says "PR: pending"; once the pull request is open, replace it with a link such as "PR: [#12](…/pull/12)"'));
+    } else if (shown === undefined || shown !== number || (repoUrl !== undefined && repo !== repoUrl)) {
+      gaps.push(fail(pr.line, `needs a "PR: [#N](${repoUrl ?? "<repo_url>"}/pull/N)" line linking the pull request that made the decision`));
+    }
+    const headings = blocks.filter((block) => String(block.kind) === "heading" && block.level !== undefined && whole(block.level) === 2);
+    if (headings.map((block) => block.title).join("|") !== DECISION_SECTIONS.join("|")) {
+      gaps.push(fail(undefined, `has exactly the sections ${DECISION_SECTIONS.map((section) => `## ${section}`).join(", ")}, in that order`));
+      return failed(gaps, "decision-shape");
+    }
+    const section = (title: string): number => blocks.findIndex((block) => headings.includes(block) && block.title === title);
+    const lineOf = (index: number): Decimal | undefined => firstLine(blocks.at(index));
+    const options = section("Options considered");
+    if (!blocks.slice(options, section("Decision")).some((block) => String(block.kind) === "list")) {
+      gaps.push(fail(lineOf(options), "## Options considered lists each option that lost, with why it lost"));
+    }
+    const code = section("Code");
+    const codeLines = new Set(blocks.slice(code).flatMap((block) => block.lines.map((line) => line.number.toString())));
+    const codeLinks = links.filter((link) => codeLines.has(link.line.toString()));
+    if (codeLinks.length === 0) gaps.push(fail(lineOf(code), "## Code links each file or folder that carries out the decision"));
+    if (status.value === "accepted") {
+      for (const link of codeLinks) {
+        const { target, line, resolved, exists, "on-github": onGitHub, "same-site": sameSite } = link;
+        if (resolved === undefined || !exists) gaps.push(fail(line, `## Code links to \`${target}\`, which does not exist`));
+        else if (!onGitHub && inSite && !sameSite) {
+          gaps.push(fail(line, `## Code links to \`${target}\` outside the docs site; link to it on GitHub${repoUrl === undefined ? "" : ` at ${repoUrl}/blob/main/${resolved}`}`));
+        }
+      }
+    }
+    return failed(gaps, "decision-shape");
+  },
+  agentsImports: ({ path, text, files }) => {
+    const known = new Set(files);
+    const imports = new Set<string>();
+    const gaps = text.split("\n").flatMap((raw, index) => {
+      const line = Decimal.of(String(index + 1));
+      if (raw.trim() === "") return [];
+      const [, target] = /^@(\S+)$/.exec(raw.trim()) ?? [];
+      if (target === undefined) return [gap("agents-imports-only", path, line, `${path} holds only @path import lines`)];
+      if (!known.has(target)) return [gap("agents-imports-only", path, line, `\`${target}\` does not exist`)];
+      imports.add(target);
+      return [];
+    });
+    const root = known.has("README.md") && !imports.has("README.md") ? [gap("agents-imports-only", path, undefined, `${path} must import the root README.md`)] : [];
+    return failed([...gaps, ...root], "agents-imports");
+  },
+  duplicates: ({ docs, "min-words": minWords }) => {
+    const fewest = whole(minWords);
+    const seen = new Map<string, string>();
+    const gaps = docs.flatMap(({ path, lines }) => {
+      const reported = new Set<string>();
+      return lines.flatMap((line) => {
+        const key = plain(line.text);
+        if (/^\s*\|/.test(line.text) || key.split(" ").filter((word) => word !== "").length < fewest) return [];
+        const first = seen.get(key);
+        if (first === undefined) seen.set(key, path);
+        if (first === undefined || first === path || reported.has(key)) return [];
+        reported.add(key);
+        return [gap("no-duplicates", path, line.number, `repeats a sentence from \`${first}\`; keep it in one place and link to it`)];
+      });
+    });
+    return failed(gaps, "duplicates");
+  },
+  scriptsExist: ({ path, lines, scripts }) =>
+    failed(
+      lines.flatMap((line) =>
+        [...line.text.matchAll(/\bnpm (?:run(?:-script)? ([\w:.-]+)|(test)\b)/g)].flatMap(([, run, test]) => {
+          const name = run ?? test ?? "";
+          return scripts.includes(name) ? [] : [gap("scripts-exist", path, line.number, `runs the npm script \`${name}\`, which no package.json defines`)];
+        }),
+      ),
+      "scripts-exist",
+    ),
 };

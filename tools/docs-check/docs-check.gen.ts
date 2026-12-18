@@ -326,6 +326,297 @@ export type CommentFacts = CommentFactsFields & v.Brand<"urn:urn-smith-tools:doc
  */
 export const CommentFactsSchema: v.GenericSchema<unknown, CommentFacts> = rt.define<CommentFacts>("urn:urn-smith-tools:docs-check:definition:comment-facts", rt.object({ rollout: RolloutSchema, failures: FailuresSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["rollout", "failures"] }));
 
+/**
+ * Texts in their order, such as paths, record numbers or npm script names
+ *
+ * @intent Lists the names that a docs rule compares
+ * @see urn:urn-smith-tools:docs-check:definition:values
+ */
+export type Values = string[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:values">;
+
+/**
+ * Texts in their order, such as paths, record numbers or npm script names
+ *
+ * @intent Lists the names that a docs rule compares
+ * @see urn:urn-smith-tools:docs-check:definition:values
+ */
+export const ValuesSchema: v.GenericSchema<unknown, Values> = rt.define<Values>("urn:urn-smith-tools:docs-check:definition:values", rt.list(rt.string()));
+
+/**
+ * The gaps that docs-check found, in any order
+ *
+ * @intent Gives sort-failures what it orders
+ * @see urn:urn-smith-tools:docs-check:definition:failure-set
+ */
+export type FailureSetFields = {
+  failures: Failures;
+};
+
+/**
+ * The gaps that docs-check found, in any order
+ *
+ * @intent Gives sort-failures what it orders
+ * @see urn:urn-smith-tools:docs-check:definition:failure-set
+ */
+export type FailureSet = FailureSetFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:failure-set">;
+
+/**
+ * The gaps that docs-check found, in any order
+ *
+ * @intent Gives sort-failures what it orders
+ * @see urn:urn-smith-tools:docs-check:definition:failure-set
+ */
+export const FailureSetSchema: v.GenericSchema<unknown, FailureSet> = rt.define<FailureSet>("urn:urn-smith-tools:docs-check:definition:failure-set", rt.object({ failures: FailuresSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["failures"] }));
+
+/**
+ * The layer of a Markdown file whose shape docs-check checks
+ *
+ * @intent Names the three layers with a fixed shape
+ * @see urn:urn-smith-tools:docs-check:definition:layer
+ */
+export type Layer = string & v.Brand<"urn:urn-smith-tools:docs-check:definition:layer">;
+
+/**
+ * The layer of a Markdown file whose shape docs-check checks
+ *
+ * @intent Names the three layers with a fixed shape
+ * @see urn:urn-smith-tools:docs-check:definition:layer
+ */
+export const LayerSchema: v.GenericSchema<unknown, Layer> = rt.define<Layer>("urn:urn-smith-tools:docs-check:definition:layer", rt.string(), rt.ruleCheck(core.enumRule, core.enumCheck, { choices: ["readme", "index", "page"] }));
+
+/**
+ * The path, the layer and the blocks of a README, an index or a page
+ *
+ * @intent Gives doc-shape the file it checks
+ * @see urn:urn-smith-tools:docs-check:definition:shape-facts
+ */
+export type ShapeFactsFields = {
+  path: string;
+  layer: Layer;
+  blocks: Blocks;
+};
+
+/**
+ * The path, the layer and the blocks of a README, an index or a page
+ *
+ * @intent Gives doc-shape the file it checks
+ * @see urn:urn-smith-tools:docs-check:definition:shape-facts
+ */
+export type ShapeFacts = ShapeFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:shape-facts">;
+
+/**
+ * The path, the layer and the blocks of a README, an index or a page
+ *
+ * @intent Gives doc-shape the file it checks
+ * @see urn:urn-smith-tools:docs-check:definition:shape-facts
+ */
+export const ShapeFactsSchema: v.GenericSchema<unknown, ShapeFacts> = rt.define<ShapeFacts>("urn:urn-smith-tools:docs-check:definition:shape-facts", rt.object({ path: rt.string(), layer: LayerSchema, blocks: BlocksSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "layer", "blocks"] }));
+
+/**
+ * A link of a decision record, where it resolves to, whether that path exists, whether it points at GitHub, and whether it stays in the docs site of the record
+ *
+ * @intent Gives decision-shape what it knows about one link
+ * @see urn:urn-smith-tools:docs-check:definition:code-link
+ */
+export type CodeLinkFields = {
+  target: string;
+  line: Count;
+  resolved?: string;
+  exists: boolean;
+  "on-github": boolean;
+  "same-site": boolean;
+};
+
+/**
+ * A link of a decision record, where it resolves to, whether that path exists, whether it points at GitHub, and whether it stays in the docs site of the record
+ *
+ * @intent Gives decision-shape what it knows about one link
+ * @see urn:urn-smith-tools:docs-check:definition:code-link
+ */
+export type CodeLink = CodeLinkFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:code-link">;
+
+/**
+ * A link of a decision record, where it resolves to, whether that path exists, whether it points at GitHub, and whether it stays in the docs site of the record
+ *
+ * @intent Gives decision-shape what it knows about one link
+ * @see urn:urn-smith-tools:docs-check:definition:code-link
+ */
+export const CodeLinkSchema: v.GenericSchema<unknown, CodeLink> = rt.define<CodeLink>("urn:urn-smith-tools:docs-check:definition:code-link", rt.object({ target: rt.string(), line: CountSchema, resolved: rt.string(), exists: rt.boolean(), "on-github": rt.boolean(), "same-site": rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["target", "line", "exists", "on-github", "same-site"] }));
+
+/**
+ * The links of a decision record, in their order
+ *
+ * @intent Lists each link that decision-shape can check
+ * @see urn:urn-smith-tools:docs-check:definition:code-links
+ */
+export type CodeLinks = CodeLink[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:code-links">;
+
+/**
+ * The links of a decision record, in their order
+ *
+ * @intent Lists each link that decision-shape can check
+ * @see urn:urn-smith-tools:docs-check:definition:code-links
+ */
+export const CodeLinksSchema: v.GenericSchema<unknown, CodeLinks> = rt.define<CodeLinks>("urn:urn-smith-tools:docs-check:definition:code-links", rt.list(CodeLinkSchema));
+
+/**
+ * A decision record with its prose, blocks and links, the numbers of the records in its folder, the URL of the repository, and whether it is in a docs site
+ *
+ * @intent Gives decision-shape the record it checks
+ * @see urn:urn-smith-tools:docs-check:definition:decision-facts
+ */
+export type DecisionFactsFields = {
+  path: string;
+  prose: DocLines;
+  blocks: Blocks;
+  links: CodeLinks;
+  numbers: Values;
+  "repo-url"?: string;
+  "in-site": boolean;
+};
+
+/**
+ * A decision record with its prose, blocks and links, the numbers of the records in its folder, the URL of the repository, and whether it is in a docs site
+ *
+ * @intent Gives decision-shape the record it checks
+ * @see urn:urn-smith-tools:docs-check:definition:decision-facts
+ */
+export type DecisionFacts = DecisionFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:decision-facts">;
+
+/**
+ * A decision record with its prose, blocks and links, the numbers of the records in its folder, the URL of the repository, and whether it is in a docs site
+ *
+ * @intent Gives decision-shape the record it checks
+ * @see urn:urn-smith-tools:docs-check:definition:decision-facts
+ */
+export const DecisionFactsSchema: v.GenericSchema<unknown, DecisionFacts> = rt.define<DecisionFacts>("urn:urn-smith-tools:docs-check:definition:decision-facts", rt.object({ path: rt.string(), prose: DocLinesSchema, blocks: BlocksSchema, links: CodeLinksSchema, numbers: ValuesSchema, "repo-url": rt.string(), "in-site": rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "prose", "blocks", "links", "numbers", "in-site"] }));
+
+/**
+ * The path and the text of a top file such as AGENTS.md, and every file of the repository
+ *
+ * @intent Gives agents-imports the file it checks
+ * @see urn:urn-smith-tools:docs-check:definition:import-facts
+ */
+export type ImportFactsFields = {
+  path: string;
+  text: string;
+  files: Values;
+};
+
+/**
+ * The path and the text of a top file such as AGENTS.md, and every file of the repository
+ *
+ * @intent Gives agents-imports the file it checks
+ * @see urn:urn-smith-tools:docs-check:definition:import-facts
+ */
+export type ImportFacts = ImportFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:import-facts">;
+
+/**
+ * The path and the text of a top file such as AGENTS.md, and every file of the repository
+ *
+ * @intent Gives agents-imports the file it checks
+ * @see urn:urn-smith-tools:docs-check:definition:import-facts
+ */
+export const ImportFactsSchema: v.GenericSchema<unknown, ImportFacts> = rt.define<ImportFacts>("urn:urn-smith-tools:docs-check:definition:import-facts", rt.object({ path: rt.string(), text: rt.string(), files: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "text", "files"] }));
+
+/**
+ * A Markdown file that docs-check compares with the others, and the lines of its prose
+ *
+ * @intent Gives duplicates the lines of one file
+ * @see urn:urn-smith-tools:docs-check:definition:duplicate-doc
+ */
+export type DuplicateDocFields = {
+  path: string;
+  lines: DocLines;
+};
+
+/**
+ * A Markdown file that docs-check compares with the others, and the lines of its prose
+ *
+ * @intent Gives duplicates the lines of one file
+ * @see urn:urn-smith-tools:docs-check:definition:duplicate-doc
+ */
+export type DuplicateDoc = DuplicateDocFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:duplicate-doc">;
+
+/**
+ * A Markdown file that docs-check compares with the others, and the lines of its prose
+ *
+ * @intent Gives duplicates the lines of one file
+ * @see urn:urn-smith-tools:docs-check:definition:duplicate-doc
+ */
+export const DuplicateDocSchema: v.GenericSchema<unknown, DuplicateDoc> = rt.define<DuplicateDoc>("urn:urn-smith-tools:docs-check:definition:duplicate-doc", rt.object({ path: rt.string(), lines: DocLinesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "lines"] }));
+
+/**
+ * The Markdown files that docs-check compares, in order of their paths
+ *
+ * @intent Lists the files that can repeat a sentence
+ * @see urn:urn-smith-tools:docs-check:definition:duplicate-docs
+ */
+export type DuplicateDocs = DuplicateDoc[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:duplicate-docs">;
+
+/**
+ * The Markdown files that docs-check compares, in order of their paths
+ *
+ * @intent Lists the files that can repeat a sentence
+ * @see urn:urn-smith-tools:docs-check:definition:duplicate-docs
+ */
+export const DuplicateDocsSchema: v.GenericSchema<unknown, DuplicateDocs> = rt.define<DuplicateDocs>("urn:urn-smith-tools:docs-check:definition:duplicate-docs", rt.list(DuplicateDocSchema));
+
+/**
+ * The files to compare and the fewest words that a line needs to count as a sentence
+ *
+ * @intent Gives duplicates what it compares
+ * @see urn:urn-smith-tools:docs-check:definition:duplicate-facts
+ */
+export type DuplicateFactsFields = {
+  docs: DuplicateDocs;
+  "min-words": Count;
+};
+
+/**
+ * The files to compare and the fewest words that a line needs to count as a sentence
+ *
+ * @intent Gives duplicates what it compares
+ * @see urn:urn-smith-tools:docs-check:definition:duplicate-facts
+ */
+export type DuplicateFacts = DuplicateFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:duplicate-facts">;
+
+/**
+ * The files to compare and the fewest words that a line needs to count as a sentence
+ *
+ * @intent Gives duplicates what it compares
+ * @see urn:urn-smith-tools:docs-check:definition:duplicate-facts
+ */
+export const DuplicateFactsSchema: v.GenericSchema<unknown, DuplicateFacts> = rt.define<DuplicateFacts>("urn:urn-smith-tools:docs-check:definition:duplicate-facts", rt.object({ docs: DuplicateDocsSchema, "min-words": CountSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["docs", "min-words"] }));
+
+/**
+ * The path and the lines of a Markdown file, and the npm scripts that the package.json files define
+ *
+ * @intent Gives scripts-exist what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:script-facts
+ */
+export type ScriptFactsFields = {
+  path: string;
+  lines: DocLines;
+  scripts: Values;
+};
+
+/**
+ * The path and the lines of a Markdown file, and the npm scripts that the package.json files define
+ *
+ * @intent Gives scripts-exist what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:script-facts
+ */
+export type ScriptFacts = ScriptFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:script-facts">;
+
+/**
+ * The path and the lines of a Markdown file, and the npm scripts that the package.json files define
+ *
+ * @intent Gives scripts-exist what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:script-facts
+ */
+export const ScriptFactsSchema: v.GenericSchema<unknown, ScriptFacts> = rt.define<ScriptFacts>("urn:urn-smith-tools:docs-check:definition:script-facts", rt.object({ path: rt.string(), lines: DocLinesSchema, scripts: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "lines", "scripts"] }));
+
 export interface DocsCheckCore {
   /**
    * A Markdown file split into prose and fenced lines, without its frontmatter, with the links and code spans of its prose
@@ -355,6 +646,48 @@ export interface DocsCheckCore {
    * @see urn:urn-smith-tools:docs-check:operation:docs-comment
    */
   docsComment(input: CommentFactsFields): string;
+  /**
+   * The gaps in the order of their rule, then their path, then their line
+   *
+   * @intent Lists the gaps in the same order on every run
+   * @see urn:urn-smith-tools:docs-check:operation:sort-failures
+   */
+  sortFailures(input: FailureSetFields): Failures;
+  /**
+   * The gap in the shape of a README, an index or a page, or none
+   *
+   * @intent Keeps each README, index and page in the shape of its layer
+   * @see urn:urn-smith-tools:docs-check:operation:doc-shape
+   */
+  docShape(input: ShapeFactsFields): Failures;
+  /**
+   * The gaps in the status, date, pull request link, sections, options and code links of a decision record
+   *
+   * @intent Keeps each decision record complete and its links true
+   * @see urn:urn-smith-tools:docs-check:operation:decision-shape
+   */
+  decisionShape(input: DecisionFactsFields): Failures;
+  /**
+   * The lines of a top file that are not imports of files that exist, and a missing import of the root README
+   *
+   * @intent Keeps AGENTS.md a list of the READMEs that agents load
+   * @see urn:urn-smith-tools:docs-check:operation:agents-imports
+   */
+  agentsImports(input: ImportFactsFields): Failures;
+  /**
+   * The lines that repeat a sentence of an earlier file, once for each sentence and file
+   *
+   * @intent Keeps each fact of the docs in one place
+   * @see urn:urn-smith-tools:docs-check:operation:duplicates
+   */
+  duplicates(input: DuplicateFactsFields): Failures;
+  /**
+   * The npm scripts that a Markdown file runs and that no package.json defines
+   *
+   * @intent Keeps each command in the docs runnable
+   * @see urn:urn-smith-tools:docs-check:operation:scripts-exist
+   */
+  scriptsExist(input: ScriptFactsFields): Failures;
 }
 
 /**
@@ -395,4 +728,64 @@ export function plainText(input: MarkdownTextFields): string {
  */
 export function docsComment(input: CommentFactsFields): string {
   return hand.docsComment(input);
+}
+
+/**
+ * The gaps in the order of their rule, then their path, then their line
+ *
+ * @intent Lists the gaps in the same order on every run
+ * @see urn:urn-smith-tools:docs-check:operation:sort-failures
+ */
+export function sortFailures(input: FailureSetFields): Failures {
+  return hand.sortFailures(input);
+}
+
+/**
+ * The gap in the shape of a README, an index or a page, or none
+ *
+ * @intent Keeps each README, index and page in the shape of its layer
+ * @see urn:urn-smith-tools:docs-check:operation:doc-shape
+ */
+export function docShape(input: ShapeFactsFields): Failures {
+  return hand.docShape(input);
+}
+
+/**
+ * The gaps in the status, date, pull request link, sections, options and code links of a decision record
+ *
+ * @intent Keeps each decision record complete and its links true
+ * @see urn:urn-smith-tools:docs-check:operation:decision-shape
+ */
+export function decisionShape(input: DecisionFactsFields): Failures {
+  return hand.decisionShape(input);
+}
+
+/**
+ * The lines of a top file that are not imports of files that exist, and a missing import of the root README
+ *
+ * @intent Keeps AGENTS.md a list of the READMEs that agents load
+ * @see urn:urn-smith-tools:docs-check:operation:agents-imports
+ */
+export function agentsImports(input: ImportFactsFields): Failures {
+  return hand.agentsImports(input);
+}
+
+/**
+ * The lines that repeat a sentence of an earlier file, once for each sentence and file
+ *
+ * @intent Keeps each fact of the docs in one place
+ * @see urn:urn-smith-tools:docs-check:operation:duplicates
+ */
+export function duplicates(input: DuplicateFactsFields): Failures {
+  return hand.duplicates(input);
+}
+
+/**
+ * The npm scripts that a Markdown file runs and that no package.json defines
+ *
+ * @intent Keeps each command in the docs runnable
+ * @see urn:urn-smith-tools:docs-check:operation:scripts-exist
+ */
+export function scriptsExist(input: ScriptFactsFields): Failures {
+  return hand.scriptsExist(input);
 }
