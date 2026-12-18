@@ -1,0 +1,224 @@
+contract:
+  namespace: urn-smith-tools
+  domain: pr-summary
+  version: 1.0.0
+  description: Writes the risk callout at the top of a pull request description, in plain words
+  intent: Tells a reviewer how closely to read a pull request and where to start
+  compatibility:
+    callers: refuse-unknown
+uses:
+  urn:urn-smith:core: 0.1.0
+definitions:
+  values:
+    description: Texts in their order, such as rules, paths, overrides or reasons
+    intent: Lists the words that the summary shows
+    type: array
+    type-parameters: none
+    items: string
+    rules: none
+  surface:
+    description: The kind of file that a path is, which sets how much its change can hurt
+    intent: Names the nine Surfaces of the risk map, in the order in which they win
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:enum:
+          choices:
+            - schema
+            - contract
+            - instruction
+            - config
+            - deps
+            - code
+            - build
+            - test
+            - docs
+  band:
+    description: The band of a risk score, from the safest to the most risky
+    intent: Names the four bands that a pull request falls in
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:enum:
+          choices:
+            - auto
+            - review
+            - elevated
+            - blocked
+  verdict:
+    description: What the risk scan decides about a pull request
+    intent: Names the six verdicts, from a broken claim to a safe change
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:enum:
+          choices:
+            - invalid
+            - split
+            - blocked
+            - elevated
+            - review
+            - auto
+  score:
+    description: One of Severity, Occurrence and Detection, from 1 to 5
+    intent: Holds one factor of the risk score of a file
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:scale:
+          digits: 0
+      - urn:urn-smith:core:rule:minimum:
+          bound: 1
+      - urn:urn-smith:core:rule:maximum:
+          bound: 5
+  count:
+    description: A count of lines, groups or points of risk
+    intent: Holds a whole number that the summary shows
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:scale:
+          digits: 0
+      - urn:urn-smith:core:rule:minimum:
+          bound: 0
+  callout-unit:
+    description: One scored file of the risk report, with its Surface, scores, reasons and whether its change can be undone
+    intent: Gives the callout what it says about one file
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      surface: urn:urn-smith-tools:pr-summary:definition:surface
+      s: urn:urn-smith-tools:pr-summary:definition:score
+      o: urn:urn-smith-tools:pr-summary:definition:score
+      d: urn:urn-smith-tools:pr-summary:definition:score
+      rpn: urn:urn-smith-tools:pr-summary:definition:count
+      reversible: boolean
+      reasons: urn:urn-smith-tools:pr-summary:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - path
+            - surface
+            - s
+            - o
+            - d
+            - rpn
+            - reversible
+            - reasons
+  callout-units:
+    description: The scored files of the risk report
+    intent: Lists each file that the callout can name
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:pr-summary:definition:callout-unit
+    rules: none
+  risk-facts:
+    description: The verdict, risk and band of a pull request, its overrides, failed rules, split, atomicity and scored files, and whether it runs in shadow mode or lacks a Rollback
+    intent: Gives the callout what the risk scan found
+    type: object
+    type-parameters: none
+    properties:
+      verdict: urn:urn-smith-tools:pr-summary:definition:verdict
+      risk: urn:urn-smith-tools:pr-summary:definition:count
+      band: urn:urn-smith-tools:pr-summary:definition:band
+      overrides: urn:urn-smith-tools:pr-summary:definition:values
+      rollback-missing: boolean
+      shadow: boolean
+      failed-rules: urn:urn-smith-tools:pr-summary:definition:values
+      homogeneity: urn:urn-smith-tools:pr-summary:definition:values
+      split-groups: urn:urn-smith-tools:pr-summary:definition:count
+      atomicity: urn:urn-smith-tools:pr-summary:definition:values
+      units: urn:urn-smith-tools:pr-summary:definition:callout-units
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - verdict
+            - risk
+            - band
+            - overrides
+            - rollback-missing
+            - shadow
+            - failed-rules
+            - homogeneity
+            - atomicity
+            - units
+  file-link:
+    description: A changed path and the link to its diff in the pull request
+    intent: Lets the summary link a file to its diff
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      url: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - path
+            - url
+  file-links:
+    description: The links to the diff of each changed path
+    intent: Gives the summary a link for each file it names
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:pr-summary:definition:file-link
+    rules: none
+  band-range:
+    description: The lowest and highest risk of a band
+    intent: Holds the edges of one band
+    type: object
+    type-parameters: none
+    properties:
+      low: urn:urn-smith-tools:pr-summary:definition:count
+      high: urn:urn-smith-tools:pr-summary:definition:count
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - low
+            - high
+  band-ranges:
+    description: The range of each band of the risk map
+    intent: Gives the callout the legend of the bands
+    type: object
+    type-parameters: none
+    properties:
+      auto: urn:urn-smith-tools:pr-summary:definition:band-range
+      review: urn:urn-smith-tools:pr-summary:definition:band-range
+      elevated: urn:urn-smith-tools:pr-summary:definition:band-range
+      blocked: urn:urn-smith-tools:pr-summary:definition:band-range
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - auto
+            - review
+            - elevated
+            - blocked
+  callout-facts:
+    description: The risk report of a pull request when the scan ran, its repository, the links to its files and the bands of the risk map
+    intent: Gives risk-callout what it writes
+    type: object
+    type-parameters: none
+    properties:
+      risk: urn:urn-smith-tools:pr-summary:definition:risk-facts
+      repo: string
+      links: urn:urn-smith-tools:pr-summary:definition:file-links
+      bands: urn:urn-smith-tools:pr-summary:definition:band-ranges
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - repo
+            - links
+rules: none
+operations:
+  risk-callout:
+    description: The callout at the top of a pull request description, with the headline of its verdict, where to look, what is missing, and the fold of its riskiest files
+    intent: Tells a reviewer in plain words how closely to read the pull request
+    type-parameters: none
+    input: urn:urn-smith-tools:pr-summary:definition:callout-facts
+    outputs:
+      - result:
+          value: string
+          rules: none
+          when: always
+    rules: none
+    body: none
