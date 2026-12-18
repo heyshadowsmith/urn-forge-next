@@ -33,7 +33,6 @@ export interface ScanResult {
   map: RiskMap;
 }
 
-const ORDER: Verdict[] = ["invalid", "split", "blocked", "elevated", "review", "auto"];
 const byPath = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 interface Commit {
@@ -527,8 +526,6 @@ export const scan = (input: ScanInput): ScanResult => {
   };
   return { report, map, exitCode: Number(decided["exit-code"].toString()) as 0 | 1 | 2 };
 };
-
-export const verdictOrder = ORDER;
 
 const safe = <T>(fn: () => T, fallback: T): T => {
   try {
