@@ -1,5 +1,14 @@
-import type { BandRanges, CalloutUnit, FileLinks, PrSummaryCore, RiskFacts } from "./pr-summary.gen.ts";
-import { Decimal } from "./runtime.ts";
+import { type BandRanges, type CalloutUnit, type FileChange, type FileLinks, LabelPlanSchema, NumstatEntriesSchema, type PrSummaryCore, type RiskFacts, type SurfaceNames, SummarySchema } from "./pr-summary.gen.ts";
+import { cast, Decimal } from "./runtime.ts";
+
+const OPERATION = "urn:urn-smith-tools:pr-summary:operation:";
+const START = "<!-- pr-summary:start -->";
+const END = "<!-- pr-summary:end -->";
+const SURFACES = ["schema", "contract", "instruction", "config", "deps", "code", "build", "test", "docs"];
+const MANAGED = ["complexity: ", "type: ", "needs: "];
+const SESSION_LINK = /\n*^[ \t]*https:\/\/claude\.ai\/code\/session_\S+[ \t]*$/gm;
+const GENERATED_BY = /\n*^[ \t]*(?:-{3,}[ \t]*\n\s*)?(?:🤖[ \t]*)?_?Generated (?:by|with) \[Claude Code\]\(https:\/\/claude\.(?:ai|com)\/[^)]*\)_?[ \t]*$/gm;
+const NUMSTAT = /^([^\t\n]*)\t([^\t\n]*)\t(.*)$/gm;
 
 const MAX_RISK = 125;
 const BANDS = ["auto", "review", "elevated", "blocked"] as const;
@@ -211,6 +220,34 @@ const whyThisScore = (risk: RiskFacts, links: FileLinks, bands: BandRanges | und
   ];
 };
 
+const linesOf = (file: FileChange): number => whole(file.added) + whole(file.deleted);
+const sumOf = (files: readonly FileChange[]): number => files.reduce((n, file) => n + linesOf(file), 0);
+const oneLine = (text: string): string => text.replace(/\s*\n\s*/g, " ").trim();
+const titleOf = (subject: string): string => {
+  const title = subject.replace(/^\w+(\([^)]*\))?!?:\s*/, "");
+  return title.charAt(0).toUpperCase() + title.slice(1);
+};
+
+const totalsOf = (files: readonly FileChange[]): Map<string, number> => {
+  const totals = new Map<string, number>();
+  for (const file of files) totals.set(String(file.surface), (totals.get(String(file.surface)) ?? 0) + linesOf(file));
+  return totals;
+};
+
+const topSurface = (files: readonly FileChange[]): string | undefined => {
+  const totals = totalsOf(files);
+  const ranked = SURFACES.flatMap((surface) => {
+    const count = totals.get(surface);
+    return count === undefined ? [] : [{ surface, count }];
+  });
+  return ranked.reduce<(typeof ranked)[number] | undefined>((best, next) => (best === undefined || next.count > best.count ? next : best), undefined)?.surface;
+};
+
+const namesOf = (names: SurfaceNames): Map<string, string> => {
+  const { schema, contract, instruction, config, deps, code, build, test, docs } = names;
+  return new Map([["schema", schema], ["contract", contract], ["instruction", instruction], ["config", config], ["deps", deps], ["code", code], ["build", build], ["test", test], ["docs", docs]]);
+};
+
 export const core: PrSummaryCore = {
   riskCallout: ({ risk, repo, links, bands }) => {
     if (risk === undefined) return ["> [!CAUTION]", "> **Risk unknown: the risk scan did not run.** This PR has no verdict yet."].join("\n");
@@ -224,5 +261,78 @@ export const core: PrSummaryCore = {
       ...(shadow ? ["> _Shadow mode: this verdict is not enforced yet._"] : []),
       ...(units.length > 0 && verdict !== "invalid" ? whyThisScore(risk, links, bands, repo) : []),
     ].join("\n");
+  },
+  prSummary: ({ callout, commits, names, links }) => {
+    const headings = namesOf(names);
+    const urlOf = (path: string): string => links.find((link) => link.path === path)?.url ?? "";
+    const rows = commits.map((commit) => {
+      const read = commit.files.filter((file) => !file.lockfile);
+      const chosen = read.length > 0 ? read : commit.files;
+      const most = Math.max(...chosen.map(linesOf));
+      const [start] = chosen.filter((file) => linesOf(file) === most).map((file) => file.path).sort();
+      return {
+        type: commit.type,
+        surface: topSurface(chosen),
+        title: titleOf(commit.subject),
+        reason: commit.reason.trim(),
+        start,
+        read: sumOf(read),
+        lockfile: sumOf(commit.files.filter((file) => file.lockfile)),
+      };
+    });
+    const factsOf = (row: (typeof rows)[number]): string =>
+      [
+        plural(row.read, "line to read", "lines to read"),
+        ...(row.lockfile > 0 ? [plural(row.lockfile, "lockfile line", "lockfile lines")] : []),
+        ...(row.start === undefined ? [] : [`start at [\`${row.start}\`](${urlOf(row.start)})`]),
+      ].join(" · ");
+    const totals = totalsOf(commits.flatMap((commit) => commit.files));
+    const slices = SURFACES.flatMap((surface) => {
+      const count = totals.get(surface);
+      return count === undefined || count === 0 ? [] : [{ name: headings.get(surface) ?? "", count }];
+    }).sort((a, b) => b.count - a.count);
+    const total = slices.reduce((n, slice) => n + slice.count, 0);
+    const groups = [
+      ...SURFACES.map((surface) => ({ name: headings.get(surface) ?? "", items: rows.filter((row) => row.surface === surface) })),
+      { name: "Empty Commits", items: rows.filter((row) => row.surface === undefined) },
+    ].filter((group) => group.items.length > 0);
+    const markdown = [
+      START,
+      callout,
+      ...(slices.length > 0
+        ? ["", "```mermaid", `pie showData title ${plural(total, "line", "lines")} changed, by surface`, ...slices.map((slice) => `    "${slice.name}" : ${String(slice.count)}`), "```"]
+        : []),
+      ...groups.flatMap((group) => [
+        "",
+        `### ${group.name}`,
+        "",
+        ...group.items.flatMap((row) => [`- **${row.title}**\\`, `  ${row.reason === "" ? "⚠️ No reason given." : oneLine(row.reason)}\\`, `  ${factsOf(row)}`]),
+      ]),
+      END,
+    ].join("\n");
+    const labels = [
+      ...[...new Set(rows.map((row) => row.type))].sort().map((type) => `type: ${type}`),
+      ...(rows.some((row) => row.reason === "") ? ["needs: commit reasons"] : []),
+    ];
+    return cast(SummarySchema, { markdown, labels }, `${OPERATION}pr-summary`);
+  },
+  replaceBlock: ({ body, block }) => {
+    const start = body.indexOf(START);
+    const end = body.indexOf(END);
+    if (start === -1 || end === -1) return `${block}\n\n${body}`.trimEnd();
+    return body.slice(0, start) + block + body.slice(end + END.length);
+  },
+  stripAttribution: ({ body }) => {
+    const next = body.replace(SESSION_LINK, "").replace(GENERATED_BY, "");
+    return next === body ? body : next.replace(/^\n+/, "").trimEnd();
+  },
+  labelPlan: ({ current, wanted }) => {
+    const managed = current.filter((label) => MANAGED.some((prefix) => label.startsWith(prefix)));
+    return cast(LabelPlanSchema, { remove: managed.filter((label) => !wanted.includes(label)), add: wanted.filter((label) => !managed.includes(label)) }, `${OPERATION}label-plan`);
+  },
+  parseNumstat: ({ text }) => {
+    const count = (value: string): Decimal => Decimal.of(value === "-" ? "0" : value);
+    const entries = [...text.matchAll(NUMSTAT)].map(([, added = "", deleted = "", path = ""]) => ({ path, added: count(added), deleted: count(deleted) }));
+    return cast(NumstatEntriesSchema, entries, `${OPERATION}parse-numstat`);
   },
 };

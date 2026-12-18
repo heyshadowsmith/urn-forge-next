@@ -1,8 +1,8 @@
 contract:
   namespace: urn-smith-tools
   domain: pr-summary
-  version: 1.0.0
-  description: Writes the risk callout at the top of a pull request description, in plain words
+  version: 1.1.0
+  description: Writes the description and the labels of a pull request from its commits, with its risk callout in plain words
   intent: Tells a reviewer how closely to read a pull request and where to start
   compatibility:
     callers: refuse-unknown
@@ -208,6 +208,196 @@ definitions:
           properties:
             - repo
             - links
+  file-change:
+    description: One file that a commit changes, its added and deleted lines, its Surface, and whether it is a lockfile
+    intent: Gives the summary the size and kind of one changed file
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      added: urn:urn-smith-tools:pr-summary:definition:count
+      deleted: urn:urn-smith-tools:pr-summary:definition:count
+      surface: urn:urn-smith-tools:pr-summary:definition:surface
+      lockfile: boolean
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - path
+            - added
+            - deleted
+            - surface
+            - lockfile
+  file-changes:
+    description: The files that one commit changes
+    intent: Lists each file of a commit
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:pr-summary:definition:file-change
+    rules: none
+  summary-commit:
+    description: One commit of a pull request, its subject, its type, the reason in its body, and the files it changes
+    intent: Gives the summary one item of its list
+    type: object
+    type-parameters: none
+    properties:
+      subject: string
+      type: string
+      reason: string
+      files: urn:urn-smith-tools:pr-summary:definition:file-changes
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - subject
+            - type
+            - reason
+            - files
+  summary-commits:
+    description: The commits of a pull request, oldest first
+    intent: Lists each commit that the summary shows
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:pr-summary:definition:summary-commit
+    rules: none
+  surface-names:
+    description: The heading of the section for each Surface
+    intent: Names each section of the summary
+    type: object
+    type-parameters: none
+    properties:
+      schema: string
+      contract: string
+      instruction: string
+      config: string
+      deps: string
+      code: string
+      build: string
+      test: string
+      docs: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - schema
+            - contract
+            - instruction
+            - config
+            - deps
+            - code
+            - build
+            - test
+            - docs
+  summary-facts:
+    description: The risk callout, the commits, the section names and the links to the files of a pull request
+    intent: Gives pr-summary what it writes
+    type: object
+    type-parameters: none
+    properties:
+      callout: string
+      commits: urn:urn-smith-tools:pr-summary:definition:summary-commits
+      names: urn:urn-smith-tools:pr-summary:definition:surface-names
+      links: urn:urn-smith-tools:pr-summary:definition:file-links
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - callout
+            - commits
+            - names
+            - links
+  summary:
+    description: The Markdown block of a pull request description, and the labels of its commit types and of a missing reason
+    intent: Holds what the summary writes on a pull request
+    type: object
+    type-parameters: none
+    properties:
+      markdown: string
+      labels: urn:urn-smith-tools:pr-summary:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - markdown
+            - labels
+  block-facts:
+    description: The description of a pull request and the summary block to put in it
+    intent: Gives replace-block what it joins
+    type: object
+    type-parameters: none
+    properties:
+      body: string
+      block: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - body
+            - block
+  body-text:
+    description: The description of a pull request
+    intent: Holds the text that strip-attribution cleans
+    type: object
+    type-parameters: none
+    properties:
+      body: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - body
+  label-facts:
+    description: The labels that a pull request has and the labels that its summary wants
+    intent: Gives label-plan what it compares
+    type: object
+    type-parameters: none
+    properties:
+      current: urn:urn-smith-tools:pr-summary:definition:values
+      wanted: urn:urn-smith-tools:pr-summary:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - current
+            - wanted
+  label-plan:
+    description: The labels to take off a pull request and the labels to put on it
+    intent: Tells the shell which labels to change
+    type: object
+    type-parameters: none
+    properties:
+      remove: urn:urn-smith-tools:pr-summary:definition:values
+      add: urn:urn-smith-tools:pr-summary:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - remove
+            - add
+  numstat-text:
+    description: The output of git show with numstat for one commit
+    intent: Holds the text that parse-numstat reads
+    type: object
+    type-parameters: none
+    properties:
+      text: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - text
+  numstat-entry:
+    description: One line of numstat output, with its path and its added and deleted lines
+    intent: Holds the size of one changed file
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      added: urn:urn-smith-tools:pr-summary:definition:count
+      deleted: urn:urn-smith-tools:pr-summary:definition:count
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - path
+            - added
+            - deleted
+  numstat-entries:
+    description: The lines of numstat output, in their order
+    intent: Lists the size of each file of a commit
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:pr-summary:definition:numstat-entry
+    rules: none
 rules: none
 operations:
   risk-callout:
@@ -218,6 +408,66 @@ operations:
     outputs:
       - result:
           value: string
+          rules: none
+          when: always
+    rules: none
+    body: none
+  pr-summary:
+    description: The summary block of a pull request, with the risk callout, a pie of its lines by Surface and one section for each Surface of its commits, and its labels
+    intent: Lets a reviewer read the commits of a pull request by what they change
+    type-parameters: none
+    input: urn:urn-smith-tools:pr-summary:definition:summary-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:pr-summary:definition:summary
+          rules: none
+          when: always
+    rules: none
+    body: none
+  replace-block:
+    description: The description of a pull request with its summary block replaced, or with the block put first when it has none
+    intent: Keeps the text that the author wrote around the summary
+    type-parameters: none
+    input: urn:urn-smith-tools:pr-summary:definition:block-facts
+    outputs:
+      - result:
+          value: string
+          rules: none
+          when: always
+    rules: none
+    body: none
+  strip-attribution:
+    description: The description of a pull request without the session link and the footer that Claude Code adds
+    intent: Keeps the description about the change, not the tool that made it
+    type-parameters: none
+    input: urn:urn-smith-tools:pr-summary:definition:body-text
+    outputs:
+      - result:
+          value: string
+          rules: none
+          when: always
+    rules: none
+    body: none
+  label-plan:
+    description: The managed labels to take off a pull request and the labels to put on it
+    intent: Changes only the labels that the summary owns
+    type-parameters: none
+    input: urn:urn-smith-tools:pr-summary:definition:label-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:pr-summary:definition:label-plan
+          rules: none
+          when: always
+    rules: none
+    body: none
+  parse-numstat:
+    description: The path and the added and deleted lines of each file in numstat output, with 0 for a binary file
+    intent: Reads the size of each file of a commit
+    type-parameters: none
+    input: urn:urn-smith-tools:pr-summary:definition:numstat-text
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:pr-summary:definition:numstat-entries
           rules: none
           when: always
     rules: none
