@@ -1,14 +1,14 @@
 import { posix } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { classifier, destructiveSchema, additiveSchema } from "./classify.ts";
-import { BANDS, ConfigError, parseRiskMap, rollout, type Band, type RiskMap, type Surface } from "./config.ts";
+import { ConfigError, parseRiskMap, rollout, type Band, type RiskMap, type Surface } from "./config.ts";
 import { parseLcov, diffCoverage, type Coverage } from "./coverage.ts";
 import { collectChanges, type Change } from "./diff.ts";
 import { dependencyChanges, dependencyOccurrence, manifestOf } from "./deps.ts";
 import { gitAt, lines, type Git } from "./git.ts";
 import { gitignoreMatcher } from "./globs.ts";
 import { logicLines } from "./logic-lines.ts";
-import { EFFECTS, declaredEffect, lintTrailers, parseMessage, trailerValues, type Effect, type Message } from "./message.ts";
+import { declaredEffect, lintTrailers, parseMessage, trailerValues, type Effect, type Message } from "./message.ts";
 import { flagFlips, onlyValuesChanged, parseRegistry, removedFlags, type Registry } from "./registry.ts";
 import { additiveShape, complexity, exportedNames, flagGuardedLines, identifierPairs, importedPaths, isScript, structure, typeOnly } from "./ts-analysis.ts";
 import * as v from "valibot";
@@ -34,9 +34,7 @@ export interface ScanResult {
   map: RiskMap;
 }
 
-const RUNTIME: Surface[] = ["code", "config", "deps", "schema", "contract"];
 const ORDER: Verdict[] = ["invalid", "split", "blocked", "elevated", "review", "auto"];
-const strength = (effect: Effect): number => EFFECTS.indexOf(effect);
 const byPath = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 interface Commit {
@@ -63,7 +61,6 @@ interface Work {
   reversible: boolean;
 }
 
-const stricter = (a: Band, b: Band): Band => (BANDS.indexOf(a) >= BANDS.indexOf(b) ? a : b);
 
 const decimal = (value: number): Decimal => Decimal.of(String(value));
 
@@ -467,54 +464,53 @@ export const scan = (input: ScanInput): ScanResult => {
 
   const scored = scoreGroup(map, units);
   const nonCompanion = units.filter((u) => !u.companion);
-  const pureMoves = new Set(work.filter((w) => w.change.status === "R" && w.change.base === w.change.head && !RUNTIME.includes(w.surface)).map((w) => w.change.path));
-  const effects = [...new Set(nonCompanion.filter((u) => !pureMoves.has(u.path)).map((u) => u.effect))].sort((a, b) => strength(a) - strength(b));
-  const homogeneity: Report["homogeneity"] = { failed: [], effects };
-  if (effects.length > 1) homogeneity.failed.push("H1");
-  const bandsPresent = [...new Set(nonCompanion.map((u) => u.band))];
-  if (bandsPresent.length > 1) {
-    const top = bandsPresent.reduce(stricter);
-    const total = nonCompanion.reduce((n, u) => n + u.logic_lines, 0);
-    const topLines = nonCompanion.filter((u) => u.band === top).reduce((n, u) => n + u.logic_lines, 0);
-    const share = total === 0 ? 1 : topLines / total;
-    homogeneity.top_band_share = Math.round(share * 1000) / 1000;
-    if (share < map.split.dilution_share && total - topLines > map.split.dilution_min_lines) homogeneity.failed.push("H2");
-  }
-  if (nonCompanion.some((u) => u.surface === "schema") && nonCompanion.some((u) => u.surface !== "schema")) homogeneity.failed.push("H3");
-  const contracts = nonCompanion.filter((u) => u.surface === "contract" && (u.effect === "modify" || u.effect === "remove"));
-  if (contracts.some((c) => nonCompanion.some((u) => u !== c && references(git.show(head, u.path), u.path, c.path)))) homogeneity.failed.push("H4");
+  const contractPaths = nonCompanion.filter((u) => u.surface === "contract").map((u) => u.path);
+  const mixUnits = units.map((u) => {
+    const w = unitOf.get(u.path)!;
+    const text = contractPaths.length === 0 ? undefined : git.show(head, u.path);
+    return {
+      path: u.path,
+      companion: u.companion,
+      effect: u.effect,
+      band: u.band,
+      surface: u.surface,
+      logic: decimal(u.logic_lines),
+      "moved-unchanged": w.change.status === "R" && w.change.base === w.change.head,
+      references: contractPaths.filter((target) => references(text, u.path, target)),
+    };
+  });
+  const mixed = prisk.homogeneity(v.parse(prisk.MixFactsSchema, { units: mixUnits, "dilution-share": decimal(map.split.dilution_share), "dilution-min-lines": decimal(map.split.dilution_min_lines) }));
+  const homogeneity: Report["homogeneity"] = {
+    failed: [...mixed.failed],
+    effects: [...mixed.effects] as Effect[],
+    ...(mixed["top-band-share"] === undefined ? {} : { top_band_share: Number(mixed["top-band-share"].toString()) }),
+  };
 
-  const atomicity: Report["atomicity"] = { failed: [] };
-  if (homogeneity.failed.length === 0) {
-    if (suite !== "passed") atomicity.failed.push("builds-alone");
-    const depends = [...(input.prBody ?? "").matchAll(/^Depends-On:\s*#?(\d+)/gim)].map((m) => Number(m[1]));
-    if (depends.some((n) => input.openPrs === undefined || input.openPrs.includes(n))) atomicity.failed.push("no-hidden-dependencies");
-    const contractPhase = nonCompanion.length > 0 && nonCompanion.every((u) => u.effect === "remove");
-    const schemaUnits = work.filter((w) => w.surface === "schema");
-    if (schemaUnits.some((w) => destructiveSchema(w.change.added.map((l) => l.text)).length > 0)) {
-      if (!contractPhase) atomicity.failed.push("safe-deploy-order");
-      else {
-        const dropped = schemaUnits.flatMap((w) =>
-          w.change.added.flatMap((l) => [...l.text.matchAll(/\bDROP\s+(?:TABLE|COLUMN)\s+(?:IF\s+EXISTS\s+)?"?(\w+)"?/gi)].map((m) => m[1])),
-        );
-        const schemaGlobs = map.surfaces.schema ?? [];
-        const isSchema = gitignoreMatcher(schemaGlobs);
-        if (dropped.some((name) => grepPaths(git, head, name).some((p) => !isSchema(p)))) atomicity.failed.push("safe-deploy-order");
-      }
-    }
-    for (const w of work.filter((x) => x.surface === "contract" && x.effect === "remove")) {
+  const schemaLines = work.filter((w) => w.surface === "schema").flatMap((w) => w.change.added.map((l) => l.text));
+  const dropped = [...prisk.droppedNames(v.parse(prisk.SchemaLinesSchema, { lines: schemaLines }))];
+  const isSchema = gitignoreMatcher(map.surfaces.schema ?? []);
+  const contractUses = work
+    .filter((w) => w.surface === "contract")
+    .map((w) => {
       const gone = w.change.base !== undefined && isScript(w.change.path) ? [...safe(() => exportedNames(w.change.oldPath, w.change.base!), new Set<string>())] : [];
-      if (gone.some((name) => grepPaths(git, head, name).some((p) => p !== w.change.path))) atomicity.failed.push("safe-consumers");
-    }
-    if (registryPath !== undefined) {
-      for (const flag of flagFlips(baseRegistry, headRegistry)) {
-        const onMain = grepPaths(git, mergeBase, flag, true).some((p) => p !== registryPath);
-        const addedHere = work.some((w) => w.change.path !== registryPath && w.change.added.some((l) => l.text.includes(flag)));
-        if (!onMain || addedHere) atomicity.failed.push("flag-flips-last");
-      }
-    }
-    atomicity.failed = [...new Set(atomicity.failed)];
-  }
+      return { effect: w.effect, consumed: gone.some((name) => grepPaths(git, head, name).some((p) => p !== w.change.path)) };
+    });
+  const flips = (registryPath === undefined ? [] : flagFlips(baseRegistry, headRegistry)).map((flag) => ({
+    "on-main": grepPaths(git, mergeBase, flag, true).some((p) => p !== registryPath),
+    "added-here": work.some((w) => w.change.path !== registryPath && w.change.added.some((l) => l.text.includes(flag))),
+  }));
+  const atomicityFacts = {
+    split: homogeneity.failed.length > 0,
+    suite,
+    body: input.prBody ?? "",
+    ...(input.openPrs === undefined ? {} : { "open-prs": input.openPrs.map(decimal) }),
+    effects: nonCompanion.map((u) => u.effect),
+    "schema-lines": schemaLines,
+    "dropped-used": dropped.some((name) => grepPaths(git, head, name).some((p) => !isSchema(p))),
+    contracts: contractUses,
+    flips,
+  };
+  const atomicity: Report["atomicity"] = { failed: [...prisk.atomicity(v.parse(prisk.AtomicityFactsSchema, atomicityFacts))] };
 
   let split: SplitPlan | null = null;
   if (homogeneity.failed.length > 0) {
