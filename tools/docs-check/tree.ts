@@ -184,98 +184,55 @@ export const checkTree = (tree: Tree, map: DocsMap, index: Index): Failure[] => 
   };
   const hasReadme = (dir: string): boolean => index.files.has(join(dir, "README.md"));
 
-  for (const dropped of map.vendored_dropped ?? []) {
-    const path = dropped.replace(/^\//, "");
-    if (index.files.has(path)) failures.push({ rule: "vendored-dropped", path, message: "this file was dropped from a copy from another project, so delete it again after each update of the copy" });
-  }
+  const linksOf = (doc: string): string[] =>
+    index.files.has(doc) ? [...new Set(index.parsed(doc).links.map((link) => index.resolveLink(doc, link.target)).filter((t): t is string => t !== undefined))].sort() : [];
+  const paths = [...tree.paths].sort();
+  failures.push(...failuresOf(docs.droppedFiles(v.parse(docs.DroppedFactsSchema, { dropped: map.vendored_dropped ?? [], files: paths }))));
 
-  const dirsWithFiles = new Set(tree.paths.map(dirOf));
-  for (const dir of [...dirsWithFiles].sort()) {
-    if (dir !== "" && (optional(dir) || unlisted(dir))) continue;
-    const direct = tree.paths.filter((path) => dirOf(path) === dir && !unlisted(path));
-    if (direct.some((path) => !isMarkdown(path)) && !hasReadme(dir)) {
-      failures.push({ rule: "readme-required", path: join(dir, "README.md"), message: `${dir === "" ? "the repository root" : `\`${dir}\``} holds files other than Markdown, so it needs a README` });
-    }
-  }
+  const folders = [...new Set(paths.map(dirOf))]
+    .sort()
+    .filter((dir) => dir === "" || !(optional(dir) || unlisted(dir)))
+    .map((dir) => ({ dir, "other-files": paths.some((path) => dirOf(path) === dir && !unlisted(path) && !isMarkdown(path)), readme: hasReadme(dir) }));
+  failures.push(...failuresOf(docs.readmeRequired(v.parse(docs.FolderFactsSchema, { folders }))));
 
-  const ownerOf = (path: string): string | undefined => {
-    for (let dir = dirOf(path); ; dir = dirOf(dir)) {
-      if (hasReadme(dir)) return join(dir, "README.md");
-      if (dir === "") return undefined;
-    }
+  const entries = paths
+    .filter((path) => !unlisted(path) && basename(path) !== "README.md" && !(index.site(path) !== undefined && isMarkdown(path)))
+    .map((path) => {
+      const root = vendored(path) ? vendorRoot(path) : undefined;
+      return { path, ...(root === undefined ? {} : { root }) };
+    });
+  const readmes = paths.filter((path) => basename(path) === "README.md");
+  const children = {
+    files: paths,
+    entries,
+    folders: readmes.filter((path) => path !== "README.md" && !unlisted(dirOf(path))).map(dirOf),
+    sites: map.sites,
+    links: readmes.map((doc) => ({ doc, targets: linksOf(doc) })),
   };
-  const readmeTargets = new Map<string, Set<string>>();
-  const linked = (readme: string): Set<string> => {
-    let targets = readmeTargets.get(readme);
-    if (targets === undefined) {
-      targets = new Set(index.parsed(readme).links.map((link) => index.resolveLink(readme, link.target)).filter((t): t is string => t !== undefined));
-      readmeTargets.set(readme, targets);
-    }
-    return targets;
-  };
-  const missing = new Map<string, string[]>();
-  const need = (readme: string, path: string): void => {
-    const paths = missing.get(readme) ?? [];
-    if (!paths.includes(path)) missing.set(readme, [...paths, path]);
-  };
-  for (const path of [...tree.paths].sort()) {
-    if (unlisted(path) || basename(path) === "README.md") continue;
-    if (index.site(path) !== undefined && isMarkdown(path)) continue;
-    const owner = ownerOf(path);
-    const root = vendored(path) ? vendorRoot(path) : undefined;
-    if (owner !== undefined && !linked(owner).has(path) && (root === undefined || !linked(owner).has(root))) need(owner, root === undefined ? path : `${root}/`);
-  }
-  for (const path of [...tree.paths].filter((p) => basename(p) === "README.md" && p !== "README.md").sort()) {
-    const dir = dirOf(path);
-    if (unlisted(dir)) continue;
-    const owner = ownerOf(dir);
-    if (owner !== undefined && !linked(owner).has(dir) && !linked(owner).has(path)) need(owner, `${dir}/`);
-  }
-  for (const site of map.sites) {
-    const readme = join(site, "README.md");
-    if (index.files.has(readme) && index.files.has(join(site, "index.md")) && !linked(readme).has(join(site, "index.md"))) need(readme, join(site, "index.md"));
-  }
-  for (const [readme, paths] of [...missing.entries()].sort()) {
-    const shown = paths.map((p) => `\`${posix.relative(dirOf(readme), p.replace(/\/$/, "")) || p}${p.endsWith("/") ? "/" : ""}\``);
-    failures.push({ rule: "readme-lists-children", path: readme, message: `## Contents does not link ${shown.join(", ")}` });
-  }
+  failures.push(...failuresOf(docs.readmeChildren(v.parse(docs.ChildrenFactsSchema, children))));
 
-  for (const site of map.sites) {
-    const siteDirs = [site, ...[...index.dirs].filter((dir) => dir.startsWith(`${site}/`))].sort();
-    for (const dir of siteDirs) {
-      if (dir !== site && (optional(dir) || unlisted(dir))) continue;
-      const pages = tree.paths.filter((path) => dirOf(path) === dir && isMarkdown(path) && !["README.md", "index.md"].includes(basename(path)));
-      const children = siteDirs.filter((child) => dirOf(child) === dir && index.files.has(join(child, "index.md")));
-      if (pages.length === 0 && children.length === 0 && dir !== site) continue;
-      const indexPath = join(dir, "index.md");
-      if (!index.files.has(indexPath)) {
-        failures.push({ rule: "index-lists-pages", path: indexPath, message: `\`${dir}\` holds pages, so it needs an index.md that links each one` });
-        continue;
-      }
-      const targets = linked(indexPath);
-      const unlinked = [...pages, ...children.map((child) => join(child, "index.md"))].filter((p) => !targets.has(p) && !targets.has(dirOf(p) === dir ? p : dirOf(p)));
-      if (unlinked.length > 0) {
-        failures.push({ rule: "index-lists-pages", path: indexPath, message: `does not link ${unlinked.map((p) => `\`${posix.relative(dir, p)}\``).join(", ")}` });
-      }
-    }
-  }
+  const siteFolders = map.sites.flatMap((site) =>
+    [site, ...[...index.dirs].filter((dir) => dir.startsWith(`${site}/`))]
+      .sort()
+      .filter((dir) => dir === site || !(optional(dir) || unlisted(dir)))
+      .map((dir) => ({
+        dir,
+        site,
+        pages: paths.filter((path) => dirOf(path) === dir && isMarkdown(path) && !["README.md", "index.md"].includes(basename(path))),
+        children: [...index.dirs].filter((child) => child.startsWith(`${site}/`) && dirOf(child) === dir && index.files.has(join(child, "index.md"))).sort(),
+        "has-index": index.files.has(join(dir, "index.md")),
+        targets: linksOf(join(dir, "index.md")),
+      })),
+  );
+  failures.push(...failuresOf(docs.indexPages(v.parse(docs.IndexFactsSchema, { folders: siteFolders }))));
 
   for (const top of TOP_FILES.filter((path) => index.files.has(path))) {
     failures.push(...failuresOf(docs.agentsImports(v.parse(docs.ImportFactsSchema, { path: top, text: tree.read(top) ?? "", files: [...index.files] }))));
   }
 
-  const numbersIn = new Map<string, Set<string>>();
-  for (const dir of index.recordDirs) {
-    const decisions = index.docs.filter((path) => index.isDecision(path) && dirOf(path) === dir);
-    numbersIn.set(dir, new Set(decisions.map((path) => basename(path).slice(0, 4))));
-    decisions.forEach((path, i) => {
-      const expected = String(i + 1).padStart(4, "0");
-      if (basename(path).slice(0, 4) !== expected) failures.push({ rule: "decision-shape", path, message: `decision records are numbered from 0001 with no gaps; expected ${expected}` });
-    });
-  }
-  for (const path of index.docs.filter((p) => index.recordDirs.includes(dirOf(p)) && !["README.md", "index.md"].includes(basename(p)) && !index.isDecision(p))) {
-    failures.push({ rule: "decision-shape", path, message: "a decision record is named NNNN-kebab-title.md" });
-  }
+  const recordFolders = index.recordDirs.map((dir) => ({ dir, names: index.docs.filter((path) => dirOf(path) === dir).map(basename) }));
+  failures.push(...failuresOf(docs.recordNumbers(v.parse(docs.RecordFactsSchema, { folders: recordFolders }))));
+  const numbersIn = new Map(index.recordDirs.map((dir) => [dir, new Set(index.docs.filter((path) => index.isDecision(path) && dirOf(path) === dir).map((path) => basename(path).slice(0, 4)))]));
 
   for (const path of index.docs) {
     if (vendored(path)) continue;
