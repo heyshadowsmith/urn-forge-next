@@ -14,3 +14,4 @@ This directory contains one feature file for each operation of `urn:urn-smith-to
 - [`agents-imports.feature`](agents-imports.feature) runs `agents-imports` on import lines, other lines, missing files and the import of the root README.
 - [`duplicates.feature`](duplicates.feature) runs `duplicates` on sentences that two files share, short lines, table rows and fenced lines.
 - [`scripts-exist.feature`](scripts-exist.feature) runs `scripts-exist` on `npm run`, `npm run-script` and `npm test`, and on other npm commands.
+- [`pr-gaps.feature`](pr-gaps.feature) runs `pr-gaps` on drift rules with and without their own docs, on trailers, and on changes that must have a decision record.
