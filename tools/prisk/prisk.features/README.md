@@ -42,3 +42,6 @@ This directory contains one feature file for each operation of `urn:urn-smith-to
 - [`effect-check.feature`](effect-check.feature) runs `effect-check` on each proof of an Effect, on each failure of an Effect, and on each removal signal.
 - [`call-site.feature`](call-site.feature) runs `call-site` on imports, requires and names of new code, inside and outside a flag check.
 - [`reversible-check.feature`](reversible-check.feature) runs `reversible-check` on each detector of an irreversible change, and on each Reversible trailer.
+- [`homogeneity.feature`](homogeneity.feature) runs `homogeneity` on rules H1 to H4, on the edges of the dilution limits, and on files that only come with a change.
+- [`dropped-names.feature`](dropped-names.feature) runs `dropped-names` on each form of DROP TABLE and DROP COLUMN, and on lines that drop nothing.
+- [`atomicity.feature`](atomicity.feature) runs `atomicity` on each check in its order, and on a pull request that must split.
