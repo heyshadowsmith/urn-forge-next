@@ -14,12 +14,12 @@ This directory contains the risk scan that scores each pull request, and the [ri
 - [`diff.ts`](diff.ts) runs git to collect the changed files and lines between two commits, and reads its output through the prisk contract.
 - [`fixture.ts`](fixture.ts) makes the Git repositories and reports that the tests use.
 - [`git.ts`](git.ts) runs Git commands in a folder.
-- [`github.ts`](github.ts) posts the comment, the `risk:` label and the `prisk` status on a pull request.
+- [`github.ts`](github.ts) posts the comment, the `risk:` label and the `prisk` status that the prisk contract picks for a pull request.
 - [`globs.ts`](globs.ts) compares paths with patterns in the style of `.gitignore`, with picomatch and the operations of the prisk contract.
 - [`instructions.ts`](instructions.ts) reads the files that steer agents, and follows their `@` imports through the prisk contract.
 - [`logic-lines.ts`](logic-lines.ts) finds the code lines of a script with the TypeScript compiler, and the changed lines that hold logic through the prisk contract.
 - [`message.ts`](message.ts) reads a commit message and checks its trailers through the operations of the prisk contract.
-- [`prisk.contract.yaml`](prisk.contract.yaml) is the domain contract `urn:urn-smith-tools:prisk`, which checks commits, sorts paths, reads changes, checks their Effect, scores risk, plans a split and writes the comment.
+- [`prisk.contract.yaml`](prisk.contract.yaml) is the domain contract `urn:urn-smith-tools:prisk`, which checks commits and Effects, sorts paths, reads changes, scores risk, plans splits, and writes the comment and status.
 - [`prisk.features/`](prisk.features/README.md) holds the scenarios of each operation of the prisk contract, which `urn-smith test tools/prisk` runs against the core.
 - [`prisk.gen.ts`](prisk.gen.ts) holds the boundary parsers and the operations that URN Smith builds from the prisk contract.
 - [`prisk.core.ts`](prisk.core.ts) holds the hand code of the operations of the prisk contract.
