@@ -1,4 +1,4 @@
-import { type Block, BlocksSchema, type DocLine, DocSchema, type DocsCheckCore, FailuresSchema, PathPatternsSchema, ResolvedRefsSchema } from "./docs-check.gen.ts";
+import { type Block, BlocksSchema, type DocLine, DocSchema, type DocsCheckImplementation, FailuresSchema, PathPatternsSchema, ResolvedRefsSchema } from "./docs-check.gen.ts";
 import { cast, Decimal } from "./runtime.ts";
 
 const OPERATION = "urn:urn-smith-tools:docs-check:operation:";
@@ -144,7 +144,7 @@ const realDate = (text: string): boolean => {
   return Number(month) >= 1 && Number(month) <= 12 && Number(day) >= 1 && Number(day) <= days;
 };
 
-export const core: DocsCheckCore = {
+export const implementation: DocsCheckImplementation = {
   parseDoc: ({ text }) => {
     const all = text.replace(/\r\n/g, "\n").split("\n");
     const end = all.indexOf("---", 1);

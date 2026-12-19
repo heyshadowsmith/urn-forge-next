@@ -26,7 +26,7 @@ const withSplit = (change: (folder: string) => void, check: (folder: string) => 
 };
 
 const halve = (body: string) => (folder: string): void => {
-  const path = join(folder, "split.core.ts");
+  const path = join(folder, "split.implementation.ts");
   const text = readFileSync(path, "utf8");
   const start = text.indexOf("  halve: (input) => {");
   const end = text.indexOf("  },\n", start) + "  },\n".length;
@@ -39,7 +39,7 @@ const oddScenario = (folder: string): string => {
   return `${path}:${String(line)}`;
 };
 
-test("a core that fails where its scenario expects the run to fail passes, as does each generated input it fails on", () => {
+test("an implementation that fails where its scenario expects the run to fail passes, as does each generated input it fails on", () => {
   withSplit(
     () => undefined,
     (folder) => {
@@ -50,7 +50,7 @@ test("a core that fails where its scenario expects the run to fail passes, as do
   );
 });
 
-test("a core that gives an output where the scenario expects the run to fail fails that scenario", () => {
+test("an implementation that gives an output where the scenario expects the run to fail fails that scenario", () => {
   withSplit(halve('    return input.n.divide(Decimal.of("2"), 0, "down") as never;'), (folder) => {
     const result = run("test", folder);
     assert.equal(result.status, 1);
@@ -58,15 +58,15 @@ test("a core that gives an output where the scenario expects the run to fail fai
   });
 });
 
-test("a core that fails in the name of another operation throws, so the scenario reports core-threw", () => {
+test("an implementation that fails in the name of another operation throws, so the scenario reports implementation-returns", () => {
   withSplit(halve('    throw new Failure("urn:acme:split:operation:total", "the amount is odd");'), (folder) => {
     const result = run("test", folder);
     assert.equal(result.status, 1);
-    assert.ok(result.stdout.split("\n").includes(`${oddScenario(folder)} error ${RULE}core-threw: Must give an output, not throw`), result.stdout);
+    assert.ok(result.stdout.split("\n").includes(`${oddScenario(folder)} error ${RULE}implementation-returns: Must give an output, not throw`), result.stdout);
   });
 });
 
-test("a core that fails in the name of another operation for a generated input fails the property run", () => {
+test("an implementation that fails in the name of another operation for a generated input fails the property run", () => {
   const body = [
     '    const half = input.n.divide(Decimal.of("2"), 0, "down");',
     '    if (half.multiply(Decimal.of("2")).compare(input.n) === 0) return half as never;',

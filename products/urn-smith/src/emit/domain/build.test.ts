@@ -21,9 +21,9 @@ const scratch = (): string => {
   return mkdtempSync(join(GENERATED, "domain-"));
 };
 
-const SHIPPED = ["core.core.ts", "core.gen.ts", "fold.gen.ts", "runtime.ts", "tz.ts"];
+const SHIPPED = ["core.implementation.ts", "core.gen.ts", "fold.gen.ts", "runtime.ts", "tz.ts"];
 const GEN = ["catalog", "checks", "limits", "math", "money", "payments", "shipments"].map((domain) => `${domain}.gen.ts`);
-const STUBS = ["checks.core.ts", "math.core.ts", "payments.core.ts"];
+const STUBS = ["checks.implementation.ts", "math.implementation.ts", "payments.implementation.ts"];
 
 const contract = (domain: string, body: string[]): ContractFile => ({
   name: `${domain}.contract.yaml`,
@@ -56,7 +56,7 @@ const definition = (name: string, type: string, deprecated = false): string[] =>
 const CATALOG = contract("catalog", ["uses: none", "definitions:", ...definition("sku", "string", true)]);
 const BILLING = contract("billing", ["uses:", "  urn:acme:catalog: 1.0.0", "definitions:", ...definition("item", "urn:acme:catalog:definition:sku")]);
 
-test("build writes each contract of a set, the runtime and the core, and a stub for each missing hand file", async () => {
+test("build writes each contract of a set, the runtime and the core, and a stub for each missing implementation file", async () => {
   const out = scratch();
   try {
     const first = buildDomain(fixtures(), out);
@@ -68,20 +68,20 @@ test("build writes each contract of a set, the runtime and the core, and a stub 
     const limits = (await import(pathToFileURL(join(out, "limits.gen.ts")).href)) as { within: (input: unknown) => boolean; halt: (input: unknown) => unknown };
     assert.equal(limits.within({ used: rt.Decimal.of("2"), most: rt.Decimal.of("3") }), true);
     assert.equal(limits.halt({ used: rt.Decimal.of("2"), most: rt.Decimal.of("3") }), undefined);
-    const { core } = (await import(pathToFileURL(join(out, "math.core.ts")).href)) as { core: { add: () => unknown } };
-    assert.throws(() => core.add(), { name: "Failure", operation: "urn:acme:math:operation:add", reason: "is not written yet" });
+    const { implementation } = (await import(pathToFileURL(join(out, "math.implementation.ts")).href)) as { implementation: { add: () => unknown } };
+    assert.throws(() => implementation.add(), { name: "Failure", operation: "urn:acme:math:operation:add", reason: "is not written yet" });
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
 });
 
-test("build never writes over a hand file that is there", () => {
+test("build never writes over an implementation file that is there", () => {
   const out = scratch();
   try {
-    writeFileSync(join(out, "math.core.ts"), "export const core = {};\n");
+    writeFileSync(join(out, "math.implementation.ts"), "export const implementation = {};\n");
     const result = buildDomain(fixtures(), out);
-    assert.ok(!result.written.includes(join(out, "math.core.ts")));
-    assert.equal(readFileSync(join(out, "math.core.ts"), "utf8"), "export const core = {};\n");
+    assert.ok(!result.written.includes(join(out, "math.implementation.ts")));
+    assert.equal(readFileSync(join(out, "math.implementation.ts"), "utf8"), "export const implementation = {};\n");
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
@@ -119,7 +119,7 @@ test("build goes on after a warning, and stops on it with strict", () => {
   }
 });
 
-test("the domains that a contract may not take are the names of the generated and core files that build ships", () => {
-  const stems = SHIPPED.flatMap((file) => (/\.(gen|core)\.ts$/u.test(file) ? [file.slice(0, file.indexOf("."))] : []));
+test("the domains that a contract may not take are the names of the generated and implementation files that build ships", () => {
+  const stems = SHIPPED.flatMap((file) => (/\.(gen|implementation)\.ts$/u.test(file) ? [file.slice(0, file.indexOf("."))] : []));
   assert.deepEqual([...new Set(stems)].sort(), [...SHIPPED_DOMAINS].sort());
 });

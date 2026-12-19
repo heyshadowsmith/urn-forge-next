@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import * as rt from "./runtime.ts";
 import * as core from "./core.gen.ts";
-import { core as hand } from "./prisk.core.ts";
+import { implementation } from "./prisk.implementation.ts";
 
 /**
  * The full text of a commit message, as git gives it
@@ -3337,7 +3337,7 @@ export type PrStatus = PrStatusFields & v.Brand<"urn:urn-smith-tools:prisk:defin
  */
 export const PrStatusSchema: v.GenericSchema<unknown, PrStatus> = rt.define<PrStatus>("urn:urn-smith-tools:prisk:definition:pr-status", rt.object({ label: rt.string(), stale: ValuesSchema, state: StatusStateSchema, description: rt.string(), previous: VerdictSchema, dismiss: rt.boolean(), automerge: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["label", "stale", "state", "description", "dismiss", "automerge"] }));
 
-export interface PriskCore {
+export interface PriskImplementation {
   /**
    * Reads a message into its header, its type, scope and bang, its body and the trailers of its last paragraph
    *
@@ -3683,7 +3683,7 @@ export interface PriskCore {
  * @see urn:urn-smith-tools:prisk:operation:parse-message
  */
 export function parseMessage(input: MessageTextFields): Message {
-  return hand.parseMessage(input);
+  return implementation.parseMessage(input);
 }
 
 /**
@@ -3693,7 +3693,7 @@ export function parseMessage(input: MessageTextFields): Message {
  * @see urn:urn-smith-tools:prisk:operation:trailer-values
  */
 export function trailerValues(input: TrailerKeyFields): Values {
-  return hand.trailerValues(input);
+  return implementation.trailerValues(input);
 }
 
 /**
@@ -3703,7 +3703,7 @@ export function trailerValues(input: TrailerKeyFields): Values {
  * @see urn:urn-smith-tools:prisk:operation:has-declared-effect
  */
 export function hasDeclaredEffect(input: ReadMessageFields): boolean {
-  return hand.hasDeclaredEffect(input);
+  return implementation.hasDeclaredEffect(input);
 }
 
 /**
@@ -3713,7 +3713,7 @@ export function hasDeclaredEffect(input: ReadMessageFields): boolean {
  * @see urn:urn-smith-tools:prisk:operation:declared-effect
  */
 export function declaredEffect(input: ReadMessageFields): string {
-  return hand.declaredEffect(input);
+  return implementation.declaredEffect(input);
 }
 
 /**
@@ -3723,7 +3723,7 @@ export function declaredEffect(input: ReadMessageFields): string {
  * @see urn:urn-smith-tools:prisk:operation:lint-trailers
  */
 export function lintTrailers(input: MessageTextFields): Problems {
-  return hand.lintTrailers(input);
+  return implementation.lintTrailers(input);
 }
 
 /**
@@ -3733,7 +3733,7 @@ export function lintTrailers(input: MessageTextFields): Problems {
  * @see urn:urn-smith-tools:prisk:operation:lint-footer
  */
 export function lintFooter(input: MessageTextFields): Problems {
-  return hand.lintFooter(input);
+  return implementation.lintFooter(input);
 }
 
 /**
@@ -3743,7 +3743,7 @@ export function lintFooter(input: MessageTextFields): Problems {
  * @see urn:urn-smith-tools:prisk:operation:lint-body
  */
 export function lintBody(input: MessageTextFields): Problems {
-  return hand.lintBody(input);
+  return implementation.lintBody(input);
 }
 
 /**
@@ -3753,7 +3753,7 @@ export function lintBody(input: MessageTextFields): Problems {
  * @see urn:urn-smith-tools:prisk:operation:glob-rule
  */
 export function globRule(input: PatternTextFields): GlobRule {
-  return hand.globRule(input);
+  return implementation.globRule(input);
 }
 
 /**
@@ -3763,7 +3763,7 @@ export function globRule(input: PatternTextFields): GlobRule {
  * @see urn:urn-smith-tools:prisk:operation:globs-match
  */
 export function globsMatch(input: HitsInputFields): boolean {
-  return hand.globsMatch(input);
+  return implementation.globsMatch(input);
 }
 
 /**
@@ -3773,7 +3773,7 @@ export function globsMatch(input: HitsInputFields): boolean {
  * @see urn:urn-smith-tools:prisk:operation:pick-surface
  */
 export function pickSurface(input: SurfaceHitsFields): SurfacePick {
-  return hand.pickSurface(input);
+  return implementation.pickSurface(input);
 }
 
 /**
@@ -3783,7 +3783,7 @@ export function pickSurface(input: SurfaceHitsFields): SurfacePick {
  * @see urn:urn-smith-tools:prisk:operation:pick-tier
  */
 export function pickTier(input: TierFactsFields): TierPick {
-  return hand.pickTier(input);
+  return implementation.pickTier(input);
 }
 
 /**
@@ -3793,7 +3793,7 @@ export function pickTier(input: TierFactsFields): TierPick {
  * @see urn:urn-smith-tools:prisk:operation:import-step
  */
 export function importStep(input: ImportStateFields): ImportNext {
-  return hand.importStep(input);
+  return implementation.importStep(input);
 }
 
 /**
@@ -3803,7 +3803,7 @@ export function importStep(input: ImportStateFields): ImportNext {
  * @see urn:urn-smith-tools:prisk:operation:destructive-schema
  */
 export function destructiveSchema(input: SqlLinesFields): Values {
-  return hand.destructiveSchema(input);
+  return implementation.destructiveSchema(input);
 }
 
 /**
@@ -3813,7 +3813,7 @@ export function destructiveSchema(input: SqlLinesFields): Values {
  * @see urn:urn-smith-tools:prisk:operation:additive-schema
  */
 export function additiveSchema(input: SqlTextFields): boolean {
-  return hand.additiveSchema(input);
+  return implementation.additiveSchema(input);
 }
 
 /**
@@ -3823,7 +3823,7 @@ export function additiveSchema(input: SqlTextFields): boolean {
  * @see urn:urn-smith-tools:prisk:operation:parse-hunks
  */
 export function parseHunks(input: PatchTextFields): Hunks {
-  return hand.parseHunks(input);
+  return implementation.parseHunks(input);
 }
 
 /**
@@ -3833,7 +3833,7 @@ export function parseHunks(input: PatchTextFields): Hunks {
  * @see urn:urn-smith-tools:prisk:operation:parse-name-status
  */
 export function parseNameStatus(input: NameStatusFields): ChangeEntries {
-  return hand.parseNameStatus(input);
+  return implementation.parseNameStatus(input);
 }
 
 /**
@@ -3843,7 +3843,7 @@ export function parseNameStatus(input: NameStatusFields): ChangeEntries {
  * @see urn:urn-smith-tools:prisk:operation:parse-lcov
  */
 export function parseLcov(input: LcovTextFields): Coverage {
-  return hand.parseLcov(input);
+  return implementation.parseLcov(input);
 }
 
 /**
@@ -3853,7 +3853,7 @@ export function parseLcov(input: LcovTextFields): Coverage {
  * @see urn:urn-smith-tools:prisk:operation:diff-coverage
  */
 export function diffCoverage(input: CoverageQueryFields): CoverageResult {
-  return hand.diffCoverage(input);
+  return implementation.diffCoverage(input);
 }
 
 /**
@@ -3863,7 +3863,7 @@ export function diffCoverage(input: CoverageQueryFields): CoverageResult {
  * @see urn:urn-smith-tools:prisk:operation:manifest-of
  */
 export function manifestOf(input: PathTextFields): string {
-  return hand.manifestOf(input);
+  return implementation.manifestOf(input);
 }
 
 /**
@@ -3873,7 +3873,7 @@ export function manifestOf(input: PathTextFields): string {
  * @see urn:urn-smith-tools:prisk:operation:dependency-diff
  */
 export function dependencyDiff(input: ManifestTextsFields): DependencyDiff {
-  return hand.dependencyDiff(input);
+  return implementation.dependencyDiff(input);
 }
 
 /**
@@ -3883,7 +3883,7 @@ export function dependencyDiff(input: ManifestTextsFields): DependencyDiff {
  * @see urn:urn-smith-tools:prisk:operation:dependency-occurrence
  */
 export function dependencyOccurrence(input: DependencyChangesFields): OccurrenceResult {
-  return hand.dependencyOccurrence(input);
+  return implementation.dependencyOccurrence(input);
 }
 
 /**
@@ -3893,7 +3893,7 @@ export function dependencyOccurrence(input: DependencyChangesFields): Occurrence
  * @see urn:urn-smith-tools:prisk:operation:logic-lines
  */
 export function logicLines(input: LogicInputFields): LogicResult {
-  return hand.logicLines(input);
+  return implementation.logicLines(input);
 }
 
 /**
@@ -3903,7 +3903,7 @@ export function logicLines(input: LogicInputFields): LogicResult {
  * @see urn:urn-smith-tools:prisk:operation:read-registry
  */
 export function readRegistry(input: RegistryTextFields): Registry {
-  return hand.readRegistry(input);
+  return implementation.readRegistry(input);
 }
 
 /**
@@ -3913,7 +3913,7 @@ export function readRegistry(input: RegistryTextFields): Registry {
  * @see urn:urn-smith-tools:prisk:operation:flag-flips
  */
 export function flagFlips(input: RegistryPairFields): Values {
-  return hand.flagFlips(input);
+  return implementation.flagFlips(input);
 }
 
 /**
@@ -3923,7 +3923,7 @@ export function flagFlips(input: RegistryPairFields): Values {
  * @see urn:urn-smith-tools:prisk:operation:removed-flags
  */
 export function removedFlags(input: RegistryPairFields): Values {
-  return hand.removedFlags(input);
+  return implementation.removedFlags(input);
 }
 
 /**
@@ -3933,7 +3933,7 @@ export function removedFlags(input: RegistryPairFields): Values {
  * @see urn:urn-smith-tools:prisk:operation:only-values-changed
  */
 export function onlyValuesChanged(input: RegistryPairFields): boolean {
-  return hand.onlyValuesChanged(input);
+  return implementation.onlyValuesChanged(input);
 }
 
 /**
@@ -3943,7 +3943,7 @@ export function onlyValuesChanged(input: RegistryPairFields): boolean {
  * @see urn:urn-smith-tools:prisk:operation:unit-score
  */
 export function unitScore(input: UnitFactsFields): UnitScore {
-  return hand.unitScore(input);
+  return implementation.unitScore(input);
 }
 
 /**
@@ -3953,7 +3953,7 @@ export function unitScore(input: UnitFactsFields): UnitScore {
  * @see urn:urn-smith-tools:prisk:operation:coverage-value
  */
 export function coverageValue(input: CoverageFactsFields): CoverageValue {
-  return hand.coverageValue(input);
+  return implementation.coverageValue(input);
 }
 
 /**
@@ -3963,7 +3963,7 @@ export function coverageValue(input: CoverageFactsFields): CoverageValue {
  * @see urn:urn-smith-tools:prisk:operation:band-of
  */
 export function bandOf(input: BandQueryFields): Band {
-  return hand.bandOf(input);
+  return implementation.bandOf(input);
 }
 
 /**
@@ -3973,7 +3973,7 @@ export function bandOf(input: BandQueryFields): Band {
  * @see urn:urn-smith-tools:prisk:operation:score-group
  */
 export function scoreGroup(input: GroupInputFields): GroupScore {
-  return hand.scoreGroup(input);
+  return implementation.scoreGroup(input);
 }
 
 /**
@@ -3983,7 +3983,7 @@ export function scoreGroup(input: GroupInputFields): GroupScore {
  * @see urn:urn-smith-tools:prisk:operation:verdict-of
  */
 export function verdictOf(input: VerdictInputFields): VerdictResult {
-  return hand.verdictOf(input);
+  return implementation.verdictOf(input);
 }
 
 /**
@@ -3993,7 +3993,7 @@ export function verdictOf(input: VerdictInputFields): VerdictResult {
  * @see urn:urn-smith-tools:prisk:operation:rollback-missing
  */
 export function rollbackMissing(input: RollbackInputFields): boolean {
-  return hand.rollbackMissing(input);
+  return implementation.rollbackMissing(input);
 }
 
 /**
@@ -4003,7 +4003,7 @@ export function rollbackMissing(input: RollbackInputFields): boolean {
  * @see urn:urn-smith-tools:prisk:operation:unit-effect
  */
 export function unitEffect(input: EffectFactsFields): UnitEffect {
-  return hand.unitEffect(input);
+  return implementation.unitEffect(input);
 }
 
 /**
@@ -4013,7 +4013,7 @@ export function unitEffect(input: EffectFactsFields): UnitEffect {
  * @see urn:urn-smith-tools:prisk:operation:commit-checks
  */
 export function commitChecks(input: CommitFactsFields): CheckFailures {
-  return hand.commitChecks(input);
+  return implementation.commitChecks(input);
 }
 
 /**
@@ -4023,7 +4023,7 @@ export function commitChecks(input: CommitFactsFields): CheckFailures {
  * @see urn:urn-smith-tools:prisk:operation:additive-problems
  */
 export function additiveProblems(input: AdditiveFactsFields): Values {
-  return hand.additiveProblems(input);
+  return implementation.additiveProblems(input);
 }
 
 /**
@@ -4033,7 +4033,7 @@ export function additiveProblems(input: AdditiveFactsFields): Values {
  * @see urn:urn-smith-tools:prisk:operation:effect-check
  */
 export function effectCheck(input: VerifyFactsFields): VerifyResult {
-  return hand.effectCheck(input);
+  return implementation.effectCheck(input);
 }
 
 /**
@@ -4043,7 +4043,7 @@ export function effectCheck(input: VerifyFactsFields): VerifyResult {
  * @see urn:urn-smith-tools:prisk:operation:call-site
  */
 export function callSite(input: CallSiteFactsFields): CheckFailures {
-  return hand.callSite(input);
+  return implementation.callSite(input);
 }
 
 /**
@@ -4053,7 +4053,7 @@ export function callSite(input: CallSiteFactsFields): CheckFailures {
  * @see urn:urn-smith-tools:prisk:operation:reversible-check
  */
 export function reversibleCheck(input: ReversibleFactsFields): ReversibleResult {
-  return hand.reversibleCheck(input);
+  return implementation.reversibleCheck(input);
 }
 
 /**
@@ -4063,7 +4063,7 @@ export function reversibleCheck(input: ReversibleFactsFields): ReversibleResult 
  * @see urn:urn-smith-tools:prisk:operation:homogeneity
  */
 export function homogeneity(input: MixFactsFields): MixResult {
-  return hand.homogeneity(input);
+  return implementation.homogeneity(input);
 }
 
 /**
@@ -4073,7 +4073,7 @@ export function homogeneity(input: MixFactsFields): MixResult {
  * @see urn:urn-smith-tools:prisk:operation:dropped-names
  */
 export function droppedNames(input: SchemaLinesFields): Values {
-  return hand.droppedNames(input);
+  return implementation.droppedNames(input);
 }
 
 /**
@@ -4083,7 +4083,7 @@ export function droppedNames(input: SchemaLinesFields): Values {
  * @see urn:urn-smith-tools:prisk:operation:atomicity
  */
 export function atomicity(input: AtomicityFactsFields): Values {
-  return hand.atomicity(input);
+  return implementation.atomicity(input);
 }
 
 /**
@@ -4093,7 +4093,7 @@ export function atomicity(input: AtomicityFactsFields): Values {
  * @see urn:urn-smith-tools:prisk:operation:split-plan
  */
 export function splitPlan(input: SplitFactsFields): SplitPlan {
-  return hand.splitPlan(input);
+  return implementation.splitPlan(input);
 }
 
 /**
@@ -4103,7 +4103,7 @@ export function splitPlan(input: SplitFactsFields): SplitPlan {
  * @see urn:urn-smith-tools:prisk:operation:risk-comment
  */
 export function riskComment(input: CommentFactsFields): string {
-  return hand.riskComment(input);
+  return implementation.riskComment(input);
 }
 
 /**
@@ -4113,7 +4113,7 @@ export function riskComment(input: CommentFactsFields): string {
  * @see urn:urn-smith-tools:prisk:operation:squash-trailers
  */
 export function squashTrailers(input: SquashFactsFields): string {
-  return hand.squashTrailers(input);
+  return implementation.squashTrailers(input);
 }
 
 /**
@@ -4123,7 +4123,7 @@ export function squashTrailers(input: SquashFactsFields): string {
  * @see urn:urn-smith-tools:prisk:operation:hotspot-count
  */
 export function hotspotCount(input: HotspotFactsFields): Count {
-  return hand.hotspotCount(input);
+  return implementation.hotspotCount(input);
 }
 
 /**
@@ -4133,7 +4133,7 @@ export function hotspotCount(input: HotspotFactsFields): Count {
  * @see urn:urn-smith-tools:prisk:operation:contract-references
  */
 export function contractReferences(input: ReferenceFactsFields): Values {
-  return hand.contractReferences(input);
+  return implementation.contractReferences(input);
 }
 
 /**
@@ -4143,7 +4143,7 @@ export function contractReferences(input: ReferenceFactsFields): Values {
  * @see urn:urn-smith-tools:prisk:operation:structure-compare
  */
 export function structureCompare(input: StructureFactsFields): StructureResult {
-  return hand.structureCompare(input);
+  return implementation.structureCompare(input);
 }
 
 /**
@@ -4153,5 +4153,5 @@ export function structureCompare(input: StructureFactsFields): StructureResult {
  * @see urn:urn-smith-tools:prisk:operation:pr-status
  */
 export function prStatus(input: StatusFactsFields): PrStatus {
-  return hand.prStatus(input);
+  return implementation.prStatus(input);
 }

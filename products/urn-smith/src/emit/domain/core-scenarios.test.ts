@@ -26,7 +26,7 @@ const handWritten = (): string[] =>
     .map(([name]) => name)
     .sort();
 
-test("the core has a feature file for each primitive written by hand that takes no function", () => {
+test("the core has a feature file for each primitive of its implementation that takes no function", () => {
   assert.equal(handWritten().length, 30);
   assert.deepEqual(
     readdirSync(FEATURES)

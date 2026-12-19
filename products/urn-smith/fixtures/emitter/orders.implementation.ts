@@ -1,6 +1,6 @@
-import type { OrdersCore } from "./orders.gen.ts";
+import type { OrdersImplementation } from "./orders.gen.ts";
 
-export const core: OrdersCore = {
+export const implementation: OrdersImplementation = {
   classify: { discounted: (input) => input.discount as never },
   settle: (input) => ({ amount: input.amount }) as never,
 };

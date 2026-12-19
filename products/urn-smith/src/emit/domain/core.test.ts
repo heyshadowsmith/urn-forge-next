@@ -42,11 +42,11 @@ test("core.gen.ts, core-contract.gen.ts, contract-checking.gen.ts and scenario-c
   }
 });
 
-test("the core's gen file, hand file, fold table and runtime type-check together", () => {
+test("the core's gen file, implementation file, fold table and runtime type-check together", () => {
   mkdirSync(SCRATCH, { recursive: true });
   const directory = mkdtempSync(join(SCRATCH, "core-"));
   try {
-    for (const name of ["core.gen.ts", "core.core.ts", "fold.gen.ts", "runtime.ts", "tz.ts"]) copyFileSync(join(HERE, name), join(directory, name));
+    for (const name of ["core.gen.ts", "core.implementation.ts", "fold.gen.ts", "runtime.ts", "tz.ts"]) copyFileSync(join(HERE, name), join(directory, name));
     assert.deepEqual(typeErrors(directory), []);
   } finally {
     rmSync(directory, { recursive: true, force: true });

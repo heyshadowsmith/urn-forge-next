@@ -3,7 +3,7 @@ contract:
   domain: parity
   version: 1.0.0
   description: Even numbers
-  intent: Gives the tests of the mutation gate a rule whose check is hand code and whose strongest scenario is a check step
+  intent: Gives the tests of the mutation gate a rule whose check is in the implementation and whose strongest scenario is a check step
   compatibility:
     callers: refuse-unknown
 uses:
@@ -11,7 +11,7 @@ uses:
 definitions:
   even-number:
     description: A number that 2 divides
-    intent: Gives a check scenario a definition whose rule has a hand-written check
+    intent: Gives a check scenario a definition whose rule has its check in the implementation
     type: decimal
     type-parameters: none
     rules:
@@ -40,7 +40,7 @@ rules:
 operations:
   even-check:
     description: True when 2 divides the value
-    intent: Checks the rule even in hand code
+    intent: Checks the rule even in the implementation
     type-parameters: none
     input: urn:acme:parity:definition:number-input
     outputs:

@@ -67,7 +67,7 @@ test("generated files are code at tier 1, and the agent's core file keeps the de
     assert.equal(c.surface(path).surface, "code", path);
     assert.equal(c.tier(path).tier, 1, path);
   }
-  assert.equal(c.tier("products/urn-smith/src/emit/domain/core.core.ts").tier, 3);
+  assert.equal(c.tier("products/urn-smith/src/emit/domain/core.implementation.ts").tier, 3);
   assert.equal(c.tier("products/urn-smith/src/emit/domain/emit.ts").tier, 3);
 });
 

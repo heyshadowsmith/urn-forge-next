@@ -10,6 +10,6 @@ This directory contains the helper that the pull request scripts use to call the
 - [`gh.gen.ts`](gh.gen.ts) holds the boundary parsers and the compiled operations that URN Smith builds from the gh contract.
 - [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that `gh.gen.ts` imports.
 - [`core.gen.ts`](core.gen.ts) is the copy of the URN Smith core contract that `gh.gen.ts` imports.
-- [`core.core.ts`](core.core.ts) is the copy of the hand-written primitives of the URN Smith core.
+- [`core.implementation.ts`](core.implementation.ts) is the copy of the implementation of the primitives of the URN Smith core.
 - [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that the core uses.
 - [`tz.ts`](tz.ts) is the copy of the pinned tz database version that the core uses.

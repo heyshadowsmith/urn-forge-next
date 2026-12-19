@@ -1,6 +1,6 @@
 # Core Features
 
-This directory contains one feature file for each hand-written primitive of `urn:urn-smith:core` with no function in its input, and `core-scenarios.test.ts` runs them against the core.
+This directory contains the feature files that `core-scenarios.test.ts` runs against each primitive of the implementation of `urn:urn-smith:core` with no function in its input.
 
 ## Contents
 

@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import * as rt from "./runtime.ts";
 import * as core from "./core.gen.ts";
-import { core as hand } from "./contract-checking.core.ts";
+import { implementation } from "./contract-checking.implementation.ts";
 
 /**
  * No part reaches itself through other parts
@@ -78,7 +78,7 @@ export const bodyGivesResultRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:body-gives-result",
   severity: "error",
   message: ["An operation with a body must have exactly one output, named result, with the guard always"],
-  fix: ["Give the operation one output named result with the guard always, or write its body by hand"],
+  fix: ["Give the operation one output named result with the guard always, or leave its body none and write it in the implementation"],
 };
 
 /**
@@ -1533,23 +1533,23 @@ export type Outputs = OutputEntry[] & v.Brand<"urn:urn-smith:contract-checking:d
 export const OutputsSchema: v.GenericSchema<unknown, Outputs> = rt.define<Outputs>("urn:urn-smith:contract-checking:definition:outputs", rt.list(OutputEntrySchema), rt.ruleCheck(core.minItemsRule, core.minItemsCheck, { count: rt.Decimal.of("1") }), rt.ruleCheck(guardsInOrderRule, guardsInOrderCheck, {}));
 
 /**
- * The body of an operation, or none when hand code computes it
+ * The body of an operation, or none when the implementation computes it
  *
- * @intent Lets an operation be compiled or written by hand
+ * @intent Lets an operation be compiled or written in the implementation
  * @see urn:urn-smith:contract-checking:definition:body-or-none
  */
 export type BodyOrNone = (NoneWord | Body) & v.Brand<"urn:urn-smith:contract-checking:definition:body-or-none">;
 
 /**
- * The body of an operation, or none when hand code computes it
+ * The body of an operation, or none when the implementation computes it
  *
- * @intent Lets an operation be compiled or written by hand
+ * @intent Lets an operation be compiled or written in the implementation
  * @see urn:urn-smith:contract-checking:definition:body-or-none
  */
 export const BodyOrNoneSchema: v.GenericSchema<unknown, BodyOrNone> = rt.define<BodyOrNone>("urn:urn-smith:contract-checking:definition:body-or-none", rt.unionByJsonType({ string: NoneWordSchema, object: BodySchema }));
 
 /**
- * An operation: its input, its outputs, its rules and its body, or none when hand code computes it
+ * An operation: its input, its outputs, its rules and its body, or none when the implementation computes it
  *
  * @intent Declares one computation of the domain
  * @see urn:urn-smith:contract-checking:definition:operation
@@ -1566,7 +1566,7 @@ export type OperationFields = {
 };
 
 /**
- * An operation: its input, its outputs, its rules and its body, or none when hand code computes it
+ * An operation: its input, its outputs, its rules and its body, or none when the implementation computes it
  *
  * @intent Declares one computation of the domain
  * @see urn:urn-smith:contract-checking:definition:operation
@@ -1574,7 +1574,7 @@ export type OperationFields = {
 export type Operation = OperationFields & v.Brand<"urn:urn-smith:contract-checking:definition:operation">;
 
 /**
- * An operation: its input, its outputs, its rules and its body, or none when hand code computes it
+ * An operation: its input, its outputs, its rules and its body, or none when the implementation computes it
  *
  * @intent Declares one computation of the domain
  * @see urn:urn-smith:contract-checking:definition:operation
@@ -2142,7 +2142,7 @@ export type ReadResult = ReadResultFields & v.Brand<"urn:urn-smith:contract-chec
  */
 export const ReadResultSchema: v.GenericSchema<unknown, ReadResult> = rt.define<ReadResult>("urn:urn-smith:contract-checking:definition:read-result", rt.object({ path: rt.string(), error: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "error"] }));
 
-export interface ContractCheckingCore {
+export interface ContractCheckingImplementation {
   /**
    * True when no file of the set breaks the rule acyclic-parts
    *
@@ -2591,7 +2591,7 @@ export function loadCheck(input: ReadResultFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:acyclic-parts-check
  */
 export function acyclicPartsCheck(input: SetCheckInputFields): boolean {
-  return hand.acyclicPartsCheck(input);
+  return implementation.acyclicPartsCheck(input);
 }
 
 /**
@@ -2601,7 +2601,7 @@ export function acyclicPartsCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:acyclic-uses-check
  */
 export function acyclicUsesCheck(input: SetCheckInputFields): boolean {
-  return hand.acyclicUsesCheck(input);
+  return implementation.acyclicUsesCheck(input);
 }
 
 /**
@@ -2611,7 +2611,7 @@ export function acyclicUsesCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:applies-to-check
  */
 export function appliesToCheck(input: SetCheckInputFields): boolean {
-  return hand.appliesToCheck(input);
+  return implementation.appliesToCheck(input);
 }
 
 /**
@@ -2621,7 +2621,7 @@ export function appliesToCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:block-style-check
  */
 export function blockStyleCheck(input: SetCheckInputFields): boolean {
-  return hand.blockStyleCheck(input);
+  return implementation.blockStyleCheck(input);
 }
 
 /**
@@ -2631,7 +2631,7 @@ export function blockStyleCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:body-form-check
  */
 export function bodyFormCheck(input: SetCheckInputFields): boolean {
-  return hand.bodyFormCheck(input);
+  return implementation.bodyFormCheck(input);
 }
 
 /**
@@ -2641,7 +2641,7 @@ export function bodyFormCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:bound-name-check
  */
 export function boundNameCheck(input: SetCheckInputFields): boolean {
-  return hand.boundNameCheck(input);
+  return implementation.boundNameCheck(input);
 }
 
 /**
@@ -2651,7 +2651,7 @@ export function boundNameCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:call-arguments-check
  */
 export function callArgumentsCheck(input: SetCheckInputFields): boolean {
-  return hand.callArgumentsCheck(input);
+  return implementation.callArgumentsCheck(input);
 }
 
 /**
@@ -2661,7 +2661,7 @@ export function callArgumentsCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:contract-file-name-check
  */
 export function contractFileNameCheck(input: SetCheckInputFields): boolean {
-  return hand.contractFileNameCheck(input);
+  return implementation.contractFileNameCheck(input);
 }
 
 /**
@@ -2671,7 +2671,7 @@ export function contractFileNameCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:deprecated-part-check
  */
 export function deprecatedPartCheck(input: SetCheckInputFields): boolean {
-  return hand.deprecatedPartCheck(input);
+  return implementation.deprecatedPartCheck(input);
 }
 
 /**
@@ -2681,7 +2681,7 @@ export function deprecatedPartCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:distinct-variants-check
  */
 export function distinctVariantsCheck(input: SetCheckInputFields): boolean {
-  return hand.distinctVariantsCheck(input);
+  return implementation.distinctVariantsCheck(input);
 }
 
 /**
@@ -2691,7 +2691,7 @@ export function distinctVariantsCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:domain-matches-file-check
  */
 export function domainMatchesFileCheck(input: SetCheckInputFields): boolean {
-  return hand.domainMatchesFileCheck(input);
+  return implementation.domainMatchesFileCheck(input);
 }
 
 /**
@@ -2701,7 +2701,7 @@ export function domainMatchesFileCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:finite-definition-check
  */
 export function finiteDefinitionCheck(input: SetCheckInputFields): boolean {
-  return hand.finiteDefinitionCheck(input);
+  return implementation.finiteDefinitionCheck(input);
 }
 
 /**
@@ -2711,7 +2711,7 @@ export function finiteDefinitionCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:free-domain-name-check
  */
 export function freeDomainNameCheck(input: SetCheckInputFields): boolean {
-  return hand.freeDomainNameCheck(input);
+  return implementation.freeDomainNameCheck(input);
 }
 
 /**
@@ -2731,7 +2731,7 @@ export function freeKeyCheck(input: NameCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:guarded-read-check
  */
 export function guardedReadCheck(input: SetCheckInputFields): boolean {
-  return hand.guardedReadCheck(input);
+  return implementation.guardedReadCheck(input);
 }
 
 /**
@@ -2741,7 +2741,7 @@ export function guardedReadCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:identified-contract-check
  */
 export function identifiedContractCheck(input: SetCheckInputFields): boolean {
-  return hand.identifiedContractCheck(input);
+  return implementation.identifiedContractCheck(input);
 }
 
 /**
@@ -2751,7 +2751,7 @@ export function identifiedContractCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:identifier-property-check
  */
 export function identifierPropertyCheck(input: SetCheckInputFields): boolean {
-  return hand.identifierPropertyCheck(input);
+  return implementation.identifierPropertyCheck(input);
 }
 
 /**
@@ -2761,7 +2761,7 @@ export function identifierPropertyCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:known-part-check
  */
 export function knownPartCheck(input: SetCheckInputFields): boolean {
-  return hand.knownPartCheck(input);
+  return implementation.knownPartCheck(input);
 }
 
 /**
@@ -2771,7 +2771,7 @@ export function knownPartCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:known-property-check
  */
 export function knownPropertyCheck(input: SetCheckInputFields): boolean {
-  return hand.knownPropertyCheck(input);
+  return implementation.knownPropertyCheck(input);
 }
 
 /**
@@ -2781,7 +2781,7 @@ export function knownPropertyCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:listed-contract-check
  */
 export function listedContractCheck(input: SetCheckInputFields): boolean {
-  return hand.listedContractCheck(input);
+  return implementation.listedContractCheck(input);
 }
 
 /**
@@ -2791,7 +2791,7 @@ export function listedContractCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:loaded-contract-check
  */
 export function loadedContractCheck(input: SetCheckInputFields): boolean {
-  return hand.loadedContractCheck(input);
+  return implementation.loadedContractCheck(input);
 }
 
 /**
@@ -2801,7 +2801,7 @@ export function loadedContractCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:message-parameters-check
  */
 export function messageParametersCheck(input: SetCheckInputFields): boolean {
-  return hand.messageParametersCheck(input);
+  return implementation.messageParametersCheck(input);
 }
 
 /**
@@ -2811,7 +2811,7 @@ export function messageParametersCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:named-contract-check
  */
 export function namedContractCheck(input: SetCheckInputFields): boolean {
-  return hand.namedContractCheck(input);
+  return implementation.namedContractCheck(input);
 }
 
 /**
@@ -2821,7 +2821,7 @@ export function namedContractCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:one-file-per-contract-check
  */
 export function oneFilePerContractCheck(input: SetCheckInputFields): boolean {
-  return hand.oneFilePerContractCheck(input);
+  return implementation.oneFilePerContractCheck(input);
 }
 
 /**
@@ -2831,7 +2831,7 @@ export function oneFilePerContractCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:parse-rule-in-core-check
  */
 export function parseRuleInCoreCheck(input: SetCheckInputFields): boolean {
-  return hand.parseRuleInCoreCheck(input);
+  return implementation.parseRuleInCoreCheck(input);
 }
 
 /**
@@ -2841,7 +2841,7 @@ export function parseRuleInCoreCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:pinned-version-check
  */
 export function pinnedVersionCheck(input: SetCheckInputFields): boolean {
-  return hand.pinnedVersionCheck(input);
+  return implementation.pinnedVersionCheck(input);
 }
 
 /**
@@ -2851,7 +2851,7 @@ export function pinnedVersionCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:plain-decimal-check
  */
 export function plainDecimalCheck(input: SetCheckInputFields): boolean {
-  return hand.plainDecimalCheck(input);
+  return implementation.plainDecimalCheck(input);
 }
 
 /**
@@ -2861,7 +2861,7 @@ export function plainDecimalCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:right-sort-check
  */
 export function rightSortCheck(input: SetCheckInputFields): boolean {
-  return hand.rightSortCheck(input);
+  return implementation.rightSortCheck(input);
 }
 
 /**
@@ -2871,7 +2871,7 @@ export function rightSortCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:rule-arguments-check
  */
 export function ruleArgumentsCheck(input: SetCheckInputFields): boolean {
-  return hand.ruleArgumentsCheck(input);
+  return implementation.ruleArgumentsCheck(input);
 }
 
 /**
@@ -2881,7 +2881,7 @@ export function ruleArgumentsCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:tagged-variants-check
  */
 export function taggedVariantsCheck(input: SetCheckInputFields): boolean {
-  return hand.taggedVariantsCheck(input);
+  return implementation.taggedVariantsCheck(input);
 }
 
 /**
@@ -2891,7 +2891,7 @@ export function taggedVariantsCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:type-arguments-match-check
  */
 export function typeArgumentsMatchCheck(input: SetCheckInputFields): boolean {
-  return hand.typeArgumentsMatchCheck(input);
+  return implementation.typeArgumentsMatchCheck(input);
 }
 
 /**
@@ -2901,7 +2901,7 @@ export function typeArgumentsMatchCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:type-match-check
  */
 export function typeMatchCheck(input: SetCheckInputFields): boolean {
-  return hand.typeMatchCheck(input);
+  return implementation.typeMatchCheck(input);
 }
 
 /**
@@ -2911,5 +2911,5 @@ export function typeMatchCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:unique-domain-check
  */
 export function uniqueDomainCheck(input: SetCheckInputFields): boolean {
-  return hand.uniqueDomainCheck(input);
+  return implementation.uniqueDomainCheck(input);
 }

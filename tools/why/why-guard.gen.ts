@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import * as rt from "./runtime.ts";
 import * as core from "./core.gen.ts";
-import { core as hand } from "./why-guard.core.ts";
+import { implementation } from "./why-guard.implementation.ts";
 
 /**
  * The shell command that the agent runs, or an empty text for a call with no command
@@ -88,7 +88,7 @@ export type CommandCheck = CommandCheckFields & v.Brand<"urn:urn-smith-tools:why
  */
 export const CommandCheckSchema: v.GenericSchema<unknown, CommandCheck> = rt.define<CommandCheck>("urn:urn-smith-tools:why-guard:definition:command-check", rt.object({ command: CommandSchema, "ledger-file": LedgerFileSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["command", "ledger-file"] }));
 
-export interface WhyGuardCore {
+export interface WhyGuardImplementation {
   /**
    * The destination of the second argument of git push that is not a flag, without refs/heads/ and a leading +, or an empty text when there is none
    *
@@ -154,7 +154,7 @@ export type PushedBranchResult = { output: "pushed"; value: string } | { output:
  * @see urn:urn-smith-tools:why-guard:operation:pushed-branch
  */
 export function pushedBranch(input: CommandTextFields): PushedBranchResult {
-  if (isPush({ command: input.command })) return { output: "pushed", value: hand.pushedBranch.pushed(input) };
+  if (isPush({ command: input.command })) return { output: "pushed", value: implementation.pushedBranch.pushed(input) };
   return { output: "not-a-push" };
 }
 
@@ -194,7 +194,7 @@ export type TitleResult = { output: "titled"; value: string } | { output: "untit
  * @see urn:urn-smith-tools:why-guard:operation:title
  */
 export function title(input: CommandTextFields): TitleResult {
-  if (hasTitle({ command: input.command })) return { output: "titled", value: hand.title.titled(input) };
+  if (hasTitle({ command: input.command })) return { output: "titled", value: implementation.title.titled(input) };
   return { output: "untitled" };
 }
 

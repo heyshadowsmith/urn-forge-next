@@ -1,6 +1,6 @@
 # 0051: Compare the operation each failure names
 
-Status: accepted
+Status: amended by 0064
 
 Date: 2026-12-15
 
@@ -9,11 +9,11 @@ PR: [#192](https://github.com/heyshadowsmith/urn-forge-next/pull/192)
 ## Context
 
 [Decision 0046](0046-check-the-emitter-with-a-reference-evaluator.md) compares the emitted code with the reference evaluator on values and rule URNs.
-It skips each body that reaches hand code, and the generator gives no sample of a definition with a function property.
+It skips each body that reaches the implementation, and the generator gives no sample of a definition with a function property.
 A sample of mutants of the emitter showed three gaps that only Node tests of the emitter caught, or that no test caught:
 
 - A call that skips the check of its input fails in the name of the callee, with the same rules.
-- The gen code of an operation with no body picks its output with its guards before it calls the hand code.
+- The gen code of an operation with no body picks its output with its guards before it calls the implementation.
 - A schema that accepts any value for a function property refuses nothing.
 
 ## Options considered
@@ -34,10 +34,10 @@ A primitive of the core takes the name of its own operation.
 A failure that is not a refusal, such as a read of a missing value, names no operation.
 The two sides agree on a refusal only when they name the same rules and the same operation.
 
-When the suite builds a set from the product fixtures, it includes the hand file of each contract that has one.
+When the suite builds a set from the product fixtures, it includes the implementation file of each contract that has one.
 For an operation with no body and with guards, the suite then runs the gen function.
 It compares the output that the function picks with the output of the evaluator.
-The suite runs the gen function only for a set whose hand files it includes.
+The suite runs the gen function only for a set whose implementation files it includes.
 
 An operation with two or more outputs, or with rules of its input, has a function that picks its output.
 The suite fails when an operation has this function and should not, or should have it and does not.

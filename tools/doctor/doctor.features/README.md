@@ -1,6 +1,6 @@
 # Doctor Features
 
-This directory contains one feature file for each operation of `urn:urn-smith-tools:doctor`, with the scenarios that `urn-smith test tools/doctor` runs against the core.
+This directory contains one feature file for each operation of `urn:urn-smith-tools:doctor`, with the scenarios that `urn-smith test tools/doctor` runs against the implementation.
 
 ## Contents
 

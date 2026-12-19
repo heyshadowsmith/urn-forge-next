@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import * as rt from "./runtime.ts";
 import * as core from "./core.gen.ts";
-import { core as hand } from "./scenario-checking.core.ts";
+import { implementation } from "./scenario-checking.implementation.ts";
 
 /**
  * A scenario of an operation with a compiled body expects the value that the body gives
@@ -17,16 +17,16 @@ export const bodyDisagreesRule: rt.Rule = {
 };
 
 /**
- * The core gives an output that passes the rules of the output
+ * The implementation gives an output that passes the rules of the output
  *
- * @intent Refuses a core that breaks the promise of its contract
+ * @intent Refuses an implementation that breaks the promise of its contract
  * @see urn:urn-smith:scenario-checking:rule:contract-violation
  */
 export const contractViolationRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:contract-violation",
   severity: "error",
   message: ["Must give an output that passes the rules of the output"],
-  fix: ["Change the core so that the output passes its rules"],
+  fix: ["Change the implementation so that the output passes its rules"],
 };
 
 /**
@@ -43,29 +43,29 @@ export const buildMissingRule: rt.Rule = {
 };
 
 /**
- * The folder of a domain with features holds its core, and the core writes each operation that a scenario runs
+ * The folder of a domain with features holds its implementation, and the implementation writes each operation that a scenario runs
  *
- * @intent Refuses to grade a core that is not there or not written yet
- * @see urn:urn-smith:scenario-checking:rule:core-missing
+ * @intent Refuses to grade an implementation that is not there or not written yet
+ * @see urn:urn-smith:scenario-checking:rule:implementation-present
  */
-export const coreMissingRule: rt.Rule = {
-  urn: "urn:urn-smith:scenario-checking:rule:core-missing",
+export const implementationPresentRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:implementation-present",
   severity: "error",
-  message: ["Must have a core that writes each operation"],
-  fix: ["Write each operation that is not written yet, or run urn-smith build to write the stub of the core"],
+  message: ["Must have an implementation that writes each operation"],
+  fix: ["Write each operation that is not written yet, or run urn-smith build to write the stub of the implementation"],
 };
 
 /**
- * The core gives an output for each scenario and does not throw
+ * The implementation gives an output for each scenario and does not throw
  *
- * @intent Shows the scenario at which the core stops
- * @see urn:urn-smith:scenario-checking:rule:core-threw
+ * @intent Shows the scenario at which the implementation stops
+ * @see urn:urn-smith:scenario-checking:rule:implementation-returns
  */
-export const coreThrewRule: rt.Rule = {
-  urn: "urn:urn-smith:scenario-checking:rule:core-threw",
+export const implementationReturnsRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:implementation-returns",
   severity: "error",
   message: ["Must give an output, not throw"],
-  fix: ["Write the operation in the core, or fix the error that it throws"],
+  fix: ["Write the operation in the implementation, or fix the error that it throws"],
 };
 
 /**
@@ -82,26 +82,26 @@ export const plainNumberRule: rt.Rule = {
 };
 
 /**
- * The core gives an output that passes its rules for each generated input
+ * The implementation gives an output that passes its rules for each generated input
  *
- * @intent Finds a wrong core that the scenarios miss
+ * @intent Finds a wrong implementation that the scenarios miss
  * @see urn:urn-smith:scenario-checking:rule:property-failed
  */
 export const propertyFailedRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:property-failed",
   severity: "error",
   message: ["Must give an output that passes its rules, and not throw, for each generated input"],
-  fix: ["Add a scenario for the input below, then fix the core"],
+  fix: ["Add a scenario for the input below, then fix the implementation"],
 };
 
 /**
- * The hand core and each relative module that it imports use only the pure subset of TypeScript
+ * The implementation and each relative module that it imports use only the pure subset of TypeScript
  *
- * @intent Refuses hand code that can read the clock, randomness, files or the network, reach Function, or keep state between calls
- * @see urn:urn-smith:scenario-checking:rule:pure-core
+ * @intent Refuses an implementation that can read the clock, randomness, files or the network, reach Function, or keep state between calls
+ * @see urn:urn-smith:scenario-checking:rule:pure-implementation
  */
-export const pureCoreRule: rt.Rule = {
-  urn: "urn:urn-smith:scenario-checking:rule:pure-core",
+export const pureImplementationRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:pure-implementation",
   severity: "error",
   message: ["Must use only the pure subset: no other import, no impure global, no x[key], no constructor, no state"],
   fix: ["Import only the gen files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls"],
@@ -121,16 +121,16 @@ export const scenarioBreaksContractRule: rt.Rule = {
 };
 
 /**
- * The core gives the output and the value that each scenario expects
+ * The implementation gives the output and the value that each scenario expects
  *
- * @intent Grades the core on each case of its operation
+ * @intent Grades the implementation on each case of its operation
  * @see urn:urn-smith:scenario-checking:rule:scenario-failed
  */
 export const scenarioFailedRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:scenario-failed",
   severity: "error",
   message: ["Must give the output and the value that the scenario expects"],
-  fix: ["Change the core so that it gives what the scenario expects"],
+  fix: ["Change the implementation so that it gives what the scenario expects"],
 };
 
 /**
@@ -147,15 +147,15 @@ export const scenarioShapeRule: rt.Rule = {
 };
 
 /**
- * Each small change to the core makes a scenario fail
+ * Each small change to the implementation makes a scenario fail
  *
- * @intent Refuses scenarios that pass on a wrong core
+ * @intent Refuses scenarios that pass on a wrong implementation
  * @see urn:urn-smith:scenario-checking:rule:surviving-mutant
  */
 export const survivingMutantRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:surviving-mutant",
   severity: "error",
-  message: ["Must make a scenario fail when this line of the core changes"],
+  message: ["Must make a scenario fail when this line of the implementation changes"],
   fix: ["Add a scenario that the changed line gives a wrong answer to"],
 };
 
@@ -173,9 +173,9 @@ export const uncoveredBodyRule: rt.Rule = {
 };
 
 /**
- * Each output with a value, of each operation that hand code writes, has a filled scenario
+ * Each output with a value, of each operation that the implementation writes, has a filled scenario
  *
- * @intent Makes each output of the core show its value in a scenario
+ * @intent Makes each output of the implementation show its value in a scenario
  * @see urn:urn-smith:scenario-checking:rule:uncovered-output
  */
 export const uncoveredOutputRule: rt.Rule = {
@@ -460,7 +460,7 @@ export const ThenStepSchema: v.GenericSchema<unknown, ThenStep> = rt.define<Then
 /**
  * A scenario: its title, its line, its When step and its Then step
  *
- * @intent Gives an operation or a definition one case that can fail on a wrong core
+ * @intent Gives an operation or a definition one case that can fail on a wrong implementation
  * @see urn:urn-smith:scenario-checking:definition:scenario
  */
 export type ScenarioFields = {
@@ -473,7 +473,7 @@ export type ScenarioFields = {
 /**
  * A scenario: its title, its line, its When step and its Then step
  *
- * @intent Gives an operation or a definition one case that can fail on a wrong core
+ * @intent Gives an operation or a definition one case that can fail on a wrong implementation
  * @see urn:urn-smith:scenario-checking:definition:scenario
  */
 export type Scenario = ScenarioFields & v.Brand<"urn:urn-smith:scenario-checking:definition:scenario">;
@@ -481,7 +481,7 @@ export type Scenario = ScenarioFields & v.Brand<"urn:urn-smith:scenario-checking
 /**
  * A scenario: its title, its line, its When step and its Then step
  *
- * @intent Gives an operation or a definition one case that can fail on a wrong core
+ * @intent Gives an operation or a definition one case that can fail on a wrong implementation
  * @see urn:urn-smith:scenario-checking:definition:scenario
  */
 export const ScenarioSchema: v.GenericSchema<unknown, Scenario> = rt.define<Scenario>("urn:urn-smith:scenario-checking:definition:scenario", rt.object({ title: TextSchema, line: LineNumberSchema, when: WhenStepSchema, then: ThenStepSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["title", "line", "when", "then"] }), rt.ruleCheck(scenarioShapeRule, scenarioShapeCheck, {}), rt.ruleCheck(unfilledInputRule, unfilledInputCheck, {}), rt.ruleCheck(unfilledScenarioRule, unfilledScenarioCheck, {}));
@@ -532,7 +532,7 @@ export const FeatureSchema: v.GenericSchema<unknown, Feature> = rt.define<Featur
 /**
  * The text of each file of a domain folder, by its file name
  *
- * @intent Gives the checks of the scenarios the contract, the generated file, the core and the features at once
+ * @intent Gives the checks of the scenarios the contract, the generated file, the implementation and the features at once
  * @see urn:urn-smith:scenario-checking:definition:domain-folder
  */
 export type DomainFolder = { [key: string]: string } & v.Brand<"urn:urn-smith:scenario-checking:definition:domain-folder">;
@@ -540,7 +540,7 @@ export type DomainFolder = { [key: string]: string } & v.Brand<"urn:urn-smith:sc
 /**
  * The text of each file of a domain folder, by its file name
  *
- * @intent Gives the checks of the scenarios the contract, the generated file, the core and the features at once
+ * @intent Gives the checks of the scenarios the contract, the generated file, the implementation and the features at once
  * @see urn:urn-smith:scenario-checking:definition:domain-folder
  */
 export const DomainFolderSchema: v.GenericSchema<unknown, DomainFolder> = rt.define<DomainFolder>("urn:urn-smith:scenario-checking:definition:domain-folder", rt.map(rt.string(), rt.string()));
@@ -574,7 +574,7 @@ export const ScenarioCheckInputSchema: v.GenericSchema<unknown, ScenarioCheckInp
 /**
  * A domain folder to check
  *
- * @intent Types the input of the check of each rule that needs the core or the whole folder
+ * @intent Types the input of the check of each rule that needs the implementation or the whole folder
  * @see urn:urn-smith:scenario-checking:definition:folder-check-input
  */
 export type FolderCheckInputFields = {
@@ -584,7 +584,7 @@ export type FolderCheckInputFields = {
 /**
  * A domain folder to check
  *
- * @intent Types the input of the check of each rule that needs the core or the whole folder
+ * @intent Types the input of the check of each rule that needs the implementation or the whole folder
  * @see urn:urn-smith:scenario-checking:definition:folder-check-input
  */
 export type FolderCheckInput = FolderCheckInputFields & v.Brand<"urn:urn-smith:scenario-checking:definition:folder-check-input">;
@@ -592,12 +592,12 @@ export type FolderCheckInput = FolderCheckInputFields & v.Brand<"urn:urn-smith:s
 /**
  * A domain folder to check
  *
- * @intent Types the input of the check of each rule that needs the core or the whole folder
+ * @intent Types the input of the check of each rule that needs the implementation or the whole folder
  * @see urn:urn-smith:scenario-checking:definition:folder-check-input
  */
 export const FolderCheckInputSchema: v.GenericSchema<unknown, FolderCheckInput> = rt.define<FolderCheckInput>("urn:urn-smith:scenario-checking:definition:folder-check-input", rt.object({ value: DomainFolderSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
 
-export interface ScenarioCheckingCore {
+export interface ScenarioCheckingImplementation {
   /**
    * True when no file of the folder breaks the rule body-disagrees
    *
@@ -620,19 +620,19 @@ export interface ScenarioCheckingCore {
    */
   buildMissingCheck(input: FolderCheckInputFields): boolean;
   /**
-   * True when no file of the folder breaks the rule core-missing
+   * True when no file of the folder breaks the rule implementation-present
    *
-   * @intent Checks the rule core-missing
-   * @see urn:urn-smith:scenario-checking:operation:core-missing-check
+   * @intent Checks the rule implementation-present
+   * @see urn:urn-smith:scenario-checking:operation:implementation-present-check
    */
-  coreMissingCheck(input: FolderCheckInputFields): boolean;
+  implementationPresentCheck(input: FolderCheckInputFields): boolean;
   /**
-   * True when no file of the folder breaks the rule core-threw
+   * True when no file of the folder breaks the rule implementation-returns
    *
-   * @intent Checks the rule core-threw
-   * @see urn:urn-smith:scenario-checking:operation:core-threw-check
+   * @intent Checks the rule implementation-returns
+   * @see urn:urn-smith:scenario-checking:operation:implementation-returns-check
    */
-  coreThrewCheck(input: FolderCheckInputFields): boolean;
+  implementationReturnsCheck(input: FolderCheckInputFields): boolean;
   /**
    * True when no file of the folder breaks the rule plain-number
    *
@@ -648,12 +648,12 @@ export interface ScenarioCheckingCore {
    */
   propertyFailedCheck(input: FolderCheckInputFields): boolean;
   /**
-   * True when no file of the folder breaks the rule pure-core
+   * True when no file of the folder breaks the rule pure-implementation
    *
-   * @intent Checks the rule pure-core
-   * @see urn:urn-smith:scenario-checking:operation:pure-core-check
+   * @intent Checks the rule pure-implementation
+   * @see urn:urn-smith:scenario-checking:operation:pure-implementation-check
    */
-  pureCoreCheck(input: FolderCheckInputFields): boolean;
+  pureImplementationCheck(input: FolderCheckInputFields): boolean;
   /**
    * True when no file of the folder breaks the rule scenario-breaks-contract
    *
@@ -705,7 +705,7 @@ export interface ScenarioCheckingCore {
  * @see urn:urn-smith:scenario-checking:operation:body-disagrees-check
  */
 export function bodyDisagreesCheck(input: FolderCheckInputFields): boolean {
-  return hand.bodyDisagreesCheck(input);
+  return implementation.bodyDisagreesCheck(input);
 }
 
 /**
@@ -715,7 +715,7 @@ export function bodyDisagreesCheck(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:contract-violation-check
  */
 export function contractViolationCheck(input: FolderCheckInputFields): boolean {
-  return hand.contractViolationCheck(input);
+  return implementation.contractViolationCheck(input);
 }
 
 /**
@@ -725,27 +725,27 @@ export function contractViolationCheck(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:build-missing-check
  */
 export function buildMissingCheck(input: FolderCheckInputFields): boolean {
-  return hand.buildMissingCheck(input);
+  return implementation.buildMissingCheck(input);
 }
 
 /**
- * True when no file of the folder breaks the rule core-missing
+ * True when no file of the folder breaks the rule implementation-present
  *
- * @intent Checks the rule core-missing
- * @see urn:urn-smith:scenario-checking:operation:core-missing-check
+ * @intent Checks the rule implementation-present
+ * @see urn:urn-smith:scenario-checking:operation:implementation-present-check
  */
-export function coreMissingCheck(input: FolderCheckInputFields): boolean {
-  return hand.coreMissingCheck(input);
+export function implementationPresentCheck(input: FolderCheckInputFields): boolean {
+  return implementation.implementationPresentCheck(input);
 }
 
 /**
- * True when no file of the folder breaks the rule core-threw
+ * True when no file of the folder breaks the rule implementation-returns
  *
- * @intent Checks the rule core-threw
- * @see urn:urn-smith:scenario-checking:operation:core-threw-check
+ * @intent Checks the rule implementation-returns
+ * @see urn:urn-smith:scenario-checking:operation:implementation-returns-check
  */
-export function coreThrewCheck(input: FolderCheckInputFields): boolean {
-  return hand.coreThrewCheck(input);
+export function implementationReturnsCheck(input: FolderCheckInputFields): boolean {
+  return implementation.implementationReturnsCheck(input);
 }
 
 /**
@@ -755,7 +755,7 @@ export function coreThrewCheck(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:plain-number-check
  */
 export function plainNumberCheck(input: FolderCheckInputFields): boolean {
-  return hand.plainNumberCheck(input);
+  return implementation.plainNumberCheck(input);
 }
 
 /**
@@ -765,17 +765,17 @@ export function plainNumberCheck(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:property-failed-check
  */
 export function propertyFailedCheck(input: FolderCheckInputFields): boolean {
-  return hand.propertyFailedCheck(input);
+  return implementation.propertyFailedCheck(input);
 }
 
 /**
- * True when no file of the folder breaks the rule pure-core
+ * True when no file of the folder breaks the rule pure-implementation
  *
- * @intent Checks the rule pure-core
- * @see urn:urn-smith:scenario-checking:operation:pure-core-check
+ * @intent Checks the rule pure-implementation
+ * @see urn:urn-smith:scenario-checking:operation:pure-implementation-check
  */
-export function pureCoreCheck(input: FolderCheckInputFields): boolean {
-  return hand.pureCoreCheck(input);
+export function pureImplementationCheck(input: FolderCheckInputFields): boolean {
+  return implementation.pureImplementationCheck(input);
 }
 
 /**
@@ -785,7 +785,7 @@ export function pureCoreCheck(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:scenario-breaks-contract-check
  */
 export function scenarioBreaksContractCheck(input: FolderCheckInputFields): boolean {
-  return hand.scenarioBreaksContractCheck(input);
+  return implementation.scenarioBreaksContractCheck(input);
 }
 
 /**
@@ -795,7 +795,7 @@ export function scenarioBreaksContractCheck(input: FolderCheckInputFields): bool
  * @see urn:urn-smith:scenario-checking:operation:scenario-failed-check
  */
 export function scenarioFailedCheck(input: FolderCheckInputFields): boolean {
-  return hand.scenarioFailedCheck(input);
+  return implementation.scenarioFailedCheck(input);
 }
 
 /**
@@ -815,7 +815,7 @@ export function scenarioShapeCheck(input: ScenarioCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:surviving-mutant-check
  */
 export function survivingMutantCheck(input: FolderCheckInputFields): boolean {
-  return hand.survivingMutantCheck(input);
+  return implementation.survivingMutantCheck(input);
 }
 
 /**
@@ -825,7 +825,7 @@ export function survivingMutantCheck(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:uncovered-body-check
  */
 export function uncoveredBodyCheck(input: FolderCheckInputFields): boolean {
-  return hand.uncoveredBodyCheck(input);
+  return implementation.uncoveredBodyCheck(input);
 }
 
 /**
@@ -835,7 +835,7 @@ export function uncoveredBodyCheck(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:uncovered-output-check
  */
 export function uncoveredOutputCheck(input: FolderCheckInputFields): boolean {
-  return hand.uncoveredOutputCheck(input);
+  return implementation.uncoveredOutputCheck(input);
 }
 
 /**
@@ -865,5 +865,5 @@ export function unfilledScenarioCheck(input: ScenarioCheckInputFields): boolean 
  * @see urn:urn-smith:scenario-checking:operation:unknown-step-check
  */
 export function unknownStepCheck(input: FolderCheckInputFields): boolean {
-  return hand.unknownStepCheck(input);
+  return implementation.unknownStepCheck(input);
 }

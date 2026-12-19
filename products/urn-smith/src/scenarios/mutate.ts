@@ -37,7 +37,7 @@ const fixed = (node: ts.Node): boolean => {
 };
 
 export const mutantsOf = (source: string): Mutant[] => {
-  const file = ts.createSourceFile("core.ts", source, ts.ScriptTarget.Latest, true);
+  const file = ts.createSourceFile("implementation.ts", source, ts.ScriptTarget.Latest, true);
   const mutants: Mutant[] = [];
   const replace = (from: ts.Node, text: string): void => {
     const start = from.getStart(file);
@@ -73,7 +73,7 @@ export const mutantsOf = (source: string): Mutant[] => {
 };
 
 export const operationLines = (source: string): Map<string, [number, number]> => {
-  const file = ts.createSourceFile("core.ts", source, ts.ScriptTarget.Latest, true);
+  const file = ts.createSourceFile("implementation.ts", source, ts.ScriptTarget.Latest, true);
   const lineOf = (position: number): number => file.getLineAndCharacterOfPosition(position).line + 1;
   const ranges = new Map<string, [number, number]>();
   for (const statement of file.statements) {
@@ -81,7 +81,7 @@ export const operationLines = (source: string): Map<string, [number, number]> =>
     for (const declaration of statement.declarationList.declarations) {
       let value = declaration.initializer;
       while (value !== undefined && (ts.isAsExpression(value) || ts.isSatisfiesExpression(value) || ts.isParenthesizedExpression(value))) value = value.expression;
-      if (!ts.isIdentifier(declaration.name) || declaration.name.text !== "core" || value === undefined || !ts.isObjectLiteralExpression(value)) continue;
+      if (!ts.isIdentifier(declaration.name) || declaration.name.text !== "implementation" || value === undefined || !ts.isObjectLiteralExpression(value)) continue;
       for (const property of value.properties) {
         const { name } = property;
         if (name === undefined || !(ts.isIdentifier(name) || ts.isStringLiteral(name))) continue;

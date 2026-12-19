@@ -21,7 +21,7 @@ The files that the build writes from the contract need a home.
 
 ## Decision
 
-The build writes the files of a tool's contract next to the tool, such as `tools/gh/gh.gen.ts`, `tools/gh/gh.core.gen.ts` and `tools/gh/gh.core.ts`.
+The build writes the files of a tool's contract next to the tool, such as `tools/gh/gh.gen.ts`, `tools/gh/gh.core.gen.ts` and `tools/gh/gh.implementation.ts`.
 The contract of the tool stays in `contracts/urnforge/`, such as `contracts/urnforge/gh.domain-contract.yaml`, so the ratchet and the gate find it.
 `SELF_HOSTED` in the gate maps the name of each such contract to the folder of its tool.
 

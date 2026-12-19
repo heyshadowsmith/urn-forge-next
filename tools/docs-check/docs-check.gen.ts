@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import * as rt from "./runtime.ts";
 import * as core from "./core.gen.ts";
-import { core as hand } from "./docs-check.core.ts";
+import { implementation } from "./docs-check.implementation.ts";
 
 /**
  * A line number, a heading level or another whole number
@@ -1520,7 +1520,7 @@ export type LinkGapFacts = LinkGapFactsFields & v.Brand<"urn:urn-smith-tools:doc
  */
 export const LinkGapFactsSchema: v.GenericSchema<unknown, LinkGapFacts> = rt.define<LinkGapFacts>("urn:urn-smith-tools:docs-check:definition:link-gap-facts", rt.object({ path: rt.string(), "in-site": rt.boolean(), readme: rt.boolean(), "repo-url": rt.string(), links: CodeLinksSchema, paths: PathChecksSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "in-site", "readme", "links", "paths"] }));
 
-export interface DocsCheckCore {
+export interface DocsCheckImplementation {
   /**
    * A Markdown file split into prose and fenced lines, without its frontmatter, with the links and code spans of its prose
    *
@@ -1663,7 +1663,7 @@ export interface DocsCheckCore {
  * @see urn:urn-smith-tools:docs-check:operation:parse-doc
  */
 export function parseDoc(input: MarkdownTextFields): Doc {
-  return hand.parseDoc(input);
+  return implementation.parseDoc(input);
 }
 
 /**
@@ -1673,7 +1673,7 @@ export function parseDoc(input: MarkdownTextFields): Doc {
  * @see urn:urn-smith-tools:docs-check:operation:doc-blocks
  */
 export function docBlocks(input: DocFields): Blocks {
-  return hand.docBlocks(input);
+  return implementation.docBlocks(input);
 }
 
 /**
@@ -1683,7 +1683,7 @@ export function docBlocks(input: DocFields): Blocks {
  * @see urn:urn-smith-tools:docs-check:operation:plain-text
  */
 export function plainText(input: MarkdownTextFields): string {
-  return hand.plainText(input);
+  return implementation.plainText(input);
 }
 
 /**
@@ -1693,7 +1693,7 @@ export function plainText(input: MarkdownTextFields): string {
  * @see urn:urn-smith-tools:docs-check:operation:docs-comment
  */
 export function docsComment(input: CommentFactsFields): string {
-  return hand.docsComment(input);
+  return implementation.docsComment(input);
 }
 
 /**
@@ -1703,7 +1703,7 @@ export function docsComment(input: CommentFactsFields): string {
  * @see urn:urn-smith-tools:docs-check:operation:sort-failures
  */
 export function sortFailures(input: FailureSetFields): Failures {
-  return hand.sortFailures(input);
+  return implementation.sortFailures(input);
 }
 
 /**
@@ -1713,7 +1713,7 @@ export function sortFailures(input: FailureSetFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:doc-shape
  */
 export function docShape(input: ShapeFactsFields): Failures {
-  return hand.docShape(input);
+  return implementation.docShape(input);
 }
 
 /**
@@ -1723,7 +1723,7 @@ export function docShape(input: ShapeFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:decision-shape
  */
 export function decisionShape(input: DecisionFactsFields): Failures {
-  return hand.decisionShape(input);
+  return implementation.decisionShape(input);
 }
 
 /**
@@ -1733,7 +1733,7 @@ export function decisionShape(input: DecisionFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:agents-imports
  */
 export function agentsImports(input: ImportFactsFields): Failures {
-  return hand.agentsImports(input);
+  return implementation.agentsImports(input);
 }
 
 /**
@@ -1743,7 +1743,7 @@ export function agentsImports(input: ImportFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:duplicates
  */
 export function duplicates(input: DuplicateFactsFields): Failures {
-  return hand.duplicates(input);
+  return implementation.duplicates(input);
 }
 
 /**
@@ -1753,7 +1753,7 @@ export function duplicates(input: DuplicateFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:scripts-exist
  */
 export function scriptsExist(input: ScriptFactsFields): Failures {
-  return hand.scriptsExist(input);
+  return implementation.scriptsExist(input);
 }
 
 /**
@@ -1763,7 +1763,7 @@ export function scriptsExist(input: ScriptFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:pr-gaps
  */
 export function prGaps(input: PrFactsFields): Failures {
-  return hand.prGaps(input);
+  return implementation.prGaps(input);
 }
 
 /**
@@ -1773,7 +1773,7 @@ export function prGaps(input: PrFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:dropped-files
  */
 export function droppedFiles(input: DroppedFactsFields): Failures {
-  return hand.droppedFiles(input);
+  return implementation.droppedFiles(input);
 }
 
 /**
@@ -1783,7 +1783,7 @@ export function droppedFiles(input: DroppedFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:readme-required
  */
 export function readmeRequired(input: FolderFactsFields): Failures {
-  return hand.readmeRequired(input);
+  return implementation.readmeRequired(input);
 }
 
 /**
@@ -1793,7 +1793,7 @@ export function readmeRequired(input: FolderFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:readme-children
  */
 export function readmeChildren(input: ChildrenFactsFields): Failures {
-  return hand.readmeChildren(input);
+  return implementation.readmeChildren(input);
 }
 
 /**
@@ -1803,7 +1803,7 @@ export function readmeChildren(input: ChildrenFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:index-pages
  */
 export function indexPages(input: IndexFactsFields): Failures {
-  return hand.indexPages(input);
+  return implementation.indexPages(input);
 }
 
 /**
@@ -1813,7 +1813,7 @@ export function indexPages(input: IndexFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:record-numbers
  */
 export function recordNumbers(input: RecordFactsFields): Failures {
-  return hand.recordNumbers(input);
+  return implementation.recordNumbers(input);
 }
 
 /**
@@ -1823,7 +1823,7 @@ export function recordNumbers(input: RecordFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:path-patterns
  */
 export function pathPatterns(input: RefListFields): PathPatterns {
-  return hand.pathPatterns(input);
+  return implementation.pathPatterns(input);
 }
 
 /**
@@ -1833,7 +1833,7 @@ export function pathPatterns(input: RefListFields): PathPatterns {
  * @see urn:urn-smith-tools:docs-check:operation:resolve-refs
  */
 export function resolveRefs(input: ResolveFactsFields): ResolvedRefs {
-  return hand.resolveRefs(input);
+  return implementation.resolveRefs(input);
 }
 
 /**
@@ -1843,5 +1843,5 @@ export function resolveRefs(input: ResolveFactsFields): ResolvedRefs {
  * @see urn:urn-smith-tools:docs-check:operation:link-gaps
  */
 export function linkGaps(input: LinkGapFactsFields): Failures {
-  return hand.linkGaps(input);
+  return implementation.linkGaps(input);
 }

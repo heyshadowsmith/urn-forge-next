@@ -171,8 +171,8 @@
     },
     "body-or-none": {
       "deprecated": false,
-      "description": "The body of an operation, or none when hand code computes it",
-      "intent": "Lets an operation be compiled or written by hand",
+      "description": "The body of an operation, or none when the implementation computes it",
+      "intent": "Lets an operation be compiled or written in the implementation",
       "kind": "union",
       "rules": [],
       "typeParameters": {},
@@ -1267,7 +1267,7 @@
     },
     "operation": {
       "deprecated": false,
-      "description": "An operation: its input, its outputs, its rules and its body, or none when hand code computes it",
+      "description": "An operation: its input, its outputs, its rules and its body, or none when the implementation computes it",
       "intent": "Declares one computation of the domain",
       "kind": "object",
       "properties": {
@@ -7764,7 +7764,7 @@
         "An operation with a body must have exactly one output, named result, with the guard always"
       ],
       "fix": [
-        "Give the operation one output named result with the guard always, or write its body by hand"
+        "Give the operation one output named result with the guard always, or leave its body none and write it in the implementation"
       ],
       "intent": "Lets a compiled body fill the one output of its operation",
       "parameters": {},

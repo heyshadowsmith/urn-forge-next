@@ -36,5 +36,5 @@ The reason for a change stays next to it, for reviewers and future readers.
 - [`commitlint.config.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/commitlint.config.ts)
 - [`tools/prisk/message.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/prisk/message.ts)
 - [`tools/prisk/prisk.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/prisk/prisk.contract.yaml)
-- [`tools/prisk/prisk.core.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/prisk/prisk.core.ts)
+- [`tools/prisk/prisk.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/prisk/prisk.implementation.ts)
 - [`tools/prisk/commitlint-plugin.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/prisk/commitlint-plugin.ts)

@@ -1,6 +1,6 @@
 # pr-prep Features
 
-This directory contains one feature file for each operation of `urn:urn-smith-tools:pr-prep`, with the scenarios that `urn-smith test tools/pr-prep` runs against the compiled bodies and the core.
+This directory contains one feature file for each operation of `urn:urn-smith-tools:pr-prep`, with the scenarios that `urn-smith test tools/pr-prep` runs against the compiled bodies and the implementation.
 
 ## Contents
 

@@ -11,9 +11,9 @@ const STUBS = fileURLToPath(new URL("../../fixtures/stubs", import.meta.url));
 const RULE = "urn:urn-smith:scenario-checking:rule:";
 const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
 
-const core = (helpers: string, double: string): string => `import type { TallyCore } from "./tally.gen.ts";
+const core = (helpers: string, double: string): string => `import type { TallyImplementation } from "./tally.gen.ts";
 ${helpers}
-export const core: TallyCore = {
+export const implementation: TallyImplementation = {
   double: ${double},
   sign: {
     negative: (input) => input.n.negate() as never,
@@ -54,7 +54,7 @@ const withTally = (helpers: string, double: string, doubleScenario: string, chec
     rmSync(featureFolder, { recursive: true });
     mkdirSync(featureFolder);
     for (const [file, text] of Object.entries(features(doubleScenario))) writeFileSync(join(featureFolder, file), text);
-    writeFileSync(join(folder, "tally.core.ts"), core(helpers, double));
+    writeFileSync(join(folder, "tally.implementation.ts"), core(helpers, double));
     check(folder);
   } finally {
     rmSync(folder, { recursive: true, force: true });
@@ -62,11 +62,11 @@ const withTally = (helpers: string, double: string, doubleScenario: string, chec
 };
 
 const lineOf = (folder: string, text: string): string => {
-  const path = join(folder, "tally.core.ts");
+  const path = join(folder, "tally.implementation.ts");
   return `${path}:${String(readFileSync(path, "utf8").split("\n").findIndex((line) => line.includes(text)) + 1)}`;
 };
 
-test("a core whose scenarios catch each change to it passes the mutation gate", () => {
+test("an implementation whose scenarios catch each change to it passes the mutation gate", () => {
   withTally("", "(input) => input.n.add(input.n) as never", scenario("double", "2", "result", "4"), (folder) => {
     const result = run("test", folder);
     assert.equal(result.stdout, "");
@@ -74,12 +74,12 @@ test("a core whose scenarios catch each change to it passes the mutation gate", 
   });
 });
 
-test("a change to a core that no scenario catches is a surviving mutant, with the change", () => {
+test("a change to an implementation that no scenario catches is a surviving mutant, with the change", () => {
   withTally("", "(input) => input.n.add(input.n) as never", scenario("double", "0", "result", "0"), (folder) => {
     const result = run("test", folder);
     assert.equal(result.status, 1);
     assert.deepEqual(result.stdout.split("\n"), [
-      `${lineOf(folder, "double:")} error ${RULE}surviving-mutant: Must make a scenario fail when this line of the core changes`,
+      `${lineOf(folder, "double:")} error ${RULE}surviving-mutant: Must make a scenario fail when this line of the implementation changes`,
       "  fix: Add a scenario that the changed line gives a wrong answer to",
       "  change: `input.n.add(input.n)` to `input.n`",
       "",
@@ -99,7 +99,7 @@ test("a change to a helper outside the operations must be caught by a scenario o
   });
 });
 
-test("the mutation gate writes no file in the folder of the core", () => {
+test("the mutation gate writes no file in the folder of the implementation", () => {
   withTally("", "(input) => input.n.add(input.n) as never", scenario("double", "0", "result", "0"), (folder) => {
     const before = readdirSync(folder, { recursive: true }).sort();
     run("test", folder);
@@ -107,7 +107,7 @@ test("the mutation gate writes no file in the folder of the core", () => {
   });
 });
 
-test("a change to a core that makes it run forever counts as caught once it runs past the time limit", () => {
+test("a change to an implementation that makes it run forever counts as caught once it runs past the time limit", () => {
   const helper = `import { Decimal } from "./runtime.ts";
 const twice = (n: Decimal): Decimal => {
   let sum = Decimal.of("0");
@@ -122,7 +122,7 @@ const twice = (n: Decimal): Decimal => {
   });
 });
 
-test("a check scenario of a definition kills a change to the hand-written check of its rule", () => {
+test("a check scenario of a definition kills a change to the check of its rule in the implementation", () => {
   mkdirSync(GENERATED, { recursive: true });
   const folder = mkdtempSync(join(GENERATED, "gated-"));
   try {

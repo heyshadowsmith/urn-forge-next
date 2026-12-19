@@ -1,6 +1,6 @@
 # 0040: Map a lifecycle of verdicts to guarded outputs
 
-Status: accepted
+Status: amended by 0064
 
 Date: 2026-12-11
 
@@ -46,6 +46,6 @@ The linter leaves the product, since its only caller is the ESLint rule of the r
 ## Code
 
 - [`tools/eslint-plugin-no-comments/no-comments.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/eslint-plugin-no-comments/no-comments.contract.yaml)
-- [`tools/eslint-plugin-no-comments/no-comments.core.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/eslint-plugin-no-comments/no-comments.core.ts)
+- [`tools/eslint-plugin-no-comments/no-comments.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/eslint-plugin-no-comments/no-comments.implementation.ts)
 - [`tools/eslint-plugin-no-comments/comments.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/eslint-plugin-no-comments/comments.ts)
 - [`tools/eslint-plugin-no-comments/no-comments.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/eslint-plugin-no-comments/no-comments.test.ts)

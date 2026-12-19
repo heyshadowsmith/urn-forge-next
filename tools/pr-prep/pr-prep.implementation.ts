@@ -1,11 +1,11 @@
-import type { PrPrepCore } from "./pr-prep.gen.ts";
+import type { PrPrepImplementation } from "./pr-prep.gen.ts";
 
 const first = (pattern: RegExp, text: string): string => {
   const [, found = ""] = pattern.exec(text) ?? [];
   return found;
 };
 
-export const core: PrPrepCore = {
+export const implementation: PrPrepImplementation = {
   commitType: {
     typed: ({ subject }) => first(/^(\w+)(\([^)]*\))?!?:/, subject),
   },

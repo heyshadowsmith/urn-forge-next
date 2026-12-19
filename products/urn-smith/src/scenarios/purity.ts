@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import ts from "typescript";
 
-export const SHIPPED = ["runtime.ts", "core.core.ts", "tz.ts", "fold.gen.ts", "yaml.ts"];
+export const SHIPPED = ["runtime.ts", "core.implementation.ts", "tz.ts", "fold.gen.ts", "yaml.ts"];
 const FORBIDDEN = ["constructor", "prototype", "__proto__"];
 const VALUES = new Set(["undefined", "NaN", "Infinity"]);
 const FUNCTIONS = new Set(["isNaN", "isFinite", "parseInt", "parseFloat"]);
@@ -181,8 +181,8 @@ const linesOf = (path: string, folder: string, imported: (path: string) => void)
   return [...lines].sort((left, right) => left - right);
 };
 
-export const impurePlaces = (core: string): string[] => {
-  const start = resolve(core);
+export const impurePlaces = (implementation: string): string[] => {
+  const start = resolve(implementation);
   const folder = dirname(start);
   if (!existsSync(start) || trusted(folder, start)) return [];
   const queue = [start];

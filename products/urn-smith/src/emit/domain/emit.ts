@@ -7,13 +7,13 @@ import { emitDefinition, emitRule, inOrder } from "./definitions.ts";
 import { camel, partName } from "./names.ts";
 import { readYaml } from "../../contract/read.ts";
 import { Decimal } from "./runtime.ts";
-import { emitOperation, handInterface, handMembers, SPECIAL } from "./operations.ts";
+import { emitOperation, implementationInterface, implementationMembers, SPECIAL } from "./operations.ts";
 
 const aliasesOf = (model: DomainModel): Map<string, string> => new Map(Object.keys(model.uses).map((urn) => [urn, camel(partName(urn).domain)]));
 
 export const fileName = (model: DomainModel): string => `${model.contract.domain}.gen.ts`;
 
-export const handName = (domain: string): string => `${domain}.core.ts`;
+export const implementationFileName = (domain: string): string => `${domain}.implementation.ts`;
 
 export const emitContract = (model: DomainModel, set: DomainModel[]): string => {
   const byUrn = new Map(set.map((other) => [other.contract.urn, other]));
@@ -27,19 +27,19 @@ export const emitContract = (model: DomainModel, set: DomainModel[]): string => 
     return ["", ...text];
   });
   const operations = Object.entries(model.operations).filter(([, operation]) => !SPECIAL.has(operation.urn));
-  const members = handMembers(context, operations.filter(([, operation]) => operation.body === "none"));
-  const hand = members.length === 0 ? [] : ["", `export interface ${handInterface(model.contract.domain)} {`, ...members, "}"];
+  const members = implementationMembers(context, operations.filter(([, operation]) => operation.body === "none"));
+  const declared = members.length === 0 ? [] : ["", `export interface ${implementationInterface(model.contract.domain)} {`, ...members, "}"];
   const functions = operations.flatMap(([name, operation]) => ["", ...emitOperation(context, name, operation)]);
   const path = (other: DomainModel): string => `./${fileName(other)}`;
   const imports = [...context.used]
     .map((urn) => [context.aliases.get(urn) ?? camel(partName(urn).domain), byUrn.get(urn)] as const)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([alias, other]) => `import * as ${alias} from ${quote(other === undefined ? "" : path(other))};`);
-  const handImport = members.length === 0 ? [] : [`import { core as hand } from ${quote(`./${handName(model.contract.domain)}`)};`];
-  return [`import * as v from "valibot";`, `import * as rt from "./runtime.ts";`, ...imports, ...handImport, ...rules, ...parts, ...hand, ...functions, ""].join("\n");
+  const implementationImport = members.length === 0 ? [] : [`import { implementation } from ${quote(`./${implementationFileName(model.contract.domain)}`)};`];
+  return [`import * as v from "valibot";`, `import * as rt from "./runtime.ts";`, ...imports, ...implementationImport, ...rules, ...parts, ...declared, ...functions, ""].join("\n");
 };
 
-export const stubText = (model: DomainModel): string | undefined => {
+export const implementationStubText = (model: DomainModel): string | undefined => {
   const members = Object.entries(model.operations)
     .filter(([, operation]) => operation.body === "none" && !SPECIAL.has(operation.urn))
     .flatMap(([name, operation]) => {
@@ -50,7 +50,7 @@ export const stubText = (model: DomainModel): string | undefined => {
       return [`  ${escaped(camel(name))}: {`, ...valued.map((output) => `    ${escaped(camel(output.name))}: ${missing},`), "  },"];
     });
   if (members.length === 0) return undefined;
-  const name = handInterface(model.contract.domain);
+  const name = implementationInterface(model.contract.domain);
   return [
     `import type { ${name} } from ${quote(`./${fileName(model)}`)};`,
     `import { Failure } from "./runtime.ts";`,
@@ -59,7 +59,7 @@ export const stubText = (model: DomainModel): string | undefined => {
     `  throw new Failure(operation, "is not written yet");`,
     "};",
     "",
-    `export const core: ${name} = {`,
+    `export const implementation: ${name} = {`,
     ...members,
     "};",
     "",

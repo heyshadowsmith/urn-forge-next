@@ -20,14 +20,14 @@ This directory contains the risk scan that scores each pull request, and the [ri
 - [`logic-lines.ts`](logic-lines.ts) finds the code lines of a script with the TypeScript compiler, and the changed lines that hold logic through the prisk contract.
 - [`message.ts`](message.ts) reads a commit message and checks its trailers through the operations of the prisk contract.
 - [`prisk.contract.yaml`](prisk.contract.yaml) is the domain contract `urn:urn-smith-tools:prisk`, which checks commits and Effects, sorts paths, reads changes, scores risk, plans splits, and writes the comment and status.
-- [`prisk.features/`](prisk.features/README.md) holds the scenarios of each operation of the prisk contract, which `urn-smith test tools/prisk` runs against the core.
+- [`prisk.features/`](prisk.features/README.md) holds the scenarios of each operation of the prisk contract, which `urn-smith test tools/prisk` runs against the implementation.
 - [`prisk.gen.ts`](prisk.gen.ts) holds the boundary parsers and the operations that URN Smith builds from the prisk contract.
-- [`prisk.core.ts`](prisk.core.ts) holds the hand code of the operations of the prisk contract.
+- [`prisk.implementation.ts`](prisk.implementation.ts) holds the implementation of the operations of the prisk contract.
 - [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that `prisk.gen.ts` imports.
 - [`core.gen.ts`](core.gen.ts) is the copy of the URN Smith core contract that `prisk.gen.ts` imports.
-- [`core.core.ts`](core.core.ts) is the copy of the hand-written URN Smith core primitives that the prisk copy of `core.gen.ts` loads.
-- [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that the prisk copy of `core.core.ts` loads.
-- [`tz.ts`](tz.ts) is the copy of the pinned tz database version that the prisk copy of `core.core.ts` loads.
+- [`core.implementation.ts`](core.implementation.ts) is the copy of the implementation of the URN Smith core primitives that the prisk copy of `core.gen.ts` loads.
+- [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that the prisk copy of `core.implementation.ts` loads.
+- [`tz.ts`](tz.ts) is the copy of the pinned tz database version that the prisk copy of `core.implementation.ts` loads.
 - [`registry.ts`](registry.ts) reads the YAML of the feature flag registry, and finds the flags that change through the prisk contract.
 - [`report.ts`](report.ts) writes the report, and writes the comment and the squash commit trailers through the prisk contract.
 - [`schema.json`](schema.json) is the JSON Schema of `risk-map.yml`.

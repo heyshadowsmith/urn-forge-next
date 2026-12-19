@@ -1,6 +1,6 @@
 # Feature files
 
-A feature file holds the scenarios of one operation of a domain, and `test` runs them against the core of the domain.
+A feature file holds the scenarios of one operation of a domain, and `test` runs them against the implementation of the domain.
 
 ## The features folder
 
@@ -161,7 +161,7 @@ They skip each operation that is the check of a rule, as `build` does when it wr
 A filled scenario covers its output also when it breaks the contract.
 For example, the guards can pick a different output for its input.
 For such a scenario, the commands report `scenario-breaks-contract` at the step, but no `uncovered-output` for that output.
-The coverage check does not use the core, so `check` reports these problems too.
+The coverage check does not use the implementation, so `check` reports these problems too.
 
 ## The run of a scenario
 
@@ -172,7 +172,7 @@ They give the checked input of the scenario to the generated function of its ope
 
 A compiled body is pure when it calls no operation with the body `none`, directly or through other compiled bodies.
 When a body calls an operation of `urn:urn-smith:core`, the body stays pure.
-The generated function of an operation with a pure body does not use a core.
+The generated function of an operation with a pure body does not use an implementation.
 The `check` and `test` commands run the scenarios of such an operation only when the files that `build` writes load beside the contract.
 They report `body-disagrees` at the `Scenario:` line when one of these things occurs:
 
@@ -182,37 +182,37 @@ They report `body-disagrees` at the `Scenario:` line when one of these things oc
 
 The fix of `body-disagrees` tells you to stop and ask the person who owns the contract if the body or the scenario is incorrect.
 
-### A core
+### An implementation
 
 The `test` command runs each of the other scenarios.
-For these scenarios, the generated function of the operation calls the core.
-A compiled body that calls an operation with the body `none` also uses the core.
-Thus, `test` grades this body as a core, and `check` does not run its scenarios.
-For example, when the compiled body of `total` calls `discount-of`, whose body is `none`, a core with a bug in `discount-of` fails `total` with `scenario-failed`.
+For these scenarios, the generated function of the operation calls the implementation.
+A compiled body that calls an operation with the body `none` also uses the implementation.
+Thus, `test` grades this body as an implementation, and `check` does not run its scenarios.
+For example, when the compiled body of `total` calls `discount-of`, whose body is `none`, an implementation with a bug in `discount-of` fails `total` with `scenario-failed`.
 The `test` command reports these problems:
 
-- `core-missing` at the `<domain>.core.ts` path, one time, when the core throws a `Failure` with `is not written yet` for one or more scenarios or in the [property run](#the-property-run).
+- `implementation-present` at the `<domain>.implementation.ts` path, one time, when the implementation throws a `Failure` with `is not written yet` for one or more scenarios or in the [property run](#the-property-run).
 - `build-missing` at the `<domain>.gen.ts` path when that file or `runtime.ts` is not in the folder of the contract.
-- `core-missing` at the `<domain>.core.ts` path when the generated file or `runtime.ts` cannot load and the core file is not there.
-- `core-threw` at the `<domain>.core.ts` path when the generated file or `runtime.ts` cannot load and the core file is there.
+- `implementation-present` at the `<domain>.implementation.ts` path when the generated file or `runtime.ts` cannot load and the implementation file is not there.
+- `implementation-returns` at the `<domain>.implementation.ts` path when the generated file or `runtime.ts` cannot load and the implementation file is there.
 - `contract-violation` at the `Scenario:` line when the run throws a `Failure` with issues of rules.
-- `core-threw` at the `Scenario:` line when the run throws a different error.
+- `implementation-returns` at the `Scenario:` line when the run throws a different error.
 - `scenario-failed` at the `Scenario:` line when the run gives an output that is different from the output of the Then step.
 - `contract-violation` at the `Scenario:` line when the value of the output does not pass the value type of the output.
 - `scenario-failed` at the `Scenario:` line when the value of the output is not the expected value.
-- `pure-core` at `<file>:<line>` for each line of the core, or of a module that it imports, that breaks the [pure subset](#a-pure-core).
+- `pure-implementation` at `<file>:<line>` for each line of the implementation, or of a module that it imports, that breaks the [pure subset](#a-pure-implementation).
 
 The run gives an output that is different from the output of the Then step only when the generated file has no `<name>Output` function.
 Otherwise, the commands report `scenario-breaks-contract` at the Then step before the run.
 
 An output with no value passes when the run gives that output.
 
-### A pure core
+### A pure implementation
 
-The `test` command reads the `<domain>.core.ts` file with the TypeScript compiler before it runs the core.
-It also reads each relative module that the core imports, and each module that those modules import.
+The `test` command reads the `<domain>.implementation.ts` file with the TypeScript compiler before it runs the implementation.
+It also reads each relative module that the implementation imports, and each module that those modules import.
 It does not read a trusted file.
-A trusted file is a `<name>.gen.ts` file, or a `runtime.ts`, `core.core.ts`, `tz.ts`, `fold.gen.ts` or `yaml.ts` file in the folder of the core.
+A trusted file is a `<name>.gen.ts` file, or a `runtime.ts`, `core.implementation.ts`, `tz.ts`, `fold.gen.ts` or `yaml.ts` file in the folder of the implementation.
 URN Smith writes or ships each trusted file.
 
 Each file that `test` reads must use only the pure subset of TypeScript.
@@ -242,11 +242,11 @@ The pure subset refuses these things:
   But the top level of a file can change its values, and a function can change its own values and its input.
 
 The pure subset never refuses a type, an interface or an `import type`.
-For each line that breaks the subset, `test` reports one `pure-core` problem.
-For example, when line 34 of `grading.core.ts` holds `Date.now()`, `test` gives this problem:
+For each line that breaks the subset, `test` reports one `pure-implementation` problem.
+For example, when line 34 of `grading.implementation.ts` holds `Date.now()`, `test` gives this problem:
 
 ```text
-products/urn-smith/fixtures/scenarios/grading.core.ts:34 error urn:urn-smith:scenario-checking:rule:pure-core: Must use only the pure subset: no other import, no impure global, no x[key], no constructor, no state
+products/urn-smith/fixtures/scenarios/grading.implementation.ts:34 error urn:urn-smith:scenario-checking:rule:pure-implementation: Must use only the pure subset: no other import, no impure global, no x[key], no constructor, no state
   fix: Import only the gen files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls
 ```
 
@@ -254,23 +254,23 @@ To read a key of a record, use `valueOf` from `runtime.ts`.
 When an operation must have the time or a random value, add it to the input of the operation.
 To use a value in a subsequent call, put it in the output of the operation.
 Then add it to the input of that call.
-The `check` command does not read the core, so it does not report `pure-core`.
+The `check` command does not read the implementation, so it does not report `pure-implementation`.
 
-The `test` command also runs each core in a sandbox, so a core cannot get what the pure subset refuses.
+The `test` command also runs each implementation in a sandbox, so an implementation cannot get what the pure subset refuses.
 The sandbox holds only the globals of the pure subset.
 Thus, it has no `Date`, `Intl`, `process`, `console`, `Promise`, `Symbol`, `Reflect`, `Proxy`, timer, `eval` or `Function`.
 It also has no `Math.random`, no `localeCompare` and no member whose name starts with `toLocale`.
 An error in the sandbox has no stack trace, and the sandbox cannot make code from a string.
-Each built-in object in the sandbox is frozen, so a core cannot change it.
+Each built-in object in the sandbox is frozen, so an implementation cannot change it.
 
 Only a trusted file gets the other globals, and only a trusted file can import `valibot` or `yaml`.
 Each other file can import only a relative file.
-The `test` command copies each value that it gives a core into the sandbox.
+The `test` command copies each value that it gives an implementation into the sandbox.
 
-Each call of an operation loads the core again, with each file that it imports.
-Thus, a value that the core keeps in one call is gone in the next call.
-But `runtime.ts`, `core.gen.ts`, `core.core.ts`, `tz.ts`, `fold.gen.ts` and `yaml.ts` load one time for each run, and the sandbox freezes them.
-When a core uses what the sandbox does not hold, the core throws, as [A core](#a-core) tells.
+Each call of an operation loads the implementation again, with each file that it imports.
+Thus, a value that the implementation keeps in one call is gone in the next call.
+But `runtime.ts`, `core.gen.ts`, `core.implementation.ts`, `tz.ts`, `fold.gen.ts` and `yaml.ts` load one time for each run, and the sandbox freezes them.
+When an implementation uses what the sandbox does not hold, the implementation throws, as [An implementation](#an-implementation) tells.
 
 ### Values and refused inputs
 
@@ -279,16 +279,16 @@ They compare lists item by item, and objects key by key.
 
 The `test` command also runs each scenario with a `Then the input is refused by` step, when the input type accepts the input.
 It gives that input to the generated function of the operation.
-That function checks the rules of the operation before it calls the core.
+That function checks the rules of the operation before it calls the implementation.
 The scenario passes when the call throws a `Failure` with an issue of the named rule.
 When the call does not throw such a `Failure`, the `test` command reports `scenario-breaks-contract` at the Then step.
 The `check` command does not call the operation, so it reports no problem for such a scenario.
 
 ### A run that fails
 
-A run fails in the name of its operation when the core throws a `Failure` with no rule issue.
+A run fails in the name of its operation when the implementation throws a `Failure` with no rule issue.
 That `Failure` must name the operation of the When step.
-A core throws such a `Failure` when the operation fails on purpose for an input, as [Failures](domain-typescript.md#failures) tells.
+An implementation throws such a `Failure` when the operation fails on purpose for an input, as [Failures](domain-typescript.md#failures) tells.
 The commands run each scenario with a `Then the run fails` step as they run a scenario with a `Then the output is` step.
 
 For an operation with a pure compiled body, the scenario passes when the body throws a `Failure` with no rule issue.
@@ -298,19 +298,19 @@ For the other operations, only the `test` command runs the scenario.
 The scenario passes when the run fails in the name of its operation.
 The `test` command reports these problems:
 
-- `core-missing` at the `<domain>.core.ts` path, one time, when the core throws a `Failure` with `is not written yet`.
+- `implementation-present` at the `<domain>.implementation.ts` path, one time, when the implementation throws a `Failure` with `is not written yet`.
 - `scenario-failed` at the `Scenario:` line when the run gives an output.
 - `contract-violation` at the `Scenario:` line when the run throws a `Failure` with issues of rules.
-- `core-threw` at the `Scenario:` line when the run throws a different error, such as a `Failure` that names a different operation.
+- `implementation-returns` at the `Scenario:` line when the run throws a different error, such as a `Failure` that names a different operation.
 
 ## The property run
 
 After the scenarios of a domain, the `test` command runs the property run of the domain.
-The `check` command never runs it, because it does not call the core.
+The `check` command never runs it, because it does not call the implementation.
 
 The property run grades each operation with the body `none` whose scenarios have no problem.
 It skips an operation when its feature file has a problem of the file, or when one of its scenarios has a problem.
-When the core throws a `Failure` with `is not written yet`, the property run stops for that operation.
+When the implementation throws a `Failure` with `is not written yet`, the property run stops for that operation.
 It continues with the other operations.
 
 For each operation, the property run makes at most 100 inputs in this order:
@@ -323,8 +323,8 @@ It keeps each input that the input type accepts and for which the `<name>Output`
 The random values come from a seed of the contract URN, its version and the name of the operation.
 Thus, the same contract gives the same inputs on each run.
 
-The property run calls the core with each input.
-An input passes when the core does not throw and gives an output that the operation declares.
+The property run calls the implementation with each input.
+An input passes when the implementation does not throw and gives an output that the operation declares.
 The value of that output must also pass its value type.
 An input also passes when the run fails in the name of its operation, as [A run that fails](#a-run-that-fails) tells.
 A `Failure` in the name of a different operation fails the input.
@@ -335,7 +335,7 @@ The problem has a third line with the input as flow YAML:
 
 ```text
 products/urn-smith/fixtures/scenarios/grading.contract.yaml#/operations/shrink error urn:urn-smith:scenario-checking:rule:property-failed: Must give an output that passes its rules, and not throw, for each generated input
-  fix: Add a scenario for the input below, then fix the core
+  fix: Add a scenario for the input below, then fix the implementation
   input: { n: 0 }
 ```
 
@@ -347,9 +347,9 @@ The `check` command never runs it.
 The mutation gate grades each operation that has the body `none` and has no problem.
 It skips an operation when its feature file has a problem of the file, or when one of its scenarios has a problem.
 It also skips an operation with a [coverage](#coverage) problem or a `property-failed` problem.
-It skips an operation when the core throws a `Failure` with `is not written yet` in the property run of that operation.
+It skips an operation when the implementation throws a `Failure` with `is not written yet` in the property run of that operation.
 
-The gate reads the `<domain>.core.ts` file with the TypeScript compiler, and makes one mutant for each of these changes:
+The gate reads the `<domain>.implementation.ts` file with the TypeScript compiler, and makes one mutant for each of these changes:
 
 - A comparison operator moves its boundary, such as `>=` to `>`, or turns into its opposite, such as `>=` to `<`.
   `===` and `!==` turn into each other.
@@ -365,14 +365,14 @@ The gate never changes a type, an import, an export or the name of a property.
 
 It runs some scenarios against each mutant:
 
-- For a mutant in the property of an operation in the `core` object of the core, the gate runs the scenarios of that operation.
+- For a mutant in the property of an operation in the `implementation` object, the gate runs the scenarios of that operation.
   It also runs each check scenario whose definition has a rule that the operation checks.
   When the gate does not grade that operation, it skips the mutant.
 - For a mutant in no operation, such as a mutant in a helper function, the gate runs the scenarios of each graded operation.
 
-The gate catches a mutant when one of these scenarios has a problem, or when the mutated core does not load.
+The gate catches a mutant when one of these scenarios has a problem, or when the mutated implementation does not load.
 The gate runs the mutants in a few worker threads at the same time, and each mutant has a time limit.
-The limit is three times the run time of the same scenarios against the unchanged core, with a minimum of 2 seconds.
+The limit is three times the run time of the same scenarios against the unchanged implementation, with a minimum of 2 seconds.
 A mutant also counts as caught when it runs longer than its limit or stops its worker.
 Otherwise, the mutant survives.
 
@@ -380,11 +380,11 @@ The gate replaces a worker when the heap of that worker is larger than 512 MB.
 Thus, a long run does not use all the memory.
 The gate loads each mutant from memory into a sandbox of its own, so it writes no file in your folder.
 
-For each mutant that survives, the `test` command reports `surviving-mutant` at `<domain>.core.ts:<line>`, where `<line>` is the line of the change.
+For each mutant that survives, the `test` command reports `surviving-mutant` at `<domain>.implementation.ts:<line>`, where `<line>` is the line of the change.
 The problem has a third line with the change:
 
 ```text
-products/urn-smith/fixtures/scenarios/grading.core.ts:24 error urn:urn-smith:scenario-checking:rule:surviving-mutant: Must make a scenario fail when this line of the core changes
+products/urn-smith/fixtures/scenarios/grading.implementation.ts:24 error urn:urn-smith:scenario-checking:rule:surviving-mutant: Must make a scenario fail when this line of the implementation changes
   fix: Add a scenario that the changed line gives a wrong answer to
   change: `>=` to `>`
 ```
@@ -400,7 +400,7 @@ The `test` command gets files and folders as the `check` command does:
 node products/urn-smith/src/cli.ts test products/urn-smith/fixtures/scenarios
 ```
 
-The `test` command does what `check` does without `--strict`, and then it runs the scenarios that need a core, as [A core](#a-core) tells.
+The `test` command does what `check` does without `--strict`, and then it runs the scenarios that need an implementation, as [An implementation](#an-implementation) tells.
 Then it runs the [property run](#the-property-run) and the [mutation gate](#the-mutation-gate).
 When `test` gets `--strict`, it prints the usage and exits with 2.
 
@@ -412,7 +412,7 @@ products/urn-smith/fixtures/scenarios/grading.features/triple.feature:5 error ur
   fix: Write the step as one of the six steps, with the full URN of a known part
 ```
 
-A problem at the `<domain>.core.ts` path has no line number.
-The exceptions are `surviving-mutant`, which has the line of the change, and `pure-core`, which has the line that breaks the pure subset.
+A problem at the `<domain>.implementation.ts` path has no line number.
+The exceptions are `surviving-mutant`, which has the line of the change, and `pure-implementation`, which has the line that breaks the pure subset.
 A coverage problem has the path of the operation or the output in the contract, in place of the line number.
-Each command exits with 1 when a feature file, a core or the coverage has a problem.
+Each command exits with 1 when a feature file, an implementation or the coverage has a problem.

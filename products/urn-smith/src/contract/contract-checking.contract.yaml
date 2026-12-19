@@ -444,7 +444,7 @@ definitions:
       some: urn:urn-smith:contract-checking:definition:operations
     rules: none
   operation:
-    description: 'An operation: its input, its outputs, its rules and its body, or none when hand code computes it'
+    description: 'An operation: its input, its outputs, its rules and its body, or none when the implementation computes it'
     intent: Declares one computation of the domain
     type: object
     type-parameters: none
@@ -522,8 +522,8 @@ definitions:
             - always
             - otherwise
   body-or-none:
-    description: The body of an operation, or none when hand code computes it
-    intent: Lets an operation be compiled or written by hand
+    description: The body of an operation, or none when the implementation computes it
+    intent: Lets an operation be compiled or written in the implementation
     type: union
     type-parameters: none
     variants:
@@ -936,7 +936,7 @@ rules:
       - object
     check: urn:urn-smith:contract-checking:operation:body-gives-result-check
     failure-message: An operation with a body must have exactly one output, named result, with the guard always
-    fix: Give the operation one output named result with the guard always, or write its body by hand
+    fix: Give the operation one output named result with the guard always, or leave its body none and write it in the implementation
     severity: error
   bound-name:
     description: Each path starts at input or at a name that an enclosing let or function binds, and each bound name is new

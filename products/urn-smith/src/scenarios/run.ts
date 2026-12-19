@@ -4,7 +4,7 @@ import { availableParallelism } from "node:os";
 import { Worker } from "node:worker_threads";
 import { parseDocument, stringify, visit } from "yaml";
 import { type Checker, plainOf, propertyInputsOf, seeded } from "../generate/generate.ts";
-import { bodyDisagreesRule, buildMissingRule, coreMissingRule, plainNumberRule, propertyFailedRule, pureCoreRule, coreThrewRule, contractViolationRule, scenarioBreaksContractRule, scenarioFailedRule, survivingMutantRule } from "../emit/domain/scenario-checking.gen.ts";
+import { bodyDisagreesRule, buildMissingRule, implementationPresentRule, plainNumberRule, propertyFailedRule, pureImplementationRule, implementationReturnsRule, contractViolationRule, scenarioBreaksContractRule, scenarioFailedRule, survivingMutantRule } from "../emit/domain/scenario-checking.gen.ts";
 import { camel, partName, pascal } from "../emit/domain/names.ts";
 import type * as Runtime from "../emit/domain/runtime.ts";
 import type { BodyIr, DomainModel, OperationIr, TypeIr } from "../model/model.ts";
@@ -73,8 +73,8 @@ const moduleOf = async (run: Run, domain: string): Promise<Module> => {
 };
 
 const domainIn = (sandbox: Sandbox, folder: string, domain: string): Module => {
-  const core = join(folder, `${domain}.core.ts`);
-  if (existsSync(core)) sandbox.load(core);
+  const implementation = join(folder, `${domain}.implementation.ts`);
+  if (existsSync(implementation)) sandbox.load(implementation);
   return sandbox.load(join(folder, `${domain}.gen.ts`));
 };
 
@@ -232,7 +232,7 @@ interface Outcome {
   missing: boolean;
 }
 
-const scenarioOutcome = async (run: Run, domain: Domain, callCore: boolean, scope?: Set<string>): Promise<Outcome> => {
+const scenarioOutcome = async (run: Run, domain: Domain, callImplementation: boolean, scope?: Set<string>): Promise<Outcome> => {
   const lines: string[] = [];
   let missing = false;
   const troubled = new Set<string>();
@@ -271,7 +271,7 @@ const scenarioOutcome = async (run: Run, domain: Domain, callCore: boolean, scop
           if (!result.rules.includes(then.rule)) report(at(then.line), scenarioBreaksContractRule);
           continue;
         }
-        if (!callCore) continue;
+        if (!callImplementation) continue;
         const { domain: owner, name } = partName(when.operation);
         const call = callOf(run, owner, name);
         try {
@@ -290,7 +290,7 @@ const scenarioOutcome = async (run: Run, domain: Domain, callCore: boolean, scop
           continue;
         }
         const compiled = operation.body !== "none" && pure(domain, operation, new Set());
-        if (!compiled && !callCore) continue;
+        if (!compiled && !callImplementation) continue;
         const { domain: owner, name } = partName(when.operation);
         const call = callOf(run, owner, name);
         try {
@@ -302,7 +302,7 @@ const scenarioOutcome = async (run: Run, domain: Domain, callCore: boolean, scop
           } else if (error instanceof run.rt.Failure && error.reason === NOT_WRITTEN) {
             missing = true;
             troubled.add(when.operation);
-          } else if (!failedAs(run, error, when.operation)) report(at(scenario.line), error instanceof run.rt.Failure && error.issues.length > 0 ? contractViolationRule : coreThrewRule);
+          } else if (!failedAs(run, error, when.operation)) report(at(scenario.line), error instanceof run.rt.Failure && error.issues.length > 0 ? contractViolationRule : implementationReturnsRule);
         }
         continue;
       }
@@ -348,7 +348,7 @@ const scenarioOutcome = async (run: Run, domain: Domain, callCore: boolean, scop
         if (!value.ok || !same(value.value, expected.value)) report(at(scenario.line), bodyDisagreesRule);
         continue;
       }
-      if (!callCore) continue;
+      if (!callImplementation) continue;
       let result: unknown;
       try {
         result = call(given.value);
@@ -356,7 +356,7 @@ const scenarioOutcome = async (run: Run, domain: Domain, callCore: boolean, scop
         if (error instanceof run.rt.Failure && error.reason === NOT_WRITTEN) {
           missing = true;
           troubled.add(when.operation);
-        } else report(at(scenario.line), error instanceof run.rt.Failure && error.issues.length > 0 ? contractViolationRule : coreThrewRule);
+        } else report(at(scenario.line), error instanceof run.rt.Failure && error.issues.length > 0 ? contractViolationRule : implementationReturnsRule);
         continue;
       }
       const [only] = operation.outputs;
@@ -379,7 +379,7 @@ export interface MutantSetup {
   urn: string;
   models: DomainModel[];
   paths: string[];
-  core: string;
+  implementation: string;
 }
 
 export type MutantJob = { scope: string[]; source?: string };
@@ -412,7 +412,7 @@ export const mutantRunner = async (setup: MutantSetup): Promise<(job: MutantJob)
       return outcome.lines.length > 0 || outcome.missing;
     }
     try {
-      const changed = runIn(folder, new Map([[setup.core, source]]));
+      const changed = runIn(folder, new Map([[setup.implementation, source]]));
       await moduleOf(changed, model.contract.domain);
       const outcome = await scenarioOutcome(changed, domain, true, new Set(scope));
       return outcome.lines.length > 0 || outcome.missing;
@@ -443,17 +443,17 @@ const asked = (worker: Worker, job: MutantJob, limit: number | undefined): Promi
     worker.postMessage(job);
   });
 
-const mutationLines = async (domain: Domain, troubled: Set<string>, core: string): Promise<string[]> => {
+const mutationLines = async (domain: Domain, troubled: Set<string>, implementation: string): Promise<string[]> => {
   const { model } = domain;
   const gaps = operationGaps(domain);
   const graded = new Map<string, string>();
   for (const [name, operation] of Object.entries(model.operations)) {
     if (operation.body === "none" && !troubled.has(operation.urn) && !gaps.has(operation.urn)) graded.set(camel(name), operation.urn);
   }
-  if (graded.size === 0 || !existsSync(core)) return [];
-  const source = readFileSync(core, "utf8");
+  if (graded.size === 0 || !existsSync(implementation)) return [];
+  const source = readFileSync(implementation, "utf8");
   const ranges = [...operationLines(source)];
-  const setup: MutantSetup = { contract: domain.contract, urn: model.contract.urn, models: [model, ...domain.byUrn.values()], paths: domain.features.map(({ path }) => path), core };
+  const setup: MutantSetup = { contract: domain.contract, urn: model.contract.urn, models: [model, ...domain.byUrn.values()], paths: domain.features.map(({ path }) => path), implementation };
   const spawn = (): Worker => new Worker(WORKER, { workerData: setup });
   const jobs = mutantsOf(source).flatMap((mutant) => {
     const owner = ranges.find(([, [from, to]]) => mutant.line >= from && mutant.line <= to)?.[0];
@@ -488,37 +488,37 @@ const mutationLines = async (domain: Domain, troubled: Set<string>, core: string
   } finally {
     await Promise.all(workers.map((worker) => worker.terminate()));
   }
-  const lines = jobs.flatMap(({ mutant }, index) => (survived[index] === true ? [...problemLines(`${core}:${String(mutant.line)}`, problem(0, survivingMutantRule)), `  change: ${mutant.change}`] : []));
+  const lines = jobs.flatMap(({ mutant }, index) => (survived[index] === true ? [...problemLines(`${implementation}:${String(mutant.line)}`, problem(0, survivingMutantRule)), `  change: ${mutant.change}`] : []));
   return lines;
 };
 
-const runDomain = async (domain: Domain, callCore: boolean): Promise<string[]> => {
+const runDomain = async (domain: Domain, callImplementation: boolean): Promise<string[]> => {
   const folder = dirname(domain.contract);
-  const core = join(folder, `${domain.model.contract.domain}.core.ts`);
+  const implementation = join(folder, `${domain.model.contract.domain}.implementation.ts`);
   const gen = join(folder, `${domain.model.contract.domain}.gen.ts`);
-  if (!existsSync(gen) || !existsSync(join(folder, "runtime.ts"))) return callCore ? problemLines(gen, problem(0, buildMissingRule)) : [];
-  const impure = callCore ? impurePlaces(core).flatMap((place) => problemLines(place, problem(0, pureCoreRule))) : [];
+  if (!existsSync(gen) || !existsSync(join(folder, "runtime.ts"))) return callImplementation ? problemLines(gen, problem(0, buildMissingRule)) : [];
+  const impure = callImplementation ? impurePlaces(implementation).flatMap((place) => problemLines(place, problem(0, pureImplementationRule))) : [];
   let run: Run;
   try {
     run = runIn(folder);
     await moduleOf(run, domain.model.contract.domain);
   } catch {
-    return callCore ? [...impure, ...problemLines(core, problem(0, existsSync(core) ? coreThrewRule : coreMissingRule))] : [];
+    return callImplementation ? [...impure, ...problemLines(implementation, problem(0, existsSync(implementation) ? implementationReturnsRule : implementationPresentRule))] : [];
   }
-  const outcome = await scenarioOutcome(run, domain, callCore);
+  const outcome = await scenarioOutcome(run, domain, callImplementation);
   const { troubled, missing } = outcome;
-  if (!callCore) return outcome.lines;
+  if (!callImplementation) return outcome.lines;
   const lines = [...impure, ...outcome.lines];
   const found = await propertyLines(run, domain, troubled);
   lines.push(...found.lines);
   for (const urn of found.failed) troubled.add(urn);
-  if (missing || found.missing) lines.push(...problemLines(core, problem(0, coreMissingRule)));
-  lines.push(...(await mutationLines(domain, troubled, core)));
+  if (missing || found.missing) lines.push(...problemLines(implementation, problem(0, implementationPresentRule)));
+  lines.push(...(await mutationLines(domain, troubled, implementation)));
   return lines;
 };
 
-export const scenarioRunLines = async (domains: Domain[], callCore: boolean): Promise<string[]> => {
+export const scenarioRunLines = async (domains: Domain[], callImplementation: boolean): Promise<string[]> => {
   const lines: string[] = [];
-  for (const found of await Promise.all(domains.map((domain) => runDomain(domain, callCore)))) lines.push(...found);
+  for (const found of await Promise.all(domains.map((domain) => runDomain(domain, callImplementation)))) lines.push(...found);
   return lines;
 };

@@ -36,15 +36,15 @@ export const removeBuilt = (): void => {
 
 const FIXTURES = join(ROOT, "products/urn-smith/fixtures");
 
-export const handsOf = (contracts: string[]): string[] =>
-  contracts.filter((contract) => contract.startsWith(FIXTURES)).map((contract) => contract.replace(/\.contract\.yaml$/, ".core.ts")).filter((hand) => existsSync(hand));
+export const implementationsOf = (contracts: string[]): string[] =>
+  contracts.filter((contract) => contract.startsWith(FIXTURES)).map((contract) => contract.replace(/\.contract\.yaml$/, ".implementation.ts")).filter((hand) => existsSync(hand));
 
 export const built = (contracts: string[]): string => {
   mkdirSync(GENERATED, { recursive: true });
   const out = mkdtempSync(join(GENERATED, "agreement-"));
   folders.push(out);
   for (const contract of contracts) cpSync(contract, join(out, contract.split("/").at(-1) ?? ""));
-  for (const hand of handsOf(contracts)) cpSync(hand, join(out, hand.split("/").at(-1) ?? ""));
+  for (const implementation of implementationsOf(contracts)) cpSync(implementation, join(out, implementation.split("/").at(-1) ?? ""));
   const files = contractsIn(out).map((name) => ({ name, text: readFileSync(name, "utf8") }));
   const result = buildDomain(files, out, false);
   if (result.failed) throw new Error(result.lines.join("\n"));

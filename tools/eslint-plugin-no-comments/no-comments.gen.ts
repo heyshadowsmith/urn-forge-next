@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import * as rt from "./runtime.ts";
 import * as core from "./core.gen.ts";
-import { core as hand } from "./no-comments.core.ts";
+import { implementation } from "./no-comments.implementation.ts";
 
 /**
  * The name of the file to lint, as the caller received it
@@ -240,7 +240,7 @@ export type File = FileFields & v.Brand<"urn:urn-smith-tools:no-comments:definit
  */
 export const FileSchema: v.GenericSchema<unknown, File> = rt.define<File>("urn:urn-smith-tools:no-comments:definition:file", rt.object({ "file-name": FileNameSchema, source: SourceSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["file-name", "source"] }));
 
-export interface NoCommentsCore {
+export interface NoCommentsImplementation {
   /**
    * The line and column, each counted from 1, and the start and end offsets of each comment of the source in its language, except a shebang, in the order of the source
    *
@@ -286,7 +286,7 @@ export function hasGenMarker(input: FileNameTextFields): boolean {
  * @see urn:urn-smith-tools:no-comments:operation:find-comments
  */
 export function findComments(input: SourceTextFields): Findings {
-  return hand.findComments(input);
+  return implementation.findComments(input);
 }
 
 /**
@@ -315,7 +315,7 @@ export type LintResult = { output: "skipped" } | { output: "flagged"; value: Fin
  */
 export function lint(input: FileFields): LintResult {
   if (hasGenMarker({ "file-name": input["file-name"] })) return { output: "skipped" };
-  if (hasComments({ "file-name": input["file-name"], source: input.source })) return { output: "flagged", value: hand.lint.flagged(input) };
+  if (hasComments({ "file-name": input["file-name"], source: input.source })) return { output: "flagged", value: implementation.lint.flagged(input) };
   return { output: "clean" };
 }
 

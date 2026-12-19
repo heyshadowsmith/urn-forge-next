@@ -1,5 +1,5 @@
 import { cast, Decimal } from "./runtime.ts";
-import { type Findings, FindingsSchema, findComments, type NoCommentsCore, languageOf } from "./no-comments.gen.ts";
+import { type Findings, FindingsSchema, findComments, type NoCommentsImplementation, languageOf } from "./no-comments.gen.ts";
 
 type Range = readonly [number, number];
 type Token = { readonly text: string; readonly index: number; readonly end: number };
@@ -183,7 +183,7 @@ const comments = (source: string, language: string): Findings => {
   return cast(FindingsSchema, found, "urn:urn-smith-tools:no-comments:operation:find-comments");
 };
 
-export const core: NoCommentsCore = {
+export const implementation: NoCommentsImplementation = {
   findComments: ({ source, language }) => comments(source, language),
   lint: {
     flagged: ({ "file-name": fileName, source }) => findComments({ source, language: languageOf({ "file-name": fileName }) }),

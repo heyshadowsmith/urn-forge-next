@@ -12,10 +12,10 @@ const STUBS = fileURLToPath(new URL("../../fixtures/stubs", import.meta.url));
 const RULE = "urn:urn-smith:scenario-checking:rule:";
 const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
 
-const core = (double: string): string => `import type { TallyCore } from "./tally.gen.ts";
+const core = (double: string): string => `import type { TallyImplementation } from "./tally.gen.ts";
 import { Decimal } from "./runtime.ts";
 
-export const core: TallyCore = {
+export const implementation: TallyImplementation = {
   double: ${double},
   sign: {
     negative: (input) => input.n.negate() as never,
@@ -64,14 +64,14 @@ const withTally = (double: string, check: (folder: string) => void): void => {
     const built = run("build", "--out", folder, folder);
     assert.equal(built.status, 0, built.stdout);
     filled(folder);
-    writeFileSync(join(folder, "tally.core.ts"), core(double));
+    writeFileSync(join(folder, "tally.implementation.ts"), core(double));
     check(folder);
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
 };
 
-test("a core that passes its scenarios and keeps its output rules for each generated input passes the property run", () => {
+test("an implementation that passes its scenarios and keeps its output rules for each generated input passes the property run", () => {
   withTally("(input) => input.n.add(input.n) as never", (folder) => {
     const result = run("test", folder);
     assert.equal(result.stdout, "");
@@ -85,7 +85,7 @@ test("the property run finds an input past the edges of the input type, and give
     assert.equal(first.status, 1);
     const lines = first.stdout.split("\n");
     assert.equal(lines[0], `${join(folder, "tally.contract.yaml")}#/operations/double error ${RULE}property-failed: Must give an output that passes its rules, and not throw, for each generated input`);
-    assert.equal(lines[1], "  fix: Add a scenario for the input below, then fix the core");
+    assert.equal(lines[1], "  fix: Add a scenario for the input below, then fix the implementation");
     const input = parse((lines[2] ?? "").replace(/^ {2}input: /u, "")) as { n: number };
     assert.ok(input.n > 50 && input.n <= 99, lines[2]);
     assert.equal(lines.length, 4, first.stdout);
@@ -93,7 +93,7 @@ test("the property run finds an input past the edges of the input type, and give
   });
 });
 
-test("a core that throws for a generated input fails the property run", () => {
+test("an implementation that throws for a generated input fails the property run", () => {
   withTally('(input) => { if (input.n.compare(Decimal.of("0")) === 0 || input.n.compare(Decimal.of("2")) === 0) return input.n.add(input.n) as never; throw new Error("broken"); }', (folder) => {
     const result = run("test", folder);
     assert.match(result.stdout, new RegExp(`#/operations/double error ${RULE}property-failed: .+\\n {2}fix: .+\\n {2}input: \\{ n: 1 \\}\\n$`, "u"), result.stdout);

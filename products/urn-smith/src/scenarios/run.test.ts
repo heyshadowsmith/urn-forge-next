@@ -129,10 +129,10 @@ test("a changed constant in a compiled body of an example fails check and test a
   );
 });
 
-test("a doctor core that gives a wrong major number fails each scenario of major-of, and only those", () => {
+test("a doctor implementation that gives a wrong major number fails each scenario of major-of, and only those", () => {
   withDoctor(
     (folder) => {
-      const core = join(folder, "doctor.core.ts");
+      const core = join(folder, "doctor.implementation.ts");
       writeFileSync(core, readFileSync(core, "utf8").replace(/ \?\? "0"\)/u, ' ?? "1")'));
     },
     (folder) => {
@@ -146,24 +146,24 @@ test("a doctor core that gives a wrong major number fails each scenario of major
   );
 });
 
-test("a doctor core that throws fails each scenario that reaches it", () => {
+test("a doctor implementation that throws fails each scenario that reaches it", () => {
   withDoctor(
     (folder) => {
-      const core = join(folder, "doctor.core.ts");
+      const core = join(folder, "doctor.implementation.ts");
       writeFileSync(core, readFileSync(core, "utf8").replace(/valeVersionOf: .*$/mu, 'valeVersionOf: () => { throw new Error("broken"); },'));
     },
     (folder) => {
       const result = run("test", folder);
-      const threw = result.stdout.split("\n").filter((line) => line.includes(`${RULE}core-threw`)).length;
+      const threw = result.stdout.split("\n").filter((line) => line.includes(`${RULE}implementation-returns`)).length;
       assert.equal(threw, 6, result.stdout);
     },
   );
 });
 
-test("a compiled body that calls a wrong core fails as the core, not as the body", () => {
+test("a compiled body that calls a wrong implementation fails as the implementation, not as the body", () => {
   withDoctor(
     (folder) => {
-      const core = join(folder, "doctor.core.ts");
+      const core = join(folder, "doctor.implementation.ts");
       writeFileSync(core, readFileSync(core, "utf8").replace(/valeVersionOf: .*$/mu, 'valeVersionOf: () => "0.0.1",'));
     },
     (folder) => {

@@ -130,9 +130,9 @@ test("a second build keeps each stub as the agent left it", () => {
   });
 });
 
-const CORE = `import type { TallyCore } from "./tally.gen.ts";
+const CORE = `import type { TallyImplementation } from "./tally.gen.ts";
 
-export const core: TallyCore = {
+export const implementation: TallyImplementation = {
   double: (input) => input.n.add(input.n) as never,
   sign: {
     negative: (input) => input.n.negate() as never,
@@ -166,7 +166,7 @@ const fillAll = (folder: string, features: string, double: string): void => {
   appendFileSync(join(features, "double.feature"), DOUBLE_TWO);
   fill(join(features, "flip.feature"), ["0"]);
   fill(join(features, "sign.feature"), ["1", "1"]);
-  writeFileSync(join(folder, "tally.core.ts"), CORE);
+  writeFileSync(join(folder, "tally.implementation.ts"), CORE);
 };
 
 const withoutUnreachable = (folder: string, features: string): void => {
@@ -193,7 +193,7 @@ test("an output that no input reaches stays a gap, and an input that reaches ano
   });
 });
 
-test("an agent that fills each stub and writes the core passes test", () => {
+test("an agent that fills each stub and writes the implementation passes test", () => {
   withTally((folder, features) => {
     withoutUnreachable(folder, features);
     fillAll(folder, features, "0");
@@ -213,5 +213,22 @@ test("an agent that fills a stub with a wrong answer fails test at that scenario
       tested.stdout.split("\n").filter((line) => line.includes(" error ")).map((line) => line.split(" ")[0]),
       [`${join(features, "double.feature")}:5`],
     );
+  });
+});
+
+test("build writes the stub of the implementation as tally.implementation.ts, and no file named for the core", () => {
+  withTally((folder) => {
+    const files = readdirSync(folder);
+    assert.ok(files.includes("tally.implementation.ts"), files.join(", "));
+    assert.deepEqual(files.filter((file) => file.endsWith(".core.ts")), []);
+    assert.match(readFileSync(join(folder, "tally.implementation.ts"), "utf8"), /export const implementation: TallyImplementation = \{/u);
+  });
+});
+
+test("test names the implementation file and the rule implementation-returns when the implementation throws as it loads", () => {
+  withTally((folder) => {
+    writeFileSync(join(folder, "tally.implementation.ts"), 'throw new Error("broken");\n');
+    const tested = run("test", folder);
+    assert.match(tested.stdout, new RegExp(`tally\\.implementation\\.ts error ${RULE}implementation-returns`, "u"));
   });
 });

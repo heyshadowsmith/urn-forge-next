@@ -2,8 +2,8 @@ contract:
   namespace: urn-smith
   domain: scenario-checking
   version: 0.1.0
-  description: The definitions of a parsed feature file, and the rules that the scenarios of a domain and its core follow
-  intent: Checks each feature file and grades each core the same way, from one description of the scenarios
+  description: The definitions of a parsed feature file, and the rules that the scenarios of a domain and its implementation follow
+  intent: Checks each feature file and grades each implementation the same way, from one description of the scenarios
   compatibility:
     callers: refuse-unknown
 uses:
@@ -131,7 +131,7 @@ definitions:
     rules: none
   scenario:
     description: 'A scenario: its title, its line, its When step and its Then step'
-    intent: Gives an operation or a definition one case that can fail on a wrong core
+    intent: Gives an operation or a definition one case that can fail on a wrong implementation
     type: object
     type-parameters: none
     properties:
@@ -173,7 +173,7 @@ definitions:
             - scenarios
   domain-folder:
     description: The text of each file of a domain folder, by its file name
-    intent: Gives the checks of the scenarios the contract, the generated file, the core and the features at once
+    intent: Gives the checks of the scenarios the contract, the generated file, the implementation and the features at once
     type: map
     type-parameters: none
     keys: string
@@ -192,7 +192,7 @@ definitions:
             - value
   folder-check-input:
     description: A domain folder to check
-    intent: Types the input of the check of each rule that needs the core or the whole folder
+    intent: Types the input of the check of each rule that needs the implementation or the whole folder
     type: object
     type-parameters: none
     properties:
@@ -212,13 +212,13 @@ rules:
     fix: Stop, and ask the person who owns the contract whether the body or the scenario is wrong
     severity: error
   contract-violation:
-    description: The core gives an output that passes the rules of the output
-    intent: Refuses a core that breaks the promise of its contract
+    description: The implementation gives an output that passes the rules of the output
+    intent: Refuses an implementation that breaks the promise of its contract
     applies-to:
       - map
     check: urn:urn-smith:scenario-checking:operation:contract-violation-check
     failure-message: Must give an output that passes the rules of the output
-    fix: Change the core so that the output passes its rules
+    fix: Change the implementation so that the output passes its rules
     severity: error
   build-missing:
     description: The folder of a domain with features holds the files that build writes for the domain
@@ -229,23 +229,23 @@ rules:
     failure-message: Must have the files that build writes beside the contract
     fix: Run urn-smith build with --out set to the folder of the contract
     severity: error
-  core-missing:
-    description: The folder of a domain with features holds its core, and the core writes each operation that a scenario runs
-    intent: Refuses to grade a core that is not there or not written yet
+  implementation-present:
+    description: The folder of a domain with features holds its implementation, and the implementation writes each operation that a scenario runs
+    intent: Refuses to grade an implementation that is not there or not written yet
     applies-to:
       - map
-    check: urn:urn-smith:scenario-checking:operation:core-missing-check
-    failure-message: Must have a core that writes each operation
-    fix: Write each operation that is not written yet, or run urn-smith build to write the stub of the core
+    check: urn:urn-smith:scenario-checking:operation:implementation-present-check
+    failure-message: Must have an implementation that writes each operation
+    fix: Write each operation that is not written yet, or run urn-smith build to write the stub of the implementation
     severity: error
-  core-threw:
-    description: The core gives an output for each scenario and does not throw
-    intent: Shows the scenario at which the core stops
+  implementation-returns:
+    description: The implementation gives an output for each scenario and does not throw
+    intent: Shows the scenario at which the implementation stops
     applies-to:
       - map
-    check: urn:urn-smith:scenario-checking:operation:core-threw-check
+    check: urn:urn-smith:scenario-checking:operation:implementation-returns-check
     failure-message: Must give an output, not throw
-    fix: Write the operation in the core, or fix the error that it throws
+    fix: Write the operation in the implementation, or fix the error that it throws
     severity: error
   plain-number:
     description: Each number in a doc string of a feature file is a plain decimal, so that test reads it exactly
@@ -257,20 +257,20 @@ rules:
     fix: Write the number as digits with an optional minus and fraction
     severity: error
   property-failed:
-    description: The core gives an output that passes its rules for each generated input
-    intent: Finds a wrong core that the scenarios miss
+    description: The implementation gives an output that passes its rules for each generated input
+    intent: Finds a wrong implementation that the scenarios miss
     applies-to:
       - map
     check: urn:urn-smith:scenario-checking:operation:property-failed-check
     failure-message: Must give an output that passes its rules, and not throw, for each generated input
-    fix: Add a scenario for the input below, then fix the core
+    fix: Add a scenario for the input below, then fix the implementation
     severity: error
-  pure-core:
-    description: The hand core and each relative module that it imports use only the pure subset of TypeScript
-    intent: Refuses hand code that can read the clock, randomness, files or the network, reach Function, or keep state between calls
+  pure-implementation:
+    description: The implementation and each relative module that it imports use only the pure subset of TypeScript
+    intent: Refuses an implementation that can read the clock, randomness, files or the network, reach Function, or keep state between calls
     applies-to:
       - map
-    check: urn:urn-smith:scenario-checking:operation:pure-core-check
+    check: urn:urn-smith:scenario-checking:operation:pure-implementation-check
     failure-message: "Must use only the pure subset: no other import, no impure global, no x[key], no constructor, no state"
     fix: Import only the gen files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls
     severity: error
@@ -284,13 +284,13 @@ rules:
     fix: Change the doc string to a value of that type
     severity: error
   scenario-failed:
-    description: The core gives the output and the value that each scenario expects
-    intent: Grades the core on each case of its operation
+    description: The implementation gives the output and the value that each scenario expects
+    intent: Grades the implementation on each case of its operation
     applies-to:
       - map
     check: urn:urn-smith:scenario-checking:operation:scenario-failed-check
     failure-message: Must give the output and the value that the scenario expects
-    fix: Change the core so that it gives what the scenario expects
+    fix: Change the implementation so that it gives what the scenario expects
     severity: error
   scenario-shape:
     description: Each step of a scenario has the doc string that its kind needs, and each When step has a Then step that fits it
@@ -302,12 +302,12 @@ rules:
     fix: Add the doc string, or change the Then step to one that fits the When step
     severity: error
   surviving-mutant:
-    description: Each small change to the core makes a scenario fail
-    intent: Refuses scenarios that pass on a wrong core
+    description: Each small change to the implementation makes a scenario fail
+    intent: Refuses scenarios that pass on a wrong implementation
     applies-to:
       - map
     check: urn:urn-smith:scenario-checking:operation:surviving-mutant-check
-    failure-message: Must make a scenario fail when this line of the core changes
+    failure-message: Must make a scenario fail when this line of the implementation changes
     fix: Add a scenario that the changed line gives a wrong answer to
     severity: error
   uncovered-body:
@@ -320,8 +320,8 @@ rules:
     fix: Add a scenario to the feature file of the operation
     severity: error
   uncovered-output:
-    description: Each output with a value, of each operation that hand code writes, has a filled scenario
-    intent: Makes each output of the core show its value in a scenario
+    description: Each output with a value, of each operation that the implementation writes, has a filled scenario
+    intent: Makes each output of the implementation show its value in a scenario
     applies-to:
       - map
     check: urn:urn-smith:scenario-checking:operation:uncovered-output-check
@@ -392,9 +392,9 @@ operations:
           when: always
     rules: none
     body: none
-  core-missing-check:
-    description: True when no file of the folder breaks the rule core-missing
-    intent: Checks the rule core-missing
+  implementation-present-check:
+    description: True when no file of the folder breaks the rule implementation-present
+    intent: Checks the rule implementation-present
     type-parameters: none
     input: urn:urn-smith:scenario-checking:definition:folder-check-input
     outputs:
@@ -404,9 +404,9 @@ operations:
           when: always
     rules: none
     body: none
-  core-threw-check:
-    description: True when no file of the folder breaks the rule core-threw
-    intent: Checks the rule core-threw
+  implementation-returns-check:
+    description: True when no file of the folder breaks the rule implementation-returns
+    intent: Checks the rule implementation-returns
     type-parameters: none
     input: urn:urn-smith:scenario-checking:definition:folder-check-input
     outputs:
@@ -440,9 +440,9 @@ operations:
           when: always
     rules: none
     body: none
-  pure-core-check:
-    description: True when no file of the folder breaks the rule pure-core
-    intent: Checks the rule pure-core
+  pure-implementation-check:
+    description: True when no file of the folder breaks the rule pure-implementation
+    intent: Checks the rule pure-implementation
     type-parameters: none
     input: urn:urn-smith:scenario-checking:definition:folder-check-input
     outputs:

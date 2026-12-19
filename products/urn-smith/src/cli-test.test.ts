@@ -67,20 +67,20 @@ test("a step with no doc string where it needs one is refused at its line", () =
   reportsBoth(lineOf(feature("tenfold"), 'Then the output is "result":'), "scenario-shape");
 });
 
-test("a core that gives another value than the scenario fails the scenario", () => {
+test("an implementation that gives another value than the scenario fails the scenario", () => {
   reports(tested.stdout, lineOf(feature("increment"), "Scenario:"), "scenario-failed");
 });
 
-test("a core that breaks a rule of its output fails the scenario as a contract violation", () => {
+test("an implementation that breaks a rule of its output fails the scenario as a contract violation", () => {
   reports(tested.stdout, lineOf(feature("decrement"), "Scenario:"), "contract-violation");
 });
 
-test("a core that is not written yet is reported once, at the core file", () => {
-  reports(tested.stdout, join(out, "grading.core.ts"), "core-missing");
+test("an implementation that is not written yet is reported once, at the implementation file", () => {
+  reports(tested.stdout, join(out, "grading.implementation.ts"), "implementation-present");
 });
 
-test("a core that throws fails the scenario", () => {
-  reports(tested.stdout, lineOf(feature("cube"), "Scenario:"), "core-threw");
+test("an implementation that throws fails the scenario", () => {
+  reports(tested.stdout, lineOf(feature("cube"), "Scenario:"), "implementation-returns");
 });
 
 test("an expected value that is not filled in is refused at its step", () => {
@@ -91,7 +91,7 @@ test("an input that is not filled in is refused at its step", () => {
   reportsBoth(lineOf(feature("smallest"), "When I run"), "unfilled-input");
 });
 
-test("an output of a hand-written operation that no scenario covers is a gap", () => {
+test("an output of an operation of the implementation that no scenario covers is a gap", () => {
   reportsBoth(contractAt("/operations/difference/outputs/1"), "uncovered-output");
 });
 
@@ -119,9 +119,9 @@ test("a compiled body that disagrees with its scenario asks for the person who o
   reportsBoth(lineOf(feature("bonus"), "Scenario:"), "body-disagrees");
 });
 
-test("a core that breaks a rule of its output for a generated input fails the property run", () => {
+test("an implementation that breaks a rule of its output for a generated input fails the property run", () => {
   reports(tested.stdout, contractAt("/operations/shrink"), "property-failed");
-  assert.match(tested.stdout, new RegExp(`^${escaped(contractAt("/operations/shrink"))} error .+\\n {2}fix: Add a scenario for the input below, then fix the core\\n {2}input: \\{ n: 0 \\}$`, "mu"), tested.stdout);
+  assert.match(tested.stdout, new RegExp(`^${escaped(contractAt("/operations/shrink"))} error .+\\n {2}fix: Add a scenario for the input below, then fix the implementation\\n {2}input: \\{ n: 0 \\}$`, "mu"), tested.stdout);
 });
 
 test("the property run skips each operation whose scenarios have a problem, and check never runs it", () => {
@@ -130,30 +130,30 @@ test("the property run skips each operation whose scenarios have a problem, and 
   assert.doesNotMatch(checked.stdout, /property-failed/u);
 });
 
-test("a change to the core that no scenario catches is a surviving mutant at its line", () => {
-  reports(tested.stdout, lineOf(join(out, "grading.core.ts"), "next:"), "surviving-mutant");
-  assert.match(tested.stdout, new RegExp(`^${escaped(lineOf(join(out, "grading.core.ts"), "next:"))} error .+\\n {2}fix: Add a scenario that the changed line gives a wrong answer to\\n {2}change: \`>=\` to \`>\`$`, "mu"), tested.stdout);
+test("a change to the implementation that no scenario catches is a surviving mutant at its line", () => {
+  reports(tested.stdout, lineOf(join(out, "grading.implementation.ts"), "next:"), "surviving-mutant");
+  assert.match(tested.stdout, new RegExp(`^${escaped(lineOf(join(out, "grading.implementation.ts"), "next:"))} error .+\\n {2}fix: Add a scenario that the changed line gives a wrong answer to\\n {2}change: \`>=\` to \`>\`$`, "mu"), tested.stdout);
   assert.doesNotMatch(checked.stdout, /surviving-mutant/u);
 });
 
 test("each operation stops at its first failing gate", () => {
   const lines = tested.stdout.split("\n");
   const placesOf = (rule: string): string[] => lines.filter((line) => line.includes(` ${RULE}:${rule}: `)).map((line) => line.split(" ")[0] ?? "");
-  assert.deepEqual([...new Set(placesOf("surviving-mutant"))], [lineOf(join(out, "grading.core.ts"), "next:")]);
+  assert.deepEqual([...new Set(placesOf("surviving-mutant"))], [lineOf(join(out, "grading.implementation.ts"), "next:")]);
   assert.deepEqual(placesOf("property-failed"), [contractAt("/operations/shrink")]);
-  assert.equal(placesOf("core-missing").length, 1);
+  assert.equal(placesOf("implementation-present").length, 1);
 });
 
-test("a folder that build did not write into is reported as build-missing at each gen file, not as core-missing", () => {
+test("a folder that build did not write into is reported as build-missing at each gen file, not as implementation-present", () => {
   const bare = mkdtempSync(join(GENERATED, "unbuilt-"));
   try {
     cpSync(at("fixtures/scenarios"), bare, { recursive: true });
-    rmSync(join(bare, "grading.core.ts"));
+    rmSync(join(bare, "grading.implementation.ts"));
     const result = run("test", bare);
     assert.equal(result.status, 1);
     reports(result.stdout, join(bare, "grading.gen.ts"), "build-missing");
     assert.match(result.stdout, /^ {2}fix: Run urn-smith build with --out set to the folder of the contract$/mu);
-    assert.doesNotMatch(result.stdout, /core-missing/u);
+    assert.doesNotMatch(result.stdout, /implementation-present/u);
   } finally {
     rmSync(bare, { recursive: true, force: true });
   }
@@ -192,16 +192,16 @@ test("a number in a doc string that is not a plain decimal is refused at its ste
   }
 });
 
-test("a core that uses only the pure subset gives no pure-core problem", () => {
-  assert.doesNotMatch(tested.stdout, /pure-core/u, tested.stdout);
-  assert.doesNotMatch(checked.stdout, /pure-core/u, checked.stdout);
+test("an implementation that uses only the pure subset gives no pure-implementation problem", () => {
+  assert.doesNotMatch(tested.stdout, /pure-implementation/u, tested.stdout);
+  assert.doesNotMatch(checked.stdout, /pure-implementation/u, checked.stdout);
 });
 
-test("a core that hides a value from one call for the next gets a fresh core for each call from test", () => {
+test("an implementation that hides a value from one call for the next gets a fresh implementation for each call from test", () => {
   const kept = mkdtempSync(join(GENERATED, "kept-"));
   try {
     cpSync(at("fixtures/scenarios"), kept, { recursive: true });
-    const core = join(kept, "grading.core.ts");
+    const core = join(kept, "grading.implementation.ts");
     const text = readFileSync(core, "utf8");
     const plain = '  double: ({ n }) => count(n.multiply(of("2"))),';
     assert.ok(text.includes(plain));
@@ -211,22 +211,22 @@ test("a core that hides a value from one call for the next gets a fresh core for
       '    return count(n.multiply(of(calls().get("calls") === 1 ? "2" : "3")));',
       "  },",
     ].join("\n");
-    writeFileSync(core, text.replace(plain, hidden).replace("export const core", "const seen = new Map<string, number>();\nconst calls = (): Map<string, number> => seen;\n\nexport const core"));
+    writeFileSync(core, text.replace(plain, hidden).replace("export const implementation", "const seen = new Map<string, number>();\nconst calls = (): Map<string, number> => seen;\n\nexport const implementation"));
     const built = run("build", "--out", kept, kept);
     assert.equal(built.status, 0, built.stdout);
     const result = run("test", kept);
-    assert.doesNotMatch(result.stdout, /pure-core/u, result.stdout);
+    assert.doesNotMatch(result.stdout, /pure-implementation/u, result.stdout);
     unreported(result.stdout, "double");
   } finally {
     rmSync(kept, { recursive: true, force: true });
   }
 });
 
-test("a core that is not pure is refused by test at each line that breaks the subset, with the fix", () => {
+test("an implementation that is not pure is refused by test at each line that breaks the subset, with the fix", () => {
   const impure = mkdtempSync(join(GENERATED, "impure-"));
   try {
     cpSync(at("fixtures/scenarios"), impure, { recursive: true });
-    const core = join(impure, "grading.core.ts");
+    const core = join(impure, "grading.implementation.ts");
     appendFileSync(core, 'export const clock = (): number => Date.now();\nexport const pick = (value: Record<string, number>, key: string): number | undefined => value[key];\n');
     const built = run("build", "--out", impure, impure);
     assert.equal(built.status, 0, built.stdout);
@@ -236,12 +236,12 @@ test("a core that is not pure is refused by test at each line that breaks the su
     for (const line of [lines - 1, lines]) {
       assert.match(
         result.stdout,
-        new RegExp(`^${escaped(`${core}:${String(line)}`)} error ${escaped(`${RULE}:pure-core`)}: Must use only the pure subset: no other import, no impure global, no x\\[key\\], no constructor, no state\\n {2}fix: Import only the gen files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls$`, "mu"),
+        new RegExp(`^${escaped(`${core}:${String(line)}`)} error ${escaped(`${RULE}:pure-implementation`)}: Must use only the pure subset: no other import, no impure global, no x\\[key\\], no constructor, no state\\n {2}fix: Import only the gen files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls$`, "mu"),
         result.stdout,
       );
     }
-    assert.equal(result.stdout.split("\n").filter((line) => line.includes(`${RULE}:pure-core:`)).length, 2);
-    assert.doesNotMatch(run("check", impure).stdout, /pure-core/u);
+    assert.equal(result.stdout.split("\n").filter((line) => line.includes(`${RULE}:pure-implementation:`)).length, 2);
+    assert.doesNotMatch(run("check", impure).stdout, /pure-implementation/u);
   } finally {
     rmSync(impure, { recursive: true, force: true });
   }

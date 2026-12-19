@@ -1,9 +1,9 @@
 {
   "contract": {
     "callers": "refuse-unknown",
-    "description": "The definitions of a parsed feature file, and the rules that the scenarios of a domain and its core follow",
+    "description": "The definitions of a parsed feature file, and the rules that the scenarios of a domain and its implementation follow",
     "domain": "scenario-checking",
-    "intent": "Checks each feature file and grades each core the same way, from one description of the scenarios",
+    "intent": "Checks each feature file and grades each implementation the same way, from one description of the scenarios",
     "namespace": "urn-smith",
     "urn": "urn:urn-smith:scenario-checking",
     "version": "0.1.0"
@@ -69,7 +69,7 @@
     "domain-folder": {
       "deprecated": false,
       "description": "The text of each file of a domain folder, by its file name",
-      "intent": "Gives the checks of the scenarios the contract, the generated file, the core and the features at once",
+      "intent": "Gives the checks of the scenarios the contract, the generated file, the implementation and the features at once",
       "keys": {
         "kind": "string"
       },
@@ -156,7 +156,7 @@
     "folder-check-input": {
       "deprecated": false,
       "description": "A domain folder to check",
-      "intent": "Types the input of the check of each rule that needs the core or the whole folder",
+      "intent": "Types the input of the check of each rule that needs the implementation or the whole folder",
       "kind": "object",
       "properties": {
         "value": {
@@ -368,7 +368,7 @@
     "scenario": {
       "deprecated": false,
       "description": "A scenario: its title, its line, its When step and its Then step",
-      "intent": "Gives an operation or a definition one case that can fail on a wrong core",
+      "intent": "Gives an operation or a definition one case that can fail on a wrong implementation",
       "kind": "object",
       "properties": {
         "line": {
@@ -640,15 +640,15 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:contract-violation-check"
     },
-    "core-missing-check": {
+    "implementation-present-check": {
       "body": "none",
       "deprecated": false,
-      "description": "True when no file of the folder breaks the rule core-missing",
+      "description": "True when no file of the folder breaks the rule implementation-present",
       "input": {
         "arguments": {},
         "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
       },
-      "intent": "Checks the rule core-missing",
+      "intent": "Checks the rule implementation-present",
       "outputs": [
         {
           "name": "result",
@@ -661,17 +661,17 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:core-missing-check"
+      "urn": "urn:urn-smith:scenario-checking:operation:implementation-present-check"
     },
-    "core-threw-check": {
+    "implementation-returns-check": {
       "body": "none",
       "deprecated": false,
-      "description": "True when no file of the folder breaks the rule core-threw",
+      "description": "True when no file of the folder breaks the rule implementation-returns",
       "input": {
         "arguments": {},
         "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
       },
-      "intent": "Checks the rule core-threw",
+      "intent": "Checks the rule implementation-returns",
       "outputs": [
         {
           "name": "result",
@@ -684,7 +684,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:core-threw-check"
+      "urn": "urn:urn-smith:scenario-checking:operation:implementation-returns-check"
     },
     "plain-number-check": {
       "body": "none",
@@ -732,15 +732,15 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:property-failed-check"
     },
-    "pure-core-check": {
+    "pure-implementation-check": {
       "body": "none",
       "deprecated": false,
-      "description": "True when no file of the folder breaks the rule pure-core",
+      "description": "True when no file of the folder breaks the rule pure-implementation",
       "input": {
         "arguments": {},
         "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
       },
-      "intent": "Checks the rule pure-core",
+      "intent": "Checks the rule pure-implementation",
       "outputs": [
         {
           "name": "result",
@@ -753,7 +753,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:pure-core-check"
+      "urn": "urn:urn-smith:scenario-checking:operation:pure-implementation-check"
     },
     "scenario-breaks-contract-check": {
       "body": "none",
@@ -1807,53 +1807,53 @@
       ],
       "check": "urn:urn-smith:scenario-checking:operation:contract-violation-check",
       "deprecated": false,
-      "description": "The core gives an output that passes the rules of the output",
+      "description": "The implementation gives an output that passes the rules of the output",
       "failureMessage": [
         "Must give an output that passes the rules of the output"
       ],
       "fix": [
-        "Change the core so that the output passes its rules"
+        "Change the implementation so that the output passes its rules"
       ],
-      "intent": "Refuses a core that breaks the promise of its contract",
+      "intent": "Refuses an implementation that breaks the promise of its contract",
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:contract-violation"
     },
-    "core-missing": {
+    "implementation-present": {
       "appliesTo": [
         "map"
       ],
-      "check": "urn:urn-smith:scenario-checking:operation:core-missing-check",
+      "check": "urn:urn-smith:scenario-checking:operation:implementation-present-check",
       "deprecated": false,
-      "description": "The folder of a domain with features holds its core, and the core writes each operation that a scenario runs",
+      "description": "The folder of a domain with features holds its implementation, and the implementation writes each operation that a scenario runs",
       "failureMessage": [
-        "Must have a core that writes each operation"
+        "Must have an implementation that writes each operation"
       ],
       "fix": [
-        "Write each operation that is not written yet, or run urn-smith build to write the stub of the core"
+        "Write each operation that is not written yet, or run urn-smith build to write the stub of the implementation"
       ],
-      "intent": "Refuses to grade a core that is not there or not written yet",
+      "intent": "Refuses to grade an implementation that is not there or not written yet",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-smith:scenario-checking:rule:core-missing"
+      "urn": "urn:urn-smith:scenario-checking:rule:implementation-present"
     },
-    "core-threw": {
+    "implementation-returns": {
       "appliesTo": [
         "map"
       ],
-      "check": "urn:urn-smith:scenario-checking:operation:core-threw-check",
+      "check": "urn:urn-smith:scenario-checking:operation:implementation-returns-check",
       "deprecated": false,
-      "description": "The core gives an output for each scenario and does not throw",
+      "description": "The implementation gives an output for each scenario and does not throw",
       "failureMessage": [
         "Must give an output, not throw"
       ],
       "fix": [
-        "Write the operation in the core, or fix the error that it throws"
+        "Write the operation in the implementation, or fix the error that it throws"
       ],
-      "intent": "Shows the scenario at which the core stops",
+      "intent": "Shows the scenario at which the implementation stops",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-smith:scenario-checking:rule:core-threw"
+      "urn": "urn:urn-smith:scenario-checking:rule:implementation-returns"
     },
     "plain-number": {
       "appliesTo": [
@@ -1879,35 +1879,35 @@
       ],
       "check": "urn:urn-smith:scenario-checking:operation:property-failed-check",
       "deprecated": false,
-      "description": "The core gives an output that passes its rules for each generated input",
+      "description": "The implementation gives an output that passes its rules for each generated input",
       "failureMessage": [
         "Must give an output that passes its rules, and not throw, for each generated input"
       ],
       "fix": [
-        "Add a scenario for the input below, then fix the core"
+        "Add a scenario for the input below, then fix the implementation"
       ],
-      "intent": "Finds a wrong core that the scenarios miss",
+      "intent": "Finds a wrong implementation that the scenarios miss",
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:property-failed"
     },
-    "pure-core": {
+    "pure-implementation": {
       "appliesTo": [
         "map"
       ],
-      "check": "urn:urn-smith:scenario-checking:operation:pure-core-check",
+      "check": "urn:urn-smith:scenario-checking:operation:pure-implementation-check",
       "deprecated": false,
-      "description": "The hand core and each relative module that it imports use only the pure subset of TypeScript",
+      "description": "The implementation and each relative module that it imports use only the pure subset of TypeScript",
       "failureMessage": [
         "Must use only the pure subset: no other import, no impure global, no x[key], no constructor, no state"
       ],
       "fix": [
         "Import only the gen files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls"
       ],
-      "intent": "Refuses hand code that can read the clock, randomness, files or the network, reach Function, or keep state between calls",
+      "intent": "Refuses an implementation that can read the clock, randomness, files or the network, reach Function, or keep state between calls",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-smith:scenario-checking:rule:pure-core"
+      "urn": "urn:urn-smith:scenario-checking:rule:pure-implementation"
     },
     "scenario-breaks-contract": {
       "appliesTo": [
@@ -1933,14 +1933,14 @@
       ],
       "check": "urn:urn-smith:scenario-checking:operation:scenario-failed-check",
       "deprecated": false,
-      "description": "The core gives the output and the value that each scenario expects",
+      "description": "The implementation gives the output and the value that each scenario expects",
       "failureMessage": [
         "Must give the output and the value that the scenario expects"
       ],
       "fix": [
-        "Change the core so that it gives what the scenario expects"
+        "Change the implementation so that it gives what the scenario expects"
       ],
-      "intent": "Grades the core on each case of its operation",
+      "intent": "Grades the implementation on each case of its operation",
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:scenario-failed"
@@ -1969,14 +1969,14 @@
       ],
       "check": "urn:urn-smith:scenario-checking:operation:surviving-mutant-check",
       "deprecated": false,
-      "description": "Each small change to the core makes a scenario fail",
+      "description": "Each small change to the implementation makes a scenario fail",
       "failureMessage": [
-        "Must make a scenario fail when this line of the core changes"
+        "Must make a scenario fail when this line of the implementation changes"
       ],
       "fix": [
         "Add a scenario that the changed line gives a wrong answer to"
       ],
-      "intent": "Refuses scenarios that pass on a wrong core",
+      "intent": "Refuses scenarios that pass on a wrong implementation",
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:surviving-mutant"
@@ -2005,14 +2005,14 @@
       ],
       "check": "urn:urn-smith:scenario-checking:operation:uncovered-output-check",
       "deprecated": false,
-      "description": "Each output with a value, of each operation that hand code writes, has a filled scenario",
+      "description": "Each output with a value, of each operation that the implementation writes, has a filled scenario",
       "failureMessage": [
         "Must have a filled scenario that expects the output"
       ],
       "fix": [
         "Add a scenario that expects the output to the feature file of the operation"
       ],
-      "intent": "Makes each output of the core show its value in a scenario",
+      "intent": "Makes each output of the implementation show its value in a scenario",
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:uncovered-output"

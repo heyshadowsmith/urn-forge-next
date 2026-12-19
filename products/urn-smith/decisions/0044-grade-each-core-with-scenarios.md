@@ -1,6 +1,6 @@
 # 0044: Grade each core with scenarios
 
-Status: accepted
+Status: amended by 0064
 
 Date: 2026-12-12
 
@@ -8,13 +8,13 @@ PR: [#154](https://github.com/heyshadowsmith/urn-forge-next/pull/154)
 
 ## Context
 
-[Decision 0001](0001-govern-capabilities-through-contracts.md) says that URN Forge compiles a contract into the tests that grade the core.
-It also says that agents write the core until the tests pass.
-The build writes the boundaries and a stub of the core ([decision 0030](0030-compile-each-body-and-leave-the-rest-to-hand-code.md)), but nothing grades the core.
+[Decision 0001](0001-govern-capabilities-through-contracts.md) says that URN Forge compiles a contract into the tests that grade the implementation.
+It also says that agents write the implementation until the tests pass.
+The build writes the boundaries and a stub of the implementation ([decision 0030](0030-compile-each-body-and-leave-the-rest-to-hand-code.md)), but nothing grades the core.
 
 Each tool with a domain contract keeps the test cases of its contract in Node tests ([decision 0036](0036-move-a-tool-contract-to-a-domain-contract.md)).
 No check connects these test cases to the contract.
-A test is useful only when it can fail on an incorrect core.
+A test is useful only when it can fail on an incorrect implementation.
 The contract already decides which rule refuses a value, which output a guard picks, and the value of a compiled body.
 
 ## Options considered
@@ -41,19 +41,19 @@ A value is a YAML doc string.
 The doc string `none` gives the value `none`.
 An empty doc string is a hole that the agent fills.
 
-`urn-forge test <file or folder>...` reads each folder that holds the contract, its generated file, its core and its features.
+`urn-forge test <file or folder>...` reads each folder that holds the contract, its generated file, its implementation and its features.
 It runs three gates on each operation, in this order:
 
-1. The scenarios run against the core, through the generated code.
-2. The property run gives the core 100 generated inputs from a seed.
+1. The scenarios run against the implementation, through the generated code.
+2. The property run gives the implementation 100 generated inputs from a seed.
    The seed comes from the URN and the version of the contract.
-   The property run fails when the core throws or gives an output that breaks an output rule.
-3. The mutation gate makes small changes to the core, and fails on a change that no scenario catches.
+   The property run fails when the implementation throws or gives an output that breaks an output rule.
+3. The mutation gate makes small changes to the implementation, and fails on a change that no scenario catches.
 
 The test of each operation stops at the first gate that fails.
-`urn-forge check` also reports each problem of the features that it can find without a core.
+`urn-forge check` also reports each problem of the features that it can find without an implementation.
 
-`urn-forge build` writes a scenario stub one time, as it writes the stub of the core.
+`urn-forge build` writes a scenario stub one time, as it writes the stub of the implementation.
 The stub has a scenario for each output with a value, in each operation whose body is `none`.
 It also has a scenario for each operation with a compiled body.
 The generator gives the input of each scenario, and the expected value is a hole.
@@ -71,10 +71,10 @@ Each problem is an error, and is a rule of the domain contract `urn:urn-forge:sc
 | Problem | Place |
 | --- | --- |
 | `unknown-step`, `scenario-shape`, `unfilled-scenario`, `unfilled-input`, `scenario-breaks-contract` | The line of the step |
-| `scenario-failed`, `contract-violation`, `core-threw`, `body-disagrees` | The line of the scenario |
+| `scenario-failed`, `contract-violation`, `implementation-returns`, `body-disagrees` | The line of the scenario |
 | `uncovered-output`, `uncovered-body`, `property-failed` | The path of the operation in the contract |
-| `core-missing` | The core file, once |
-| `surviving-mutant` | The line of the change in the core |
+| `implementation-present` | The implementation file, once |
+| `surviving-mutant` | The line of the change in the implementation |
 
 `test` prints each problem as `<place> error <rule URN>: <message>`, then a line `  fix: <fix>`.
 The fix of `body-disagrees` tells the agent to stop and ask the person who owns the contract.
