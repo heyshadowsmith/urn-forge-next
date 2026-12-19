@@ -32,3 +32,4 @@ Each record tells why the repository works as it does.
 - [0028: Score the examples as tests in the risk scan](0028-score-the-examples-as-tests.md)
 - [0029: Score the tests of the product as tests in the risk scan](0029-score-the-product-tests-as-tests.md)
 - [0030: License URN Smith under MIT](0030-license-urn-smith-under-mit.md)
+- [0031: Check each commit with the scripts it needs](0031-check-each-commit-with-the-scripts-it-needs.md)

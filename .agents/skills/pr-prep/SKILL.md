@@ -6,8 +6,8 @@ description: Prepares a branch for pull requests. Completes the docs with the kn
 # PR Prep
 
 Turn the work on a branch into atomic commits, and the commits into pull requests that are safe to merge one at a time.
-The `PR summary` workflow builds each pull request description from the commits, so the commits are the description.
 The `Risk` workflow scores each pull request with `prisk`, and the trailers on the commits are its input.
+Then it writes the pull request description from the commits, so the commits are the description.
 The `Docs` workflow checks each pull request with `docs-check`.
 
 ## Rules

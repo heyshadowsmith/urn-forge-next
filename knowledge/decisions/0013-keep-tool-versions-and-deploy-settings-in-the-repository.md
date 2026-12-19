@@ -1,6 +1,6 @@
 # 0013: Keep tool versions and deploy settings in the repository
 
-Status: accepted
+Status: amended by 0031
 
 Date: 2026-12-05
 
@@ -48,7 +48,6 @@ The `doctor` check cannot see the Vercel connector, so the `deployment-manager` 
 - [`products/docs/vercel.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/docs/vercel.json)
 - [`.github/workflows/commits.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/commits.yml)
 - [`.github/workflows/docs.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/docs.yml)
-- [`.github/workflows/pr-summary.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/pr-summary.yml)
 - [`.github/workflows/prisk.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/prisk.yml)
 - [`tools/doctor/doctor.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/doctor.ts)
 - [`tools/doctor/cli.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/cli.ts)
