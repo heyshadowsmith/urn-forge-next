@@ -20,3 +20,6 @@ This directory contains one feature file for each operation of `urn:urn-smith-to
 - [`readme-children.feature`](readme-children.feature) runs `readme-children` on the files, folders, site indexes and copies that each README must link.
 - [`index-pages.feature`](index-pages.feature) runs `index-pages` on the pages and child folders that each index of a docs site must link.
 - [`record-numbers.feature`](record-numbers.feature) runs `record-numbers` on gaps in the record numbers and on record names with no number or no kebab-case title.
+- [`path-patterns.feature`](path-patterns.feature) runs `path-patterns` on code spans that name a path or a glob, and on code spans that do not.
+- [`resolve-refs.feature`](resolve-refs.feature) runs `resolve-refs` on relative, root, GitHub and site links, and on code spans that name files, globs and tool outputs.
+- [`link-gaps.feature`](link-gaps.feature) runs `link-gaps` on links and code spans that name missing paths, and on site pages with links to repository files outside the site.
