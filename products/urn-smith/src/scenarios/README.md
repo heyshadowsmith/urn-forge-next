@@ -4,6 +4,7 @@ This directory contains the code that writes the scenario stubs of a domain, and
 
 ## Contents
 
+- [`changed.ts`](changed.ts) compares a domain with a Git base, and gives the operations and the helper lines that the mutation gate mutates.
 - [`coverage.ts`](coverage.ts) reports each output and compiled body of each domain operation that no filled `When I run` scenario covers, and skips the checks of rules.
 - [`folder.ts`](folder.ts) reads the `<domain>.features/` folder beside each contract of a set that builds, and gives each problem as a `<file>:<line>` line and a `fix:` line.
 - [`mutate.ts`](mutate.ts) parses an implementation with the TypeScript compiler, gives each mutant with its line, change and source, and gives the lines of each operation.

@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const cli = fileURLToPath(new URL("cli.ts", import.meta.url));
 const at = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
-const USAGE = "usage: urn-smith build [--strict] --out <dir> <file or folder>...\n       urn-smith check [--strict] <file or folder>...\n       urn-smith test <file or folder>...\n";
+const USAGE = "usage: urn-smith build [--strict] --out <dir> <file or folder>...\n       urn-smith check [--strict] <file or folder>...\n       urn-smith test [--base <ref>] <file or folder>...\n";
 
 test("test takes no --strict, and without a path it prints the usage and fails", () => {
   for (const args of [["test", "--strict", at("../../examples/account-management.contract.yaml")], ["test"]]) {
@@ -103,5 +103,13 @@ test("build --strict stops on a warning in a domain set", () => {
     assert.ok(Object.keys(files(out)).includes("math.gen.ts"));
   } finally {
     rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test("test with --base and no ref, or no path after the ref, prints the usage and fails", () => {
+  for (const args of [["test", "--base"], ["test", "--base", "HEAD"]]) {
+    const result = spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
+    assert.equal(result.status, 2, args.join(" "));
+    assert.equal(result.stderr, USAGE);
   }
 });

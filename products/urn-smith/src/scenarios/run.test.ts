@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -11,6 +11,7 @@ const DOCTOR = join(TOOLS, "doctor");
 const EXAMPLES = fileURLToPath(new URL("../../../../examples", import.meta.url));
 const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
 const RULE = "urn:urn-smith:scenario-checking:rule:";
+const BRANCH_BASE = execFileSync("git", ["merge-base", "HEAD", "origin/main"], { cwd: fileURLToPath(new URL(".", import.meta.url)), encoding: "utf8" }).trim();
 const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
 
 const scenarioLines = (path: string): string[] =>
@@ -38,7 +39,7 @@ test("each tool with a features folder passes its scenarios, its property run an
   const tools = readdirSync(TOOLS, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() && readdirSync(join(TOOLS, entry.name)).some((file) => file.endsWith(".features")) ? [entry.name] : []));
   assert.deepEqual(tools, ["docs-check", "doctor", "eslint-plugin-no-comments", "gh", "pr-prep", "pr-summary", "prisk", "tool-build", "why"]);
   for (const name of tools) {
-    const result = run("test", join(TOOLS, name));
+    const result = run("test", "--base", BRANCH_BASE, join(TOOLS, name));
     assert.equal(result.stdout, "", name);
     assert.equal(result.status, 0, name);
   }

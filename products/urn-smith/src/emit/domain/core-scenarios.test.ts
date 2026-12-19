@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -9,6 +10,7 @@ import { type Domain, featuresIn, partsOf } from "../../scenarios/folder.ts";
 import { scenarioRunLines } from "../../scenarios/run.ts";
 
 const FOLDER = fileURLToPath(new URL(".", import.meta.url));
+const BRANCH_BASE = execFileSync("git", ["merge-base", "HEAD", "origin/main"], { cwd: fileURLToPath(new URL(".", import.meta.url)), encoding: "utf8" }).trim();
 const FEATURES = join(FOLDER, "core.features");
 
 const INLINE = ["if", "has", "variant", "make", "apply"];
@@ -38,7 +40,7 @@ test("the core has a feature file for each primitive of its implementation that 
 });
 
 test("the core passes its scenarios, the property run and the mutation gate", async () => {
-  assert.deepEqual(await scenarioRunLines([coreDomain()], true), []);
+  assert.deepEqual(await scenarioRunLines([coreDomain()], true, BRANCH_BASE), []);
 });
 
 test("the coverage of the core lacks only the inline forms, the primitives that take a function, fail, which gives no output, and the compiled bodies that check no rule", () => {
