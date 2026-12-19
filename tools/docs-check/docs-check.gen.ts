@@ -1136,6 +1136,390 @@ export type RecordFacts = RecordFactsFields & v.Brand<"urn:urn-smith-tools:docs-
  */
 export const RecordFactsSchema: v.GenericSchema<unknown, RecordFacts> = rt.define<RecordFacts>("urn:urn-smith-tools:docs-check:definition:record-facts", rt.object({ folders: RecordFoldersSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["folders"] }));
 
+/**
+ * A link target or a code span of a doc
+ *
+ * @intent Names one reference that resolve-refs resolves
+ * @see urn:urn-smith-tools:docs-check:definition:doc-ref
+ */
+export type DocRefFields = {
+  doc: string;
+  target: string;
+};
+
+/**
+ * A link target or a code span of a doc
+ *
+ * @intent Names one reference that resolve-refs resolves
+ * @see urn:urn-smith-tools:docs-check:definition:doc-ref
+ */
+export type DocRef = DocRefFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-ref">;
+
+/**
+ * A link target or a code span of a doc
+ *
+ * @intent Names one reference that resolve-refs resolves
+ * @see urn:urn-smith-tools:docs-check:definition:doc-ref
+ */
+export const DocRefSchema: v.GenericSchema<unknown, DocRef> = rt.define<DocRef>("urn:urn-smith-tools:docs-check:definition:doc-ref", rt.object({ doc: rt.string(), target: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["doc", "target"] }));
+
+/**
+ * The references of the docs, in their order
+ *
+ * @intent Lists each reference to resolve
+ * @see urn:urn-smith-tools:docs-check:definition:doc-refs
+ */
+export type DocRefs = DocRef[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-refs">;
+
+/**
+ * The references of the docs, in their order
+ *
+ * @intent Lists each reference to resolve
+ * @see urn:urn-smith-tools:docs-check:definition:doc-refs
+ */
+export const DocRefsSchema: v.GenericSchema<unknown, DocRefs> = rt.define<DocRefs>("urn:urn-smith-tools:docs-check:definition:doc-refs", rt.list(DocRefSchema));
+
+/**
+ * The code spans of the docs
+ *
+ * @intent Gives path-patterns what it reads
+ * @see urn:urn-smith-tools:docs-check:definition:ref-list
+ */
+export type RefListFields = {
+  refs: DocRefs;
+};
+
+/**
+ * The code spans of the docs
+ *
+ * @intent Gives path-patterns what it reads
+ * @see urn:urn-smith-tools:docs-check:definition:ref-list
+ */
+export type RefList = RefListFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:ref-list">;
+
+/**
+ * The code spans of the docs
+ *
+ * @intent Gives path-patterns what it reads
+ * @see urn:urn-smith-tools:docs-check:definition:ref-list
+ */
+export const RefListSchema: v.GenericSchema<unknown, RefList> = rt.define<RefList>("urn:urn-smith-tools:docs-check:definition:ref-list", rt.object({ refs: DocRefsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["refs"] }));
+
+/**
+ * A code span that may name a path, with the path it names and the globs to match it against when it is a glob
+ *
+ * @intent Tells the shell what to match for one code span
+ * @see urn:urn-smith-tools:docs-check:definition:path-pattern
+ */
+export type PathPatternFields = {
+  doc: string;
+  target: string;
+  trimmed: string;
+  globs: Values;
+};
+
+/**
+ * A code span that may name a path, with the path it names and the globs to match it against when it is a glob
+ *
+ * @intent Tells the shell what to match for one code span
+ * @see urn:urn-smith-tools:docs-check:definition:path-pattern
+ */
+export type PathPattern = PathPatternFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:path-pattern">;
+
+/**
+ * A code span that may name a path, with the path it names and the globs to match it against when it is a glob
+ *
+ * @intent Tells the shell what to match for one code span
+ * @see urn:urn-smith-tools:docs-check:definition:path-pattern
+ */
+export const PathPatternSchema: v.GenericSchema<unknown, PathPattern> = rt.define<PathPattern>("urn:urn-smith-tools:docs-check:definition:path-pattern", rt.object({ doc: rt.string(), target: rt.string(), trimmed: rt.string(), globs: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["doc", "target", "trimmed", "globs"] }));
+
+/**
+ * The code spans that may name a path, in their order
+ *
+ * @intent Lists what the shell matches
+ * @see urn:urn-smith-tools:docs-check:definition:path-patterns
+ */
+export type PathPatterns = PathPattern[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:path-patterns">;
+
+/**
+ * The code spans that may name a path, in their order
+ *
+ * @intent Lists what the shell matches
+ * @see urn:urn-smith-tools:docs-check:definition:path-patterns
+ */
+export const PathPatternsSchema: v.GenericSchema<unknown, PathPatterns> = rt.define<PathPatterns>("urn:urn-smith-tools:docs-check:definition:path-patterns", rt.list(PathPatternSchema));
+
+/**
+ * A code span of a doc, whether it names a file that a tool writes, and whether its glob matches a file or a folder
+ *
+ * @intent Gives resolve-refs what the shell matched for one code span
+ * @see urn:urn-smith-tools:docs-check:definition:path-fact
+ */
+export type PathFactFields = {
+  doc: string;
+  target: string;
+  output: boolean;
+  "glob-found": boolean;
+};
+
+/**
+ * A code span of a doc, whether it names a file that a tool writes, and whether its glob matches a file or a folder
+ *
+ * @intent Gives resolve-refs what the shell matched for one code span
+ * @see urn:urn-smith-tools:docs-check:definition:path-fact
+ */
+export type PathFact = PathFactFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:path-fact">;
+
+/**
+ * A code span of a doc, whether it names a file that a tool writes, and whether its glob matches a file or a folder
+ *
+ * @intent Gives resolve-refs what the shell matched for one code span
+ * @see urn:urn-smith-tools:docs-check:definition:path-fact
+ */
+export const PathFactSchema: v.GenericSchema<unknown, PathFact> = rt.define<PathFact>("urn:urn-smith-tools:docs-check:definition:path-fact", rt.object({ doc: rt.string(), target: rt.string(), output: rt.boolean(), "glob-found": rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["doc", "target", "output", "glob-found"] }));
+
+/**
+ * The code spans of the docs, with what the shell matched
+ *
+ * @intent Lists each code span to resolve
+ * @see urn:urn-smith-tools:docs-check:definition:path-facts
+ */
+export type PathFacts = PathFact[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:path-facts">;
+
+/**
+ * The code spans of the docs, with what the shell matched
+ *
+ * @intent Lists each code span to resolve
+ * @see urn:urn-smith-tools:docs-check:definition:path-facts
+ */
+export const PathFactsSchema: v.GenericSchema<unknown, PathFacts> = rt.define<PathFacts>("urn:urn-smith-tools:docs-check:definition:path-facts", rt.list(PathFactSchema));
+
+/**
+ * Every file and folder, the docs sites, the URL of the repository, and the links and code spans to resolve
+ *
+ * @intent Gives resolve-refs what it reads
+ * @see urn:urn-smith-tools:docs-check:definition:resolve-facts
+ */
+export type ResolveFactsFields = {
+  files: Values;
+  dirs: Values;
+  sites: Values;
+  "repo-url"?: string;
+  links: DocRefs;
+  paths: PathFacts;
+};
+
+/**
+ * Every file and folder, the docs sites, the URL of the repository, and the links and code spans to resolve
+ *
+ * @intent Gives resolve-refs what it reads
+ * @see urn:urn-smith-tools:docs-check:definition:resolve-facts
+ */
+export type ResolveFacts = ResolveFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:resolve-facts">;
+
+/**
+ * Every file and folder, the docs sites, the URL of the repository, and the links and code spans to resolve
+ *
+ * @intent Gives resolve-refs what it reads
+ * @see urn:urn-smith-tools:docs-check:definition:resolve-facts
+ */
+export const ResolveFactsSchema: v.GenericSchema<unknown, ResolveFacts> = rt.define<ResolveFacts>("urn:urn-smith-tools:docs-check:definition:resolve-facts", rt.object({ files: ValuesSchema, dirs: ValuesSchema, sites: ValuesSchema, "repo-url": rt.string(), links: DocRefsSchema, paths: PathFactsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["files", "dirs", "sites", "links", "paths"] }));
+
+/**
+ * A link of a doc, the path it resolves to when it names one, and whether it points at the repository on GitHub
+ *
+ * @intent Tells a check where one link leads
+ * @see urn:urn-smith-tools:docs-check:definition:resolved-link
+ */
+export type ResolvedLinkFields = {
+  doc: string;
+  target: string;
+  resolved?: string;
+  "on-github": boolean;
+};
+
+/**
+ * A link of a doc, the path it resolves to when it names one, and whether it points at the repository on GitHub
+ *
+ * @intent Tells a check where one link leads
+ * @see urn:urn-smith-tools:docs-check:definition:resolved-link
+ */
+export type ResolvedLink = ResolvedLinkFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:resolved-link">;
+
+/**
+ * A link of a doc, the path it resolves to when it names one, and whether it points at the repository on GitHub
+ *
+ * @intent Tells a check where one link leads
+ * @see urn:urn-smith-tools:docs-check:definition:resolved-link
+ */
+export const ResolvedLinkSchema: v.GenericSchema<unknown, ResolvedLink> = rt.define<ResolvedLink>("urn:urn-smith-tools:docs-check:definition:resolved-link", rt.object({ doc: rt.string(), target: rt.string(), resolved: rt.string(), "on-github": rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["doc", "target", "on-github"] }));
+
+/**
+ * The links of the docs, in their order
+ *
+ * @intent Lists where each link leads
+ * @see urn:urn-smith-tools:docs-check:definition:resolved-links
+ */
+export type ResolvedLinks = ResolvedLink[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:resolved-links">;
+
+/**
+ * The links of the docs, in their order
+ *
+ * @intent Lists where each link leads
+ * @see urn:urn-smith-tools:docs-check:definition:resolved-links
+ */
+export const ResolvedLinksSchema: v.GenericSchema<unknown, ResolvedLinks> = rt.define<ResolvedLinks>("urn:urn-smith-tools:docs-check:definition:resolved-links", rt.list(ResolvedLinkSchema));
+
+/**
+ * A code span of a doc, whether it names a path, whether that path exists, and the path it resolves to
+ *
+ * @intent Tells a check what one code span names
+ * @see urn:urn-smith-tools:docs-check:definition:resolved-path
+ */
+export type ResolvedPathFields = {
+  doc: string;
+  target: string;
+  checked: boolean;
+  found: boolean;
+  resolved?: string;
+};
+
+/**
+ * A code span of a doc, whether it names a path, whether that path exists, and the path it resolves to
+ *
+ * @intent Tells a check what one code span names
+ * @see urn:urn-smith-tools:docs-check:definition:resolved-path
+ */
+export type ResolvedPath = ResolvedPathFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:resolved-path">;
+
+/**
+ * A code span of a doc, whether it names a path, whether that path exists, and the path it resolves to
+ *
+ * @intent Tells a check what one code span names
+ * @see urn:urn-smith-tools:docs-check:definition:resolved-path
+ */
+export const ResolvedPathSchema: v.GenericSchema<unknown, ResolvedPath> = rt.define<ResolvedPath>("urn:urn-smith-tools:docs-check:definition:resolved-path", rt.object({ doc: rt.string(), target: rt.string(), checked: rt.boolean(), found: rt.boolean(), resolved: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["doc", "target", "checked", "found"] }));
+
+/**
+ * The code spans of the docs, in their order
+ *
+ * @intent Lists what each code span names
+ * @see urn:urn-smith-tools:docs-check:definition:resolved-paths
+ */
+export type ResolvedPaths = ResolvedPath[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:resolved-paths">;
+
+/**
+ * The code spans of the docs, in their order
+ *
+ * @intent Lists what each code span names
+ * @see urn:urn-smith-tools:docs-check:definition:resolved-paths
+ */
+export const ResolvedPathsSchema: v.GenericSchema<unknown, ResolvedPaths> = rt.define<ResolvedPaths>("urn:urn-smith-tools:docs-check:definition:resolved-paths", rt.list(ResolvedPathSchema));
+
+/**
+ * Where each link leads and what each code span names
+ *
+ * @intent Holds the result of resolve-refs
+ * @see urn:urn-smith-tools:docs-check:definition:resolved-refs
+ */
+export type ResolvedRefsFields = {
+  links: ResolvedLinks;
+  paths: ResolvedPaths;
+};
+
+/**
+ * Where each link leads and what each code span names
+ *
+ * @intent Holds the result of resolve-refs
+ * @see urn:urn-smith-tools:docs-check:definition:resolved-refs
+ */
+export type ResolvedRefs = ResolvedRefsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:resolved-refs">;
+
+/**
+ * Where each link leads and what each code span names
+ *
+ * @intent Holds the result of resolve-refs
+ * @see urn:urn-smith-tools:docs-check:definition:resolved-refs
+ */
+export const ResolvedRefsSchema: v.GenericSchema<unknown, ResolvedRefs> = rt.define<ResolvedRefs>("urn:urn-smith-tools:docs-check:definition:resolved-refs", rt.object({ links: ResolvedLinksSchema, paths: ResolvedPathsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["links", "paths"] }));
+
+/**
+ * A code span of a doc, its line, whether it names a path, and whether that path exists
+ *
+ * @intent Gives link-gaps one code span
+ * @see urn:urn-smith-tools:docs-check:definition:path-check
+ */
+export type PathCheckFields = {
+  target: string;
+  line: Count;
+  checked: boolean;
+  found: boolean;
+};
+
+/**
+ * A code span of a doc, its line, whether it names a path, and whether that path exists
+ *
+ * @intent Gives link-gaps one code span
+ * @see urn:urn-smith-tools:docs-check:definition:path-check
+ */
+export type PathCheck = PathCheckFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:path-check">;
+
+/**
+ * A code span of a doc, its line, whether it names a path, and whether that path exists
+ *
+ * @intent Gives link-gaps one code span
+ * @see urn:urn-smith-tools:docs-check:definition:path-check
+ */
+export const PathCheckSchema: v.GenericSchema<unknown, PathCheck> = rt.define<PathCheck>("urn:urn-smith-tools:docs-check:definition:path-check", rt.object({ target: rt.string(), line: CountSchema, checked: rt.boolean(), found: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["target", "line", "checked", "found"] }));
+
+/**
+ * The code spans of a doc, in their order
+ *
+ * @intent Lists each code span that link-gaps checks
+ * @see urn:urn-smith-tools:docs-check:definition:path-checks
+ */
+export type PathChecks = PathCheck[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:path-checks">;
+
+/**
+ * The code spans of a doc, in their order
+ *
+ * @intent Lists each code span that link-gaps checks
+ * @see urn:urn-smith-tools:docs-check:definition:path-checks
+ */
+export const PathChecksSchema: v.GenericSchema<unknown, PathChecks> = rt.define<PathChecks>("urn:urn-smith-tools:docs-check:definition:path-checks", rt.list(PathCheckSchema));
+
+/**
+ * A doc with its links and code spans, whether it is in a docs site, whether it is a README, and the URL of the repository
+ *
+ * @intent Gives link-gaps what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:link-gap-facts
+ */
+export type LinkGapFactsFields = {
+  path: string;
+  "in-site": boolean;
+  readme: boolean;
+  "repo-url"?: string;
+  links: CodeLinks;
+  paths: PathChecks;
+};
+
+/**
+ * A doc with its links and code spans, whether it is in a docs site, whether it is a README, and the URL of the repository
+ *
+ * @intent Gives link-gaps what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:link-gap-facts
+ */
+export type LinkGapFacts = LinkGapFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:link-gap-facts">;
+
+/**
+ * A doc with its links and code spans, whether it is in a docs site, whether it is a README, and the URL of the repository
+ *
+ * @intent Gives link-gaps what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:link-gap-facts
+ */
+export const LinkGapFactsSchema: v.GenericSchema<unknown, LinkGapFacts> = rt.define<LinkGapFacts>("urn:urn-smith-tools:docs-check:definition:link-gap-facts", rt.object({ path: rt.string(), "in-site": rt.boolean(), readme: rt.boolean(), "repo-url": rt.string(), links: CodeLinksSchema, paths: PathChecksSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "in-site", "readme", "links", "paths"] }));
+
 export interface DocsCheckCore {
   /**
    * A Markdown file split into prose and fenced lines, without its frontmatter, with the links and code spans of its prose
@@ -1249,6 +1633,27 @@ export interface DocsCheckCore {
    * @see urn:urn-smith-tools:docs-check:operation:record-numbers
    */
   recordNumbers(input: RecordFactsFields): Failures;
+  /**
+   * The code spans that may name a path, with the path each one names and the globs to match
+   *
+   * @intent Lets the shell match only what the core asks for
+   * @see urn:urn-smith-tools:docs-check:operation:path-patterns
+   */
+  pathPatterns(input: RefListFields): PathPatterns;
+  /**
+   * Where each link of the docs leads, and which path each code span names
+   *
+   * @intent Resolves each reference of the docs in one place
+   * @see urn:urn-smith-tools:docs-check:operation:resolve-refs
+   */
+  resolveRefs(input: ResolveFactsFields): ResolvedRefs;
+  /**
+   * The links and code spans of a doc that name a path that does not exist, and the links of a site page that leave the site
+   *
+   * @intent Keeps each link and path of the docs working
+   * @see urn:urn-smith-tools:docs-check:operation:link-gaps
+   */
+  linkGaps(input: LinkGapFactsFields): Failures;
 }
 
 /**
@@ -1409,4 +1814,34 @@ export function indexPages(input: IndexFactsFields): Failures {
  */
 export function recordNumbers(input: RecordFactsFields): Failures {
   return hand.recordNumbers(input);
+}
+
+/**
+ * The code spans that may name a path, with the path each one names and the globs to match
+ *
+ * @intent Lets the shell match only what the core asks for
+ * @see urn:urn-smith-tools:docs-check:operation:path-patterns
+ */
+export function pathPatterns(input: RefListFields): PathPatterns {
+  return hand.pathPatterns(input);
+}
+
+/**
+ * Where each link of the docs leads, and which path each code span names
+ *
+ * @intent Resolves each reference of the docs in one place
+ * @see urn:urn-smith-tools:docs-check:operation:resolve-refs
+ */
+export function resolveRefs(input: ResolveFactsFields): ResolvedRefs {
+  return hand.resolveRefs(input);
+}
+
+/**
+ * The links and code spans of a doc that name a path that does not exist, and the links of a site page that leave the site
+ *
+ * @intent Keeps each link and path of the docs working
+ * @see urn:urn-smith-tools:docs-check:operation:link-gaps
+ */
+export function linkGaps(input: LinkGapFactsFields): Failures {
+  return hand.linkGaps(input);
 }

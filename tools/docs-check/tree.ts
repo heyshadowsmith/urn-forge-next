@@ -29,7 +29,6 @@ export const sortFailures = (failures: Failure[]): Failure[] => failuresOf(docs.
 const TOP_FILES = ["AGENTS.md"];
 
 const DECISION = /^(\d{4})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
-const EXTENSION = /\.(?:md|mdx|ts|mts|cts|js|mjs|cjs|json|ya?ml|ini|sh|txt|toml)$/;
 
 export const dirOf = (path: string): string => {
   const dir = posix.dirname(path);
@@ -85,57 +84,52 @@ export const indexTree = (tree: Tree, map: DocsMap, outputs: string[]): Index =>
     return doc;
   };
 
+  const markdown = tree.paths.filter(isMarkdown).sort();
+  const key = (doc: string, target: string): string => `${doc}\n${target}`;
+  const resolve = (links: { doc: string; target: string }[], codes: { doc: string; target: string }[]): docs.ResolvedRefs => {
+    const patterns = new Map(docs.pathPatterns(v.parse(docs.RefListSchema, { refs: codes })).map((found) => [key(found.doc, found.target), found]));
+    const matches = (glob: string): boolean => {
+      const test = picomatch(glob, { dot: true });
+      return tree.paths.some((path) => test(path)) || [...dirs].some((dir) => test(dir));
+    };
+    const paths = codes.map(({ doc, target }) => {
+      const found = patterns.get(key(doc, target));
+      return { doc, target, output: found !== undefined && isOutput(found.trimmed), "glob-found": found !== undefined && found.globs.some(matches) };
+    });
+    const facts = { files: tree.paths, dirs: [...dirs].sort(), sites: map.sites, ...(map.repo_url === undefined ? {} : { "repo-url": map.repo_url }), links, paths };
+    return docs.resolveRefs(v.parse(docs.ResolveFactsSchema, facts));
+  };
+  const linkCache = new Map<string, { resolved?: string; github: boolean }>();
+  const pathCache = new Map<string, { checked: boolean; found: boolean; resolved?: string }>();
+  const remember = (result: docs.ResolvedRefs): void => {
+    for (const link of result.links) linkCache.set(key(link.doc, link.target), { ...(link.resolved === undefined ? {} : { resolved: link.resolved }), github: link["on-github"] });
+    for (const path of result.paths) pathCache.set(key(path.doc, path.target), { checked: path.checked, found: path.found, ...(path.resolved === undefined ? {} : { resolved: path.resolved }) });
+  };
+  let loaded = false;
+  const load = (): void => {
+    if (loaded) return;
+    loaded = true;
+    const links = markdown.flatMap((doc) => parsed(doc).links.map((link) => ({ doc, target: link.target })));
+    const codes = markdown.flatMap((doc) => parsed(doc).code.map((code) => ({ doc, target: code.target })));
+    remember(resolve(links, codes));
+  };
+  const linkOf = (doc: string, raw: string): { resolved?: string; github: boolean } => {
+    load();
+    if (!linkCache.has(key(doc, raw))) remember(resolve([{ doc, target: raw }], []));
+    return linkCache.get(key(doc, raw)) ?? { github: false };
+  };
+  const resolveLink = (doc: string, raw: string): string | undefined => linkOf(doc, raw).resolved;
   const repoPath = (raw: string): string | undefined => {
-    if (map.repo_url === undefined || !raw.startsWith(`${map.repo_url}/`)) return undefined;
-    const match = /^(?:blob|tree)\/[^/]+\/?(.*)$/.exec(raw.slice(map.repo_url.length + 1).replace(/[#?].*$/, ""));
-    return match === null ? undefined : match[1].replace(/\/$/, "");
+    const link = linkOf("", raw);
+    return link.github ? link.resolved : undefined;
   };
-  const resolveLink = (doc: string, raw: string): string | undefined => {
-    const target = raw.replace(/[#?].*$/, "");
-    const onGitHub = repoPath(raw);
-    if (onGitHub !== undefined) return onGitHub;
-    if (target === "" || /^[a-z][a-z0-9+.-]*:/i.test(raw)) return undefined;
-    const siteRoot = site(doc);
-    const base = target.startsWith("/") ? (siteRoot ?? "") : dirOf(doc);
-    const joined = posix.normalize(join(base, target.replace(/^\//, ""))).replace(/\/$/, "").replace(/^\.$/, "");
-    if (joined.startsWith("..")) return joined;
-    const candidates = siteRoot !== undefined ? [joined, `${joined}.md`, join(joined, "index.md")] : [joined];
-    return candidates.find(exists) ?? joined;
-  };
-
   const pathReference: Index["pathReference"] = (doc, raw) => {
-    const target = raw.replace(/^\.\//, "");
-    if (/\s|:\/\/|^[-@$~]|[<>{}=|"'()]/.test(target) || target === "" || target === "/") return { checked: false, found: false };
-    const glob = /[*?[\]]/.test(target);
-    const trimmed = target.replace(/\/$/, "").replace(/^\//, "");
-    const first = trimmed.split("/")[0];
-    const pathy =
-      EXTENSION.test(trimmed) ||
-      target.endsWith("/") ||
-      (trimmed.includes("/") && (exists(first) || exists(join(dirOf(doc), first))));
-    if (!pathy) return { checked: false, found: false };
-    if (isOutput(trimmed)) return { checked: true, found: true };
-    const bases = [dirOf(doc), ""];
-    if (glob) {
-      const found = bases.some((base) => {
-        const test = picomatch(join(base, trimmed), { dot: true });
-        return tree.paths.some((path) => test(path)) || [...dirs].some((dir) => test(dir));
-      });
-      return { checked: true, found };
-    }
-    for (const base of bases) {
-      const resolved = posix.normalize(join(base, trimmed));
-      if (exists(resolved)) return { checked: true, found: true, resolved };
-    }
-    if (!trimmed.includes("/")) {
-      const match = tree.paths.find((path) => basename(path) === trimmed);
-      if (match !== undefined) return { checked: true, found: true, resolved: match };
-    }
-    return { checked: true, found: false };
+    load();
+    if (!pathCache.has(key(doc, raw))) remember(resolve([], [{ doc, target: raw }]));
+    return pathCache.get(key(doc, raw)) ?? { checked: false, found: false };
   };
 
-  const docs = tree.paths.filter(isMarkdown).sort();
-  return { files, dirs, exists, site, decisionsDir, recordDirs, isDecision, layer, resolveLink, pathReference, repoPath, docs, parsed };
+  return { files, dirs, exists, site, decisionsDir, recordDirs, isDecision, layer, resolveLink, pathReference, repoPath, docs: markdown, parsed };
 };
 
 export const targetsOf = (index: Index, doc: string): Set<string> => {
@@ -155,9 +149,8 @@ export const targetsOf = (index: Index, doc: string): Set<string> => {
 const shapeOf = (path: string, layer: "readme" | "index" | "page", doc: Doc): Failure[] =>
   failuresOf(docs.docShape(v.parse(docs.ShapeFactsSchema, { path, layer, blocks: docs.docBlocks(coreDoc(doc)) })));
 
-const checkDecision = (path: string, doc: Doc, numbers: Set<string>, index: Index, repoUrl: string | undefined): Failure[] => {
-  const core = coreDoc(doc);
-  const links = doc.links.map((link) => {
+const linkFacts = (index: Index, path: string, doc: Doc) =>
+  doc.links.map((link) => {
     const resolved = index.resolveLink(path, link.target);
     return {
       target: link.target,
@@ -168,6 +161,10 @@ const checkDecision = (path: string, doc: Doc, numbers: Set<string>, index: Inde
       "same-site": resolved !== undefined && index.site(resolved) === index.site(path),
     };
   });
+
+const checkDecision = (path: string, doc: Doc, numbers: Set<string>, index: Index, repoUrl: string | undefined): Failure[] => {
+  const core = coreDoc(doc);
+  const links = linkFacts(index, path, doc);
   const facts = { path, prose: core.prose, blocks: docs.docBlocks(core), links, numbers: [...numbers], ...(repoUrl === undefined ? {} : { "repo-url": repoUrl }), "in-site": index.site(path) !== undefined };
   return failuresOf(docs.decisionShape(v.parse(docs.DecisionFactsSchema, facts)));
 };
@@ -259,22 +256,13 @@ export const checkTree = (tree: Tree, map: DocsMap, index: Index): Failure[] => 
   for (const path of index.docs) {
     if (TOP_FILES.includes(path) || index.isDecision(path) || vendored(path)) continue;
     const doc = index.parsed(path);
-    for (const link of doc.links) {
-      const resolved = index.resolveLink(path, link.target);
-      if (resolved !== undefined && !index.exists(resolved)) failures.push({ rule: "links-resolve", path, line: link.line, message: `links to \`${link.target}\`, which does not exist` });
-      else if (resolved !== undefined && index.repoPath(link.target) === undefined && index.site(path) !== undefined && index.layer(path) !== "readme" && index.site(resolved) !== index.site(path)) {
-        failures.push({
-          rule: "links-resolve",
-          path,
-          line: link.line,
-          message: `links to \`${link.target}\` outside the docs site, which the site cannot serve; link to it on GitHub${map.repo_url === undefined ? "" : ` at ${map.repo_url}/blob/main/${resolved}`}`,
-        });
-      }
-    }
-    for (const code of doc.code) {
+    const links = linkFacts(index, path, doc);
+    const paths = doc.code.map((code) => {
       const ref = index.pathReference(path, code.target);
-      if (ref.checked && !ref.found) failures.push({ rule: "paths-exist", path, line: code.line, message: `names \`${code.target}\`, which does not exist` });
-    }
+      return { target: code.target, line: Decimal.of(String(code.line)), checked: ref.checked, found: ref.found };
+    });
+    const facts = { path, "in-site": index.site(path) !== undefined, readme: index.layer(path) === "readme", ...(map.repo_url === undefined ? {} : { "repo-url": map.repo_url }), links, paths };
+    failures.push(...failuresOf(docs.linkGaps(v.parse(docs.LinkGapFactsSchema, facts))));
     const core = coreDoc(doc);
     failures.push(...failuresOf(docs.scriptsExist(v.parse(docs.ScriptFactsSchema, { path, lines: [...core.prose, ...core.fenced], scripts: [...scripts] }))));
   }
