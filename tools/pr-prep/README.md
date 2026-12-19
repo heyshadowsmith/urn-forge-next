@@ -17,7 +17,9 @@ This directory contains the checks that prepare a branch before it becomes a pul
 - [`core.implementation.ts`](core.implementation.ts) is the copy of the implementation of the core primitives of URN Smith, which the local `core.gen.ts` loads.
 - [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that the local `core.implementation.ts` loads.
 - [`tz.ts`](tz.ts) is the copy of the pinned tz database version that the local `core.implementation.ts` loads.
-- [`gate.ts`](gate.ts) is the Claude Code hook that blocks a pull request until the `pr-prep` skill prepares its branch, and blocks a pull request on another branch that cannot join a GitHub stack.
+- [`gate.ts`](gate.ts) is the Claude Code hook that blocks a pull request unless `pr-prep` prepared it with a risk report and it can join a stack.
+- [`risk-scan.ts`](risk-scan.ts) runs the tests with coverage and `prisk`, and writes the risk report of the head commit to the Git directory.
+- [`risk-report.ts`](risk-report.ts) finds the risk report of a commit, and tells the PR gate when a pull request has no report or an invalid one.
 - [`stack.ts`](stack.ts) tells if a pull request on another branch can join the GitHub stack of that branch.
 - [`instruction-files.ts`](instruction-files.ts) finds `AGENTS.md`, the Markdown files in `.agents` and `.claude`, and the files that they import.
 - [`list-instructions.ts`](list-instructions.ts) prints the instruction files at a Git ref.
