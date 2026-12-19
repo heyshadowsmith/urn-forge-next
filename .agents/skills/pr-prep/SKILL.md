@@ -157,7 +157,8 @@ For each commit:
 - Run `node tools/pr-prep/check-commits.ts <base> <head>` for each pull request.
   Every cell must pass.
 - Run `node tools/pr-prep/risk-scan.ts <base> <head>` for each pull request.
-  It runs the tests with coverage and `prisk`, and writes the risk report to the location that the PR gate reads.
+  It runs `prisk` with the coverage file that `check-commits.ts` wrote, or with a new coverage run.
+  It writes the risk report to the location that the PR gate reads.
   If the verdict is `invalid`, fix the trailers.
   If it is `split`, follow the split plan and regroup.
   If it is `elevated`, write a `## Rollback` section for that pull request that says how to undo it.
