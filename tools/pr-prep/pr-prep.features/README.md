@@ -5,6 +5,7 @@ This directory contains one feature file for each operation of `urn:urn-smith-to
 ## Contents
 
 - [`base-branch.feature`](base-branch.feature) runs `base-branch` on a base field, a `--base` flag and a `-B` flag.
+- [`checks-of-commit.feature`](checks-of-commit.feature) runs `checks-of-commit` on commits with only Markdown files, in small and capital letters, and on commits with other files.
 - [`commit-type.feature`](commit-type.feature) runs `commit-type` on a subject with a type, and on one with a scope and a `!`.
 - [`creates-pull-request.feature`](creates-pull-request.feature) runs `creates-pull-request` on each command that makes a pull request, and on reads and other commands that do not.
 - [`has-base.feature`](has-base.feature) runs `has-base` on a base field, a `--base` flag, a `-B` flag and a command with no base.

@@ -11,6 +11,7 @@ node tools/pr-prep/check-commits.ts origin/main HEAD
 ```
 
 The report gives one row for each commit and one column for each check.
+A dash marks a script that the commit does not run.
 After the table, a line tells how many commits had a tree that already passed.
 
 ## What it runs
@@ -19,7 +20,10 @@ For each commit, the check runs these steps:
 
 1. It checks that only a `docs` or `instruction` commit changes Markdown.
 2. It runs commitlint on the commit message, with the commitlint configuration of the checkout.
-3. In a new worktree of the commit, it runs `npm ci` and each of the `test`, `lint`, `lint:markdown`, `lint:prose` and `build` scripts.
+3. In a new worktree of the commit, it runs `npm ci` and the scripts of the commit.
+   A commit that changes only Markdown files runs `lint:markdown`, `lint:prose` and `build`.
+   This list includes the `build` script, because the two VitePress sites build from Markdown.
+   All other commits run `test`, `lint`, `lint:markdown`, `lint:prose` and `build`.
    The `build` script of the `urn-smith` workspace builds every ratcheted contract and checks the output with `tsc --noEmit` and ESLint.
    Then the root `build` script runs [the tool build check](tool-build.md).
 

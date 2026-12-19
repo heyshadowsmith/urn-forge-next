@@ -64,6 +64,30 @@ definitions:
           properties:
             - subject
             - paths
+  changed-files:
+    description: The paths of the files that a commit changes
+    intent: Gives checks-of-commit its input
+    type: object
+    type-parameters: none
+    properties:
+      paths: urn:urn-smith-tools:pr-prep:definition:paths
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - paths
+  script:
+    description: The name of one script in package.json
+    intent: Names one check that check-commits runs for a commit
+    type: string
+    type-parameters: none
+    rules: none
+  scripts:
+    description: The names of the scripts in package.json that check-commits runs, in their order
+    intent: Holds the checks of one commit
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:pr-prep:definition:script
+    rules: none
   tool-call:
     description: The name of the tool and the command of one call
     intent: Gives creates-pull-request its input
@@ -162,6 +186,50 @@ operations:
                         path: file
                   part:
                     string: .md
+  checks-of-commit:
+    description: 'The package.json scripts that check-commits runs for a commit: lint:markdown, lint:prose and build when each path ends with .md in any case, and otherwise test, lint, lint:markdown, lint:prose and build'
+    intent: Runs the test suite only for a commit that can change what the tests check
+    type-parameters: none
+    input: urn:urn-smith-tools:pr-prep:definition:changed-files
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:pr-prep:definition:scripts
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-smith:core:operation:if:
+        condition:
+          urn:urn-smith:core:operation:all:
+            list:
+              path: input.paths
+            holds:
+              each:
+                item: file
+              gives:
+                urn:urn-smith:core:operation:ends-with:
+                  text:
+                    urn:urn-smith:core:operation:fold:
+                      text:
+                        path: file
+                  part:
+                    string: .md
+        then:
+          value:
+            definition: urn:urn-smith-tools:pr-prep:definition:scripts
+            is:
+              - "lint:markdown"
+              - "lint:prose"
+              - "build"
+        else:
+          value:
+            definition: urn:urn-smith-tools:pr-prep:definition:scripts
+            is:
+              - "test"
+              - "lint"
+              - "lint:markdown"
+              - "lint:prose"
+              - "build"
   creates-pull-request:
     description: True for a tool whose name ends with create_pull_request, for gh pr create, and for a gh api call to the pulls list of a repository that is not a GET
     intent: Catches every way an agent can create a pull request, and lets every read through
