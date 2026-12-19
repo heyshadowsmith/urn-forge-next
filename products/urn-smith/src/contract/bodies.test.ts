@@ -52,8 +52,6 @@ const contract = (operations: string[]): string =>
     "  version: 1.0.0",
     "  description: The invoices of a customer",
     "  intent: Bills each customer once for each order",
-    "  compatibility:",
-    "    callers: refuse-unknown",
     "uses:",
     "  urn:urn-smith:core: 0.1.0",
     "definitions:",

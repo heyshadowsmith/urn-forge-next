@@ -12,8 +12,6 @@ Feature: one-file-per-contract-check
             version: 1.0.0
             description: The billing of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions: none
           rules: none
@@ -25,8 +23,6 @@ Feature: one-file-per-contract-check
             version: 1.0.0
             description: The billing of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions: none
           rules: none
@@ -48,8 +44,6 @@ Feature: one-file-per-contract-check
             version: 1.0.0
             description: The billing of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions: none
           rules: none

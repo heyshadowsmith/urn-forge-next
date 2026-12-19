@@ -1,6 +1,5 @@
 {
   "contract": {
-    "callers": "refuse-unknown",
     "description": "The lifecycle of a user account, from email verification to deactivation, and the strength of a password",
     "domain": "account-management",
     "intent": "Gives every service the same account states and the same checks on who may hold an active session",

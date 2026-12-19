@@ -12,8 +12,6 @@ Feature: known-part-check
             version: 1.0.0
             description: The billing of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             a:
@@ -41,8 +39,6 @@ Feature: known-part-check
             version: 1.0.0
             description: The billing of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             a:
@@ -76,8 +72,6 @@ Feature: known-part-check
             version: 1.0.0
             description: The billing of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:urn-smith:core: 0.1.0
           definitions:
@@ -128,8 +122,6 @@ Feature: known-part-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:acme:catalog: 2.1.0
             urn:urn-smith:core: 0.1.0
@@ -250,8 +242,6 @@ Feature: known-part-check
             version: 2.1.0
             description: The products that a customer can order
             intent: Names each product once
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             sku-code:
@@ -279,8 +269,6 @@ Feature: known-part-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             line:
@@ -310,8 +298,6 @@ Feature: known-part-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             line:
@@ -341,8 +327,6 @@ Feature: known-part-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             line:
@@ -372,8 +356,6 @@ Feature: known-part-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             box:
@@ -412,8 +394,6 @@ Feature: known-part-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             total:
@@ -442,8 +422,6 @@ Feature: known-part-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions: none
           rules:
@@ -474,8 +452,6 @@ Feature: known-part-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions: none
           rules: none
@@ -509,8 +485,6 @@ Feature: known-part-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:acme:money: 1.0.0
           definitions:
@@ -533,8 +507,6 @@ Feature: known-part-check
             version: 1.0.0
             description: The amounts of money in each currency
             intent: Keeps each amount with its currency
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             priced:
@@ -566,8 +538,6 @@ Feature: known-part-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:acme:money: 1.0.0
           definitions:
@@ -590,8 +560,6 @@ Feature: known-part-check
             version: 1.0.0
             description: The amounts of money in each currency
             intent: Keeps each amount with its currency
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             priced:
@@ -623,8 +591,6 @@ Feature: known-part-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             step:
@@ -658,8 +624,6 @@ Feature: known-part-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             total:
@@ -708,8 +672,6 @@ Feature: known-part-check
             version: 1.0.0
             description: A domain of the test
             intent: Gives the test a contract to load
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:acme:catalog: 2.1.0
           definitions:
@@ -730,8 +692,6 @@ Feature: known-part-check
             version: 2.1.0
             description: The products that a customer can order
             intent: Names each product once
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             sku-code:
@@ -759,8 +719,6 @@ Feature: known-part-check
             version: 1.0.0
             description: A domain of the test
             intent: Gives the test a contract to load
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:acme:orders: 1.0.0
           definitions:
@@ -781,8 +739,6 @@ Feature: known-part-check
             version: 1.0.0
             description: A domain of the test
             intent: Gives the test a contract to load
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             line:

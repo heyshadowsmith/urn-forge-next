@@ -12,8 +12,6 @@ Feature: type-arguments-match-check
             version: 1.0.0
             description: The billing of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:urn-smith:core: 0.1.0
           definitions:
@@ -44,8 +42,6 @@ Feature: type-arguments-match-check
             version: 1.0.0
             description: The billing of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:urn-smith:core: 0.1.0
           definitions:
@@ -76,8 +72,6 @@ Feature: type-arguments-match-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             list-of:
@@ -129,8 +123,6 @@ Feature: type-arguments-match-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             list-of:
@@ -181,8 +173,6 @@ Feature: type-arguments-match-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             list-of:
@@ -235,8 +225,6 @@ Feature: type-arguments-match-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             list-of:
@@ -287,8 +275,6 @@ Feature: type-arguments-match-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             list-of:
@@ -339,8 +325,6 @@ Feature: type-arguments-match-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             list-of:
@@ -378,8 +362,6 @@ Feature: type-arguments-match-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             step:
@@ -412,8 +394,6 @@ Feature: type-arguments-match-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             step:
@@ -446,8 +426,6 @@ Feature: type-arguments-match-check
             version: 1.0.0
             description: A domain of the test
             intent: Gives the test a contract to load
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:acme:money: 1.0.0
           definitions:
@@ -470,8 +448,6 @@ Feature: type-arguments-match-check
             version: 1.0.0
             description: The amounts of money in each currency
             intent: Keeps each amount with its currency
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             priced:
@@ -503,8 +479,6 @@ Feature: type-arguments-match-check
             version: 1.0.0
             description: A domain of the test
             intent: Gives the test a contract to load
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:acme:money: 1.0.0
           definitions:
@@ -527,8 +501,6 @@ Feature: type-arguments-match-check
             version: 1.0.0
             description: The amounts of money in each currency
             intent: Keeps each amount with its currency
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             priced:

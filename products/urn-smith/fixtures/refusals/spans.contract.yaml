@@ -4,8 +4,6 @@ contract:
   version: 1.0.0
   description: The length of a span between two counts
   intent: Gives the scenario tests an operation with a rule of its own on its input
-  compatibility:
-    callers: refuse-unknown
 uses:
   urn:urn-smith:core: 0.1.0
 definitions:

@@ -4,8 +4,6 @@ contract:
   version: 1.0.0
   description: The arithmetic that bodies call
   intent: Computes each sum once
-  compatibility:
-    callers: refuse-unknown
 uses:
   urn:urn-smith:core: 0.1.0
 definitions:

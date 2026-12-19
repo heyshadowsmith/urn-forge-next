@@ -4,8 +4,6 @@ contract:
   version: 1.1.0
   description: Writes the description and the labels of a pull request from its commits, with its risk callout in plain words
   intent: Tells a reviewer how closely to read a pull request and where to start
-  compatibility:
-    callers: refuse-unknown
 uses:
   urn:urn-smith:core: 0.1.0
 definitions:

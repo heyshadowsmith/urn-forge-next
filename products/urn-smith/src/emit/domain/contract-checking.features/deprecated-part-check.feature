@@ -12,8 +12,6 @@ Feature: deprecated-part-check
             version: 1.0.0
             description: The billing of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:acme:catalog: 1.0.0
           definitions:
@@ -32,8 +30,6 @@ Feature: deprecated-part-check
             version: 1.0.0
             description: The catalog of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             sku:
@@ -62,8 +58,6 @@ Feature: deprecated-part-check
             version: 1.0.0
             description: The billing of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:acme:catalog: 1.0.0
           definitions:
@@ -82,8 +76,6 @@ Feature: deprecated-part-check
             version: 1.0.0
             description: The catalog of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             sku:
@@ -111,8 +103,6 @@ Feature: deprecated-part-check
             version: 1.0.0
             description: A domain of the test
             intent: Gives the test a contract
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             old:

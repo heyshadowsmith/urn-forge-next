@@ -4,8 +4,6 @@ contract:
   version: 1.0.0
   description: Finds each comment in a TypeScript or YAML file that an agent writes, and skips each file with a gen marker
   intent: Keeps agent code free of comments, so the code and its contract carry all intent, while generated files keep their doc comments
-  compatibility:
-    callers: refuse-unknown
 uses:
   urn:urn-smith:core: 0.1.0
 definitions:

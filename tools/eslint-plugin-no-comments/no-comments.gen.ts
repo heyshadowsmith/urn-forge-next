@@ -142,7 +142,7 @@ export type Finding = FindingFields & v.Brand<"urn:urn-smith-tools:no-comments:d
  * @intent Holds one comment that the agent must remove
  * @see urn:urn-smith-tools:no-comments:definition:finding
  */
-export const FindingSchema: v.GenericSchema<unknown, Finding> = rt.define<Finding>("urn:urn-smith-tools:no-comments:definition:finding", rt.object({ line: LineSchema, column: ColumnSchema, start: StartSchema, end: EndSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["line", "column", "start", "end"] }));
+export const FindingSchema: v.GenericSchema<unknown, Finding> = rt.define<Finding>("urn:urn-smith-tools:no-comments:definition:finding", rt.object({ line: LineSchema, column: ColumnSchema, start: StartSchema, end: EndSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["line", "column", "start", "end"] }));
 
 /**
  * The comments of a file, in the order of the file
@@ -184,7 +184,7 @@ export type FileNameText = FileNameTextFields & v.Brand<"urn:urn-smith-tools:no-
  * @intent Gives language-of and has-gen-marker their input
  * @see urn:urn-smith-tools:no-comments:definition:file-name-text
  */
-export const FileNameTextSchema: v.GenericSchema<unknown, FileNameText> = rt.define<FileNameText>("urn:urn-smith-tools:no-comments:definition:file-name-text", rt.object({ "file-name": FileNameSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["file-name"] }));
+export const FileNameTextSchema: v.GenericSchema<unknown, FileNameText> = rt.define<FileNameText>("urn:urn-smith-tools:no-comments:definition:file-name-text", rt.object({ "file-name": FileNameSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["file-name"] }));
 
 /**
  * The text of a file and its language
@@ -211,7 +211,7 @@ export type SourceText = SourceTextFields & v.Brand<"urn:urn-smith-tools:no-comm
  * @intent Gives find-comments the text and the parser to use
  * @see urn:urn-smith-tools:no-comments:definition:source-text
  */
-export const SourceTextSchema: v.GenericSchema<unknown, SourceText> = rt.define<SourceText>("urn:urn-smith-tools:no-comments:definition:source-text", rt.object({ source: SourceSchema, language: LanguageSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["source", "language"] }));
+export const SourceTextSchema: v.GenericSchema<unknown, SourceText> = rt.define<SourceText>("urn:urn-smith-tools:no-comments:definition:source-text", rt.object({ source: SourceSchema, language: LanguageSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["source", "language"] }));
 
 /**
  * The name and the text of one file to lint
@@ -238,7 +238,7 @@ export type File = FileFields & v.Brand<"urn:urn-smith-tools:no-comments:definit
  * @intent Gives has-comments and lint their input
  * @see urn:urn-smith-tools:no-comments:definition:file
  */
-export const FileSchema: v.GenericSchema<unknown, File> = rt.define<File>("urn:urn-smith-tools:no-comments:definition:file", rt.object({ "file-name": FileNameSchema, source: SourceSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["file-name", "source"] }));
+export const FileSchema: v.GenericSchema<unknown, File> = rt.define<File>("urn:urn-smith-tools:no-comments:definition:file", rt.object({ "file-name": FileNameSchema, source: SourceSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["file-name", "source"] }));
 
 export interface NoCommentsImplementation {
   /**

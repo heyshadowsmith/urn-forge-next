@@ -107,7 +107,7 @@ export type SubjectText = SubjectTextFields & v.Brand<"urn:urn-smith-tools:pr-pr
  * @intent Gives is-typed and commit-type their input
  * @see urn:urn-smith-tools:pr-prep:definition:subject-text
  */
-export const SubjectTextSchema: v.GenericSchema<unknown, SubjectText> = rt.define<SubjectText>("urn:urn-smith-tools:pr-prep:definition:subject-text", rt.object({ subject: SubjectSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["subject"] }));
+export const SubjectTextSchema: v.GenericSchema<unknown, SubjectText> = rt.define<SubjectText>("urn:urn-smith-tools:pr-prep:definition:subject-text", rt.object({ subject: SubjectSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["subject"] }));
 
 /**
  * The subject of a commit and the paths of the files that it changes
@@ -134,7 +134,7 @@ export type CommitFiles = CommitFilesFields & v.Brand<"urn:urn-smith-tools:pr-pr
  * @intent Gives markdown-in-code-commit its input
  * @see urn:urn-smith-tools:pr-prep:definition:commit-files
  */
-export const CommitFilesSchema: v.GenericSchema<unknown, CommitFiles> = rt.define<CommitFiles>("urn:urn-smith-tools:pr-prep:definition:commit-files", rt.object({ subject: SubjectSchema, paths: PathsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["subject", "paths"] }));
+export const CommitFilesSchema: v.GenericSchema<unknown, CommitFiles> = rt.define<CommitFiles>("urn:urn-smith-tools:pr-prep:definition:commit-files", rt.object({ subject: SubjectSchema, paths: PathsSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["subject", "paths"] }));
 
 /**
  * The paths of the files that a commit changes
@@ -160,7 +160,7 @@ export type ChangedFiles = ChangedFilesFields & v.Brand<"urn:urn-smith-tools:pr-
  * @intent Gives checks-of-commit its input
  * @see urn:urn-smith-tools:pr-prep:definition:changed-files
  */
-export const ChangedFilesSchema: v.GenericSchema<unknown, ChangedFiles> = rt.define<ChangedFiles>("urn:urn-smith-tools:pr-prep:definition:changed-files", rt.object({ paths: PathsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["paths"] }));
+export const ChangedFilesSchema: v.GenericSchema<unknown, ChangedFiles> = rt.define<ChangedFiles>("urn:urn-smith-tools:pr-prep:definition:changed-files", rt.object({ paths: PathsSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["paths"] }));
 
 /**
  * The name of one script in package.json
@@ -219,7 +219,7 @@ export type ToolCall = ToolCallFields & v.Brand<"urn:urn-smith-tools:pr-prep:def
  * @intent Gives creates-pull-request its input
  * @see urn:urn-smith-tools:pr-prep:definition:tool-call
  */
-export const ToolCallSchema: v.GenericSchema<unknown, ToolCall> = rt.define<ToolCall>("urn:urn-smith-tools:pr-prep:definition:tool-call", rt.object({ "tool-name": ToolNameSchema, command: CommandSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["tool-name", "command"] }));
+export const ToolCallSchema: v.GenericSchema<unknown, ToolCall> = rt.define<ToolCall>("urn:urn-smith-tools:pr-prep:definition:tool-call", rt.object({ "tool-name": ToolNameSchema, command: CommandSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["tool-name", "command"] }));
 
 /**
  * One command to read
@@ -245,7 +245,7 @@ export type CommandText = CommandTextFields & v.Brand<"urn:urn-smith-tools:pr-pr
  * @intent Gives each operation that reads a branch or a repository its input
  * @see urn:urn-smith-tools:pr-prep:definition:command-text
  */
-export const CommandTextSchema: v.GenericSchema<unknown, CommandText> = rt.define<CommandText>("urn:urn-smith-tools:pr-prep:definition:command-text", rt.object({ command: CommandSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["command"] }));
+export const CommandTextSchema: v.GenericSchema<unknown, CommandText> = rt.define<CommandText>("urn:urn-smith-tools:pr-prep:definition:command-text", rt.object({ command: CommandSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["command"] }));
 
 export interface PrPrepImplementation {
   /**

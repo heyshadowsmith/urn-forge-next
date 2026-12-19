@@ -7,9 +7,6 @@ export const CORE_CONTRACT: Record<string, unknown> = {
     "version": "0.1.0",
     "description": "The operations that every body is built from, the standard rules, and the definitions they need",
     "intent": "Gives each construct of the rule language one meaning, declared once, so that every target computes it alike",
-    "compatibility": {
-      "callers": "refuse-unknown",
-    },
   },
   "uses": "none",
   "definitions": {
@@ -1763,7 +1760,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
     },
     "unknown-key": {
       "description": "The object has no key that its definition does not list",
-      "intent": "Names the problem of a key that a definition with refuse-unknown callers does not list",
+      "intent": "Names the problem of a key that the definition of an object does not list",
       "applies-to": "none",
       "check": "none",
       "failure-message": "Must not be here",

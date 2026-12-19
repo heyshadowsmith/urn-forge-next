@@ -4,8 +4,6 @@ contract:
   version: 1.0.0
   description: Halves and pairs of whole numbers
   intent: Gives the tests of a failing run an operation that fails on purpose, and two that take a pair of decimals
-  compatibility:
-    callers: refuse-unknown
 uses:
   urn:urn-smith:core: 0.1.0
 definitions:

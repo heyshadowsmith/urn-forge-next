@@ -4,8 +4,6 @@ contract:
   version: 1.0.0
   description: Small counts that the scenarios of the tests grade
   intent: Gives each problem of the scenario check one operation that shows it
-  compatibility:
-    callers: refuse-unknown
 uses:
   urn:urn-smith:core: 0.1.0
 definitions:

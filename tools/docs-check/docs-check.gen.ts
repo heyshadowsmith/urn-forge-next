@@ -43,7 +43,7 @@ export type MarkdownText = MarkdownTextFields & v.Brand<"urn:urn-smith-tools:doc
  * @intent Holds the text that docs-check reads
  * @see urn:urn-smith-tools:docs-check:definition:markdown-text
  */
-export const MarkdownTextSchema: v.GenericSchema<unknown, MarkdownText> = rt.define<MarkdownText>("urn:urn-smith-tools:docs-check:definition:markdown-text", rt.object({ text: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["text"] }));
+export const MarkdownTextSchema: v.GenericSchema<unknown, MarkdownText> = rt.define<MarkdownText>("urn:urn-smith-tools:docs-check:definition:markdown-text", rt.object({ text: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["text"] }));
 
 /**
  * One line of a Markdown file and its number, counted from 1
@@ -70,7 +70,7 @@ export type DocLine = DocLineFields & v.Brand<"urn:urn-smith-tools:docs-check:de
  * @intent Lets docs-check point at the line of a gap
  * @see urn:urn-smith-tools:docs-check:definition:doc-line
  */
-export const DocLineSchema: v.GenericSchema<unknown, DocLine> = rt.define<DocLine>("urn:urn-smith-tools:docs-check:definition:doc-line", rt.object({ number: CountSchema, text: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["number", "text"] }));
+export const DocLineSchema: v.GenericSchema<unknown, DocLine> = rt.define<DocLine>("urn:urn-smith-tools:docs-check:definition:doc-line", rt.object({ number: CountSchema, text: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["number", "text"] }));
 
 /**
  * Lines of a Markdown file, in their order
@@ -113,7 +113,7 @@ export type Reference = ReferenceFields & v.Brand<"urn:urn-smith-tools:docs-chec
  * @intent Lets docs-check check that a path or a link resolves
  * @see urn:urn-smith-tools:docs-check:definition:reference
  */
-export const ReferenceSchema: v.GenericSchema<unknown, Reference> = rt.define<Reference>("urn:urn-smith-tools:docs-check:definition:reference", rt.object({ target: rt.string(), line: CountSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["target", "line"] }));
+export const ReferenceSchema: v.GenericSchema<unknown, Reference> = rt.define<Reference>("urn:urn-smith-tools:docs-check:definition:reference", rt.object({ target: rt.string(), line: CountSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["target", "line"] }));
 
 /**
  * Link targets or code spans, in the order they appear
@@ -159,7 +159,7 @@ export type Doc = DocFields & v.Brand<"urn:urn-smith-tools:docs-check:definition
  * @intent Gives the docs rules the parts of a file they read
  * @see urn:urn-smith-tools:docs-check:definition:doc
  */
-export const DocSchema: v.GenericSchema<unknown, Doc> = rt.define<Doc>("urn:urn-smith-tools:docs-check:definition:doc", rt.object({ frontmatter: rt.boolean(), prose: DocLinesSchema, fenced: DocLinesSchema, links: ReferencesSchema, code: ReferencesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["frontmatter", "prose", "fenced", "links", "code"] }));
+export const DocSchema: v.GenericSchema<unknown, Doc> = rt.define<Doc>("urn:urn-smith-tools:docs-check:definition:doc", rt.object({ frontmatter: rt.boolean(), prose: DocLinesSchema, fenced: DocLinesSchema, links: ReferencesSchema, code: ReferencesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["frontmatter", "prose", "fenced", "links", "code"] }));
 
 /**
  * The kind of a block of prose
@@ -204,7 +204,7 @@ export type Block = BlockFields & v.Brand<"urn:urn-smith-tools:docs-check:defini
  * @intent Gives the shape rules one block of a file
  * @see urn:urn-smith-tools:docs-check:definition:block
  */
-export const BlockSchema: v.GenericSchema<unknown, Block> = rt.define<Block>("urn:urn-smith-tools:docs-check:definition:block", rt.object({ kind: BlockKindSchema, level: CountSchema, title: rt.string(), lines: DocLinesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["kind", "lines"] }));
+export const BlockSchema: v.GenericSchema<unknown, Block> = rt.define<Block>("urn:urn-smith-tools:docs-check:definition:block", rt.object({ kind: BlockKindSchema, level: CountSchema, title: rt.string(), lines: DocLinesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["kind", "lines"] }));
 
 /**
  * The blocks of the prose of a file, in their order
@@ -281,7 +281,7 @@ export type Failure = FailureFields & v.Brand<"urn:urn-smith-tools:docs-check:de
  * @intent Tells the author what to fix and where
  * @see urn:urn-smith-tools:docs-check:definition:failure
  */
-export const FailureSchema: v.GenericSchema<unknown, Failure> = rt.define<Failure>("urn:urn-smith-tools:docs-check:definition:failure", rt.object({ rule: RuleSchema, path: rt.string(), line: CountSchema, message: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["rule", "path", "message"] }));
+export const FailureSchema: v.GenericSchema<unknown, Failure> = rt.define<Failure>("urn:urn-smith-tools:docs-check:definition:failure", rt.object({ rule: RuleSchema, path: rt.string(), line: CountSchema, message: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["rule", "path", "message"] }));
 
 /**
  * The gaps that docs-check found, in their order
@@ -324,7 +324,7 @@ export type CommentFacts = CommentFactsFields & v.Brand<"urn:urn-smith-tools:doc
  * @intent Gives docs-comment what it writes
  * @see urn:urn-smith-tools:docs-check:definition:comment-facts
  */
-export const CommentFactsSchema: v.GenericSchema<unknown, CommentFacts> = rt.define<CommentFacts>("urn:urn-smith-tools:docs-check:definition:comment-facts", rt.object({ rollout: RolloutSchema, failures: FailuresSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["rollout", "failures"] }));
+export const CommentFactsSchema: v.GenericSchema<unknown, CommentFacts> = rt.define<CommentFacts>("urn:urn-smith-tools:docs-check:definition:comment-facts", rt.object({ rollout: RolloutSchema, failures: FailuresSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["rollout", "failures"] }));
 
 /**
  * Texts in their order, such as paths, record numbers or npm script names
@@ -366,7 +366,7 @@ export type FailureSet = FailureSetFields & v.Brand<"urn:urn-smith-tools:docs-ch
  * @intent Gives sort-failures what it orders
  * @see urn:urn-smith-tools:docs-check:definition:failure-set
  */
-export const FailureSetSchema: v.GenericSchema<unknown, FailureSet> = rt.define<FailureSet>("urn:urn-smith-tools:docs-check:definition:failure-set", rt.object({ failures: FailuresSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["failures"] }));
+export const FailureSetSchema: v.GenericSchema<unknown, FailureSet> = rt.define<FailureSet>("urn:urn-smith-tools:docs-check:definition:failure-set", rt.object({ failures: FailuresSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["failures"] }));
 
 /**
  * The layer of a Markdown file whose shape docs-check checks
@@ -410,7 +410,7 @@ export type ShapeFacts = ShapeFactsFields & v.Brand<"urn:urn-smith-tools:docs-ch
  * @intent Gives doc-shape the file it checks
  * @see urn:urn-smith-tools:docs-check:definition:shape-facts
  */
-export const ShapeFactsSchema: v.GenericSchema<unknown, ShapeFacts> = rt.define<ShapeFacts>("urn:urn-smith-tools:docs-check:definition:shape-facts", rt.object({ path: rt.string(), layer: LayerSchema, blocks: BlocksSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "layer", "blocks"] }));
+export const ShapeFactsSchema: v.GenericSchema<unknown, ShapeFacts> = rt.define<ShapeFacts>("urn:urn-smith-tools:docs-check:definition:shape-facts", rt.object({ path: rt.string(), layer: LayerSchema, blocks: BlocksSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "layer", "blocks"] }));
 
 /**
  * A link of a decision record, where it resolves to, whether that path exists, whether it points at GitHub, and whether it stays in the docs site of the record
@@ -441,7 +441,7 @@ export type CodeLink = CodeLinkFields & v.Brand<"urn:urn-smith-tools:docs-check:
  * @intent Gives decision-shape what it knows about one link
  * @see urn:urn-smith-tools:docs-check:definition:code-link
  */
-export const CodeLinkSchema: v.GenericSchema<unknown, CodeLink> = rt.define<CodeLink>("urn:urn-smith-tools:docs-check:definition:code-link", rt.object({ target: rt.string(), line: CountSchema, resolved: rt.string(), exists: rt.boolean(), "on-github": rt.boolean(), "same-site": rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["target", "line", "exists", "on-github", "same-site"] }));
+export const CodeLinkSchema: v.GenericSchema<unknown, CodeLink> = rt.define<CodeLink>("urn:urn-smith-tools:docs-check:definition:code-link", rt.object({ target: rt.string(), line: CountSchema, resolved: rt.string(), exists: rt.boolean(), "on-github": rt.boolean(), "same-site": rt.boolean() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["target", "line", "exists", "on-github", "same-site"] }));
 
 /**
  * The links of a decision record, in their order
@@ -489,7 +489,7 @@ export type DecisionFacts = DecisionFactsFields & v.Brand<"urn:urn-smith-tools:d
  * @intent Gives decision-shape the record it checks
  * @see urn:urn-smith-tools:docs-check:definition:decision-facts
  */
-export const DecisionFactsSchema: v.GenericSchema<unknown, DecisionFacts> = rt.define<DecisionFacts>("urn:urn-smith-tools:docs-check:definition:decision-facts", rt.object({ path: rt.string(), prose: DocLinesSchema, blocks: BlocksSchema, links: CodeLinksSchema, numbers: ValuesSchema, "repo-url": rt.string(), "in-site": rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "prose", "blocks", "links", "numbers", "in-site"] }));
+export const DecisionFactsSchema: v.GenericSchema<unknown, DecisionFacts> = rt.define<DecisionFacts>("urn:urn-smith-tools:docs-check:definition:decision-facts", rt.object({ path: rt.string(), prose: DocLinesSchema, blocks: BlocksSchema, links: CodeLinksSchema, numbers: ValuesSchema, "repo-url": rt.string(), "in-site": rt.boolean() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "prose", "blocks", "links", "numbers", "in-site"] }));
 
 /**
  * The path and the text of a top file such as AGENTS.md, and every file of the repository
@@ -517,7 +517,7 @@ export type ImportFacts = ImportFactsFields & v.Brand<"urn:urn-smith-tools:docs-
  * @intent Gives agents-imports the file it checks
  * @see urn:urn-smith-tools:docs-check:definition:import-facts
  */
-export const ImportFactsSchema: v.GenericSchema<unknown, ImportFacts> = rt.define<ImportFacts>("urn:urn-smith-tools:docs-check:definition:import-facts", rt.object({ path: rt.string(), text: rt.string(), files: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "text", "files"] }));
+export const ImportFactsSchema: v.GenericSchema<unknown, ImportFacts> = rt.define<ImportFacts>("urn:urn-smith-tools:docs-check:definition:import-facts", rt.object({ path: rt.string(), text: rt.string(), files: ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "text", "files"] }));
 
 /**
  * A Markdown file that docs-check compares with the others, and the lines of its prose
@@ -544,7 +544,7 @@ export type DuplicateDoc = DuplicateDocFields & v.Brand<"urn:urn-smith-tools:doc
  * @intent Gives duplicates the lines of one file
  * @see urn:urn-smith-tools:docs-check:definition:duplicate-doc
  */
-export const DuplicateDocSchema: v.GenericSchema<unknown, DuplicateDoc> = rt.define<DuplicateDoc>("urn:urn-smith-tools:docs-check:definition:duplicate-doc", rt.object({ path: rt.string(), lines: DocLinesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "lines"] }));
+export const DuplicateDocSchema: v.GenericSchema<unknown, DuplicateDoc> = rt.define<DuplicateDoc>("urn:urn-smith-tools:docs-check:definition:duplicate-doc", rt.object({ path: rt.string(), lines: DocLinesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "lines"] }));
 
 /**
  * The Markdown files that docs-check compares, in order of their paths
@@ -587,7 +587,7 @@ export type DuplicateFacts = DuplicateFactsFields & v.Brand<"urn:urn-smith-tools
  * @intent Gives duplicates what it compares
  * @see urn:urn-smith-tools:docs-check:definition:duplicate-facts
  */
-export const DuplicateFactsSchema: v.GenericSchema<unknown, DuplicateFacts> = rt.define<DuplicateFacts>("urn:urn-smith-tools:docs-check:definition:duplicate-facts", rt.object({ docs: DuplicateDocsSchema, "min-words": CountSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["docs", "min-words"] }));
+export const DuplicateFactsSchema: v.GenericSchema<unknown, DuplicateFacts> = rt.define<DuplicateFacts>("urn:urn-smith-tools:docs-check:definition:duplicate-facts", rt.object({ docs: DuplicateDocsSchema, "min-words": CountSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["docs", "min-words"] }));
 
 /**
  * The path and the lines of a Markdown file, and the npm scripts that the package.json files define
@@ -615,7 +615,7 @@ export type ScriptFacts = ScriptFactsFields & v.Brand<"urn:urn-smith-tools:docs-
  * @intent Gives scripts-exist what it checks
  * @see urn:urn-smith-tools:docs-check:definition:script-facts
  */
-export const ScriptFactsSchema: v.GenericSchema<unknown, ScriptFacts> = rt.define<ScriptFacts>("urn:urn-smith-tools:docs-check:definition:script-facts", rt.object({ path: rt.string(), lines: DocLinesSchema, scripts: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "lines", "scripts"] }));
+export const ScriptFactsSchema: v.GenericSchema<unknown, ScriptFacts> = rt.define<ScriptFacts>("urn:urn-smith-tools:docs-check:definition:script-facts", rt.object({ path: rt.string(), lines: DocLinesSchema, scripts: ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "lines", "scripts"] }));
 
 /**
  * A commit of a pull request, with its sha, its Effect when it has one, whether it says its docs are unchanged, and the records it follows
@@ -644,7 +644,7 @@ export type PrCommit = PrCommitFields & v.Brand<"urn:urn-smith-tools:docs-check:
  * @intent Gives pr-gaps what the trailers of one commit say
  * @see urn:urn-smith-tools:docs-check:definition:pr-commit
  */
-export const PrCommitSchema: v.GenericSchema<unknown, PrCommit> = rt.define<PrCommit>("urn:urn-smith-tools:docs-check:definition:pr-commit", rt.object({ sha: rt.string(), effect: rt.string(), "docs-unchanged": rt.boolean(), decisions: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["sha", "docs-unchanged", "decisions"] }));
+export const PrCommitSchema: v.GenericSchema<unknown, PrCommit> = rt.define<PrCommit>("urn:urn-smith-tools:docs-check:definition:pr-commit", rt.object({ sha: rt.string(), effect: rt.string(), "docs-unchanged": rt.boolean(), decisions: ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["sha", "docs-unchanged", "decisions"] }));
 
 /**
  * The commits of a pull request, oldest first
@@ -687,7 +687,7 @@ export type CommitPaths = CommitPathsFields & v.Brand<"urn:urn-smith-tools:docs-
  * @intent Gives pr-gaps the matching paths of one commit
  * @see urn:urn-smith-tools:docs-check:definition:commit-paths
  */
-export const CommitPathsSchema: v.GenericSchema<unknown, CommitPaths> = rt.define<CommitPaths>("urn:urn-smith-tools:docs-check:definition:commit-paths", rt.object({ sha: rt.string(), paths: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["sha", "paths"] }));
+export const CommitPathsSchema: v.GenericSchema<unknown, CommitPaths> = rt.define<CommitPaths>("urn:urn-smith-tools:docs-check:definition:commit-paths", rt.object({ sha: rt.string(), paths: ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["sha", "paths"] }));
 
 /**
  * The matching paths of each commit, oldest first
@@ -731,7 +731,7 @@ export type DriftRule = DriftRuleFields & v.Brand<"urn:urn-smith-tools:docs-chec
  * @intent Gives pr-gaps one rule that ties code to its docs
  * @see urn:urn-smith-tools:docs-check:definition:drift-rule
  */
-export const DriftRuleSchema: v.GenericSchema<unknown, DriftRule> = rt.define<DriftRule>("urn:urn-smith-tools:docs-check:definition:drift-rule", rt.object({ docs: ValuesSchema, "docs-changed": rt.boolean(), matches: CommitPathsListSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["docs-changed", "matches"] }));
+export const DriftRuleSchema: v.GenericSchema<unknown, DriftRule> = rt.define<DriftRule>("urn:urn-smith-tools:docs-check:definition:drift-rule", rt.object({ docs: ValuesSchema, "docs-changed": rt.boolean(), matches: CommitPathsListSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["docs-changed", "matches"] }));
 
 /**
  * The drift rules of the docs map, in their order
@@ -779,7 +779,7 @@ export type PrFacts = PrFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:de
  * @intent Gives pr-gaps what it checks
  * @see urn:urn-smith-tools:docs-check:definition:pr-facts
  */
-export const PrFactsSchema: v.GenericSchema<unknown, PrFacts> = rt.define<PrFacts>("urn:urn-smith-tools:docs-check:definition:pr-facts", rt.object({ commits: PrCommitsSchema, drift: DriftRulesSchema, linked: ValuesSchema, records: ValuesSchema, "decisions-dir": rt.string(), triggered: CommitPathsListSchema, recorded: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["commits", "drift", "linked", "records", "decisions-dir", "triggered", "recorded"] }));
+export const PrFactsSchema: v.GenericSchema<unknown, PrFacts> = rt.define<PrFacts>("urn:urn-smith-tools:docs-check:definition:pr-facts", rt.object({ commits: PrCommitsSchema, drift: DriftRulesSchema, linked: ValuesSchema, records: ValuesSchema, "decisions-dir": rt.string(), triggered: CommitPathsListSchema, recorded: rt.boolean() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["commits", "drift", "linked", "records", "decisions-dir", "triggered", "recorded"] }));
 
 /**
  * The files that the docs map drops from copies from other projects, and every file in the repository
@@ -806,7 +806,7 @@ export type DroppedFacts = DroppedFactsFields & v.Brand<"urn:urn-smith-tools:doc
  * @intent Gives dropped-files what it checks
  * @see urn:urn-smith-tools:docs-check:definition:dropped-facts
  */
-export const DroppedFactsSchema: v.GenericSchema<unknown, DroppedFacts> = rt.define<DroppedFacts>("urn:urn-smith-tools:docs-check:definition:dropped-facts", rt.object({ dropped: ValuesSchema, files: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["dropped", "files"] }));
+export const DroppedFactsSchema: v.GenericSchema<unknown, DroppedFacts> = rt.define<DroppedFacts>("urn:urn-smith-tools:docs-check:definition:dropped-facts", rt.object({ dropped: ValuesSchema, files: ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["dropped", "files"] }));
 
 /**
  * A folder that needs no exemption, with whether it holds files other than Markdown and whether it has a README
@@ -834,7 +834,7 @@ export type ReadmeFolder = ReadmeFolderFields & v.Brand<"urn:urn-smith-tools:doc
  * @intent Gives readme-required one folder
  * @see urn:urn-smith-tools:docs-check:definition:readme-folder
  */
-export const ReadmeFolderSchema: v.GenericSchema<unknown, ReadmeFolder> = rt.define<ReadmeFolder>("urn:urn-smith-tools:docs-check:definition:readme-folder", rt.object({ dir: rt.string(), "other-files": rt.boolean(), readme: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["dir", "other-files", "readme"] }));
+export const ReadmeFolderSchema: v.GenericSchema<unknown, ReadmeFolder> = rt.define<ReadmeFolder>("urn:urn-smith-tools:docs-check:definition:readme-folder", rt.object({ dir: rt.string(), "other-files": rt.boolean(), readme: rt.boolean() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["dir", "other-files", "readme"] }));
 
 /**
  * The folders that readme-required checks, sorted
@@ -876,7 +876,7 @@ export type FolderFacts = FolderFactsFields & v.Brand<"urn:urn-smith-tools:docs-
  * @intent Gives readme-required what it checks
  * @see urn:urn-smith-tools:docs-check:definition:folder-facts
  */
-export const FolderFactsSchema: v.GenericSchema<unknown, FolderFacts> = rt.define<FolderFacts>("urn:urn-smith-tools:docs-check:definition:folder-facts", rt.object({ folders: ReadmeFoldersSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["folders"] }));
+export const FolderFactsSchema: v.GenericSchema<unknown, FolderFacts> = rt.define<FolderFacts>("urn:urn-smith-tools:docs-check:definition:folder-facts", rt.object({ folders: ReadmeFoldersSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["folders"] }));
 
 /**
  * A doc and the paths that its links resolve to
@@ -903,7 +903,7 @@ export type DocTargets = DocTargetsFields & v.Brand<"urn:urn-smith-tools:docs-ch
  * @intent Gives a check what one doc links
  * @see urn:urn-smith-tools:docs-check:definition:doc-targets
  */
-export const DocTargetsSchema: v.GenericSchema<unknown, DocTargets> = rt.define<DocTargets>("urn:urn-smith-tools:docs-check:definition:doc-targets", rt.object({ doc: rt.string(), targets: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["doc", "targets"] }));
+export const DocTargetsSchema: v.GenericSchema<unknown, DocTargets> = rt.define<DocTargets>("urn:urn-smith-tools:docs-check:definition:doc-targets", rt.object({ doc: rt.string(), targets: ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["doc", "targets"] }));
 
 /**
  * The docs and the paths that their links resolve to
@@ -946,7 +946,7 @@ export type ListedFile = ListedFileFields & v.Brand<"urn:urn-smith-tools:docs-ch
  * @intent Gives readme-children one file to find in a README
  * @see urn:urn-smith-tools:docs-check:definition:listed-file
  */
-export const ListedFileSchema: v.GenericSchema<unknown, ListedFile> = rt.define<ListedFile>("urn:urn-smith-tools:docs-check:definition:listed-file", rt.object({ path: rt.string(), root: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path"] }));
+export const ListedFileSchema: v.GenericSchema<unknown, ListedFile> = rt.define<ListedFile>("urn:urn-smith-tools:docs-check:definition:listed-file", rt.object({ path: rt.string(), root: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path"] }));
 
 /**
  * The files that a README must list, sorted
@@ -992,7 +992,7 @@ export type ChildrenFacts = ChildrenFactsFields & v.Brand<"urn:urn-smith-tools:d
  * @intent Gives readme-children what it checks
  * @see urn:urn-smith-tools:docs-check:definition:children-facts
  */
-export const ChildrenFactsSchema: v.GenericSchema<unknown, ChildrenFacts> = rt.define<ChildrenFacts>("urn:urn-smith-tools:docs-check:definition:children-facts", rt.object({ files: ValuesSchema, entries: ListedFilesSchema, folders: ValuesSchema, sites: ValuesSchema, links: DocTargetsListSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["files", "entries", "folders", "sites", "links"] }));
+export const ChildrenFactsSchema: v.GenericSchema<unknown, ChildrenFacts> = rt.define<ChildrenFacts>("urn:urn-smith-tools:docs-check:definition:children-facts", rt.object({ files: ValuesSchema, entries: ListedFilesSchema, folders: ValuesSchema, sites: ValuesSchema, links: DocTargetsListSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["files", "entries", "folders", "sites", "links"] }));
 
 /**
  * A folder of a docs site, with its site, its pages, its child folders with an index, whether it has an index, and what that index links
@@ -1023,7 +1023,7 @@ export type SiteFolder = SiteFolderFields & v.Brand<"urn:urn-smith-tools:docs-ch
  * @intent Gives index-pages one folder of a site
  * @see urn:urn-smith-tools:docs-check:definition:site-folder
  */
-export const SiteFolderSchema: v.GenericSchema<unknown, SiteFolder> = rt.define<SiteFolder>("urn:urn-smith-tools:docs-check:definition:site-folder", rt.object({ dir: rt.string(), site: rt.string(), pages: ValuesSchema, children: ValuesSchema, "has-index": rt.boolean(), targets: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["dir", "site", "pages", "children", "has-index", "targets"] }));
+export const SiteFolderSchema: v.GenericSchema<unknown, SiteFolder> = rt.define<SiteFolder>("urn:urn-smith-tools:docs-check:definition:site-folder", rt.object({ dir: rt.string(), site: rt.string(), pages: ValuesSchema, children: ValuesSchema, "has-index": rt.boolean(), targets: ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["dir", "site", "pages", "children", "has-index", "targets"] }));
 
 /**
  * The folders of the docs sites, sorted within each site
@@ -1065,7 +1065,7 @@ export type IndexFacts = IndexFactsFields & v.Brand<"urn:urn-smith-tools:docs-ch
  * @intent Gives index-pages what it checks
  * @see urn:urn-smith-tools:docs-check:definition:index-facts
  */
-export const IndexFactsSchema: v.GenericSchema<unknown, IndexFacts> = rt.define<IndexFacts>("urn:urn-smith-tools:docs-check:definition:index-facts", rt.object({ folders: SiteFoldersSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["folders"] }));
+export const IndexFactsSchema: v.GenericSchema<unknown, IndexFacts> = rt.define<IndexFacts>("urn:urn-smith-tools:docs-check:definition:index-facts", rt.object({ folders: SiteFoldersSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["folders"] }));
 
 /**
  * A folder of decision records, with the names of its Markdown files, sorted
@@ -1092,7 +1092,7 @@ export type RecordFolder = RecordFolderFields & v.Brand<"urn:urn-smith-tools:doc
  * @intent Gives record-numbers one folder of records
  * @see urn:urn-smith-tools:docs-check:definition:record-folder
  */
-export const RecordFolderSchema: v.GenericSchema<unknown, RecordFolder> = rt.define<RecordFolder>("urn:urn-smith-tools:docs-check:definition:record-folder", rt.object({ dir: rt.string(), names: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["dir", "names"] }));
+export const RecordFolderSchema: v.GenericSchema<unknown, RecordFolder> = rt.define<RecordFolder>("urn:urn-smith-tools:docs-check:definition:record-folder", rt.object({ dir: rt.string(), names: ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["dir", "names"] }));
 
 /**
  * The folders of decision records
@@ -1134,7 +1134,7 @@ export type RecordFacts = RecordFactsFields & v.Brand<"urn:urn-smith-tools:docs-
  * @intent Gives record-numbers what it checks
  * @see urn:urn-smith-tools:docs-check:definition:record-facts
  */
-export const RecordFactsSchema: v.GenericSchema<unknown, RecordFacts> = rt.define<RecordFacts>("urn:urn-smith-tools:docs-check:definition:record-facts", rt.object({ folders: RecordFoldersSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["folders"] }));
+export const RecordFactsSchema: v.GenericSchema<unknown, RecordFacts> = rt.define<RecordFacts>("urn:urn-smith-tools:docs-check:definition:record-facts", rt.object({ folders: RecordFoldersSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["folders"] }));
 
 /**
  * A link target or a code span of a doc
@@ -1161,7 +1161,7 @@ export type DocRef = DocRefFields & v.Brand<"urn:urn-smith-tools:docs-check:defi
  * @intent Names one reference that resolve-refs resolves
  * @see urn:urn-smith-tools:docs-check:definition:doc-ref
  */
-export const DocRefSchema: v.GenericSchema<unknown, DocRef> = rt.define<DocRef>("urn:urn-smith-tools:docs-check:definition:doc-ref", rt.object({ doc: rt.string(), target: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["doc", "target"] }));
+export const DocRefSchema: v.GenericSchema<unknown, DocRef> = rt.define<DocRef>("urn:urn-smith-tools:docs-check:definition:doc-ref", rt.object({ doc: rt.string(), target: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["doc", "target"] }));
 
 /**
  * The references of the docs, in their order
@@ -1203,7 +1203,7 @@ export type RefList = RefListFields & v.Brand<"urn:urn-smith-tools:docs-check:de
  * @intent Gives path-patterns what it reads
  * @see urn:urn-smith-tools:docs-check:definition:ref-list
  */
-export const RefListSchema: v.GenericSchema<unknown, RefList> = rt.define<RefList>("urn:urn-smith-tools:docs-check:definition:ref-list", rt.object({ refs: DocRefsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["refs"] }));
+export const RefListSchema: v.GenericSchema<unknown, RefList> = rt.define<RefList>("urn:urn-smith-tools:docs-check:definition:ref-list", rt.object({ refs: DocRefsSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["refs"] }));
 
 /**
  * A code span that may name a path, with the path it names and the globs to match it against when it is a glob
@@ -1232,7 +1232,7 @@ export type PathPattern = PathPatternFields & v.Brand<"urn:urn-smith-tools:docs-
  * @intent Tells the shell what to match for one code span
  * @see urn:urn-smith-tools:docs-check:definition:path-pattern
  */
-export const PathPatternSchema: v.GenericSchema<unknown, PathPattern> = rt.define<PathPattern>("urn:urn-smith-tools:docs-check:definition:path-pattern", rt.object({ doc: rt.string(), target: rt.string(), trimmed: rt.string(), globs: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["doc", "target", "trimmed", "globs"] }));
+export const PathPatternSchema: v.GenericSchema<unknown, PathPattern> = rt.define<PathPattern>("urn:urn-smith-tools:docs-check:definition:path-pattern", rt.object({ doc: rt.string(), target: rt.string(), trimmed: rt.string(), globs: ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["doc", "target", "trimmed", "globs"] }));
 
 /**
  * The code spans that may name a path, in their order
@@ -1277,7 +1277,7 @@ export type PathFact = PathFactFields & v.Brand<"urn:urn-smith-tools:docs-check:
  * @intent Gives resolve-refs what the shell matched for one code span
  * @see urn:urn-smith-tools:docs-check:definition:path-fact
  */
-export const PathFactSchema: v.GenericSchema<unknown, PathFact> = rt.define<PathFact>("urn:urn-smith-tools:docs-check:definition:path-fact", rt.object({ doc: rt.string(), target: rt.string(), output: rt.boolean(), "glob-found": rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["doc", "target", "output", "glob-found"] }));
+export const PathFactSchema: v.GenericSchema<unknown, PathFact> = rt.define<PathFact>("urn:urn-smith-tools:docs-check:definition:path-fact", rt.object({ doc: rt.string(), target: rt.string(), output: rt.boolean(), "glob-found": rt.boolean() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["doc", "target", "output", "glob-found"] }));
 
 /**
  * The code spans of the docs, with what the shell matched
@@ -1324,7 +1324,7 @@ export type ResolveFacts = ResolveFactsFields & v.Brand<"urn:urn-smith-tools:doc
  * @intent Gives resolve-refs what it reads
  * @see urn:urn-smith-tools:docs-check:definition:resolve-facts
  */
-export const ResolveFactsSchema: v.GenericSchema<unknown, ResolveFacts> = rt.define<ResolveFacts>("urn:urn-smith-tools:docs-check:definition:resolve-facts", rt.object({ files: ValuesSchema, dirs: ValuesSchema, sites: ValuesSchema, "repo-url": rt.string(), links: DocRefsSchema, paths: PathFactsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["files", "dirs", "sites", "links", "paths"] }));
+export const ResolveFactsSchema: v.GenericSchema<unknown, ResolveFacts> = rt.define<ResolveFacts>("urn:urn-smith-tools:docs-check:definition:resolve-facts", rt.object({ files: ValuesSchema, dirs: ValuesSchema, sites: ValuesSchema, "repo-url": rt.string(), links: DocRefsSchema, paths: PathFactsSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["files", "dirs", "sites", "links", "paths"] }));
 
 /**
  * A link of a doc, the path it resolves to when it names one, and whether it points at the repository on GitHub
@@ -1353,7 +1353,7 @@ export type ResolvedLink = ResolvedLinkFields & v.Brand<"urn:urn-smith-tools:doc
  * @intent Tells a check where one link leads
  * @see urn:urn-smith-tools:docs-check:definition:resolved-link
  */
-export const ResolvedLinkSchema: v.GenericSchema<unknown, ResolvedLink> = rt.define<ResolvedLink>("urn:urn-smith-tools:docs-check:definition:resolved-link", rt.object({ doc: rt.string(), target: rt.string(), resolved: rt.string(), "on-github": rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["doc", "target", "on-github"] }));
+export const ResolvedLinkSchema: v.GenericSchema<unknown, ResolvedLink> = rt.define<ResolvedLink>("urn:urn-smith-tools:docs-check:definition:resolved-link", rt.object({ doc: rt.string(), target: rt.string(), resolved: rt.string(), "on-github": rt.boolean() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["doc", "target", "on-github"] }));
 
 /**
  * The links of the docs, in their order
@@ -1399,7 +1399,7 @@ export type ResolvedPath = ResolvedPathFields & v.Brand<"urn:urn-smith-tools:doc
  * @intent Tells a check what one code span names
  * @see urn:urn-smith-tools:docs-check:definition:resolved-path
  */
-export const ResolvedPathSchema: v.GenericSchema<unknown, ResolvedPath> = rt.define<ResolvedPath>("urn:urn-smith-tools:docs-check:definition:resolved-path", rt.object({ doc: rt.string(), target: rt.string(), checked: rt.boolean(), found: rt.boolean(), resolved: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["doc", "target", "checked", "found"] }));
+export const ResolvedPathSchema: v.GenericSchema<unknown, ResolvedPath> = rt.define<ResolvedPath>("urn:urn-smith-tools:docs-check:definition:resolved-path", rt.object({ doc: rt.string(), target: rt.string(), checked: rt.boolean(), found: rt.boolean(), resolved: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["doc", "target", "checked", "found"] }));
 
 /**
  * The code spans of the docs, in their order
@@ -1442,7 +1442,7 @@ export type ResolvedRefs = ResolvedRefsFields & v.Brand<"urn:urn-smith-tools:doc
  * @intent Holds the result of resolve-refs
  * @see urn:urn-smith-tools:docs-check:definition:resolved-refs
  */
-export const ResolvedRefsSchema: v.GenericSchema<unknown, ResolvedRefs> = rt.define<ResolvedRefs>("urn:urn-smith-tools:docs-check:definition:resolved-refs", rt.object({ links: ResolvedLinksSchema, paths: ResolvedPathsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["links", "paths"] }));
+export const ResolvedRefsSchema: v.GenericSchema<unknown, ResolvedRefs> = rt.define<ResolvedRefs>("urn:urn-smith-tools:docs-check:definition:resolved-refs", rt.object({ links: ResolvedLinksSchema, paths: ResolvedPathsSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["links", "paths"] }));
 
 /**
  * A code span of a doc, its line, whether it names a path, and whether that path exists
@@ -1471,7 +1471,7 @@ export type PathCheck = PathCheckFields & v.Brand<"urn:urn-smith-tools:docs-chec
  * @intent Gives link-gaps one code span
  * @see urn:urn-smith-tools:docs-check:definition:path-check
  */
-export const PathCheckSchema: v.GenericSchema<unknown, PathCheck> = rt.define<PathCheck>("urn:urn-smith-tools:docs-check:definition:path-check", rt.object({ target: rt.string(), line: CountSchema, checked: rt.boolean(), found: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["target", "line", "checked", "found"] }));
+export const PathCheckSchema: v.GenericSchema<unknown, PathCheck> = rt.define<PathCheck>("urn:urn-smith-tools:docs-check:definition:path-check", rt.object({ target: rt.string(), line: CountSchema, checked: rt.boolean(), found: rt.boolean() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["target", "line", "checked", "found"] }));
 
 /**
  * The code spans of a doc, in their order
@@ -1518,7 +1518,7 @@ export type LinkGapFacts = LinkGapFactsFields & v.Brand<"urn:urn-smith-tools:doc
  * @intent Gives link-gaps what it checks
  * @see urn:urn-smith-tools:docs-check:definition:link-gap-facts
  */
-export const LinkGapFactsSchema: v.GenericSchema<unknown, LinkGapFacts> = rt.define<LinkGapFacts>("urn:urn-smith-tools:docs-check:definition:link-gap-facts", rt.object({ path: rt.string(), "in-site": rt.boolean(), readme: rt.boolean(), "repo-url": rt.string(), links: CodeLinksSchema, paths: PathChecksSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "in-site", "readme", "links", "paths"] }));
+export const LinkGapFactsSchema: v.GenericSchema<unknown, LinkGapFacts> = rt.define<LinkGapFacts>("urn:urn-smith-tools:docs-check:definition:link-gap-facts", rt.object({ path: rt.string(), "in-site": rt.boolean(), readme: rt.boolean(), "repo-url": rt.string(), links: CodeLinksSchema, paths: PathChecksSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "in-site", "readme", "links", "paths"] }));
 
 export interface DocsCheckImplementation {
   /**

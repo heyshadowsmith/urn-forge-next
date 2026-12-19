@@ -12,8 +12,6 @@ const file = (domain: string, uses: string[], definitions: string[]): ContractFi
     "  version: 1.2.0",
     `  description: The ${domain} of the test`,
     "  intent: Gives the test a contract to model",
-    "  compatibility:",
-    "    callers: ignore-unknown",
     ...(uses.length === 0 ? ["uses: none"] : ["uses:", ...uses.map((line) => `  ${line}`)]),
     "definitions:",
     ...definitions.map((line) => `  ${line}`),
@@ -67,7 +65,6 @@ test("the model of a contract holds its header and the versions it uses", () => 
     version: "1.2.0",
     description: "The billing of the test",
     intent: "Gives the test a contract to model",
-    callers: "ignore-unknown",
   });
   assert.deepEqual(billing?.uses, { "urn:acme:money": "1.2.0", "urn:urn-smith:core": "0.1.0" });
   assert.deepEqual(models["money.contract.yaml"]?.uses, { "urn:urn-smith:core": "0.1.0" });

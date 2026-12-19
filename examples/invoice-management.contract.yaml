@@ -4,8 +4,6 @@ contract:
   version: 1.0.0
   description: The lifecycle of a customer invoice, from draft to paid or voided, and the exact sums of its line items and its tax
   intent: Keeps every invoice auditable once it leaves draft, and computes each amount in whole cents so no ledger drifts
-  compatibility:
-    callers: refuse-unknown
 uses:
   urn:urn-smith:core: 0.1.0
   urn:acme:account-management: 1.0.0

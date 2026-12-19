@@ -1,6 +1,5 @@
 {
   "contract": {
-    "callers": "refuse-unknown",
     "description": "The definitions and rules that every domain contract follows, and the checks of those rules",
     "domain": "contract-checking",
     "intent": "Checks each contract the same way, from one description of the contract language",
@@ -234,31 +233,6 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:definition:bound-query"
     },
-    "callers": {
-      "deprecated": false,
-      "description": "Whether the contract ignores or refuses a key that it does not know",
-      "intent": "Says what happens to a value with an unknown key",
-      "kind": "string",
-      "rules": [
-        {
-          "arguments": {
-            "choices": {
-              "list": [
-                {
-                  "string": "ignore-unknown"
-                },
-                {
-                  "string": "refuse-unknown"
-                }
-              ]
-            }
-          },
-          "rule": "urn:urn-smith:core:rule:enum"
-        }
-      ],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:callers"
-    },
     "check-or-none": {
       "deprecated": false,
       "description": "The URN of the operation that checks a rule, or none for a rule that the parse enforces",
@@ -277,50 +251,12 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:definition:check-or-none"
     },
-    "compatibility": {
-      "deprecated": false,
-      "description": "How the contract treats what its callers send",
-      "intent": "States the promise of the contract to its callers",
-      "kind": "object",
-      "properties": {
-        "callers": {
-          "required": true,
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:callers"
-          }
-        }
-      },
-      "rules": [
-        {
-          "arguments": {
-            "properties": {
-              "list": [
-                {
-                  "string": "callers"
-                }
-              ]
-            }
-          },
-          "rule": "urn:urn-smith:core:rule:required"
-        }
-      ],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:compatibility"
-    },
     "contract-header": {
       "deprecated": false,
-      "description": "The header of a contract: its name, its version, what it is for and how it treats callers",
+      "description": "The header of a contract: its name, its version and what it is for",
       "intent": "Names the contract and says why it exists",
       "kind": "object",
       "properties": {
-        "compatibility": {
-          "required": true,
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:compatibility"
-          }
-        },
         "description": {
           "required": true,
           "type": {
@@ -376,9 +312,6 @@
                 },
                 {
                   "string": "intent"
-                },
-                {
-                  "string": "compatibility"
                 }
               ]
             }

@@ -19,8 +19,6 @@ const contract = (domain: string, uses: string, type: string, deprecated = false
     "  version: 1.0.0",
     "  description: A domain of the test",
     "  intent: Gives the command a contract",
-    "  compatibility:",
-    "    callers: refuse-unknown",
     uses === "none" ? "uses: none" : `uses:\n  ${uses}: 1.0.0`,
     "definitions:",
     "  line:",

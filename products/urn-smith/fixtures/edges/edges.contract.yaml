@@ -4,8 +4,6 @@ contract:
   version: 1.0.0
   description: The values at the edge of each standard rule
   intent: Gives the tests of the value generator a definition for each standard rule, and a rule with a body
-  compatibility:
-    callers: refuse-unknown
 uses:
   urn:urn-smith:core: 0.1.0
 definitions:

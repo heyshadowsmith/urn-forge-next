@@ -12,8 +12,6 @@ Feature: named-contract-check
             version: 1.0.0
             description: The billing of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:acme:catalog: 1.0.0
           definitions: none
@@ -26,8 +24,6 @@ Feature: named-contract-check
             version: 1.0.0
             description: The catalog of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             sku:
@@ -55,8 +51,6 @@ Feature: named-contract-check
             version: 1.0.0
             description: The billing of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:acme:catalog: 1.0.0
           definitions:
@@ -75,8 +69,6 @@ Feature: named-contract-check
             version: 1.0.0
             description: The catalog of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             sku:
@@ -104,8 +96,6 @@ Feature: named-contract-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:acme:billing: 1.0.0
           definitions:
@@ -134,8 +124,6 @@ Feature: named-contract-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:acme:catalog: 2.1.0
             urn:acme:shipments: 1.0.0
@@ -155,8 +143,6 @@ Feature: named-contract-check
             version: 2.1.0
             description: The products that a customer can order
             intent: Names each product once
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             sku-code:
@@ -174,8 +160,6 @@ Feature: named-contract-check
             version: 1.0.0
             description: The parcels that carry each order
             intent: Ships each order once
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             parcel:

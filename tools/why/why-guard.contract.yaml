@@ -4,8 +4,6 @@ contract:
   version: 1.0.0
   description: Reads a shell command for a way around the hooks or the why ledger, a push and its branch, and the title of a new pull request
   intent: Lets the why guard stop every attempt to skip the checks, and check each push and pull request against the answers of the human
-  compatibility:
-    callers: refuse-unknown
 uses:
   urn:urn-smith:core: 0.1.0
 definitions:

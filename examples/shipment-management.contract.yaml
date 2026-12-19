@@ -4,8 +4,6 @@ contract:
   version: 1.0.0
   description: The lifecycle of a shipment, from manifested to delivered, and the estimate of its days in transit
   intent: Gives every warehouse and carrier the same tracking steps, and moves a shipment only after its weight and route are known
-  compatibility:
-    callers: refuse-unknown
 uses:
   urn:urn-smith:core: 0.1.0
   urn:acme:invoice-management: 1.0.0

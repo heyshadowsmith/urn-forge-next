@@ -17,8 +17,6 @@ const billing = (version: string, type: string): ContractFile => ({
     "  version: 1.0.0",
     "  description: A domain of the test",
     "  intent: Gives the test a contract that uses the core",
-    "  compatibility:",
-    "    callers: refuse-unknown",
     "uses:",
     `  urn:urn-smith:core: ${version}`,
     "definitions:",

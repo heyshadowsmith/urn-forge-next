@@ -1,6 +1,5 @@
 {
   "contract": {
-    "callers": "refuse-unknown",
     "description": "The operations that every body is built from, the standard rules, and the definitions they need",
     "domain": "core",
     "intent": "Gives each construct of the rule language one meaning, declared once, so that every target computes it alike",
@@ -9080,7 +9079,7 @@
       "fix": [
         "Remove the key"
       ],
-      "intent": "Names the problem of a key that a definition with refuse-unknown callers does not list",
+      "intent": "Names the problem of a key that the definition of an object does not list",
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:core:rule:unknown-key"

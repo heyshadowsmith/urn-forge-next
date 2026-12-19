@@ -4,8 +4,6 @@ contract:
   version: 1.0.0
   description: Reads the versions of Node.js and Vale that the repository pins and that the machine runs, and decides whether they match
   intent: Tells a person or an agent at the start of a session which tool to install before the checks fail in a confusing way
-  compatibility:
-    callers: refuse-unknown
 uses:
   urn:urn-smith:core: 0.1.0
 definitions:

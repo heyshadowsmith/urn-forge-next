@@ -13,8 +13,6 @@ const contract = (domain: string, uses: string[], definitions: string[]) => ({
     "  version: 1.0.0",
     "  description: A domain of the test",
     "  intent: Gives the test a contract",
-    "  compatibility:",
-    "    callers: refuse-unknown",
     ...(uses.length === 0 ? ["uses: none"] : ["uses:", ...uses.map((urn) => `  ${urn}: 1.0.0`)]),
     "definitions:",
     ...definitions,

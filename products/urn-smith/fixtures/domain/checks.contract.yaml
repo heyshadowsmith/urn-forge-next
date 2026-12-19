@@ -4,8 +4,6 @@ contract:
   version: 1.0.0
   description: The checks that other contracts call
   intent: Checks each total once
-  compatibility:
-    callers: refuse-unknown
 uses: none
 definitions:
   total:

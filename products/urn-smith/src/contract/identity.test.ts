@@ -29,8 +29,6 @@ const contract = (domain: string, uses: Record<string, string>, definitions: str
     "  version: 1.0.0",
     "  description: A domain of the test",
     "  intent: Gives the test a contract",
-    "  compatibility:",
-    "    callers: refuse-unknown",
     ...block({ uses: { "urn:urn-smith:core": "0.1.0", ...uses } }, 0),
     "definitions:",
     ...definitions,

@@ -13,8 +13,6 @@ const ORDERS = {
   version: 1.0.0
   description: The orders of the test
   intent: Gives the test operations to model
-  compatibility:
-    callers: refuse-unknown
 uses:
   ${CORE}: 0.1.0
 definitions:

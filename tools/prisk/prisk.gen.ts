@@ -44,7 +44,7 @@ export type Trailer = TrailerFields & v.Brand<"urn:urn-smith-tools:prisk:definit
  * @intent Holds one key and its value, in the order of the message
  * @see urn:urn-smith-tools:prisk:definition:trailer
  */
-export const TrailerSchema: v.GenericSchema<unknown, Trailer> = rt.define<Trailer>("urn:urn-smith-tools:prisk:definition:trailer", rt.object({ key: rt.string(), value: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["key", "value"] }));
+export const TrailerSchema: v.GenericSchema<unknown, Trailer> = rt.define<Trailer>("urn:urn-smith-tools:prisk:definition:trailer", rt.object({ key: rt.string(), value: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["key", "value"] }));
 
 /**
  * The trailers of a message, in their order
@@ -91,7 +91,7 @@ export type Message = MessageFields & v.Brand<"urn:urn-smith-tools:prisk:definit
  * @intent Gives each check of a commit one reading of its message
  * @see urn:urn-smith-tools:prisk:definition:message
  */
-export const MessageSchema: v.GenericSchema<unknown, Message> = rt.define<Message>("urn:urn-smith-tools:prisk:definition:message", rt.object({ header: rt.string(), type: rt.string(), scope: rt.string(), breaking: rt.boolean(), body: rt.string(), trailers: TrailersSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["header", "breaking", "body", "trailers"] }));
+export const MessageSchema: v.GenericSchema<unknown, Message> = rt.define<Message>("urn:urn-smith-tools:prisk:definition:message", rt.object({ header: rt.string(), type: rt.string(), scope: rt.string(), breaking: rt.boolean(), body: rt.string(), trailers: TrailersSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["header", "breaking", "body", "trailers"] }));
 
 /**
  * The strongest change that a commit makes to the behavior of the code
@@ -134,7 +134,7 @@ export type Problem = ProblemFields & v.Brand<"urn:urn-smith-tools:prisk:definit
  * @intent Reports one problem of a commit message under its own rule
  * @see urn:urn-smith-tools:prisk:definition:problem
  */
-export const ProblemSchema: v.GenericSchema<unknown, Problem> = rt.define<Problem>("urn:urn-smith-tools:prisk:definition:problem", rt.object({ rule: rt.string(), message: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["rule", "message"] }));
+export const ProblemSchema: v.GenericSchema<unknown, Problem> = rt.define<Problem>("urn:urn-smith-tools:prisk:definition:problem", rt.object({ rule: rt.string(), message: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["rule", "message"] }));
 
 /**
  * The problems of a commit message, in the order of the checks
@@ -192,7 +192,7 @@ export type MessageText = MessageTextFields & v.Brand<"urn:urn-smith-tools:prisk
  * @intent Gives each operation that reads a message its one input
  * @see urn:urn-smith-tools:prisk:definition:message-text
  */
-export const MessageTextSchema: v.GenericSchema<unknown, MessageText> = rt.define<MessageText>("urn:urn-smith-tools:prisk:definition:message-text", rt.object({ raw: RawMessageSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["raw"] }));
+export const MessageTextSchema: v.GenericSchema<unknown, MessageText> = rt.define<MessageText>("urn:urn-smith-tools:prisk:definition:message-text", rt.object({ raw: RawMessageSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["raw"] }));
 
 /**
  * A read message and the key of the trailers to find
@@ -219,7 +219,7 @@ export type TrailerKey = TrailerKeyFields & v.Brand<"urn:urn-smith-tools:prisk:d
  * @intent Gives trailer-values its inputs
  * @see urn:urn-smith-tools:prisk:definition:trailer-key
  */
-export const TrailerKeySchema: v.GenericSchema<unknown, TrailerKey> = rt.define<TrailerKey>("urn:urn-smith-tools:prisk:definition:trailer-key", rt.object({ message: MessageSchema, key: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["message", "key"] }));
+export const TrailerKeySchema: v.GenericSchema<unknown, TrailerKey> = rt.define<TrailerKey>("urn:urn-smith-tools:prisk:definition:trailer-key", rt.object({ message: MessageSchema, key: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["message", "key"] }));
 
 /**
  * A read message
@@ -245,7 +245,7 @@ export type ReadMessage = ReadMessageFields & v.Brand<"urn:urn-smith-tools:prisk
  * @intent Gives declared-effect its one input
  * @see urn:urn-smith-tools:prisk:definition:read-message
  */
-export const ReadMessageSchema: v.GenericSchema<unknown, ReadMessage> = rt.define<ReadMessage>("urn:urn-smith-tools:prisk:definition:read-message", rt.object({ message: MessageSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["message"] }));
+export const ReadMessageSchema: v.GenericSchema<unknown, ReadMessage> = rt.define<ReadMessage>("urn:urn-smith-tools:prisk:definition:read-message", rt.object({ message: MessageSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["message"] }));
 
 /**
  * A pattern in the style of .gitignore, such as /tools/**, *.md or !*.test.ts
@@ -288,7 +288,7 @@ export type GlobRule = GlobRuleFields & v.Brand<"urn:urn-smith-tools:prisk:defin
  * @intent Lets the shell test a path with the glob, and the core decide what the tests mean
  * @see urn:urn-smith-tools:prisk:definition:glob-rule
  */
-export const GlobRuleSchema: v.GenericSchema<unknown, GlobRule> = rt.define<GlobRule>("urn:urn-smith-tools:prisk:definition:glob-rule", rt.object({ negated: rt.boolean(), glob: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["negated", "glob"] }));
+export const GlobRuleSchema: v.GenericSchema<unknown, GlobRule> = rt.define<GlobRule>("urn:urn-smith-tools:prisk:definition:glob-rule", rt.object({ negated: rt.boolean(), glob: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["negated", "glob"] }));
 
 /**
  * One pattern to read
@@ -314,7 +314,7 @@ export type PatternText = PatternTextFields & v.Brand<"urn:urn-smith-tools:prisk
  * @intent Gives glob-rule its one input
  * @see urn:urn-smith-tools:prisk:definition:pattern-text
  */
-export const PatternTextSchema: v.GenericSchema<unknown, PatternText> = rt.define<PatternText>("urn:urn-smith-tools:prisk:definition:pattern-text", rt.object({ pattern: PatternSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["pattern"] }));
+export const PatternTextSchema: v.GenericSchema<unknown, PatternText> = rt.define<PatternText>("urn:urn-smith-tools:prisk:definition:pattern-text", rt.object({ pattern: PatternSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["pattern"] }));
 
 /**
  * Whether a path matches the glob of one pattern, and whether the pattern is a negation
@@ -341,7 +341,7 @@ export type RuleHit = RuleHitFields & v.Brand<"urn:urn-smith-tools:prisk:definit
  * @intent Gives globs-match one fact for each pattern, in the order of the list
  * @see urn:urn-smith-tools:prisk:definition:rule-hit
  */
-export const RuleHitSchema: v.GenericSchema<unknown, RuleHit> = rt.define<RuleHit>("urn:urn-smith-tools:prisk:definition:rule-hit", rt.object({ negated: rt.boolean(), hit: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["negated", "hit"] }));
+export const RuleHitSchema: v.GenericSchema<unknown, RuleHit> = rt.define<RuleHit>("urn:urn-smith-tools:prisk:definition:rule-hit", rt.object({ negated: rt.boolean(), hit: rt.boolean() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["negated", "hit"] }));
 
 /**
  * The facts of each pattern of a list, in its order
@@ -383,7 +383,7 @@ export type HitsInput = HitsInputFields & v.Brand<"urn:urn-smith-tools:prisk:def
  * @intent Gives globs-match its one input
  * @see urn:urn-smith-tools:prisk:definition:hits-input
  */
-export const HitsInputSchema: v.GenericSchema<unknown, HitsInput> = rt.define<HitsInput>("urn:urn-smith-tools:prisk:definition:hits-input", rt.object({ hits: RuleHitsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["hits"] }));
+export const HitsInputSchema: v.GenericSchema<unknown, HitsInput> = rt.define<HitsInput>("urn:urn-smith-tools:prisk:definition:hits-input", rt.object({ hits: RuleHitsSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["hits"] }));
 
 /**
  * The kind of file that a path is, which sets how much its change can hurt
@@ -426,7 +426,7 @@ export type SurfaceHits = SurfaceHitsFields & v.Brand<"urn:urn-smith-tools:prisk
  * @intent Gives pick-surface the facts of one path
  * @see urn:urn-smith-tools:prisk:definition:surface-hits
  */
-export const SurfaceHitsSchema: v.GenericSchema<unknown, SurfaceHits> = rt.define<SurfaceHits>("urn:urn-smith-tools:prisk:definition:surface-hits", rt.object({ matched: core.mapOfSchema(rt.boolean()), fallback: SurfaceSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["matched", "fallback"] }));
+export const SurfaceHitsSchema: v.GenericSchema<unknown, SurfaceHits> = rt.define<SurfaceHits>("urn:urn-smith-tools:prisk:definition:surface-hits", rt.object({ matched: core.mapOfSchema(rt.boolean()), fallback: SurfaceSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["matched", "fallback"] }));
 
 /**
  * The Surface of a path, and whether a glob of the risk map matched it
@@ -453,7 +453,7 @@ export type SurfacePick = SurfacePickFields & v.Brand<"urn:urn-smith-tools:prisk
  * @intent Tells a path that the map sorts from a path that falls back to the default
  * @see urn:urn-smith-tools:prisk:definition:surface-pick
  */
-export const SurfacePickSchema: v.GenericSchema<unknown, SurfacePick> = rt.define<SurfacePick>("urn:urn-smith-tools:prisk:definition:surface-pick", rt.object({ surface: SurfaceSchema, matched: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["surface", "matched"] }));
+export const SurfacePickSchema: v.GenericSchema<unknown, SurfacePick> = rt.define<SurfacePick>("urn:urn-smith-tools:prisk:definition:surface-pick", rt.object({ surface: SurfaceSchema, matched: rt.boolean() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["surface", "matched"] }));
 
 /**
  * How much a part of the repository matters, from 1 to 5
@@ -496,7 +496,7 @@ export type TierHit = TierHitFields & v.Brand<"urn:urn-smith-tools:prisk:definit
  * @intent Gives pick-tier one fact for each tier of the map
  * @see urn:urn-smith-tools:prisk:definition:tier-hit
  */
-export const TierHitSchema: v.GenericSchema<unknown, TierHit> = rt.define<TierHit>("urn:urn-smith-tools:prisk:definition:tier-hit", rt.object({ tier: TierSchema, matched: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["tier", "matched"] }));
+export const TierHitSchema: v.GenericSchema<unknown, TierHit> = rt.define<TierHit>("urn:urn-smith-tools:prisk:definition:tier-hit", rt.object({ tier: TierSchema, matched: rt.boolean() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["tier", "matched"] }));
 
 /**
  * The facts of each tier of the map for one path, in any order
@@ -539,7 +539,7 @@ export type TierFacts = TierFactsFields & v.Brand<"urn:urn-smith-tools:prisk:def
  * @intent Gives pick-tier its inputs
  * @see urn:urn-smith-tools:prisk:definition:tier-facts
  */
-export const TierFactsSchema: v.GenericSchema<unknown, TierFacts> = rt.define<TierFacts>("urn:urn-smith-tools:prisk:definition:tier-facts", rt.object({ tiers: TierHitsSchema, fallback: TierSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["tiers", "fallback"] }));
+export const TierFactsSchema: v.GenericSchema<unknown, TierFacts> = rt.define<TierFacts>("urn:urn-smith-tools:prisk:definition:tier-facts", rt.object({ tiers: TierHitsSchema, fallback: TierSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["tiers", "fallback"] }));
 
 /**
  * The tier of a path, and whether a glob of the risk map matched it
@@ -566,7 +566,7 @@ export type TierPick = TierPickFields & v.Brand<"urn:urn-smith-tools:prisk:defin
  * @intent Tells a path that the map sorts from a path that falls back to the default
  * @see urn:urn-smith-tools:prisk:definition:tier-pick
  */
-export const TierPickSchema: v.GenericSchema<unknown, TierPick> = rt.define<TierPick>("urn:urn-smith-tools:prisk:definition:tier-pick", rt.object({ tier: TierSchema, matched: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["tier", "matched"] }));
+export const TierPickSchema: v.GenericSchema<unknown, TierPick> = rt.define<TierPick>("urn:urn-smith-tools:prisk:definition:tier-pick", rt.object({ tier: TierSchema, matched: rt.boolean() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["tier", "matched"] }));
 
 /**
  * Paths of files of the repository, relative to its root and with forward slashes
@@ -609,7 +609,7 @@ export type FileText = FileTextFields & v.Brand<"urn:urn-smith-tools:prisk:defin
  * @intent Gives the core the text of a file that the shell read
  * @see urn:urn-smith-tools:prisk:definition:file-text
  */
-export const FileTextSchema: v.GenericSchema<unknown, FileText> = rt.define<FileText>("urn:urn-smith-tools:prisk:definition:file-text", rt.object({ path: rt.string(), text: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "text"] }));
+export const FileTextSchema: v.GenericSchema<unknown, FileText> = rt.define<FileText>("urn:urn-smith-tools:prisk:definition:file-text", rt.object({ path: rt.string(), text: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "text"] }));
 
 /**
  * The text of each file that the shell read
@@ -653,7 +653,7 @@ export type ImportState = ImportStateFields & v.Brand<"urn:urn-smith-tools:prisk
  * @intent Gives import-step what it needs to find the next files
  * @see urn:urn-smith-tools:prisk:definition:import-state
  */
-export const ImportStateSchema: v.GenericSchema<unknown, ImportState> = rt.define<ImportState>("urn:urn-smith-tools:prisk:definition:import-state", rt.object({ existing: PathsSchema, found: PathsSchema, texts: FileTextsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["existing", "found", "texts"] }));
+export const ImportStateSchema: v.GenericSchema<unknown, ImportState> = rt.define<ImportState>("urn:urn-smith-tools:prisk:definition:import-state", rt.object({ existing: PathsSchema, found: PathsSchema, texts: FileTextsSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["existing", "found", "texts"] }));
 
 /**
  * Every file found so far, sorted, and the files found in this step, whose text the shell reads next
@@ -680,7 +680,7 @@ export type ImportNext = ImportNextFields & v.Brand<"urn:urn-smith-tools:prisk:d
  * @intent Lets the shell read each file once and stop when a step finds nothing new
  * @see urn:urn-smith-tools:prisk:definition:import-next
  */
-export const ImportNextSchema: v.GenericSchema<unknown, ImportNext> = rt.define<ImportNext>("urn:urn-smith-tools:prisk:definition:import-next", rt.object({ found: PathsSchema, fresh: PathsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["found", "fresh"] }));
+export const ImportNextSchema: v.GenericSchema<unknown, ImportNext> = rt.define<ImportNext>("urn:urn-smith-tools:prisk:definition:import-next", rt.object({ found: PathsSchema, fresh: PathsSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["found", "fresh"] }));
 
 /**
  * The added lines of a schema file
@@ -706,7 +706,7 @@ export type SqlLines = SqlLinesFields & v.Brand<"urn:urn-smith-tools:prisk:defin
  * @intent Gives destructive-schema the lines that it reads
  * @see urn:urn-smith-tools:prisk:definition:sql-lines
  */
-export const SqlLinesSchema: v.GenericSchema<unknown, SqlLines> = rt.define<SqlLines>("urn:urn-smith-tools:prisk:definition:sql-lines", rt.object({ lines: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["lines"] }));
+export const SqlLinesSchema: v.GenericSchema<unknown, SqlLines> = rt.define<SqlLines>("urn:urn-smith-tools:prisk:definition:sql-lines", rt.object({ lines: ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["lines"] }));
 
 /**
  * The full text of a schema file at the head
@@ -732,7 +732,7 @@ export type SqlText = SqlTextFields & v.Brand<"urn:urn-smith-tools:prisk:definit
  * @intent Gives additive-schema the text that it reads
  * @see urn:urn-smith-tools:prisk:definition:sql-text
  */
-export const SqlTextSchema: v.GenericSchema<unknown, SqlText> = rt.define<SqlText>("urn:urn-smith-tools:prisk:definition:sql-text", rt.object({ text: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["text"] }));
+export const SqlTextSchema: v.GenericSchema<unknown, SqlText> = rt.define<SqlText>("urn:urn-smith-tools:prisk:definition:sql-text", rt.object({ text: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["text"] }));
 
 /**
  * The number of a line in a file, counted from 1
@@ -791,7 +791,7 @@ export type Line = LineFields & v.Brand<"urn:urn-smith-tools:prisk:definition:li
  * @intent Holds one line of a diff
  * @see urn:urn-smith-tools:prisk:definition:line
  */
-export const LineSchema: v.GenericSchema<unknown, Line> = rt.define<Line>("urn:urn-smith-tools:prisk:definition:line", rt.object({ number: LineNumberSchema, text: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["number", "text"] }));
+export const LineSchema: v.GenericSchema<unknown, Line> = rt.define<Line>("urn:urn-smith-tools:prisk:definition:line", rt.object({ number: LineNumberSchema, text: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["number", "text"] }));
 
 /**
  * Lines of a diff, in their order
@@ -833,7 +833,7 @@ export type PatchText = PatchTextFields & v.Brand<"urn:urn-smith-tools:prisk:def
  * @intent Gives parse-hunks the patch that it reads
  * @see urn:urn-smith-tools:prisk:definition:patch-text
  */
-export const PatchTextSchema: v.GenericSchema<unknown, PatchText> = rt.define<PatchText>("urn:urn-smith-tools:prisk:definition:patch-text", rt.object({ patch: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["patch"] }));
+export const PatchTextSchema: v.GenericSchema<unknown, PatchText> = rt.define<PatchText>("urn:urn-smith-tools:prisk:definition:patch-text", rt.object({ patch: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["patch"] }));
 
 /**
  * The added lines with their numbers at the head, and the deleted lines with their numbers at the base
@@ -860,7 +860,7 @@ export type Hunks = HunksFields & v.Brand<"urn:urn-smith-tools:prisk:definition:
  * @intent Holds what one file of a change adds and deletes
  * @see urn:urn-smith-tools:prisk:definition:hunks
  */
-export const HunksSchema: v.GenericSchema<unknown, Hunks> = rt.define<Hunks>("urn:urn-smith-tools:prisk:definition:hunks", rt.object({ added: LinesSchema, deleted: LinesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["added", "deleted"] }));
+export const HunksSchema: v.GenericSchema<unknown, Hunks> = rt.define<Hunks>("urn:urn-smith-tools:prisk:definition:hunks", rt.object({ added: LinesSchema, deleted: LinesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["added", "deleted"] }));
 
 /**
  * How a file changes, A for added, M for modified, D for deleted and R for renamed
@@ -904,7 +904,7 @@ export type ChangeEntry = ChangeEntryFields & v.Brand<"urn:urn-smith-tools:prisk
  * @intent Holds one line of git diff --name-status
  * @see urn:urn-smith-tools:prisk:definition:change-entry
  */
-export const ChangeEntrySchema: v.GenericSchema<unknown, ChangeEntry> = rt.define<ChangeEntry>("urn:urn-smith-tools:prisk:definition:change-entry", rt.object({ status: StatusSchema, "old-path": rt.string(), path: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["status", "old-path", "path"] }));
+export const ChangeEntrySchema: v.GenericSchema<unknown, ChangeEntry> = rt.define<ChangeEntry>("urn:urn-smith-tools:prisk:definition:change-entry", rt.object({ status: StatusSchema, "old-path": rt.string(), path: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["status", "old-path", "path"] }));
 
 /**
  * The changed files of a diff, in the order of git
@@ -946,7 +946,7 @@ export type NameStatus = NameStatusFields & v.Brand<"urn:urn-smith-tools:prisk:d
  * @intent Gives parse-name-status the fields that it reads
  * @see urn:urn-smith-tools:prisk:definition:name-status
  */
-export const NameStatusSchema: v.GenericSchema<unknown, NameStatus> = rt.define<NameStatus>("urn:urn-smith-tools:prisk:definition:name-status", rt.object({ fields: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["fields"] }));
+export const NameStatusSchema: v.GenericSchema<unknown, NameStatus> = rt.define<NameStatus>("urn:urn-smith-tools:prisk:definition:name-status", rt.object({ fields: ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["fields"] }));
 
 /**
  * A line of a file and the most times that a test ran it
@@ -973,7 +973,7 @@ export type LineHits = LineHitsFields & v.Brand<"urn:urn-smith-tools:prisk:defin
  * @intent Holds one DA line of an LCOV report
  * @see urn:urn-smith-tools:prisk:definition:line-hits
  */
-export const LineHitsSchema: v.GenericSchema<unknown, LineHits> = rt.define<LineHits>("urn:urn-smith-tools:prisk:definition:line-hits", rt.object({ line: LineNumberSchema, hits: rt.decimal() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["line", "hits"] }));
+export const LineHitsSchema: v.GenericSchema<unknown, LineHits> = rt.define<LineHits>("urn:urn-smith-tools:prisk:definition:line-hits", rt.object({ line: LineNumberSchema, hits: rt.decimal() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["line", "hits"] }));
 
 /**
  * The covered lines of one file, by line number
@@ -1016,7 +1016,7 @@ export type FileCoverage = FileCoverageFields & v.Brand<"urn:urn-smith-tools:pri
  * @intent Holds the coverage of one file
  * @see urn:urn-smith-tools:prisk:definition:file-coverage
  */
-export const FileCoverageSchema: v.GenericSchema<unknown, FileCoverage> = rt.define<FileCoverage>("urn:urn-smith-tools:prisk:definition:file-coverage", rt.object({ path: rt.string(), lines: LineHitListSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "lines"] }));
+export const FileCoverageSchema: v.GenericSchema<unknown, FileCoverage> = rt.define<FileCoverage>("urn:urn-smith-tools:prisk:definition:file-coverage", rt.object({ path: rt.string(), lines: LineHitListSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "lines"] }));
 
 /**
  * The files of an LCOV report, sorted by path
@@ -1059,7 +1059,7 @@ export type LcovText = LcovTextFields & v.Brand<"urn:urn-smith-tools:prisk:defin
  * @intent Gives parse-lcov its inputs
  * @see urn:urn-smith-tools:prisk:definition:lcov-text
  */
-export const LcovTextSchema: v.GenericSchema<unknown, LcovText> = rt.define<LcovText>("urn:urn-smith-tools:prisk:definition:lcov-text", rt.object({ text: rt.string(), root: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["text", "root"] }));
+export const LcovTextSchema: v.GenericSchema<unknown, LcovText> = rt.define<LcovText>("urn:urn-smith-tools:prisk:definition:lcov-text", rt.object({ text: rt.string(), root: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["text", "root"] }));
 
 /**
  * A coverage report, a file and its added lines
@@ -1087,7 +1087,7 @@ export type CoverageQuery = CoverageQueryFields & v.Brand<"urn:urn-smith-tools:p
  * @intent Gives diff-coverage its inputs
  * @see urn:urn-smith-tools:prisk:definition:coverage-query
  */
-export const CoverageQuerySchema: v.GenericSchema<unknown, CoverageQuery> = rt.define<CoverageQuery>("urn:urn-smith-tools:prisk:definition:coverage-query", rt.object({ coverage: CoverageSchema, path: rt.string(), added: LineNumbersSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["coverage", "path", "added"] }));
+export const CoverageQuerySchema: v.GenericSchema<unknown, CoverageQuery> = rt.define<CoverageQuery>("urn:urn-smith-tools:prisk:definition:coverage-query", rt.object({ coverage: CoverageSchema, path: rt.string(), added: LineNumbersSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["coverage", "path", "added"] }));
 
 /**
  * Whether the report has the file, and the share of its executable added lines that tests ran, from 0 to 100
@@ -1114,7 +1114,7 @@ export type CoverageResult = CoverageResultFields & v.Brand<"urn:urn-smith-tools
  * @intent Tells a file with no coverage data from a file whose added lines no test runs
  * @see urn:urn-smith-tools:prisk:definition:coverage-result
  */
-export const CoverageResultSchema: v.GenericSchema<unknown, CoverageResult> = rt.define<CoverageResult>("urn:urn-smith-tools:prisk:definition:coverage-result", rt.object({ measured: rt.boolean(), percent: rt.decimal() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["measured", "percent"] }));
+export const CoverageResultSchema: v.GenericSchema<unknown, CoverageResult> = rt.define<CoverageResult>("urn:urn-smith-tools:prisk:definition:coverage-result", rt.object({ measured: rt.boolean(), percent: rt.decimal() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["measured", "percent"] }));
 
 /**
  * The path of one file
@@ -1140,7 +1140,7 @@ export type PathText = PathTextFields & v.Brand<"urn:urn-smith-tools:prisk:defin
  * @intent Gives manifest-of its one input
  * @see urn:urn-smith-tools:prisk:definition:path-text
  */
-export const PathTextSchema: v.GenericSchema<unknown, PathText> = rt.define<PathText>("urn:urn-smith-tools:prisk:definition:path-text", rt.object({ path: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path"] }));
+export const PathTextSchema: v.GenericSchema<unknown, PathText> = rt.define<PathText>("urn:urn-smith-tools:prisk:definition:path-text", rt.object({ path: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path"] }));
 
 /**
  * The text of a manifest at the base and at the head, when the file is there
@@ -1167,7 +1167,7 @@ export type ManifestTexts = ManifestTextsFields & v.Brand<"urn:urn-smith-tools:p
  * @intent Gives dependency-diff its inputs
  * @see urn:urn-smith-tools:prisk:definition:manifest-texts
  */
-export const ManifestTextsSchema: v.GenericSchema<unknown, ManifestTexts> = rt.define<ManifestTexts>("urn:urn-smith-tools:prisk:definition:manifest-texts", rt.object({ base: rt.string(), head: rt.string() }, "refuse-unknown"));
+export const ManifestTextsSchema: v.GenericSchema<unknown, ManifestTexts> = rt.define<ManifestTexts>("urn:urn-smith-tools:prisk:definition:manifest-texts", rt.object({ base: rt.string(), head: rt.string() }));
 
 /**
  * A dependency whose range changes, and its range before and after
@@ -1195,7 +1195,7 @@ export type Bump = BumpFields & v.Brand<"urn:urn-smith-tools:prisk:definition:bu
  * @intent Lets the shell ask semver whether the change is a major one
  * @see urn:urn-smith-tools:prisk:definition:bump
  */
-export const BumpSchema: v.GenericSchema<unknown, Bump> = rt.define<Bump>("urn:urn-smith-tools:prisk:definition:bump", rt.object({ name: rt.string(), from: rt.string(), to: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["name", "from", "to"] }));
+export const BumpSchema: v.GenericSchema<unknown, Bump> = rt.define<Bump>("urn:urn-smith-tools:prisk:definition:bump", rt.object({ name: rt.string(), from: rt.string(), to: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["name", "from", "to"] }));
 
 /**
  * The dependencies whose range changes, sorted by name
@@ -1239,7 +1239,7 @@ export type DependencyDiff = DependencyDiffFields & v.Brand<"urn:urn-smith-tools
  * @intent Holds what a change does to a manifest
  * @see urn:urn-smith-tools:prisk:definition:dependency-diff
  */
-export const DependencyDiffSchema: v.GenericSchema<unknown, DependencyDiff> = rt.define<DependencyDiff>("urn:urn-smith-tools:prisk:definition:dependency-diff", rt.object({ added: ValuesSchema, removed: ValuesSchema, bumped: BumpsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["added", "removed", "bumped"] }));
+export const DependencyDiffSchema: v.GenericSchema<unknown, DependencyDiff> = rt.define<DependencyDiff>("urn:urn-smith-tools:prisk:definition:dependency-diff", rt.object({ added: ValuesSchema, removed: ValuesSchema, bumped: BumpsSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["added", "removed", "bumped"] }));
 
 /**
  * A dependency whose range changes, and whether its major version changes
@@ -1266,7 +1266,7 @@ export type GradedBump = GradedBumpFields & v.Brand<"urn:urn-smith-tools:prisk:d
  * @intent Holds one fact that the shell found with semver
  * @see urn:urn-smith-tools:prisk:definition:graded-bump
  */
-export const GradedBumpSchema: v.GenericSchema<unknown, GradedBump> = rt.define<GradedBump>("urn:urn-smith-tools:prisk:definition:graded-bump", rt.object({ name: rt.string(), major: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["name", "major"] }));
+export const GradedBumpSchema: v.GenericSchema<unknown, GradedBump> = rt.define<GradedBump>("urn:urn-smith-tools:prisk:definition:graded-bump", rt.object({ name: rt.string(), major: rt.boolean() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["name", "major"] }));
 
 /**
  * The dependencies whose range changes, with their facts
@@ -1310,7 +1310,7 @@ export type DependencyChanges = DependencyChangesFields & v.Brand<"urn:urn-smith
  * @intent Gives dependency-occurrence its inputs
  * @see urn:urn-smith-tools:prisk:definition:dependency-changes
  */
-export const DependencyChangesSchema: v.GenericSchema<unknown, DependencyChanges> = rt.define<DependencyChanges>("urn:urn-smith-tools:prisk:definition:dependency-changes", rt.object({ added: ValuesSchema, removed: ValuesSchema, bumped: GradedBumpsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["added", "removed", "bumped"] }));
+export const DependencyChangesSchema: v.GenericSchema<unknown, DependencyChanges> = rt.define<DependencyChanges>("urn:urn-smith-tools:prisk:definition:dependency-changes", rt.object({ added: ValuesSchema, removed: ValuesSchema, bumped: GradedBumpsSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["added", "removed", "bumped"] }));
 
 /**
  * Whether the change touches a dependency, and the Occurrence that it scores, from 3 to 5
@@ -1337,7 +1337,7 @@ export type OccurrenceResult = OccurrenceResultFields & v.Brand<"urn:urn-smith-t
  * @intent Scores how often a dependency change goes wrong
  * @see urn:urn-smith-tools:prisk:definition:occurrence-result
  */
-export const OccurrenceResultSchema: v.GenericSchema<unknown, OccurrenceResult> = rt.define<OccurrenceResult>("urn:urn-smith-tools:prisk:definition:occurrence-result", rt.object({ changed: rt.boolean(), occurrence: rt.decimal() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["changed", "occurrence"] }));
+export const OccurrenceResultSchema: v.GenericSchema<unknown, OccurrenceResult> = rt.define<OccurrenceResult>("urn:urn-smith-tools:prisk:definition:occurrence-result", rt.object({ changed: rt.boolean(), occurrence: rt.decimal() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["changed", "occurrence"] }));
 
 /**
  * A changed file, its added and deleted lines, and for a script the lines that hold code at the head and at the base
@@ -1368,7 +1368,7 @@ export type LogicInput = LogicInputFields & v.Brand<"urn:urn-smith-tools:prisk:d
  * @intent Gives logic-lines what it needs
  * @see urn:urn-smith-tools:prisk:definition:logic-input
  */
-export const LogicInputSchema: v.GenericSchema<unknown, LogicInput> = rt.define<LogicInput>("urn:urn-smith-tools:prisk:definition:logic-input", rt.object({ path: rt.string(), "old-path": rt.string(), added: LinesSchema, deleted: LinesSchema, "added-code": LineNumbersSchema, "deleted-code": LineNumbersSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "old-path", "added", "deleted"] }));
+export const LogicInputSchema: v.GenericSchema<unknown, LogicInput> = rt.define<LogicInput>("urn:urn-smith-tools:prisk:definition:logic-input", rt.object({ path: rt.string(), "old-path": rt.string(), added: LinesSchema, deleted: LinesSchema, "added-code": LineNumbersSchema, "deleted-code": LineNumbersSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "old-path", "added", "deleted"] }));
 
 /**
  * The added and deleted lines that hold logic, and their count
@@ -1396,7 +1396,7 @@ export type LogicResult = LogicResultFields & v.Brand<"urn:urn-smith-tools:prisk
  * @intent Scores a change by the logic that it adds or removes, not its blank lines, comments or formatting
  * @see urn:urn-smith-tools:prisk:definition:logic-result
  */
-export const LogicResultSchema: v.GenericSchema<unknown, LogicResult> = rt.define<LogicResult>("urn:urn-smith-tools:prisk:definition:logic-result", rt.object({ added: LinesSchema, deleted: LinesSchema, count: rt.decimal() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["added", "deleted", "count"] }));
+export const LogicResultSchema: v.GenericSchema<unknown, LogicResult> = rt.define<LogicResult>("urn:urn-smith-tools:prisk:definition:logic-result", rt.object({ added: LinesSchema, deleted: LinesSchema, count: rt.decimal() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["added", "deleted", "count"] }));
 
 /**
  * A key of the flag registry and its value as JSON
@@ -1423,7 +1423,7 @@ export type RegistryEntry = RegistryEntryFields & v.Brand<"urn:urn-smith-tools:p
  * @intent Gives read-registry one entry of the YAML that the shell read
  * @see urn:urn-smith-tools:prisk:definition:registry-entry
  */
-export const RegistryEntrySchema: v.GenericSchema<unknown, RegistryEntry> = rt.define<RegistryEntry>("urn:urn-smith-tools:prisk:definition:registry-entry", rt.object({ key: rt.string(), json: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["key", "json"] }));
+export const RegistryEntrySchema: v.GenericSchema<unknown, RegistryEntry> = rt.define<RegistryEntry>("urn:urn-smith-tools:prisk:definition:registry-entry", rt.object({ key: rt.string(), json: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["key", "json"] }));
 
 /**
  * The entries of the flag registry, in their order
@@ -1465,7 +1465,7 @@ export type RegistryText = RegistryTextFields & v.Brand<"urn:urn-smith-tools:pri
  * @intent Gives read-registry its one input
  * @see urn:urn-smith-tools:prisk:definition:registry-text
  */
-export const RegistryTextSchema: v.GenericSchema<unknown, RegistryText> = rt.define<RegistryText>("urn:urn-smith-tools:prisk:definition:registry-text", rt.object({ entries: RegistryEntriesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["entries"] }));
+export const RegistryTextSchema: v.GenericSchema<unknown, RegistryText> = rt.define<RegistryText>("urn:urn-smith-tools:prisk:definition:registry-text", rt.object({ entries: RegistryEntriesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["entries"] }));
 
 /**
  * A flag of the registry and whether it is on by default
@@ -1492,7 +1492,7 @@ export type Flag = FlagFields & v.Brand<"urn:urn-smith-tools:prisk:definition:fl
  * @intent Holds one flag of the registry
  * @see urn:urn-smith-tools:prisk:definition:flag
  */
-export const FlagSchema: v.GenericSchema<unknown, Flag> = rt.define<Flag>("urn:urn-smith-tools:prisk:definition:flag", rt.object({ key: rt.string(), on: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["key", "on"] }));
+export const FlagSchema: v.GenericSchema<unknown, Flag> = rt.define<Flag>("urn:urn-smith-tools:prisk:definition:flag", rt.object({ key: rt.string(), on: rt.boolean() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["key", "on"] }));
 
 /**
  * The flags of a registry, in their order
@@ -1535,7 +1535,7 @@ export type RegistryPair = RegistryPairFields & v.Brand<"urn:urn-smith-tools:pri
  * @intent Gives flag-flips, removed-flags and only-values-changed their inputs
  * @see urn:urn-smith-tools:prisk:definition:registry-pair
  */
-export const RegistryPairSchema: v.GenericSchema<unknown, RegistryPair> = rt.define<RegistryPair>("urn:urn-smith-tools:prisk:definition:registry-pair", rt.object({ base: RegistrySchema, head: RegistrySchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["base", "head"] }));
+export const RegistryPairSchema: v.GenericSchema<unknown, RegistryPair> = rt.define<RegistryPair>("urn:urn-smith-tools:prisk:definition:registry-pair", rt.object({ base: RegistrySchema, head: RegistrySchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["base", "head"] }));
 
 /**
  * The band of a risk score, from the safest to the most risky
@@ -1680,7 +1680,7 @@ export type Thresholds = ThresholdsFields & v.Brand<"urn:urn-smith-tools:prisk:d
  * @intent Gives unit-score the limits that the map sets
  * @see urn:urn-smith-tools:prisk:definition:thresholds
  */
-export const ThresholdsSchema: v.GenericSchema<unknown, Thresholds> = rt.define<Thresholds>("urn:urn-smith-tools:prisk:definition:thresholds", rt.object({ "logic-o3-max": CountSchema, "logic-o4-max": CountSchema, "complexity-o3-max": rt.decimal(), "complexity-o4-max": rt.decimal(), "hotspot-o4": CountSchema, "hotspot-o5": CountSchema, "d2-min-coverage": rt.decimal(), "d3-min-coverage": rt.decimal() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["logic-o3-max", "logic-o4-max", "complexity-o3-max", "complexity-o4-max", "hotspot-o4", "hotspot-o5", "d2-min-coverage", "d3-min-coverage"] }));
+export const ThresholdsSchema: v.GenericSchema<unknown, Thresholds> = rt.define<Thresholds>("urn:urn-smith-tools:prisk:definition:thresholds", rt.object({ "logic-o3-max": CountSchema, "logic-o4-max": CountSchema, "complexity-o3-max": rt.decimal(), "complexity-o4-max": rt.decimal(), "hotspot-o4": CountSchema, "hotspot-o5": CountSchema, "d2-min-coverage": rt.decimal(), "d3-min-coverage": rt.decimal() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["logic-o3-max", "logic-o4-max", "complexity-o3-max", "complexity-o4-max", "hotspot-o4", "hotspot-o5", "d2-min-coverage", "d3-min-coverage"] }));
 
 /**
  * Every fact that the shell found about one changed file
@@ -1732,7 +1732,7 @@ export type UnitFacts = UnitFactsFields & v.Brand<"urn:urn-smith-tools:prisk:def
  * @intent Gives unit-score what it scores
  * @see urn:urn-smith-tools:prisk:definition:unit-facts
  */
-export const UnitFactsSchema: v.GenericSchema<unknown, UnitFacts> = rt.define<UnitFacts>("urn:urn-smith-tools:prisk:definition:unit-facts", rt.object({ path: rt.string(), surface: SurfaceSchema, tier: TierSchema, lockfile: rt.boolean(), companion: rt.boolean(), reversible: rt.boolean(), effect: EffectSchema, verification: VerificationSchema, "dependency-occurrence": ScoreSchema, "lockfile-alone": rt.boolean(), logic: CountSchema, complexity: rt.decimal(), hotspots: CountSchema, "concurrency-patterns": ValuesSchema, "added-texts": ValuesSchema, coverage: rt.decimal(), "flag-gated": rt.boolean(), "risk-map": rt.boolean(), "map-valid": rt.boolean(), suite: SuiteSchema, "registry-values-only": rt.boolean(), canary: rt.boolean(), "schema-check": SchemaCheckSchema, "runs-on-pull-request": rt.boolean(), "loaded-by-tested-code": rt.boolean(), script: rt.boolean(), thresholds: ThresholdsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "surface", "tier", "lockfile", "companion", "reversible", "effect", "lockfile-alone", "logic", "complexity", "hotspots", "concurrency-patterns", "added-texts", "flag-gated", "risk-map", "map-valid", "suite", "registry-values-only", "canary", "schema-check", "runs-on-pull-request", "loaded-by-tested-code", "script", "thresholds"] }));
+export const UnitFactsSchema: v.GenericSchema<unknown, UnitFacts> = rt.define<UnitFacts>("urn:urn-smith-tools:prisk:definition:unit-facts", rt.object({ path: rt.string(), surface: SurfaceSchema, tier: TierSchema, lockfile: rt.boolean(), companion: rt.boolean(), reversible: rt.boolean(), effect: EffectSchema, verification: VerificationSchema, "dependency-occurrence": ScoreSchema, "lockfile-alone": rt.boolean(), logic: CountSchema, complexity: rt.decimal(), hotspots: CountSchema, "concurrency-patterns": ValuesSchema, "added-texts": ValuesSchema, coverage: rt.decimal(), "flag-gated": rt.boolean(), "risk-map": rt.boolean(), "map-valid": rt.boolean(), suite: SuiteSchema, "registry-values-only": rt.boolean(), canary: rt.boolean(), "schema-check": SchemaCheckSchema, "runs-on-pull-request": rt.boolean(), "loaded-by-tested-code": rt.boolean(), script: rt.boolean(), thresholds: ThresholdsSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "surface", "tier", "lockfile", "companion", "reversible", "effect", "lockfile-alone", "logic", "complexity", "hotspots", "concurrency-patterns", "added-texts", "flag-gated", "risk-map", "map-valid", "suite", "registry-values-only", "canary", "schema-check", "runs-on-pull-request", "loaded-by-tested-code", "script", "thresholds"] }));
 
 /**
  * The Severity, Occurrence and Detection of a changed file, their product, whether a flag or a canary controls its rollout, and the reason for each
@@ -1763,7 +1763,7 @@ export type UnitScore = UnitScoreFields & v.Brand<"urn:urn-smith-tools:prisk:def
  * @intent Scores one changed file by the FMEA method
  * @see urn:urn-smith-tools:prisk:definition:unit-score
  */
-export const UnitScoreSchema: v.GenericSchema<unknown, UnitScore> = rt.define<UnitScore>("urn:urn-smith-tools:prisk:definition:unit-score", rt.object({ s: ScoreSchema, o: ScoreSchema, d: ScoreSchema, rpn: CountSchema, rollout: rt.boolean(), reasons: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["s", "o", "d", "rpn", "rollout", "reasons"] }));
+export const UnitScoreSchema: v.GenericSchema<unknown, UnitScore> = rt.define<UnitScore>("urn:urn-smith-tools:prisk:definition:unit-score", rt.object({ s: ScoreSchema, o: ScoreSchema, d: ScoreSchema, rpn: CountSchema, rollout: rt.boolean(), reasons: ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["s", "o", "d", "rpn", "rollout", "reasons"] }));
 
 /**
  * Whether a file is executable, whether a coverage report was given, the coverage that it measured, and whether the file holds only types
@@ -1792,7 +1792,7 @@ export type CoverageFacts = CoverageFactsFields & v.Brand<"urn:urn-smith-tools:p
  * @intent Gives coverage-value its inputs
  * @see urn:urn-smith-tools:prisk:definition:coverage-facts
  */
-export const CoverageFactsSchema: v.GenericSchema<unknown, CoverageFacts> = rt.define<CoverageFacts>("urn:urn-smith-tools:prisk:definition:coverage-facts", rt.object({ executable: rt.boolean(), report: rt.boolean(), measured: rt.decimal(), "type-only": rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["executable", "report", "type-only"] }));
+export const CoverageFactsSchema: v.GenericSchema<unknown, CoverageFacts> = rt.define<CoverageFacts>("urn:urn-smith-tools:prisk:definition:coverage-facts", rt.object({ executable: rt.boolean(), report: rt.boolean(), measured: rt.decimal(), "type-only": rt.boolean() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["executable", "report", "type-only"] }));
 
 /**
  * Whether a coverage value is known, and the value
@@ -1819,7 +1819,7 @@ export type CoverageValue = CoverageValueFields & v.Brand<"urn:urn-smith-tools:p
  * @intent Gives unit-score the coverage of a file, or no value when the scan has no signal
  * @see urn:urn-smith-tools:prisk:definition:coverage-value
  */
-export const CoverageValueSchema: v.GenericSchema<unknown, CoverageValue> = rt.define<CoverageValue>("urn:urn-smith-tools:prisk:definition:coverage-value", rt.object({ known: rt.boolean(), value: rt.decimal() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["known", "value"] }));
+export const CoverageValueSchema: v.GenericSchema<unknown, CoverageValue> = rt.define<CoverageValue>("urn:urn-smith-tools:prisk:definition:coverage-value", rt.object({ known: rt.boolean(), value: rt.decimal() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["known", "value"] }));
 
 /**
  * The lowest and the highest risk score of a band
@@ -1864,7 +1864,7 @@ export type Bands = BandsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:
  * @intent Maps a risk score to its band
  * @see urn:urn-smith-tools:prisk:definition:bands
  */
-export const BandsSchema: v.GenericSchema<unknown, Bands> = rt.define<Bands>("urn:urn-smith-tools:prisk:definition:bands", rt.object({ auto: RangeSchema, review: RangeSchema, elevated: RangeSchema, blocked: RangeSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["auto", "review", "elevated", "blocked"] }));
+export const BandsSchema: v.GenericSchema<unknown, Bands> = rt.define<Bands>("urn:urn-smith-tools:prisk:definition:bands", rt.object({ auto: RangeSchema, review: RangeSchema, elevated: RangeSchema, blocked: RangeSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["auto", "review", "elevated", "blocked"] }));
 
 /**
  * The bands of the map and a risk score
@@ -1891,7 +1891,7 @@ export type BandQuery = BandQueryFields & v.Brand<"urn:urn-smith-tools:prisk:def
  * @intent Gives band-of its inputs
  * @see urn:urn-smith-tools:prisk:definition:band-query
  */
-export const BandQuerySchema: v.GenericSchema<unknown, BandQuery> = rt.define<BandQuery>("urn:urn-smith-tools:prisk:definition:band-query", rt.object({ bands: BandsSchema, rpn: CountSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["bands", "rpn"] }));
+export const BandQuerySchema: v.GenericSchema<unknown, BandQuery> = rt.define<BandQuery>("urn:urn-smith-tools:prisk:definition:band-query", rt.object({ bands: BandsSchema, rpn: CountSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["bands", "rpn"] }));
 
 /**
  * The Severity, the Detection and the risk score of one changed file
@@ -1919,7 +1919,7 @@ export type ScoredUnit = ScoredUnitFields & v.Brand<"urn:urn-smith-tools:prisk:d
  * @intent Gives score-group one file
  * @see urn:urn-smith-tools:prisk:definition:scored-unit
  */
-export const ScoredUnitSchema: v.GenericSchema<unknown, ScoredUnit> = rt.define<ScoredUnit>("urn:urn-smith-tools:prisk:definition:scored-unit", rt.object({ s: ScoreSchema, d: ScoreSchema, rpn: CountSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["s", "d", "rpn"] }));
+export const ScoredUnitSchema: v.GenericSchema<unknown, ScoredUnit> = rt.define<ScoredUnit>("urn:urn-smith-tools:prisk:definition:scored-unit", rt.object({ s: ScoreSchema, d: ScoreSchema, rpn: CountSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["s", "d", "rpn"] }));
 
 /**
  * The scored files of a pull request or of one group of a split
@@ -1962,7 +1962,7 @@ export type GroupInput = GroupInputFields & v.Brand<"urn:urn-smith-tools:prisk:d
  * @intent Gives score-group its inputs
  * @see urn:urn-smith-tools:prisk:definition:group-input
  */
-export const GroupInputSchema: v.GenericSchema<unknown, GroupInput> = rt.define<GroupInput>("urn:urn-smith-tools:prisk:definition:group-input", rt.object({ units: ScoredUnitsSchema, bands: BandsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["units", "bands"] }));
+export const GroupInputSchema: v.GenericSchema<unknown, GroupInput> = rt.define<GroupInput>("urn:urn-smith-tools:prisk:definition:group-input", rt.object({ units: ScoredUnitsSchema, bands: BandsSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["units", "bands"] }));
 
 /**
  * The highest risk score of a group, its band after the overrides, and the overrides that apply
@@ -1990,7 +1990,7 @@ export type GroupScore = GroupScoreFields & v.Brand<"urn:urn-smith-tools:prisk:d
  * @intent Scores a whole pull request by its riskiest file, with floors for severe changes
  * @see urn:urn-smith-tools:prisk:definition:group-score
  */
-export const GroupScoreSchema: v.GenericSchema<unknown, GroupScore> = rt.define<GroupScore>("urn:urn-smith-tools:prisk:definition:group-score", rt.object({ risk: CountSchema, band: BandSchema, overrides: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["risk", "band", "overrides"] }));
+export const GroupScoreSchema: v.GenericSchema<unknown, GroupScore> = rt.define<GroupScore>("urn:urn-smith-tools:prisk:definition:group-score", rt.object({ risk: CountSchema, band: BandSchema, overrides: ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["risk", "band", "overrides"] }));
 
 /**
  * The number of failed checks, whether the pull request must split, whether an atomicity check failed, and its band
@@ -2019,7 +2019,7 @@ export type VerdictInput = VerdictInputFields & v.Brand<"urn:urn-smith-tools:pri
  * @intent Gives verdict-of its inputs
  * @see urn:urn-smith-tools:prisk:definition:verdict-input
  */
-export const VerdictInputSchema: v.GenericSchema<unknown, VerdictInput> = rt.define<VerdictInput>("urn:urn-smith-tools:prisk:definition:verdict-input", rt.object({ invalid: CountSchema, split: rt.boolean(), atomicity: rt.boolean(), band: BandSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["invalid", "split", "atomicity", "band"] }));
+export const VerdictInputSchema: v.GenericSchema<unknown, VerdictInput> = rt.define<VerdictInput>("urn:urn-smith-tools:prisk:definition:verdict-input", rt.object({ invalid: CountSchema, split: rt.boolean(), atomicity: rt.boolean(), band: BandSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["invalid", "split", "atomicity", "band"] }));
 
 /**
  * The verdict and the exit code of the scan, 2 for invalid, 1 for split or blocked and 0 otherwise
@@ -2046,7 +2046,7 @@ export type VerdictResult = VerdictResultFields & v.Brand<"urn:urn-smith-tools:p
  * @intent Gives the shell the verdict and how to exit
  * @see urn:urn-smith-tools:prisk:definition:verdict-result
  */
-export const VerdictResultSchema: v.GenericSchema<unknown, VerdictResult> = rt.define<VerdictResult>("urn:urn-smith-tools:prisk:definition:verdict-result", rt.object({ verdict: VerdictSchema, "exit-code": rt.decimal() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["verdict", "exit-code"] }));
+export const VerdictResultSchema: v.GenericSchema<unknown, VerdictResult> = rt.define<VerdictResult>("urn:urn-smith-tools:prisk:definition:verdict-result", rt.object({ verdict: VerdictSchema, "exit-code": rt.decimal() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["verdict", "exit-code"] }));
 
 /**
  * The band of a pull request and its description
@@ -2073,7 +2073,7 @@ export type RollbackInput = RollbackInputFields & v.Brand<"urn:urn-smith-tools:p
  * @intent Gives rollback-missing its inputs
  * @see urn:urn-smith-tools:prisk:definition:rollback-input
  */
-export const RollbackInputSchema: v.GenericSchema<unknown, RollbackInput> = rt.define<RollbackInput>("urn:urn-smith-tools:prisk:definition:rollback-input", rt.object({ band: BandSchema, body: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["band", "body"] }));
+export const RollbackInputSchema: v.GenericSchema<unknown, RollbackInput> = rt.define<RollbackInput>("urn:urn-smith-tools:prisk:definition:rollback-input", rt.object({ band: BandSchema, body: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["band", "body"] }));
 
 /**
  * The Effects that the commits of a file declare, in their order
@@ -2133,7 +2133,7 @@ export type EffectFacts = EffectFactsFields & v.Brand<"urn:urn-smith-tools:prisk
  * @intent Gives unit-effect what it reads
  * @see urn:urn-smith-tools:prisk:definition:effect-facts
  */
-export const EffectFactsSchema: v.GenericSchema<unknown, EffectFacts> = rt.define<EffectFacts>("urn:urn-smith-tools:prisk:definition:effect-facts", rt.object({ surface: SurfaceSchema, lockfile: rt.boolean(), effects: EffectsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["surface", "lockfile", "effects"] }));
+export const EffectFactsSchema: v.GenericSchema<unknown, EffectFacts> = rt.define<EffectFacts>("urn:urn-smith-tools:prisk:definition:effect-facts", rt.object({ surface: SurfaceSchema, lockfile: rt.boolean(), effects: EffectsSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["surface", "lockfile", "effects"] }));
 
 /**
  * The strongest Effect that the commits of a file declare, the Effect that the scan checks, and whether the file only comes with a change
@@ -2161,7 +2161,7 @@ export type UnitEffect = UnitEffectFields & v.Brand<"urn:urn-smith-tools:prisk:d
  * @intent Holds the Effect of one file before its checks
  * @see urn:urn-smith-tools:prisk:definition:unit-effect
  */
-export const UnitEffectSchema: v.GenericSchema<unknown, UnitEffect> = rt.define<UnitEffect>("urn:urn-smith-tools:prisk:definition:unit-effect", rt.object({ declared: EffectSchema, effect: EffectSchema, companion: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["declared", "effect", "companion"] }));
+export const UnitEffectSchema: v.GenericSchema<unknown, UnitEffect> = rt.define<UnitEffect>("urn:urn-smith-tools:prisk:definition:unit-effect", rt.object({ declared: EffectSchema, effect: EffectSchema, companion: rt.boolean() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["declared", "effect", "companion"] }));
 
 /**
  * The check that a failure comes from, lint for the form of a commit and verify for the proof of its claims
@@ -2205,7 +2205,7 @@ export type CheckFailure = CheckFailureFields & v.Brand<"urn:urn-smith-tools:pri
  * @intent Reports one reason that a pull request is invalid
  * @see urn:urn-smith-tools:prisk:definition:check-failure
  */
-export const CheckFailureSchema: v.GenericSchema<unknown, CheckFailure> = rt.define<CheckFailure>("urn:urn-smith-tools:prisk:definition:check-failure", rt.object({ check: CheckKindSchema, rule: rt.string(), message: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["check", "rule", "message"] }));
+export const CheckFailureSchema: v.GenericSchema<unknown, CheckFailure> = rt.define<CheckFailure>("urn:urn-smith-tools:prisk:definition:check-failure", rt.object({ check: CheckKindSchema, rule: rt.string(), message: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["check", "rule", "message"] }));
 
 /**
  * Failed checks, in the order of the checks
@@ -2251,7 +2251,7 @@ export type CommitFacts = CommitFactsFields & v.Brand<"urn:urn-smith-tools:prisk
  * @intent Gives commit-checks what it checks
  * @see urn:urn-smith-tools:prisk:definition:commit-facts
  */
-export const CommitFactsSchema: v.GenericSchema<unknown, CommitFacts> = rt.define<CommitFacts>("urn:urn-smith-tools:prisk:definition:commit-facts", rt.object({ type: rt.string(), effect: EffectSchema, surfaces: SurfacesSchema, flags: ValuesSchema, "off-flags": ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["type", "surfaces", "flags", "off-flags"] }));
+export const CommitFactsSchema: v.GenericSchema<unknown, CommitFacts> = rt.define<CommitFacts>("urn:urn-smith-tools:prisk:definition:commit-facts", rt.object({ type: rt.string(), effect: EffectSchema, surfaces: SurfacesSchema, flags: ValuesSchema, "off-flags": ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["type", "surfaces", "flags", "off-flags"] }));
 
 /**
  * Every fact that the shell found about a file whose commits declare Effect additive
@@ -2288,7 +2288,7 @@ export type AdditiveFacts = AdditiveFactsFields & v.Brand<"urn:urn-smith-tools:p
  * @intent Gives additive-problems what it checks
  * @see urn:urn-smith-tools:prisk:definition:additive-facts
  */
-export const AdditiveFactsSchema: v.GenericSchema<unknown, AdditiveFacts> = rt.define<AdditiveFacts>("urn:urn-smith-tools:prisk:definition:additive-facts", rt.object({ "tests-touched": rt.boolean(), surface: SurfaceSchema, status: StatusSchema, "schema-additive": rt.boolean(), "dependencies-narrowed": rt.boolean(), parsed: rt.boolean(), "lines-deleted": rt.boolean(), head: rt.boolean(), script: rt.boolean(), offending: LineNumbersSchema, structured: rt.boolean(), subset: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["tests-touched", "surface", "status", "schema-additive", "dependencies-narrowed", "parsed", "lines-deleted", "head", "script", "offending", "structured", "subset"] }));
+export const AdditiveFactsSchema: v.GenericSchema<unknown, AdditiveFacts> = rt.define<AdditiveFacts>("urn:urn-smith-tools:prisk:definition:additive-facts", rt.object({ "tests-touched": rt.boolean(), surface: SurfaceSchema, status: StatusSchema, "schema-additive": rt.boolean(), "dependencies-narrowed": rt.boolean(), parsed: rt.boolean(), "lines-deleted": rt.boolean(), head: rt.boolean(), script: rt.boolean(), offending: LineNumbersSchema, structured: rt.boolean(), subset: rt.boolean() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["tests-touched", "surface", "status", "schema-additive", "dependencies-narrowed", "parsed", "lines-deleted", "head", "script", "offending", "structured", "subset"] }));
 
 /**
  * Every fact that the shell found to check the Effect of one file
@@ -2328,7 +2328,7 @@ export type VerifyFacts = VerifyFactsFields & v.Brand<"urn:urn-smith-tools:prisk
  * @intent Gives effect-check what it checks
  * @see urn:urn-smith-tools:prisk:definition:verify-facts
  */
-export const VerifyFactsSchema: v.GenericSchema<unknown, VerifyFacts> = rt.define<VerifyFacts>("urn:urn-smith-tools:prisk:definition:verify-facts", rt.object({ surface: SurfaceSchema, effect: EffectSchema, companion: rt.boolean(), mechanical: rt.boolean(), "tests-touched": rt.boolean(), suite: SuiteSchema, coverage: rt.decimal(), "d2-min-coverage": rt.decimal(), "additive-problems": ValuesSchema, deleted: rt.boolean(), "exports-unreadable": rt.boolean(), "gone-exports": ValuesSchema, "removed-flags": ValuesSchema, destructive: ValuesSchema, "removed-dependencies": ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["surface", "effect", "companion", "mechanical", "tests-touched", "suite", "d2-min-coverage", "additive-problems", "deleted", "exports-unreadable", "gone-exports", "removed-flags", "destructive", "removed-dependencies"] }));
+export const VerifyFactsSchema: v.GenericSchema<unknown, VerifyFacts> = rt.define<VerifyFacts>("urn:urn-smith-tools:prisk:definition:verify-facts", rt.object({ surface: SurfaceSchema, effect: EffectSchema, companion: rt.boolean(), mechanical: rt.boolean(), "tests-touched": rt.boolean(), suite: SuiteSchema, coverage: rt.decimal(), "d2-min-coverage": rt.decimal(), "additive-problems": ValuesSchema, deleted: rt.boolean(), "exports-unreadable": rt.boolean(), "gone-exports": ValuesSchema, "removed-flags": ValuesSchema, destructive: ValuesSchema, "removed-dependencies": ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["surface", "effect", "companion", "mechanical", "tests-touched", "suite", "d2-min-coverage", "additive-problems", "deleted", "exports-unreadable", "gone-exports", "removed-flags", "destructive", "removed-dependencies"] }));
 
 /**
  * The Effect of a file after its checks, how the scan proved it, whether the additive checks ran, and the checks that failed
@@ -2357,7 +2357,7 @@ export type VerifyResult = VerifyResultFields & v.Brand<"urn:urn-smith-tools:pri
  * @intent Holds what the scan learned about the Effect of one file
  * @see urn:urn-smith-tools:prisk:definition:verify-result
  */
-export const VerifyResultSchema: v.GenericSchema<unknown, VerifyResult> = rt.define<VerifyResult>("urn:urn-smith-tools:prisk:definition:verify-result", rt.object({ effect: EffectSchema, verification: VerificationSchema, "additive-checked": rt.boolean(), failures: CheckFailuresSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["effect", "additive-checked", "failures"] }));
+export const VerifyResultSchema: v.GenericSchema<unknown, VerifyResult> = rt.define<VerifyResult>("urn:urn-smith-tools:prisk:definition:verify-result", rt.object({ effect: EffectSchema, verification: VerificationSchema, "additive-checked": rt.boolean(), failures: CheckFailuresSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["effect", "additive-checked", "failures"] }));
 
 /**
  * The added lines of a file, the lines behind its flag, and the modules and names that additive changes add
@@ -2390,7 +2390,7 @@ export type CallSiteFacts = CallSiteFactsFields & v.Brand<"urn:urn-smith-tools:p
  * @intent Gives call-site what it checks
  * @see urn:urn-smith-tools:prisk:definition:call-site-facts
  */
-export const CallSiteFactsSchema: v.GenericSchema<unknown, CallSiteFacts> = rt.define<CallSiteFacts>("urn:urn-smith-tools:prisk:definition:call-site-facts", rt.object({ path: rt.string(), status: StatusSchema, companion: rt.boolean(), verified: rt.boolean(), added: LinesSchema, guarded: LineNumbersSchema, "new-modules": ValuesSchema, "new-names": ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "status", "companion", "verified", "added", "guarded", "new-modules", "new-names"] }));
+export const CallSiteFactsSchema: v.GenericSchema<unknown, CallSiteFacts> = rt.define<CallSiteFacts>("urn:urn-smith-tools:prisk:definition:call-site-facts", rt.object({ path: rt.string(), status: StatusSchema, companion: rt.boolean(), verified: rt.boolean(), added: LinesSchema, guarded: LineNumbersSchema, "new-modules": ValuesSchema, "new-names": ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "status", "companion", "verified", "added", "guarded", "new-modules", "new-names"] }));
 
 /**
  * The Surface and Effect of a file, its destructive schema lines, whether the risk map marks its path irreversible, and its Reversible trailers
@@ -2420,7 +2420,7 @@ export type ReversibleFacts = ReversibleFactsFields & v.Brand<"urn:urn-smith-too
  * @intent Gives reversible-check what it checks
  * @see urn:urn-smith-tools:prisk:definition:reversible-facts
  */
-export const ReversibleFactsSchema: v.GenericSchema<unknown, ReversibleFacts> = rt.define<ReversibleFacts>("urn:urn-smith-tools:prisk:definition:reversible-facts", rt.object({ surface: SurfaceSchema, effect: EffectSchema, destructive: ValuesSchema, "irreversible-path": rt.boolean(), declared: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["surface", "effect", "destructive", "irreversible-path", "declared"] }));
+export const ReversibleFactsSchema: v.GenericSchema<unknown, ReversibleFacts> = rt.define<ReversibleFacts>("urn:urn-smith-tools:prisk:definition:reversible-facts", rt.object({ surface: SurfaceSchema, effect: EffectSchema, destructive: ValuesSchema, "irreversible-path": rt.boolean(), declared: ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["surface", "effect", "destructive", "irreversible-path", "declared"] }));
 
 /**
  * Whether a deploy of the file can be undone, and the checks that failed
@@ -2447,7 +2447,7 @@ export type ReversibleResult = ReversibleResultFields & v.Brand<"urn:urn-smith-t
  * @intent Holds the reversibility of one file
  * @see urn:urn-smith-tools:prisk:definition:reversible-result
  */
-export const ReversibleResultSchema: v.GenericSchema<unknown, ReversibleResult> = rt.define<ReversibleResult>("urn:urn-smith-tools:prisk:definition:reversible-result", rt.object({ reversible: rt.boolean(), failures: CheckFailuresSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["reversible", "failures"] }));
+export const ReversibleResultSchema: v.GenericSchema<unknown, ReversibleResult> = rt.define<ReversibleResult>("urn:urn-smith-tools:prisk:definition:reversible-result", rt.object({ reversible: rt.boolean(), failures: CheckFailuresSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["reversible", "failures"] }));
 
 /**
  * One changed file as the homogeneity checks see it, with the contract paths that its head text names
@@ -2480,7 +2480,7 @@ export type MixUnit = MixUnitFields & v.Brand<"urn:urn-smith-tools:prisk:definit
  * @intent Gives the homogeneity checks the facts of one file
  * @see urn:urn-smith-tools:prisk:definition:mix-unit
  */
-export const MixUnitSchema: v.GenericSchema<unknown, MixUnit> = rt.define<MixUnit>("urn:urn-smith-tools:prisk:definition:mix-unit", rt.object({ path: rt.string(), companion: rt.boolean(), effect: EffectSchema, band: BandSchema, surface: SurfaceSchema, logic: CountSchema, "moved-unchanged": rt.boolean(), references: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "companion", "effect", "band", "surface", "logic", "moved-unchanged", "references"] }));
+export const MixUnitSchema: v.GenericSchema<unknown, MixUnit> = rt.define<MixUnit>("urn:urn-smith-tools:prisk:definition:mix-unit", rt.object({ path: rt.string(), companion: rt.boolean(), effect: EffectSchema, band: BandSchema, surface: SurfaceSchema, logic: CountSchema, "moved-unchanged": rt.boolean(), references: ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "companion", "effect", "band", "surface", "logic", "moved-unchanged", "references"] }));
 
 /**
  * The changed files of a pull request
@@ -2524,7 +2524,7 @@ export type MixFacts = MixFactsFields & v.Brand<"urn:urn-smith-tools:prisk:defin
  * @intent Gives homogeneity what it checks
  * @see urn:urn-smith-tools:prisk:definition:mix-facts
  */
-export const MixFactsSchema: v.GenericSchema<unknown, MixFacts> = rt.define<MixFacts>("urn:urn-smith-tools:prisk:definition:mix-facts", rt.object({ units: MixUnitsSchema, "dilution-share": rt.decimal(), "dilution-min-lines": CountSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["units", "dilution-share", "dilution-min-lines"] }));
+export const MixFactsSchema: v.GenericSchema<unknown, MixFacts> = rt.define<MixFacts>("urn:urn-smith-tools:prisk:definition:mix-facts", rt.object({ units: MixUnitsSchema, "dilution-share": rt.decimal(), "dilution-min-lines": CountSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["units", "dilution-share", "dilution-min-lines"] }));
 
 /**
  * The homogeneity rules that a pull request breaks, its Effects from weakest to strongest, and the share of logic lines in its top band
@@ -2552,7 +2552,7 @@ export type MixResult = MixResultFields & v.Brand<"urn:urn-smith-tools:prisk:def
  * @intent Holds why a pull request must split
  * @see urn:urn-smith-tools:prisk:definition:mix-result
  */
-export const MixResultSchema: v.GenericSchema<unknown, MixResult> = rt.define<MixResult>("urn:urn-smith-tools:prisk:definition:mix-result", rt.object({ failed: ValuesSchema, effects: EffectsSchema, "top-band-share": rt.decimal() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["failed", "effects"] }));
+export const MixResultSchema: v.GenericSchema<unknown, MixResult> = rt.define<MixResult>("urn:urn-smith-tools:prisk:definition:mix-result", rt.object({ failed: ValuesSchema, effects: EffectsSchema, "top-band-share": rt.decimal() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["failed", "effects"] }));
 
 /**
  * Numbers of pull requests
@@ -2595,7 +2595,7 @@ export type ContractUse = ContractUseFields & v.Brand<"urn:urn-smith-tools:prisk
  * @intent Tells whether a removed contract still has consumers
  * @see urn:urn-smith-tools:prisk:definition:contract-use
  */
-export const ContractUseSchema: v.GenericSchema<unknown, ContractUse> = rt.define<ContractUse>("urn:urn-smith-tools:prisk:definition:contract-use", rt.object({ effect: EffectSchema, consumed: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["effect", "consumed"] }));
+export const ContractUseSchema: v.GenericSchema<unknown, ContractUse> = rt.define<ContractUse>("urn:urn-smith-tools:prisk:definition:contract-use", rt.object({ effect: EffectSchema, consumed: rt.boolean() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["effect", "consumed"] }));
 
 /**
  * The contract files of a change
@@ -2638,7 +2638,7 @@ export type FlipUse = FlipUseFields & v.Brand<"urn:urn-smith-tools:prisk:definit
  * @intent Tells whether a flag flip comes after its code
  * @see urn:urn-smith-tools:prisk:definition:flip-use
  */
-export const FlipUseSchema: v.GenericSchema<unknown, FlipUse> = rt.define<FlipUse>("urn:urn-smith-tools:prisk:definition:flip-use", rt.object({ "on-main": rt.boolean(), "added-here": rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["on-main", "added-here"] }));
+export const FlipUseSchema: v.GenericSchema<unknown, FlipUse> = rt.define<FlipUse>("urn:urn-smith-tools:prisk:definition:flip-use", rt.object({ "on-main": rt.boolean(), "added-here": rt.boolean() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["on-main", "added-here"] }));
 
 /**
  * The flags that a change turns on
@@ -2680,7 +2680,7 @@ export type SchemaLines = SchemaLinesFields & v.Brand<"urn:urn-smith-tools:prisk
  * @intent Gives dropped-names the lines that it reads
  * @see urn:urn-smith-tools:prisk:definition:schema-lines
  */
-export const SchemaLinesSchema: v.GenericSchema<unknown, SchemaLines> = rt.define<SchemaLines>("urn:urn-smith-tools:prisk:definition:schema-lines", rt.object({ lines: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["lines"] }));
+export const SchemaLinesSchema: v.GenericSchema<unknown, SchemaLines> = rt.define<SchemaLines>("urn:urn-smith-tools:prisk:definition:schema-lines", rt.object({ lines: ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["lines"] }));
 
 /**
  * Every fact that the atomicity checks read about a pull request that does not split
@@ -2714,7 +2714,7 @@ export type AtomicityFacts = AtomicityFactsFields & v.Brand<"urn:urn-smith-tools
  * @intent Gives atomicity what it checks
  * @see urn:urn-smith-tools:prisk:definition:atomicity-facts
  */
-export const AtomicityFactsSchema: v.GenericSchema<unknown, AtomicityFacts> = rt.define<AtomicityFacts>("urn:urn-smith-tools:prisk:definition:atomicity-facts", rt.object({ split: rt.boolean(), suite: SuiteSchema, body: rt.string(), "open-prs": PrNumbersSchema, effects: EffectsSchema, "schema-lines": ValuesSchema, "dropped-used": rt.boolean(), contracts: ContractUsesSchema, flips: FlipUsesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["split", "suite", "body", "effects", "schema-lines", "dropped-used", "contracts", "flips"] }));
+export const AtomicityFactsSchema: v.GenericSchema<unknown, AtomicityFacts> = rt.define<AtomicityFacts>("urn:urn-smith-tools:prisk:definition:atomicity-facts", rt.object({ split: rt.boolean(), suite: SuiteSchema, body: rt.string(), "open-prs": PrNumbersSchema, effects: EffectsSchema, "schema-lines": ValuesSchema, "dropped-used": rt.boolean(), contracts: ContractUsesSchema, flips: FlipUsesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["split", "suite", "body", "effects", "schema-lines", "dropped-used", "contracts", "flips"] }));
 
 /**
  * One changed file as the split plan sees it, with the head text of a docs file
@@ -2748,7 +2748,7 @@ export type SplitUnit = SplitUnitFields & v.Brand<"urn:urn-smith-tools:prisk:def
  * @intent Gives the split plan the facts of one file
  * @see urn:urn-smith-tools:prisk:definition:split-unit
  */
-export const SplitUnitSchema: v.GenericSchema<unknown, SplitUnit> = rt.define<SplitUnit>("urn:urn-smith-tools:prisk:definition:split-unit", rt.object({ path: rt.string(), effect: EffectSchema, surface: SurfaceSchema, band: BandSchema, companion: rt.boolean(), s: ScoreSchema, d: ScoreSchema, rpn: CountSchema, text: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "effect", "surface", "band", "companion", "s", "d", "rpn"] }));
+export const SplitUnitSchema: v.GenericSchema<unknown, SplitUnit> = rt.define<SplitUnit>("urn:urn-smith-tools:prisk:definition:split-unit", rt.object({ path: rt.string(), effect: EffectSchema, surface: SurfaceSchema, band: BandSchema, companion: rt.boolean(), s: ScoreSchema, d: ScoreSchema, rpn: CountSchema, text: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "effect", "surface", "band", "companion", "s", "d", "rpn"] }));
 
 /**
  * The changed files of a pull request, in the order of the diff
@@ -2791,7 +2791,7 @@ export type CommitPaths = CommitPathsFields & v.Brand<"urn:urn-smith-tools:prisk
  * @intent Tells the split plan which group each commit belongs to
  * @see urn:urn-smith-tools:prisk:definition:commit-paths
  */
-export const CommitPathsSchema: v.GenericSchema<unknown, CommitPaths> = rt.define<CommitPaths>("urn:urn-smith-tools:prisk:definition:commit-paths", rt.object({ sha: rt.string(), paths: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["sha", "paths"] }));
+export const CommitPathsSchema: v.GenericSchema<unknown, CommitPaths> = rt.define<CommitPaths>("urn:urn-smith-tools:prisk:definition:commit-paths", rt.object({ sha: rt.string(), paths: ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["sha", "paths"] }));
 
 /**
  * The commits of a pull request, oldest first
@@ -2838,7 +2838,7 @@ export type SplitFacts = SplitFactsFields & v.Brand<"urn:urn-smith-tools:prisk:d
  * @intent Gives split-plan what it plans
  * @see urn:urn-smith-tools:prisk:definition:split-facts
  */
-export const SplitFactsSchema: v.GenericSchema<unknown, SplitFacts> = rt.define<SplitFacts>("urn:urn-smith-tools:prisk:definition:split-facts", rt.object({ units: SplitUnitsSchema, commits: CommitPathListSchema, "merge-base": rt.string(), head: rt.string(), flips: rt.string(), bands: BandsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["units", "commits", "merge-base", "head", "bands"] }));
+export const SplitFactsSchema: v.GenericSchema<unknown, SplitFacts> = rt.define<SplitFacts>("urn:urn-smith-tools:prisk:definition:split-facts", rt.object({ units: SplitUnitsSchema, commits: CommitPathListSchema, "merge-base": rt.string(), head: rt.string(), flips: rt.string(), bands: BandsSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["units", "commits", "merge-base", "head", "bands"] }));
 
 /**
  * The step of a safe rollout that a group of files belongs to
@@ -2901,7 +2901,7 @@ export type SplitGroup = SplitGroupFields & v.Brand<"urn:urn-smith-tools:prisk:d
  * @intent Holds one part of a split plan
  * @see urn:urn-smith-tools:prisk:definition:split-group
  */
-export const SplitGroupSchema: v.GenericSchema<unknown, SplitGroup> = rt.define<SplitGroup>("urn:urn-smith-tools:prisk:definition:split-group", rt.object({ step: SplitStepSchema, effect: EffectSchema, risk: CountSchema, band: BandSchema, paths: ValuesSchema, commits: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["step", "effect", "risk", "band", "paths", "commits"] }));
+export const SplitGroupSchema: v.GenericSchema<unknown, SplitGroup> = rt.define<SplitGroup>("urn:urn-smith-tools:prisk:definition:split-group", rt.object({ step: SplitStepSchema, effect: EffectSchema, risk: CountSchema, band: BandSchema, paths: ValuesSchema, commits: ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["step", "effect", "risk", "band", "paths", "commits"] }));
 
 /**
  * The pull requests of a split, in the order to merge them
@@ -2946,7 +2946,7 @@ export type SplitPlan = SplitPlanFields & v.Brand<"urn:urn-smith-tools:prisk:def
  * @intent Tells the author how to split a pull request
  * @see urn:urn-smith-tools:prisk:definition:split-plan
  */
-export const SplitPlanSchema: v.GenericSchema<unknown, SplitPlan> = rt.define<SplitPlan>("urn:urn-smith-tools:prisk:definition:split-plan", rt.object({ strategy: StrategySchema, groups: SplitGroupsSchema, manual: ValuesSchema, commands: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["strategy", "groups", "manual", "commands"] }));
+export const SplitPlanSchema: v.GenericSchema<unknown, SplitPlan> = rt.define<SplitPlan>("urn:urn-smith-tools:prisk:definition:split-plan", rt.object({ strategy: StrategySchema, groups: SplitGroupsSchema, manual: ValuesSchema, commands: ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["strategy", "groups", "manual", "commands"] }));
 
 /**
  * A failed check as the comment shows it, with its commit and path when it has them
@@ -2975,7 +2975,7 @@ export type ReportFailure = ReportFailureFields & v.Brand<"urn:urn-smith-tools:p
  * @intent Gives the comment one line of the failed checks
  * @see urn:urn-smith-tools:prisk:definition:report-failure
  */
-export const ReportFailureSchema: v.GenericSchema<unknown, ReportFailure> = rt.define<ReportFailure>("urn:urn-smith-tools:prisk:definition:report-failure", rt.object({ rule: rt.string(), message: rt.string(), commit: rt.string(), path: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["rule", "message"] }));
+export const ReportFailureSchema: v.GenericSchema<unknown, ReportFailure> = rt.define<ReportFailure>("urn:urn-smith-tools:prisk:definition:report-failure", rt.object({ rule: rt.string(), message: rt.string(), commit: rt.string(), path: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["rule", "message"] }));
 
 /**
  * The failed checks of a pull request, in their order
@@ -3022,7 +3022,7 @@ export type ReportUnit = ReportUnitFields & v.Brand<"urn:urn-smith-tools:prisk:d
  * @intent Gives the comment one row of its table
  * @see urn:urn-smith-tools:prisk:definition:report-unit
  */
-export const ReportUnitSchema: v.GenericSchema<unknown, ReportUnit> = rt.define<ReportUnit>("urn:urn-smith-tools:prisk:definition:report-unit", rt.object({ path: rt.string(), s: ScoreSchema, o: ScoreSchema, d: ScoreSchema, rpn: CountSchema, reasons: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "s", "o", "d", "rpn", "reasons"] }));
+export const ReportUnitSchema: v.GenericSchema<unknown, ReportUnit> = rt.define<ReportUnit>("urn:urn-smith-tools:prisk:definition:report-unit", rt.object({ path: rt.string(), s: ScoreSchema, o: ScoreSchema, d: ScoreSchema, rpn: CountSchema, reasons: ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "s", "o", "d", "rpn", "reasons"] }));
 
 /**
  * The scored files of a pull request
@@ -3065,7 +3065,7 @@ export type ReportSplit = ReportSplitFields & v.Brand<"urn:urn-smith-tools:prisk
  * @intent Gives the comment its split section
  * @see urn:urn-smith-tools:prisk:definition:report-split
  */
-export const ReportSplitSchema: v.GenericSchema<unknown, ReportSplit> = rt.define<ReportSplit>("urn:urn-smith-tools:prisk:definition:report-split", rt.object({ failed: ValuesSchema, plan: SplitPlanSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["failed", "plan"] }));
+export const ReportSplitSchema: v.GenericSchema<unknown, ReportSplit> = rt.define<ReportSplit>("urn:urn-smith-tools:prisk:definition:report-split", rt.object({ failed: ValuesSchema, plan: SplitPlanSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["failed", "plan"] }));
 
 /**
  * The verdict, risk, band and overrides of a pull request, its failed checks, its split, its atomicity, its scored files, and whether the scan runs in shadow mode
@@ -3101,7 +3101,7 @@ export type CommentFacts = CommentFactsFields & v.Brand<"urn:urn-smith-tools:pri
  * @intent Gives risk-comment what it writes
  * @see urn:urn-smith-tools:prisk:definition:comment-facts
  */
-export const CommentFactsSchema: v.GenericSchema<unknown, CommentFacts> = rt.define<CommentFacts>("urn:urn-smith-tools:prisk:definition:comment-facts", rt.object({ verdict: VerdictSchema, risk: CountSchema, band: BandSchema, overrides: ValuesSchema, shadow: rt.boolean(), failures: ReportFailuresSchema, split: ReportSplitSchema, atomicity: ValuesSchema, "rollback-missing": rt.boolean(), unmatched: ValuesSchema, units: ReportUnitsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["verdict", "risk", "band", "overrides", "shadow", "failures", "atomicity", "rollback-missing", "unmatched", "units"] }));
+export const CommentFactsSchema: v.GenericSchema<unknown, CommentFacts> = rt.define<CommentFacts>("urn:urn-smith-tools:prisk:definition:comment-facts", rt.object({ verdict: VerdictSchema, risk: CountSchema, band: BandSchema, overrides: ValuesSchema, shadow: rt.boolean(), failures: ReportFailuresSchema, split: ReportSplitSchema, atomicity: ValuesSchema, "rollback-missing": rt.boolean(), unmatched: ValuesSchema, units: ReportUnitsSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["verdict", "risk", "band", "overrides", "shadow", "failures", "atomicity", "rollback-missing", "unmatched", "units"] }));
 
 /**
  * The Effects, risk and band of a pull request
@@ -3129,7 +3129,7 @@ export type SquashFacts = SquashFactsFields & v.Brand<"urn:urn-smith-tools:prisk
  * @intent Gives squash-trailers what it writes
  * @see urn:urn-smith-tools:prisk:definition:squash-facts
  */
-export const SquashFactsSchema: v.GenericSchema<unknown, SquashFacts> = rt.define<SquashFacts>("urn:urn-smith-tools:prisk:definition:squash-facts", rt.object({ effects: EffectsSchema, risk: CountSchema, band: BandSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["effects", "risk", "band"] }));
+export const SquashFactsSchema: v.GenericSchema<unknown, SquashFacts> = rt.define<SquashFacts>("urn:urn-smith-tools:prisk:definition:squash-facts", rt.object({ effects: EffectsSchema, risk: CountSchema, band: BandSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["effects", "risk", "band"] }));
 
 /**
  * The git log of a file, one record for each commit with its time, subject and Incident trailers, and the window of time that counts
@@ -3157,7 +3157,7 @@ export type HotspotFacts = HotspotFactsFields & v.Brand<"urn:urn-smith-tools:pri
  * @intent Gives hotspot-count what it counts
  * @see urn:urn-smith-tools:prisk:definition:hotspot-facts
  */
-export const HotspotFactsSchema: v.GenericSchema<unknown, HotspotFacts> = rt.define<HotspotFacts>("urn:urn-smith-tools:prisk:definition:hotspot-facts", rt.object({ log: rt.string(), until: CountSchema, "lookback-days": CountSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["log", "until", "lookback-days"] }));
+export const HotspotFactsSchema: v.GenericSchema<unknown, HotspotFacts> = rt.define<HotspotFacts>("urn:urn-smith-tools:prisk:definition:hotspot-facts", rt.object({ log: rt.string(), until: CountSchema, "lookback-days": CountSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["log", "until", "lookback-days"] }));
 
 /**
  * The text of a file, its path, and the contract files that it can import
@@ -3185,7 +3185,7 @@ export type ReferenceFacts = ReferenceFactsFields & v.Brand<"urn:urn-smith-tools
  * @intent Gives contract-references what it reads
  * @see urn:urn-smith-tools:prisk:definition:reference-facts
  */
-export const ReferenceFactsSchema: v.GenericSchema<unknown, ReferenceFacts> = rt.define<ReferenceFacts>("urn:urn-smith-tools:prisk:definition:reference-facts", rt.object({ text: rt.string(), from: rt.string(), targets: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["from", "targets"] }));
+export const ReferenceFactsSchema: v.GenericSchema<unknown, ReferenceFacts> = rt.define<ReferenceFacts>("urn:urn-smith-tools:prisk:definition:reference-facts", rt.object({ text: rt.string(), from: rt.string(), targets: ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["from", "targets"] }));
 
 /**
  * The path of a file, and the JSON of its base and head when the shell could read them as JSON or YAML
@@ -3213,7 +3213,7 @@ export type StructureFacts = StructureFactsFields & v.Brand<"urn:urn-smith-tools
  * @intent Gives structure-compare what it compares
  * @see urn:urn-smith-tools:prisk:definition:structure-facts
  */
-export const StructureFactsSchema: v.GenericSchema<unknown, StructureFacts> = rt.define<StructureFacts>("urn:urn-smith-tools:prisk:definition:structure-facts", rt.object({ path: rt.string(), base: rt.string(), head: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path"] }));
+export const StructureFactsSchema: v.GenericSchema<unknown, StructureFacts> = rt.define<StructureFacts>("urn:urn-smith-tools:prisk:definition:structure-facts", rt.object({ path: rt.string(), base: rt.string(), head: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path"] }));
 
 /**
  * Whether a file holds JSON or YAML, whether its base and head hold the same data, and whether its head keeps every value of its base
@@ -3241,7 +3241,7 @@ export type StructureResult = StructureResultFields & v.Brand<"urn:urn-smith-too
  * @intent Tells the Effect checks how the data of a file changed
  * @see urn:urn-smith-tools:prisk:definition:structure-result
  */
-export const StructureResultSchema: v.GenericSchema<unknown, StructureResult> = rt.define<StructureResult>("urn:urn-smith-tools:prisk:definition:structure-result", rt.object({ structured: rt.boolean(), equal: rt.boolean(), subset: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["structured", "equal", "subset"] }));
+export const StructureResultSchema: v.GenericSchema<unknown, StructureResult> = rt.define<StructureResult>("urn:urn-smith-tools:prisk:definition:structure-result", rt.object({ structured: rt.boolean(), equal: rt.boolean(), subset: rt.boolean() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["structured", "equal", "subset"] }));
 
 /**
  * How far the scan enforces its verdict, from a shadow report to automatic merges
@@ -3287,7 +3287,7 @@ export type StatusFacts = StatusFactsFields & v.Brand<"urn:urn-smith-tools:prisk
  * @intent Gives pr-status what it decides
  * @see urn:urn-smith-tools:prisk:definition:status-facts
  */
-export const StatusFactsSchema: v.GenericSchema<unknown, StatusFacts> = rt.define<StatusFacts>("urn:urn-smith-tools:prisk:definition:status-facts", rt.object({ verdict: VerdictSchema, risk: CountSchema, rollout: RolloutSchema, "rollback-missing": rt.boolean(), labels: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["verdict", "risk", "rollout", "rollback-missing", "labels"] }));
+export const StatusFactsSchema: v.GenericSchema<unknown, StatusFacts> = rt.define<StatusFacts>("urn:urn-smith-tools:prisk:definition:status-facts", rt.object({ verdict: VerdictSchema, risk: CountSchema, rollout: RolloutSchema, "rollback-missing": rt.boolean(), labels: ValuesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["verdict", "risk", "rollout", "rollback-missing", "labels"] }));
 
 /**
  * The state of the commit status of the scan
@@ -3335,7 +3335,7 @@ export type PrStatus = PrStatusFields & v.Brand<"urn:urn-smith-tools:prisk:defin
  * @intent Tells the shell what to change on the pull request
  * @see urn:urn-smith-tools:prisk:definition:pr-status
  */
-export const PrStatusSchema: v.GenericSchema<unknown, PrStatus> = rt.define<PrStatus>("urn:urn-smith-tools:prisk:definition:pr-status", rt.object({ label: rt.string(), stale: ValuesSchema, state: StatusStateSchema, description: rt.string(), previous: VerdictSchema, dismiss: rt.boolean(), automerge: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["label", "stale", "state", "description", "dismiss", "automerge"] }));
+export const PrStatusSchema: v.GenericSchema<unknown, PrStatus> = rt.define<PrStatus>("urn:urn-smith-tools:prisk:definition:pr-status", rt.object({ label: rt.string(), stale: ValuesSchema, state: StatusStateSchema, description: rt.string(), previous: VerdictSchema, dismiss: rt.boolean(), automerge: rt.boolean() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["label", "stale", "state", "description", "dismiss", "automerge"] }));
 
 export interface PriskImplementation {
   /**

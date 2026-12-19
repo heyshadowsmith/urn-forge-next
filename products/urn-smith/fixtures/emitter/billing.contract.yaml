@@ -4,8 +4,6 @@ contract:
   version: 1.2.0
   description: The billing of the test
   intent: Gives the test a contract to emit
-  compatibility:
-    callers: ignore-unknown
 uses:
   urn:acme:money: 1.2.0
   urn:urn-smith:core: 0.1.0

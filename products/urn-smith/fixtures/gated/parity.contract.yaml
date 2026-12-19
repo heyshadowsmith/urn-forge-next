@@ -4,8 +4,6 @@ contract:
   version: 1.0.0
   description: Even numbers
   intent: Gives the tests of the mutation gate a rule whose check is in the implementation and whose strongest scenario is a check step
-  compatibility:
-    callers: refuse-unknown
 uses:
   urn:urn-smith:core: 0.1.0
 definitions:

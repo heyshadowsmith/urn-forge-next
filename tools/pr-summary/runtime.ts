@@ -305,10 +305,10 @@ type Optional<E extends v.ObjectEntries> = { [K in keyof E]: v.ExactOptionalSche
 const optional = <E extends v.ObjectEntries>(entries: E): Optional<E> =>
   Object.fromEntries(Object.entries(entries).map(([key, schema]) => [key, v.exactOptional(schema)])) as Optional<E>;
 
-export const object = <E extends v.ObjectEntries>(entries: E, callers: "ignore-unknown" | "refuse-unknown") =>
+export const object = <E extends v.ObjectEntries>(entries: E) =>
   v.pipe(
     v.custom<Record<string, unknown>>((input) => jsonType(input) === "object", shape("object")),
-    callers === "refuse-unknown" ? v.strictObject(optional(entries), shape("object")) : v.object(optional(entries), shape("object")),
+    v.strictObject(optional(entries), shape("object")),
   );
 
 const noVariant = v.custom<never>(() => false, shape("union"));

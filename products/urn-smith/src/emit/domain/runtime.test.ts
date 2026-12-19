@@ -26,7 +26,7 @@ test("JSON numbers become exact decimals from their source text", () => {
 });
 
 test("a broken rule gives its URN, path, message and fix", () => {
-  const schema = object({ amount: decimal(ruleCheck(minimum, atLeast, { bound: Decimal.of("1.5") })) }, "ignore-unknown");
+  const schema = object({ amount: decimal(ruleCheck(minimum, atLeast, { bound: Decimal.of("1.5") })) });
   assert.deepEqual(parse(schema, { amount: 1 }), {
     ok: false,
     issues: [{ rule: minimum.urn, path: ["amount"], message: "Must be at least 1.5", fix: "Use 1.5 or more" }],
@@ -41,7 +41,7 @@ test("each shape issue names its kind", () => {
   };
   assert.equal(issue(string(), 1), "Must be a string");
   assert.equal(issue(boolean(), "yes"), "Must be true or false");
-  assert.equal(issue(object({}, "ignore-unknown"), []), "Must be an object");
+  assert.equal(issue(object({}), []), "Must be an object");
   assert.equal(issue(list(string()), "a"), "Must be a list");
   assert.equal(issue(map(string(), string()), [1]), "Must be a map");
   assert.equal(issue(unionByJsonType({ string: string() }), true), "Must be one of its variants");
@@ -54,7 +54,8 @@ test("a shape issue names the core rule that the parse enforces", () => {
     return result.ok ? undefined : result.issues[0]?.rule;
   };
   assert.equal(rule(string(), 1), "urn:urn-smith:core:rule:type");
-  assert.equal(rule(object({}, "refuse-unknown"), { extra: true }), "urn:urn-smith:core:rule:unknown-key");
+  assert.equal(rule(object({}), { extra: true }), "urn:urn-smith:core:rule:unknown-key");
+  assert.equal(rule(object({ amount: decimal() }), { amount: 1, note: "hi" }), "urn:urn-smith:core:rule:unknown-key");
 });
 
 test("a map refuses the keys constructor, prototype and __proto__ at the key, in place of dropping them", () => {
