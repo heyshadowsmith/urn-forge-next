@@ -312,6 +312,364 @@ export type CalloutFacts = CalloutFactsFields & v.Brand<"urn:urn-smith-tools:pr-
  */
 export const CalloutFactsSchema: v.GenericSchema<unknown, CalloutFacts> = rt.define<CalloutFacts>("urn:urn-smith-tools:pr-summary:definition:callout-facts", rt.object({ risk: RiskFactsSchema, repo: rt.string(), links: FileLinksSchema, bands: BandRangesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["repo", "links"] }));
 
+/**
+ * One file that a commit changes, its added and deleted lines, its Surface, and whether it is a lockfile
+ *
+ * @intent Gives the summary the size and kind of one changed file
+ * @see urn:urn-smith-tools:pr-summary:definition:file-change
+ */
+export type FileChangeFields = {
+  path: string;
+  added: Count;
+  deleted: Count;
+  surface: Surface;
+  lockfile: boolean;
+};
+
+/**
+ * One file that a commit changes, its added and deleted lines, its Surface, and whether it is a lockfile
+ *
+ * @intent Gives the summary the size and kind of one changed file
+ * @see urn:urn-smith-tools:pr-summary:definition:file-change
+ */
+export type FileChange = FileChangeFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:file-change">;
+
+/**
+ * One file that a commit changes, its added and deleted lines, its Surface, and whether it is a lockfile
+ *
+ * @intent Gives the summary the size and kind of one changed file
+ * @see urn:urn-smith-tools:pr-summary:definition:file-change
+ */
+export const FileChangeSchema: v.GenericSchema<unknown, FileChange> = rt.define<FileChange>("urn:urn-smith-tools:pr-summary:definition:file-change", rt.object({ path: rt.string(), added: CountSchema, deleted: CountSchema, surface: SurfaceSchema, lockfile: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "added", "deleted", "surface", "lockfile"] }));
+
+/**
+ * The files that one commit changes
+ *
+ * @intent Lists each file of a commit
+ * @see urn:urn-smith-tools:pr-summary:definition:file-changes
+ */
+export type FileChanges = FileChange[] & v.Brand<"urn:urn-smith-tools:pr-summary:definition:file-changes">;
+
+/**
+ * The files that one commit changes
+ *
+ * @intent Lists each file of a commit
+ * @see urn:urn-smith-tools:pr-summary:definition:file-changes
+ */
+export const FileChangesSchema: v.GenericSchema<unknown, FileChanges> = rt.define<FileChanges>("urn:urn-smith-tools:pr-summary:definition:file-changes", rt.list(FileChangeSchema));
+
+/**
+ * One commit of a pull request, its subject, its type, the reason in its body, and the files it changes
+ *
+ * @intent Gives the summary one item of its list
+ * @see urn:urn-smith-tools:pr-summary:definition:summary-commit
+ */
+export type SummaryCommitFields = {
+  subject: string;
+  type: string;
+  reason: string;
+  files: FileChanges;
+};
+
+/**
+ * One commit of a pull request, its subject, its type, the reason in its body, and the files it changes
+ *
+ * @intent Gives the summary one item of its list
+ * @see urn:urn-smith-tools:pr-summary:definition:summary-commit
+ */
+export type SummaryCommit = SummaryCommitFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:summary-commit">;
+
+/**
+ * One commit of a pull request, its subject, its type, the reason in its body, and the files it changes
+ *
+ * @intent Gives the summary one item of its list
+ * @see urn:urn-smith-tools:pr-summary:definition:summary-commit
+ */
+export const SummaryCommitSchema: v.GenericSchema<unknown, SummaryCommit> = rt.define<SummaryCommit>("urn:urn-smith-tools:pr-summary:definition:summary-commit", rt.object({ subject: rt.string(), type: rt.string(), reason: rt.string(), files: FileChangesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["subject", "type", "reason", "files"] }));
+
+/**
+ * The commits of a pull request, oldest first
+ *
+ * @intent Lists each commit that the summary shows
+ * @see urn:urn-smith-tools:pr-summary:definition:summary-commits
+ */
+export type SummaryCommits = SummaryCommit[] & v.Brand<"urn:urn-smith-tools:pr-summary:definition:summary-commits">;
+
+/**
+ * The commits of a pull request, oldest first
+ *
+ * @intent Lists each commit that the summary shows
+ * @see urn:urn-smith-tools:pr-summary:definition:summary-commits
+ */
+export const SummaryCommitsSchema: v.GenericSchema<unknown, SummaryCommits> = rt.define<SummaryCommits>("urn:urn-smith-tools:pr-summary:definition:summary-commits", rt.list(SummaryCommitSchema));
+
+/**
+ * The heading of the section for each Surface
+ *
+ * @intent Names each section of the summary
+ * @see urn:urn-smith-tools:pr-summary:definition:surface-names
+ */
+export type SurfaceNamesFields = {
+  schema: string;
+  contract: string;
+  instruction: string;
+  config: string;
+  deps: string;
+  code: string;
+  build: string;
+  test: string;
+  docs: string;
+};
+
+/**
+ * The heading of the section for each Surface
+ *
+ * @intent Names each section of the summary
+ * @see urn:urn-smith-tools:pr-summary:definition:surface-names
+ */
+export type SurfaceNames = SurfaceNamesFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:surface-names">;
+
+/**
+ * The heading of the section for each Surface
+ *
+ * @intent Names each section of the summary
+ * @see urn:urn-smith-tools:pr-summary:definition:surface-names
+ */
+export const SurfaceNamesSchema: v.GenericSchema<unknown, SurfaceNames> = rt.define<SurfaceNames>("urn:urn-smith-tools:pr-summary:definition:surface-names", rt.object({ schema: rt.string(), contract: rt.string(), instruction: rt.string(), config: rt.string(), deps: rt.string(), code: rt.string(), build: rt.string(), test: rt.string(), docs: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["schema", "contract", "instruction", "config", "deps", "code", "build", "test", "docs"] }));
+
+/**
+ * The risk callout, the commits, the section names and the links to the files of a pull request
+ *
+ * @intent Gives pr-summary what it writes
+ * @see urn:urn-smith-tools:pr-summary:definition:summary-facts
+ */
+export type SummaryFactsFields = {
+  callout: string;
+  commits: SummaryCommits;
+  names: SurfaceNames;
+  links: FileLinks;
+};
+
+/**
+ * The risk callout, the commits, the section names and the links to the files of a pull request
+ *
+ * @intent Gives pr-summary what it writes
+ * @see urn:urn-smith-tools:pr-summary:definition:summary-facts
+ */
+export type SummaryFacts = SummaryFactsFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:summary-facts">;
+
+/**
+ * The risk callout, the commits, the section names and the links to the files of a pull request
+ *
+ * @intent Gives pr-summary what it writes
+ * @see urn:urn-smith-tools:pr-summary:definition:summary-facts
+ */
+export const SummaryFactsSchema: v.GenericSchema<unknown, SummaryFacts> = rt.define<SummaryFacts>("urn:urn-smith-tools:pr-summary:definition:summary-facts", rt.object({ callout: rt.string(), commits: SummaryCommitsSchema, names: SurfaceNamesSchema, links: FileLinksSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["callout", "commits", "names", "links"] }));
+
+/**
+ * The Markdown block of a pull request description, and the labels of its commit types and of a missing reason
+ *
+ * @intent Holds what the summary writes on a pull request
+ * @see urn:urn-smith-tools:pr-summary:definition:summary
+ */
+export type SummaryFields = {
+  markdown: string;
+  labels: Values;
+};
+
+/**
+ * The Markdown block of a pull request description, and the labels of its commit types and of a missing reason
+ *
+ * @intent Holds what the summary writes on a pull request
+ * @see urn:urn-smith-tools:pr-summary:definition:summary
+ */
+export type Summary = SummaryFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:summary">;
+
+/**
+ * The Markdown block of a pull request description, and the labels of its commit types and of a missing reason
+ *
+ * @intent Holds what the summary writes on a pull request
+ * @see urn:urn-smith-tools:pr-summary:definition:summary
+ */
+export const SummarySchema: v.GenericSchema<unknown, Summary> = rt.define<Summary>("urn:urn-smith-tools:pr-summary:definition:summary", rt.object({ markdown: rt.string(), labels: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["markdown", "labels"] }));
+
+/**
+ * The description of a pull request and the summary block to put in it
+ *
+ * @intent Gives replace-block what it joins
+ * @see urn:urn-smith-tools:pr-summary:definition:block-facts
+ */
+export type BlockFactsFields = {
+  body: string;
+  block: string;
+};
+
+/**
+ * The description of a pull request and the summary block to put in it
+ *
+ * @intent Gives replace-block what it joins
+ * @see urn:urn-smith-tools:pr-summary:definition:block-facts
+ */
+export type BlockFacts = BlockFactsFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:block-facts">;
+
+/**
+ * The description of a pull request and the summary block to put in it
+ *
+ * @intent Gives replace-block what it joins
+ * @see urn:urn-smith-tools:pr-summary:definition:block-facts
+ */
+export const BlockFactsSchema: v.GenericSchema<unknown, BlockFacts> = rt.define<BlockFacts>("urn:urn-smith-tools:pr-summary:definition:block-facts", rt.object({ body: rt.string(), block: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["body", "block"] }));
+
+/**
+ * The description of a pull request
+ *
+ * @intent Holds the text that strip-attribution cleans
+ * @see urn:urn-smith-tools:pr-summary:definition:body-text
+ */
+export type BodyTextFields = {
+  body: string;
+};
+
+/**
+ * The description of a pull request
+ *
+ * @intent Holds the text that strip-attribution cleans
+ * @see urn:urn-smith-tools:pr-summary:definition:body-text
+ */
+export type BodyText = BodyTextFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:body-text">;
+
+/**
+ * The description of a pull request
+ *
+ * @intent Holds the text that strip-attribution cleans
+ * @see urn:urn-smith-tools:pr-summary:definition:body-text
+ */
+export const BodyTextSchema: v.GenericSchema<unknown, BodyText> = rt.define<BodyText>("urn:urn-smith-tools:pr-summary:definition:body-text", rt.object({ body: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["body"] }));
+
+/**
+ * The labels that a pull request has and the labels that its summary wants
+ *
+ * @intent Gives label-plan what it compares
+ * @see urn:urn-smith-tools:pr-summary:definition:label-facts
+ */
+export type LabelFactsFields = {
+  current: Values;
+  wanted: Values;
+};
+
+/**
+ * The labels that a pull request has and the labels that its summary wants
+ *
+ * @intent Gives label-plan what it compares
+ * @see urn:urn-smith-tools:pr-summary:definition:label-facts
+ */
+export type LabelFacts = LabelFactsFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:label-facts">;
+
+/**
+ * The labels that a pull request has and the labels that its summary wants
+ *
+ * @intent Gives label-plan what it compares
+ * @see urn:urn-smith-tools:pr-summary:definition:label-facts
+ */
+export const LabelFactsSchema: v.GenericSchema<unknown, LabelFacts> = rt.define<LabelFacts>("urn:urn-smith-tools:pr-summary:definition:label-facts", rt.object({ current: ValuesSchema, wanted: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["current", "wanted"] }));
+
+/**
+ * The labels to take off a pull request and the labels to put on it
+ *
+ * @intent Tells the shell which labels to change
+ * @see urn:urn-smith-tools:pr-summary:definition:label-plan
+ */
+export type LabelPlanFields = {
+  remove: Values;
+  add: Values;
+};
+
+/**
+ * The labels to take off a pull request and the labels to put on it
+ *
+ * @intent Tells the shell which labels to change
+ * @see urn:urn-smith-tools:pr-summary:definition:label-plan
+ */
+export type LabelPlan = LabelPlanFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:label-plan">;
+
+/**
+ * The labels to take off a pull request and the labels to put on it
+ *
+ * @intent Tells the shell which labels to change
+ * @see urn:urn-smith-tools:pr-summary:definition:label-plan
+ */
+export const LabelPlanSchema: v.GenericSchema<unknown, LabelPlan> = rt.define<LabelPlan>("urn:urn-smith-tools:pr-summary:definition:label-plan", rt.object({ remove: ValuesSchema, add: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["remove", "add"] }));
+
+/**
+ * The output of git show with numstat for one commit
+ *
+ * @intent Holds the text that parse-numstat reads
+ * @see urn:urn-smith-tools:pr-summary:definition:numstat-text
+ */
+export type NumstatTextFields = {
+  text: string;
+};
+
+/**
+ * The output of git show with numstat for one commit
+ *
+ * @intent Holds the text that parse-numstat reads
+ * @see urn:urn-smith-tools:pr-summary:definition:numstat-text
+ */
+export type NumstatText = NumstatTextFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:numstat-text">;
+
+/**
+ * The output of git show with numstat for one commit
+ *
+ * @intent Holds the text that parse-numstat reads
+ * @see urn:urn-smith-tools:pr-summary:definition:numstat-text
+ */
+export const NumstatTextSchema: v.GenericSchema<unknown, NumstatText> = rt.define<NumstatText>("urn:urn-smith-tools:pr-summary:definition:numstat-text", rt.object({ text: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["text"] }));
+
+/**
+ * One line of numstat output, with its path and its added and deleted lines
+ *
+ * @intent Holds the size of one changed file
+ * @see urn:urn-smith-tools:pr-summary:definition:numstat-entry
+ */
+export type NumstatEntryFields = {
+  path: string;
+  added: Count;
+  deleted: Count;
+};
+
+/**
+ * One line of numstat output, with its path and its added and deleted lines
+ *
+ * @intent Holds the size of one changed file
+ * @see urn:urn-smith-tools:pr-summary:definition:numstat-entry
+ */
+export type NumstatEntry = NumstatEntryFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:numstat-entry">;
+
+/**
+ * One line of numstat output, with its path and its added and deleted lines
+ *
+ * @intent Holds the size of one changed file
+ * @see urn:urn-smith-tools:pr-summary:definition:numstat-entry
+ */
+export const NumstatEntrySchema: v.GenericSchema<unknown, NumstatEntry> = rt.define<NumstatEntry>("urn:urn-smith-tools:pr-summary:definition:numstat-entry", rt.object({ path: rt.string(), added: CountSchema, deleted: CountSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "added", "deleted"] }));
+
+/**
+ * The lines of numstat output, in their order
+ *
+ * @intent Lists the size of each file of a commit
+ * @see urn:urn-smith-tools:pr-summary:definition:numstat-entries
+ */
+export type NumstatEntries = NumstatEntry[] & v.Brand<"urn:urn-smith-tools:pr-summary:definition:numstat-entries">;
+
+/**
+ * The lines of numstat output, in their order
+ *
+ * @intent Lists the size of each file of a commit
+ * @see urn:urn-smith-tools:pr-summary:definition:numstat-entries
+ */
+export const NumstatEntriesSchema: v.GenericSchema<unknown, NumstatEntries> = rt.define<NumstatEntries>("urn:urn-smith-tools:pr-summary:definition:numstat-entries", rt.list(NumstatEntrySchema));
+
 export interface PrSummaryCore {
   /**
    * The callout at the top of a pull request description, with the headline of its verdict, where to look, what is missing, and the fold of its riskiest files
@@ -320,6 +678,41 @@ export interface PrSummaryCore {
    * @see urn:urn-smith-tools:pr-summary:operation:risk-callout
    */
   riskCallout(input: CalloutFactsFields): string;
+  /**
+   * The summary block of a pull request, with the risk callout, a pie of its lines by Surface and one section for each Surface of its commits, and its labels
+   *
+   * @intent Lets a reviewer read the commits of a pull request by what they change
+   * @see urn:urn-smith-tools:pr-summary:operation:pr-summary
+   */
+  prSummary(input: SummaryFactsFields): Summary;
+  /**
+   * The description of a pull request with its summary block replaced, or with the block put first when it has none
+   *
+   * @intent Keeps the text that the author wrote around the summary
+   * @see urn:urn-smith-tools:pr-summary:operation:replace-block
+   */
+  replaceBlock(input: BlockFactsFields): string;
+  /**
+   * The description of a pull request without the session link and the footer that Claude Code adds
+   *
+   * @intent Keeps the description about the change, not the tool that made it
+   * @see urn:urn-smith-tools:pr-summary:operation:strip-attribution
+   */
+  stripAttribution(input: BodyTextFields): string;
+  /**
+   * The managed labels to take off a pull request and the labels to put on it
+   *
+   * @intent Changes only the labels that the summary owns
+   * @see urn:urn-smith-tools:pr-summary:operation:label-plan
+   */
+  labelPlan(input: LabelFactsFields): LabelPlan;
+  /**
+   * The path and the added and deleted lines of each file in numstat output, with 0 for a binary file
+   *
+   * @intent Reads the size of each file of a commit
+   * @see urn:urn-smith-tools:pr-summary:operation:parse-numstat
+   */
+  parseNumstat(input: NumstatTextFields): NumstatEntries;
 }
 
 /**
@@ -330,4 +723,54 @@ export interface PrSummaryCore {
  */
 export function riskCallout(input: CalloutFactsFields): string {
   return hand.riskCallout(input);
+}
+
+/**
+ * The summary block of a pull request, with the risk callout, a pie of its lines by Surface and one section for each Surface of its commits, and its labels
+ *
+ * @intent Lets a reviewer read the commits of a pull request by what they change
+ * @see urn:urn-smith-tools:pr-summary:operation:pr-summary
+ */
+export function prSummary(input: SummaryFactsFields): Summary {
+  return hand.prSummary(input);
+}
+
+/**
+ * The description of a pull request with its summary block replaced, or with the block put first when it has none
+ *
+ * @intent Keeps the text that the author wrote around the summary
+ * @see urn:urn-smith-tools:pr-summary:operation:replace-block
+ */
+export function replaceBlock(input: BlockFactsFields): string {
+  return hand.replaceBlock(input);
+}
+
+/**
+ * The description of a pull request without the session link and the footer that Claude Code adds
+ *
+ * @intent Keeps the description about the change, not the tool that made it
+ * @see urn:urn-smith-tools:pr-summary:operation:strip-attribution
+ */
+export function stripAttribution(input: BodyTextFields): string {
+  return hand.stripAttribution(input);
+}
+
+/**
+ * The managed labels to take off a pull request and the labels to put on it
+ *
+ * @intent Changes only the labels that the summary owns
+ * @see urn:urn-smith-tools:pr-summary:operation:label-plan
+ */
+export function labelPlan(input: LabelFactsFields): LabelPlan {
+  return hand.labelPlan(input);
+}
+
+/**
+ * The path and the added and deleted lines of each file in numstat output, with 0 for a binary file
+ *
+ * @intent Reads the size of each file of a commit
+ * @see urn:urn-smith-tools:pr-summary:operation:parse-numstat
+ */
+export function parseNumstat(input: NumstatTextFields): NumstatEntries {
+  return hand.parseNumstat(input);
 }

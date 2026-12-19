@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { ghApi } from "../gh/gh.ts";
-import { type Summary, replaceBlock, stripAttribution } from "./summarize.ts";
+import { type Summary, labelPlan, replaceBlock, stripAttribution } from "./summarize.ts";
 
 const [repo, number, summaryPath] = process.argv.slice(2);
 const summary: Summary = JSON.parse(readFileSync(summaryPath, "utf8"));
@@ -15,19 +15,17 @@ if (next !== body) {
   gh("-X", "PATCH", `repos/${repo}/pulls/${number}`, "-f", `body=${next}`);
 }
 
-const managed = (name: string): boolean =>
-  ["complexity: ", "type: ", "needs: "].some((prefix) => name.startsWith(prefix));
-const current: string[] = pr.labels
-  .map((label: { name: string }) => label.name)
-  .filter(managed);
+const { remove, add } = labelPlan(
+  pr.labels.map((label: { name: string }) => label.name),
+  summary.labels,
+);
 
-for (const label of current.filter((name) => !summary.labels.includes(name))) {
+for (const label of remove) {
   ghApi(["-X", "DELETE", `repos/${repo}/issues/${number}/labels/${encodeURIComponent(label)}`], { ok: /HTTP 404/ });
 }
-const toAdd = summary.labels.filter((name) => !current.includes(name));
-if (toAdd.length > 0) {
+if (add.length > 0) {
   gh(
     "-X", "POST", `repos/${repo}/issues/${number}/labels`,
-    ...toAdd.flatMap((name) => ["-f", `labels[]=${name}`]),
+    ...add.flatMap((name) => ["-f", `labels[]=${name}`]),
   );
 }

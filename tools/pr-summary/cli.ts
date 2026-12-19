@@ -5,7 +5,7 @@ import type { Surface } from "../prisk/config.ts";
 import { gitAt, lines } from "../prisk/git.ts";
 import { loadMap } from "../prisk/scan.ts";
 import type { Report } from "../prisk/types.ts";
-import { type Commit, type Config, type FileChange, summarize } from "./summarize.ts";
+import { type Commit, type Config, parseNumstat, summarize } from "./summarize.ts";
 
 const [base, head, repo, number, reportPath] = process.argv.slice(2);
 const config: Config = JSON.parse(readFileSync(new URL("config.json", import.meta.url), "utf8"));
@@ -15,18 +15,12 @@ const git = (...args: string[]): string =>
 
 const list = (text: string): string[] => text.split("\n").filter(Boolean);
 
-const numstat = (text: string): FileChange[] =>
-  list(text).map((line) => {
-    const [added, deleted, path] = line.split("\t");
-    return { path, added: added === "-" ? 0 : Number(added), deleted: deleted === "-" ? 0 : Number(deleted) };
-  });
-
 const mergeBase = git("merge-base", base, head).trim();
 
 const commits: Commit[] = list(git("rev-list", "--reverse", "--no-merges", `${mergeBase}..${head}`)).map((sha) => ({
   subject: git("log", "-1", "--format=%s", sha).trim(),
   body: git("log", "-1", "--format=%b", sha).trim(),
-  files: numstat(git("show", "--numstat", "--format=", "--no-renames", sha)),
+  files: parseNumstat(git("show", "--numstat", "--format=", "--no-renames", sha)),
 }));
 
 const repoGit = gitAt(process.cwd());
