@@ -73,6 +73,10 @@ For each tool, [`check.ts`](https://github.com/heyshadowsmith/urn-forge-next/blo
 The scratch folders are in `node_modules/.cache/tool-build/`, so that the built files can import packages such as Valibot.
 The check removes them when it ends, and never changes the tool folder.
 
+The shell of the check reads the files and runs the commands.
+The operations of [the tool-build contract](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/tool-build/tool-build.contract.yaml) find which folders are tools and which files are different.
+These operations also write each problem line.
+
 ## Problems
 
 The check prints one line for each problem:
