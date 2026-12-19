@@ -47,7 +47,9 @@ A commit that follows an existing record instead adds a `Decision: NNNN` trailer
 The reason for a one-off change stays in the body of its commit.
 
 Each record gives the date, a link to its pull request, the options that lost and links to the code that implements its rule.
-`docs-check` checks those code links while the record has the status `accepted`.
+Each record has the status `accepted`, `superseded by NNNN` or `amended by NNNN`.
+A later record amends an older one when it renames a term that the older record uses, and keeps what it decided.
+`docs-check` checks those code links while the record has the status `accepted` or `amended by NNNN`.
 The [decision index](decisions/index.md) lists all decision records of the repository.
 
 The URN Smith product has its own records in `products/urn-smith/decisions/`, numbered from `0001`, as [decision 0020](decisions/0020-give-urn-forge-its-own-decision-records.md) explains.
