@@ -77,6 +77,8 @@ Pick the home of a fact by the question it answers:
 - When a decision replaces an older one, write a new record.
   Change the status of the old record to `superseded by NNNN`.
   Do not edit what the old record decided.
+- When a decision renames a term that an older record uses, and keeps what that record decided, change its status to `amended by NNNN`.
+  Change only the names and links in the old record.
 - Do not edit code, tests, config or the rules in `docs-map.yml`.
 - Do not delete a fact.
   Move it to its home, or report that it is no longer true.
