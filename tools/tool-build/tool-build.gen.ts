@@ -1,0 +1,305 @@
+import * as v from "valibot";
+import * as rt from "./runtime.ts";
+import * as core from "./core.gen.ts";
+import { core as hand } from "./tool-build.core.ts";
+
+/**
+ * Paths, file names or lines of output, in their order
+ *
+ * @intent Lists what the tool build reads or reports
+ * @see urn:urn-smith-tools:tool-build:definition:values
+ */
+export type Values = string[] & v.Brand<"urn:urn-smith-tools:tool-build:definition:values">;
+
+/**
+ * Paths, file names or lines of output, in their order
+ *
+ * @intent Lists what the tool build reads or reports
+ * @see urn:urn-smith-tools:tool-build:definition:values
+ */
+export const ValuesSchema: v.GenericSchema<unknown, Values> = rt.define<Values>("urn:urn-smith-tools:tool-build:definition:values", rt.list(rt.string()));
+
+/**
+ * A folder and the names of the files in it
+ *
+ * @intent Gives the tool build the files of one folder
+ * @see urn:urn-smith-tools:tool-build:definition:folder-files
+ */
+export type FolderFilesFields = {
+  path: string;
+  files: Values;
+};
+
+/**
+ * A folder and the names of the files in it
+ *
+ * @intent Gives the tool build the files of one folder
+ * @see urn:urn-smith-tools:tool-build:definition:folder-files
+ */
+export type FolderFiles = FolderFilesFields & v.Brand<"urn:urn-smith-tools:tool-build:definition:folder-files">;
+
+/**
+ * A folder and the names of the files in it
+ *
+ * @intent Gives the tool build the files of one folder
+ * @see urn:urn-smith-tools:tool-build:definition:folder-files
+ */
+export const FolderFilesSchema: v.GenericSchema<unknown, FolderFiles> = rt.define<FolderFiles>("urn:urn-smith-tools:tool-build:definition:folder-files", rt.object({ path: rt.string(), files: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "files"] }));
+
+/**
+ * Folders and the names of their files
+ *
+ * @intent Lists the folders that may hold a tool
+ * @see urn:urn-smith-tools:tool-build:definition:folder-list
+ */
+export type FolderList = FolderFiles[] & v.Brand<"urn:urn-smith-tools:tool-build:definition:folder-list">;
+
+/**
+ * Folders and the names of their files
+ *
+ * @intent Lists the folders that may hold a tool
+ * @see urn:urn-smith-tools:tool-build:definition:folder-list
+ */
+export const FolderListSchema: v.GenericSchema<unknown, FolderList> = rt.define<FolderList>("urn:urn-smith-tools:tool-build:definition:folder-list", rt.list(FolderFilesSchema));
+
+/**
+ * The folders right under the tools folder, with the names of their files
+ *
+ * @intent Gives tool-folders the folders it picks from
+ * @see urn:urn-smith-tools:tool-build:definition:tool-candidates
+ */
+export type ToolCandidatesFields = {
+  folders: FolderList;
+};
+
+/**
+ * The folders right under the tools folder, with the names of their files
+ *
+ * @intent Gives tool-folders the folders it picks from
+ * @see urn:urn-smith-tools:tool-build:definition:tool-candidates
+ */
+export type ToolCandidates = ToolCandidatesFields & v.Brand<"urn:urn-smith-tools:tool-build:definition:tool-candidates">;
+
+/**
+ * The folders right under the tools folder, with the names of their files
+ *
+ * @intent Gives tool-folders the folders it picks from
+ * @see urn:urn-smith-tools:tool-build:definition:tool-candidates
+ */
+export const ToolCandidatesSchema: v.GenericSchema<unknown, ToolCandidates> = rt.define<ToolCandidates>("urn:urn-smith-tools:tool-build:definition:tool-candidates", rt.object({ folders: FolderListSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["folders"] }));
+
+/**
+ * A tool folder and what the build command printed to stdout and stderr when it failed
+ *
+ * @intent Gives build-failure the output it reports
+ * @see urn:urn-smith-tools:tool-build:definition:build-output
+ */
+export type BuildOutputFields = {
+  folder: string;
+  stdout: string;
+  stderr: string;
+};
+
+/**
+ * A tool folder and what the build command printed to stdout and stderr when it failed
+ *
+ * @intent Gives build-failure the output it reports
+ * @see urn:urn-smith-tools:tool-build:definition:build-output
+ */
+export type BuildOutput = BuildOutputFields & v.Brand<"urn:urn-smith-tools:tool-build:definition:build-output">;
+
+/**
+ * A tool folder and what the build command printed to stdout and stderr when it failed
+ *
+ * @intent Gives build-failure the output it reports
+ * @see urn:urn-smith-tools:tool-build:definition:build-output
+ */
+export const BuildOutputSchema: v.GenericSchema<unknown, BuildOutput> = rt.define<BuildOutput>("urn:urn-smith-tools:tool-build:definition:build-output", rt.object({ folder: rt.string(), stdout: rt.string(), stderr: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["folder", "stdout", "stderr"] }));
+
+/**
+ * A file that the build writes, whether the tool folder has it, and whether its copy there is the same as what the build writes
+ *
+ * @intent Gives build-drift the facts about one written file
+ * @see urn:urn-smith-tools:tool-build:definition:written-file
+ */
+export type WrittenFileFields = {
+  file: string;
+  present: boolean;
+  same: boolean;
+};
+
+/**
+ * A file that the build writes, whether the tool folder has it, and whether its copy there is the same as what the build writes
+ *
+ * @intent Gives build-drift the facts about one written file
+ * @see urn:urn-smith-tools:tool-build:definition:written-file
+ */
+export type WrittenFile = WrittenFileFields & v.Brand<"urn:urn-smith-tools:tool-build:definition:written-file">;
+
+/**
+ * A file that the build writes, whether the tool folder has it, and whether its copy there is the same as what the build writes
+ *
+ * @intent Gives build-drift the facts about one written file
+ * @see urn:urn-smith-tools:tool-build:definition:written-file
+ */
+export const WrittenFileSchema: v.GenericSchema<unknown, WrittenFile> = rt.define<WrittenFile>("urn:urn-smith-tools:tool-build:definition:written-file", rt.object({ file: rt.string(), present: rt.boolean(), same: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["file", "present", "same"] }));
+
+/**
+ * The files that the build writes, with their facts
+ *
+ * @intent Lists each file that build-drift compares
+ * @see urn:urn-smith-tools:tool-build:definition:written-files
+ */
+export type WrittenFiles = WrittenFile[] & v.Brand<"urn:urn-smith-tools:tool-build:definition:written-files">;
+
+/**
+ * The files that the build writes, with their facts
+ *
+ * @intent Lists each file that build-drift compares
+ * @see urn:urn-smith-tools:tool-build:definition:written-files
+ */
+export const WrittenFilesSchema: v.GenericSchema<unknown, WrittenFiles> = rt.define<WrittenFiles>("urn:urn-smith-tools:tool-build:definition:written-files", rt.list(WrittenFileSchema));
+
+/**
+ * A tool folder, the files that the build writes into it, and the names of the files it holds
+ *
+ * @intent Gives build-drift what it compares
+ * @see urn:urn-smith-tools:tool-build:definition:drift-facts
+ */
+export type DriftFactsFields = {
+  folder: string;
+  written: WrittenFiles;
+  files: Values;
+};
+
+/**
+ * A tool folder, the files that the build writes into it, and the names of the files it holds
+ *
+ * @intent Gives build-drift what it compares
+ * @see urn:urn-smith-tools:tool-build:definition:drift-facts
+ */
+export type DriftFacts = DriftFactsFields & v.Brand<"urn:urn-smith-tools:tool-build:definition:drift-facts">;
+
+/**
+ * A tool folder, the files that the build writes into it, and the names of the files it holds
+ *
+ * @intent Gives build-drift what it compares
+ * @see urn:urn-smith-tools:tool-build:definition:drift-facts
+ */
+export const DriftFactsSchema: v.GenericSchema<unknown, DriftFacts> = rt.define<DriftFacts>("urn:urn-smith-tools:tool-build:definition:drift-facts", rt.object({ folder: rt.string(), written: WrittenFilesSchema, files: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["folder", "written", "files"] }));
+
+/**
+ * A tool folder, the scratch copy that the type check ran in, and the type errors it found
+ *
+ * @intent Gives rebase-errors the errors whose paths it moves
+ * @see urn:urn-smith-tools:tool-build:definition:type-error-facts
+ */
+export type TypeErrorFactsFields = {
+  folder: string;
+  copy: string;
+  errors: Values;
+};
+
+/**
+ * A tool folder, the scratch copy that the type check ran in, and the type errors it found
+ *
+ * @intent Gives rebase-errors the errors whose paths it moves
+ * @see urn:urn-smith-tools:tool-build:definition:type-error-facts
+ */
+export type TypeErrorFacts = TypeErrorFactsFields & v.Brand<"urn:urn-smith-tools:tool-build:definition:type-error-facts">;
+
+/**
+ * A tool folder, the scratch copy that the type check ran in, and the type errors it found
+ *
+ * @intent Gives rebase-errors the errors whose paths it moves
+ * @see urn:urn-smith-tools:tool-build:definition:type-error-facts
+ */
+export const TypeErrorFactsSchema: v.GenericSchema<unknown, TypeErrorFacts> = rt.define<TypeErrorFacts>("urn:urn-smith-tools:tool-build:definition:type-error-facts", rt.object({ folder: rt.string(), copy: rt.string(), errors: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["folder", "copy", "errors"] }));
+
+export interface ToolBuildCore {
+  /**
+   * The paths of the folders that hold a file whose name ends with .contract.yaml, in order
+   *
+   * @intent Finds each tool that the build must match
+   * @see urn:urn-smith-tools:tool-build:operation:tool-folders
+   */
+  toolFolders(input: ToolCandidatesFields): Values;
+  /**
+   * The lines of stdout that are not wrote lines, or one line with what the build printed to stderr
+   *
+   * @intent Tells the author why the build of a tool failed
+   * @see urn:urn-smith-tools:tool-build:operation:build-failure
+   */
+  buildFailure(input: BuildOutputFields): Values;
+  /**
+   * Each written file that the tool folder lacks or holds with other text, and each generated file that the build no longer writes, in order
+   *
+   * @intent Names each file of a tool that differs from what the build writes
+   * @see urn:urn-smith-tools:tool-build:operation:build-drift
+   */
+  buildDrift(input: DriftFactsFields): Values;
+  /**
+   * The path of each TypeScript file of a folder
+   *
+   * @intent Lists the files that the type check starts from
+   * @see urn:urn-smith-tools:tool-build:operation:type-roots
+   */
+  typeRoots(input: FolderFilesFields): Values;
+  /**
+   * The type errors, with each path in the scratch copy moved to the tool folder
+   *
+   * @intent Points each type error at the file in the tool folder
+   * @see urn:urn-smith-tools:tool-build:operation:rebase-errors
+   */
+  rebaseErrors(input: TypeErrorFactsFields): Values;
+}
+
+/**
+ * The paths of the folders that hold a file whose name ends with .contract.yaml, in order
+ *
+ * @intent Finds each tool that the build must match
+ * @see urn:urn-smith-tools:tool-build:operation:tool-folders
+ */
+export function toolFolders(input: ToolCandidatesFields): Values {
+  return hand.toolFolders(input);
+}
+
+/**
+ * The lines of stdout that are not wrote lines, or one line with what the build printed to stderr
+ *
+ * @intent Tells the author why the build of a tool failed
+ * @see urn:urn-smith-tools:tool-build:operation:build-failure
+ */
+export function buildFailure(input: BuildOutputFields): Values {
+  return hand.buildFailure(input);
+}
+
+/**
+ * Each written file that the tool folder lacks or holds with other text, and each generated file that the build no longer writes, in order
+ *
+ * @intent Names each file of a tool that differs from what the build writes
+ * @see urn:urn-smith-tools:tool-build:operation:build-drift
+ */
+export function buildDrift(input: DriftFactsFields): Values {
+  return hand.buildDrift(input);
+}
+
+/**
+ * The path of each TypeScript file of a folder
+ *
+ * @intent Lists the files that the type check starts from
+ * @see urn:urn-smith-tools:tool-build:operation:type-roots
+ */
+export function typeRoots(input: FolderFilesFields): Values {
+  return hand.typeRoots(input);
+}
+
+/**
+ * The type errors, with each path in the scratch copy moved to the tool folder
+ *
+ * @intent Points each type error at the file in the tool folder
+ * @see urn:urn-smith-tools:tool-build:operation:rebase-errors
+ */
+export function rebaseErrors(input: TypeErrorFactsFields): Values {
+  return hand.rebaseErrors(input);
+}
