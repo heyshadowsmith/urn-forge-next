@@ -13,8 +13,8 @@ This directory contains the ESLint plugin that bans comments in code and YAML fi
 - [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that the no-comments boundary loads.
 - [`core.gen.ts`](core.gen.ts) is the copy of the URN Smith core contract that the no-comments boundary loads.
 - [`core.implementation.ts`](core.implementation.ts) is the copy of the implementation of the URN Smith core primitives that this folder's `core.gen.ts` imports.
-- [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that this folder's core primitives load.
-- [`tz.ts`](tz.ts) is the copy of the pinned tz database version that this folder's core primitives load.
+- [`case-folding.gen.ts`](case-folding.gen.ts) is the copy of the case folding table that this folder's core primitives load.
+- [`tz-version.ts`](tz-version.ts) is the copy of the pinned tz database version that this folder's core primitives load.
 - [`no-comments.test.ts`](no-comments.test.ts) checks that the compiled linter finds the same comments as the parsers that ESLint uses, and that it runs each file through the boundary.
 - [`fix.test.ts`](fix.test.ts) checks that the fix removes each comment of a TypeScript file and of a YAML file.
 - [`generated.test.ts`](generated.test.ts) checks that a doc comment passes in a generated file, as [decision 0025](../../knowledge/decisions/0025-allow-doc-comments-in-generated-files.md) allows, and fails in any other file.

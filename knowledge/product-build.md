@@ -56,14 +56,14 @@ The build also writes the core contract into `core-contract.gen.ts` as the value
 The `build` script fails when a committed file is different from what the emitter writes.
 After a change to one of these contracts or to the emitter, write the files again with the command in [Snapshots](#snapshots).
 
-## The fold table
+## The case folding table
 
-`fold.gen.ts` holds the table of simple case folding that `fold` uses.
-To move to a new Unicode version, change `UNICODE` in `fold-table.ts`.
+`case-folding.gen.ts` holds the table of simple case folding that `case-fold` uses.
+To move to a new Unicode version, change `UNICODE` in `case-folding-table.ts`.
 Then, run this command in the root folder of the repository:
 
 ```sh
-node products/urn-smith/src/emit/domain/fold-table.ts
+node products/urn-smith/src/emit/domain/case-folding-table.ts
 ```
 
-The command downloads the case folding data of that version from the Unicode website, and writes `fold.gen.ts` again.
+The command downloads the case folding data of that version from the Unicode website, and writes `case-folding.gen.ts` again.

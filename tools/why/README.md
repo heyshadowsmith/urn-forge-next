@@ -16,7 +16,7 @@ This directory contains the ledger of the answers of the human, and the checks t
 - [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that `why-guard.gen.ts` imports.
 - [`core.gen.ts`](core.gen.ts) is the copy of the URN Smith core contract that `why-guard.gen.ts` imports.
 - [`core.implementation.ts`](core.implementation.ts) is the copy of the implementation of the primitives of the URN Smith core, such as the `matches` primitive that the guard uses.
-- [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that the core primitives of the guard import.
-- [`tz.ts`](tz.ts) is the copy of the pinned tz database version that the core primitives of the guard import.
+- [`case-folding.gen.ts`](case-folding.gen.ts) is the copy of the case folding table that the core primitives of the guard import.
+- [`tz-version.ts`](tz-version.ts) is the copy of the pinned tz database version that the core primitives of the guard import.
 - [`answers.ts`](answers.ts) prints the latest options that the human picked.
 - [`commitlint-plugin.ts`](commitlint-plugin.ts) holds the `why-from-human` rule of commitlint.

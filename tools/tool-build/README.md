@@ -13,5 +13,5 @@ This directory contains the [tool build check](../../knowledge/tool-build.md), w
 - [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that `tool-build.gen.ts` imports.
 - [`core.gen.ts`](core.gen.ts) is the copy of the URN Smith core contract that `tool-build.gen.ts` imports.
 - [`core.implementation.ts`](core.implementation.ts) is the copy of the implementation of the primitives of the URN Smith core that the tool-build copy of `core.gen.ts` imports.
-- [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that the tool-build copy of `core.implementation.ts` loads.
-- [`tz.ts`](tz.ts) is the copy of the pinned tz database version that the tool-build copy of `core.implementation.ts` loads.
+- [`case-folding.gen.ts`](case-folding.gen.ts) is the copy of the case folding table that the tool-build copy of `core.implementation.ts` loads.
+- [`tz-version.ts`](tz-version.ts) is the copy of the pinned tz database version that the tool-build copy of `core.implementation.ts` loads.

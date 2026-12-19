@@ -7,6 +7,7 @@ This directory contains the feature files that `core-scenarios.test.ts` runs aga
 - [`add.feature`](add.feature) runs `add` on a fraction and a whole number, and on a negative and a positive decimal.
 - [`append.feature`](append.feature) runs `append` on a list of two and on an empty list.
 - [`at.feature`](at.feature) runs `at` on the first and the last item, an index after the end, a negative index and an index that is not whole.
+- [`case-fold.feature`](case-fold.feature) runs `case-fold` on capital letters, a capital sigma and a sharp s.
 - [`characters.feature`](characters.feature) runs `characters` on a code point outside the basic plane and on an empty text.
 - [`code-point.feature`](code-point.feature) runs `code-point` on a letter, a code point outside the basic plane, an empty text and two code points.
 - [`concat.feature`](concat.feature) runs `concat` on two words and on an empty right text.
@@ -17,7 +18,6 @@ This directory contains the feature files that `core-scenarios.test.ts` runs aga
 - [`entries.feature`](entries.feature) runs `entries` on keys out of order, keys by code point and an empty map.
 - [`equals.feature`](equals.feature) runs `equals` on pairs of decimals, strings, lists and maps that are equal or different, and on pairs of two types.
 - [`fail.feature`](fail.feature) runs `fail` on any reason.
-- [`fold.feature`](fold.feature) runs `fold` on capital letters, a capital sigma and a sharp s.
 - [`format-time.feature`](format-time.feature) runs `format-time` in UTC, Kolkata and New York, on the first year and on an offset with seconds.
 - [`from-parts.feature`](from-parts.feature) runs `from-parts` on a leap day, times that do not exist or occur two times, and a day that does not exist.
 - [`has-format.feature`](has-format.feature) runs `has-format` on good and bad dates, date-times, times, UUIDs, email addresses and URIs.

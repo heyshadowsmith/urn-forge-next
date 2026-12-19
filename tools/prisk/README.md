@@ -26,8 +26,8 @@ This directory contains the risk scan that scores each pull request, and the [ri
 - [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that `prisk.gen.ts` imports.
 - [`core.gen.ts`](core.gen.ts) is the copy of the URN Smith core contract that `prisk.gen.ts` imports.
 - [`core.implementation.ts`](core.implementation.ts) is the copy of the implementation of the URN Smith core primitives that the prisk copy of `core.gen.ts` loads.
-- [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that the prisk copy of `core.implementation.ts` loads.
-- [`tz.ts`](tz.ts) is the copy of the pinned tz database version that the prisk copy of `core.implementation.ts` loads.
+- [`case-folding.gen.ts`](case-folding.gen.ts) is the copy of the case folding table that the prisk copy of `core.implementation.ts` loads.
+- [`tz-version.ts`](tz-version.ts) is the copy of the pinned tz database version that the prisk copy of `core.implementation.ts` loads.
 - [`registry.ts`](registry.ts) reads the YAML of the feature flag registry, and finds the flags that change through the prisk contract.
 - [`report.ts`](report.ts) writes the report, and writes the comment and the squash commit trailers through the prisk contract.
 - [`schema.json`](schema.json) is the JSON Schema of `risk-map.yml`.
