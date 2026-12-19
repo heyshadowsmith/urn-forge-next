@@ -1,6 +1,6 @@
 # 0058: Give each generated file its own name
 
-Status: amended by 0064
+Status: amended by 0067
 
 Date: 2026-12-16
 
