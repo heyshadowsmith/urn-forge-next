@@ -1,7 +1,7 @@
 contract:
   namespace: urn-smith-tools
   domain: docs-check
-  version: 1.3.0
+  version: 1.4.0
   description: Reads the Markdown files of a repository, checks their shape, their facts and the docs of each change, and writes the comment that lists their gaps
   intent: Keeps each fact of the docs in one true place
   compatibility:
@@ -610,6 +610,210 @@ definitions:
       - urn:urn-smith:core:rule:required:
           properties:
             - folders
+  doc-ref:
+    description: A link target or a code span of a doc
+    intent: Names one reference that resolve-refs resolves
+    type: object
+    type-parameters: none
+    properties:
+      doc: string
+      target: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - doc
+            - target
+  doc-refs:
+    description: The references of the docs, in their order
+    intent: Lists each reference to resolve
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:docs-check:definition:doc-ref
+    rules: none
+  ref-list:
+    description: The code spans of the docs
+    intent: Gives path-patterns what it reads
+    type: object
+    type-parameters: none
+    properties:
+      refs: urn:urn-smith-tools:docs-check:definition:doc-refs
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - refs
+  path-pattern:
+    description: A code span that may name a path, with the path it names and the globs to match it against when it is a glob
+    intent: Tells the shell what to match for one code span
+    type: object
+    type-parameters: none
+    properties:
+      doc: string
+      target: string
+      trimmed: string
+      globs: urn:urn-smith-tools:docs-check:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - doc
+            - target
+            - trimmed
+            - globs
+  path-patterns:
+    description: The code spans that may name a path, in their order
+    intent: Lists what the shell matches
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:docs-check:definition:path-pattern
+    rules: none
+  path-fact:
+    description: A code span of a doc, whether it names a file that a tool writes, and whether its glob matches a file or a folder
+    intent: Gives resolve-refs what the shell matched for one code span
+    type: object
+    type-parameters: none
+    properties:
+      doc: string
+      target: string
+      output: boolean
+      glob-found: boolean
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - doc
+            - target
+            - output
+            - glob-found
+  path-facts:
+    description: The code spans of the docs, with what the shell matched
+    intent: Lists each code span to resolve
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:docs-check:definition:path-fact
+    rules: none
+  resolve-facts:
+    description: Every file and folder, the docs sites, the URL of the repository, and the links and code spans to resolve
+    intent: Gives resolve-refs what it reads
+    type: object
+    type-parameters: none
+    properties:
+      files: urn:urn-smith-tools:docs-check:definition:values
+      dirs: urn:urn-smith-tools:docs-check:definition:values
+      sites: urn:urn-smith-tools:docs-check:definition:values
+      repo-url: string
+      links: urn:urn-smith-tools:docs-check:definition:doc-refs
+      paths: urn:urn-smith-tools:docs-check:definition:path-facts
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - files
+            - dirs
+            - sites
+            - links
+            - paths
+  resolved-link:
+    description: A link of a doc, the path it resolves to when it names one, and whether it points at the repository on GitHub
+    intent: Tells a check where one link leads
+    type: object
+    type-parameters: none
+    properties:
+      doc: string
+      target: string
+      resolved: string
+      on-github: boolean
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - doc
+            - target
+            - on-github
+  resolved-links:
+    description: The links of the docs, in their order
+    intent: Lists where each link leads
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:docs-check:definition:resolved-link
+    rules: none
+  resolved-path:
+    description: A code span of a doc, whether it names a path, whether that path exists, and the path it resolves to
+    intent: Tells a check what one code span names
+    type: object
+    type-parameters: none
+    properties:
+      doc: string
+      target: string
+      checked: boolean
+      found: boolean
+      resolved: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - doc
+            - target
+            - checked
+            - found
+  resolved-paths:
+    description: The code spans of the docs, in their order
+    intent: Lists what each code span names
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:docs-check:definition:resolved-path
+    rules: none
+  resolved-refs:
+    description: Where each link leads and what each code span names
+    intent: Holds the result of resolve-refs
+    type: object
+    type-parameters: none
+    properties:
+      links: urn:urn-smith-tools:docs-check:definition:resolved-links
+      paths: urn:urn-smith-tools:docs-check:definition:resolved-paths
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - links
+            - paths
+  path-check:
+    description: A code span of a doc, its line, whether it names a path, and whether that path exists
+    intent: Gives link-gaps one code span
+    type: object
+    type-parameters: none
+    properties:
+      target: string
+      line: urn:urn-smith-tools:docs-check:definition:count
+      checked: boolean
+      found: boolean
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - target
+            - line
+            - checked
+            - found
+  path-checks:
+    description: The code spans of a doc, in their order
+    intent: Lists each code span that link-gaps checks
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:docs-check:definition:path-check
+    rules: none
+  link-gap-facts:
+    description: A doc with its links and code spans, whether it is in a docs site, whether it is a README, and the URL of the repository
+    intent: Gives link-gaps what it checks
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      in-site: boolean
+      readme: boolean
+      repo-url: string
+      links: urn:urn-smith-tools:docs-check:definition:code-links
+      paths: urn:urn-smith-tools:docs-check:definition:path-checks
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - path
+            - in-site
+            - readme
+            - links
+            - paths
 rules: none
 operations:
   parse-doc:
@@ -797,6 +1001,42 @@ operations:
     intent: Keeps each decision record easy to find by its number
     type-parameters: none
     input: urn:urn-smith-tools:docs-check:definition:record-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:docs-check:definition:failures
+          rules: none
+          when: always
+    rules: none
+    body: none
+  path-patterns:
+    description: The code spans that may name a path, with the path each one names and the globs to match
+    intent: Lets the shell match only what the core asks for
+    type-parameters: none
+    input: urn:urn-smith-tools:docs-check:definition:ref-list
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:docs-check:definition:path-patterns
+          rules: none
+          when: always
+    rules: none
+    body: none
+  resolve-refs:
+    description: Where each link of the docs leads, and which path each code span names
+    intent: Resolves each reference of the docs in one place
+    type-parameters: none
+    input: urn:urn-smith-tools:docs-check:definition:resolve-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:docs-check:definition:resolved-refs
+          rules: none
+          when: always
+    rules: none
+    body: none
+  link-gaps:
+    description: The links and code spans of a doc that name a path that does not exist, and the links of a site page that leave the site
+    intent: Keeps each link and path of the docs working
+    type-parameters: none
+    input: urn:urn-smith-tools:docs-check:definition:link-gap-facts
     outputs:
       - result:
           value: urn:urn-smith-tools:docs-check:definition:failures

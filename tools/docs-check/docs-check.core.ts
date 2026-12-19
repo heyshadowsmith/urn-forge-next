@@ -1,4 +1,4 @@
-import { type Block, BlocksSchema, type DocLine, DocSchema, type DocsCheckCore, FailuresSchema } from "./docs-check.gen.ts";
+import { type Block, BlocksSchema, type DocLine, DocSchema, type DocsCheckCore, FailuresSchema, PathPatternsSchema, ResolvedRefsSchema } from "./docs-check.gen.ts";
 import { cast, Decimal } from "./runtime.ts";
 
 const OPERATION = "urn:urn-smith-tools:docs-check:operation:";
@@ -114,6 +114,24 @@ const relativePath = (from: string, to: string): string => {
   const shared = source.findIndex((part, index) => part !== target.at(index));
   const common = shared === -1 ? source.length : shared;
   return [...source.slice(common).map(() => ".."), ...target.slice(common)].join("/");
+};
+
+const EXTENSION = /\.(?:md|mdx|ts|mts|cts|js|mjs|cjs|json|ya?ml|ini|sh|txt|toml)$/;
+const NOT_A_PATH = /\s|:\/\/|^[-@$~]|[<>{}=|"'()]/;
+const normalize = (path: string): string => {
+  const absolute = path.startsWith("/");
+  const parts = path.split("/").reduce<readonly string[]>((kept, part) => {
+    if (part === "" || part === ".") return kept;
+    if (part !== "..") return [...kept, part];
+    if (kept.length > 0 && kept.at(-1) !== "..") return kept.slice(0, -1);
+    return absolute ? kept : [...kept, part];
+  }, []);
+  return absolute && parts.length > 0 ? `/${parts.join("/")}` : parts.join("/");
+};
+const trimPath = (raw: string): string | undefined => {
+  const target = raw.replace(/^\.\//, "");
+  if (NOT_A_PATH.test(target) || target === "" || target === "/") return undefined;
+  return target.replace(/\/$/, "").replace(/^\//, "");
 };
 
 const realDate = (text: string): boolean => {
@@ -406,4 +424,69 @@ export const core: DocsCheckCore = {
       }),
       "record-numbers",
     ),
+  pathPatterns: ({ refs }) =>
+    cast(
+      PathPatternsSchema,
+      refs.flatMap(({ doc, target }) => {
+        const trimmed = trimPath(target);
+        if (trimmed === undefined) return [];
+        return [{ doc, target, trimmed, globs: /[*?[\]]/.test(target) ? [joinPath(dirOf(doc), trimmed), trimmed] : [] }];
+      }),
+      `${OPERATION}path-patterns`,
+    ),
+  resolveRefs: ({ files, dirs, sites, "repo-url": repoUrl, links, paths }) => {
+    const known = new Set([...files, ...dirs, ""]);
+    const nearest = [...sites].sort((a, b) => b.length - a.length);
+    const siteOf = (path: string): string | undefined => nearest.find((site) => site === "" || path === site || path.startsWith(`${site}/`));
+    const onGitHub = (raw: string): string | undefined => {
+      if (repoUrl === undefined || !raw.startsWith(`${repoUrl}/`)) return undefined;
+      const [, rest] = /^(?:blob|tree)\/[^/]+\/?(.*)$/.exec(raw.slice(repoUrl.length + 1).replace(/[#?].*$/, "")) ?? [];
+      return rest?.replace(/\/$/, "");
+    };
+    const resolveLink = (doc: string, raw: string): string | undefined => {
+      const target = raw.replace(/[#?].*$/, "");
+      const github = onGitHub(raw);
+      if (github !== undefined) return github;
+      if (target === "" || /^[a-z][a-z0-9+.-]*:/i.test(raw)) return undefined;
+      const root = siteOf(doc);
+      const base = target.startsWith("/") ? (root ?? "") : dirOf(doc);
+      const joined = normalize(joinPath(base, target.replace(/^\//, "")));
+      if (joined.startsWith("..") || root === undefined) return joined;
+      return [joined, `${joined}.md`, joinPath(joined, "index.md")].find((path) => known.has(path)) ?? joined;
+    };
+    const resolvePath = (doc: string, raw: string, output: boolean, globFound: boolean): { checked: boolean; found: boolean; resolved?: string } => {
+      const trimmed = trimPath(raw);
+      if (trimmed === undefined) return { checked: false, found: false };
+      const [first = ""] = trimmed.split("/");
+      const pathy = EXTENSION.test(trimmed) || raw.endsWith("/") || (trimmed.includes("/") && (known.has(first) || known.has(joinPath(dirOf(doc), first))));
+      if (!pathy) return { checked: false, found: false };
+      if (output) return { checked: true, found: true };
+      if (/[*?[\]]/.test(raw)) return { checked: true, found: globFound };
+      const resolved = [normalize(joinPath(dirOf(doc), trimmed)), normalize(trimmed)].find((path) => known.has(path));
+      const named = resolved ?? files.find((path) => path.split("/").at(-1) === trimmed);
+      return named === undefined ? { checked: true, found: false } : { checked: true, found: true, resolved: named };
+    };
+    return cast(
+      ResolvedRefsSchema,
+      {
+        links: links.map(({ doc, target }) => {
+          const resolved = resolveLink(doc, target);
+          return { doc, target, ...(resolved === undefined ? {} : { resolved }), "on-github": onGitHub(target) !== undefined };
+        }),
+        paths: paths.map(({ doc, target, output, "glob-found": globFound }) => ({ doc, target, ...resolvePath(doc, target, output, globFound) })),
+      },
+      `${OPERATION}resolve-refs`,
+    );
+  },
+  linkGaps: ({ path, "in-site": inSite, readme, "repo-url": repoUrl, links, paths }) => {
+    const linkGaps = links.flatMap(({ target, line, resolved, exists, "on-github": github, "same-site": sameSite }) => {
+      if (resolved === undefined) return [];
+      if (!exists) return [gap("links-resolve", path, line, `links to \`${target}\`, which does not exist`)];
+      if (github || !inSite || readme || sameSite) return [];
+      const hint = repoUrl === undefined ? "" : ` at ${repoUrl}/blob/main/${resolved}`;
+      return [gap("links-resolve", path, line, `links to \`${target}\` outside the docs site, which the site cannot serve; link to it on GitHub${hint}`)];
+    });
+    const pathGaps = paths.filter(({ checked, found }) => checked && !found).map(({ target, line }) => gap("paths-exist", path, line, `names \`${target}\`, which does not exist`));
+    return failed([...linkGaps, ...pathGaps], "link-gaps");
+  },
 };
