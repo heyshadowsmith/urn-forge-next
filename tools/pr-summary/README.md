@@ -6,6 +6,15 @@ This directory contains the tool that writes the description and the labels of a
 
 - [`cli.ts`](cli.ts) reads the commits, the risk report and the risk bands of a pull request and prints its summary as JSON.
 - [`config.json`](config.json) names the section for each Surface.
-- [`summarize.ts`](summarize.ts) makes the description and the labels from the commits, and puts the risk report in plain words.
+- [`summarize.ts`](summarize.ts) makes the description and the labels from the commits, and writes the risk report in plain words through the pr-summary contract.
+- [`pr-summary.contract.yaml`](pr-summary.contract.yaml) is the domain contract `urn:urn-smith-tools:pr-summary`, which writes the risk callout of a pull request.
+- [`pr-summary.features/`](pr-summary.features/README.md) holds the scenarios of each operation of the pr-summary contract, which `urn-smith test tools/pr-summary` runs against the core.
+- [`pr-summary.gen.ts`](pr-summary.gen.ts) holds the boundary parsers and the operations that URN Smith builds from the pr-summary contract.
+- [`pr-summary.core.ts`](pr-summary.core.ts) holds the hand code of the operations of the pr-summary contract.
+- [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that `pr-summary.gen.ts` imports.
+- [`core.gen.ts`](core.gen.ts) is the copy of the URN Smith core contract that `pr-summary.gen.ts` imports.
+- [`core.core.ts`](core.core.ts) is the copy of the hand-written URN Smith core primitives that the pr-summary copy of `core.gen.ts` loads.
+- [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that the pr-summary copy of `core.core.ts` loads.
+- [`tz.ts`](tz.ts) is the copy of the pinned tz database version that the pr-summary copy of `core.core.ts` loads.
 - [`title.commitlint.config.ts`](title.commitlint.config.ts) configures commitlint to check the pull request title with no body or trailer rules.
 - [`update-pr.ts`](update-pr.ts) writes the summary into the pull request description, removes the session link and the footer that Claude Code adds, and updates its labels.
