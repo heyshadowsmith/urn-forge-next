@@ -5,9 +5,8 @@ This directory contains the GitHub Actions workflows that check each pull reques
 ## Contents
 
 - [`base.yml`](base.yml) fails each pull request whose base branch is not `main`.
-- [`commits.yml`](commits.yml) checks each commit of the pull request on its own.
 - [`docs.yml`](docs.yml) runs `docs-check` and reports the gaps on the pull request.
-- [`prisk.yml`](prisk.yml) runs the tests with coverage one time, scores the risk of the pull request, writes its description and labels, and checks its title.
+- [`title.yml`](title.yml) checks that the pull request title is a Conventional Commits header.
 
 ## Tools
 

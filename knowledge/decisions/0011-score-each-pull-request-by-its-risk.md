@@ -1,6 +1,6 @@
 # 0011: Score each pull request by its risk, in shadow mode
 
-Status: accepted
+Status: amended by 0032
 
 Date: 2026-12-04
 
@@ -39,4 +39,4 @@ Branch rulesets can later read the `risk:` label to ask for the right reviewers.
 
 - [`risk-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/risk-map.yml)
 - [`tools/prisk/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/prisk)
-- [`.github/workflows/prisk.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/prisk.yml)
+- [`tools/pr-prep/risk-scan.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/risk-scan.ts)

@@ -1,6 +1,6 @@
 # 0031: Check each commit with the scripts it needs
 
-Status: accepted
+Status: superseded by 0032
 
 Date: 2026-12-19
 

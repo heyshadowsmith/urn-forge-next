@@ -43,12 +43,11 @@ When your machine does not have a tool, `npm run doctor` tells you the command t
 
 ## Checks
 
-The [`doctor`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/README.md) check runs in three places:
+The [`doctor`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/README.md) check runs in two places:
 
 - When you run `npm run doctor`.
 - At the start of each Claude Code session, from a hook in [`.claude/settings.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.claude/settings.json).
   The hook only reports problems, and it does not stop the session.
-- In the [`Commits` workflow](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/commits.yml) on each pull request.
 
 The check cannot see the Vercel connector.
 When the connector is not connected, the `deployment-manager` skill reports the problem and stops.

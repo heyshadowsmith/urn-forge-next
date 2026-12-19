@@ -1,6 +1,6 @@
 # 0006: Open a pull request only after PR Prep
 
-Status: amended by 0031
+Status: amended by 0032
 
 Date: 2026-12-04
 
@@ -20,7 +20,7 @@ Claude Code also adds its own attribution to commits and pull requests.
 
 A hook in `.claude/settings.json` blocks pull request creation until PR Prep marks the branch as prepared.
 The commit and pull request attribution of Claude Code is empty.
-The `Risk` workflow writes each description from the commit messages, so nothing else adds to a commit message or a description.
+The `pr-prep` skill writes each description from the commit messages, so nothing else adds to a commit message or a description.
 
 ## Consequences
 

@@ -2,6 +2,8 @@
 
 `check-commits` proves that each commit of a branch installs, passes its checks and builds by itself.
 
+It runs on this machine before each pull request, and no CI workflow runs it.
+
 ## Run it
 
 From the root of the repository, give the base and the head of the branch:
@@ -42,5 +44,3 @@ Two environment variables change this behavior:
 
 - `PR_PREP_JOBS` sets the number of worktrees that run at the same time.
 - `PR_PREP_NO_CACHE` stops the check from reading or writing the cache.
-
-CI starts with an empty cache, so CI checks each commit in full.

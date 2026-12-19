@@ -1,6 +1,6 @@
 # 0013: Keep tool versions and deploy settings in the repository
 
-Status: amended by 0031
+Status: amended by 0032
 
 Date: 2026-12-05
 
@@ -27,7 +27,7 @@ The repository holds the version of each tool and the build settings of each sit
 
 - The root `package.json` holds the Node.js version in `engines.node` and `volta.node`, and the Vale version in `config.vale`.
 - Each workflow reads the Node.js version from `package.json`.
-- The `Commits` workflow reads the Vale version from `package.json`.
+- `npm run doctor` reads the Vale version from `package.json`.
 - Each docs site holds its Vercel build settings in `vercel.json` and its Node.js version in `engines.node`.
 - The `doctor` check finds a missing tool or setting.
   It runs from `npm run doctor`, at the start of each Claude Code session and in CI.
@@ -46,9 +46,8 @@ The `doctor` check cannot see the Vercel connector, so the `deployment-manager` 
 - [`knowledge/vercel.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/knowledge/vercel.json)
 - [`products/docs/package.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/docs/package.json)
 - [`products/docs/vercel.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/docs/vercel.json)
-- [`.github/workflows/commits.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/commits.yml)
 - [`.github/workflows/docs.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/docs.yml)
-- [`.github/workflows/prisk.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/prisk.yml)
+- [`.github/workflows/title.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/title.yml)
 - [`tools/doctor/doctor.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/doctor.ts)
 - [`tools/doctor/cli.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/cli.ts)
 - [`.claude/settings.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.claude/settings.json)
