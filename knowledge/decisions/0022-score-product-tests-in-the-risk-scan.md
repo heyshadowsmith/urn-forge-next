@@ -1,6 +1,6 @@
 # 0022: Score product tests in the risk scan
 
-Status: accepted
+Status: amended by 0031
 
 Date: 2026-12-06
 
@@ -19,8 +19,8 @@ By default, Node 24 also keeps test files out of coverage, so `prisk` could not 
 
 ## Decision
 
-The coverage commands in `prisk.yml` and `pr-summary.yml` run `'tools/**/*.test.ts'` and `'products/urn-forge/**/*.test.ts'`.
-They pass `--test-coverage-exclude='**/node_modules/**'`, which replaces the default exclude of Node 24, so test files stay in lcov.
+The coverage command in `prisk.yml` runs `'tools/**/*.test.ts'` and `'products/urn-forge/**/*.test.ts'`.
+It passes `--test-coverage-exclude='**/node_modules/**'`, which replaces the default exclude of Node 24, so test files stay in lcov.
 
 ## Consequences
 
@@ -31,4 +31,3 @@ The coverage commands of prisk.yml and pr-summary.yml must change together.
 ## Code
 
 - [`.github/workflows/prisk.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/prisk.yml)
-- [`.github/workflows/pr-summary.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/pr-summary.yml)

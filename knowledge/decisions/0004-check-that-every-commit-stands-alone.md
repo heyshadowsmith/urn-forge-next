@@ -1,6 +1,6 @@
 # 0004: Check that every commit stands alone
 
-Status: accepted
+Status: superseded by 0031
 
 Date: 2026-12-04
 
