@@ -174,6 +174,6 @@ test("each core that URN Smith and its tools ship uses only the pure subset", ()
   const tools = readdirSync(join(root, "tools"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).flatMap((tool) => readdirSync(join(root, "tools", tool)).filter((file) => file.endsWith(".core.ts") && file !== "core.core.ts").map((file) => join(root, "tools", tool, file)));
   const domain = join(root, "products/urn-smith/src/emit/domain");
   const cores = [...tools, join(domain, "contract-checking.core.ts"), join(domain, "scenario-checking.core.ts")];
-  assert.equal(tools.length, 4);
+  assert.equal(tools.length, 5);
   for (const core of cores) assert.deepEqual(impurePlaces(core), [], core);
 });
