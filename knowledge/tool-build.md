@@ -70,6 +70,18 @@ It also runs the scenarios, the property run and the mutation gate of the core a
 Each of these runs uses the merge base of `HEAD` and `origin/main` as its base.
 Thus, the mutation gate mutates only the operations that the branch changed.
 
+The test of the tools keeps a marker for each tool that passed, in `urn-smith-suites` in the Git directory.
+It skips a tool when a marker has the same key.
+The key comes from these parts:
+
+- The files of the tool, without its test files.
+- The tree of the tool at the base.
+- The source of URN Smith, without its test files.
+- `package-lock.json`.
+- The major version of Node.js.
+
+With `PR_PREP_NO_CACHE`, the test does not read or write the markers.
+
 ## The tool build check
 
 For each tool, [`check.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/tool-build/check.ts) runs the public command of [Build and test a tool](#build-and-test-a-tool) two times, each time with a different out folder:
