@@ -3,6 +3,8 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import * as v from "valibot";
+import { BuildOutputSchema, buildDrift, buildFailure, DriftFactsSchema, FolderFilesSchema, rebaseErrors, ToolCandidatesSchema, toolFolders as pickTools, TypeErrorFactsSchema, typeRoots } from "./tool-build.gen.ts";
 
 export const CLI = fileURLToPath(new URL("../../products/urn-smith/src/cli.ts", import.meta.url));
 const TOOLS = fileURLToPath(new URL("..", import.meta.url));
@@ -13,11 +15,16 @@ const scratch = (): string => {
   return mkdtempSync(join(SCRATCH, "build-"));
 };
 
-export const toolFolders = (root: string = TOOLS): string[] =>
-  readdirSync(root)
-    .map((name) => join(root, name))
-    .filter((path) => statSync(path).isDirectory() && readdirSync(path).some((file) => file.endsWith(".contract.yaml")))
-    .sort();
+export const toolFolders = (root: string = TOOLS): string[] => [
+  ...pickTools(
+    v.parse(ToolCandidatesSchema, {
+      folders: readdirSync(root)
+        .map((name) => join(root, name))
+        .filter((path) => statSync(path).isDirectory())
+        .map((path) => ({ path, files: readdirSync(path) })),
+    }),
+  ),
+];
 
 const OPTIONS: ts.CompilerOptions = { strict: true, noEmit: true, allowImportingTsExtensions: true, target: ts.ScriptTarget.ES2024, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, skipLibCheck: true, types: ["node"], typeRoots: [join(ROOT, "node_modules", "@types")] };
 
@@ -54,10 +61,7 @@ const read = (path: string): string | undefined => (existsSync(path) ? readFileS
 
 const run = (cli: string, out: string, folder: string) => spawnSync(process.execPath, [cli, "build", "--strict", "--out", out, folder], { encoding: "utf8" });
 
-const failure = (folder: string, built: ReturnType<typeof run>): string[] => {
-  const problems = built.stdout.split("\n").filter((line) => line !== "" && !line.startsWith("wrote "));
-  return problems.length > 0 ? problems : [`${folder}: the build command failed: ${built.stderr.trim()}`];
-};
+const failure = (folder: string, built: ReturnType<typeof run>): string[] => [...buildFailure(v.parse(BuildOutputSchema, { folder, stdout: built.stdout, stderr: built.stderr }))];
 
 export const toolBuildErrors = (folders: string[], cli: string = CLI): string[] =>
   folders.flatMap((folder) => {
@@ -73,16 +77,13 @@ export const toolBuildErrors = (folders: string[], cli: string = CLI): string[] 
         .filter((entry) => entry.isFile())
         .map((entry) => entry.name)
         .sort();
-      const changed = names.map((file) => ({ file, problem: read(join(folder, file)) === undefined ? "is missing" : read(join(folder, file)) === read(join(copy, file)) ? undefined : "differs from what the build writes" }));
-      const left = readdirSync(folder)
-        .filter((file) => file.endsWith(".gen.ts") && !names.includes(file))
-        .map((file) => ({ file, problem: "is not written by the build" }));
-      const drift = [...changed, ...left]
-        .filter((entry): entry is { file: string; problem: string } => entry.problem !== undefined)
-        .sort((a, b) => a.file.localeCompare(b.file))
-        .map(({ file, problem }) => `${join(folder, file)} ${problem}`);
-      const roots = names.filter((file) => file.endsWith(".ts")).map((file) => join(copy, file));
-      const types = roots.length === 0 ? [] : typeErrors(roots).map((error) => (error.startsWith(join(copy, "")) ? join(folder, error.slice(join(copy, "").length)) : error));
+      const written = names.map((file) => {
+        const here = read(join(folder, file));
+        return { file, present: here !== undefined, same: here === read(join(copy, file)) };
+      });
+      const drift = buildDrift(v.parse(DriftFactsSchema, { folder, written, files: readdirSync(folder) }));
+      const roots = typeRoots(v.parse(FolderFilesSchema, { path: copy, files: names }));
+      const types = roots.length === 0 ? [] : rebaseErrors(v.parse(TypeErrorFactsSchema, { folder, copy, errors: typeErrors([...roots]) }));
       return [...drift, ...types];
     } finally {
       rmSync(fresh, { recursive: true, force: true });

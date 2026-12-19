@@ -1,0 +1,178 @@
+contract:
+  namespace: urn-smith-tools
+  domain: tool-build
+  version: 1.0.0
+  description: Compares the files of each tool with what the build command writes, and names each difference
+  intent: Keeps each tool built by the public build command of URN Smith
+  compatibility:
+    callers: refuse-unknown
+uses:
+  urn:urn-smith:core: 0.1.0
+definitions:
+  values:
+    description: Paths, file names or lines of output, in their order
+    intent: Lists what the tool build reads or reports
+    type: array
+    type-parameters: none
+    items: string
+    rules: none
+  folder-files:
+    description: A folder and the names of the files in it
+    intent: Gives the tool build the files of one folder
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      files: urn:urn-smith-tools:tool-build:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - path
+            - files
+  folder-list:
+    description: Folders and the names of their files
+    intent: Lists the folders that may hold a tool
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:tool-build:definition:folder-files
+    rules: none
+  tool-candidates:
+    description: The folders right under the tools folder, with the names of their files
+    intent: Gives tool-folders the folders it picks from
+    type: object
+    type-parameters: none
+    properties:
+      folders: urn:urn-smith-tools:tool-build:definition:folder-list
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - folders
+  build-output:
+    description: A tool folder and what the build command printed to stdout and stderr when it failed
+    intent: Gives build-failure the output it reports
+    type: object
+    type-parameters: none
+    properties:
+      folder: string
+      stdout: string
+      stderr: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - folder
+            - stdout
+            - stderr
+  written-file:
+    description: A file that the build writes, whether the tool folder has it, and whether its copy there is the same as what the build writes
+    intent: Gives build-drift the facts about one written file
+    type: object
+    type-parameters: none
+    properties:
+      file: string
+      present: boolean
+      same: boolean
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - file
+            - present
+            - same
+  written-files:
+    description: The files that the build writes, with their facts
+    intent: Lists each file that build-drift compares
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:tool-build:definition:written-file
+    rules: none
+  drift-facts:
+    description: A tool folder, the files that the build writes into it, and the names of the files it holds
+    intent: Gives build-drift what it compares
+    type: object
+    type-parameters: none
+    properties:
+      folder: string
+      written: urn:urn-smith-tools:tool-build:definition:written-files
+      files: urn:urn-smith-tools:tool-build:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - folder
+            - written
+            - files
+  type-error-facts:
+    description: A tool folder, the scratch copy that the type check ran in, and the type errors it found
+    intent: Gives rebase-errors the errors whose paths it moves
+    type: object
+    type-parameters: none
+    properties:
+      folder: string
+      copy: string
+      errors: urn:urn-smith-tools:tool-build:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - folder
+            - copy
+            - errors
+rules: none
+operations:
+  tool-folders:
+    description: The paths of the folders that hold a file whose name ends with .contract.yaml, in order
+    intent: Finds each tool that the build must match
+    type-parameters: none
+    input: urn:urn-smith-tools:tool-build:definition:tool-candidates
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:tool-build:definition:values
+          rules: none
+          when: always
+    rules: none
+    body: none
+  build-failure:
+    description: The lines of stdout that are not wrote lines, or one line with what the build printed to stderr
+    intent: Tells the author why the build of a tool failed
+    type-parameters: none
+    input: urn:urn-smith-tools:tool-build:definition:build-output
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:tool-build:definition:values
+          rules: none
+          when: always
+    rules: none
+    body: none
+  build-drift:
+    description: Each written file that the tool folder lacks or holds with other text, and each generated file that the build no longer writes, in order
+    intent: Names each file of a tool that differs from what the build writes
+    type-parameters: none
+    input: urn:urn-smith-tools:tool-build:definition:drift-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:tool-build:definition:values
+          rules: none
+          when: always
+    rules: none
+    body: none
+  type-roots:
+    description: The path of each TypeScript file of a folder
+    intent: Lists the files that the type check starts from
+    type-parameters: none
+    input: urn:urn-smith-tools:tool-build:definition:folder-files
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:tool-build:definition:values
+          rules: none
+          when: always
+    rules: none
+    body: none
+  rebase-errors:
+    description: The type errors, with each path in the scratch copy moved to the tool folder
+    intent: Points each type error at the file in the tool folder
+    type-parameters: none
+    input: urn:urn-smith-tools:tool-build:definition:type-error-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:tool-build:definition:values
+          rules: none
+          when: always
+    rules: none
+    body: none

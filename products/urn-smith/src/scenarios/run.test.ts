@@ -36,7 +36,7 @@ test("doctor has a feature file for each of its operations", () => {
 
 test("each tool with a features folder passes its scenarios, its property run and its mutation gate", () => {
   const tools = readdirSync(TOOLS, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() && readdirSync(join(TOOLS, entry.name)).some((file) => file.endsWith(".features")) ? [entry.name] : []));
-  assert.deepEqual(tools, ["docs-check", "doctor", "eslint-plugin-no-comments", "gh", "pr-prep", "pr-summary", "prisk", "why"]);
+  assert.deepEqual(tools, ["docs-check", "doctor", "eslint-plugin-no-comments", "gh", "pr-prep", "pr-summary", "prisk", "tool-build", "why"]);
   for (const name of tools) {
     const result = run("test", join(TOOLS, name));
     assert.equal(result.stdout, "", name);
