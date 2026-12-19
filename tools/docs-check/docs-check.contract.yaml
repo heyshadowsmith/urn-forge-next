@@ -1,0 +1,245 @@
+contract:
+  namespace: urn-smith-tools
+  domain: docs-check
+  version: 1.0.0
+  description: Reads the Markdown files of a repository and writes the comment that lists their gaps
+  intent: Keeps each fact of the docs in one true place
+  compatibility:
+    callers: refuse-unknown
+uses:
+  urn:urn-smith:core: 0.1.0
+definitions:
+  count:
+    description: A line number, a heading level or another whole number
+    intent: Holds a whole number that docs-check reads or reports
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:scale:
+          digits: 0
+      - urn:urn-smith:core:rule:minimum:
+          bound: 0
+  markdown-text:
+    description: The text of one Markdown file
+    intent: Holds the text that docs-check reads
+    type: object
+    type-parameters: none
+    properties:
+      text: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - text
+  doc-line:
+    description: One line of a Markdown file and its number, counted from 1
+    intent: Lets docs-check point at the line of a gap
+    type: object
+    type-parameters: none
+    properties:
+      number: urn:urn-smith-tools:docs-check:definition:count
+      text: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - number
+            - text
+  doc-lines:
+    description: Lines of a Markdown file, in their order
+    intent: Lists the lines of one part of a file
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:docs-check:definition:doc-line
+    rules: none
+  reference:
+    description: A link target or a code span and the number of the line it is on
+    intent: Lets docs-check check that a path or a link resolves
+    type: object
+    type-parameters: none
+    properties:
+      target: string
+      line: urn:urn-smith-tools:docs-check:definition:count
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - target
+            - line
+  references:
+    description: Link targets or code spans, in the order they appear
+    intent: Lists what a Markdown file points at
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:docs-check:definition:reference
+    rules: none
+  doc:
+    description: A Markdown file split into its prose and its fenced lines, with its links, its code spans and whether it has frontmatter
+    intent: Gives the docs rules the parts of a file they read
+    type: object
+    type-parameters: none
+    properties:
+      frontmatter: boolean
+      prose: urn:urn-smith-tools:docs-check:definition:doc-lines
+      fenced: urn:urn-smith-tools:docs-check:definition:doc-lines
+      links: urn:urn-smith-tools:docs-check:definition:references
+      code: urn:urn-smith-tools:docs-check:definition:references
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - frontmatter
+            - prose
+            - fenced
+            - links
+            - code
+  block-kind:
+    description: The kind of a block of prose
+    intent: Names the five kinds of block that the shape rules read
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:enum:
+          choices:
+            - heading
+            - list
+            - paragraph
+            - table
+            - other
+  block:
+    description: A heading, list, paragraph, table or other block of prose, with its lines, and the level and title of a heading
+    intent: Gives the shape rules one block of a file
+    type: object
+    type-parameters: none
+    properties:
+      kind: urn:urn-smith-tools:docs-check:definition:block-kind
+      level: urn:urn-smith-tools:docs-check:definition:count
+      title: string
+      lines: urn:urn-smith-tools:docs-check:definition:doc-lines
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - kind
+            - lines
+  blocks:
+    description: The blocks of the prose of a file, in their order
+    intent: Lists the blocks that the shape rules read
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:docs-check:definition:block
+    rules: none
+  rule:
+    description: A rule of docs-check
+    intent: Names the fifteen rules that docs-check reports
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:enum:
+          choices:
+            - readme-required
+            - readme-lists-children
+            - index-lists-pages
+            - agents-imports-only
+            - readme-shape
+            - index-shape
+            - page-summary
+            - decision-shape
+            - vendored-dropped
+            - no-duplicates
+            - links-resolve
+            - paths-exist
+            - scripts-exist
+            - drift
+            - decision-needed
+  rollout:
+    description: Whether docs-check only reports its gaps or also fails the pull request
+    intent: Names the two rollout modes of docs-check
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:enum:
+          choices:
+            - shadow
+            - enforce
+  failure:
+    description: A gap that a rule found, with its path, its line when it has one, and a message
+    intent: Tells the author what to fix and where
+    type: object
+    type-parameters: none
+    properties:
+      rule: urn:urn-smith-tools:docs-check:definition:rule
+      path: string
+      line: urn:urn-smith-tools:docs-check:definition:count
+      message: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - rule
+            - path
+            - message
+  failures:
+    description: The gaps that docs-check found, in their order
+    intent: Lists each gap of a pull request
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:docs-check:definition:failure
+    rules: none
+  comment-facts:
+    description: The rollout mode of docs-check and the gaps it found
+    intent: Gives docs-comment what it writes
+    type: object
+    type-parameters: none
+    properties:
+      rollout: urn:urn-smith-tools:docs-check:definition:rollout
+      failures: urn:urn-smith-tools:docs-check:definition:failures
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - rollout
+            - failures
+rules: none
+operations:
+  parse-doc:
+    description: A Markdown file split into prose and fenced lines, without its frontmatter, with the links and code spans of its prose
+    intent: Lets each docs rule read only the prose of a file
+    type-parameters: none
+    input: urn:urn-smith-tools:docs-check:definition:markdown-text
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:docs-check:definition:doc
+          rules: none
+          when: always
+    rules: none
+    body: none
+  doc-blocks:
+    description: The headings, lists, paragraphs, tables and other blocks of the prose of a Markdown file
+    intent: Lets the shape rules read a file block by block
+    type-parameters: none
+    input: urn:urn-smith-tools:docs-check:definition:doc
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:docs-check:definition:blocks
+          rules: none
+          when: always
+    rules: none
+    body: none
+  plain-text:
+    description: A line of Markdown without its markup, case and punctuation
+    intent: Lets docs-check find the same fact written in two places
+    type-parameters: none
+    input: urn:urn-smith-tools:docs-check:definition:markdown-text
+    outputs:
+      - result:
+          value: string
+          rules: none
+          when: always
+    rules: none
+    body: none
+  docs-comment:
+    description: The comment that docs-check writes on a pull request, with its verdict and its gaps grouped by rule
+    intent: Tells the author which docs to fix and how
+    type-parameters: none
+    input: urn:urn-smith-tools:docs-check:definition:comment-facts
+    outputs:
+      - result:
+          value: string
+          rules: none
+          when: always
+    rules: none
+    body: none
