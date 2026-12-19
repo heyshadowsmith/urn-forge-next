@@ -35,3 +35,22 @@ test("the pool keeps the order of its items and runs at most its limit at a time
   assert.deepEqual(results, [60, 20, 40, 10]);
   assert.equal(peak, 2);
 });
+
+test("the coverage of a tree lives in the cache folder under the tree ID", async () => {
+  const { coverageFile } = await import("./tree-cache.ts");
+  assert.equal(coverageFile("/repo/.git/pr-prep-cache", "abc"), "/repo/.git/pr-prep-cache/abc.lcov.info");
+});
+
+test("a test script that runs node --test gets the coverage flags right after --test, and the same files", async () => {
+  const { withCoverage } = await import("./tree-cache.ts");
+  assert.equal(
+    withCoverage("node --test 'tools/**/*.test.ts' 'products/**/*.test.ts'", "/c/abc.lcov.info"),
+    "node --test --experimental-test-coverage '--test-coverage-exclude=**/node_modules/**' --test-reporter=dot --test-reporter-destination=stdout --test-reporter=lcov '--test-reporter-destination=/c/abc.lcov.info' 'tools/**/*.test.ts' 'products/**/*.test.ts'",
+  );
+});
+
+test("a test script of another shape gets no coverage", async () => {
+  const { withCoverage } = await import("./tree-cache.ts");
+  assert.equal(withCoverage("vitest run", "/c/abc.lcov.info"), undefined);
+  assert.equal(withCoverage("node --testing", "/c/abc.lcov.info"), undefined);
+});
