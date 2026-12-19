@@ -1,6 +1,9 @@
+import * as v from "valibot";
+import { Decimal } from "./runtime.ts";
 import { SURFACES, type RiskMap, type Surface } from "./config.ts";
 import { gitignoreMatcher, type Matcher } from "./globs.ts";
 import { followImports } from "./instructions.ts";
+import * as prisk from "./prisk.gen.ts";
 
 export interface Classifier {
   surface(path: string): { surface: Surface; matched: boolean };
@@ -22,55 +25,25 @@ export const classifier = (
   const instructions = new Set(
     map.instruction_imports ? followImports(headPaths, instructionRoots, readHead) : headPaths.filter(instructionRoots),
   );
-  const tiers: { tier: number; match: Matcher }[] = Object.entries(map.tiers)
-    .map(([tier, globs]) => ({ tier: Number(tier), match: gitignoreMatcher(globs ?? []) }))
-    .sort((a, b) => b.tier - a.tier);
+  const tiers: { tier: number; match: Matcher }[] = Object.entries(map.tiers).map(([tier, globs]) => ({ tier: Number(tier), match: gitignoreMatcher(globs ?? []) }));
   const irreversible = gitignoreMatcher(map.irreversible_paths ?? []);
   const canary = gitignoreMatcher(map.detection.canary_services ?? []);
   return {
     surface(path) {
-      for (const { surface, match } of surfaces) {
-        if (surface === "instruction" ? instructions.has(path) || match(path) : match(path)) return { surface, matched: true };
-      }
-      return { surface: map.defaults.surface, matched: false };
+      const matched = Object.fromEntries(surfaces.map(({ surface, match }) => [surface, surface === "instruction" ? instructions.has(path) || match(path) : match(path)]));
+      const pick = prisk.pickSurface(v.parse(prisk.SurfaceHitsSchema, { matched, fallback: map.defaults.surface }));
+      return { surface: pick.surface as Surface, matched: pick.matched };
     },
     tier(path) {
-      const hit = tiers.find((t) => t.match(path));
-      return hit ? { tier: hit.tier, matched: true } : { tier: map.defaults.tier, matched: false };
+      const facts = { tiers: tiers.map(({ tier, match }) => ({ tier: Decimal.of(String(tier)), matched: match(path) })), fallback: Decimal.of(String(map.defaults.tier)) };
+      const pick = prisk.pickTier(v.parse(prisk.TierFactsSchema, facts));
+      return { tier: Number(pick.tier.toString()), matched: pick.matched };
     },
     irreversiblePath: irreversible,
     canary,
   };
 };
 
-const DESTRUCTIVE = [
-  /\bDROP\b/i,
-  /\bRENAME\b/i,
-  /\bALTER\s+(?:TABLE\s+\S+\s+)?(?:ALTER\s+)?COLUMN\s+\S+\s+(?:SET\s+DATA\s+)?TYPE\b/i,
-  /\bUPDATE\b/i,
-  /\bDELETE\b/i,
-];
+export const destructiveSchema = (addedText: string[]): string[] => [...prisk.destructiveSchema(v.parse(prisk.SqlLinesSchema, { lines: addedText }))];
 
-export const destructiveSchema = (addedText: string[]): string[] => {
-  const found: string[] = [];
-  for (const line of addedText) {
-    if (DESTRUCTIVE.some((pattern) => pattern.test(line))) found.push(line.trim());
-    else if (/\bNOT\s+NULL\b/i.test(line) && !/\bDEFAULT\b/i.test(line) && /\b(?:ADD|ALTER)\b/i.test(line)) found.push(line.trim());
-  }
-  return found;
-};
-
-const ADDITIVE_SCHEMA = [
-  /^\s*CREATE\s+TABLE\b/i,
-  /^\s*ALTER\s+TABLE\s+\S+\s+ADD\s+(?:COLUMN\s+)?(?!.*\bNOT\s+NULL\b(?!.*\bDEFAULT\b))/i,
-  /^\s*CREATE\s+(?:UNIQUE\s+)?INDEX\s+CONCURRENTLY\b/i,
-];
-
-export const additiveSchema = (headText: string): boolean => {
-  const statements = headText
-    .replace(/--.*$/gm, "")
-    .split(";")
-    .map((s) => s.replace(/\s+/g, " ").trim())
-    .filter(Boolean);
-  return statements.every((statement) => ADDITIVE_SCHEMA.some((pattern) => pattern.test(statement)));
-};
+export const additiveSchema = (headText: string): boolean => prisk.additiveSchema(v.parse(prisk.SqlTextSchema, { text: headText }));

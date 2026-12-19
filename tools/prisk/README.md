@@ -6,20 +6,20 @@ This directory contains the risk scan that scores each pull request, and the [ri
 
 - [`cli.ts`](cli.ts) runs the scan and writes `prisk-report.json` and the pull request comment.
 - [`scan.ts`](scan.ts) scores each changed file and gives the verdict of the pull request.
-- [`classify.ts`](classify.ts) gives each path its Surface and tier from `risk-map.yml`.
+- [`classify.ts`](classify.ts) gives each path its Surface and tier from `risk-map.yml`, through the operations of the prisk contract.
 - [`commitlint-plugin.ts`](commitlint-plugin.ts) adds the commitlint rules for the body and the trailers of a commit message.
 - [`config.ts`](config.ts) reads and validates `risk-map.yml`.
-- [`coverage.ts`](coverage.ts) reads LCOV coverage and finds the coverage of the changed lines.
-- [`deps.ts`](deps.ts) finds the dependency changes in a manifest and scores their Occurrence.
-- [`diff.ts`](diff.ts) collects the changed files and lines between two commits.
+- [`coverage.ts`](coverage.ts) reads LCOV coverage and finds the coverage of the changed lines, through the operations of the prisk contract.
+- [`deps.ts`](deps.ts) finds the dependency changes in a manifest through the prisk contract, asks semver which bumps are major, and scores their Occurrence.
+- [`diff.ts`](diff.ts) runs git to collect the changed files and lines between two commits, and reads its output through the prisk contract.
 - [`fixture.ts`](fixture.ts) makes the Git repositories and reports that the tests use.
 - [`git.ts`](git.ts) runs Git commands in a folder.
 - [`github.ts`](github.ts) posts the comment, the `risk:` label and the `prisk` status on a pull request.
-- [`globs.ts`](globs.ts) compares paths with patterns in the style of `.gitignore`.
-- [`instructions.ts`](instructions.ts) follows the `@` imports from the files that steer agents.
-- [`logic-lines.ts`](logic-lines.ts) finds the changed lines that hold logic, not comments or empty lines.
+- [`globs.ts`](globs.ts) compares paths with patterns in the style of `.gitignore`, with picomatch and the operations of the prisk contract.
+- [`instructions.ts`](instructions.ts) reads the files that steer agents, and follows their `@` imports through the prisk contract.
+- [`logic-lines.ts`](logic-lines.ts) finds the code lines of a script with the TypeScript compiler, and the changed lines that hold logic through the prisk contract.
 - [`message.ts`](message.ts) reads a commit message and checks its trailers through the operations of the prisk contract.
-- [`prisk.contract.yaml`](prisk.contract.yaml) is the domain contract `urn:urn-smith-tools:prisk`, which reads a commit message and checks its trailers and its body.
+- [`prisk.contract.yaml`](prisk.contract.yaml) is the domain contract `urn:urn-smith-tools:prisk`, which reads a commit message, checks its trailers and its body, sorts each changed path into its Surface and tier, and reads the diff, coverage, dependencies and flags of a change.
 - [`prisk.features/`](prisk.features/README.md) holds the scenarios of each operation of the prisk contract, which `urn-smith test tools/prisk` runs against the core.
 - [`prisk.gen.ts`](prisk.gen.ts) holds the boundary parsers and the operations that URN Smith builds from the prisk contract.
 - [`prisk.core.ts`](prisk.core.ts) holds the hand code of the operations of the prisk contract.
@@ -28,7 +28,7 @@ This directory contains the risk scan that scores each pull request, and the [ri
 - [`core.core.ts`](core.core.ts) is the copy of the hand-written URN Smith core primitives that the prisk copy of `core.gen.ts` loads.
 - [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that the prisk copy of `core.core.ts` loads.
 - [`tz.ts`](tz.ts) is the copy of the pinned tz database version that the prisk copy of `core.core.ts` loads.
-- [`registry.ts`](registry.ts) reads the feature flag registry and finds the flags that change.
+- [`registry.ts`](registry.ts) reads the YAML of the feature flag registry, and finds the flags that change through the prisk contract.
 - [`report.ts`](report.ts) writes the report, the comment and the squash commit trailers.
 - [`schema.json`](schema.json) is the JSON Schema of `risk-map.yml`.
 - [`split.ts`](split.ts) plans how to split a pull request.

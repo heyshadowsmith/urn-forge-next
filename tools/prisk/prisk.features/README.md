@@ -11,3 +11,22 @@ This directory contains one feature file for each operation of `urn:urn-smith-to
 - [`lint-trailers.feature`](lint-trailers.feature) runs `lint-trailers` on the Effect that each type allows, and on each form of the Flag, Reversible, Docs and Decision trailers.
 - [`lint-footer.feature`](lint-footer.feature) runs `lint-footer` on each known trailer in any case, and on unknown trailers.
 - [`lint-body.feature`](lint-body.feature) runs `lint-body` on a message with a body and on messages without one.
+- [`glob-rule.feature`](glob-rule.feature) runs `glob-rule` on rooted, unrooted, negated and folder patterns.
+- [`globs-match.feature`](globs-match.feature) runs `globs-match` on lists where a later pattern or negation wins, and on lists that miss.
+- [`pick-surface.feature`](pick-surface.feature) runs `pick-surface` on each pair of Surfaces next to each other in the order, and on a path that no Surface matches.
+- [`pick-tier.feature`](pick-tier.feature) runs `pick-tier` on tiers in any order, and on a path that no tier matches.
+- [`import-step.feature`](import-step.feature) runs `import-step` on relative imports, imports of files that the head lacks, lines that are no import, and paths above the root.
+- [`destructive-schema.feature`](destructive-schema.feature) runs `destructive-schema` on each destructive change, on NOT NULL with and without a DEFAULT, and on words that only start with a keyword.
+- [`additive-schema.feature`](additive-schema.feature) runs `additive-schema` on new tables, columns and concurrent indexes, and on changes that lock or drop.
+- [`parse-hunks.feature`](parse-hunks.feature) runs `parse-hunks` on hunks with and without counts, context lines, and lines before the first hunk.
+- [`parse-name-status.feature`](parse-name-status.feature) runs `parse-name-status` on each kind of change, renames, other codes and fields with no empty one at the end.
+- [`parse-lcov.feature`](parse-lcov.feature) runs `parse-lcov` on paths under and outside the root, repeated lines, other record lines and an empty report.
+- [`diff-coverage.feature`](diff-coverage.feature) runs `diff-coverage` on shares of covered lines, on added lines that are not executable, and on a file that the report lacks.
+- [`manifest-of.feature`](manifest-of.feature) runs `manifest-of` on each lockfile, in a folder and at the root, and on files that are not lockfiles.
+- [`dependency-diff.feature`](dependency-diff.feature) runs `dependency-diff` on each kind of dependency change, on new and deleted manifests, and on manifests that are not JSON objects.
+- [`dependency-occurrence.feature`](dependency-occurrence.feature) runs `dependency-occurrence` on each count of changes, on added dependencies and major bumps, and on no change.
+- [`logic-lines.feature`](logic-lines.feature) runs `logic-lines` on the code lines of scripts, on the comments of each kind of file, and on lines that move.
+- [`read-registry.feature`](read-registry.feature) runs `read-registry` on defaults in objects, on plain values, and on values that are not on.
+- [`flag-flips.feature`](flag-flips.feature) runs `flag-flips` on flags that turn on, stay on, turn off, and on new flags.
+- [`removed-flags.feature`](removed-flags.feature) runs `removed-flags` on flags that the head removes or keeps.
+- [`only-values-changed.feature`](only-values-changed.feature) runs `only-values-changed` on the same flags, and on new, removed and renamed flags.

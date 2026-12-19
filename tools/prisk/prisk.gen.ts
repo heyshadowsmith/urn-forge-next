@@ -247,6 +247,1296 @@ export type ReadMessage = ReadMessageFields & v.Brand<"urn:urn-smith-tools:prisk
  */
 export const ReadMessageSchema: v.GenericSchema<unknown, ReadMessage> = rt.define<ReadMessage>("urn:urn-smith-tools:prisk:definition:read-message", rt.object({ message: MessageSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["message"] }));
 
+/**
+ * A pattern in the style of .gitignore, such as /tools/**, *.md or !*.test.ts
+ *
+ * @intent Holds one line of a list of globs in the risk map or the docs map
+ * @see urn:urn-smith-tools:prisk:definition:pattern
+ */
+export type Pattern = string & v.Brand<"urn:urn-smith-tools:prisk:definition:pattern">;
+
+/**
+ * A pattern in the style of .gitignore, such as /tools/**, *.md or !*.test.ts
+ *
+ * @intent Holds one line of a list of globs in the risk map or the docs map
+ * @see urn:urn-smith-tools:prisk:definition:pattern
+ */
+export const PatternSchema: v.GenericSchema<unknown, Pattern> = rt.define<Pattern>("urn:urn-smith-tools:prisk:definition:pattern", rt.string());
+
+/**
+ * A pattern read into its negation and the glob that a glob matcher tests a path against
+ *
+ * @intent Lets the shell test a path with the glob, and the core decide what the tests mean
+ * @see urn:urn-smith-tools:prisk:definition:glob-rule
+ */
+export type GlobRuleFields = {
+  negated: boolean;
+  glob: string;
+};
+
+/**
+ * A pattern read into its negation and the glob that a glob matcher tests a path against
+ *
+ * @intent Lets the shell test a path with the glob, and the core decide what the tests mean
+ * @see urn:urn-smith-tools:prisk:definition:glob-rule
+ */
+export type GlobRule = GlobRuleFields & v.Brand<"urn:urn-smith-tools:prisk:definition:glob-rule">;
+
+/**
+ * A pattern read into its negation and the glob that a glob matcher tests a path against
+ *
+ * @intent Lets the shell test a path with the glob, and the core decide what the tests mean
+ * @see urn:urn-smith-tools:prisk:definition:glob-rule
+ */
+export const GlobRuleSchema: v.GenericSchema<unknown, GlobRule> = rt.define<GlobRule>("urn:urn-smith-tools:prisk:definition:glob-rule", rt.object({ negated: rt.boolean(), glob: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["negated", "glob"] }));
+
+/**
+ * One pattern to read
+ *
+ * @intent Gives glob-rule its one input
+ * @see urn:urn-smith-tools:prisk:definition:pattern-text
+ */
+export type PatternTextFields = {
+  pattern: Pattern;
+};
+
+/**
+ * One pattern to read
+ *
+ * @intent Gives glob-rule its one input
+ * @see urn:urn-smith-tools:prisk:definition:pattern-text
+ */
+export type PatternText = PatternTextFields & v.Brand<"urn:urn-smith-tools:prisk:definition:pattern-text">;
+
+/**
+ * One pattern to read
+ *
+ * @intent Gives glob-rule its one input
+ * @see urn:urn-smith-tools:prisk:definition:pattern-text
+ */
+export const PatternTextSchema: v.GenericSchema<unknown, PatternText> = rt.define<PatternText>("urn:urn-smith-tools:prisk:definition:pattern-text", rt.object({ pattern: PatternSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["pattern"] }));
+
+/**
+ * Whether a path matches the glob of one pattern, and whether the pattern is a negation
+ *
+ * @intent Gives globs-match one fact for each pattern, in the order of the list
+ * @see urn:urn-smith-tools:prisk:definition:rule-hit
+ */
+export type RuleHitFields = {
+  negated: boolean;
+  hit: boolean;
+};
+
+/**
+ * Whether a path matches the glob of one pattern, and whether the pattern is a negation
+ *
+ * @intent Gives globs-match one fact for each pattern, in the order of the list
+ * @see urn:urn-smith-tools:prisk:definition:rule-hit
+ */
+export type RuleHit = RuleHitFields & v.Brand<"urn:urn-smith-tools:prisk:definition:rule-hit">;
+
+/**
+ * Whether a path matches the glob of one pattern, and whether the pattern is a negation
+ *
+ * @intent Gives globs-match one fact for each pattern, in the order of the list
+ * @see urn:urn-smith-tools:prisk:definition:rule-hit
+ */
+export const RuleHitSchema: v.GenericSchema<unknown, RuleHit> = rt.define<RuleHit>("urn:urn-smith-tools:prisk:definition:rule-hit", rt.object({ negated: rt.boolean(), hit: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["negated", "hit"] }));
+
+/**
+ * The facts of each pattern of a list, in its order
+ *
+ * @intent Lets a later pattern win over an earlier one
+ * @see urn:urn-smith-tools:prisk:definition:rule-hits
+ */
+export type RuleHits = RuleHit[] & v.Brand<"urn:urn-smith-tools:prisk:definition:rule-hits">;
+
+/**
+ * The facts of each pattern of a list, in its order
+ *
+ * @intent Lets a later pattern win over an earlier one
+ * @see urn:urn-smith-tools:prisk:definition:rule-hits
+ */
+export const RuleHitsSchema: v.GenericSchema<unknown, RuleHits> = rt.define<RuleHits>("urn:urn-smith-tools:prisk:definition:rule-hits", rt.list(RuleHitSchema));
+
+/**
+ * The facts of each pattern of a list for one path
+ *
+ * @intent Gives globs-match its one input
+ * @see urn:urn-smith-tools:prisk:definition:hits-input
+ */
+export type HitsInputFields = {
+  hits: RuleHits;
+};
+
+/**
+ * The facts of each pattern of a list for one path
+ *
+ * @intent Gives globs-match its one input
+ * @see urn:urn-smith-tools:prisk:definition:hits-input
+ */
+export type HitsInput = HitsInputFields & v.Brand<"urn:urn-smith-tools:prisk:definition:hits-input">;
+
+/**
+ * The facts of each pattern of a list for one path
+ *
+ * @intent Gives globs-match its one input
+ * @see urn:urn-smith-tools:prisk:definition:hits-input
+ */
+export const HitsInputSchema: v.GenericSchema<unknown, HitsInput> = rt.define<HitsInput>("urn:urn-smith-tools:prisk:definition:hits-input", rt.object({ hits: RuleHitsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["hits"] }));
+
+/**
+ * The kind of file that a path is, which sets how much its change can hurt
+ *
+ * @intent Names the nine Surfaces of the risk map, in the order in which they win
+ * @see urn:urn-smith-tools:prisk:definition:surface
+ */
+export type Surface = string & v.Brand<"urn:urn-smith-tools:prisk:definition:surface">;
+
+/**
+ * The kind of file that a path is, which sets how much its change can hurt
+ *
+ * @intent Names the nine Surfaces of the risk map, in the order in which they win
+ * @see urn:urn-smith-tools:prisk:definition:surface
+ */
+export const SurfaceSchema: v.GenericSchema<unknown, Surface> = rt.define<Surface>("urn:urn-smith-tools:prisk:definition:surface", rt.string(), rt.ruleCheck(core.enumRule, core.enumCheck, { choices: ["schema", "contract", "instruction", "config", "deps", "code", "build", "test", "docs"] }));
+
+/**
+ * For each Surface, whether its globs match the path, and the Surface of a path that no glob matches
+ *
+ * @intent Gives pick-surface the facts of one path
+ * @see urn:urn-smith-tools:prisk:definition:surface-hits
+ */
+export type SurfaceHitsFields = {
+  matched: core.MapOf<boolean>;
+  fallback: Surface;
+};
+
+/**
+ * For each Surface, whether its globs match the path, and the Surface of a path that no glob matches
+ *
+ * @intent Gives pick-surface the facts of one path
+ * @see urn:urn-smith-tools:prisk:definition:surface-hits
+ */
+export type SurfaceHits = SurfaceHitsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:surface-hits">;
+
+/**
+ * For each Surface, whether its globs match the path, and the Surface of a path that no glob matches
+ *
+ * @intent Gives pick-surface the facts of one path
+ * @see urn:urn-smith-tools:prisk:definition:surface-hits
+ */
+export const SurfaceHitsSchema: v.GenericSchema<unknown, SurfaceHits> = rt.define<SurfaceHits>("urn:urn-smith-tools:prisk:definition:surface-hits", rt.object({ matched: core.mapOfSchema(rt.boolean()), fallback: SurfaceSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["matched", "fallback"] }));
+
+/**
+ * The Surface of a path, and whether a glob of the risk map matched it
+ *
+ * @intent Tells a path that the map sorts from a path that falls back to the default
+ * @see urn:urn-smith-tools:prisk:definition:surface-pick
+ */
+export type SurfacePickFields = {
+  surface: Surface;
+  matched: boolean;
+};
+
+/**
+ * The Surface of a path, and whether a glob of the risk map matched it
+ *
+ * @intent Tells a path that the map sorts from a path that falls back to the default
+ * @see urn:urn-smith-tools:prisk:definition:surface-pick
+ */
+export type SurfacePick = SurfacePickFields & v.Brand<"urn:urn-smith-tools:prisk:definition:surface-pick">;
+
+/**
+ * The Surface of a path, and whether a glob of the risk map matched it
+ *
+ * @intent Tells a path that the map sorts from a path that falls back to the default
+ * @see urn:urn-smith-tools:prisk:definition:surface-pick
+ */
+export const SurfacePickSchema: v.GenericSchema<unknown, SurfacePick> = rt.define<SurfacePick>("urn:urn-smith-tools:prisk:definition:surface-pick", rt.object({ surface: SurfaceSchema, matched: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["surface", "matched"] }));
+
+/**
+ * How much a part of the repository matters, from 1 to 5
+ *
+ * @intent Scales the Severity of a change by where it lands
+ * @see urn:urn-smith-tools:prisk:definition:tier
+ */
+export type Tier = rt.Decimal & v.Brand<"urn:urn-smith-tools:prisk:definition:tier">;
+
+/**
+ * How much a part of the repository matters, from 1 to 5
+ *
+ * @intent Scales the Severity of a change by where it lands
+ * @see urn:urn-smith-tools:prisk:definition:tier
+ */
+export const TierSchema: v.GenericSchema<unknown, Tier> = rt.define<Tier>("urn:urn-smith-tools:prisk:definition:tier", rt.decimal(), rt.ruleCheck(core.scaleRule, core.scaleCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.minimumRule, core.minimumCheck, { bound: rt.Decimal.of("1") }), rt.ruleCheck(core.maximumRule, core.maximumCheck, { bound: rt.Decimal.of("5") }));
+
+/**
+ * Whether the globs of one tier match a path
+ *
+ * @intent Gives pick-tier one fact for each tier of the map
+ * @see urn:urn-smith-tools:prisk:definition:tier-hit
+ */
+export type TierHitFields = {
+  tier: Tier;
+  matched: boolean;
+};
+
+/**
+ * Whether the globs of one tier match a path
+ *
+ * @intent Gives pick-tier one fact for each tier of the map
+ * @see urn:urn-smith-tools:prisk:definition:tier-hit
+ */
+export type TierHit = TierHitFields & v.Brand<"urn:urn-smith-tools:prisk:definition:tier-hit">;
+
+/**
+ * Whether the globs of one tier match a path
+ *
+ * @intent Gives pick-tier one fact for each tier of the map
+ * @see urn:urn-smith-tools:prisk:definition:tier-hit
+ */
+export const TierHitSchema: v.GenericSchema<unknown, TierHit> = rt.define<TierHit>("urn:urn-smith-tools:prisk:definition:tier-hit", rt.object({ tier: TierSchema, matched: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["tier", "matched"] }));
+
+/**
+ * The facts of each tier of the map for one path, in any order
+ *
+ * @intent Lets the highest tier that matches win
+ * @see urn:urn-smith-tools:prisk:definition:tier-hits
+ */
+export type TierHits = TierHit[] & v.Brand<"urn:urn-smith-tools:prisk:definition:tier-hits">;
+
+/**
+ * The facts of each tier of the map for one path, in any order
+ *
+ * @intent Lets the highest tier that matches win
+ * @see urn:urn-smith-tools:prisk:definition:tier-hits
+ */
+export const TierHitsSchema: v.GenericSchema<unknown, TierHits> = rt.define<TierHits>("urn:urn-smith-tools:prisk:definition:tier-hits", rt.list(TierHitSchema));
+
+/**
+ * The facts of each tier for one path, and the tier of a path that no tier matches
+ *
+ * @intent Gives pick-tier its inputs
+ * @see urn:urn-smith-tools:prisk:definition:tier-facts
+ */
+export type TierFactsFields = {
+  tiers: TierHits;
+  fallback: Tier;
+};
+
+/**
+ * The facts of each tier for one path, and the tier of a path that no tier matches
+ *
+ * @intent Gives pick-tier its inputs
+ * @see urn:urn-smith-tools:prisk:definition:tier-facts
+ */
+export type TierFacts = TierFactsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:tier-facts">;
+
+/**
+ * The facts of each tier for one path, and the tier of a path that no tier matches
+ *
+ * @intent Gives pick-tier its inputs
+ * @see urn:urn-smith-tools:prisk:definition:tier-facts
+ */
+export const TierFactsSchema: v.GenericSchema<unknown, TierFacts> = rt.define<TierFacts>("urn:urn-smith-tools:prisk:definition:tier-facts", rt.object({ tiers: TierHitsSchema, fallback: TierSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["tiers", "fallback"] }));
+
+/**
+ * The tier of a path, and whether a glob of the risk map matched it
+ *
+ * @intent Tells a path that the map sorts from a path that falls back to the default
+ * @see urn:urn-smith-tools:prisk:definition:tier-pick
+ */
+export type TierPickFields = {
+  tier: Tier;
+  matched: boolean;
+};
+
+/**
+ * The tier of a path, and whether a glob of the risk map matched it
+ *
+ * @intent Tells a path that the map sorts from a path that falls back to the default
+ * @see urn:urn-smith-tools:prisk:definition:tier-pick
+ */
+export type TierPick = TierPickFields & v.Brand<"urn:urn-smith-tools:prisk:definition:tier-pick">;
+
+/**
+ * The tier of a path, and whether a glob of the risk map matched it
+ *
+ * @intent Tells a path that the map sorts from a path that falls back to the default
+ * @see urn:urn-smith-tools:prisk:definition:tier-pick
+ */
+export const TierPickSchema: v.GenericSchema<unknown, TierPick> = rt.define<TierPick>("urn:urn-smith-tools:prisk:definition:tier-pick", rt.object({ tier: TierSchema, matched: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["tier", "matched"] }));
+
+/**
+ * Paths of files of the repository, relative to its root and with forward slashes
+ *
+ * @intent Lists the files that a step reads or finds
+ * @see urn:urn-smith-tools:prisk:definition:paths
+ */
+export type Paths = string[] & v.Brand<"urn:urn-smith-tools:prisk:definition:paths">;
+
+/**
+ * Paths of files of the repository, relative to its root and with forward slashes
+ *
+ * @intent Lists the files that a step reads or finds
+ * @see urn:urn-smith-tools:prisk:definition:paths
+ */
+export const PathsSchema: v.GenericSchema<unknown, Paths> = rt.define<Paths>("urn:urn-smith-tools:prisk:definition:paths", rt.list(rt.string()));
+
+/**
+ * A path and the text of its file
+ *
+ * @intent Gives the core the text of a file that the shell read
+ * @see urn:urn-smith-tools:prisk:definition:file-text
+ */
+export type FileTextFields = {
+  path: string;
+  text: string;
+};
+
+/**
+ * A path and the text of its file
+ *
+ * @intent Gives the core the text of a file that the shell read
+ * @see urn:urn-smith-tools:prisk:definition:file-text
+ */
+export type FileText = FileTextFields & v.Brand<"urn:urn-smith-tools:prisk:definition:file-text">;
+
+/**
+ * A path and the text of its file
+ *
+ * @intent Gives the core the text of a file that the shell read
+ * @see urn:urn-smith-tools:prisk:definition:file-text
+ */
+export const FileTextSchema: v.GenericSchema<unknown, FileText> = rt.define<FileText>("urn:urn-smith-tools:prisk:definition:file-text", rt.object({ path: rt.string(), text: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "text"] }));
+
+/**
+ * The text of each file that the shell read
+ *
+ * @intent Gives import-step the files that it reads
+ * @see urn:urn-smith-tools:prisk:definition:file-texts
+ */
+export type FileTexts = FileText[] & v.Brand<"urn:urn-smith-tools:prisk:definition:file-texts">;
+
+/**
+ * The text of each file that the shell read
+ *
+ * @intent Gives import-step the files that it reads
+ * @see urn:urn-smith-tools:prisk:definition:file-texts
+ */
+export const FileTextsSchema: v.GenericSchema<unknown, FileTexts> = rt.define<FileTexts>("urn:urn-smith-tools:prisk:definition:file-texts", rt.list(FileTextSchema));
+
+/**
+ * The files of the head, the files found so far and the text of the files found last
+ *
+ * @intent Gives import-step what it needs to find the next files
+ * @see urn:urn-smith-tools:prisk:definition:import-state
+ */
+export type ImportStateFields = {
+  existing: Paths;
+  found: Paths;
+  texts: FileTexts;
+};
+
+/**
+ * The files of the head, the files found so far and the text of the files found last
+ *
+ * @intent Gives import-step what it needs to find the next files
+ * @see urn:urn-smith-tools:prisk:definition:import-state
+ */
+export type ImportState = ImportStateFields & v.Brand<"urn:urn-smith-tools:prisk:definition:import-state">;
+
+/**
+ * The files of the head, the files found so far and the text of the files found last
+ *
+ * @intent Gives import-step what it needs to find the next files
+ * @see urn:urn-smith-tools:prisk:definition:import-state
+ */
+export const ImportStateSchema: v.GenericSchema<unknown, ImportState> = rt.define<ImportState>("urn:urn-smith-tools:prisk:definition:import-state", rt.object({ existing: PathsSchema, found: PathsSchema, texts: FileTextsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["existing", "found", "texts"] }));
+
+/**
+ * Every file found so far, sorted, and the files found in this step, whose text the shell reads next
+ *
+ * @intent Lets the shell read each file once and stop when a step finds nothing new
+ * @see urn:urn-smith-tools:prisk:definition:import-next
+ */
+export type ImportNextFields = {
+  found: Paths;
+  fresh: Paths;
+};
+
+/**
+ * Every file found so far, sorted, and the files found in this step, whose text the shell reads next
+ *
+ * @intent Lets the shell read each file once and stop when a step finds nothing new
+ * @see urn:urn-smith-tools:prisk:definition:import-next
+ */
+export type ImportNext = ImportNextFields & v.Brand<"urn:urn-smith-tools:prisk:definition:import-next">;
+
+/**
+ * Every file found so far, sorted, and the files found in this step, whose text the shell reads next
+ *
+ * @intent Lets the shell read each file once and stop when a step finds nothing new
+ * @see urn:urn-smith-tools:prisk:definition:import-next
+ */
+export const ImportNextSchema: v.GenericSchema<unknown, ImportNext> = rt.define<ImportNext>("urn:urn-smith-tools:prisk:definition:import-next", rt.object({ found: PathsSchema, fresh: PathsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["found", "fresh"] }));
+
+/**
+ * The added lines of a schema file
+ *
+ * @intent Gives destructive-schema the lines that it reads
+ * @see urn:urn-smith-tools:prisk:definition:sql-lines
+ */
+export type SqlLinesFields = {
+  lines: Values;
+};
+
+/**
+ * The added lines of a schema file
+ *
+ * @intent Gives destructive-schema the lines that it reads
+ * @see urn:urn-smith-tools:prisk:definition:sql-lines
+ */
+export type SqlLines = SqlLinesFields & v.Brand<"urn:urn-smith-tools:prisk:definition:sql-lines">;
+
+/**
+ * The added lines of a schema file
+ *
+ * @intent Gives destructive-schema the lines that it reads
+ * @see urn:urn-smith-tools:prisk:definition:sql-lines
+ */
+export const SqlLinesSchema: v.GenericSchema<unknown, SqlLines> = rt.define<SqlLines>("urn:urn-smith-tools:prisk:definition:sql-lines", rt.object({ lines: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["lines"] }));
+
+/**
+ * The full text of a schema file at the head
+ *
+ * @intent Gives additive-schema the text that it reads
+ * @see urn:urn-smith-tools:prisk:definition:sql-text
+ */
+export type SqlTextFields = {
+  text: string;
+};
+
+/**
+ * The full text of a schema file at the head
+ *
+ * @intent Gives additive-schema the text that it reads
+ * @see urn:urn-smith-tools:prisk:definition:sql-text
+ */
+export type SqlText = SqlTextFields & v.Brand<"urn:urn-smith-tools:prisk:definition:sql-text">;
+
+/**
+ * The full text of a schema file at the head
+ *
+ * @intent Gives additive-schema the text that it reads
+ * @see urn:urn-smith-tools:prisk:definition:sql-text
+ */
+export const SqlTextSchema: v.GenericSchema<unknown, SqlText> = rt.define<SqlText>("urn:urn-smith-tools:prisk:definition:sql-text", rt.object({ text: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["text"] }));
+
+/**
+ * The number of a line in a file, counted from 1
+ *
+ * @intent Places a changed line in its file
+ * @see urn:urn-smith-tools:prisk:definition:line-number
+ */
+export type LineNumber = rt.Decimal & v.Brand<"urn:urn-smith-tools:prisk:definition:line-number">;
+
+/**
+ * The number of a line in a file, counted from 1
+ *
+ * @intent Places a changed line in its file
+ * @see urn:urn-smith-tools:prisk:definition:line-number
+ */
+export const LineNumberSchema: v.GenericSchema<unknown, LineNumber> = rt.define<LineNumber>("urn:urn-smith-tools:prisk:definition:line-number", rt.decimal(), rt.ruleCheck(core.scaleRule, core.scaleCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.minimumRule, core.minimumCheck, { bound: rt.Decimal.of("0") }));
+
+/**
+ * Numbers of lines of one file
+ *
+ * @intent Lists the changed lines, or the lines that hold code
+ * @see urn:urn-smith-tools:prisk:definition:line-numbers
+ */
+export type LineNumbers = LineNumber[] & v.Brand<"urn:urn-smith-tools:prisk:definition:line-numbers">;
+
+/**
+ * Numbers of lines of one file
+ *
+ * @intent Lists the changed lines, or the lines that hold code
+ * @see urn:urn-smith-tools:prisk:definition:line-numbers
+ */
+export const LineNumbersSchema: v.GenericSchema<unknown, LineNumbers> = rt.define<LineNumbers>("urn:urn-smith-tools:prisk:definition:line-numbers", rt.list(LineNumberSchema));
+
+/**
+ * One added or deleted line and its number in its file
+ *
+ * @intent Holds one line of a diff
+ * @see urn:urn-smith-tools:prisk:definition:line
+ */
+export type LineFields = {
+  number: LineNumber;
+  text: string;
+};
+
+/**
+ * One added or deleted line and its number in its file
+ *
+ * @intent Holds one line of a diff
+ * @see urn:urn-smith-tools:prisk:definition:line
+ */
+export type Line = LineFields & v.Brand<"urn:urn-smith-tools:prisk:definition:line">;
+
+/**
+ * One added or deleted line and its number in its file
+ *
+ * @intent Holds one line of a diff
+ * @see urn:urn-smith-tools:prisk:definition:line
+ */
+export const LineSchema: v.GenericSchema<unknown, Line> = rt.define<Line>("urn:urn-smith-tools:prisk:definition:line", rt.object({ number: LineNumberSchema, text: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["number", "text"] }));
+
+/**
+ * Lines of a diff, in their order
+ *
+ * @intent Lists the added or the deleted lines of one file
+ * @see urn:urn-smith-tools:prisk:definition:lines
+ */
+export type Lines = Line[] & v.Brand<"urn:urn-smith-tools:prisk:definition:lines">;
+
+/**
+ * Lines of a diff, in their order
+ *
+ * @intent Lists the added or the deleted lines of one file
+ * @see urn:urn-smith-tools:prisk:definition:lines
+ */
+export const LinesSchema: v.GenericSchema<unknown, Lines> = rt.define<Lines>("urn:urn-smith-tools:prisk:definition:lines", rt.list(LineSchema));
+
+/**
+ * The output of git diff -U0 for one file
+ *
+ * @intent Gives parse-hunks the patch that it reads
+ * @see urn:urn-smith-tools:prisk:definition:patch-text
+ */
+export type PatchTextFields = {
+  patch: string;
+};
+
+/**
+ * The output of git diff -U0 for one file
+ *
+ * @intent Gives parse-hunks the patch that it reads
+ * @see urn:urn-smith-tools:prisk:definition:patch-text
+ */
+export type PatchText = PatchTextFields & v.Brand<"urn:urn-smith-tools:prisk:definition:patch-text">;
+
+/**
+ * The output of git diff -U0 for one file
+ *
+ * @intent Gives parse-hunks the patch that it reads
+ * @see urn:urn-smith-tools:prisk:definition:patch-text
+ */
+export const PatchTextSchema: v.GenericSchema<unknown, PatchText> = rt.define<PatchText>("urn:urn-smith-tools:prisk:definition:patch-text", rt.object({ patch: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["patch"] }));
+
+/**
+ * The added lines with their numbers at the head, and the deleted lines with their numbers at the base
+ *
+ * @intent Holds what one file of a change adds and deletes
+ * @see urn:urn-smith-tools:prisk:definition:hunks
+ */
+export type HunksFields = {
+  added: Lines;
+  deleted: Lines;
+};
+
+/**
+ * The added lines with their numbers at the head, and the deleted lines with their numbers at the base
+ *
+ * @intent Holds what one file of a change adds and deletes
+ * @see urn:urn-smith-tools:prisk:definition:hunks
+ */
+export type Hunks = HunksFields & v.Brand<"urn:urn-smith-tools:prisk:definition:hunks">;
+
+/**
+ * The added lines with their numbers at the head, and the deleted lines with their numbers at the base
+ *
+ * @intent Holds what one file of a change adds and deletes
+ * @see urn:urn-smith-tools:prisk:definition:hunks
+ */
+export const HunksSchema: v.GenericSchema<unknown, Hunks> = rt.define<Hunks>("urn:urn-smith-tools:prisk:definition:hunks", rt.object({ added: LinesSchema, deleted: LinesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["added", "deleted"] }));
+
+/**
+ * How a file changes, A for added, M for modified, D for deleted and R for renamed
+ *
+ * @intent Names the four kinds of change that the scan scores
+ * @see urn:urn-smith-tools:prisk:definition:status
+ */
+export type Status = string & v.Brand<"urn:urn-smith-tools:prisk:definition:status">;
+
+/**
+ * How a file changes, A for added, M for modified, D for deleted and R for renamed
+ *
+ * @intent Names the four kinds of change that the scan scores
+ * @see urn:urn-smith-tools:prisk:definition:status
+ */
+export const StatusSchema: v.GenericSchema<unknown, Status> = rt.define<Status>("urn:urn-smith-tools:prisk:definition:status", rt.string(), rt.ruleCheck(core.enumRule, core.enumCheck, { choices: ["A", "M", "D", "R"] }));
+
+/**
+ * A changed file, how it changes, and its path at the base and at the head
+ *
+ * @intent Holds one line of git diff --name-status
+ * @see urn:urn-smith-tools:prisk:definition:change-entry
+ */
+export type ChangeEntryFields = {
+  status: Status;
+  "old-path": string;
+  path: string;
+};
+
+/**
+ * A changed file, how it changes, and its path at the base and at the head
+ *
+ * @intent Holds one line of git diff --name-status
+ * @see urn:urn-smith-tools:prisk:definition:change-entry
+ */
+export type ChangeEntry = ChangeEntryFields & v.Brand<"urn:urn-smith-tools:prisk:definition:change-entry">;
+
+/**
+ * A changed file, how it changes, and its path at the base and at the head
+ *
+ * @intent Holds one line of git diff --name-status
+ * @see urn:urn-smith-tools:prisk:definition:change-entry
+ */
+export const ChangeEntrySchema: v.GenericSchema<unknown, ChangeEntry> = rt.define<ChangeEntry>("urn:urn-smith-tools:prisk:definition:change-entry", rt.object({ status: StatusSchema, "old-path": rt.string(), path: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["status", "old-path", "path"] }));
+
+/**
+ * The changed files of a diff, in the order of git
+ *
+ * @intent Lists each file that the scan scores
+ * @see urn:urn-smith-tools:prisk:definition:change-entries
+ */
+export type ChangeEntries = ChangeEntry[] & v.Brand<"urn:urn-smith-tools:prisk:definition:change-entries">;
+
+/**
+ * The changed files of a diff, in the order of git
+ *
+ * @intent Lists each file that the scan scores
+ * @see urn:urn-smith-tools:prisk:definition:change-entries
+ */
+export const ChangeEntriesSchema: v.GenericSchema<unknown, ChangeEntries> = rt.define<ChangeEntries>("urn:urn-smith-tools:prisk:definition:change-entries", rt.list(ChangeEntrySchema));
+
+/**
+ * The fields of git diff --name-status -z, split at each NUL byte
+ *
+ * @intent Gives parse-name-status the fields that it reads
+ * @see urn:urn-smith-tools:prisk:definition:name-status
+ */
+export type NameStatusFields = {
+  fields: Values;
+};
+
+/**
+ * The fields of git diff --name-status -z, split at each NUL byte
+ *
+ * @intent Gives parse-name-status the fields that it reads
+ * @see urn:urn-smith-tools:prisk:definition:name-status
+ */
+export type NameStatus = NameStatusFields & v.Brand<"urn:urn-smith-tools:prisk:definition:name-status">;
+
+/**
+ * The fields of git diff --name-status -z, split at each NUL byte
+ *
+ * @intent Gives parse-name-status the fields that it reads
+ * @see urn:urn-smith-tools:prisk:definition:name-status
+ */
+export const NameStatusSchema: v.GenericSchema<unknown, NameStatus> = rt.define<NameStatus>("urn:urn-smith-tools:prisk:definition:name-status", rt.object({ fields: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["fields"] }));
+
+/**
+ * A line of a file and the most times that a test ran it
+ *
+ * @intent Holds one DA line of an LCOV report
+ * @see urn:urn-smith-tools:prisk:definition:line-hits
+ */
+export type LineHitsFields = {
+  line: LineNumber;
+  hits: rt.Decimal;
+};
+
+/**
+ * A line of a file and the most times that a test ran it
+ *
+ * @intent Holds one DA line of an LCOV report
+ * @see urn:urn-smith-tools:prisk:definition:line-hits
+ */
+export type LineHits = LineHitsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:line-hits">;
+
+/**
+ * A line of a file and the most times that a test ran it
+ *
+ * @intent Holds one DA line of an LCOV report
+ * @see urn:urn-smith-tools:prisk:definition:line-hits
+ */
+export const LineHitsSchema: v.GenericSchema<unknown, LineHits> = rt.define<LineHits>("urn:urn-smith-tools:prisk:definition:line-hits", rt.object({ line: LineNumberSchema, hits: rt.decimal() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["line", "hits"] }));
+
+/**
+ * The covered lines of one file, by line number
+ *
+ * @intent Lists the lines that a coverage report knows
+ * @see urn:urn-smith-tools:prisk:definition:line-hit-list
+ */
+export type LineHitList = LineHits[] & v.Brand<"urn:urn-smith-tools:prisk:definition:line-hit-list">;
+
+/**
+ * The covered lines of one file, by line number
+ *
+ * @intent Lists the lines that a coverage report knows
+ * @see urn:urn-smith-tools:prisk:definition:line-hit-list
+ */
+export const LineHitListSchema: v.GenericSchema<unknown, LineHitList> = rt.define<LineHitList>("urn:urn-smith-tools:prisk:definition:line-hit-list", rt.list(LineHitsSchema));
+
+/**
+ * A file of an LCOV report, relative to the root, and its lines
+ *
+ * @intent Holds the coverage of one file
+ * @see urn:urn-smith-tools:prisk:definition:file-coverage
+ */
+export type FileCoverageFields = {
+  path: string;
+  lines: LineHitList;
+};
+
+/**
+ * A file of an LCOV report, relative to the root, and its lines
+ *
+ * @intent Holds the coverage of one file
+ * @see urn:urn-smith-tools:prisk:definition:file-coverage
+ */
+export type FileCoverage = FileCoverageFields & v.Brand<"urn:urn-smith-tools:prisk:definition:file-coverage">;
+
+/**
+ * A file of an LCOV report, relative to the root, and its lines
+ *
+ * @intent Holds the coverage of one file
+ * @see urn:urn-smith-tools:prisk:definition:file-coverage
+ */
+export const FileCoverageSchema: v.GenericSchema<unknown, FileCoverage> = rt.define<FileCoverage>("urn:urn-smith-tools:prisk:definition:file-coverage", rt.object({ path: rt.string(), lines: LineHitListSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "lines"] }));
+
+/**
+ * The files of an LCOV report, sorted by path
+ *
+ * @intent Holds the coverage that the scan reads
+ * @see urn:urn-smith-tools:prisk:definition:coverage
+ */
+export type Coverage = FileCoverage[] & v.Brand<"urn:urn-smith-tools:prisk:definition:coverage">;
+
+/**
+ * The files of an LCOV report, sorted by path
+ *
+ * @intent Holds the coverage that the scan reads
+ * @see urn:urn-smith-tools:prisk:definition:coverage
+ */
+export const CoverageSchema: v.GenericSchema<unknown, Coverage> = rt.define<Coverage>("urn:urn-smith-tools:prisk:definition:coverage", rt.list(FileCoverageSchema));
+
+/**
+ * The text of an LCOV report and the root of the repository
+ *
+ * @intent Gives parse-lcov its inputs
+ * @see urn:urn-smith-tools:prisk:definition:lcov-text
+ */
+export type LcovTextFields = {
+  text: string;
+  root: string;
+};
+
+/**
+ * The text of an LCOV report and the root of the repository
+ *
+ * @intent Gives parse-lcov its inputs
+ * @see urn:urn-smith-tools:prisk:definition:lcov-text
+ */
+export type LcovText = LcovTextFields & v.Brand<"urn:urn-smith-tools:prisk:definition:lcov-text">;
+
+/**
+ * The text of an LCOV report and the root of the repository
+ *
+ * @intent Gives parse-lcov its inputs
+ * @see urn:urn-smith-tools:prisk:definition:lcov-text
+ */
+export const LcovTextSchema: v.GenericSchema<unknown, LcovText> = rt.define<LcovText>("urn:urn-smith-tools:prisk:definition:lcov-text", rt.object({ text: rt.string(), root: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["text", "root"] }));
+
+/**
+ * A coverage report, a file and its added lines
+ *
+ * @intent Gives diff-coverage its inputs
+ * @see urn:urn-smith-tools:prisk:definition:coverage-query
+ */
+export type CoverageQueryFields = {
+  coverage: Coverage;
+  path: string;
+  added: LineNumbers;
+};
+
+/**
+ * A coverage report, a file and its added lines
+ *
+ * @intent Gives diff-coverage its inputs
+ * @see urn:urn-smith-tools:prisk:definition:coverage-query
+ */
+export type CoverageQuery = CoverageQueryFields & v.Brand<"urn:urn-smith-tools:prisk:definition:coverage-query">;
+
+/**
+ * A coverage report, a file and its added lines
+ *
+ * @intent Gives diff-coverage its inputs
+ * @see urn:urn-smith-tools:prisk:definition:coverage-query
+ */
+export const CoverageQuerySchema: v.GenericSchema<unknown, CoverageQuery> = rt.define<CoverageQuery>("urn:urn-smith-tools:prisk:definition:coverage-query", rt.object({ coverage: CoverageSchema, path: rt.string(), added: LineNumbersSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["coverage", "path", "added"] }));
+
+/**
+ * Whether the report has the file, and the share of its executable added lines that tests ran, from 0 to 100
+ *
+ * @intent Tells a file with no coverage data from a file whose added lines no test runs
+ * @see urn:urn-smith-tools:prisk:definition:coverage-result
+ */
+export type CoverageResultFields = {
+  measured: boolean;
+  percent: rt.Decimal;
+};
+
+/**
+ * Whether the report has the file, and the share of its executable added lines that tests ran, from 0 to 100
+ *
+ * @intent Tells a file with no coverage data from a file whose added lines no test runs
+ * @see urn:urn-smith-tools:prisk:definition:coverage-result
+ */
+export type CoverageResult = CoverageResultFields & v.Brand<"urn:urn-smith-tools:prisk:definition:coverage-result">;
+
+/**
+ * Whether the report has the file, and the share of its executable added lines that tests ran, from 0 to 100
+ *
+ * @intent Tells a file with no coverage data from a file whose added lines no test runs
+ * @see urn:urn-smith-tools:prisk:definition:coverage-result
+ */
+export const CoverageResultSchema: v.GenericSchema<unknown, CoverageResult> = rt.define<CoverageResult>("urn:urn-smith-tools:prisk:definition:coverage-result", rt.object({ measured: rt.boolean(), percent: rt.decimal() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["measured", "percent"] }));
+
+/**
+ * The path of one file
+ *
+ * @intent Gives manifest-of its one input
+ * @see urn:urn-smith-tools:prisk:definition:path-text
+ */
+export type PathTextFields = {
+  path: string;
+};
+
+/**
+ * The path of one file
+ *
+ * @intent Gives manifest-of its one input
+ * @see urn:urn-smith-tools:prisk:definition:path-text
+ */
+export type PathText = PathTextFields & v.Brand<"urn:urn-smith-tools:prisk:definition:path-text">;
+
+/**
+ * The path of one file
+ *
+ * @intent Gives manifest-of its one input
+ * @see urn:urn-smith-tools:prisk:definition:path-text
+ */
+export const PathTextSchema: v.GenericSchema<unknown, PathText> = rt.define<PathText>("urn:urn-smith-tools:prisk:definition:path-text", rt.object({ path: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path"] }));
+
+/**
+ * The text of a manifest at the base and at the head, when the file is there
+ *
+ * @intent Gives dependency-diff its inputs
+ * @see urn:urn-smith-tools:prisk:definition:manifest-texts
+ */
+export type ManifestTextsFields = {
+  base?: string;
+  head?: string;
+};
+
+/**
+ * The text of a manifest at the base and at the head, when the file is there
+ *
+ * @intent Gives dependency-diff its inputs
+ * @see urn:urn-smith-tools:prisk:definition:manifest-texts
+ */
+export type ManifestTexts = ManifestTextsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:manifest-texts">;
+
+/**
+ * The text of a manifest at the base and at the head, when the file is there
+ *
+ * @intent Gives dependency-diff its inputs
+ * @see urn:urn-smith-tools:prisk:definition:manifest-texts
+ */
+export const ManifestTextsSchema: v.GenericSchema<unknown, ManifestTexts> = rt.define<ManifestTexts>("urn:urn-smith-tools:prisk:definition:manifest-texts", rt.object({ base: rt.string(), head: rt.string() }, "refuse-unknown"));
+
+/**
+ * A dependency whose range changes, and its range before and after
+ *
+ * @intent Lets the shell ask semver whether the change is a major one
+ * @see urn:urn-smith-tools:prisk:definition:bump
+ */
+export type BumpFields = {
+  name: string;
+  from: string;
+  to: string;
+};
+
+/**
+ * A dependency whose range changes, and its range before and after
+ *
+ * @intent Lets the shell ask semver whether the change is a major one
+ * @see urn:urn-smith-tools:prisk:definition:bump
+ */
+export type Bump = BumpFields & v.Brand<"urn:urn-smith-tools:prisk:definition:bump">;
+
+/**
+ * A dependency whose range changes, and its range before and after
+ *
+ * @intent Lets the shell ask semver whether the change is a major one
+ * @see urn:urn-smith-tools:prisk:definition:bump
+ */
+export const BumpSchema: v.GenericSchema<unknown, Bump> = rt.define<Bump>("urn:urn-smith-tools:prisk:definition:bump", rt.object({ name: rt.string(), from: rt.string(), to: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["name", "from", "to"] }));
+
+/**
+ * The dependencies whose range changes, sorted by name
+ *
+ * @intent Lists the ranges that the shell compares
+ * @see urn:urn-smith-tools:prisk:definition:bumps
+ */
+export type Bumps = Bump[] & v.Brand<"urn:urn-smith-tools:prisk:definition:bumps">;
+
+/**
+ * The dependencies whose range changes, sorted by name
+ *
+ * @intent Lists the ranges that the shell compares
+ * @see urn:urn-smith-tools:prisk:definition:bumps
+ */
+export const BumpsSchema: v.GenericSchema<unknown, Bumps> = rt.define<Bumps>("urn:urn-smith-tools:prisk:definition:bumps", rt.list(BumpSchema));
+
+/**
+ * The direct dependencies that a change adds, removes and moves to another range
+ *
+ * @intent Holds what a change does to a manifest
+ * @see urn:urn-smith-tools:prisk:definition:dependency-diff
+ */
+export type DependencyDiffFields = {
+  added: Values;
+  removed: Values;
+  bumped: Bumps;
+};
+
+/**
+ * The direct dependencies that a change adds, removes and moves to another range
+ *
+ * @intent Holds what a change does to a manifest
+ * @see urn:urn-smith-tools:prisk:definition:dependency-diff
+ */
+export type DependencyDiff = DependencyDiffFields & v.Brand<"urn:urn-smith-tools:prisk:definition:dependency-diff">;
+
+/**
+ * The direct dependencies that a change adds, removes and moves to another range
+ *
+ * @intent Holds what a change does to a manifest
+ * @see urn:urn-smith-tools:prisk:definition:dependency-diff
+ */
+export const DependencyDiffSchema: v.GenericSchema<unknown, DependencyDiff> = rt.define<DependencyDiff>("urn:urn-smith-tools:prisk:definition:dependency-diff", rt.object({ added: ValuesSchema, removed: ValuesSchema, bumped: BumpsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["added", "removed", "bumped"] }));
+
+/**
+ * A dependency whose range changes, and whether its major version changes
+ *
+ * @intent Holds one fact that the shell found with semver
+ * @see urn:urn-smith-tools:prisk:definition:graded-bump
+ */
+export type GradedBumpFields = {
+  name: string;
+  major: boolean;
+};
+
+/**
+ * A dependency whose range changes, and whether its major version changes
+ *
+ * @intent Holds one fact that the shell found with semver
+ * @see urn:urn-smith-tools:prisk:definition:graded-bump
+ */
+export type GradedBump = GradedBumpFields & v.Brand<"urn:urn-smith-tools:prisk:definition:graded-bump">;
+
+/**
+ * A dependency whose range changes, and whether its major version changes
+ *
+ * @intent Holds one fact that the shell found with semver
+ * @see urn:urn-smith-tools:prisk:definition:graded-bump
+ */
+export const GradedBumpSchema: v.GenericSchema<unknown, GradedBump> = rt.define<GradedBump>("urn:urn-smith-tools:prisk:definition:graded-bump", rt.object({ name: rt.string(), major: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["name", "major"] }));
+
+/**
+ * The dependencies whose range changes, with their facts
+ *
+ * @intent Gives dependency-occurrence the bumps
+ * @see urn:urn-smith-tools:prisk:definition:graded-bumps
+ */
+export type GradedBumps = GradedBump[] & v.Brand<"urn:urn-smith-tools:prisk:definition:graded-bumps">;
+
+/**
+ * The dependencies whose range changes, with their facts
+ *
+ * @intent Gives dependency-occurrence the bumps
+ * @see urn:urn-smith-tools:prisk:definition:graded-bumps
+ */
+export const GradedBumpsSchema: v.GenericSchema<unknown, GradedBumps> = rt.define<GradedBumps>("urn:urn-smith-tools:prisk:definition:graded-bumps", rt.list(GradedBumpSchema));
+
+/**
+ * The dependencies that a change adds and removes, and those whose range changes
+ *
+ * @intent Gives dependency-occurrence its inputs
+ * @see urn:urn-smith-tools:prisk:definition:dependency-changes
+ */
+export type DependencyChangesFields = {
+  added: Values;
+  removed: Values;
+  bumped: GradedBumps;
+};
+
+/**
+ * The dependencies that a change adds and removes, and those whose range changes
+ *
+ * @intent Gives dependency-occurrence its inputs
+ * @see urn:urn-smith-tools:prisk:definition:dependency-changes
+ */
+export type DependencyChanges = DependencyChangesFields & v.Brand<"urn:urn-smith-tools:prisk:definition:dependency-changes">;
+
+/**
+ * The dependencies that a change adds and removes, and those whose range changes
+ *
+ * @intent Gives dependency-occurrence its inputs
+ * @see urn:urn-smith-tools:prisk:definition:dependency-changes
+ */
+export const DependencyChangesSchema: v.GenericSchema<unknown, DependencyChanges> = rt.define<DependencyChanges>("urn:urn-smith-tools:prisk:definition:dependency-changes", rt.object({ added: ValuesSchema, removed: ValuesSchema, bumped: GradedBumpsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["added", "removed", "bumped"] }));
+
+/**
+ * Whether the change touches a dependency, and the Occurrence that it scores, from 3 to 5
+ *
+ * @intent Scores how often a dependency change goes wrong
+ * @see urn:urn-smith-tools:prisk:definition:occurrence-result
+ */
+export type OccurrenceResultFields = {
+  changed: boolean;
+  occurrence: rt.Decimal;
+};
+
+/**
+ * Whether the change touches a dependency, and the Occurrence that it scores, from 3 to 5
+ *
+ * @intent Scores how often a dependency change goes wrong
+ * @see urn:urn-smith-tools:prisk:definition:occurrence-result
+ */
+export type OccurrenceResult = OccurrenceResultFields & v.Brand<"urn:urn-smith-tools:prisk:definition:occurrence-result">;
+
+/**
+ * Whether the change touches a dependency, and the Occurrence that it scores, from 3 to 5
+ *
+ * @intent Scores how often a dependency change goes wrong
+ * @see urn:urn-smith-tools:prisk:definition:occurrence-result
+ */
+export const OccurrenceResultSchema: v.GenericSchema<unknown, OccurrenceResult> = rt.define<OccurrenceResult>("urn:urn-smith-tools:prisk:definition:occurrence-result", rt.object({ changed: rt.boolean(), occurrence: rt.decimal() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["changed", "occurrence"] }));
+
+/**
+ * A changed file, its added and deleted lines, and for a script the lines that hold code at the head and at the base
+ *
+ * @intent Gives logic-lines what it needs
+ * @see urn:urn-smith-tools:prisk:definition:logic-input
+ */
+export type LogicInputFields = {
+  path: string;
+  "old-path": string;
+  added: Lines;
+  deleted: Lines;
+  "added-code"?: LineNumbers;
+  "deleted-code"?: LineNumbers;
+};
+
+/**
+ * A changed file, its added and deleted lines, and for a script the lines that hold code at the head and at the base
+ *
+ * @intent Gives logic-lines what it needs
+ * @see urn:urn-smith-tools:prisk:definition:logic-input
+ */
+export type LogicInput = LogicInputFields & v.Brand<"urn:urn-smith-tools:prisk:definition:logic-input">;
+
+/**
+ * A changed file, its added and deleted lines, and for a script the lines that hold code at the head and at the base
+ *
+ * @intent Gives logic-lines what it needs
+ * @see urn:urn-smith-tools:prisk:definition:logic-input
+ */
+export const LogicInputSchema: v.GenericSchema<unknown, LogicInput> = rt.define<LogicInput>("urn:urn-smith-tools:prisk:definition:logic-input", rt.object({ path: rt.string(), "old-path": rt.string(), added: LinesSchema, deleted: LinesSchema, "added-code": LineNumbersSchema, "deleted-code": LineNumbersSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "old-path", "added", "deleted"] }));
+
+/**
+ * The added and deleted lines that hold logic, and their count
+ *
+ * @intent Scores a change by the logic that it adds or removes, not its blank lines, comments or formatting
+ * @see urn:urn-smith-tools:prisk:definition:logic-result
+ */
+export type LogicResultFields = {
+  added: Lines;
+  deleted: Lines;
+  count: rt.Decimal;
+};
+
+/**
+ * The added and deleted lines that hold logic, and their count
+ *
+ * @intent Scores a change by the logic that it adds or removes, not its blank lines, comments or formatting
+ * @see urn:urn-smith-tools:prisk:definition:logic-result
+ */
+export type LogicResult = LogicResultFields & v.Brand<"urn:urn-smith-tools:prisk:definition:logic-result">;
+
+/**
+ * The added and deleted lines that hold logic, and their count
+ *
+ * @intent Scores a change by the logic that it adds or removes, not its blank lines, comments or formatting
+ * @see urn:urn-smith-tools:prisk:definition:logic-result
+ */
+export const LogicResultSchema: v.GenericSchema<unknown, LogicResult> = rt.define<LogicResult>("urn:urn-smith-tools:prisk:definition:logic-result", rt.object({ added: LinesSchema, deleted: LinesSchema, count: rt.decimal() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["added", "deleted", "count"] }));
+
+/**
+ * A key of the flag registry and its value as JSON
+ *
+ * @intent Gives read-registry one entry of the YAML that the shell read
+ * @see urn:urn-smith-tools:prisk:definition:registry-entry
+ */
+export type RegistryEntryFields = {
+  key: string;
+  json: string;
+};
+
+/**
+ * A key of the flag registry and its value as JSON
+ *
+ * @intent Gives read-registry one entry of the YAML that the shell read
+ * @see urn:urn-smith-tools:prisk:definition:registry-entry
+ */
+export type RegistryEntry = RegistryEntryFields & v.Brand<"urn:urn-smith-tools:prisk:definition:registry-entry">;
+
+/**
+ * A key of the flag registry and its value as JSON
+ *
+ * @intent Gives read-registry one entry of the YAML that the shell read
+ * @see urn:urn-smith-tools:prisk:definition:registry-entry
+ */
+export const RegistryEntrySchema: v.GenericSchema<unknown, RegistryEntry> = rt.define<RegistryEntry>("urn:urn-smith-tools:prisk:definition:registry-entry", rt.object({ key: rt.string(), json: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["key", "json"] }));
+
+/**
+ * The entries of the flag registry, in their order
+ *
+ * @intent Gives read-registry the registry that the shell read
+ * @see urn:urn-smith-tools:prisk:definition:registry-entries
+ */
+export type RegistryEntries = RegistryEntry[] & v.Brand<"urn:urn-smith-tools:prisk:definition:registry-entries">;
+
+/**
+ * The entries of the flag registry, in their order
+ *
+ * @intent Gives read-registry the registry that the shell read
+ * @see urn:urn-smith-tools:prisk:definition:registry-entries
+ */
+export const RegistryEntriesSchema: v.GenericSchema<unknown, RegistryEntries> = rt.define<RegistryEntries>("urn:urn-smith-tools:prisk:definition:registry-entries", rt.list(RegistryEntrySchema));
+
+/**
+ * The entries of a flag registry
+ *
+ * @intent Gives read-registry its one input
+ * @see urn:urn-smith-tools:prisk:definition:registry-text
+ */
+export type RegistryTextFields = {
+  entries: RegistryEntries;
+};
+
+/**
+ * The entries of a flag registry
+ *
+ * @intent Gives read-registry its one input
+ * @see urn:urn-smith-tools:prisk:definition:registry-text
+ */
+export type RegistryText = RegistryTextFields & v.Brand<"urn:urn-smith-tools:prisk:definition:registry-text">;
+
+/**
+ * The entries of a flag registry
+ *
+ * @intent Gives read-registry its one input
+ * @see urn:urn-smith-tools:prisk:definition:registry-text
+ */
+export const RegistryTextSchema: v.GenericSchema<unknown, RegistryText> = rt.define<RegistryText>("urn:urn-smith-tools:prisk:definition:registry-text", rt.object({ entries: RegistryEntriesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["entries"] }));
+
+/**
+ * A flag of the registry and whether it is on by default
+ *
+ * @intent Holds one flag of the registry
+ * @see urn:urn-smith-tools:prisk:definition:flag
+ */
+export type FlagFields = {
+  key: string;
+  on: boolean;
+};
+
+/**
+ * A flag of the registry and whether it is on by default
+ *
+ * @intent Holds one flag of the registry
+ * @see urn:urn-smith-tools:prisk:definition:flag
+ */
+export type Flag = FlagFields & v.Brand<"urn:urn-smith-tools:prisk:definition:flag">;
+
+/**
+ * A flag of the registry and whether it is on by default
+ *
+ * @intent Holds one flag of the registry
+ * @see urn:urn-smith-tools:prisk:definition:flag
+ */
+export const FlagSchema: v.GenericSchema<unknown, Flag> = rt.define<Flag>("urn:urn-smith-tools:prisk:definition:flag", rt.object({ key: rt.string(), on: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["key", "on"] }));
+
+/**
+ * The flags of a registry, in their order
+ *
+ * @intent Holds the registry at the base or at the head
+ * @see urn:urn-smith-tools:prisk:definition:registry
+ */
+export type Registry = Flag[] & v.Brand<"urn:urn-smith-tools:prisk:definition:registry">;
+
+/**
+ * The flags of a registry, in their order
+ *
+ * @intent Holds the registry at the base or at the head
+ * @see urn:urn-smith-tools:prisk:definition:registry
+ */
+export const RegistrySchema: v.GenericSchema<unknown, Registry> = rt.define<Registry>("urn:urn-smith-tools:prisk:definition:registry", rt.list(FlagSchema));
+
+/**
+ * The flag registry at the base and at the head
+ *
+ * @intent Gives flag-flips, removed-flags and only-values-changed their inputs
+ * @see urn:urn-smith-tools:prisk:definition:registry-pair
+ */
+export type RegistryPairFields = {
+  base: Registry;
+  head: Registry;
+};
+
+/**
+ * The flag registry at the base and at the head
+ *
+ * @intent Gives flag-flips, removed-flags and only-values-changed their inputs
+ * @see urn:urn-smith-tools:prisk:definition:registry-pair
+ */
+export type RegistryPair = RegistryPairFields & v.Brand<"urn:urn-smith-tools:prisk:definition:registry-pair">;
+
+/**
+ * The flag registry at the base and at the head
+ *
+ * @intent Gives flag-flips, removed-flags and only-values-changed their inputs
+ * @see urn:urn-smith-tools:prisk:definition:registry-pair
+ */
+export const RegistryPairSchema: v.GenericSchema<unknown, RegistryPair> = rt.define<RegistryPair>("urn:urn-smith-tools:prisk:definition:registry-pair", rt.object({ base: RegistrySchema, head: RegistrySchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["base", "head"] }));
+
 export interface PriskCore {
   /**
    * Reads a message into its header, its type, scope and bang, its body and the trailers of its last paragraph
@@ -297,6 +1587,139 @@ export interface PriskCore {
    * @see urn:urn-smith-tools:prisk:operation:lint-body
    */
   lintBody(input: MessageTextFields): Problems;
+  /**
+   * The negation of a pattern, and its glob, with no slash at the end, no slash at the start, and **\/ before a pattern with no slash
+   *
+   * @intent Reads a pattern as .gitignore does, rooted when it starts with a slash and matched at any depth when it has no slash
+   * @see urn:urn-smith-tools:prisk:operation:glob-rule
+   */
+  globRule(input: PatternTextFields): GlobRule;
+  /**
+   * True when the last pattern that hits the path is not a negation
+   *
+   * @intent Lets a later negation, such as !*.test.ts, take a path back out of a list
+   * @see urn:urn-smith-tools:prisk:operation:globs-match
+   */
+  globsMatch(input: HitsInputFields): boolean;
+  /**
+   * The first Surface in the order schema, contract, instruction, config, deps, code, build, test and docs that matches the path, or the fallback
+   *
+   * @intent Gives each path one Surface, the earliest that its globs name
+   * @see urn:urn-smith-tools:prisk:operation:pick-surface
+   */
+  pickSurface(input: SurfaceHitsFields): SurfacePick;
+  /**
+   * The highest tier whose globs match the path, or the fallback
+   *
+   * @intent Gives each path the tier of the most important part that names it
+   * @see urn:urn-smith-tools:prisk:operation:pick-tier
+   */
+  pickTier(input: TierFactsFields): TierPick;
+  /**
+   * Adds each file of the head that a line of the form @path in the texts names, relative to the folder of its file, to the files found
+   *
+   * @intent Treats each file that an instruction file imports as an instruction too
+   * @see urn:urn-smith-tools:prisk:operation:import-step
+   */
+  importStep(input: ImportStateFields): ImportNext;
+  /**
+   * Each added line, trimmed, that drops, renames, updates or deletes, changes a column type, or adds NOT NULL with no DEFAULT
+   *
+   * @intent Finds the schema changes that lose data or break the code that reads them
+   * @see urn:urn-smith-tools:prisk:operation:destructive-schema
+   */
+  destructiveSchema(input: SqlLinesFields): Values;
+  /**
+   * True when each statement of the file, after comments, creates a table, adds a column that is not NOT NULL with no DEFAULT, or creates an index concurrently
+   *
+   * @intent Lets a schema change that only adds count as additive
+   * @see urn:urn-smith-tools:prisk:operation:additive-schema
+   */
+  additiveSchema(input: SqlTextFields): boolean;
+  /**
+   * The added and deleted lines of a patch, numbered from the start of each hunk
+   *
+   * @intent Reads which lines of a file a change touches
+   * @see urn:urn-smith-tools:prisk:operation:parse-hunks
+   */
+  parseHunks(input: PatchTextFields): Hunks;
+  /**
+   * Each changed file of the fields, with R for a rename and its two paths, and M for each code that is not A, D or R
+   *
+   * @intent Reads which files a change touches, and how
+   * @see urn:urn-smith-tools:prisk:operation:parse-name-status
+   */
+  parseNameStatus(input: NameStatusFields): ChangeEntries;
+  /**
+   * The coverage of each file of an LCOV report, with paths relative to the root, and the most hits of each line
+   *
+   * @intent Reads which lines the tests ran
+   * @see urn:urn-smith-tools:prisk:operation:parse-lcov
+   */
+  parseLcov(input: LcovTextFields): Coverage;
+  /**
+   * The share of the added lines that the report knows that tests ran, rounded down, or 100 when it knows none of them
+   *
+   * @intent Gives Detection credit for added code that a test runs
+   * @see urn:urn-smith-tools:prisk:operation:diff-coverage
+   */
+  diffCoverage(input: CoverageQueryFields): CoverageResult;
+  /**
+   * The manifest next to a lockfile, such as package.json for package-lock.json, or an empty text for another file
+   *
+   * @intent Scores a lockfile change through the dependencies of its manifest
+   * @see urn:urn-smith-tools:prisk:operation:manifest-of
+   */
+  manifestOf(input: PathTextFields): string;
+  /**
+   * The direct dependencies of a package.json that a change adds, removes and moves to another range, each sorted by name
+   *
+   * @intent Finds the dependency changes that need review
+   * @see urn:urn-smith-tools:prisk:operation:dependency-diff
+   */
+  dependencyDiff(input: ManifestTextsFields): DependencyDiff;
+  /**
+   * 5 for more than five changes, 4 for more than one, an added dependency or a major bump, 3 otherwise, and no score for none
+   *
+   * @intent Scores how often a dependency change goes wrong
+   * @see urn:urn-smith-tools:prisk:operation:dependency-occurrence
+   */
+  dependencyOccurrence(input: DependencyChangesFields): OccurrenceResult;
+  /**
+   * The added and deleted lines that hold code or text that is not a comment, minus the pairs that differ only in white space
+   *
+   * @intent Scores a change by the logic that it adds or removes
+   * @see urn:urn-smith-tools:prisk:operation:logic-lines
+   */
+  logicLines(input: LogicInputFields): LogicResult;
+  /**
+   * Each flag of the registry, on when its value, or the default of an object value, is true, on or the text true
+   *
+   * @intent Reads which flags are on by default
+   * @see urn:urn-smith-tools:prisk:operation:read-registry
+   */
+  readRegistry(input: RegistryTextFields): Registry;
+  /**
+   * The flags that are off at the base and on at the head, sorted
+   *
+   * @intent Finds the changes that turn a flag on for everyone
+   * @see urn:urn-smith-tools:prisk:operation:flag-flips
+   */
+  flagFlips(input: RegistryPairFields): Values;
+  /**
+   * The flags of the base that the head does not have, sorted
+   *
+   * @intent Finds the flags that a change removes
+   * @see urn:urn-smith-tools:prisk:operation:removed-flags
+   */
+  removedFlags(input: RegistryPairFields): Values;
+  /**
+   * True when the base and the head have the same flags, in any order
+   *
+   * @intent Tells a change of flag values from a change of which flags exist
+   * @see urn:urn-smith-tools:prisk:operation:only-values-changed
+   */
+  onlyValuesChanged(input: RegistryPairFields): boolean;
 }
 
 /**
@@ -367,4 +1790,194 @@ export function lintFooter(input: MessageTextFields): Problems {
  */
 export function lintBody(input: MessageTextFields): Problems {
   return hand.lintBody(input);
+}
+
+/**
+ * The negation of a pattern, and its glob, with no slash at the end, no slash at the start, and **\/ before a pattern with no slash
+ *
+ * @intent Reads a pattern as .gitignore does, rooted when it starts with a slash and matched at any depth when it has no slash
+ * @see urn:urn-smith-tools:prisk:operation:glob-rule
+ */
+export function globRule(input: PatternTextFields): GlobRule {
+  return hand.globRule(input);
+}
+
+/**
+ * True when the last pattern that hits the path is not a negation
+ *
+ * @intent Lets a later negation, such as !*.test.ts, take a path back out of a list
+ * @see urn:urn-smith-tools:prisk:operation:globs-match
+ */
+export function globsMatch(input: HitsInputFields): boolean {
+  return hand.globsMatch(input);
+}
+
+/**
+ * The first Surface in the order schema, contract, instruction, config, deps, code, build, test and docs that matches the path, or the fallback
+ *
+ * @intent Gives each path one Surface, the earliest that its globs name
+ * @see urn:urn-smith-tools:prisk:operation:pick-surface
+ */
+export function pickSurface(input: SurfaceHitsFields): SurfacePick {
+  return hand.pickSurface(input);
+}
+
+/**
+ * The highest tier whose globs match the path, or the fallback
+ *
+ * @intent Gives each path the tier of the most important part that names it
+ * @see urn:urn-smith-tools:prisk:operation:pick-tier
+ */
+export function pickTier(input: TierFactsFields): TierPick {
+  return hand.pickTier(input);
+}
+
+/**
+ * Adds each file of the head that a line of the form @path in the texts names, relative to the folder of its file, to the files found
+ *
+ * @intent Treats each file that an instruction file imports as an instruction too
+ * @see urn:urn-smith-tools:prisk:operation:import-step
+ */
+export function importStep(input: ImportStateFields): ImportNext {
+  return hand.importStep(input);
+}
+
+/**
+ * Each added line, trimmed, that drops, renames, updates or deletes, changes a column type, or adds NOT NULL with no DEFAULT
+ *
+ * @intent Finds the schema changes that lose data or break the code that reads them
+ * @see urn:urn-smith-tools:prisk:operation:destructive-schema
+ */
+export function destructiveSchema(input: SqlLinesFields): Values {
+  return hand.destructiveSchema(input);
+}
+
+/**
+ * True when each statement of the file, after comments, creates a table, adds a column that is not NOT NULL with no DEFAULT, or creates an index concurrently
+ *
+ * @intent Lets a schema change that only adds count as additive
+ * @see urn:urn-smith-tools:prisk:operation:additive-schema
+ */
+export function additiveSchema(input: SqlTextFields): boolean {
+  return hand.additiveSchema(input);
+}
+
+/**
+ * The added and deleted lines of a patch, numbered from the start of each hunk
+ *
+ * @intent Reads which lines of a file a change touches
+ * @see urn:urn-smith-tools:prisk:operation:parse-hunks
+ */
+export function parseHunks(input: PatchTextFields): Hunks {
+  return hand.parseHunks(input);
+}
+
+/**
+ * Each changed file of the fields, with R for a rename and its two paths, and M for each code that is not A, D or R
+ *
+ * @intent Reads which files a change touches, and how
+ * @see urn:urn-smith-tools:prisk:operation:parse-name-status
+ */
+export function parseNameStatus(input: NameStatusFields): ChangeEntries {
+  return hand.parseNameStatus(input);
+}
+
+/**
+ * The coverage of each file of an LCOV report, with paths relative to the root, and the most hits of each line
+ *
+ * @intent Reads which lines the tests ran
+ * @see urn:urn-smith-tools:prisk:operation:parse-lcov
+ */
+export function parseLcov(input: LcovTextFields): Coverage {
+  return hand.parseLcov(input);
+}
+
+/**
+ * The share of the added lines that the report knows that tests ran, rounded down, or 100 when it knows none of them
+ *
+ * @intent Gives Detection credit for added code that a test runs
+ * @see urn:urn-smith-tools:prisk:operation:diff-coverage
+ */
+export function diffCoverage(input: CoverageQueryFields): CoverageResult {
+  return hand.diffCoverage(input);
+}
+
+/**
+ * The manifest next to a lockfile, such as package.json for package-lock.json, or an empty text for another file
+ *
+ * @intent Scores a lockfile change through the dependencies of its manifest
+ * @see urn:urn-smith-tools:prisk:operation:manifest-of
+ */
+export function manifestOf(input: PathTextFields): string {
+  return hand.manifestOf(input);
+}
+
+/**
+ * The direct dependencies of a package.json that a change adds, removes and moves to another range, each sorted by name
+ *
+ * @intent Finds the dependency changes that need review
+ * @see urn:urn-smith-tools:prisk:operation:dependency-diff
+ */
+export function dependencyDiff(input: ManifestTextsFields): DependencyDiff {
+  return hand.dependencyDiff(input);
+}
+
+/**
+ * 5 for more than five changes, 4 for more than one, an added dependency or a major bump, 3 otherwise, and no score for none
+ *
+ * @intent Scores how often a dependency change goes wrong
+ * @see urn:urn-smith-tools:prisk:operation:dependency-occurrence
+ */
+export function dependencyOccurrence(input: DependencyChangesFields): OccurrenceResult {
+  return hand.dependencyOccurrence(input);
+}
+
+/**
+ * The added and deleted lines that hold code or text that is not a comment, minus the pairs that differ only in white space
+ *
+ * @intent Scores a change by the logic that it adds or removes
+ * @see urn:urn-smith-tools:prisk:operation:logic-lines
+ */
+export function logicLines(input: LogicInputFields): LogicResult {
+  return hand.logicLines(input);
+}
+
+/**
+ * Each flag of the registry, on when its value, or the default of an object value, is true, on or the text true
+ *
+ * @intent Reads which flags are on by default
+ * @see urn:urn-smith-tools:prisk:operation:read-registry
+ */
+export function readRegistry(input: RegistryTextFields): Registry {
+  return hand.readRegistry(input);
+}
+
+/**
+ * The flags that are off at the base and on at the head, sorted
+ *
+ * @intent Finds the changes that turn a flag on for everyone
+ * @see urn:urn-smith-tools:prisk:operation:flag-flips
+ */
+export function flagFlips(input: RegistryPairFields): Values {
+  return hand.flagFlips(input);
+}
+
+/**
+ * The flags of the base that the head does not have, sorted
+ *
+ * @intent Finds the flags that a change removes
+ * @see urn:urn-smith-tools:prisk:operation:removed-flags
+ */
+export function removedFlags(input: RegistryPairFields): Values {
+  return hand.removedFlags(input);
+}
+
+/**
+ * True when the base and the head have the same flags, in any order
+ *
+ * @intent Tells a change of flag values from a change of which flags exist
+ * @see urn:urn-smith-tools:prisk:operation:only-values-changed
+ */
+export function onlyValuesChanged(input: RegistryPairFields): boolean {
+  return hand.onlyValuesChanged(input);
 }
