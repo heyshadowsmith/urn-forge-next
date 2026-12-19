@@ -11,8 +11,8 @@ It imports each other contract that it uses as one namespace, named by its domai
 [The check](domain-contracts.md#a-set-of-contracts) makes sure that no two contracts of a set share a domain.
 Thus no two files or namespaces share a name.
 
-A contract with an operation whose body is `none` also needs a file that you write, `<domain>.core.ts`.
-[Hand code](#hand-code) tells what it holds.
+A contract with an operation whose body is `none` also needs a file that you write, `<domain>.implementation.ts`.
+[The implementation](#the-implementation) tells what it holds.
 
 The `build` command writes these files, as [Build the files](#build-the-files) describes.
 
@@ -36,13 +36,13 @@ With `--strict`, a warning also stops the build, and the command writes nothing 
 The command writes these files into the out folder:
 
 - the `<domain>.gen.ts` file of each contract of the set.
-- a copy of `runtime.ts`, `core.gen.ts`, `core.core.ts`, `fold.gen.ts` and `tz.ts`, so the folder type-checks and runs with no file from outside it.
-- a stub `<domain>.core.ts` file for each contract with an operation whose body is `none`, when the folder has no such file.
+- a copy of `runtime.ts`, `core.gen.ts`, `core.implementation.ts`, `fold.gen.ts` and `tz.ts`, so the folder type-checks and runs with no file from outside it.
+- a stub `<domain>.implementation.ts` file for each contract with an operation whose body is `none`, when the folder has no such file.
 - a [scenario stub](feature-files.md#scenario-stubs) for each operation that needs one, when the folder has no such file.
 
 The command prints `wrote` and the path of each file that it writes.
 It writes a file only when its text changes, so a second build of the same contracts writes nothing.
-It never replaces a `<domain>.core.ts` file that is in the out folder.
+It never replaces a `<domain>.implementation.ts` file that is in the out folder.
 
 ## Names
 
@@ -168,33 +168,34 @@ An output with no value gives only its name.
 
 For an operation with two or more outputs or with its own rules, the file also holds a function `<name>Output`, such as `classifyOutput(input)`.
 It checks the rules of the operation, and then gives the name of the output whose guard holds.
-It never calls the core, so it works before you write the hand code.
+It never calls the implementation, so it works before you write the implementation.
 
-## Hand code
+## The implementation
 
-An operation whose body is `none` and that has an output with a value needs hand code.
-It is a member of the interface `<Domain>Core` in the generated file, such as `OrdersCore`.
-You write `<domain>.core.ts`, which exports the code of each member as `core`:
+An operation whose body is `none` and that has an output with a value needs an implementation.
+It is a member of the interface `<Domain>Implementation` in the generated file, such as `OrdersImplementation`.
+You write `<domain>.implementation.ts`, which exports the code of each member as `implementation`:
 
 ```ts
-import type { OrdersCore } from "./orders.gen.ts";
+import type { OrdersImplementation } from "./orders.gen.ts";
 
-export const core: OrdersCore = {
+export const implementation: OrdersImplementation = {
   settle: (input) => ...,
 };
 ```
 
-When the out folder has no such file, the build writes a stub of it.
+When the out folder has no such file, the build writes the stub of the implementation.
 In the stub, each member throws a `Failure` with the URN of its operation and the reason `is not written yet`.
 Replace each member with your code.
 The build never writes the file again.
-Your code must use only the [pure subset](feature-files.md#a-pure-core), or `test` reports `pure-core`.
+Your code must use only the [pure subset](feature-files.md#a-pure-implementation), or `test` reports `pure-implementation`.
 
+The generated file imports `implementation` from `<domain>.implementation.ts`.
 The generated function checks the rules of the input, calls your code, and checks the rules of the output.
 For an operation with two or more outputs, the generated code runs the guards.
 Your code then has one function for each output with a value, such as `classify.discounted(input)`.
 
-An operation whose body is `none` and whose outputs hold no value needs no hand code.
+An operation whose body is `none` and whose outputs hold no value needs no implementation.
 It has no member in the interface and no member in the stub.
 With one output, its function checks the rules of its input and returns nothing.
 Its parameter is `_input` when the function never reads the input.
@@ -210,13 +211,13 @@ A `Failure` holds three fields:
 - `reason` says why it failed.
 - `issues` lists each rule issue, when rules broke.
 
-When an operation fails on purpose for an input, your core can throw a `Failure` with the URN of that operation and a reason.
+When an operation fails on purpose for an input, your implementation can throw a `Failure` with the URN of that operation and a reason.
 A scenario expects such a failure with the step `Then the run fails`, as [A run that fails](feature-files.md#a-run-that-fails) tells.
 
 ## The core files
 
 The core contract has two TypeScript files, which [the build](#build-the-files) copies into each out folder.
-The emitter writes `core.gen.ts`, and `core.core.ts` holds the hand code of the core primitives.
+The emitter writes `core.gen.ts`, and `core.implementation.ts` holds the implementation of the core primitives.
 
 The core primitives work as follows:
 
@@ -233,7 +234,7 @@ The core primitives work as follows:
 
 The [contract-checking contract](domain-contracts.md#the-contract-checking-contract) has two TypeScript files in URN Smith.
 The emitter writes `contract-checking.gen.ts`, and the check parses each contract file with its `DomainContractSchema`.
-`contract-checking.core.ts` holds the hand code of each set rule.
+`contract-checking.implementation.ts` holds the implementation of each set rule.
 The check of a set rule holds unless the check of the whole set finds a problem of that rule.
 The contract-checking contract belongs to URN Smith itself, so the `build` command never copies these two files into an out folder.
 
@@ -241,7 +242,7 @@ The contract-checking contract belongs to URN Smith itself, so the `build` comma
 
 The [scenario-checking contract](domain-contracts.md#the-scenario-checking-contract) has two TypeScript files in URN Smith.
 The emitter writes `scenario-checking.gen.ts`, whose `FeatureSchema` checks a parsed feature file and runs each scenario rule on each scenario.
-`scenario-checking.core.ts` holds the hand code of each folder rule.
+`scenario-checking.implementation.ts` holds the implementation of each folder rule.
 So far it is the stub that the build writes, so the check of each folder rule fails with `is not written yet`.
 The scenario-checking contract belongs to URN Smith itself, so the `build` command never copies these two files into an out folder.
 

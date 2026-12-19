@@ -7,11 +7,11 @@ This directory contains the [tool build check](../../knowledge/tool-build.md), w
 - [`check.ts`](check.ts) builds each tool with the public command into scratch folders, type-checks each TypeScript file in `tools/`, and gives the facts to the tool-build contract.
 - [`cli.ts`](cli.ts) runs the check on each tool folder and on each TypeScript file in `tools/`, prints each problem, and sets the exit code.
 - [`tool-build.contract.yaml`](tool-build.contract.yaml) is the domain contract `urn:urn-smith-tools:tool-build`, which names each tool, each different file and each build failure.
-- [`tool-build.features/`](tool-build.features/README.md) holds the scenarios of each operation of the tool-build contract, which `urn-smith test tools/tool-build` runs against the core.
+- [`tool-build.features/`](tool-build.features/README.md) holds the scenarios of each operation of the tool-build contract, which `urn-smith test tools/tool-build` runs against the implementation.
 - [`tool-build.gen.ts`](tool-build.gen.ts) holds the boundary parsers and the compiled operations that URN Smith builds from the tool-build contract.
-- [`tool-build.core.ts`](tool-build.core.ts) holds the hand code of each operation of the tool-build contract.
+- [`tool-build.implementation.ts`](tool-build.implementation.ts) holds the implementation of each operation of the tool-build contract.
 - [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that `tool-build.gen.ts` imports.
 - [`core.gen.ts`](core.gen.ts) is the copy of the URN Smith core contract that `tool-build.gen.ts` imports.
-- [`core.core.ts`](core.core.ts) is the copy of the hand-written primitives of the URN Smith core that the tool-build copy of `core.gen.ts` imports.
-- [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that the tool-build copy of `core.core.ts` loads.
-- [`tz.ts`](tz.ts) is the copy of the pinned tz database version that the tool-build copy of `core.core.ts` loads.
+- [`core.implementation.ts`](core.implementation.ts) is the copy of the implementation of the primitives of the URN Smith core that the tool-build copy of `core.gen.ts` imports.
+- [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that the tool-build copy of `core.implementation.ts` loads.
+- [`tz.ts`](tz.ts) is the copy of the pinned tz database version that the tool-build copy of `core.implementation.ts` loads.

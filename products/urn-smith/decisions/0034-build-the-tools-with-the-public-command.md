@@ -1,6 +1,6 @@
 # 0034: Build the tools with the public command
 
-Status: accepted
+Status: amended by 0064
 
 Date: 2026-12-10
 
@@ -11,7 +11,7 @@ PR: [#131](https://github.com/heyshadowsmith/urn-forge-next/pull/131)
 URN Forge builds some contracts into code that its own tools and its own source use ([decision 0005](0005-build-a-tools-files-next-to-the-tool.md)).
 Those contracts use the capability format, and sit in `contracts/urnforge/`.
 The domain build of [decision 0033](0033-build-a-set-of-domain-contracts-from-the-command-line.md) writes a `<domain>.gen.ts` file that imports the runtime and the core.
-It copies the four shipped files, `runtime.ts`, `core.gen.ts`, `core.core.ts` and `fold.gen.ts`, into each out folder.
+It copies the four shipped files, `runtime.ts`, `core.gen.ts`, `core.implementation.ts` and `fold.gen.ts`, into each out folder.
 The four files hold about 150 KB.
 
 The tools in `tools/` are not part of URN Forge.
@@ -35,8 +35,8 @@ The tool folder holds what that command writes, with its own copy of the four sh
 `TOOLS` in `src/gate.ts` lists the tool folders, and is empty for now.
 
 The `build` script runs `toolDriftErrors`, which runs the public command for each tool into a scratch folder.
-It names each built file that is different from the file in the tool folder, but never the `<domain>.core.ts` hand file.
-It names a hand file that the tool folder lacks, and each `*.gen.ts` file in the tool folder that the command no longer writes.
+It names each built file that is different from the file in the tool folder, but never the `<domain>.implementation.ts` implementation file.
+It names an implementation file that the tool folder lacks, and each `*.gen.ts` file in the tool folder that the command no longer writes.
 When the command fails, `toolDriftErrors` gives the problem lines of the command.
 When the command fails and prints no problem, `toolDriftErrors` gives what the command wrote to stderr.
 A tool contract has no snapshot in the product.
@@ -48,7 +48,7 @@ The name of a contract gives its file, `contracts/<name>.contract.yaml`.
 These contracts build as one set.
 When the set has a problem, URN Forge writes none of their files, and a warning counts as a problem.
 Each generated file imports the runtime and the core from `src/emit/domain/`, and each other contract of the set by its relative path.
-The `update-snapshots` command writes the files, and writes a stub hand file only when the folder has none.
+The `update-snapshots` command writes the files, and writes a stub implementation file only when the folder has none.
 It exits with 1 when the set has a problem.
 The `build` script runs `hostedDriftErrors`, which prints each problem of the set, and each file that is different from what the command writes.
 The model of each of these contracts has a golden snapshot, `snapshots/domain/<name>.ir.json`, named by its key in `SELF_HOSTED_DOMAIN`.

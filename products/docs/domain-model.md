@@ -90,7 +90,7 @@ It also holds these fields:
 - `outputs` lists the outputs in order.
   Each output has its `name`, its `rules`, its `when` and its `value`.
   An output with no value has no `value`.
-- `body` is the tree of the body, or `none` when the core of the agent computes the operation.
+- `body` is the tree of the body, or `none` when the implementation that the agent writes computes the operation.
 
 The `when` of an output is `always`, `otherwise`, or the tree of its guard.
 

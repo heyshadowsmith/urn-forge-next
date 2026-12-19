@@ -1,6 +1,6 @@
 # 0031: Build the core through the emitter
 
-Status: accepted
+Status: amended by 0064
 
 Date: 2026-12-10
 
@@ -10,7 +10,7 @@ PR: [#126](https://github.com/heyshadowsmith/urn-forge-next/pull/126)
 
 Each set of domain contracts holds the core contract ([decision 0017](0017-ship-one-core-contract-in-each-set.md)).
 Each generated file imports the TypeScript of the core contract.
-Some core operations have the body `none`, so hand code is necessary for them.
+Some core operations have the body `none`, so the implementation of the core writes them.
 The `sha256` operation uses `node:crypto`.
 
 ## Options considered
@@ -21,7 +21,7 @@ The `sha256` operation uses `node:crypto`.
 ## Decision
 
 The emitter writes `core.gen.ts` from `core.contract.yaml`, as it does for each contract.
-`core.core.ts` holds the hand-written primitives of the core.
+`core.implementation.ts` holds the hand-written primitives of the core.
 The repository commits `core.gen.ts`.
 The build fails when the committed `core.gen.ts` is different from what the emitter writes.
 The snapshot update command also writes `core.gen.ts`.
@@ -37,7 +37,7 @@ The core depends on Node.js, through `node:crypto` and the Node types.
 
 - [`src/emit/domain/emit.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/emit.ts)
 - [`src/emit/domain/core.gen.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/core.gen.ts)
-- [`src/emit/domain/core.core.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/core.core.ts)
+- [`src/emit/domain/core.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/core.implementation.ts)
 - [`src/gate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/gate.ts)
 - [`src/check-build.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/check-build.ts)
 - [`src/model/update-snapshots.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/model/update-snapshots.ts)

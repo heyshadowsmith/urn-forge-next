@@ -1,6 +1,6 @@
 # 0032: Pin the Unicode and tz data of the core
 
-Status: accepted
+Status: amended by 0064
 
 Date: 2026-12-10
 
@@ -45,5 +45,5 @@ The `fold` operation gives the same result on every machine and every Node.js ve
 
 - [`src/emit/domain/fold-table.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/fold-table.ts)
 - [`src/emit/domain/fold.gen.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/fold.gen.ts)
-- [`src/emit/domain/core.core.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/core.core.ts)
+- [`src/emit/domain/core.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/core.implementation.ts)
 - [`package.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/package.json)

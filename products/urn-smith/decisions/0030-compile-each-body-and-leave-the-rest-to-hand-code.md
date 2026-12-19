@@ -1,6 +1,6 @@
 # 0030: Compile each body, and leave the rest to hand code
 
-Status: accepted
+Status: amended by 0064
 
 Date: 2026-12-10
 
@@ -27,10 +27,10 @@ The function checks the rules of its input at each call, and the rules of its ou
 A name that is a reserved word gets a trailing `_`.
 The core operations `if`, `make`, `apply`, `has` and `variant` compile to inline code only.
 
-Each operation with the body `none` is a member of the `<Domain>Core` interface of the generated file.
-A hand-written `<domain>.core.ts` implements the interface as `export const core`.
+Each operation with the body `none` is a member of the `<Domain>Implementation` interface of the generated file.
+An implementation file `<domain>.implementation.ts` implements the interface as `export const implementation`.
 An operation with two or more outputs gives a tagged result, `{ output, value }`.
-The generated code runs the guards, and calls one hand function for each output with a value.
+The generated code runs the guards, and calls one function of the implementation for each output with a value.
 
 ## Consequences
 

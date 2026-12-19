@@ -23,12 +23,12 @@ Each part of a contract says what it means, so that agents know the intent behin
 
 The `build` command writes these files from a set of domain contracts:
 
-- a branded Valibot schema and a type for each definition, which check the data before the core runs
+- a branded Valibot schema and a type for each definition, which check the data before the implementation runs
 - the compiled code of each operation whose body the contract gives
-- a stub of the hand code, in which each operation that you must write throws an error until you replace it
+- the stub of the implementation, in which each operation that you must write throws an error until you replace it
 - a feature file for each operation, with scenarios whose Then steps you complete
 
-The `test` command grades the core with the scenarios, a property run and a mutation gate.
+The `test` command grades the implementation with the scenarios, a property run and a mutation gate.
 
-The core stays pure, with no I/O, no database, no network and no clock.
+The implementation stays pure, with no I/O, no database, no network and no clock.
 When a generated file is incorrect, you fix the contract or the compiler, never the file.

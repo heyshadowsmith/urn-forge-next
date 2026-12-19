@@ -223,7 +223,7 @@ The rules of this contract are of three sorts:
 - A value rule checks one value of a file, and the contract holds its check as a body.
   The value rules are `body-gives-result`, `bounds-in-order`, `free-key`, [`guards-in-order`](#operations), `not-reserved`, `one-bound-per-side`, `one-entry`, `structure-of-a-map`, `structure-of-a-union`, `structure-of-an-array` and `structure-of-an-object`.
 - A set rule, such as `known-part` or `type-match`, needs the whole set of files.
-  Its check has the body `none`, so [hand code](domain-typescript.md#the-contract-checking-files) runs it.
+  Its check has the body `none`, so [the implementation](domain-typescript.md#the-contract-checking-files) runs it.
 - The read rule `load` checks each path that the command gets, before the command adds a file to the set.
   Its check gets the path and the error of the read, and holds when the error is empty, as [The check command](#the-check-command) shows.
 
@@ -234,18 +234,18 @@ Unlike the core contract, a set does not hold this contract.
 
 The scenarios of a domain have their own domain contract, `urn:urn-smith:scenario-checking`, at version 0.1.0.
 It declares each definition of a parsed feature file, such as `feature`, `scenario` and `when-step`.
-It also declares each problem that a scenario or a core can have.
-[Feature files](feature-files.md) tells how scenarios grade a core, and what each problem means.
+It also declares each problem that a scenario or an implementation can have.
+[Feature files](feature-files.md) tells how scenarios grade an implementation, and what each problem means.
 
 The rules of this contract are of two sorts:
 
 - A scenario rule checks one scenario of a feature file, and the contract holds its check as a body.
   The scenario rules are `scenario-shape`, `unfilled-input` and `unfilled-scenario`.
   The parse of the `feature` definition runs them on each scenario.
-- A folder rule, such as `core-threw` or `surviving-mutant`, checks all the files of a domain folder.
-  These files are the contract, the generated file, the core and the feature files.
+- A folder rule, such as `implementation-returns` or `surviving-mutant`, checks all the files of a domain folder.
+  These files are the contract, the generated file, the implementation and the feature files.
   The input of its check is a map from each file name to the text of the file.
-  This check has the body `none`, so [hand code](domain-typescript.md#the-scenario-checking-files) runs it.
+  This check has the body `none`, so [the implementation](domain-typescript.md#the-scenario-checking-files) runs it.
 
 The URN of each rule starts with `urn:urn-smith:scenario-checking:rule:`.
 Like the contract-checking contract, a set does not hold this contract.
@@ -455,7 +455,7 @@ Each operation has `description`, `intent`, `type-parameters`, `input`, `outputs
 - `outputs` lists the answers of the operation in order, each as a map of one entry.
   The entry maps the name of the output to its `value`, its `rules` and its guard, `when`.
   The `value` of an output that holds nothing is `none`, and `none` is a type nowhere else.
-- `body` is `none` when the core of the agent computes the operation, or a body that URN Smith compiles.
+- `body` is `none` when the implementation that the agent writes computes the operation, or a body that URN Smith compiles.
 
 The guards say which output the operation gives:
 

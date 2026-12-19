@@ -1,6 +1,6 @@
 # 0043: Describe the contract language in a contract
 
-Status: accepted
+Status: amended by 0064
 
 Date: 2026-12-12
 
@@ -8,7 +8,7 @@ PR: [#153](https://github.com/heyshadowsmith/urn-forge-next/pull/153)
 
 ## Context
 
-The check described the shape of a domain contract in hand code, in `language.ts`.
+The check described the shape of a domain contract in its implementation, in `language.ts`.
 But the [core contract](0017-ship-one-core-contract-in-each-set.md) already builds with the emitter.
 [Decision 0034](0034-build-the-tools-with-the-public-command.md) builds the contracts of URN Forge's own tools in the folder of each tool.
 The contract language is not a tool, and no user's build needs it.
@@ -25,7 +25,7 @@ The contract language is the domain contract `urn:urn-forge:contract-checking`, 
 It declares each definition of a contract file, and each rule of the check.
 Each value rule has a body that the emitter compiles.
 The set rules have `body: none`.
-The hand code of each set rule holds unless the current check finds a problem of that rule.
+The implementation of each set rule holds unless the current check finds a problem of that rule.
 
 The contract builds like the core contract.
 The emitter writes `contract-checking.gen.ts`, and the build fails when the committed file differs from what the emitter writes.
@@ -51,5 +51,5 @@ The set rules run the current check until each of them has a body.
 ## Code
 
 - [`products/urn-smith/src/contract/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/contract-checking.contract.yaml)
-- [`products/urn-smith/src/emit/domain/contract-checking.core.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/contract-checking.core.ts)
+- [`products/urn-smith/src/emit/domain/contract-checking.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/contract-checking.implementation.ts)
 - [`products/urn-smith/src/contract/header.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/header.ts)

@@ -1,6 +1,6 @@
 # 0038: Compute a value that the contract can work out
 
-Status: accepted
+Status: amended by 0064
 
 Date: 2026-12-11
 
@@ -43,7 +43,7 @@ This second copy checks the first copy only after the tool computes the value.
 With an operation, the contract holds the only copy of the logic, so the value is correct by construction.
 
 The operations `major-of` and `vale-version-of` have `body: none`.
-Their hand code is in `doctor.core.ts`.
+Their implementation is in `doctor.implementation.ts`.
 Decision 0036 allows this when the core cannot state a body.
 Later moves can show which text operations are necessary in the core.
 After these moves, the core can get these operations.
@@ -58,7 +58,7 @@ Each later move sorts each invariant into an operation or a rule by where its va
 ## Code
 
 - [`tools/doctor/doctor.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/doctor.contract.yaml)
-- [`tools/doctor/doctor.core.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/doctor.core.ts)
+- [`tools/doctor/doctor.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/doctor.implementation.ts)
 - [`tools/doctor/doctor.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/doctor.ts)
 - [`tools/doctor/doctor.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/doctor.test.ts)
 - [`tools/gh/gh.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/gh/gh.contract.yaml)

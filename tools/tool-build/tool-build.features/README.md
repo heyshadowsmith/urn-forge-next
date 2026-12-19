@@ -1,6 +1,6 @@
 # Tool Build Features
 
-This directory contains one feature file for each operation of `urn:urn-smith-tools:tool-build`, with the scenarios that `urn-smith test tools/tool-build` runs against the core.
+This directory contains one feature file for each operation of `urn:urn-smith-tools:tool-build`, with the scenarios that `urn-smith test tools/tool-build` runs against the implementation.
 
 ## Contents
 

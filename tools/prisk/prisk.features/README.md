@@ -1,6 +1,6 @@
 # Prisk Features
 
-This directory contains one feature file for each operation of `urn:urn-smith-tools:prisk`, with the scenarios that `urn-smith test tools/prisk` runs against the core.
+This directory contains one feature file for each operation of `urn:urn-smith-tools:prisk`, with the scenarios that `urn-smith test tools/prisk` runs against the implementation.
 
 ## Contents
 

@@ -9,10 +9,10 @@ This directory contains the ESLint plugin that bans comments in code and YAML fi
 - [`no-comments.contract.yaml`](no-comments.contract.yaml) is the domain contract `urn:urn-smith-tools:no-comments`, which gives each file one verdict: skipped, flagged or clean.
 - [`no-comments.gen.ts`](no-comments.gen.ts) holds the boundary parsers and the compiled operations that URN Smith makes from the no-comments contract.
 - [`no-comments.features/`](no-comments.features/README.md) holds the scenarios that `urn-smith test tools/eslint-plugin-no-comments` runs against each operation of the no-comments contract.
-- [`no-comments.core.ts`](no-comments.core.ts) holds the hand code of `find-comments`, a pure scanner of TypeScript and YAML comments, and of the findings of a flagged file.
+- [`no-comments.implementation.ts`](no-comments.implementation.ts) holds the implementation of `find-comments`, a pure scanner of TypeScript and YAML comments, and of the findings of a flagged file.
 - [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that the no-comments boundary loads.
 - [`core.gen.ts`](core.gen.ts) is the copy of the URN Smith core contract that the no-comments boundary loads.
-- [`core.core.ts`](core.core.ts) is the copy of the hand-written URN Smith core primitives that this folder's `core.gen.ts` imports.
+- [`core.implementation.ts`](core.implementation.ts) is the copy of the implementation of the URN Smith core primitives that this folder's `core.gen.ts` imports.
 - [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that this folder's core primitives load.
 - [`tz.ts`](tz.ts) is the copy of the pinned tz database version that this folder's core primitives load.
 - [`no-comments.test.ts`](no-comments.test.ts) checks that the compiled linter finds the same comments as the parsers that ESLint uses, and that it runs each file through the boundary.

@@ -1,6 +1,6 @@
 # 0033: Build a set of domain contracts from the command line
 
-Status: accepted
+Status: amended by 0064
 
 Date: 2026-12-10
 
@@ -12,7 +12,7 @@ The emitter turns the model of each domain contract into a `<domain>.gen.ts` fil
 Before this decision, no command wrote the files of a set of domain contracts.
 The `build` command read only capability contracts, and the `validate` command read them too.
 A generated file imports the runtime and the files of the core contract.
-A contract with an operation whose body is `none` also needs a hand file, `<domain>.core.ts`.
+A contract with an operation whose body is `none` also needs an implementation file, `<domain>.implementation.ts`.
 
 ## Options considered
 
@@ -33,10 +33,10 @@ When a problem is an error, the build writes nothing.
 When a problem is a warning, the build prints it and continues, unless `--strict` comes first.
 
 The build writes the `<domain>.gen.ts` file of each contract of the set.
-It copies `runtime.ts`, `core.gen.ts`, `core.core.ts` and `fold.gen.ts` into the out folder, so the folder type-checks and runs on its own.
-For each contract with an operation whose body is `none`, it writes a stub `<domain>.core.ts` when the folder has none.
+It copies `runtime.ts`, `core.gen.ts`, `core.implementation.ts` and `fold.gen.ts` into the out folder, so the folder type-checks and runs on its own.
+For each contract with an operation whose body is `none`, it writes a stub `<domain>.implementation.ts` when the folder has none.
 Each member of the stub throws a `Failure` with the URN of its operation and the reason `is not written yet`.
-The build never replaces a hand file, and does not write a file again when its text has not changed.
+The build never replaces an implementation file, and does not write a file again when its text has not changed.
 It prints `wrote <path>` for each file it writes.
 
 `validate` still reads only capability contracts.

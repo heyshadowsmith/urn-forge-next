@@ -1,6 +1,6 @@
 # 0049: Name the maps of descendants in its input
 
-Status: accepted
+Status: amended by 0064
 
 Date: 2026-12-13
 
@@ -38,5 +38,5 @@ A body may give maps itself, and the emitter then leaves it as the body wrote it
 
 - [`products/urn-smith/src/contract/core.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/core.contract.yaml)
 - [`products/urn-smith/src/emit/domain/operations.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/operations.ts)
-- [`products/urn-smith/src/emit/domain/core.core.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/core.core.ts)
+- [`products/urn-smith/src/emit/domain/core.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/core.implementation.ts)
 - [`products/urn-smith/src/generate/evaluate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/generate/evaluate.ts)

@@ -68,7 +68,7 @@ For each tool, [`check.ts`](https://github.com/heyshadowsmith/urn-forge-next/blo
    This gives the names of the files that the build writes.
    The check ignores the folders that the build writes, such as the folders of scenario stubs.
 2. It runs the command into a copy of the tool folder.
-   When the copy holds a `<domain>.core.ts` hand file, the build keeps that file, so the copy shows what the build changes.
+   When the copy holds a `<domain>.implementation.ts` file, the build keeps that file, so the copy shows what the build changes.
 
 The scratch folders are in `node_modules/.cache/tool-build/`, so that the built files can import packages such as Valibot.
 The check removes them when it ends, and never changes the tool folder.
@@ -86,7 +86,7 @@ The check prints one line for each problem:
 - A `<name>.gen.ts` file in the tool folder that the build does not write gives `is not written by the build`.
 - Each type error gives one line, with the path of its file in the tool folder.
   The strict TypeScript check finds these errors in the TypeScript files that the build writes.
-  The tool build check reads these files from the copy, so the TypeScript check also checks the hand file that the tool folder holds.
+  The tool build check reads these files from the copy, so the TypeScript check also checks the implementation file that the tool folder holds.
 
 When the command fails, the check prints each problem line of the command.
 When the command fails and prints no problem, the check prints what the command wrote to stderr.
