@@ -1,4 +1,4 @@
-import { CoverageResultSchema, CoverageSchema, DependencyDiffSchema, GlobRuleSchema, HunksSchema, ChangeEntriesSchema, ImportNextSchema, LogicResultSchema, OccurrenceResultSchema, RegistrySchema, MessageSchema, type Message, type PriskCore, type Problem, ProblemsSchema, type Problems, SurfacePickSchema, TierPickSchema, type Trailer, ValuesSchema } from "./prisk.gen.ts";
+import { CoverageValueSchema, GroupScoreSchema, UnitScoreSchema, type UnitFactsFields, VerdictResultSchema, CoverageResultSchema, CoverageSchema, DependencyDiffSchema, GlobRuleSchema, HunksSchema, ChangeEntriesSchema, ImportNextSchema, LogicResultSchema, OccurrenceResultSchema, RegistrySchema, MessageSchema, type Message, type PriskCore, type Problem, ProblemsSchema, type Problems, SurfacePickSchema, TierPickSchema, type Trailer, ValuesSchema } from "./prisk.gen.ts";
 import { cast, Decimal, valueOf } from "./runtime.ts";
 
 const OPERATION = "urn:urn-smith-tools:prisk:operation:";
@@ -173,6 +173,100 @@ const onOf = (json: string): boolean => {
   const value = parsed(json);
   const fallback = typeof value === "object" && value !== null && !Array.isArray(value) ? recordOf(value).get("default") : value;
   return fallback === true || fallback === "on" || fallback === "true";
+};
+
+const BANDS = ["auto", "review", "elevated", "blocked"];
+const COMPANIONS = ["docs", "test"];
+
+const whole = (value: Decimal): number => Number(value.toString());
+
+const severity = ({ surface, tier, reversible }: UnitFactsFields): [number, string[]] => {
+  const t = whole(tier);
+  const [s, why] =
+    COMPANIONS.includes(surface) ? [1, `S: ${surface}`]
+    : surface === "build" ? [Math.min(t, 2), `S: build, tier ${String(t)} capped at 2`]
+    : surface === "deps" ? [Math.max(t, 3), `S: deps, tier ${String(t)} raised to at least 3`]
+    : surface === "contract" || surface === "schema" || surface === "instruction" ? [Math.max(t, 4), `S: ${surface}, tier ${String(t)} raised to at least 4`]
+    : [t, `S: tier ${String(t)}`];
+  return reversible ? [s, [why]] : [Math.min(5, s + 1), [why, "S: +1, not reversible"]];
+};
+
+const sizeRows = ({ effect, verification, logic, complexity, thresholds, "dependency-occurrence": dependency, "lockfile-alone": lockfileAlone }: UnitFactsFields): [number, string][] => {
+  const { "logic-o3-max": logicO3, "logic-o4-max": logicO4, "complexity-o3-max": complexityO3, "complexity-o4-max": complexityO4 } = thresholds;
+  if (dependency !== undefined) return [[whole(dependency), "dependency changes"]];
+  if (lockfileAlone) return [[3, "lockfile without its manifest"]];
+  const lines = whole(logic);
+  const size = lines <= whole(logicO3) ? 3 : lines <= whole(logicO4) ? 4 : 5;
+  const rows: [number, string][] = [[size, `${effect}${verification === "unverified" ? " (unverified)" : ""}, ${String(lines)} logic lines`]];
+  const cx = whole(complexity);
+  if (cx > whole(complexityO4)) rows.push([5, `complexity +${String(cx)}`]);
+  else if (cx > whole(complexityO3)) rows.push([4, `complexity +${String(cx)}`]);
+  return rows;
+};
+
+const matchesPattern = (pattern: string, text: string): boolean => {
+  try {
+    return new RegExp(pattern).test(text);
+  } catch {
+    return false;
+  }
+};
+
+const occurrence = (facts: UnitFactsFields): [number, string] => {
+  const { effect, verification, hotspots, thresholds, companion, surface, "concurrency-patterns": patterns, "added-texts": texts } = facts;
+  const { "hotspot-o4": hotspotO4, "hotspot-o5": hotspotO5 } = thresholds;
+  if (companion) return [1, `O: ${surface}`];
+  const rows: [number, string][] =
+    effect === "none" && (verification === "mechanical" || verification === "test-backed") ? []
+    : effect === "additive" && verification === "verified" ? [[2, "additive, verified unreachable"]]
+    : sizeRows(facts);
+  const incidents = whole(hotspots);
+  if (incidents >= whole(hotspotO5)) rows.push([5, `hotspot, ${String(incidents)} incidents`]);
+  else if (incidents >= whole(hotspotO4)) rows.push([4, `hotspot, ${String(incidents)} incident${incidents === 1 ? "" : "s"}`]);
+  const pattern = patterns.find((found) => texts.some((text) => matchesPattern(found, text)));
+  if (pattern !== undefined) rows.push([5, `concurrency pattern ${pattern}`]);
+  const [o, why] = rows.reduce<[number, string]>(([bestScore, bestWhy], [score, rowWhy]) => (score > bestScore ? [score, rowWhy] : [bestScore, bestWhy]), [1, "no risk signal"]);
+  return [o, `O: ${why}`];
+};
+
+const coverageDetection = ({ thresholds, logic }: UnitFactsFields, coverage: number, rollout: boolean): [number, string] => {
+  const { "d2-min-coverage": d2Value, "d3-min-coverage": d3Value } = thresholds;
+  const d2 = whole(d2Value);
+  const d3 = whole(d3Value);
+  const control = rollout ? " with rollout control" : "";
+  if (coverage >= d2 && rollout) return [2, `coverage ${String(coverage)}%${control}`];
+  if ((coverage >= d2 && !rollout) || (coverage >= d3 && rollout)) return [3, `coverage ${String(coverage)}%${control}`];
+  if (coverage >= 1) return [4, `coverage ${String(coverage)}%`];
+  return whole(logic) > 0 ? [5, "coverage 0%"] : [4, "coverage 0%, no logic lines"];
+};
+
+const detection = (facts: UnitFactsFields, rollout: boolean): [number, string] => {
+  const { surface, verification, suite, canary, script } = facts;
+  const { "flag-gated": flagGated, "risk-map": riskMap, "map-valid": mapValid, "registry-values-only": valuesOnly, "schema-check": check, "runs-on-pull-request": onPullRequest, "loaded-by-tested-code": loaded } = facts;
+  const coverage = facts.coverage === undefined ? undefined : whole(facts.coverage);
+  if (surface === "docs") return [1, "docs"];
+  if (verification === "mechanical") return [1, "none, mechanical check"];
+  if (coverage === 100 && flagGated) return [1, "full coverage behind a default-off flag"];
+  if (surface === "test") return [2, "test, run by CI"];
+  if (surface === "build") return [2, "build, run by CI"];
+  if (surface === "instruction") return [3, "instruction, read by agents with no test signal"];
+  if (riskMap) return mapValid && suite === "passed" ? [2, "risk map validates and the suite passes"] : [5, "risk map fails validation or the suite"];
+  if (surface === "config" && valuesOnly) return [2, "flag registry values only"];
+  if (surface === "deps") return suite !== "passed" ? [5, "deps, suite not passing"] : canary ? [2, "deps, canary"] : [3, "deps, suite passes"];
+  if (surface === "schema") return check === "pass" ? [2, "schema, migration checks pass"] : [4, check === "fail" ? "schema, migration checks fail" : "schema, no migration checker configured"];
+  if (onPullRequest) return [2, "workflow, runs on this pull request"];
+  if (coverage === undefined && !script && loaded) return suite === "passed" ? [3, "loaded by tested code, suite passes"] : [5, "loaded by tested code, suite not passing"];
+  if (coverage === undefined) return surface === "code" ? [5, "no coverage data"] : [4, "not executable, no test signal"];
+  return coverageDetection(facts, coverage, rollout);
+};
+
+const ranked = (band: string): number => BANDS.indexOf(band);
+
+const bandOf = (bands: { auto: readonly Decimal[]; review: readonly Decimal[]; elevated: readonly Decimal[]; blocked: readonly Decimal[] }, rpn: number): string => {
+  const ranges: [string, readonly Decimal[]][] = [["auto", bands.auto], ["review", bands.review], ["elevated", bands.elevated], ["blocked", bands.blocked]];
+  const found = ranges.find(([, [low, high]]) => low !== undefined && high !== undefined && rpn >= whole(low) && rpn <= whole(high));
+  const [name = "blocked"] = found ?? [];
+  return name;
 };
 
 const listed = (problems: Problem[], operation: string): Problems => cast(ProblemsSchema, problems, `${OPERATION}${operation}`);
@@ -355,5 +449,37 @@ export const core: PriskCore = {
       `${OPERATION}removed-flags`,
     ),
   onlyValuesChanged: ({ base, head }) => base.length === head.length && base.every((flag) => head.some((now) => now.key === flag.key)),
+  unitScore: (facts) => {
+    const { "flag-gated": flagGated, canary } = facts;
+    const rollout = flagGated || canary;
+    if (facts.lockfile) return cast(UnitScoreSchema, { s: decimal(1), o: decimal(1), d: decimal(1), rpn: decimal(1), rollout, reasons: ["S, O, D: lockfile scored with its manifest"] }, `${OPERATION}unit-score`);
+    const [s, severityWhy] = severity(facts);
+    const [o, occurrenceWhy] = occurrence(facts);
+    const [d, detectionWhy] = detection(facts, rollout);
+    return cast(UnitScoreSchema, { s: decimal(s), o: decimal(o), d: decimal(d), rpn: decimal(s * o * d), rollout, reasons: [...severityWhy, occurrenceWhy, `D: ${detectionWhy}`] }, `${OPERATION}unit-score`);
+  },
+  coverageValue: ({ executable, report, measured, "type-only": typeOnly }) => {
+    const known = executable ? (measured ?? (typeOnly ? decimal(100) : undefined)) : undefined;
+    const value = known ?? (executable && report ? decimal(0) : undefined);
+    return cast(CoverageValueSchema, { known: value !== undefined, value: value ?? decimal(0) }, `${OPERATION}coverage-value`);
+  },
+  bandOf: ({ bands, rpn }) => bandOf(bands, whole(rpn)) as never,
+  scoreGroup: ({ units, bands }) => {
+    const risk = units.reduce((top, unit) => Math.max(top, whole(unit.rpn)), 0);
+    const overrides: [string, string, boolean][] = [
+      ["S4_min_review", "review", units.some((unit) => whole(unit.s) >= 4)],
+      ["S5_min_elevated", "elevated", units.some((unit) => whole(unit.s) === 5)],
+      ["S4_D5_blocked", "blocked", units.some((unit) => whole(unit.s) >= 4 && whole(unit.d) === 5)],
+    ];
+    const applied = overrides.filter(([, , applies]) => applies);
+    const band = BANDS.at(Math.max(ranked(bandOf(bands, Math.max(risk, 1))), ...applied.map(([, floor]) => ranked(floor))));
+    return cast(GroupScoreSchema, { risk: decimal(risk), band, overrides: applied.map(([name]) => name) }, `${OPERATION}score-group`);
+  },
+  verdictOf: ({ invalid, split, atomicity, band }) => {
+    const verdict = whole(invalid) > 0 ? "invalid" : split ? "split" : atomicity ? "blocked" : band;
+    const code = verdict === "invalid" ? 2 : verdict === "split" || verdict === "blocked" ? 1 : 0;
+    return cast(VerdictResultSchema, { verdict, "exit-code": decimal(code) }, `${OPERATION}verdict-of`);
+  },
+  rollbackMissing: ({ band, body }) => band === "elevated" && !/^##\s+Rollback\b/m.test(body),
   lintBody: ({ raw }) => listed(read(raw).body.trim() === "" ? [problem("body-required", "the body must say why the change matters")] : [], "lint-body"),
 };

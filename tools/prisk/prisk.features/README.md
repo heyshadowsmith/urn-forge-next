@@ -30,3 +30,9 @@ This directory contains one feature file for each operation of `urn:urn-smith-to
 - [`flag-flips.feature`](flag-flips.feature) runs `flag-flips` on flags that turn on, stay on, turn off, and on new flags.
 - [`removed-flags.feature`](removed-flags.feature) runs `removed-flags` on flags that the head removes or keeps.
 - [`only-values-changed.feature`](only-values-changed.feature) runs `only-values-changed` on the same flags, and on new, removed and renamed flags.
+- [`unit-score.feature`](unit-score.feature) runs `unit-score` on each Surface and its Severity, each signal of Occurrence and its limits, and each rule of Detection in its order.
+- [`coverage-value.feature`](coverage-value.feature) runs `coverage-value` on measured files, files of only types, files that a report lacks, and files that are not executable.
+- [`band-of.feature`](band-of.feature) runs `band-of` on the edges of each band, on scores that no band holds, and on bands that overlap.
+- [`score-group.feature`](score-group.feature) runs `score-group` on the highest score, each override, and a group with no file.
+- [`verdict-of.feature`](verdict-of.feature) runs `verdict-of` on each verdict in its order, and on each exit code.
+- [`rollback-missing.feature`](rollback-missing.feature) runs `rollback-missing` on each band, and on headings that are and are not a Rollback section.
