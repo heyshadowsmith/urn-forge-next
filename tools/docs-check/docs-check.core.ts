@@ -284,4 +284,43 @@ export const core: DocsCheckCore = {
       ),
       "scripts-exist",
     ),
+  prGaps: ({ commits, drift, linked, records, "decisions-dir": decisionsDir, triggered, recorded }) => {
+    const behaves = commits.filter((commit) => commit.effect !== "none");
+    const pathsOf = (list: readonly { sha: string; paths: readonly string[] }[], sha: string): readonly string[] => list.find((entry) => entry.sha === sha)?.paths ?? [];
+    const covered = (path: string): boolean => {
+      const dirs = path.split("/").slice(0, -1);
+      const wanted = [path, ...dirs.map((part, index) => [...dirs.slice(0, index), part].join("/"))];
+      return linked.some((target) => wanted.includes(target));
+    };
+    const driftGaps = drift.flatMap(({ docs, "docs-changed": docsChanged, matches }) => {
+      const reported = new Set<string>();
+      return behaves
+        .filter(({ "docs-unchanged": unchanged }) => !unchanged)
+        .flatMap((commit) =>
+          pathsOf(matches, commit.sha).flatMap((path) => {
+            if (reported.has(path) || (docs === undefined ? covered(path) : docsChanged)) return [];
+            reported.add(path);
+            const where = docs === undefined ? "that links it" : `under ${docs.map((doc) => `\`${doc}\``).join(", ")}`;
+            return [
+              gap("drift", path, undefined, `changed in \`${commit.sha.slice(0, 7)}\` with Effect \`${commit.effect ?? "unknown"}\`, but no doc ${where} changed; update the doc, or add a \`Docs: unchanged\` trailer if it is still true`),
+            ];
+          }),
+        );
+    });
+    const unknown = [...new Set(commits.flatMap((commit) => commit.decisions.filter((number) => !records.includes(number))))].sort();
+    const unknownGaps = unknown.map((number) => gap("decision-needed", decisionsDir, undefined, `a \`Decision: ${number}\` trailer names a record that does not exist in \`${decisionsDir}\``));
+    const needing = [...new Set(behaves.filter((commit) => commit.decisions.length === 0).flatMap((commit) => pathsOf(triggered, commit.sha)))].sort();
+    const recordGaps =
+      needing.length > 0 && !recorded
+        ? [
+            gap(
+              "decision-needed",
+              decisionsDir,
+              undefined,
+              `${needing.map((path) => `\`${path}\``).join(", ")} changed how the repository works, so the PR needs a new or updated decision record in \`${decisionsDir}\`, or a \`Decision: NNNN\` trailer on each commit that follows an existing record`,
+            ),
+          ]
+        : [];
+    return failed([...driftGaps, ...unknownGaps, ...recordGaps], "pr-gaps");
+  },
 };

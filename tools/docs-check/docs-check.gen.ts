@@ -617,6 +617,170 @@ export type ScriptFacts = ScriptFactsFields & v.Brand<"urn:urn-smith-tools:docs-
  */
 export const ScriptFactsSchema: v.GenericSchema<unknown, ScriptFacts> = rt.define<ScriptFacts>("urn:urn-smith-tools:docs-check:definition:script-facts", rt.object({ path: rt.string(), lines: DocLinesSchema, scripts: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "lines", "scripts"] }));
 
+/**
+ * A commit of a pull request, with its sha, its Effect when it has one, whether it says its docs are unchanged, and the records it follows
+ *
+ * @intent Gives pr-gaps what the trailers of one commit say
+ * @see urn:urn-smith-tools:docs-check:definition:pr-commit
+ */
+export type PrCommitFields = {
+  sha: string;
+  effect?: string;
+  "docs-unchanged": boolean;
+  decisions: Values;
+};
+
+/**
+ * A commit of a pull request, with its sha, its Effect when it has one, whether it says its docs are unchanged, and the records it follows
+ *
+ * @intent Gives pr-gaps what the trailers of one commit say
+ * @see urn:urn-smith-tools:docs-check:definition:pr-commit
+ */
+export type PrCommit = PrCommitFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:pr-commit">;
+
+/**
+ * A commit of a pull request, with its sha, its Effect when it has one, whether it says its docs are unchanged, and the records it follows
+ *
+ * @intent Gives pr-gaps what the trailers of one commit say
+ * @see urn:urn-smith-tools:docs-check:definition:pr-commit
+ */
+export const PrCommitSchema: v.GenericSchema<unknown, PrCommit> = rt.define<PrCommit>("urn:urn-smith-tools:docs-check:definition:pr-commit", rt.object({ sha: rt.string(), effect: rt.string(), "docs-unchanged": rt.boolean(), decisions: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["sha", "docs-unchanged", "decisions"] }));
+
+/**
+ * The commits of a pull request, oldest first
+ *
+ * @intent Lists each commit that pr-gaps reads
+ * @see urn:urn-smith-tools:docs-check:definition:pr-commits
+ */
+export type PrCommits = PrCommit[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:pr-commits">;
+
+/**
+ * The commits of a pull request, oldest first
+ *
+ * @intent Lists each commit that pr-gaps reads
+ * @see urn:urn-smith-tools:docs-check:definition:pr-commits
+ */
+export const PrCommitsSchema: v.GenericSchema<unknown, PrCommits> = rt.define<PrCommits>("urn:urn-smith-tools:docs-check:definition:pr-commits", rt.list(PrCommitSchema));
+
+/**
+ * The paths that one commit changes and that a rule of the docs map matches
+ *
+ * @intent Gives pr-gaps the matching paths of one commit
+ * @see urn:urn-smith-tools:docs-check:definition:commit-paths
+ */
+export type CommitPathsFields = {
+  sha: string;
+  paths: Values;
+};
+
+/**
+ * The paths that one commit changes and that a rule of the docs map matches
+ *
+ * @intent Gives pr-gaps the matching paths of one commit
+ * @see urn:urn-smith-tools:docs-check:definition:commit-paths
+ */
+export type CommitPaths = CommitPathsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:commit-paths">;
+
+/**
+ * The paths that one commit changes and that a rule of the docs map matches
+ *
+ * @intent Gives pr-gaps the matching paths of one commit
+ * @see urn:urn-smith-tools:docs-check:definition:commit-paths
+ */
+export const CommitPathsSchema: v.GenericSchema<unknown, CommitPaths> = rt.define<CommitPaths>("urn:urn-smith-tools:docs-check:definition:commit-paths", rt.object({ sha: rt.string(), paths: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["sha", "paths"] }));
+
+/**
+ * The matching paths of each commit, oldest first
+ *
+ * @intent Lists the paths that a rule matches in each commit
+ * @see urn:urn-smith-tools:docs-check:definition:commit-paths-list
+ */
+export type CommitPathsList = CommitPaths[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:commit-paths-list">;
+
+/**
+ * The matching paths of each commit, oldest first
+ *
+ * @intent Lists the paths that a rule matches in each commit
+ * @see urn:urn-smith-tools:docs-check:definition:commit-paths-list
+ */
+export const CommitPathsListSchema: v.GenericSchema<unknown, CommitPathsList> = rt.define<CommitPathsList>("urn:urn-smith-tools:docs-check:definition:commit-paths-list", rt.list(CommitPathsSchema));
+
+/**
+ * A drift rule of the docs map, with its docs when it names them, whether a change matches those docs, and the paths it matches in each commit
+ *
+ * @intent Gives pr-gaps one rule that ties code to its docs
+ * @see urn:urn-smith-tools:docs-check:definition:drift-rule
+ */
+export type DriftRuleFields = {
+  docs?: Values;
+  "docs-changed": boolean;
+  matches: CommitPathsList;
+};
+
+/**
+ * A drift rule of the docs map, with its docs when it names them, whether a change matches those docs, and the paths it matches in each commit
+ *
+ * @intent Gives pr-gaps one rule that ties code to its docs
+ * @see urn:urn-smith-tools:docs-check:definition:drift-rule
+ */
+export type DriftRule = DriftRuleFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:drift-rule">;
+
+/**
+ * A drift rule of the docs map, with its docs when it names them, whether a change matches those docs, and the paths it matches in each commit
+ *
+ * @intent Gives pr-gaps one rule that ties code to its docs
+ * @see urn:urn-smith-tools:docs-check:definition:drift-rule
+ */
+export const DriftRuleSchema: v.GenericSchema<unknown, DriftRule> = rt.define<DriftRule>("urn:urn-smith-tools:docs-check:definition:drift-rule", rt.object({ docs: ValuesSchema, "docs-changed": rt.boolean(), matches: CommitPathsListSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["docs-changed", "matches"] }));
+
+/**
+ * The drift rules of the docs map, in their order
+ *
+ * @intent Lists each rule that ties code to its docs
+ * @see urn:urn-smith-tools:docs-check:definition:drift-rules
+ */
+export type DriftRules = DriftRule[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:drift-rules">;
+
+/**
+ * The drift rules of the docs map, in their order
+ *
+ * @intent Lists each rule that ties code to its docs
+ * @see urn:urn-smith-tools:docs-check:definition:drift-rules
+ */
+export const DriftRulesSchema: v.GenericSchema<unknown, DriftRules> = rt.define<DriftRules>("urn:urn-smith-tools:docs-check:definition:drift-rules", rt.list(DriftRuleSchema));
+
+/**
+ * The commits of a pull request, its drift rules, the targets of its changed docs, the existing records, the records folder, the paths that need a record, and whether the pull request adds or changes a record
+ *
+ * @intent Gives pr-gaps what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:pr-facts
+ */
+export type PrFactsFields = {
+  commits: PrCommits;
+  drift: DriftRules;
+  linked: Values;
+  records: Values;
+  "decisions-dir": string;
+  triggered: CommitPathsList;
+  recorded: boolean;
+};
+
+/**
+ * The commits of a pull request, its drift rules, the targets of its changed docs, the existing records, the records folder, the paths that need a record, and whether the pull request adds or changes a record
+ *
+ * @intent Gives pr-gaps what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:pr-facts
+ */
+export type PrFacts = PrFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:pr-facts">;
+
+/**
+ * The commits of a pull request, its drift rules, the targets of its changed docs, the existing records, the records folder, the paths that need a record, and whether the pull request adds or changes a record
+ *
+ * @intent Gives pr-gaps what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:pr-facts
+ */
+export const PrFactsSchema: v.GenericSchema<unknown, PrFacts> = rt.define<PrFacts>("urn:urn-smith-tools:docs-check:definition:pr-facts", rt.object({ commits: PrCommitsSchema, drift: DriftRulesSchema, linked: ValuesSchema, records: ValuesSchema, "decisions-dir": rt.string(), triggered: CommitPathsListSchema, recorded: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["commits", "drift", "linked", "records", "decisions-dir", "triggered", "recorded"] }));
+
 export interface DocsCheckCore {
   /**
    * A Markdown file split into prose and fenced lines, without its frontmatter, with the links and code spans of its prose
@@ -688,6 +852,13 @@ export interface DocsCheckCore {
    * @see urn:urn-smith-tools:docs-check:operation:scripts-exist
    */
   scriptsExist(input: ScriptFactsFields): Failures;
+  /**
+   * The drift and decision gaps of a pull request, from its commits, its changed docs and the rules of the docs map
+   *
+   * @intent Keeps the docs and the decision records in step with each change
+   * @see urn:urn-smith-tools:docs-check:operation:pr-gaps
+   */
+  prGaps(input: PrFactsFields): Failures;
 }
 
 /**
@@ -788,4 +959,14 @@ export function duplicates(input: DuplicateFactsFields): Failures {
  */
 export function scriptsExist(input: ScriptFactsFields): Failures {
   return hand.scriptsExist(input);
+}
+
+/**
+ * The drift and decision gaps of a pull request, from its commits, its changed docs and the rules of the docs map
+ *
+ * @intent Keeps the docs and the decision records in step with each change
+ * @see urn:urn-smith-tools:docs-check:operation:pr-gaps
+ */
+export function prGaps(input: PrFactsFields): Failures {
+  return hand.prGaps(input);
 }
