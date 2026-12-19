@@ -1,4 +1,3 @@
-import { posix } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { classifier, destructiveSchema, additiveSchema } from "./classify.ts";
 import { ConfigError, parseRiskMap, rollout, type Band, type RiskMap, type Surface } from "./config.ts";
@@ -93,8 +92,7 @@ const readCommits = (git: Git, mergeBase: string, head: string): Commit[] =>
   });
 
 const hotspotIncidents = (git: Git, mergeBase: string, path: string, map: RiskMap): number => {
-  const until = Number(git.run("show", "-s", "--format=%ct", mergeBase).trim());
-  const since = until - map.occurrence.hotspot.lookback_days * 86400;
+  const until = decimal(Number(git.run("show", "-s", "--format=%ct", mergeBase).trim()));
   const log = git.tryRun(
     "log",
     "--format=%H%x1f%ct%x1f%s%x1f%(trailers:key=Incident,valueonly,separator=%x2c)%x1e",
@@ -102,42 +100,24 @@ const hotspotIncidents = (git: Git, mergeBase: string, path: string, map: RiskMa
     "--",
     path,
   );
-  if (log === undefined) return 0;
-  return log
-    .split("\x1e")
-    .map((record) => record.trim())
-    .filter(Boolean)
-    .map((record) => record.split("\x1f"))
-    .filter(([, time]) => Number(time) >= since && Number(time) <= until)
-    .filter(([, , subject, incident]) => /^fix(?:\([^)]*\))?!?:/.test(subject) || /^Revert /.test(subject) || (incident ?? "").trim() !== "")
-    .length;
+  const facts = { log: log ?? "", until, "lookback-days": decimal(map.occurrence.hotspot.lookback_days) };
+  return Number(prisk.hotspotCount(v.parse(prisk.HotspotFactsSchema, facts)).toString());
 };
 
-const structuredEqual = (path: string, base: string, head: string): boolean | undefined => {
+const jsonOf = (path: string, text: string | undefined): string | undefined => {
+  if (text === undefined) return undefined;
   try {
-    if (path.endsWith(".json")) return JSON.stringify(JSON.parse(base)) === JSON.stringify(JSON.parse(head));
-    if (/\.ya?ml$/.test(path)) return JSON.stringify(parseYaml(base)) === JSON.stringify(parseYaml(head));
+    if (path.endsWith(".json")) return JSON.stringify(JSON.parse(text));
+    if (/\.ya?ml$/.test(path)) return JSON.stringify(parseYaml(text));
   } catch {
-    return false;
+    return undefined;
   }
   return undefined;
 };
 
-const subset = (base: unknown, head: unknown): boolean => {
-  if (base === null || typeof base !== "object") return JSON.stringify(base) === JSON.stringify(head);
-  if (head === null || typeof head !== "object" || Array.isArray(base) !== Array.isArray(head)) return false;
-  if (Array.isArray(base)) return base.every((value, i) => subset(value, (head as unknown[])[i]));
-  return Object.entries(base as Record<string, unknown>).every(([key, value]) => key in (head as object) && subset(value, (head as Record<string, unknown>)[key]));
-};
-
-const structuredSubset = (path: string, base: string, head: string): boolean => {
-  try {
-    if (path.endsWith(".json")) return subset(JSON.parse(base), JSON.parse(head));
-    if (/\.ya?ml$/.test(path)) return subset(parseYaml(base), parseYaml(head));
-  } catch {
-    return false;
-  }
-  return false;
+const shapeOf = (path: string, base: string | undefined, head: string | undefined) => {
+  const [before, after] = [jsonOf(path, base), jsonOf(path, head)];
+  return prisk.structureCompare(v.parse(prisk.StructureFactsSchema, { path, ...(before === undefined ? {} : { base: before }), ...(after === undefined ? {} : { head: after }) }));
 };
 
 export const scan = (input: ScanInput): ScanResult => {
@@ -229,7 +209,7 @@ export const scan = (input: ScanInput): ScanResult => {
       const pairs = pairsByUnit.get(change.path);
       return pairs !== undefined && pairs.every(([from]) => !conflicted.has(from));
     }
-    return structuredEqual(change.path, change.base, change.head) === true;
+    return shapeOf(change.path, change.base, change.head).equal;
   };
 
   const testsTouched = work.some((w) => w.surface === "test" && w.change.status !== "A");
@@ -283,7 +263,7 @@ export const scan = (input: ScanInput): ScanResult => {
   const additiveFacts = (w: Work, modules: Set<string>, names: Set<string>) => {
     const { change } = w;
     const script = isScript(change.path);
-    const structured = /\.(?:json|ya?ml)$/.test(change.path);
+    const shape = shapeOf(change.path, change.base ?? "", change.head);
     let parsed = true;
     let offending: number[] = [];
     if (script && change.status === "A") {
@@ -310,8 +290,8 @@ export const scan = (input: ScanInput): ScanResult => {
       head: change.head !== undefined,
       script,
       offending: offending.map(decimal),
-      structured,
-      subset: !structured || change.head === undefined || structuredSubset(change.path, change.base ?? "", change.head),
+      structured: shape.structured,
+      subset: !shape.structured || change.head === undefined || shape.subset,
     };
   };
 
@@ -476,7 +456,7 @@ export const scan = (input: ScanInput): ScanResult => {
       surface: u.surface,
       logic: decimal(u.logic_lines),
       "moved-unchanged": w.change.status === "R" && w.change.base === w.change.head,
-      references: contractPaths.filter((target) => references(text, u.path, target)),
+      references: [...prisk.contractReferences(v.parse(prisk.ReferenceFactsSchema, { ...(text === undefined ? {} : { text }), from: u.path, targets: contractPaths }))],
     };
   });
   const mixed = prisk.homogeneity(v.parse(prisk.MixFactsSchema, { units: mixUnits, "dilution-share": decimal(map.split.dilution_share), "dilution-min-lines": decimal(map.split.dilution_min_lines) }));
@@ -556,15 +536,6 @@ const safe = <T>(fn: () => T, fallback: T): T => {
   } catch {
     return fallback;
   }
-};
-
-const references = (text: string | undefined, fromPath: string, target: string): boolean => {
-  if (text === undefined) return false;
-  const stem = target.replace(/\.[^./]+$/, "");
-  return [...text.matchAll(/["']([^"']+)["']/g)].some(([, specifier]) => {
-    const resolved = specifier.startsWith(".") ? posix.normalize(posix.join(posix.dirname(fromPath), specifier)).replace(/\.[^./]+$/, "") : specifier;
-    return resolved === stem || resolved === target;
-  });
 };
 
 const grepPaths = (git: Git, rev: string, needle: string, fixed = false): string[] => {

@@ -1,4 +1,4 @@
-import { SplitPlanSchema, MixResultSchema, CheckFailuresSchema, type CheckFailure, ReversibleResultSchema, UnitEffectSchema, VerifyResultSchema, type VerifyFactsFields, CoverageValueSchema, GroupScoreSchema, UnitScoreSchema, type UnitFactsFields, VerdictResultSchema, CoverageResultSchema, CoverageSchema, DependencyDiffSchema, GlobRuleSchema, HunksSchema, ChangeEntriesSchema, ImportNextSchema, LogicResultSchema, OccurrenceResultSchema, RegistrySchema, MessageSchema, type Message, type PriskCore, type Problem, ProblemsSchema, type Problems, SurfacePickSchema, TierPickSchema, type Trailer, ValuesSchema } from "./prisk.gen.ts";
+import { CountSchema, PrStatusSchema, StructureResultSchema, SplitPlanSchema, MixResultSchema, CheckFailuresSchema, type CheckFailure, ReversibleResultSchema, UnitEffectSchema, VerifyResultSchema, type VerifyFactsFields, CoverageValueSchema, GroupScoreSchema, UnitScoreSchema, type UnitFactsFields, VerdictResultSchema, CoverageResultSchema, CoverageSchema, DependencyDiffSchema, GlobRuleSchema, HunksSchema, ChangeEntriesSchema, ImportNextSchema, LogicResultSchema, OccurrenceResultSchema, RegistrySchema, MessageSchema, type Message, type PriskCore, type Problem, ProblemsSchema, type Problems, SurfacePickSchema, TierPickSchema, type Trailer, ValuesSchema } from "./prisk.gen.ts";
 import { cast, Decimal, valueOf } from "./runtime.ts";
 
 const OPERATION = "urn:urn-smith-tools:prisk:operation:";
@@ -395,6 +395,36 @@ const splitLines = ({ failed, plan }: { failed: readonly string[]; plan: { strat
   "```",
 ];
 
+const RECORD = "\x1e";
+const FIELD = "\x1f";
+const FIX = /^fix(?:\([^)]*\))?!?:/;
+const EXTENSION = /\.[^./]+$/;
+const STRUCTURED = /\.(?:json|ya?ml)$/;
+const VERDICTS = ["invalid", "split", "blocked", "elevated", "review", "auto"];
+
+const broke = (record: string, since: number, until: number): boolean => {
+  const [, time, subject = "", incident = ""] = record.split(FIELD);
+  const at = Number(time);
+  return at >= since && at <= until && (FIX.test(subject) || subject.startsWith("Revert ") || incident.trim() !== "");
+};
+
+const imports = (specifiers: readonly string[], from: string, target: string): boolean => {
+  const stem = target.replace(EXTENSION, "");
+  const folder = from.includes("/") ? folderOf(from) : ".";
+  return specifiers.some((specifier) => {
+    const resolved = specifier.startsWith(".") ? posixNormal(`${folder}/${specifier}`).replace(EXTENSION, "") : specifier;
+    return resolved === stem || resolved === target;
+  });
+};
+
+const keeps = (base: unknown, head: unknown): boolean => {
+  if (typeof base !== "object" || base === null) return head !== undefined && JSON.stringify(base) === JSON.stringify(head);
+  if (typeof head !== "object" || head === null || Array.isArray(base) !== Array.isArray(head)) return false;
+  if (Array.isArray(base) && Array.isArray(head)) return base.every((value: unknown, index) => keeps(value, head.at(index)));
+  const kept = recordOf(head);
+  return [...recordOf(base).entries()].every(([key, value]) => kept.has(key) && keeps(value, kept.get(key)));
+};
+
 export const core: PriskCore = {
   parseMessage: ({ raw }) => read(raw),
   trailerValues: ({ message, key }) => cast(ValuesSchema, valuesOf(message, key), `${OPERATION}trailer-values`),
@@ -726,5 +756,46 @@ export const core: PriskCore = {
     return `${lines.join("\n")}\n`;
   },
   squashTrailers: ({ effects, risk, band }) => [`Effect: ${effects.at(-1) ?? "none"}`, `Risk-Score: ${risk.toString()}`, `Risk-Band: ${band}`].join("\n"),
+  hotspotCount: ({ log, until, "lookback-days": days }) => {
+    const end = whole(until);
+    const start = end - whole(days) * 86400;
+    const count = log.split(RECORD).map((record) => record.trim()).filter((record) => record !== "" && broke(record, start, end)).length;
+    return cast(CountSchema, decimal(count), `${OPERATION}hotspot-count`);
+  },
+  contractReferences: ({ text, from, targets }) => {
+    const specifiers = text === undefined ? [] : [...text.matchAll(/["']([^"']+)["']/g)].map(([, specifier = ""]) => specifier);
+    return cast(ValuesSchema, targets.filter((target) => imports(specifiers, from, target)), `${OPERATION}contract-references`);
+  },
+  structureCompare: ({ path, base, head }) => {
+    const structured = STRUCTURED.test(path);
+    const both = structured && base !== undefined && head !== undefined;
+    return cast(StructureResultSchema, { structured, equal: both && base === head, subset: both && keeps(JSON.parse(base), JSON.parse(head)) }, `${OPERATION}structure-compare`);
+  },
+  prStatus: ({ verdict, risk, rollout, "rollback-missing": rollbackMissing, labels }) => {
+    const label = `risk:${verdict}`;
+    const stale = labels.filter((name) => name.startsWith("risk:") && name !== label);
+    const known = stale.map((name) => name.slice(5)).filter((name) => VERDICTS.includes(name));
+    const previous = known.at(0);
+    const shadow = rollout === "shadow";
+    const needsRollback = rollbackMissing && verdict === "elevated";
+    const failing = ["invalid", "split", "blocked"].includes(verdict) || needsRollback;
+    const enforced = !shadow && (rollout !== "hygiene" || ["invalid", "split"].includes(verdict));
+    const description = `${shadow ? "shadow: " : ""}${verdict}, risk ${risk.toString()}${needsRollback ? ", needs ## Rollback" : ""}`.slice(0, 140);
+    const weaker = VERDICTS.slice(VERDICTS.indexOf(verdict));
+    const rose = known.slice(0, 1).some((name) => weaker.includes(name));
+    return cast(
+      PrStatusSchema,
+      {
+        label,
+        stale,
+        state: enforced && failing ? "failure" : "success",
+        description,
+        ...(previous === undefined ? {} : { previous }),
+        dismiss: (rollout === "bands" || rollout === "auto") && rose,
+        automerge: rollout === "auto" && verdict === "auto",
+      },
+      `${OPERATION}pr-status`,
+    );
+  },
   lintBody: ({ raw }) => listed(read(raw).body.trim() === "" ? [problem("body-required", "the body must say why the change matters")] : [], "lint-body"),
 };

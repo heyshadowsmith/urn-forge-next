@@ -3131,6 +3131,212 @@ export type SquashFacts = SquashFactsFields & v.Brand<"urn:urn-smith-tools:prisk
  */
 export const SquashFactsSchema: v.GenericSchema<unknown, SquashFacts> = rt.define<SquashFacts>("urn:urn-smith-tools:prisk:definition:squash-facts", rt.object({ effects: EffectsSchema, risk: CountSchema, band: BandSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["effects", "risk", "band"] }));
 
+/**
+ * The git log of a file, one record for each commit with its time, subject and Incident trailers, and the window of time that counts
+ *
+ * @intent Gives hotspot-count what it counts
+ * @see urn:urn-smith-tools:prisk:definition:hotspot-facts
+ */
+export type HotspotFactsFields = {
+  log: string;
+  until: Count;
+  "lookback-days": Count;
+};
+
+/**
+ * The git log of a file, one record for each commit with its time, subject and Incident trailers, and the window of time that counts
+ *
+ * @intent Gives hotspot-count what it counts
+ * @see urn:urn-smith-tools:prisk:definition:hotspot-facts
+ */
+export type HotspotFacts = HotspotFactsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:hotspot-facts">;
+
+/**
+ * The git log of a file, one record for each commit with its time, subject and Incident trailers, and the window of time that counts
+ *
+ * @intent Gives hotspot-count what it counts
+ * @see urn:urn-smith-tools:prisk:definition:hotspot-facts
+ */
+export const HotspotFactsSchema: v.GenericSchema<unknown, HotspotFacts> = rt.define<HotspotFacts>("urn:urn-smith-tools:prisk:definition:hotspot-facts", rt.object({ log: rt.string(), until: CountSchema, "lookback-days": CountSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["log", "until", "lookback-days"] }));
+
+/**
+ * The text of a file, its path, and the contract files that it can import
+ *
+ * @intent Gives contract-references what it reads
+ * @see urn:urn-smith-tools:prisk:definition:reference-facts
+ */
+export type ReferenceFactsFields = {
+  text?: string;
+  from: string;
+  targets: Values;
+};
+
+/**
+ * The text of a file, its path, and the contract files that it can import
+ *
+ * @intent Gives contract-references what it reads
+ * @see urn:urn-smith-tools:prisk:definition:reference-facts
+ */
+export type ReferenceFacts = ReferenceFactsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:reference-facts">;
+
+/**
+ * The text of a file, its path, and the contract files that it can import
+ *
+ * @intent Gives contract-references what it reads
+ * @see urn:urn-smith-tools:prisk:definition:reference-facts
+ */
+export const ReferenceFactsSchema: v.GenericSchema<unknown, ReferenceFacts> = rt.define<ReferenceFacts>("urn:urn-smith-tools:prisk:definition:reference-facts", rt.object({ text: rt.string(), from: rt.string(), targets: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["from", "targets"] }));
+
+/**
+ * The path of a file, and the JSON of its base and head when the shell could read them as JSON or YAML
+ *
+ * @intent Gives structure-compare what it compares
+ * @see urn:urn-smith-tools:prisk:definition:structure-facts
+ */
+export type StructureFactsFields = {
+  path: string;
+  base?: string;
+  head?: string;
+};
+
+/**
+ * The path of a file, and the JSON of its base and head when the shell could read them as JSON or YAML
+ *
+ * @intent Gives structure-compare what it compares
+ * @see urn:urn-smith-tools:prisk:definition:structure-facts
+ */
+export type StructureFacts = StructureFactsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:structure-facts">;
+
+/**
+ * The path of a file, and the JSON of its base and head when the shell could read them as JSON or YAML
+ *
+ * @intent Gives structure-compare what it compares
+ * @see urn:urn-smith-tools:prisk:definition:structure-facts
+ */
+export const StructureFactsSchema: v.GenericSchema<unknown, StructureFacts> = rt.define<StructureFacts>("urn:urn-smith-tools:prisk:definition:structure-facts", rt.object({ path: rt.string(), base: rt.string(), head: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path"] }));
+
+/**
+ * Whether a file holds JSON or YAML, whether its base and head hold the same data, and whether its head keeps every value of its base
+ *
+ * @intent Tells the Effect checks how the data of a file changed
+ * @see urn:urn-smith-tools:prisk:definition:structure-result
+ */
+export type StructureResultFields = {
+  structured: boolean;
+  equal: boolean;
+  subset: boolean;
+};
+
+/**
+ * Whether a file holds JSON or YAML, whether its base and head hold the same data, and whether its head keeps every value of its base
+ *
+ * @intent Tells the Effect checks how the data of a file changed
+ * @see urn:urn-smith-tools:prisk:definition:structure-result
+ */
+export type StructureResult = StructureResultFields & v.Brand<"urn:urn-smith-tools:prisk:definition:structure-result">;
+
+/**
+ * Whether a file holds JSON or YAML, whether its base and head hold the same data, and whether its head keeps every value of its base
+ *
+ * @intent Tells the Effect checks how the data of a file changed
+ * @see urn:urn-smith-tools:prisk:definition:structure-result
+ */
+export const StructureResultSchema: v.GenericSchema<unknown, StructureResult> = rt.define<StructureResult>("urn:urn-smith-tools:prisk:definition:structure-result", rt.object({ structured: rt.boolean(), equal: rt.boolean(), subset: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["structured", "equal", "subset"] }));
+
+/**
+ * How far the scan enforces its verdict, from a shadow report to automatic merges
+ *
+ * @intent Names the four stages of the rollout of the scan
+ * @see urn:urn-smith-tools:prisk:definition:rollout
+ */
+export type Rollout = string & v.Brand<"urn:urn-smith-tools:prisk:definition:rollout">;
+
+/**
+ * How far the scan enforces its verdict, from a shadow report to automatic merges
+ *
+ * @intent Names the four stages of the rollout of the scan
+ * @see urn:urn-smith-tools:prisk:definition:rollout
+ */
+export const RolloutSchema: v.GenericSchema<unknown, Rollout> = rt.define<Rollout>("urn:urn-smith-tools:prisk:definition:rollout", rt.string(), rt.ruleCheck(core.enumRule, core.enumCheck, { choices: ["shadow", "hygiene", "bands", "auto"] }));
+
+/**
+ * The verdict, risk and rollout of a scan, whether its Rollback is missing, and the labels of its pull request
+ *
+ * @intent Gives pr-status what it decides
+ * @see urn:urn-smith-tools:prisk:definition:status-facts
+ */
+export type StatusFactsFields = {
+  verdict: Verdict;
+  risk: Count;
+  rollout: Rollout;
+  "rollback-missing": boolean;
+  labels: Values;
+};
+
+/**
+ * The verdict, risk and rollout of a scan, whether its Rollback is missing, and the labels of its pull request
+ *
+ * @intent Gives pr-status what it decides
+ * @see urn:urn-smith-tools:prisk:definition:status-facts
+ */
+export type StatusFacts = StatusFactsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:status-facts">;
+
+/**
+ * The verdict, risk and rollout of a scan, whether its Rollback is missing, and the labels of its pull request
+ *
+ * @intent Gives pr-status what it decides
+ * @see urn:urn-smith-tools:prisk:definition:status-facts
+ */
+export const StatusFactsSchema: v.GenericSchema<unknown, StatusFacts> = rt.define<StatusFacts>("urn:urn-smith-tools:prisk:definition:status-facts", rt.object({ verdict: VerdictSchema, risk: CountSchema, rollout: RolloutSchema, "rollback-missing": rt.boolean(), labels: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["verdict", "risk", "rollout", "rollback-missing", "labels"] }));
+
+/**
+ * The state of the commit status of the scan
+ *
+ * @intent Names the two states that the scan sets
+ * @see urn:urn-smith-tools:prisk:definition:status-state
+ */
+export type StatusState = string & v.Brand<"urn:urn-smith-tools:prisk:definition:status-state">;
+
+/**
+ * The state of the commit status of the scan
+ *
+ * @intent Names the two states that the scan sets
+ * @see urn:urn-smith-tools:prisk:definition:status-state
+ */
+export const StatusStateSchema: v.GenericSchema<unknown, StatusState> = rt.define<StatusState>("urn:urn-smith-tools:prisk:definition:status-state", rt.string(), rt.ruleCheck(core.enumRule, core.enumCheck, { choices: ["success", "failure"] }));
+
+/**
+ * The risk label of a pull request, its stale risk labels, the state and description of its commit status, the verdict before this scan, and whether to clear approvals and merge on its own
+ *
+ * @intent Tells the shell what to change on the pull request
+ * @see urn:urn-smith-tools:prisk:definition:pr-status
+ */
+export type PrStatusFields = {
+  label: string;
+  stale: Values;
+  state: StatusState;
+  description: string;
+  previous?: Verdict;
+  dismiss: boolean;
+  automerge: boolean;
+};
+
+/**
+ * The risk label of a pull request, its stale risk labels, the state and description of its commit status, the verdict before this scan, and whether to clear approvals and merge on its own
+ *
+ * @intent Tells the shell what to change on the pull request
+ * @see urn:urn-smith-tools:prisk:definition:pr-status
+ */
+export type PrStatus = PrStatusFields & v.Brand<"urn:urn-smith-tools:prisk:definition:pr-status">;
+
+/**
+ * The risk label of a pull request, its stale risk labels, the state and description of its commit status, the verdict before this scan, and whether to clear approvals and merge on its own
+ *
+ * @intent Tells the shell what to change on the pull request
+ * @see urn:urn-smith-tools:prisk:definition:pr-status
+ */
+export const PrStatusSchema: v.GenericSchema<unknown, PrStatus> = rt.define<PrStatus>("urn:urn-smith-tools:prisk:definition:pr-status", rt.object({ label: rt.string(), stale: ValuesSchema, state: StatusStateSchema, description: rt.string(), previous: VerdictSchema, dismiss: rt.boolean(), automerge: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["label", "stale", "state", "description", "dismiss", "automerge"] }));
+
 export interface PriskCore {
   /**
    * Reads a message into its header, its type, scope and bang, its body and the trailers of its last paragraph
@@ -3440,6 +3646,34 @@ export interface PriskCore {
    * @see urn:urn-smith-tools:prisk:operation:squash-trailers
    */
   squashTrailers(input: SquashFactsFields): string;
+  /**
+   * The number of commits in the window that fix, revert or carry an Incident trailer
+   *
+   * @intent Finds how often a file broke before
+   * @see urn:urn-smith-tools:prisk:operation:hotspot-count
+   */
+  hotspotCount(input: HotspotFactsFields): Count;
+  /**
+   * The contract files that the text of a file imports, by a relative or a bare specifier, with or without its extension
+   *
+   * @intent Finds which files use a contract
+   * @see urn:urn-smith-tools:prisk:operation:contract-references
+   */
+  contractReferences(input: ReferenceFactsFields): Values;
+  /**
+   * Whether a JSON or YAML file holds the same data at its base and head, and whether its head keeps every value of its base
+   *
+   * @intent Tells a change of values from a change of shape
+   * @see urn:urn-smith-tools:prisk:operation:structure-compare
+   */
+  structureCompare(input: StructureFactsFields): StructureResult;
+  /**
+   * The label, commit status, approvals and automatic merge that a scan sets on its pull request, by its rollout
+   *
+   * @intent Applies the verdict to the pull request
+   * @see urn:urn-smith-tools:prisk:operation:pr-status
+   */
+  prStatus(input: StatusFactsFields): PrStatus;
 }
 
 /**
@@ -3880,4 +4114,44 @@ export function riskComment(input: CommentFactsFields): string {
  */
 export function squashTrailers(input: SquashFactsFields): string {
   return hand.squashTrailers(input);
+}
+
+/**
+ * The number of commits in the window that fix, revert or carry an Incident trailer
+ *
+ * @intent Finds how often a file broke before
+ * @see urn:urn-smith-tools:prisk:operation:hotspot-count
+ */
+export function hotspotCount(input: HotspotFactsFields): Count {
+  return hand.hotspotCount(input);
+}
+
+/**
+ * The contract files that the text of a file imports, by a relative or a bare specifier, with or without its extension
+ *
+ * @intent Finds which files use a contract
+ * @see urn:urn-smith-tools:prisk:operation:contract-references
+ */
+export function contractReferences(input: ReferenceFactsFields): Values {
+  return hand.contractReferences(input);
+}
+
+/**
+ * Whether a JSON or YAML file holds the same data at its base and head, and whether its head keeps every value of its base
+ *
+ * @intent Tells a change of values from a change of shape
+ * @see urn:urn-smith-tools:prisk:operation:structure-compare
+ */
+export function structureCompare(input: StructureFactsFields): StructureResult {
+  return hand.structureCompare(input);
+}
+
+/**
+ * The label, commit status, approvals and automatic merge that a scan sets on its pull request, by its rollout
+ *
+ * @intent Applies the verdict to the pull request
+ * @see urn:urn-smith-tools:prisk:operation:pr-status
+ */
+export function prStatus(input: StatusFactsFields): PrStatus {
+  return hand.prStatus(input);
 }
