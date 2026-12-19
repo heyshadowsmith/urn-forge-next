@@ -78,3 +78,49 @@ jobs:
           name: prisk-report
           path: ${{ runner.temp }}/prisk-report.json
           if-no-files-found: ignore
+
+  summary:
+    needs: scan
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+          cache: npm
+
+      - run: npm ci
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: prisk-report
+          path: ${{ runner.temp }}
+
+      - name: Summarize diff
+        run: >
+          node tools/pr-summary/cli.ts
+          ${{ github.event.pull_request.base.sha }}
+          ${{ github.event.pull_request.head.sha }}
+          ${{ github.repository }}
+          ${{ github.event.pull_request.number }}
+          "$RUNNER_TEMP/prisk-report.json"
+          > "$RUNNER_TEMP/summary.json"
+
+      - name: Update description and labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          node tools/pr-summary/update-pr.ts
+          ${{ github.repository }}
+          ${{ github.event.pull_request.number }}
+          "$RUNNER_TEMP/summary.json"
+
+      - name: Check PR title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: echo "$TITLE" | npx commitlint --config tools/pr-summary/title.commitlint.config.ts
