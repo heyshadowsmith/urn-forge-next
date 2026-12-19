@@ -400,7 +400,7 @@ Feature: decision-shape
       """
       - rule: "decision-shape"
         path: "decisions/0002-do-a-thing.md"
-        message: "needs a \"Status: accepted\" or \"Status: superseded by NNNN\" line naming an existing record"
+        message: "needs a \"Status: accepted\", \"Status: superseded by NNNN\" or \"Status: amended by NNNN\" line naming an existing record"
       """
 
   Scenario: A record with another status fails
@@ -557,7 +557,7 @@ Feature: decision-shape
       - rule: "decision-shape"
         path: "decisions/0002-do-a-thing.md"
         line: 3
-        message: "needs a \"Status: accepted\" or \"Status: superseded by NNNN\" line naming an existing record"
+        message: "needs a \"Status: accepted\", \"Status: superseded by NNNN\" or \"Status: amended by NNNN\" line naming an existing record"
       """
 
   Scenario: A record superseded by an existing record passes
@@ -868,7 +868,7 @@ Feature: decision-shape
       - rule: "decision-shape"
         path: "decisions/0002-do-a-thing.md"
         line: 3
-        message: "needs a \"Status: accepted\" or \"Status: superseded by NNNN\" line naming an existing record"
+        message: "needs a \"Status: accepted\", \"Status: superseded by NNNN\" or \"Status: amended by NNNN\" line naming an existing record"
       """
 
   Scenario: A superseded record does not check its code links
@@ -1023,6 +1023,474 @@ Feature: decision-shape
     Then the output is "result":
       """
       []
+      """
+
+  Scenario: A record amended by an existing record passes
+    When I run "urn:urn-smith-tools:docs-check:operation:decision-shape" with:
+      """
+      path: "decisions/0002-do-a-thing.md"
+      prose: 
+        - number: 1
+          text: "# 0002: Do a thing"
+        - number: 2
+          text: ""
+        - number: 3
+          text: "Status: amended by 0001"
+        - number: 4
+          text: ""
+        - number: 5
+          text: "Date: 2026-12-06"
+        - number: 6
+          text: ""
+        - number: 7
+          text: "PR: [#5](https://github.com/o/r/pull/5)"
+        - number: 8
+          text: ""
+        - number: 9
+          text: "## Context"
+        - number: 10
+          text: ""
+        - number: 11
+          text: "Text."
+        - number: 12
+          text: ""
+        - number: 13
+          text: "## Options considered"
+        - number: 14
+          text: ""
+        - number: 15
+          text: "- A lost, because b."
+        - number: 16
+          text: ""
+        - number: 17
+          text: "## Decision"
+        - number: 18
+          text: ""
+        - number: 19
+          text: "Text."
+        - number: 20
+          text: ""
+        - number: 21
+          text: "## Consequences"
+        - number: 22
+          text: ""
+        - number: 23
+          text: "Text."
+        - number: 24
+          text: ""
+        - number: 25
+          text: "## Code"
+        - number: 26
+          text: ""
+        - number: 27
+          text: "- [`a.ts`](../a.ts)"
+        - number: 28
+          text: ""
+      blocks: 
+        - kind: "heading"
+          level: 1
+          title: "0002: Do a thing"
+          lines: 
+            - number: 1
+              text: "# 0002: Do a thing"
+        - kind: "paragraph"
+          lines: 
+            - number: 3
+              text: "Status: amended by 0001"
+        - kind: "paragraph"
+          lines: 
+            - number: 5
+              text: "Date: 2026-12-06"
+        - kind: "paragraph"
+          lines: 
+            - number: 7
+              text: "PR: [#5](https://github.com/o/r/pull/5)"
+        - kind: "heading"
+          level: 2
+          title: "Context"
+          lines: 
+            - number: 9
+              text: "## Context"
+        - kind: "paragraph"
+          lines: 
+            - number: 11
+              text: "Text."
+        - kind: "heading"
+          level: 2
+          title: "Options considered"
+          lines: 
+            - number: 13
+              text: "## Options considered"
+        - kind: "list"
+          lines: 
+            - number: 15
+              text: "- A lost, because b."
+        - kind: "heading"
+          level: 2
+          title: "Decision"
+          lines: 
+            - number: 17
+              text: "## Decision"
+        - kind: "paragraph"
+          lines: 
+            - number: 19
+              text: "Text."
+        - kind: "heading"
+          level: 2
+          title: "Consequences"
+          lines: 
+            - number: 21
+              text: "## Consequences"
+        - kind: "paragraph"
+          lines: 
+            - number: 23
+              text: "Text."
+        - kind: "heading"
+          level: 2
+          title: "Code"
+          lines: 
+            - number: 25
+              text: "## Code"
+        - kind: "list"
+          lines: 
+            - number: 27
+              text: "- [`a.ts`](../a.ts)"
+      links: 
+        - target: "https://github.com/o/r/pull/5"
+          line: 7
+          resolved: "https://github.com/o/r/pull/5"
+          exists: false
+          on-github: false
+          same-site: false
+        - target: "../a.ts"
+          line: 27
+          resolved: "a.ts"
+          exists: true
+          on-github: false
+          same-site: true
+      numbers: 
+        - "0001"
+        - "0002"
+      repo-url: "https://github.com/o/r"
+      in-site: true
+      """
+    Then the output is "result":
+      """
+      []
+      """
+
+  Scenario: A record amended by a missing record fails
+    When I run "urn:urn-smith-tools:docs-check:operation:decision-shape" with:
+      """
+      path: "decisions/0002-do-a-thing.md"
+      prose: 
+        - number: 1
+          text: "# 0002: Do a thing"
+        - number: 2
+          text: ""
+        - number: 3
+          text: "Status: amended by 0009"
+        - number: 4
+          text: ""
+        - number: 5
+          text: "Date: 2026-12-06"
+        - number: 6
+          text: ""
+        - number: 7
+          text: "PR: [#5](https://github.com/o/r/pull/5)"
+        - number: 8
+          text: ""
+        - number: 9
+          text: "## Context"
+        - number: 10
+          text: ""
+        - number: 11
+          text: "Text."
+        - number: 12
+          text: ""
+        - number: 13
+          text: "## Options considered"
+        - number: 14
+          text: ""
+        - number: 15
+          text: "- A lost, because b."
+        - number: 16
+          text: ""
+        - number: 17
+          text: "## Decision"
+        - number: 18
+          text: ""
+        - number: 19
+          text: "Text."
+        - number: 20
+          text: ""
+        - number: 21
+          text: "## Consequences"
+        - number: 22
+          text: ""
+        - number: 23
+          text: "Text."
+        - number: 24
+          text: ""
+        - number: 25
+          text: "## Code"
+        - number: 26
+          text: ""
+        - number: 27
+          text: "- [`a.ts`](../a.ts)"
+        - number: 28
+          text: ""
+      blocks: 
+        - kind: "heading"
+          level: 1
+          title: "0002: Do a thing"
+          lines: 
+            - number: 1
+              text: "# 0002: Do a thing"
+        - kind: "paragraph"
+          lines: 
+            - number: 3
+              text: "Status: amended by 0009"
+        - kind: "paragraph"
+          lines: 
+            - number: 5
+              text: "Date: 2026-12-06"
+        - kind: "paragraph"
+          lines: 
+            - number: 7
+              text: "PR: [#5](https://github.com/o/r/pull/5)"
+        - kind: "heading"
+          level: 2
+          title: "Context"
+          lines: 
+            - number: 9
+              text: "## Context"
+        - kind: "paragraph"
+          lines: 
+            - number: 11
+              text: "Text."
+        - kind: "heading"
+          level: 2
+          title: "Options considered"
+          lines: 
+            - number: 13
+              text: "## Options considered"
+        - kind: "list"
+          lines: 
+            - number: 15
+              text: "- A lost, because b."
+        - kind: "heading"
+          level: 2
+          title: "Decision"
+          lines: 
+            - number: 17
+              text: "## Decision"
+        - kind: "paragraph"
+          lines: 
+            - number: 19
+              text: "Text."
+        - kind: "heading"
+          level: 2
+          title: "Consequences"
+          lines: 
+            - number: 21
+              text: "## Consequences"
+        - kind: "paragraph"
+          lines: 
+            - number: 23
+              text: "Text."
+        - kind: "heading"
+          level: 2
+          title: "Code"
+          lines: 
+            - number: 25
+              text: "## Code"
+        - kind: "list"
+          lines: 
+            - number: 27
+              text: "- [`a.ts`](../a.ts)"
+      links: 
+        - target: "https://github.com/o/r/pull/5"
+          line: 7
+          resolved: "https://github.com/o/r/pull/5"
+          exists: false
+          on-github: false
+          same-site: false
+        - target: "../a.ts"
+          line: 27
+          resolved: "a.ts"
+          exists: true
+          on-github: false
+          same-site: true
+      numbers: 
+        - "0001"
+        - "0002"
+      repo-url: "https://github.com/o/r"
+      in-site: true
+      """
+    Then the output is "result":
+      """
+      - rule: "decision-shape"
+        path: "decisions/0002-do-a-thing.md"
+        line: 3
+        message: "needs a \"Status: accepted\", \"Status: superseded by NNNN\" or \"Status: amended by NNNN\" line naming an existing record"
+      """
+
+  Scenario: An amended record checks its code links
+    When I run "urn:urn-smith-tools:docs-check:operation:decision-shape" with:
+      """
+      path: "decisions/0002-do-a-thing.md"
+      prose: 
+        - number: 1
+          text: "# 0002: Do a thing"
+        - number: 2
+          text: ""
+        - number: 3
+          text: "Status: amended by 0001"
+        - number: 4
+          text: ""
+        - number: 5
+          text: "Date: 2026-12-06"
+        - number: 6
+          text: ""
+        - number: 7
+          text: "PR: [#5](https://github.com/o/r/pull/5)"
+        - number: 8
+          text: ""
+        - number: 9
+          text: "## Context"
+        - number: 10
+          text: ""
+        - number: 11
+          text: "Text."
+        - number: 12
+          text: ""
+        - number: 13
+          text: "## Options considered"
+        - number: 14
+          text: ""
+        - number: 15
+          text: "- A lost, because b."
+        - number: 16
+          text: ""
+        - number: 17
+          text: "## Decision"
+        - number: 18
+          text: ""
+        - number: 19
+          text: "Text."
+        - number: 20
+          text: ""
+        - number: 21
+          text: "## Consequences"
+        - number: 22
+          text: ""
+        - number: 23
+          text: "Text."
+        - number: 24
+          text: ""
+        - number: 25
+          text: "## Code"
+        - number: 26
+          text: ""
+        - number: 27
+          text: "- [`a.ts`](../a.ts)"
+        - number: 28
+          text: ""
+      blocks: 
+        - kind: "heading"
+          level: 1
+          title: "0002: Do a thing"
+          lines: 
+            - number: 1
+              text: "# 0002: Do a thing"
+        - kind: "paragraph"
+          lines: 
+            - number: 3
+              text: "Status: amended by 0001"
+        - kind: "paragraph"
+          lines: 
+            - number: 5
+              text: "Date: 2026-12-06"
+        - kind: "paragraph"
+          lines: 
+            - number: 7
+              text: "PR: [#5](https://github.com/o/r/pull/5)"
+        - kind: "heading"
+          level: 2
+          title: "Context"
+          lines: 
+            - number: 9
+              text: "## Context"
+        - kind: "paragraph"
+          lines: 
+            - number: 11
+              text: "Text."
+        - kind: "heading"
+          level: 2
+          title: "Options considered"
+          lines: 
+            - number: 13
+              text: "## Options considered"
+        - kind: "list"
+          lines: 
+            - number: 15
+              text: "- A lost, because b."
+        - kind: "heading"
+          level: 2
+          title: "Decision"
+          lines: 
+            - number: 17
+              text: "## Decision"
+        - kind: "paragraph"
+          lines: 
+            - number: 19
+              text: "Text."
+        - kind: "heading"
+          level: 2
+          title: "Consequences"
+          lines: 
+            - number: 21
+              text: "## Consequences"
+        - kind: "paragraph"
+          lines: 
+            - number: 23
+              text: "Text."
+        - kind: "heading"
+          level: 2
+          title: "Code"
+          lines: 
+            - number: 25
+              text: "## Code"
+        - kind: "list"
+          lines: 
+            - number: 27
+              text: "- [`a.ts`](../a.ts)"
+      links: 
+        - target: "https://github.com/o/r/pull/5"
+          line: 7
+          resolved: "https://github.com/o/r/pull/5"
+          exists: false
+          on-github: false
+          same-site: false
+        - target: "../a.ts"
+          line: 27
+          resolved: "a.ts"
+          exists: false
+          on-github: false
+          same-site: true
+      numbers: 
+        - "0001"
+        - "0002"
+      repo-url: "https://github.com/o/r"
+      in-site: true
+      """
+    Then the output is "result":
+      """
+      - rule: "decision-shape"
+        path: "decisions/0002-do-a-thing.md"
+        line: 27
+        message: "## Code links to `../a.ts`, which does not exist"
       """
 
   Scenario: A record with no date fails

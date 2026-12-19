@@ -232,9 +232,9 @@ export const core: DocsCheckCore = {
     };
     const gaps: Gap[] = [];
     const status = field("Status");
-    const [, replacement] = /^superseded by (\d{4})$/.exec(status.value ?? "") ?? [];
+    const [, kind, replacement] = /^(superseded|amended) by (\d{4})$/.exec(status.value ?? "") ?? [];
     if (status.value !== "accepted" && (replacement === undefined || !numbers.includes(replacement))) {
-      gaps.push(fail(status.line, 'needs a "Status: accepted" or "Status: superseded by NNNN" line naming an existing record'));
+      gaps.push(fail(status.line, 'needs a "Status: accepted", "Status: superseded by NNNN" or "Status: amended by NNNN" line naming an existing record'));
     }
     const date = field("Date");
     if (!realDate(date.value ?? "")) gaps.push(fail(date.line, 'needs a "Date: YYYY-MM-DD" line with the day of the decision'));
@@ -260,7 +260,7 @@ export const core: DocsCheckCore = {
     const codeLines = new Set(blocks.slice(code).flatMap((block) => block.lines.map((line) => line.number.toString())));
     const codeLinks = links.filter((link) => codeLines.has(link.line.toString()));
     if (codeLinks.length === 0) gaps.push(fail(lineOf(code), "## Code links each file or folder that carries out the decision"));
-    if (status.value === "accepted") {
+    if (status.value === "accepted" || kind === "amended") {
       for (const link of codeLinks) {
         const { target, line, resolved, exists, "on-github": onGitHub, "same-site": sameSite } = link;
         if (resolved === undefined || !exists) gaps.push(fail(line, `## Code links to \`${target}\`, which does not exist`));
