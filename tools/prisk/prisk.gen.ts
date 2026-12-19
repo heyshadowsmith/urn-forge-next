@@ -2449,6 +2449,273 @@ export type ReversibleResult = ReversibleResultFields & v.Brand<"urn:urn-smith-t
  */
 export const ReversibleResultSchema: v.GenericSchema<unknown, ReversibleResult> = rt.define<ReversibleResult>("urn:urn-smith-tools:prisk:definition:reversible-result", rt.object({ reversible: rt.boolean(), failures: CheckFailuresSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["reversible", "failures"] }));
 
+/**
+ * One changed file as the homogeneity checks see it, with the contract paths that its head text names
+ *
+ * @intent Gives the homogeneity checks the facts of one file
+ * @see urn:urn-smith-tools:prisk:definition:mix-unit
+ */
+export type MixUnitFields = {
+  path: string;
+  companion: boolean;
+  effect: Effect;
+  band: Band;
+  surface: Surface;
+  logic: Count;
+  "moved-unchanged": boolean;
+  references: Values;
+};
+
+/**
+ * One changed file as the homogeneity checks see it, with the contract paths that its head text names
+ *
+ * @intent Gives the homogeneity checks the facts of one file
+ * @see urn:urn-smith-tools:prisk:definition:mix-unit
+ */
+export type MixUnit = MixUnitFields & v.Brand<"urn:urn-smith-tools:prisk:definition:mix-unit">;
+
+/**
+ * One changed file as the homogeneity checks see it, with the contract paths that its head text names
+ *
+ * @intent Gives the homogeneity checks the facts of one file
+ * @see urn:urn-smith-tools:prisk:definition:mix-unit
+ */
+export const MixUnitSchema: v.GenericSchema<unknown, MixUnit> = rt.define<MixUnit>("urn:urn-smith-tools:prisk:definition:mix-unit", rt.object({ path: rt.string(), companion: rt.boolean(), effect: EffectSchema, band: BandSchema, surface: SurfaceSchema, logic: CountSchema, "moved-unchanged": rt.boolean(), references: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "companion", "effect", "band", "surface", "logic", "moved-unchanged", "references"] }));
+
+/**
+ * The changed files of a pull request
+ *
+ * @intent Lists every file that the homogeneity checks read
+ * @see urn:urn-smith-tools:prisk:definition:mix-units
+ */
+export type MixUnits = MixUnit[] & v.Brand<"urn:urn-smith-tools:prisk:definition:mix-units">;
+
+/**
+ * The changed files of a pull request
+ *
+ * @intent Lists every file that the homogeneity checks read
+ * @see urn:urn-smith-tools:prisk:definition:mix-units
+ */
+export const MixUnitsSchema: v.GenericSchema<unknown, MixUnits> = rt.define<MixUnits>("urn:urn-smith-tools:prisk:definition:mix-units", rt.list(MixUnitSchema));
+
+/**
+ * The changed files of a pull request and the dilution limits of the risk map
+ *
+ * @intent Gives homogeneity what it checks
+ * @see urn:urn-smith-tools:prisk:definition:mix-facts
+ */
+export type MixFactsFields = {
+  units: MixUnits;
+  "dilution-share": rt.Decimal;
+  "dilution-min-lines": Count;
+};
+
+/**
+ * The changed files of a pull request and the dilution limits of the risk map
+ *
+ * @intent Gives homogeneity what it checks
+ * @see urn:urn-smith-tools:prisk:definition:mix-facts
+ */
+export type MixFacts = MixFactsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:mix-facts">;
+
+/**
+ * The changed files of a pull request and the dilution limits of the risk map
+ *
+ * @intent Gives homogeneity what it checks
+ * @see urn:urn-smith-tools:prisk:definition:mix-facts
+ */
+export const MixFactsSchema: v.GenericSchema<unknown, MixFacts> = rt.define<MixFacts>("urn:urn-smith-tools:prisk:definition:mix-facts", rt.object({ units: MixUnitsSchema, "dilution-share": rt.decimal(), "dilution-min-lines": CountSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["units", "dilution-share", "dilution-min-lines"] }));
+
+/**
+ * The homogeneity rules that a pull request breaks, its Effects from weakest to strongest, and the share of logic lines in its top band
+ *
+ * @intent Holds why a pull request must split
+ * @see urn:urn-smith-tools:prisk:definition:mix-result
+ */
+export type MixResultFields = {
+  failed: Values;
+  effects: Effects;
+  "top-band-share"?: rt.Decimal;
+};
+
+/**
+ * The homogeneity rules that a pull request breaks, its Effects from weakest to strongest, and the share of logic lines in its top band
+ *
+ * @intent Holds why a pull request must split
+ * @see urn:urn-smith-tools:prisk:definition:mix-result
+ */
+export type MixResult = MixResultFields & v.Brand<"urn:urn-smith-tools:prisk:definition:mix-result">;
+
+/**
+ * The homogeneity rules that a pull request breaks, its Effects from weakest to strongest, and the share of logic lines in its top band
+ *
+ * @intent Holds why a pull request must split
+ * @see urn:urn-smith-tools:prisk:definition:mix-result
+ */
+export const MixResultSchema: v.GenericSchema<unknown, MixResult> = rt.define<MixResult>("urn:urn-smith-tools:prisk:definition:mix-result", rt.object({ failed: ValuesSchema, effects: EffectsSchema, "top-band-share": rt.decimal() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["failed", "effects"] }));
+
+/**
+ * Numbers of pull requests
+ *
+ * @intent Lists the open pull requests of a repository
+ * @see urn:urn-smith-tools:prisk:definition:pr-numbers
+ */
+export type PrNumbers = Count[] & v.Brand<"urn:urn-smith-tools:prisk:definition:pr-numbers">;
+
+/**
+ * Numbers of pull requests
+ *
+ * @intent Lists the open pull requests of a repository
+ * @see urn:urn-smith-tools:prisk:definition:pr-numbers
+ */
+export const PrNumbersSchema: v.GenericSchema<unknown, PrNumbers> = rt.define<PrNumbers>("urn:urn-smith-tools:prisk:definition:pr-numbers", rt.list(CountSchema));
+
+/**
+ * The Effect of a contract file and whether code outside it still names one of its exports
+ *
+ * @intent Tells whether a removed contract still has consumers
+ * @see urn:urn-smith-tools:prisk:definition:contract-use
+ */
+export type ContractUseFields = {
+  effect: Effect;
+  consumed: boolean;
+};
+
+/**
+ * The Effect of a contract file and whether code outside it still names one of its exports
+ *
+ * @intent Tells whether a removed contract still has consumers
+ * @see urn:urn-smith-tools:prisk:definition:contract-use
+ */
+export type ContractUse = ContractUseFields & v.Brand<"urn:urn-smith-tools:prisk:definition:contract-use">;
+
+/**
+ * The Effect of a contract file and whether code outside it still names one of its exports
+ *
+ * @intent Tells whether a removed contract still has consumers
+ * @see urn:urn-smith-tools:prisk:definition:contract-use
+ */
+export const ContractUseSchema: v.GenericSchema<unknown, ContractUse> = rt.define<ContractUse>("urn:urn-smith-tools:prisk:definition:contract-use", rt.object({ effect: EffectSchema, consumed: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["effect", "consumed"] }));
+
+/**
+ * The contract files of a change
+ *
+ * @intent Lists each contract file that the safe-consumers check reads
+ * @see urn:urn-smith-tools:prisk:definition:contract-uses
+ */
+export type ContractUses = ContractUse[] & v.Brand<"urn:urn-smith-tools:prisk:definition:contract-uses">;
+
+/**
+ * The contract files of a change
+ *
+ * @intent Lists each contract file that the safe-consumers check reads
+ * @see urn:urn-smith-tools:prisk:definition:contract-uses
+ */
+export const ContractUsesSchema: v.GenericSchema<unknown, ContractUses> = rt.define<ContractUses>("urn:urn-smith-tools:prisk:definition:contract-uses", rt.list(ContractUseSchema));
+
+/**
+ * Whether a flag that a change turns on is named on main outside the registry, and whether the change itself adds a line that names it
+ *
+ * @intent Tells whether a flag flip comes after its code
+ * @see urn:urn-smith-tools:prisk:definition:flip-use
+ */
+export type FlipUseFields = {
+  "on-main": boolean;
+  "added-here": boolean;
+};
+
+/**
+ * Whether a flag that a change turns on is named on main outside the registry, and whether the change itself adds a line that names it
+ *
+ * @intent Tells whether a flag flip comes after its code
+ * @see urn:urn-smith-tools:prisk:definition:flip-use
+ */
+export type FlipUse = FlipUseFields & v.Brand<"urn:urn-smith-tools:prisk:definition:flip-use">;
+
+/**
+ * Whether a flag that a change turns on is named on main outside the registry, and whether the change itself adds a line that names it
+ *
+ * @intent Tells whether a flag flip comes after its code
+ * @see urn:urn-smith-tools:prisk:definition:flip-use
+ */
+export const FlipUseSchema: v.GenericSchema<unknown, FlipUse> = rt.define<FlipUse>("urn:urn-smith-tools:prisk:definition:flip-use", rt.object({ "on-main": rt.boolean(), "added-here": rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["on-main", "added-here"] }));
+
+/**
+ * The flags that a change turns on
+ *
+ * @intent Lists each flag that the flag-flips-last check reads
+ * @see urn:urn-smith-tools:prisk:definition:flip-uses
+ */
+export type FlipUses = FlipUse[] & v.Brand<"urn:urn-smith-tools:prisk:definition:flip-uses">;
+
+/**
+ * The flags that a change turns on
+ *
+ * @intent Lists each flag that the flag-flips-last check reads
+ * @see urn:urn-smith-tools:prisk:definition:flip-uses
+ */
+export const FlipUsesSchema: v.GenericSchema<unknown, FlipUses> = rt.define<FlipUses>("urn:urn-smith-tools:prisk:definition:flip-uses", rt.list(FlipUseSchema));
+
+/**
+ * The added lines of the schema files of a change
+ *
+ * @intent Gives dropped-names the lines that it reads
+ * @see urn:urn-smith-tools:prisk:definition:schema-lines
+ */
+export type SchemaLinesFields = {
+  lines: Values;
+};
+
+/**
+ * The added lines of the schema files of a change
+ *
+ * @intent Gives dropped-names the lines that it reads
+ * @see urn:urn-smith-tools:prisk:definition:schema-lines
+ */
+export type SchemaLines = SchemaLinesFields & v.Brand<"urn:urn-smith-tools:prisk:definition:schema-lines">;
+
+/**
+ * The added lines of the schema files of a change
+ *
+ * @intent Gives dropped-names the lines that it reads
+ * @see urn:urn-smith-tools:prisk:definition:schema-lines
+ */
+export const SchemaLinesSchema: v.GenericSchema<unknown, SchemaLines> = rt.define<SchemaLines>("urn:urn-smith-tools:prisk:definition:schema-lines", rt.object({ lines: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["lines"] }));
+
+/**
+ * Every fact that the atomicity checks read about a pull request that does not split
+ *
+ * @intent Gives atomicity what it checks
+ * @see urn:urn-smith-tools:prisk:definition:atomicity-facts
+ */
+export type AtomicityFactsFields = {
+  split: boolean;
+  suite: Suite;
+  body: string;
+  "open-prs"?: PrNumbers;
+  effects: Effects;
+  "schema-lines": Values;
+  "dropped-used": boolean;
+  contracts: ContractUses;
+  flips: FlipUses;
+};
+
+/**
+ * Every fact that the atomicity checks read about a pull request that does not split
+ *
+ * @intent Gives atomicity what it checks
+ * @see urn:urn-smith-tools:prisk:definition:atomicity-facts
+ */
+export type AtomicityFacts = AtomicityFactsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:atomicity-facts">;
+
+/**
+ * Every fact that the atomicity checks read about a pull request that does not split
+ *
+ * @intent Gives atomicity what it checks
+ * @see urn:urn-smith-tools:prisk:definition:atomicity-facts
+ */
+export const AtomicityFactsSchema: v.GenericSchema<unknown, AtomicityFacts> = rt.define<AtomicityFacts>("urn:urn-smith-tools:prisk:definition:atomicity-facts", rt.object({ split: rt.boolean(), suite: SuiteSchema, body: rt.string(), "open-prs": PrNumbersSchema, effects: EffectsSchema, "schema-lines": ValuesSchema, "dropped-used": rt.boolean(), contracts: ContractUsesSchema, flips: FlipUsesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["split", "suite", "body", "effects", "schema-lines", "dropped-used", "contracts", "flips"] }));
+
 export interface PriskCore {
   /**
    * Reads a message into its header, its type, scope and bang, its body and the trailers of its last paragraph
@@ -2716,6 +2983,27 @@ export interface PriskCore {
    * @see urn:urn-smith-tools:prisk:operation:reversible-check
    */
   reversibleCheck(input: ReversibleFactsFields): ReversibleResult;
+  /**
+   * H1 for more than one Effect, H2 for a top band diluted by other lines, H3 for schema with other files, and H4 for code that names a contract that changes
+   *
+   * @intent Finds a pull request that must split into safer parts
+   * @see urn:urn-smith-tools:prisk:operation:homogeneity
+   */
+  homogeneity(input: MixFactsFields): MixResult;
+  /**
+   * The tables and columns that DROP TABLE and DROP COLUMN lines drop, in their order
+   *
+   * @intent Names what a migration drops so the shell can find code that still reads it
+   * @see urn:urn-smith-tools:prisk:operation:dropped-names
+   */
+  droppedNames(input: SchemaLinesFields): Values;
+  /**
+   * The atomicity checks that a pull request fails, once each in their order, and none for a pull request that must split
+   *
+   * @intent Keeps each pull request safe to merge and deploy on its own
+   * @see urn:urn-smith-tools:prisk:operation:atomicity
+   */
+  atomicity(input: AtomicityFactsFields): Values;
 }
 
 /**
@@ -3096,4 +3384,34 @@ export function callSite(input: CallSiteFactsFields): CheckFailures {
  */
 export function reversibleCheck(input: ReversibleFactsFields): ReversibleResult {
   return hand.reversibleCheck(input);
+}
+
+/**
+ * H1 for more than one Effect, H2 for a top band diluted by other lines, H3 for schema with other files, and H4 for code that names a contract that changes
+ *
+ * @intent Finds a pull request that must split into safer parts
+ * @see urn:urn-smith-tools:prisk:operation:homogeneity
+ */
+export function homogeneity(input: MixFactsFields): MixResult {
+  return hand.homogeneity(input);
+}
+
+/**
+ * The tables and columns that DROP TABLE and DROP COLUMN lines drop, in their order
+ *
+ * @intent Names what a migration drops so the shell can find code that still reads it
+ * @see urn:urn-smith-tools:prisk:operation:dropped-names
+ */
+export function droppedNames(input: SchemaLinesFields): Values {
+  return hand.droppedNames(input);
+}
+
+/**
+ * The atomicity checks that a pull request fails, once each in their order, and none for a pull request that must split
+ *
+ * @intent Keeps each pull request safe to merge and deploy on its own
+ * @see urn:urn-smith-tools:prisk:operation:atomicity
+ */
+export function atomicity(input: AtomicityFactsFields): Values {
+  return hand.atomicity(input);
 }

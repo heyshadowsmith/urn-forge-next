@@ -1,4 +1,4 @@
-import { CheckFailuresSchema, type CheckFailure, ReversibleResultSchema, UnitEffectSchema, VerifyResultSchema, type VerifyFactsFields, CoverageValueSchema, GroupScoreSchema, UnitScoreSchema, type UnitFactsFields, VerdictResultSchema, CoverageResultSchema, CoverageSchema, DependencyDiffSchema, GlobRuleSchema, HunksSchema, ChangeEntriesSchema, ImportNextSchema, LogicResultSchema, OccurrenceResultSchema, RegistrySchema, MessageSchema, type Message, type PriskCore, type Problem, ProblemsSchema, type Problems, SurfacePickSchema, TierPickSchema, type Trailer, ValuesSchema } from "./prisk.gen.ts";
+import { MixResultSchema, CheckFailuresSchema, type CheckFailure, ReversibleResultSchema, UnitEffectSchema, VerifyResultSchema, type VerifyFactsFields, CoverageValueSchema, GroupScoreSchema, UnitScoreSchema, type UnitFactsFields, VerdictResultSchema, CoverageResultSchema, CoverageSchema, DependencyDiffSchema, GlobRuleSchema, HunksSchema, ChangeEntriesSchema, ImportNextSchema, LogicResultSchema, OccurrenceResultSchema, RegistrySchema, MessageSchema, type Message, type PriskCore, type Problem, ProblemsSchema, type Problems, SurfacePickSchema, TierPickSchema, type Trailer, ValuesSchema } from "./prisk.gen.ts";
 import { cast, Decimal, valueOf } from "./runtime.ts";
 
 const OPERATION = "urn:urn-smith-tools:prisk:operation:";
@@ -313,6 +313,11 @@ const callTarget = (text: string): string | undefined => {
 
 const names = (text: string, list: readonly string[]): boolean => list.some((name) => new RegExp(`\\b${name.replace(/[$]/g, "\\$")}\\b`).test(text));
 
+const DROPPED = /\bDROP\s+(?:TABLE|COLUMN)\s+(?:IF\s+EXISTS\s+)?"?(\w+)"?/gi;
+const DEPENDS = /^Depends-On:\s*#?(\d+)/gim;
+
+const lineSum = (units: readonly { logic: Decimal }[]): number => units.reduce((total, { logic }) => total + whole(logic), 0);
+
 export const core: PriskCore = {
   parseMessage: ({ raw }) => read(raw),
   trailerValues: ({ message, key }) => cast(ValuesSchema, valuesOf(message, key), `${OPERATION}trailer-values`),
@@ -577,6 +582,39 @@ export const core: PriskCore = {
     const flagged = (surface === "schema" && destructive.length > 0) || (surface === "contract" && (effect === "remove" || effect === "modify")) || marked;
     const failures = flagged && declared.includes("yes") ? [failure("verify", "reversible", "Reversible: yes on a change a detector marks irreversible")] : [];
     return cast(ReversibleResultSchema, { reversible: !(flagged || declared.includes("no")), failures }, `${OPERATION}reversible-check`);
+  },
+  homogeneity: ({ units, "dilution-share": limit, "dilution-min-lines": minimum }) => {
+    const changed = units.filter(({ companion }) => !companion);
+    const moved = changed.filter(({ surface, "moved-unchanged": unchanged }) => unchanged && !RUNTIME.includes(surface)).map(({ path }) => path);
+    const effects = EFFECTS.filter((effect) => changed.some((unit) => unit.effect === effect && !moved.includes(unit.path)));
+    const bands = BANDS.filter((band) => changed.some((unit) => unit.band === band));
+    const top = bands.at(-1);
+    const total = lineSum(changed);
+    const topLines = lineSum(changed.filter(({ band }) => band === top));
+    const share = total === 0 ? 1 : topLines / total;
+    const contracts = changed.filter(({ surface, effect }) => surface === "contract" && (effect === "modify" || effect === "remove"));
+    const failed = [
+      ...(effects.length > 1 ? ["H1"] : []),
+      ...(share < whole(limit) && total - topLines > whole(minimum) ? ["H2"] : []),
+      ...(changed.some(({ surface }) => surface === "schema") && changed.some(({ surface }) => surface !== "schema") ? ["H3"] : []),
+      ...(contracts.some((contract) => changed.some(({ path, references }) => path !== contract.path && references.includes(contract.path))) ? ["H4"] : []),
+    ];
+    const shared = bands.length > 1 ? { "top-band-share": decimal(Math.round(share * 1000) / 1000) } : {};
+    return cast(MixResultSchema, { failed, effects, ...shared }, `${OPERATION}homogeneity`);
+  },
+  droppedNames: ({ lines }) => cast(ValuesSchema, lines.flatMap((line) => [...line.matchAll(DROPPED)].map(([, name]) => name)), `${OPERATION}dropped-names`),
+  atomicity: ({ split, suite, body, "open-prs": open, effects, "schema-lines": schemaLines, "dropped-used": droppedUsed, contracts, flips }) => {
+    const depends = [...body.matchAll(DEPENDS)].map(([, number]) => Number(number));
+    const contractPhase = effects.length > 0 && effects.every((effect) => effect === "remove");
+    const destructive = schemaLines.some((line) => DESTRUCTIVE.some((pattern) => pattern.test(line)));
+    const failed = [
+      ...(suite === "passed" ? [] : ["builds-alone"]),
+      ...(depends.some((number) => open === undefined || open.some((pr) => whole(pr) === number)) ? ["no-hidden-dependencies"] : []),
+      ...(destructive && (!contractPhase || droppedUsed) ? ["safe-deploy-order"] : []),
+      ...(contracts.some(({ effect, consumed }) => effect === "remove" && consumed) ? ["safe-consumers"] : []),
+      ...(flips.some(({ "on-main": onMain, "added-here": addedHere }) => !onMain || addedHere) ? ["flag-flips-last"] : []),
+    ];
+    return cast(ValuesSchema, split ? [] : failed, `${OPERATION}atomicity`);
   },
   lintBody: ({ raw }) => listed(read(raw).body.trim() === "" ? [problem("body-required", "the body must say why the change matters")] : [], "lint-body"),
 };
