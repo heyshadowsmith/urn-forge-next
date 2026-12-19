@@ -12,8 +12,6 @@ Feature: acyclic-uses-check
             version: 1.0.0
             description: The billing of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:acme:shipping: 1.0.0
           definitions:
@@ -32,8 +30,6 @@ Feature: acyclic-uses-check
             version: 1.0.0
             description: The shipping of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:acme:billing: 1.0.0
           definitions:
@@ -68,8 +64,6 @@ Feature: acyclic-uses-check
             version: 1.0.0
             description: The billing of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:acme:shipping: 1.0.0
           definitions:
@@ -88,8 +82,6 @@ Feature: acyclic-uses-check
             version: 1.0.0
             description: The shipping of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             parcel:

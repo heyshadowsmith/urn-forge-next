@@ -10,7 +10,7 @@ const shape = (context: Context, definition: DefinitionIr): { type: string; sche
     const properties = Object.entries(definition.properties);
     return {
       type: ["{", ...properties.map(([name, property]) => `  ${key(name)}${property.required ? "" : "?"}: ${typeText(context, property.type)};`), "}"].join("\n"),
-      schema: `rt.object({ ${properties.map(([name, property]) => `${key(name)}: ${schemaText(context, property.type)}`).join(", ")} }, ${quote(context.model.contract.callers)})`,
+      schema: `rt.object({ ${properties.map(([name, property]) => `${key(name)}: ${schemaText(context, property.type)}`).join(", ")} })`,
     };
   }
   if (definition.items !== undefined) return { type: listOf(typeText(context, definition.items)), schema: `rt.list(${schemaText(context, definition.items)})` };

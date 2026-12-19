@@ -4,8 +4,6 @@ contract:
   version: 2.1.0
   description: The products that a customer can order
   intent: Names each product once
-  compatibility:
-    callers: refuse-unknown
 uses: none
 definitions:
   sku-code:

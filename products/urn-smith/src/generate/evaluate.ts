@@ -425,7 +425,7 @@ const validate = (models: Models, type: TypeIr, value: Val): Checked => {
   if (!("ref" in type) || hasParameter(type)) return { value, issues: [] };
   const found = definitionOf(models, type.ref);
   if (found === undefined) throw new NotEvaluable(type.ref);
-  const { definition, model } = found;
+  const { definition } = found;
   const at = (inner: TypeIr): TypeIr => substitute(inner, type.arguments);
   let base: Checked;
   if (definition.narrows !== undefined) base = validate(models, at(definition.narrows), value);
@@ -436,7 +436,7 @@ const validate = (models: Models, type: TypeIr, value: Val): Checked => {
     for (const [key, item] of Object.entries(value)) {
       const property = definition.properties[key];
       if (property === undefined) {
-        if (model.contract.callers === "refuse-unknown") issues.push({ rule: UNKNOWN_KEY, warning: false, path: [key] });
+        issues.push({ rule: UNKNOWN_KEY, warning: false, path: [key] });
         continue;
       }
       const inner = validate(models, at(property.type), item);

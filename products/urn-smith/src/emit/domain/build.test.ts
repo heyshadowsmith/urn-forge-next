@@ -34,8 +34,6 @@ const contract = (domain: string, body: string[]): ContractFile => ({
     "  version: 1.0.0",
     "  description: A domain of the test",
     "  intent: Gives the test a contract",
-    "  compatibility:",
-    "    callers: refuse-unknown",
     ...body,
     "rules: none",
     "operations: none",

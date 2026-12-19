@@ -80,8 +80,6 @@ contract:
   version: 1.2.3
   description: The invoices of a customer
   intent: Bills each customer once for each order
-  compatibility:
-    callers: refuse-unknown
 ```
 
 - `namespace` has 2 to 32 characters, and `domain` has at most 63.
@@ -91,8 +89,7 @@ contract:
 - `domain` is the `<domain>` part of the file name.
 - `version` is `major.minor.patch`, with no suffix and no leading zero.
 - `description` says what the domain is, and `intent` says why it exists, each in one line of text that is not blank.
-- `compatibility` holds `callers`, which says what callers do with a property or an output that they do not know.
-  `ignore-unknown` skips it, and `refuse-unknown` refuses it.
+- The header has no other field, so a `compatibility` field in the header names `urn:urn-smith:core:rule:unknown-key`.
 
 ## References
 

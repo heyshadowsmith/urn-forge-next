@@ -4,8 +4,6 @@ contract:
   version: 1.0.0
   description: The lifecycle of a user account, from email verification to deactivation, and the strength of a password
   intent: Gives every service the same account states and the same checks on who may hold an active session
-  compatibility:
-    callers: refuse-unknown
 uses:
   urn:urn-smith:core: 0.1.0
 definitions:

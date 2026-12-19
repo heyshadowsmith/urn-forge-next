@@ -4,8 +4,6 @@ contract:
   version: 1.0.0
   description: Counts and signs of whole numbers
   intent: Gives the tests of the scenario stubs an operation of each kind that build writes a stub for, or skips
-  compatibility:
-    callers: refuse-unknown
 uses:
   urn:urn-smith:core: 0.1.0
 definitions:

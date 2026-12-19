@@ -4,8 +4,6 @@ contract:
   version: 1.0.0
   description: Compares the files of each tool with what the build command writes, and names each difference
   intent: Keeps each tool built by the public build command of URN Smith
-  compatibility:
-    callers: refuse-unknown
 uses:
   urn:urn-smith:core: 0.1.0
 definitions:

@@ -226,7 +226,6 @@ const operationIr = (urn: string, name: string, part: Part, types: Map<string, T
 const modelOf = (contract: Part, find: Find): DomainModel => {
   const header = isRecord(contract["contract"]) ? contract["contract"] : {};
   const urn = `urn:${text(header["namespace"])}:${text(header["domain"])}`;
-  const compatibility = isRecord(header["compatibility"]) ? header["compatibility"] : {};
   const kindOf = createKinds(find);
   const types = new Map<string, Map<string, Type>>();
   const operations = isRecord(contract["operations"]) ? contract["operations"] : {};
@@ -239,7 +238,6 @@ const modelOf = (contract: Part, find: Find): DomainModel => {
       version: text(header["version"]),
       description: text(header["description"]),
       intent: text(header["intent"]),
-      callers: compatibility["callers"] === "ignore-unknown" ? "ignore-unknown" : "refuse-unknown",
     },
     uses: Object.fromEntries(entries(contract["uses"]).map(([other, version]) => [other, text(version)])),
     definitions: Object.fromEntries(entries(contract["definitions"]).map(([name, part]) => [name, definitionIr(`${urn}:definition:${name}`, isRecord(part) ? part : {}, kindOf)])),

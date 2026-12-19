@@ -640,49 +640,7 @@ export type Text = string & v.Brand<"urn:urn-smith:contract-checking:definition:
 export const TextSchema: v.GenericSchema<unknown, Text> = rt.define<Text>("urn:urn-smith:contract-checking:definition:text", rt.string(), rt.ruleCheck(core.patternRule, core.patternCheck, { regex: "[^\\n\\r]*[^ \\t\\n\\r][^\\n\\r]*" }));
 
 /**
- * Whether the contract ignores or refuses a key that it does not know
- *
- * @intent Says what happens to a value with an unknown key
- * @see urn:urn-smith:contract-checking:definition:callers
- */
-export type Callers = string & v.Brand<"urn:urn-smith:contract-checking:definition:callers">;
-
-/**
- * Whether the contract ignores or refuses a key that it does not know
- *
- * @intent Says what happens to a value with an unknown key
- * @see urn:urn-smith:contract-checking:definition:callers
- */
-export const CallersSchema: v.GenericSchema<unknown, Callers> = rt.define<Callers>("urn:urn-smith:contract-checking:definition:callers", rt.string(), rt.ruleCheck(core.enumRule, core.enumCheck, { choices: ["ignore-unknown", "refuse-unknown"] }));
-
-/**
- * How the contract treats what its callers send
- *
- * @intent States the promise of the contract to its callers
- * @see urn:urn-smith:contract-checking:definition:compatibility
- */
-export type CompatibilityFields = {
-  callers: Callers;
-};
-
-/**
- * How the contract treats what its callers send
- *
- * @intent States the promise of the contract to its callers
- * @see urn:urn-smith:contract-checking:definition:compatibility
- */
-export type Compatibility = CompatibilityFields & v.Brand<"urn:urn-smith:contract-checking:definition:compatibility">;
-
-/**
- * How the contract treats what its callers send
- *
- * @intent States the promise of the contract to its callers
- * @see urn:urn-smith:contract-checking:definition:compatibility
- */
-export const CompatibilitySchema: v.GenericSchema<unknown, Compatibility> = rt.define<Compatibility>("urn:urn-smith:contract-checking:definition:compatibility", rt.object({ callers: CallersSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["callers"] }));
-
-/**
- * The header of a contract: its name, its version, what it is for and how it treats callers
+ * The header of a contract: its name, its version and what it is for
  *
  * @intent Names the contract and says why it exists
  * @see urn:urn-smith:contract-checking:definition:contract-header
@@ -693,11 +651,10 @@ export type ContractHeaderFields = {
   version: Version;
   description: Text;
   intent: Text;
-  compatibility: Compatibility;
 };
 
 /**
- * The header of a contract: its name, its version, what it is for and how it treats callers
+ * The header of a contract: its name, its version and what it is for
  *
  * @intent Names the contract and says why it exists
  * @see urn:urn-smith:contract-checking:definition:contract-header
@@ -705,12 +662,12 @@ export type ContractHeaderFields = {
 export type ContractHeader = ContractHeaderFields & v.Brand<"urn:urn-smith:contract-checking:definition:contract-header">;
 
 /**
- * The header of a contract: its name, its version, what it is for and how it treats callers
+ * The header of a contract: its name, its version and what it is for
  *
  * @intent Names the contract and says why it exists
  * @see urn:urn-smith:contract-checking:definition:contract-header
  */
-export const ContractHeaderSchema: v.GenericSchema<unknown, ContractHeader> = rt.define<ContractHeader>("urn:urn-smith:contract-checking:definition:contract-header", rt.object({ namespace: NamespaceSchema, domain: NameSchema, version: VersionSchema, description: TextSchema, intent: TextSchema, compatibility: CompatibilitySchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["namespace", "domain", "version", "description", "intent", "compatibility"] }));
+export const ContractHeaderSchema: v.GenericSchema<unknown, ContractHeader> = rt.define<ContractHeader>("urn:urn-smith:contract-checking:definition:contract-header", rt.object({ namespace: NamespaceSchema, domain: NameSchema, version: VersionSchema, description: TextSchema, intent: TextSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["namespace", "domain", "version", "description", "intent"] }));
 
 /**
  * The word none
@@ -1181,7 +1138,7 @@ export type Definition = DefinitionFields & v.Brand<"urn:urn-smith:contract-chec
  * @intent Declares one type of the domain with its rules
  * @see urn:urn-smith:contract-checking:definition:definition
  */
-export const DefinitionSchema: v.GenericSchema<unknown, Definition> = rt.define<Definition>("urn:urn-smith:contract-checking:definition:definition", rt.object({ description: TextSchema, intent: TextSchema, type: TypeExpressionSchema, "type-parameters": TypeParametersOrNoneSchema, properties: PropertiesSchema, items: TypeExpressionSchema, keys: TypeExpressionSchema, values: TypeExpressionSchema, variants: VariantsSchema, tag: NameSchema, identifier: NameSchema, identifies: ContractUrnSchema, rules: RuleUsesOrNoneSchema, deprecated: DeprecatedSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["description", "intent", "type", "type-parameters", "rules"] }), rt.ruleCheck(structureOfAnObjectRule, structureOfAnObjectCheck, {}), rt.ruleCheck(structureOfAnArrayRule, structureOfAnArrayCheck, {}), rt.ruleCheck(structureOfAMapRule, structureOfAMapCheck, {}), rt.ruleCheck(structureOfAUnionRule, structureOfAUnionCheck, {}));
+export const DefinitionSchema: v.GenericSchema<unknown, Definition> = rt.define<Definition>("urn:urn-smith:contract-checking:definition:definition", rt.object({ description: TextSchema, intent: TextSchema, type: TypeExpressionSchema, "type-parameters": TypeParametersOrNoneSchema, properties: PropertiesSchema, items: TypeExpressionSchema, keys: TypeExpressionSchema, values: TypeExpressionSchema, variants: VariantsSchema, tag: NameSchema, identifier: NameSchema, identifies: ContractUrnSchema, rules: RuleUsesOrNoneSchema, deprecated: DeprecatedSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["description", "intent", "type", "type-parameters", "rules"] }), rt.ruleCheck(structureOfAnObjectRule, structureOfAnObjectCheck, {}), rt.ruleCheck(structureOfAnArrayRule, structureOfAnArrayCheck, {}), rt.ruleCheck(structureOfAMapRule, structureOfAMapCheck, {}), rt.ruleCheck(structureOfAUnionRule, structureOfAUnionCheck, {}));
 
 /**
  * The definitions of a contract by name
@@ -1326,7 +1283,7 @@ export type RuleDeclaration = RuleDeclarationFields & v.Brand<"urn:urn-smith:con
  * @intent Declares one constraint of the domain, with one meaning in every target
  * @see urn:urn-smith:contract-checking:definition:rule-declaration
  */
-export const RuleDeclarationSchema: v.GenericSchema<unknown, RuleDeclaration> = rt.define<RuleDeclaration>("urn:urn-smith:contract-checking:definition:rule-declaration", rt.object({ description: TextSchema, intent: TextSchema, "applies-to": PlacesOrNoneSchema, check: CheckOrNoneSchema, "failure-message": TextSchema, fix: TextSchema, severity: SeveritySchema, deprecated: DeprecatedSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["description", "intent", "applies-to", "check", "failure-message", "fix", "severity"] }));
+export const RuleDeclarationSchema: v.GenericSchema<unknown, RuleDeclaration> = rt.define<RuleDeclaration>("urn:urn-smith:contract-checking:definition:rule-declaration", rt.object({ description: TextSchema, intent: TextSchema, "applies-to": PlacesOrNoneSchema, check: CheckOrNoneSchema, "failure-message": TextSchema, fix: TextSchema, severity: SeveritySchema, deprecated: DeprecatedSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["description", "intent", "applies-to", "check", "failure-message", "fix", "severity"] }));
 
 /**
  * The rules of a contract by name
@@ -1498,7 +1455,7 @@ export type Output = OutputFields & v.Brand<"urn:urn-smith:contract-checking:def
  * @intent Declares one result of an operation
  * @see urn:urn-smith:contract-checking:definition:output
  */
-export const OutputSchema: v.GenericSchema<unknown, Output> = rt.define<Output>("urn:urn-smith:contract-checking:definition:output", rt.object({ value: TypeExpressionSchema, rules: RuleUsesOrNoneSchema, when: GuardSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value", "rules", "when"] }));
+export const OutputSchema: v.GenericSchema<unknown, Output> = rt.define<Output>("urn:urn-smith:contract-checking:definition:output", rt.object({ value: TypeExpressionSchema, rules: RuleUsesOrNoneSchema, when: GuardSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value", "rules", "when"] }));
 
 /**
  * One output, by its name
@@ -1579,7 +1536,7 @@ export type Operation = OperationFields & v.Brand<"urn:urn-smith:contract-checki
  * @intent Declares one computation of the domain
  * @see urn:urn-smith:contract-checking:definition:operation
  */
-export const OperationSchema: v.GenericSchema<unknown, Operation> = rt.define<Operation>("urn:urn-smith:contract-checking:definition:operation", rt.object({ description: TextSchema, intent: TextSchema, "type-parameters": TypeParametersOrNoneSchema, input: TypeExpressionSchema, outputs: OutputsSchema, rules: RuleUsesOrNoneSchema, body: BodyOrNoneSchema, deprecated: DeprecatedSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["description", "intent", "type-parameters", "input", "outputs", "rules", "body"] }), rt.ruleCheck(bodyGivesResultRule, bodyGivesResultCheck, {}));
+export const OperationSchema: v.GenericSchema<unknown, Operation> = rt.define<Operation>("urn:urn-smith:contract-checking:definition:operation", rt.object({ description: TextSchema, intent: TextSchema, "type-parameters": TypeParametersOrNoneSchema, input: TypeExpressionSchema, outputs: OutputsSchema, rules: RuleUsesOrNoneSchema, body: BodyOrNoneSchema, deprecated: DeprecatedSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["description", "intent", "type-parameters", "input", "outputs", "rules", "body"] }), rt.ruleCheck(bodyGivesResultRule, bodyGivesResultCheck, {}));
 
 /**
  * The operations of a contract by name
@@ -1641,7 +1598,7 @@ export type DomainContract = DomainContractFields & v.Brand<"urn:urn-smith:contr
  * @intent Gives one file the whole description of one domain
  * @see urn:urn-smith:contract-checking:definition:domain-contract
  */
-export const DomainContractSchema: v.GenericSchema<unknown, DomainContract> = rt.define<DomainContract>("urn:urn-smith:contract-checking:definition:domain-contract", rt.object({ contract: ContractHeaderSchema, uses: UsesOrNoneSchema, definitions: DefinitionsOrNoneSchema, rules: RuleDeclarationsOrNoneSchema, operations: OperationsOrNoneSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["contract", "uses", "definitions", "rules", "operations"] }));
+export const DomainContractSchema: v.GenericSchema<unknown, DomainContract> = rt.define<DomainContract>("urn:urn-smith:contract-checking:definition:domain-contract", rt.object({ contract: ContractHeaderSchema, uses: UsesOrNoneSchema, definitions: DefinitionsOrNoneSchema, rules: RuleDeclarationsOrNoneSchema, operations: OperationsOrNoneSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["contract", "uses", "definitions", "rules", "operations"] }));
 
 /**
  * The text of each contract file of a set, by its file name
@@ -1683,7 +1640,7 @@ export type NameCheckInput = NameCheckInputFields & v.Brand<"urn:urn-smith:contr
  * @intent Types the input of the check of free-key
  * @see urn:urn-smith:contract-checking:definition:name-check-input
  */
-export const NameCheckInputSchema: v.GenericSchema<unknown, NameCheckInput> = rt.define<NameCheckInput>("urn:urn-smith:contract-checking:definition:name-check-input", rt.object({ value: NameSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
+export const NameCheckInputSchema: v.GenericSchema<unknown, NameCheckInput> = rt.define<NameCheckInput>("urn:urn-smith:contract-checking:definition:name-check-input", rt.object({ value: NameSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
 
 /**
  * A part name to check
@@ -1709,7 +1666,7 @@ export type PartNameCheckInput = PartNameCheckInputFields & v.Brand<"urn:urn-smi
  * @intent Types the input of the check of not-reserved
  * @see urn:urn-smith:contract-checking:definition:part-name-check-input
  */
-export const PartNameCheckInputSchema: v.GenericSchema<unknown, PartNameCheckInput> = rt.define<PartNameCheckInput>("urn:urn-smith:contract-checking:definition:part-name-check-input", rt.object({ value: PartNameSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
+export const PartNameCheckInputSchema: v.GenericSchema<unknown, PartNameCheckInput> = rt.define<PartNameCheckInput>("urn:urn-smith:contract-checking:definition:part-name-check-input", rt.object({ value: PartNameSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
 
 /**
  * A map to check
@@ -1736,7 +1693,7 @@ export type MapCheckInput<T> = MapCheckInputFields<T> & v.Brand<"urn:urn-smith:c
  * @see urn:urn-smith:contract-checking:definition:map-check-input
  */
 export const mapCheckInputSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, MapCheckInput<T>> =>
-  rt.define<MapCheckInput<T>>("urn:urn-smith:contract-checking:definition:map-check-input", rt.object({ value: core.mapOfSchema(t) }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
+  rt.define<MapCheckInput<T>>("urn:urn-smith:contract-checking:definition:map-check-input", rt.object({ value: core.mapOfSchema(t) }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
 
 /**
  * A definition to check
@@ -1762,7 +1719,7 @@ export type DefinitionCheckInput = DefinitionCheckInputFields & v.Brand<"urn:urn
  * @intent Types the input of the checks of the four structure rules
  * @see urn:urn-smith:contract-checking:definition:definition-check-input
  */
-export const DefinitionCheckInputSchema: v.GenericSchema<unknown, DefinitionCheckInput> = rt.define<DefinitionCheckInput>("urn:urn-smith:contract-checking:definition:definition-check-input", rt.object({ value: DefinitionSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
+export const DefinitionCheckInputSchema: v.GenericSchema<unknown, DefinitionCheckInput> = rt.define<DefinitionCheckInput>("urn:urn-smith:contract-checking:definition:definition-check-input", rt.object({ value: DefinitionSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
 
 /**
  * An operation to check
@@ -1788,7 +1745,7 @@ export type OperationCheckInput = OperationCheckInputFields & v.Brand<"urn:urn-s
  * @intent Types the input of the check of body-gives-result
  * @see urn:urn-smith:contract-checking:definition:operation-check-input
  */
-export const OperationCheckInputSchema: v.GenericSchema<unknown, OperationCheckInput> = rt.define<OperationCheckInput>("urn:urn-smith:contract-checking:definition:operation-check-input", rt.object({ value: OperationSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
+export const OperationCheckInputSchema: v.GenericSchema<unknown, OperationCheckInput> = rt.define<OperationCheckInput>("urn:urn-smith:contract-checking:definition:operation-check-input", rt.object({ value: OperationSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
 
 /**
  * The outputs of an operation to check
@@ -1814,7 +1771,7 @@ export type OutputsCheckInput = OutputsCheckInputFields & v.Brand<"urn:urn-smith
  * @intent Types the input of the check of guards-in-order
  * @see urn:urn-smith:contract-checking:definition:outputs-check-input
  */
-export const OutputsCheckInputSchema: v.GenericSchema<unknown, OutputsCheckInput> = rt.define<OutputsCheckInput>("urn:urn-smith:contract-checking:definition:outputs-check-input", rt.object({ value: OutputsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
+export const OutputsCheckInputSchema: v.GenericSchema<unknown, OutputsCheckInput> = rt.define<OutputsCheckInput>("urn:urn-smith:contract-checking:definition:outputs-check-input", rt.object({ value: OutputsSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
 
 /**
  * The rule uses of a place to check
@@ -1840,7 +1797,7 @@ export type RuleUsesCheckInput = RuleUsesCheckInputFields & v.Brand<"urn:urn-smi
  * @intent Types the input of the checks of the two bound rules
  * @see urn:urn-smith:contract-checking:definition:rule-uses-check-input
  */
-export const RuleUsesCheckInputSchema: v.GenericSchema<unknown, RuleUsesCheckInput> = rt.define<RuleUsesCheckInput>("urn:urn-smith:contract-checking:definition:rule-uses-check-input", rt.object({ value: RuleUsesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
+export const RuleUsesCheckInputSchema: v.GenericSchema<unknown, RuleUsesCheckInput> = rt.define<RuleUsesCheckInput>("urn:urn-smith:contract-checking:definition:rule-uses-check-input", rt.object({ value: RuleUsesSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
 
 /**
  * A set of contract files to check
@@ -1866,7 +1823,7 @@ export type SetCheckInput = SetCheckInputFields & v.Brand<"urn:urn-smith:contrac
  * @intent Types the input of the check of each rule that reads the whole set
  * @see urn:urn-smith:contract-checking:definition:set-check-input
  */
-export const SetCheckInputSchema: v.GenericSchema<unknown, SetCheckInput> = rt.define<SetCheckInput>("urn:urn-smith:contract-checking:definition:set-check-input", rt.object({ value: ContractSetSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
+export const SetCheckInputSchema: v.GenericSchema<unknown, SetCheckInput> = rt.define<SetCheckInput>("urn:urn-smith:contract-checking:definition:set-check-input", rt.object({ value: ContractSetSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
 
 /**
  * One output by its name
@@ -1892,7 +1849,7 @@ export type OutputEntryInput = OutputEntryInputFields & v.Brand<"urn:urn-smith:c
  * @intent Types the input of guard-of
  * @see urn:urn-smith:contract-checking:definition:output-entry-input
  */
-export const OutputEntryInputSchema: v.GenericSchema<unknown, OutputEntryInput> = rt.define<OutputEntryInput>("urn:urn-smith:contract-checking:definition:output-entry-input", rt.object({ value: OutputEntrySchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
+export const OutputEntryInputSchema: v.GenericSchema<unknown, OutputEntryInput> = rt.define<OutputEntryInput>("urn:urn-smith:contract-checking:definition:output-entry-input", rt.object({ value: OutputEntrySchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
 
 /**
  * A guard
@@ -1918,7 +1875,7 @@ export type GuardInput = GuardInputFields & v.Brand<"urn:urn-smith:contract-chec
  * @intent Types the input of guard-is-body
  * @see urn:urn-smith:contract-checking:definition:guard-input
  */
-export const GuardInputSchema: v.GenericSchema<unknown, GuardInput> = rt.define<GuardInput>("urn:urn-smith:contract-checking:definition:guard-input", rt.object({ value: GuardSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
+export const GuardInputSchema: v.GenericSchema<unknown, GuardInput> = rt.define<GuardInput>("urn:urn-smith:contract-checking:definition:guard-input", rt.object({ value: GuardSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
 
 /**
  * A guard and a guard word
@@ -1945,7 +1902,7 @@ export type GuardWordInput = GuardWordInputFields & v.Brand<"urn:urn-smith:contr
  * @intent Types the input of guard-is
  * @see urn:urn-smith:contract-checking:definition:guard-word-input
  */
-export const GuardWordInputSchema: v.GenericSchema<unknown, GuardWordInput> = rt.define<GuardWordInput>("urn:urn-smith:contract-checking:definition:guard-word-input", rt.object({ guard: GuardSchema, word: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["guard", "word"] }));
+export const GuardWordInputSchema: v.GenericSchema<unknown, GuardWordInput> = rt.define<GuardWordInput>("urn:urn-smith:contract-checking:definition:guard-word-input", rt.object({ guard: GuardSchema, word: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["guard", "word"] }));
 
 /**
  * One rule use
@@ -1971,7 +1928,7 @@ export type RuleUseInput = RuleUseInputFields & v.Brand<"urn:urn-smith:contract-
  * @intent Types the input of rule-name
  * @see urn:urn-smith:contract-checking:definition:rule-use-input
  */
-export const RuleUseInputSchema: v.GenericSchema<unknown, RuleUseInput> = rt.define<RuleUseInput>("urn:urn-smith:contract-checking:definition:rule-use-input", rt.object({ value: RuleUseSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
+export const RuleUseInputSchema: v.GenericSchema<unknown, RuleUseInput> = rt.define<RuleUseInput>("urn:urn-smith:contract-checking:definition:rule-use-input", rt.object({ value: RuleUseSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
 
 /**
  * A rule use and the two rule URNs it may have
@@ -1999,7 +1956,7 @@ export type NamedInput = NamedInputFields & v.Brand<"urn:urn-smith:contract-chec
  * @intent Types the input of is-named
  * @see urn:urn-smith:contract-checking:definition:named-input
  */
-export const NamedInputSchema: v.GenericSchema<unknown, NamedInput> = rt.define<NamedInput>("urn:urn-smith:contract-checking:definition:named-input", rt.object({ use: RuleUseSchema, first: rt.string(), second: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["use", "first", "second"] }));
+export const NamedInputSchema: v.GenericSchema<unknown, NamedInput> = rt.define<NamedInput>("urn:urn-smith:contract-checking:definition:named-input", rt.object({ use: RuleUseSchema, first: rt.string(), second: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["use", "first", "second"] }));
 
 /**
  * The rule uses of a place and two rule URNs
@@ -2027,7 +1984,7 @@ export type NamedCountInput = NamedCountInputFields & v.Brand<"urn:urn-smith:con
  * @intent Types the input of named-count
  * @see urn:urn-smith:contract-checking:definition:named-count-input
  */
-export const NamedCountInputSchema: v.GenericSchema<unknown, NamedCountInput> = rt.define<NamedCountInput>("urn:urn-smith:contract-checking:definition:named-count-input", rt.object({ uses: RuleUsesSchema, first: rt.string(), second: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["uses", "first", "second"] }));
+export const NamedCountInputSchema: v.GenericSchema<unknown, NamedCountInput> = rt.define<NamedCountInput>("urn:urn-smith:contract-checking:definition:named-count-input", rt.object({ uses: RuleUsesSchema, first: rt.string(), second: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["uses", "first", "second"] }));
 
 /**
  * A rule use and the name of its bound parameter
@@ -2054,7 +2011,7 @@ export type BoundQuery = BoundQueryFields & v.Brand<"urn:urn-smith:contract-chec
  * @intent Types the input of has-bound and bound-of
  * @see urn:urn-smith:contract-checking:definition:bound-query
  */
-export const BoundQuerySchema: v.GenericSchema<unknown, BoundQuery> = rt.define<BoundQuery>("urn:urn-smith:contract-checking:definition:bound-query", rt.object({ use: RuleUseSchema, parameter: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["use", "parameter"] }));
+export const BoundQuerySchema: v.GenericSchema<unknown, BoundQuery> = rt.define<BoundQuery>("urn:urn-smith:contract-checking:definition:bound-query", rt.object({ use: RuleUseSchema, parameter: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["use", "parameter"] }));
 
 /**
  * A lower and an upper bound rule use, and the name of their bound parameter
@@ -2082,7 +2039,7 @@ export type OrderInput = OrderInputFields & v.Brand<"urn:urn-smith:contract-chec
  * @intent Types the input of in-order
  * @see urn:urn-smith:contract-checking:definition:order-input
  */
-export const OrderInputSchema: v.GenericSchema<unknown, OrderInput> = rt.define<OrderInput>("urn:urn-smith:contract-checking:definition:order-input", rt.object({ low: RuleUseSchema, high: RuleUseSchema, parameter: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["low", "high", "parameter"] }));
+export const OrderInputSchema: v.GenericSchema<unknown, OrderInput> = rt.define<OrderInput>("urn:urn-smith:contract-checking:definition:order-input", rt.object({ low: RuleUseSchema, high: RuleUseSchema, parameter: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["low", "high", "parameter"] }));
 
 /**
  * The rule uses of a place, the two lower and the two upper rule URNs of a measure, and the name of its bound parameter
@@ -2113,7 +2070,7 @@ export type MeasureInput = MeasureInputFields & v.Brand<"urn:urn-smith:contract-
  * @intent Types the input of measure-in-order
  * @see urn:urn-smith:contract-checking:definition:measure-input
  */
-export const MeasureInputSchema: v.GenericSchema<unknown, MeasureInput> = rt.define<MeasureInput>("urn:urn-smith:contract-checking:definition:measure-input", rt.object({ uses: RuleUsesSchema, "lower-first": rt.string(), "lower-second": rt.string(), "upper-first": rt.string(), "upper-second": rt.string(), parameter: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["uses", "lower-first", "lower-second", "upper-first", "upper-second", "parameter"] }));
+export const MeasureInputSchema: v.GenericSchema<unknown, MeasureInput> = rt.define<MeasureInput>("urn:urn-smith:contract-checking:definition:measure-input", rt.object({ uses: RuleUsesSchema, "lower-first": rt.string(), "lower-second": rt.string(), "upper-first": rt.string(), "upper-second": rt.string(), parameter: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["uses", "lower-first", "lower-second", "upper-first", "upper-second", "parameter"] }));
 
 /**
  * A path that the command reads, and the error of the read, empty when the read worked
@@ -2140,7 +2097,7 @@ export type ReadResult = ReadResultFields & v.Brand<"urn:urn-smith:contract-chec
  * @intent Types the input of load-check
  * @see urn:urn-smith:contract-checking:definition:read-result
  */
-export const ReadResultSchema: v.GenericSchema<unknown, ReadResult> = rt.define<ReadResult>("urn:urn-smith:contract-checking:definition:read-result", rt.object({ path: rt.string(), error: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "error"] }));
+export const ReadResultSchema: v.GenericSchema<unknown, ReadResult> = rt.define<ReadResult>("urn:urn-smith:contract-checking:definition:read-result", rt.object({ path: rt.string(), error: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "error"] }));
 
 export interface ContractCheckingImplementation {
   /**

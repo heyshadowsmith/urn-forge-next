@@ -59,7 +59,7 @@ export type CommandText = CommandTextFields & v.Brand<"urn:urn-smith-tools:why-g
  * @intent Gives each operation of the guard its one input
  * @see urn:urn-smith-tools:why-guard:definition:command-text
  */
-export const CommandTextSchema: v.GenericSchema<unknown, CommandText> = rt.define<CommandText>("urn:urn-smith-tools:why-guard:definition:command-text", rt.object({ command: CommandSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["command"] }));
+export const CommandTextSchema: v.GenericSchema<unknown, CommandText> = rt.define<CommandText>("urn:urn-smith-tools:why-guard:definition:command-text", rt.object({ command: CommandSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["command"] }));
 
 /**
  * One command to check, and the name of the ledger file
@@ -86,7 +86,7 @@ export type CommandCheck = CommandCheckFields & v.Brand<"urn:urn-smith-tools:why
  * @intent Gives tampering-reason the name to look for, so the contract holds no copy of it
  * @see urn:urn-smith-tools:why-guard:definition:command-check
  */
-export const CommandCheckSchema: v.GenericSchema<unknown, CommandCheck> = rt.define<CommandCheck>("urn:urn-smith-tools:why-guard:definition:command-check", rt.object({ command: CommandSchema, "ledger-file": LedgerFileSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["command", "ledger-file"] }));
+export const CommandCheckSchema: v.GenericSchema<unknown, CommandCheck> = rt.define<CommandCheck>("urn:urn-smith-tools:why-guard:definition:command-check", rt.object({ command: CommandSchema, "ledger-file": LedgerFileSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["command", "ledger-file"] }));
 
 export interface WhyGuardImplementation {
   /**

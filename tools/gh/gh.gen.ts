@@ -103,7 +103,7 @@ export type ErrorOutput = ErrorOutputFields & v.Brand<"urn:urn-smith-tools:gh:de
  * @intent Gives is-transient its one input
  * @see urn:urn-smith-tools:gh:definition:error-output
  */
-export const ErrorOutputSchema: v.GenericSchema<unknown, ErrorOutput> = rt.define<ErrorOutput>("urn:urn-smith-tools:gh:definition:error-output", rt.object({ stderr: StderrSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["stderr"] }));
+export const ErrorOutputSchema: v.GenericSchema<unknown, ErrorOutput> = rt.define<ErrorOutput>("urn:urn-smith-tools:gh:definition:error-output", rt.object({ stderr: StderrSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["stderr"] }));
 
 /**
  * A failed call, its number and the limit
@@ -131,7 +131,7 @@ export type Failure = FailureFields & v.Brand<"urn:urn-smith-tools:gh:definition
  * @intent Holds what a decision about a failed call reads
  * @see urn:urn-smith-tools:gh:definition:failure
  */
-export const FailureSchema: v.GenericSchema<unknown, Failure> = rt.define<Failure>("urn:urn-smith-tools:gh:definition:failure", rt.object({ stderr: StderrSchema, attempt: AttemptSchema, attempts: AttemptsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["stderr", "attempt", "attempts"] }), rt.ruleCheck(withinLimitRule, withinLimitCheck, {}));
+export const FailureSchema: v.GenericSchema<unknown, Failure> = rt.define<Failure>("urn:urn-smith-tools:gh:definition:failure", rt.object({ stderr: StderrSchema, attempt: AttemptSchema, attempts: AttemptsSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["stderr", "attempt", "attempts"] }), rt.ruleCheck(withinLimitRule, withinLimitCheck, {}));
 
 /**
  * The base wait and the number of the call that failed
@@ -158,7 +158,7 @@ export type Wait = WaitFields & v.Brand<"urn:urn-smith-tools:gh:definition:wait"
  * @intent Gives backoff-ms its inputs
  * @see urn:urn-smith-tools:gh:definition:wait
  */
-export const WaitSchema: v.GenericSchema<unknown, Wait> = rt.define<Wait>("urn:urn-smith-tools:gh:definition:wait", rt.object({ "delay-ms": DelayMsSchema, attempt: AttemptSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["delay-ms", "attempt"] }));
+export const WaitSchema: v.GenericSchema<unknown, Wait> = rt.define<Wait>("urn:urn-smith-tools:gh:definition:wait", rt.object({ "delay-ms": DelayMsSchema, attempt: AttemptSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["delay-ms", "attempt"] }));
 
 /**
  * A failed call to check against the limit
@@ -184,7 +184,7 @@ export type WithinLimitInput = WithinLimitInputFields & v.Brand<"urn:urn-smith-t
  * @intent Types the input of the within-limit check
  * @see urn:urn-smith-tools:gh:definition:within-limit-input
  */
-export const WithinLimitInputSchema: v.GenericSchema<unknown, WithinLimitInput> = rt.define<WithinLimitInput>("urn:urn-smith-tools:gh:definition:within-limit-input", rt.object({ value: FailureSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
+export const WithinLimitInputSchema: v.GenericSchema<unknown, WithinLimitInput> = rt.define<WithinLimitInput>("urn:urn-smith-tools:gh:definition:within-limit-input", rt.object({ value: FailureSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
 
 /**
  * True when the attempt is at most the limit

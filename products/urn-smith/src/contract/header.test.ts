@@ -15,8 +15,6 @@ const header = (fields: Record<string, string>): string =>
       intent: "Bills each customer once for each order",
       ...fields,
     }).map(([key, value]) => `  ${key}: ${value}`),
-    "  compatibility:",
-    "    callers: refuse-unknown",
     "uses: none",
     "definitions: none",
     "rules: none",
@@ -28,7 +26,11 @@ const found = (text: string, name = "billing.contract.yaml"): string[] => checkC
 
 test("a contract with a valid header has no findings", () => {
   assert.deepEqual(checkContractFile("billing.contract.yaml", header({})), []);
-  assert.deepEqual(checkContractFile("billing.contract.yaml", header({ namespace: "acme-co2", version: "0.10.0" }).replace("refuse-unknown", "ignore-unknown")), []);
+  assert.deepEqual(checkContractFile("billing.contract.yaml", header({ namespace: "acme-co2", version: "0.10.0" })), []);
+});
+
+test("a header with a compatibility setting is refused at its path, because every object refuses unknown keys", () => {
+  assert.deepEqual(found(header({}).replace("uses: none", "  compatibility:\n    callers: refuse-unknown\nuses: none")), [`/contract/compatibility ${CORE_RULE}:unknown-key: Must not be here`]);
 });
 
 test("a file whose name does not end in .contract.yaml is refused at its root, with the message of contract-file-name", () => {
@@ -56,10 +58,6 @@ test("a namespace that breaks a rule of its length or of its pattern is refused 
   assert.deepEqual(found(header({ namespace: "a" })), ["/contract/namespace urn:urn-smith:core:rule:min-length: Must have at least 2 characters"]);
   assert.deepEqual(found(header({ namespace: "a".repeat(33) })), ["/contract/namespace urn:urn-smith:core:rule:max-length: Must have at most 32 characters"]);
   assert.deepEqual(found(header({ namespace: "Acme" })), ["/contract/namespace urn:urn-smith:core:rule:pattern: Must match [a-z][a-z0-9]*(-[a-z][a-z0-9]*)*"]);
-});
-
-test("callers that is not one of its choices is refused at its path, with the message of enum", () => {
-  assert.deepEqual(found(header({}).replace("refuse-unknown", "warn")), ["/contract/compatibility/callers urn:urn-smith:core:rule:enum: Must be one of ignore-unknown, refuse-unknown"]);
 });
 
 test("a number that is not a plain decimal stops the check at its path, with the message of plain-decimal", () => {

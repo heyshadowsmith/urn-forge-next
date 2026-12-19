@@ -17,8 +17,6 @@ const contract = (uses: string, type: string): string =>
     "  version: 1.0.0",
     "  description: The invoices of a customer",
     "  intent: Bills each customer once for each order",
-    "  compatibility:",
-    "    callers: refuse-unknown",
     ...(uses === "none" ? ["uses: none"] : ["uses:", ...uses.split("\n").map((line) => `  ${line}`)]),
     "definitions:",
     "  line:",

@@ -4,8 +4,6 @@ contract:
   version: 1.0.0
   description: The limits that a call keeps
   intent: Gives the tests a generic call on two named decimals, and an operation with no value
-  compatibility:
-    callers: refuse-unknown
 uses:
   urn:urn-smith:core: 0.1.0
 definitions:

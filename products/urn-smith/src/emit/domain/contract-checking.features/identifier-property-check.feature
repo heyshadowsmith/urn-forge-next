@@ -12,8 +12,6 @@ Feature: identifier-property-check
             version: 1.0.0
             description: The billing of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             line:
@@ -44,8 +42,6 @@ Feature: identifier-property-check
             version: 1.0.0
             description: The billing of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:urn-smith:core: 0.1.0
           definitions:
@@ -80,8 +76,6 @@ Feature: identifier-property-check
             version: 1.0.0
             description: A domain of the test
             intent: Gives the test a contract
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:urn-smith:core: 0.1.0
           definitions:
@@ -123,8 +117,6 @@ Feature: identifier-property-check
             version: 1.0.0
             description: A domain of the test
             intent: Gives the test a contract
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:urn-smith:core: 0.1.0
           definitions:
@@ -166,8 +158,6 @@ Feature: identifier-property-check
             version: 1.0.0
             description: A domain of the test
             intent: Gives the test a contract
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:urn-smith:core: 0.1.0
           definitions:
@@ -209,8 +199,6 @@ Feature: identifier-property-check
             version: 1.0.0
             description: A domain of the test
             intent: Gives the test a contract
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:urn-smith:core: 0.1.0
           definitions:

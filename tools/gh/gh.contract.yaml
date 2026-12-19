@@ -4,8 +4,6 @@ contract:
   version: 1.0.0
   description: Decides whether a failed call to the GitHub API runs again, and how long the tools wait before it does
   intent: Lets every tool ride out a short GitHub outage, and stops at once on a request that GitHub refuses
-  compatibility:
-    callers: refuse-unknown
 uses:
   urn:urn-smith:core: 0.1.0
 definitions:

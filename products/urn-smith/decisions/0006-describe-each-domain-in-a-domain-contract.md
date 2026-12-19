@@ -1,6 +1,6 @@
 # 0006: Describe each domain in a domain contract
 
-Status: accepted
+Status: amended by 0065
 
 Date: 2026-12-08
 

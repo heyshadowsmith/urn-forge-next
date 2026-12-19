@@ -4,8 +4,6 @@ contract:
   version: 1.0.0
   description: The parcels that carry each order
   intent: Ships each order once
-  compatibility:
-    callers: refuse-unknown
 uses: none
 definitions:
   parcel:

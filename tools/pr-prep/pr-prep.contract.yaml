@@ -4,8 +4,6 @@ contract:
   version: 1.0.0
   description: Reads the type of a commit and the Markdown it may not change, and tells if a tool call creates a pull request, with its head branch, its base branch and its repository
   intent: Keeps the Markdown of a change in its own commit, and lets the hooks stop a pull request that is not prepared and never stop a call that only reads pull requests
-  compatibility:
-    callers: refuse-unknown
 uses:
   urn:urn-smith:core: 0.1.0
 definitions:

@@ -1,6 +1,5 @@
 {
   "contract": {
-    "callers": "refuse-unknown",
     "description": "The definitions of a parsed feature file, and the rules that the scenarios of a domain and its implementation follow",
     "domain": "scenario-checking",
     "intent": "Checks each feature file and grades each implementation the same way, from one description of the scenarios",

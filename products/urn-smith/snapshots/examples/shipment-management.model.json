@@ -1,6 +1,5 @@
 {
   "contract": {
-    "callers": "refuse-unknown",
     "description": "The lifecycle of a shipment, from manifested to delivered, and the estimate of its days in transit",
     "domain": "shipment-management",
     "intent": "Gives every warehouse and carrier the same tracking steps, and moves a shipment only after its weight and route are known",

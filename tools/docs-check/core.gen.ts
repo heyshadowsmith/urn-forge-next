@@ -239,7 +239,7 @@ export const typeRule: rt.Rule = {
 /**
  * The object has no key that its definition does not list
  *
- * @intent Names the problem of a key that a definition with refuse-unknown callers does not list
+ * @intent Names the problem of a key that the definition of an object does not list
  * @see urn:urn-smith:core:rule:unknown-key
  */
 export const unknownKeyRule: rt.Rule = {
@@ -308,7 +308,7 @@ export type OneValue<T> = OneValueFields<T> & v.Brand<"urn:urn-smith:core:defini
  * @see urn:urn-smith:core:definition:one-value
  */
 export const oneValueSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, OneValue<T>> =>
-  rt.define<OneValue<T>>("urn:urn-smith:core:definition:one-value", rt.object({ value: t }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value"] }));
+  rt.define<OneValue<T>>("urn:urn-smith:core:definition:one-value", rt.object({ value: t }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value"] }));
 
 /**
  * Two values of t, left and right
@@ -336,7 +336,7 @@ export type Pair<T> = PairFields<T> & v.Brand<"urn:urn-smith:core:definition:pai
  * @see urn:urn-smith:core:definition:pair
  */
 export const pairSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, Pair<T>> =>
-  rt.define<Pair<T>>("urn:urn-smith:core:definition:pair", rt.object({ left: t, right: t }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["left", "right"] }));
+  rt.define<Pair<T>>("urn:urn-smith:core:definition:pair", rt.object({ left: t, right: t }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["left", "right"] }));
 
 /**
  * A condition, the value when it holds, and the value when it does not
@@ -365,7 +365,7 @@ export type IfInput<T> = IfInputFields<T> & v.Brand<"urn:urn-smith:core:definiti
  * @see urn:urn-smith:core:definition:if-input
  */
 export const ifInputSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, IfInput<T>> =>
-  rt.define<IfInput<T>>("urn:urn-smith:core:definition:if-input", rt.object({ condition: rt.boolean(), then: t, else: t }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["condition", "then", "else"] }));
+  rt.define<IfInput<T>>("urn:urn-smith:core:definition:if-input", rt.object({ condition: rt.boolean(), then: t, else: t }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["condition", "then", "else"] }));
 
 /**
  * How a result is rounded to its scale
@@ -442,7 +442,7 @@ export type DivInput = DivInputFields & v.Brand<"urn:urn-smith:core:definition:d
  * @intent Types the input of div
  * @see urn:urn-smith:core:definition:div-input
  */
-export const DivInputSchema: v.GenericSchema<unknown, DivInput> = rt.define<DivInput>("urn:urn-smith:core:definition:div-input", rt.object({ dividend: rt.decimal(), divisor: rt.decimal(), scale: ResultScaleSchema, mode: RoundingModeSchema }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["dividend", "divisor", "scale", "mode"] }));
+export const DivInputSchema: v.GenericSchema<unknown, DivInput> = rt.define<DivInput>("urn:urn-smith:core:definition:div-input", rt.object({ dividend: rt.decimal(), divisor: rt.decimal(), scale: ResultScaleSchema, mode: RoundingModeSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["dividend", "divisor", "scale", "mode"] }));
 
 /**
  * A value, the scale of the result and its rounding mode
@@ -470,7 +470,7 @@ export type RoundInput = RoundInputFields & v.Brand<"urn:urn-smith:core:definiti
  * @intent Types the input of round and sqrt
  * @see urn:urn-smith:core:definition:round-input
  */
-export const RoundInputSchema: v.GenericSchema<unknown, RoundInput> = rt.define<RoundInput>("urn:urn-smith:core:definition:round-input", rt.object({ value: rt.decimal(), scale: ResultScaleSchema, mode: RoundingModeSchema }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value", "scale", "mode"] }));
+export const RoundInputSchema: v.GenericSchema<unknown, RoundInput> = rt.define<RoundInput>("urn:urn-smith:core:definition:round-input", rt.object({ value: rt.decimal(), scale: ResultScaleSchema, mode: RoundingModeSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value", "scale", "mode"] }));
 
 /**
  * A base and a whole exponent
@@ -497,7 +497,7 @@ export type PowInput = PowInputFields & v.Brand<"urn:urn-smith:core:definition:p
  * @intent Types the input of pow
  * @see urn:urn-smith:core:definition:pow-input
  */
-export const PowInputSchema: v.GenericSchema<unknown, PowInput> = rt.define<PowInput>("urn:urn-smith:core:definition:pow-input", rt.object({ base: rt.decimal(), exponent: ExponentSchema }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["base", "exponent"] }));
+export const PowInputSchema: v.GenericSchema<unknown, PowInput> = rt.define<PowInput>("urn:urn-smith:core:definition:pow-input", rt.object({ base: rt.decimal(), exponent: ExponentSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["base", "exponent"] }));
 
 /**
  * An I-Regexp (RFC 9485) that a whole string must match. It is always a literal of the contract
@@ -555,7 +555,7 @@ export type TextInput = TextInputFields & v.Brand<"urn:urn-smith:core:definition
  * @intent Types the input of each operation that takes one string
  * @see urn:urn-smith:core:definition:text-input
  */
-export const TextInputSchema: v.GenericSchema<unknown, TextInput> = rt.define<TextInput>("urn:urn-smith:core:definition:text-input", rt.object({ text: rt.string() }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["text"] }));
+export const TextInputSchema: v.GenericSchema<unknown, TextInput> = rt.define<TextInput>("urn:urn-smith:core:definition:text-input", rt.object({ text: rt.string() }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["text"] }));
 
 /**
  * A text and the positions where a part of it starts and ends
@@ -583,7 +583,7 @@ export type SliceInput = SliceInputFields & v.Brand<"urn:urn-smith:core:definiti
  * @intent Types the input of slice
  * @see urn:urn-smith:core:definition:slice-input
  */
-export const SliceInputSchema: v.GenericSchema<unknown, SliceInput> = rt.define<SliceInput>("urn:urn-smith:core:definition:slice-input", rt.object({ text: rt.string(), from: rt.decimal(), to: rt.decimal() }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["text", "from", "to"] }));
+export const SliceInputSchema: v.GenericSchema<unknown, SliceInput> = rt.define<SliceInput>("urn:urn-smith:core:definition:slice-input", rt.object({ text: rt.string(), from: rt.decimal(), to: rt.decimal() }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["text", "from", "to"] }));
 
 /**
  * A text and the regular expression it must match
@@ -610,7 +610,7 @@ export type MatchesInput = MatchesInputFields & v.Brand<"urn:urn-smith:core:defi
  * @intent Types the input of matches
  * @see urn:urn-smith:core:definition:matches-input
  */
-export const MatchesInputSchema: v.GenericSchema<unknown, MatchesInput> = rt.define<MatchesInput>("urn:urn-smith:core:definition:matches-input", rt.object({ text: rt.string(), regex: RegexSchema }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["text", "regex"] }));
+export const MatchesInputSchema: v.GenericSchema<unknown, MatchesInput> = rt.define<MatchesInput>("urn:urn-smith:core:definition:matches-input", rt.object({ text: rt.string(), regex: RegexSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["text", "regex"] }));
 
 /**
  * A text and the format it must have
@@ -637,7 +637,7 @@ export type HasFormatInput = HasFormatInputFields & v.Brand<"urn:urn-smith:core:
  * @intent Types the input of has-format
  * @see urn:urn-smith:core:definition:has-format-input
  */
-export const HasFormatInputSchema: v.GenericSchema<unknown, HasFormatInput> = rt.define<HasFormatInput>("urn:urn-smith:core:definition:has-format-input", rt.object({ text: rt.string(), format: FormatNameSchema }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["text", "format"] }));
+export const HasFormatInputSchema: v.GenericSchema<unknown, HasFormatInput> = rt.define<HasFormatInput>("urn:urn-smith:core:definition:has-format-input", rt.object({ text: rt.string(), format: FormatNameSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["text", "format"] }));
 
 /**
  * A text and a part to look for in it
@@ -664,7 +664,7 @@ export type PartInput = PartInputFields & v.Brand<"urn:urn-smith:core:definition
  * @intent Types the input of starts-with, ends-with and contains
  * @see urn:urn-smith:core:definition:part-input
  */
-export const PartInputSchema: v.GenericSchema<unknown, PartInput> = rt.define<PartInput>("urn:urn-smith:core:definition:part-input", rt.object({ text: rt.string(), part: rt.string() }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["text", "part"] }));
+export const PartInputSchema: v.GenericSchema<unknown, PartInput> = rt.define<PartInput>("urn:urn-smith:core:definition:part-input", rt.object({ text: rt.string(), part: rt.string() }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["text", "part"] }));
 
 /**
  * A list
@@ -691,7 +691,7 @@ export type ListInput<T> = ListInputFields<T> & v.Brand<"urn:urn-smith:core:defi
  * @see urn:urn-smith:core:definition:list-input
  */
 export const listInputSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, ListInput<T>> =>
-  rt.define<ListInput<T>>("urn:urn-smith:core:definition:list-input", rt.object({ list: listOfSchema(t) }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["list"] }));
+  rt.define<ListInput<T>>("urn:urn-smith:core:definition:list-input", rt.object({ list: listOfSchema(t) }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["list"] }));
 
 /**
  * A list and the position of one item, from 0
@@ -719,7 +719,7 @@ export type AtInput<T> = AtInputFields<T> & v.Brand<"urn:urn-smith:core:definiti
  * @see urn:urn-smith:core:definition:at-input
  */
 export const atInputSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, AtInput<T>> =>
-  rt.define<AtInput<T>>("urn:urn-smith:core:definition:at-input", rt.object({ list: listOfSchema(t), index: rt.decimal() }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["list", "index"] }));
+  rt.define<AtInput<T>>("urn:urn-smith:core:definition:at-input", rt.object({ list: listOfSchema(t), index: rt.decimal() }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["list", "index"] }));
 
 /**
  * A list and one more item
@@ -747,7 +747,7 @@ export type AppendInput<T> = AppendInputFields<T> & v.Brand<"urn:urn-smith:core:
  * @see urn:urn-smith:core:definition:append-input
  */
 export const appendInputSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, AppendInput<T>> =>
-  rt.define<AppendInput<T>>("urn:urn-smith:core:definition:append-input", rt.object({ list: listOfSchema(t), item: t }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["list", "item"] }));
+  rt.define<AppendInput<T>>("urn:urn-smith:core:definition:append-input", rt.object({ list: listOfSchema(t), item: t }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["list", "item"] }));
 
 /**
  * A list and a value to look for in it
@@ -775,7 +775,7 @@ export type ItemInput<T> = ItemInputFields<T> & v.Brand<"urn:urn-smith:core:defi
  * @see urn:urn-smith:core:definition:item-input
  */
 export const itemInputSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, ItemInput<T>> =>
-  rt.define<ItemInput<T>>("urn:urn-smith:core:definition:item-input", rt.object({ list: listOfSchema(t), item: t }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["list", "item"] }));
+  rt.define<ItemInput<T>>("urn:urn-smith:core:definition:item-input", rt.object({ list: listOfSchema(t), item: t }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["list", "item"] }));
 
 /**
  * A list, a start value, and a step that gives the next total from the total so far and an item
@@ -804,7 +804,7 @@ export type ReduceInput<T, A> = ReduceInputFields<T, A> & v.Brand<"urn:urn-smith
  * @see urn:urn-smith:core:definition:reduce-input
  */
 export const reduceInputSchema = <T, A>(t: v.GenericSchema<unknown, T>, a: v.GenericSchema<unknown, A>): v.GenericSchema<unknown, ReduceInput<T, A>> =>
-  rt.define<ReduceInput<T, A>>("urn:urn-smith:core:definition:reduce-input", rt.object({ list: listOfSchema(t), start: a, step: rt.fn() }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["list", "start", "step"] }));
+  rt.define<ReduceInput<T, A>>("urn:urn-smith:core:definition:reduce-input", rt.object({ list: listOfSchema(t), start: a, step: rt.fn() }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["list", "start", "step"] }));
 
 /**
  * A list and a test of each item
@@ -832,7 +832,7 @@ export type TestInput<T> = TestInputFields<T> & v.Brand<"urn:urn-smith:core:defi
  * @see urn:urn-smith:core:definition:test-input
  */
 export const testInputSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, TestInput<T>> =>
-  rt.define<TestInput<T>>("urn:urn-smith:core:definition:test-input", rt.object({ list: listOfSchema(t), holds: rt.fn() }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["list", "holds"] }));
+  rt.define<TestInput<T>>("urn:urn-smith:core:definition:test-input", rt.object({ list: listOfSchema(t), holds: rt.fn() }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["list", "holds"] }));
 
 /**
  * A list and the number that each item adds
@@ -860,7 +860,7 @@ export type SumInput<T> = SumInputFields<T> & v.Brand<"urn:urn-smith:core:defini
  * @see urn:urn-smith:core:definition:sum-input
  */
 export const sumInputSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, SumInput<T>> =>
-  rt.define<SumInput<T>>("urn:urn-smith:core:definition:sum-input", rt.object({ list: listOfSchema(t), of: rt.fn() }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["list", "of"] }));
+  rt.define<SumInput<T>>("urn:urn-smith:core:definition:sum-input", rt.object({ list: listOfSchema(t), of: rt.fn() }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["list", "of"] }));
 
 /**
  * A list and the value that each item becomes
@@ -888,7 +888,7 @@ export type TransformInput<T, U> = TransformInputFields<T, U> & v.Brand<"urn:urn
  * @see urn:urn-smith:core:definition:transform-input
  */
 export const transformInputSchema = <T, U>(t: v.GenericSchema<unknown, T>, _u: v.GenericSchema<unknown, U>): v.GenericSchema<unknown, TransformInput<T, U>> =>
-  rt.define<TransformInput<T, U>>("urn:urn-smith:core:definition:transform-input", rt.object({ list: listOfSchema(t), gives: rt.fn() }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["list", "gives"] }));
+  rt.define<TransformInput<T, U>>("urn:urn-smith:core:definition:transform-input", rt.object({ list: listOfSchema(t), gives: rt.fn() }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["list", "gives"] }));
 
 /**
  * A root value, the names of the properties that hold its children, and the names of those that hold a map of children
@@ -917,7 +917,7 @@ export type DescendantsInput<T> = DescendantsInputFields<T> & v.Brand<"urn:urn-s
  * @see urn:urn-smith:core:definition:descendants-input
  */
 export const descendantsInputSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, DescendantsInput<T>> =>
-  rt.define<DescendantsInput<T>>("urn:urn-smith:core:definition:descendants-input", rt.object({ root: t, children: listOfSchema(rt.string()), maps: listOfSchema(rt.string()) }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["root", "children"] }));
+  rt.define<DescendantsInput<T>>("urn:urn-smith:core:definition:descendants-input", rt.object({ root: t, children: listOfSchema(rt.string()), maps: listOfSchema(rt.string()) }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["root", "children"] }));
 
 /**
  * A pair of keys that a chain of links joins
@@ -945,7 +945,7 @@ export type Link<K extends rt.Decimal | string> = LinkFields<K> & v.Brand<"urn:u
  * @see urn:urn-smith:core:definition:link
  */
 export const linkSchema = <K extends rt.Decimal | string>(k: v.GenericSchema<unknown, K>): v.GenericSchema<unknown, Link<K>> =>
-  rt.define<Link<K>>("urn:urn-smith:core:definition:link", rt.object({ from: k, to: k }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["from", "to"] }));
+  rt.define<Link<K>>("urn:urn-smith:core:definition:link", rt.object({ from: k, to: k }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["from", "to"] }));
 
 /**
  * A list of links, and the key that each link starts from and goes to
@@ -974,7 +974,7 @@ export type ReachesInput<T, K extends rt.Decimal | string> = ReachesInputFields<
  * @see urn:urn-smith:core:definition:reaches-input
  */
 export const reachesInputSchema = <T, K extends rt.Decimal | string>(t: v.GenericSchema<unknown, T>, _k: v.GenericSchema<unknown, K>): v.GenericSchema<unknown, ReachesInput<T, K>> =>
-  rt.define<ReachesInput<T, K>>("urn:urn-smith:core:definition:reaches-input", rt.object({ links: listOfSchema(t), from: rt.fn(), to: rt.fn() }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["links", "from", "to"] }));
+  rt.define<ReachesInput<T, K>>("urn:urn-smith:core:definition:reaches-input", rt.object({ links: listOfSchema(t), from: rt.fn(), to: rt.fn() }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["links", "from", "to"] }));
 
 /**
  * A map
@@ -1001,7 +1001,7 @@ export type MapInput<T> = MapInputFields<T> & v.Brand<"urn:urn-smith:core:defini
  * @see urn:urn-smith:core:definition:map-input
  */
 export const mapInputSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, MapInput<T>> =>
-  rt.define<MapInput<T>>("urn:urn-smith:core:definition:map-input", rt.object({ map: mapOfSchema(t) }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["map"] }));
+  rt.define<MapInput<T>>("urn:urn-smith:core:definition:map-input", rt.object({ map: mapOfSchema(t) }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["map"] }));
 
 /**
  * One key of a map with its value
@@ -1029,7 +1029,7 @@ export type Entry<T> = EntryFields<T> & v.Brand<"urn:urn-smith:core:definition:e
  * @see urn:urn-smith:core:definition:entry
  */
 export const entrySchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, Entry<T>> =>
-  rt.define<Entry<T>>("urn:urn-smith:core:definition:entry", rt.object({ key: rt.string(), value: t }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["key", "value"] }));
+  rt.define<Entry<T>>("urn:urn-smith:core:definition:entry", rt.object({ key: rt.string(), value: t }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["key", "value"] }));
 
 /**
  * A map and a key
@@ -1057,7 +1057,7 @@ export type KeyInput<T> = KeyInputFields<T> & v.Brand<"urn:urn-smith:core:defini
  * @see urn:urn-smith:core:definition:key-input
  */
 export const keyInputSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, KeyInput<T>> =>
-  rt.define<KeyInput<T>>("urn:urn-smith:core:definition:key-input", rt.object({ map: mapOfSchema(t), key: rt.string() }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["map", "key"] }));
+  rt.define<KeyInput<T>>("urn:urn-smith:core:definition:key-input", rt.object({ map: mapOfSchema(t), key: rt.string() }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["map", "key"] }));
 
 /**
  * The seconds of a timestamp, to the nanosecond
@@ -1099,7 +1099,7 @@ export type Timestamp = TimestampFields & v.Brand<"urn:urn-smith:core:definition
  * @intent Compares and adds instants exactly, whatever offset their text had
  * @see urn:urn-smith:core:definition:timestamp
  */
-export const TimestampSchema: v.GenericSchema<unknown, Timestamp> = rt.define<Timestamp>("urn:urn-smith:core:definition:timestamp", rt.object({ seconds: TimestampSecondsSchema }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["seconds"] }));
+export const TimestampSchema: v.GenericSchema<unknown, Timestamp> = rt.define<Timestamp>("urn:urn-smith:core:definition:timestamp", rt.object({ seconds: TimestampSecondsSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["seconds"] }));
 
 /**
  * The seconds of a duration, to the nanosecond
@@ -1141,7 +1141,7 @@ export type Duration = DurationFields & v.Brand<"urn:urn-smith:core:definition:d
  * @intent Adds to and subtracts from timestamps exactly
  * @see urn:urn-smith:core:definition:duration
  */
-export const DurationSchema: v.GenericSchema<unknown, Duration> = rt.define<Duration>("urn:urn-smith:core:definition:duration", rt.object({ seconds: DurationSecondsSchema }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["seconds"] }));
+export const DurationSchema: v.GenericSchema<unknown, Duration> = rt.define<Duration>("urn:urn-smith:core:definition:duration", rt.object({ seconds: DurationSecondsSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["seconds"] }));
 
 /**
  * An IANA time zone name, such as Europe/Paris, or a fixed offset, such as +02:00
@@ -1184,7 +1184,7 @@ export type DateInput = DateInputFields & v.Brand<"urn:urn-smith:core:definition
  * @intent Types the input of date
  * @see urn:urn-smith:core:definition:date-input
  */
-export const DateInputSchema: v.GenericSchema<unknown, DateInput> = rt.define<DateInput>("urn:urn-smith:core:definition:date-input", rt.object({ text: rt.string(), zone: ZoneSchema }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["text", "zone"] }));
+export const DateInputSchema: v.GenericSchema<unknown, DateInput> = rt.define<DateInput>("urn:urn-smith:core:definition:date-input", rt.object({ text: rt.string(), zone: ZoneSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["text", "zone"] }));
 
 /**
  * A timestamp and the zone to read it in
@@ -1211,7 +1211,7 @@ export type ZonedTime = ZonedTimeFields & v.Brand<"urn:urn-smith:core:definition
  * @intent Types the input of parts and format-time
  * @see urn:urn-smith:core:definition:zoned-time
  */
-export const ZonedTimeSchema: v.GenericSchema<unknown, ZonedTime> = rt.define<ZonedTime>("urn:urn-smith:core:definition:zoned-time", rt.object({ at: TimestampSchema, zone: ZoneSchema }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["at", "zone"] }));
+export const ZonedTimeSchema: v.GenericSchema<unknown, ZonedTime> = rt.define<ZonedTime>("urn:urn-smith:core:definition:zoned-time", rt.object({ at: TimestampSchema, zone: ZoneSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["at", "zone"] }));
 
 /**
  * A year from 1 to 9999
@@ -1372,7 +1372,7 @@ export type TimeParts = TimePartsFields & v.Brand<"urn:urn-smith:core:definition
  * @intent Reads and builds calendar dates without a library of each target
  * @see urn:urn-smith:core:definition:time-parts
  */
-export const TimePartsSchema: v.GenericSchema<unknown, TimeParts> = rt.define<TimeParts>("urn:urn-smith:core:definition:time-parts", rt.object({ year: YearSchema, month: MonthSchema, day: DaySchema, hour: HourSchema, minute: MinuteSchema, second: SecondSchema, weekday: WeekdaySchema, "day-of-year": DayOfYearSchema }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["year", "month", "day", "hour", "minute", "second", "weekday", "day-of-year"] }));
+export const TimePartsSchema: v.GenericSchema<unknown, TimeParts> = rt.define<TimeParts>("urn:urn-smith:core:definition:time-parts", rt.object({ year: YearSchema, month: MonthSchema, day: DaySchema, hour: HourSchema, minute: MinuteSchema, second: SecondSchema, weekday: WeekdaySchema, "day-of-year": DayOfYearSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["year", "month", "day", "hour", "minute", "second", "weekday", "day-of-year"] }));
 
 /**
  * The calendar date and clock time of an instant, and the zone they are in
@@ -1399,7 +1399,7 @@ export type FromPartsInput = FromPartsInputFields & v.Brand<"urn:urn-smith:core:
  * @intent Types the input of from-parts
  * @see urn:urn-smith:core:definition:from-parts-input
  */
-export const FromPartsInputSchema: v.GenericSchema<unknown, FromPartsInput> = rt.define<FromPartsInput>("urn:urn-smith:core:definition:from-parts-input", rt.object({ parts: TimePartsSchema, zone: ZoneSchema }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["parts", "zone"] }));
+export const FromPartsInputSchema: v.GenericSchema<unknown, FromPartsInput> = rt.define<FromPartsInput>("urn:urn-smith:core:definition:from-parts-input", rt.object({ parts: TimePartsSchema, zone: ZoneSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["parts", "zone"] }));
 
 /**
  * A timestamp and a duration
@@ -1426,7 +1426,7 @@ export type ShiftInput = ShiftInputFields & v.Brand<"urn:urn-smith:core:definiti
  * @intent Types the input of later
  * @see urn:urn-smith:core:definition:shift-input
  */
-export const ShiftInputSchema: v.GenericSchema<unknown, ShiftInput> = rt.define<ShiftInput>("urn:urn-smith:core:definition:shift-input", rt.object({ at: TimestampSchema, by: DurationSchema }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["at", "by"] }));
+export const ShiftInputSchema: v.GenericSchema<unknown, ShiftInput> = rt.define<ShiftInput>("urn:urn-smith:core:definition:shift-input", rt.object({ at: TimestampSchema, by: DurationSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["at", "by"] }));
 
 /**
  * Two timestamps, the start and the end
@@ -1453,7 +1453,7 @@ export type Timestamps = TimestampsFields & v.Brand<"urn:urn-smith:core:definiti
  * @intent Types the input of between
  * @see urn:urn-smith:core:definition:timestamps
  */
-export const TimestampsSchema: v.GenericSchema<unknown, Timestamps> = rt.define<Timestamps>("urn:urn-smith:core:definition:timestamps", rt.object({ start: TimestampSchema, end: TimestampSchema }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["start", "end"] }));
+export const TimestampsSchema: v.GenericSchema<unknown, Timestamps> = rt.define<Timestamps>("urn:urn-smith:core:definition:timestamps", rt.object({ start: TimestampSchema, end: TimestampSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["start", "end"] }));
 
 /**
  * How far slice has read, and the part it has kept so far
@@ -1480,7 +1480,7 @@ export type SliceState = SliceStateFields & v.Brand<"urn:urn-smith:core:definiti
  * @intent Carries the state of slice from one code point to the next
  * @see urn:urn-smith:core:definition:slice-state
  */
-export const SliceStateSchema: v.GenericSchema<unknown, SliceState> = rt.define<SliceState>("urn:urn-smith:core:definition:slice-state", rt.object({ position: rt.decimal(), built: rt.string() }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["position", "built"] }));
+export const SliceStateSchema: v.GenericSchema<unknown, SliceState> = rt.define<SliceState>("urn:urn-smith:core:definition:slice-state", rt.object({ position: rt.decimal(), built: rt.string() }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["position", "built"] }));
 
 /**
  * Why the evaluation fails
@@ -1506,7 +1506,7 @@ export type FailInput = FailInputFields & v.Brand<"urn:urn-smith:core:definition
  * @intent Types the input of fail
  * @see urn:urn-smith:core:definition:fail-input
  */
-export const FailInputSchema: v.GenericSchema<unknown, FailInput> = rt.define<FailInput>("urn:urn-smith:core:definition:fail-input", rt.object({ because: rt.string() }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["because"] }));
+export const FailInputSchema: v.GenericSchema<unknown, FailInput> = rt.define<FailInput>("urn:urn-smith:core:definition:fail-input", rt.object({ because: rt.string() }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["because"] }));
 
 /**
  * A number that a value is compared with
@@ -1631,7 +1631,7 @@ export type EnumInput<T extends boolean | rt.Decimal | string> = EnumInputFields
  * @see urn:urn-smith:core:definition:enum-input
  */
 export const enumInputSchema = <T extends boolean | rt.Decimal | string>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, EnumInput<T>> =>
-  rt.define<EnumInput<T>>("urn:urn-smith:core:definition:enum-input", rt.object({ value: t, choices: choicesSchema(t) }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value", "choices"] }));
+  rt.define<EnumInput<T>>("urn:urn-smith:core:definition:enum-input", rt.object({ value: t, choices: choicesSchema(t) }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value", "choices"] }));
 
 /**
  * A decimal and the bound it is compared with
@@ -1658,7 +1658,7 @@ export type BoundInput = BoundInputFields & v.Brand<"urn:urn-smith:core:definiti
  * @intent Types the input of the checks of the four bound rules
  * @see urn:urn-smith:core:definition:bound-input
  */
-export const BoundInputSchema: v.GenericSchema<unknown, BoundInput> = rt.define<BoundInput>("urn:urn-smith:core:definition:bound-input", rt.object({ value: rt.decimal(), bound: BoundSchema }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value", "bound"] }));
+export const BoundInputSchema: v.GenericSchema<unknown, BoundInput> = rt.define<BoundInput>("urn:urn-smith:core:definition:bound-input", rt.object({ value: rt.decimal(), bound: BoundSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value", "bound"] }));
 
 /**
  * A decimal and the most digits it may have after the point
@@ -1685,7 +1685,7 @@ export type ScaleInput = ScaleInputFields & v.Brand<"urn:urn-smith:core:definiti
  * @intent Types the input of the check of scale
  * @see urn:urn-smith:core:definition:scale-input
  */
-export const ScaleInputSchema: v.GenericSchema<unknown, ScaleInput> = rt.define<ScaleInput>("urn:urn-smith:core:definition:scale-input", rt.object({ value: rt.decimal(), digits: DigitsSchema }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value", "digits"] }));
+export const ScaleInputSchema: v.GenericSchema<unknown, ScaleInput> = rt.define<ScaleInput>("urn:urn-smith:core:definition:scale-input", rt.object({ value: rt.decimal(), digits: DigitsSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value", "digits"] }));
 
 /**
  * A decimal and the factor it must be a multiple of
@@ -1712,7 +1712,7 @@ export type MultipleInput = MultipleInputFields & v.Brand<"urn:urn-smith:core:de
  * @intent Types the input of the check of multiple-of
  * @see urn:urn-smith:core:definition:multiple-input
  */
-export const MultipleInputSchema: v.GenericSchema<unknown, MultipleInput> = rt.define<MultipleInput>("urn:urn-smith:core:definition:multiple-input", rt.object({ value: rt.decimal(), factor: FactorSchema }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value", "factor"] }));
+export const MultipleInputSchema: v.GenericSchema<unknown, MultipleInput> = rt.define<MultipleInput>("urn:urn-smith:core:definition:multiple-input", rt.object({ value: rt.decimal(), factor: FactorSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value", "factor"] }));
 
 /**
  * A text and a count of code points
@@ -1739,7 +1739,7 @@ export type LengthInput = LengthInputFields & v.Brand<"urn:urn-smith:core:defini
  * @intent Types the input of the checks of min-length and max-length
  * @see urn:urn-smith:core:definition:length-input
  */
-export const LengthInputSchema: v.GenericSchema<unknown, LengthInput> = rt.define<LengthInput>("urn:urn-smith:core:definition:length-input", rt.object({ value: rt.string(), count: CountSchema }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value", "count"] }));
+export const LengthInputSchema: v.GenericSchema<unknown, LengthInput> = rt.define<LengthInput>("urn:urn-smith:core:definition:length-input", rt.object({ value: rt.string(), count: CountSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value", "count"] }));
 
 /**
  * A text and the regular expression that the whole text must match
@@ -1766,7 +1766,7 @@ export type PatternInput = PatternInputFields & v.Brand<"urn:urn-smith:core:defi
  * @intent Types the input of the check of pattern
  * @see urn:urn-smith:core:definition:pattern-input
  */
-export const PatternInputSchema: v.GenericSchema<unknown, PatternInput> = rt.define<PatternInput>("urn:urn-smith:core:definition:pattern-input", rt.object({ value: rt.string(), regex: RegexSchema }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value", "regex"] }));
+export const PatternInputSchema: v.GenericSchema<unknown, PatternInput> = rt.define<PatternInput>("urn:urn-smith:core:definition:pattern-input", rt.object({ value: rt.string(), regex: RegexSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value", "regex"] }));
 
 /**
  * A text and the format it must have
@@ -1793,7 +1793,7 @@ export type FormatInput = FormatInputFields & v.Brand<"urn:urn-smith:core:defini
  * @intent Types the input of the check of format
  * @see urn:urn-smith:core:definition:format-input
  */
-export const FormatInputSchema: v.GenericSchema<unknown, FormatInput> = rt.define<FormatInput>("urn:urn-smith:core:definition:format-input", rt.object({ value: rt.string(), format: FormatNameSchema }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value", "format"] }));
+export const FormatInputSchema: v.GenericSchema<unknown, FormatInput> = rt.define<FormatInput>("urn:urn-smith:core:definition:format-input", rt.object({ value: rt.string(), format: FormatNameSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value", "format"] }));
 
 /**
  * A list and a count of items
@@ -1821,7 +1821,7 @@ export type ItemsInput<T> = ItemsInputFields<T> & v.Brand<"urn:urn-smith:core:de
  * @see urn:urn-smith:core:definition:items-input
  */
 export const itemsInputSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, ItemsInput<T>> =>
-  rt.define<ItemsInput<T>>("urn:urn-smith:core:definition:items-input", rt.object({ value: listOfSchema(t), count: CountSchema }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value", "count"] }));
+  rt.define<ItemsInput<T>>("urn:urn-smith:core:definition:items-input", rt.object({ value: listOfSchema(t), count: CountSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value", "count"] }));
 
 /**
  * A list whose items must differ
@@ -1848,7 +1848,7 @@ export type UniqueInput<T> = UniqueInputFields<T> & v.Brand<"urn:urn-smith:core:
  * @see urn:urn-smith:core:definition:unique-input
  */
 export const uniqueInputSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, UniqueInput<T>> =>
-  rt.define<UniqueInput<T>>("urn:urn-smith:core:definition:unique-input", rt.object({ value: listOfSchema(t) }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value"] }));
+  rt.define<UniqueInput<T>>("urn:urn-smith:core:definition:unique-input", rt.object({ value: listOfSchema(t) }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value"] }));
 
 /**
  * A map and a count of entries
@@ -1876,7 +1876,7 @@ export type EntriesInput<T> = EntriesInputFields<T> & v.Brand<"urn:urn-smith:cor
  * @see urn:urn-smith:core:definition:entries-input
  */
 export const entriesInputSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, EntriesInput<T>> =>
-  rt.define<EntriesInput<T>>("urn:urn-smith:core:definition:entries-input", rt.object({ value: mapOfSchema(t), count: CountSchema }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value", "count"] }));
+  rt.define<EntriesInput<T>>("urn:urn-smith:core:definition:entries-input", rt.object({ value: mapOfSchema(t), count: CountSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value", "count"] }));
 
 /**
  * An object and the names of the properties it must have
@@ -1904,7 +1904,7 @@ export type RequiredInput<T extends object> = RequiredInputFields<T> & v.Brand<"
  * @see urn:urn-smith:core:definition:required-input
  */
 export const requiredInputSchema = <T extends object>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, RequiredInput<T>> =>
-  rt.define<RequiredInput<T>>("urn:urn-smith:core:definition:required-input", rt.object({ value: t, properties: PropertyNamesSchema }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value", "properties"] }));
+  rt.define<RequiredInput<T>>("urn:urn-smith:core:definition:required-input", rt.object({ value: t, properties: PropertyNamesSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value", "properties"] }));
 
 export interface CoreImplementation {
   /**

@@ -12,8 +12,6 @@ Feature: listed-contract-check
             version: 1.0.0
             description: The billing of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             line:
@@ -31,8 +29,6 @@ Feature: listed-contract-check
             version: 1.0.0
             description: The catalog of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             sku:
@@ -60,8 +56,6 @@ Feature: listed-contract-check
             version: 1.0.0
             description: The billing of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:acme:catalog: 1.0.0
           definitions:
@@ -80,8 +74,6 @@ Feature: listed-contract-check
             version: 1.0.0
             description: The catalog of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             sku:
@@ -109,8 +101,6 @@ Feature: listed-contract-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             total:
@@ -140,8 +130,6 @@ Feature: listed-contract-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions: none
           rules:
@@ -162,8 +150,6 @@ Feature: listed-contract-check
             version: 1.0.0
             description: The checks that other contracts call
             intent: Checks each total once
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             total:
@@ -224,8 +210,6 @@ Feature: listed-contract-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:acme:math: 1.0.0
           definitions: none
@@ -255,8 +239,6 @@ Feature: listed-contract-check
             version: 1.0.0
             description: The arithmetic that bodies call
             intent: Computes each sum once
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:urn-smith:core: 0.1.0
           definitions:

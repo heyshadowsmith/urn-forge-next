@@ -12,8 +12,6 @@ Feature: message-parameters-check
             version: 1.0.0
             description: The billing of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:urn-smith:core: 0.1.0
           definitions:
@@ -75,8 +73,6 @@ Feature: message-parameters-check
             version: 1.0.0
             description: The billing of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:urn-smith:core: 0.1.0
           definitions:
@@ -138,8 +134,6 @@ Feature: message-parameters-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:urn-smith:core: 0.1.0
           definitions:
@@ -197,8 +191,6 @@ Feature: message-parameters-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:urn-smith:core: 0.1.0
           definitions:
@@ -256,8 +248,6 @@ Feature: message-parameters-check
             version: 1.0.0
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:urn-smith:core: 0.1.0
           definitions:

@@ -19,8 +19,6 @@ const contract = (domain: string, uses: string, type = "string", version = "1.0.
     `  version: ${version}`,
     "  description: A domain of the test",
     "  intent: Gives the test a contract to load",
-    "  compatibility:",
-    "    callers: refuse-unknown",
     ...(uses === "none" ? ["uses: none"] : ["uses:", ...uses.split("\n").map((line) => `  ${line}`)]),
     "definitions:",
     "  line:",

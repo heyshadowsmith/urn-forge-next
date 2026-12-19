@@ -28,8 +28,6 @@ const contract = (sections: Sections): string =>
     "  version: 1.0.0",
     "  description: The invoices of a customer",
     "  intent: Bills each customer once for each order",
-    "  compatibility:",
-    "    callers: refuse-unknown",
     ...block("uses", sections.uses ?? "none"),
     ...block("definitions", sections.definitions ?? "none"),
     ...block("rules", sections.rules ?? "none"),

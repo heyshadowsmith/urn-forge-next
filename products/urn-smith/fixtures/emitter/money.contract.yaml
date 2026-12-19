@@ -4,8 +4,6 @@ contract:
   version: 1.2.0
   description: The money of the test
   intent: Gives the test a contract to emit
-  compatibility:
-    callers: refuse-unknown
 uses:
   urn:urn-smith:core: 0.1.0
 definitions:

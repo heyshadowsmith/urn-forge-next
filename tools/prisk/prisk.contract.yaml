@@ -4,8 +4,6 @@ contract:
   version: 1.8.0
   description: Reads the message of a commit and checks its trailers, sorts each changed path into its Surface and tier, reads the diff, coverage, dependencies and flags of a change, checks the Effect of each file, scores its risk, checks that it is safe to merge alone, plans its split, writes its report, and sets the status of its pull request
   intent: Gives the risk scan, the commit hooks and the other tools one reading of each commit message and each changed path
-  compatibility:
-    callers: refuse-unknown
 uses:
   urn:urn-smith:core: 0.1.0
 definitions:

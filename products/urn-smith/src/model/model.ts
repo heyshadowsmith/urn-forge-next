@@ -98,7 +98,6 @@ export interface ContractIr {
   version: string;
   description: string;
   intent: string;
-  callers: "ignore-unknown" | "refuse-unknown";
 }
 
 export interface DomainModel {

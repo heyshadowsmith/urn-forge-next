@@ -4,7 +4,7 @@ This directory contains the scenarios of each rule of `urn:urn-smith:contract-ch
 
 ## Contents
 
-- [`header.feature`](header.feature) checks the namespace, the domain, the version, the text, the callers and the sections of a contract.
+- [`header.feature`](header.feature) checks the namespace, the domain, the version, the text, the header fields and the sections of a contract.
 - [`definition.feature`](definition.feature) checks the reserved names, the structure of each type, the variants, the properties and the type parameters of a definition.
 - [`rule-declaration.feature`](rule-declaration.feature) checks each field of a rule, its name, its places, its check and its severity.
 - [`operation.feature`](operation.feature) checks each field of an operation, its name, the guards of its outputs and its body.

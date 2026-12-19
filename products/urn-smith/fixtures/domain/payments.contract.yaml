@@ -4,8 +4,6 @@ contract:
   version: 1.0.0
   description: The payments of a customer
   intent: Pays each invoice once
-  compatibility:
-    callers: refuse-unknown
 uses: none
 definitions:
   payment:

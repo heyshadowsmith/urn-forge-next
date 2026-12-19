@@ -113,12 +113,18 @@ Feature: header
       """
     Then the value is refused by "urn:urn-smith:core:rule:pattern"
 
-  Scenario: Callers other than ignore-unknown or refuse-unknown is refused
-    When I check a "urn:urn-smith:contract-checking:definition:callers" with:
+  Scenario: A header with a compatibility setting is refused
+    When I check a "urn:urn-smith:contract-checking:definition:contract-header" with:
       """
-      warn
+      namespace: acme
+      domain: billing
+      version: 1.0.0
+      description: The invoices of a customer
+      intent: Bills each customer once for each order
+      compatibility:
+        callers: refuse-unknown
       """
-    Then the value is refused by "urn:urn-smith:core:rule:enum"
+    Then the value is refused by "urn:urn-smith:core:rule:unknown-key"
 
   Scenario: A contract with no uses and no rules is refused
     When I check a "urn:urn-smith:contract-checking:definition:domain-contract" with:
@@ -129,8 +135,6 @@ Feature: header
         version: 1.0.0
         description: The invoices of a customer
         intent: Bills each customer once for each order
-        compatibility:
-          callers: refuse-unknown
       definitions: none
       operations: none
       """

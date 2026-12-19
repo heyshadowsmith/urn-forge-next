@@ -12,8 +12,6 @@ Feature: contract-file-name-check
             version: 1.0.0
             description: The billing of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions: none
           rules: none
@@ -35,8 +33,6 @@ Feature: contract-file-name-check
             version: 1.0.0
             description: The billing of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions: none
           rules: none
@@ -58,8 +54,6 @@ Feature: contract-file-name-check
             version: 1.2.3
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions: none
           rules: none
@@ -81,8 +75,6 @@ Feature: contract-file-name-check
             version: 1.2.3
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions: none
           rules: none
@@ -104,8 +96,6 @@ Feature: contract-file-name-check
             version: 1.2.3
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions: none
           rules: none
@@ -127,8 +117,6 @@ Feature: contract-file-name-check
             version: 1.2.3
             description: The invoices of a customer
             intent: Bills each customer once for each order
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions: none
           rules: none

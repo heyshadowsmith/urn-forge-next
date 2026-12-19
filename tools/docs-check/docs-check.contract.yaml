@@ -4,8 +4,6 @@ contract:
   version: 1.4.0
   description: Reads the Markdown files of a repository, checks their shape, their facts and the docs of each change, and writes the comment that lists their gaps
   intent: Keeps each fact of the docs in one true place
-  compatibility:
-    callers: refuse-unknown
 uses:
   urn:urn-smith:core: 0.1.0
 definitions:

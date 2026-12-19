@@ -12,8 +12,6 @@ Feature: identified-contract-check
             version: 1.0.0
             description: The billing of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:acme:catalog: 1.0.0
           definitions:
@@ -39,8 +37,6 @@ Feature: identified-contract-check
             version: 1.0.0
             description: The catalog of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses: none
           definitions:
             sku:
@@ -68,8 +64,6 @@ Feature: identified-contract-check
             version: 1.0.0
             description: The billing of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:acme:catalog: 1.0.0
           definitions:
@@ -95,8 +89,6 @@ Feature: identified-contract-check
             version: 1.0.0
             description: The catalog of a customer
             intent: Gives the scenario a contract to check
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:urn-smith:core: 0.1.0
           definitions:
@@ -131,8 +123,6 @@ Feature: identified-contract-check
             version: 1.0.0
             description: A domain of the test
             intent: Gives the test a contract
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:urn-smith:core: 0.1.0
           definitions:
@@ -171,8 +161,6 @@ Feature: identified-contract-check
             version: 1.0.0
             description: A domain of the test
             intent: Gives the test a contract
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:urn-smith:core: 0.1.0
           definitions:
@@ -212,8 +200,6 @@ Feature: identified-contract-check
             version: 1.0.0
             description: A domain of the test
             intent: Gives the test a contract
-            compatibility:
-              callers: refuse-unknown
           uses:
             urn:urn-smith:core: 0.1.0
           definitions:

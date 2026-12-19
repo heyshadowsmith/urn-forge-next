@@ -4,8 +4,6 @@ contract:
   version: 0.1.0
   description: The definitions and rules that every domain contract follows, and the checks of those rules
   intent: Checks each contract the same way, from one description of the contract language
-  compatibility:
-    callers: refuse-unknown
 uses:
   urn:urn-smith:core: 0.1.0
 definitions:
@@ -29,7 +27,7 @@ definitions:
             - rules
             - operations
   contract-header:
-    description: 'The header of a contract: its name, its version, what it is for and how it treats callers'
+    description: 'The header of a contract: its name, its version and what it is for'
     intent: Names the contract and says why it exists
     type: object
     type-parameters: none
@@ -39,7 +37,6 @@ definitions:
       version: urn:urn-smith:contract-checking:definition:version
       description: urn:urn-smith:contract-checking:definition:text
       intent: urn:urn-smith:contract-checking:definition:text
-      compatibility: urn:urn-smith:contract-checking:definition:compatibility
     rules:
       - urn:urn-smith:core:rule:required:
           properties:
@@ -48,18 +45,6 @@ definitions:
             - version
             - description
             - intent
-            - compatibility
-  compatibility:
-    description: How the contract treats what its callers send
-    intent: States the promise of the contract to its callers
-    type: object
-    type-parameters: none
-    properties:
-      callers: urn:urn-smith:contract-checking:definition:callers
-    rules:
-      - urn:urn-smith:core:rule:required:
-          properties:
-            - callers
   namespace:
     description: The owner of a contract, such as acme
     intent: Keeps the URNs of two owners apart
@@ -110,16 +95,6 @@ definitions:
     rules:
       - urn:urn-smith:core:rule:pattern:
           regex: '[^\n\r]*[^ \t\n\r][^\n\r]*'
-  callers:
-    description: Whether the contract ignores or refuses a key that it does not know
-    intent: Says what happens to a value with an unknown key
-    type: string
-    type-parameters: none
-    rules:
-      - urn:urn-smith:core:rule:enum:
-          choices:
-            - ignore-unknown
-            - refuse-unknown
   deprecated:
     description: True when a part is on its way out
     intent: Warns each contract that still names the part
