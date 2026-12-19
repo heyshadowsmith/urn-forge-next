@@ -1,6 +1,6 @@
 # 0003: Build each pull request description from its commits
 
-Status: amended by 0031
+Status: amended by 0032
 
 Date: 2026-12-04
 
@@ -21,7 +21,7 @@ A description written by hand takes time, and each author writes it in a differe
 
 ## Decision
 
-The `Risk` workflow writes the description of each pull request from its commits.
+The `pr-prep` skill writes the description of each pull request from its commits, with `pr-summary`.
 The description starts with a callout that tells the reviewer how carefully to read, where to start and why, in plain words.
 A fold below the callout shows the score of the top three files and the bands.
 
@@ -39,5 +39,5 @@ A commit with no body gets the `needs: commit reasons` label.
 
 ## Code
 
-- [`.github/workflows/prisk.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.github/workflows/prisk.yml)
+- [`.agents/skills/pr-prep/SKILL.md`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.agents/skills/pr-prep/SKILL.md)
 - [`tools/pr-summary/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/pr-summary)

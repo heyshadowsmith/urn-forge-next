@@ -9,6 +9,19 @@ The [`prisk` README](https://github.com/heyshadowsmith/urn-forge-next/blob/main/
 
 ## Run it
 
+Before each pull request, the `pr-prep` skill runs the scan on this machine, and no CI workflow runs it:
+
+```sh
+node tools/pr-prep/risk-scan.ts origin/main HEAD
+```
+
+The command runs the tests with coverage, then the scan.
+It writes the report to `pr-prep-risk/<commit>.json` in the Git directory.
+The PR gate refuses a pull request whose head has no report.
+`pr-summary` reads the same report to write the description of the pull request.
+
+To run the two steps by hand:
+
 ```sh
 node --test --experimental-test-coverage --test-coverage-exclude='**/node_modules/**' --test-reporter=lcov --test-reporter-destination=coverage/lcov.info 'tools/**/*.test.ts' 'products/urn-smith/**/*.test.ts'
 node tools/prisk/cli.ts scan --base origin/main --head HEAD --coverage coverage/lcov.info --suite passed
