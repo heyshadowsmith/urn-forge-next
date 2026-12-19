@@ -76,10 +76,7 @@ Its type has the same type parameters, such as `Box<T>`.
 A file lists each definition after the definitions that it uses.
 Only a reference in a cycle reads its schema through `v.lazy`.
 
-The value of `callers` in the contract sets what an object does with a key that it does not list:
-
-- `ignore-unknown` drops the key from the value.
-- `refuse-unknown` gives an issue for the key.
+Each object refuses a key that its definition does not list, and gives an issue for the key.
 
 A union with a `tag` picks its variant by the tag, and keeps the tag in the value.
 A union with no tag picks its variant by the JSON type of the value.
@@ -109,7 +106,7 @@ Its issue goes in `warnings`, and the value stays in the result.
 A value with an incorrect shape gives a core issue, not a rule issue:
 
 - `urn:urn-smith:core:rule:type` is a value with an incorrect type, such as `Must be a string`.
-- `urn:urn-smith:core:rule:unknown-key` is a key that a `refuse-unknown` object does not list, with the message `Must not be here`.
+- `urn:urn-smith:core:rule:unknown-key` is a key that the definition of an object does not list, with the message `Must not be here`.
 
 A map refuses the keys `constructor`, `prototype` and `__proto__`, because JavaScript gives each object a property with each of these names.
 Each such key gives a `urn:urn-smith:core:rule:type` issue at its path, with the message `Must not use the key constructor, prototype or __proto__`.

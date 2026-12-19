@@ -19,7 +19,7 @@ To get such a part, an emitter reads the model of the other contract.
 
 A model has the same sections as its contract.
 
-- `contract` holds the URN, the `namespace`, the `domain`, the `version`, the `description`, the `intent` and the `callers` of the contract.
+- `contract` holds the URN, the `namespace`, the `domain`, the `version`, the `description` and the `intent` of the contract.
 - `uses` maps the URN of each other contract to its version, and is `{}` when the contract uses none.
 - `definitions` maps the name of each definition to its model.
 - `rules` maps the name of each rule to its model.
