@@ -6,8 +6,8 @@ description: Prepares a branch for pull requests. Completes the docs with the kn
 # PR Prep
 
 Turn the work on a branch into atomic commits, and the commits into pull requests that are safe to merge one at a time.
-The `Risk` workflow scores each pull request with `prisk`, and the trailers on the commits are its input.
-Then it writes the pull request description from the commits, so the commits are the description.
+`prisk` scores each pull request on this machine, and the trailers on the commits are its input.
+`pr-summary` writes the pull request description from the commits and the risk report, so the commits are the description.
 The `Docs` workflow checks each pull request with `docs-check`.
 
 ## Rules
@@ -156,7 +156,8 @@ For each commit:
 
 - Run `node tools/pr-prep/check-commits.ts <base> <head>` for each pull request.
   Every cell must pass.
-- Run the tests with coverage, then `node tools/prisk/cli.ts scan --base <base> --head <head> --coverage coverage/lcov.info --suite passed` for each pull request.
+- Run `node tools/pr-prep/risk-scan.ts <base> <head>` for each pull request.
+  It runs the tests with coverage and `prisk`, and writes the risk report to the location that the PR gate reads.
   If the verdict is `invalid`, fix the trailers.
   If it is `split`, follow the split plan and regroup.
   If it is `elevated`, write a `## Rollback` section for that pull request that says how to undo it.
@@ -174,7 +175,11 @@ For each commit:
 - Show `git log --format='%s%n%n%b' <base>..HEAD` for each pull request.
 - Push and create the pull requests only when the user asks.
   Use the titles from step 6.
-  Leave the body empty, except for the `## Rollback` section of an `elevated` pull request, because the workflow writes the rest.
+  Keep the body empty, except for the `## Rollback` section of an `elevated` pull request.
+- Write the description and the labels of each new pull request.
+  Run `node tools/pr-summary/cli.ts <base> <head> <owner>/<repo> <number> <report> > summary.json`, where `<report>` is the path that `risk-scan.ts` printed.
+  Then run `node tools/pr-summary/update-pr.ts <owner>/<repo> <number> summary.json`.
+  Do this again after each push.
 - Before you push, run `git fetch origin`.
   When `origin/main` has a decision record with the same number as a new record on the branch, give the new record the next free number.
   Change its file name, its H1, its index line, and each commit message that names it.
@@ -191,4 +196,5 @@ For each commit:
   Update its `refs/pr-prep/<branch>` ref.
   Then push the branch.
   Do not amend or force-push.
+- When a check in CI fails, fix it in a new commit, because a pushed branch is never rewritten.
 - Delete the backup branch only after the user confirms the result.
