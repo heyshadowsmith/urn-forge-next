@@ -1,8 +1,8 @@
 contract:
   namespace: urn-smith-tools
   domain: prisk
-  version: 1.3.0
-  description: Reads the message of a commit and checks its trailers, sorts each changed path into its Surface and tier, reads the diff, coverage, dependencies and flags of a change, and scores its risk
+  version: 1.4.0
+  description: Reads the message of a commit and checks its trailers, sorts each changed path into its Surface and tier, reads the diff, coverage, dependencies and flags of a change, checks the Effect of each file, and scores its risk
   intent: Gives the risk scan, the commit hooks and the other tools one reading of each commit message and each changed path
   compatibility:
     callers: refuse-unknown
@@ -1106,6 +1106,244 @@ definitions:
           properties:
             - band
             - body
+  effects:
+    description: The Effects that the commits of a file declare, in their order
+    intent: Lists each Effect that a file takes from its commits
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:prisk:definition:effect
+    rules: none
+  surfaces:
+    description: The Surfaces of the files that a commit changes
+    intent: Tells which kinds of file one commit touches
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:prisk:definition:surface
+    rules: none
+  effect-facts:
+    description: The Surface of a file, whether it is a lockfile that comes with its manifest, and the Effects of its commits
+    intent: Gives unit-effect what it reads
+    type: object
+    type-parameters: none
+    properties:
+      surface: urn:urn-smith-tools:prisk:definition:surface
+      lockfile: boolean
+      effects: urn:urn-smith-tools:prisk:definition:effects
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - surface
+            - lockfile
+            - effects
+  unit-effect:
+    description: The strongest Effect that the commits of a file declare, the Effect that the scan checks, and whether the file only comes with a change
+    intent: Holds the Effect of one file before its checks
+    type: object
+    type-parameters: none
+    properties:
+      declared: urn:urn-smith-tools:prisk:definition:effect
+      effect: urn:urn-smith-tools:prisk:definition:effect
+      companion: boolean
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - declared
+            - effect
+            - companion
+  check-kind:
+    description: The check that a failure comes from, lint for the form of a commit and verify for the proof of its claims
+    intent: Names the two checks that make a pull request invalid
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:enum:
+          choices:
+            - lint
+            - verify
+  check-failure:
+    description: A failed check, the rule that it breaks and the message that tells how
+    intent: Reports one reason that a pull request is invalid
+    type: object
+    type-parameters: none
+    properties:
+      check: urn:urn-smith-tools:prisk:definition:check-kind
+      rule: string
+      message: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - check
+            - rule
+            - message
+  check-failures:
+    description: Failed checks, in the order of the checks
+    intent: Lists every reason that a pull request is invalid
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:prisk:definition:check-failure
+    rules: none
+  commit-facts:
+    description: The type and Effect of a commit, the Surfaces of the files it changes, its Flag trailers and the flags that the registry turns off
+    intent: Gives commit-checks what it checks
+    type: object
+    type-parameters: none
+    properties:
+      type: string
+      effect: urn:urn-smith-tools:prisk:definition:effect
+      surfaces: urn:urn-smith-tools:prisk:definition:surfaces
+      flags: urn:urn-smith-tools:prisk:definition:values
+      off-flags: urn:urn-smith-tools:prisk:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - type
+            - surfaces
+            - flags
+            - off-flags
+  additive-facts:
+    description: Every fact that the shell found about a file whose commits declare Effect additive
+    intent: Gives additive-problems what it checks
+    type: object
+    type-parameters: none
+    properties:
+      tests-touched: boolean
+      surface: urn:urn-smith-tools:prisk:definition:surface
+      status: urn:urn-smith-tools:prisk:definition:status
+      schema-additive: boolean
+      dependencies-narrowed: boolean
+      parsed: boolean
+      lines-deleted: boolean
+      head: boolean
+      script: boolean
+      offending: urn:urn-smith-tools:prisk:definition:line-numbers
+      structured: boolean
+      subset: boolean
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - tests-touched
+            - surface
+            - status
+            - schema-additive
+            - dependencies-narrowed
+            - parsed
+            - lines-deleted
+            - head
+            - script
+            - offending
+            - structured
+            - subset
+  verify-facts:
+    description: Every fact that the shell found to check the Effect of one file
+    intent: Gives effect-check what it checks
+    type: object
+    type-parameters: none
+    properties:
+      surface: urn:urn-smith-tools:prisk:definition:surface
+      effect: urn:urn-smith-tools:prisk:definition:effect
+      companion: boolean
+      mechanical: boolean
+      tests-touched: boolean
+      suite: urn:urn-smith-tools:prisk:definition:suite
+      coverage: decimal
+      d2-min-coverage: decimal
+      additive-problems: urn:urn-smith-tools:prisk:definition:values
+      deleted: boolean
+      exports-unreadable: boolean
+      gone-exports: urn:urn-smith-tools:prisk:definition:values
+      removed-flags: urn:urn-smith-tools:prisk:definition:values
+      destructive: urn:urn-smith-tools:prisk:definition:values
+      removed-dependencies: urn:urn-smith-tools:prisk:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - surface
+            - effect
+            - companion
+            - mechanical
+            - tests-touched
+            - suite
+            - d2-min-coverage
+            - additive-problems
+            - deleted
+            - exports-unreadable
+            - gone-exports
+            - removed-flags
+            - destructive
+            - removed-dependencies
+  verify-result:
+    description: The Effect of a file after its checks, how the scan proved it, whether the additive checks ran, and the checks that failed
+    intent: Holds what the scan learned about the Effect of one file
+    type: object
+    type-parameters: none
+    properties:
+      effect: urn:urn-smith-tools:prisk:definition:effect
+      verification: urn:urn-smith-tools:prisk:definition:verification
+      additive-checked: boolean
+      failures: urn:urn-smith-tools:prisk:definition:check-failures
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - effect
+            - additive-checked
+            - failures
+  call-site-facts:
+    description: The added lines of a file, the lines behind its flag, and the modules and names that additive changes add
+    intent: Gives call-site what it checks
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      status: urn:urn-smith-tools:prisk:definition:status
+      companion: boolean
+      verified: boolean
+      added: urn:urn-smith-tools:prisk:definition:lines
+      guarded: urn:urn-smith-tools:prisk:definition:line-numbers
+      new-modules: urn:urn-smith-tools:prisk:definition:values
+      new-names: urn:urn-smith-tools:prisk:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - path
+            - status
+            - companion
+            - verified
+            - added
+            - guarded
+            - new-modules
+            - new-names
+  reversible-facts:
+    description: The Surface and Effect of a file, its destructive schema lines, whether the risk map marks its path irreversible, and its Reversible trailers
+    intent: Gives reversible-check what it checks
+    type: object
+    type-parameters: none
+    properties:
+      surface: urn:urn-smith-tools:prisk:definition:surface
+      effect: urn:urn-smith-tools:prisk:definition:effect
+      destructive: urn:urn-smith-tools:prisk:definition:values
+      irreversible-path: boolean
+      declared: urn:urn-smith-tools:prisk:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - surface
+            - effect
+            - destructive
+            - irreversible-path
+            - declared
+  reversible-result:
+    description: Whether a deploy of the file can be undone, and the checks that failed
+    intent: Holds the reversibility of one file
+    type: object
+    type-parameters: none
+    properties:
+      reversible: boolean
+      failures: urn:urn-smith-tools:prisk:definition:check-failures
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - reversible
+            - failures
 rules: none
 operations:
   parse-message:
@@ -1488,6 +1726,78 @@ operations:
     outputs:
       - result:
           value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  unit-effect:
+    description: The strongest Effect of the commits of a file, and none for a test, a docs file or a lockfile that comes with its manifest
+    intent: Finds the Effect that the scan checks for each file
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:effect-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:unit-effect
+          rules: none
+          when: always
+    rules: none
+    body: none
+  commit-checks:
+    description: The failures of a commit that claims an Effect on only test or docs files, a chore that changes more than dependencies, or a Flag that the registry does not turn off
+    intent: Keeps each commit to an Effect and a Flag that its files allow
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:commit-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:check-failures
+          rules: none
+          when: always
+    rules: none
+    body: none
+  additive-problems:
+    description: The reasons that a file of Effect additive may change existing behavior, in the order of the checks
+    intent: Proves that an additive change only adds
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:additive-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:values
+          rules: none
+          when: always
+    rules: none
+    body: none
+  effect-check:
+    description: How the scan proves the Effect of a file, and the failures of an Effect none or additive that no check proves, or of a removal under a weaker Effect
+    intent: Checks that each file does no more than its Effect says
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:verify-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:verify-result
+          rules: none
+          when: always
+    rules: none
+    body: none
+  call-site:
+    description: The failure of the first added line that calls a new module or a new name outside a flag check
+    intent: Keeps new code unreachable until its flag turns on
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:call-site-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:check-failures
+          rules: none
+          when: always
+    rules: none
+    body: none
+  reversible-check:
+    description: False when a detector or a Reversible trailer marks the file irreversible, with a failure for Reversible yes on a file that a detector marks
+    intent: Finds each change that a deploy cannot undo
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:reversible-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:prisk:definition:reversible-result
           rules: none
           when: always
     rules: none

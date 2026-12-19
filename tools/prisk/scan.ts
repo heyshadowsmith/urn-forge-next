@@ -35,7 +35,6 @@ export interface ScanResult {
 }
 
 const RUNTIME: Surface[] = ["code", "config", "deps", "schema", "contract"];
-const COMPANION: Surface[] = ["test", "docs"];
 const ORDER: Verdict[] = ["invalid", "split", "blocked", "elevated", "review", "auto"];
 const strength = (effect: Effect): number => EFFECTS.indexOf(effect);
 const byPath = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
@@ -168,21 +167,19 @@ export const scan = (input: ScanInput): ScanResult => {
     const manifest = manifestOf(change.path);
     const lockfile = surface === "deps" && manifest !== undefined && changedPaths.has(manifest);
     const touching = commits.filter((c) => c.paths.includes(change.path));
-    const declared = touching
-      .map((c) => c.effect)
-      .filter((e): e is Effect => e !== undefined)
-      .reduce<Effect>((a, b) => (strength(b) > strength(a) ? b : a), "none");
+    const effects = touching.map((c) => c.effect).filter((e): e is Effect => e !== undefined);
+    const decided = prisk.unitEffect(v.parse(prisk.EffectFactsSchema, { surface, lockfile, effects }));
     const flag = touching.flatMap((c) => trailerValues(c.message, "Flag"))[0];
     return {
       change,
       surface,
       tier,
       matched,
-      companion: COMPANION.includes(surface) || lockfile,
+      companion: decided.companion,
       lockfile,
       commits: touching,
-      declared,
-      effect: COMPANION.includes(surface) || lockfile ? "none" : declared,
+      declared: decided.declared as Effect,
+      effect: decided.effect as Effect,
       verification: null,
       flag,
       logic: logicLines(change).count,
@@ -195,18 +192,11 @@ export const scan = (input: ScanInput): ScanResult => {
     for (const problem of lintTrailers(commit.raw)) {
       invalid.push({ check: "lint", rule: problem.rule, message: problem.message, commit: commit.sha });
     }
-    const touched = commit.paths.map((p) => unitOf.get(p)).filter((w): w is Work => w !== undefined);
-    if (touched.length > 0 && touched.every((w) => w.surface === "test" || w.surface === "docs") && commit.effect !== undefined && commit.effect !== "none") {
-      invalid.push({ check: "lint", rule: "trailer-effect-companion", message: "commits that touch only test or docs files must use Effect: none", commit: commit.sha });
-    }
-    if (commit.message.type === "chore" && (commit.effect === "modify" || commit.effect === "remove") && !touched.every((w) => w.surface === "deps")) {
-      invalid.push({ check: "lint", rule: "trailer-effect-type-compat", message: "chore allows Effect: modify or remove only for dependency changes", commit: commit.sha });
-    }
-    for (const flag of trailerValues(commit.message, "Flag")) {
-      if (baseRegistry.get(flag) !== false && headRegistry.get(flag) !== false) {
-        invalid.push({ check: "verify", rule: "flag-registered-off", message: `Flag: ${flag} is not in the flag registry with default: off`, commit: commit.sha });
-      }
-    }
+    const surfaces = commit.paths.flatMap((p) => unitOf.get(p)?.surface ?? []);
+    const flags = [...trailerValues(commit.message, "Flag")];
+    const offFlags = flags.filter((flag) => baseRegistry.get(flag) === false || headRegistry.get(flag) === false);
+    const facts = { type: commit.message.type, ...(commit.effect === undefined ? {} : { effect: commit.effect }), surfaces, flags, "off-flags": offFlags };
+    for (const found of prisk.commitChecks(v.parse(prisk.CommitFactsSchema, facts))) invalid.push({ ...found, commit: commit.sha });
   }
 
   const renamePairs = new Map<string, string>();
@@ -270,138 +260,119 @@ export const scan = (input: ScanInput): ScanResult => {
 
   const newModules = new Set<string>();
   const newNames = new Set<string>();
-  const removalSignals = (w: Work): string[] => {
+  const removalFacts = (w: Work) => {
     const { change } = w;
-    const signals: string[] = [];
-    if (change.status === "D") signals.push("file deleted");
+    let unreadable = false;
+    let gone: string[] = [];
     if (isScript(change.path) && change.base !== undefined) {
       try {
         const before = exportedNames(change.oldPath, change.base);
         const after = change.head === undefined ? new Set<string>() : exportedNames(change.path, change.head);
-        const gone = [...before].filter((name) => !after.has(name) && !(renamePairs.has(name) && after.has(renamePairs.get(name)!)));
-        if (gone.length > 0) signals.push(`deleted exports: ${gone.sort().join(", ")}`);
+        gone = [...before].filter((name) => !after.has(name) && !(renamePairs.has(name) && after.has(renamePairs.get(name)!)));
       } catch {
-        signals.push("exports could not be parsed");
+        unreadable = true;
       }
     }
-    if (registryPath !== undefined && change.path === registryPath) {
-      const gone = removedFlags(baseRegistry, headRegistry);
-      if (gone.length > 0) signals.push(`removed flags: ${gone.join(", ")}`);
-    }
-    if (w.surface === "schema") {
-      const found = destructiveSchema(change.added.map((l) => l.text));
-      if (found.length > 0) signals.push(`destructive schema operations: ${found.join(" | ")}`);
-    }
-    if (w.surface === "deps" && !w.lockfile) {
-      const removed = dependencyChanges(change.base, change.head).removed;
-      if (removed.length > 0) signals.push(`removed dependencies: ${removed.join(", ")}`);
-    }
-    return signals;
+    return {
+      deleted: change.status === "D",
+      "exports-unreadable": unreadable,
+      "gone-exports": gone,
+      "removed-flags": registryPath !== undefined && change.path === registryPath ? removedFlags(baseRegistry, headRegistry) : [],
+      destructive: destructiveSchema(change.added.map((l) => l.text)),
+      "removed-dependencies": w.surface === "deps" ? dependencyChanges(change.base, change.head).removed : [],
+    };
   };
 
-  const additiveProblems = (w: Work): string[] => {
+  const additiveFacts = (w: Work, modules: Set<string>, names: Set<string>) => {
     const { change } = w;
-    const problems: string[] = [];
-    if (testsTouched) problems.push("an existing test file was modified or deleted");
-    if (w.surface === "schema") {
-      if (!additiveSchema(change.added.map((l) => l.text).join("\n"))) problems.push("the migration does more than add tables, nullable columns, defaulted columns or concurrent indexes");
-      return problems;
-    }
-    if (w.surface === "contract") {
-      problems.push("no contract checker is configured");
-      return problems;
-    }
-    if (w.surface === "deps") {
-      const deps = dependencyChanges(change.base, change.head);
-      if (deps.removed.length > 0 || deps.bumped.length > 0) problems.push("dependencies were bumped or removed, not only added");
-      return problems;
-    }
-    if (change.status === "A") {
-      if (isScript(change.path)) {
-        newModules.add(change.path.replace(/\.[^./]+$/, ""));
-        try {
-          exportedNames(change.path, change.head ?? "").forEach((name) => newNames.add(name));
-        } catch {
-          problems.push("the new file could not be parsed");
-        }
+    const script = isScript(change.path);
+    const structured = /\.(?:json|ya?ml)$/.test(change.path);
+    let parsed = true;
+    let offending: number[] = [];
+    if (script && change.status === "A") {
+      modules.add(change.path.replace(/\.[^./]+$/, ""));
+      try {
+        exportedNames(change.path, change.head ?? "").forEach((name) => names.add(name));
+      } catch {
+        parsed = false;
       }
-      return problems;
-    }
-    if (change.deleted.some((l) => l.text.trim() !== "")) problems.push("existing lines were changed or deleted");
-    if (change.head === undefined) return [...problems, "the file was deleted"];
-    if (isScript(change.path)) {
+    } else if (script && change.head !== undefined) {
       const shape = additiveShape(change.path, change.head, new Set(change.added.map((l) => l.number)), w.flag);
-      shape.newNames.forEach((name) => newNames.add(name));
-      if (shape.offending.length > 0) problems.push(`lines ${shape.offending.join(", ")} edit existing behavior outside a flag check`);
-    } else if (/\.(?:json|ya?ml)$/.test(change.path)) {
-      if (!structuredSubset(change.path, change.base ?? "", change.head)) problems.push("existing values were changed");
-    } else problems.push("additive changes can only be proven for scripts, JSON, YAML, schema and contracts");
-    return problems;
+      shape.newNames.forEach((name) => names.add(name));
+      offending = shape.offending;
+    }
+    const deps = w.surface === "deps" ? dependencyChanges(change.base, change.head) : undefined;
+    return {
+      "tests-touched": testsTouched,
+      surface: w.surface,
+      status: change.status,
+      "schema-additive": w.surface !== "schema" || additiveSchema(change.added.map((l) => l.text).join("\n")),
+      "dependencies-narrowed": deps !== undefined && (deps.removed.length > 0 || deps.bumped.length > 0),
+      parsed,
+      "lines-deleted": change.deleted.some((l) => l.text.trim() !== ""),
+      head: change.head !== undefined,
+      script,
+      offending: offending.map(decimal),
+      structured,
+      subset: !structured || change.head === undefined || structuredSubset(change.path, change.base ?? "", change.head),
+    };
   };
 
   for (const w of work) {
     if (w.companion) continue;
-    const runtime = RUNTIME.includes(w.surface);
-    if (mechanical(w)) {
-      w.effect = "none";
-      w.verification = "mechanical";
-      continue;
-    }
-    if (w.effect === "none") {
-      const testBacked = !testsTouched && suite === "passed" && (coverageOf(w) ?? 0) >= map.detection.d2_min_coverage;
-      if ((w.surface === "code" || w.surface === "build") && testBacked) w.verification = "test-backed";
-      else if (runtime) {
-        invalid.push({
-          check: "verify",
-          rule: "effect-none",
-          path: w.change.path,
-          message:
-            w.surface === "code"
-              ? "Effect: none needs a mechanical check or tests: no existing test edited, suite passing and diff coverage at least the minimum"
-              : `Effect: none on a ${w.surface} file needs a mechanical check, which did not pass`,
-        });
-      } else w.verification = "unverified";
-    } else if (w.effect === "additive") {
-      if (!runtime) w.verification = "unverified";
-      else {
-        const problems = additiveProblems(w);
-        if (problems.length === 0) w.verification = "verified";
-        else for (const message of problems) invalid.push({ check: "verify", rule: "effect-additive", path: w.change.path, message });
-      }
-    }
-    if (runtime && w.effect !== "remove") {
-      const signals = removalSignals(w);
-      for (const signal of signals) invalid.push({ check: "verify", rule: "effect-under-declared", path: w.change.path, message: `declared ${w.effect}, but found ${signal}` });
+    const modules = new Set<string>();
+    const names = new Set<string>();
+    const problems = w.effect === "additive" ? [...prisk.additiveProblems(v.parse(prisk.AdditiveFactsSchema, additiveFacts(w, modules, names)))] : [];
+    const coverageValue = coverageOf(w);
+    const facts = {
+      surface: w.surface,
+      effect: w.effect,
+      companion: w.companion,
+      mechanical: mechanical(w),
+      "tests-touched": testsTouched,
+      suite,
+      ...(coverageValue === undefined ? {} : { coverage: decimal(coverageValue) }),
+      "d2-min-coverage": decimal(map.detection.d2_min_coverage),
+      "additive-problems": problems,
+      ...removalFacts(w),
+    };
+    const checked = prisk.effectCheck(v.parse(prisk.VerifyFactsSchema, facts));
+    w.effect = checked.effect as Effect;
+    w.verification = (checked.verification ?? null) as Verification | null;
+    for (const found of checked.failures) invalid.push({ ...found, path: w.change.path });
+    if (checked["additive-checked"]) {
+      modules.forEach((module) => newModules.add(module));
+      names.forEach((name) => newNames.add(name));
     }
   }
 
   for (const w of work) {
-    if (w.companion || w.change.status !== "M" || !isScript(w.change.path) || w.change.head === undefined) continue;
-    if (newModules.size === 0 && newNames.size === 0) break;
+    if (!isScript(w.change.path) || w.change.head === undefined) continue;
     const guarded = w.flag === undefined ? new Set<number>() : flagGuardedLines(w.change.path, w.change.head, w.flag);
-    for (const line of w.change.added) {
-      if (guarded.has(line.number)) continue;
-      const specifier = /from\s+["']([^"']+)["']|require\(\s*["']([^"']+)["']|import\(\s*["']([^"']+)["']/.exec(line.text);
-      const target = specifier ? (specifier[1] ?? specifier[2] ?? specifier[3]) : undefined;
-      const resolved = target?.startsWith(".") ? posix.normalize(posix.join(posix.dirname(w.change.path), target)).replace(/\.[^./]+$/, "") : undefined;
-      const name = [...newNames].find((n) => new RegExp(`\\b${n.replace(/[$]/g, "\\$")}\\b`).test(line.text));
-      if ((resolved !== undefined && newModules.has(resolved)) || (name !== undefined && w.verification !== "verified")) {
-        invalid.push({ check: "verify", rule: "effect-additive", path: w.change.path, message: `line ${line.number} adds a call site for new code outside a flag check` });
-        break;
-      }
-    }
+    const facts = {
+      path: w.change.path,
+      status: w.change.status,
+      companion: w.companion,
+      verified: w.verification === "verified",
+      added: w.change.added.map((l) => ({ number: decimal(l.number), text: l.text })),
+      guarded: [...guarded].map(decimal),
+      "new-modules": [...newModules],
+      "new-names": [...newNames],
+    };
+    for (const found of prisk.callSite(v.parse(prisk.CallSiteFactsSchema, facts))) invalid.push({ ...found, path: w.change.path });
   }
 
   for (const w of work) {
-    const flagged =
-      (w.surface === "schema" && destructiveSchema(w.change.added.map((l) => l.text)).length > 0) ||
-      (w.surface === "contract" && (w.effect === "remove" || w.effect === "modify")) ||
-      classify.irreversiblePath(w.change.path);
-    const declaredNo = w.commits.some((c) => trailerValues(c.message, "Reversible").includes("no"));
-    w.reversible = !(flagged || declaredNo);
-    if (flagged && w.commits.some((c) => trailerValues(c.message, "Reversible").includes("yes"))) {
-      invalid.push({ check: "verify", rule: "reversible", path: w.change.path, message: "Reversible: yes on a change a detector marks irreversible" });
-    }
+    const facts = {
+      surface: w.surface,
+      effect: w.effect,
+      destructive: destructiveSchema(w.change.added.map((l) => l.text)),
+      "irreversible-path": classify.irreversiblePath(w.change.path),
+      declared: w.commits.flatMap((c) => [...trailerValues(c.message, "Reversible")]),
+    };
+    const checked = prisk.reversibleCheck(v.parse(prisk.ReversibleFactsSchema, facts));
+    w.reversible = checked.reversible;
+    for (const found of checked.failures) invalid.push({ ...found, path: w.change.path });
   }
 
   const headMapValid = (() => {
