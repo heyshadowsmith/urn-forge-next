@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { createHash } from "node:crypto";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join, relative } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -13,6 +14,29 @@ const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
 const RULE = "urn:urn-smith:scenario-checking:rule:";
 const BRANCH_BASE = execFileSync("git", ["merge-base", "HEAD", "origin/main"], { cwd: fileURLToPath(new URL(".", import.meta.url)), encoding: "utf8" }).trim();
 const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
+
+const filesUnder = (folder: string): string[] =>
+  readdirSync(folder, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && !entry.name.endsWith(".test.ts"))
+    .map((entry) => join(entry.parentPath, entry.name))
+    .sort();
+
+const suiteKey = ({ tool, baseTree, sources, lockfile, node }: { tool: string; baseTree: string; sources: string[]; lockfile: string; node: string }): string => {
+  const hash = createHash("sha256");
+  hash.update(`node ${/^v?(\d+)/u.exec(node)?.[1] ?? node}\nbase ${baseTree}\nlock ${lockfile}\n`);
+  for (const folder of [tool, ...sources]) {
+    for (const file of filesUnder(folder)) hash.update(`${relative(folder, file)}\n`).update(readFileSync(file)).update("\n");
+  }
+  return hash.digest("hex");
+};
+
+const SOURCE = fileURLToPath(new URL("..", import.meta.url));
+const LOCKFILE = fileURLToPath(new URL("../../../../package-lock.json", import.meta.url));
+const SUITES = process.env.PR_PREP_NO_CACHE ? undefined : join(execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { cwd: TOOLS, encoding: "utf8" }).trim(), "urn-smith-suites");
+const baseTreeOf = (tool: string): string => {
+  const found = spawnSync("git", ["rev-parse", `${BRANCH_BASE}:tools/${tool}`], { cwd: TOOLS, encoding: "utf8" });
+  return found.status === 0 ? found.stdout.trim() : "none";
+};
 
 const scenarioLines = (path: string): string[] =>
   readFileSync(path, "utf8")
@@ -31,6 +55,32 @@ const withDoctor = (change: (folder: string) => void, check: (folder: string) =>
   }
 };
 
+test("the key of a tool suite changes with the files of the tool, its tree at the base, the source of URN Smith, the lockfile and the Node major", () => {
+  mkdirSync(GENERATED, { recursive: true });
+  const folder = mkdtempSync(join(GENERATED, "suite-key-"));
+  try {
+    const tool = join(folder, "tool");
+    const source = join(folder, "source");
+    mkdirSync(join(tool, "tool.features"), { recursive: true });
+    mkdirSync(source);
+    writeFileSync(join(tool, "tool.features", "a.feature"), "Feature: a\n");
+    writeFileSync(join(source, "run.ts"), "export {};\n");
+    const key = (base: string, lock: string, node: string): string => suiteKey({ tool, baseTree: base, sources: [source], lockfile: lock, node });
+    const first = key("tree-1", "lock-1", "v24.1.0");
+    assert.equal(key("tree-1", "lock-1", "v24.9.0"), first);
+    assert.notEqual(key("tree-2", "lock-1", "v24.1.0"), first);
+    assert.notEqual(key("tree-1", "lock-2", "v24.1.0"), first);
+    assert.notEqual(key("tree-1", "lock-1", "v26.0.0"), first);
+    writeFileSync(join(tool, "tool.features", "a.feature"), "Feature: b\n");
+    const changedTool = key("tree-1", "lock-1", "v24.1.0");
+    assert.notEqual(changedTool, first);
+    writeFileSync(join(source, "run.ts"), "export const a = 1;\n");
+    assert.notEqual(key("tree-1", "lock-1", "v24.1.0"), changedTool);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
 test("doctor has a feature file for each of its operations", () => {
   assert.deepEqual(readdirSync(join(DOCTOR, "doctor.features")).filter((file) => file.endsWith(".feature")).sort(), ["has-major.feature", "major-of.feature", "node-ok.feature", "vale-ok.feature", "vale-version-of.feature"]);
 });
@@ -39,9 +89,15 @@ test("each tool with a features folder passes its scenarios, its property run an
   const tools = readdirSync(TOOLS, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() && readdirSync(join(TOOLS, entry.name)).some((file) => file.endsWith(".features")) ? [entry.name] : []));
   assert.deepEqual(tools, ["docs-check", "doctor", "eslint-plugin-no-comments", "gh", "pr-prep", "pr-summary", "prisk", "tool-build", "why"]);
   for (const name of tools) {
+    const key = suiteKey({ tool: join(TOOLS, name), baseTree: baseTreeOf(name), sources: [SOURCE], lockfile: readFileSync(LOCKFILE, "utf8"), node: process.version });
+    if (SUITES !== undefined && existsSync(join(SUITES, key))) continue;
     const result = run("test", "--base", BRANCH_BASE, join(TOOLS, name));
     assert.equal(result.stdout, "", name);
     assert.equal(result.status, 0, name);
+    if (SUITES !== undefined) {
+      mkdirSync(SUITES, { recursive: true });
+      writeFileSync(join(SUITES, key), `${name}\n`);
+    }
   }
 });
 
