@@ -4,11 +4,11 @@ This directory contains the checks that prepare a branch before it becomes a pul
 
 ## Contents
 
-- [`check-commits.ts`](check-commits.ts) runs each commit of a branch in its own worktree, with its files check, install, commitlint and `package.json` scripts.
+- [`check-commits.ts`](check-commits.ts) runs each commit of a branch in its own worktree, with its files check, install, commitlint and the `package.json` scripts of the commit.
 - [`tree-cache.ts`](tree-cache.ts) keeps the results of each tree that passed, and runs the worktrees a few at a time.
-- [`commit-rules.ts`](commit-rules.ts) reads the type of a commit through the pr-prep contract, and sorts the Markdown files of each commit that is not `docs` or `instruction`.
+- [`commit-rules.ts`](commit-rules.ts) finds the type and the scripts of a commit with the pr-prep contract, and sorts its Markdown files unless it is `docs` or `instruction`.
 - [`creates-pr.ts`](creates-pr.ts) tells if a command makes a pull request, and finds its head branch, its base branch and its repository, through the pr-prep contract.
-- [`pr-prep.contract.yaml`](pr-prep.contract.yaml) is the domain contract `urn:urn-smith-tools:pr-prep`, which reads commit subjects, changed paths and the commands that can make a pull request.
+- [`pr-prep.contract.yaml`](pr-prep.contract.yaml) is the domain contract `urn:urn-smith-tools:pr-prep`, which reads commit subjects, changed paths and the commands that can make a pull request, and picks commit scripts.
 - [`pr-prep.features/`](pr-prep.features/README.md) holds the scenarios that `urn-smith test tools/pr-prep` runs against each operation of the pr-prep contract.
 - [`pr-prep.gen.ts`](pr-prep.gen.ts) holds the boundary parsers and the compiled operations that URN Smith writes for the pr-prep contract.
 - [`pr-prep.implementation.ts`](pr-prep.implementation.ts) holds the implementation of `commit-type`, `head-branch`, `base-branch` and `repo`, the four operations of the pr-prep contract with no body.
