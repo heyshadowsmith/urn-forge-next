@@ -521,7 +521,7 @@ export const scan = (input: ScanInput): ScanResult => {
       head,
       flips: registryPath !== undefined && flagFlips(baseRegistry, headRegistry).length > 0 ? registryPath : undefined,
       readHead: (path) => git.show(head, path),
-      score: (subset) => scoreGroup(map, subset),
+      bands: bandsOf(map),
     });
   }
 
