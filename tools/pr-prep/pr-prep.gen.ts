@@ -137,6 +137,64 @@ export type CommitFiles = CommitFilesFields & v.Brand<"urn:urn-smith-tools:pr-pr
 export const CommitFilesSchema: v.GenericSchema<unknown, CommitFiles> = rt.define<CommitFiles>("urn:urn-smith-tools:pr-prep:definition:commit-files", rt.object({ subject: SubjectSchema, paths: PathsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["subject", "paths"] }));
 
 /**
+ * The paths of the files that a commit changes
+ *
+ * @intent Gives checks-of-commit its input
+ * @see urn:urn-smith-tools:pr-prep:definition:changed-files
+ */
+export type ChangedFilesFields = {
+  paths: Paths;
+};
+
+/**
+ * The paths of the files that a commit changes
+ *
+ * @intent Gives checks-of-commit its input
+ * @see urn:urn-smith-tools:pr-prep:definition:changed-files
+ */
+export type ChangedFiles = ChangedFilesFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:changed-files">;
+
+/**
+ * The paths of the files that a commit changes
+ *
+ * @intent Gives checks-of-commit its input
+ * @see urn:urn-smith-tools:pr-prep:definition:changed-files
+ */
+export const ChangedFilesSchema: v.GenericSchema<unknown, ChangedFiles> = rt.define<ChangedFiles>("urn:urn-smith-tools:pr-prep:definition:changed-files", rt.object({ paths: PathsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["paths"] }));
+
+/**
+ * The name of one script in package.json
+ *
+ * @intent Names one check that check-commits runs for a commit
+ * @see urn:urn-smith-tools:pr-prep:definition:script
+ */
+export type Script = string & v.Brand<"urn:urn-smith-tools:pr-prep:definition:script">;
+
+/**
+ * The name of one script in package.json
+ *
+ * @intent Names one check that check-commits runs for a commit
+ * @see urn:urn-smith-tools:pr-prep:definition:script
+ */
+export const ScriptSchema: v.GenericSchema<unknown, Script> = rt.define<Script>("urn:urn-smith-tools:pr-prep:definition:script", rt.string());
+
+/**
+ * The names of the scripts in package.json that check-commits runs, in their order
+ *
+ * @intent Holds the checks of one commit
+ * @see urn:urn-smith-tools:pr-prep:definition:scripts
+ */
+export type Scripts = Script[] & v.Brand<"urn:urn-smith-tools:pr-prep:definition:scripts">;
+
+/**
+ * The names of the scripts in package.json that check-commits runs, in their order
+ *
+ * @intent Holds the checks of one commit
+ * @see urn:urn-smith-tools:pr-prep:definition:scripts
+ */
+export const ScriptsSchema: v.GenericSchema<unknown, Scripts> = rt.define<Scripts>("urn:urn-smith-tools:pr-prep:definition:scripts", rt.list(ScriptSchema));
+
+/**
  * The name of the tool and the command of one call
  *
  * @intent Gives creates-pull-request its input
@@ -276,6 +334,16 @@ export function commitTypeOutput(input: SubjectTextFields): "typed" | "untyped" 
  */
 export function markdownInCodeCommit(input: CommitFilesFields): Paths {
   return rt.cast(PathsSchema, core.filter<string>({ list: (input.paths as never), holds: ({ item: file }) => (core.not({ value: core.matches({ text: input.subject, regex: rt.cast(core.RegexSchema, "(docs|instruction)(\\([^)]*\\))?!?:(.|\\n|\\r)*", "urn:urn-smith-tools:pr-prep:operation:markdown-in-code-commit") }) }) && core.endsWith({ text: core.fold({ text: file }), part: ".md" })) }), "urn:urn-smith-tools:pr-prep:operation:markdown-in-code-commit");
+}
+
+/**
+ * The package.json scripts that check-commits runs for a commit: lint:markdown, lint:prose and build when each path ends with .md in any case, and otherwise test, lint, lint:markdown, lint:prose and build
+ *
+ * @intent Runs the test suite only for a commit that can change what the tests check
+ * @see urn:urn-smith-tools:pr-prep:operation:checks-of-commit
+ */
+export function checksOfCommit(input: ChangedFilesFields): Scripts {
+  return (core.all<string>({ list: (input.paths as never), holds: ({ item: file }) => core.endsWith({ text: core.fold({ text: file }), part: ".md" }) }) ? rt.cast(ScriptsSchema, ["lint:markdown", "lint:prose", "build"], "urn:urn-smith-tools:pr-prep:operation:checks-of-commit") : rt.cast(ScriptsSchema, ["test", "lint", "lint:markdown", "lint:prose", "build"], "urn:urn-smith-tools:pr-prep:operation:checks-of-commit"));
 }
 
 /**
