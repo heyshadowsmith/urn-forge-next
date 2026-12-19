@@ -2948,6 +2948,189 @@ export type SplitPlan = SplitPlanFields & v.Brand<"urn:urn-smith-tools:prisk:def
  */
 export const SplitPlanSchema: v.GenericSchema<unknown, SplitPlan> = rt.define<SplitPlan>("urn:urn-smith-tools:prisk:definition:split-plan", rt.object({ strategy: StrategySchema, groups: SplitGroupsSchema, manual: ValuesSchema, commands: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["strategy", "groups", "manual", "commands"] }));
 
+/**
+ * A failed check as the comment shows it, with its commit and path when it has them
+ *
+ * @intent Gives the comment one line of the failed checks
+ * @see urn:urn-smith-tools:prisk:definition:report-failure
+ */
+export type ReportFailureFields = {
+  rule: string;
+  message: string;
+  commit?: string;
+  path?: string;
+};
+
+/**
+ * A failed check as the comment shows it, with its commit and path when it has them
+ *
+ * @intent Gives the comment one line of the failed checks
+ * @see urn:urn-smith-tools:prisk:definition:report-failure
+ */
+export type ReportFailure = ReportFailureFields & v.Brand<"urn:urn-smith-tools:prisk:definition:report-failure">;
+
+/**
+ * A failed check as the comment shows it, with its commit and path when it has them
+ *
+ * @intent Gives the comment one line of the failed checks
+ * @see urn:urn-smith-tools:prisk:definition:report-failure
+ */
+export const ReportFailureSchema: v.GenericSchema<unknown, ReportFailure> = rt.define<ReportFailure>("urn:urn-smith-tools:prisk:definition:report-failure", rt.object({ rule: rt.string(), message: rt.string(), commit: rt.string(), path: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["rule", "message"] }));
+
+/**
+ * The failed checks of a pull request, in their order
+ *
+ * @intent Lists each failed check that the comment shows
+ * @see urn:urn-smith-tools:prisk:definition:report-failures
+ */
+export type ReportFailures = ReportFailure[] & v.Brand<"urn:urn-smith-tools:prisk:definition:report-failures">;
+
+/**
+ * The failed checks of a pull request, in their order
+ *
+ * @intent Lists each failed check that the comment shows
+ * @see urn:urn-smith-tools:prisk:definition:report-failures
+ */
+export const ReportFailuresSchema: v.GenericSchema<unknown, ReportFailures> = rt.define<ReportFailures>("urn:urn-smith-tools:prisk:definition:report-failures", rt.list(ReportFailureSchema));
+
+/**
+ * One scored file as the comment shows it
+ *
+ * @intent Gives the comment one row of its table
+ * @see urn:urn-smith-tools:prisk:definition:report-unit
+ */
+export type ReportUnitFields = {
+  path: string;
+  s: Score;
+  o: Score;
+  d: Score;
+  rpn: Count;
+  reasons: Values;
+};
+
+/**
+ * One scored file as the comment shows it
+ *
+ * @intent Gives the comment one row of its table
+ * @see urn:urn-smith-tools:prisk:definition:report-unit
+ */
+export type ReportUnit = ReportUnitFields & v.Brand<"urn:urn-smith-tools:prisk:definition:report-unit">;
+
+/**
+ * One scored file as the comment shows it
+ *
+ * @intent Gives the comment one row of its table
+ * @see urn:urn-smith-tools:prisk:definition:report-unit
+ */
+export const ReportUnitSchema: v.GenericSchema<unknown, ReportUnit> = rt.define<ReportUnit>("urn:urn-smith-tools:prisk:definition:report-unit", rt.object({ path: rt.string(), s: ScoreSchema, o: ScoreSchema, d: ScoreSchema, rpn: CountSchema, reasons: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "s", "o", "d", "rpn", "reasons"] }));
+
+/**
+ * The scored files of a pull request
+ *
+ * @intent Lists each file that the comment can show
+ * @see urn:urn-smith-tools:prisk:definition:report-units
+ */
+export type ReportUnits = ReportUnit[] & v.Brand<"urn:urn-smith-tools:prisk:definition:report-units">;
+
+/**
+ * The scored files of a pull request
+ *
+ * @intent Lists each file that the comment can show
+ * @see urn:urn-smith-tools:prisk:definition:report-units
+ */
+export const ReportUnitsSchema: v.GenericSchema<unknown, ReportUnits> = rt.define<ReportUnits>("urn:urn-smith-tools:prisk:definition:report-units", rt.list(ReportUnitSchema));
+
+/**
+ * The homogeneity rules that a pull request breaks and the plan that splits it
+ *
+ * @intent Gives the comment its split section
+ * @see urn:urn-smith-tools:prisk:definition:report-split
+ */
+export type ReportSplitFields = {
+  failed: Values;
+  plan: SplitPlan;
+};
+
+/**
+ * The homogeneity rules that a pull request breaks and the plan that splits it
+ *
+ * @intent Gives the comment its split section
+ * @see urn:urn-smith-tools:prisk:definition:report-split
+ */
+export type ReportSplit = ReportSplitFields & v.Brand<"urn:urn-smith-tools:prisk:definition:report-split">;
+
+/**
+ * The homogeneity rules that a pull request breaks and the plan that splits it
+ *
+ * @intent Gives the comment its split section
+ * @see urn:urn-smith-tools:prisk:definition:report-split
+ */
+export const ReportSplitSchema: v.GenericSchema<unknown, ReportSplit> = rt.define<ReportSplit>("urn:urn-smith-tools:prisk:definition:report-split", rt.object({ failed: ValuesSchema, plan: SplitPlanSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["failed", "plan"] }));
+
+/**
+ * The verdict, risk, band and overrides of a pull request, its failed checks, its split, its atomicity, its scored files, and whether the scan runs in shadow mode
+ *
+ * @intent Gives risk-comment what it writes
+ * @see urn:urn-smith-tools:prisk:definition:comment-facts
+ */
+export type CommentFactsFields = {
+  verdict: Verdict;
+  risk: Count;
+  band: Band;
+  overrides: Values;
+  shadow: boolean;
+  failures: ReportFailures;
+  split?: ReportSplit;
+  atomicity: Values;
+  "rollback-missing": boolean;
+  unmatched: Values;
+  units: ReportUnits;
+};
+
+/**
+ * The verdict, risk, band and overrides of a pull request, its failed checks, its split, its atomicity, its scored files, and whether the scan runs in shadow mode
+ *
+ * @intent Gives risk-comment what it writes
+ * @see urn:urn-smith-tools:prisk:definition:comment-facts
+ */
+export type CommentFacts = CommentFactsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:comment-facts">;
+
+/**
+ * The verdict, risk, band and overrides of a pull request, its failed checks, its split, its atomicity, its scored files, and whether the scan runs in shadow mode
+ *
+ * @intent Gives risk-comment what it writes
+ * @see urn:urn-smith-tools:prisk:definition:comment-facts
+ */
+export const CommentFactsSchema: v.GenericSchema<unknown, CommentFacts> = rt.define<CommentFacts>("urn:urn-smith-tools:prisk:definition:comment-facts", rt.object({ verdict: VerdictSchema, risk: CountSchema, band: BandSchema, overrides: ValuesSchema, shadow: rt.boolean(), failures: ReportFailuresSchema, split: ReportSplitSchema, atomicity: ValuesSchema, "rollback-missing": rt.boolean(), unmatched: ValuesSchema, units: ReportUnitsSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["verdict", "risk", "band", "overrides", "shadow", "failures", "atomicity", "rollback-missing", "unmatched", "units"] }));
+
+/**
+ * The Effects, risk and band of a pull request
+ *
+ * @intent Gives squash-trailers what it writes
+ * @see urn:urn-smith-tools:prisk:definition:squash-facts
+ */
+export type SquashFactsFields = {
+  effects: Effects;
+  risk: Count;
+  band: Band;
+};
+
+/**
+ * The Effects, risk and band of a pull request
+ *
+ * @intent Gives squash-trailers what it writes
+ * @see urn:urn-smith-tools:prisk:definition:squash-facts
+ */
+export type SquashFacts = SquashFactsFields & v.Brand<"urn:urn-smith-tools:prisk:definition:squash-facts">;
+
+/**
+ * The Effects, risk and band of a pull request
+ *
+ * @intent Gives squash-trailers what it writes
+ * @see urn:urn-smith-tools:prisk:definition:squash-facts
+ */
+export const SquashFactsSchema: v.GenericSchema<unknown, SquashFacts> = rt.define<SquashFacts>("urn:urn-smith-tools:prisk:definition:squash-facts", rt.object({ effects: EffectsSchema, risk: CountSchema, band: BandSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["effects", "risk", "band"] }));
+
 export interface PriskCore {
   /**
    * Reads a message into its header, its type, scope and bang, its body and the trailers of its last paragraph
@@ -3243,6 +3426,20 @@ export interface PriskCore {
    * @see urn:urn-smith-tools:prisk:operation:split-plan
    */
   splitPlan(input: SplitFactsFields): SplitPlan;
+  /**
+   * The Markdown comment of a scan, with its verdict line, shadow note, failed checks, split plan, atomicity, missing Rollback, unmatched paths and the ten riskiest files
+   *
+   * @intent Tells the author of a pull request its risk and what to fix
+   * @see urn:urn-smith-tools:prisk:operation:risk-comment
+   */
+  riskComment(input: CommentFactsFields): string;
+  /**
+   * The Effect, Risk-Score and Risk-Band trailers of the squash commit, with the strongest Effect of the pull request
+   *
+   * @intent Carries the scan into the history of main
+   * @see urn:urn-smith-tools:prisk:operation:squash-trailers
+   */
+  squashTrailers(input: SquashFactsFields): string;
 }
 
 /**
@@ -3663,4 +3860,24 @@ export function atomicity(input: AtomicityFactsFields): Values {
  */
 export function splitPlan(input: SplitFactsFields): SplitPlan {
   return hand.splitPlan(input);
+}
+
+/**
+ * The Markdown comment of a scan, with its verdict line, shadow note, failed checks, split plan, atomicity, missing Rollback, unmatched paths and the ten riskiest files
+ *
+ * @intent Tells the author of a pull request its risk and what to fix
+ * @see urn:urn-smith-tools:prisk:operation:risk-comment
+ */
+export function riskComment(input: CommentFactsFields): string {
+  return hand.riskComment(input);
+}
+
+/**
+ * The Effect, Risk-Score and Risk-Band trailers of the squash commit, with the strongest Effect of the pull request
+ *
+ * @intent Carries the scan into the history of main
+ * @see urn:urn-smith-tools:prisk:operation:squash-trailers
+ */
+export function squashTrailers(input: SquashFactsFields): string {
+  return hand.squashTrailers(input);
 }

@@ -1,8 +1,8 @@
 contract:
   namespace: urn-smith-tools
   domain: prisk
-  version: 1.6.0
-  description: Reads the message of a commit and checks its trailers, sorts each changed path into its Surface and tier, reads the diff, coverage, dependencies and flags of a change, checks the Effect of each file, scores its risk, checks that it is safe to merge alone, and plans its split
+  version: 1.7.0
+  description: Reads the message of a commit and checks its trailers, sorts each changed path into its Surface and tier, reads the diff, coverage, dependencies and flags of a change, checks the Effect of each file, scores its risk, checks that it is safe to merge alone, plans its split, and writes its report
   intent: Gives the risk scan, the commit hooks and the other tools one reading of each commit message and each changed path
   compatibility:
     callers: refuse-unknown
@@ -1631,6 +1631,114 @@ definitions:
             - groups
             - manual
             - commands
+  report-failure:
+    description: A failed check as the comment shows it, with its commit and path when it has them
+    intent: Gives the comment one line of the failed checks
+    type: object
+    type-parameters: none
+    properties:
+      rule: string
+      message: string
+      commit: string
+      path: string
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - rule
+            - message
+  report-failures:
+    description: The failed checks of a pull request, in their order
+    intent: Lists each failed check that the comment shows
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:prisk:definition:report-failure
+    rules: none
+  report-unit:
+    description: One scored file as the comment shows it
+    intent: Gives the comment one row of its table
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      s: urn:urn-smith-tools:prisk:definition:score
+      o: urn:urn-smith-tools:prisk:definition:score
+      d: urn:urn-smith-tools:prisk:definition:score
+      rpn: urn:urn-smith-tools:prisk:definition:count
+      reasons: urn:urn-smith-tools:prisk:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - path
+            - s
+            - o
+            - d
+            - rpn
+            - reasons
+  report-units:
+    description: The scored files of a pull request
+    intent: Lists each file that the comment can show
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:prisk:definition:report-unit
+    rules: none
+  report-split:
+    description: The homogeneity rules that a pull request breaks and the plan that splits it
+    intent: Gives the comment its split section
+    type: object
+    type-parameters: none
+    properties:
+      failed: urn:urn-smith-tools:prisk:definition:values
+      plan: urn:urn-smith-tools:prisk:definition:split-plan
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - failed
+            - plan
+  comment-facts:
+    description: The verdict, risk, band and overrides of a pull request, its failed checks, its split, its atomicity, its scored files, and whether the scan runs in shadow mode
+    intent: Gives risk-comment what it writes
+    type: object
+    type-parameters: none
+    properties:
+      verdict: urn:urn-smith-tools:prisk:definition:verdict
+      risk: urn:urn-smith-tools:prisk:definition:count
+      band: urn:urn-smith-tools:prisk:definition:band
+      overrides: urn:urn-smith-tools:prisk:definition:values
+      shadow: boolean
+      failures: urn:urn-smith-tools:prisk:definition:report-failures
+      split: urn:urn-smith-tools:prisk:definition:report-split
+      atomicity: urn:urn-smith-tools:prisk:definition:values
+      rollback-missing: boolean
+      unmatched: urn:urn-smith-tools:prisk:definition:values
+      units: urn:urn-smith-tools:prisk:definition:report-units
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - verdict
+            - risk
+            - band
+            - overrides
+            - shadow
+            - failures
+            - atomicity
+            - rollback-missing
+            - unmatched
+            - units
+  squash-facts:
+    description: The Effects, risk and band of a pull request
+    intent: Gives squash-trailers what it writes
+    type: object
+    type-parameters: none
+    properties:
+      effects: urn:urn-smith-tools:prisk:definition:effects
+      risk: urn:urn-smith-tools:prisk:definition:count
+      band: urn:urn-smith-tools:prisk:definition:band
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - effects
+            - risk
+            - band
 rules: none
 operations:
   parse-message:
@@ -2133,6 +2241,30 @@ operations:
     outputs:
       - result:
           value: urn:urn-smith-tools:prisk:definition:split-plan
+          rules: none
+          when: always
+    rules: none
+    body: none
+  risk-comment:
+    description: The Markdown comment of a scan, with its verdict line, shadow note, failed checks, split plan, atomicity, missing Rollback, unmatched paths and the ten riskiest files
+    intent: Tells the author of a pull request its risk and what to fix
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:comment-facts
+    outputs:
+      - result:
+          value: string
+          rules: none
+          when: always
+    rules: none
+    body: none
+  squash-trailers:
+    description: The Effect, Risk-Score and Risk-Band trailers of the squash commit, with the strongest Effect of the pull request
+    intent: Carries the scan into the history of main
+    type-parameters: none
+    input: urn:urn-smith-tools:prisk:definition:squash-facts
+    outputs:
+      - result:
+          value: string
           rules: none
           when: always
     rules: none

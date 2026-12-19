@@ -19,7 +19,7 @@ This directory contains the risk scan that scores each pull request, and the [ri
 - [`instructions.ts`](instructions.ts) reads the files that steer agents, and follows their `@` imports through the prisk contract.
 - [`logic-lines.ts`](logic-lines.ts) finds the code lines of a script with the TypeScript compiler, and the changed lines that hold logic through the prisk contract.
 - [`message.ts`](message.ts) reads a commit message and checks its trailers through the operations of the prisk contract.
-- [`prisk.contract.yaml`](prisk.contract.yaml) is the domain contract `urn:urn-smith-tools:prisk`, which checks commit messages, sorts paths, reads changes, checks their Effect, scores their risk, and plans a split.
+- [`prisk.contract.yaml`](prisk.contract.yaml) is the domain contract `urn:urn-smith-tools:prisk`, which checks commits, sorts paths, reads changes, checks their Effect, scores risk, plans a split and writes the comment.
 - [`prisk.features/`](prisk.features/README.md) holds the scenarios of each operation of the prisk contract, which `urn-smith test tools/prisk` runs against the core.
 - [`prisk.gen.ts`](prisk.gen.ts) holds the boundary parsers and the operations that URN Smith builds from the prisk contract.
 - [`prisk.core.ts`](prisk.core.ts) holds the hand code of the operations of the prisk contract.
@@ -29,7 +29,7 @@ This directory contains the risk scan that scores each pull request, and the [ri
 - [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that the prisk copy of `core.core.ts` loads.
 - [`tz.ts`](tz.ts) is the copy of the pinned tz database version that the prisk copy of `core.core.ts` loads.
 - [`registry.ts`](registry.ts) reads the YAML of the feature flag registry, and finds the flags that change through the prisk contract.
-- [`report.ts`](report.ts) writes the report, the comment and the squash commit trailers.
+- [`report.ts`](report.ts) writes the report, and writes the comment and the squash commit trailers through the prisk contract.
 - [`schema.json`](schema.json) is the JSON Schema of `risk-map.yml`.
 - [`split.ts`](split.ts) reads the text of each docs file, and plans a split through the `split-plan` operation of the prisk contract.
 - [`ts-analysis.ts`](ts-analysis.ts) uses the TypeScript compiler to find code lines, structure, complexity and exports.

@@ -376,6 +376,25 @@ const partsOf = (units: readonly Placed[], flips: string | undefined): Part[] =>
   return parts;
 };
 
+const ticked = (values: readonly string[]): string => values.map((value) => `\`${value}\``).join(", ");
+
+const failureLine = ({ rule, message, commit, path }: { rule: string; message: string; commit?: string; path?: string }): string => {
+  const where = [...(commit === undefined ? [] : [`\`${commit.slice(0, 7)}\``]), ...(path === undefined ? [] : [`\`${path}\``])];
+  return `- \`${rule}\`${where.map((part) => ` ${part}`).join("")}: ${message}`;
+};
+
+const splitLines = ({ failed, plan }: { failed: readonly string[]; plan: { strategy: string; groups: readonly { step: string; effect: string; risk: Decimal; band: string; paths: readonly string[] }[]; manual: readonly string[]; commands: readonly string[] } }): string[] => [
+  "",
+  `**Split required** (${failed.join(", ")}), strategy \`${plan.strategy}\``,
+  "",
+  ...plan.groups.map(({ step, effect, risk, band, paths }, index) => `${String(index + 1)}. \`${step}\` · Effect \`${effect}\` · risk ${risk.toString()} (\`${band}\`) · ${String(paths.length)} file${paths.length === 1 ? "" : "s"}`),
+  ...(plan.manual.length > 0 ? ["", `Commits to split by hand: ${ticked(plan.manual.map((sha) => sha.slice(0, 7)))}`] : []),
+  "",
+  "```sh",
+  ...plan.commands,
+  "```",
+];
+
 export const core: PriskCore = {
   parseMessage: ({ raw }) => read(raw),
   trailerValues: ({ message, key }) => cast(ValuesSchema, valuesOf(message, key), `${OPERATION}trailer-values`),
@@ -689,5 +708,23 @@ export const core: PriskCore = {
     });
     return cast(SplitPlanSchema, { strategy, groups, manual, commands }, `${OPERATION}split-plan`);
   },
+  riskComment: ({ verdict, risk, band, overrides, shadow, failures, split, atomicity, "rollback-missing": rollbackMissing, unmatched, units }) => {
+    const byPath = [...new Set(units.map(({ path }) => path))].sort().flatMap((path) => units.filter((unit) => unit.path === path));
+    const top = byPath.sort((left, right) => right.rpn.compare(left.rpn)).slice(0, 10);
+    const lines = [
+      "<!-- prisk -->",
+      `**Risk: \`${verdict}\`** · score ${risk.toString()} · band \`${band}\`${overrides.length > 0 ? ` · overrides ${ticked(overrides)}` : ""}`,
+      ...(shadow ? ["", "> [!NOTE]", "> Shadow mode: this verdict is reported but not enforced."] : []),
+      ...(failures.length > 0 ? ["", "**Failed checks**", "", ...failures.map(failureLine)] : []),
+      ...(split === undefined ? [] : splitLines(split)),
+      ...(atomicity.length > 0 ? ["", `**Atomicity failed:** ${ticked(atomicity)}`] : []),
+      ...(rollbackMissing ? ["", "**Missing:** an elevated PR needs a `## Rollback` section in its description."] : []),
+      ...(unmatched.length > 0 ? ["", `**Not in the risk map** (scored as \`code\`, tier 3): ${ticked(unmatched)}`] : []),
+      ...(top.length > 0 ? ["", "| Path | S | O | D | RPN | Why |", "|---|--:|--:|--:|--:|---|"] : []),
+      ...top.map(({ path, s, o, d, rpn, reasons }) => `| \`${path}\` | ${s.toString()} | ${o.toString()} | ${d.toString()} | ${rpn.toString()} | ${reasons.map((reason) => reason.replace(/\|/g, "\\|")).join("; ")} |`),
+    ];
+    return `${lines.join("\n")}\n`;
+  },
+  squashTrailers: ({ effects, risk, band }) => [`Effect: ${effects.at(-1) ?? "none"}`, `Risk-Score: ${risk.toString()}`, `Risk-Band: ${band}`].join("\n"),
   lintBody: ({ raw }) => listed(read(raw).body.trim() === "" ? [problem("body-required", "the body must say why the change matters")] : [], "lint-body"),
 };
