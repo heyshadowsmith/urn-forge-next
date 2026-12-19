@@ -1,6 +1,6 @@
 # 0032: Run the slow checks before the push
 
-Status: accepted
+Status: amended by 0033
 
 Date: 2026-12-19
 
