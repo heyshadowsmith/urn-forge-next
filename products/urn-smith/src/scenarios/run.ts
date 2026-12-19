@@ -389,6 +389,12 @@ const LEAST_LIMIT = 2000;
 
 const POOL = Math.max(1, Math.min(4, availableParallelism() - 1));
 
+const SPENT_HEAP = 512 * 1024 * 1024;
+
+export const workerSpent = (heap: number): boolean => heap > SPENT_HEAP;
+
+export type MutantAnswer = { killed: boolean; heap: number };
+
 export const mutantLimit = (clean: number): number => Math.max(LEAST_LIMIT, CLEAN_FACTOR * clean);
 
 export const mutantRunner = async (setup: MutantSetup): Promise<(job: MutantJob) => Promise<boolean>> => {
@@ -418,16 +424,16 @@ export const mutantRunner = async (setup: MutantSetup): Promise<(job: MutantJob)
 
 const WORKER = new URL("mutant-worker.ts", import.meta.url);
 
-const asked = (worker: Worker, job: MutantJob, limit: number | undefined): Promise<boolean | undefined> =>
+const asked = (worker: Worker, job: MutantJob, limit: number | undefined): Promise<MutantAnswer | undefined> =>
   new Promise((resolve) => {
-    const done = (answer: boolean | undefined): void => {
+    const done = (answer: MutantAnswer | undefined): void => {
       clearTimeout(timer);
       worker.off("message", onMessage);
       worker.off("error", onError);
       worker.off("exit", onExit);
       resolve(answer);
     };
-    const onMessage = (killed: boolean): void => done(killed);
+    const onMessage = (answer: MutantAnswer): void => done(answer);
     const onError = (): void => done(undefined);
     const onExit = (): void => done(undefined);
     const timer = limit === undefined ? undefined : setTimeout(() => done(undefined), limit);
@@ -470,12 +476,12 @@ const mutationLines = async (domain: Domain, troubled: Set<string>, core: string
       workers.map(async (_, slot) => {
         for (let index = next++; index < jobs.length; index = next++) {
           const { mutant, scope, key } = jobs[index]!;
-          const killed = await asked(workers[slot]!, { scope, source: mutant.source }, mutantLimit(clean.get(key) ?? 0));
-          if (killed === undefined) {
+          const answer = await asked(workers[slot]!, { scope, source: mutant.source }, mutantLimit(clean.get(key) ?? 0));
+          if (answer === undefined || workerSpent(answer.heap)) {
             await workers[slot]!.terminate();
             workers[slot] = spawn();
           }
-          survived[index] = killed === false;
+          survived[index] = answer?.killed === false;
         }
       }),
     );
