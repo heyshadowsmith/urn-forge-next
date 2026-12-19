@@ -2069,7 +2069,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "rules": "none",
       "body": "none",
     },
-    "fold": {
+    "case-fold": {
       "description": "The text with each code point mapped by Unicode simple case folding, from the Unicode version URN Smith pins",
       "intent": "Compares texts without letter case, the same in every target",
       "type-parameters": "none",

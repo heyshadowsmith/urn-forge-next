@@ -179,7 +179,7 @@ operations:
               right:
                 urn:urn-smith:core:operation:ends-with:
                   text:
-                    urn:urn-smith:core:operation:fold:
+                    urn:urn-smith:core:operation:case-fold:
                       text:
                         path: file
                   part:
@@ -207,7 +207,7 @@ operations:
               gives:
                 urn:urn-smith:core:operation:ends-with:
                   text:
-                    urn:urn-smith:core:operation:fold:
+                    urn:urn-smith:core:operation:case-fold:
                       text:
                         path: file
                   part:

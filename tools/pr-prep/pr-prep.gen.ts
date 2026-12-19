@@ -333,7 +333,7 @@ export function commitTypeOutput(input: SubjectTextFields): "typed" | "untyped" 
  * @see urn:urn-smith-tools:pr-prep:operation:markdown-in-code-commit
  */
 export function markdownInCodeCommit(input: CommitFilesFields): Paths {
-  return rt.cast(PathsSchema, core.filter<string>({ list: (input.paths as never), holds: ({ item: file }) => (core.not({ value: core.matches({ text: input.subject, regex: rt.cast(core.RegexSchema, "(docs|instruction)(\\([^)]*\\))?!?:(.|\\n|\\r)*", "urn:urn-smith-tools:pr-prep:operation:markdown-in-code-commit") }) }) && core.endsWith({ text: core.fold({ text: file }), part: ".md" })) }), "urn:urn-smith-tools:pr-prep:operation:markdown-in-code-commit");
+  return rt.cast(PathsSchema, core.filter<string>({ list: (input.paths as never), holds: ({ item: file }) => (core.not({ value: core.matches({ text: input.subject, regex: rt.cast(core.RegexSchema, "(docs|instruction)(\\([^)]*\\))?!?:(.|\\n|\\r)*", "urn:urn-smith-tools:pr-prep:operation:markdown-in-code-commit") }) }) && core.endsWith({ text: core.caseFold({ text: file }), part: ".md" })) }), "urn:urn-smith-tools:pr-prep:operation:markdown-in-code-commit");
 }
 
 /**
@@ -343,7 +343,7 @@ export function markdownInCodeCommit(input: CommitFilesFields): Paths {
  * @see urn:urn-smith-tools:pr-prep:operation:checks-of-commit
  */
 export function checksOfCommit(input: ChangedFilesFields): Scripts {
-  return (core.all<string>({ list: (input.paths as never), holds: ({ item: file }) => core.endsWith({ text: core.fold({ text: file }), part: ".md" }) }) ? rt.cast(ScriptsSchema, ["lint:markdown", "lint:prose", "build"], "urn:urn-smith-tools:pr-prep:operation:checks-of-commit") : rt.cast(ScriptsSchema, ["test", "lint", "lint:markdown", "lint:prose", "build"], "urn:urn-smith-tools:pr-prep:operation:checks-of-commit"));
+  return (core.all<string>({ list: (input.paths as never), holds: ({ item: file }) => core.endsWith({ text: core.caseFold({ text: file }), part: ".md" }) }) ? rt.cast(ScriptsSchema, ["lint:markdown", "lint:prose", "build"], "urn:urn-smith-tools:pr-prep:operation:checks-of-commit") : rt.cast(ScriptsSchema, ["test", "lint", "lint:markdown", "lint:prose", "build"], "urn:urn-smith-tools:pr-prep:operation:checks-of-commit"));
 }
 
 /**

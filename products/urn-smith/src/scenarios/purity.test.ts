@@ -150,8 +150,8 @@ test("a module that two files import is checked once", () => {
 test("a file that URN Smith writes or ships is trusted and not checked", () => {
   const impure = 'import { readFileSync } from "node:fs";\nexport const text = readFileSync("x", "utf8");\n';
   const folder = folderWith({
-    "tally.implementation.ts": ['import "./runtime.ts";', 'import "./core.implementation.ts";', 'import "./tz.ts";', 'import "./fold.gen.ts";', 'import "./yaml.ts";', 'import "./tally.gen.ts";', 'export * from "./other.gen.ts";', ""].join("\n"),
-    ...Object.fromEntries(["runtime.ts", "core.implementation.ts", "tz.ts", "fold.gen.ts", "yaml.ts", "tally.gen.ts", "other.gen.ts"].map((name) => [name, impure])),
+    "tally.implementation.ts": ['import "./runtime.ts";', 'import "./core.implementation.ts";', 'import "./tz-version.ts";', 'import "./case-folding.gen.ts";', 'import "./yaml.ts";', 'import "./tally.gen.ts";', 'export * from "./other.gen.ts";', ""].join("\n"),
+    ...Object.fromEntries(["runtime.ts", "core.implementation.ts", "tz-version.ts", "case-folding.gen.ts", "yaml.ts", "tally.gen.ts", "other.gen.ts"].map((name) => [name, impure])),
   });
   assert.deepEqual(impurePlaces(join(folder, "tally.implementation.ts")), []);
 });

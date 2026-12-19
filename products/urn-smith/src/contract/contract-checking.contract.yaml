@@ -986,12 +986,12 @@ rules:
     fix: Make a list, a map, an optional property or another variant end the chain
     severity: error
   free-domain-name:
-    description: No domain has the name of a file that build ships, such as fold
+    description: No domain has the name of a file that build ships, such as case-folding
     intent: Keeps build from writing the file of a domain over a file that it ships
     applies-to:
       - map
     check: urn:urn-smith:contract-checking:operation:free-domain-name-check
-    failure-message: Must not be the name of a file that build ships, such as fold
+    failure-message: Must not be the name of a file that build ships, such as case-folding
     fix: Rename the domain
     severity: error
   free-key:

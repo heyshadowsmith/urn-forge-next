@@ -7854,9 +7854,9 @@
       ],
       "check": "urn:urn-smith:contract-checking:operation:free-domain-name-check",
       "deprecated": false,
-      "description": "No domain has the name of a file that build ships, such as fold",
+      "description": "No domain has the name of a file that build ships, such as case-folding",
       "failureMessage": [
-        "Must not be the name of a file that build ships, such as fold"
+        "Must not be the name of a file that build ships, such as case-folding"
       ],
       "fix": [
         "Rename the domain"

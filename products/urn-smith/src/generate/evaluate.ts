@@ -199,7 +199,7 @@ const fromRuntime = (value: unknown): Val => {
 const SHARED: Record<string, keyof typeof implementation> = {
   matches: "matches",
   "has-format": "hasFormat",
-  fold: "fold",
+  "case-fold": "caseFold",
   sha256: "sha256",
   "timestamp-of": "timestampOf",
   "duration-of": "durationOf",

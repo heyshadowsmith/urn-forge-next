@@ -186,7 +186,7 @@ export const finiteDefinitionRule: rt.Rule = {
 };
 
 /**
- * No domain has the name of a file that build ships, such as fold
+ * No domain has the name of a file that build ships, such as case-folding
  *
  * @intent Keeps build from writing the file of a domain over a file that it ships
  * @see urn:urn-smith:contract-checking:rule:free-domain-name
@@ -194,7 +194,7 @@ export const finiteDefinitionRule: rt.Rule = {
 export const freeDomainNameRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:free-domain-name",
   severity: "error",
-  message: ["Must not be the name of a file that build ships, such as fold"],
+  message: ["Must not be the name of a file that build ships, such as case-folding"],
   fix: ["Rename the domain"],
 };
 

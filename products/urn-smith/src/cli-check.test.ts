@@ -128,14 +128,14 @@ test("each problem of check is one line of place, severity, rule URN and message
 test("check refuses two contracts of a set that share a domain, and a domain that build ships a file for", () => {
   const plain = (namespace: string, domain: string): string => contract(domain, "none", "string").replace("  namespace: acme\n", `  namespace: ${namespace}\n`);
   const shared = folder({ "a/ledger.contract.yaml": plain("acme", "ledger"), "b/ledger.contract.yaml": plain("other", "ledger") });
-  const shipped = folder({ "fold.contract.yaml": plain("acme", "fold"), "core.contract.yaml": plain("acme", "core") });
+  const shipped = folder({ "case-folding.contract.yaml": plain("acme", "case-folding"), "core.contract.yaml": plain("acme", "core") });
   try {
     const first = run(shared);
     assert.equal(first.status, 1, first.stdout);
     assert.match(first.stdout, new RegExp(`b/ledger\\.contract\\.yaml#/contract/domain error ${RULE}:unique-domain: Must be a domain that no other contract of the set has\\n {2}fix: Rename the domain of one of the two contracts\\n`, "u"), first.stdout);
     const second = run(shipped);
     assert.equal(second.status, 1, second.stdout);
-    assert.match(second.stdout, new RegExp(`fold\\.contract\\.yaml#/contract/domain error ${RULE}:free-domain-name: Must not be the name of a file that build ships, such as fold\\n {2}fix: Rename the domain\\n`, "u"), second.stdout);
+    assert.match(second.stdout, new RegExp(`case-folding\\.contract\\.yaml#/contract/domain error ${RULE}:free-domain-name: Must not be the name of a file that build ships, such as case-folding\\n {2}fix: Rename the domain\\n`, "u"), second.stdout);
     assert.match(second.stdout, new RegExp(`core\\.contract\\.yaml#/contract/domain error ${RULE}:unique-domain: `, "u"), second.stdout);
   } finally {
     rmSync(shared, { recursive: true, force: true });

@@ -21,7 +21,7 @@ const scratch = (): string => {
   return mkdtempSync(join(GENERATED, "domain-"));
 };
 
-const SHIPPED = ["core.implementation.ts", "core.gen.ts", "fold.gen.ts", "runtime.ts", "tz.ts"];
+const SHIPPED = ["core.implementation.ts", "core.gen.ts", "case-folding.gen.ts", "runtime.ts", "tz-version.ts"];
 const GEN = ["catalog", "checks", "limits", "math", "money", "payments", "shipments"].map((domain) => `${domain}.gen.ts`);
 const STUBS = ["checks.implementation.ts", "math.implementation.ts", "payments.implementation.ts"];
 

@@ -40,7 +40,7 @@ test("build writes the files of the examples and a scenario stub for each compil
   try {
     const first = build(out, EXAMPLES);
     assert.equal(first.status, 0, first.stdout + first.stderr);
-    const names = [...["account", "invoice", "shipment"].map((name) => `${name}-management.gen.ts`), "core.implementation.ts", "core.gen.ts", "fold.gen.ts", "runtime.ts", "tz.ts"];
+    const names = [...["account", "invoice", "shipment"].map((name) => `${name}-management.gen.ts`), "core.implementation.ts", "core.gen.ts", "case-folding.gen.ts", "runtime.ts", "tz-version.ts"];
     const stubs = [
       "account-management.features/evaluate-password-strength.feature",
       "invoice-management.features/calculate-subtotal.feature",
@@ -75,7 +75,7 @@ test("build turns a folder of domain contracts into one set", () => {
     const result = build(out, DOMAIN);
     assert.equal(result.status, 0, result.stdout + result.stderr);
     const names = Object.keys(files(out)).sort();
-    for (const name of ["math.gen.ts", "math.implementation.ts", "runtime.ts", "core.gen.ts", "core.implementation.ts", "fold.gen.ts"]) assert.ok(names.includes(name), name);
+    for (const name of ["math.gen.ts", "math.implementation.ts", "runtime.ts", "core.gen.ts", "core.implementation.ts", "case-folding.gen.ts"]) assert.ok(names.includes(name), name);
     assert.deepEqual(result.stdout.trim().split("\n").sort(), names.map((name) => `wrote ${join(out, name)}`).sort());
   } finally {
     rmSync(out, { recursive: true, force: true });
