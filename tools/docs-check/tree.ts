@@ -2,7 +2,10 @@ import { posix } from "node:path";
 import picomatch from "picomatch";
 import { gitignoreMatcher } from "../prisk/globs.ts";
 import type { DocsMap } from "./config.ts";
-import { blocks, parseDoc, plainText, type Block, type Doc } from "./markdown.ts";
+import * as v from "valibot";
+import * as docs from "./docs-check.gen.ts";
+import { coreDoc, parseDoc, type Doc } from "./markdown.ts";
+import { Decimal } from "./runtime.ts";
 
 export interface Failure {
   rule: string;
@@ -16,31 +19,12 @@ export interface Tree {
   read(path: string): string | undefined;
 }
 
-const RULES = [
-  "readme-required",
-  "readme-lists-children",
-  "index-lists-pages",
-  "agents-imports-only",
-  "readme-shape",
-  "index-shape",
-  "page-summary",
-  "decision-shape",
-  "vendored-dropped",
-  "no-duplicates",
-  "links-resolve",
-  "paths-exist",
-  "scripts-exist",
-  "drift",
-  "decision-needed",
-] as const;
+const failuresOf = (gaps: readonly docs.Failure[]): Failure[] =>
+  gaps.map((gap) => ({ rule: String(gap.rule), path: gap.path, ...(gap.line === undefined ? {} : { line: Number(gap.line.toString()) }), message: gap.message }));
 
-export const sortFailures = (failures: Failure[]): Failure[] =>
-  [...failures].sort(
-    (a, b) =>
-      RULES.indexOf(a.rule as (typeof RULES)[number]) - RULES.indexOf(b.rule as (typeof RULES)[number]) ||
-      (a.path < b.path ? -1 : a.path > b.path ? 1 : 0) ||
-      (a.line ?? 0) - (b.line ?? 0),
-  );
+const coreFailures = (failures: Failure[]) => failures.map((failure) => ({ ...failure, ...(failure.line === undefined ? {} : { line: Decimal.of(String(failure.line)) }) }));
+
+export const sortFailures = (failures: Failure[]): Failure[] => failuresOf(docs.sortFailures(v.parse(docs.FailureSetSchema, { failures: coreFailures(failures) })));
 
 const TOP_FILES = ["AGENTS.md"];
 
@@ -168,104 +152,24 @@ export const targetsOf = (index: Index, doc: string): Set<string> => {
   return targets;
 };
 
-const oneLineParagraph = (block: Block | undefined): boolean => block?.kind === "paragraph" && block.lines.length === 1;
-
-const checkReadmeShape = (path: string, doc: Doc): Failure | undefined => {
-  const all = blocks(doc);
-  const fail = (line: number | undefined, message: string): Failure => ({ rule: "readme-shape", path, line, message });
-  if (all[0]?.kind !== "heading" || all[0].level !== 1) return fail(all[0]?.lines[0].number, "a README starts with one H1");
-  if (!oneLineParagraph(all[1])) return fail(all[1]?.lines[0].number ?? all[0].lines[0].number, "the H1 is followed by exactly one purpose sentence");
-  let section: string | undefined;
-  for (const block of all.slice(2)) {
-    const line = block.lines[0].number;
-    if (block.kind === "heading") {
-      if (block.level !== 2 || (block.title !== "Contents" && block.title !== "Tools")) {
-        return fail(line, `only "## Contents" and "## Tools" sections are allowed; move "${block.title}" to a page and link it`);
-      }
-      section = block.title;
-      continue;
-    }
-    if (section === undefined || block.kind !== "list") return fail(line, "everything after the purpose sentence is a list under ## Contents or ## Tools");
-    for (const item of block.lines) {
-      if (!/^[-*+]\s/.test(item.text)) return fail(item.number, "each list item is one line");
-      if (section === "Contents" && !/^[-*+]\s+\[[^\]]+\]\([^)]+\)/.test(item.text)) return fail(item.number, "each Contents item starts with a link");
-    }
-  }
-  return undefined;
-};
-
-const checkIndexShape = (path: string, doc: Doc): Failure | undefined => {
-  const all = blocks(doc);
-  const fail = (line: number | undefined, message: string): Failure => ({ rule: "index-shape", path, line, message });
-  if (all[0]?.kind !== "heading" || all[0].level !== 1) return fail(all[0]?.lines[0].number, "an index starts with one H1");
-  if (!oneLineParagraph(all[1])) return fail(all[1]?.lines[0].number ?? all[0].lines[0].number, "the H1 is followed by exactly one purpose sentence");
-  const extra = all.slice(2).find((block) => block.kind !== "heading" && block.kind !== "list");
-  if (extra !== undefined) return fail(extra.lines[0].number, "after the purpose sentence, an index holds only headings and lists of links");
-  return undefined;
-};
-
-const checkPageSummary = (path: string, doc: Doc): Failure | undefined => {
-  const all = blocks(doc);
-  if (all[0]?.kind !== "heading" || all[0].level !== 1) return { rule: "page-summary", path, line: all[0]?.lines[0].number, message: "a page starts with one H1" };
-  if (!oneLineParagraph(all[1])) {
-    return { rule: "page-summary", path, line: all[1]?.lines[0].number ?? all[0].lines[0].number, message: "the H1 is followed by a one-sentence summary" };
-  }
-  return undefined;
-};
-
-const DECISION_SECTIONS = ["Context", "Options considered", "Decision", "Consequences", "Code"];
+const shapeOf = (path: string, layer: "readme" | "index" | "page", doc: Doc): Failure[] =>
+  failuresOf(docs.docShape(v.parse(docs.ShapeFactsSchema, { path, layer, blocks: docs.docBlocks(coreDoc(doc)) })));
 
 const checkDecision = (path: string, doc: Doc, numbers: Set<string>, index: Index, repoUrl: string | undefined): Failure[] => {
-  const fail = (line: number | undefined, message: string): Failure => ({ rule: "decision-shape", path, line, message });
-  const all = blocks(doc);
-  if (all[0]?.kind !== "heading" || all[0].level !== 1) return [fail(all[0]?.lines[0].number, "a decision record starts with one H1")];
-  const field = (name: string): { line: number | undefined; value: string | undefined } => {
-    const found = doc.prose.find((line) => line.text.startsWith(`${name}: `));
-    return { line: found?.number, value: found?.text.slice(name.length + 2) };
-  };
-  const failures: Failure[] = [];
-  const status = field("Status");
-  const superseded = /^superseded by (\d{4})$/.exec(status.value ?? "");
-  if (status.value !== "accepted" && (superseded === null || !numbers.has(superseded[1]))) {
-    failures.push(fail(status.line, 'needs a "Status: accepted" or "Status: superseded by NNNN" line naming an existing record'));
-  }
-  const date = field("Date");
-  if (date.value === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(date.value) || Number.isNaN(Date.parse(date.value)) || new Date(date.value).toISOString().slice(0, 10) !== date.value) {
-    failures.push(fail(date.line, 'needs a "Date: YYYY-MM-DD" line with the day of the decision'));
-  }
-  const pr = field("PR");
-  const prLink = /^\[#(\d+)\]\((\S+)\/pull\/(\d+)\)$/.exec(pr.value ?? "");
-  if (pr.value === "pending") {
-    failures.push(fail(pr.line, 'says "PR: pending"; once the pull request is open, replace it with a link such as "PR: [#12](…/pull/12)"'));
-  } else if (prLink === null || prLink[1] !== prLink[3] || (repoUrl !== undefined && prLink[2] !== repoUrl)) {
-    failures.push(fail(pr.line, `needs a "PR: [#N](${repoUrl ?? "<repo_url>"}/pull/N)" line linking the pull request that made the decision`));
-  }
-  const headings = all.filter((block) => block.kind === "heading" && block.level === 2);
-  if (headings.map((block) => block.title).join("|") !== DECISION_SECTIONS.join("|")) {
-    failures.push(fail(undefined, `has exactly the sections ${DECISION_SECTIONS.map((s) => `## ${s}`).join(", ")}, in that order`));
-    return failures;
-  }
-  const sectionLines = (title: string): [number, number] => {
-    const at = headings.findIndex((block) => block.title === title);
-    return [headings[at].lines[0].number, headings[at + 1]?.lines[0].number ?? Infinity];
-  };
-  const [optionsStart, optionsEnd] = sectionLines("Options considered");
-  if (!all.some((block) => block.kind === "list" && block.lines[0].number > optionsStart && block.lines[0].number < optionsEnd)) {
-    failures.push(fail(optionsStart, "## Options considered lists each option that lost, with why it lost"));
-  }
-  const [codeStart] = sectionLines("Code");
-  const codeLinks = doc.links.filter((link) => link.line > codeStart);
-  if (codeLinks.length === 0) failures.push(fail(codeStart, "## Code links each file or folder that carries out the decision"));
-  if (status.value === "accepted") {
-    for (const link of codeLinks) {
-      const resolved = index.resolveLink(path, link.target);
-      if (resolved === undefined || !index.exists(resolved)) failures.push(fail(link.line, `## Code links to \`${link.target}\`, which does not exist`));
-      else if (index.repoPath(link.target) === undefined && index.site(path) !== undefined && index.site(resolved) !== index.site(path)) {
-        failures.push(fail(link.line, `## Code links to \`${link.target}\` outside the docs site; link to it on GitHub${repoUrl === undefined ? "" : ` at ${repoUrl}/blob/main/${resolved}`}`));
-      }
-    }
-  }
-  return failures;
+  const core = coreDoc(doc);
+  const links = doc.links.map((link) => {
+    const resolved = index.resolveLink(path, link.target);
+    return {
+      target: link.target,
+      line: Decimal.of(String(link.line)),
+      ...(resolved === undefined ? {} : { resolved }),
+      exists: resolved !== undefined && index.exists(resolved),
+      "on-github": index.repoPath(link.target) !== undefined,
+      "same-site": resolved !== undefined && index.site(resolved) === index.site(path),
+    };
+  });
+  const facts = { path, prose: core.prose, blocks: docs.docBlocks(core), links, numbers: [...numbers], ...(repoUrl === undefined ? {} : { "repo-url": repoUrl }), "in-site": index.site(path) !== undefined };
+  return failuresOf(docs.decisionShape(v.parse(docs.DecisionFactsSchema, facts)));
 };
 
 export const checkTree = (tree: Tree, map: DocsMap, index: Index): Failure[] => {
@@ -357,16 +261,7 @@ export const checkTree = (tree: Tree, map: DocsMap, index: Index): Failure[] => 
   }
 
   for (const top of TOP_FILES.filter((path) => index.files.has(path))) {
-    const lines = (tree.read(top) ?? "").split("\n");
-    const imports = new Set<string>();
-    lines.forEach((text, i) => {
-      if (text.trim() === "") return;
-      const match = /^@(\S+)$/.exec(text.trim());
-      if (match === null) failures.push({ rule: "agents-imports-only", path: top, line: i + 1, message: `${top} holds only @path import lines` });
-      else if (!index.files.has(match[1])) failures.push({ rule: "agents-imports-only", path: top, line: i + 1, message: `\`${match[1]}\` does not exist` });
-      else imports.add(match[1]);
-    });
-    if (index.files.has("README.md") && !imports.has("README.md")) failures.push({ rule: "agents-imports-only", path: top, message: `${top} must import the root README.md` });
+    failures.push(...failuresOf(docs.agentsImports(v.parse(docs.ImportFactsSchema, { path: top, text: tree.read(top) ?? "", files: [...index.files] }))));
   }
 
   const numbersIn = new Map<string, Set<string>>();
@@ -386,33 +281,15 @@ export const checkTree = (tree: Tree, map: DocsMap, index: Index): Failure[] => 
     if (vendored(path)) continue;
     const doc = index.parsed(path);
     const kind = index.layer(path);
-    const shape =
-      kind === "readme" ? checkReadmeShape(path, doc)
-      : kind === "index" ? checkIndexShape(path, doc)
-      : kind === "page" ? checkPageSummary(path, doc)
-      : kind === "decision" ? checkDecision(path, doc, numbersIn.get(dirOf(path)) ?? new Set(), index, map.repo_url)
-      : undefined;
-    if (Array.isArray(shape)) failures.push(...shape);
-    else if (shape !== undefined) failures.push(shape);
+    if (kind === "readme" || kind === "index" || kind === "page") failures.push(...shapeOf(path, kind, doc));
+    else if (kind === "decision") failures.push(...checkDecision(path, doc, numbersIn.get(dirOf(path)) ?? new Set(), index, map.repo_url));
   }
 
   const exempt = gitignoreMatcher(map.duplicates.exempt);
-  const seen = new Map<string, string>();
-  for (const path of index.docs) {
-    if (TOP_FILES.includes(path) || exempt(path) || index.isDecision(path) || vendored(path)) continue;
-    const reported = new Set<string>();
-    for (const line of index.parsed(path).prose) {
-      if (/^\s*\|/.test(line.text)) continue;
-      const key = plainText(line.text);
-      if (key.split(" ").filter(Boolean).length < map.duplicates.min_words) continue;
-      const first = seen.get(key);
-      if (first === undefined) seen.set(key, path);
-      else if (first !== path && !reported.has(key)) {
-        reported.add(key);
-        failures.push({ rule: "no-duplicates", path, line: line.number, message: `repeats a sentence from \`${first}\`; keep it in one place and link to it` });
-      }
-    }
-  }
+  const compared = index.docs
+    .filter((path) => !(TOP_FILES.includes(path) || exempt(path) || index.isDecision(path) || vendored(path)))
+    .map((path) => ({ path, lines: coreDoc(index.parsed(path)).prose }));
+  failures.push(...failuresOf(docs.duplicates(v.parse(docs.DuplicateFactsSchema, { docs: compared, "min-words": Decimal.of(String(map.duplicates.min_words)) }))));
 
   const scripts = new Set<string>();
   for (const path of tree.paths.filter((p) => basename(p) === "package.json")) {
@@ -441,12 +318,8 @@ export const checkTree = (tree: Tree, map: DocsMap, index: Index): Failure[] => 
       const ref = index.pathReference(path, code.target);
       if (ref.checked && !ref.found) failures.push({ rule: "paths-exist", path, line: code.line, message: `names \`${code.target}\`, which does not exist` });
     }
-    for (const line of [...doc.prose, ...doc.fenced]) {
-      for (const match of line.text.matchAll(/\bnpm (?:run(?:-script)? ([\w:.-]+)|(test)\b)/g)) {
-        const name = match[1] ?? match[2];
-        if (!scripts.has(name)) failures.push({ rule: "scripts-exist", path, line: line.number, message: `runs the npm script \`${name}\`, which no package.json defines` });
-      }
-    }
+    const core = coreDoc(doc);
+    failures.push(...failuresOf(docs.scriptsExist(v.parse(docs.ScriptFactsSchema, { path, lines: [...core.prose, ...core.fenced], scripts: [...scripts] }))));
   }
 
   return failures;

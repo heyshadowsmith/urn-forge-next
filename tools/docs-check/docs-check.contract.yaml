@@ -1,8 +1,8 @@
 contract:
   namespace: urn-smith-tools
   domain: docs-check
-  version: 1.0.0
-  description: Reads the Markdown files of a repository and writes the comment that lists their gaps
+  version: 1.1.0
+  description: Reads the Markdown files of a repository, checks their shape and their facts, and writes the comment that lists their gaps
   intent: Keeps each fact of the docs in one true place
   compatibility:
     callers: refuse-unknown
@@ -193,6 +193,162 @@ definitions:
           properties:
             - rollout
             - failures
+  values:
+    description: Texts in their order, such as paths, record numbers or npm script names
+    intent: Lists the names that a docs rule compares
+    type: array
+    type-parameters: none
+    items: string
+    rules: none
+  failure-set:
+    description: The gaps that docs-check found, in any order
+    intent: Gives sort-failures what it orders
+    type: object
+    type-parameters: none
+    properties:
+      failures: urn:urn-smith-tools:docs-check:definition:failures
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - failures
+  layer:
+    description: The layer of a Markdown file whose shape docs-check checks
+    intent: Names the three layers with a fixed shape
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:enum:
+          choices:
+            - readme
+            - index
+            - page
+  shape-facts:
+    description: The path, the layer and the blocks of a README, an index or a page
+    intent: Gives doc-shape the file it checks
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      layer: urn:urn-smith-tools:docs-check:definition:layer
+      blocks: urn:urn-smith-tools:docs-check:definition:blocks
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - path
+            - layer
+            - blocks
+  code-link:
+    description: A link of a decision record, where it resolves to, whether that path exists, whether it points at GitHub, and whether it stays in the docs site of the record
+    intent: Gives decision-shape what it knows about one link
+    type: object
+    type-parameters: none
+    properties:
+      target: string
+      line: urn:urn-smith-tools:docs-check:definition:count
+      resolved: string
+      exists: boolean
+      on-github: boolean
+      same-site: boolean
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - target
+            - line
+            - exists
+            - on-github
+            - same-site
+  code-links:
+    description: The links of a decision record, in their order
+    intent: Lists each link that decision-shape can check
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:docs-check:definition:code-link
+    rules: none
+  decision-facts:
+    description: A decision record with its prose, blocks and links, the numbers of the records in its folder, the URL of the repository, and whether it is in a docs site
+    intent: Gives decision-shape the record it checks
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      prose: urn:urn-smith-tools:docs-check:definition:doc-lines
+      blocks: urn:urn-smith-tools:docs-check:definition:blocks
+      links: urn:urn-smith-tools:docs-check:definition:code-links
+      numbers: urn:urn-smith-tools:docs-check:definition:values
+      repo-url: string
+      in-site: boolean
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - path
+            - prose
+            - blocks
+            - links
+            - numbers
+            - in-site
+  import-facts:
+    description: The path and the text of a top file such as AGENTS.md, and every file of the repository
+    intent: Gives agents-imports the file it checks
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      text: string
+      files: urn:urn-smith-tools:docs-check:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - path
+            - text
+            - files
+  duplicate-doc:
+    description: A Markdown file that docs-check compares with the others, and the lines of its prose
+    intent: Gives duplicates the lines of one file
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      lines: urn:urn-smith-tools:docs-check:definition:doc-lines
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - path
+            - lines
+  duplicate-docs:
+    description: The Markdown files that docs-check compares, in order of their paths
+    intent: Lists the files that can repeat a sentence
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:docs-check:definition:duplicate-doc
+    rules: none
+  duplicate-facts:
+    description: The files to compare and the fewest words that a line needs to count as a sentence
+    intent: Gives duplicates what it compares
+    type: object
+    type-parameters: none
+    properties:
+      docs: urn:urn-smith-tools:docs-check:definition:duplicate-docs
+      min-words: urn:urn-smith-tools:docs-check:definition:count
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - docs
+            - min-words
+  script-facts:
+    description: The path and the lines of a Markdown file, and the npm scripts that the package.json files define
+    intent: Gives scripts-exist what it checks
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      lines: urn:urn-smith-tools:docs-check:definition:doc-lines
+      scripts: urn:urn-smith-tools:docs-check:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required:
+          properties:
+            - path
+            - lines
+            - scripts
 rules: none
 operations:
   parse-doc:
@@ -239,6 +395,78 @@ operations:
     outputs:
       - result:
           value: string
+          rules: none
+          when: always
+    rules: none
+    body: none
+  sort-failures:
+    description: The gaps in the order of their rule, then their path, then their line
+    intent: Lists the gaps in the same order on every run
+    type-parameters: none
+    input: urn:urn-smith-tools:docs-check:definition:failure-set
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:docs-check:definition:failures
+          rules: none
+          when: always
+    rules: none
+    body: none
+  doc-shape:
+    description: The gap in the shape of a README, an index or a page, or none
+    intent: Keeps each README, index and page in the shape of its layer
+    type-parameters: none
+    input: urn:urn-smith-tools:docs-check:definition:shape-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:docs-check:definition:failures
+          rules: none
+          when: always
+    rules: none
+    body: none
+  decision-shape:
+    description: The gaps in the status, date, pull request link, sections, options and code links of a decision record
+    intent: Keeps each decision record complete and its links true
+    type-parameters: none
+    input: urn:urn-smith-tools:docs-check:definition:decision-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:docs-check:definition:failures
+          rules: none
+          when: always
+    rules: none
+    body: none
+  agents-imports:
+    description: The lines of a top file that are not imports of files that exist, and a missing import of the root README
+    intent: Keeps AGENTS.md a list of the READMEs that agents load
+    type-parameters: none
+    input: urn:urn-smith-tools:docs-check:definition:import-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:docs-check:definition:failures
+          rules: none
+          when: always
+    rules: none
+    body: none
+  duplicates:
+    description: The lines that repeat a sentence of an earlier file, once for each sentence and file
+    intent: Keeps each fact of the docs in one place
+    type-parameters: none
+    input: urn:urn-smith-tools:docs-check:definition:duplicate-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:docs-check:definition:failures
+          rules: none
+          when: always
+    rules: none
+    body: none
+  scripts-exist:
+    description: The npm scripts that a Markdown file runs and that no package.json defines
+    intent: Keeps each command in the docs runnable
+    type-parameters: none
+    input: urn:urn-smith-tools:docs-check:definition:script-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:docs-check:definition:failures
           rules: none
           when: always
     rules: none

@@ -37,16 +37,18 @@ export interface Block {
   lines: Line[];
 }
 
-export const blocks = (doc: Doc): Block[] => {
+export const coreDoc = (doc: Doc): docs.Doc => {
   const lines = (list: Line[]) => list.map((line) => ({ number: count(line.number), text: line.text }));
   const references = (list: Reference[]) => list.map((reference) => ({ target: reference.target, line: count(reference.line) }));
-  const input = { frontmatter: doc.frontmatter, prose: lines(doc.prose), fenced: lines(doc.fenced), links: references(doc.links), code: references(doc.code) };
-  return docs.docBlocks(v.parse(docs.DocSchema, input)).map((block) => ({
+  return v.parse(docs.DocSchema, { frontmatter: doc.frontmatter, prose: lines(doc.prose), fenced: lines(doc.fenced), links: references(doc.links), code: references(doc.code) });
+};
+
+export const blocks = (doc: Doc): Block[] =>
+  docs.docBlocks(coreDoc(doc)).map((block) => ({
     kind: String(block.kind) as Block["kind"],
     ...(block.level === undefined ? {} : { level: number(block.level) }),
     ...(block.title === undefined ? {} : { title: block.title }),
     lines: block.lines.map(lineOf),
   }));
-};
 
 export const plainText = (text: string): string => docs.plainText(v.parse(docs.MarkdownTextSchema, { text }));

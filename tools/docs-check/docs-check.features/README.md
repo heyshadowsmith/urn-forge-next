@@ -8,3 +8,9 @@ This directory contains one feature file for each operation of `urn:urn-smith-to
 - [`doc-blocks.feature`](doc-blocks.feature) runs `doc-blocks` on headings, paragraphs, lists, tables and other blocks, and on where each block ends.
 - [`plain-text.feature`](plain-text.feature) runs `plain-text` on links, code, emphasis, list and heading marks, punctuation and other writing systems.
 - [`docs-comment.feature`](docs-comment.feature) runs `docs-comment` with no gaps, in shadow mode, and with gaps in groups below the title of each rule.
+- [`sort-failures.feature`](sort-failures.feature) runs `sort-failures` on gaps of each rule, path and line, and on equal gaps.
+- [`doc-shape.feature`](doc-shape.feature) runs `doc-shape` on each part of the shape of a README, an index and a page.
+- [`decision-shape.feature`](decision-shape.feature) runs `decision-shape` on the status, date, pull request link, sections, options and code links of a decision record.
+- [`agents-imports.feature`](agents-imports.feature) runs `agents-imports` on import lines, other lines, missing files and the import of the root README.
+- [`duplicates.feature`](duplicates.feature) runs `duplicates` on sentences that two files share, short lines, table rows and fenced lines.
+- [`scripts-exist.feature`](scripts-exist.feature) runs `scripts-exist` on `npm run`, `npm run-script` and `npm test`, and on other npm commands.
