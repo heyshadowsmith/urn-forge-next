@@ -363,12 +363,40 @@ The gate reads the `<domain>.implementation.ts` file with the TypeScript compile
 
 The gate never changes a type, an import, an export or the name of a property.
 
-It runs some scenarios against each mutant:
+### Changed operations
+
+The gate makes mutants only in the operations that changed since a base commit.
+By default, the base is `HEAD`, so the gate mutates only the changes that are not committed.
+The `--base <ref>` option of `test` names a different base, such as the merge base of a branch, as [The check and test commands](#the-check-and-test-commands) tells.
+
+An operation counts as changed when one of these parts is different from its copy at the base:
+
+- The property of the operation in the `implementation` object.
+- The `When I run` scenarios of the operation.
+  The gate ignores the line numbers of the scenarios.
+- The entry of the operation in the `operations` key of the contract.
+
+Each operation counts as changed in each of these conditions:
+
+- Git cannot read the implementation or the contract at the base, such as when the base has no copy of the file.
+- A file that the implementation imports is different from its copy at the base.
+  The gate skips `<domain>.gen.ts` itself, but it follows the imports of `<domain>.gen.ts`.
+- The contract has a change that is not in `operations`.
+- A scenario that does not start with `When I run` is different from its copy at the base.
+
+When a mutant is not in the `implementation` object, it is in a different top-level statement, such as a helper function.
+The gate makes it only when that statement is different from its copy at the base, or when each operation counts as changed.
+When nothing changed, the gate makes no mutant.
+The scenarios, the coverage and the property run always check each operation, whatever changed.
+
+### The run of a mutant
+
+The gate runs some scenarios against each mutant:
 
 - For a mutant in the property of an operation in the `implementation` object, the gate runs the scenarios of that operation.
   It also runs each check scenario whose definition has a rule that the operation checks.
-  When the gate does not grade that operation, it skips the mutant.
-- For a mutant in no operation, such as a mutant in a helper function, the gate runs the scenarios of each graded operation.
+  When the gate does not grade that operation, or that operation did not change, it skips the mutant.
+- For a mutant in no operation, such as a mutant in a changed helper function, the gate runs the scenarios of each graded operation.
 
 The gate catches a mutant when one of these scenarios has a problem, or when the mutated implementation does not load.
 The gate runs the mutants in a few worker threads at the same time, and each mutant has a time limit.
@@ -403,6 +431,17 @@ node products/urn-smith/src/cli.ts test products/urn-smith/fixtures/scenarios
 The `test` command does what `check` does without `--strict`, and then it runs the scenarios that need an implementation, as [An implementation](#an-implementation) tells.
 Then it runs the [property run](#the-property-run) and the [mutation gate](#the-mutation-gate).
 When `test` gets `--strict`, it prints the usage and exits with 2.
+
+The `test` command can get `--base <ref>` before its files and folders:
+
+```sh
+node products/urn-smith/src/cli.ts test --base origin/main products/urn-smith/fixtures/scenarios
+```
+
+The mutation gate then mutates only the [changed operations](#changed-operations) since that Git ref.
+Without `--base`, the base is `HEAD`.
+When `--base` has no ref, or comes after a file or a folder, `test` prints the usage and exits with 2.
+The `check` command has no `--base` option.
 
 Each command prints each problem of a feature file as two lines.
 The first line starts with the file and the line number, and the second line gives the fix:

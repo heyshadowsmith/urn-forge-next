@@ -57,8 +57,18 @@ node products/urn-smith/src/cli.ts test tools/why
 node products/urn-smith/src/cli.ts test tools/eslint-plugin-no-comments
 ```
 
+Without `--base`, the mutation gate of `test` mutates only the changes that are not committed, as [Changed operations](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/docs/feature-files.md#changed-operations) tells.
+To mutate each operation that a branch changed, add `--base origin/main` after `test`.
+
 URN Smith itself does not check the tool folders.
 The repository checks them with the tool build check.
+
+### The scenario tests in npm test
+
+`npm test` runs `test` on each tool that has a `<domain>.features` folder.
+It also runs the scenarios, the property run and the mutation gate of the core and of the contract checker.
+Each of these runs uses the merge base of `HEAD` and `origin/main` as its base.
+Thus, the mutation gate mutates only the operations that the branch changed.
 
 ## The tool build check
 
