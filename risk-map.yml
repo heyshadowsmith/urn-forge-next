@@ -10,7 +10,7 @@ surfaces:
   config:
     - /risk-map.yml
     - /tools/prisk/**
-    - /.github/workflows/prisk.yml
+    - /tools/pr-prep/risk-scan.ts
     - "!*.test.ts"
     - "!*.md"
   deps: ["package.json", "package-lock.json", "skills-lock.json"]
@@ -39,7 +39,7 @@ surfaces:
 instruction_imports: true
 
 tiers:
-  5: ["/risk-map.yml", "/tools/prisk/**", "/.github/workflows/prisk.yml"]
+  5: ["/risk-map.yml", "/tools/prisk/**", "/tools/pr-prep/risk-scan.ts"]
   2: ["/tools/**", "/.github/**", "/.husky/**", "/.agents/**", "/.claude/**"]
   1: ["/knowledge/**", "/products/docs/**", "*.gen.*", "*_gen.*"]
 

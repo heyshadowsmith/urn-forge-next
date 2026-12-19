@@ -21,6 +21,7 @@ test("every tracked file matches a Surface rule", () => {
 test("the risk tool and its map are Tier 5 config, and its tests are tests", () => {
   assert.deepEqual(c.surface("tools/prisk/scan.ts"), { surface: "config", matched: true });
   assert.equal(c.tier("tools/prisk/scan.ts").tier, 5);
+  assert.equal(c.tier("tools/pr-prep/risk-scan.ts").tier, 5);
   assert.equal(c.surface("tools/prisk/units.test.ts").surface, "test");
   assert.equal(c.surface("risk-map.yml").surface, "config");
 });
@@ -34,7 +35,7 @@ test("agent instructions and the files AGENTS.md imports are instructions", () =
 
 test("tooling is build, prose is docs, lockfiles are deps", () => {
   assert.equal(c.surface("tools/pr-summary/summarize.ts").surface, "build");
-  assert.equal(c.surface(".github/workflows/commits.yml").surface, "build");
+  assert.equal(c.surface(".github/workflows/base.yml").surface, "build");
   assert.equal(c.surface("tools/README.md").surface, "docs");
   assert.equal(c.surface("package-lock.json").surface, "deps");
 });
