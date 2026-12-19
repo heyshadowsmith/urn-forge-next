@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -7,6 +8,7 @@ import { type Domain, featureProblemLines, featuresIn, partsOf } from "../../sce
 import { scenarioRunLines } from "../../scenarios/run.ts";
 
 const FOLDER = fileURLToPath(new URL(".", import.meta.url));
+const BRANCH_BASE = execFileSync("git", ["merge-base", "HEAD", "origin/main"], { cwd: fileURLToPath(new URL(".", import.meta.url)), encoding: "utf8" }).trim();
 
 const checkerDomain = (): Domain => {
   const model = checkingModel();
@@ -21,7 +23,7 @@ test("each feature file of the checker reads with no problems", () => {
 });
 
 test("the checker passes its scenarios, the property run and the mutation gate", async () => {
-  assert.deepEqual(await scenarioRunLines([checkerDomain()], true), []);
+  assert.deepEqual(await scenarioRunLines([checkerDomain()], true, BRANCH_BASE), []);
 });
 
 test("the check of each set rule has a scenario of a set that breaks the rule and one of a set that keeps it", () => {

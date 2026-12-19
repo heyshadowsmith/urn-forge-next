@@ -10,6 +10,7 @@ import type * as Runtime from "../emit/domain/runtime.ts";
 import type { BodyIr, DomainModel, OperationIr, TypeIr } from "../model/model.ts";
 import { operationGaps } from "./coverage.ts";
 import { type Domain, partsOf, problemLines } from "./folder.ts";
+import { changedSince } from "./changed.ts";
 import { mutantsOf, operationLines } from "./mutate.ts";
 import { impurePlaces } from "./purity.ts";
 import { problem, readFeature } from "./read.ts";
@@ -443,7 +444,7 @@ const asked = (worker: Worker, job: MutantJob, limit: number | undefined): Promi
     worker.postMessage(job);
   });
 
-const mutationLines = async (domain: Domain, troubled: Set<string>, implementation: string): Promise<string[]> => {
+const mutationLines = async (domain: Domain, troubled: Set<string>, implementation: string, base: string): Promise<string[]> => {
   const { model } = domain;
   const gaps = operationGaps(domain);
   const graded = new Map<string, string>();
@@ -455,8 +456,11 @@ const mutationLines = async (domain: Domain, troubled: Set<string>, implementati
   const ranges = [...operationLines(source)];
   const setup: MutantSetup = { contract: domain.contract, urn: model.contract.urn, models: [model, ...domain.byUrn.values()], paths: domain.features.map(({ path }) => path), implementation };
   const spawn = (): Worker => new Worker(WORKER, { workerData: setup });
+  const changed = changedSince(domain, implementation, base);
   const jobs = mutantsOf(source).flatMap((mutant) => {
     const owner = ranges.find(([, [from, to]]) => mutant.line >= from && mutant.line <= to)?.[0];
+    const touched = owner === undefined ? changed.helperLines.has(mutant.line) : changed.operations.has(graded.get(owner) ?? "");
+    if (!touched) return [];
     const scope = owner === undefined ? [...graded.values()] : [graded.get(owner) ?? ""].filter((urn) => urn !== "");
     return scope.length === 0 ? [] : [{ mutant, scope, key: scope.join(" ") }];
   });
@@ -492,7 +496,7 @@ const mutationLines = async (domain: Domain, troubled: Set<string>, implementati
   return lines;
 };
 
-const runDomain = async (domain: Domain, callImplementation: boolean): Promise<string[]> => {
+const runDomain = async (domain: Domain, callImplementation: boolean, base: string): Promise<string[]> => {
   const folder = dirname(domain.contract);
   const implementation = join(folder, `${domain.model.contract.domain}.implementation.ts`);
   const gen = join(folder, `${domain.model.contract.domain}.gen.ts`);
@@ -513,12 +517,12 @@ const runDomain = async (domain: Domain, callImplementation: boolean): Promise<s
   lines.push(...found.lines);
   for (const urn of found.failed) troubled.add(urn);
   if (missing || found.missing) lines.push(...problemLines(implementation, problem(0, implementationPresentRule)));
-  lines.push(...(await mutationLines(domain, troubled, implementation)));
+  lines.push(...(await mutationLines(domain, troubled, implementation, base)));
   return lines;
 };
 
-export const scenarioRunLines = async (domains: Domain[], callImplementation: boolean): Promise<string[]> => {
+export const scenarioRunLines = async (domains: Domain[], callImplementation: boolean, base = "HEAD"): Promise<string[]> => {
   const lines: string[] = [];
-  for (const found of await Promise.all(domains.map((domain) => runDomain(domain, callImplementation)))) lines.push(...found);
+  for (const found of await Promise.all(domains.map((domain) => runDomain(domain, callImplementation, base)))) lines.push(...found);
   return lines;
 };

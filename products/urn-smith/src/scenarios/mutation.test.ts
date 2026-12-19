@@ -147,3 +147,110 @@ test("the pool replaces a mutant worker once its heap passes 512 MB", async () =
   const mb = 1024 * 1024;
   assert.deepEqual([workerSpent(0), workerSpent(512 * mb), workerSpent(512 * mb + 1), workerSpent(900 * mb)], [false, false, true, true]);
 });
+
+const git = (folder: string, ...args: string[]): void => {
+  const result = spawnSync("git", ["-c", "user.name=test", "-c", "user.email=test@example.com", ...args], { cwd: folder, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+};
+
+const committed = (folder: string): void => {
+  git(folder, "init", "-q");
+  git(folder, "add", "-A");
+  git(folder, "commit", "-q", "-m", "base");
+};
+
+const edit = (path: string, from: string, to: string): void => {
+  const text = readFileSync(path, "utf8");
+  assert.ok(text.includes(from), from);
+  writeFileSync(path, text.replace(from, to));
+};
+
+const WEAK = "(input) => input.n.add(input.n) as never";
+const survivorAt = (folder: string, text: string): RegExp => new RegExp(`^${lineOf(folder, text).replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")} error ${RULE}surviving-mutant: `, "mu");
+
+test("with a base, an operation whose code, scenarios and contract match the base is not mutated", () => {
+  withTally("", WEAK, scenario("double", "0", "result", "0"), (folder) => {
+    committed(folder);
+    const result = run("test", "--base", "HEAD", folder);
+    assert.equal(result.stdout, "");
+    assert.equal(result.status, 0);
+  });
+});
+
+test("with no base named, the gate compares with HEAD, so only an uncommitted change is mutated", () => {
+  withTally("", WEAK, scenario("double", "0", "result", "0"), (folder) => {
+    committed(folder);
+    assert.equal(run("test", folder).stdout, "");
+    edit(join(folder, "tally.implementation.ts"), WEAK, "(value) => value.n.add(value.n) as never");
+    const result = run("test", folder);
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, survivorAt(folder, "double:"));
+  });
+});
+
+test("an operation whose code changed since the base is mutated", () => {
+  withTally("", WEAK, scenario("double", "0", "result", "0"), (folder) => {
+    committed(folder);
+    edit(join(folder, "tally.implementation.ts"), WEAK, "(value) => value.n.add(value.n) as never");
+    const result = run("test", "--base", "HEAD", folder);
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, survivorAt(folder, "double:"));
+  });
+});
+
+test("an operation whose scenarios changed since the base is mutated, though its line numbers alone do not count", () => {
+  withTally("", WEAK, scenario("double", "0", "result", "0"), (folder) => {
+    committed(folder);
+    const feature = join(folder, "tally.features", "double.feature");
+    edit(feature, "Feature: double\n", "Feature: double\n\n");
+    assert.equal(run("test", "--base", "HEAD", folder).stdout, "");
+    edit(feature, "Scenario: double of 0", "Scenario: double of nothing");
+    const result = run("test", "--base", "HEAD", folder);
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, survivorAt(folder, "double:"));
+  });
+});
+
+test("an operation whose part of the contract changed since the base is mutated", () => {
+  withTally("", WEAK, scenario("double", "0", "result", "0"), (folder) => {
+    committed(folder);
+    edit(join(folder, "tally.contract.yaml"), "description: Two times the count", "description: The count added to itself");
+    const result = run("test", "--base", "HEAD", folder);
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, survivorAt(folder, "double:"));
+  });
+});
+
+test("a change to a file that the implementation imports mutates each operation", () => {
+  withTally("", WEAK, scenario("double", "0", "result", "0"), (folder) => {
+    committed(folder);
+    writeFileSync(join(folder, "runtime.ts"), `${readFileSync(join(folder, "runtime.ts"), "utf8")}\n`);
+    const result = run("test", "--base", "HEAD", folder);
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, survivorAt(folder, "double:"));
+  });
+});
+
+test("a changed helper is mutated, and an unchanged operation that calls it is not", () => {
+  const imports = 'import type { Decimal } from "./runtime.ts";\n';
+  const helper = "const twice = (n: Decimal): Decimal => n.add(n);\n";
+  withTally(imports + helper, "(input) => twice(input.n) as never", scenario("double", "0", "result", "0"), (folder) => {
+    committed(folder);
+    assert.equal(run("test", "--base", "HEAD", folder).stdout, "");
+    edit(join(folder, "tally.implementation.ts"), helper, "const twice = (value: Decimal): Decimal => value.add(value);\n");
+    const result = run("test", "--base", "HEAD", folder);
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, survivorAt(folder, "const twice"));
+  });
+});
+
+test("an implementation that the base does not have is mutated in full", () => {
+  withTally("", WEAK, scenario("double", "0", "result", "0"), (folder) => {
+    git(folder, "init", "-q");
+    git(folder, "add", "tally.contract.yaml");
+    git(folder, "commit", "-q", "-m", "base");
+    const result = run("test", "--base", "HEAD", folder);
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, survivorAt(folder, "double:"));
+  });
+});
