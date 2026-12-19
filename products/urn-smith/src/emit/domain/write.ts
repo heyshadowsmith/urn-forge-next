@@ -10,8 +10,8 @@ export const writeGenerated = (path: string, text: string): boolean => {
   return true;
 };
 
-export const createCore = (path: string, text: string): boolean => {
-  if (!basename(path).endsWith(".core.ts")) throw new Error(`${path} is not a core file, so the build may not create it`);
+export const writeImplementationStub = (path: string, text: string): boolean => {
+  if (!basename(path).endsWith(".implementation.ts")) throw new Error(`${path} is not an implementation file, so the build may not create it`);
   try {
     writeFileSync(path, text, { flag: "wx" });
     return true;

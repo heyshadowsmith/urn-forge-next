@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { core } from "./scenario-checking.core.ts";
+import { implementation } from "./scenario-checking.implementation.ts";
 import { type DomainFolder, FeatureSchema } from "./scenario-checking.gen.ts";
 import { Decimal, Failure, parse } from "./runtime.ts";
 
@@ -40,9 +40,9 @@ test("an empty doc string in a When step breaks unfilled-input, and in an output
   assert.deepEqual(rulesOf(feature(run("n: 2"), output(""))), [`${RULE}:unfilled-scenario /scenarios/0`]);
 });
 
-test("each check that hand code runs is a stub until its own step writes it", () => {
+test("each check that the implementation runs is a stub until its own step writes it", () => {
   const folder = { value: {} as DomainFolder };
-  for (const [name, check] of Object.entries(core)) {
+  for (const [name, check] of Object.entries(implementation)) {
     assert.throws(() => check(folder), (error: unknown) => error instanceof Failure && error.message.includes("is not written yet"), name);
   }
 });

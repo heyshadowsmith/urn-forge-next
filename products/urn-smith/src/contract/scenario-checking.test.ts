@@ -12,11 +12,11 @@ const RUN_RULES = [
   "body-disagrees",
   "build-missing",
   "contract-violation",
-  "core-missing",
-  "core-threw",
+  "implementation-present",
+  "implementation-returns",
   "plain-number",
   "property-failed",
-  "pure-core",
+  "pure-implementation",
   "scenario-breaks-contract",
   "scenario-failed",
   "surviving-mutant",
@@ -39,24 +39,24 @@ test("the contract declares each problem of the scenario check as a rule, and no
   assert.deepEqual(Object.keys(rules).sort(), [...VALUE_RULES, ...RUN_RULES].sort());
 });
 
-test("each rule that a parsed feature shows has a compiled check, and each other rule a check that hand code runs", () => {
+test("each rule that a parsed feature shows has a compiled check, and each other rule a check that the implementation runs", () => {
   const { rules, operations } = parse(TEXT) as { rules: Record<string, { check: string }>; operations: Record<string, { body: unknown }> };
   const bodyOf = (rule: string): unknown => operations[(rules[rule]?.check ?? "").split(":").at(-1) ?? ""]?.body;
   for (const rule of VALUE_RULES) assert.notEqual(bodyOf(rule), "none", rule);
   for (const rule of RUN_RULES) assert.equal(bodyOf(rule), "none", rule);
 });
 
-test("core-missing asks for each operation that is not written yet, not only for the core file", () => {
+test("implementation-present asks for each operation that is not written yet, not only for the implementation file", () => {
   const rules = (parse(TEXT) as { rules: Record<string, Record<string, string>> }).rules;
-  assert.deepEqual([rules["core-missing"]?.["failure-message"], rules["core-missing"]?.["fix"]], [
-    "Must have a core that writes each operation",
-    "Write each operation that is not written yet, or run urn-smith build to write the stub of the core",
+  assert.deepEqual([rules["implementation-present"]?.["failure-message"], rules["implementation-present"]?.["fix"]], [
+    "Must have an implementation that writes each operation",
+    "Write each operation that is not written yet, or run urn-smith build to write the stub of the implementation",
   ]);
 });
 
-test("pure-core names the pure subset and tells what to use instead", () => {
+test("pure-implementation names the pure subset and tells what to use instead", () => {
   const rules = (parse(TEXT) as { rules: Record<string, Record<string, unknown>> }).rules;
-  assert.deepEqual([rules["pure-core"]?.["failure-message"], rules["pure-core"]?.["fix"], rules["pure-core"]?.["severity"], rules["pure-core"]?.["applies-to"]], [
+  assert.deepEqual([rules["pure-implementation"]?.["failure-message"], rules["pure-implementation"]?.["fix"], rules["pure-implementation"]?.["severity"], rules["pure-implementation"]?.["applies-to"]], [
     "Must use only the pure subset: no other import, no impure global, no x[key], no constructor, no state",
     "Import only the gen files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls",
     "error",

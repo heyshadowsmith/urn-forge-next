@@ -58,7 +58,7 @@ test("the contract declares each rule that the checks print, and no other rule",
   assert.deepEqual(Object.keys(rules).sort(), [...VALUE_RULES, ...READ_RULES, ...SET_RULES].sort());
 });
 
-test("each value rule has a compiled check, and each set rule a check of the whole set that hand code runs", () => {
+test("each value rule has a compiled check, and each set rule a check of the whole set that the implementation runs", () => {
   const { rules, operations } = parse(TEXT) as { rules: Record<string, { check: string }>; operations: Record<string, { body: unknown }> };
   const bodyOf = (rule: string): unknown => operations[(rules[rule]?.check ?? "").split(":").at(-1) ?? ""]?.body;
   for (const rule of [...VALUE_RULES, ...READ_RULES]) assert.notEqual(bodyOf(rule), "none", rule);

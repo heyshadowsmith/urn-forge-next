@@ -5,7 +5,7 @@ import { after, test } from "node:test";
 import { lintErrors, typeErrors } from "../gate.ts";
 import { camel } from "../emit/domain/names.ts";
 import type { BodyIr, DefinitionIr, OperationIr, TypeIr, ValueIr } from "../model/model.ts";
-import { built, contractsIn, handsOf, loaded, type Loaded, removeBuilt, ROOT, same, scopeOf, SETS } from "./agreement.ts";
+import { built, contractsIn, implementationsOf, loaded, type Loaded, removeBuilt, ROOT, same, scopeOf, SETS } from "./agreement.ts";
 import { evaluable, evaluateGuard, evaluateOperation, evaluateValue, refusalsOf, refusalsWithFunctions, type Evaluated } from "./evaluate.ts";
 import { edgesOf, inputsOf, sampleOf } from "./generate.ts";
 
@@ -93,7 +93,7 @@ const functionCases = (loaded: Loaded, definition: DefinitionIr, report: (line: 
   return cases;
 };
 
-const operationCases = (loaded: Loaded, domain: string, name: string, operation: OperationIr, hands: Set<string>, report: (line: string) => void): number => {
+const operationCases = (loaded: Loaded, domain: string, name: string, operation: OperationIr, implementations: Set<string>, report: (line: string) => void): number => {
   const guards = operation.outputs.flatMap((output): BodyIr[] => (typeof output.when === "object" ? [output.when] : []));
   const module = loaded.moduleOf(domain);
   const picker = module[`${camel(name)}Output`];
@@ -113,9 +113,9 @@ const operationCases = (loaded: Loaded, domain: string, name: string, operation:
       const run = module[camel(name)] as (value: unknown) => unknown;
       cases += compare(operation.urn, input, loaded.emitted(() => run(loaded.given(input))), evaluateOperation(loaded.byUrn, operation, input));
     }
-    if (operation.body === "none" && guards.length > 0 && hands.has(domain)) {
+    if (operation.body === "none" && guards.length > 0 && implementations.has(domain)) {
       const run = module[camel(name)] as (value: unknown) => { output: string };
-      cases += compare(`${operation.urn}#hand`, input, loaded.emitted(() => run(loaded.given(input)).output), evaluateGuard(loaded.byUrn, operation, input));
+      cases += compare(`${operation.urn}#implementation`, input, loaded.emitted(() => run(loaded.given(input)).output), evaluateGuard(loaded.byUrn, operation, input));
     }
     if (typeof picker === "function") {
       const pick = picker as (value: unknown) => unknown;
@@ -125,7 +125,7 @@ const operationCases = (loaded: Loaded, domain: string, name: string, operation:
   return cases;
 };
 
-const generatedSuite = async (out: string, scope: "all" | "own" | "core", hands: Set<string> = new Set()): Promise<Suite> => {
+const generatedSuite = async (out: string, scope: "all" | "own" | "core", implementations: Set<string> = new Set()): Promise<Suite> => {
   const found = await loaded(out);
   const failures: string[] = [];
   const report = (line: string): void => {
@@ -143,7 +143,7 @@ const generatedSuite = async (out: string, scope: "all" | "own" | "core", hands:
     }
     for (const [name, operation] of Object.entries(model.operations)) {
       parts += 1;
-      cases += operationCases(found, model.contract.domain, name, operation, hands, report);
+      cases += operationCases(found, model.contract.domain, name, operation, implementations, report);
     }
   }
   failures.push(...typeErrors(out), ...(await lintErrors(out)).filter((error) => error.includes(".gen.ts")));
@@ -155,8 +155,8 @@ const results = new Map<string, Promise<Suite>>();
 const ofSet = (name: string, contracts: string[]): Promise<Suite> => {
   const known = results.get(name);
   if (known !== undefined) return known;
-  const hands = new Set(handsOf(contracts).map((hand) => (hand.split("/").at(-1) ?? "").replace(/\.core\.ts$/, "")));
-  const fresh = generatedSuite(built(contracts), scopeOf(name), hands);
+  const implementations = new Set(implementationsOf(contracts).map((implementation) => (implementation.split("/").at(-1) ?? "").replace(/\.implementation\.ts$/, "")));
+  const fresh = generatedSuite(built(contracts), scopeOf(name), implementations);
   results.set(name, fresh);
   return fresh;
 };

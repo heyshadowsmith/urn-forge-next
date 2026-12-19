@@ -1,5 +1,5 @@
 import { checkContractFiles } from "../../contract/header.ts";
-import type { ContractCheckingCore, SetCheckInputFields } from "./contract-checking.gen.ts";
+import type { ContractCheckingImplementation, SetCheckInputFields } from "./contract-checking.gen.ts";
 
 const RULE = "urn:urn-smith:contract-checking:rule:";
 
@@ -10,7 +10,7 @@ const holds =
       .flat()
       .some((problem) => problem.rule === `${RULE}${rule}`);
 
-export const core: ContractCheckingCore = {
+export const implementation: ContractCheckingImplementation = {
   acyclicPartsCheck: holds("acyclic-parts"),
   acyclicUsesCheck: holds("acyclic-uses"),
   appliesToCheck: holds("applies-to"),

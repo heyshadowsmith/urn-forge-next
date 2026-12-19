@@ -1,4 +1,4 @@
-import type { Count, GradingCore } from "./grading.gen.ts";
+import type { Count, GradingImplementation } from "./grading.gen.ts";
 import { Decimal, Failure } from "./runtime.ts";
 
 const missing = (operation: string) => (): never => {
@@ -7,7 +7,7 @@ const missing = (operation: string) => (): never => {
 const count = (value: Decimal): Count => value as Count;
 const of = (text: string): Decimal => Decimal.of(text);
 
-export const core: GradingCore = {
+export const implementation: GradingImplementation = {
   double: ({ n }) => count(n.multiply(of("2"))),
   triple: ({ n }) => count(n.multiply(of("3"))),
   quadruple: ({ n }) => count(n.multiply(of("4"))),

@@ -1,4 +1,4 @@
-import { type ToolBuildCore, ValuesSchema } from "./tool-build.gen.ts";
+import { type ToolBuildImplementation, ValuesSchema } from "./tool-build.gen.ts";
 import { cast } from "./runtime.ts";
 
 const OPERATION = "urn:urn-smith-tools:tool-build:operation:";
@@ -7,7 +7,7 @@ const values = (lines: string[], operation: string) => cast(ValuesSchema, lines,
 
 const inFolder = (folder: string, file: string): string => `${folder}/${file}`;
 
-export const core: ToolBuildCore = {
+export const implementation: ToolBuildImplementation = {
   toolFolders: ({ folders }) =>
     values(
       folders

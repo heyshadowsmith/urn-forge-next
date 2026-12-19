@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { type CoreCore, DurationSchema, type Entry, type Link, type ListOf, type Timestamp, TimePartsSchema, TimestampSchema } from "./core.gen.ts";
+import { type CoreImplementation, DurationSchema, type Entry, type Link, type ListOf, type Timestamp, TimePartsSchema, TimestampSchema } from "./core.gen.ts";
 import { FOLDS } from "./fold.gen.ts";
 import { cast, Decimal, Failure, type Mode } from "./runtime.ts";
 import { needTz } from "./tz.ts";
@@ -197,7 +197,7 @@ const firstAtOrAfter = (offsetAt: (seconds: number) => number, local: number): n
 
 const two = (value: number): string => String(value).padStart(2, "0");
 
-export const core: CoreCore = {
+export const implementation: CoreImplementation = {
   equals: (input) => same(input.left, input.right),
   lessThan: (input) => order(input.left, input.right) < 0,
   add: (input) => input.left.add(input.right),

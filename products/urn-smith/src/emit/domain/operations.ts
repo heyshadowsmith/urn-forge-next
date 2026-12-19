@@ -24,7 +24,7 @@ interface Compiled {
   type: TypeIr;
 }
 
-const TAKEN = new Set(["v", "rt", "hand", "input"]);
+const TAKEN = new Set(["v", "rt", "implementation", "input"]);
 
 const local = (scope: Scope, name: string): string => {
   const text = escaped(camel(name));
@@ -243,12 +243,12 @@ export const emitOperation = (context: Context, name: string, operation: Operati
     const body = block(scope, operation.body);
     lines.push(...body.statements.map((statement) => `  ${statement}`), `  return ${finished(scope, first, compile(body.scope, body.last, first.value))};`);
   } else if (operation.outputs.length === 1 && first !== undefined) {
-    if (first.value !== undefined) lines.push(`  return ${finished(scope, first, `hand.${escaped(camel(name))}(input)`)};`);
+    if (first.value !== undefined) lines.push(`  return ${finished(scope, first, `implementation.${escaped(camel(name))}(input)`)};`);
   } else {
     const members = operation.outputs.map((output) => (output.value === undefined ? `{ output: ${quote(output.name)} }` : `{ output: ${quote(output.name)}; value: ${typeText(context, output.value)} }`));
     results.push(...doc(operation), `export type ${resultName(name, operation).replace(/<.*>$/, declared)} = ${members.join(" | ")};`, "");
     for (const output of operation.outputs) {
-      const value = output.value === undefined ? "" : `, value: ${finished(scope, output, `hand.${escaped(camel(name))}.${escaped(camel(output.name))}(input)`)}`;
+      const value = output.value === undefined ? "" : `, value: ${finished(scope, output, `implementation.${escaped(camel(name))}.${escaped(camel(output.name))}(input)`)}`;
       const result = `return { output: ${quote(output.name)}${value} };`;
       lines.push(typeof output.when === "object" ? `  if (${compile(scope, output.when)}) ${result}` : `  ${result}`);
     }
@@ -266,7 +266,7 @@ const picker = (scope: Scope, name: string, operation: OperationIr, checks: stri
   return ["", "/**", ` * The name of the output of ${name} whose guard holds for the input, found without the core`, " *", " * @intent Lets a tool find the output that an input reaches", ` * @see ${operation.urn}`, " */", header, ...checks, ...lines, "}"];
 };
 
-export const handMembers = (context: Context, operations: [string, OperationIr][]): string[] =>
+export const implementationMembers = (context: Context, operations: [string, OperationIr][]): string[] =>
   operations.flatMap(([name, operation]) => {
     const declared = typeParameters(operation.typeParameters);
     const input = fieldsText(context, operation.input);
@@ -282,4 +282,4 @@ export const handMembers = (context: Context, operations: [string, OperationIr][
     ];
   });
 
-export const handInterface = (domain: string): string => `${pascal(domain)}Core`;
+export const implementationInterface = (domain: string): string => `${pascal(domain)}Implementation`;

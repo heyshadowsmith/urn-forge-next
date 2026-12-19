@@ -87,7 +87,7 @@ test("a broken check of the rule minimum in the emitted code disagrees with the 
   );
 });
 
-test("a body that calls a hand-written operation is not evaluable", () => {
+test("a body that calls an operation of the implementation is not evaluable", () => {
   const out = built(contractsIn(join(ROOT, "tools/doctor")));
   const { models, byUrn } = modelsOf(out);
   const doctor = models.find((model) => model.contract.domain === "doctor");

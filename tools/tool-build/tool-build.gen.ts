@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import * as rt from "./runtime.ts";
 import * as core from "./core.gen.ts";
-import { core as hand } from "./tool-build.core.ts";
+import { implementation } from "./tool-build.implementation.ts";
 
 /**
  * Paths, file names or lines of output, in their order
@@ -216,7 +216,7 @@ export type TypeErrorFacts = TypeErrorFactsFields & v.Brand<"urn:urn-smith-tools
  */
 export const TypeErrorFactsSchema: v.GenericSchema<unknown, TypeErrorFacts> = rt.define<TypeErrorFacts>("urn:urn-smith-tools:tool-build:definition:type-error-facts", rt.object({ folder: rt.string(), copy: rt.string(), errors: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["folder", "copy", "errors"] }));
 
-export interface ToolBuildCore {
+export interface ToolBuildImplementation {
   /**
    * The paths of the folders that hold a file whose name ends with .contract.yaml, in order
    *
@@ -261,7 +261,7 @@ export interface ToolBuildCore {
  * @see urn:urn-smith-tools:tool-build:operation:tool-folders
  */
 export function toolFolders(input: ToolCandidatesFields): Values {
-  return hand.toolFolders(input);
+  return implementation.toolFolders(input);
 }
 
 /**
@@ -271,7 +271,7 @@ export function toolFolders(input: ToolCandidatesFields): Values {
  * @see urn:urn-smith-tools:tool-build:operation:build-failure
  */
 export function buildFailure(input: BuildOutputFields): Values {
-  return hand.buildFailure(input);
+  return implementation.buildFailure(input);
 }
 
 /**
@@ -281,7 +281,7 @@ export function buildFailure(input: BuildOutputFields): Values {
  * @see urn:urn-smith-tools:tool-build:operation:build-drift
  */
 export function buildDrift(input: DriftFactsFields): Values {
-  return hand.buildDrift(input);
+  return implementation.buildDrift(input);
 }
 
 /**
@@ -291,7 +291,7 @@ export function buildDrift(input: DriftFactsFields): Values {
  * @see urn:urn-smith-tools:tool-build:operation:type-roots
  */
 export function typeRoots(input: FolderFilesFields): Values {
-  return hand.typeRoots(input);
+  return implementation.typeRoots(input);
 }
 
 /**
@@ -301,5 +301,5 @@ export function typeRoots(input: FolderFilesFields): Values {
  * @see urn:urn-smith-tools:tool-build:operation:rebase-errors
  */
 export function rebaseErrors(input: TypeErrorFactsFields): Values {
-  return hand.rebaseErrors(input);
+  return implementation.rebaseErrors(input);
 }

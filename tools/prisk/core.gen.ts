@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import * as rt from "./runtime.ts";
-import { core as hand } from "./core.core.ts";
+import { implementation } from "./core.implementation.ts";
 
 /**
  * The value is one of the choices
@@ -1906,7 +1906,7 @@ export type RequiredInput<T extends object> = RequiredInputFields<T> & v.Brand<"
 export const requiredInputSchema = <T extends object>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, RequiredInput<T>> =>
   rt.define<RequiredInput<T>>("urn:urn-smith:core:definition:required-input", rt.object({ value: t, properties: PropertyNamesSchema }, "refuse-unknown"), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value", "properties"] }));
 
-export interface CoreCore {
+export interface CoreImplementation {
   /**
    * True when the two values have the same structure. Decimals compare by value, strings by code point, lists in order, and objects and maps by their entries
    *
@@ -2140,7 +2140,7 @@ export interface CoreCore {
  * @see urn:urn-smith:core:operation:equals
  */
 export function equals<T>(input: PairFields<T>): boolean {
-  return hand.equals(input);
+  return implementation.equals(input);
 }
 
 /**
@@ -2150,7 +2150,7 @@ export function equals<T>(input: PairFields<T>): boolean {
  * @see urn:urn-smith:core:operation:less-than
  */
 export function lessThan<T extends rt.Decimal | string>(input: PairFields<T>): boolean {
-  return hand.lessThan(input);
+  return implementation.lessThan(input);
 }
 
 /**
@@ -2160,7 +2160,7 @@ export function lessThan<T extends rt.Decimal | string>(input: PairFields<T>): b
  * @see urn:urn-smith:core:operation:add
  */
 export function add(input: PairFields<rt.Decimal>): rt.Decimal {
-  return hand.add(input);
+  return implementation.add(input);
 }
 
 /**
@@ -2170,7 +2170,7 @@ export function add(input: PairFields<rt.Decimal>): rt.Decimal {
  * @see urn:urn-smith:core:operation:negate
  */
 export function negate(input: OneValueFields<rt.Decimal>): rt.Decimal {
-  return hand.negate(input);
+  return implementation.negate(input);
 }
 
 /**
@@ -2180,7 +2180,7 @@ export function negate(input: OneValueFields<rt.Decimal>): rt.Decimal {
  * @see urn:urn-smith:core:operation:multiply
  */
 export function multiply(input: PairFields<rt.Decimal>): rt.Decimal {
-  return hand.multiply(input);
+  return implementation.multiply(input);
 }
 
 /**
@@ -2190,7 +2190,7 @@ export function multiply(input: PairFields<rt.Decimal>): rt.Decimal {
  * @see urn:urn-smith:core:operation:div
  */
 export function div(input: DivInputFields): rt.Decimal {
-  return hand.div(input);
+  return implementation.div(input);
 }
 
 /**
@@ -2200,7 +2200,7 @@ export function div(input: DivInputFields): rt.Decimal {
  * @see urn:urn-smith:core:operation:pow
  */
 export function pow(input: PowInputFields): rt.Decimal {
-  return hand.pow(input);
+  return implementation.pow(input);
 }
 
 /**
@@ -2210,7 +2210,7 @@ export function pow(input: PowInputFields): rt.Decimal {
  * @see urn:urn-smith:core:operation:sqrt
  */
 export function sqrt(input: RoundInputFields): rt.Decimal {
-  return hand.sqrt(input);
+  return implementation.sqrt(input);
 }
 
 /**
@@ -2220,7 +2220,7 @@ export function sqrt(input: RoundInputFields): rt.Decimal {
  * @see urn:urn-smith:core:operation:scale-of
  */
 export function scaleOf(input: OneValueFields<rt.Decimal>): rt.Decimal {
-  return hand.scaleOf(input);
+  return implementation.scaleOf(input);
 }
 
 /**
@@ -2230,7 +2230,7 @@ export function scaleOf(input: OneValueFields<rt.Decimal>): rt.Decimal {
  * @see urn:urn-smith:core:operation:concat
  */
 export function concat(input: PairFields<string>): string {
-  return hand.concat(input);
+  return implementation.concat(input);
 }
 
 /**
@@ -2240,7 +2240,7 @@ export function concat(input: PairFields<string>): string {
  * @see urn:urn-smith:core:operation:characters
  */
 export function characters(input: TextInputFields): ListOf<string> {
-  return hand.characters(input);
+  return implementation.characters(input);
 }
 
 /**
@@ -2250,7 +2250,7 @@ export function characters(input: TextInputFields): ListOf<string> {
  * @see urn:urn-smith:core:operation:code-point
  */
 export function codePoint(input: TextInputFields): rt.Decimal {
-  return hand.codePoint(input);
+  return implementation.codePoint(input);
 }
 
 /**
@@ -2260,7 +2260,7 @@ export function codePoint(input: TextInputFields): rt.Decimal {
  * @see urn:urn-smith:core:operation:matches
  */
 export function matches(input: MatchesInputFields): boolean {
-  return hand.matches(input);
+  return implementation.matches(input);
 }
 
 /**
@@ -2270,7 +2270,7 @@ export function matches(input: MatchesInputFields): boolean {
  * @see urn:urn-smith:core:operation:has-format
  */
 export function hasFormat(input: HasFormatInputFields): boolean {
-  return hand.hasFormat(input);
+  return implementation.hasFormat(input);
 }
 
 /**
@@ -2280,7 +2280,7 @@ export function hasFormat(input: HasFormatInputFields): boolean {
  * @see urn:urn-smith:core:operation:fold
  */
 export function fold(input: TextInputFields): string {
-  return hand.fold(input);
+  return implementation.fold(input);
 }
 
 /**
@@ -2290,7 +2290,7 @@ export function fold(input: TextInputFields): string {
  * @see urn:urn-smith:core:operation:to-decimal
  */
 export function toDecimal(input: TextInputFields): rt.Decimal {
-  return hand.toDecimal(input);
+  return implementation.toDecimal(input);
 }
 
 /**
@@ -2300,7 +2300,7 @@ export function toDecimal(input: TextInputFields): rt.Decimal {
  * @see urn:urn-smith:core:operation:to-string
  */
 export function toString(input: OneValueFields<rt.Decimal>): string {
-  return hand.toString(input);
+  return implementation.toString(input);
 }
 
 /**
@@ -2310,7 +2310,7 @@ export function toString(input: OneValueFields<rt.Decimal>): string {
  * @see urn:urn-smith:core:operation:sha256
  */
 export function sha256(input: TextInputFields): string {
-  return hand.sha256(input);
+  return implementation.sha256(input);
 }
 
 /**
@@ -2320,7 +2320,7 @@ export function sha256(input: TextInputFields): string {
  * @see urn:urn-smith:core:operation:at
  */
 export function at<T>(input: AtInputFields<T>): T {
-  return hand.at(input);
+  return implementation.at(input);
 }
 
 /**
@@ -2330,7 +2330,7 @@ export function at<T>(input: AtInputFields<T>): T {
  * @see urn:urn-smith:core:operation:append
  */
 export function append<T>(input: AppendInputFields<T>): ListOf<T> {
-  return hand.append(input);
+  return implementation.append(input);
 }
 
 /**
@@ -2340,7 +2340,7 @@ export function append<T>(input: AppendInputFields<T>): ListOf<T> {
  * @see urn:urn-smith:core:operation:reduce
  */
 export function reduce<T, A>(input: ReduceInputFields<T, A>): A {
-  return hand.reduce(input);
+  return implementation.reduce(input);
 }
 
 /**
@@ -2350,7 +2350,7 @@ export function reduce<T, A>(input: ReduceInputFields<T, A>): A {
  * @see urn:urn-smith:core:operation:descendants
  */
 export function descendants<T>(input: DescendantsInputFields<T>): ListOf<T> {
-  return hand.descendants(input);
+  return implementation.descendants(input);
 }
 
 /**
@@ -2360,7 +2360,7 @@ export function descendants<T>(input: DescendantsInputFields<T>): ListOf<T> {
  * @see urn:urn-smith:core:operation:reaches
  */
 export function reaches<T, K extends rt.Decimal | string>(input: ReachesInputFields<T, K>): ListOf<Link<K>> {
-  return hand.reaches(input);
+  return implementation.reaches(input);
 }
 
 /**
@@ -2370,7 +2370,7 @@ export function reaches<T, K extends rt.Decimal | string>(input: ReachesInputFie
  * @see urn:urn-smith:core:operation:entries
  */
 export function entries<T>(input: MapInputFields<T>): ListOf<Entry<T>> {
-  return hand.entries(input);
+  return implementation.entries(input);
 }
 
 /**
@@ -2380,7 +2380,7 @@ export function entries<T>(input: MapInputFields<T>): ListOf<Entry<T>> {
  * @see urn:urn-smith:core:operation:fail
  */
 export function fail<T>(input: FailInputFields): T {
-  return hand.fail(input);
+  return implementation.fail(input);
 }
 
 /**
@@ -2390,7 +2390,7 @@ export function fail<T>(input: FailInputFields): T {
  * @see urn:urn-smith:core:operation:timestamp-of
  */
 export function timestampOf(input: TextInputFields): Timestamp {
-  return hand.timestampOf(input);
+  return implementation.timestampOf(input);
 }
 
 /**
@@ -2400,7 +2400,7 @@ export function timestampOf(input: TextInputFields): Timestamp {
  * @see urn:urn-smith:core:operation:duration-of
  */
 export function durationOf(input: TextInputFields): Duration {
-  return hand.durationOf(input);
+  return implementation.durationOf(input);
 }
 
 /**
@@ -2410,7 +2410,7 @@ export function durationOf(input: TextInputFields): Duration {
  * @see urn:urn-smith:core:operation:date
  */
 export function date(input: DateInputFields): Timestamp {
-  return hand.date(input);
+  return implementation.date(input);
 }
 
 /**
@@ -2420,7 +2420,7 @@ export function date(input: DateInputFields): Timestamp {
  * @see urn:urn-smith:core:operation:parts
  */
 export function parts(input: ZonedTimeFields): TimeParts {
-  return hand.parts(input);
+  return implementation.parts(input);
 }
 
 /**
@@ -2430,7 +2430,7 @@ export function parts(input: ZonedTimeFields): TimeParts {
  * @see urn:urn-smith:core:operation:from-parts
  */
 export function fromParts(input: FromPartsInputFields): Timestamp {
-  return hand.fromParts(input);
+  return implementation.fromParts(input);
 }
 
 /**
@@ -2440,7 +2440,7 @@ export function fromParts(input: FromPartsInputFields): Timestamp {
  * @see urn:urn-smith:core:operation:format-time
  */
 export function formatTime(input: ZonedTimeFields): string {
-  return hand.formatTime(input);
+  return implementation.formatTime(input);
 }
 
 /**
@@ -2901,5 +2901,5 @@ export function maxEntriesCheck<T>(input: EntriesInputFields<T>): boolean {
  * @see urn:urn-smith:core:operation:required-check
  */
 export function requiredCheck<T extends object>(input: RequiredInputFields<T>): boolean {
-  return hand.requiredCheck(input);
+  return implementation.requiredCheck(input);
 }

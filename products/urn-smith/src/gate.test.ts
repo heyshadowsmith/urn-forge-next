@@ -72,5 +72,5 @@ test("the build script checks the snapshots, the generated files, the types of t
 
 test("the domain fixtures build into code that type-checks and passes lint", async () => {
   assert.deepEqual(await domainBuildErrors(), []);
-  assert.ok(readdirSync(join(GENERATED, "domain-build")).includes("math.core.ts"));
+  assert.ok(readdirSync(join(GENERATED, "domain-build")).includes("math.implementation.ts"));
 });

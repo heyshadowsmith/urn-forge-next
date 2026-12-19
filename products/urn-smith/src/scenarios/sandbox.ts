@@ -415,7 +415,7 @@ const loadFile = (state: Realm, layer: Layer, cache: Map<string, Module>, path: 
     const lookup: Lookup = (specifier) => {
       try {
         if (/^\.{1,2}\//u.test(specifier)) return loadFile(state, layer, cache, resolve(dirname(path), specifier));
-        if (trusted && specifier === "node:crypto" && basename(path) === "core.core.ts") return helpers.hasher(hash);
+        if (trusted && specifier === "node:crypto" && basename(path) === "core.implementation.ts") return helpers.hasher(hash);
         const entry = trusted ? PACKAGE_ENTRIES.get(specifier) : undefined;
         if (entry !== undefined) return loadPackage(state, entry);
         return `${path} cannot import ${specifier}`;

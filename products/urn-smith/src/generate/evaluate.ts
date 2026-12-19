@@ -1,4 +1,4 @@
-import { core as hand } from "../emit/domain/core.core.ts";
+import { implementation } from "../emit/domain/core.implementation.ts";
 import { Decimal, Failure } from "../emit/domain/runtime.ts";
 import { partName } from "../emit/domain/names.ts";
 import type { BodyIr, DefinitionIr, DomainModel, OperationIr, OutputIr, RuleUseIr, TypeIr, ValueIr } from "../model/model.ts";
@@ -196,7 +196,7 @@ const fromRuntime = (value: unknown): Val => {
   return value as Val;
 };
 
-const SHARED: Record<string, keyof typeof hand> = {
+const SHARED: Record<string, keyof typeof implementation> = {
   matches: "matches",
   "has-format": "hasFormat",
   fold: "fold",
@@ -209,9 +209,9 @@ const SHARED: Record<string, keyof typeof hand> = {
   "format-time": "formatTime",
 };
 
-const shared = (name: keyof typeof hand, input: Record<string, Val>): Val => {
+const shared = (name: keyof typeof implementation, input: Record<string, Val>): Val => {
   try {
-    return fromRuntime((hand[name] as (value: unknown) => unknown)(toRuntime(input)));
+    return fromRuntime((implementation[name] as (value: unknown) => unknown)(toRuntime(input)));
   } catch (error) {
     if (error instanceof Failure) throw new Refused(error.issues.map((issue) => issue.rule));
     throw error;

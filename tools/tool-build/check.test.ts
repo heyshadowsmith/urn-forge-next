@@ -20,7 +20,7 @@ test("a tool built by the public build command passes, and the check names each 
     cpSync(MATH, join(tool, "math.contract.yaml"));
     buildInto(tool);
     assert.deepEqual(toolBuildErrors([tool]), []);
-    writeFileSync(join(tool, "math.core.ts"), `${readFileSync(join(tool, "math.core.ts"), "utf8")}\n`);
+    writeFileSync(join(tool, "math.implementation.ts"), `${readFileSync(join(tool, "math.implementation.ts"), "utf8")}\n`);
     assert.deepEqual(toolBuildErrors([tool]), []);
     writeFileSync(join(tool, "math.gen.ts"), "export {};\n");
     rmSync(join(tool, "runtime.ts"));
@@ -36,8 +36,8 @@ test("the check names a generated file the build no longer writes, and a hand fi
     cpSync(MATH, join(tool, "math.contract.yaml"));
     buildInto(tool);
     writeFileSync(join(tool, "old.gen.ts"), "export {};\n");
-    rmSync(join(tool, "math.core.ts"));
-    assert.deepEqual(toolBuildErrors([tool]), [`${join(tool, "math.core.ts")} is missing`, `${join(tool, "old.gen.ts")} is not written by the build`]);
+    rmSync(join(tool, "math.implementation.ts"));
+    assert.deepEqual(toolBuildErrors([tool]), [`${join(tool, "math.implementation.ts")} is missing`, `${join(tool, "old.gen.ts")} is not written by the build`]);
   } finally {
     rmSync(tool, { recursive: true, force: true });
   }
@@ -59,7 +59,7 @@ test("the check type-checks the hand file of the tool with the files that the bu
   try {
     cpSync(MATH, join(tool, "math.contract.yaml"));
     buildInto(tool);
-    writeFileSync(join(tool, "math.core.ts"), "export const core = {};\n");
+    writeFileSync(join(tool, "math.implementation.ts"), "export const implementation = {};\n");
     const errors = toolBuildErrors([tool]);
     assert.ok(errors.length > 0 && errors.every((line) => line.startsWith(join(tool, ""))), errors.join("\n"));
   } finally {

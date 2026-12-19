@@ -1,8 +1,8 @@
-import type { SplitCore } from "./split.gen.ts";
+import type { SplitImplementation } from "./split.gen.ts";
 import { pairSchema } from "./core.gen.ts";
 import { cast, Decimal, decimal, Failure } from "./runtime.ts";
 
-export const core: SplitCore = {
+export const implementation: SplitImplementation = {
   halve: (input) => {
     const half = input.n.divide(Decimal.of("2"), 0, "down");
     if (half.multiply(Decimal.of("2")).compare(input.n) !== 0) throw new Failure("urn:acme:split:operation:halve", "the amount is odd");

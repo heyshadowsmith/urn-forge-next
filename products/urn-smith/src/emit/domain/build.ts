@@ -2,8 +2,8 @@ import { copyFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type ContractFile } from "../../contract/header.ts";
 import { buildModels, coreModel } from "../../model/normalize.ts";
-import { createCore, writeGenerated } from "./write.ts";
-import { emitContract, fileName, handName, RUNTIME_DIRECTORY, stubText } from "./emit.ts";
+import { writeImplementationStub, writeGenerated } from "./write.ts";
+import { emitContract, fileName, implementationFileName, implementationStubText, RUNTIME_DIRECTORY } from "./emit.ts";
 
 export interface DomainBuild {
   lines: string[];
@@ -11,7 +11,7 @@ export interface DomainBuild {
   written: string[];
 }
 
-const SHIPPED = ["core.core.ts", "core.gen.ts", "fold.gen.ts", "runtime.ts", "tz.ts"];
+const SHIPPED = ["core.implementation.ts", "core.gen.ts", "fold.gen.ts", "runtime.ts", "tz.ts"];
 
 const ship = (file: string, out: string): boolean => {
   const [from, to] = [join(RUNTIME_DIRECTORY, file), join(out, file)];
@@ -29,8 +29,8 @@ export const buildDomain = (files: ContractFile[], out: string, strict = false):
   const written: string[] = [];
   for (const model of models) {
     if (writeGenerated(join(out, fileName(model)), emitContract(model, set))) written.push(fileName(model));
-    const stub = stubText(model);
-    if (stub !== undefined && createCore(join(out, handName(model.contract.domain)), stub)) written.push(handName(model.contract.domain));
+    const stub = implementationStubText(model);
+    if (stub !== undefined && writeImplementationStub(join(out, implementationFileName(model.contract.domain)), stub)) written.push(implementationFileName(model.contract.domain));
   }
   for (const file of SHIPPED) if (ship(file, out)) written.push(file);
   return { lines, failed: false, written: written.sort().map((file) => join(out, file)) };

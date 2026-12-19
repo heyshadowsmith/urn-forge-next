@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import * as rt from "./runtime.ts";
 import * as core from "./core.gen.ts";
-import { core as hand } from "./pr-summary.core.ts";
+import { implementation } from "./pr-summary.implementation.ts";
 
 /**
  * Texts in their order, such as rules, paths, overrides or reasons
@@ -670,7 +670,7 @@ export type NumstatEntries = NumstatEntry[] & v.Brand<"urn:urn-smith-tools:pr-su
  */
 export const NumstatEntriesSchema: v.GenericSchema<unknown, NumstatEntries> = rt.define<NumstatEntries>("urn:urn-smith-tools:pr-summary:definition:numstat-entries", rt.list(NumstatEntrySchema));
 
-export interface PrSummaryCore {
+export interface PrSummaryImplementation {
   /**
    * The callout at the top of a pull request description, with the headline of its verdict, where to look, what is missing, and the fold of its riskiest files
    *
@@ -722,7 +722,7 @@ export interface PrSummaryCore {
  * @see urn:urn-smith-tools:pr-summary:operation:risk-callout
  */
 export function riskCallout(input: CalloutFactsFields): string {
-  return hand.riskCallout(input);
+  return implementation.riskCallout(input);
 }
 
 /**
@@ -732,7 +732,7 @@ export function riskCallout(input: CalloutFactsFields): string {
  * @see urn:urn-smith-tools:pr-summary:operation:pr-summary
  */
 export function prSummary(input: SummaryFactsFields): Summary {
-  return hand.prSummary(input);
+  return implementation.prSummary(input);
 }
 
 /**
@@ -742,7 +742,7 @@ export function prSummary(input: SummaryFactsFields): Summary {
  * @see urn:urn-smith-tools:pr-summary:operation:replace-block
  */
 export function replaceBlock(input: BlockFactsFields): string {
-  return hand.replaceBlock(input);
+  return implementation.replaceBlock(input);
 }
 
 /**
@@ -752,7 +752,7 @@ export function replaceBlock(input: BlockFactsFields): string {
  * @see urn:urn-smith-tools:pr-summary:operation:strip-attribution
  */
 export function stripAttribution(input: BodyTextFields): string {
-  return hand.stripAttribution(input);
+  return implementation.stripAttribution(input);
 }
 
 /**
@@ -762,7 +762,7 @@ export function stripAttribution(input: BodyTextFields): string {
  * @see urn:urn-smith-tools:pr-summary:operation:label-plan
  */
 export function labelPlan(input: LabelFactsFields): LabelPlan {
-  return hand.labelPlan(input);
+  return implementation.labelPlan(input);
 }
 
 /**
@@ -772,5 +772,5 @@ export function labelPlan(input: LabelFactsFields): LabelPlan {
  * @see urn:urn-smith-tools:pr-summary:operation:parse-numstat
  */
 export function parseNumstat(input: NumstatTextFields): NumstatEntries {
-  return hand.parseNumstat(input);
+  return implementation.parseNumstat(input);
 }

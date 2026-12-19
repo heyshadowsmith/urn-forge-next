@@ -22,12 +22,12 @@ after(() => {
 const PURE = [
   'import type { Stats } from "node:fs";',
   'import { Decimal } from "./runtime.ts";',
-  'import type { TallyCore } from "./tally.gen.ts";',
+  'import type { TallyImplementation } from "./tally.gen.ts";',
   "const KEYS = new Set([\"a\", \"b\"]);",
   "const TABLE: { a?: number } = {};",
   "TABLE.a = 1;",
   "KEYS.add(\"c\");",
-  "export const core = {",
+  "export const implementation = {",
   "  total: (input: { items: number[]; note?: string }): number => input.items.reduce((sum, item) => sum + Math.floor(item), 0),",
   "  size: (input: Stats): number => Number.parseInt(String(input.size), 10),",
   "  keys: (input: Record<string, number>): string[] => Object.keys(input).filter((key) => KEYS.has(key)),",
@@ -39,13 +39,13 @@ const PURE = [
   "  each: (input: { list: string[] }): string[] => { const out: string[] = []; outer: for (const item of input.list) { if (item === \"\") continue outer; out.push(item); } return [...out, ...Array.from(new Map([[1, 2]]).keys(), (key) => String(key))]; },",
   "  count: (input: { items: number[]; n: number }): number => { let total = 0; for (const item of input.items) total += item; const box = { n: total }; box.n += 1; box.n++; input.n = box.n; return input.n; },",
   "  shadow: (KEYS: number[]): number => KEYS.push(1),",
-  "} satisfies Partial<TallyCore> & Record<string, unknown>;",
+  "} satisfies Partial<TallyImplementation> & Record<string, unknown>;",
   "",
 ].join("\n");
 
-test("a core that uses only the pure subset has no problem", () => {
-  const folder = folderWith({ "tally.core.ts": PURE });
-  assert.deepEqual(impurePlaces(join(folder, "tally.core.ts")), []);
+test("an implementation that uses only the pure subset has no problem", () => {
+  const folder = folderWith({ "tally.implementation.ts": PURE });
+  assert.deepEqual(impurePlaces(join(folder, "tally.implementation.ts")), []);
 });
 
 const REFUSED: [string, string][] = [
@@ -106,74 +106,74 @@ const REFUSED: [string, string][] = [
   ["a change to an imported binding", "export const swap = () => { Decimal.of = () => new Decimal(); };"],
   ["a destructuring into a module-level property", "const box = { n: 0 }; export const take = (value: { n: number }) => { ({ n: box.n } = value); };"],
   ["a loop that writes a module-level property", "const box = { n: 0 }; export const last = (list: number[]) => { for (box.n of list); };"],
-  ["a change in a method", "const box = { n: 0 }; export const core = { bump() { box.n = 1; } };"],
+  ["a change in a method", "const box = { n: 0 }; export const implementation = { bump() { box.n = 1; } };"],
   ["an array destructuring into a module-level property", "const box = { n: 0 }; export const take = (list: number[]) => { [box.n] = list; };"],
   ["a rest element into a module-level property", "const box = { rest: [0] }; export const take = (list: number[]) => { [...box.rest] = list; };"],
   ["a default in a destructuring into a module-level property", "const box = { n: 0 }; export const take = (value: { n?: number }) => { ({ n: box.n = 1 } = value); };"],
   ["a shorthand destructuring into an imported binding", "export const take = (value: { Decimal: never }) => { ({ Decimal } = value); };"],
   ["a spread destructuring into a module-level property", "const box = { rest: {} }; export const take = (value: object) => { ({ ...box.rest } = value); };"],
   ["a change through a cast of a module-level value", "const box = { n: 0 }; export const bump = () => { (box as { n: number }).n = 1; };"],
-  ["a change through this", "export const core = { n: 0, bump() { this.n = 1; } };"],
+  ["a change through this", "export const implementation = { n: 0, bump() { this.n = 1; } };"],
 ];
 
 for (const [kind, line] of REFUSED) {
-  test(`a core is refused at the line of ${kind}`, () => {
-    const folder = folderWith({ "tally.core.ts": ['import { Decimal } from "./runtime.ts";', line, "export const one = Decimal.of(\"1\");", ""].join("\n"), "runtime.ts": "export class Decimal {}\n", "helper.ts": "export const helper = 1;\n" });
-    assert.deepEqual(impurePlaces(join(folder, "tally.core.ts")), [`${join(folder, "tally.core.ts")}:2`]);
+  test(`an implementation is refused at the line of ${kind}`, () => {
+    const folder = folderWith({ "tally.implementation.ts": ['import { Decimal } from "./runtime.ts";', line, "export const one = Decimal.of(\"1\");", ""].join("\n"), "runtime.ts": "export class Decimal {}\n", "helper.ts": "export const helper = 1;\n" });
+    assert.deepEqual(impurePlaces(join(folder, "tally.implementation.ts")), [`${join(folder, "tally.implementation.ts")}:2`]);
   });
 }
 
-test("a core is refused once at each line that breaks the subset, in the order of the lines", () => {
+test("an implementation is refused once at each line that breaks the subset, in the order of the lines", () => {
   const core = ["export const a = (value: number[]) => value[0];", "export const b = 1;", "export const c = () => Date.now() + Math.random();", ""].join("\n");
-  const folder = folderWith({ "tally.core.ts": core });
-  assert.deepEqual(impurePlaces(join(folder, "tally.core.ts")), [1, 3].map((line) => `${join(folder, "tally.core.ts")}:${String(line)}`));
+  const folder = folderWith({ "tally.implementation.ts": core });
+  assert.deepEqual(impurePlaces(join(folder, "tally.implementation.ts")), [1, 3].map((line) => `${join(folder, "tally.implementation.ts")}:${String(line)}`));
 });
 
-test("a relative module that the core imports is checked, and its problem is reported in that file", () => {
+test("a relative module that the implementation imports is checked, and its problem is reported in that file", () => {
   const folder = folderWith({
-    "tally.core.ts": 'import { helper } from "./helper.ts";\nexport const one = helper;\n',
+    "tally.implementation.ts": 'import { helper } from "./helper.ts";\nexport const one = helper;\n',
     "helper.ts": 'import { deeper } from "./deeper.ts";\nexport const helper = deeper;\nexport const all = globalThis;\n',
     "deeper.ts": "export const deeper = 1;\nexport const at = (value: number[]) => value[0];\n",
   });
-  assert.deepEqual(impurePlaces(join(folder, "tally.core.ts")), [`${join(folder, "helper.ts")}:3`, `${join(folder, "deeper.ts")}:2`]);
+  assert.deepEqual(impurePlaces(join(folder, "tally.implementation.ts")), [`${join(folder, "helper.ts")}:3`, `${join(folder, "deeper.ts")}:2`]);
 });
 
 test("a module that two files import is checked once", () => {
   const folder = folderWith({
-    "tally.core.ts": 'import { helper } from "./helper.ts";\nimport { deeper } from "./deeper.ts";\nexport const one = helper + deeper;\n',
+    "tally.implementation.ts": 'import { helper } from "./helper.ts";\nimport { deeper } from "./deeper.ts";\nexport const one = helper + deeper;\n',
     "helper.ts": 'import { deeper } from "./deeper.ts";\nexport const helper = deeper;\n',
     "deeper.ts": "export const deeper = Date.now();\n",
   });
-  assert.deepEqual(impurePlaces(join(folder, "tally.core.ts")), [`${join(folder, "deeper.ts")}:1`]);
+  assert.deepEqual(impurePlaces(join(folder, "tally.implementation.ts")), [`${join(folder, "deeper.ts")}:1`]);
 });
 
 test("a file that URN Smith writes or ships is trusted and not checked", () => {
   const impure = 'import { readFileSync } from "node:fs";\nexport const text = readFileSync("x", "utf8");\n';
   const folder = folderWith({
-    "tally.core.ts": ['import "./runtime.ts";', 'import "./core.core.ts";', 'import "./tz.ts";', 'import "./fold.gen.ts";', 'import "./yaml.ts";', 'import "./tally.gen.ts";', 'export * from "./other.gen.ts";', ""].join("\n"),
-    ...Object.fromEntries(["runtime.ts", "core.core.ts", "tz.ts", "fold.gen.ts", "yaml.ts", "tally.gen.ts", "other.gen.ts"].map((name) => [name, impure])),
+    "tally.implementation.ts": ['import "./runtime.ts";', 'import "./core.implementation.ts";', 'import "./tz.ts";', 'import "./fold.gen.ts";', 'import "./yaml.ts";', 'import "./tally.gen.ts";', 'export * from "./other.gen.ts";', ""].join("\n"),
+    ...Object.fromEntries(["runtime.ts", "core.implementation.ts", "tz.ts", "fold.gen.ts", "yaml.ts", "tally.gen.ts", "other.gen.ts"].map((name) => [name, impure])),
   });
-  assert.deepEqual(impurePlaces(join(folder, "tally.core.ts")), []);
+  assert.deepEqual(impurePlaces(join(folder, "tally.implementation.ts")), []);
 });
 
-test("a file named as a shipped file outside the folder of the core is checked", () => {
-  const folder = folderWith({ "tally.core.ts": 'import { now } from "./nested/runtime.ts";\nexport const one = now;\n' });
+test("a file named as a shipped file outside the folder of the implementation is checked", () => {
+  const folder = folderWith({ "tally.implementation.ts": 'import { now } from "./nested/runtime.ts";\nexport const one = now;\n' });
   const nested = join(folder, "nested");
   mkdirSync(nested);
   writeFileSync(join(nested, "runtime.ts"), "export const now = Date.now();\n");
-  assert.deepEqual(impurePlaces(join(folder, "tally.core.ts")), [`${join(nested, "runtime.ts")}:1`]);
+  assert.deepEqual(impurePlaces(join(folder, "tally.implementation.ts")), [`${join(nested, "runtime.ts")}:1`]);
 });
 
-test("a core that is not there has no problem of purity", () => {
+test("an implementation that is not there has no problem of purity", () => {
   const folder = folderWith({});
-  assert.deepEqual(impurePlaces(join(folder, "tally.core.ts")), []);
+  assert.deepEqual(impurePlaces(join(folder, "tally.implementation.ts")), []);
 });
 
-test("each core that URN Smith and its tools ship uses only the pure subset", () => {
+test("each implementation that URN Smith and its tools ship uses only the pure subset", () => {
   const root = fileURLToPath(new URL("../../../../", import.meta.url));
-  const tools = readdirSync(join(root, "tools"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).flatMap((tool) => readdirSync(join(root, "tools", tool)).filter((file) => file.endsWith(".core.ts") && file !== "core.core.ts").map((file) => join(root, "tools", tool, file)));
+  const tools = readdirSync(join(root, "tools"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).flatMap((tool) => readdirSync(join(root, "tools", tool)).filter((file) => file.endsWith(".implementation.ts") && file !== "core.implementation.ts").map((file) => join(root, "tools", tool, file)));
   const domain = join(root, "products/urn-smith/src/emit/domain");
-  const cores = [...tools, join(domain, "contract-checking.core.ts"), join(domain, "scenario-checking.core.ts")];
+  const cores = [...tools, join(domain, "contract-checking.implementation.ts"), join(domain, "scenario-checking.implementation.ts")];
   assert.equal(tools.length, 8);
   for (const core of cores) assert.deepEqual(impurePlaces(core), [], core);
 });

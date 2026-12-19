@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import * as rt from "./runtime.ts";
 import * as core from "./core.gen.ts";
-import { core as hand } from "./doctor.core.ts";
+import { implementation } from "./doctor.implementation.ts";
 
 /**
  * A version as package.json pins it or as a tool prints it, such as 24.x or v24.21.0
@@ -157,7 +157,7 @@ export type ValeCheck = ValeCheckFields & v.Brand<"urn:urn-smith-tools:doctor:de
  */
 export const ValeCheckSchema: v.GenericSchema<unknown, ValeCheck> = rt.define<ValeCheck>("urn:urn-smith-tools:doctor:definition:vale-check", rt.object({ "vale-wanted": VersionSchema, "vale-output": ValeOutputSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["vale-wanted", "vale-output"] }));
 
-export interface DoctorCore {
+export interface DoctorImplementation {
   /**
    * The digits at the start of the version, after any spaces and an optional v, or 0 when it has none
    *
@@ -191,7 +191,7 @@ export function hasMajor(input: VersionTextFields): boolean {
  * @see urn:urn-smith-tools:doctor:operation:major-of
  */
 export function majorOf(input: VersionTextFields): Major {
-  return hand.majorOf(input);
+  return implementation.majorOf(input);
 }
 
 /**
@@ -201,7 +201,7 @@ export function majorOf(input: VersionTextFields): Major {
  * @see urn:urn-smith-tools:doctor:operation:vale-version-of
  */
 export function valeVersionOf(input: ValeTextFields): string {
-  return hand.valeVersionOf(input);
+  return implementation.valeVersionOf(input);
 }
 
 /**

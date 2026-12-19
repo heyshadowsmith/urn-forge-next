@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import * as rt from "./runtime.ts";
 import * as core from "./core.gen.ts";
-import { core as hand } from "./pr-prep.core.ts";
+import { implementation } from "./pr-prep.implementation.ts";
 
 /**
  * The subject line of a commit
@@ -189,7 +189,7 @@ export type CommandText = CommandTextFields & v.Brand<"urn:urn-smith-tools:pr-pr
  */
 export const CommandTextSchema: v.GenericSchema<unknown, CommandText> = rt.define<CommandText>("urn:urn-smith-tools:pr-prep:definition:command-text", rt.object({ command: CommandSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["command"] }));
 
-export interface PrPrepCore {
+export interface PrPrepImplementation {
   /**
    * The word at the start of a typed subject
    *
@@ -253,7 +253,7 @@ export type CommitTypeResult = { output: "typed"; value: string } | { output: "u
  * @see urn:urn-smith-tools:pr-prep:operation:commit-type
  */
 export function commitType(input: SubjectTextFields): CommitTypeResult {
-  if (isTyped({ subject: input.subject })) return { output: "typed", value: hand.commitType.typed(input) };
+  if (isTyped({ subject: input.subject })) return { output: "typed", value: implementation.commitType.typed(input) };
   return { output: "untyped" };
 }
 
@@ -313,7 +313,7 @@ export type HeadBranchResult = { output: "named"; value: string } | { output: "u
  * @see urn:urn-smith-tools:pr-prep:operation:head-branch
  */
 export function headBranch(input: CommandTextFields): HeadBranchResult {
-  if (hasHead({ command: input.command })) return { output: "named", value: hand.headBranch.named(input) };
+  if (hasHead({ command: input.command })) return { output: "named", value: implementation.headBranch.named(input) };
   return { output: "unnamed" };
 }
 
@@ -353,7 +353,7 @@ export type BaseBranchResult = { output: "named"; value: string } | { output: "u
  * @see urn:urn-smith-tools:pr-prep:operation:base-branch
  */
 export function baseBranch(input: CommandTextFields): BaseBranchResult {
-  if (hasBase({ command: input.command })) return { output: "named", value: hand.baseBranch.named(input) };
+  if (hasBase({ command: input.command })) return { output: "named", value: implementation.baseBranch.named(input) };
   return { output: "unnamed" };
 }
 
@@ -393,7 +393,7 @@ export type RepoResult = { output: "named"; value: string } | { output: "unnamed
  * @see urn:urn-smith-tools:pr-prep:operation:repo
  */
 export function repo(input: CommandTextFields): RepoResult {
-  if (hasRepo({ command: input.command })) return { output: "named", value: hand.repo.named(input) };
+  if (hasRepo({ command: input.command })) return { output: "named", value: implementation.repo.named(input) };
   return { output: "unnamed" };
 }
 

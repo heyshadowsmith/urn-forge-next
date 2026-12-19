@@ -1,4 +1,4 @@
-import { type BandRanges, type CalloutUnit, type FileChange, type FileLinks, LabelPlanSchema, NumstatEntriesSchema, type PrSummaryCore, type RiskFacts, type SurfaceNames, SummarySchema } from "./pr-summary.gen.ts";
+import { type BandRanges, type CalloutUnit, type FileChange, type FileLinks, LabelPlanSchema, NumstatEntriesSchema, type PrSummaryImplementation, type RiskFacts, type SurfaceNames, SummarySchema } from "./pr-summary.gen.ts";
 import { cast, Decimal } from "./runtime.ts";
 
 const OPERATION = "urn:urn-smith-tools:pr-summary:operation:";
@@ -248,7 +248,7 @@ const namesOf = (names: SurfaceNames): Map<string, string> => {
   return new Map([["schema", schema], ["contract", contract], ["instruction", instruction], ["config", config], ["deps", deps], ["code", code], ["build", build], ["test", test], ["docs", docs]]);
 };
 
-export const core: PrSummaryCore = {
+export const implementation: PrSummaryImplementation = {
   riskCallout: ({ risk, repo, links, bands }) => {
     if (risk === undefined) return ["> [!CAUTION]", "> **Risk unknown: the risk scan did not run.** This PR has no verdict yet."].join("\n");
     const { verdict, units, shadow, "rollback-missing": rollbackMissing } = risk;

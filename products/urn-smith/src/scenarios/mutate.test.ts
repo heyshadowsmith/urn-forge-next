@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { mutantsOf } from "./mutate.ts";
+import { mutantsOf, operationLines } from "./mutate.ts";
 
-const GRADING = fileURLToPath(new URL("../../fixtures/scenarios/grading.core.ts", import.meta.url));
+const GRADING = fileURLToPath(new URL("../../fixtures/scenarios/grading.implementation.ts", import.meta.url));
 
 const changes = (source: string): string[] => mutantsOf(source).map(({ change }) => change);
 const sources = (source: string): string[] => mutantsOf(source).map((mutant) => mutant.source);
@@ -75,7 +75,7 @@ test("each mutant names the line of its change", () => {
   );
 });
 
-test("the mutants of the fixture core cover each change that it holds", () => {
+test("the mutants of the fixture implementation cover each change that it holds", () => {
   const source = readFileSync(GRADING, "utf8");
   const mutants = mutantsOf(source);
   const lineOf = (text: string): number => source.split("\n").findIndex((line) => line.includes(text)) + 1;
@@ -97,4 +97,9 @@ test("the mutants of the fixture core cover each change that it holds", () => {
   ]);
   assert.ok(at("double:").includes('`n.multiply(of("2"))` to `n`'));
   assert.ok(mutants.every((mutant) => mutant.source !== source));
+});
+
+test("the lines of each operation come from the object that the implementation file exports as implementation", () => {
+  const source = ["export const implementation = {", "  double: (n: number) => n + n,", "  half: (n: number) => n / 2,", "};", ""].join("\n");
+  assert.deepEqual([...operationLines(source)], [["double", [2, 2]], ["half", [3, 3]]]);
 });
