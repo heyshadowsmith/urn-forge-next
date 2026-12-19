@@ -18,3 +18,9 @@ test("a head with no risk report is refused, and the message names the command t
 test("a head whose risk report is invalid is refused until its trailers are fixed", () => {
   assert.match(riskProblem("claude/a", "abc123", { verdict: "invalid" }) ?? "", /The risk report of claude\/a is invalid\. Fix the trailers/);
 });
+
+test("the risk scan reuses the coverage that check-commits saved for the tree of the head, and runs the tests without it", async () => {
+  const { savedCoverage } = await import("./risk-report.ts");
+  assert.equal(savedCoverage("/repo/.git/pr-prep-cache", "abc", (path) => path === "/repo/.git/pr-prep-cache/abc.lcov.info"), "/repo/.git/pr-prep-cache/abc.lcov.info");
+  assert.equal(savedCoverage("/repo/.git/pr-prep-cache", "abc", () => false), undefined);
+});

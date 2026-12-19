@@ -16,6 +16,7 @@ node tools/pr-prep/risk-scan.ts origin/main HEAD
 ```
 
 The command runs the tests with coverage, then the scan.
+When [`check-commits`](commit-check.md#coverage-for-the-risk-scan) wrote a coverage file for the tree of the head commit, the command reads that file and does not run the tests.
 It writes the report to `pr-prep-risk/<commit>.json` in the Git directory.
 The PR gate refuses a pull request whose head has no report.
 `pr-summary` reads the same report to write the description of the pull request.

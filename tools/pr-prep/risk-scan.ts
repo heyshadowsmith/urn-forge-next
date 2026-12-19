@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync } from "node:fs";
-import { dirname } from "node:path";
-import { riskReportFile } from "./risk-report.ts";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { riskReportFile, savedCoverage } from "./risk-report.ts";
 
 const [base, head, ...rest] = process.argv.slice(2);
 if (base === undefined || head === undefined) {
@@ -14,10 +14,12 @@ const git = (...args: string[]): string => spawnSync("git", args, { encoding: "u
 const sha = git("rev-parse", "--verify", `${head}^{commit}`);
 const gitDir = git("rev-parse", "--absolute-git-dir");
 const out = riskReportFile(gitDir, sha);
-const lcov = `${dirname(out)}/${sha}.lcov.info`;
+const saved = savedCoverage(join(git("rev-parse", "--path-format=absolute", "--git-common-dir"), "pr-prep-cache"), git("rev-parse", `${sha}^{tree}`), existsSync);
+const lcov = saved ?? `${dirname(out)}/${sha}.lcov.info`;
 mkdirSync(dirname(out), { recursive: true });
+if (saved !== undefined) process.stdout.write(`Reusing the coverage that check-commits saved: ${saved}\n`);
 
-const tests = spawnSync(
+const tests = saved !== undefined ? { status: 0 } : spawnSync(
   process.execPath,
   [
     "--test",

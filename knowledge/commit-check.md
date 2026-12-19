@@ -29,6 +29,15 @@ For each commit, the check runs these steps:
    The `build` script of the `urn-smith` workspace builds every ratcheted contract and checks the output with `tsc --noEmit` and ESLint.
    Then the root `build` script runs [the tool build check](tool-build.md).
 
+## Coverage for the risk scan
+
+For the last commit of the branch that runs `test`, the check runs the tests with coverage.
+The check adds the coverage flags directly after `node --test` in the `test` script of that commit, so the tests and their files stay the same.
+A `test` script that does not start with `node --test` runs without coverage.
+The check writes the coverage to `pr-prep-cache/<tree>.lcov.info` in the Git directory, where `<tree>` is the tree of the head commit.
+When the tests fail, the check removes the file.
+[The risk scan](risk-scan.md#run-it) reads this file and does not run the tests again.
+
 ## Speed
 
 Two features speed up the check:
@@ -37,10 +46,11 @@ Two features speed up the check:
   A commit can have the same tree, the same Node.js major version and the same scripts as a tree that passed.
   Then the check uses the old result and does not make a worktree.
   A new commit message does not change the tree, so a rebuilt stack reuses most results.
+  The check uses the result of the commit that writes the coverage only when the cache also holds the coverage file of its tree.
 - The check runs several worktrees at the same time.
   By default, it uses half of the processors of the machine.
 
 Two environment variables change this behavior:
 
 - `PR_PREP_JOBS` sets the number of worktrees that run at the same time.
-- `PR_PREP_NO_CACHE` stops the check from reading or writing the cache.
+- With `PR_PREP_NO_CACHE`, the check does not read or write the cache, and does not write the coverage file.
