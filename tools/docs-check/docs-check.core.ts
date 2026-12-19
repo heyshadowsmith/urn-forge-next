@@ -105,6 +105,17 @@ const SHAPES = new Map([
   ["page", pageSummary],
 ]);
 
+const RECORD = /^\d{4}-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
+const dirOf = (path: string): string => path.split("/").slice(0, -1).join("/");
+const joinPath = (dir: string, name: string): string => (dir === "" ? name : `${dir}/${name}`);
+const relativePath = (from: string, to: string): string => {
+  const source = from.split("/").filter((part) => part !== "");
+  const target = to.split("/").filter((part) => part !== "");
+  const shared = source.findIndex((part, index) => part !== target.at(index));
+  const common = shared === -1 ? source.length : shared;
+  return [...source.slice(common).map(() => ".."), ...target.slice(common)].join("/");
+};
+
 const realDate = (text: string): boolean => {
   const found = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
   if (found === null) return false;
@@ -323,4 +334,76 @@ export const core: DocsCheckCore = {
         : [];
     return failed([...driftGaps, ...unknownGaps, ...recordGaps], "pr-gaps");
   },
+  droppedFiles: ({ dropped, files }) =>
+    failed(
+      dropped
+        .map((entry) => entry.slice(1))
+        .filter((path) => files.includes(path))
+        .map((path) => gap("vendored-dropped", path, undefined, "this file was dropped from a copy from another project, so delete it again after each update of the copy")),
+      "dropped-files",
+    ),
+  readmeRequired: ({ folders }) =>
+    failed(
+      folders
+        .filter(({ "other-files": other, readme }) => other && !readme)
+        .map(({ dir }) => gap("readme-required", joinPath(dir, "README.md"), undefined, `${dir === "" ? "the repository root" : `\`${dir}\``} holds files other than Markdown, so it needs a README`)),
+      "readme-required",
+    ),
+  readmeChildren: ({ files, entries, folders, sites, links }) => {
+    const hasReadme = (dir: string): boolean => files.includes(joinPath(dir, "README.md"));
+    const ownerOf = (dir: string): string | undefined => (hasReadme(dir) ? joinPath(dir, "README.md") : dir === "" ? undefined : ownerOf(dirOf(dir)));
+    const linked = (readme: string): readonly string[] => links.find((entry) => entry.doc === readme)?.targets ?? [];
+    const fileNeeds = entries.flatMap(({ path, root }) => {
+      const owner = ownerOf(dirOf(path));
+      const listed = owner === undefined || linked(owner).includes(path) || (root !== undefined && linked(owner).includes(root));
+      return listed ? [] : [{ readme: owner, path: root === undefined ? path : `${root}/` }];
+    });
+    const folderNeeds = folders.flatMap((dir) => {
+      const owner = ownerOf(dirOf(dir));
+      const listed = owner === undefined || linked(owner).includes(dir) || linked(owner).includes(joinPath(dir, "README.md"));
+      return listed ? [] : [{ readme: owner, path: `${dir}/` }];
+    });
+    const siteNeeds = sites.flatMap((site) => {
+      const readme = joinPath(site, "README.md");
+      const index = joinPath(site, "index.md");
+      return files.includes(readme) && files.includes(index) && !linked(readme).includes(index) ? [{ readme, path: index }] : [];
+    });
+    const needs = [...fileNeeds, ...folderNeeds, ...siteNeeds];
+    const readmes = [...new Set(needs.map(({ readme }) => readme))].sort();
+    return failed(
+      readmes.map((readme) => {
+        const paths = [...new Set(needs.filter((need) => need.readme === readme).map(({ path }) => path))];
+        const shown = paths.map((path) => {
+          return `\`${relativePath(dirOf(readme), path) || path}${path.endsWith("/") ? "/" : ""}\``;
+        });
+        return gap("readme-lists-children", readme, undefined, `## Contents does not link ${shown.join(", ")}`);
+      }),
+      "readme-children",
+    );
+  },
+  indexPages: ({ folders }) =>
+    failed(
+      folders.flatMap(({ dir, site, pages, children, "has-index": hasIndex, targets }) => {
+        const indexPath = joinPath(dir, "index.md");
+        if (pages.length === 0 && children.length === 0 && dir !== site) return [];
+        if (!hasIndex) return [gap("index-lists-pages", indexPath, undefined, `\`${dir}\` holds pages, so it needs an index.md that links each one`)];
+        const unlinked = [...pages, ...children.map((child) => joinPath(child, "index.md"))].filter((path) => !targets.includes(path) && !targets.includes(dirOf(path) === dir ? path : dirOf(path)));
+        return unlinked.length === 0 ? [] : [gap("index-lists-pages", indexPath, undefined, `does not link ${unlinked.map((path) => `\`${relativePath(dir, path)}\``).join(", ")}`)];
+      }),
+      "index-pages",
+    ),
+  recordNumbers: ({ folders }) =>
+    failed(
+      folders.flatMap(({ dir, names }) => {
+        const docs = names.filter((name) => name !== "README.md" && name !== "index.md");
+        const records = docs.filter((name) => RECORD.test(name));
+        const numbered = records.flatMap((name, index) => {
+          const expected = String(index + 1).padStart(4, "0");
+          return name.startsWith(expected) ? [] : [gap("decision-shape", joinPath(dir, name), undefined, `decision records are numbered from 0001 with no gaps; expected ${expected}`)];
+        });
+        const named = docs.filter((name) => !RECORD.test(name)).map((name) => gap("decision-shape", joinPath(dir, name), undefined, "a decision record is named NNNN-kebab-title.md"));
+        return [...numbered, ...named];
+      }),
+      "record-numbers",
+    ),
 };

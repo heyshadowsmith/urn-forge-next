@@ -781,6 +781,361 @@ export type PrFacts = PrFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:de
  */
 export const PrFactsSchema: v.GenericSchema<unknown, PrFacts> = rt.define<PrFacts>("urn:urn-smith-tools:docs-check:definition:pr-facts", rt.object({ commits: PrCommitsSchema, drift: DriftRulesSchema, linked: ValuesSchema, records: ValuesSchema, "decisions-dir": rt.string(), triggered: CommitPathsListSchema, recorded: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["commits", "drift", "linked", "records", "decisions-dir", "triggered", "recorded"] }));
 
+/**
+ * The files that the docs map drops from copies from other projects, and every file in the repository
+ *
+ * @intent Gives dropped-files what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:dropped-facts
+ */
+export type DroppedFactsFields = {
+  dropped: Values;
+  files: Values;
+};
+
+/**
+ * The files that the docs map drops from copies from other projects, and every file in the repository
+ *
+ * @intent Gives dropped-files what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:dropped-facts
+ */
+export type DroppedFacts = DroppedFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:dropped-facts">;
+
+/**
+ * The files that the docs map drops from copies from other projects, and every file in the repository
+ *
+ * @intent Gives dropped-files what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:dropped-facts
+ */
+export const DroppedFactsSchema: v.GenericSchema<unknown, DroppedFacts> = rt.define<DroppedFacts>("urn:urn-smith-tools:docs-check:definition:dropped-facts", rt.object({ dropped: ValuesSchema, files: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["dropped", "files"] }));
+
+/**
+ * A folder that needs no exemption, with whether it holds files other than Markdown and whether it has a README
+ *
+ * @intent Gives readme-required one folder
+ * @see urn:urn-smith-tools:docs-check:definition:readme-folder
+ */
+export type ReadmeFolderFields = {
+  dir: string;
+  "other-files": boolean;
+  readme: boolean;
+};
+
+/**
+ * A folder that needs no exemption, with whether it holds files other than Markdown and whether it has a README
+ *
+ * @intent Gives readme-required one folder
+ * @see urn:urn-smith-tools:docs-check:definition:readme-folder
+ */
+export type ReadmeFolder = ReadmeFolderFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:readme-folder">;
+
+/**
+ * A folder that needs no exemption, with whether it holds files other than Markdown and whether it has a README
+ *
+ * @intent Gives readme-required one folder
+ * @see urn:urn-smith-tools:docs-check:definition:readme-folder
+ */
+export const ReadmeFolderSchema: v.GenericSchema<unknown, ReadmeFolder> = rt.define<ReadmeFolder>("urn:urn-smith-tools:docs-check:definition:readme-folder", rt.object({ dir: rt.string(), "other-files": rt.boolean(), readme: rt.boolean() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["dir", "other-files", "readme"] }));
+
+/**
+ * The folders that readme-required checks, sorted
+ *
+ * @intent Lists each folder that may need a README
+ * @see urn:urn-smith-tools:docs-check:definition:readme-folders
+ */
+export type ReadmeFolders = ReadmeFolder[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:readme-folders">;
+
+/**
+ * The folders that readme-required checks, sorted
+ *
+ * @intent Lists each folder that may need a README
+ * @see urn:urn-smith-tools:docs-check:definition:readme-folders
+ */
+export const ReadmeFoldersSchema: v.GenericSchema<unknown, ReadmeFolders> = rt.define<ReadmeFolders>("urn:urn-smith-tools:docs-check:definition:readme-folders", rt.list(ReadmeFolderSchema));
+
+/**
+ * The folders that readme-required checks
+ *
+ * @intent Gives readme-required what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:folder-facts
+ */
+export type FolderFactsFields = {
+  folders: ReadmeFolders;
+};
+
+/**
+ * The folders that readme-required checks
+ *
+ * @intent Gives readme-required what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:folder-facts
+ */
+export type FolderFacts = FolderFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:folder-facts">;
+
+/**
+ * The folders that readme-required checks
+ *
+ * @intent Gives readme-required what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:folder-facts
+ */
+export const FolderFactsSchema: v.GenericSchema<unknown, FolderFacts> = rt.define<FolderFacts>("urn:urn-smith-tools:docs-check:definition:folder-facts", rt.object({ folders: ReadmeFoldersSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["folders"] }));
+
+/**
+ * A doc and the paths that its links resolve to
+ *
+ * @intent Gives a check what one doc links
+ * @see urn:urn-smith-tools:docs-check:definition:doc-targets
+ */
+export type DocTargetsFields = {
+  doc: string;
+  targets: Values;
+};
+
+/**
+ * A doc and the paths that its links resolve to
+ *
+ * @intent Gives a check what one doc links
+ * @see urn:urn-smith-tools:docs-check:definition:doc-targets
+ */
+export type DocTargets = DocTargetsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-targets">;
+
+/**
+ * A doc and the paths that its links resolve to
+ *
+ * @intent Gives a check what one doc links
+ * @see urn:urn-smith-tools:docs-check:definition:doc-targets
+ */
+export const DocTargetsSchema: v.GenericSchema<unknown, DocTargets> = rt.define<DocTargets>("urn:urn-smith-tools:docs-check:definition:doc-targets", rt.object({ doc: rt.string(), targets: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["doc", "targets"] }));
+
+/**
+ * The docs and the paths that their links resolve to
+ *
+ * @intent Lists what each doc links
+ * @see urn:urn-smith-tools:docs-check:definition:doc-targets-list
+ */
+export type DocTargetsList = DocTargets[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-targets-list">;
+
+/**
+ * The docs and the paths that their links resolve to
+ *
+ * @intent Lists what each doc links
+ * @see urn:urn-smith-tools:docs-check:definition:doc-targets-list
+ */
+export const DocTargetsListSchema: v.GenericSchema<unknown, DocTargetsList> = rt.define<DocTargetsList>("urn:urn-smith-tools:docs-check:definition:doc-targets-list", rt.list(DocTargetsSchema));
+
+/**
+ * A file that a README must list, with the root of the copy from another project that holds it, when one does
+ *
+ * @intent Gives readme-children one file to find in a README
+ * @see urn:urn-smith-tools:docs-check:definition:listed-file
+ */
+export type ListedFileFields = {
+  path: string;
+  root?: string;
+};
+
+/**
+ * A file that a README must list, with the root of the copy from another project that holds it, when one does
+ *
+ * @intent Gives readme-children one file to find in a README
+ * @see urn:urn-smith-tools:docs-check:definition:listed-file
+ */
+export type ListedFile = ListedFileFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:listed-file">;
+
+/**
+ * A file that a README must list, with the root of the copy from another project that holds it, when one does
+ *
+ * @intent Gives readme-children one file to find in a README
+ * @see urn:urn-smith-tools:docs-check:definition:listed-file
+ */
+export const ListedFileSchema: v.GenericSchema<unknown, ListedFile> = rt.define<ListedFile>("urn:urn-smith-tools:docs-check:definition:listed-file", rt.object({ path: rt.string(), root: rt.string() }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path"] }));
+
+/**
+ * The files that a README must list, sorted
+ *
+ * @intent Lists each file that a README must link
+ * @see urn:urn-smith-tools:docs-check:definition:listed-files
+ */
+export type ListedFiles = ListedFile[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:listed-files">;
+
+/**
+ * The files that a README must list, sorted
+ *
+ * @intent Lists each file that a README must link
+ * @see urn:urn-smith-tools:docs-check:definition:listed-files
+ */
+export const ListedFilesSchema: v.GenericSchema<unknown, ListedFiles> = rt.define<ListedFiles>("urn:urn-smith-tools:docs-check:definition:listed-files", rt.list(ListedFileSchema));
+
+/**
+ * Every file, the files and the folders with a README that a README must list, the docs sites, and what each README links
+ *
+ * @intent Gives readme-children what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:children-facts
+ */
+export type ChildrenFactsFields = {
+  files: Values;
+  entries: ListedFiles;
+  folders: Values;
+  sites: Values;
+  links: DocTargetsList;
+};
+
+/**
+ * Every file, the files and the folders with a README that a README must list, the docs sites, and what each README links
+ *
+ * @intent Gives readme-children what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:children-facts
+ */
+export type ChildrenFacts = ChildrenFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:children-facts">;
+
+/**
+ * Every file, the files and the folders with a README that a README must list, the docs sites, and what each README links
+ *
+ * @intent Gives readme-children what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:children-facts
+ */
+export const ChildrenFactsSchema: v.GenericSchema<unknown, ChildrenFacts> = rt.define<ChildrenFacts>("urn:urn-smith-tools:docs-check:definition:children-facts", rt.object({ files: ValuesSchema, entries: ListedFilesSchema, folders: ValuesSchema, sites: ValuesSchema, links: DocTargetsListSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["files", "entries", "folders", "sites", "links"] }));
+
+/**
+ * A folder of a docs site, with its site, its pages, its child folders with an index, whether it has an index, and what that index links
+ *
+ * @intent Gives index-pages one folder of a site
+ * @see urn:urn-smith-tools:docs-check:definition:site-folder
+ */
+export type SiteFolderFields = {
+  dir: string;
+  site: string;
+  pages: Values;
+  children: Values;
+  "has-index": boolean;
+  targets: Values;
+};
+
+/**
+ * A folder of a docs site, with its site, its pages, its child folders with an index, whether it has an index, and what that index links
+ *
+ * @intent Gives index-pages one folder of a site
+ * @see urn:urn-smith-tools:docs-check:definition:site-folder
+ */
+export type SiteFolder = SiteFolderFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:site-folder">;
+
+/**
+ * A folder of a docs site, with its site, its pages, its child folders with an index, whether it has an index, and what that index links
+ *
+ * @intent Gives index-pages one folder of a site
+ * @see urn:urn-smith-tools:docs-check:definition:site-folder
+ */
+export const SiteFolderSchema: v.GenericSchema<unknown, SiteFolder> = rt.define<SiteFolder>("urn:urn-smith-tools:docs-check:definition:site-folder", rt.object({ dir: rt.string(), site: rt.string(), pages: ValuesSchema, children: ValuesSchema, "has-index": rt.boolean(), targets: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["dir", "site", "pages", "children", "has-index", "targets"] }));
+
+/**
+ * The folders of the docs sites, sorted within each site
+ *
+ * @intent Lists each folder that may need an index
+ * @see urn:urn-smith-tools:docs-check:definition:site-folders
+ */
+export type SiteFolders = SiteFolder[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:site-folders">;
+
+/**
+ * The folders of the docs sites, sorted within each site
+ *
+ * @intent Lists each folder that may need an index
+ * @see urn:urn-smith-tools:docs-check:definition:site-folders
+ */
+export const SiteFoldersSchema: v.GenericSchema<unknown, SiteFolders> = rt.define<SiteFolders>("urn:urn-smith-tools:docs-check:definition:site-folders", rt.list(SiteFolderSchema));
+
+/**
+ * The folders of the docs sites
+ *
+ * @intent Gives index-pages what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:index-facts
+ */
+export type IndexFactsFields = {
+  folders: SiteFolders;
+};
+
+/**
+ * The folders of the docs sites
+ *
+ * @intent Gives index-pages what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:index-facts
+ */
+export type IndexFacts = IndexFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:index-facts">;
+
+/**
+ * The folders of the docs sites
+ *
+ * @intent Gives index-pages what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:index-facts
+ */
+export const IndexFactsSchema: v.GenericSchema<unknown, IndexFacts> = rt.define<IndexFacts>("urn:urn-smith-tools:docs-check:definition:index-facts", rt.object({ folders: SiteFoldersSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["folders"] }));
+
+/**
+ * A folder of decision records, with the names of its Markdown files, sorted
+ *
+ * @intent Gives record-numbers one folder of records
+ * @see urn:urn-smith-tools:docs-check:definition:record-folder
+ */
+export type RecordFolderFields = {
+  dir: string;
+  names: Values;
+};
+
+/**
+ * A folder of decision records, with the names of its Markdown files, sorted
+ *
+ * @intent Gives record-numbers one folder of records
+ * @see urn:urn-smith-tools:docs-check:definition:record-folder
+ */
+export type RecordFolder = RecordFolderFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:record-folder">;
+
+/**
+ * A folder of decision records, with the names of its Markdown files, sorted
+ *
+ * @intent Gives record-numbers one folder of records
+ * @see urn:urn-smith-tools:docs-check:definition:record-folder
+ */
+export const RecordFolderSchema: v.GenericSchema<unknown, RecordFolder> = rt.define<RecordFolder>("urn:urn-smith-tools:docs-check:definition:record-folder", rt.object({ dir: rt.string(), names: ValuesSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["dir", "names"] }));
+
+/**
+ * The folders of decision records
+ *
+ * @intent Lists each folder of records
+ * @see urn:urn-smith-tools:docs-check:definition:record-folders
+ */
+export type RecordFolders = RecordFolder[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:record-folders">;
+
+/**
+ * The folders of decision records
+ *
+ * @intent Lists each folder of records
+ * @see urn:urn-smith-tools:docs-check:definition:record-folders
+ */
+export const RecordFoldersSchema: v.GenericSchema<unknown, RecordFolders> = rt.define<RecordFolders>("urn:urn-smith-tools:docs-check:definition:record-folders", rt.list(RecordFolderSchema));
+
+/**
+ * The folders of decision records
+ *
+ * @intent Gives record-numbers what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:record-facts
+ */
+export type RecordFactsFields = {
+  folders: RecordFolders;
+};
+
+/**
+ * The folders of decision records
+ *
+ * @intent Gives record-numbers what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:record-facts
+ */
+export type RecordFacts = RecordFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:record-facts">;
+
+/**
+ * The folders of decision records
+ *
+ * @intent Gives record-numbers what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:record-facts
+ */
+export const RecordFactsSchema: v.GenericSchema<unknown, RecordFacts> = rt.define<RecordFacts>("urn:urn-smith-tools:docs-check:definition:record-facts", rt.object({ folders: RecordFoldersSchema }, "refuse-unknown"), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["folders"] }));
+
 export interface DocsCheckCore {
   /**
    * A Markdown file split into prose and fenced lines, without its frontmatter, with the links and code spans of its prose
@@ -859,6 +1214,41 @@ export interface DocsCheckCore {
    * @see urn:urn-smith-tools:docs-check:operation:pr-gaps
    */
   prGaps(input: PrFactsFields): Failures;
+  /**
+   * The files that a copy from another project dropped and that are back in the repository
+   *
+   * @intent Keeps dropped files out of each copy after an update
+   * @see urn:urn-smith-tools:docs-check:operation:dropped-files
+   */
+  droppedFiles(input: DroppedFactsFields): Failures;
+  /**
+   * The folders that hold files other than Markdown and have no README
+   *
+   * @intent Gives each folder of code a README that explains it
+   * @see urn:urn-smith-tools:docs-check:operation:readme-required
+   */
+  readmeRequired(input: FolderFactsFields): Failures;
+  /**
+   * The READMEs that do not link each file and each folder with a README under them
+   *
+   * @intent Keeps each file and folder findable from the README above it
+   * @see urn:urn-smith-tools:docs-check:operation:readme-children
+   */
+  readmeChildren(input: ChildrenFactsFields): Failures;
+  /**
+   * The folders of a docs site with no index, or with an index that does not link each page
+   *
+   * @intent Keeps each page of a docs site findable from an index
+   * @see urn:urn-smith-tools:docs-check:operation:index-pages
+   */
+  indexPages(input: IndexFactsFields): Failures;
+  /**
+   * The decision records that break the numbering from 0001 with no gaps, or that are not named NNNN-kebab-title.md
+   *
+   * @intent Keeps each decision record easy to find by its number
+   * @see urn:urn-smith-tools:docs-check:operation:record-numbers
+   */
+  recordNumbers(input: RecordFactsFields): Failures;
 }
 
 /**
@@ -969,4 +1359,54 @@ export function scriptsExist(input: ScriptFactsFields): Failures {
  */
 export function prGaps(input: PrFactsFields): Failures {
   return hand.prGaps(input);
+}
+
+/**
+ * The files that a copy from another project dropped and that are back in the repository
+ *
+ * @intent Keeps dropped files out of each copy after an update
+ * @see urn:urn-smith-tools:docs-check:operation:dropped-files
+ */
+export function droppedFiles(input: DroppedFactsFields): Failures {
+  return hand.droppedFiles(input);
+}
+
+/**
+ * The folders that hold files other than Markdown and have no README
+ *
+ * @intent Gives each folder of code a README that explains it
+ * @see urn:urn-smith-tools:docs-check:operation:readme-required
+ */
+export function readmeRequired(input: FolderFactsFields): Failures {
+  return hand.readmeRequired(input);
+}
+
+/**
+ * The READMEs that do not link each file and each folder with a README under them
+ *
+ * @intent Keeps each file and folder findable from the README above it
+ * @see urn:urn-smith-tools:docs-check:operation:readme-children
+ */
+export function readmeChildren(input: ChildrenFactsFields): Failures {
+  return hand.readmeChildren(input);
+}
+
+/**
+ * The folders of a docs site with no index, or with an index that does not link each page
+ *
+ * @intent Keeps each page of a docs site findable from an index
+ * @see urn:urn-smith-tools:docs-check:operation:index-pages
+ */
+export function indexPages(input: IndexFactsFields): Failures {
+  return hand.indexPages(input);
+}
+
+/**
+ * The decision records that break the numbering from 0001 with no gaps, or that are not named NNNN-kebab-title.md
+ *
+ * @intent Keeps each decision record easy to find by its number
+ * @see urn:urn-smith-tools:docs-check:operation:record-numbers
+ */
+export function recordNumbers(input: RecordFactsFields): Failures {
+  return hand.recordNumbers(input);
 }

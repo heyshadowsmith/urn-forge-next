@@ -15,3 +15,8 @@ This directory contains one feature file for each operation of `urn:urn-smith-to
 - [`duplicates.feature`](duplicates.feature) runs `duplicates` on sentences that two files share, short lines, table rows and fenced lines.
 - [`scripts-exist.feature`](scripts-exist.feature) runs `scripts-exist` on `npm run`, `npm run-script` and `npm test`, and on other npm commands.
 - [`pr-gaps.feature`](pr-gaps.feature) runs `pr-gaps` on drift rules with and without their own docs, on trailers, and on changes that must have a decision record.
+- [`dropped-files.feature`](dropped-files.feature) runs `dropped-files` on dropped files that are back in a copy and on dropped files that are gone.
+- [`readme-required.feature`](readme-required.feature) runs `readme-required` on folders of code, folders of Markdown, the root and optional folders.
+- [`readme-children.feature`](readme-children.feature) runs `readme-children` on the files, folders, site indexes and copies that each README must link.
+- [`index-pages.feature`](index-pages.feature) runs `index-pages` on the pages and child folders that each index of a docs site must link.
+- [`record-numbers.feature`](record-numbers.feature) runs `record-numbers` on gaps in the record numbers and on record names with no number or no kebab-case title.
