@@ -126,11 +126,11 @@ const gapsWithout = (file: string): string[] => {
 };
 
 test("removing the scenarios of a doctor operation with no body fails check at its output", () => {
-  assert.deepEqual(gapsWithout("major-of.feature"), [`<folder>/doctor.contract.yaml#/operations/major-of/outputs/0 error ${RULE}uncovered-output: Must have a filled scenario that expects the output`]);
+  assert.deepEqual(gapsWithout("major-of.feature"), [`<folder>/doctor.contract.yaml#/operations/major-of/outputs/0 error ${RULE}covered-output: Must have a filled scenario that expects the output`]);
 });
 
 test("removing the scenarios of a doctor operation with a compiled body fails check at the operation", () => {
-  assert.deepEqual(gapsWithout("node-ok.feature"), [`<folder>/doctor.contract.yaml#/operations/node-ok error ${RULE}uncovered-body: Must have a filled scenario for the operation`]);
+  assert.deepEqual(gapsWithout("node-ok.feature"), [`<folder>/doctor.contract.yaml#/operations/node-ok error ${RULE}compiled-body-covered: Must have a filled scenario for the operation`]);
 });
 
 const withExamples = (change: (folder: string) => void, check: (folder: string) => void): void => {
@@ -177,7 +177,7 @@ test("a changed constant in a compiled body of an example fails check and test a
         assert.equal(
           result.stdout,
           [lines[0], lines[1]]
-            .map((place) => `${place ?? ""} error ${RULE}body-disagrees: Must expect the value that the compiled body gives\n  fix: Stop, and ask the person who owns the contract whether the body or the scenario is wrong\n`)
+            .map((place) => `${place ?? ""} error ${RULE}scenario-matches-compiled-body: Must expect the value that the compiled body gives\n  fix: Stop, and ask the person who owns the contract whether the body or the scenario is wrong\n`)
             .join(""),
           command,
         );
@@ -198,7 +198,7 @@ test("a doctor implementation that gives a wrong major number fails each scenari
       const failed = result.stdout.split("\n").filter((line) => line.includes(` error ${RULE}`)).map((line) => line.split(" ")[0]);
       const lines = scenarioLines(join(folder, "doctor.features", "major-of.feature"));
       assert.deepEqual(failed, [lines[4], lines[5], lines[6]], result.stdout);
-      assert.match(result.stdout, new RegExp(` error ${RULE}scenario-failed: .+\\n {2}fix: .+`, "u"));
+      assert.match(result.stdout, new RegExp(` error ${RULE}passing-scenario: .+\\n {2}fix: .+`, "u"));
     },
   );
 });
@@ -225,8 +225,8 @@ test("a compiled body that calls a wrong implementation fails as the implementat
     },
     (folder) => {
       const result = run("test", folder);
-      assert.doesNotMatch(result.stdout, /body-disagrees/u);
-      const failed = result.stdout.split("\n").filter((line) => line.includes(`${RULE}scenario-failed`)).map((line) => line.split(" ")[0] ?? "");
+      assert.doesNotMatch(result.stdout, /scenario-matches-compiled-body/u);
+      const failed = result.stdout.split("\n").filter((line) => line.includes(`${RULE}passing-scenario`)).map((line) => line.split(" ")[0] ?? "");
       assert.ok(failed.some((place) => place.includes("vale-ok.feature")), result.stdout);
       assert.equal(run("check", folder).stdout, "");
     },
@@ -287,7 +287,7 @@ test("a refusal by another rule than the one that refuses breaks the contract at
   withSpans(
     (text) => text.replace('input is refused by "urn:urn-smith:core:rule:minimum"', 'input is refused by "urn:urn-smith:core:rule:scale"').replace('value is refused by "urn:urn-smith:core:rule:scale"', 'value is refused by "urn:urn-smith:core:rule:minimum"'),
     (folder, feature) => {
-      const expected = [`${lineOf(feature, 'input is refused by "urn:urn-smith:core:rule:scale"')} scenario-breaks-contract`, `${lineOf(feature, 'value is refused by "urn:urn-smith:core:rule:minimum"')} scenario-breaks-contract`];
+      const expected = [`${lineOf(feature, 'input is refused by "urn:urn-smith:core:rule:scale"')} step-value-fits-type`, `${lineOf(feature, 'value is refused by "urn:urn-smith:core:rule:minimum"')} step-value-fits-type`];
       assert.deepEqual(placesOf(run("check", folder).stdout), expected);
       assert.deepEqual(placesOf(run("test", folder).stdout), expected);
     },
@@ -298,7 +298,7 @@ test("a refusal of a value that the contract accepts breaks the contract at its 
   withSpans(
     (text) => text.replace("start: -1", "start: 0").replace("      1.5\n", "      2\n"),
     (folder, feature) => {
-      const expected = [`${lineOf(feature, 'refused by "urn:urn-smith:core:rule:minimum"')} scenario-breaks-contract`, `${lineOf(feature, 'refused by "urn:urn-smith:core:rule:scale"')} scenario-breaks-contract`];
+      const expected = [`${lineOf(feature, 'refused by "urn:urn-smith:core:rule:minimum"')} step-value-fits-type`, `${lineOf(feature, 'refused by "urn:urn-smith:core:rule:scale"')} step-value-fits-type`];
       assert.deepEqual(placesOf(run("test", folder).stdout), expected);
     },
   );
@@ -309,7 +309,7 @@ test("only test checks a refusal that the rule of an operation makes, because on
     (text) => text.replace("start: 3\n      end: 1", "start: 1\n      end: 3"),
     (folder, feature) => {
       assert.deepEqual(placesOf(run("check", folder).stdout), []);
-      assert.deepEqual(placesOf(run("test", folder).stdout), [`${lineOf(feature, 'refused by "urn:acme:spans:rule:ordered"')} scenario-breaks-contract`]);
+      assert.deepEqual(placesOf(run("test", folder).stdout), [`${lineOf(feature, 'refused by "urn:acme:spans:rule:ordered"')} step-value-fits-type`]);
     },
   );
 });

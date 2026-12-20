@@ -8,11 +8,10 @@ const FILE = "contract-checking.contract.yaml";
 const TEXT = readFileSync(new URL(FILE, import.meta.url), "utf8");
 
 const VALUE_RULES = ["body-gives-result", "bounds-in-order", "free-key", "guards-in-order", "not-reserved", "one-bound-per-side", "one-entry", "structure-of-a-map", "structure-of-a-union", "structure-of-an-array", "structure-of-an-object"];
-const READ_RULES = ["load"];
+const READ_RULES = ["readable-path"];
 const SET_RULES = [
   "acyclic-parts",
   "acyclic-uses",
-  "applies-to",
   "block-style",
   "body-form",
   "bound-name",
@@ -29,6 +28,7 @@ const SET_RULES = [
   "known-part",
   "known-property",
   "listed-contract",
+  "listed-place",
   "loaded-contract",
   "message-parameters",
   "named-contract",
@@ -36,7 +36,7 @@ const SET_RULES = [
   "parse-rule-in-core",
   "pinned-version",
   "plain-decimal",
-  "right-sort",
+  "right-section",
   "rule-arguments",
   "tagged-variants",
   "type-arguments-match",
@@ -65,9 +65,9 @@ test("each value rule has a compiled check, and each set rule a check of the who
   for (const rule of SET_RULES) assert.equal(bodyOf(rule), "none", rule);
 });
 
-test("load tells to give a path that can be read", () => {
+test("readable-path tells to give a path that can be read", () => {
   const rules = (parse(TEXT) as { rules: Record<string, Record<string, string>> }).rules;
-  assert.deepEqual([rules["load"]?.["failure-message"], rules["load"]?.["fix"], rules["load"]?.["severity"]], [
+  assert.deepEqual([rules["readable-path"]?.["failure-message"], rules["readable-path"]?.["fix"], rules["readable-path"]?.["severity"]], [
     "Must be a file or folder that can be read",
     "Give the path of a contract file or of a folder",
     "error",

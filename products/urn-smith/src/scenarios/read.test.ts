@@ -52,14 +52,14 @@ test("a doc string keeps the lines and the indents inside it", () => {
 });
 
 test("a step that is not one of the six is refused at its line, and its scenario is not read", () => {
-  assert.deepEqual(found(feature("    When I triple 2", ...output())), ["5 unknown-step"]);
-  assert.deepEqual(found(feature(...run(), "    And the output is 4")), ["9 unknown-step"]);
+  assert.deepEqual(found(feature("    When I triple 2", ...output())), ["5 known-step"]);
+  assert.deepEqual(found(feature(...run(), "    And the output is 4")), ["9 known-step"]);
 });
 
 test("a step that names no part of the kind that it needs is refused at its line", () => {
-  assert.deepEqual(found(feature('    When I run "urn:acme:grading:operation:halve" with:', ...doc("      ", "n: 2"), ...output())), ["5 unknown-step"]);
-  assert.deepEqual(found(feature(`    When I run "${COUNT}" with:`, ...doc("      ", "n: 2"), ...output())), ["5 unknown-step"]);
-  assert.deepEqual(found(feature(...run(), `    Then the input is refused by "${DOUBLE}"`)), ["9 unknown-step"]);
+  assert.deepEqual(found(feature('    When I run "urn:acme:grading:operation:halve" with:', ...doc("      ", "n: 2"), ...output())), ["5 known-step"]);
+  assert.deepEqual(found(feature(`    When I run "${COUNT}" with:`, ...doc("      ", "n: 2"), ...output())), ["5 known-step"]);
+  assert.deepEqual(found(feature(...run(), `    Then the input is refused by "${DOUBLE}"`)), ["9 known-step"]);
 });
 
 test("a step with no doc string where it needs one breaks scenario-shape at that step", () => {
@@ -79,13 +79,13 @@ test("a scenario without one When step and then one Then step breaks scenario-sh
   assert.deepEqual(found(feature(...run(), ...output(), ...output())), ["13 scenario-shape"]);
 });
 
-test("an empty doc string is a hole: unfilled-input at the When step, unfilled-scenario at the Then step", () => {
-  assert.deepEqual(found(feature(...run(['      """', '      """']), ...output())), ["5 unfilled-input"]);
-  assert.deepEqual(found(feature(...run(), ...output(['      """', '      """']))), ["9 unfilled-scenario"]);
+test("an empty doc string is a hole: filled-input at the When step, filled-scenario at the Then step", () => {
+  assert.deepEqual(found(feature(...run(['      """', '      """']), ...output())), ["5 filled-input"]);
+  assert.deepEqual(found(feature(...run(), ...output(['      """', '      """']))), ["9 filled-scenario"]);
 });
 
 test("a file without a Feature line, or a Feature without a scenario, is refused at its first line", () => {
-  assert.deepEqual(found(lines("  Scenario: Two times 2 is 4", ...run(), ...output())), ["1 unknown-step"]);
+  assert.deepEqual(found(lines("  Scenario: Two times 2 is 4", ...run(), ...output())), ["1 known-step"]);
   assert.deepEqual(found(lines("Feature: double", "  Two times n.")), ["1 scenario-shape"]);
 });
 
@@ -97,7 +97,7 @@ test("each problem carries the message and the fix of its rule in the contract",
   const [problem] = readFeature(feature("    When I triple 2", ...output()), PARTS).problems;
   assert.deepEqual(problem, {
     line: 5,
-    rule: `${RULE}unknown-step`,
+    rule: `${RULE}known-step`,
     message: "Must be one of the six steps and name a known part by its URN",
     fix: "Write the step as one of the six steps, with the full URN of a known part",
   });
@@ -106,6 +106,6 @@ test("each problem carries the message and the fix of its rule in the contract",
 test("a scenario with a hole leaves each other scenario of the file read", () => {
   const text = lines("Feature: double", "", "  Scenario: Two times 2 is 4", ...run(), ...output(['      """', '      """']), "", "  Scenario: Two times 3 is 6", ...run(doc("      ", "n: 3")), ...output(doc("      ", "6")));
   const { feature: read, problems } = readFeature(text, PARTS);
-  assert.deepEqual(problems.map(({ line, rule }) => `${String(line)} ${rule.replace(RULE, "")}`), ["8 unfilled-scenario"]);
+  assert.deepEqual(problems.map(({ line, rule }) => `${String(line)} ${rule.replace(RULE, "")}`), ["8 filled-scenario"]);
   assert.deepEqual(read?.scenarios.map(({ title }) => title), ["Two times 3 is 6"]);
 });

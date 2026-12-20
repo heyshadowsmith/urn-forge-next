@@ -60,9 +60,9 @@ test("check reports each operation with no scenario as a gap once its domain has
       .filter((line) => line.includes(" error "))
       .map((line) => line.replace(domain, "").replace(/ error urn:urn-smith:scenario-checking:rule:(\S+): .*$/u, " $1"));
     assert.deepEqual(gaps, [
-      "/checks.contract.yaml#/operations/total-check/outputs/0 uncovered-output",
-      "/limits.contract.yaml#/operations/within uncovered-body",
-      "/math.contract.yaml#/operations/add/outputs/0 uncovered-output",
+      "/checks.contract.yaml#/operations/total-check/outputs/0 covered-output",
+      "/limits.contract.yaml#/operations/within compiled-body-covered",
+      "/math.contract.yaml#/operations/add/outputs/0 covered-output",
     ]);
   } finally {
     rmSync(domain, { recursive: true, force: true });
@@ -99,7 +99,7 @@ test("check reports a path that it cannot read, and fails", () => {
   const missing = at("fixtures/missing.contract.yaml");
   const result = run(missing);
   assert.equal(result.status, 1);
-  assert.match(result.stdout, new RegExp(`^${missing}# error ${RULE}:load: Must be a file or folder that can be read\\n {2}fix: Give the path of a contract file or of a folder\\n {2}cause: ENOENT: `, "u"), result.stdout);
+  assert.match(result.stdout, new RegExp(`^${missing}# error ${RULE}:readable-path: Must be a file or folder that can be read\\n {2}fix: Give the path of a contract file or of a folder\\n {2}cause: ENOENT: `, "u"), result.stdout);
 });
 
 test("check without a path prints how to use it, and fails", () => {

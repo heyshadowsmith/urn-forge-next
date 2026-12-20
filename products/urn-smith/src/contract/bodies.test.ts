@@ -89,8 +89,8 @@ test("a call to an operation that does not exist is refused at the call, with th
   assert.deepEqual(found({ [C("plus")]: { left: decimal(1), right: decimal(2) } }), [`${AT}/${C("plus")} ${RULE}:known-part: Must name a kind, a type parameter of this part, or a part of this contract that exists`]);
 });
 
-test("a call to a definition is refused at the call, with the message of right-sort", () => {
-  assert.deepEqual(found({ "urn:urn-smith:core:definition:pair": { left: decimal(1), right: decimal(2) } }), [`${AT}/urn:urn-smith:core:definition:pair ${RULE}:right-sort: Must name an operation`]);
+test("a call to a definition is refused at the call, with the message of right-section", () => {
+  assert.deepEqual(found({ "urn:urn-smith:core:definition:pair": { left: decimal(1), right: decimal(2) } }), [`${AT}/urn:urn-smith:core:definition:pair ${RULE}:right-section: Must name an operation`]);
 });
 
 test("a call with a name that its input does not have is refused at the name, with the message of call-arguments", () => {

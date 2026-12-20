@@ -34,10 +34,10 @@ test("a check followed by anything but a refused value, or a run followed by one
   assert.deepEqual(rulesOf(feature(run("n: 2"), valueRefused)), [`${RULE}:scenario-shape /scenarios/0`]);
 });
 
-test("an empty doc string in a When step breaks unfilled-input, and in an output step unfilled-scenario", () => {
-  assert.deepEqual(rulesOf(feature(run(""), output("4"))), [`${RULE}:unfilled-input /scenarios/0`]);
-  assert.deepEqual(rulesOf(feature({ ...check, value: "" }, valueRefused)), [`${RULE}:unfilled-input /scenarios/0`]);
-  assert.deepEqual(rulesOf(feature(run("n: 2"), output(""))), [`${RULE}:unfilled-scenario /scenarios/0`]);
+test("an empty doc string in a When step breaks filled-input, and in an output step filled-scenario", () => {
+  assert.deepEqual(rulesOf(feature(run(""), output("4"))), [`${RULE}:filled-input /scenarios/0`]);
+  assert.deepEqual(rulesOf(feature({ ...check, value: "" }, valueRefused)), [`${RULE}:filled-input /scenarios/0`]);
+  assert.deepEqual(rulesOf(feature(run("n: 2"), output(""))), [`${RULE}:filled-scenario /scenarios/0`]);
 });
 
 test("each check that the implementation runs is a stub until its own step writes it", () => {

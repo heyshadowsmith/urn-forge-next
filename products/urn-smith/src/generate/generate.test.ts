@@ -296,9 +296,9 @@ test("the built schema of each definition of the core, the tools, the examples a
     "urn:urn-smith:contract-checking:rule:guards-in-order",
     "urn:urn-smith:contract-checking:rule:not-reserved",
     "urn:urn-smith:contract-checking:rule:one-entry",
+    "urn:urn-smith:scenario-checking:rule:filled-input",
+    "urn:urn-smith:scenario-checking:rule:filled-scenario",
     "urn:urn-smith:scenario-checking:rule:scenario-shape",
-    "urn:urn-smith:scenario-checking:rule:unfilled-input",
-    "urn:urn-smith:scenario-checking:rule:unfilled-scenario",
   ]);
   assert.ok(checked > 100, `only ${String(checked)} edges were checked`);
 });

@@ -42,14 +42,14 @@ const partsOf = (file: Record<string, unknown>): Map<string, Record<string, unkn
     }),
   );
 
-const split = (urn: string): { contract: string; sort: string; name: string } => {
-  const [, namespace = "", domain = "", sort = "", name = ""] = urn.split(":");
-  return { contract: `urn:${namespace}:${domain}`, sort, name };
+const split = (urn: string): { contract: string; section: string; name: string } => {
+  const [, namespace = "", domain = "", section = "", name = ""] = urn.split(":");
+  return { contract: `urn:${namespace}:${domain}`, section, name };
 };
 
-const resolvePart = (contract: Contract, urn: string, sort: string, path: string): { problems: Problem[]; part?: unknown } => {
+const resolvePart = (contract: Contract, urn: string, section: string, path: string): { problems: Problem[]; part?: unknown } => {
   const found = split(urn);
-  if (found.sort !== sort) return { problems: [problem(path, "right-sort", `Must name ${sort === "operation" ? "an" : "a"} ${sort}`)] };
+  if (found.section !== section) return { problems: [problem(path, "right-section", `Must name ${section === "operation" ? "an" : "a"} ${section}`)] };
   let parts = contract.parts;
   if (found.contract !== contract.own) {
     if (!contract.uses.includes(found.contract)) return { problems: [problem(path, "listed-contract", `Must list ${found.contract} in uses with its version`)] };
@@ -57,7 +57,7 @@ const resolvePart = (contract: Contract, urn: string, sort: string, path: string
     if (other === undefined) return { problems: [] };
     parts = partsOf(other);
   }
-  const part = valueOf(parts.get(SECTIONS.get(sort) ?? ""), found.name);
+  const part = valueOf(parts.get(SECTIONS.get(section) ?? ""), found.name);
   if (part === undefined) return { problems: [knownPart(path)] };
   const deprecated = found.contract !== contract.own && valueOf(part, "deprecated") === true;
   return { problems: deprecated ? [problem(path, "deprecated-part", `Must not name ${urn}, which its contract marks deprecated`)] : [], part };
@@ -106,7 +106,7 @@ export const checkReferences = (file: Record<string, unknown>, load: Load): Prob
   const find = (urn: string): Record<string, unknown> | undefined => {
     const found = split(urn);
     const other = found.contract === own ? file : contract.uses.includes(found.contract) ? load(found.contract) : undefined;
-    const part = other === undefined ? undefined : valueOf(partsOf(other).get(SECTIONS.get(found.sort) ?? ""), found.name);
+    const part = other === undefined ? undefined : valueOf(partsOf(other).get(SECTIONS.get(found.section) ?? ""), found.name);
     return isRecord(part) ? part : undefined;
   };
   return [
@@ -156,7 +156,7 @@ export const checkReferences = (file: Record<string, unknown>, load: Load): Prob
     ...checkBodies(
       contract.parts.get("operations") ?? {},
       find,
-      (urn, sort, path) => resolvePart(contract, urn, sort, path),
+      (urn, section, path) => resolvePart(contract, urn, section, path),
       (parameters, type, path) => resolveArgument(contract, parameters, type, path),
     ),
   ];

@@ -54,7 +54,7 @@ test("an implementation that gives an output where the scenario expects the run 
   withSplit(halve('    return input.n.divide(Decimal.of("2"), 0, "down") as never;'), (folder) => {
     const result = run("test", folder);
     assert.equal(result.status, 1);
-    assert.equal(result.stdout.split("\n")[0], `${oddScenario(folder)} error ${RULE}scenario-failed: Must give the output and the value that the scenario expects`);
+    assert.equal(result.stdout.split("\n")[0], `${oddScenario(folder)} error ${RULE}passing-scenario: Must give the output and the value that the scenario expects`);
   });
 });
 
@@ -76,7 +76,7 @@ test("an implementation that fails in the name of another operation for a genera
   withSplit(halve(body), (folder) => {
     const result = run("test", folder);
     assert.equal(result.status, 1);
-    assert.equal(result.stdout.split("\n")[0], `${join(folder, "split.contract.yaml")}#/operations/halve error ${RULE}property-failed: Must give an output that passes its rules, and not throw, for each generated input`);
+    assert.equal(result.stdout.split("\n")[0], `${join(folder, "split.contract.yaml")}#/operations/halve error ${RULE}generated-inputs-pass: Must give an output that passes its rules, and not throw, for each generated input`);
   });
 });
 

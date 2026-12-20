@@ -2,7 +2,7 @@
 import { mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { checkContractFiles, type ContractFile } from "./contract/header.ts";
-import { loadRule } from "./emit/domain/contract-checking.generated.ts";
+import { readablePathRule } from "./emit/domain/contract-checking.generated.ts";
 import { buildDomain } from "./emit/domain/build.ts";
 import { coverageLines } from "./scenarios/coverage.ts";
 import { featureProblemLines, readDomains } from "./scenarios/folder.ts";
@@ -17,10 +17,10 @@ const USAGE = [
 ].join("\n");
 const [command, ...rest] = process.argv.slice(2);
 
-const text = (parts: typeof loadRule.fix): string => parts.map((part) => (typeof part === "string" ? part : part.parameter)).join("");
+const text = (parts: typeof readablePathRule.fix): string => parts.map((part) => (typeof part === "string" ? part : part.parameter)).join("");
 const unreadable = (path: string, error: unknown): string[] => [
-  `${path}# error ${loadRule.urn}: ${text(loadRule.message)}`,
-  `  fix: ${text(loadRule.fix)}`,
+  `${path}# error ${readablePathRule.urn}: ${text(readablePathRule.message)}`,
+  `  fix: ${text(readablePathRule.fix)}`,
   `  cause: ${error instanceof Error ? error.message : String(error)}`,
 ];
 

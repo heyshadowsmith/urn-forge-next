@@ -4,7 +4,7 @@ import { availableParallelism } from "node:os";
 import { Worker } from "node:worker_threads";
 import { parseDocument, stringify, visit } from "yaml";
 import { type Checker, plainOf, propertyInputsOf, seeded } from "../generate/generate.ts";
-import { bodyDisagreesRule, buildMissingRule, implementationPresentRule, plainNumberRule, propertyFailedRule, pureImplementationRule, implementationReturnsRule, contractViolationRule, scenarioBreaksContractRule, scenarioFailedRule, survivingMutantRule } from "../emit/domain/scenario-checking.generated.ts";
+import { scenarioMatchesCompiledBodyRule, builtFilesPresentRule, implementationPresentRule, plainNumberRule, generatedInputsPassRule, pureImplementationRule, implementationReturnsRule, outputKeepsRulesRule, stepValueFitsTypeRule, passingScenarioRule, killedMutantRule } from "../emit/domain/scenario-checking.generated.ts";
 import { camel, partName, pascal } from "../emit/domain/names.ts";
 import type * as Runtime from "../emit/domain/runtime.ts";
 import type { BodyIr, DomainModel, OperationIr, TypeIr } from "../model/model.ts";
@@ -63,7 +63,7 @@ const yamlOf = (run: Run, text: string): Read => {
   return plain ? { ok: true, value: document.toJS() as unknown } : { ok: false, rule: plainNumberRule };
 };
 
-const unread = (read: Read): typeof plainNumberRule => (!read.ok && read.rule !== undefined ? read.rule : scenarioBreaksContractRule);
+const unread = (read: Read): typeof plainNumberRule => (!read.ok && read.rule !== undefined ? read.rule : stepValueFitsTypeRule);
 
 const moduleOf = async (run: Run, domain: string): Promise<Module> => {
   const known = run.modules.get(domain);
@@ -220,7 +220,7 @@ const propertyLines = async (run: Run, domain: Domain, troubled: Set<string>): P
       }
       if (passed) continue;
       failed.push(operation.urn);
-      lines.push(...problemLines(`${domain.contract}#/operations/${name}`, problem(0, propertyFailedRule)), `  input: ${stringify(plainOf(input, Number), { collectionStyle: "flow" }).trim()}`);
+      lines.push(...problemLines(`${domain.contract}#/operations/${name}`, problem(0, generatedInputsPassRule)), `  input: ${stringify(plainOf(input, Number), { collectionStyle: "flow" }).trim()}`);
       break;
     }
   }
@@ -257,7 +257,7 @@ const scenarioOutcome = async (run: Run, domain: Domain, callImplementation: boo
           continue;
         }
         const result = await checked(run, { ref: when.definition, arguments: {} }, value.value);
-        if (then.kind !== "value-refused" || result.ok || !result.rules.includes(then.rule)) report(at(then.line), scenarioBreaksContractRule);
+        if (then.kind !== "value-refused" || result.ok || !result.rules.includes(then.rule)) report(at(then.line), stepValueFitsTypeRule);
         continue;
       }
       const operation = operationOf(domain, when.operation);
@@ -269,7 +269,7 @@ const scenarioOutcome = async (run: Run, domain: Domain, callImplementation: boo
         }
         const result = await checked(run, operation.input, value.value);
         if (!result.ok) {
-          if (!result.rules.includes(then.rule)) report(at(then.line), scenarioBreaksContractRule);
+          if (!result.rules.includes(then.rule)) report(at(then.line), stepValueFitsTypeRule);
           continue;
         }
         if (!callImplementation) continue;
@@ -277,9 +277,9 @@ const scenarioOutcome = async (run: Run, domain: Domain, callImplementation: boo
         const call = callOf(run, owner, name);
         try {
           call(result.value);
-          report(at(then.line), scenarioBreaksContractRule);
+          report(at(then.line), stepValueFitsTypeRule);
         } catch (error) {
-          if (!refusedBy(run, error).includes(then.rule)) report(at(then.line), scenarioBreaksContractRule);
+          if (!refusedBy(run, error).includes(then.rule)) report(at(then.line), stepValueFitsTypeRule);
         }
         continue;
       }
@@ -296,14 +296,14 @@ const scenarioOutcome = async (run: Run, domain: Domain, callImplementation: boo
         const call = callOf(run, owner, name);
         try {
           call(given.value);
-          report(at(scenario.line), compiled ? bodyDisagreesRule : scenarioFailedRule);
+          report(at(scenario.line), compiled ? scenarioMatchesCompiledBodyRule : passingScenarioRule);
         } catch (error) {
           if (compiled) {
-            if (!(error instanceof run.rt.Failure) || error.issues.length > 0) report(at(scenario.line), bodyDisagreesRule);
+            if (!(error instanceof run.rt.Failure) || error.issues.length > 0) report(at(scenario.line), scenarioMatchesCompiledBodyRule);
           } else if (error instanceof run.rt.Failure && error.reason === NOT_WRITTEN) {
             missing = true;
             troubled.add(when.operation);
-          } else if (!failedAs(run, error, when.operation)) report(at(scenario.line), error instanceof run.rt.Failure && error.issues.length > 0 ? contractViolationRule : implementationReturnsRule);
+          } else if (!failedAs(run, error, when.operation)) report(at(scenario.line), error instanceof run.rt.Failure && error.issues.length > 0 ? outputKeepsRulesRule : implementationReturnsRule);
         }
         continue;
       }
@@ -328,11 +328,11 @@ const scenarioOutcome = async (run: Run, domain: Domain, callImplementation: boo
         try {
           picked = (pick as (input: unknown) => unknown)(given.value);
         } catch {
-          report(at(when.line), scenarioBreaksContractRule);
+          report(at(when.line), stepValueFitsTypeRule);
           continue;
         }
         if (picked !== then.output) {
-          report(at(then.line), scenarioBreaksContractRule);
+          report(at(then.line), stepValueFitsTypeRule);
           continue;
         }
       }
@@ -342,11 +342,11 @@ const scenarioOutcome = async (run: Run, domain: Domain, callImplementation: boo
         try {
           gave = call(given.value);
         } catch {
-          report(at(scenario.line), bodyDisagreesRule);
+          report(at(scenario.line), scenarioMatchesCompiledBodyRule);
           continue;
         }
         const value = declared.value === undefined ? { ok: true as const, value: undefined } : await checked(run, declared.value, gave);
-        if (!value.ok || !same(value.value, expected.value)) report(at(scenario.line), bodyDisagreesRule);
+        if (!value.ok || !same(value.value, expected.value)) report(at(scenario.line), scenarioMatchesCompiledBodyRule);
         continue;
       }
       if (!callImplementation) continue;
@@ -357,19 +357,19 @@ const scenarioOutcome = async (run: Run, domain: Domain, callImplementation: boo
         if (error instanceof run.rt.Failure && error.reason === NOT_WRITTEN) {
           missing = true;
           troubled.add(when.operation);
-        } else report(at(scenario.line), error instanceof run.rt.Failure && error.issues.length > 0 ? contractViolationRule : implementationReturnsRule);
+        } else report(at(scenario.line), error instanceof run.rt.Failure && error.issues.length > 0 ? outputKeepsRulesRule : implementationReturnsRule);
         continue;
       }
       const [only] = operation.outputs;
       const actual = (operation.outputs.length === 1 ? { output: only?.name, value: result } : result) as { output?: unknown; value?: unknown };
       if (actual.output !== then.output) {
-        report(at(scenario.line), scenarioFailedRule);
+        report(at(scenario.line), passingScenarioRule);
         continue;
       }
       if (declared.value === undefined) continue;
       const gave = await checked(run, declared.value, actual.value);
-      if (!gave.ok) report(at(scenario.line), contractViolationRule);
-      else if (!same(gave.value, expected.value)) report(at(scenario.line), scenarioFailedRule);
+      if (!gave.ok) report(at(scenario.line), outputKeepsRulesRule);
+      else if (!same(gave.value, expected.value)) report(at(scenario.line), passingScenarioRule);
     }
   }
   return { lines, troubled, missing };
@@ -492,7 +492,7 @@ const mutationLines = async (domain: Domain, troubled: Set<string>, implementati
   } finally {
     await Promise.all(workers.map((worker) => worker.terminate()));
   }
-  const lines = jobs.flatMap(({ mutant }, index) => (survived[index] === true ? [...problemLines(`${implementation}:${String(mutant.line)}`, problem(0, survivingMutantRule)), `  change: ${mutant.change}`] : []));
+  const lines = jobs.flatMap(({ mutant }, index) => (survived[index] === true ? [...problemLines(`${implementation}:${String(mutant.line)}`, problem(0, killedMutantRule)), `  change: ${mutant.change}`] : []));
   return lines;
 };
 
@@ -500,7 +500,7 @@ const runDomain = async (domain: Domain, callImplementation: boolean, base: stri
   const folder = dirname(domain.contract);
   const implementation = join(folder, `${domain.model.contract.domain}.implementation.ts`);
   const gen = join(folder, `${domain.model.contract.domain}.generated.ts`);
-  if (!existsSync(gen) || !existsSync(join(folder, "runtime.ts"))) return callImplementation ? problemLines(gen, problem(0, buildMissingRule)) : [];
+  if (!existsSync(gen) || !existsSync(join(folder, "runtime.ts"))) return callImplementation ? problemLines(gen, problem(0, builtFilesPresentRule)) : [];
   const impure = callImplementation ? impurePlaces(implementation).flatMap((place) => problemLines(place, problem(0, pureImplementationRule))) : [];
   let run: Run;
   try {

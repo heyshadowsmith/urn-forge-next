@@ -1789,7 +1789,7 @@
     "read-result": {
       "deprecated": false,
       "description": "A path that the command reads, and the error of the read, empty when the read worked",
-      "intent": "Types the input of load-check",
+      "intent": "Types the input of readable-path-check",
       "kind": "object",
       "properties": {
         "error": {
@@ -2525,29 +2525,6 @@
       "rules": [],
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:acyclic-uses-check"
-    },
-    "applies-to-check": {
-      "body": "none",
-      "deprecated": false,
-      "description": "True when no file of the set breaks the rule applies-to",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
-      },
-      "intent": "Checks the rule applies-to across the whole set",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:operation:applies-to-check"
     },
     "block-style-check": {
       "body": "none",
@@ -5232,44 +5209,15 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:listed-contract-check"
     },
-    "load-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:equals",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "string"
-          }
-        },
-        "with": {
-          "left": {
-            "path": [
-              "input",
-              "error"
-            ],
-            "type": {
-              "kind": "string"
-            }
-          },
-          "right": {
-            "literal": {
-              "string": ""
-            },
-            "type": {
-              "kind": "string"
-            }
-          }
-        }
-      },
+    "listed-place-check": {
+      "body": "none",
       "deprecated": false,
-      "description": "True when the read of the path gave no error",
+      "description": "True when no file of the set breaks the rule listed-place",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-smith:contract-checking:definition:read-result"
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
       },
-      "intent": "Checks the rule load",
+      "intent": "Checks the rule listed-place across the whole set",
       "outputs": [
         {
           "name": "result",
@@ -5282,7 +5230,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:operation:load-check"
+      "urn": "urn:urn-smith:contract-checking:operation:listed-place-check"
     },
     "loaded-contract-check": {
       "body": "none",
@@ -6574,15 +6522,44 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:plain-decimal-check"
     },
-    "right-sort-check": {
-      "body": "none",
+    "readable-path-check": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:equals",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "string"
+          }
+        },
+        "with": {
+          "left": {
+            "path": [
+              "input",
+              "error"
+            ],
+            "type": {
+              "kind": "string"
+            }
+          },
+          "right": {
+            "literal": {
+              "string": ""
+            },
+            "type": {
+              "kind": "string"
+            }
+          }
+        }
+      },
       "deprecated": false,
-      "description": "True when no file of the set breaks the rule right-sort",
+      "description": "True when the read of the path gave no error",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+        "ref": "urn:urn-smith:contract-checking:definition:read-result"
       },
-      "intent": "Checks the rule right-sort across the whole set",
+      "intent": "Checks the rule readable-path",
       "outputs": [
         {
           "name": "result",
@@ -6595,7 +6572,30 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:operation:right-sort-check"
+      "urn": "urn:urn-smith:contract-checking:operation:readable-path-check"
+    },
+    "right-section-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the set breaks the rule right-section",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule right-section across the whole set",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:right-section-check"
     },
     "rule-arguments-check": {
       "body": "none",
@@ -7632,24 +7632,6 @@
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:acyclic-uses"
     },
-    "applies-to": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:contract-checking:operation:applies-to-check",
-      "deprecated": false,
-      "description": "Each rule is used only at a place that its applies-to lists and that its check can read",
-      "failureMessage": [
-        "Must use the rule only at a place that its applies-to lists and that its check can read"
-      ],
-      "fix": [
-        "Use the rule at another place, or add the place to its applies-to"
-      ],
-      "intent": "Keeps a rule from checking a value its check cannot read",
-      "parameters": {},
-      "severity": "error",
-      "urn": "urn:urn-smith:contract-checking:rule:applies-to"
-    },
     "block-style": {
       "appliesTo": [
         "map"
@@ -8010,36 +7992,23 @@
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:listed-contract"
     },
-    "load": {
+    "listed-place": {
       "appliesTo": [
         "map"
       ],
-      "check": "urn:urn-smith:contract-checking:operation:load-check",
+      "check": "urn:urn-smith:contract-checking:operation:listed-place-check",
       "deprecated": false,
-      "description": "Each path that the command gets is a file or a folder that it can read",
+      "description": "Each rule is used only at a place that its applies-to lists and that its check can read",
       "failureMessage": [
-        "Must be a file or folder that can be read"
+        "Must use the rule only at a place that its applies-to lists and that its check can read"
       ],
       "fix": [
-        "Give the path of a contract file or of a folder"
+        "Use the rule at another place, or add the place to its applies-to"
       ],
-      "intent": "Tells the person which path the command could not read",
-      "parameters": {
-        "error": {
-          "required": true,
-          "type": {
-            "kind": "string"
-          }
-        },
-        "path": {
-          "required": true,
-          "type": {
-            "kind": "string"
-          }
-        }
-      },
+      "intent": "Keeps a rule from checking a value its check cannot read",
+      "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-smith:contract-checking:rule:load"
+      "urn": "urn:urn-smith:contract-checking:rule:listed-place"
     },
     "loaded-contract": {
       "appliesTo": [
@@ -8221,15 +8190,46 @@
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:plain-decimal"
     },
-    "right-sort": {
+    "readable-path": {
       "appliesTo": [
         "map"
       ],
-      "check": "urn:urn-smith:contract-checking:operation:right-sort-check",
+      "check": "urn:urn-smith:contract-checking:operation:readable-path-check",
       "deprecated": false,
-      "description": "Each part URN names a part of the sort that its place needs",
+      "description": "Each path that the command gets is a file or a folder that it can read",
       "failureMessage": [
-        "Must name a part of the sort that this place needs"
+        "Must be a file or folder that can be read"
+      ],
+      "fix": [
+        "Give the path of a contract file or of a folder"
+      ],
+      "intent": "Tells the person which path the command could not read",
+      "parameters": {
+        "error": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "path": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        }
+      },
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:readable-path"
+    },
+    "right-section": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:right-section-check",
+      "deprecated": false,
+      "description": "Each part URN names a part of the section that its place needs",
+      "failureMessage": [
+        "Must name a part of the section that this place needs"
       ],
       "fix": [
         "Name a definition, a rule or an operation, as the place needs"
@@ -8237,7 +8237,7 @@
       "intent": "Refuses a rule where a definition belongs, and the like",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-smith:contract-checking:rule:right-sort"
+      "urn": "urn:urn-smith:contract-checking:rule:right-section"
     },
     "rule-arguments": {
       "appliesTo": [

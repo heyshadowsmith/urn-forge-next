@@ -59,13 +59,13 @@ test("a name that is not a kind or a part is refused at its path, with the messa
   ]);
 });
 
-test("a URN of the wrong sort is refused at its path, with a message that names the sort of its place", () => {
+test("a URN in the wrong section is refused at its path, with a message that names the section of its place", () => {
   const uses = "urn:acme:checks: 1.0.0";
-  assert.deepEqual(found({ uses, definitions: definition("line", "type: object\nproperties:\n  check: urn:acme:checks:operation:total") }), [`/definitions/line/properties/check ${RULE}:right-sort: Must name a definition`]);
+  assert.deepEqual(found({ uses, definitions: definition("line", "type: object\nproperties:\n  check: urn:acme:checks:operation:total") }), [`/definitions/line/properties/check ${RULE}:right-section: Must name a definition`]);
   assert.deepEqual(found({ uses, definitions: definition("total", "type: decimal\nrules:\n  - urn:acme:checks:definition:total: none") }), [
-    `/definitions/total/rules/0/urn:acme:checks:definition:total ${RULE}:right-sort: Must name a rule`,
+    `/definitions/total/rules/0/urn:acme:checks:definition:total ${RULE}:right-section: Must name a rule`,
   ]);
-  assert.deepEqual(found({ uses, rules: rule("total-matches", "urn:acme:checks:rule:total") }), [`/rules/total-matches/check ${RULE}:right-sort: Must name an operation`]);
+  assert.deepEqual(found({ uses, rules: rule("total-matches", "urn:acme:checks:rule:total") }), [`/rules/total-matches/check ${RULE}:right-section: Must name an operation`]);
 });
 
 test("a URN of a contract that uses does not list is refused at its path, with the message of listed-contract", () => {

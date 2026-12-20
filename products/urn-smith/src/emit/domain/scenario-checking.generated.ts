@@ -7,10 +7,10 @@ import { implementation } from "./scenario-checking.implementation.ts";
  * A scenario of an operation with a compiled body expects the value that the body gives
  *
  * @intent Shows a scenario that disagrees with the contract itself
- * @see urn:urn-smith:scenario-checking:rule:body-disagrees
+ * @see urn:urn-smith:scenario-checking:rule:scenario-matches-compiled-body
  */
-export const bodyDisagreesRule: rt.Rule = {
-  urn: "urn:urn-smith:scenario-checking:rule:body-disagrees",
+export const scenarioMatchesCompiledBodyRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:scenario-matches-compiled-body",
   severity: "error",
   message: ["Must expect the value that the compiled body gives"],
   fix: ["Stop, and ask the person who owns the contract whether the body or the scenario is wrong"],
@@ -20,10 +20,10 @@ export const bodyDisagreesRule: rt.Rule = {
  * The implementation gives an output that passes the rules of the output
  *
  * @intent Refuses an implementation that breaks the promise of its contract
- * @see urn:urn-smith:scenario-checking:rule:contract-violation
+ * @see urn:urn-smith:scenario-checking:rule:output-keeps-rules
  */
-export const contractViolationRule: rt.Rule = {
-  urn: "urn:urn-smith:scenario-checking:rule:contract-violation",
+export const outputKeepsRulesRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:output-keeps-rules",
   severity: "error",
   message: ["Must give an output that passes the rules of the output"],
   fix: ["Change the implementation so that the output passes its rules"],
@@ -33,10 +33,10 @@ export const contractViolationRule: rt.Rule = {
  * The folder of a domain with features holds the files that build writes for the domain
  *
  * @intent Refuses to run scenarios against files that build has not written
- * @see urn:urn-smith:scenario-checking:rule:build-missing
+ * @see urn:urn-smith:scenario-checking:rule:built-files-present
  */
-export const buildMissingRule: rt.Rule = {
-  urn: "urn:urn-smith:scenario-checking:rule:build-missing",
+export const builtFilesPresentRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:built-files-present",
   severity: "error",
   message: ["Must have the files that build writes beside the contract"],
   fix: ["Run urn-smith build with --out set to the folder of the contract"],
@@ -77,7 +77,7 @@ export const implementationReturnsRule: rt.Rule = {
 export const plainNumberRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:plain-number",
   severity: "error",
-  message: ["Must write each number as a plain decimal, such as 1000"],
+  message: ["Must write each number as digits, such as 1000"],
   fix: ["Write the number as digits with an optional minus and fraction"],
 };
 
@@ -85,10 +85,10 @@ export const plainNumberRule: rt.Rule = {
  * The implementation gives an output that passes its rules for each generated input
  *
  * @intent Finds a wrong implementation that the scenarios miss
- * @see urn:urn-smith:scenario-checking:rule:property-failed
+ * @see urn:urn-smith:scenario-checking:rule:generated-inputs-pass
  */
-export const propertyFailedRule: rt.Rule = {
-  urn: "urn:urn-smith:scenario-checking:rule:property-failed",
+export const generatedInputsPassRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:generated-inputs-pass",
   severity: "error",
   message: ["Must give an output that passes its rules, and not throw, for each generated input"],
   fix: ["Add a scenario for the input below, then fix the implementation"],
@@ -111,10 +111,10 @@ export const pureImplementationRule: rt.Rule = {
  * The doc string of each step is a value of the type that the step needs
  *
  * @intent Refuses a scenario whose input or expected value the contract does not allow
- * @see urn:urn-smith:scenario-checking:rule:scenario-breaks-contract
+ * @see urn:urn-smith:scenario-checking:rule:step-value-fits-type
  */
-export const scenarioBreaksContractRule: rt.Rule = {
-  urn: "urn:urn-smith:scenario-checking:rule:scenario-breaks-contract",
+export const stepValueFitsTypeRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:step-value-fits-type",
   severity: "error",
   message: ["Must be a value of the type that the step needs"],
   fix: ["Change the doc string to a value of that type"],
@@ -124,10 +124,10 @@ export const scenarioBreaksContractRule: rt.Rule = {
  * The implementation gives the output and the value that each scenario expects
  *
  * @intent Grades the implementation on each case of its operation
- * @see urn:urn-smith:scenario-checking:rule:scenario-failed
+ * @see urn:urn-smith:scenario-checking:rule:passing-scenario
  */
-export const scenarioFailedRule: rt.Rule = {
-  urn: "urn:urn-smith:scenario-checking:rule:scenario-failed",
+export const passingScenarioRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:passing-scenario",
   severity: "error",
   message: ["Must give the output and the value that the scenario expects"],
   fix: ["Change the implementation so that it gives what the scenario expects"],
@@ -150,10 +150,10 @@ export const scenarioShapeRule: rt.Rule = {
  * Each small change to the implementation makes a scenario fail
  *
  * @intent Refuses scenarios that pass on a wrong implementation
- * @see urn:urn-smith:scenario-checking:rule:surviving-mutant
+ * @see urn:urn-smith:scenario-checking:rule:killed-mutant
  */
-export const survivingMutantRule: rt.Rule = {
-  urn: "urn:urn-smith:scenario-checking:rule:surviving-mutant",
+export const killedMutantRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:killed-mutant",
   severity: "error",
   message: ["Must make a scenario fail when this line of the implementation changes"],
   fix: ["Add a scenario that the changed line gives a wrong answer to"],
@@ -163,10 +163,10 @@ export const survivingMutantRule: rt.Rule = {
  * Each operation with a compiled body has a filled scenario
  *
  * @intent Makes each compiled body show its value in a scenario
- * @see urn:urn-smith:scenario-checking:rule:uncovered-body
+ * @see urn:urn-smith:scenario-checking:rule:compiled-body-covered
  */
-export const uncoveredBodyRule: rt.Rule = {
-  urn: "urn:urn-smith:scenario-checking:rule:uncovered-body",
+export const compiledBodyCoveredRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:compiled-body-covered",
   severity: "error",
   message: ["Must have a filled scenario for the operation"],
   fix: ["Add a scenario to the feature file of the operation"],
@@ -176,10 +176,10 @@ export const uncoveredBodyRule: rt.Rule = {
  * Each output with a value, of each operation that the implementation writes, has a filled scenario
  *
  * @intent Makes each output of the implementation show its value in a scenario
- * @see urn:urn-smith:scenario-checking:rule:uncovered-output
+ * @see urn:urn-smith:scenario-checking:rule:covered-output
  */
-export const uncoveredOutputRule: rt.Rule = {
-  urn: "urn:urn-smith:scenario-checking:rule:uncovered-output",
+export const coveredOutputRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:covered-output",
   severity: "error",
   message: ["Must have a filled scenario that expects the output"],
   fix: ["Add a scenario that expects the output to the feature file of the operation"],
@@ -189,10 +189,10 @@ export const uncoveredOutputRule: rt.Rule = {
  * The doc string of each When step is not empty
  *
  * @intent Makes the agent fill each input hole that the generator left
- * @see urn:urn-smith:scenario-checking:rule:unfilled-input
+ * @see urn:urn-smith:scenario-checking:rule:filled-input
  */
-export const unfilledInputRule: rt.Rule = {
-  urn: "urn:urn-smith:scenario-checking:rule:unfilled-input",
+export const filledInputRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:filled-input",
   severity: "error",
   message: ["Must have an input or a value, not an empty doc string"],
   fix: ["Write the input or the value as YAML in the doc string"],
@@ -202,10 +202,10 @@ export const unfilledInputRule: rt.Rule = {
  * The doc string of each output step is not empty
  *
  * @intent Makes the agent fill each expected value hole that the build left
- * @see urn:urn-smith:scenario-checking:rule:unfilled-scenario
+ * @see urn:urn-smith:scenario-checking:rule:filled-scenario
  */
-export const unfilledScenarioRule: rt.Rule = {
-  urn: "urn:urn-smith:scenario-checking:rule:unfilled-scenario",
+export const filledScenarioRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:filled-scenario",
   severity: "error",
   message: ["Must have an expected value, not an empty doc string"],
   fix: ["Write the value that the contract says the operation gives, as YAML in the doc string"],
@@ -215,10 +215,10 @@ export const unfilledScenarioRule: rt.Rule = {
  * Each step is one of the six steps, and names a part of the domain or of a contract it uses
  *
  * @intent Refuses a step that the test cannot run
- * @see urn:urn-smith:scenario-checking:rule:unknown-step
+ * @see urn:urn-smith:scenario-checking:rule:known-step
  */
-export const unknownStepRule: rt.Rule = {
-  urn: "urn:urn-smith:scenario-checking:rule:unknown-step",
+export const knownStepRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:known-step",
   severity: "error",
   message: ["Must be one of the six steps and name a known part by its URN"],
   fix: ["Write the step as one of the six steps, with the full URN of a known part"],
@@ -484,7 +484,7 @@ export type Scenario = ScenarioFields & v.Brand<"urn:urn-smith:scenario-checking
  * @intent Gives an operation or a definition one case that can fail on a wrong implementation
  * @see urn:urn-smith:scenario-checking:definition:scenario
  */
-export const ScenarioSchema: v.GenericSchema<unknown, Scenario> = rt.define<Scenario>("urn:urn-smith:scenario-checking:definition:scenario", rt.object({ title: TextSchema, line: LineNumberSchema, when: WhenStepSchema, then: ThenStepSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["title", "line", "when", "then"] }), rt.ruleCheck(scenarioShapeRule, scenarioShapeCheck, {}), rt.ruleCheck(unfilledInputRule, unfilledInputCheck, {}), rt.ruleCheck(unfilledScenarioRule, unfilledScenarioCheck, {}));
+export const ScenarioSchema: v.GenericSchema<unknown, Scenario> = rt.define<Scenario>("urn:urn-smith:scenario-checking:definition:scenario", rt.object({ title: TextSchema, line: LineNumberSchema, when: WhenStepSchema, then: ThenStepSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["title", "line", "when", "then"] }), rt.ruleCheck(scenarioShapeRule, scenarioShapeCheck, {}), rt.ruleCheck(filledInputRule, filledInputCheck, {}), rt.ruleCheck(filledScenarioRule, filledScenarioCheck, {}));
 
 /**
  * The scenarios of a feature file, in the order of the file
@@ -599,26 +599,26 @@ export const FolderCheckInputSchema: v.GenericSchema<unknown, FolderCheckInput> 
 
 export interface ScenarioCheckingImplementation {
   /**
-   * True when no file of the folder breaks the rule body-disagrees
+   * True when no file of the folder breaks the rule scenario-matches-compiled-body
    *
-   * @intent Checks the rule body-disagrees
-   * @see urn:urn-smith:scenario-checking:operation:body-disagrees-check
+   * @intent Checks the rule scenario-matches-compiled-body
+   * @see urn:urn-smith:scenario-checking:operation:scenario-matches-compiled-body-check
    */
-  bodyDisagreesCheck(input: FolderCheckInputFields): boolean;
+  scenarioMatchesCompiledBodyCheck(input: FolderCheckInputFields): boolean;
   /**
-   * True when no file of the folder breaks the rule contract-violation
+   * True when no file of the folder breaks the rule output-keeps-rules
    *
-   * @intent Checks the rule contract-violation
-   * @see urn:urn-smith:scenario-checking:operation:contract-violation-check
+   * @intent Checks the rule output-keeps-rules
+   * @see urn:urn-smith:scenario-checking:operation:output-keeps-rules-check
    */
-  contractViolationCheck(input: FolderCheckInputFields): boolean;
+  outputKeepsRulesCheck(input: FolderCheckInputFields): boolean;
   /**
-   * True when no file of the folder breaks the rule build-missing
+   * True when no file of the folder breaks the rule built-files-present
    *
-   * @intent Checks the rule build-missing
-   * @see urn:urn-smith:scenario-checking:operation:build-missing-check
+   * @intent Checks the rule built-files-present
+   * @see urn:urn-smith:scenario-checking:operation:built-files-present-check
    */
-  buildMissingCheck(input: FolderCheckInputFields): boolean;
+  builtFilesPresentCheck(input: FolderCheckInputFields): boolean;
   /**
    * True when no file of the folder breaks the rule implementation-present
    *
@@ -641,12 +641,12 @@ export interface ScenarioCheckingImplementation {
    */
   plainNumberCheck(input: FolderCheckInputFields): boolean;
   /**
-   * True when no file of the folder breaks the rule property-failed
+   * True when no file of the folder breaks the rule generated-inputs-pass
    *
-   * @intent Checks the rule property-failed
-   * @see urn:urn-smith:scenario-checking:operation:property-failed-check
+   * @intent Checks the rule generated-inputs-pass
+   * @see urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check
    */
-  propertyFailedCheck(input: FolderCheckInputFields): boolean;
+  generatedInputsPassCheck(input: FolderCheckInputFields): boolean;
   /**
    * True when no file of the folder breaks the rule pure-implementation
    *
@@ -655,77 +655,77 @@ export interface ScenarioCheckingImplementation {
    */
   pureImplementationCheck(input: FolderCheckInputFields): boolean;
   /**
-   * True when no file of the folder breaks the rule scenario-breaks-contract
+   * True when no file of the folder breaks the rule step-value-fits-type
    *
-   * @intent Checks the rule scenario-breaks-contract
-   * @see urn:urn-smith:scenario-checking:operation:scenario-breaks-contract-check
+   * @intent Checks the rule step-value-fits-type
+   * @see urn:urn-smith:scenario-checking:operation:step-value-fits-type-check
    */
-  scenarioBreaksContractCheck(input: FolderCheckInputFields): boolean;
+  stepValueFitsTypeCheck(input: FolderCheckInputFields): boolean;
   /**
-   * True when no file of the folder breaks the rule scenario-failed
+   * True when no file of the folder breaks the rule passing-scenario
    *
-   * @intent Checks the rule scenario-failed
-   * @see urn:urn-smith:scenario-checking:operation:scenario-failed-check
+   * @intent Checks the rule passing-scenario
+   * @see urn:urn-smith:scenario-checking:operation:passing-scenario-check
    */
-  scenarioFailedCheck(input: FolderCheckInputFields): boolean;
+  passingScenarioCheck(input: FolderCheckInputFields): boolean;
   /**
-   * True when no file of the folder breaks the rule surviving-mutant
+   * True when no file of the folder breaks the rule killed-mutant
    *
-   * @intent Checks the rule surviving-mutant
-   * @see urn:urn-smith:scenario-checking:operation:surviving-mutant-check
+   * @intent Checks the rule killed-mutant
+   * @see urn:urn-smith:scenario-checking:operation:killed-mutant-check
    */
-  survivingMutantCheck(input: FolderCheckInputFields): boolean;
+  killedMutantCheck(input: FolderCheckInputFields): boolean;
   /**
-   * True when no file of the folder breaks the rule uncovered-body
+   * True when no file of the folder breaks the rule compiled-body-covered
    *
-   * @intent Checks the rule uncovered-body
-   * @see urn:urn-smith:scenario-checking:operation:uncovered-body-check
+   * @intent Checks the rule compiled-body-covered
+   * @see urn:urn-smith:scenario-checking:operation:compiled-body-covered-check
    */
-  uncoveredBodyCheck(input: FolderCheckInputFields): boolean;
+  compiledBodyCoveredCheck(input: FolderCheckInputFields): boolean;
   /**
-   * True when no file of the folder breaks the rule uncovered-output
+   * True when no file of the folder breaks the rule covered-output
    *
-   * @intent Checks the rule uncovered-output
-   * @see urn:urn-smith:scenario-checking:operation:uncovered-output-check
+   * @intent Checks the rule covered-output
+   * @see urn:urn-smith:scenario-checking:operation:covered-output-check
    */
-  uncoveredOutputCheck(input: FolderCheckInputFields): boolean;
+  coveredOutputCheck(input: FolderCheckInputFields): boolean;
   /**
-   * True when no file of the folder breaks the rule unknown-step
+   * True when no file of the folder breaks the rule known-step
    *
-   * @intent Checks the rule unknown-step
-   * @see urn:urn-smith:scenario-checking:operation:unknown-step-check
+   * @intent Checks the rule known-step
+   * @see urn:urn-smith:scenario-checking:operation:known-step-check
    */
-  unknownStepCheck(input: FolderCheckInputFields): boolean;
+  knownStepCheck(input: FolderCheckInputFields): boolean;
 }
 
 /**
- * True when no file of the folder breaks the rule body-disagrees
+ * True when no file of the folder breaks the rule scenario-matches-compiled-body
  *
- * @intent Checks the rule body-disagrees
- * @see urn:urn-smith:scenario-checking:operation:body-disagrees-check
+ * @intent Checks the rule scenario-matches-compiled-body
+ * @see urn:urn-smith:scenario-checking:operation:scenario-matches-compiled-body-check
  */
-export function bodyDisagreesCheck(input: FolderCheckInputFields): boolean {
-  return implementation.bodyDisagreesCheck(input);
+export function scenarioMatchesCompiledBodyCheck(input: FolderCheckInputFields): boolean {
+  return implementation.scenarioMatchesCompiledBodyCheck(input);
 }
 
 /**
- * True when no file of the folder breaks the rule contract-violation
+ * True when no file of the folder breaks the rule output-keeps-rules
  *
- * @intent Checks the rule contract-violation
- * @see urn:urn-smith:scenario-checking:operation:contract-violation-check
+ * @intent Checks the rule output-keeps-rules
+ * @see urn:urn-smith:scenario-checking:operation:output-keeps-rules-check
  */
-export function contractViolationCheck(input: FolderCheckInputFields): boolean {
-  return implementation.contractViolationCheck(input);
+export function outputKeepsRulesCheck(input: FolderCheckInputFields): boolean {
+  return implementation.outputKeepsRulesCheck(input);
 }
 
 /**
- * True when no file of the folder breaks the rule build-missing
+ * True when no file of the folder breaks the rule built-files-present
  *
- * @intent Checks the rule build-missing
- * @see urn:urn-smith:scenario-checking:operation:build-missing-check
+ * @intent Checks the rule built-files-present
+ * @see urn:urn-smith:scenario-checking:operation:built-files-present-check
  */
-export function buildMissingCheck(input: FolderCheckInputFields): boolean {
-  return implementation.buildMissingCheck(input);
+export function builtFilesPresentCheck(input: FolderCheckInputFields): boolean {
+  return implementation.builtFilesPresentCheck(input);
 }
 
 /**
@@ -759,13 +759,13 @@ export function plainNumberCheck(input: FolderCheckInputFields): boolean {
 }
 
 /**
- * True when no file of the folder breaks the rule property-failed
+ * True when no file of the folder breaks the rule generated-inputs-pass
  *
- * @intent Checks the rule property-failed
- * @see urn:urn-smith:scenario-checking:operation:property-failed-check
+ * @intent Checks the rule generated-inputs-pass
+ * @see urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check
  */
-export function propertyFailedCheck(input: FolderCheckInputFields): boolean {
-  return implementation.propertyFailedCheck(input);
+export function generatedInputsPassCheck(input: FolderCheckInputFields): boolean {
+  return implementation.generatedInputsPassCheck(input);
 }
 
 /**
@@ -779,23 +779,23 @@ export function pureImplementationCheck(input: FolderCheckInputFields): boolean 
 }
 
 /**
- * True when no file of the folder breaks the rule scenario-breaks-contract
+ * True when no file of the folder breaks the rule step-value-fits-type
  *
- * @intent Checks the rule scenario-breaks-contract
- * @see urn:urn-smith:scenario-checking:operation:scenario-breaks-contract-check
+ * @intent Checks the rule step-value-fits-type
+ * @see urn:urn-smith:scenario-checking:operation:step-value-fits-type-check
  */
-export function scenarioBreaksContractCheck(input: FolderCheckInputFields): boolean {
-  return implementation.scenarioBreaksContractCheck(input);
+export function stepValueFitsTypeCheck(input: FolderCheckInputFields): boolean {
+  return implementation.stepValueFitsTypeCheck(input);
 }
 
 /**
- * True when no file of the folder breaks the rule scenario-failed
+ * True when no file of the folder breaks the rule passing-scenario
  *
- * @intent Checks the rule scenario-failed
- * @see urn:urn-smith:scenario-checking:operation:scenario-failed-check
+ * @intent Checks the rule passing-scenario
+ * @see urn:urn-smith:scenario-checking:operation:passing-scenario-check
  */
-export function scenarioFailedCheck(input: FolderCheckInputFields): boolean {
-  return implementation.scenarioFailedCheck(input);
+export function passingScenarioCheck(input: FolderCheckInputFields): boolean {
+  return implementation.passingScenarioCheck(input);
 }
 
 /**
@@ -809,61 +809,61 @@ export function scenarioShapeCheck(input: ScenarioCheckInputFields): boolean {
 }
 
 /**
- * True when no file of the folder breaks the rule surviving-mutant
+ * True when no file of the folder breaks the rule killed-mutant
  *
- * @intent Checks the rule surviving-mutant
- * @see urn:urn-smith:scenario-checking:operation:surviving-mutant-check
+ * @intent Checks the rule killed-mutant
+ * @see urn:urn-smith:scenario-checking:operation:killed-mutant-check
  */
-export function survivingMutantCheck(input: FolderCheckInputFields): boolean {
-  return implementation.survivingMutantCheck(input);
+export function killedMutantCheck(input: FolderCheckInputFields): boolean {
+  return implementation.killedMutantCheck(input);
 }
 
 /**
- * True when no file of the folder breaks the rule uncovered-body
+ * True when no file of the folder breaks the rule compiled-body-covered
  *
- * @intent Checks the rule uncovered-body
- * @see urn:urn-smith:scenario-checking:operation:uncovered-body-check
+ * @intent Checks the rule compiled-body-covered
+ * @see urn:urn-smith:scenario-checking:operation:compiled-body-covered-check
  */
-export function uncoveredBodyCheck(input: FolderCheckInputFields): boolean {
-  return implementation.uncoveredBodyCheck(input);
+export function compiledBodyCoveredCheck(input: FolderCheckInputFields): boolean {
+  return implementation.compiledBodyCoveredCheck(input);
 }
 
 /**
- * True when no file of the folder breaks the rule uncovered-output
+ * True when no file of the folder breaks the rule covered-output
  *
- * @intent Checks the rule uncovered-output
- * @see urn:urn-smith:scenario-checking:operation:uncovered-output-check
+ * @intent Checks the rule covered-output
+ * @see urn:urn-smith:scenario-checking:operation:covered-output-check
  */
-export function uncoveredOutputCheck(input: FolderCheckInputFields): boolean {
-  return implementation.uncoveredOutputCheck(input);
+export function coveredOutputCheck(input: FolderCheckInputFields): boolean {
+  return implementation.coveredOutputCheck(input);
 }
 
 /**
  * True when the doc string of the When step is not empty
  *
- * @intent Checks the rule unfilled-input
- * @see urn:urn-smith:scenario-checking:operation:unfilled-input-check
+ * @intent Checks the rule filled-input
+ * @see urn:urn-smith:scenario-checking:operation:filled-input-check
  */
-export function unfilledInputCheck(input: ScenarioCheckInputFields): boolean {
+export function filledInputCheck(input: ScenarioCheckInputFields): boolean {
   return (core.equals<string>({ left: rt.variantOf(input.value.when, "kind"), right: "run" }) ? (rt.has(input, ["value", "when", "input"]) ? core.not({ value: core.equals<string>({ left: (rt.read(input, ["value", "when", "input"]) as string), right: "" }) }) : true) : (core.equals<string>({ left: rt.variantOf(input.value.when, "kind"), right: "check" }) ? (rt.has(input, ["value", "when", "value"]) ? core.not({ value: core.equals<string>({ left: (rt.read(input, ["value", "when", "value"]) as string), right: "" }) }) : true) : true));
 }
 
 /**
  * True when the doc string of an output step is not empty
  *
- * @intent Checks the rule unfilled-scenario
- * @see urn:urn-smith:scenario-checking:operation:unfilled-scenario-check
+ * @intent Checks the rule filled-scenario
+ * @see urn:urn-smith:scenario-checking:operation:filled-scenario-check
  */
-export function unfilledScenarioCheck(input: ScenarioCheckInputFields): boolean {
+export function filledScenarioCheck(input: ScenarioCheckInputFields): boolean {
   return (core.equals<string>({ left: rt.variantOf(input.value.then, "kind"), right: "output" }) ? (rt.has(input, ["value", "then", "expected"]) ? core.not({ value: core.equals<string>({ left: (rt.read(input, ["value", "then", "expected"]) as string), right: "" }) }) : true) : true);
 }
 
 /**
- * True when no file of the folder breaks the rule unknown-step
+ * True when no file of the folder breaks the rule known-step
  *
- * @intent Checks the rule unknown-step
- * @see urn:urn-smith:scenario-checking:operation:unknown-step-check
+ * @intent Checks the rule known-step
+ * @see urn:urn-smith:scenario-checking:operation:known-step-check
  */
-export function unknownStepCheck(input: FolderCheckInputFields): boolean {
-  return implementation.unknownStepCheck(input);
+export function knownStepCheck(input: FolderCheckInputFields): boolean {
+  return implementation.knownStepCheck(input);
 }
