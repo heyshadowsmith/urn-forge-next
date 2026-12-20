@@ -23,12 +23,13 @@ For each commit, the check runs these steps:
 1. It checks that only a `docs` or `instruction` commit changes Markdown.
 2. It runs commitlint on the commit message, with the commitlint configuration of the checkout.
 3. In a new worktree of the commit, it runs `npm ci` and the scripts of the commit.
-   A commit that changes only Markdown files runs `lint:markdown`, `lint:prose` and `build`.
-   This list includes the `build` script, because the two VitePress sites build from Markdown.
-   All other commits run `test`, `lint`, `lint:markdown`, `lint:prose` and `build`.
-   The `build` script of the `urn-smith` workspace runs [the product build](product-build.md).
+   A commit that changes only Markdown files runs `lint:markdown`, `lint:prose` and `build:sites`.
+   This list includes the `build:sites` script, because the two VitePress sites build from Markdown.
+   All other commits run `test`, `lint`, `lint:markdown`, `lint:prose`, `build` and `build:sites`.
+   The root `build` script runs the `build` script of the `urn-smith` workspace, which runs [the product build](product-build.md).
    The product build compares each model with its snapshot, builds the domain fixtures, and type-checks and lints the output.
    Then the root `build` script runs [the tool build check](tool-build.md).
+   The root `build:sites` script runs the `build` script of the `knowledge` and `products/docs` workspaces, which build [the two sites](deployment.md).
 
 ## Coverage for the risk scan
 

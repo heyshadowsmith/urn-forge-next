@@ -185,7 +185,7 @@ operations:
                   part:
                     string: .md
   checks-of-commit:
-    description: 'The package.json scripts that check-commits runs for a commit: lint:markdown, lint:prose and build when each path ends with .md in any case, and otherwise test, lint, lint:markdown, lint:prose and build'
+    description: 'The package.json scripts that check-commits runs for a commit: lint:markdown, lint:prose and build:sites when each path ends with .md in any case, and otherwise test, lint, lint:markdown, lint:prose, build and build:sites'
     intent: Runs the test suite only for a commit that can change what the tests check
     type-parameters: none
     input: urn:urn-smith-tools:pr-prep:definition:changed-files
@@ -218,7 +218,7 @@ operations:
             is:
               - "lint:markdown"
               - "lint:prose"
-              - "build"
+              - "build:sites"
         else:
           value:
             definition: urn:urn-smith-tools:pr-prep:definition:scripts
@@ -228,6 +228,7 @@ operations:
               - "lint:markdown"
               - "lint:prose"
               - "build"
+              - "build:sites"
   creates-pull-request:
     description: True for a tool whose name ends with create_pull_request, for gh pr create, and for a gh api call to the pulls list of a repository that is not a GET
     intent: Catches every way an agent can create a pull request, and lets every read through

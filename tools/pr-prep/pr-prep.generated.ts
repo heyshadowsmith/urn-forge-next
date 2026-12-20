@@ -337,13 +337,13 @@ export function markdownInCodeCommit(input: CommitFilesFields): Paths {
 }
 
 /**
- * The package.json scripts that check-commits runs for a commit: lint:markdown, lint:prose and build when each path ends with .md in any case, and otherwise test, lint, lint:markdown, lint:prose and build
+ * The package.json scripts that check-commits runs for a commit: lint:markdown, lint:prose and build:sites when each path ends with .md in any case, and otherwise test, lint, lint:markdown, lint:prose, build and build:sites
  *
  * @intent Runs the test suite only for a commit that can change what the tests check
  * @see urn:urn-smith-tools:pr-prep:operation:checks-of-commit
  */
 export function checksOfCommit(input: ChangedFilesFields): Scripts {
-  return (core.all<string>({ list: (input.paths as never), holds: ({ item: file }) => core.endsWith({ text: core.caseFold({ text: file }), part: ".md" }) }) ? rt.parseOrFail(ScriptsSchema, ["lint:markdown", "lint:prose", "build"], "urn:urn-smith-tools:pr-prep:operation:checks-of-commit") : rt.parseOrFail(ScriptsSchema, ["test", "lint", "lint:markdown", "lint:prose", "build"], "urn:urn-smith-tools:pr-prep:operation:checks-of-commit"));
+  return (core.all<string>({ list: (input.paths as never), holds: ({ item: file }) => core.endsWith({ text: core.caseFold({ text: file }), part: ".md" }) }) ? rt.parseOrFail(ScriptsSchema, ["lint:markdown", "lint:prose", "build:sites"], "urn:urn-smith-tools:pr-prep:operation:checks-of-commit") : rt.parseOrFail(ScriptsSchema, ["test", "lint", "lint:markdown", "lint:prose", "build", "build:sites"], "urn:urn-smith-tools:pr-prep:operation:checks-of-commit"));
 }
 
 /**

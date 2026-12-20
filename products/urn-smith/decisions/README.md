@@ -78,3 +78,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0072-spell-out-the-core-operations.md`](0072-spell-out-the-core-operations.md) decides that seven core operations have their names in full, such as `divide`, `square-root` and `code-points`.
 - [`0073-spell-out-the-core-rule-names.md`](0073-spell-out-the-core-rule-names.md) decides that each core rule has its name in full, such as `at-least-bound`, `matches-pattern` and `known-key`.
 - [`0074-name-the-model-and-its-snapshot-comparison.md`](0074-name-the-model-and-its-snapshot-comparison.md) decides that the types of the model end in `Model`, and that `compare-snapshots.ts` compares each model with its snapshot.
+- [`0075-keep-the-root-build-on-the-product.md`](0075-keep-the-root-build-on-the-product.md) decides that the root `build` script checks only the product and the tools, and that `build:sites` builds the two sites.
