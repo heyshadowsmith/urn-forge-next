@@ -13,7 +13,7 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
   amount-input:
     description: An amount to work on
@@ -23,7 +23,7 @@ definitions:
     properties:
       n: urn:acme:split:definition:amount
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - n
 rules: none

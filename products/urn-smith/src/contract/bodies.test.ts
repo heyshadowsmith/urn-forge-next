@@ -21,7 +21,7 @@ const object = (name: string, properties: Record<string, unknown>, required: str
   "    properties:",
   ...block(properties, 6),
   "    rules:",
-  "      - urn:urn-smith:core:rule:required:",
+  "      - urn:urn-smith:core:rule:required-properties:",
   "          properties:",
   ...required.map((property) => `            - ${property}`),
 ];
@@ -117,7 +117,7 @@ test("a path to a name that only a built-in object property has is refused at th
   for (const name of ["constructor", "toString"]) assert.deepEqual(found(path(`input.${name}`)), [`${AT} ${RULE}:known-property: Must name a property of the value that the path reads`]);
 });
 
-const KEY = "urn:urn-smith:core:rule:type: Must not use the key constructor, prototype or __proto__";
+const KEY = "urn:urn-smith:core:rule:value-fits-type: Must not use the key constructor, prototype or __proto__";
 
 test("a call with an argument named constructor is refused at the name, as a key that no map may use", () => {
   assert.deepEqual(found({ [C("add")]: { left: decimal(1), right: decimal(2), constructor: decimal(3) } }), [`${AT}/${C("add")}/constructor ${KEY}`]);

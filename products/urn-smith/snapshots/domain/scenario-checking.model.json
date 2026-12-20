@@ -50,7 +50,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -105,7 +105,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -146,7 +146,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -177,7 +177,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -195,7 +195,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-smith:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:at-most-fraction-digits"
         },
         {
           "arguments": {
@@ -203,7 +203,7 @@
               "decimal": "1"
             }
           },
-          "rule": "urn:urn-smith:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:at-least-bound"
         }
       ],
       "typeParameters": {},
@@ -251,7 +251,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -265,11 +265,11 @@
       "rules": [
         {
           "arguments": {
-            "regex": {
+            "pattern": {
               "string": "urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*"
             }
           },
-          "rule": "urn:urn-smith:core:rule:pattern"
+          "rule": "urn:urn-smith:core:rule:matches-pattern"
         }
       ],
       "typeParameters": {},
@@ -310,7 +310,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -358,7 +358,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -419,7 +419,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         },
         {
           "arguments": {},
@@ -462,7 +462,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -484,7 +484,7 @@
               "decimal": "1"
             }
           },
-          "rule": "urn:urn-smith:core:rule:min-items"
+          "rule": "urn:urn-smith:core:rule:at-least-items"
         }
       ],
       "typeParameters": {},
@@ -498,11 +498,11 @@
       "rules": [
         {
           "arguments": {
-            "regex": {
+            "pattern": {
               "string": "[^\\n\\r]*[^ \\t\\n\\r][^\\n\\r]*"
             }
           },
-          "rule": "urn:urn-smith:core:rule:pattern"
+          "rule": "urn:urn-smith:core:rule:matches-pattern"
         }
       ],
       "typeParameters": {},

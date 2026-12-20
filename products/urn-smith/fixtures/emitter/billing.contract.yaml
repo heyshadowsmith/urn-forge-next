@@ -14,7 +14,7 @@ definitions:
     type: urn:acme:money:definition:amount
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 1.5
   line:
     description: A part of the test
@@ -27,7 +27,7 @@ definitions:
       note: string
     identifier: id
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - id
             - price
@@ -48,7 +48,7 @@ definitions:
     properties:
       content: t
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - content
   boxed-line:
@@ -68,7 +68,7 @@ definitions:
       name: string
       children: urn:acme:billing:definition:forest
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - name
   forest:
@@ -112,7 +112,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - draft
             - paid

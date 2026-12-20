@@ -1,6 +1,6 @@
 # 0042: Report each missing property at its path
 
-Status: accepted
+Status: amended by 0073
 
 Date: 2026-12-12
 

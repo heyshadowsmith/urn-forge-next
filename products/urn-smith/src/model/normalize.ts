@@ -10,7 +10,7 @@ const KINDS: Kind[] = ["boolean", "decimal", "string", "object", "array", "map",
 const PRIMS = ["boolean", "decimal", "string"] as const;
 const URN = /^urn:[a-z0-9-]+:[a-z0-9-]+:(definition|rule|operation):[a-z0-9-]+$/u;
 const CORE_OPERATION = "urn:urn-smith:core:operation:";
-const REQUIRED = "urn:urn-smith:core:rule:required";
+const REQUIRED = "urn:urn-smith:core:rule:required-properties";
 const RESERVED: Record<string, string[]> = { operation: ["input"], output: ["input", "output"] };
 const JSON_OF: Record<Kind, JsonType | undefined> = { boolean: "boolean", decimal: "number", string: "string", object: "object", map: "object", array: "array", union: undefined };
 

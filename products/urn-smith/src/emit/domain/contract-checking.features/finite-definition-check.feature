@@ -23,7 +23,7 @@ Feature: finite-definition-check
               properties:
                 next: urn:acme:billing:definition:node
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - next
           rules: none
@@ -57,7 +57,7 @@ Feature: finite-definition-check
                 next: urn:acme:billing:definition:node
                 label: string
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - label
           rules: none
@@ -87,7 +87,7 @@ Feature: finite-definition-check
               intent: Gives the test a part
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - children
               type: object
@@ -122,7 +122,7 @@ Feature: finite-definition-check
               intent: Gives the test a part
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - child
               type: object

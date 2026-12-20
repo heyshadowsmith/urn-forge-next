@@ -13,9 +13,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
   one-count:
     description: One count
@@ -25,7 +25,7 @@ definitions:
     properties:
       n: urn:acme:grading:definition:count
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - n
   two-counts:
@@ -37,7 +37,7 @@ definitions:
       left: urn:acme:grading:definition:count
       right: urn:acme:grading:definition:count
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - left
             - right

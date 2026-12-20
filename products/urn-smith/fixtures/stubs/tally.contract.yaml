@@ -13,9 +13,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
       - urn:acme:tally:rule:small: none
   number:
@@ -24,7 +24,7 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
   count-input:
     description: A count to work on
@@ -34,7 +34,7 @@ definitions:
     properties:
       n: urn:acme:tally:definition:count
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - n
   number-input:
@@ -45,7 +45,7 @@ definitions:
     properties:
       n: urn:acme:tally:definition:number
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - n
   count-check-input:
@@ -56,7 +56,7 @@ definitions:
     properties:
       value: urn:acme:tally:definition:count
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
 rules:

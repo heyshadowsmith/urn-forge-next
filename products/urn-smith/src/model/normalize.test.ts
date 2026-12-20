@@ -24,12 +24,12 @@ const file = (domain: string, uses: string[], definitions: string[]): ContractFi
 const definition = (name: string, lines: string[]): string[] => [`${name}:`, "  description: A part of the test", "  intent: Gives the test a part", ...lines.map((line) => `  ${line}`)];
 
 const MONEY = file("money", ["urn:urn-smith:core: 0.1.0"], [
-  ...definition("amount", ["type: decimal", "type-parameters: none", "rules:", "  - urn:urn-smith:core:rule:scale:", "      digits: 2"]),
+  ...definition("amount", ["type: decimal", "type-parameters: none", "rules:", "  - urn:urn-smith:core:rule:at-most-fraction-digits:", "      digits: 2"]),
   ...definition("old-amount", ["type: decimal", "type-parameters: none", "rules: none", "deprecated: true"]),
 ]);
 
 const BILLING = file("billing", ["urn:acme:money: 1.2.0", "urn:urn-smith:core: 0.1.0"], [
-  ...definition("cents", ["type: urn:acme:money:definition:amount", "type-parameters: none", "rules:", "  - urn:urn-smith:core:rule:minimum:", "      bound: 1.5"]),
+  ...definition("cents", ["type: urn:acme:money:definition:amount", "type-parameters: none", "rules:", "  - urn:urn-smith:core:rule:at-least-bound:", "      bound: 1.5"]),
   ...definition("line", [
     "type: object",
     "type-parameters: none",
@@ -39,7 +39,7 @@ const BILLING = file("billing", ["urn:acme:money: 1.2.0", "urn:urn-smith:core: 0
     "  note: string",
     "identifier: id",
     "rules:",
-    "  - urn:urn-smith:core:rule:required:",
+    "  - urn:urn-smith:core:rule:required-properties:",
     "      properties:",
     "        - id",
     "        - price",
@@ -49,7 +49,7 @@ const BILLING = file("billing", ["urn:acme:money: 1.2.0", "urn:urn-smith:core: 0
   ...definition("line-id", ["type: string", "type-parameters: none", "identifies: urn:acme:billing", "rules: none"]),
   ...definition("amount-or-text", ["type: union", "type-parameters: none", "variants:", "  amount: decimal", "  text: string", "  lines: urn:acme:billing:definition:lines", "rules: none"]),
   ...definition("tagged", ["type: union", "type-parameters: none", "variants:", "  line: urn:acme:billing:definition:line", "  other: urn:acme:billing:definition:line", "tag: kind", "rules: none"]),
-  ...definition("status", ["type: string", "type-parameters: none", "rules:", "  - urn:urn-smith:core:rule:enum:", "      choices:", "        - draft", "        - paid"]),
+  ...definition("status", ["type: string", "type-parameters: none", "rules:", "  - urn:urn-smith:core:rule:one-of-choices:", "      choices:", "        - draft", "        - paid"]),
   ...definition("legacy", ["type: urn:acme:money:definition:old-amount", "type-parameters: none", "rules: none"]),
 ]);
 
@@ -78,7 +78,7 @@ test("a narrowing keeps the definition it narrows, its own rules and its base ki
     kind: "decimal",
     narrows: { ref: "urn:acme:money:definition:amount", arguments: {} },
     typeParameters: {},
-    rules: [{ rule: "urn:urn-smith:core:rule:minimum", arguments: { bound: { decimal: "1.5" } } }],
+    rules: [{ rule: "urn:urn-smith:core:rule:at-least-bound", arguments: { bound: { decimal: "1.5" } } }],
     deprecated: false,
   });
 });
@@ -91,7 +91,7 @@ test("an object marks each property required or not, and keeps its required rule
     price: { type: { ref: "urn:acme:billing:definition:cents", arguments: {} }, required: true },
   });
   assert.equal(line?.identifier, "id");
-  assert.deepEqual(line?.rules, [{ rule: "urn:urn-smith:core:rule:required", arguments: { properties: { list: [{ string: "id" }, { string: "price" }] } } }]);
+  assert.deepEqual(line?.rules, [{ rule: "urn:urn-smith:core:rule:required-properties", arguments: { properties: { list: [{ string: "id" }, { string: "price" }] } } }]);
 });
 
 test("a generic application keeps its arguments, and a type parameter keeps its kinds", () => {
@@ -116,7 +116,7 @@ test("a union with no tag gives each variant its JSON type, and a tagged union g
 });
 
 test("every value names its kind, as a literal of a body does", () => {
-  assert.deepEqual(billing?.definitions["status"]?.rules, [{ rule: "urn:urn-smith:core:rule:enum", arguments: { choices: { list: [{ string: "draft" }, { string: "paid" }] } } }]);
+  assert.deepEqual(billing?.definitions["status"]?.rules, [{ rule: "urn:urn-smith:core:rule:one-of-choices", arguments: { choices: { list: [{ string: "draft" }, { string: "paid" }] } } }]);
 });
 
 test("a definition keeps the contract it identifies and whether it is deprecated", () => {

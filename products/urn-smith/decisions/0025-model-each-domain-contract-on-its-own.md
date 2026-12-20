@@ -1,6 +1,6 @@
 # 0025: Model each domain contract on its own
 
-Status: accepted
+Status: amended by 0073
 
 Date: 2026-12-10
 

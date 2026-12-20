@@ -109,7 +109,7 @@ Feature: listed-contract-check
               type-parameters: none
               type: decimal
               rules:
-                - urn:urn-smith:core:rule:minimum:
+                - urn:urn-smith:core:rule:at-least-bound:
                     bound: 0
           rules: none
           operations: none
@@ -251,7 +251,7 @@ Feature: listed-contract-check
                 left: decimal
                 right: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - left
                       - right

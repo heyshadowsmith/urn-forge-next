@@ -12,9 +12,9 @@ type Mode = "down" | "up" | "floor" | "ceiling" | "half-up" | "half-even";
 
 const CORE = "urn:urn-smith:core";
 const OPERATION = `${CORE}:operation:`;
-const REQUIRED = `${CORE}:rule:required`;
-const TYPE_ISSUE = `${CORE}:rule:type`;
-const UNKNOWN_KEY = `${CORE}:rule:unknown-key`;
+const REQUIRED = `${CORE}:rule:required-properties`;
+const TYPE_ISSUE = `${CORE}:rule:value-fits-type`;
+const UNKNOWN_KEY = `${CORE}:rule:known-key`;
 const PLAIN = /^-?\d+(?:\.\d+)?$/;
 const NUMBER = /^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i;
 

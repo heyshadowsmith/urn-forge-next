@@ -19,7 +19,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:min-length:
+      - urn:urn-smith:core:rule:at-least-characters:
           count: 1
   command-text:
     description: One command to read
@@ -29,7 +29,7 @@ definitions:
     properties:
       command: urn:urn-smith-tools:why-guard:definition:command
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - command
   command-check:
@@ -41,7 +41,7 @@ definitions:
       command: urn:urn-smith-tools:why-guard:definition:command
       ledger-file: urn:urn-smith-tools:why-guard:definition:ledger-file
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - command
             - ledger-file

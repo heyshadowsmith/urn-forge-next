@@ -41,13 +41,13 @@ const amount = (...rules: unknown[]): string => contract(definition("amount", "d
 const AT = "/definitions/amount/rules/0";
 
 test("an argument that the rule does not take is refused at its path, with the message of rule-arguments", () => {
-  assert.deepEqual(found(amount({ [`${CORE}:minimum`]: { bound: 0, limit: 1 } })), [
-    `${AT}/${CORE}:minimum/limit ${RULE}:rule-arguments: Must give each parameter that the check of the rule needs, with a value of its type, and no other`,
+  assert.deepEqual(found(amount({ [`${CORE}:at-least-bound`]: { bound: 0, limit: 1 } })), [
+    `${AT}/${CORE}:at-least-bound/limit ${RULE}:rule-arguments: Must give each parameter that the check of the rule needs, with a value of its type, and no other`,
   ]);
 });
 
 test("a rule at a place that its applies-to does not list is refused at its path, with the message of applies-to", () => {
-  assert.deepEqual(found(amount({ [`${CORE}:min-length`]: { count: 1 } })), [
-    `${AT}/${CORE}:min-length ${RULE}:listed-place: Must use the rule only at a place that its applies-to lists and that its check can read`,
+  assert.deepEqual(found(amount({ [`${CORE}:at-least-characters`]: { count: 1 } })), [
+    `${AT}/${CORE}:at-least-characters ${RULE}:listed-place: Must use the rule only at a place that its applies-to lists and that its check can read`,
   ]);
 });

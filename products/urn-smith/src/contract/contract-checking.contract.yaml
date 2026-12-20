@@ -19,7 +19,7 @@ definitions:
       rules: urn:urn-smith:contract-checking:definition:rule-declarations-or-none
       operations: urn:urn-smith:contract-checking:definition:operations-or-none
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - contract
             - uses
@@ -38,7 +38,7 @@ definitions:
       description: urn:urn-smith:contract-checking:definition:text
       intent: urn:urn-smith:contract-checking:definition:text
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - namespace
             - domain
@@ -51,22 +51,22 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:min-length:
+      - urn:urn-smith:core:rule:at-least-characters:
           count: 2
-      - urn:urn-smith:core:rule:max-length:
+      - urn:urn-smith:core:rule:at-most-characters:
           count: 32
-      - urn:urn-smith:core:rule:pattern:
-          regex: '[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
+      - urn:urn-smith:core:rule:matches-pattern:
+          pattern: '[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
   name:
     description: A name of lowercase words joined by hyphens
     intent: Names a domain, a property, a variant or an output the same way everywhere
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:max-length:
+      - urn:urn-smith:core:rule:at-most-characters:
           count: 63
-      - urn:urn-smith:core:rule:pattern:
-          regex: '[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
+      - urn:urn-smith:core:rule:matches-pattern:
+          pattern: '[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
       - urn:urn-smith:contract-checking:rule:free-key: none
   part-name:
     description: The name of a definition, a rule or an operation, which is not a kind or a reserved word
@@ -74,10 +74,10 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:max-length:
+      - urn:urn-smith:core:rule:at-most-characters:
           count: 63
-      - urn:urn-smith:core:rule:pattern:
-          regex: '[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
+      - urn:urn-smith:core:rule:matches-pattern:
+          pattern: '[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
       - urn:urn-smith:contract-checking:rule:not-reserved: none
   version:
     description: A semantic version of three whole numbers, such as 1.2.0
@@ -85,16 +85,16 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:pattern:
-          regex: (0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)
+      - urn:urn-smith:core:rule:matches-pattern:
+          pattern: (0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)
   text:
     description: One line of text that is not blank
     intent: Holds a description, an intent, a message or a fix
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:pattern:
-          regex: '[^\n\r]*[^ \t\n\r][^\n\r]*'
+      - urn:urn-smith:core:rule:matches-pattern:
+          pattern: '[^\n\r]*[^ \t\n\r][^\n\r]*'
   deprecated:
     description: True when a part is on its way out
     intent: Warns each contract that still names the part
@@ -139,7 +139,7 @@ definitions:
       rules: urn:urn-smith:contract-checking:definition:rule-uses-or-none
       deprecated: urn:urn-smith:contract-checking:definition:deprecated
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - description
             - intent
@@ -191,8 +191,8 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:pattern:
-          regex: '[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
+      - urn:urn-smith:core:rule:matches-pattern:
+          pattern: '[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
   type-parameters:
     description: The type parameters of a part, each with the kinds it allows
     intent: Lets one part work on values of more than one type
@@ -225,7 +225,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - any
   kinds:
@@ -235,16 +235,16 @@ definitions:
     type-parameters: none
     items: urn:urn-smith:contract-checking:definition:kind
     rules:
-      - urn:urn-smith:core:rule:min-items:
+      - urn:urn-smith:core:rule:at-least-items:
           count: 1
-      - urn:urn-smith:core:rule:unique-items: none
+      - urn:urn-smith:core:rule:distinct-items: none
   kind:
     description: One of the seven kinds of value
     intent: Names the kind of a definition or of a place
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - boolean
             - decimal
@@ -261,7 +261,7 @@ definitions:
     keys: urn:urn-smith:contract-checking:definition:name
     values: urn:urn-smith:contract-checking:definition:type-expression
     rules:
-      - urn:urn-smith:core:rule:min-entries:
+      - urn:urn-smith:core:rule:at-least-entries:
           count: 1
   variants:
     description: The type of each variant of a union, by its name
@@ -271,7 +271,7 @@ definitions:
     keys: urn:urn-smith:contract-checking:definition:name
     values: urn:urn-smith:contract-checking:definition:type-expression
     rules:
-      - urn:urn-smith:core:rule:min-entries:
+      - urn:urn-smith:core:rule:at-least-entries:
           count: 2
   contract-urn:
     description: The URN of a contract, such as urn:acme:billing
@@ -279,8 +279,8 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:pattern:
-          regex: urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*
+      - urn:urn-smith:core:rule:matches-pattern:
+          pattern: urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*
   uses:
     description: The version of each contract that this contract uses, by its URN
     intent: Pins each contract whose parts this contract names
@@ -304,8 +304,8 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:pattern:
-          regex: urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*
+      - urn:urn-smith:core:rule:matches-pattern:
+          pattern: urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*
   rule-declarations:
     description: The rules of a contract by name
     intent: Holds each rule that the contract declares
@@ -338,7 +338,7 @@ definitions:
       severity: urn:urn-smith:contract-checking:definition:severity
       deprecated: urn:urn-smith:contract-checking:definition:deprecated
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - description
             - intent
@@ -362,8 +362,8 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:pattern:
-          regex: none|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*
+      - urn:urn-smith:core:rule:matches-pattern:
+          pattern: none|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*
   places:
     description: A list of places, each at most once
     intent: Lists where a rule may be used
@@ -371,16 +371,16 @@ definitions:
     type-parameters: none
     items: urn:urn-smith:contract-checking:definition:place
     rules:
-      - urn:urn-smith:core:rule:min-items:
+      - urn:urn-smith:core:rule:at-least-items:
           count: 1
-      - urn:urn-smith:core:rule:unique-items: none
+      - urn:urn-smith:core:rule:distinct-items: none
   place:
     description: A kind, an operation or an output
     intent: Names a place where a rule may be used
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - boolean
             - decimal
@@ -397,7 +397,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - error
             - warning
@@ -433,7 +433,7 @@ definitions:
       body: urn:urn-smith:contract-checking:definition:body-or-none
       deprecated: urn:urn-smith:contract-checking:definition:deprecated
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - description
             - intent
@@ -450,7 +450,7 @@ definitions:
     type-parameters: none
     items: urn:urn-smith:contract-checking:definition:output-entry
     rules:
-      - urn:urn-smith:core:rule:min-items:
+      - urn:urn-smith:core:rule:at-least-items:
           count: 1
       - urn:urn-smith:contract-checking:rule:guards-in-order: none
   output-entry:
@@ -472,7 +472,7 @@ definitions:
       rules: urn:urn-smith:contract-checking:definition:rule-uses-or-none
       when: urn:urn-smith:contract-checking:definition:guard
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
             - rules
@@ -492,7 +492,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - always
             - otherwise
@@ -511,7 +511,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - none
   body:
@@ -529,8 +529,8 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:pattern:
-          regex: '[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
+      - urn:urn-smith:core:rule:matches-pattern:
+          pattern: '[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
   tree:
     description: 'A node of a body: a map, a text, a number, a boolean or a list'
     intent: Holds what each node of a body gives to the node above it
@@ -637,7 +637,7 @@ definitions:
     properties:
       value: urn:urn-smith:contract-checking:definition:name
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
   part-name-check-input:
@@ -648,7 +648,7 @@ definitions:
     properties:
       value: urn:urn-smith:contract-checking:definition:part-name
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
   map-check-input:
@@ -662,7 +662,7 @@ definitions:
         urn:urn-smith:core:definition:map-of:
           t: t
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
   definition-check-input:
@@ -673,7 +673,7 @@ definitions:
     properties:
       value: urn:urn-smith:contract-checking:definition:definition
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
   operation-check-input:
@@ -684,7 +684,7 @@ definitions:
     properties:
       value: urn:urn-smith:contract-checking:definition:operation
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
   outputs-check-input:
@@ -695,7 +695,7 @@ definitions:
     properties:
       value: urn:urn-smith:contract-checking:definition:outputs
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
   rule-uses-check-input:
@@ -706,7 +706,7 @@ definitions:
     properties:
       value: urn:urn-smith:contract-checking:definition:rule-uses
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
   set-check-input:
@@ -717,7 +717,7 @@ definitions:
     properties:
       value: urn:urn-smith:contract-checking:definition:contract-set
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
   output-entry-input:
@@ -728,7 +728,7 @@ definitions:
     properties:
       value: urn:urn-smith:contract-checking:definition:output-entry
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
   guard-input:
@@ -739,7 +739,7 @@ definitions:
     properties:
       value: urn:urn-smith:contract-checking:definition:guard
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
   guard-word-input:
@@ -751,7 +751,7 @@ definitions:
       guard: urn:urn-smith:contract-checking:definition:guard
       word: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - guard
             - word
@@ -763,7 +763,7 @@ definitions:
     properties:
       value: urn:urn-smith:contract-checking:definition:rule-use
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
   named-input:
@@ -776,7 +776,7 @@ definitions:
       first: string
       second: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - use
             - first
@@ -791,7 +791,7 @@ definitions:
       first: string
       second: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - uses
             - first
@@ -805,7 +805,7 @@ definitions:
       use: urn:urn-smith:contract-checking:definition:rule-use
       parameter: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - use
             - parameter
@@ -819,7 +819,7 @@ definitions:
       high: urn:urn-smith:contract-checking:definition:rule-use
       parameter: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - low
             - high
@@ -837,7 +837,7 @@ definitions:
       upper-second: string
       parameter: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - uses
             - lower-first
@@ -854,7 +854,7 @@ definitions:
       path: string
       error: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - path
             - error
@@ -1797,9 +1797,9 @@ operations:
                 uses:
                   path: input.value
                 first:
-                  string: urn:urn-smith:core:rule:minimum
+                  string: urn:urn-smith:core:rule:at-least-bound
                 second:
-                  string: urn:urn-smith:core:rule:exclusive-minimum
+                  string: urn:urn-smith:core:rule:more-than-bound
             right:
               decimal: 1
         right:
@@ -1811,9 +1811,9 @@ operations:
                     uses:
                       path: input.value
                     first:
-                      string: urn:urn-smith:core:rule:maximum
+                      string: urn:urn-smith:core:rule:at-most-bound
                     second:
-                      string: urn:urn-smith:core:rule:exclusive-maximum
+                      string: urn:urn-smith:core:rule:less-than-bound
                 right:
                   decimal: 1
             right:
@@ -1825,9 +1825,9 @@ operations:
                         uses:
                           path: input.value
                         first:
-                          string: urn:urn-smith:core:rule:min-length
+                          string: urn:urn-smith:core:rule:at-least-characters
                         second:
-                          string: urn:urn-smith:core:rule:min-length
+                          string: urn:urn-smith:core:rule:at-least-characters
                     right:
                       decimal: 1
                 right:
@@ -1839,9 +1839,9 @@ operations:
                             uses:
                               path: input.value
                             first:
-                              string: urn:urn-smith:core:rule:max-length
+                              string: urn:urn-smith:core:rule:at-most-characters
                             second:
-                              string: urn:urn-smith:core:rule:max-length
+                              string: urn:urn-smith:core:rule:at-most-characters
                         right:
                           decimal: 1
                     right:
@@ -1853,9 +1853,9 @@ operations:
                                 uses:
                                   path: input.value
                                 first:
-                                  string: urn:urn-smith:core:rule:min-items
+                                  string: urn:urn-smith:core:rule:at-least-items
                                 second:
-                                  string: urn:urn-smith:core:rule:min-items
+                                  string: urn:urn-smith:core:rule:at-least-items
                             right:
                               decimal: 1
                         right:
@@ -1867,9 +1867,9 @@ operations:
                                     uses:
                                       path: input.value
                                     first:
-                                      string: urn:urn-smith:core:rule:max-items
+                                      string: urn:urn-smith:core:rule:at-most-items
                                     second:
-                                      string: urn:urn-smith:core:rule:max-items
+                                      string: urn:urn-smith:core:rule:at-most-items
                                 right:
                                   decimal: 1
                             right:
@@ -1881,9 +1881,9 @@ operations:
                                         uses:
                                           path: input.value
                                         first:
-                                          string: urn:urn-smith:core:rule:min-entries
+                                          string: urn:urn-smith:core:rule:at-least-entries
                                         second:
-                                          string: urn:urn-smith:core:rule:min-entries
+                                          string: urn:urn-smith:core:rule:at-least-entries
                                     right:
                                       decimal: 1
                                 right:
@@ -1893,9 +1893,9 @@ operations:
                                         uses:
                                           path: input.value
                                         first:
-                                          string: urn:urn-smith:core:rule:max-entries
+                                          string: urn:urn-smith:core:rule:at-most-entries
                                         second:
-                                          string: urn:urn-smith:core:rule:max-entries
+                                          string: urn:urn-smith:core:rule:at-most-entries
                                     right:
                                       decimal: 1
   has-bound:
@@ -2061,21 +2061,21 @@ operations:
                         condition:
                           urn:urn-smith:core:operation:or:
                             left:
-                              urn:urn-smith:core:operation:starts-with:
-                                text:
+                              urn:urn-smith:core:operation:equals:
+                                left:
                                   urn:urn-smith:contract-checking:operation:rule-name:
                                     value:
                                       path: input.low
-                                part:
-                                  string: urn:urn-smith:core:rule:exclusive-
+                                right:
+                                  string: urn:urn-smith:core:rule:more-than-bound
                             right:
-                              urn:urn-smith:core:operation:starts-with:
-                                text:
+                              urn:urn-smith:core:operation:equals:
+                                left:
                                   urn:urn-smith:contract-checking:operation:rule-name:
                                     value:
                                       path: input.high
-                                part:
-                                  string: urn:urn-smith:core:rule:exclusive-
+                                right:
+                                  string: urn:urn-smith:core:rule:less-than-bound
                         then:
                           urn:urn-smith:core:operation:less-than:
                             left:
@@ -2165,13 +2165,13 @@ operations:
             uses:
               path: input.value
             lower-first:
-              string: urn:urn-smith:core:rule:minimum
+              string: urn:urn-smith:core:rule:at-least-bound
             lower-second:
-              string: urn:urn-smith:core:rule:exclusive-minimum
+              string: urn:urn-smith:core:rule:more-than-bound
             upper-first:
-              string: urn:urn-smith:core:rule:maximum
+              string: urn:urn-smith:core:rule:at-most-bound
             upper-second:
-              string: urn:urn-smith:core:rule:exclusive-maximum
+              string: urn:urn-smith:core:rule:less-than-bound
             parameter:
               string: bound
         right:
@@ -2181,13 +2181,13 @@ operations:
                 uses:
                   path: input.value
                 lower-first:
-                  string: urn:urn-smith:core:rule:min-length
+                  string: urn:urn-smith:core:rule:at-least-characters
                 lower-second:
-                  string: urn:urn-smith:core:rule:min-length
+                  string: urn:urn-smith:core:rule:at-least-characters
                 upper-first:
-                  string: urn:urn-smith:core:rule:max-length
+                  string: urn:urn-smith:core:rule:at-most-characters
                 upper-second:
-                  string: urn:urn-smith:core:rule:max-length
+                  string: urn:urn-smith:core:rule:at-most-characters
                 parameter:
                   string: count
             right:
@@ -2197,13 +2197,13 @@ operations:
                     uses:
                       path: input.value
                     lower-first:
-                      string: urn:urn-smith:core:rule:min-items
+                      string: urn:urn-smith:core:rule:at-least-items
                     lower-second:
-                      string: urn:urn-smith:core:rule:min-items
+                      string: urn:urn-smith:core:rule:at-least-items
                     upper-first:
-                      string: urn:urn-smith:core:rule:max-items
+                      string: urn:urn-smith:core:rule:at-most-items
                     upper-second:
-                      string: urn:urn-smith:core:rule:max-items
+                      string: urn:urn-smith:core:rule:at-most-items
                     parameter:
                       string: count
                 right:
@@ -2211,13 +2211,13 @@ operations:
                     uses:
                       path: input.value
                     lower-first:
-                      string: urn:urn-smith:core:rule:min-entries
+                      string: urn:urn-smith:core:rule:at-least-entries
                     lower-second:
-                      string: urn:urn-smith:core:rule:min-entries
+                      string: urn:urn-smith:core:rule:at-least-entries
                     upper-first:
-                      string: urn:urn-smith:core:rule:max-entries
+                      string: urn:urn-smith:core:rule:at-most-entries
                     upper-second:
-                      string: urn:urn-smith:core:rule:max-entries
+                      string: urn:urn-smith:core:rule:at-most-entries
                     parameter:
                       string: count
   readable-path-check:

@@ -13,9 +13,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
   markdown-text:
     description: The text of one Markdown file
@@ -25,7 +25,7 @@ definitions:
     properties:
       text: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - text
   doc-line:
@@ -37,7 +37,7 @@ definitions:
       number: urn:urn-smith-tools:docs-check:definition:count
       text: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - number
             - text
@@ -57,7 +57,7 @@ definitions:
       target: string
       line: urn:urn-smith-tools:docs-check:definition:count
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - target
             - line
@@ -80,7 +80,7 @@ definitions:
       links: urn:urn-smith-tools:docs-check:definition:references
       code: urn:urn-smith-tools:docs-check:definition:references
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - frontmatter
             - prose
@@ -93,7 +93,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - heading
             - list
@@ -111,7 +111,7 @@ definitions:
       title: string
       lines: urn:urn-smith-tools:docs-check:definition:doc-lines
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - kind
             - lines
@@ -128,7 +128,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - readme-required
             - readme-lists-children
@@ -151,7 +151,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - shadow
             - enforce
@@ -166,7 +166,7 @@ definitions:
       line: urn:urn-smith-tools:docs-check:definition:count
       message: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - rule
             - path
@@ -187,7 +187,7 @@ definitions:
       rollout: urn:urn-smith-tools:docs-check:definition:rollout
       failures: urn:urn-smith-tools:docs-check:definition:failures
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - rollout
             - failures
@@ -206,7 +206,7 @@ definitions:
     properties:
       failures: urn:urn-smith-tools:docs-check:definition:failures
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - failures
   layer:
@@ -215,7 +215,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - readme
             - index
@@ -230,7 +230,7 @@ definitions:
       layer: urn:urn-smith-tools:docs-check:definition:layer
       blocks: urn:urn-smith-tools:docs-check:definition:blocks
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - path
             - layer
@@ -248,7 +248,7 @@ definitions:
       on-github: boolean
       same-site: boolean
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - target
             - line
@@ -276,7 +276,7 @@ definitions:
       repo-url: string
       in-site: boolean
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - path
             - prose
@@ -294,7 +294,7 @@ definitions:
       text: string
       files: urn:urn-smith-tools:docs-check:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - path
             - text
@@ -308,7 +308,7 @@ definitions:
       path: string
       lines: urn:urn-smith-tools:docs-check:definition:doc-lines
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - path
             - lines
@@ -328,7 +328,7 @@ definitions:
       docs: urn:urn-smith-tools:docs-check:definition:duplicate-docs
       min-words: urn:urn-smith-tools:docs-check:definition:count
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - docs
             - min-words
@@ -342,7 +342,7 @@ definitions:
       lines: urn:urn-smith-tools:docs-check:definition:doc-lines
       scripts: urn:urn-smith-tools:docs-check:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - path
             - lines
@@ -358,7 +358,7 @@ definitions:
       docs-unchanged: boolean
       decisions: urn:urn-smith-tools:docs-check:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - sha
             - docs-unchanged
@@ -379,7 +379,7 @@ definitions:
       sha: string
       paths: urn:urn-smith-tools:docs-check:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - sha
             - paths
@@ -400,7 +400,7 @@ definitions:
       docs-changed: boolean
       matches: urn:urn-smith-tools:docs-check:definition:commit-paths-list
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - docs-changed
             - matches
@@ -425,7 +425,7 @@ definitions:
       triggered: urn:urn-smith-tools:docs-check:definition:commit-paths-list
       recorded: boolean
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - commits
             - drift
@@ -443,7 +443,7 @@ definitions:
       dropped: urn:urn-smith-tools:docs-check:definition:values
       files: urn:urn-smith-tools:docs-check:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - dropped
             - files
@@ -457,7 +457,7 @@ definitions:
       other-files: boolean
       readme: boolean
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - dir
             - other-files
@@ -477,7 +477,7 @@ definitions:
     properties:
       folders: urn:urn-smith-tools:docs-check:definition:readme-folders
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - folders
   doc-targets:
@@ -489,7 +489,7 @@ definitions:
       doc: string
       targets: urn:urn-smith-tools:docs-check:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - doc
             - targets
@@ -509,7 +509,7 @@ definitions:
       path: string
       root: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - path
   listed-files:
@@ -531,7 +531,7 @@ definitions:
       sites: urn:urn-smith-tools:docs-check:definition:values
       links: urn:urn-smith-tools:docs-check:definition:doc-targets-list
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - files
             - entries
@@ -551,7 +551,7 @@ definitions:
       has-index: boolean
       targets: urn:urn-smith-tools:docs-check:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - dir
             - site
@@ -574,7 +574,7 @@ definitions:
     properties:
       folders: urn:urn-smith-tools:docs-check:definition:site-folders
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - folders
   record-folder:
@@ -586,7 +586,7 @@ definitions:
       dir: string
       names: urn:urn-smith-tools:docs-check:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - dir
             - names
@@ -605,7 +605,7 @@ definitions:
     properties:
       folders: urn:urn-smith-tools:docs-check:definition:record-folders
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - folders
   doc-ref:
@@ -617,7 +617,7 @@ definitions:
       doc: string
       target: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - doc
             - target
@@ -636,7 +636,7 @@ definitions:
     properties:
       refs: urn:urn-smith-tools:docs-check:definition:doc-refs
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - refs
   path-pattern:
@@ -650,7 +650,7 @@ definitions:
       trimmed: string
       globs: urn:urn-smith-tools:docs-check:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - doc
             - target
@@ -674,7 +674,7 @@ definitions:
       output: boolean
       glob-found: boolean
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - doc
             - target
@@ -700,7 +700,7 @@ definitions:
       links: urn:urn-smith-tools:docs-check:definition:doc-refs
       paths: urn:urn-smith-tools:docs-check:definition:path-facts
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - files
             - dirs
@@ -718,7 +718,7 @@ definitions:
       resolved: string
       on-github: boolean
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - doc
             - target
@@ -742,7 +742,7 @@ definitions:
       found: boolean
       resolved: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - doc
             - target
@@ -764,7 +764,7 @@ definitions:
       links: urn:urn-smith-tools:docs-check:definition:resolved-links
       paths: urn:urn-smith-tools:docs-check:definition:resolved-paths
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - links
             - paths
@@ -779,7 +779,7 @@ definitions:
       checked: boolean
       found: boolean
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - target
             - line
@@ -805,7 +805,7 @@ definitions:
       links: urn:urn-smith-tools:docs-check:definition:code-links
       paths: urn:urn-smith-tools:docs-check:definition:path-checks
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - path
             - in-site

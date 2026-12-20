@@ -101,7 +101,7 @@ Feature: identified-contract-check
                 sku: string
               identifier: sku
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - sku
           rules: none
@@ -131,7 +131,7 @@ Feature: identified-contract-check
               intent: Gives the test a definition
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - number
                       - total
@@ -169,7 +169,7 @@ Feature: identified-contract-check
               intent: Gives the test a definition
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - number
                       - tags
@@ -208,7 +208,7 @@ Feature: identified-contract-check
               intent: Gives the test a definition
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - number
                       - total

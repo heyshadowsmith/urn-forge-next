@@ -24,7 +24,7 @@ Feature: body-form-check
                 total: decimal
                 note: string
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none
@@ -71,7 +71,7 @@ Feature: body-form-check
                 total: decimal
                 note: string
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none
@@ -117,7 +117,7 @@ Feature: body-form-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none
@@ -167,7 +167,7 @@ Feature: body-form-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none
@@ -225,7 +225,7 @@ Feature: body-form-check
                   urn:urn-smith:core:definition:list-of:
                     t: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
                       - lines
@@ -279,7 +279,7 @@ Feature: body-form-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none
@@ -334,7 +334,7 @@ Feature: body-form-check
                 total: decimal
                 shape: urn:acme:billing:definition:shape
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
                       - shape
@@ -356,7 +356,7 @@ Feature: body-form-check
               properties:
                 radius: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - radius
             square:
@@ -367,7 +367,7 @@ Feature: body-form-check
               properties:
                 side: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - side
           rules: none
@@ -417,7 +417,7 @@ Feature: body-form-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none
@@ -471,7 +471,7 @@ Feature: body-form-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none
@@ -521,7 +521,7 @@ Feature: body-form-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none
@@ -574,7 +574,7 @@ Feature: body-form-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none

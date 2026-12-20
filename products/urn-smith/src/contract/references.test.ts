@@ -79,5 +79,5 @@ test("type arguments that miss a type parameter are refused at their path, with 
 });
 
 test("references are resolved only when the shape of the contract is right", () => {
-  assert.deepEqual(problems({ definitions: definition("line", "type: object\nproperties:\n  amount: amout\nscale: 2") }), [`/definitions/line/scale ${CORE_RULE}:unknown-key`]);
+  assert.deepEqual(problems({ definitions: definition("line", "type: object\nproperties:\n  amount: amout\nscale: 2") }), [`/definitions/line/scale ${CORE_RULE}:known-key`]);
 });

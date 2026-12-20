@@ -80,7 +80,7 @@ Feature: distinct-variants-check
               intent: Gives the test a definition
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - radius
               type: object
@@ -91,7 +91,7 @@ Feature: distinct-variants-check
               intent: Gives the test a definition
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - side
               type: object
@@ -134,7 +134,7 @@ Feature: distinct-variants-check
               intent: Gives the test a definition
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - radius
               type: object
@@ -145,7 +145,7 @@ Feature: distinct-variants-check
               intent: Gives the test a definition
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - side
               type: object
@@ -188,7 +188,7 @@ Feature: distinct-variants-check
               intent: Gives the test a definition
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - radius
               type: object
@@ -199,7 +199,7 @@ Feature: distinct-variants-check
               intent: Gives the test a definition
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - side
               type: object

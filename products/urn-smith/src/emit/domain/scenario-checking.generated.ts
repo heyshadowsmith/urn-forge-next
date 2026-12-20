@@ -238,7 +238,7 @@ export type Text = string & v.Brand<"urn:urn-smith:scenario-checking:definition:
  * @intent Holds the name of a feature, the title of a scenario or the name of an output
  * @see urn:urn-smith:scenario-checking:definition:text
  */
-export const TextSchema: v.GenericSchema<unknown, Text> = rt.define<Text>("urn:urn-smith:scenario-checking:definition:text", rt.string(), rt.ruleCheck(core.patternRule, core.patternCheck, { regex: "[^\\n\\r]*[^ \\t\\n\\r][^\\n\\r]*" }));
+export const TextSchema: v.GenericSchema<unknown, Text> = rt.define<Text>("urn:urn-smith:scenario-checking:definition:text", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck, { pattern: "[^\\n\\r]*[^ \\t\\n\\r][^\\n\\r]*" }));
 
 /**
  * The URN of an operation, a definition or a rule, such as urn:acme:grading:operation:double
@@ -254,7 +254,7 @@ export type PartUrn = string & v.Brand<"urn:urn-smith:scenario-checking:definiti
  * @intent Names each part that a step uses by its full URN
  * @see urn:urn-smith:scenario-checking:definition:part-urn
  */
-export const PartUrnSchema: v.GenericSchema<unknown, PartUrn> = rt.define<PartUrn>("urn:urn-smith:scenario-checking:definition:part-urn", rt.string(), rt.ruleCheck(core.patternRule, core.patternCheck, { regex: "urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }));
+export const PartUrnSchema: v.GenericSchema<unknown, PartUrn> = rt.define<PartUrn>("urn:urn-smith:scenario-checking:definition:part-urn", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck, { pattern: "urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }));
 
 /**
  * The number of a line of a feature file, from 1
@@ -270,7 +270,7 @@ export type LineNumber = rt.Decimal & v.Brand<"urn:urn-smith:scenario-checking:d
  * @intent Gives each problem of a step or a scenario its place
  * @see urn:urn-smith:scenario-checking:definition:line-number
  */
-export const LineNumberSchema: v.GenericSchema<unknown, LineNumber> = rt.define<LineNumber>("urn:urn-smith:scenario-checking:definition:line-number", rt.decimal(), rt.ruleCheck(core.scaleRule, core.scaleCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.minimumRule, core.minimumCheck, { bound: rt.Decimal.of("1") }));
+export const LineNumberSchema: v.GenericSchema<unknown, LineNumber> = rt.define<LineNumber>("urn:urn-smith:scenario-checking:definition:line-number", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck, { bound: rt.Decimal.of("1") }));
 
 /**
  * The YAML text between the two lines of three quotes after a step, which is empty when it is a hole
@@ -314,7 +314,7 @@ export type RunStep = RunStepFields & v.Brand<"urn:urn-smith:scenario-checking:d
  * @intent Gives an operation one input to run on
  * @see urn:urn-smith:scenario-checking:definition:run-step
  */
-export const RunStepSchema: v.GenericSchema<unknown, RunStep> = rt.define<RunStep>("urn:urn-smith:scenario-checking:definition:run-step", rt.object({ line: LineNumberSchema, operation: PartUrnSchema, input: DocStringSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["line", "operation"] }));
+export const RunStepSchema: v.GenericSchema<unknown, RunStep> = rt.define<RunStep>("urn:urn-smith:scenario-checking:definition:run-step", rt.object({ line: LineNumberSchema, operation: PartUrnSchema, input: DocStringSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["line", "operation"] }));
 
 /**
  * A When step that checks a value: its line, the definition and the value
@@ -342,7 +342,7 @@ export type CheckStep = CheckStepFields & v.Brand<"urn:urn-smith:scenario-checki
  * @intent Gives a definition one value to check
  * @see urn:urn-smith:scenario-checking:definition:check-step
  */
-export const CheckStepSchema: v.GenericSchema<unknown, CheckStep> = rt.define<CheckStep>("urn:urn-smith:scenario-checking:definition:check-step", rt.object({ line: LineNumberSchema, definition: PartUrnSchema, value: DocStringSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["line", "definition"] }));
+export const CheckStepSchema: v.GenericSchema<unknown, CheckStep> = rt.define<CheckStep>("urn:urn-smith:scenario-checking:definition:check-step", rt.object({ line: LineNumberSchema, definition: PartUrnSchema, value: DocStringSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["line", "definition"] }));
 
 /**
  * The When step of a scenario, which runs an operation or checks a value
@@ -386,7 +386,7 @@ export type OutputStep = OutputStepFields & v.Brand<"urn:urn-smith:scenario-chec
  * @intent Says which output an operation gives, and its value
  * @see urn:urn-smith:scenario-checking:definition:output-step
  */
-export const OutputStepSchema: v.GenericSchema<unknown, OutputStep> = rt.define<OutputStep>("urn:urn-smith:scenario-checking:definition:output-step", rt.object({ line: LineNumberSchema, output: TextSchema, expected: DocStringSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["line", "output"] }));
+export const OutputStepSchema: v.GenericSchema<unknown, OutputStep> = rt.define<OutputStep>("urn:urn-smith:scenario-checking:definition:output-step", rt.object({ line: LineNumberSchema, output: TextSchema, expected: DocStringSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["line", "output"] }));
 
 /**
  * A Then step that expects a refusal: its line and the rule that refuses
@@ -413,7 +413,7 @@ export type RefusedStep = RefusedStepFields & v.Brand<"urn:urn-smith:scenario-ch
  * @intent Says which rule refuses the input or the value
  * @see urn:urn-smith:scenario-checking:definition:refused-step
  */
-export const RefusedStepSchema: v.GenericSchema<unknown, RefusedStep> = rt.define<RefusedStep>("urn:urn-smith:scenario-checking:definition:refused-step", rt.object({ line: LineNumberSchema, rule: PartUrnSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["line", "rule"] }));
+export const RefusedStepSchema: v.GenericSchema<unknown, RefusedStep> = rt.define<RefusedStep>("urn:urn-smith:scenario-checking:definition:refused-step", rt.object({ line: LineNumberSchema, rule: PartUrnSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["line", "rule"] }));
 
 /**
  * A Then step that expects the run to fail: its line
@@ -439,7 +439,7 @@ export type FailsStep = FailsStepFields & v.Brand<"urn:urn-smith:scenario-checki
  * @intent Says that the operation fails for the input, as its description says it does
  * @see urn:urn-smith:scenario-checking:definition:fails-step
  */
-export const FailsStepSchema: v.GenericSchema<unknown, FailsStep> = rt.define<FailsStep>("urn:urn-smith:scenario-checking:definition:fails-step", rt.object({ line: LineNumberSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["line"] }));
+export const FailsStepSchema: v.GenericSchema<unknown, FailsStep> = rt.define<FailsStep>("urn:urn-smith:scenario-checking:definition:fails-step", rt.object({ line: LineNumberSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["line"] }));
 
 /**
  * The Then step of a scenario, which expects an output, a refused input, a refused value or a failed run
@@ -484,7 +484,7 @@ export type Scenario = ScenarioFields & v.Brand<"urn:urn-smith:scenario-checking
  * @intent Gives an operation or a definition one case that can fail on a wrong implementation
  * @see urn:urn-smith:scenario-checking:definition:scenario
  */
-export const ScenarioSchema: v.GenericSchema<unknown, Scenario> = rt.define<Scenario>("urn:urn-smith:scenario-checking:definition:scenario", rt.object({ title: TextSchema, line: LineNumberSchema, when: WhenStepSchema, then: ThenStepSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["title", "line", "when", "then"] }), rt.ruleCheck(scenarioShapeRule, scenarioShapeCheck, {}), rt.ruleCheck(filledInputRule, filledInputCheck, {}), rt.ruleCheck(filledScenarioRule, filledScenarioCheck, {}));
+export const ScenarioSchema: v.GenericSchema<unknown, Scenario> = rt.define<Scenario>("urn:urn-smith:scenario-checking:definition:scenario", rt.object({ title: TextSchema, line: LineNumberSchema, when: WhenStepSchema, then: ThenStepSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["title", "line", "when", "then"] }), rt.ruleCheck(scenarioShapeRule, scenarioShapeCheck, {}), rt.ruleCheck(filledInputRule, filledInputCheck, {}), rt.ruleCheck(filledScenarioRule, filledScenarioCheck, {}));
 
 /**
  * The scenarios of a feature file, in the order of the file
@@ -500,7 +500,7 @@ export type Scenarios = Scenario[] & v.Brand<"urn:urn-smith:scenario-checking:de
  * @intent Holds each case of one operation
  * @see urn:urn-smith:scenario-checking:definition:scenarios
  */
-export const ScenariosSchema: v.GenericSchema<unknown, Scenarios> = rt.define<Scenarios>("urn:urn-smith:scenario-checking:definition:scenarios", rt.list(ScenarioSchema), rt.ruleCheck(core.minItemsRule, core.minItemsCheck, { count: rt.Decimal.of("1") }));
+export const ScenariosSchema: v.GenericSchema<unknown, Scenarios> = rt.define<Scenarios>("urn:urn-smith:scenario-checking:definition:scenarios", rt.list(ScenarioSchema), rt.ruleCheck(core.atLeastItemsRule, core.atLeastItemsCheck, { count: rt.Decimal.of("1") }));
 
 /**
  * A feature file: the name of its operation and its scenarios
@@ -527,7 +527,7 @@ export type Feature = FeatureFields & v.Brand<"urn:urn-smith:scenario-checking:d
  * @intent Holds the cases of one operation in one file
  * @see urn:urn-smith:scenario-checking:definition:feature
  */
-export const FeatureSchema: v.GenericSchema<unknown, Feature> = rt.define<Feature>("urn:urn-smith:scenario-checking:definition:feature", rt.object({ name: TextSchema, scenarios: ScenariosSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["name", "scenarios"] }));
+export const FeatureSchema: v.GenericSchema<unknown, Feature> = rt.define<Feature>("urn:urn-smith:scenario-checking:definition:feature", rt.object({ name: TextSchema, scenarios: ScenariosSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["name", "scenarios"] }));
 
 /**
  * The text of each file of a domain folder, by its file name
@@ -569,7 +569,7 @@ export type ScenarioCheckInput = ScenarioCheckInputFields & v.Brand<"urn:urn-smi
  * @intent Types the input of the checks of the rules that a scenario shows
  * @see urn:urn-smith:scenario-checking:definition:scenario-check-input
  */
-export const ScenarioCheckInputSchema: v.GenericSchema<unknown, ScenarioCheckInput> = rt.define<ScenarioCheckInput>("urn:urn-smith:scenario-checking:definition:scenario-check-input", rt.object({ value: ScenarioSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
+export const ScenarioCheckInputSchema: v.GenericSchema<unknown, ScenarioCheckInput> = rt.define<ScenarioCheckInput>("urn:urn-smith:scenario-checking:definition:scenario-check-input", rt.object({ value: ScenarioSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value"] }));
 
 /**
  * A domain folder to check
@@ -595,7 +595,7 @@ export type FolderCheckInput = FolderCheckInputFields & v.Brand<"urn:urn-smith:s
  * @intent Types the input of the check of each rule that needs the implementation or the whole folder
  * @see urn:urn-smith:scenario-checking:definition:folder-check-input
  */
-export const FolderCheckInputSchema: v.GenericSchema<unknown, FolderCheckInput> = rt.define<FolderCheckInput>("urn:urn-smith:scenario-checking:definition:folder-check-input", rt.object({ value: DomainFolderSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["value"] }));
+export const FolderCheckInputSchema: v.GenericSchema<unknown, FolderCheckInput> = rt.define<FolderCheckInput>("urn:urn-smith:scenario-checking:definition:folder-check-input", rt.object({ value: DomainFolderSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value"] }));
 
 export interface ScenarioCheckingImplementation {
   /**

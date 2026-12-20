@@ -22,7 +22,7 @@ definitions:
       key: string
       value: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - key
             - value
@@ -46,7 +46,7 @@ definitions:
       body: string
       trailers: urn:urn-smith-tools:prisk:definition:trailers
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - header
             - breaking
@@ -58,7 +58,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - none
             - additive
@@ -73,7 +73,7 @@ definitions:
       rule: string
       message: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - rule
             - message
@@ -99,7 +99,7 @@ definitions:
     properties:
       raw: urn:urn-smith-tools:prisk:definition:raw-message
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - raw
   trailer-key:
@@ -111,7 +111,7 @@ definitions:
       message: urn:urn-smith-tools:prisk:definition:message
       key: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - message
             - key
@@ -123,7 +123,7 @@ definitions:
     properties:
       message: urn:urn-smith-tools:prisk:definition:message
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - message
   pattern:
@@ -141,7 +141,7 @@ definitions:
       negated: boolean
       glob: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - negated
             - glob
@@ -153,7 +153,7 @@ definitions:
     properties:
       pattern: urn:urn-smith-tools:prisk:definition:pattern
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - pattern
   rule-hit:
@@ -165,7 +165,7 @@ definitions:
       negated: boolean
       hit: boolean
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - negated
             - hit
@@ -184,7 +184,7 @@ definitions:
     properties:
       hits: urn:urn-smith-tools:prisk:definition:rule-hits
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - hits
   surface:
@@ -193,7 +193,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - schema
             - contract
@@ -215,7 +215,7 @@ definitions:
           t: boolean
       fallback: urn:urn-smith-tools:prisk:definition:surface
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - matched
             - fallback
@@ -228,7 +228,7 @@ definitions:
       surface: urn:urn-smith-tools:prisk:definition:surface
       matched: boolean
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - surface
             - matched
@@ -238,11 +238,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 1
-      - urn:urn-smith:core:rule:maximum:
+      - urn:urn-smith:core:rule:at-most-bound:
           bound: 5
   tier-hit:
     description: Whether the globs of one tier match a path
@@ -253,7 +253,7 @@ definitions:
       tier: urn:urn-smith-tools:prisk:definition:tier
       matched: boolean
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - tier
             - matched
@@ -273,7 +273,7 @@ definitions:
       tiers: urn:urn-smith-tools:prisk:definition:tier-hits
       fallback: urn:urn-smith-tools:prisk:definition:tier
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - tiers
             - fallback
@@ -286,7 +286,7 @@ definitions:
       tier: urn:urn-smith-tools:prisk:definition:tier
       matched: boolean
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - tier
             - matched
@@ -306,7 +306,7 @@ definitions:
       path: string
       text: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - path
             - text
@@ -327,7 +327,7 @@ definitions:
       found: urn:urn-smith-tools:prisk:definition:paths
       texts: urn:urn-smith-tools:prisk:definition:file-texts
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - existing
             - found
@@ -341,7 +341,7 @@ definitions:
       found: urn:urn-smith-tools:prisk:definition:paths
       fresh: urn:urn-smith-tools:prisk:definition:paths
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - found
             - fresh
@@ -353,7 +353,7 @@ definitions:
     properties:
       lines: urn:urn-smith-tools:prisk:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - lines
   sql-text:
@@ -364,7 +364,7 @@ definitions:
     properties:
       text: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - text
   line-number:
@@ -373,9 +373,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
   line-numbers:
     description: Numbers of lines of one file
@@ -393,7 +393,7 @@ definitions:
       number: urn:urn-smith-tools:prisk:definition:line-number
       text: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - number
             - text
@@ -412,7 +412,7 @@ definitions:
     properties:
       patch: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - patch
   hunks:
@@ -424,7 +424,7 @@ definitions:
       added: urn:urn-smith-tools:prisk:definition:lines
       deleted: urn:urn-smith-tools:prisk:definition:lines
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - added
             - deleted
@@ -434,7 +434,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - A
             - M
@@ -450,7 +450,7 @@ definitions:
       old-path: string
       path: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - status
             - old-path
@@ -470,7 +470,7 @@ definitions:
     properties:
       fields: urn:urn-smith-tools:prisk:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - fields
   line-hits:
@@ -482,7 +482,7 @@ definitions:
       line: urn:urn-smith-tools:prisk:definition:line-number
       hits: decimal
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - line
             - hits
@@ -502,7 +502,7 @@ definitions:
       path: string
       lines: urn:urn-smith-tools:prisk:definition:line-hit-list
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - path
             - lines
@@ -522,7 +522,7 @@ definitions:
       text: string
       root: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - text
             - root
@@ -536,7 +536,7 @@ definitions:
       path: string
       added: urn:urn-smith-tools:prisk:definition:line-numbers
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - coverage
             - path
@@ -550,7 +550,7 @@ definitions:
       measured: boolean
       percent: decimal
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - measured
             - percent
@@ -562,7 +562,7 @@ definitions:
     properties:
       path: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - path
   manifest-texts:
@@ -584,7 +584,7 @@ definitions:
       from: string
       to: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - name
             - from
@@ -606,7 +606,7 @@ definitions:
       removed: urn:urn-smith-tools:prisk:definition:values
       bumped: urn:urn-smith-tools:prisk:definition:bumps
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - added
             - removed
@@ -620,7 +620,7 @@ definitions:
       name: string
       major: boolean
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - name
             - major
@@ -641,7 +641,7 @@ definitions:
       removed: urn:urn-smith-tools:prisk:definition:values
       bumped: urn:urn-smith-tools:prisk:definition:graded-bumps
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - added
             - removed
@@ -655,7 +655,7 @@ definitions:
       changed: boolean
       occurrence: decimal
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - changed
             - occurrence
@@ -672,7 +672,7 @@ definitions:
       added-code: urn:urn-smith-tools:prisk:definition:line-numbers
       deleted-code: urn:urn-smith-tools:prisk:definition:line-numbers
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - path
             - old-path
@@ -688,7 +688,7 @@ definitions:
       deleted: urn:urn-smith-tools:prisk:definition:lines
       count: decimal
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - added
             - deleted
@@ -702,7 +702,7 @@ definitions:
       key: string
       json: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - key
             - json
@@ -721,7 +721,7 @@ definitions:
     properties:
       entries: urn:urn-smith-tools:prisk:definition:registry-entries
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - entries
   flag:
@@ -733,7 +733,7 @@ definitions:
       key: string
       on: boolean
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - key
             - on
@@ -753,7 +753,7 @@ definitions:
       base: urn:urn-smith-tools:prisk:definition:registry
       head: urn:urn-smith-tools:prisk:definition:registry
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - base
             - head
@@ -763,7 +763,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - auto
             - review
@@ -775,7 +775,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - mechanical
             - test-backed
@@ -787,7 +787,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - passed
             - failed
@@ -798,7 +798,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - pass
             - fail
@@ -809,7 +809,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - invalid
             - split
@@ -823,11 +823,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 1
-      - urn:urn-smith:core:rule:maximum:
+      - urn:urn-smith:core:rule:at-most-bound:
           bound: 5
   count:
     description: A count of lines, incidents or items
@@ -835,9 +835,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
   thresholds:
     description: The limits of the risk map for Occurrence and Detection
@@ -854,7 +854,7 @@ definitions:
       d2-min-coverage: decimal
       d3-min-coverage: decimal
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - logic-o3-max
             - logic-o4-max
@@ -898,7 +898,7 @@ definitions:
       script: boolean
       thresholds: urn:urn-smith-tools:prisk:definition:thresholds
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - path
             - surface
@@ -937,7 +937,7 @@ definitions:
       rollout: boolean
       reasons: urn:urn-smith-tools:prisk:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - s
             - o
@@ -956,7 +956,7 @@ definitions:
       measured: decimal
       type-only: boolean
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - executable
             - report
@@ -970,7 +970,7 @@ definitions:
       known: boolean
       value: decimal
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - known
             - value
@@ -992,7 +992,7 @@ definitions:
       elevated: urn:urn-smith-tools:prisk:definition:range
       blocked: urn:urn-smith-tools:prisk:definition:range
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - auto
             - review
@@ -1007,7 +1007,7 @@ definitions:
       bands: urn:urn-smith-tools:prisk:definition:bands
       rpn: urn:urn-smith-tools:prisk:definition:count
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - bands
             - rpn
@@ -1021,7 +1021,7 @@ definitions:
       d: urn:urn-smith-tools:prisk:definition:score
       rpn: urn:urn-smith-tools:prisk:definition:count
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - s
             - d
@@ -1042,7 +1042,7 @@ definitions:
       units: urn:urn-smith-tools:prisk:definition:scored-units
       bands: urn:urn-smith-tools:prisk:definition:bands
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - units
             - bands
@@ -1056,7 +1056,7 @@ definitions:
       band: urn:urn-smith-tools:prisk:definition:band
       overrides: urn:urn-smith-tools:prisk:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - risk
             - band
@@ -1072,7 +1072,7 @@ definitions:
       atomicity: boolean
       band: urn:urn-smith-tools:prisk:definition:band
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - invalid
             - split
@@ -1087,7 +1087,7 @@ definitions:
       verdict: urn:urn-smith-tools:prisk:definition:verdict
       exit-code: decimal
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - verdict
             - exit-code
@@ -1100,7 +1100,7 @@ definitions:
       band: urn:urn-smith-tools:prisk:definition:band
       body: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - band
             - body
@@ -1128,7 +1128,7 @@ definitions:
       lockfile: boolean
       effects: urn:urn-smith-tools:prisk:definition:effects
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - surface
             - lockfile
@@ -1143,7 +1143,7 @@ definitions:
       effect: urn:urn-smith-tools:prisk:definition:effect
       companion: boolean
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - declared
             - effect
@@ -1154,7 +1154,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - lint
             - verify
@@ -1168,7 +1168,7 @@ definitions:
       rule: string
       message: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - check
             - rule
@@ -1192,7 +1192,7 @@ definitions:
       flags: urn:urn-smith-tools:prisk:definition:values
       off-flags: urn:urn-smith-tools:prisk:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - type
             - surfaces
@@ -1217,7 +1217,7 @@ definitions:
       structured: boolean
       subset: boolean
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - tests-touched
             - surface
@@ -1253,7 +1253,7 @@ definitions:
       destructive: urn:urn-smith-tools:prisk:definition:values
       removed-dependencies: urn:urn-smith-tools:prisk:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - surface
             - effect
@@ -1280,7 +1280,7 @@ definitions:
       additive-checked: boolean
       failures: urn:urn-smith-tools:prisk:definition:check-failures
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - effect
             - additive-checked
@@ -1300,7 +1300,7 @@ definitions:
       new-modules: urn:urn-smith-tools:prisk:definition:values
       new-names: urn:urn-smith-tools:prisk:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - path
             - status
@@ -1322,7 +1322,7 @@ definitions:
       irreversible-path: boolean
       declared: urn:urn-smith-tools:prisk:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - surface
             - effect
@@ -1338,7 +1338,7 @@ definitions:
       reversible: boolean
       failures: urn:urn-smith-tools:prisk:definition:check-failures
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - reversible
             - failures
@@ -1357,7 +1357,7 @@ definitions:
       moved-unchanged: boolean
       references: urn:urn-smith-tools:prisk:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - path
             - companion
@@ -1384,7 +1384,7 @@ definitions:
       dilution-share: decimal
       dilution-min-lines: urn:urn-smith-tools:prisk:definition:count
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - units
             - dilution-share
@@ -1399,7 +1399,7 @@ definitions:
       effects: urn:urn-smith-tools:prisk:definition:effects
       top-band-share: decimal
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - failed
             - effects
@@ -1419,7 +1419,7 @@ definitions:
       effect: urn:urn-smith-tools:prisk:definition:effect
       consumed: boolean
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - effect
             - consumed
@@ -1439,7 +1439,7 @@ definitions:
       on-main: boolean
       added-here: boolean
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - on-main
             - added-here
@@ -1458,7 +1458,7 @@ definitions:
     properties:
       lines: urn:urn-smith-tools:prisk:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - lines
   atomicity-facts:
@@ -1477,7 +1477,7 @@ definitions:
       contracts: urn:urn-smith-tools:prisk:definition:contract-uses
       flips: urn:urn-smith-tools:prisk:definition:flip-uses
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - split
             - suite
@@ -1503,7 +1503,7 @@ definitions:
       rpn: urn:urn-smith-tools:prisk:definition:count
       text: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - path
             - effect
@@ -1529,7 +1529,7 @@ definitions:
       sha: string
       paths: urn:urn-smith-tools:prisk:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - sha
             - paths
@@ -1553,7 +1553,7 @@ definitions:
       flips: string
       bands: urn:urn-smith-tools:prisk:definition:bands
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - units
             - commits
@@ -1566,7 +1566,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - prepare
             - expand-schema
@@ -1580,7 +1580,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - cherry-pick
             - file-level
@@ -1597,7 +1597,7 @@ definitions:
       paths: urn:urn-smith-tools:prisk:definition:values
       commits: urn:urn-smith-tools:prisk:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - step
             - effect
@@ -1623,7 +1623,7 @@ definitions:
       manual: urn:urn-smith-tools:prisk:definition:values
       commands: urn:urn-smith-tools:prisk:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - strategy
             - groups
@@ -1640,7 +1640,7 @@ definitions:
       commit: string
       path: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - rule
             - message
@@ -1664,7 +1664,7 @@ definitions:
       rpn: urn:urn-smith-tools:prisk:definition:count
       reasons: urn:urn-smith-tools:prisk:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - path
             - s
@@ -1688,7 +1688,7 @@ definitions:
       failed: urn:urn-smith-tools:prisk:definition:values
       plan: urn:urn-smith-tools:prisk:definition:split-plan
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - failed
             - plan
@@ -1710,7 +1710,7 @@ definitions:
       unmatched: urn:urn-smith-tools:prisk:definition:values
       units: urn:urn-smith-tools:prisk:definition:report-units
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - verdict
             - risk
@@ -1732,7 +1732,7 @@ definitions:
       risk: urn:urn-smith-tools:prisk:definition:count
       band: urn:urn-smith-tools:prisk:definition:band
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - effects
             - risk
@@ -1747,7 +1747,7 @@ definitions:
       until: urn:urn-smith-tools:prisk:definition:count
       lookback-days: urn:urn-smith-tools:prisk:definition:count
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - log
             - until
@@ -1762,7 +1762,7 @@ definitions:
       from: string
       targets: urn:urn-smith-tools:prisk:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - from
             - targets
@@ -1776,7 +1776,7 @@ definitions:
       base: string
       head: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - path
   structure-result:
@@ -1789,7 +1789,7 @@ definitions:
       equal: boolean
       subset: boolean
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - structured
             - equal
@@ -1800,7 +1800,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - shadow
             - hygiene
@@ -1818,7 +1818,7 @@ definitions:
       rollback-missing: boolean
       labels: urn:urn-smith-tools:prisk:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - verdict
             - risk
@@ -1831,7 +1831,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - success
             - failure
@@ -1849,7 +1849,7 @@ definitions:
       dismiss: boolean
       automerge: boolean
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - label
             - stale

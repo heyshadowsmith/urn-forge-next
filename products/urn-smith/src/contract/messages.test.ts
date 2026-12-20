@@ -27,7 +27,7 @@ const contract = (appliesTo: string[], message: string, fix: string): string =>
     "    intent: Gives the check its value and its floor",
     ...block({ type: "object", "type-parameters": "none", properties: { value: "decimal", input: "decimal", output: "decimal", floor: "decimal" } }, 4),
     "    rules:",
-    ...block([{ "urn:urn-smith:core:rule:required": { properties: ["floor"] } }], 6),
+    ...block([{ "urn:urn-smith:core:rule:required-properties": { properties: ["floor"] } }], 6),
     "rules:",
     "  positive:",
     "    description: A rule of the test",

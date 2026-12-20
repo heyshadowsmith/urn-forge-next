@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { boolean, checkOrFail, Decimal, decimal, define, Failure, fill, fn, list, map, object, parse, parseOrFail, read, readJson, ruleCheck, string, unionByJsonType, valueOf, has, type Rule } from "./runtime.ts";
 
 const minimum: Rule = {
-  urn: "urn:urn-smith:core:rule:minimum",
+  urn: "urn:urn-smith:core:rule:at-least-bound",
   severity: "error",
   message: ["Must be at least ", { parameter: "bound" }],
   fix: ["Use ", { parameter: "bound" }, " or more"],
@@ -53,16 +53,16 @@ test("a shape issue names the core rule that the parse enforces", () => {
     const result = parse(schema, input);
     return result.ok ? undefined : result.issues[0]?.rule;
   };
-  assert.equal(rule(string(), 1), "urn:urn-smith:core:rule:type");
-  assert.equal(rule(object({}), { extra: true }), "urn:urn-smith:core:rule:unknown-key");
-  assert.equal(rule(object({ amount: decimal() }), { amount: 1, note: "hi" }), "urn:urn-smith:core:rule:unknown-key");
+  assert.equal(rule(string(), 1), "urn:urn-smith:core:rule:value-fits-type");
+  assert.equal(rule(object({}), { extra: true }), "urn:urn-smith:core:rule:known-key");
+  assert.equal(rule(object({ amount: decimal() }), { amount: 1, note: "hi" }), "urn:urn-smith:core:rule:known-key");
 });
 
 test("a map refuses the keys constructor, prototype and __proto__ at the key, in place of dropping them", () => {
   for (const key of ["constructor", "prototype", "__proto__"]) {
     assert.deepEqual(parse(map(string(), string()), readJson(`{"${key}": "a", "b": "c"}`)), {
       ok: false,
-      issues: [{ rule: "urn:urn-smith:core:rule:type", path: [key], message: "Must not use the key constructor, prototype or __proto__", fix: "Use another key" }],
+      issues: [{ rule: "urn:urn-smith:core:rule:value-fits-type", path: [key], message: "Must not use the key constructor, prototype or __proto__", fix: "Use another key" }],
       warnings: [],
     });
   }

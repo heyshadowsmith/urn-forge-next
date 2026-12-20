@@ -13,9 +13,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
   ends:
     description: The start and the end of a span
@@ -26,7 +26,7 @@ definitions:
       start: urn:acme:spans:definition:count
       end: urn:acme:spans:definition:count
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - start
             - end
@@ -38,7 +38,7 @@ definitions:
     properties:
       input: urn:acme:spans:definition:ends
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - input
 rules:

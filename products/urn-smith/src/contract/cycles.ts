@@ -7,7 +7,7 @@ const SECTIONS = new Map([
   ["rules", "rule"],
   ["operations", "operation"],
 ]);
-const REQUIRED = "urn:urn-smith:core:rule:required";
+const REQUIRED = "urn:urn-smith:core:rule:required-properties";
 const KINDS = ["boolean", "decimal", "string"];
 const DEPTH = 64;
 

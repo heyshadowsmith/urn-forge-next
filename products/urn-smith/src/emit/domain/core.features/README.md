@@ -27,7 +27,7 @@ This directory contains the feature files that `core-scenarios.test.ts` runs aga
 - [`negate.feature`](negate.feature) runs `negate` on a positive decimal and a negative fraction.
 - [`parts.feature`](parts.feature) runs `parts` on the start of 1970, a leap day, a time before 1970, an offset with seconds and a leap year.
 - [`power.feature`](power.feature) runs `power` on a whole base, a fraction and an exponent of 0.
-- [`required-check.feature`](required-check.feature) runs `required-check` on an object with each property and on an object with a missing property.
+- [`required-properties-check.feature`](required-properties-check.feature) runs `required-properties-check` on an object with each property and on an object with a missing property.
 - [`scale-of.feature`](scale-of.feature) runs `scale-of` on two digits, a whole number and a small fraction.
 - [`sha256.feature`](sha256.feature) runs `sha256` on an empty text and on the text `abc`.
 - [`square-root.feature`](square-root.feature) runs `square-root` on a perfect square, roots cut down or rounded up, values with a fraction, and a negative value.

@@ -18,7 +18,7 @@ const definition = (name: string, fields: Record<string, unknown>): string[] => 
   ...block({ "type-parameters": "none", rules: "none", ...fields }, 4),
 ];
 
-const required = (...properties: string[]): unknown => [{ "urn:urn-smith:core:rule:required": { properties } }];
+const required = (...properties: string[]): unknown => [{ "urn:urn-smith:core:rule:required-properties": { properties } }];
 
 const contract = (domain: string, uses: Record<string, string>, definitions: string[]) => ({
   name: `${domain}.contract.yaml`,

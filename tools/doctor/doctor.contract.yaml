@@ -19,9 +19,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
   vale-output:
     description: What vale --version prints
@@ -37,7 +37,7 @@ definitions:
     properties:
       version: urn:urn-smith-tools:doctor:definition:version
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - version
   vale-text:
@@ -48,7 +48,7 @@ definitions:
     properties:
       vale-output: urn:urn-smith-tools:doctor:definition:vale-output
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - vale-output
   node-check:
@@ -60,7 +60,7 @@ definitions:
       node-range: urn:urn-smith-tools:doctor:definition:version
       node-version: urn:urn-smith-tools:doctor:definition:version
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - node-range
             - node-version
@@ -73,7 +73,7 @@ definitions:
       vale-wanted: urn:urn-smith-tools:doctor:definition:version
       vale-output: urn:urn-smith-tools:doctor:definition:vale-output
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - vale-wanted
             - vale-output

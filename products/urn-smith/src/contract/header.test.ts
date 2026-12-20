@@ -30,7 +30,7 @@ test("a contract with a valid header has no findings", () => {
 });
 
 test("a header with a compatibility setting is refused at its path, because every object refuses unknown keys", () => {
-  assert.deepEqual(found(header({}).replace("uses: none", "  compatibility:\n    callers: refuse-unknown\nuses: none")), [`/contract/compatibility ${CORE_RULE}:unknown-key: Must not be here`]);
+  assert.deepEqual(found(header({}).replace("uses: none", "  compatibility:\n    callers: refuse-unknown\nuses: none")), [`/contract/compatibility ${CORE_RULE}:known-key: Must not be here`]);
 });
 
 test("a file whose name does not end in .contract.yaml is refused at its root, with the message of contract-file-name", () => {
@@ -38,16 +38,16 @@ test("a file whose name does not end in .contract.yaml is refused at its root, w
 });
 
 test("a file that is not a mapping is refused at its root, with the message of its type", () => {
-  assert.deepEqual(found("- one\n"), [` ${CORE_RULE}:type: Must be an object`]);
+  assert.deepEqual(found("- one\n"), [` ${CORE_RULE}:value-fits-type: Must be an object`]);
 });
 
 test("each missing section is a finding of required at its path, with its message", () => {
   const text = header({}).replace("uses: none\n", "").replace("rules: none\n", "");
-  assert.deepEqual(found(text), ["/uses urn:urn-smith:core:rule:required: Must have uses", "/rules urn:urn-smith:core:rule:required: Must have rules"]);
+  assert.deepEqual(found(text), ["/uses urn:urn-smith:core:rule:required-properties: Must have uses", "/rules urn:urn-smith:core:rule:required-properties: Must have rules"]);
 });
 
 test("an unknown section or header field is refused at its path, with its message", () => {
-  assert.deepEqual(found(`${header({ owner: "finance" })}extra: none\n`), [`/contract/owner ${CORE_RULE}:unknown-key: Must not be here`, `/extra ${CORE_RULE}:unknown-key: Must not be here`]);
+  assert.deepEqual(found(`${header({ owner: "finance" })}extra: none\n`), [`/contract/owner ${CORE_RULE}:known-key: Must not be here`, `/extra ${CORE_RULE}:known-key: Must not be here`]);
 });
 
 test("a domain that does not match the file name is refused at its path, with the message of domain-matches-file", () => {
@@ -55,9 +55,9 @@ test("a domain that does not match the file name is refused at its path, with th
 });
 
 test("a namespace that breaks a rule of its length or of its pattern is refused at its path, with the message of the rule", () => {
-  assert.deepEqual(found(header({ namespace: "a" })), ["/contract/namespace urn:urn-smith:core:rule:min-length: Must have at least 2 characters"]);
-  assert.deepEqual(found(header({ namespace: "a".repeat(33) })), ["/contract/namespace urn:urn-smith:core:rule:max-length: Must have at most 32 characters"]);
-  assert.deepEqual(found(header({ namespace: "Acme" })), ["/contract/namespace urn:urn-smith:core:rule:pattern: Must match [a-z][a-z0-9]*(-[a-z][a-z0-9]*)*"]);
+  assert.deepEqual(found(header({ namespace: "a" })), ["/contract/namespace urn:urn-smith:core:rule:at-least-characters: Must have at least 2 characters"]);
+  assert.deepEqual(found(header({ namespace: "a".repeat(33) })), ["/contract/namespace urn:urn-smith:core:rule:at-most-characters: Must have at most 32 characters"]);
+  assert.deepEqual(found(header({ namespace: "Acme" })), ["/contract/namespace urn:urn-smith:core:rule:matches-pattern: Must match [a-z][a-z0-9]*(-[a-z][a-z0-9]*)*"]);
 });
 
 test("a number that is not a plain decimal stops the check at its path, with the message of plain-decimal", () => {
@@ -71,8 +71,8 @@ test("a section in flow style is refused at its path, with the message of block-
 });
 
 test("problemLines says that the place breaks the rule, then gives the message and the fix on their own lines", () => {
-  assert.deepEqual(problemLines("billing.contract.yaml#/contract/domain", { severity: "warning", rule: `${CORE_RULE}:required`, message: "Must be present", fix: "Add the field" }), [
-    `billing.contract.yaml#/contract/domain warning: breaks ${CORE_RULE}:required`,
+  assert.deepEqual(problemLines("billing.contract.yaml#/contract/domain", { severity: "warning", rule: `${CORE_RULE}:required-properties`, message: "Must be present", fix: "Add the field" }), [
+    `billing.contract.yaml#/contract/domain warning: breaks ${CORE_RULE}:required-properties`,
     "  Must be present",
     "  fix: Add the field",
   ]);

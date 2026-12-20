@@ -6,7 +6,7 @@ Feature: operation
       """
       deprecated: true
       """
-    Then the value is refused by "urn:urn-smith:core:rule:required"
+    Then the value is refused by "urn:urn-smith:core:rule:required-properties"
 
   Scenario: An operation name is not reserved
     When I check a "urn:urn-smith:contract-checking:definition:operations" with:
@@ -32,14 +32,14 @@ Feature: operation
       value: urn:acme:payments:definition:receipt
       when: always
       """
-    Then the value is refused by "urn:urn-smith:core:rule:required"
+    Then the value is refused by "urn:urn-smith:core:rule:required-properties"
 
   Scenario: A guard word other than always or otherwise is refused
     When I check a "urn:urn-smith:contract-checking:definition:guard-word" with:
       """
       never
       """
-    Then the value is refused by "urn:urn-smith:core:rule:enum"
+    Then the value is refused by "urn:urn-smith:core:rule:one-of-choices"
 
   Scenario: One output with otherwise is refused
     When I check a "urn:urn-smith:contract-checking:definition:outputs" with:
@@ -169,7 +169,7 @@ Feature: operation
       """
       nothing
       """
-    Then the value is refused by "urn:urn-smith:core:rule:enum"
+    Then the value is refused by "urn:urn-smith:core:rule:one-of-choices"
 
   Scenario: A body with two entries is refused
     When I check a "urn:urn-smith:contract-checking:definition:body" with:
@@ -188,7 +188,7 @@ Feature: operation
       """
       Add: none
       """
-    Then the value is refused by "urn:urn-smith:core:rule:pattern"
+    Then the value is refused by "urn:urn-smith:core:rule:matches-pattern"
 
   Scenario: A body of one entry passes
     When I run "urn:urn-smith:contract-checking:operation:one-entry-check" with:

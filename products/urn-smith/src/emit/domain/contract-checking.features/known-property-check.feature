@@ -24,7 +24,7 @@ Feature: known-property-check
                 total: decimal
                 note: string
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none
@@ -71,7 +71,7 @@ Feature: known-property-check
                 total: decimal
                 note: string
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none
@@ -117,7 +117,7 @@ Feature: known-property-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none
@@ -164,7 +164,7 @@ Feature: known-property-check
                 total: decimal
                 shape: urn:acme:billing:definition:shape
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
                       - shape
@@ -186,7 +186,7 @@ Feature: known-property-check
               properties:
                 radius: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - radius
             square:
@@ -197,7 +197,7 @@ Feature: known-property-check
               properties:
                 side: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - side
           rules: none

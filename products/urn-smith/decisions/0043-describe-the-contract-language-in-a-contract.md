@@ -1,6 +1,6 @@
 # 0043: Describe the contract language in a contract
 
-Status: amended by 0064
+Status: amended by 0073
 
 Date: 2026-12-12
 

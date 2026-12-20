@@ -24,7 +24,7 @@ Feature: bound-name-check
                 total: decimal
                 note: string
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none
@@ -71,7 +71,7 @@ Feature: bound-name-check
                 total: decimal
                 note: string
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none
@@ -117,7 +117,7 @@ Feature: bound-name-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none
@@ -171,7 +171,7 @@ Feature: bound-name-check
                   urn:urn-smith:core:definition:list-of:
                     t: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
                       - lines

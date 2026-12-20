@@ -211,7 +211,7 @@ const reported = new Map<string, Reported>();
 
 const isWarning = (issue: v.BaseIssue<unknown>): boolean => reported.get(issue.expected ?? "")?.severity === "warning";
 
-const REQUIRED = "urn:urn-smith:core:rule:required";
+const REQUIRED = "urn:urn-smith:core:rule:required-properties";
 
 const holdsFor = (check: (input: never) => boolean, input: Record<string, unknown>): boolean => {
   try {
@@ -222,7 +222,7 @@ const holdsFor = (check: (input: never) => boolean, input: Record<string, unknow
   }
 };
 
-const requiredCheck = <T>(rule: Rule, check: (input: never) => boolean, properties: string[]): v.RawCheckAction<T> => {
+const requiredPropertiesCheck = <T>(rule: Rule, check: (input: never) => boolean, properties: string[]): v.RawCheckAction<T> => {
   const tokens = properties.map((name) => {
     const token = `${RULE}${reported.size}`;
     reported.set(token, { urn: rule.urn, severity: rule.severity, message: fill(rule.message, { properties: [name] }), fix: fill(rule.fix, { properties: [name] }) });
@@ -239,7 +239,7 @@ const requiredCheck = <T>(rule: Rule, check: (input: never) => boolean, properti
 };
 
 export const ruleCheck = <T>(rule: Rule, check: (input: never) => boolean, values: Record<string, unknown>, place: "value" | "input" | "output" = "value"): v.RawCheckAction<T> => {
-  if (rule.urn === REQUIRED && place === "value" && Array.isArray(values["properties"])) return requiredCheck(rule, check, values["properties"].map(String));
+  if (rule.urn === REQUIRED && place === "value" && Array.isArray(values["properties"])) return requiredPropertiesCheck(rule, check, values["properties"].map(String));
   const token = `${RULE}${reported.size}`;
   reported.set(token, { urn: rule.urn, severity: rule.severity, message: fill(rule.message, values), fix: fill(rule.fix, values) });
   return v.rawCheck(({ dataset, addIssue }) => {
@@ -346,9 +346,9 @@ const issueOf = (issue: v.BaseIssue<unknown>): RuleIssue => {
   const path = (issue.path ?? []).map((item) => item.key as string | number);
   const rule = reported.get(issue.expected ?? "");
   if (rule !== undefined) return { rule: rule.urn, path, message: rule.message, fix: rule.fix };
-  if (issue.expected === "never") return { rule: "urn:urn-smith:core:rule:unknown-key", path, message: "Must not be here", fix: "Remove the key" };
+  if (issue.expected === "never") return { rule: "urn:urn-smith:core:rule:known-key", path, message: "Must not be here", fix: "Remove the key" };
   const [message, fix] = SHAPES[issue.message.slice(SHAPE.length) as Shape] ?? SHAPES.union;
-  return { rule: "urn:urn-smith:core:rule:type", path, message, fix };
+  return { rule: "urn:urn-smith:core:rule:value-fits-type", path, message, fix };
 };
 
 export const parse = <S extends v.GenericSchema>(schema: S, input: unknown): Parsed<v.InferOutput<S>> => {

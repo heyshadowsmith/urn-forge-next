@@ -14,7 +14,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:format:
+      - urn:urn-smith:core:rule:standard-format:
           format: uuid
   order-id:
     description: The identifier of the order that the invoice bills, a UUID
@@ -22,7 +22,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:format:
+      - urn:urn-smith:core:rule:standard-format:
           format: uuid
   invoice-status:
     description: The state of the invoice
@@ -30,7 +30,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - draft
             - issued
@@ -42,7 +42,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - USD
             - EUR
@@ -53,9 +53,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
   quantity:
     description: The number of units that a line bills, at least 1
@@ -63,9 +63,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 1
   item-id:
     description: The identifier of the catalog item that a line bills, a UUID
@@ -73,7 +73,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:format:
+      - urn:urn-smith:core:rule:standard-format:
           format: uuid
   line-item:
     description: One billed line, with its item, its text, its quantity and the price of one unit
@@ -86,7 +86,7 @@ definitions:
       quantity: urn:acme:invoice-management:definition:quantity
       unit-price-cents: urn:acme:invoice-management:definition:cents
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - item-id
             - description
@@ -105,9 +105,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
-      - urn:urn-smith:core:rule:maximum:
+      - urn:urn-smith:core:rule:at-most-bound:
           bound: 100
   invoice:
     description: An invoice, with its customer, its status, its line items, its subtotal and its tax rate
@@ -124,7 +124,7 @@ definitions:
       line-items: urn:acme:invoice-management:definition:line-items
       tax-rate-percent: urn:acme:invoice-management:definition:tax-rate-percent
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - id
             - order-id
@@ -144,7 +144,7 @@ definitions:
     properties:
       value: urn:acme:invoice-management:definition:invoice
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
   subtotal-input:
@@ -155,7 +155,7 @@ definitions:
     properties:
       line-items: urn:acme:invoice-management:definition:line-items
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - line-items
   total-input:
@@ -167,7 +167,7 @@ definitions:
       subtotal-cents: urn:acme:invoice-management:definition:cents
       tax-rate-percent: urn:acme:invoice-management:definition:tax-rate-percent
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - subtotal-cents
             - tax-rate-percent

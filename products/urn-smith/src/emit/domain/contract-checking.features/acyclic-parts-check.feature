@@ -86,7 +86,7 @@ Feature: acyclic-parts-check
               intent: Gives the test a part
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - value
               type: object
@@ -134,7 +134,7 @@ Feature: acyclic-parts-check
               intent: Gives the test a part
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - value
               type: object
@@ -241,7 +241,7 @@ Feature: acyclic-parts-check
               intent: Gives the test a part
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - value
               type: object

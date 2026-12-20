@@ -13,7 +13,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:format:
+      - urn:urn-smith:core:rule:standard-format:
           format: uuid
   email:
     description: The email address that the account holder logs in with
@@ -21,7 +21,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:format:
+      - urn:urn-smith:core:rule:standard-format:
           format: email
   account-status:
     description: The state of the account
@@ -29,7 +29,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - pending-verification
             - active
@@ -41,9 +41,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
   account:
     description: An account, with its status, its email address and its count of failed logins
@@ -58,7 +58,7 @@ definitions:
       mfa-enabled: boolean
       failed-login-attempts: urn:acme:account-management:definition:failed-login-attempts
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - id
             - account-status
@@ -75,7 +75,7 @@ definitions:
     properties:
       value: urn:acme:account-management:definition:account
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
   password:
@@ -90,11 +90,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
-      - urn:urn-smith:core:rule:maximum:
+      - urn:urn-smith:core:rule:at-most-bound:
           bound: 100
 rules:
   active-under-limit:

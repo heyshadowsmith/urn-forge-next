@@ -13,25 +13,25 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:pattern:
-          regex: '[^\n\r]*[^ \t\n\r][^\n\r]*'
+      - urn:urn-smith:core:rule:matches-pattern:
+          pattern: '[^\n\r]*[^ \t\n\r][^\n\r]*'
   part-urn:
     description: The URN of an operation, a definition or a rule, such as urn:acme:grading:operation:double
     intent: Names each part that a step uses by its full URN
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:pattern:
-          regex: 'urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
+      - urn:urn-smith:core:rule:matches-pattern:
+          pattern: 'urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
   line-number:
     description: The number of a line of a feature file, from 1
     intent: Gives each problem of a step or a scenario its place
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 1
   doc-string:
     description: The YAML text between the two lines of three quotes after a step, which is empty when it is a hole
@@ -49,7 +49,7 @@ definitions:
       operation: urn:urn-smith:scenario-checking:definition:part-urn
       input: urn:urn-smith:scenario-checking:definition:doc-string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - line
             - operation
@@ -63,7 +63,7 @@ definitions:
       definition: urn:urn-smith:scenario-checking:definition:part-urn
       value: urn:urn-smith:scenario-checking:definition:doc-string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - line
             - definition
@@ -87,7 +87,7 @@ definitions:
       output: urn:urn-smith:scenario-checking:definition:text
       expected: urn:urn-smith:scenario-checking:definition:doc-string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - line
             - output
@@ -100,7 +100,7 @@ definitions:
       line: urn:urn-smith:scenario-checking:definition:line-number
       rule: urn:urn-smith:scenario-checking:definition:part-urn
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - line
             - rule
@@ -112,7 +112,7 @@ definitions:
     properties:
       line: urn:urn-smith:scenario-checking:definition:line-number
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - line
   then-step:
@@ -138,7 +138,7 @@ definitions:
       when: urn:urn-smith:scenario-checking:definition:when-step
       then: urn:urn-smith:scenario-checking:definition:then-step
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - title
             - line
@@ -154,7 +154,7 @@ definitions:
     type-parameters: none
     items: urn:urn-smith:scenario-checking:definition:scenario
     rules:
-      - urn:urn-smith:core:rule:min-items:
+      - urn:urn-smith:core:rule:at-least-items:
           count: 1
   feature:
     description: 'A feature file: the name of its operation and its scenarios'
@@ -165,7 +165,7 @@ definitions:
       name: urn:urn-smith:scenario-checking:definition:text
       scenarios: urn:urn-smith:scenario-checking:definition:scenarios
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - name
             - scenarios
@@ -185,7 +185,7 @@ definitions:
     properties:
       value: urn:urn-smith:scenario-checking:definition:scenario
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
   folder-check-input:
@@ -196,7 +196,7 @@ definitions:
     properties:
       value: urn:urn-smith:scenario-checking:definition:domain-folder
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
 rules:

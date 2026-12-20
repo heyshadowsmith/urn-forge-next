@@ -24,7 +24,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:enum"
+          "rule": "urn:urn-smith:core:rule:one-of-choices"
         }
       ],
       "typeParameters": {},
@@ -158,11 +158,11 @@
       "rules": [
         {
           "arguments": {
-            "regex": {
+            "pattern": {
               "string": "[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*"
             }
           },
-          "rule": "urn:urn-smith:core:rule:pattern"
+          "rule": "urn:urn-smith:core:rule:matches-pattern"
         }
       ],
       "typeParameters": {},
@@ -227,7 +227,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -241,11 +241,11 @@
       "rules": [
         {
           "arguments": {
-            "regex": {
+            "pattern": {
               "string": "none|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*"
             }
           },
-          "rule": "urn:urn-smith:core:rule:pattern"
+          "rule": "urn:urn-smith:core:rule:matches-pattern"
         }
       ],
       "typeParameters": {},
@@ -316,7 +316,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -345,11 +345,11 @@
       "rules": [
         {
           "arguments": {
-            "regex": {
+            "pattern": {
               "string": "urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*"
             }
           },
-          "rule": "urn:urn-smith:core:rule:pattern"
+          "rule": "urn:urn-smith:core:rule:matches-pattern"
         }
       ],
       "typeParameters": {},
@@ -483,7 +483,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         },
         {
           "arguments": {},
@@ -530,7 +530,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -652,7 +652,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -708,7 +708,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -733,7 +733,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:enum"
+          "rule": "urn:urn-smith:core:rule:one-of-choices"
         }
       ],
       "typeParameters": {},
@@ -773,7 +773,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -813,7 +813,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:enum"
+          "rule": "urn:urn-smith:core:rule:one-of-choices"
         }
       ],
       "typeParameters": {},
@@ -860,11 +860,11 @@
               "decimal": "1"
             }
           },
-          "rule": "urn:urn-smith:core:rule:min-items"
+          "rule": "urn:urn-smith:core:rule:at-least-items"
         },
         {
           "arguments": {},
-          "rule": "urn:urn-smith:core:rule:unique-items"
+          "rule": "urn:urn-smith:core:rule:distinct-items"
         }
       ],
       "typeParameters": {},
@@ -899,7 +899,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {
@@ -977,7 +977,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -995,15 +995,15 @@
               "decimal": "63"
             }
           },
-          "rule": "urn:urn-smith:core:rule:max-length"
+          "rule": "urn:urn-smith:core:rule:at-most-characters"
         },
         {
           "arguments": {
-            "regex": {
+            "pattern": {
               "string": "[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*"
             }
           },
-          "rule": "urn:urn-smith:core:rule:pattern"
+          "rule": "urn:urn-smith:core:rule:matches-pattern"
         },
         {
           "arguments": {},
@@ -1038,7 +1038,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -1087,7 +1087,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -1136,7 +1136,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -1154,7 +1154,7 @@
               "decimal": "2"
             }
           },
-          "rule": "urn:urn-smith:core:rule:min-length"
+          "rule": "urn:urn-smith:core:rule:at-least-characters"
         },
         {
           "arguments": {
@@ -1162,15 +1162,15 @@
               "decimal": "32"
             }
           },
-          "rule": "urn:urn-smith:core:rule:max-length"
+          "rule": "urn:urn-smith:core:rule:at-most-characters"
         },
         {
           "arguments": {
-            "regex": {
+            "pattern": {
               "string": "[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*"
             }
           },
-          "rule": "urn:urn-smith:core:rule:pattern"
+          "rule": "urn:urn-smith:core:rule:matches-pattern"
         }
       ],
       "typeParameters": {},
@@ -1192,7 +1192,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:enum"
+          "rule": "urn:urn-smith:core:rule:one-of-choices"
         }
       ],
       "typeParameters": {},
@@ -1290,7 +1290,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         },
         {
           "arguments": {},
@@ -1325,7 +1325,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -1417,7 +1417,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -1468,7 +1468,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -1521,7 +1521,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -1543,7 +1543,7 @@
               "decimal": "1"
             }
           },
-          "rule": "urn:urn-smith:core:rule:min-items"
+          "rule": "urn:urn-smith:core:rule:at-least-items"
         },
         {
           "arguments": {},
@@ -1578,7 +1578,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -1596,15 +1596,15 @@
               "decimal": "63"
             }
           },
-          "rule": "urn:urn-smith:core:rule:max-length"
+          "rule": "urn:urn-smith:core:rule:at-most-characters"
         },
         {
           "arguments": {
-            "regex": {
+            "pattern": {
               "string": "[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*"
             }
           },
-          "rule": "urn:urn-smith:core:rule:pattern"
+          "rule": "urn:urn-smith:core:rule:matches-pattern"
         },
         {
           "arguments": {},
@@ -1639,7 +1639,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -1653,11 +1653,11 @@
       "rules": [
         {
           "arguments": {
-            "regex": {
+            "pattern": {
               "string": "urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*"
             }
           },
-          "rule": "urn:urn-smith:core:rule:pattern"
+          "rule": "urn:urn-smith:core:rule:matches-pattern"
         }
       ],
       "typeParameters": {},
@@ -1703,7 +1703,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:enum"
+          "rule": "urn:urn-smith:core:rule:one-of-choices"
         }
       ],
       "typeParameters": {},
@@ -1725,11 +1725,11 @@
               "decimal": "1"
             }
           },
-          "rule": "urn:urn-smith:core:rule:min-items"
+          "rule": "urn:urn-smith:core:rule:at-least-items"
         },
         {
           "arguments": {},
-          "rule": "urn:urn-smith:core:rule:unique-items"
+          "rule": "urn:urn-smith:core:rule:distinct-items"
         }
       ],
       "typeParameters": {},
@@ -1776,7 +1776,7 @@
               "decimal": "1"
             }
           },
-          "rule": "urn:urn-smith:core:rule:min-entries"
+          "rule": "urn:urn-smith:core:rule:at-least-entries"
         }
       ],
       "typeParameters": {},
@@ -1819,7 +1819,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -1917,7 +1917,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -2012,7 +2012,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -2065,7 +2065,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -2121,7 +2121,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -2146,7 +2146,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:enum"
+          "rule": "urn:urn-smith:core:rule:one-of-choices"
         }
       ],
       "typeParameters": {},
@@ -2160,11 +2160,11 @@
       "rules": [
         {
           "arguments": {
-            "regex": {
+            "pattern": {
               "string": "[^\\n\\r]*[^ \\t\\n\\r][^\\n\\r]*"
             }
           },
-          "rule": "urn:urn-smith:core:rule:pattern"
+          "rule": "urn:urn-smith:core:rule:matches-pattern"
         }
       ],
       "typeParameters": {},
@@ -2340,11 +2340,11 @@
       "rules": [
         {
           "arguments": {
-            "regex": {
+            "pattern": {
               "string": "[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*"
             }
           },
-          "rule": "urn:urn-smith:core:rule:pattern"
+          "rule": "urn:urn-smith:core:rule:matches-pattern"
         }
       ],
       "typeParameters": {},
@@ -2450,7 +2450,7 @@
               "decimal": "2"
             }
           },
-          "rule": "urn:urn-smith:core:rule:min-entries"
+          "rule": "urn:urn-smith:core:rule:at-least-entries"
         }
       ],
       "typeParameters": {},
@@ -2468,11 +2468,11 @@
       "rules": [
         {
           "arguments": {
-            "regex": {
+            "pattern": {
               "string": "(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)"
             }
           },
-          "rule": "urn:urn-smith:core:rule:pattern"
+          "rule": "urn:urn-smith:core:rule:matches-pattern"
         }
       ],
       "typeParameters": {},
@@ -3206,7 +3206,7 @@
             "with": {
               "lower-first": {
                 "literal": {
-                  "string": "urn:urn-smith:core:rule:minimum"
+                  "string": "urn:urn-smith:core:rule:at-least-bound"
                 },
                 "type": {
                   "kind": "string"
@@ -3214,7 +3214,7 @@
               },
               "lower-second": {
                 "literal": {
-                  "string": "urn:urn-smith:core:rule:exclusive-minimum"
+                  "string": "urn:urn-smith:core:rule:more-than-bound"
                 },
                 "type": {
                   "kind": "string"
@@ -3230,7 +3230,7 @@
               },
               "upper-first": {
                 "literal": {
-                  "string": "urn:urn-smith:core:rule:maximum"
+                  "string": "urn:urn-smith:core:rule:at-most-bound"
                 },
                 "type": {
                   "kind": "string"
@@ -3238,7 +3238,7 @@
               },
               "upper-second": {
                 "literal": {
-                  "string": "urn:urn-smith:core:rule:exclusive-maximum"
+                  "string": "urn:urn-smith:core:rule:less-than-bound"
                 },
                 "type": {
                   "kind": "string"
@@ -3274,7 +3274,7 @@
                 "with": {
                   "lower-first": {
                     "literal": {
-                      "string": "urn:urn-smith:core:rule:min-length"
+                      "string": "urn:urn-smith:core:rule:at-least-characters"
                     },
                     "type": {
                       "kind": "string"
@@ -3282,7 +3282,7 @@
                   },
                   "lower-second": {
                     "literal": {
-                      "string": "urn:urn-smith:core:rule:min-length"
+                      "string": "urn:urn-smith:core:rule:at-least-characters"
                     },
                     "type": {
                       "kind": "string"
@@ -3298,7 +3298,7 @@
                   },
                   "upper-first": {
                     "literal": {
-                      "string": "urn:urn-smith:core:rule:max-length"
+                      "string": "urn:urn-smith:core:rule:at-most-characters"
                     },
                     "type": {
                       "kind": "string"
@@ -3306,7 +3306,7 @@
                   },
                   "upper-second": {
                     "literal": {
-                      "string": "urn:urn-smith:core:rule:max-length"
+                      "string": "urn:urn-smith:core:rule:at-most-characters"
                     },
                     "type": {
                       "kind": "string"
@@ -3342,7 +3342,7 @@
                     "with": {
                       "lower-first": {
                         "literal": {
-                          "string": "urn:urn-smith:core:rule:min-items"
+                          "string": "urn:urn-smith:core:rule:at-least-items"
                         },
                         "type": {
                           "kind": "string"
@@ -3350,7 +3350,7 @@
                       },
                       "lower-second": {
                         "literal": {
-                          "string": "urn:urn-smith:core:rule:min-items"
+                          "string": "urn:urn-smith:core:rule:at-least-items"
                         },
                         "type": {
                           "kind": "string"
@@ -3366,7 +3366,7 @@
                       },
                       "upper-first": {
                         "literal": {
-                          "string": "urn:urn-smith:core:rule:max-items"
+                          "string": "urn:urn-smith:core:rule:at-most-items"
                         },
                         "type": {
                           "kind": "string"
@@ -3374,7 +3374,7 @@
                       },
                       "upper-second": {
                         "literal": {
-                          "string": "urn:urn-smith:core:rule:max-items"
+                          "string": "urn:urn-smith:core:rule:at-most-items"
                         },
                         "type": {
                           "kind": "string"
@@ -3404,7 +3404,7 @@
                     "with": {
                       "lower-first": {
                         "literal": {
-                          "string": "urn:urn-smith:core:rule:min-entries"
+                          "string": "urn:urn-smith:core:rule:at-least-entries"
                         },
                         "type": {
                           "kind": "string"
@@ -3412,7 +3412,7 @@
                       },
                       "lower-second": {
                         "literal": {
-                          "string": "urn:urn-smith:core:rule:min-entries"
+                          "string": "urn:urn-smith:core:rule:at-least-entries"
                         },
                         "type": {
                           "kind": "string"
@@ -3428,7 +3428,7 @@
                       },
                       "upper-first": {
                         "literal": {
-                          "string": "urn:urn-smith:core:rule:max-entries"
+                          "string": "urn:urn-smith:core:rule:at-most-entries"
                         },
                         "type": {
                           "kind": "string"
@@ -3436,7 +3436,7 @@
                       },
                       "upper-second": {
                         "literal": {
-                          "string": "urn:urn-smith:core:rule:max-entries"
+                          "string": "urn:urn-smith:core:rule:at-most-entries"
                         },
                         "type": {
                           "kind": "string"
@@ -4798,20 +4798,17 @@
                         },
                         "with": {
                           "left": {
-                            "call": "urn:urn-smith:core:operation:starts-with",
+                            "call": "urn:urn-smith:core:operation:equals",
                             "type": {
                               "kind": "boolean"
                             },
+                            "typeArguments": {
+                              "t": {
+                                "kind": "string"
+                              }
+                            },
                             "with": {
-                              "part": {
-                                "literal": {
-                                  "string": "urn:urn-smith:core:rule:exclusive-"
-                                },
-                                "type": {
-                                  "kind": "string"
-                                }
-                              },
-                              "text": {
+                              "left": {
                                 "call": "urn:urn-smith:contract-checking:operation:rule-name",
                                 "type": {
                                   "kind": "string"
@@ -4830,24 +4827,29 @@
                                     }
                                   }
                                 }
-                              }
-                            }
-                          },
-                          "right": {
-                            "call": "urn:urn-smith:core:operation:starts-with",
-                            "type": {
-                              "kind": "boolean"
-                            },
-                            "with": {
-                              "part": {
+                              },
+                              "right": {
                                 "literal": {
-                                  "string": "urn:urn-smith:core:rule:exclusive-"
+                                  "string": "urn:urn-smith:core:rule:more-than-bound"
                                 },
                                 "type": {
                                   "kind": "string"
                                 }
-                              },
-                              "text": {
+                              }
+                            }
+                          },
+                          "right": {
+                            "call": "urn:urn-smith:core:operation:equals",
+                            "type": {
+                              "kind": "boolean"
+                            },
+                            "typeArguments": {
+                              "t": {
+                                "kind": "string"
+                              }
+                            },
+                            "with": {
+                              "left": {
                                 "call": "urn:urn-smith:contract-checking:operation:rule-name",
                                 "type": {
                                   "kind": "string"
@@ -4865,6 +4867,14 @@
                                       }
                                     }
                                   }
+                                }
+                              },
+                              "right": {
+                                "literal": {
+                                  "string": "urn:urn-smith:core:rule:less-than-bound"
+                                },
+                                "type": {
+                                  "kind": "string"
                                 }
                               }
                             }
@@ -5808,7 +5818,7 @@
                 "with": {
                   "first": {
                     "literal": {
-                      "string": "urn:urn-smith:core:rule:minimum"
+                      "string": "urn:urn-smith:core:rule:at-least-bound"
                     },
                     "type": {
                       "kind": "string"
@@ -5816,7 +5826,7 @@
                   },
                   "second": {
                     "literal": {
-                      "string": "urn:urn-smith:core:rule:exclusive-minimum"
+                      "string": "urn:urn-smith:core:rule:more-than-bound"
                     },
                     "type": {
                       "kind": "string"
@@ -5873,7 +5883,7 @@
                     "with": {
                       "first": {
                         "literal": {
-                          "string": "urn:urn-smith:core:rule:maximum"
+                          "string": "urn:urn-smith:core:rule:at-most-bound"
                         },
                         "type": {
                           "kind": "string"
@@ -5881,7 +5891,7 @@
                       },
                       "second": {
                         "literal": {
-                          "string": "urn:urn-smith:core:rule:exclusive-maximum"
+                          "string": "urn:urn-smith:core:rule:less-than-bound"
                         },
                         "type": {
                           "kind": "string"
@@ -5938,7 +5948,7 @@
                         "with": {
                           "first": {
                             "literal": {
-                              "string": "urn:urn-smith:core:rule:min-length"
+                              "string": "urn:urn-smith:core:rule:at-least-characters"
                             },
                             "type": {
                               "kind": "string"
@@ -5946,7 +5956,7 @@
                           },
                           "second": {
                             "literal": {
-                              "string": "urn:urn-smith:core:rule:min-length"
+                              "string": "urn:urn-smith:core:rule:at-least-characters"
                             },
                             "type": {
                               "kind": "string"
@@ -6003,7 +6013,7 @@
                             "with": {
                               "first": {
                                 "literal": {
-                                  "string": "urn:urn-smith:core:rule:max-length"
+                                  "string": "urn:urn-smith:core:rule:at-most-characters"
                                 },
                                 "type": {
                                   "kind": "string"
@@ -6011,7 +6021,7 @@
                               },
                               "second": {
                                 "literal": {
-                                  "string": "urn:urn-smith:core:rule:max-length"
+                                  "string": "urn:urn-smith:core:rule:at-most-characters"
                                 },
                                 "type": {
                                   "kind": "string"
@@ -6068,7 +6078,7 @@
                                 "with": {
                                   "first": {
                                     "literal": {
-                                      "string": "urn:urn-smith:core:rule:min-items"
+                                      "string": "urn:urn-smith:core:rule:at-least-items"
                                     },
                                     "type": {
                                       "kind": "string"
@@ -6076,7 +6086,7 @@
                                   },
                                   "second": {
                                     "literal": {
-                                      "string": "urn:urn-smith:core:rule:min-items"
+                                      "string": "urn:urn-smith:core:rule:at-least-items"
                                     },
                                     "type": {
                                       "kind": "string"
@@ -6133,7 +6143,7 @@
                                     "with": {
                                       "first": {
                                         "literal": {
-                                          "string": "urn:urn-smith:core:rule:max-items"
+                                          "string": "urn:urn-smith:core:rule:at-most-items"
                                         },
                                         "type": {
                                           "kind": "string"
@@ -6141,7 +6151,7 @@
                                       },
                                       "second": {
                                         "literal": {
-                                          "string": "urn:urn-smith:core:rule:max-items"
+                                          "string": "urn:urn-smith:core:rule:at-most-items"
                                         },
                                         "type": {
                                           "kind": "string"
@@ -6198,7 +6208,7 @@
                                         "with": {
                                           "first": {
                                             "literal": {
-                                              "string": "urn:urn-smith:core:rule:min-entries"
+                                              "string": "urn:urn-smith:core:rule:at-least-entries"
                                             },
                                             "type": {
                                               "kind": "string"
@@ -6206,7 +6216,7 @@
                                           },
                                           "second": {
                                             "literal": {
-                                              "string": "urn:urn-smith:core:rule:min-entries"
+                                              "string": "urn:urn-smith:core:rule:at-least-entries"
                                             },
                                             "type": {
                                               "kind": "string"
@@ -6257,7 +6267,7 @@
                                         "with": {
                                           "first": {
                                             "literal": {
-                                              "string": "urn:urn-smith:core:rule:max-entries"
+                                              "string": "urn:urn-smith:core:rule:at-most-entries"
                                             },
                                             "type": {
                                               "kind": "string"
@@ -6265,7 +6275,7 @@
                                           },
                                           "second": {
                                             "literal": {
-                                              "string": "urn:urn-smith:core:rule:max-entries"
+                                              "string": "urn:urn-smith:core:rule:at-most-entries"
                                             },
                                             "type": {
                                               "kind": "string"

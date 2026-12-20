@@ -4,9 +4,9 @@ Feature: rule-uses
   Scenario: A rule use of two rules is refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-use" with:
       """
-      urn:urn-smith:core:rule:minimum:
+      urn:urn-smith:core:rule:at-least-bound:
         bound: 0
-      urn:urn-smith:core:rule:maximum:
+      urn:urn-smith:core:rule:at-most-bound:
         bound: 9
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:one-entry"
@@ -16,22 +16,22 @@ Feature: rule-uses
       """
       none: none
       """
-    Then the value is refused by "urn:urn-smith:core:rule:pattern"
+    Then the value is refused by "urn:urn-smith:core:rule:matches-pattern"
 
   Scenario: An argument name with a capital letter is refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-use" with:
       """
-      urn:urn-smith:core:rule:minimum:
+      urn:urn-smith:core:rule:at-least-bound:
         Bound: 0
       """
-    Then the value is refused by "urn:urn-smith:core:rule:pattern"
+    Then the value is refused by "urn:urn-smith:core:rule:matches-pattern"
 
   Scenario: A minimum and an exclusive minimum are refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-uses" with:
       """
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
-      - urn:urn-smith:core:rule:exclusive-minimum:
+      - urn:urn-smith:core:rule:more-than-bound:
           bound: 1
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:one-bound-per-side"
@@ -39,9 +39,9 @@ Feature: rule-uses
   Scenario: Two maximum lengths are refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-uses" with:
       """
-      - urn:urn-smith:core:rule:max-length:
+      - urn:urn-smith:core:rule:at-most-characters:
           count: 5
-      - urn:urn-smith:core:rule:max-length:
+      - urn:urn-smith:core:rule:at-most-characters:
           count: 9
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:one-bound-per-side"
@@ -49,9 +49,9 @@ Feature: rule-uses
   Scenario: A minimum above the maximum by the smallest step is refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-uses" with:
       """
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 10
-      - urn:urn-smith:core:rule:maximum:
+      - urn:urn-smith:core:rule:at-most-bound:
           bound: 9.99999999999999999999
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:bounds-in-order"
@@ -59,9 +59,9 @@ Feature: rule-uses
   Scenario: A minimum of entries above the maximum is refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-uses" with:
       """
-      - urn:urn-smith:core:rule:min-entries:
+      - urn:urn-smith:core:rule:at-least-entries:
           count: 4
-      - urn:urn-smith:core:rule:max-entries:
+      - urn:urn-smith:core:rule:at-most-entries:
           count: 3
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:bounds-in-order"
@@ -69,9 +69,9 @@ Feature: rule-uses
   Scenario: A bound that is not a number is refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-uses" with:
       """
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: '1'
-      - urn:urn-smith:core:rule:maximum:
+      - urn:urn-smith:core:rule:at-most-bound:
           bound: 9
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:bounds-in-order"
@@ -79,8 +79,8 @@ Feature: rule-uses
   Scenario: A lower bound with no number is refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-uses" with:
       """
-      - urn:urn-smith:core:rule:minimum: none
-      - urn:urn-smith:core:rule:maximum:
+      - urn:urn-smith:core:rule:at-least-bound: none
+      - urn:urn-smith:core:rule:at-most-bound:
           bound: 9
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:bounds-in-order"
@@ -88,9 +88,9 @@ Feature: rule-uses
   Scenario: Two exclusive bounds at the same number are refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-uses" with:
       """
-      - urn:urn-smith:core:rule:exclusive-minimum:
+      - urn:urn-smith:core:rule:more-than-bound:
           bound: 5
-      - urn:urn-smith:core:rule:exclusive-maximum:
+      - urn:urn-smith:core:rule:less-than-bound:
           bound: 5
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:bounds-in-order"
@@ -98,9 +98,9 @@ Feature: rule-uses
   Scenario: A minimum at an exclusive maximum is refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-uses" with:
       """
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 5
-      - urn:urn-smith:core:rule:exclusive-maximum:
+      - urn:urn-smith:core:rule:less-than-bound:
           bound: 5
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:bounds-in-order"
@@ -108,9 +108,9 @@ Feature: rule-uses
   Scenario: An exclusive minimum at a maximum is refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-uses" with:
       """
-      - urn:urn-smith:core:rule:exclusive-minimum:
+      - urn:urn-smith:core:rule:more-than-bound:
           bound: 5
-      - urn:urn-smith:core:rule:maximum:
+      - urn:urn-smith:core:rule:at-most-bound:
           bound: 5
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:bounds-in-order"
@@ -119,13 +119,13 @@ Feature: rule-uses
     When I run "urn:urn-smith:contract-checking:operation:one-bound-per-side-check" with:
       """
       value:
-        - urn:urn-smith:core:rule:minimum:
+        - urn:urn-smith:core:rule:at-least-bound:
             bound: 0
-        - urn:urn-smith:core:rule:min-length:
+        - urn:urn-smith:core:rule:at-least-characters:
             count: 1
-        - urn:urn-smith:core:rule:maximum:
+        - urn:urn-smith:core:rule:at-most-bound:
             bound: 9
-        - urn:urn-smith:core:rule:max-items:
+        - urn:urn-smith:core:rule:at-most-items:
             count: 3
       """
     Then the output is "result":
@@ -137,9 +137,9 @@ Feature: rule-uses
     When I run "urn:urn-smith:contract-checking:operation:bounds-in-order-check" with:
       """
       value:
-        - urn:urn-smith:core:rule:minimum:
+        - urn:urn-smith:core:rule:at-least-bound:
             bound: 5
-        - urn:urn-smith:core:rule:maximum:
+        - urn:urn-smith:core:rule:at-most-bound:
             bound: 5
       """
     Then the output is "result":
@@ -151,9 +151,9 @@ Feature: rule-uses
     When I run "urn:urn-smith:contract-checking:operation:bounds-in-order-check" with:
       """
       value:
-        - urn:urn-smith:core:rule:exclusive-minimum:
+        - urn:urn-smith:core:rule:more-than-bound:
             bound: 4.9
-        - urn:urn-smith:core:rule:exclusive-maximum:
+        - urn:urn-smith:core:rule:less-than-bound:
             bound: 5
       """
     Then the output is "result":
@@ -165,9 +165,9 @@ Feature: rule-uses
     When I run "urn:urn-smith:contract-checking:operation:bounds-in-order-check" with:
       """
       value:
-        - urn:urn-smith:core:rule:min-length:
+        - urn:urn-smith:core:rule:at-least-characters:
             count: 4
-        - urn:urn-smith:core:rule:max-items:
+        - urn:urn-smith:core:rule:at-most-items:
             count: 3
       """
     Then the output is "result":
@@ -179,7 +179,7 @@ Feature: rule-uses
     When I run "urn:urn-smith:contract-checking:operation:bounds-in-order-check" with:
       """
       value:
-        - urn:urn-smith:core:rule:minimum: none
+        - urn:urn-smith:core:rule:at-least-bound: none
       """
     Then the output is "result":
       """

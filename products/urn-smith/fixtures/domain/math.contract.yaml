@@ -16,7 +16,7 @@ definitions:
       left: decimal
       right: decimal
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - left
             - right

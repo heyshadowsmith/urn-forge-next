@@ -285,9 +285,9 @@ test("a number in a doc string keeps each digit of its source text", () => {
 
 test("a refusal by another rule than the one that refuses breaks the contract at its Then step, in check and in test", () => {
   withSpans(
-    (text) => text.replace('input is refused by "urn:urn-smith:core:rule:minimum"', 'input is refused by "urn:urn-smith:core:rule:scale"').replace('value is refused by "urn:urn-smith:core:rule:scale"', 'value is refused by "urn:urn-smith:core:rule:minimum"'),
+    (text) => text.replace('input is refused by "urn:urn-smith:core:rule:at-least-bound"', 'input is refused by "urn:urn-smith:core:rule:at-most-fraction-digits"').replace('value is refused by "urn:urn-smith:core:rule:at-most-fraction-digits"', 'value is refused by "urn:urn-smith:core:rule:at-least-bound"'),
     (folder, feature) => {
-      const expected = [`${lineOf(feature, 'input is refused by "urn:urn-smith:core:rule:scale"')} step-value-fits-type`, `${lineOf(feature, 'value is refused by "urn:urn-smith:core:rule:minimum"')} step-value-fits-type`];
+      const expected = [`${lineOf(feature, 'input is refused by "urn:urn-smith:core:rule:at-most-fraction-digits"')} step-value-fits-type`, `${lineOf(feature, 'value is refused by "urn:urn-smith:core:rule:at-least-bound"')} step-value-fits-type`];
       assert.deepEqual(placesOf(run("check", folder).stdout), expected);
       assert.deepEqual(placesOf(run("test", folder).stdout), expected);
     },
@@ -298,7 +298,7 @@ test("a refusal of a value that the contract accepts breaks the contract at its 
   withSpans(
     (text) => text.replace("start: -1", "start: 0").replace("      1.5\n", "      2\n"),
     (folder, feature) => {
-      const expected = [`${lineOf(feature, 'refused by "urn:urn-smith:core:rule:minimum"')} step-value-fits-type`, `${lineOf(feature, 'refused by "urn:urn-smith:core:rule:scale"')} step-value-fits-type`];
+      const expected = [`${lineOf(feature, 'refused by "urn:urn-smith:core:rule:at-least-bound"')} step-value-fits-type`, `${lineOf(feature, 'refused by "urn:urn-smith:core:rule:at-most-fraction-digits"')} step-value-fits-type`];
       assert.deepEqual(placesOf(run("test", folder).stdout), expected);
     },
   );
