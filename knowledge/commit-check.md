@@ -26,7 +26,8 @@ For each commit, the check runs these steps:
    A commit that changes only Markdown files runs `lint:markdown`, `lint:prose` and `build`.
    This list includes the `build` script, because the two VitePress sites build from Markdown.
    All other commits run `test`, `lint`, `lint:markdown`, `lint:prose` and `build`.
-   The `build` script of the `urn-smith` workspace builds every ratcheted contract and checks the output with `tsc --noEmit` and ESLint.
+   The `build` script of the `urn-smith` workspace runs [the product build](product-build.md).
+   The product build compares each model with its snapshot, builds the domain fixtures, and type-checks and lints the output.
    Then the root `build` script runs [the tool build check](tool-build.md).
 
 ## Coverage for the risk scan

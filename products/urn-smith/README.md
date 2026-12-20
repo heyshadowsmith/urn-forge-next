@@ -6,7 +6,7 @@ This directory contains the URN Smith product.
 
 - [`decisions/`](decisions/README.md) holds one record for each decision about the product.
 - [`fixtures/`](fixtures/README.md) holds the contracts that the tests use as input.
-- [`snapshots/`](snapshots/README.md) holds the golden snapshot of the model of each ratcheted contract.
+- [`snapshots/`](snapshots/README.md) holds the golden snapshot of the model of each contract with a model snapshot.
 - [`src/`](src/README.md) holds the source code of the product.
 - [`LICENSE`](LICENSE) holds the MIT license that the npm package carries.
 - [`package.json`](package.json) names the `urn-smith` workspace, makes it an ES module package, sets its Node.js version to 24 and holds its `build` script.
