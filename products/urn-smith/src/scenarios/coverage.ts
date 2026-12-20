@@ -1,4 +1,4 @@
-import { uncoveredBodyRule, uncoveredOutputRule } from "../emit/domain/scenario-checking.gen.ts";
+import { uncoveredBodyRule, uncoveredOutputRule } from "../emit/domain/scenario-checking.generated.ts";
 import { type Domain, problemLines } from "./folder.ts";
 import { problem } from "./read.ts";
 

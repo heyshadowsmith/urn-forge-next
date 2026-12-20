@@ -36,7 +36,7 @@ The core depends on Node.js, through `node:crypto` and the Node types.
 ## Code
 
 - [`src/emit/domain/emit.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/emit.ts)
-- [`src/emit/domain/core.gen.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/core.gen.ts)
+- [`src/emit/domain/core.generated.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/core.generated.ts)
 - [`src/emit/domain/core.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/core.implementation.ts)
 - [`src/gate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/gate.ts)
 - [`src/check-build.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/check-build.ts)

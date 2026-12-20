@@ -12,7 +12,7 @@ import { flagFlips, onlyValuesChanged, parseRegistry, removedFlags, type Registr
 import { additiveShape, complexity, exportedNames, flagGuardedLines, identifierPairs, importedPaths, isScript, structure, typeOnly } from "./ts-analysis.ts";
 import * as v from "valibot";
 import type { Adapters, Failure, Report, SplitPlan, Unit, Verdict, Verification } from "./types.ts";
-import * as prisk from "./prisk.gen.ts";
+import * as prisk from "./prisk.generated.ts";
 import { Decimal } from "./runtime.ts";
 import { planSplit } from "./split.ts";
 

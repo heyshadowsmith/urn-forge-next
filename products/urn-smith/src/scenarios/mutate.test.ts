@@ -65,7 +65,7 @@ test("each branch is dropped once for each side", () => {
 });
 
 test("a type, an import and a key are never changed", () => {
-  assert.deepEqual(mutantsOf('import type { Count } from "./grading.gen.ts";\ntype One = 1;\nconst map = { 2: "x" };\n'), []);
+  assert.deepEqual(mutantsOf('import type { Count } from "./grading.generated.ts";\ntype One = 1;\nconst map = { 2: "x" };\n'), []);
 });
 
 test("each mutant names the line of its change", () => {

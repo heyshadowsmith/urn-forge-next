@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import { parse } from "yaml";
-import * as prisk from "./prisk.gen.ts";
+import * as prisk from "./prisk.generated.ts";
 
 export type Registry = Map<string, boolean>;
 

@@ -2,7 +2,7 @@
 import { mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { checkContractFiles, type ContractFile } from "./contract/header.ts";
-import { loadRule } from "./emit/domain/contract-checking.gen.ts";
+import { loadRule } from "./emit/domain/contract-checking.generated.ts";
 import { buildDomain } from "./emit/domain/build.ts";
 import { coverageLines } from "./scenarios/coverage.ts";
 import { featureProblemLines, readDomains } from "./scenarios/folder.ts";

@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import type { Band } from "./config.ts";
 import type { Effect } from "./message.ts";
-import * as prisk from "./prisk.gen.ts";
+import * as prisk from "./prisk.generated.ts";
 import { Decimal } from "./runtime.ts";
 import type { SplitPlan, Unit } from "./types.ts";
 

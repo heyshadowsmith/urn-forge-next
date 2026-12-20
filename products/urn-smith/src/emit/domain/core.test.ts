@@ -4,9 +4,9 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { driftErrors, typeErrors } from "../../gate.ts";
-import * as core from "./core.gen.ts";
+import * as core from "./core.generated.ts";
 import { TZ_VERSION } from "./tz-version.ts";
-import { UNICODE } from "./case-folding.gen.ts";
+import { UNICODE } from "./case-folding.generated.ts";
 import { Decimal, Failure, parse } from "./runtime.ts";
 
 const d = (text: string): Decimal => Decimal.of(text);
@@ -25,28 +25,28 @@ const failure = (run: () => unknown): string => {
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const SCRATCH = fileURLToPath(new URL("../../../generated/", import.meta.url));
 
-test("core.gen.ts, core-contract.gen.ts, contract-checking.gen.ts and scenario-checking.gen.ts are what the build writes for the tool's contracts", () => {
+test("core.generated.ts, core-contract.generated.ts, contract-checking.generated.ts and scenario-checking.generated.ts are what the build writes for the tool's contracts", () => {
   assert.deepEqual(driftErrors(), []);
   mkdirSync(SCRATCH, { recursive: true });
   const directory = mkdtempSync(join(SCRATCH, "core-"));
   try {
-    for (const name of ["core.gen.ts", "core-contract.gen.ts", "contract-checking.gen.ts", "scenario-checking.gen.ts"]) writeFileSync(join(directory, name), "export {};\n");
+    for (const name of ["core.generated.ts", "core-contract.generated.ts", "contract-checking.generated.ts", "scenario-checking.generated.ts"]) writeFileSync(join(directory, name), "export {};\n");
     assert.deepEqual(driftErrors(directory), [
-      `${join(directory, "core.gen.ts")} differs from what the build writes`,
-      `${join(directory, "core-contract.gen.ts")} differs from what the build writes`,
-      `${join(directory, "contract-checking.gen.ts")} differs from what the build writes`,
-      `${join(directory, "scenario-checking.gen.ts")} differs from what the build writes`,
+      `${join(directory, "core.generated.ts")} differs from what the build writes`,
+      `${join(directory, "core-contract.generated.ts")} differs from what the build writes`,
+      `${join(directory, "contract-checking.generated.ts")} differs from what the build writes`,
+      `${join(directory, "scenario-checking.generated.ts")} differs from what the build writes`,
     ]);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
 });
 
-test("the core's gen file, implementation file, case folding table and runtime type-check together", () => {
+test("the core's generated file, implementation file, case folding table and runtime type-check together", () => {
   mkdirSync(SCRATCH, { recursive: true });
   const directory = mkdtempSync(join(SCRATCH, "core-"));
   try {
-    for (const name of ["core.gen.ts", "core.implementation.ts", "case-folding.gen.ts", "runtime.ts", "tz-version.ts"]) copyFileSync(join(HERE, name), join(directory, name));
+    for (const name of ["core.generated.ts", "core.implementation.ts", "case-folding.generated.ts", "runtime.ts", "tz-version.ts"]) copyFileSync(join(HERE, name), join(directory, name));
     assert.deepEqual(typeErrors(directory), []);
   } finally {
     rmSync(directory, { recursive: true, force: true });

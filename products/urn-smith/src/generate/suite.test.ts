@@ -146,7 +146,7 @@ const generatedSuite = async (out: string, scope: "all" | "own" | "core", implem
       cases += operationCases(found, model.contract.domain, name, operation, implementations, report);
     }
   }
-  failures.push(...typeErrors(out), ...(await lintErrors(out)).filter((error) => error.includes(".gen.ts")));
+  failures.push(...typeErrors(out), ...(await lintErrors(out)).filter((error) => error.includes(".generated.ts")));
   return { parts, cases, failures };
 };
 
@@ -177,7 +177,7 @@ test("the generated suite covers each contract of the repository with many cases
 
 test("a minimum check that accepts its bound minus one fails the generated suite", async () => {
   const out = built(contractsIn(join(ROOT, "examples")));
-  const path = join(out, "core.gen.ts");
+  const path = join(out, "core.generated.ts");
   const text = readFileSync(path, "utf8");
   const broken = text.replace(/(export function minimumCheck\(input: [^)]*\): boolean \{\n {2}return )(.*);/u, '$1atLeast({ left: input.value.add(rt.Decimal.of("1")), right: input.bound });');
   assert.notEqual(broken, text, "the check of the rule minimum is not where the test expects it");

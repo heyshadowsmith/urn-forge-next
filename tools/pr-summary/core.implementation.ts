@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { type CoreImplementation, DurationSchema, type Entry, type Link, type ListOf, type Timestamp, TimePartsSchema, TimestampSchema } from "./core.gen.ts";
-import { CASE_FOLDS } from "./case-folding.gen.ts";
+import { type CoreImplementation, DurationSchema, type Entry, type Link, type ListOf, type Timestamp, TimePartsSchema, TimestampSchema } from "./core.generated.ts";
+import { CASE_FOLDS } from "./case-folding.generated.ts";
 import { cast, Decimal, Failure, type Mode } from "./runtime.ts";
 import { requireTzVersion } from "./tz-version.ts";
 

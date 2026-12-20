@@ -7,13 +7,13 @@ This directory contains the ESLint plugin that bans comments in code and YAML fi
 - [`index.ts`](index.ts) holds the `no-comments` rule, which reports each comment that [`comments.ts`](comments.ts) finds and removes it as a fix.
 - [`comments.ts`](comments.ts) holds `lintComments`, which runs one file through the `lint` operation and changes each finding of a flagged file to a comment position.
 - [`no-comments.contract.yaml`](no-comments.contract.yaml) is the domain contract `urn:urn-smith-tools:no-comments`, which gives each file one verdict: skipped, flagged or clean.
-- [`no-comments.gen.ts`](no-comments.gen.ts) holds the boundary parsers and the compiled operations that URN Smith makes from the no-comments contract.
+- [`no-comments.generated.ts`](no-comments.generated.ts) holds the boundary parsers and the compiled operations that URN Smith makes from the no-comments contract.
 - [`no-comments.features/`](no-comments.features/README.md) holds the scenarios that `urn-smith test tools/eslint-plugin-no-comments` runs against each operation of the no-comments contract.
 - [`no-comments.implementation.ts`](no-comments.implementation.ts) holds the implementation of `find-comments`, a pure scanner of TypeScript and YAML comments, and of the findings of a flagged file.
 - [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that the no-comments boundary loads.
-- [`core.gen.ts`](core.gen.ts) is the copy of the URN Smith core contract that the no-comments boundary loads.
-- [`core.implementation.ts`](core.implementation.ts) is the copy of the implementation of the URN Smith core primitives that this folder's `core.gen.ts` imports.
-- [`case-folding.gen.ts`](case-folding.gen.ts) is the copy of the case folding table that this folder's core primitives load.
+- [`core.generated.ts`](core.generated.ts) is the copy of the URN Smith core contract that the no-comments boundary loads.
+- [`core.implementation.ts`](core.implementation.ts) is the copy of the implementation of the URN Smith core primitives that this folder's `core.generated.ts` imports.
+- [`case-folding.generated.ts`](case-folding.generated.ts) is the copy of the case folding table that this folder's core primitives load.
 - [`tz-version.ts`](tz-version.ts) is the copy of the pinned tz database version that this folder's core primitives load.
 - [`no-comments.test.ts`](no-comments.test.ts) checks that the compiled linter finds the same comments as the parsers that ESLint uses, and that it runs each file through the boundary.
 - [`fix.test.ts`](fix.test.ts) checks that the fix removes each comment of a TypeScript file and of a YAML file.

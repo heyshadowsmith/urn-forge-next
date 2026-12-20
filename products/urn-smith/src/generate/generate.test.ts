@@ -71,7 +71,7 @@ const loaded = new Map<string, Loaded>();
 for (const model of models.values()) {
   const folder = SHIPPED_URNS.has(model.contract.urn) ? SHIPPED : out;
   const rt = (await import(pathToFileURL(join(folder, "runtime.ts")).href)) as typeof Runtime;
-  const module = (await import(pathToFileURL(join(folder, `${model.contract.domain}.gen.ts`)).href)) as Record<string, unknown>;
+  const module = (await import(pathToFileURL(join(folder, `${model.contract.domain}.generated.ts`)).href)) as Record<string, unknown>;
   loaded.set(model.contract.urn, { rt, module });
 }
 

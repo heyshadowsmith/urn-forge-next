@@ -12,7 +12,7 @@ const STUBS = fileURLToPath(new URL("../../fixtures/stubs", import.meta.url));
 const RULE = "urn:urn-smith:scenario-checking:rule:";
 const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
 
-const core = (double: string): string => `import type { TallyImplementation } from "./tally.gen.ts";
+const core = (double: string): string => `import type { TallyImplementation } from "./tally.generated.ts";
 import { Decimal } from "./runtime.ts";
 
 export const implementation: TallyImplementation = {

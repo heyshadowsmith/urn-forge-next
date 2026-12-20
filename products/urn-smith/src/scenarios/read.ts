@@ -1,4 +1,4 @@
-import { type Feature, type Scenario as ScenarioValue, ScenarioSchema, scenarioShapeRule, unfilledInputRule, unfilledScenarioRule, unknownStepRule } from "../emit/domain/scenario-checking.gen.ts";
+import { type Feature, type Scenario as ScenarioValue, ScenarioSchema, scenarioShapeRule, unfilledInputRule, unfilledScenarioRule, unknownStepRule } from "../emit/domain/scenario-checking.generated.ts";
 import { Decimal, type MessagePart, parse, type Rule } from "../emit/domain/runtime.ts";
 
 export interface Parts {

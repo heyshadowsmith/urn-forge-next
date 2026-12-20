@@ -18,11 +18,11 @@ Feature: rebase-errors
       """
       folder: "/t/a"
       copy: "/s/build-1"
-      errors: ["/s/build-1/a.gen.ts(1,14): bad"]
+      errors: ["/s/build-1/a.generated.ts(1,14): bad"]
       """
     Then the output is "result":
       """
-      ["/t/a/a.gen.ts(1,14): bad"]
+      ["/t/a/a.generated.ts(1,14): bad"]
       """
 
   Scenario: An error elsewhere stays

@@ -95,7 +95,7 @@ export const loaded = async (out: string): Promise<Loaded> => {
   const modules = new Map<string, Module>();
   for (const model of [coreModel(), ...models]) {
     const { domain } = model.contract;
-    if (!modules.has(domain)) modules.set(domain, (await import(pathToFileURL(join(out, `${domain}.gen.ts`)).href)) as Module);
+    if (!modules.has(domain)) modules.set(domain, (await import(pathToFileURL(join(out, `${domain}.generated.ts`)).href)) as Module);
   }
   const moduleOf = (domain: string): Module => modules.get(domain) ?? {};
   const given = (value: ValueIr | null): unknown => (value === null ? null : plainOf(value, (text) => rt.Decimal.of(text)));

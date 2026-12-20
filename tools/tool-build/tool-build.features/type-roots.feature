@@ -16,9 +16,9 @@ Feature: type-roots
     When I run "urn:urn-smith-tools:tool-build:operation:type-roots" with:
       """
       path: "/c"
-      files: ["b.gen.ts", "a.contract.yaml", "a.ts", "x.tsx", "y.ts.map", "README.md"]
+      files: ["b.generated.ts", "a.contract.yaml", "a.ts", "x.tsx", "y.ts.map", "README.md"]
       """
     Then the output is "result":
       """
-      ["/c/b.gen.ts", "/c/a.ts"]
+      ["/c/b.generated.ts", "/c/a.ts"]
       """

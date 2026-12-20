@@ -130,7 +130,7 @@ test("a second build keeps each stub as the agent left it", () => {
   });
 });
 
-const CORE = `import type { TallyImplementation } from "./tally.gen.ts";
+const CORE = `import type { TallyImplementation } from "./tally.generated.ts";
 
 export const implementation: TallyImplementation = {
   double: (input) => input.n.add(input.n) as never,

@@ -5,7 +5,7 @@ import { parseMessage } from "../prisk/message.ts";
 import { BANDS, type Band, type Surface } from "../prisk/config.ts";
 import type { Report } from "../prisk/types.ts";
 import * as v from "valibot";
-import * as summary from "./pr-summary.gen.ts";
+import * as summary from "./pr-summary.generated.ts";
 import { Decimal } from "./runtime.ts";
 
 export interface Config {

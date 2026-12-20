@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import * as v from "valibot";
-import { backoffMs, FailureSchema, shouldRetry, WaitSchema } from "./gh.gen.ts";
+import { backoffMs, FailureSchema, shouldRetry, WaitSchema } from "./gh.generated.ts";
 
 export interface GhOptions {
   retry?: boolean;

@@ -11,7 +11,7 @@ import { emitOperation, implementationInterface, implementationMembers, SPECIAL 
 
 const aliasesOf = (model: DomainModel): Map<string, string> => new Map(Object.keys(model.uses).map((urn) => [urn, camel(partName(urn).domain)]));
 
-export const fileName = (model: DomainModel): string => `${model.contract.domain}.gen.ts`;
+export const fileName = (model: DomainModel): string => `${model.contract.domain}.generated.ts`;
 
 export const implementationFileName = (domain: string): string => `${domain}.implementation.ts`;
 
@@ -95,8 +95,8 @@ const toolText = (build: () => DomainModel) => (): string => {
 };
 
 export const TOOL_FILES: Record<string, () => string> = {
-  "core.gen.ts": coreText,
-  "core-contract.gen.ts": coreContractText,
-  "contract-checking.gen.ts": toolText(checkingModel),
-  "scenario-checking.gen.ts": toolText(scenarioModel),
+  "core.generated.ts": coreText,
+  "core-contract.generated.ts": coreContractText,
+  "contract-checking.generated.ts": toolText(checkingModel),
+  "scenario-checking.generated.ts": toolText(scenarioModel),
 };

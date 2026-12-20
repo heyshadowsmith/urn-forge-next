@@ -1,6 +1,6 @@
 # 0027: Allow unused parameters with a leading underscore in generated files
 
-Status: accepted
+Status: amended by 0034
 
 Date: 2026-12-10
 

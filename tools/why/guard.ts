@@ -4,7 +4,7 @@ import * as v from "valibot";
 import { createsPr, headBranch } from "../pr-prep/creates-pr.ts";
 import { checkBranch, describe } from "./branch.ts";
 import { checkTitle } from "./check.ts";
-import { CommandCheckSchema, CommandTextSchema, deletesBranch, hasTitle, isPush, pushedBranch, tamperingReason, title } from "./why-guard.gen.ts";
+import { CommandCheckSchema, CommandTextSchema, deletesBranch, hasTitle, isPush, pushedBranch, tamperingReason, title } from "./why-guard.generated.ts";
 import { LEDGER_FILE, ledgerPath, readLedger } from "./ledger.ts";
 
 interface Input {

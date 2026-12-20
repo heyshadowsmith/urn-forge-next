@@ -340,9 +340,9 @@ const rewritten = (path: string, text: string): string => {
   return `${header}${body}`;
 };
 
-const trustedIn = (folder: string, path: string): boolean => path.endsWith(".gen.ts") || SHIPPED.some((name) => resolve(folder, name) === path);
+const trustedIn = (folder: string, path: string): boolean => path.endsWith(".generated.ts") || SHIPPED.some((name) => resolve(folder, name) === path);
 
-const sharedIn = (folder: string, path: string): boolean => SHIPPED.some((name) => resolve(folder, name) === path) || resolve(folder, "core.gen.ts") === path;
+const sharedIn = (folder: string, path: string): boolean => SHIPPED.some((name) => resolve(folder, name) === path) || resolve(folder, "core.generated.ts") === path;
 
 const messageOf = (error: unknown): Module | string => {
   if (error instanceof Error) return error.message;

@@ -3,7 +3,7 @@ import { Decimal } from "./runtime.ts";
 import { SURFACES, type RiskMap, type Surface } from "./config.ts";
 import { gitignoreMatcher, type Matcher } from "./globs.ts";
 import { followImports } from "./instructions.ts";
-import * as prisk from "./prisk.gen.ts";
+import * as prisk from "./prisk.generated.ts";
 
 export interface Classifier {
   surface(path: string): { surface: Surface; matched: boolean };

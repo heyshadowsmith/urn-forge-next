@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { baseBranch as baseOf, CommandTextSchema, createsPullRequest, headBranch as headOf, repo, ToolCallSchema } from "./pr-prep.gen.ts";
+import { baseBranch as baseOf, CommandTextSchema, createsPullRequest, headBranch as headOf, repo, ToolCallSchema } from "./pr-prep.generated.ts";
 
 export interface PrRequest {
   "creates-pr": boolean;

@@ -1,4 +1,4 @@
-import { type ToolBuildImplementation, ValuesSchema } from "./tool-build.gen.ts";
+import { type ToolBuildImplementation, ValuesSchema } from "./tool-build.generated.ts";
 import { cast } from "./runtime.ts";
 
 const OPERATION = "urn:urn-smith-tools:tool-build:operation:";
@@ -23,7 +23,7 @@ export const implementation: ToolBuildImplementation = {
   buildDrift: ({ folder, written, files }) => {
     const names = written.map(({ file }) => file);
     const changed = written.flatMap(({ file, present, same }) => (!present ? [{ file, problem: "is missing" }] : same ? [] : [{ file, problem: "differs from what the build writes" }]));
-    const left = files.filter((file) => file.endsWith(".gen.ts") && !names.includes(file)).map((file) => ({ file, problem: "is not written by the build" }));
+    const left = files.filter((file) => file.endsWith(".generated.ts") && !names.includes(file)).map((file) => ({ file, problem: "is not written by the build" }));
     return values([...changed, ...left].map(({ file, problem }) => `${inFolder(folder, file)} ${problem}`).sort(), "build-drift");
   },
   typeRoots: ({ path, files }) => values(files.filter((file) => file.endsWith(".ts")).map((file) => inFolder(path, file)), "type-roots"),

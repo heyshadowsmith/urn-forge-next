@@ -38,7 +38,7 @@ test("the case folding table carries the Unicode copyright and permission notice
   assert.equal(UNICODE_NOTICE[0], "UNICODE LICENSE V3");
   assert.ok(UNICODE_NOTICE.includes("Copyright © 1991-2026 Unicode, Inc."));
   assert.ok(UNICODE_NOTICE.some((line) => line.startsWith("Permission is hereby granted")));
-  const shipped = readFileSync(new URL("case-folding.gen.ts", import.meta.url), "utf8");
+  const shipped = readFileSync(new URL("case-folding.generated.ts", import.meta.url), "utf8");
   for (const line of UNICODE_NOTICE) assert.ok(shipped.includes(line === "" ? "//\n" : `// ${line}\n`), line);
 });
 

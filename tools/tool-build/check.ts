@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import * as v from "valibot";
-import { BuildOutputSchema, buildDrift, buildFailure, DriftFactsSchema, FolderFilesSchema, rebaseErrors, ToolCandidatesSchema, toolFolders as pickTools, TypeErrorFactsSchema, typeRoots } from "./tool-build.gen.ts";
+import { BuildOutputSchema, buildDrift, buildFailure, DriftFactsSchema, FolderFilesSchema, rebaseErrors, ToolCandidatesSchema, toolFolders as pickTools, TypeErrorFactsSchema, typeRoots } from "./tool-build.generated.ts";
 
 export const CLI = fileURLToPath(new URL("../../products/urn-smith/src/cli.ts", import.meta.url));
 const TOOLS = fileURLToPath(new URL("..", import.meta.url));

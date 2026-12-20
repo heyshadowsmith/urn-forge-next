@@ -75,7 +75,7 @@ test("the bodies of the examples, the core and each contract of URN Smith are co
 
 test("a broken check of the rule minimum in the emitted code disagrees with the reference evaluator", async () => {
   const out = built(contractsIn(join(ROOT, "examples")));
-  const path = join(out, "core.gen.ts");
+  const path = join(out, "core.generated.ts");
   const text = readFileSync(path, "utf8");
   const broken = text.replace(/(export function minimumCheck\(input: [^)]*\): boolean \{\n {2}return )(.*);/u, '$1atLeast({ left: input.bound, right: input.value });');
   assert.notEqual(broken, text, "the check of the rule minimum is not where the test expects it");

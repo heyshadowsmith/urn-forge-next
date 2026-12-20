@@ -142,7 +142,7 @@ They report `scenario-breaks-contract` at the When step when the input is not YA
 They do not call the `<name>Output` function for such a scenario.
 Then they run the scenario, as [A run that fails](#a-run-that-fails) tells.
 
-To check a value, the commands load the `<Name>Schema` and `<name>Output` exports of the `<domain>.gen.ts` files and the `runtime.ts` file beside the contract.
+To check a value, the commands load the `<Name>Schema` and `<name>Output` exports of the `<domain>.generated.ts` files and the `runtime.ts` file beside the contract.
 Thus, these checks work only when the files that `build` writes are beside the contract.
 When these files cannot load, `check` skips the checks.
 
@@ -192,7 +192,7 @@ For example, when the compiled body of `total` calls `discount-of`, whose body i
 The `test` command reports these problems:
 
 - `implementation-present` at the `<domain>.implementation.ts` path, one time, when the implementation throws a `Failure` with `is not written yet` for one or more scenarios or in the [property run](#the-property-run).
-- `build-missing` at the `<domain>.gen.ts` path when that file or `runtime.ts` is not in the folder of the contract.
+- `build-missing` at the `<domain>.generated.ts` path when that file or `runtime.ts` is not in the folder of the contract.
 - `implementation-present` at the `<domain>.implementation.ts` path when the generated file or `runtime.ts` cannot load and the implementation file is not there.
 - `implementation-returns` at the `<domain>.implementation.ts` path when the generated file or `runtime.ts` cannot load and the implementation file is there.
 - `contract-violation` at the `Scenario:` line when the run throws a `Failure` with issues of rules.
@@ -212,7 +212,7 @@ An output with no value passes when the run gives that output.
 The `test` command reads the `<domain>.implementation.ts` file with the TypeScript compiler before it runs the implementation.
 It also reads each relative module that the implementation imports, and each module that those modules import.
 It does not read a trusted file.
-A trusted file is a `<name>.gen.ts` file, or a `runtime.ts`, `core.implementation.ts`, `tz-version.ts`, `case-folding.gen.ts` or `yaml.ts` file in the folder of the implementation.
+A trusted file is a `<name>.generated.ts` file, or a `runtime.ts`, `core.implementation.ts`, `tz-version.ts`, `case-folding.generated.ts` or `yaml.ts` file in the folder of the implementation.
 URN Smith writes or ships each trusted file.
 
 Each file that `test` reads must use only the pure subset of TypeScript.
@@ -247,7 +247,7 @@ For example, when line 34 of `grading.implementation.ts` holds `Date.now()`, `te
 
 ```text
 products/urn-smith/fixtures/scenarios/grading.implementation.ts:34 error urn:urn-smith:scenario-checking:rule:pure-implementation: Must use only the pure subset: no other import, no impure global, no x[key], no constructor, no state
-  fix: Import only the gen files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls
+  fix: Import only the generated files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls
 ```
 
 To read a key of a record, use `valueOf` from `runtime.ts`.
@@ -269,7 +269,7 @@ The `test` command copies each value that it gives an implementation into the sa
 
 Each call of an operation loads the implementation again, with each file that it imports.
 Thus, a value that the implementation keeps in one call is gone in the next call.
-But `runtime.ts`, `core.gen.ts`, `core.implementation.ts`, `tz-version.ts`, `case-folding.gen.ts` and `yaml.ts` load one time for each run, and the sandbox freezes them.
+But `runtime.ts`, `core.generated.ts`, `core.implementation.ts`, `tz-version.ts`, `case-folding.generated.ts` and `yaml.ts` load one time for each run, and the sandbox freezes them.
 When an implementation uses what the sandbox does not hold, the implementation throws, as [An implementation](#an-implementation) tells.
 
 ### Values and refused inputs
@@ -380,7 +380,7 @@ Each operation counts as changed in each of these conditions:
 
 - Git cannot read the implementation or the contract at the base, such as when the base has no copy of the file.
 - A file that the implementation imports is different from its copy at the base.
-  The gate skips `<domain>.gen.ts` itself, but it follows the imports of `<domain>.gen.ts`.
+  The gate skips `<domain>.generated.ts` itself, but it follows the imports of `<domain>.generated.ts`.
 - The contract has a change that is not in `operations`.
 - A scenario that does not start with `When I run` is different from its copy at the base.
 

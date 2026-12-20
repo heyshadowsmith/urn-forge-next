@@ -1,5 +1,5 @@
-import type { SplitImplementation } from "./split.gen.ts";
-import { pairSchema } from "./core.gen.ts";
+import type { SplitImplementation } from "./split.generated.ts";
+import { pairSchema } from "./core.generated.ts";
 import { cast, Decimal, decimal, Failure } from "./runtime.ts";
 
 export const implementation: SplitImplementation = {

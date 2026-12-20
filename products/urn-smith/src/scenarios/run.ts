@@ -4,7 +4,7 @@ import { availableParallelism } from "node:os";
 import { Worker } from "node:worker_threads";
 import { parseDocument, stringify, visit } from "yaml";
 import { type Checker, plainOf, propertyInputsOf, seeded } from "../generate/generate.ts";
-import { bodyDisagreesRule, buildMissingRule, implementationPresentRule, plainNumberRule, propertyFailedRule, pureImplementationRule, implementationReturnsRule, contractViolationRule, scenarioBreaksContractRule, scenarioFailedRule, survivingMutantRule } from "../emit/domain/scenario-checking.gen.ts";
+import { bodyDisagreesRule, buildMissingRule, implementationPresentRule, plainNumberRule, propertyFailedRule, pureImplementationRule, implementationReturnsRule, contractViolationRule, scenarioBreaksContractRule, scenarioFailedRule, survivingMutantRule } from "../emit/domain/scenario-checking.generated.ts";
 import { camel, partName, pascal } from "../emit/domain/names.ts";
 import type * as Runtime from "../emit/domain/runtime.ts";
 import type { BodyIr, DomainModel, OperationIr, TypeIr } from "../model/model.ts";
@@ -76,7 +76,7 @@ const moduleOf = async (run: Run, domain: string): Promise<Module> => {
 const domainIn = (sandbox: Sandbox, folder: string, domain: string): Module => {
   const implementation = join(folder, `${domain}.implementation.ts`);
   if (existsSync(implementation)) sandbox.load(implementation);
-  return sandbox.load(join(folder, `${domain}.gen.ts`));
+  return sandbox.load(join(folder, `${domain}.generated.ts`));
 };
 
 const callOf = (run: Run, domain: string, name: string) => (input: unknown): unknown => {
@@ -499,7 +499,7 @@ const mutationLines = async (domain: Domain, troubled: Set<string>, implementati
 const runDomain = async (domain: Domain, callImplementation: boolean, base: string): Promise<string[]> => {
   const folder = dirname(domain.contract);
   const implementation = join(folder, `${domain.model.contract.domain}.implementation.ts`);
-  const gen = join(folder, `${domain.model.contract.domain}.gen.ts`);
+  const gen = join(folder, `${domain.model.contract.domain}.generated.ts`);
   if (!existsSync(gen) || !existsSync(join(folder, "runtime.ts"))) return callImplementation ? problemLines(gen, problem(0, buildMissingRule)) : [];
   const impure = callImplementation ? impurePlaces(implementation).flatMap((place) => problemLines(place, problem(0, pureImplementationRule))) : [];
   let run: Run;

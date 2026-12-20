@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import type { Git } from "./git.ts";
-import * as prisk from "./prisk.gen.ts";
+import * as prisk from "./prisk.generated.ts";
 
 export type Status = "A" | "M" | "D" | "R";
 

@@ -1,6 +1,6 @@
 import picomatch from "picomatch";
 import * as v from "valibot";
-import * as prisk from "./prisk.gen.ts";
+import * as prisk from "./prisk.generated.ts";
 
 export type Matcher = (path: string) => boolean;
 

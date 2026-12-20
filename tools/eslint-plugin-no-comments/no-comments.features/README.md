@@ -6,6 +6,6 @@ This directory contains one feature file for each operation of `urn:urn-smith-to
 
 - [`find-comments.feature`](find-comments.feature) runs `find-comments` on TypeScript and YAML sources with comments, with none, and with strings, regular expressions, templates and scalars that only look like comments, and checks a language with no parser.
 - [`has-comments.feature`](has-comments.feature) runs `has-comments` on a YAML file with a comment and on one without.
-- [`has-gen-marker.feature`](has-gen-marker.feature) runs `has-gen-marker` on names with a `.gen.` or `_gen` marker, and on names and folders that only look like one.
+- [`has-generated-file-name.feature`](has-generated-file-name.feature) runs `has-generated-file-name` on generated, plain and old file names, and on names and folders that only look generated.
 - [`language-of.feature`](language-of.feature) runs `language-of` on TypeScript, module, workflow and contract names, and on a TypeScript name with a YAML extension inside it.
 - [`lint.feature`](lint.feature) runs `lint` on a file with a comment, which it flags.

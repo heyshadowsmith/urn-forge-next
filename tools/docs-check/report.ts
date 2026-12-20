@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import * as docs from "./docs-check.gen.ts";
+import * as docs from "./docs-check.generated.ts";
 import { Decimal } from "./runtime.ts";
 import type { Report } from "./run.ts";
 

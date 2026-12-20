@@ -5,7 +5,7 @@ Feature: build-failure
     When I run "urn:urn-smith-tools:tool-build:operation:build-failure" with:
       """
       folder: "/t/a"
-      stdout: "wrote /x/a.gen.ts\n/t/a/a.contract.yaml#/x: bad\n  fix: do this\n"
+      stdout: "wrote /x/a.generated.ts\n/t/a/a.contract.yaml#/x: bad\n  fix: do this\n"
       stderr: ""
       """
     Then the output is "result":
@@ -17,7 +17,7 @@ Feature: build-failure
     When I run "urn:urn-smith-tools:tool-build:operation:build-failure" with:
       """
       folder: "/t/a"
-      stdout: "wrote /x/a.gen.ts\n"
+      stdout: "wrote /x/a.generated.ts\n"
       stderr: "it broke\n"
       """
     Then the output is "result":

@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { FileSchema, lint } from "./no-comments.gen.ts";
+import { FileSchema, lint } from "./no-comments.generated.ts";
 
 export interface CommentPosition {
   line: number;

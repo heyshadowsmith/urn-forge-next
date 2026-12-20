@@ -105,7 +105,7 @@ The check prints one line for each problem:
 
 - A file that the build writes and the tool folder lacks gives `is missing`.
 - A file in the tool folder that is different from the same file in the copy gives `differs from what the build writes`.
-- A `<name>.gen.ts` file in the tool folder that the build does not write gives `is not written by the build`.
+- A `<name>.generated.ts` file in the tool folder that the build does not write gives `is not written by the build`.
 - Each type error gives one line, with the path of its file in the tool folder.
   The strict TypeScript check finds these errors in the TypeScript files that the build writes.
   The tool build check reads these files from the copy, so the TypeScript check also checks the implementation file that the tool folder holds.

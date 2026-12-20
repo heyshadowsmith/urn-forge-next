@@ -58,7 +58,7 @@ test("pure-implementation names the pure subset and tells what to use instead", 
   const rules = (parse(TEXT) as { rules: Record<string, Record<string, unknown>> }).rules;
   assert.deepEqual([rules["pure-implementation"]?.["failure-message"], rules["pure-implementation"]?.["fix"], rules["pure-implementation"]?.["severity"], rules["pure-implementation"]?.["applies-to"]], [
     "Must use only the pure subset: no other import, no impure global, no x[key], no constructor, no state",
-    "Import only the gen files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls",
+    "Import only the generated files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls",
     "error",
     ["map"],
   ]);

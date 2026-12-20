@@ -77,8 +77,8 @@ test("an implementation in the sandbox can import only relative files", () => {
 
 test("a gen file in the sandbox can import Valibot, and an implementation can import the gen file", () => {
   const folder = folderWith({
-    "probe.gen.ts": 'import * as v from "valibot";\nexport const TextSchema = v.string();\nexport const valid = (input: unknown): boolean => v.safeParse(TextSchema, input).success;\n',
-    "probe.implementation.ts": 'import { valid } from "./probe.gen.ts";\nexport const probe = (input: { text: unknown }): boolean => valid(input.text);\n',
+    "probe.generated.ts": 'import * as v from "valibot";\nexport const TextSchema = v.string();\nexport const valid = (input: unknown): boolean => v.safeParse(TextSchema, input).success;\n',
+    "probe.implementation.ts": 'import { valid } from "./probe.generated.ts";\nexport const probe = (input: { text: unknown }): boolean => valid(input.text);\n',
   });
   const sandbox = sandboxFor(folder);
   const probe = sandbox.load(join(folder, "probe.implementation.ts")).probe as (input: unknown) => boolean;

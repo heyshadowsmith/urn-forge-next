@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { hasMajor, majorOf, NodeCheckSchema, nodeOk, ValeCheckSchema, valeOk, valeVersionOf, VersionTextSchema } from "./doctor.gen.ts";
+import { hasMajor, majorOf, NodeCheckSchema, nodeOk, ValeCheckSchema, valeOk, valeVersionOf, VersionTextSchema } from "./doctor.generated.ts";
 
 export interface Result {
   name: string;

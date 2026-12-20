@@ -26,10 +26,10 @@ test("the gate passes on the build of the examples and fails on a scratch copy w
     const passed = check(real);
     assert.equal(passed.status, 0, passed.stdout + passed.stderr);
     cpSync(real, copy, { recursive: true });
-    writeFileSync(join(copy, "broken.gen.ts"), 'import type { Invoice } from "./invoice-management.gen.ts";\n\nexport const broken: Invoice = { status: 7 };\n');
+    writeFileSync(join(copy, "broken.generated.ts"), 'import type { Invoice } from "./invoice-management.generated.ts";\n\nexport const broken: Invoice = { status: 7 };\n');
     const failed = check(copy);
     assert.equal(failed.status, 1);
-    assert.match(failed.stdout, /broken\.gen\.ts\(3,\d+\): .*not assignable/);
+    assert.match(failed.stdout, /broken\.generated\.ts\(3,\d+\): .*not assignable/);
   } finally {
     rmSync(real, { recursive: true, force: true });
     rmSync(copy, { recursive: true, force: true });
@@ -39,10 +39,10 @@ test("the gate passes on the build of the examples and fails on a scratch copy w
 test("the gate fails on emitted code that ESLint rejects", () => {
   const directory = scratch();
   try {
-    writeFileSync(join(directory, "loose.gen.ts"), "export const loose: any = 1;\n");
+    writeFileSync(join(directory, "loose.generated.ts"), "export const loose: any = 1;\n");
     const result = check(directory);
     assert.equal(result.status, 1);
-    assert.match(result.stdout, /loose\.gen\.ts:1:\d+ /);
+    assert.match(result.stdout, /loose\.generated\.ts:1:\d+ /);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
