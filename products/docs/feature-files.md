@@ -9,17 +9,17 @@ Each file in that folder whose name ends with `.feature` is a feature file.
 The commands read the features folder of each contract only when the set of contracts has no error.
 A contract with no features folder has no feature files and no [coverage](#coverage) problems.
 Coverage applies only to a contract that has a features folder.
-The `build` command writes this folder with the [stubs](#scenario-stubs).
+The `build` command writes this folder with the [scenario stubs](#scenario-stubs).
 
 ## Scenario stubs
 
 When the `build` command succeeds, it writes a scenario stub into the out folder for each operation that has an output with a value.
 It skips each operation that is the check of a rule.
-The path of the stub of an operation is `<name>.features/<operation>.feature`, where `<name>` is the name of the contract file before its `.contract` suffix.
-The build writes a stub only when no file is at its path, so it never replaces a stub that you edit.
-When the out folder is the folder of the contract, the stubs go into its [features folder](#the-features-folder).
+The path of the scenario stub of an operation is `<name>.features/<operation>.feature`, where `<name>` is the name of the contract file before its `.contract` suffix.
+The build writes a scenario stub only when no file is at its path, so it never replaces a scenario stub that you edit.
+When the out folder is the folder of the contract, the scenario stubs go into its [features folder](#the-features-folder).
 
-A stub holds one scenario for each output with a value.
+A scenario stub holds one scenario for each output with a value.
 An output with no value has no scenario, because the contract alone sets that output.
 Each scenario has a `When I run` step and a `Then the output is` step:
 
@@ -157,7 +157,7 @@ The commands report these problems:
 - Each output with a value that no filled scenario covers breaks `covered-output` at `<contract>#/operations/<name>/outputs/<index>`, when the body of the operation is `none`.
 - Each operation with a compiled body and no filled scenario breaks `compiled-body-covered` at `<contract>#/operations/<name>`.
 
-They skip each operation that is the check of a rule, as `build` does when it writes the stubs.
+They skip each operation that is the check of a rule, as `build` does when it writes the scenario stubs.
 A filled scenario covers its output also when it breaks the contract.
 For example, the guards can pick a different output for its input.
 For such a scenario, the commands report that the step breaks `step-value-fits-type`, but not that the output breaks `covered-output`.
