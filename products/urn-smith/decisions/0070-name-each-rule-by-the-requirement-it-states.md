@@ -71,13 +71,13 @@ Each rule name now reads as the line that its failure message says must hold.
 
 ## Code
 
-- [`products/urn-smith/src/contract/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/contract-checking.contract.yaml)
-- [`products/urn-smith/src/contract/scenario-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/scenario-checking.contract.yaml)
+- [`products/urn-smith/src/contracts/contract-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/contract-checking.contract.yaml)
+- [`products/urn-smith/src/contracts/scenario-checking.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/scenario-checking.contract.yaml)
 - [`products/urn-smith/src/contract/references.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/references.ts)
 - [`products/urn-smith/src/contract/rule-arguments.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/rule-arguments.ts)
-- [`products/urn-smith/src/emit/domain/contract-checking.features/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-smith/src/emit/domain/contract-checking.features)
-- [`products/urn-smith/src/emit/domain/contract-checking.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/contract-checking.implementation.ts)
-- [`products/urn-smith/src/emit/domain/scenario-checking.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/scenario-checking.implementation.ts)
+- [`products/urn-smith/src/contracts/contract-checking.features/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-smith/src/contracts/contract-checking.features)
+- [`products/urn-smith/src/contracts/contract-checking.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/contract-checking.implementation.ts)
+- [`products/urn-smith/src/contracts/scenario-checking.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/scenario-checking.implementation.ts)
 - [`products/urn-smith/src/scenarios/coverage.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/coverage.ts)
 - [`products/urn-smith/src/scenarios/read.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/read.ts)
 - [`products/urn-smith/src/scenarios/run.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/run.ts)

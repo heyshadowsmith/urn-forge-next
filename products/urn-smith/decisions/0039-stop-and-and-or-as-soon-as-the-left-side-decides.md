@@ -39,7 +39,7 @@ The functions and and or stay in core.gen.ts for hand code to call, and a call t
 
 ## Code
 
-- [`products/urn-smith/src/emit/domain/operations.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/operations.ts)
-- [`products/urn-smith/src/emit/domain/core.generated.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/core.generated.ts)
+- [`products/urn-smith/src/emit/typescript/operations.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/operations.ts)
+- [`products/urn-smith/src/contracts/core.generated.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/core.generated.ts)
 - [`products/urn-smith/src/generate/suite.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/generate/suite.test.ts)
-- [`products/urn-smith/src/emit/domain/core.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/core.test.ts)
+- [`products/urn-smith/src/contracts/core.implementation.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/core.implementation.test.ts)

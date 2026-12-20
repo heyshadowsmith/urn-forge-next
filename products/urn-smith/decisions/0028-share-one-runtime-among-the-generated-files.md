@@ -44,4 +44,4 @@ A warning never fails a parse, so a caller must read the warnings.
 
 ## Code
 
-- [`src/emit/domain/runtime.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/runtime.ts)
+- [`src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/runtime.ts)

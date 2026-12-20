@@ -43,7 +43,7 @@ The `fold` operation gives the same result on every machine and every Node.js ve
 
 ## Code
 
-- [`src/emit/domain/case-folding-table.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/case-folding-table.ts)
-- [`src/emit/domain/case-folding.generated.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/case-folding.generated.ts)
-- [`src/emit/domain/core.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/core.implementation.ts)
+- [`src/contracts/case-folding-table.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/case-folding-table.ts)
+- [`src/contracts/case-folding.generated.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/case-folding.generated.ts)
+- [`src/contracts/core.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/core.implementation.ts)
 - [`package.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/package.json)
