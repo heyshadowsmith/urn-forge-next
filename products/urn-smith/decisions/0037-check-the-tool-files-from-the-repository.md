@@ -1,6 +1,6 @@
 # 0037: Check the tool files from the repository
 
-Status: accepted
+Status: amended by 0075
 
 Date: 2026-12-11
 
