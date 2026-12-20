@@ -74,3 +74,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0068-name-each-generated-file-in-full.md`](0068-name-each-generated-file-in-full.md) decides that the build writes and overwrites only files named `<name>.generated.<ext>` or `<name>_generated.<ext>`.
 - [`0069-name-the-functions-that-fail-and-the-output-name-in-full.md`](0069-name-the-functions-that-fail-and-the-output-name-in-full.md) decides that the runtime functions that throw are `parseOrFail` and `checkOrFail`, and that each output name function is `<name>OutputName`.
 - [`0070-name-each-rule-by-the-requirement-it-states.md`](0070-name-each-rule-by-the-requirement-it-states.md) decides that each rule has a name that says what must hold, such as `built-files-present` and `killed-mutant`.
+- [`0071-say-that-each-problem-breaks-its-rule.md`](0071-say-that-each-problem-breaks-its-rule.md) decides that the first line of each problem says that its place breaks its rule.
