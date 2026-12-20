@@ -138,12 +138,13 @@ It gives `undefined` for any other key, such as `constructor` or `toString`, and
 
 An operation with a body becomes a function with the input of the operation as its parameter, such as `total(input: OrderFields): rt.Decimal`.
 Each function checks the rules of its input at each call, and the rules of its output before it returns.
+It checks them with `rt.checkOrFail`, as [Failures](#failures) tells.
 
 The body of the operation compiles to TypeScript:
 
 - Each `let` becomes a `const` line, or a function that the code calls immediately when the `let` is in an expression.
 - A read of an optional property or of a variant, after its guard, becomes a cast read.
-- The code parses each value that moves into a different definition, with the rules of that definition.
+- The code parses each value that moves into a different definition, with the rules of that definition, through `rt.parseOrFail`.
 - The core operations `if`, `make`, `apply`, `has` and `variant` become inline code, not calls.
 - The core operations `and` and `or` become `&&` and `||`, so the right side runs only when the left side does not give the result.
 - A call to a generic operation names the type arguments that the check inferred, such as `core.atMost<rt.Decimal>(...)` or `core.reduce<Line, rt.Decimal>(...)`.
@@ -163,7 +164,7 @@ export type ClassifyResult = { output: "discounted"; value: TotalAmount } | { ou
 The function tries the guards in order, and gives the first output whose guard holds.
 An output with no value gives only its name.
 
-For an operation with two or more outputs or with its own rules, the file also holds a function `<name>Output`, such as `classifyOutput(input)`.
+For an operation with two or more outputs or with its own rules, the file also holds a function `<name>OutputName`, such as `classifyOutputName(input)`.
 It checks the rules of the operation, and then gives the name of the output whose guard holds.
 It never calls the implementation, so it works before you write the implementation.
 
@@ -207,6 +208,14 @@ A `Failure` holds three fields:
 - `operation` is the URN of the operation that failed.
 - `reason` says why it failed.
 - `issues` lists each rule issue, when rules broke.
+
+Two runtime functions throw such a `Failure` with the URN of an operation:
+
+- `rt.parseOrFail(schema, value, operation)` parses a value as `rt.parse` does, and gives the parsed value, or throws when the value does not parse.
+- `rt.checkOrFail(value, operation, ...checks)` runs the rule checks on a value, and gives the value, or throws when a check fails.
+
+The generated code calls the two functions.
+Your implementation can import `parseOrFail` from `runtime.ts` to make a value of a definition, such as `parseOrFail(pairSchema(decimal()), value, operation)`.
 
 When an operation fails on purpose for an input, your implementation can throw a `Failure` with the URN of that operation and a reason.
 A scenario expects such a failure with the step `Then the run fails`, as [A run that fails](feature-files.md#a-run-that-fails) tells.
