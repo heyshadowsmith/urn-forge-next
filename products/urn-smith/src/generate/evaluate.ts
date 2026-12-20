@@ -1,7 +1,7 @@
 import { implementation } from "../emit/domain/core.implementation.ts";
 import { Decimal, Failure } from "../emit/domain/runtime.ts";
 import { partName } from "../emit/domain/names.ts";
-import type { BodyIr, DefinitionIr, DomainModel, OperationIr, OutputIr, RuleUseIr, TypeIr, ValueIr } from "../model/model.ts";
+import type { BodyModel, DefinitionModel, DomainModel, OperationModel, OutputModel, RuleUseModel, TypeModel, ValueModel } from "../model/model.ts";
 
 export type Evaluated = { ok: true; value: unknown } | { ok: false; rules: string[]; operation?: string };
 
@@ -174,7 +174,7 @@ const same = (left: Val, right: Val): boolean => {
   return left === right;
 };
 
-const fromValue = (value: ValueIr): Val => {
+const fromValue = (value: ValueModel): Val => {
   if ("decimal" in value) return Dec.parse(value.decimal);
   if ("string" in value) return value.string;
   if ("boolean" in value) return value.boolean;
@@ -334,13 +334,13 @@ const primitive = (name: string, input: Record<string, Val>, maps: string[]): Va
   }
 };
 
-const substitute = (type: TypeIr, values: Record<string, TypeIr>): TypeIr => {
+const substitute = (type: TypeModel, values: Record<string, TypeModel>): TypeModel => {
   if ("parameter" in type) return values[type.parameter] ?? type;
   if ("ref" in type) return { ref: type.ref, arguments: Object.fromEntries(Object.entries(type.arguments).map(([name, value]) => [name, substitute(value, values)])) };
   return type;
 };
 
-const hasParameter = (type: TypeIr): boolean => JSON.stringify(type).includes('"parameter"');
+const hasParameter = (type: TypeModel): boolean => JSON.stringify(type).includes('"parameter"');
 
 const lookup = (models: Models, urn: string): { model: DomainModel; name: string } | undefined => {
   const { contract, name } = partName(urn);
@@ -348,13 +348,13 @@ const lookup = (models: Models, urn: string): { model: DomainModel; name: string
   return model === undefined ? undefined : { model, name };
 };
 
-const definitionOf = (models: Models, urn: string): { definition: DefinitionIr; model: DomainModel } | undefined => {
+const definitionOf = (models: Models, urn: string): { definition: DefinitionModel; model: DomainModel } | undefined => {
   const found = lookup(models, urn);
   const definition = found?.model.definitions[found.name];
   return found === undefined || definition === undefined ? undefined : { definition, model: found.model };
 };
 
-const operationOf = (models: Models, urn: string): OperationIr | undefined => {
+const operationOf = (models: Models, urn: string): OperationModel | undefined => {
   const found = lookup(models, urn);
   return found?.model.operations[found.name];
 };
@@ -374,7 +374,7 @@ interface Checked {
 
 const blocking = (issues: Issue[]): boolean => issues.some((issue) => !issue.warning);
 
-const ruleHolds = (models: Models, use: RuleUseIr, values: Record<string, Val>): { rule: string; warning: boolean; holds: boolean } => {
+const ruleHolds = (models: Models, use: RuleUseModel, values: Record<string, Val>): { rule: string; warning: boolean; holds: boolean } => {
   const found = lookup(models, use.rule);
   const rule = found?.model.rules[found.name];
   if (rule === undefined) throw new NotEvaluable(use.rule);
@@ -388,9 +388,9 @@ const ruleHolds = (models: Models, use: RuleUseIr, values: Record<string, Val>):
   }
 };
 
-const argumentsOf = (use: RuleUseIr): Record<string, Val> => Object.fromEntries(Object.entries(use.arguments).map(([name, value]) => [name, fromValue(value)]));
+const argumentsOf = (use: RuleUseModel): Record<string, Val> => Object.fromEntries(Object.entries(use.arguments).map(([name, value]) => [name, fromValue(value)]));
 
-const withRules = (models: Models, checked: Checked, uses: RuleUseIr[], extra: Record<string, Val> = {}, place = "value"): Checked => {
+const withRules = (models: Models, checked: Checked, uses: RuleUseModel[], extra: Record<string, Val> = {}, place = "value"): Checked => {
   const issues = [...checked.issues];
   for (const use of uses) {
     if (use.rule === REQUIRED && place === "value") {
@@ -409,7 +409,7 @@ const withRules = (models: Models, checked: Checked, uses: RuleUseIr[], extra: R
   return { value: checked.value, issues };
 };
 
-const validate = (models: Models, type: TypeIr, value: Val): Checked => {
+const validate = (models: Models, type: TypeModel, value: Val): Checked => {
   const typeIssue = (path: (string | number)[] = []): Checked => ({ value, issues: [{ rule: TYPE_ISSUE, warning: false, path }] });
   if ("kind" in type) {
     if (type.kind === "decimal") return value instanceof Dec ? { value, issues: [] } : typeof value === "string" && PLAIN.test(value) ? { value: Dec.parse(value), issues: [] } : typeIssue();
@@ -426,7 +426,7 @@ const validate = (models: Models, type: TypeIr, value: Val): Checked => {
   const found = definitionOf(models, type.ref);
   if (found === undefined) throw new NotEvaluable(type.ref);
   const { definition } = found;
-  const at = (inner: TypeIr): TypeIr => substitute(inner, type.arguments);
+  const at = (inner: TypeModel): TypeModel => substitute(inner, type.arguments);
   let base: Checked;
   if (definition.narrows !== undefined) base = validate(models, at(definition.narrows), value);
   else if (definition.properties !== undefined) {
@@ -468,7 +468,7 @@ const validate = (models: Models, type: TypeIr, value: Val): Checked => {
 
 const OBJECT_KEYS = ["constructor", "prototype", "__proto__"];
 
-const mapOf = (models: Models, keys: TypeIr, values: TypeIr, value: Val): Checked => {
+const mapOf = (models: Models, keys: TypeModel, values: TypeModel, value: Val): Checked => {
   if (!isRecord(value)) return { value, issues: [{ rule: TYPE_ISSUE, warning: false, path: [] }] };
   const objectKeys = Object.keys(value).filter((key) => OBJECT_KEYS.includes(key));
   if (objectKeys.length > 0) return { value, issues: objectKeys.map((key) => ({ rule: TYPE_ISSUE, warning: false, path: [key] })) };
@@ -483,13 +483,13 @@ const mapOf = (models: Models, keys: TypeIr, values: TypeIr, value: Val): Checke
   return { value: out, issues };
 };
 
-const cast = (models: Models, type: TypeIr, value: Val): Val => {
+const cast = (models: Models, type: TypeModel, value: Val): Val => {
   const checked = validate(models, type, value);
   const errors = checked.issues.filter((issue) => !issue.warning).map((issue) => issue.rule);
   return errors.length > 0 ? refuse(...errors) : checked.value;
 };
 
-const ensure = (models: Models, value: Val, uses: RuleUseIr[], extra: Record<string, Val>, place: string): void => {
+const ensure = (models: Models, value: Val, uses: RuleUseModel[], extra: Record<string, Val>, place: string): void => {
   if (uses.length === 0) return;
   const errors = withRules(models, { value, issues: [] }, uses, extra, place).issues.filter((issue) => !issue.warning);
   if (errors.length > 0) refuse(...errors.map((issue) => issue.rule));
@@ -497,14 +497,14 @@ const ensure = (models: Models, value: Val, uses: RuleUseIr[], extra: Record<str
 
 interface Env {
   values: Map<string, Val>;
-  types: Map<string, TypeIr>;
+  types: Map<string, TypeModel>;
 }
 
-const bound = (env: Env, name: string, value: Val, type: TypeIr): Env => ({ values: new Map([...env.values, [name, value]]), types: new Map([...env.types, [name, type]]) });
+const bound = (env: Env, name: string, value: Val, type: TypeModel): Env => ({ values: new Map([...env.values, [name, value]]), types: new Map([...env.types, [name, type]]) });
 
-const rooted = (input: Val, type: TypeIr): Env => ({ values: new Map([["input", input]]), types: new Map([["input", type]]) });
+const rooted = (input: Val, type: TypeModel): Env => ({ values: new Map([["input", input]]), types: new Map([["input", type]]) });
 
-const fieldsOf = (models: Models, type: TypeIr): DefinitionIr["properties"] => {
+const fieldsOf = (models: Models, type: TypeModel): DefinitionModel["properties"] => {
   if (!("ref" in type)) return undefined;
   const found = definitionOf(models, type.ref);
   if (found === undefined) return undefined;
@@ -514,7 +514,7 @@ const fieldsOf = (models: Models, type: TypeIr): DefinitionIr["properties"] => {
   return Object.fromEntries(Object.entries(definition.properties).map(([name, property]) => [name, { ...property, type: substitute(property.type, type.arguments) }]));
 };
 
-const pathType = (models: Models, env: Env, node: { path: string[]; type: TypeIr }): TypeIr => {
+const pathType = (models: Models, env: Env, node: { path: string[]; type: TypeModel }): TypeModel => {
   const [first = "", ...rest] = node.path;
   let type = env.types.get(first) ?? node.type;
   for (const name of rest) {
@@ -526,7 +526,7 @@ const pathType = (models: Models, env: Env, node: { path: string[]; type: TypeIr
   return narrowed ? node.type : type;
 };
 
-const staticType = (models: Models, env: Env, node: BodyIr, target?: TypeIr): TypeIr => {
+const staticType = (models: Models, env: Env, node: BodyModel, target?: TypeModel): TypeModel => {
   if ("path" in node) return pathType(models, env, node);
   if ("value" in node && "definition" in node) return node.definition;
   if ("make" in node) return node.make;
@@ -540,7 +540,7 @@ const staticType = (models: Models, env: Env, node: BodyIr, target?: TypeIr): Ty
   return node.type;
 };
 
-const seam = (models: Models, env: Env, node: BodyIr, value: Val, target: TypeIr | undefined): Val => {
+const seam = (models: Models, env: Env, node: BodyModel, value: Val, target: TypeModel | undefined): Val => {
   if (target === undefined || !("ref" in target) || hasParameter(target)) return value;
   return JSON.stringify(staticType(models, env, node, target)) === JSON.stringify(target) ? value : cast(models, target, value);
 };
@@ -550,20 +550,20 @@ const read = (value: Val, name: string): Val => {
   return isRecord(value) ? value[name] : undefined;
 };
 
-const objectOf = (models: Models, env: Env, given: Record<string, BodyIr>, properties: DefinitionIr["properties"]): { [key: string]: Val } =>
+const objectOf = (models: Models, env: Env, given: Record<string, BodyModel>, properties: DefinitionModel["properties"]): { [key: string]: Val } =>
   Object.fromEntries(Object.entries(given).map(([name, node]) => [name, compiled(models, env, node, properties?.[name]?.type)]));
 
-const compiled = (models: Models, env: Env, node: BodyIr, target?: TypeIr): Val => seam(models, env, node, evaluate(models, env, node, target), target);
+const compiled = (models: Models, env: Env, node: BodyModel, target?: TypeModel): Val => seam(models, env, node, evaluate(models, env, node, target), target);
 
-const variantName = (models: Models, union: TypeIr, value: Val): string => {
+const variantName = (models: Models, union: TypeModel, value: Val): string => {
   const found = "ref" in union ? definitionOf(models, union.ref)?.definition : undefined;
   if (found?.tag !== undefined) return isRecord(value) ? String(value[found.tag] ?? "") : "";
   const byJson = Object.fromEntries(Object.entries(found?.variants ?? {}).map(([name, variant]) => [variant.json ?? name, name]));
   return byJson[jsonType(value) ?? ""] ?? "";
 };
 
-const callNode = (models: Models, env: Env, node: Extract<BodyIr, { call: string }>, target: TypeIr | undefined): Val => {
-  const argument = (name: string): BodyIr | undefined => node.with[name];
+const callNode = (models: Models, env: Env, node: Extract<BodyModel, { call: string }>, target: TypeModel | undefined): Val => {
+  const argument = (name: string): BodyModel | undefined => node.with[name];
   const name = node.call.startsWith(OPERATION) ? node.call.slice(OPERATION.length) : undefined;
   if (name === "if") {
     const [condition, then, otherwise] = ["condition", "then", "else"].map(argument);
@@ -598,9 +598,9 @@ const callNode = (models: Models, env: Env, node: Extract<BodyIr, { call: string
   return callOperation(models, operation, given);
 };
 
-const isMapType = (models: Models, type: TypeIr): boolean => "map" in type || ("ref" in type && definitionOf(models, type.ref)?.definition.kind === "map");
+const isMapType = (models: Models, type: TypeModel): boolean => "map" in type || ("ref" in type && definitionOf(models, type.ref)?.definition.kind === "map");
 
-const evaluate = (models: Models, env: Env, node: BodyIr, target?: TypeIr): Val => {
+const evaluate = (models: Models, env: Env, node: BodyModel, target?: TypeModel): Val => {
   if ("path" in node) {
     const [first = "", ...rest] = node.path;
     return rest.reduce<Val>((at, name) => read(at, name), env.values.get(first));
@@ -612,11 +612,11 @@ const evaluate = (models: Models, env: Env, node: BodyIr, target?: TypeIr): Val 
   if ("make" in node) return cast(models, node.make, objectOf(models, env, node.properties, fieldsOf(models, node.make)));
   if ("apply" in node) return fnOf(compiled(models, env, node.apply))(objectOf(models, env, node.with, undefined));
   const { each, gives } = node;
-  const takes: Record<string, TypeIr> = "function" in node.type ? node.type.function.takes : {};
+  const takes: Record<string, TypeModel> = "function" in node.type ? node.type.function.takes : {};
   return (input: Record<string, Val>) => compiled(models, Object.entries(each).reduce((at, [take, name]) => bound(at, name, input[take], takes[take] ?? { open: "any" }), env), gives);
 };
 
-const callOperation = (models: Models, operation: OperationIr, input: Record<string, Val>): Val => {
+const callOperation = (models: Models, operation: OperationModel, input: Record<string, Val>): Val => {
   if (operation.body === "none") {
     if (partName(operation.urn).contract === CORE) return within(operation.urn, () => primitive(operation.urn.slice(OPERATION.length), input, []));
     throw new NotEvaluable(operation.urn);
@@ -632,11 +632,11 @@ const callOperation = (models: Models, operation: OperationIr, input: Record<str
   });
 };
 
-const ensureInput = (models: Models, operation: OperationIr, input: Val): void => {
+const ensureInput = (models: Models, operation: OperationModel, input: Val): void => {
   for (const use of operation.rules) ensure(models, input, [use], argumentsOf(use), "input");
 };
 
-const ensureOutput = (models: Models, output: OutputIr, input: Val, result: Val): void => {
+const ensureOutput = (models: Models, output: OutputModel, input: Val, result: Val): void => {
   for (const use of output.rules) ensure(models, result, [use], { ...argumentsOf(use), input }, "output");
 };
 
@@ -664,7 +664,7 @@ const outcome = (run: () => Val): Evaluated | undefined => {
   }
 };
 
-const callsOf = (node: BodyIr): string[] => {
+const callsOf = (node: BodyModel): string[] => {
   if ("call" in node) return [node.call, ...Object.values(node.with).flatMap(callsOf)];
   if ("let" in node) return [...callsOf(node.value), ...callsOf(node.in)];
   if ("make" in node) return Object.values(node.properties).flatMap(callsOf);
@@ -673,9 +673,9 @@ const callsOf = (node: BodyIr): string[] => {
   return [];
 };
 
-const bodiesOf = (operation: OperationIr): BodyIr[] => [...(operation.body === "none" ? [] : [operation.body]), ...operation.outputs.flatMap((output) => (typeof output.when === "object" ? [output.when] : []))];
+const bodiesOf = (operation: OperationModel): BodyModel[] => [...(operation.body === "none" ? [] : [operation.body]), ...operation.outputs.flatMap((output) => (typeof output.when === "object" ? [output.when] : []))];
 
-export const evaluable = (models: Models, operation: OperationIr, seen = new Set<string>()): boolean => {
+export const evaluable = (models: Models, operation: OperationModel, seen = new Set<string>()): boolean => {
   if (seen.has(operation.urn)) return true;
   seen.add(operation.urn);
   return bodiesOf(operation).every((body) =>
@@ -688,10 +688,10 @@ export const evaluable = (models: Models, operation: OperationIr, seen = new Set
   );
 };
 
-export const evaluateOperation = (models: Models, operation: OperationIr, input: ValueIr): Evaluated | undefined =>
+export const evaluateOperation = (models: Models, operation: OperationModel, input: ValueModel): Evaluated | undefined =>
   outcome(() => callOperation(models, operation, fromValue(input) as Record<string, Val>));
 
-export const evaluateGuard = (models: Models, operation: OperationIr, input: ValueIr): Evaluated | undefined =>
+export const evaluateGuard = (models: Models, operation: OperationModel, input: ValueModel): Evaluated | undefined =>
   outcome(() =>
     within(operation.urn, () => {
       const given = fromValue(input);
@@ -703,7 +703,7 @@ export const evaluateGuard = (models: Models, operation: OperationIr, input: Val
     }),
   );
 
-const refusalsOfVal = (models: Models, type: TypeIr, value: Val): { rule: string; path: (string | number)[] }[] | undefined => {
+const refusalsOfVal = (models: Models, type: TypeModel, value: Val): { rule: string; path: (string | number)[] }[] | undefined => {
   try {
     return validate(models, type, value)
       .issues.filter((issue) => !issue.warning)
@@ -714,13 +714,13 @@ const refusalsOfVal = (models: Models, type: TypeIr, value: Val): { rule: string
   }
 };
 
-export const refusalsOf = (models: Models, type: TypeIr, value: ValueIr | null): { rule: string; path: (string | number)[] }[] | undefined =>
+export const refusalsOf = (models: Models, type: TypeModel, value: ValueModel | null): { rule: string; path: (string | number)[] }[] | undefined =>
   refusalsOfVal(models, type, value === null ? null : fromValue(value));
 
-export const refusalsWithFunctions = (models: Models, type: TypeIr, entries: Record<string, ValueIr | "function">): { rule: string; path: (string | number)[] }[] | undefined =>
+export const refusalsWithFunctions = (models: Models, type: TypeModel, entries: Record<string, ValueModel | "function">): { rule: string; path: (string | number)[] }[] | undefined =>
   refusalsOfVal(models, type, Object.fromEntries(Object.entries(entries).map(([key, entry]): [string, Val] => [key, entry === "function" ? () => undefined : fromValue(entry)])));
 
-export const evaluateValue = (models: Models, type: TypeIr, value: ValueIr): Evaluated | undefined =>
+export const evaluateValue = (models: Models, type: TypeModel, value: ValueModel): Evaluated | undefined =>
   outcome(() => {
     const checked = validate(models, type, fromValue(value));
     const errors = checked.issues.filter((issue) => !issue.warning).map((issue) => issue.rule);

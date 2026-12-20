@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { canonicalJson } from "./json.ts";
-import type { Sections } from "./ratchet.ts";
+import type { Sections } from "./compare-snapshots.ts";
 import type { DomainModel } from "./model.ts";
 import { buildModels, checkingModel, coreModel, scenarioModel } from "./normalize.ts";
 
@@ -28,7 +28,7 @@ export const modelSnapshotOf = (model: DomainModel): string => canonicalJson(Obj
 
 export const modelSnapshotFile = (name: string): URL => new URL(`${name}.model.json`, snapshots);
 
-export const ratchetedModels = (): Sections[] =>
+export const snapshotModels = (): Sections[] =>
   [{ name: "domain/core", model: coreModel() }, { name: "domain/contract-checking", model: checkingModel() }, { name: "domain/scenario-checking", model: scenarioModel() }, ...exampleModels()].map(({ name, model }) => {
     const file = modelSnapshotFile(name);
     const current = modelSnapshotOf(model);

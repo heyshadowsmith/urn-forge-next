@@ -1,6 +1,6 @@
 # 0003: Lock IR sections with golden snapshots
 
-Status: accepted
+Status: amended by 0074
 
 Date: 2026-12-07
 
@@ -35,5 +35,5 @@ Every snapshot change sits in a reviewed pull request that says why.
 
 ## Code
 
-- [`src/model/ratchet.ts`](../src/model/ratchet.ts)
+- [`src/model/compare-snapshots.ts`](../src/model/compare-snapshots.ts)
 - [`snapshots/`](../snapshots/README.md)

@@ -16,14 +16,14 @@ The script prints one line for each problem, and exits with 1 when it prints a p
 
 It runs four checks:
 
-- It compares the model of each ratcheted contract with its [snapshot](#snapshots).
+- It compares each [model snapshot](#snapshots) with the model of its contract.
 - It compares each [committed generated file](#generated-files) with what the emitter writes.
 - It runs the strict TypeScript check on the source of the product.
 - It builds the domain fixtures with `--strict`, and then type-checks and lints the files that the build writes.
 
 ## Snapshots
 
-The model of each ratcheted contract has a golden snapshot in [`products/urn-smith/snapshots/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-smith/snapshots):
+Each contract with a model snapshot has its golden snapshot in [`products/urn-smith/snapshots/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-smith/snapshots):
 
 - The core contract has one in `products/urn-smith/snapshots/domain/core.model.json`.
   A set of contracts gives no model of the core contract, so URN Smith builds this model separately for the snapshot.

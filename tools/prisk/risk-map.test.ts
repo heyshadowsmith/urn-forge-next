@@ -52,7 +52,7 @@ test("the tests and the feature files of the product are tests", () => {
   assert.equal(c.surface("products/urn-smith/src/emit/domain/core.features/README.md").surface, "docs");
 });
 
-test("golden IR snapshots are tests, and their READMEs are docs", () => {
+test("golden model snapshots are tests, and their READMEs are docs", () => {
   assert.equal(c.surface("products/urn-smith/snapshots/domain/core.model.json").surface, "test");
   assert.equal(c.surface("products/urn-smith/snapshots/examples/invoice-management.model.json").surface, "test");
   assert.equal(c.surface("products/urn-smith/snapshots/README.md").surface, "docs");

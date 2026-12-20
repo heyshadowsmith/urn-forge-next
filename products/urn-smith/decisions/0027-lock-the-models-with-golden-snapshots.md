@@ -1,6 +1,6 @@
 # 0027: Lock the models with golden snapshots
 
-Status: accepted
+Status: amended by 0074
 
 Date: 2026-12-10
 
@@ -33,5 +33,5 @@ Each URN Forge contract gets its snapshot when it moves to the new format.
 ## Code
 
 - [`src/model/snapshots.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/model/snapshots.ts)
-- [`src/model/ratchet.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/model/ratchet.ts)
+- [`src/model/compare-snapshots.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/model/compare-snapshots.ts)
 - [`src/gate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/gate.ts)

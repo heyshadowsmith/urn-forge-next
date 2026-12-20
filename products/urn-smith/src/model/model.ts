@@ -2,96 +2,96 @@ export type Kind = "boolean" | "decimal" | "string" | "object" | "array" | "map"
 
 export type JsonType = "boolean" | "number" | "string" | "object" | "array";
 
-export type TypeIr =
+export type TypeModel =
   | { kind: "boolean" | "decimal" | "string" }
-  | { ref: string; arguments: Record<string, TypeIr> }
+  | { ref: string; arguments: Record<string, TypeModel> }
   | { parameter: string }
-  | { function: { takes: Record<string, TypeIr>; gives: TypeIr } }
-  | { list: TypeIr }
-  | { map: TypeIr }
+  | { function: { takes: Record<string, TypeModel>; gives: TypeModel } }
+  | { list: TypeModel }
+  | { map: TypeModel }
   | { open: Kind[] | "any" };
 
-export type ValueIr = { decimal: string } | { string: string } | { boolean: boolean } | { list: ValueIr[] } | { map: Record<string, ValueIr> };
+export type ValueModel = { decimal: string } | { string: string } | { boolean: boolean } | { list: ValueModel[] } | { map: Record<string, ValueModel> };
 
-export interface RuleUseIr {
+export interface RuleUseModel {
   rule: string;
-  arguments: Record<string, ValueIr>;
+  arguments: Record<string, ValueModel>;
 }
 
-export interface PropertyIr {
-  type: TypeIr;
+export interface PropertyModel {
+  type: TypeModel;
   required: boolean;
 }
 
-export interface VariantIr {
-  type: TypeIr;
+export interface VariantModel {
+  type: TypeModel;
   json?: JsonType;
 }
 
-export interface DefinitionIr {
+export interface DefinitionModel {
   urn: string;
   description: string;
   intent: string;
   kind: Kind;
-  narrows?: TypeIr;
+  narrows?: TypeModel;
   typeParameters: Record<string, Kind[] | "any">;
-  properties?: Record<string, PropertyIr>;
-  items?: TypeIr;
-  keys?: TypeIr;
-  values?: TypeIr;
-  variants?: Record<string, VariantIr>;
+  properties?: Record<string, PropertyModel>;
+  items?: TypeModel;
+  keys?: TypeModel;
+  values?: TypeModel;
+  variants?: Record<string, VariantModel>;
   tag?: string;
   identifier?: string;
   identifies?: string;
-  rules: RuleUseIr[];
+  rules: RuleUseModel[];
   deprecated: boolean;
 }
 
-export type BodyIr =
-  | { path: string[]; type: TypeIr }
-  | { literal: ValueIr; type: TypeIr }
-  | { value: ValueIr; definition: TypeIr; type: TypeIr }
-  | { let: string; value: BodyIr; in: BodyIr; type: TypeIr }
-  | { call: string; with: Record<string, BodyIr>; typeArguments?: Record<string, TypeIr>; type: TypeIr }
-  | { make: TypeIr; properties: Record<string, BodyIr>; type: TypeIr }
-  | { apply: BodyIr; with: Record<string, BodyIr>; type: TypeIr }
-  | { each: Record<string, string>; gives: BodyIr; type: TypeIr };
+export type BodyModel =
+  | { path: string[]; type: TypeModel }
+  | { literal: ValueModel; type: TypeModel }
+  | { value: ValueModel; definition: TypeModel; type: TypeModel }
+  | { let: string; value: BodyModel; in: BodyModel; type: TypeModel }
+  | { call: string; with: Record<string, BodyModel>; typeArguments?: Record<string, TypeModel>; type: TypeModel }
+  | { make: TypeModel; properties: Record<string, BodyModel>; type: TypeModel }
+  | { apply: BodyModel; with: Record<string, BodyModel>; type: TypeModel }
+  | { each: Record<string, string>; gives: BodyModel; type: TypeModel };
 
-export type MessageIr = (string | { parameter: string })[];
+export type MessageModel = (string | { parameter: string })[];
 
-export interface RuleIr {
+export interface RuleModel {
   urn: string;
   description: string;
   intent: string;
   appliesTo: string[];
   check: string;
-  parameters: Record<string, PropertyIr>;
-  failureMessage: MessageIr;
-  fix: MessageIr;
+  parameters: Record<string, PropertyModel>;
+  failureMessage: MessageModel;
+  fix: MessageModel;
   severity: "error" | "warning";
   deprecated: boolean;
 }
 
-export interface OutputIr {
+export interface OutputModel {
   name: string;
-  value?: TypeIr;
-  rules: RuleUseIr[];
-  when: "always" | "otherwise" | BodyIr;
+  value?: TypeModel;
+  rules: RuleUseModel[];
+  when: "always" | "otherwise" | BodyModel;
 }
 
-export interface OperationIr {
+export interface OperationModel {
   urn: string;
   description: string;
   intent: string;
   typeParameters: Record<string, Kind[] | "any">;
-  input: TypeIr;
-  outputs: OutputIr[];
-  rules: RuleUseIr[];
-  body: BodyIr | "none";
+  input: TypeModel;
+  outputs: OutputModel[];
+  rules: RuleUseModel[];
+  body: BodyModel | "none";
   deprecated: boolean;
 }
 
-export interface ContractIr {
+export interface ContractModel {
   urn: string;
   namespace: string;
   domain: string;
@@ -101,9 +101,9 @@ export interface ContractIr {
 }
 
 export interface DomainModel {
-  contract: ContractIr;
+  contract: ContractModel;
   uses: Record<string, string>;
-  definitions: Record<string, DefinitionIr>;
-  rules: Record<string, RuleIr>;
-  operations: Record<string, OperationIr>;
+  definitions: Record<string, DefinitionModel>;
+  rules: Record<string, RuleModel>;
+  operations: Record<string, OperationModel>;
 }

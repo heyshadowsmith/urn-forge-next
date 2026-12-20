@@ -6,7 +6,7 @@ import type { ContractFile } from "../contract/header.ts";
 import { camel, partName, pascal } from "../emit/domain/names.ts";
 import type * as Runtime from "../emit/domain/runtime.ts";
 import { type Checker, inputsOf, plainOf } from "../generate/generate.ts";
-import type { BodyIr, DomainModel, OperationIr, TypeIr, ValueIr } from "../model/model.ts";
+import type { BodyModel, DomainModel, OperationModel, TypeModel, ValueModel } from "../model/model.ts";
 import { buildModels, coreModel } from "../model/normalize.ts";
 
 type Module = Record<string, unknown>;
@@ -17,14 +17,14 @@ interface Loaded {
   modules: Map<string, Module>;
 }
 
-const schemaOf = (loaded: Loaded, type: TypeIr): Schema | undefined => {
+const schemaOf = (loaded: Loaded, type: TypeModel): Schema | undefined => {
   if (!("ref" in type) || Object.keys(type.arguments).length > 0) return undefined;
   const { domain, name } = partName(type.ref);
   const schema = loaded.modules.get(domain)?.[`${pascal(name)}Schema`];
   return typeof schema === "object" && schema !== null ? (schema as Schema) : undefined;
 };
 
-const plain = (loaded: Loaded, value: ValueIr): unknown => plainOf(value, (decimal) => loaded.rt.Decimal.of(decimal));
+const plain = (loaded: Loaded, value: ValueModel): unknown => plainOf(value, (decimal) => loaded.rt.Decimal.of(decimal));
 
 const checkerOf =
   (loaded: Loaded): Checker =>
@@ -35,9 +35,9 @@ const checkerOf =
     return parsed.ok ? [] : parsed.issues.map(({ rule, path }) => ({ rule, path }));
   };
 
-const isCheck = (models: DomainModel[], operation: OperationIr): boolean => models.some((model) => Object.values(model.rules).some((rule) => rule.check === operation.urn));
+const isCheck = (models: DomainModel[], operation: OperationModel): boolean => models.some((model) => Object.values(model.rules).some((rule) => rule.check === operation.urn));
 
-const reaches = (loaded: Loaded, model: DomainModel, name: string, operation: OperationIr, output: string, value: ValueIr): boolean => {
+const reaches = (loaded: Loaded, model: DomainModel, name: string, operation: OperationModel, output: string, value: ValueModel): boolean => {
   const schema = schemaOf(loaded, operation.input);
   const parsed = schema === undefined ? undefined : loaded.rt.parse(schema, plain(loaded, value));
   if (parsed?.ok === false) return false;
@@ -50,15 +50,15 @@ const reaches = (loaded: Loaded, model: DomainModel, name: string, operation: Op
   }
 };
 
-const yamlText = (value: ValueIr): string => {
+const yamlText = (value: ValueModel): string => {
   const shown = plainOf(value, (decimal) => Number(decimal));
   return stringify(shown).trimEnd();
 };
 
 const docString = (text: string): string[] => ['      """', ...(text === "" ? [] : text.split("\n").map((line) => `      ${line}`)), '      """'];
 
-const stubOf = (loaded: Loaded | undefined, models: Map<string, DomainModel>, model: DomainModel, name: string, operation: OperationIr): string => {
-  const guards = operation.outputs.flatMap((output): BodyIr[] => (typeof output.when === "object" ? [output.when] : []));
+const stubOf = (loaded: Loaded | undefined, models: Map<string, DomainModel>, model: DomainModel, name: string, operation: OperationModel): string => {
+  const guards = operation.outputs.flatMap((output): BodyModel[] => (typeof output.when === "object" ? [output.when] : []));
   const inputs = loaded === undefined ? [] : inputsOf(models, operation.input, guards, checkerOf(loaded));
   const scenarios = operation.outputs
     .filter((output) => output.value !== undefined)

@@ -1,4 +1,4 @@
-import type { DefinitionIr, DomainModel, Kind, OperationIr, RuleIr, RuleUseIr, TypeIr, ValueIr } from "../../model/model.ts";
+import type { DefinitionModel, DomainModel, Kind, OperationModel, RuleModel, RuleUseModel, TypeModel, ValueModel } from "../../model/model.ts";
 import { camel, partName, pascal } from "./names.ts";
 
 export interface Context {
@@ -31,22 +31,22 @@ const prefix = (context: Context, urn: string): string => {
   return `${context.aliases.get(contract) ?? camel(domain)}.`;
 };
 
-export const definitionOf = (context: Context, urn: string): DefinitionIr | undefined => {
+export const definitionOf = (context: Context, urn: string): DefinitionModel | undefined => {
   const { contract, name } = partName(urn);
   return context.byUrn.get(contract)?.definitions[name];
 };
 
-const ruleOf = (context: Context, urn: string): RuleIr | undefined => {
+const ruleOf = (context: Context, urn: string): RuleModel | undefined => {
   const { contract, name } = partName(urn);
   return context.byUrn.get(contract)?.rules[name];
 };
 
-export const operationOf = (context: Context, urn: string): OperationIr | undefined => {
+export const operationOf = (context: Context, urn: string): OperationModel | undefined => {
   const { contract, name } = partName(urn);
   return context.byUrn.get(contract)?.operations[name];
 };
 
-const ordered = (context: Context, urn: string, values: Record<string, TypeIr>): TypeIr[] =>
+const ordered = (context: Context, urn: string, values: Record<string, TypeModel>): TypeModel[] =>
   Object.keys(definitionOf(context, urn)?.typeParameters ?? {}).map((parameter) => values[parameter] ?? { open: "any" });
 
 const generic = (context: Context, urn: string): boolean => Object.keys(definitionOf(context, urn)?.typeParameters ?? {}).length > 0;
@@ -58,12 +58,12 @@ const schemaName = (context: Context, urn: string): string => {
 
 export const listOf = (text: string): string => (/^[\w.]+$/.test(text) ? `${text}[]` : `(${text})[]`);
 
-const named = (context: Context, type: { ref: string; arguments: Record<string, TypeIr> }, suffix: string): string => {
+const named = (context: Context, type: { ref: string; arguments: Record<string, TypeModel> }, suffix: string): string => {
   const values = ordered(context, type.ref, type.arguments);
   return `${prefix(context, type.ref)}${pascal(partName(type.ref).name)}${suffix}${values.length === 0 ? "" : `<${values.map((value) => typeText(context, value)).join(", ")}>`}`;
 };
 
-export const typeText = (context: Context, type: TypeIr): string => {
+export const typeText = (context: Context, type: TypeModel): string => {
   if ("kind" in type) return type.kind === "decimal" ? "rt.Decimal" : type.kind;
   if ("ref" in type) return named(context, type, "");
   if ("parameter" in type) return pascal(type.parameter);
@@ -76,7 +76,7 @@ export const typeText = (context: Context, type: TypeIr): string => {
   return "unknown";
 };
 
-export const fieldsText = (context: Context, type: TypeIr): string =>
+export const fieldsText = (context: Context, type: TypeModel): string =>
   "ref" in type && definitionOf(context, type.ref)?.properties !== undefined ? named(context, type, "Fields") : typeText(context, type);
 
 const KIND_TYPES: Record<Kind, string> = { boolean: "boolean", decimal: "rt.Decimal", string: "string", object: "object", array: "unknown[]", map: "Record<string, unknown>", union: "unknown" };
@@ -89,7 +89,7 @@ export const typeParameters = (parameters: Record<string, Kind[] | "any">): stri
 
 const PRIMITIVE_SCHEMAS = { boolean: "rt.boolean()", decimal: "rt.decimal()", string: "rt.string()" };
 
-export const schemaText = (context: Context, type: TypeIr): string => {
+export const schemaText = (context: Context, type: TypeModel): string => {
   if ("kind" in type) return PRIMITIVE_SCHEMAS[type.kind];
   if ("ref" in type) {
     const values = ordered(context, type.ref, type.arguments);
@@ -101,7 +101,7 @@ export const schemaText = (context: Context, type: TypeIr): string => {
   return "v.unknown()";
 };
 
-export const valueText = (value: ValueIr): string => {
+export const valueText = (value: ValueModel): string => {
   if ("decimal" in value) return `rt.Decimal.of(${quote(value.decimal)})`;
   if ("string" in value) return quote(value.string);
   if ("boolean" in value) return String(value.boolean);
@@ -112,7 +112,7 @@ export const valueText = (value: ValueIr): string => {
 
 export const operationName = (context: Context, urn: string): string => `${prefix(context, urn)}${escaped(camel(partName(urn).name))}`;
 
-export const ruleCheckText = (context: Context, use: RuleUseIr, place: "value" | "input" | "output" = "value"): string => {
+export const ruleCheckText = (context: Context, use: RuleUseModel, place: "value" | "input" | "output" = "value"): string => {
   const rule = ruleOf(context, use.rule);
   const check = rule === undefined ? "undefined" : operationName(context, rule.check);
   const entries = Object.entries(use.arguments).map(([name, item]) => `${key(name)}: ${valueText(item)}`);

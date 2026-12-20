@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { camel } from "../emit/domain/names.ts";
-import type { OperationIr, ValueIr } from "../model/model.ts";
+import type { OperationModel, ValueModel } from "../model/model.ts";
 import { built, contractsIn, loaded, modelsOf, removeBuilt, ROOT, same, scopeOf, SETS } from "./agreement.ts";
 import { evaluable, evaluateGuard, evaluateOperation, type Evaluated } from "./evaluate.ts";
 import { propertyInputsOf, seeded } from "./generate.ts";
@@ -23,14 +23,14 @@ const agreement = async (out: string, scope: "all" | "own" | "core"): Promise<Ag
   let bodies = 0;
   let compared = 0;
   const disagreements: string[] = [];
-  const compare = (urn: string, input: ValueIr, answer: Evaluated, evaluated: Evaluated | undefined): void => {
+  const compare = (urn: string, input: ValueModel, answer: Evaluated, evaluated: Evaluated | undefined): void => {
     if (evaluated === undefined) return;
     compared += 1;
     if (!same(answer, evaluated)) disagreements.push(`${urn} ${JSON.stringify(input)}: emitted ${JSON.stringify(answer)}, evaluated ${JSON.stringify(evaluated)}`);
   };
   for (const model of inScope(scope)) {
     const module = moduleOf(model.contract.domain);
-    for (const [name, operation] of Object.entries(model.operations) as [string, OperationIr][]) {
+    for (const [name, operation] of Object.entries(model.operations) as [string, OperationModel][]) {
       const guarded = operation.outputs.some((output) => typeof output.when === "object");
       if (operation.body === "none" && !guarded) continue;
       bodies += 1;

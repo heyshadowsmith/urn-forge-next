@@ -1,10 +1,10 @@
-import type { DefinitionIr, DomainModel, RuleIr, TypeIr } from "../../model/model.ts";
+import type { DefinitionModel, DomainModel, RuleModel, TypeModel } from "../../model/model.ts";
 import { type Context, doc, key, listOf, quote, ruleCheckText, schemaText, typeParameters, typeText } from "./context.ts";
 import { camel, partName, pascal } from "./names.ts";
 
 const brand = (urn: string): string => `v.Brand<${quote(urn)}>`;
 
-const shape = (context: Context, definition: DefinitionIr): { type: string; schema: string } => {
+const shape = (context: Context, definition: DefinitionModel): { type: string; schema: string } => {
   if (definition.narrows !== undefined) return { type: typeText(context, definition.narrows), schema: schemaText(context, definition.narrows) };
   if (definition.properties !== undefined) {
     const properties = Object.entries(definition.properties);
@@ -36,7 +36,7 @@ const shape = (context: Context, definition: DefinitionIr): { type: string; sche
   return { type: typeText(context, kind), schema: schemaText(context, kind) };
 };
 
-export const emitDefinition = (context: Context, name: string, definition: DefinitionIr): string[] => {
+export const emitDefinition = (context: Context, name: string, definition: DefinitionModel): string[] => {
   const parameters = Object.keys(definition.typeParameters);
   const { type, schema } = shape(context, definition);
   const checks = definition.rules.map((use) => ruleCheckText(context, use));
@@ -56,14 +56,14 @@ export const emitDefinition = (context: Context, name: string, definition: Defin
   return [...doc(definition), ...types, "", ...doc(definition), value];
 };
 
-const references = (type: TypeIr | undefined): string[] => {
+const references = (type: TypeModel | undefined): string[] => {
   if (type === undefined) return [];
   if ("ref" in type) return [type.ref, ...Object.values(type.arguments).flatMap(references)];
   if ("function" in type) return [...Object.values(type.function.takes).flatMap(references), ...references(type.function.gives)];
   return [];
 };
 
-const uses = (definition: DefinitionIr): string[] => [
+const uses = (definition: DefinitionModel): string[] => [
   ...references(definition.narrows),
   ...Object.values(definition.properties ?? {}).flatMap((property) => references(property.type)),
   ...references(definition.items),
@@ -72,8 +72,8 @@ const uses = (definition: DefinitionIr): string[] => [
   ...Object.values(definition.variants ?? {}).flatMap((variant) => references(variant.type)),
 ];
 
-export const inOrder = (model: DomainModel): [string, DefinitionIr][] => {
-  const order: [string, DefinitionIr][] = [];
+export const inOrder = (model: DomainModel): [string, DefinitionModel][] => {
+  const order: [string, DefinitionModel][] = [];
   const seen = new Set<string>();
   const visit = (name: string): void => {
     const definition = model.definitions[name];
@@ -89,9 +89,9 @@ export const inOrder = (model: DomainModel): [string, DefinitionIr][] => {
   return order;
 };
 
-const message = (parts: RuleIr["failureMessage"]): string => `[${parts.map((part) => (typeof part === "string" ? quote(part) : `{ parameter: ${quote(part.parameter)} }`)).join(", ")}]`;
+const message = (parts: RuleModel["failureMessage"]): string => `[${parts.map((part) => (typeof part === "string" ? quote(part) : `{ parameter: ${quote(part.parameter)} }`)).join(", ")}]`;
 
-export const emitRule = (name: string, rule: RuleIr): string[] => [
+export const emitRule = (name: string, rule: RuleModel): string[] => [
   ...doc(rule),
   `export const ${camel(name)}Rule: rt.Rule = {`,
   `  urn: ${quote(rule.urn)},`,
