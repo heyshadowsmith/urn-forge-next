@@ -1,0 +1,23 @@
+# URN Smith Own Contracts
+
+This directory contains the own contracts of URN Smith, with their feature files, generated files, implementations and the files that the build copies.
+
+## Contents
+
+- [`core.contract.yaml`](core.contract.yaml) is the core contract that URN Smith ships in each set, with the operations of bodies, the standard rules and their definitions.
+- [`contract-checking.contract.yaml`](contract-checking.contract.yaml) is the contract-checking contract, `urn:urn-smith:contract-checking`, with each definition of a domain contract file and each rule of the check.
+- [`scenario-checking.contract.yaml`](scenario-checking.contract.yaml) is the scenario-checking contract, `urn:urn-smith:scenario-checking`, with each definition of a parsed feature file and each rule that a scenario or an implementation can break.
+- [`core.features/`](core.features/README.md) holds the scenarios of each primitive in `core.implementation.ts` with no function in its input.
+- [`contract-checking.features/`](contract-checking.features/README.md) holds the scenarios of each rule of the contract-checking contract.
+- [`core.generated.ts`](core.generated.ts) is the file that the emitter writes from the core contract.
+- [`core-contract.generated.ts`](core-contract.generated.ts) holds the core contract as a value, with each number as a `Decimal`, so that the check parses no YAML when it loads.
+- [`core.implementation.ts`](core.implementation.ts) holds the implementation of the primitives of the core contract, such as `sha256`, `case-fold` and the zone operations.
+- [`contract-checking.generated.ts`](contract-checking.generated.ts) is the file that the emitter writes from the contract-checking contract, whose parse checks the shape of each contract file.
+- [`contract-checking.implementation.ts`](contract-checking.implementation.ts) holds the implementation of each set rule of the contract-checking contract, which fails only on a problem of that rule.
+- [`scenario-checking.generated.ts`](scenario-checking.generated.ts) is the file that the emitter writes from the scenario-checking contract, whose parse checks each scenario of a feature file.
+- [`scenario-checking.implementation.ts`](scenario-checking.implementation.ts) is the stub that the build writes for the implementation of each folder rule of the scenario-checking contract.
+- [`runtime.ts`](runtime.ts) is the runtime module that each generated file imports: the exact `Decimal`, `Failure`, `parse`, `parseOrFail`, `checkOrFail` and the schema helpers.
+- [`tz-version.ts`](tz-version.ts) holds `TZ_VERSION`, the pinned tz database version, and `requireTzVersion`, which makes each zone operation fail with a different version.
+- [`case-folding-table.ts`](case-folding-table.ts) downloads the case folding file of the pinned Unicode version and writes `case-folding.generated.ts`.
+- [`case-folding.generated.ts`](case-folding.generated.ts) holds the Unicode License V3 notice and the simple case folding table of the pinned Unicode version, one pair of code points per line.
+- [`yaml.ts`](yaml.ts) reads YAML text into a tree that keeps the source text of each number and lists each flow collection, for the check.

@@ -1,6 +1,6 @@
 # Contract Checking Features
 
-This directory contains the scenarios of each rule of `urn:urn-smith:contract-checking`, and `checker-scenarios.test.ts` runs them with the property run and the mutation gate.
+This directory contains the scenarios of each rule of `urn:urn-smith:contract-checking`, and `contract-checking-scenarios.test.ts` runs them with the property run and the mutation gate.
 
 ## Contents
 

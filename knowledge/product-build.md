@@ -19,16 +19,16 @@ It runs four checks:
 - It compares each [model snapshot](#snapshots) with the model of its contract.
 - It compares each [committed generated file](#generated-files) with what the emitter writes.
 - It runs the strict TypeScript check on the source of the product.
-- It builds the domain fixtures with `--strict`, and then type-checks and lints the files that the build writes.
+- It builds the [test contract set](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-smith/fixtures/test-contract-set) with `--strict`, and then type-checks and lints the files that the build writes.
 
 ## Snapshots
 
 Each contract with a model snapshot has its golden snapshot in [`products/urn-smith/snapshots/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-smith/snapshots):
 
-- The core contract has one in `products/urn-smith/snapshots/domain/core.model.json`.
+- The core contract has one in `products/urn-smith/snapshots/urn-smith/core.model.json`.
   A set of contracts gives no model of the core contract, so URN Smith builds this model separately for the snapshot.
-- The contract-checking contract has one in `products/urn-smith/snapshots/domain/contract-checking.model.json`.
-- The scenario-checking contract has one in `products/urn-smith/snapshots/domain/scenario-checking.model.json`.
+- The contract-checking contract has one in `products/urn-smith/snapshots/urn-smith/contract-checking.model.json`.
+- The scenario-checking contract has one in `products/urn-smith/snapshots/urn-smith/scenario-checking.model.json`.
 - Each example contract in the root [`examples/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/examples) folder has one in `products/urn-smith/snapshots/examples/<name>.model.json`, named by the file name of the contract.
 
 The contract of a tool has no snapshot in the product.
@@ -49,7 +49,7 @@ In the commit body, say why you made the change.
 
 ## Generated files
 
-The core contract, the contract-checking contract and the scenario-checking contract each have a generated file in [`products/urn-smith/src/emit/domain/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-smith/src/emit/domain).
+The core contract, the contract-checking contract and the scenario-checking contract each have a generated file in [`products/urn-smith/src/contracts/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-smith/src/contracts).
 The files are `core.generated.ts`, `contract-checking.generated.ts` and `scenario-checking.generated.ts`.
 The build also writes the core contract into `core-contract.generated.ts` as the value that the contract reader gives, so the check reads no file.
 
@@ -63,7 +63,7 @@ To move to a new Unicode version, change `UNICODE` in `case-folding-table.ts`.
 Then, run this command in the root folder of the repository:
 
 ```sh
-node products/urn-smith/src/emit/domain/case-folding-table.ts
+node products/urn-smith/src/contracts/case-folding-table.ts
 ```
 
 The command downloads the case folding data of that version from the Unicode website, and writes `case-folding.generated.ts` again.
