@@ -38,7 +38,7 @@ const lineOf = (path: string, text: string): string => {
 };
 const contractAt = (path: string): string => `${join(out, "grading.contract.yaml")}#${path}`;
 const reports = (output: string, place: string, rule: string): void => {
-  assert.match(output, new RegExp(`^${escaped(place)} error ${escaped(`${RULE}:${rule}`)}: .+\\n {2}fix: .+$`, "mu"), output);
+  assert.match(output, new RegExp(`^${escaped(place)} error: breaks ${escaped(`${RULE}:${rule}`)}\\n {2}.+\\n {2}fix: .+$`, "mu"), output);
 };
 const reportsBoth = (place: string, rule: string): void => {
   reports(checked.stdout, place, rule);
@@ -121,24 +121,24 @@ test("a compiled body that disagrees with its scenario asks for the person who o
 
 test("an implementation that breaks a rule of its output for a generated input fails the property run", () => {
   reports(tested.stdout, contractAt("/operations/shrink"), "generated-inputs-pass");
-  assert.match(tested.stdout, new RegExp(`^${escaped(contractAt("/operations/shrink"))} error .+\\n {2}fix: Add a scenario for the input below, then fix the implementation\\n {2}input: \\{ n: 0 \\}$`, "mu"), tested.stdout);
+  assert.match(tested.stdout, new RegExp(`^${escaped(contractAt("/operations/shrink"))} error: breaks .+\\n {2}.+\\n {2}fix: Add a scenario for the input below, then fix the implementation\\n {2}input: \\{ n: 0 \\}$`, "mu"), tested.stdout);
 });
 
 test("the property run skips each operation whose scenarios have a problem, and check never runs it", () => {
-  const places = tested.stdout.split("\n").filter((line) => line.includes(`${RULE}:generated-inputs-pass:`)).map((line) => line.split(" ")[0]);
+  const places = tested.stdout.split("\n").filter((line) => line.endsWith(`${RULE}:generated-inputs-pass`)).map((line) => line.split(" ")[0]);
   assert.deepEqual(places, [contractAt("/operations/shrink")]);
   assert.doesNotMatch(checked.stdout, /generated-inputs-pass/u);
 });
 
 test("a change to the implementation that no scenario catches is a surviving mutant at its line", () => {
   reports(tested.stdout, lineOf(join(out, "grading.implementation.ts"), "next:"), "killed-mutant");
-  assert.match(tested.stdout, new RegExp(`^${escaped(lineOf(join(out, "grading.implementation.ts"), "next:"))} error .+\\n {2}fix: Add a scenario that the changed line gives a wrong answer to\\n {2}change: \`>=\` to \`>\`$`, "mu"), tested.stdout);
+  assert.match(tested.stdout, new RegExp(`^${escaped(lineOf(join(out, "grading.implementation.ts"), "next:"))} error: breaks .+\\n {2}.+\\n {2}fix: Add a scenario that the changed line gives a wrong answer to\\n {2}change: \`>=\` to \`>\`$`, "mu"), tested.stdout);
   assert.doesNotMatch(checked.stdout, /killed-mutant/u);
 });
 
 test("each operation stops at its first failing gate", () => {
   const lines = tested.stdout.split("\n");
-  const placesOf = (rule: string): string[] => lines.filter((line) => line.includes(` ${RULE}:${rule}: `)).map((line) => line.split(" ")[0] ?? "");
+  const placesOf = (rule: string): string[] => lines.filter((line) => line.endsWith(` ${RULE}:${rule}`)).map((line) => line.split(" ")[0] ?? "");
   assert.deepEqual([...new Set(placesOf("killed-mutant"))], [lineOf(join(out, "grading.implementation.ts"), "next:")]);
   assert.deepEqual(placesOf("generated-inputs-pass"), [contractAt("/operations/shrink")]);
   assert.equal(placesOf("implementation-present").length, 1);
@@ -164,10 +164,10 @@ test("the examples, copied and built into their own folder, pass test with no ou
   try {
     cpSync(at("../../examples"), copy, { recursive: true });
     const before = run("test", copy);
-    assert.deepEqual(before.stdout.split("\n").filter((line) => line.includes(" error ")).map((line) => line.split(" ")[2]), [
-      `${RULE}:built-files-present:`,
-      `${RULE}:built-files-present:`,
-      `${RULE}:built-files-present:`,
+    assert.deepEqual(before.stdout.split("\n").filter((line) => line.includes(" error: ")).map((line) => line.split(" ")[3]), [
+      `${RULE}:built-files-present`,
+      `${RULE}:built-files-present`,
+      `${RULE}:built-files-present`,
     ]);
     assert.equal(run("build", "--strict", "--out", copy, copy).status, 0);
     const after = run("test", copy);
@@ -236,11 +236,11 @@ test("an implementation that is not pure is refused by test at each line that br
     for (const line of [lines - 1, lines]) {
       assert.match(
         result.stdout,
-        new RegExp(`^${escaped(`${core}:${String(line)}`)} error ${escaped(`${RULE}:pure-implementation`)}: Must use only the pure subset: no other import, no impure global, no x\\[key\\], no constructor, no state\\n {2}fix: Import only the generated files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls$`, "mu"),
+        new RegExp(`^${escaped(`${core}:${String(line)}`)} error: breaks ${escaped(`${RULE}:pure-implementation`)}\\n {2}Must use only the pure subset: no other import, no impure global, no x\\[key\\], no constructor, no state\\n {2}fix: Import only the generated files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls$`, "mu"),
         result.stdout,
       );
     }
-    assert.equal(result.stdout.split("\n").filter((line) => line.includes(`${RULE}:pure-implementation:`)).length, 2);
+    assert.equal(result.stdout.split("\n").filter((line) => line.endsWith(`${RULE}:pure-implementation`)).length, 2);
     assert.doesNotMatch(run("check", impure).stdout, /pure-implementation/u);
   } finally {
     rmSync(impure, { recursive: true, force: true });

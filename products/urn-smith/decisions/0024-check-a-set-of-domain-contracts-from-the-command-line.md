@@ -1,6 +1,6 @@
 # 0024: Check a set of domain contracts from the command line
 
-Status: accepted
+Status: amended by 0071
 
 Date: 2026-12-08
 

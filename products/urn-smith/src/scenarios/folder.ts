@@ -1,9 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import type { ContractFile } from "../contract/header.ts";
+import { type ContractFile, problemLines } from "../contract/header.ts";
 import type { DomainModel } from "../model/model.ts";
 import { buildModels, coreModel } from "../model/normalize.ts";
-import { type FeatureProblem, type Parts, type ReadFeature, readFeature } from "./read.ts";
+import { type Parts, type ReadFeature, readFeature } from "./read.ts";
 
 export interface FeatureFile {
   path: string;
@@ -45,8 +45,6 @@ export const readDomains = (files: ContractFile[]): Domain[] => {
     return [{ contract: name, model, byUrn, features: featuresIn(folder, partsOf(model, byUrn)) }];
   });
 };
-
-export const problemLines = (place: string, { rule, message, fix }: Omit<FeatureProblem, "line">): string[] => [`${place} error ${rule}: ${message}`, `  fix: ${fix}`];
 
 export const featureProblemLines = (domains: Domain[]): string[] =>
   domains.flatMap(({ features }) => features.flatMap(({ path, read }) => read.problems.flatMap((found) => problemLines(`${path}:${String(found.line)}`, found))));

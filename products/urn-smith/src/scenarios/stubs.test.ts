@@ -178,7 +178,7 @@ const withoutUnreachable = (folder: string, features: string): void => {
   assert.equal(rebuilt.status, 0, rebuilt.stdout);
 };
 
-const errorPlaces = (output: string): string[] => output.split("\n").filter((line) => line.includes(" error ")).map((line) => line.split(" ").slice(0, 3).join(" "));
+const errorPlaces = (output: string): string[] => output.split("\n").filter((line) => line.includes(" error: ")).map((line) => line.split(" ").slice(0, 4).join(" "));
 
 test("an output that no input reaches stays a gap, and an input that reaches another output breaks the contract", () => {
   withTally((folder, features) => {
@@ -187,9 +187,9 @@ test("an output that no input reaches stays a gap, and an input that reaches ano
     const contract = join(folder, "tally.contract.yaml");
     writeFileSync(stub, readFileSync(stub, "utf8").replace('with:\n      """\n', 'with:\n      """\n      n: 0\n'));
     fill(stub, ["0"]);
-    assert.deepEqual(errorPlaces(run("test", folder).stdout), [`${stub}:10 error ${RULE}step-value-fits-type:`]);
+    assert.deepEqual(errorPlaces(run("test", folder).stdout), [`${stub}:10 error: breaks ${RULE}step-value-fits-type`]);
     rmSync(stub);
-    assert.deepEqual(errorPlaces(run("test", folder).stdout), [`${contract}#/operations/unreachable/outputs/0 error ${RULE}covered-output:`]);
+    assert.deepEqual(errorPlaces(run("test", folder).stdout), [`${contract}#/operations/unreachable/outputs/0 error: breaks ${RULE}covered-output`]);
   });
 });
 
@@ -210,7 +210,7 @@ test("an agent that fills a stub with a wrong answer fails test at that scenario
     const tested = run("test", folder);
     assert.equal(tested.status, 1);
     assert.deepEqual(
-      tested.stdout.split("\n").filter((line) => line.includes(" error ")).map((line) => line.split(" ")[0]),
+      tested.stdout.split("\n").filter((line) => line.includes(" error: ")).map((line) => line.split(" ")[0]),
       [`${join(features, "double.feature")}:5`],
     );
   });
@@ -229,6 +229,6 @@ test("test names the implementation file and the rule implementation-returns whe
   withTally((folder) => {
     writeFileSync(join(folder, "tally.implementation.ts"), 'throw new Error("broken");\n');
     const tested = run("test", folder);
-    assert.match(tested.stdout, new RegExp(`tally\\.implementation\\.ts error ${RULE}implementation-returns`, "u"));
+    assert.match(tested.stdout, new RegExp(`tally\\.implementation\\.ts error: breaks ${RULE}implementation-returns`, "u"));
   });
 });

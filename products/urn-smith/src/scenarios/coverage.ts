@@ -1,5 +1,6 @@
 import { compiledBodyCoveredRule, coveredOutputRule } from "../emit/domain/scenario-checking.generated.ts";
-import { type Domain, problemLines } from "./folder.ts";
+import { problemLines } from "../contract/header.ts";
+import { type Domain } from "./folder.ts";
 import { problem } from "./read.ts";
 
 const checksOfRules = (domain: Domain): Set<string> => new Set([domain.model, ...domain.byUrn.values()].flatMap((model) => Object.values(model.rules).map((rule) => rule.check)));

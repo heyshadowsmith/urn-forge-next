@@ -118,7 +118,7 @@ const gapsWithout = (file: string): string[] => {
       assert.equal(result.status, 1);
       gaps = result.stdout
         .split("\n")
-        .filter((line) => line.includes(` error ${RULE}`))
+        .filter((line) => line.includes(` error: breaks ${RULE}`))
         .map((line) => line.replace(folder, "<folder>"));
     },
   );
@@ -126,11 +126,11 @@ const gapsWithout = (file: string): string[] => {
 };
 
 test("removing the scenarios of a doctor operation with no body fails check at its output", () => {
-  assert.deepEqual(gapsWithout("major-of.feature"), [`<folder>/doctor.contract.yaml#/operations/major-of/outputs/0 error ${RULE}covered-output: Must have a filled scenario that expects the output`]);
+  assert.deepEqual(gapsWithout("major-of.feature"), [`<folder>/doctor.contract.yaml#/operations/major-of/outputs/0 error: breaks ${RULE}covered-output`]);
 });
 
 test("removing the scenarios of a doctor operation with a compiled body fails check at the operation", () => {
-  assert.deepEqual(gapsWithout("node-ok.feature"), [`<folder>/doctor.contract.yaml#/operations/node-ok error ${RULE}compiled-body-covered: Must have a filled scenario for the operation`]);
+  assert.deepEqual(gapsWithout("node-ok.feature"), [`<folder>/doctor.contract.yaml#/operations/node-ok error: breaks ${RULE}compiled-body-covered`]);
 });
 
 const withExamples = (change: (folder: string) => void, check: (folder: string) => void): void => {
@@ -177,7 +177,7 @@ test("a changed constant in a compiled body of an example fails check and test a
         assert.equal(
           result.stdout,
           [lines[0], lines[1]]
-            .map((place) => `${place ?? ""} error ${RULE}scenario-matches-compiled-body: Must expect the value that the compiled body gives\n  fix: Stop, and ask the person who owns the contract whether the body or the scenario is wrong\n`)
+            .map((place) => `${place ?? ""} error: breaks ${RULE}scenario-matches-compiled-body\n  Must expect the value that the compiled body gives\n  fix: Stop, and ask the person who owns the contract whether the body or the scenario is wrong\n`)
             .join(""),
           command,
         );
@@ -195,10 +195,10 @@ test("a doctor implementation that gives a wrong major number fails each scenari
     (folder) => {
       const result = run("test", folder);
       assert.equal(result.status, 1);
-      const failed = result.stdout.split("\n").filter((line) => line.includes(` error ${RULE}`)).map((line) => line.split(" ")[0]);
+      const failed = result.stdout.split("\n").filter((line) => line.includes(` error: breaks ${RULE}`)).map((line) => line.split(" ")[0]);
       const lines = scenarioLines(join(folder, "doctor.features", "major-of.feature"));
       assert.deepEqual(failed, [lines[4], lines[5], lines[6]], result.stdout);
-      assert.match(result.stdout, new RegExp(` error ${RULE}passing-scenario: .+\\n {2}fix: .+`, "u"));
+      assert.match(result.stdout, new RegExp(` error: breaks ${RULE}passing-scenario\\n {2}.+\\n {2}fix: .+`, "u"));
     },
   );
 });
@@ -252,8 +252,8 @@ const withSpans = (change: (feature: string) => string, check: (folder: string, 
 const placesOf = (output: string): string[] =>
   output
     .split("\n")
-    .filter((line) => line.includes(" error "))
-    .map((line) => `${line.split(" ")[0] ?? ""} ${(line.split(" ")[2] ?? "").replace(RULE, "").replace(/:$/u, "")}`);
+    .filter((line) => line.includes(" error: "))
+    .map((line) => `${line.split(" ")[0] ?? ""} ${(line.split(" ")[3] ?? "").replace(RULE, "")}`);
 
 const lineOf = (path: string, text: string): string => `${path}:${String(readFileSync(path, "utf8").split("\n").findIndex((line) => line.includes(text)) + 1)}`;
 

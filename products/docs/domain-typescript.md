@@ -186,7 +186,7 @@ When the out folder has no such file, the build writes the stub of the implement
 In the stub, each member throws a `Failure` with the URN of its operation and the reason `is not written yet`.
 Replace each member with your code.
 The build never writes the file again.
-Your code must use only the [pure subset](feature-files.md#a-pure-implementation), or `test` reports `pure-implementation`.
+Your code must use only the [pure subset](feature-files.md#a-pure-implementation), or `test` reports that your code breaks `pure-implementation`.
 
 The generated file imports `implementation` from `<domain>.implementation.ts`.
 The generated function checks the rules of the input, calls your code, and checks the rules of the output.
