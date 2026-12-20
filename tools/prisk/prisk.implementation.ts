@@ -1,5 +1,5 @@
 import { CountSchema, PrStatusSchema, StructureResultSchema, SplitPlanSchema, MixResultSchema, CheckFailuresSchema, type CheckFailure, ReversibleResultSchema, UnitEffectSchema, VerifyResultSchema, type VerifyFactsFields, CoverageValueSchema, GroupScoreSchema, UnitScoreSchema, type UnitFactsFields, VerdictResultSchema, CoverageResultSchema, CoverageSchema, DependencyDiffSchema, GlobRuleSchema, HunksSchema, ChangeEntriesSchema, ImportNextSchema, LogicResultSchema, OccurrenceResultSchema, RegistrySchema, MessageSchema, type Message, type PriskImplementation, type Problem, ProblemsSchema, type Problems, SurfacePickSchema, TierPickSchema, type Trailer, ValuesSchema } from "./prisk.generated.ts";
-import { cast, Decimal, valueOf } from "./runtime.ts";
+import { parseOrFail, Decimal, valueOf } from "./runtime.ts";
 
 const OPERATION = "urn:urn-smith-tools:prisk:operation:";
 const EFFECTS = ["none", "additive", "modify", "remove"];
@@ -38,7 +38,7 @@ const read = (raw: string): Message => {
   }) : [];
   const body = (trailing ? rest.slice(0, -1) : rest).join("\n\n");
   const [, type, scope, bang] = HEADER.exec(header) ?? [];
-  return cast(MessageSchema, { header, ...(type === undefined ? {} : { type }), ...(scope === undefined ? {} : { scope }), breaking: bang === "!", body, trailers }, `${OPERATION}parse-message`);
+  return parseOrFail(MessageSchema, { header, ...(type === undefined ? {} : { type }), ...(scope === undefined ? {} : { scope }), breaking: bang === "!", body, trailers }, `${OPERATION}parse-message`);
 };
 
 const valuesOf = (message: Message, key: string): string[] =>
@@ -269,14 +269,14 @@ const bandOf = (bands: { auto: readonly Decimal[]; review: readonly Decimal[]; e
   return name;
 };
 
-const listed = (problems: Problem[], operation: string): Problems => cast(ProblemsSchema, problems, `${OPERATION}${operation}`);
+const listed = (problems: Problem[], operation: string): Problems => parseOrFail(ProblemsSchema, problems, `${OPERATION}${operation}`);
 
 const RUNTIME = ["code", "config", "deps", "schema", "contract"];
 const CALL = /from\s+["']([^"']+)["']|require\(\s*["']([^"']+)["']|import\(\s*["']([^"']+)["']/;
 
 const failure = (check: string, rule: string, message: string): CheckFailure => ({ check, rule, message }) as CheckFailure;
 
-const failed = (failures: CheckFailure[], operation: string) => cast(CheckFailuresSchema, failures, `${OPERATION}${operation}`);
+const failed = (failures: CheckFailure[], operation: string) => parseOrFail(CheckFailuresSchema, failures, `${OPERATION}${operation}`);
 
 const strongest = (effects: readonly string[]): string => EFFECTS.at(Math.max(0, ...effects.map((effect) => EFFECTS.indexOf(effect)))) as string;
 
@@ -427,7 +427,7 @@ const keeps = (base: unknown, head: unknown): boolean => {
 
 export const implementation: PriskImplementation = {
   parseMessage: ({ raw }) => read(raw),
-  trailerValues: ({ message, key }) => cast(ValuesSchema, valuesOf(message, key), `${OPERATION}trailer-values`),
+  trailerValues: ({ message, key }) => parseOrFail(ValuesSchema, valuesOf(message, key), `${OPERATION}trailer-values`),
   hasDeclaredEffect: ({ message }) => declared(message) !== "",
   declaredEffect: ({ message }) => declared(message),
   lintTrailers: ({ raw }) => {
@@ -462,27 +462,27 @@ export const implementation: PriskImplementation = {
     const negated = pattern.startsWith("!");
     const body = (negated ? pattern.slice(1) : pattern).replace(/\/$/, "");
     const glob = body.startsWith("/") ? body.slice(1) : body.includes("/") ? body : `**/${body}`;
-    return cast(GlobRuleSchema, { negated, glob }, `${OPERATION}glob-rule`);
+    return parseOrFail(GlobRuleSchema, { negated, glob }, `${OPERATION}glob-rule`);
   },
   globsMatch: ({ hits }) => hits.reduce((matched: boolean, { negated, hit }) => (hit ? !negated : matched), false),
   pickSurface: ({ matched, fallback }) => {
     const surface = SURFACES.find((name) => valueOf(matched, name) === true);
-    return cast(SurfacePickSchema, { surface: surface ?? fallback, matched: surface !== undefined }, `${OPERATION}pick-surface`);
+    return parseOrFail(SurfacePickSchema, { surface: surface ?? fallback, matched: surface !== undefined }, `${OPERATION}pick-surface`);
   },
   pickTier: ({ tiers, fallback }) => {
     const [best] = tiers
       .filter(({ matched }) => matched)
       .map(({ tier }) => tier)
       .sort((left, right) => right.compare(left));
-    return cast(TierPickSchema, { tier: best ?? fallback, matched: best !== undefined }, `${OPERATION}pick-tier`);
+    return parseOrFail(TierPickSchema, { tier: best ?? fallback, matched: best !== undefined }, `${OPERATION}pick-tier`);
   },
   importStep: ({ existing, found, texts }) => {
     const known = new Set(found);
     const fresh = [...new Set(texts.flatMap(({ path, text }) => importsOf(path, text)))].filter((target) => existing.includes(target) && !known.has(target)).sort();
-    return cast(ImportNextSchema, { found: [...found, ...fresh].sort(), fresh }, `${OPERATION}import-step`);
+    return parseOrFail(ImportNextSchema, { found: [...found, ...fresh].sort(), fresh }, `${OPERATION}import-step`);
   },
   destructiveSchema: ({ lines }) =>
-    cast(
+    parseOrFail(
       ValuesSchema,
       lines.filter((line) => DESTRUCTIVE.some((pattern) => pattern.test(line)) || (/\bNOT\s+NULL\b/i.test(line) && !/\bDEFAULT\b/i.test(line) && /\b(?:ADD|ALTER)\b/i.test(line))).map((line) => line.trim()),
       `${OPERATION}destructive-schema`,
@@ -507,7 +507,7 @@ export const implementation: PriskImplementation = {
       else if (at !== undefined && line.startsWith("-")) deleted.push({ number: decimal(at.old++), text: line.slice(1) });
       else if (at !== undefined && line.startsWith(" ")) at = { old: at.old + 1, now: at.now + 1 };
     }
-    return cast(HunksSchema, { added, deleted }, `${OPERATION}parse-hunks`);
+    return parseOrFail(HunksSchema, { added, deleted }, `${OPERATION}parse-hunks`);
   },
   parseNameStatus: ({ fields }) => {
     const entries: { status: string; "old-path": string; path: string }[] = [];
@@ -517,7 +517,7 @@ export const implementation: PriskImplementation = {
       if (code.startsWith("R")) entries.push({ status: "R", "old-path": first, path: rest.shift() ?? "" });
       else entries.push({ status: code === "A" || code === "D" ? code : "M", "old-path": first, path: first });
     }
-    return cast(ChangeEntriesSchema, entries, `${OPERATION}parse-name-status`);
+    return parseOrFail(ChangeEntriesSchema, entries, `${OPERATION}parse-name-status`);
   },
   parseLcov: ({ text, root }) => {
     const files = new Map<string, Map<number, number>>();
@@ -539,14 +539,14 @@ export const implementation: PriskImplementation = {
       const lines = files.get(path) ?? new Map<number, number>();
       return { path, lines: [...lines.entries()].sort(([left], [right]) => left - right).map(([line, hits]) => ({ line: decimal(line), hits: decimal(hits) })) };
     });
-    return cast(CoverageSchema, coverage, `${OPERATION}parse-lcov`);
+    return parseOrFail(CoverageSchema, coverage, `${OPERATION}parse-lcov`);
   },
   diffCoverage: ({ coverage, path, added }) => {
     const file = coverage.find((found) => found.path === path);
     const executable = file === undefined ? [] : added.flatMap((number) => file.lines.filter((line) => line.line.equals(number)));
     const covered = executable.filter((line) => line.hits.compare(Decimal.of("0")) > 0).length;
     const percent = executable.length === 0 ? 100 : Math.floor((covered * 100) / executable.length);
-    return cast(CoverageResultSchema, { measured: file !== undefined, percent: decimal(file === undefined ? 0 : percent) }, `${OPERATION}diff-coverage`);
+    return parseOrFail(CoverageResultSchema, { measured: file !== undefined, percent: decimal(file === undefined ? 0 : percent) }, `${OPERATION}diff-coverage`);
   },
   manifestOf: ({ path }) => {
     const slash = path.lastIndexOf("/");
@@ -557,7 +557,7 @@ export const implementation: PriskImplementation = {
     const before = direct(base);
     const after = direct(head);
     const names = [...new Set([...before.keys(), ...after.keys()])].sort();
-    return cast(
+    return parseOrFail(
       DependencyDiffSchema,
       {
         added: names.filter((name) => !before.has(name)),
@@ -574,18 +574,18 @@ export const implementation: PriskImplementation = {
   dependencyOccurrence: ({ added, removed, bumped }) => {
     const total = added.length + removed.length + bumped.length;
     const occurrence = total > 5 ? 5 : total > 1 || added.length > 0 || bumped.some((bump) => bump.major) ? 4 : 3;
-    return cast(OccurrenceResultSchema, { changed: total > 0, occurrence: decimal(total === 0 ? 0 : occurrence) }, `${OPERATION}dependency-occurrence`);
+    return parseOrFail(OccurrenceResultSchema, { changed: total > 0, occurrence: decimal(total === 0 ? 0 : occurrence) }, `${OPERATION}dependency-occurrence`);
   },
   logicLines: ({ path, "old-path": oldPath, added: addedLines, deleted: deletedLines, "added-code": addedCode, "deleted-code": deletedCode }) => {
     const added = meaningful(path, addedLines, addedCode);
     const deleted = meaningful(oldPath, deletedLines, deletedCode);
     const keptAdded = unpaired(added, deleted);
     const keptDeleted = unpaired(deleted, added);
-    return cast(LogicResultSchema, { added: keptAdded, deleted: keptDeleted, count: decimal(keptAdded.length + keptDeleted.length) }, `${OPERATION}logic-lines`);
+    return parseOrFail(LogicResultSchema, { added: keptAdded, deleted: keptDeleted, count: decimal(keptAdded.length + keptDeleted.length) }, `${OPERATION}logic-lines`);
   },
-  readRegistry: ({ entries }) => cast(RegistrySchema, entries.map(({ key, json }) => ({ key, on: onOf(json) })), `${OPERATION}read-registry`),
+  readRegistry: ({ entries }) => parseOrFail(RegistrySchema, entries.map(({ key, json }) => ({ key, on: onOf(json) })), `${OPERATION}read-registry`),
   flagFlips: ({ base, head }) =>
-    cast(
+    parseOrFail(
       ValuesSchema,
       head
         .filter((flag) => flag.on && base.some((old) => old.key === flag.key && !old.on))
@@ -594,7 +594,7 @@ export const implementation: PriskImplementation = {
       `${OPERATION}flag-flips`,
     ),
   removedFlags: ({ base, head }) =>
-    cast(
+    parseOrFail(
       ValuesSchema,
       base
         .filter((flag) => !head.some((now) => now.key === flag.key))
@@ -606,32 +606,32 @@ export const implementation: PriskImplementation = {
   unitScore: (facts) => {
     const { "flag-gated": flagGated, canary } = facts;
     const rollout = flagGated || canary;
-    if (facts.lockfile) return cast(UnitScoreSchema, { s: decimal(1), o: decimal(1), d: decimal(1), rpn: decimal(1), rollout, reasons: ["S, O, D: lockfile scored with its manifest"] }, `${OPERATION}unit-score`);
+    if (facts.lockfile) return parseOrFail(UnitScoreSchema, { s: decimal(1), o: decimal(1), d: decimal(1), rpn: decimal(1), rollout, reasons: ["S, O, D: lockfile scored with its manifest"] }, `${OPERATION}unit-score`);
     const [s, severityWhy] = severity(facts);
     const [o, occurrenceWhy] = occurrence(facts);
     const [d, detectionWhy] = detection(facts, rollout);
-    return cast(UnitScoreSchema, { s: decimal(s), o: decimal(o), d: decimal(d), rpn: decimal(s * o * d), rollout, reasons: [...severityWhy, occurrenceWhy, `D: ${detectionWhy}`] }, `${OPERATION}unit-score`);
+    return parseOrFail(UnitScoreSchema, { s: decimal(s), o: decimal(o), d: decimal(d), rpn: decimal(s * o * d), rollout, reasons: [...severityWhy, occurrenceWhy, `D: ${detectionWhy}`] }, `${OPERATION}unit-score`);
   },
   coverageValue: ({ executable, report, measured, "type-only": typeOnly }) => {
     const known = executable ? (measured ?? (typeOnly ? decimal(100) : undefined)) : undefined;
     const value = known ?? (executable && report ? decimal(0) : undefined);
-    return cast(CoverageValueSchema, { known: value !== undefined, value: value ?? decimal(0) }, `${OPERATION}coverage-value`);
+    return parseOrFail(CoverageValueSchema, { known: value !== undefined, value: value ?? decimal(0) }, `${OPERATION}coverage-value`);
   },
   bandOf: ({ bands, rpn }) => bandOf(bands, whole(rpn)) as never,
   scoreGroup: ({ units, bands }) => {
     const { risk, band, overrides } = grouped(units, bands);
-    return cast(GroupScoreSchema, { risk: decimal(risk), band, overrides }, `${OPERATION}score-group`);
+    return parseOrFail(GroupScoreSchema, { risk: decimal(risk), band, overrides }, `${OPERATION}score-group`);
   },
   verdictOf: ({ invalid, split, atomicity, band }) => {
     const verdict = whole(invalid) > 0 ? "invalid" : split ? "split" : atomicity ? "blocked" : band;
     const code = verdict === "invalid" ? 2 : verdict === "split" || verdict === "blocked" ? 1 : 0;
-    return cast(VerdictResultSchema, { verdict, "exit-code": decimal(code) }, `${OPERATION}verdict-of`);
+    return parseOrFail(VerdictResultSchema, { verdict, "exit-code": decimal(code) }, `${OPERATION}verdict-of`);
   },
   rollbackMissing: ({ band, body }) => band === "elevated" && !/^##\s+Rollback\b/m.test(body),
   unitEffect: ({ surface, lockfile, effects }) => {
     const declared = strongest(effects);
     const companion = COMPANIONS.includes(surface) || lockfile;
-    return cast(UnitEffectSchema, { declared, effect: companion ? "none" : declared, companion }, `${OPERATION}unit-effect`);
+    return parseOrFail(UnitEffectSchema, { declared, effect: companion ? "none" : declared, companion }, `${OPERATION}unit-effect`);
   },
   commitChecks: ({ type, effect, surfaces, flags, "off-flags": off }) =>
     failed(
@@ -655,11 +655,11 @@ export const implementation: PriskImplementation = {
       if (structured) return subset ? deleted : [...deleted, "existing values were changed"];
       return [...deleted, "additive changes can only be proven for scripts, JSON, YAML, schema and contracts"];
     };
-    return cast(ValuesSchema, [...touched, ...own()], `${OPERATION}additive-problems`);
+    return parseOrFail(ValuesSchema, [...touched, ...own()], `${OPERATION}additive-problems`);
   },
   effectCheck: (facts) => {
     const { surface, effect, companion, mechanical } = facts;
-    const result = (fields: object) => cast(VerifyResultSchema, fields, `${OPERATION}effect-check`);
+    const result = (fields: object) => parseOrFail(VerifyResultSchema, fields, `${OPERATION}effect-check`);
     if (companion) return result({ effect, "additive-checked": false, failures: [] });
     if (mechanical) return result({ effect: "none", verification: "mechanical", "additive-checked": false, failures: [] });
     const [verification, checked, failures] = proof(facts);
@@ -681,7 +681,7 @@ export const implementation: PriskImplementation = {
   reversibleCheck: ({ surface, effect, destructive, "irreversible-path": marked, declared }) => {
     const flagged = (surface === "schema" && destructive.length > 0) || (surface === "contract" && (effect === "remove" || effect === "modify")) || marked;
     const failures = flagged && declared.includes("yes") ? [failure("verify", "reversible", "Reversible: yes on a change a detector marks irreversible")] : [];
-    return cast(ReversibleResultSchema, { reversible: !(flagged || declared.includes("no")), failures }, `${OPERATION}reversible-check`);
+    return parseOrFail(ReversibleResultSchema, { reversible: !(flagged || declared.includes("no")), failures }, `${OPERATION}reversible-check`);
   },
   homogeneity: ({ units, "dilution-share": limit, "dilution-min-lines": minimum }) => {
     const changed = units.filter(({ companion }) => !companion);
@@ -700,9 +700,9 @@ export const implementation: PriskImplementation = {
       ...(contracts.some((contract) => changed.some(({ path, references }) => path !== contract.path && references.includes(contract.path))) ? ["H4"] : []),
     ];
     const shared = bands.length > 1 ? { "top-band-share": decimal(Math.round(share * 1000) / 1000) } : {};
-    return cast(MixResultSchema, { failed, effects, ...shared }, `${OPERATION}homogeneity`);
+    return parseOrFail(MixResultSchema, { failed, effects, ...shared }, `${OPERATION}homogeneity`);
   },
-  droppedNames: ({ lines }) => cast(ValuesSchema, lines.flatMap((line) => [...line.matchAll(DROPPED)].map(([, name]) => name)), `${OPERATION}dropped-names`),
+  droppedNames: ({ lines }) => parseOrFail(ValuesSchema, lines.flatMap((line) => [...line.matchAll(DROPPED)].map(([, name]) => name)), `${OPERATION}dropped-names`),
   atomicity: ({ split, suite, body, "open-prs": open, effects, "schema-lines": schemaLines, "dropped-used": droppedUsed, contracts, flips }) => {
     const depends = [...body.matchAll(DEPENDS)].map(([, number]) => Number(number));
     const contractPhase = effects.length > 0 && effects.every((effect) => effect === "remove");
@@ -714,7 +714,7 @@ export const implementation: PriskImplementation = {
       ...(contracts.some(({ effect, consumed }) => effect === "remove" && consumed) ? ["safe-consumers"] : []),
       ...(flips.some(({ "on-main": onMain, "added-here": addedHere }) => !onMain || addedHere) ? ["flag-flips-last"] : []),
     ];
-    return cast(ValuesSchema, split ? [] : failed, `${OPERATION}atomicity`);
+    return parseOrFail(ValuesSchema, split ? [] : failed, `${OPERATION}atomicity`);
   },
   splitPlan: ({ units, commits, "merge-base": mergeBase, head, flips, bands }) => {
     const parts = partsOf(units, flips);
@@ -736,7 +736,7 @@ export const implementation: PriskImplementation = {
       const rebuild = strategy === "cherry-pick" ? [`git cherry-pick ${shas.join(" ")}`] : [`git checkout ${head} -- ${paths.join(" ")}`, "git commit"];
       return [`git switch -c split/${String(index + 1)}-${step} ${from}`, ...rebuild];
     });
-    return cast(SplitPlanSchema, { strategy, groups, manual, commands }, `${OPERATION}split-plan`);
+    return parseOrFail(SplitPlanSchema, { strategy, groups, manual, commands }, `${OPERATION}split-plan`);
   },
   riskComment: ({ verdict, risk, band, overrides, shadow, failures, split, atomicity, "rollback-missing": rollbackMissing, unmatched, units }) => {
     const byPath = [...new Set(units.map(({ path }) => path))].sort().flatMap((path) => units.filter((unit) => unit.path === path));
@@ -760,16 +760,16 @@ export const implementation: PriskImplementation = {
     const end = whole(until);
     const start = end - whole(days) * 86400;
     const count = log.split(RECORD).map((record) => record.trim()).filter((record) => record !== "" && broke(record, start, end)).length;
-    return cast(CountSchema, decimal(count), `${OPERATION}hotspot-count`);
+    return parseOrFail(CountSchema, decimal(count), `${OPERATION}hotspot-count`);
   },
   contractReferences: ({ text, from, targets }) => {
     const specifiers = text === undefined ? [] : [...text.matchAll(/["']([^"']+)["']/g)].map(([, specifier = ""]) => specifier);
-    return cast(ValuesSchema, targets.filter((target) => imports(specifiers, from, target)), `${OPERATION}contract-references`);
+    return parseOrFail(ValuesSchema, targets.filter((target) => imports(specifiers, from, target)), `${OPERATION}contract-references`);
   },
   structureCompare: ({ path, base, head }) => {
     const structured = STRUCTURED.test(path);
     const both = structured && base !== undefined && head !== undefined;
-    return cast(StructureResultSchema, { structured, equal: both && base === head, subset: both && keeps(JSON.parse(base), JSON.parse(head)) }, `${OPERATION}structure-compare`);
+    return parseOrFail(StructureResultSchema, { structured, equal: both && base === head, subset: both && keeps(JSON.parse(base), JSON.parse(head)) }, `${OPERATION}structure-compare`);
   },
   prStatus: ({ verdict, risk, rollout, "rollback-missing": rollbackMissing, labels }) => {
     const label = `risk:${verdict}`;
@@ -783,7 +783,7 @@ export const implementation: PriskImplementation = {
     const description = `${shadow ? "shadow: " : ""}${verdict}, risk ${risk.toString()}${needsRollback ? ", needs ## Rollback" : ""}`.slice(0, 140);
     const weaker = VERDICTS.slice(VERDICTS.indexOf(verdict));
     const rose = known.slice(0, 1).some((name) => weaker.includes(name));
-    return cast(
+    return parseOrFail(
       PrStatusSchema,
       {
         label,

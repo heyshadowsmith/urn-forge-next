@@ -87,7 +87,7 @@ const same = (left: TypeIr, right: TypeIr): boolean => JSON.stringify(left) === 
 const seam = (scope: Scope, compiled: Compiled, target: TypeIr | undefined): string => {
   if (target === undefined || !("ref" in target) || same(compiled.type, target)) return compiled.code;
   if (hasParameter(target)) return "ref" in compiled.type && compiled.type.ref === target.ref ? compiled.code : `(${compiled.code} as never)`;
-  return `rt.cast(${schemaText(scope.context, target)}, ${compiled.code}, ${quote(scope.operation)})`;
+  return `rt.parseOrFail(${schemaText(scope.context, target)}, ${compiled.code}, ${quote(scope.operation)})`;
 };
 
 const compile = (scope: Scope, node: BodyIr, target?: TypeIr): string => seam(scope, expression(scope, node, target), target);
@@ -124,7 +124,7 @@ const object = (scope: Scope, given: Record<string, BodyIr>, properties: Record<
 const checked = (scope: Scope, type: TypeIr, code: string): string => {
   if (!("ref" in type) || hasParameter(type)) return code;
   const rules = definitionOf(scope.context, type.ref)?.rules ?? [];
-  return rules.some((use) => use.rule !== "urn:urn-smith:core:rule:required") ? `rt.cast(${schemaText(scope.context, type)}, ${code}, ${quote(scope.operation)})` : code;
+  return rules.some((use) => use.rule !== "urn:urn-smith:core:rule:required") ? `rt.parseOrFail(${schemaText(scope.context, type)}, ${code}, ${quote(scope.operation)})` : code;
 };
 
 const isMap = (scope: Scope, type: TypeIr): boolean => "map" in type || ("ref" in type && definitionOf(scope.context, type.ref)?.kind === "map");
@@ -133,7 +133,7 @@ const mapsOf = (scope: Scope, root: BodyIr | undefined): string[] => {
   const properties = root === undefined ? {} : (fieldsOf(scope.context, expression(scope, root).type)?.properties ?? {});
   const names = Object.entries(properties).filter(([, property]) => isMap(scope, property.type)).map(([name]) => quote(name));
   const list: TypeIr = { ref: "urn:urn-smith:core:definition:list-of", arguments: { t: { kind: "string" } } };
-  return names.length === 0 ? [] : [`maps: rt.cast(${schemaText(scope.context, list)}, [${names.join(", ")}], ${quote(scope.operation)})`];
+  return names.length === 0 ? [] : [`maps: rt.parseOrFail(${schemaText(scope.context, list)}, [${names.join(", ")}], ${quote(scope.operation)})`];
 };
 
 const call = (scope: Scope, node: { call: string; with: Record<string, BodyIr>; typeArguments?: Record<string, TypeIr>; type: TypeIr }, target: TypeIr | undefined): Compiled => {
@@ -198,7 +198,7 @@ const expression = (scope: Scope, node: BodyIr, target?: TypeIr): Compiled => {
   if ("path" in node) return path(scope, node);
   if ("literal" in node) return { code: valueText(node.literal), type: node.type };
   if ("value" in node && "definition" in node) {
-    const code = hasParameter(node.definition) ? `(${valueText(node.value)} as unknown as ${typeText(scope.context, node.definition)})` : `rt.cast(${schemaText(scope.context, node.definition)}, ${valueText(node.value)}, ${quote(scope.operation)})`;
+    const code = hasParameter(node.definition) ? `(${valueText(node.value)} as unknown as ${typeText(scope.context, node.definition)})` : `rt.parseOrFail(${schemaText(scope.context, node.definition)}, ${valueText(node.value)}, ${quote(scope.operation)})`;
     return { code, type: node.definition };
   }
   if ("let" in node) {
@@ -209,14 +209,14 @@ const expression = (scope: Scope, node: BodyIr, target?: TypeIr): Compiled => {
   if ("call" in node) return call(scope, node, target);
   if ("make" in node) {
     const code = object(scope, node.properties, fieldsOf(scope.context, node.make)?.properties);
-    return { code: `rt.cast(${schemaText(scope.context, node.make)}, ${code}, ${quote(scope.operation)})`, type: node.make };
+    return { code: `rt.parseOrFail(${schemaText(scope.context, node.make)}, ${code}, ${quote(scope.operation)})`, type: node.make };
   }
   if ("apply" in node) return { code: `${compile(scope, node.apply)}(${object(scope, node.with, undefined)})`, type: node.type };
   return lambda(scope, node);
 };
 
 const finished = (scope: Scope, output: OutputIr, code: string): string =>
-  output.rules.length === 0 ? code : `rt.ensure(${[code, quote(scope.operation), ...output.rules.map((use) => ruleCheckText(scope.context, use, "output"))].join(", ")})`;
+  output.rules.length === 0 ? code : `rt.checkOrFail(${[code, quote(scope.operation), ...output.rules.map((use) => ruleCheckText(scope.context, use, "output"))].join(", ")})`;
 
 const valued = (operation: OperationIr): OutputIr[] => operation.outputs.filter((output) => output.value !== undefined);
 
@@ -235,7 +235,7 @@ export const emitOperation = (context: Context, name: string, operation: Operati
   const scope: Scope = { context, operation: operation.urn, names: new Map([["input", { code: "input", type: operation.input }]]) };
   const declared = typeParameters(operation.typeParameters);
   const header = `export function ${escaped(camel(name))}${declared}(input: ${fieldsText(context, operation.input)}): ${outputType(context, name, operation)} {`;
-  const checks = operation.rules.length === 0 ? [] : [`  rt.ensure(${["input", quote(operation.urn), ...operation.rules.map((use) => ruleCheckText(context, use, "input"))].join(", ")});`];
+  const checks = operation.rules.length === 0 ? [] : [`  rt.checkOrFail(${["input", quote(operation.urn), ...operation.rules.map((use) => ruleCheckText(context, use, "input"))].join(", ")});`];
   const lines: string[] = [];
   const results: string[] = [];
   const [first] = operation.outputs;
@@ -261,7 +261,7 @@ const picker = (scope: Scope, name: string, operation: OperationIr, checks: stri
   if (operation.outputs.length < 2 && checks.length === 0) return [];
   const names = operation.outputs.map((output) => quote(output.name));
   const guarded = operation.outputs.some((output) => typeof output.when === "object");
-  const header = `export function ${escaped(`${camel(name)}Output`)}${typeParameters(operation.typeParameters)}(${guarded || checks.length > 0 ? "" : "_"}input: ${fieldsText(scope.context, operation.input)}): ${names.join(" | ")} {`;
+  const header = `export function ${escaped(`${camel(name)}OutputName`)}${typeParameters(operation.typeParameters)}(${guarded || checks.length > 0 ? "" : "_"}input: ${fieldsText(scope.context, operation.input)}): ${names.join(" | ")} {`;
   const lines = operation.outputs.map((output) => (typeof output.when === "object" ? `  if (${compile(scope, output.when)}) return ${quote(output.name)};` : `  return ${quote(output.name)};`));
   return ["", "/**", ` * The name of the output of ${name} whose guard holds for the input, found without the core`, " *", " * @intent Lets a tool find the output that an input reaches", ` * @see ${operation.urn}`, " */", header, ...checks, ...lines, "}"];
 };

@@ -1,5 +1,5 @@
 import { type Block, BlocksSchema, type DocLine, DocSchema, type DocsCheckImplementation, FailuresSchema, PathPatternsSchema, ResolvedRefsSchema } from "./docs-check.generated.ts";
-import { cast, Decimal } from "./runtime.ts";
+import { parseOrFail, Decimal } from "./runtime.ts";
 
 const OPERATION = "urn:urn-smith-tools:docs-check:operation:";
 const MARKER = "<!-- docs-check -->";
@@ -39,7 +39,7 @@ const SHORT_MONTHS = ["04", "06", "09", "11"];
 type Gap = { rule: string; path: string; line?: Decimal; message: string };
 
 const whole = (value: Decimal): number => Number(value.toString());
-const failed = (gaps: Gap[], operation: string) => cast(FailuresSchema, gaps, `${OPERATION}${operation}`);
+const failed = (gaps: Gap[], operation: string) => parseOrFail(FailuresSchema, gaps, `${OPERATION}${operation}`);
 const gap = (rule: string, path: string, line: Decimal | undefined, message: string): Gap => ({ rule, path, ...(line === undefined ? {} : { line }), message });
 
 const plain = (text: string): string =>
@@ -166,7 +166,7 @@ export const implementation: DocsCheckImplementation = {
       return [...withoutCode.matchAll(LINK), ...withoutCode.matchAll(IMAGE)].map(([, target = ""]) => ({ target, line: line.number }));
     });
     const code = prose.flatMap((line) => [...line.text.matchAll(CODE)].map(([, target = ""]) => ({ target, line: line.number })));
-    return cast(DocSchema, { frontmatter, prose, fenced, links, code }, `${OPERATION}parse-doc`);
+    return parseOrFail(DocSchema, { frontmatter, prose, fenced, links, code }, `${OPERATION}parse-doc`);
   },
   docBlocks: ({ prose }) => {
     const out: { kind: string; level?: Decimal; title?: string; lines: DocLine[] }[] = [];
@@ -187,7 +187,7 @@ export const implementation: DocsCheckImplementation = {
         }
       }
     }
-    return cast(BlocksSchema, out, `${OPERATION}doc-blocks`);
+    return parseOrFail(BlocksSchema, out, `${OPERATION}doc-blocks`);
   },
   plainText: ({ text }) => plain(text),
   docsComment: ({ rollout, failures }) => {
@@ -425,7 +425,7 @@ export const implementation: DocsCheckImplementation = {
       "record-numbers",
     ),
   pathPatterns: ({ refs }) =>
-    cast(
+    parseOrFail(
       PathPatternsSchema,
       refs.flatMap(({ doc, target }) => {
         const trimmed = trimPath(target);
@@ -466,7 +466,7 @@ export const implementation: DocsCheckImplementation = {
       const named = resolved ?? files.find((path) => path.split("/").at(-1) === trimmed);
       return named === undefined ? { checked: true, found: false } : { checked: true, found: true, resolved: named };
     };
-    return cast(
+    return parseOrFail(
       ResolvedRefsSchema,
       {
         links: links.map(({ doc, target }) => {

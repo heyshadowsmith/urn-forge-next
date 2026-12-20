@@ -181,7 +181,7 @@ export interface DoctorImplementation {
  * @see urn:urn-smith-tools:doctor:operation:has-major
  */
 export function hasMajor(input: VersionTextFields): boolean {
-  return core.matches({ text: input.version, regex: rt.cast(core.RegexSchema, "[ \\t\\n\\r]*v?[0-9]+(.|\\n|\\r)*", "urn:urn-smith-tools:doctor:operation:has-major") });
+  return core.matches({ text: input.version, regex: rt.parseOrFail(core.RegexSchema, "[ \\t\\n\\r]*v?[0-9]+(.|\\n|\\r)*", "urn:urn-smith-tools:doctor:operation:has-major") });
 }
 
 /**

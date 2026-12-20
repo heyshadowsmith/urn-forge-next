@@ -116,7 +116,7 @@ export interface WhyGuardImplementation {
  * @see urn:urn-smith-tools:why-guard:operation:tampering-reason
  */
 export function tamperingReason(input: CommandCheckFields): string {
-  return (core.contains({ text: input.command, part: input["ledger-file"] }) ? "only the hook that records the human's answers may touch the why ledger" : (core.matches({ text: input.command, regex: rt.cast(core.RegexSchema, "(.|\\n|\\r)*--no-verify([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-guard:operation:tampering-reason") }) ? "commits and pushes must run their hooks" : (core.matches({ text: input.command, regex: rt.cast(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?git([^a-zA-Z0-9_|;&]|[^a-zA-Z0-9_|;&][^|;&]*[^a-zA-Z0-9_|;&])commit([^a-zA-Z0-9_|;&][^|;&]*)?[ \\t\\n\\r]-[a-zA-Z]*n[a-zA-Z]*([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-guard:operation:tampering-reason") }) ? "commits must run their hooks" : (core.matches({ text: input.command, regex: rt.cast(core.RegexSchema, "(.|\\n|\\r)*core\\.hooksPath(.|\\n|\\r)*", "urn:urn-smith-tools:why-guard:operation:tampering-reason") }) ? "commits must run the hooks of the repository" : (core.matches({ text: input.command, regex: rt.cast(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?HUSKY=0([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-guard:operation:tampering-reason") }) ? "commits must run their hooks" : (core.matches({ text: input.command, regex: rt.cast(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?CLAUDECODE([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-guard:operation:tampering-reason") }) ? "the why check depends on the environment of the session" : ""))))));
+  return (core.contains({ text: input.command, part: input["ledger-file"] }) ? "only the hook that records the human's answers may touch the why ledger" : (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*--no-verify([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-guard:operation:tampering-reason") }) ? "commits and pushes must run their hooks" : (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?git([^a-zA-Z0-9_|;&]|[^a-zA-Z0-9_|;&][^|;&]*[^a-zA-Z0-9_|;&])commit([^a-zA-Z0-9_|;&][^|;&]*)?[ \\t\\n\\r]-[a-zA-Z]*n[a-zA-Z]*([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-guard:operation:tampering-reason") }) ? "commits must run their hooks" : (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*core\\.hooksPath(.|\\n|\\r)*", "urn:urn-smith-tools:why-guard:operation:tampering-reason") }) ? "commits must run the hooks of the repository" : (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?HUSKY=0([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-guard:operation:tampering-reason") }) ? "commits must run their hooks" : (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?CLAUDECODE([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-guard:operation:tampering-reason") }) ? "the why check depends on the environment of the session" : ""))))));
 }
 
 /**
@@ -126,7 +126,7 @@ export function tamperingReason(input: CommandCheckFields): string {
  * @see urn:urn-smith-tools:why-guard:operation:is-push
  */
 export function isPush(input: CommandTextFields): boolean {
-  return core.matches({ text: input.command, regex: rt.cast(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?git[ \\t\\n\\r]+push([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-guard:operation:is-push") });
+  return core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?git[ \\t\\n\\r]+push([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-guard:operation:is-push") });
 }
 
 /**
@@ -136,7 +136,7 @@ export function isPush(input: CommandTextFields): boolean {
  * @see urn:urn-smith-tools:why-guard:operation:deletes-branch
  */
 export function deletesBranch(input: CommandTextFields): boolean {
-  return (isPush({ command: input.command }) && core.matches({ text: input.command, regex: rt.cast(core.RegexSchema, "(.|\\n|\\r)*(--delete|[ \\t\\n\\r]-d)([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-guard:operation:deletes-branch") }));
+  return (isPush({ command: input.command }) && core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*(--delete|[ \\t\\n\\r]-d)([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-guard:operation:deletes-branch") }));
 }
 
 /**
@@ -164,7 +164,7 @@ export function pushedBranch(input: CommandTextFields): PushedBranchResult {
  * @intent Lets a tool find the output that an input reaches
  * @see urn:urn-smith-tools:why-guard:operation:pushed-branch
  */
-export function pushedBranchOutput(input: CommandTextFields): "pushed" | "not-a-push" {
+export function pushedBranchOutputName(input: CommandTextFields): "pushed" | "not-a-push" {
   if (isPush({ command: input.command })) return "pushed";
   return "not-a-push";
 }
@@ -176,7 +176,7 @@ export function pushedBranchOutput(input: CommandTextFields): "pushed" | "not-a-
  * @see urn:urn-smith-tools:why-guard:operation:has-title
  */
 export function hasTitle(input: CommandTextFields): boolean {
-  return core.matches({ text: input.command, regex: rt.cast(core.RegexSchema, "(.|\\n|\\r)*(-[fF][ \\t\\n\\r]+title=|--title[= \\t\\n\\r]+)[^ \\t\\n\\r](.|\\n|\\r)*", "urn:urn-smith-tools:why-guard:operation:has-title") });
+  return core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*(-[fF][ \\t\\n\\r]+title=|--title[= \\t\\n\\r]+)[^ \\t\\n\\r](.|\\n|\\r)*", "urn:urn-smith-tools:why-guard:operation:has-title") });
 }
 
 /**
@@ -204,7 +204,7 @@ export function title(input: CommandTextFields): TitleResult {
  * @intent Lets a tool find the output that an input reaches
  * @see urn:urn-smith-tools:why-guard:operation:title
  */
-export function titleOutput(input: CommandTextFields): "titled" | "untitled" {
+export function titleOutputName(input: CommandTextFields): "titled" | "untitled" {
   if (hasTitle({ command: input.command })) return "titled";
   return "untitled";
 }

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { type CoreImplementation, DurationSchema, type Entry, type Link, type ListOf, type Timestamp, TimePartsSchema, TimestampSchema } from "./core.generated.ts";
 import { CASE_FOLDS } from "./case-folding.generated.ts";
-import { cast, Decimal, Failure, type Mode } from "./runtime.ts";
+import { parseOrFail, Decimal, Failure, type Mode } from "./runtime.ts";
 import { requireTzVersion } from "./tz-version.ts";
 
 export { TZ_VERSION } from "./tz-version.ts";
@@ -279,27 +279,27 @@ export const implementation: CoreImplementation = {
     if (found[6] === "60") return fail("timestamp-of", "a leap second has no timestamp");
     const shift = /^[Zz]$/.test(found[8]!) ? 0 : fixedOffset(found[8]!)!;
     const seconds = daysFromCivil(...date) * DAY + Number(found[4]) * HOUR + Number(found[5]) * MINUTE + Number(found[6]) - shift;
-    return cast(TimestampSchema, { seconds: Decimal.of(String(seconds)).add(Decimal.of(`0${found[7] ?? ""}`)) }, `${OPERATION}timestamp-of`);
+    return parseOrFail(TimestampSchema, { seconds: Decimal.of(String(seconds)).add(Decimal.of(`0${found[7] ?? ""}`)) }, `${OPERATION}timestamp-of`);
   },
   durationOf: (input) => {
     const found = /^([+-]?)((?:\d+(?:\.\d+)?(?:h|ms|us|ns|m|s))+)$/.exec(input.text);
     if (found === null) return fail("duration-of", `${input.text} is not a duration`);
     const total = [...found[2]!.matchAll(/(\d+(?:\.\d+)?)(h|ms|us|ns|m|s)/g)].reduce((sum, [, amount, unit]) => sum.add(Decimal.of(amount!).multiply(Decimal.of(UNITS[unit!]!))), Decimal.of("0"));
-    return cast(DurationSchema, { seconds: found[1] === "-" ? total.negate() : total }, `${OPERATION}duration-of`);
+    return parseOrFail(DurationSchema, { seconds: found[1] === "-" ? total.negate() : total }, `${OPERATION}duration-of`);
   },
   date: (input) => {
     const offsetAt = offsetsOf("date", input.zone);
     const date = dateOf(input.text);
     if (date === undefined) return fail("date", `${input.text} is not an RFC 3339 full-date`);
     const start = firstAtOrAfter(offsetAt, daysFromCivil(...date) * DAY);
-    return cast(TimestampSchema, { seconds: Decimal.of(String(start)) }, `${OPERATION}date`);
+    return parseOrFail(TimestampSchema, { seconds: Decimal.of(String(start)) }, `${OPERATION}date`);
   },
   parts: (input) => {
     const time = localOf("parts", input.at, input.zone);
     const dayOfYear = time.days - daysFromCivil(time.year, 1, 1) + 1;
     const numbers = { year: time.year, month: time.month, day: time.day, hour: time.hour, minute: time.minute, weekday: time.weekday, "day-of-year": dayOfYear };
     const parts = Object.fromEntries(Object.entries(numbers).map(([key, value]) => [key, Decimal.of(String(value))]));
-    return cast(TimePartsSchema, { ...parts, second: Decimal.of(String(time.second)).add(time.fraction) }, `${OPERATION}parts`);
+    return parseOrFail(TimePartsSchema, { ...parts, second: Decimal.of(String(time.second)).add(time.fraction) }, `${OPERATION}parts`);
   },
   fromParts: (input) => {
     const offsetAt = offsetsOf("from-parts", input.zone);
@@ -309,7 +309,7 @@ export const implementation: CoreImplementation = {
     const [second, fraction] = split(parts.second);
     const instants = instantsAt(offsetAt, daysFromCivil(year, month, day) * DAY + hour * HOUR + minute * MINUTE + second);
     if (instants.length !== 1) return fail("from-parts", `the time does not happen exactly once in ${input.zone}`);
-    return cast(TimestampSchema, { seconds: Decimal.of(String(instants[0])).add(fraction) }, `${OPERATION}from-parts`);
+    return parseOrFail(TimestampSchema, { seconds: Decimal.of(String(instants[0])).add(fraction) }, `${OPERATION}from-parts`);
   },
   formatTime: (input) => {
     const time = localOf("format-time", input.at, input.zone);

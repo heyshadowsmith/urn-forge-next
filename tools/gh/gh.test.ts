@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, beforeEach, test } from "node:test";
 import * as v from "valibot";
+import * as generated from "./gh.generated.ts";
 import { GhError, ghApi, ghJson, retryWait } from "./gh.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "gh-retry-"));
@@ -68,4 +69,9 @@ test("each retry decision runs through the boundary built from the contract", ()
   assert.throws(() => retryWait(1, 3, "HTTP 502", -1), /Must be at least 0/);
   assert.throws(() => retryWait(4, 3, "HTTP 502", 0), /The attempt must not be past the limit/);
   assert.throws(() => retryWait(1.5, 3, "HTTP 502", 0), v.ValiError);
+});
+
+test("the generated code names the function that picks the output of retry retryOutputName", () => {
+  assert.equal(typeof generated.retryOutputName, "function");
+  assert.equal("retryOutput" in generated, false);
 });

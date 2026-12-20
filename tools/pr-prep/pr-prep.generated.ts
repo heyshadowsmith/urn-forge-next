@@ -293,7 +293,7 @@ export interface PrPrepImplementation {
  * @see urn:urn-smith-tools:pr-prep:operation:is-typed
  */
 export function isTyped(input: SubjectTextFields): boolean {
-  return core.matches({ text: input.subject, regex: rt.cast(core.RegexSchema, "[a-zA-Z0-9_]+(\\([^)]*\\))?!?:(.|\\n|\\r)*", "urn:urn-smith-tools:pr-prep:operation:is-typed") });
+  return core.matches({ text: input.subject, regex: rt.parseOrFail(core.RegexSchema, "[a-zA-Z0-9_]+(\\([^)]*\\))?!?:(.|\\n|\\r)*", "urn:urn-smith-tools:pr-prep:operation:is-typed") });
 }
 
 /**
@@ -321,7 +321,7 @@ export function commitType(input: SubjectTextFields): CommitTypeResult {
  * @intent Lets a tool find the output that an input reaches
  * @see urn:urn-smith-tools:pr-prep:operation:commit-type
  */
-export function commitTypeOutput(input: SubjectTextFields): "typed" | "untyped" {
+export function commitTypeOutputName(input: SubjectTextFields): "typed" | "untyped" {
   if (isTyped({ subject: input.subject })) return "typed";
   return "untyped";
 }
@@ -333,7 +333,7 @@ export function commitTypeOutput(input: SubjectTextFields): "typed" | "untyped" 
  * @see urn:urn-smith-tools:pr-prep:operation:markdown-in-code-commit
  */
 export function markdownInCodeCommit(input: CommitFilesFields): Paths {
-  return rt.cast(PathsSchema, core.filter<string>({ list: (input.paths as never), holds: ({ item: file }) => (core.not({ value: core.matches({ text: input.subject, regex: rt.cast(core.RegexSchema, "(docs|instruction)(\\([^)]*\\))?!?:(.|\\n|\\r)*", "urn:urn-smith-tools:pr-prep:operation:markdown-in-code-commit") }) }) && core.endsWith({ text: core.caseFold({ text: file }), part: ".md" })) }), "urn:urn-smith-tools:pr-prep:operation:markdown-in-code-commit");
+  return rt.parseOrFail(PathsSchema, core.filter<string>({ list: (input.paths as never), holds: ({ item: file }) => (core.not({ value: core.matches({ text: input.subject, regex: rt.parseOrFail(core.RegexSchema, "(docs|instruction)(\\([^)]*\\))?!?:(.|\\n|\\r)*", "urn:urn-smith-tools:pr-prep:operation:markdown-in-code-commit") }) }) && core.endsWith({ text: core.caseFold({ text: file }), part: ".md" })) }), "urn:urn-smith-tools:pr-prep:operation:markdown-in-code-commit");
 }
 
 /**
@@ -343,7 +343,7 @@ export function markdownInCodeCommit(input: CommitFilesFields): Paths {
  * @see urn:urn-smith-tools:pr-prep:operation:checks-of-commit
  */
 export function checksOfCommit(input: ChangedFilesFields): Scripts {
-  return (core.all<string>({ list: (input.paths as never), holds: ({ item: file }) => core.endsWith({ text: core.caseFold({ text: file }), part: ".md" }) }) ? rt.cast(ScriptsSchema, ["lint:markdown", "lint:prose", "build"], "urn:urn-smith-tools:pr-prep:operation:checks-of-commit") : rt.cast(ScriptsSchema, ["test", "lint", "lint:markdown", "lint:prose", "build"], "urn:urn-smith-tools:pr-prep:operation:checks-of-commit"));
+  return (core.all<string>({ list: (input.paths as never), holds: ({ item: file }) => core.endsWith({ text: core.caseFold({ text: file }), part: ".md" }) }) ? rt.parseOrFail(ScriptsSchema, ["lint:markdown", "lint:prose", "build"], "urn:urn-smith-tools:pr-prep:operation:checks-of-commit") : rt.parseOrFail(ScriptsSchema, ["test", "lint", "lint:markdown", "lint:prose", "build"], "urn:urn-smith-tools:pr-prep:operation:checks-of-commit"));
 }
 
 /**
@@ -353,7 +353,7 @@ export function checksOfCommit(input: ChangedFilesFields): Scripts {
  * @see urn:urn-smith-tools:pr-prep:operation:creates-pull-request
  */
 export function createsPullRequest(input: ToolCallFields): boolean {
-  return (core.endsWith({ text: input["tool-name"], part: "create_pull_request" }) || (core.matches({ text: input.command, regex: rt.cast(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?gh[ \\t\\n\\r]+pr[ \\t\\n\\r]+create([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:pr-prep:operation:creates-pull-request") }) || (core.matches({ text: input.command, regex: rt.cast(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?gh[ \\t\\n\\r]+api([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:pr-prep:operation:creates-pull-request") }) && (core.matches({ text: input.command, regex: rt.cast(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?repos/[^ \\t\\n\\r/]+/[^ \\t\\n\\r/]+/pulls([\"' \\t\\n\\r](.|\\n|\\r)*)?", "urn:urn-smith-tools:pr-prep:operation:creates-pull-request") }) && core.not({ value: core.matches({ text: input.command, regex: rt.cast(core.RegexSchema, "(.|\\n|\\r)*(-X|--method)[ \\t\\n\\r]*GET([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:pr-prep:operation:creates-pull-request") }) })))));
+  return (core.endsWith({ text: input["tool-name"], part: "create_pull_request" }) || (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?gh[ \\t\\n\\r]+pr[ \\t\\n\\r]+create([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:pr-prep:operation:creates-pull-request") }) || (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?gh[ \\t\\n\\r]+api([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:pr-prep:operation:creates-pull-request") }) && (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?repos/[^ \\t\\n\\r/]+/[^ \\t\\n\\r/]+/pulls([\"' \\t\\n\\r](.|\\n|\\r)*)?", "urn:urn-smith-tools:pr-prep:operation:creates-pull-request") }) && core.not({ value: core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*(-X|--method)[ \\t\\n\\r]*GET([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:pr-prep:operation:creates-pull-request") }) })))));
 }
 
 /**
@@ -363,7 +363,7 @@ export function createsPullRequest(input: ToolCallFields): boolean {
  * @see urn:urn-smith-tools:pr-prep:operation:has-head
  */
 export function hasHead(input: CommandTextFields): boolean {
-  return core.matches({ text: input.command, regex: rt.cast(core.RegexSchema, "(.|\\n|\\r)*(-[fF][ \\t\\n\\r]+head=|--head[= \\t\\n\\r]+)[\"']?[^ \\t\\n\\r\"'](.|\\n|\\r)*", "urn:urn-smith-tools:pr-prep:operation:has-head") });
+  return core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*(-[fF][ \\t\\n\\r]+head=|--head[= \\t\\n\\r]+)[\"']?[^ \\t\\n\\r\"'](.|\\n|\\r)*", "urn:urn-smith-tools:pr-prep:operation:has-head") });
 }
 
 /**
@@ -391,7 +391,7 @@ export function headBranch(input: CommandTextFields): HeadBranchResult {
  * @intent Lets a tool find the output that an input reaches
  * @see urn:urn-smith-tools:pr-prep:operation:head-branch
  */
-export function headBranchOutput(input: CommandTextFields): "named" | "unnamed" {
+export function headBranchOutputName(input: CommandTextFields): "named" | "unnamed" {
   if (hasHead({ command: input.command })) return "named";
   return "unnamed";
 }
@@ -403,7 +403,7 @@ export function headBranchOutput(input: CommandTextFields): "named" | "unnamed" 
  * @see urn:urn-smith-tools:pr-prep:operation:has-base
  */
 export function hasBase(input: CommandTextFields): boolean {
-  return core.matches({ text: input.command, regex: rt.cast(core.RegexSchema, "(.|\\n|\\r)*(-[fF][ \\t\\n\\r]+base=|(--base|-B)[= \\t\\n\\r]+)[\"']?[^ \\t\\n\\r\"'](.|\\n|\\r)*", "urn:urn-smith-tools:pr-prep:operation:has-base") });
+  return core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*(-[fF][ \\t\\n\\r]+base=|(--base|-B)[= \\t\\n\\r]+)[\"']?[^ \\t\\n\\r\"'](.|\\n|\\r)*", "urn:urn-smith-tools:pr-prep:operation:has-base") });
 }
 
 /**
@@ -431,7 +431,7 @@ export function baseBranch(input: CommandTextFields): BaseBranchResult {
  * @intent Lets a tool find the output that an input reaches
  * @see urn:urn-smith-tools:pr-prep:operation:base-branch
  */
-export function baseBranchOutput(input: CommandTextFields): "named" | "unnamed" {
+export function baseBranchOutputName(input: CommandTextFields): "named" | "unnamed" {
   if (hasBase({ command: input.command })) return "named";
   return "unnamed";
 }
@@ -443,7 +443,7 @@ export function baseBranchOutput(input: CommandTextFields): "named" | "unnamed" 
  * @see urn:urn-smith-tools:pr-prep:operation:has-repo
  */
 export function hasRepo(input: CommandTextFields): boolean {
-  return core.matches({ text: input.command, regex: rt.cast(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?repos/[^ \\t\\n\\r/\"']+/[^ \\t\\n\\r/\"']+/pulls([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:pr-prep:operation:has-repo") });
+  return core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?repos/[^ \\t\\n\\r/\"']+/[^ \\t\\n\\r/\"']+/pulls([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:pr-prep:operation:has-repo") });
 }
 
 /**
@@ -471,7 +471,7 @@ export function repo(input: CommandTextFields): RepoResult {
  * @intent Lets a tool find the output that an input reaches
  * @see urn:urn-smith-tools:pr-prep:operation:repo
  */
-export function repoOutput(input: CommandTextFields): "named" | "unnamed" {
+export function repoOutputName(input: CommandTextFields): "named" | "unnamed" {
   if (hasRepo({ command: input.command })) return "named";
   return "unnamed";
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { boolean, cast, Decimal, decimal, define, Failure, fill, fn, list, map, object, parse, read, readJson, ruleCheck, string, unionByJsonType, valueOf, has, type Rule } from "./runtime.ts";
+import { boolean, checkOrFail, Decimal, decimal, define, Failure, fill, fn, list, map, object, parse, parseOrFail, read, readJson, ruleCheck, string, unionByJsonType, valueOf, has, type Rule } from "./runtime.ts";
 
 const minimum: Rule = {
   urn: "urn:urn-smith:core:rule:minimum",
@@ -90,11 +90,20 @@ test("read and has step only through own keys, so an inherited name such as cons
   assert.equal(read({ a: undefined }, ["a", "b"]), undefined);
 });
 
-test("a cast parses a value into a definition, and throws a Failure that holds the issues", () => {
-  const cents = define<Decimal>("urn:acme:billing:definition:cents", decimal(), ruleCheck(minimum, atLeast, { bound: Decimal.of("1") }));
-  assert.ok(cast(cents, Decimal.of("2"), "urn:acme:billing:operation:total").equals(Decimal.of("2")));
+test("checkOrFail returns a value that keeps each check, and throws a Failure that names the operation", () => {
+  const atLeastOne = ruleCheck(minimum, atLeast, { bound: Decimal.of("1") });
+  assert.ok(checkOrFail(Decimal.of("2"), "urn:acme:billing:operation:total", atLeastOne).equals(Decimal.of("2")));
   assert.throws(
-    () => cast(cents, Decimal.of("0"), "urn:acme:billing:operation:total"),
+    () => checkOrFail(Decimal.of("0"), "urn:acme:billing:operation:total", atLeastOne),
+    (error: unknown) => error instanceof Failure && error.operation === "urn:acme:billing:operation:total" && error.reason === "Must be at least 1",
+  );
+});
+
+test("parseOrFail parses a value into a definition, and throws a Failure that holds the issues", () => {
+  const cents = define<Decimal>("urn:acme:billing:definition:cents", decimal(), ruleCheck(minimum, atLeast, { bound: Decimal.of("1") }));
+  assert.ok(parseOrFail(cents, Decimal.of("2"), "urn:acme:billing:operation:total").equals(Decimal.of("2")));
+  assert.throws(
+    () => parseOrFail(cents, Decimal.of("0"), "urn:acme:billing:operation:total"),
     (error: unknown) =>
       error instanceof Failure &&
       error.operation === "urn:acme:billing:operation:total" &&

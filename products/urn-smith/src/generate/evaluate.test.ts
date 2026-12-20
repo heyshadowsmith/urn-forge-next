@@ -40,7 +40,7 @@ const agreement = async (out: string, scope: "all" | "own" | "core"): Promise<Ag
           compare(operation.urn, input, emitted(() => (module[camel(name)] as (value: unknown) => unknown)(given(input))), evaluateOperation(byUrn, operation, input));
         }
         if (guarded) {
-          const picker = module[`${camel(name)}Output`] as (value: unknown) => unknown;
+          const picker = module[`${camel(name)}OutputName`] as (value: unknown) => unknown;
           compare(`${operation.urn}#guard`, input, emitted(() => picker(given(input))), evaluateGuard(byUrn, operation, input));
         }
       }
