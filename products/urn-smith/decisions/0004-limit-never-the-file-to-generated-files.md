@@ -1,6 +1,6 @@
 # 0004: Limit "never the file" to generated files
 
-Status: amended by 0064
+Status: amended by 0068
 
 Date: 2026-12-07
 

@@ -1,6 +1,6 @@
 # 0026: Score generated files at tier 1 in the risk scan
 
-Status: accepted
+Status: amended by 0034
 
 Date: 2026-12-07
 

@@ -1,6 +1,6 @@
 # 0025: Allow doc comments in generated files
 
-Status: accepted
+Status: amended by 0034
 
 Date: 2026-12-07
 
