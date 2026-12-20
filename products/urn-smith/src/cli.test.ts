@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const cli = fileURLToPath(new URL("cli.ts", import.meta.url));
 const at = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
-const USAGE = "usage: urn-smith build [--strict] --out <dir> <file or folder>...\n       urn-smith check [--strict] <file or folder>...\n       urn-smith test [--base <ref>] <file or folder>...\n";
+const USAGE = "usage: urn-smith build [--strict] --out <contract folder> <file or folder>...\n       urn-smith check [--strict] <file or folder>...\n       urn-smith test [--base <ref>] <file or folder>...\n";
 
 test("test takes no --strict, and without a path it prints the usage and fails", () => {
   for (const args of [["test", "--strict", at("../../examples/account-management.contract.yaml")], ["test"]]) {

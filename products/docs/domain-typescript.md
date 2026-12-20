@@ -18,7 +18,9 @@ The `build` command writes these files, as [Build the files](#build-the-files) d
 
 ## Build the files
 
-The `build` command reads `--out` with the out folder, and then the files and folders of the domain contracts:
+The `build` command reads `--out` with the out folder, and then the files and folders of the domain contracts.
+The out folder is usually the folder of the contract.
+In this example, the out folder is `generated`:
 
 ```sh
 node products/urn-smith/src/cli.ts build --out generated products/urn-smith/fixtures/domain
@@ -183,7 +185,7 @@ export const implementation: OrdersImplementation = {
 ```
 
 When the out folder has no such file, the build writes the stub of the implementation.
-In the stub, each member throws a `Failure` with the URN of its operation and the reason `is not written yet`.
+In the stub of the implementation, each member throws a `Failure` with the URN of its operation and the reason `is not written yet`.
 Replace each member with your code.
 The build never writes the file again.
 Your code must use only the [pure subset](feature-files.md#a-pure-implementation), or `test` reports that your code breaks `pure-implementation`.
@@ -194,7 +196,7 @@ For an operation with two or more outputs, the generated code runs the guards.
 Your code then has one function for each output with a value, such as `classify.discounted(input)`.
 
 An operation whose body is `none` and whose outputs hold no value needs no implementation.
-It has no member in the interface and no member in the stub.
+It has no member in the interface and no member in the stub of the implementation.
 With one output, its function checks the rules of its input and returns nothing.
 Its parameter is `_input` when the function never reads the input.
 
@@ -249,7 +251,8 @@ The contract-checking contract belongs to URN Smith itself, so the `build` comma
 The [scenario-checking contract](domain-contracts.md#the-scenario-checking-contract) has two TypeScript files in URN Smith.
 The emitter writes `scenario-checking.generated.ts`, whose `FeatureSchema` checks a parsed feature file and runs each scenario rule on each scenario.
 `scenario-checking.implementation.ts` holds the implementation of each folder rule.
-So far it is the stub that the build writes, so the check of each folder rule fails with `is not written yet`.
+So far, this file is the stub of the implementation that the build writes.
+Because of this, the check of each folder rule fails with `is not written yet`.
 The scenario-checking contract belongs to URN Smith itself, so the `build` command never copies these two files into an out folder.
 
 ## Pinned data
