@@ -1,6 +1,6 @@
 # 0019: Check the arguments and the place of each rule use
 
-Status: accepted
+Status: amended by 0070
 
 Date: 2026-12-08
 

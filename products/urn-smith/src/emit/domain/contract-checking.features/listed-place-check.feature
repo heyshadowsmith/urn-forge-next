@@ -1,8 +1,8 @@
-Feature: applies-to-check
-  True when no file of the set breaks the rule applies-to.
+Feature: listed-place-check
+  True when no file of the set breaks the rule listed-place.
 
-  Scenario: A rule for decimals on a string breaks applies-to
-    When I run "urn:urn-smith:contract-checking:operation:applies-to-check" with:
+  Scenario: A rule for decimals on a string breaks listed-place
+    When I run "urn:urn-smith:contract-checking:operation:listed-place-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -31,8 +31,8 @@ Feature: applies-to-check
       false
       """
 
-  Scenario: A rule for decimals on a decimal keeps applies-to
-    When I run "urn:urn-smith:contract-checking:operation:applies-to-check" with:
+  Scenario: A rule for decimals on a decimal keeps listed-place
+    When I run "urn:urn-smith:contract-checking:operation:listed-place-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -61,8 +61,8 @@ Feature: applies-to-check
       true
       """
 
-  Scenario: A unique-items on a decimal breaks applies-to
-    When I run "urn:urn-smith:contract-checking:operation:applies-to-check" with:
+  Scenario: A unique-items on a decimal breaks listed-place
+    When I run "urn:urn-smith:contract-checking:operation:listed-place-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -90,8 +90,8 @@ Feature: applies-to-check
       false
       """
 
-  Scenario: A rule of this contract on a kind it lists keeps applies-to
-    When I run "urn:urn-smith:contract-checking:operation:applies-to-check" with:
+  Scenario: A rule of this contract on a kind it lists keeps listed-place
+    When I run "urn:urn-smith:contract-checking:operation:listed-place-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -169,8 +169,8 @@ Feature: applies-to-check
       true
       """
 
-  Scenario: A rule of this contract for outputs on an output keeps applies-to
-    When I run "urn:urn-smith:contract-checking:operation:applies-to-check" with:
+  Scenario: A rule of this contract for outputs on an output keeps listed-place
+    When I run "urn:urn-smith:contract-checking:operation:listed-place-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -260,8 +260,8 @@ Feature: applies-to-check
       true
       """
 
-  Scenario: A rule of this contract on a kind it does not list breaks applies-to
-    When I run "urn:urn-smith:contract-checking:operation:applies-to-check" with:
+  Scenario: A rule of this contract on a kind it does not list breaks listed-place
+    When I run "urn:urn-smith:contract-checking:operation:listed-place-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -341,8 +341,8 @@ Feature: applies-to-check
       false
       """
 
-  Scenario: A rule for outputs whose check takes no output breaks applies-to
-    When I run "urn:urn-smith:contract-checking:operation:applies-to-check" with:
+  Scenario: A rule for outputs whose check takes no output breaks listed-place
+    When I run "urn:urn-smith:contract-checking:operation:listed-place-check" with:
       """
       value:
         billing.contract.yaml: |

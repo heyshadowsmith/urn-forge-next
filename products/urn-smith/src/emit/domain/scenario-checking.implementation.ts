@@ -6,18 +6,18 @@ const missing = (operation: string) => (): never => {
 };
 
 export const implementation: ScenarioCheckingImplementation = {
-  bodyDisagreesCheck: missing("urn:urn-smith:scenario-checking:operation:body-disagrees-check"),
-  contractViolationCheck: missing("urn:urn-smith:scenario-checking:operation:contract-violation-check"),
-  buildMissingCheck: missing("urn:urn-smith:scenario-checking:operation:build-missing-check"),
+  scenarioMatchesCompiledBodyCheck: missing("urn:urn-smith:scenario-checking:operation:scenario-matches-compiled-body-check"),
+  outputKeepsRulesCheck: missing("urn:urn-smith:scenario-checking:operation:output-keeps-rules-check"),
+  builtFilesPresentCheck: missing("urn:urn-smith:scenario-checking:operation:built-files-present-check"),
   implementationPresentCheck: missing("urn:urn-smith:scenario-checking:operation:implementation-present-check"),
   implementationReturnsCheck: missing("urn:urn-smith:scenario-checking:operation:implementation-returns-check"),
   plainNumberCheck: missing("urn:urn-smith:scenario-checking:operation:plain-number-check"),
-  propertyFailedCheck: missing("urn:urn-smith:scenario-checking:operation:property-failed-check"),
+  generatedInputsPassCheck: missing("urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check"),
   pureImplementationCheck: missing("urn:urn-smith:scenario-checking:operation:pure-implementation-check"),
-  scenarioBreaksContractCheck: missing("urn:urn-smith:scenario-checking:operation:scenario-breaks-contract-check"),
-  scenarioFailedCheck: missing("urn:urn-smith:scenario-checking:operation:scenario-failed-check"),
-  survivingMutantCheck: missing("urn:urn-smith:scenario-checking:operation:surviving-mutant-check"),
-  uncoveredBodyCheck: missing("urn:urn-smith:scenario-checking:operation:uncovered-body-check"),
-  uncoveredOutputCheck: missing("urn:urn-smith:scenario-checking:operation:uncovered-output-check"),
-  unknownStepCheck: missing("urn:urn-smith:scenario-checking:operation:unknown-step-check"),
+  stepValueFitsTypeCheck: missing("urn:urn-smith:scenario-checking:operation:step-value-fits-type-check"),
+  passingScenarioCheck: missing("urn:urn-smith:scenario-checking:operation:passing-scenario-check"),
+  killedMutantCheck: missing("urn:urn-smith:scenario-checking:operation:killed-mutant-check"),
+  compiledBodyCoveredCheck: missing("urn:urn-smith:scenario-checking:operation:compiled-body-covered-check"),
+  coveredOutputCheck: missing("urn:urn-smith:scenario-checking:operation:covered-output-check"),
+  knownStepCheck: missing("urn:urn-smith:scenario-checking:operation:known-step-check"),
 };

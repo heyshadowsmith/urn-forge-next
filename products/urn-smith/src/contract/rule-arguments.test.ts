@@ -48,6 +48,6 @@ test("an argument that the rule does not take is refused at its path, with the m
 
 test("a rule at a place that its applies-to does not list is refused at its path, with the message of applies-to", () => {
   assert.deepEqual(found(amount({ [`${CORE}:min-length`]: { count: 1 } })), [
-    `${AT}/${CORE}:min-length ${RULE}:applies-to: Must use the rule only at a place that its applies-to lists and that its check can read`,
+    `${AT}/${CORE}:min-length ${RULE}:listed-place: Must use the rule only at a place that its applies-to lists and that its check can read`,
   ]);
 });

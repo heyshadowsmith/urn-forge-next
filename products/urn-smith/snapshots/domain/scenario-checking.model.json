@@ -427,11 +427,11 @@
         },
         {
           "arguments": {},
-          "rule": "urn:urn-smith:scenario-checking:rule:unfilled-input"
+          "rule": "urn:urn-smith:scenario-checking:rule:filled-input"
         },
         {
           "arguments": {},
-          "rule": "urn:urn-smith:scenario-checking:rule:unfilled-scenario"
+          "rule": "urn:urn-smith:scenario-checking:rule:filled-scenario"
         }
       ],
       "typeParameters": {},
@@ -570,15 +570,15 @@
     }
   },
   "operations": {
-    "body-disagrees-check": {
+    "built-files-present-check": {
       "body": "none",
       "deprecated": false,
-      "description": "True when no file of the folder breaks the rule body-disagrees",
+      "description": "True when no file of the folder breaks the rule built-files-present",
       "input": {
         "arguments": {},
         "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
       },
-      "intent": "Checks the rule body-disagrees",
+      "intent": "Checks the rule built-files-present",
       "outputs": [
         {
           "name": "result",
@@ -591,17 +591,17 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:body-disagrees-check"
+      "urn": "urn:urn-smith:scenario-checking:operation:built-files-present-check"
     },
-    "build-missing-check": {
+    "compiled-body-covered-check": {
       "body": "none",
       "deprecated": false,
-      "description": "True when no file of the folder breaks the rule build-missing",
+      "description": "True when no file of the folder breaks the rule compiled-body-covered",
       "input": {
         "arguments": {},
         "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
       },
-      "intent": "Checks the rule build-missing",
+      "intent": "Checks the rule compiled-body-covered",
       "outputs": [
         {
           "name": "result",
@@ -614,17 +614,17 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:build-missing-check"
+      "urn": "urn:urn-smith:scenario-checking:operation:compiled-body-covered-check"
     },
-    "contract-violation-check": {
+    "covered-output-check": {
       "body": "none",
       "deprecated": false,
-      "description": "True when no file of the folder breaks the rule contract-violation",
+      "description": "True when no file of the folder breaks the rule covered-output",
       "input": {
         "arguments": {},
         "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
       },
-      "intent": "Checks the rule contract-violation",
+      "intent": "Checks the rule covered-output",
       "outputs": [
         {
           "name": "result",
@@ -637,7 +637,489 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:contract-violation-check"
+      "urn": "urn:urn-smith:scenario-checking:operation:covered-output-check"
+    },
+    "filled-input-check": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:if",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "boolean"
+          }
+        },
+        "with": {
+          "condition": {
+            "call": "urn:urn-smith:core:operation:equals",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "string"
+              }
+            },
+            "with": {
+              "left": {
+                "call": "urn:urn-smith:core:operation:variant",
+                "type": {
+                  "kind": "string"
+                },
+                "with": {
+                  "value": {
+                    "path": [
+                      "input",
+                      "value",
+                      "when"
+                    ],
+                    "type": {
+                      "arguments": {},
+                      "ref": "urn:urn-smith:scenario-checking:definition:when-step"
+                    }
+                  }
+                }
+              },
+              "right": {
+                "literal": {
+                  "string": "run"
+                },
+                "type": {
+                  "kind": "string"
+                }
+              }
+            }
+          },
+          "else": {
+            "call": "urn:urn-smith:core:operation:if",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "boolean"
+              }
+            },
+            "with": {
+              "condition": {
+                "call": "urn:urn-smith:core:operation:equals",
+                "type": {
+                  "kind": "boolean"
+                },
+                "typeArguments": {
+                  "t": {
+                    "kind": "string"
+                  }
+                },
+                "with": {
+                  "left": {
+                    "call": "urn:urn-smith:core:operation:variant",
+                    "type": {
+                      "kind": "string"
+                    },
+                    "with": {
+                      "value": {
+                        "path": [
+                          "input",
+                          "value",
+                          "when"
+                        ],
+                        "type": {
+                          "arguments": {},
+                          "ref": "urn:urn-smith:scenario-checking:definition:when-step"
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "literal": {
+                      "string": "check"
+                    },
+                    "type": {
+                      "kind": "string"
+                    }
+                  }
+                }
+              },
+              "else": {
+                "literal": {
+                  "boolean": true
+                },
+                "type": {
+                  "kind": "boolean"
+                }
+              },
+              "then": {
+                "call": "urn:urn-smith:core:operation:if",
+                "type": {
+                  "kind": "boolean"
+                },
+                "typeArguments": {
+                  "t": {
+                    "kind": "boolean"
+                  }
+                },
+                "with": {
+                  "condition": {
+                    "call": "urn:urn-smith:core:operation:has",
+                    "type": {
+                      "kind": "boolean"
+                    },
+                    "with": {
+                      "value": {
+                        "path": [
+                          "input",
+                          "value",
+                          "when",
+                          "value"
+                        ],
+                        "type": {
+                          "kind": "string"
+                        }
+                      }
+                    }
+                  },
+                  "else": {
+                    "literal": {
+                      "boolean": true
+                    },
+                    "type": {
+                      "kind": "boolean"
+                    }
+                  },
+                  "then": {
+                    "call": "urn:urn-smith:core:operation:not",
+                    "type": {
+                      "kind": "boolean"
+                    },
+                    "with": {
+                      "value": {
+                        "call": "urn:urn-smith:core:operation:equals",
+                        "type": {
+                          "kind": "boolean"
+                        },
+                        "typeArguments": {
+                          "t": {
+                            "kind": "string"
+                          }
+                        },
+                        "with": {
+                          "left": {
+                            "path": [
+                              "input",
+                              "value",
+                              "when",
+                              "value"
+                            ],
+                            "type": {
+                              "kind": "string"
+                            }
+                          },
+                          "right": {
+                            "literal": {
+                              "string": ""
+                            },
+                            "type": {
+                              "kind": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "call": "urn:urn-smith:core:operation:if",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "boolean"
+              }
+            },
+            "with": {
+              "condition": {
+                "call": "urn:urn-smith:core:operation:has",
+                "type": {
+                  "kind": "boolean"
+                },
+                "with": {
+                  "value": {
+                    "path": [
+                      "input",
+                      "value",
+                      "when",
+                      "input"
+                    ],
+                    "type": {
+                      "kind": "string"
+                    }
+                  }
+                }
+              },
+              "else": {
+                "literal": {
+                  "boolean": true
+                },
+                "type": {
+                  "kind": "boolean"
+                }
+              },
+              "then": {
+                "call": "urn:urn-smith:core:operation:not",
+                "type": {
+                  "kind": "boolean"
+                },
+                "with": {
+                  "value": {
+                    "call": "urn:urn-smith:core:operation:equals",
+                    "type": {
+                      "kind": "boolean"
+                    },
+                    "typeArguments": {
+                      "t": {
+                        "kind": "string"
+                      }
+                    },
+                    "with": {
+                      "left": {
+                        "path": [
+                          "input",
+                          "value",
+                          "when",
+                          "input"
+                        ],
+                        "type": {
+                          "kind": "string"
+                        }
+                      },
+                      "right": {
+                        "literal": {
+                          "string": ""
+                        },
+                        "type": {
+                          "kind": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the doc string of the When step is not empty",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:scenario-check-input"
+      },
+      "intent": "Checks the rule filled-input",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:operation:filled-input-check"
+    },
+    "filled-scenario-check": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:if",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "boolean"
+          }
+        },
+        "with": {
+          "condition": {
+            "call": "urn:urn-smith:core:operation:equals",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "string"
+              }
+            },
+            "with": {
+              "left": {
+                "call": "urn:urn-smith:core:operation:variant",
+                "type": {
+                  "kind": "string"
+                },
+                "with": {
+                  "value": {
+                    "path": [
+                      "input",
+                      "value",
+                      "then"
+                    ],
+                    "type": {
+                      "arguments": {},
+                      "ref": "urn:urn-smith:scenario-checking:definition:then-step"
+                    }
+                  }
+                }
+              },
+              "right": {
+                "literal": {
+                  "string": "output"
+                },
+                "type": {
+                  "kind": "string"
+                }
+              }
+            }
+          },
+          "else": {
+            "literal": {
+              "boolean": true
+            },
+            "type": {
+              "kind": "boolean"
+            }
+          },
+          "then": {
+            "call": "urn:urn-smith:core:operation:if",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "boolean"
+              }
+            },
+            "with": {
+              "condition": {
+                "call": "urn:urn-smith:core:operation:has",
+                "type": {
+                  "kind": "boolean"
+                },
+                "with": {
+                  "value": {
+                    "path": [
+                      "input",
+                      "value",
+                      "then",
+                      "expected"
+                    ],
+                    "type": {
+                      "kind": "string"
+                    }
+                  }
+                }
+              },
+              "else": {
+                "literal": {
+                  "boolean": true
+                },
+                "type": {
+                  "kind": "boolean"
+                }
+              },
+              "then": {
+                "call": "urn:urn-smith:core:operation:not",
+                "type": {
+                  "kind": "boolean"
+                },
+                "with": {
+                  "value": {
+                    "call": "urn:urn-smith:core:operation:equals",
+                    "type": {
+                      "kind": "boolean"
+                    },
+                    "typeArguments": {
+                      "t": {
+                        "kind": "string"
+                      }
+                    },
+                    "with": {
+                      "left": {
+                        "path": [
+                          "input",
+                          "value",
+                          "then",
+                          "expected"
+                        ],
+                        "type": {
+                          "kind": "string"
+                        }
+                      },
+                      "right": {
+                        "literal": {
+                          "string": ""
+                        },
+                        "type": {
+                          "kind": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the doc string of an output step is not empty",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:scenario-check-input"
+      },
+      "intent": "Checks the rule filled-scenario",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:operation:filled-scenario-check"
+    },
+    "generated-inputs-pass-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule generated-inputs-pass",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule generated-inputs-pass",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check"
     },
     "implementation-present-check": {
       "body": "none",
@@ -685,6 +1167,98 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:implementation-returns-check"
     },
+    "killed-mutant-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule killed-mutant",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule killed-mutant",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:operation:killed-mutant-check"
+    },
+    "known-step-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule known-step",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule known-step",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:operation:known-step-check"
+    },
+    "output-keeps-rules-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule output-keeps-rules",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule output-keeps-rules",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:operation:output-keeps-rules-check"
+    },
+    "passing-scenario-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule passing-scenario",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule passing-scenario",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:operation:passing-scenario-check"
+    },
     "plain-number-check": {
       "body": "none",
       "deprecated": false,
@@ -707,29 +1281,6 @@
       "rules": [],
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:plain-number-check"
-    },
-    "property-failed-check": {
-      "body": "none",
-      "deprecated": false,
-      "description": "True when no file of the folder breaks the rule property-failed",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
-      },
-      "intent": "Checks the rule property-failed",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:property-failed-check"
     },
     "pure-implementation-check": {
       "body": "none",
@@ -754,15 +1305,15 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:pure-implementation-check"
     },
-    "scenario-breaks-contract-check": {
+    "scenario-matches-compiled-body-check": {
       "body": "none",
       "deprecated": false,
-      "description": "True when no file of the folder breaks the rule scenario-breaks-contract",
+      "description": "True when no file of the folder breaks the rule scenario-matches-compiled-body",
       "input": {
         "arguments": {},
         "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
       },
-      "intent": "Checks the rule scenario-breaks-contract",
+      "intent": "Checks the rule scenario-matches-compiled-body",
       "outputs": [
         {
           "name": "result",
@@ -775,30 +1326,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:scenario-breaks-contract-check"
-    },
-    "scenario-failed-check": {
-      "body": "none",
-      "deprecated": false,
-      "description": "True when no file of the folder breaks the rule scenario-failed",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
-      },
-      "intent": "Checks the rule scenario-failed",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:scenario-failed-check"
+      "urn": "urn:urn-smith:scenario-checking:operation:scenario-matches-compiled-body-check"
     },
     "scenario-shape-check": {
       "body": {
@@ -1211,15 +1739,15 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:scenario-shape-check"
     },
-    "surviving-mutant-check": {
+    "step-value-fits-type-check": {
       "body": "none",
       "deprecated": false,
-      "description": "True when no file of the folder breaks the rule surviving-mutant",
+      "description": "True when no file of the folder breaks the rule step-value-fits-type",
       "input": {
         "arguments": {},
         "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
       },
-      "intent": "Checks the rule surviving-mutant",
+      "intent": "Checks the rule step-value-fits-type",
       "outputs": [
         {
           "name": "result",
@@ -1232,561 +1760,15 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:surviving-mutant-check"
-    },
-    "uncovered-body-check": {
-      "body": "none",
-      "deprecated": false,
-      "description": "True when no file of the folder breaks the rule uncovered-body",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
-      },
-      "intent": "Checks the rule uncovered-body",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:uncovered-body-check"
-    },
-    "uncovered-output-check": {
-      "body": "none",
-      "deprecated": false,
-      "description": "True when no file of the folder breaks the rule uncovered-output",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
-      },
-      "intent": "Checks the rule uncovered-output",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:uncovered-output-check"
-    },
-    "unfilled-input-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:if",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "boolean"
-          }
-        },
-        "with": {
-          "condition": {
-            "call": "urn:urn-smith:core:operation:equals",
-            "type": {
-              "kind": "boolean"
-            },
-            "typeArguments": {
-              "t": {
-                "kind": "string"
-              }
-            },
-            "with": {
-              "left": {
-                "call": "urn:urn-smith:core:operation:variant",
-                "type": {
-                  "kind": "string"
-                },
-                "with": {
-                  "value": {
-                    "path": [
-                      "input",
-                      "value",
-                      "when"
-                    ],
-                    "type": {
-                      "arguments": {},
-                      "ref": "urn:urn-smith:scenario-checking:definition:when-step"
-                    }
-                  }
-                }
-              },
-              "right": {
-                "literal": {
-                  "string": "run"
-                },
-                "type": {
-                  "kind": "string"
-                }
-              }
-            }
-          },
-          "else": {
-            "call": "urn:urn-smith:core:operation:if",
-            "type": {
-              "kind": "boolean"
-            },
-            "typeArguments": {
-              "t": {
-                "kind": "boolean"
-              }
-            },
-            "with": {
-              "condition": {
-                "call": "urn:urn-smith:core:operation:equals",
-                "type": {
-                  "kind": "boolean"
-                },
-                "typeArguments": {
-                  "t": {
-                    "kind": "string"
-                  }
-                },
-                "with": {
-                  "left": {
-                    "call": "urn:urn-smith:core:operation:variant",
-                    "type": {
-                      "kind": "string"
-                    },
-                    "with": {
-                      "value": {
-                        "path": [
-                          "input",
-                          "value",
-                          "when"
-                        ],
-                        "type": {
-                          "arguments": {},
-                          "ref": "urn:urn-smith:scenario-checking:definition:when-step"
-                        }
-                      }
-                    }
-                  },
-                  "right": {
-                    "literal": {
-                      "string": "check"
-                    },
-                    "type": {
-                      "kind": "string"
-                    }
-                  }
-                }
-              },
-              "else": {
-                "literal": {
-                  "boolean": true
-                },
-                "type": {
-                  "kind": "boolean"
-                }
-              },
-              "then": {
-                "call": "urn:urn-smith:core:operation:if",
-                "type": {
-                  "kind": "boolean"
-                },
-                "typeArguments": {
-                  "t": {
-                    "kind": "boolean"
-                  }
-                },
-                "with": {
-                  "condition": {
-                    "call": "urn:urn-smith:core:operation:has",
-                    "type": {
-                      "kind": "boolean"
-                    },
-                    "with": {
-                      "value": {
-                        "path": [
-                          "input",
-                          "value",
-                          "when",
-                          "value"
-                        ],
-                        "type": {
-                          "kind": "string"
-                        }
-                      }
-                    }
-                  },
-                  "else": {
-                    "literal": {
-                      "boolean": true
-                    },
-                    "type": {
-                      "kind": "boolean"
-                    }
-                  },
-                  "then": {
-                    "call": "urn:urn-smith:core:operation:not",
-                    "type": {
-                      "kind": "boolean"
-                    },
-                    "with": {
-                      "value": {
-                        "call": "urn:urn-smith:core:operation:equals",
-                        "type": {
-                          "kind": "boolean"
-                        },
-                        "typeArguments": {
-                          "t": {
-                            "kind": "string"
-                          }
-                        },
-                        "with": {
-                          "left": {
-                            "path": [
-                              "input",
-                              "value",
-                              "when",
-                              "value"
-                            ],
-                            "type": {
-                              "kind": "string"
-                            }
-                          },
-                          "right": {
-                            "literal": {
-                              "string": ""
-                            },
-                            "type": {
-                              "kind": "string"
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "then": {
-            "call": "urn:urn-smith:core:operation:if",
-            "type": {
-              "kind": "boolean"
-            },
-            "typeArguments": {
-              "t": {
-                "kind": "boolean"
-              }
-            },
-            "with": {
-              "condition": {
-                "call": "urn:urn-smith:core:operation:has",
-                "type": {
-                  "kind": "boolean"
-                },
-                "with": {
-                  "value": {
-                    "path": [
-                      "input",
-                      "value",
-                      "when",
-                      "input"
-                    ],
-                    "type": {
-                      "kind": "string"
-                    }
-                  }
-                }
-              },
-              "else": {
-                "literal": {
-                  "boolean": true
-                },
-                "type": {
-                  "kind": "boolean"
-                }
-              },
-              "then": {
-                "call": "urn:urn-smith:core:operation:not",
-                "type": {
-                  "kind": "boolean"
-                },
-                "with": {
-                  "value": {
-                    "call": "urn:urn-smith:core:operation:equals",
-                    "type": {
-                      "kind": "boolean"
-                    },
-                    "typeArguments": {
-                      "t": {
-                        "kind": "string"
-                      }
-                    },
-                    "with": {
-                      "left": {
-                        "path": [
-                          "input",
-                          "value",
-                          "when",
-                          "input"
-                        ],
-                        "type": {
-                          "kind": "string"
-                        }
-                      },
-                      "right": {
-                        "literal": {
-                          "string": ""
-                        },
-                        "type": {
-                          "kind": "string"
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "deprecated": false,
-      "description": "True when the doc string of the When step is not empty",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:scenario-check-input"
-      },
-      "intent": "Checks the rule unfilled-input",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:unfilled-input-check"
-    },
-    "unfilled-scenario-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:if",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "boolean"
-          }
-        },
-        "with": {
-          "condition": {
-            "call": "urn:urn-smith:core:operation:equals",
-            "type": {
-              "kind": "boolean"
-            },
-            "typeArguments": {
-              "t": {
-                "kind": "string"
-              }
-            },
-            "with": {
-              "left": {
-                "call": "urn:urn-smith:core:operation:variant",
-                "type": {
-                  "kind": "string"
-                },
-                "with": {
-                  "value": {
-                    "path": [
-                      "input",
-                      "value",
-                      "then"
-                    ],
-                    "type": {
-                      "arguments": {},
-                      "ref": "urn:urn-smith:scenario-checking:definition:then-step"
-                    }
-                  }
-                }
-              },
-              "right": {
-                "literal": {
-                  "string": "output"
-                },
-                "type": {
-                  "kind": "string"
-                }
-              }
-            }
-          },
-          "else": {
-            "literal": {
-              "boolean": true
-            },
-            "type": {
-              "kind": "boolean"
-            }
-          },
-          "then": {
-            "call": "urn:urn-smith:core:operation:if",
-            "type": {
-              "kind": "boolean"
-            },
-            "typeArguments": {
-              "t": {
-                "kind": "boolean"
-              }
-            },
-            "with": {
-              "condition": {
-                "call": "urn:urn-smith:core:operation:has",
-                "type": {
-                  "kind": "boolean"
-                },
-                "with": {
-                  "value": {
-                    "path": [
-                      "input",
-                      "value",
-                      "then",
-                      "expected"
-                    ],
-                    "type": {
-                      "kind": "string"
-                    }
-                  }
-                }
-              },
-              "else": {
-                "literal": {
-                  "boolean": true
-                },
-                "type": {
-                  "kind": "boolean"
-                }
-              },
-              "then": {
-                "call": "urn:urn-smith:core:operation:not",
-                "type": {
-                  "kind": "boolean"
-                },
-                "with": {
-                  "value": {
-                    "call": "urn:urn-smith:core:operation:equals",
-                    "type": {
-                      "kind": "boolean"
-                    },
-                    "typeArguments": {
-                      "t": {
-                        "kind": "string"
-                      }
-                    },
-                    "with": {
-                      "left": {
-                        "path": [
-                          "input",
-                          "value",
-                          "then",
-                          "expected"
-                        ],
-                        "type": {
-                          "kind": "string"
-                        }
-                      },
-                      "right": {
-                        "literal": {
-                          "string": ""
-                        },
-                        "type": {
-                          "kind": "string"
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "deprecated": false,
-      "description": "True when the doc string of an output step is not empty",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:scenario-check-input"
-      },
-      "intent": "Checks the rule unfilled-scenario",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:unfilled-scenario-check"
-    },
-    "unknown-step-check": {
-      "body": "none",
-      "deprecated": false,
-      "description": "True when no file of the folder breaks the rule unknown-step",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
-      },
-      "intent": "Checks the rule unknown-step",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:unknown-step-check"
+      "urn": "urn:urn-smith:scenario-checking:operation:step-value-fits-type-check"
     }
   },
   "rules": {
-    "body-disagrees": {
+    "built-files-present": {
       "appliesTo": [
         "map"
       ],
-      "check": "urn:urn-smith:scenario-checking:operation:body-disagrees-check",
-      "deprecated": false,
-      "description": "A scenario of an operation with a compiled body expects the value that the body gives",
-      "failureMessage": [
-        "Must expect the value that the compiled body gives"
-      ],
-      "fix": [
-        "Stop, and ask the person who owns the contract whether the body or the scenario is wrong"
-      ],
-      "intent": "Shows a scenario that disagrees with the contract itself",
-      "parameters": {},
-      "severity": "error",
-      "urn": "urn:urn-smith:scenario-checking:rule:body-disagrees"
-    },
-    "build-missing": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:scenario-checking:operation:build-missing-check",
+      "check": "urn:urn-smith:scenario-checking:operation:built-files-present-check",
       "deprecated": false,
       "description": "The folder of a domain with features holds the files that build writes for the domain",
       "failureMessage": [
@@ -1798,25 +1780,97 @@
       "intent": "Refuses to run scenarios against files that build has not written",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-smith:scenario-checking:rule:build-missing"
+      "urn": "urn:urn-smith:scenario-checking:rule:built-files-present"
     },
-    "contract-violation": {
+    "compiled-body-covered": {
       "appliesTo": [
         "map"
       ],
-      "check": "urn:urn-smith:scenario-checking:operation:contract-violation-check",
+      "check": "urn:urn-smith:scenario-checking:operation:compiled-body-covered-check",
       "deprecated": false,
-      "description": "The implementation gives an output that passes the rules of the output",
+      "description": "Each operation with a compiled body has a filled scenario",
       "failureMessage": [
-        "Must give an output that passes the rules of the output"
+        "Must have a filled scenario for the operation"
       ],
       "fix": [
-        "Change the implementation so that the output passes its rules"
+        "Add a scenario to the feature file of the operation"
       ],
-      "intent": "Refuses an implementation that breaks the promise of its contract",
+      "intent": "Makes each compiled body show its value in a scenario",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-smith:scenario-checking:rule:contract-violation"
+      "urn": "urn:urn-smith:scenario-checking:rule:compiled-body-covered"
+    },
+    "covered-output": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:scenario-checking:operation:covered-output-check",
+      "deprecated": false,
+      "description": "Each output with a value, of each operation that the implementation writes, has a filled scenario",
+      "failureMessage": [
+        "Must have a filled scenario that expects the output"
+      ],
+      "fix": [
+        "Add a scenario that expects the output to the feature file of the operation"
+      ],
+      "intent": "Makes each output of the implementation show its value in a scenario",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:covered-output"
+    },
+    "filled-input": {
+      "appliesTo": [
+        "object"
+      ],
+      "check": "urn:urn-smith:scenario-checking:operation:filled-input-check",
+      "deprecated": false,
+      "description": "The doc string of each When step is not empty",
+      "failureMessage": [
+        "Must have an input or a value, not an empty doc string"
+      ],
+      "fix": [
+        "Write the input or the value as YAML in the doc string"
+      ],
+      "intent": "Makes the agent fill each input hole that the generator left",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:filled-input"
+    },
+    "filled-scenario": {
+      "appliesTo": [
+        "object"
+      ],
+      "check": "urn:urn-smith:scenario-checking:operation:filled-scenario-check",
+      "deprecated": false,
+      "description": "The doc string of each output step is not empty",
+      "failureMessage": [
+        "Must have an expected value, not an empty doc string"
+      ],
+      "fix": [
+        "Write the value that the contract says the operation gives, as YAML in the doc string"
+      ],
+      "intent": "Makes the agent fill each expected value hole that the build left",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:filled-scenario"
+    },
+    "generated-inputs-pass": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check",
+      "deprecated": false,
+      "description": "The implementation gives an output that passes its rules for each generated input",
+      "failureMessage": [
+        "Must give an output that passes its rules, and not throw, for each generated input"
+      ],
+      "fix": [
+        "Add a scenario for the input below, then fix the implementation"
+      ],
+      "intent": "Finds a wrong implementation that the scenarios miss",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:generated-inputs-pass"
     },
     "implementation-present": {
       "appliesTo": [
@@ -1854,6 +1908,78 @@
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:implementation-returns"
     },
+    "killed-mutant": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:scenario-checking:operation:killed-mutant-check",
+      "deprecated": false,
+      "description": "Each small change to the implementation makes a scenario fail",
+      "failureMessage": [
+        "Must make a scenario fail when this line of the implementation changes"
+      ],
+      "fix": [
+        "Add a scenario that the changed line gives a wrong answer to"
+      ],
+      "intent": "Refuses scenarios that pass on a wrong implementation",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:killed-mutant"
+    },
+    "known-step": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:scenario-checking:operation:known-step-check",
+      "deprecated": false,
+      "description": "Each step is one of the six steps, and names a part of the domain or of a contract it uses",
+      "failureMessage": [
+        "Must be one of the six steps and name a known part by its URN"
+      ],
+      "fix": [
+        "Write the step as one of the six steps, with the full URN of a known part"
+      ],
+      "intent": "Refuses a step that the test cannot run",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:known-step"
+    },
+    "output-keeps-rules": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:scenario-checking:operation:output-keeps-rules-check",
+      "deprecated": false,
+      "description": "The implementation gives an output that passes the rules of the output",
+      "failureMessage": [
+        "Must give an output that passes the rules of the output"
+      ],
+      "fix": [
+        "Change the implementation so that the output passes its rules"
+      ],
+      "intent": "Refuses an implementation that breaks the promise of its contract",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:output-keeps-rules"
+    },
+    "passing-scenario": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:scenario-checking:operation:passing-scenario-check",
+      "deprecated": false,
+      "description": "The implementation gives the output and the value that each scenario expects",
+      "failureMessage": [
+        "Must give the output and the value that the scenario expects"
+      ],
+      "fix": [
+        "Change the implementation so that it gives what the scenario expects"
+      ],
+      "intent": "Grades the implementation on each case of its operation",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:passing-scenario"
+    },
     "plain-number": {
       "appliesTo": [
         "map"
@@ -1862,7 +1988,7 @@
       "deprecated": false,
       "description": "Each number in a doc string of a feature file is a plain decimal, so that test reads it exactly",
       "failureMessage": [
-        "Must write each number as a plain decimal, such as 1000"
+        "Must write each number as digits, such as 1000"
       ],
       "fix": [
         "Write the number as digits with an optional minus and fraction"
@@ -1871,24 +1997,6 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:plain-number"
-    },
-    "property-failed": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:scenario-checking:operation:property-failed-check",
-      "deprecated": false,
-      "description": "The implementation gives an output that passes its rules for each generated input",
-      "failureMessage": [
-        "Must give an output that passes its rules, and not throw, for each generated input"
-      ],
-      "fix": [
-        "Add a scenario for the input below, then fix the implementation"
-      ],
-      "intent": "Finds a wrong implementation that the scenarios miss",
-      "parameters": {},
-      "severity": "error",
-      "urn": "urn:urn-smith:scenario-checking:rule:property-failed"
     },
     "pure-implementation": {
       "appliesTo": [
@@ -1908,41 +2016,23 @@
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:pure-implementation"
     },
-    "scenario-breaks-contract": {
+    "scenario-matches-compiled-body": {
       "appliesTo": [
         "map"
       ],
-      "check": "urn:urn-smith:scenario-checking:operation:scenario-breaks-contract-check",
+      "check": "urn:urn-smith:scenario-checking:operation:scenario-matches-compiled-body-check",
       "deprecated": false,
-      "description": "The doc string of each step is a value of the type that the step needs",
+      "description": "A scenario of an operation with a compiled body expects the value that the body gives",
       "failureMessage": [
-        "Must be a value of the type that the step needs"
+        "Must expect the value that the compiled body gives"
       ],
       "fix": [
-        "Change the doc string to a value of that type"
+        "Stop, and ask the person who owns the contract whether the body or the scenario is wrong"
       ],
-      "intent": "Refuses a scenario whose input or expected value the contract does not allow",
+      "intent": "Shows a scenario that disagrees with the contract itself",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-smith:scenario-checking:rule:scenario-breaks-contract"
-    },
-    "scenario-failed": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:scenario-checking:operation:scenario-failed-check",
-      "deprecated": false,
-      "description": "The implementation gives the output and the value that each scenario expects",
-      "failureMessage": [
-        "Must give the output and the value that the scenario expects"
-      ],
-      "fix": [
-        "Change the implementation so that it gives what the scenario expects"
-      ],
-      "intent": "Grades the implementation on each case of its operation",
-      "parameters": {},
-      "severity": "error",
-      "urn": "urn:urn-smith:scenario-checking:rule:scenario-failed"
+      "urn": "urn:urn-smith:scenario-checking:rule:scenario-matches-compiled-body"
     },
     "scenario-shape": {
       "appliesTo": [
@@ -1962,113 +2052,23 @@
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:scenario-shape"
     },
-    "surviving-mutant": {
+    "step-value-fits-type": {
       "appliesTo": [
         "map"
       ],
-      "check": "urn:urn-smith:scenario-checking:operation:surviving-mutant-check",
+      "check": "urn:urn-smith:scenario-checking:operation:step-value-fits-type-check",
       "deprecated": false,
-      "description": "Each small change to the implementation makes a scenario fail",
+      "description": "The doc string of each step is a value of the type that the step needs",
       "failureMessage": [
-        "Must make a scenario fail when this line of the implementation changes"
+        "Must be a value of the type that the step needs"
       ],
       "fix": [
-        "Add a scenario that the changed line gives a wrong answer to"
+        "Change the doc string to a value of that type"
       ],
-      "intent": "Refuses scenarios that pass on a wrong implementation",
+      "intent": "Refuses a scenario whose input or expected value the contract does not allow",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-smith:scenario-checking:rule:surviving-mutant"
-    },
-    "uncovered-body": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:scenario-checking:operation:uncovered-body-check",
-      "deprecated": false,
-      "description": "Each operation with a compiled body has a filled scenario",
-      "failureMessage": [
-        "Must have a filled scenario for the operation"
-      ],
-      "fix": [
-        "Add a scenario to the feature file of the operation"
-      ],
-      "intent": "Makes each compiled body show its value in a scenario",
-      "parameters": {},
-      "severity": "error",
-      "urn": "urn:urn-smith:scenario-checking:rule:uncovered-body"
-    },
-    "uncovered-output": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:scenario-checking:operation:uncovered-output-check",
-      "deprecated": false,
-      "description": "Each output with a value, of each operation that the implementation writes, has a filled scenario",
-      "failureMessage": [
-        "Must have a filled scenario that expects the output"
-      ],
-      "fix": [
-        "Add a scenario that expects the output to the feature file of the operation"
-      ],
-      "intent": "Makes each output of the implementation show its value in a scenario",
-      "parameters": {},
-      "severity": "error",
-      "urn": "urn:urn-smith:scenario-checking:rule:uncovered-output"
-    },
-    "unfilled-input": {
-      "appliesTo": [
-        "object"
-      ],
-      "check": "urn:urn-smith:scenario-checking:operation:unfilled-input-check",
-      "deprecated": false,
-      "description": "The doc string of each When step is not empty",
-      "failureMessage": [
-        "Must have an input or a value, not an empty doc string"
-      ],
-      "fix": [
-        "Write the input or the value as YAML in the doc string"
-      ],
-      "intent": "Makes the agent fill each input hole that the generator left",
-      "parameters": {},
-      "severity": "error",
-      "urn": "urn:urn-smith:scenario-checking:rule:unfilled-input"
-    },
-    "unfilled-scenario": {
-      "appliesTo": [
-        "object"
-      ],
-      "check": "urn:urn-smith:scenario-checking:operation:unfilled-scenario-check",
-      "deprecated": false,
-      "description": "The doc string of each output step is not empty",
-      "failureMessage": [
-        "Must have an expected value, not an empty doc string"
-      ],
-      "fix": [
-        "Write the value that the contract says the operation gives, as YAML in the doc string"
-      ],
-      "intent": "Makes the agent fill each expected value hole that the build left",
-      "parameters": {},
-      "severity": "error",
-      "urn": "urn:urn-smith:scenario-checking:rule:unfilled-scenario"
-    },
-    "unknown-step": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:scenario-checking:operation:unknown-step-check",
-      "deprecated": false,
-      "description": "Each step is one of the six steps, and names a part of the domain or of a contract it uses",
-      "failureMessage": [
-        "Must be one of the six steps and name a known part by its URN"
-      ],
-      "fix": [
-        "Write the step as one of the six steps, with the full URN of a known part"
-      ],
-      "intent": "Refuses a step that the test cannot run",
-      "parameters": {},
-      "severity": "error",
-      "urn": "urn:urn-smith:scenario-checking:rule:unknown-step"
+      "urn": "urn:urn-smith:scenario-checking:rule:step-value-fits-type"
     }
   },
   "uses": {

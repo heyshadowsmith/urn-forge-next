@@ -88,7 +88,7 @@ test("build prints a domain path it cannot read the way check does, writes nothi
     const missing = at("fixtures/missing-folder");
     const result = build(out, DOMAIN, missing);
     assert.equal(result.status, 1);
-    assert.match(result.stdout, new RegExp(`^${missing}# error urn:urn-smith:contract-checking:rule:load: Must be a file or folder that can be read\\n {2}fix: Give the path of a contract file or of a folder\\n {2}cause: ENOENT: `, "mu"));
+    assert.match(result.stdout, new RegExp(`^${missing}# error urn:urn-smith:contract-checking:rule:readable-path: Must be a file or folder that can be read\\n {2}fix: Give the path of a contract file or of a folder\\n {2}cause: ENOENT: `, "mu"));
     assert.deepEqual(Object.keys(files(out)), []);
   } finally {
     rmSync(out, { recursive: true, force: true });

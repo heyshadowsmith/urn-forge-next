@@ -92,9 +92,9 @@ test("a stub whose guard no generated input holds has a hole in its input too", 
     assert.match(readFileSync(stub, "utf8"), /When I run "urn:acme:tally:operation:unreachable" with:\n {6}"""\n {6}"""\n/u);
     const checked = run("check", folder);
     assert.equal(checked.status, 1);
-    const unfilledInput = checked.stdout.split("\n").filter((line) => line.includes(`${RULE}unfilled-input`));
+    const unfilledInput = checked.stdout.split("\n").filter((line) => line.includes(`${RULE}filled-input`));
     assert.deepEqual(unfilledInput.map((line) => line.split(" ")[0]), [`${stub}:6`]);
-    const unfilledScenario = checked.stdout.split("\n").filter((line) => line.includes(`${RULE}unfilled-scenario`));
+    const unfilledScenario = checked.stdout.split("\n").filter((line) => line.includes(`${RULE}filled-scenario`));
     assert.deepEqual(
       unfilledScenario.map((line) => line.split(" ")[0]),
       ["double.feature:10", "flip.feature:10", "sign.feature:10", "sign.feature:19"].map((place) => join(features, place)),
@@ -187,9 +187,9 @@ test("an output that no input reaches stays a gap, and an input that reaches ano
     const contract = join(folder, "tally.contract.yaml");
     writeFileSync(stub, readFileSync(stub, "utf8").replace('with:\n      """\n', 'with:\n      """\n      n: 0\n'));
     fill(stub, ["0"]);
-    assert.deepEqual(errorPlaces(run("test", folder).stdout), [`${stub}:10 error ${RULE}scenario-breaks-contract:`]);
+    assert.deepEqual(errorPlaces(run("test", folder).stdout), [`${stub}:10 error ${RULE}step-value-fits-type:`]);
     rmSync(stub);
-    assert.deepEqual(errorPlaces(run("test", folder).stdout), [`${contract}#/operations/unreachable/outputs/0 error ${RULE}uncovered-output:`]);
+    assert.deepEqual(errorPlaces(run("test", folder).stdout), [`${contract}#/operations/unreachable/outputs/0 error ${RULE}covered-output:`]);
   });
 });
 

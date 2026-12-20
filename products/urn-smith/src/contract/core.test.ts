@@ -64,11 +64,11 @@ test("the core contract holds each standard rule, checked by its own operation, 
   for (const name of PARSE_RULES) assert.deepEqual([core.rules[name]?.check, core.rules[name]?.["applies-to"]], ["none", "none"], name);
 });
 
-test("a contract that uses a rule that the parse enforces breaks applies-to", () => {
+test("a contract that uses a rule that the parse enforces breaks listed-place", () => {
   const file = billing("0.1.0", "urn:urn-smith:core:definition:list-of");
   const used = { ...file, text: file.text.replace("      - urn:urn-smith:core:rule:min-items:\n          count: 1", "      - urn:urn-smith:core:rule:type: none") };
   assert.notEqual(used.text, file.text);
-  assert.deepEqual(problems([used]), [`/definitions/amounts/rules/0/urn:urn-smith:core:rule:type ${RULE}:applies-to`]);
+  assert.deepEqual(problems([used]), [`/definitions/amounts/rules/0/urn:urn-smith:core:rule:type ${RULE}:listed-place`]);
 });
 
 test("a missing field breaks the required rule of the core contract", () => {

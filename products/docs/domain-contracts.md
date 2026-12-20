@@ -23,11 +23,11 @@ billing.contract.yaml#/definitions/line/type error urn:urn-smith:contract-checki
   fix: Name a kind, a type parameter or a part that exists
 ```
 
-A path that it cannot read breaks the rule `urn:urn-smith:contract-checking:rule:load`.
+A path that it cannot read breaks the rule `urn:urn-smith:contract-checking:rule:readable-path`.
 For that problem, a third line starts with `  cause:` and gives the error of the read:
 
 ```text
-nope.contract.yaml# error urn:urn-smith:contract-checking:rule:load: Must be a file or folder that can be read
+nope.contract.yaml# error urn:urn-smith:contract-checking:rule:readable-path: Must be a file or folder that can be read
   fix: Give the path of a contract file or of a folder
   cause: ENOENT: no such file or directory, stat 'nope.contract.yaml'
 ```
@@ -103,16 +103,16 @@ Only these names are bare words:
 - a kind, such as `decimal`.
 - a type parameter, such as `t`, inside the definition or operation that declares it.
 
-Each reference must name a part of the correct sort:
+Each reference must name a part of the correct section:
 
 - a type names a definition.
 - a rule use names a rule.
 - the `check` of a rule names an operation.
 
-The check refuses a URN of another sort under `urn:urn-smith:contract-checking:rule:right-sort`.
+The check refuses a URN of another section under `urn:urn-smith:contract-checking:rule:right-section`.
 When a URN of this contract names a part that the contract does not hold, the check refuses it under `urn:urn-smith:contract-checking:rule:known-part`.
 Under the same rule, the check refuses a bare word that is not a kind or a type parameter of its part.
-Parts in different sections can share a name, because their URNs differ by sort.
+Parts in different sections can share a name, because their URNs differ by section.
 
 ## Uses
 
@@ -158,7 +158,7 @@ The check reports a cycle in each contract of that cycle.
 
 When a contract in `uses` has the pinned version and the right shape, the check resolves each URN that names one of its parts.
 When a URN names a part that the contract does not hold, the check refuses it under `urn:urn-smith:contract-checking:rule:known-part`.
-The check refuses a URN of an incorrect sort under `urn:urn-smith:contract-checking:rule:right-sort`.
+The check refuses a URN of an incorrect section under `urn:urn-smith:contract-checking:rule:right-section`.
 The type arguments of a generic definition from a contract in `uses` must name each of its type parameters one time.
 
 When a contract in `uses` does not have the right shape, the check reports its problems in its own file.
@@ -221,7 +221,7 @@ The rules of this contract are of three sorts:
   The value rules are `body-gives-result`, `bounds-in-order`, `free-key`, [`guards-in-order`](#operations), `not-reserved`, `one-bound-per-side`, `one-entry`, `structure-of-a-map`, `structure-of-a-union`, `structure-of-an-array` and `structure-of-an-object`.
 - A set rule, such as `known-part` or `type-match`, needs the whole set of files.
   Its check has the body `none`, so [the implementation](domain-typescript.md#the-contract-checking-files) runs it.
-- The read rule `load` checks each path that the command gets, before the command adds a file to the set.
+- The read rule `readable-path` checks each path that the command gets, before the command adds a file to the set.
   Its check gets the path and the error of the read, and holds when the error is empty, as [The check command](#the-check-command) shows.
 
 The URN of each rule starts with `urn:urn-smith:contract-checking:rule:`.
@@ -237,9 +237,9 @@ It also declares each problem that a scenario or an implementation can have.
 The rules of this contract are of two sorts:
 
 - A scenario rule checks one scenario of a feature file, and the contract holds its check as a body.
-  The scenario rules are `scenario-shape`, `unfilled-input` and `unfilled-scenario`.
+  The scenario rules are `scenario-shape`, `filled-input` and `filled-scenario`.
   The parse of the `feature` definition runs them on each scenario.
-- A folder rule, such as `implementation-returns` or `surviving-mutant`, checks all the files of a domain folder.
+- A folder rule, such as `implementation-returns` or `killed-mutant`, checks all the files of a domain folder.
   These files are the contract, the generated file, the implementation and the feature files.
   The input of its check is a map from each file name to the text of the file.
   This check has the body `none`, so [the implementation](domain-typescript.md#the-scenario-checking-files) runs it.
@@ -378,7 +378,7 @@ The check refuses other arguments under `urn:urn-smith:contract-checking:rule:ru
 A contract uses a rule only at a place that the `applies-to` of the rule lists.
 On a definition, the place is the kind of the definition, after each narrowing.
 The reserved inputs of the check must also take the values of the place.
-The check refuses another place under `urn:urn-smith:contract-checking:rule:applies-to`.
+The check refuses another place under `urn:urn-smith:contract-checking:rule:listed-place`.
 
 ## Rules
 
@@ -561,7 +561,7 @@ The check reports these problems, each under `urn:urn-smith:contract-checking:ru
 - `type-match`: a node whose type does not fit its place.
 - `guarded-read`: a read of an optional property or a variant with no guard.
 
-A call to a URN that does not name an operation fails under `known-part` or `right-sort`, as for each other reference.
+A call to a URN that does not name an operation fails under `known-part` or `right-section`, as for each other reference.
 
 ## Cycles and finite values
 

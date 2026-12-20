@@ -33,10 +33,10 @@ export const acyclicUsesRule: rt.Rule = {
  * Each rule is used only at a place that its applies-to lists and that its check can read
  *
  * @intent Keeps a rule from checking a value its check cannot read
- * @see urn:urn-smith:contract-checking:rule:applies-to
+ * @see urn:urn-smith:contract-checking:rule:listed-place
  */
-export const appliesToRule: rt.Rule = {
-  urn: "urn:urn-smith:contract-checking:rule:applies-to",
+export const listedPlaceRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:listed-place",
   severity: "error",
   message: ["Must use the rule only at a place that its applies-to lists and that its check can read"],
   fix: ["Use the rule at another place, or add the place to its applies-to"],
@@ -306,10 +306,10 @@ export const listedContractRule: rt.Rule = {
  * Each path that the command gets is a file or a folder that it can read
  *
  * @intent Tells the person which path the command could not read
- * @see urn:urn-smith:contract-checking:rule:load
+ * @see urn:urn-smith:contract-checking:rule:readable-path
  */
-export const loadRule: rt.Rule = {
-  urn: "urn:urn-smith:contract-checking:rule:load",
+export const readablePathRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:readable-path",
   severity: "error",
   message: ["Must be a file or folder that can be read"],
   fix: ["Give the path of a contract file or of a folder"],
@@ -446,15 +446,15 @@ export const plainDecimalRule: rt.Rule = {
 };
 
 /**
- * Each part URN names a part of the sort that its place needs
+ * Each part URN names a part of the section that its place needs
  *
  * @intent Refuses a rule where a definition belongs, and the like
- * @see urn:urn-smith:contract-checking:rule:right-sort
+ * @see urn:urn-smith:contract-checking:rule:right-section
  */
-export const rightSortRule: rt.Rule = {
-  urn: "urn:urn-smith:contract-checking:rule:right-sort",
+export const rightSectionRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:right-section",
   severity: "error",
-  message: ["Must name a part of the sort that this place needs"],
+  message: ["Must name a part of the section that this place needs"],
   fix: ["Name a definition, a rule or an operation, as the place needs"],
 };
 
@@ -2075,7 +2075,7 @@ export const MeasureInputSchema: v.GenericSchema<unknown, MeasureInput> = rt.def
 /**
  * A path that the command reads, and the error of the read, empty when the read worked
  *
- * @intent Types the input of load-check
+ * @intent Types the input of readable-path-check
  * @see urn:urn-smith:contract-checking:definition:read-result
  */
 export type ReadResultFields = {
@@ -2086,7 +2086,7 @@ export type ReadResultFields = {
 /**
  * A path that the command reads, and the error of the read, empty when the read worked
  *
- * @intent Types the input of load-check
+ * @intent Types the input of readable-path-check
  * @see urn:urn-smith:contract-checking:definition:read-result
  */
 export type ReadResult = ReadResultFields & v.Brand<"urn:urn-smith:contract-checking:definition:read-result">;
@@ -2094,7 +2094,7 @@ export type ReadResult = ReadResultFields & v.Brand<"urn:urn-smith:contract-chec
 /**
  * A path that the command reads, and the error of the read, empty when the read worked
  *
- * @intent Types the input of load-check
+ * @intent Types the input of readable-path-check
  * @see urn:urn-smith:contract-checking:definition:read-result
  */
 export const ReadResultSchema: v.GenericSchema<unknown, ReadResult> = rt.define<ReadResult>("urn:urn-smith:contract-checking:definition:read-result", rt.object({ path: rt.string(), error: rt.string() }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["path", "error"] }));
@@ -2115,12 +2115,12 @@ export interface ContractCheckingImplementation {
    */
   acyclicUsesCheck(input: SetCheckInputFields): boolean;
   /**
-   * True when no file of the set breaks the rule applies-to
+   * True when no file of the set breaks the rule listed-place
    *
-   * @intent Checks the rule applies-to across the whole set
-   * @see urn:urn-smith:contract-checking:operation:applies-to-check
+   * @intent Checks the rule listed-place across the whole set
+   * @see urn:urn-smith:contract-checking:operation:listed-place-check
    */
-  appliesToCheck(input: SetCheckInputFields): boolean;
+  listedPlaceCheck(input: SetCheckInputFields): boolean;
   /**
    * True when no file of the set breaks the rule block-style
    *
@@ -2283,12 +2283,12 @@ export interface ContractCheckingImplementation {
    */
   plainDecimalCheck(input: SetCheckInputFields): boolean;
   /**
-   * True when no file of the set breaks the rule right-sort
+   * True when no file of the set breaks the rule right-section
    *
-   * @intent Checks the rule right-sort across the whole set
-   * @see urn:urn-smith:contract-checking:operation:right-sort-check
+   * @intent Checks the rule right-section across the whole set
+   * @see urn:urn-smith:contract-checking:operation:right-section-check
    */
-  rightSortCheck(input: SetCheckInputFields): boolean;
+  rightSectionCheck(input: SetCheckInputFields): boolean;
   /**
    * True when no file of the set breaks the rule rule-arguments
    *
@@ -2534,10 +2534,10 @@ export function boundsInOrderCheck(input: RuleUsesCheckInputFields): boolean {
 /**
  * True when the read of the path gave no error
  *
- * @intent Checks the rule load
- * @see urn:urn-smith:contract-checking:operation:load-check
+ * @intent Checks the rule readable-path
+ * @see urn:urn-smith:contract-checking:operation:readable-path-check
  */
-export function loadCheck(input: ReadResultFields): boolean {
+export function readablePathCheck(input: ReadResultFields): boolean {
   return core.equals<string>({ left: input.error, right: "" });
 }
 
@@ -2562,13 +2562,13 @@ export function acyclicUsesCheck(input: SetCheckInputFields): boolean {
 }
 
 /**
- * True when no file of the set breaks the rule applies-to
+ * True when no file of the set breaks the rule listed-place
  *
- * @intent Checks the rule applies-to across the whole set
- * @see urn:urn-smith:contract-checking:operation:applies-to-check
+ * @intent Checks the rule listed-place across the whole set
+ * @see urn:urn-smith:contract-checking:operation:listed-place-check
  */
-export function appliesToCheck(input: SetCheckInputFields): boolean {
-  return implementation.appliesToCheck(input);
+export function listedPlaceCheck(input: SetCheckInputFields): boolean {
+  return implementation.listedPlaceCheck(input);
 }
 
 /**
@@ -2812,13 +2812,13 @@ export function plainDecimalCheck(input: SetCheckInputFields): boolean {
 }
 
 /**
- * True when no file of the set breaks the rule right-sort
+ * True when no file of the set breaks the rule right-section
  *
- * @intent Checks the rule right-sort across the whole set
- * @see urn:urn-smith:contract-checking:operation:right-sort-check
+ * @intent Checks the rule right-section across the whole set
+ * @see urn:urn-smith:contract-checking:operation:right-section-check
  */
-export function rightSortCheck(input: SetCheckInputFields): boolean {
-  return implementation.rightSortCheck(input);
+export function rightSectionCheck(input: SetCheckInputFields): boolean {
+  return implementation.rightSectionCheck(input);
 }
 
 /**

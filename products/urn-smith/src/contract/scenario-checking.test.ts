@@ -7,22 +7,22 @@ import { checkContractFile } from "./header.ts";
 const FILE = "scenario-checking.contract.yaml";
 const TEXT = readFileSync(new URL(FILE, import.meta.url), "utf8");
 
-const VALUE_RULES = ["scenario-shape", "unfilled-input", "unfilled-scenario"];
+const VALUE_RULES = ["scenario-shape", "filled-input", "filled-scenario"];
 const RUN_RULES = [
-  "body-disagrees",
-  "build-missing",
-  "contract-violation",
+  "scenario-matches-compiled-body",
+  "built-files-present",
+  "output-keeps-rules",
   "implementation-present",
   "implementation-returns",
   "plain-number",
-  "property-failed",
+  "generated-inputs-pass",
   "pure-implementation",
-  "scenario-breaks-contract",
-  "scenario-failed",
-  "surviving-mutant",
-  "uncovered-body",
-  "uncovered-output",
-  "unknown-step",
+  "step-value-fits-type",
+  "passing-scenario",
+  "killed-mutant",
+  "compiled-body-covered",
+  "covered-output",
+  "known-step",
 ];
 
 test("the scenario-checking contract passes the check with no problem and no warning", () => {
@@ -64,18 +64,18 @@ test("pure-implementation names the pure subset and tells what to use instead", 
   ]);
 });
 
-test("build-missing tells to build into the folder of the contract", () => {
+test("built-files-present tells to build into the folder of the contract", () => {
   const rules = (parse(TEXT) as { rules: Record<string, Record<string, string>> }).rules;
-  assert.deepEqual([rules["build-missing"]?.["failure-message"], rules["build-missing"]?.["fix"]], [
+  assert.deepEqual([rules["built-files-present"]?.["failure-message"], rules["built-files-present"]?.["fix"]], [
     "Must have the files that build writes beside the contract",
     "Run urn-smith build with --out set to the folder of the contract",
   ]);
 });
 
-test("plain-number asks for each number of a doc string as a plain decimal", () => {
+test("plain-number asks for each number of a doc string as digits", () => {
   const rules = (parse(TEXT) as { rules: Record<string, Record<string, string>> }).rules;
   assert.deepEqual([rules["plain-number"]?.["failure-message"], rules["plain-number"]?.["fix"]], [
-    "Must write each number as a plain decimal, such as 1000",
+    "Must write each number as digits, such as 1000",
     "Write the number as digits with an optional minus and fraction",
   ]);
 });

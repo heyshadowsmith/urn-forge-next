@@ -1,4 +1,4 @@
-import { type Feature, type Scenario as ScenarioValue, ScenarioSchema, scenarioShapeRule, unfilledInputRule, unfilledScenarioRule, unknownStepRule } from "../emit/domain/scenario-checking.generated.ts";
+import { type Feature, type Scenario as ScenarioValue, ScenarioSchema, scenarioShapeRule, filledInputRule, filledScenarioRule, knownStepRule } from "../emit/domain/scenario-checking.generated.ts";
 import { Decimal, type MessagePart, parse, type Rule } from "../emit/domain/runtime.ts";
 
 export interface Parts {
@@ -62,8 +62,8 @@ const valueOf = (feature: string, scenarios: Scenario[]): unknown => ({
 
 const placeOf = (scenario: Scenario, rule: string): number => {
   const [when, then] = scenario.steps as [Step, Step];
-  if (rule === unfilledInputRule.urn) return when.line;
-  if (rule === unfilledScenarioRule.urn) return then.line;
+  if (rule === filledInputRule.urn) return when.line;
+  if (rule === filledScenarioRule.urn) return then.line;
   if (rule === scenarioShapeRule.urn) return when.doc === undefined ? when.line : then.line;
   return scenario.line;
 };
@@ -87,7 +87,7 @@ export const readFeature = (source: string, parts: Parts): ReadFeature => {
     if (line === "") continue;
     if (feature === undefined) {
       const named = /^Feature: (.+)$/u.exec(line);
-      if (named?.[1] === undefined) return { problems: [problem(number, unknownStepRule)] };
+      if (named?.[1] === undefined) return { problems: [problem(number, knownStepRule)] };
       feature = named[1].trim();
       continue;
     }
@@ -101,7 +101,7 @@ export const readFeature = (source: string, parts: Parts): ReadFeature => {
     const step = STEPS.map((candidate) => ({ candidate, match: candidate.pattern.exec(line) })).find(({ match }) => match !== null);
     const name = step?.match?.[1] ?? (step === undefined ? undefined : "");
     if (step === undefined || name === undefined) {
-      fail(number, unknownStepRule);
+      fail(number, knownStepRule);
       continue;
     }
     const { kind, part, doc } = step.candidate;
@@ -120,7 +120,7 @@ export const readFeature = (source: string, parts: Parts): ReadFeature => {
       index = close + 1;
     }
     if (part !== undefined && !parts[part].has(name)) {
-      fail(number, unknownStepRule);
+      fail(number, knownStepRule);
       continue;
     }
     const isWhen = WHEN.includes(kind);

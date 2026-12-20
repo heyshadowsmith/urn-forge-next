@@ -13,7 +13,7 @@ const holds =
 export const implementation: ContractCheckingImplementation = {
   acyclicPartsCheck: holds("acyclic-parts"),
   acyclicUsesCheck: holds("acyclic-uses"),
-  appliesToCheck: holds("applies-to"),
+  listedPlaceCheck: holds("listed-place"),
   blockStyleCheck: holds("block-style"),
   bodyFormCheck: holds("body-form"),
   boundNameCheck: holds("bound-name"),
@@ -37,7 +37,7 @@ export const implementation: ContractCheckingImplementation = {
   parseRuleInCoreCheck: holds("parse-rule-in-core"),
   pinnedVersionCheck: holds("pinned-version"),
   plainDecimalCheck: holds("plain-decimal"),
-  rightSortCheck: holds("right-sort"),
+  rightSectionCheck: holds("right-section"),
   ruleArgumentsCheck: holds("rule-arguments"),
   taggedVariantsCheck: holds("tagged-variants"),
   typeArgumentsMatchCheck: holds("type-arguments-match"),

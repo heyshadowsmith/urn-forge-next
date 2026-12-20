@@ -1,6 +1,6 @@
 # 0015: Name every part by its URN
 
-Status: accepted
+Status: amended by 0070
 
 Date: 2026-12-08
 

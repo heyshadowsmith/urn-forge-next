@@ -60,7 +60,7 @@ test("check and test fail when the features have a problem", () => {
 });
 
 test("a step that is not one of the six is refused at its line", () => {
-  reportsBoth(lineOf(feature("triple"), "When I triple"), "unknown-step");
+  reportsBoth(lineOf(feature("triple"), "When I triple"), "known-step");
 });
 
 test("a step with no doc string where it needs one is refused at its line", () => {
@@ -68,11 +68,11 @@ test("a step with no doc string where it needs one is refused at its line", () =
 });
 
 test("an implementation that gives another value than the scenario fails the scenario", () => {
-  reports(tested.stdout, lineOf(feature("increment"), "Scenario:"), "scenario-failed");
+  reports(tested.stdout, lineOf(feature("increment"), "Scenario:"), "passing-scenario");
 });
 
 test("an implementation that breaks a rule of its output fails the scenario as a contract violation", () => {
-  reports(tested.stdout, lineOf(feature("decrement"), "Scenario:"), "contract-violation");
+  reports(tested.stdout, lineOf(feature("decrement"), "Scenario:"), "output-keeps-rules");
 });
 
 test("an implementation that is not written yet is reported once, at the implementation file", () => {
@@ -84,29 +84,29 @@ test("an implementation that throws fails the scenario", () => {
 });
 
 test("an expected value that is not filled in is refused at its step", () => {
-  reportsBoth(lineOf(feature("largest"), "Then the output is"), "unfilled-scenario");
+  reportsBoth(lineOf(feature("largest"), "Then the output is"), "filled-scenario");
 });
 
 test("an input that is not filled in is refused at its step", () => {
-  reportsBoth(lineOf(feature("smallest"), "When I run"), "unfilled-input");
+  reportsBoth(lineOf(feature("smallest"), "When I run"), "filled-input");
 });
 
 test("an output of an operation of the implementation that no scenario covers is a gap", () => {
-  reportsBoth(contractAt("/operations/difference/outputs/1"), "uncovered-output");
+  reportsBoth(contractAt("/operations/difference/outputs/1"), "covered-output");
 });
 
 test("a compiled body with no scenario is a gap", () => {
-  reportsBoth(contractAt("/operations/sum"), "uncovered-body");
+  reportsBoth(contractAt("/operations/sum"), "compiled-body-covered");
 });
 
 test("an expected value that breaks the rules of its output is refused at its step", () => {
-  reportsBoth(lineOf(feature("quadruple"), "Then the output is"), "scenario-breaks-contract");
+  reportsBoth(lineOf(feature("quadruple"), "Then the output is"), "step-value-fits-type");
 });
 
 test("an expected output whose guard the input does not reach is refused at its step", () => {
   const text = readFileSync(feature("order"), "utf8").split("\n");
   const place = `${feature("order")}:${String(text.lastIndexOf('    Then the output is "second":') + 1)}`;
-  reportsBoth(place, "scenario-breaks-contract");
+  reportsBoth(place, "step-value-fits-type");
   assert.doesNotMatch(checked.stdout, new RegExp(`${escaped(feature("order"))}:${String(text.indexOf('    Then the output is "first":') + 1)} `, "u"));
 });
 
@@ -116,42 +116,42 @@ test("an operation whose outputs each have a filled scenario is no gap", () => {
 });
 
 test("a compiled body that disagrees with its scenario asks for the person who owns the contract", () => {
-  reportsBoth(lineOf(feature("bonus"), "Scenario:"), "body-disagrees");
+  reportsBoth(lineOf(feature("bonus"), "Scenario:"), "scenario-matches-compiled-body");
 });
 
 test("an implementation that breaks a rule of its output for a generated input fails the property run", () => {
-  reports(tested.stdout, contractAt("/operations/shrink"), "property-failed");
+  reports(tested.stdout, contractAt("/operations/shrink"), "generated-inputs-pass");
   assert.match(tested.stdout, new RegExp(`^${escaped(contractAt("/operations/shrink"))} error .+\\n {2}fix: Add a scenario for the input below, then fix the implementation\\n {2}input: \\{ n: 0 \\}$`, "mu"), tested.stdout);
 });
 
 test("the property run skips each operation whose scenarios have a problem, and check never runs it", () => {
-  const places = tested.stdout.split("\n").filter((line) => line.includes(`${RULE}:property-failed:`)).map((line) => line.split(" ")[0]);
+  const places = tested.stdout.split("\n").filter((line) => line.includes(`${RULE}:generated-inputs-pass:`)).map((line) => line.split(" ")[0]);
   assert.deepEqual(places, [contractAt("/operations/shrink")]);
-  assert.doesNotMatch(checked.stdout, /property-failed/u);
+  assert.doesNotMatch(checked.stdout, /generated-inputs-pass/u);
 });
 
 test("a change to the implementation that no scenario catches is a surviving mutant at its line", () => {
-  reports(tested.stdout, lineOf(join(out, "grading.implementation.ts"), "next:"), "surviving-mutant");
+  reports(tested.stdout, lineOf(join(out, "grading.implementation.ts"), "next:"), "killed-mutant");
   assert.match(tested.stdout, new RegExp(`^${escaped(lineOf(join(out, "grading.implementation.ts"), "next:"))} error .+\\n {2}fix: Add a scenario that the changed line gives a wrong answer to\\n {2}change: \`>=\` to \`>\`$`, "mu"), tested.stdout);
-  assert.doesNotMatch(checked.stdout, /surviving-mutant/u);
+  assert.doesNotMatch(checked.stdout, /killed-mutant/u);
 });
 
 test("each operation stops at its first failing gate", () => {
   const lines = tested.stdout.split("\n");
   const placesOf = (rule: string): string[] => lines.filter((line) => line.includes(` ${RULE}:${rule}: `)).map((line) => line.split(" ")[0] ?? "");
-  assert.deepEqual([...new Set(placesOf("surviving-mutant"))], [lineOf(join(out, "grading.implementation.ts"), "next:")]);
-  assert.deepEqual(placesOf("property-failed"), [contractAt("/operations/shrink")]);
+  assert.deepEqual([...new Set(placesOf("killed-mutant"))], [lineOf(join(out, "grading.implementation.ts"), "next:")]);
+  assert.deepEqual(placesOf("generated-inputs-pass"), [contractAt("/operations/shrink")]);
   assert.equal(placesOf("implementation-present").length, 1);
 });
 
-test("a folder that build did not write into is reported as build-missing at each generated file, not as implementation-present", () => {
+test("a folder that build did not write into is reported as built-files-present at each generated file, not as implementation-present", () => {
   const bare = mkdtempSync(join(GENERATED, "unbuilt-"));
   try {
     cpSync(at("fixtures/scenarios"), bare, { recursive: true });
     rmSync(join(bare, "grading.implementation.ts"));
     const result = run("test", bare);
     assert.equal(result.status, 1);
-    reports(result.stdout, join(bare, "grading.generated.ts"), "build-missing");
+    reports(result.stdout, join(bare, "grading.generated.ts"), "built-files-present");
     assert.match(result.stdout, /^ {2}fix: Run urn-smith build with --out set to the folder of the contract$/mu);
     assert.doesNotMatch(result.stdout, /implementation-present/u);
   } finally {
@@ -165,9 +165,9 @@ test("the examples, copied and built into their own folder, pass test with no ou
     cpSync(at("../../examples"), copy, { recursive: true });
     const before = run("test", copy);
     assert.deepEqual(before.stdout.split("\n").filter((line) => line.includes(" error ")).map((line) => line.split(" ")[2]), [
-      `${RULE}:build-missing:`,
-      `${RULE}:build-missing:`,
-      `${RULE}:build-missing:`,
+      `${RULE}:built-files-present:`,
+      `${RULE}:built-files-present:`,
+      `${RULE}:built-files-present:`,
     ]);
     assert.equal(run("build", "--strict", "--out", copy, copy).status, 0);
     const after = run("test", copy);

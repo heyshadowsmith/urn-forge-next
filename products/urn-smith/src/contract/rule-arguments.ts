@@ -4,7 +4,7 @@ import { createTypes, entries, type Find, keys, kindsOf, type Type, UNKNOWN } fr
 
 const MESSAGES = new Map([
   ["rule-arguments", "Must give each parameter that the check of the rule needs, with a value of its type, and no other"],
-  ["applies-to", "Must use the rule only at a place that its applies-to lists and that its check can read"],
+  ["listed-place", "Must use the rule only at a place that its applies-to lists and that its check can read"],
 ] as const);
 
 interface Place {
@@ -33,14 +33,14 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
       const rule = find(urn);
       const declared = valueOf(rule, "check");
       if (declared === "none") {
-        report(at, "applies-to");
+        report(at, "listed-place");
         continue;
       }
       const check = typeof declared === "string" ? find(declared) : undefined;
       if (rule === undefined || check === undefined) continue;
       const places = valueOf(rule, "applies-to");
       const appliesTo = Array.isArray(places) ? places.map((item) => String(item)) : [];
-      if (place.name !== "" && !appliesTo.includes(place.name)) report(at, "applies-to");
+      if (place.name !== "" && !appliesTo.includes(place.name)) report(at, "listed-place");
       reset();
       const vars = Object.fromEntries(entries(valueOf(check, "type-parameters")).map(([name, kinds]) => [name, variable(kindsOf(kinds))]));
       const input = prune(typeOf(valueOf(check, "input"), vars));
@@ -51,7 +51,7 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
         return wanted !== undefined && unify(wanted, type);
       });
       if (!fits) {
-        report(at, "applies-to");
+        report(at, "listed-place");
         continue;
       }
       const args = given === EMPTY ? {} : given;

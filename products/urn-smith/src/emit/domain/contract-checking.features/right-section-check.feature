@@ -1,8 +1,8 @@
-Feature: right-sort-check
-  True when no file of the set breaks the rule right-sort.
+Feature: right-section-check
+  True when no file of the set breaks the rule right-section.
 
-  Scenario: A type that names an operation breaks right-sort
-    When I run "urn:urn-smith:contract-checking:operation:right-sort-check" with:
+  Scenario: A type that names an operation breaks right-section
+    When I run "urn:urn-smith:contract-checking:operation:right-section-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -29,8 +29,8 @@ Feature: right-sort-check
       false
       """
 
-  Scenario: A type that names a definition keeps right-sort
-    When I run "urn:urn-smith:contract-checking:operation:right-sort-check" with:
+  Scenario: A type that names a definition keeps right-section
+    When I run "urn:urn-smith:contract-checking:operation:right-section-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -59,8 +59,8 @@ Feature: right-sort-check
       true
       """
 
-  Scenario: A call to a definition breaks right-sort
-    When I run "urn:urn-smith:contract-checking:operation:right-sort-check" with:
+  Scenario: A call to a definition breaks right-section
+    When I run "urn:urn-smith:contract-checking:operation:right-section-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -109,8 +109,8 @@ Feature: right-sort-check
       false
       """
 
-  Scenario: A rule use that names a definition breaks right-sort
-    When I run "urn:urn-smith:contract-checking:operation:right-sort-check" with:
+  Scenario: A rule use that names a definition breaks right-section
+    When I run "urn:urn-smith:contract-checking:operation:right-section-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -188,8 +188,8 @@ Feature: right-sort-check
       false
       """
 
-  Scenario: A check that names a rule breaks right-sort
-    When I run "urn:urn-smith:contract-checking:operation:right-sort-check" with:
+  Scenario: A check that names a rule breaks right-section
+    When I run "urn:urn-smith:contract-checking:operation:right-section-check" with:
       """
       value:
         billing.contract.yaml: |
@@ -269,8 +269,8 @@ Feature: right-sort-check
       false
       """
 
-  Scenario: A rule use and a check that name a rule and an operation keeps right-sort
-    When I run "urn:urn-smith:contract-checking:operation:right-sort-check" with:
+  Scenario: A rule use and a check that name a rule and an operation keeps right-section
+    When I run "urn:urn-smith:contract-checking:operation:right-section-check" with:
       """
       value:
         billing.contract.yaml: |

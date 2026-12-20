@@ -847,7 +847,7 @@ definitions:
             - parameter
   read-result:
     description: A path that the command reads, and the error of the read, empty when the read worked
-    intent: Types the input of load-check
+    intent: Types the input of readable-path-check
     type: object
     type-parameters: none
     properties:
@@ -877,12 +877,12 @@ rules:
     failure-message: Must not use a contract that uses this contract in turn
     fix: Remove one entry of uses from the chain
     severity: error
-  applies-to:
+  listed-place:
     description: Each rule is used only at a place that its applies-to lists and that its check can read
     intent: Keeps a rule from checking a value its check cannot read
     applies-to:
       - map
-    check: urn:urn-smith:contract-checking:operation:applies-to-check
+    check: urn:urn-smith:contract-checking:operation:listed-place-check
     failure-message: Must use the rule only at a place that its applies-to lists and that its check can read
     fix: Use the rule at another place, or add the place to its applies-to
     severity: error
@@ -1066,12 +1066,12 @@ rules:
     failure-message: Must list the contract in uses with its version
     fix: Add the contract to uses with its version
     severity: error
-  load:
+  readable-path:
     description: Each path that the command gets is a file or a folder that it can read
     intent: Tells the person which path the command could not read
     applies-to:
       - map
-    check: urn:urn-smith:contract-checking:operation:load-check
+    check: urn:urn-smith:contract-checking:operation:readable-path-check
     failure-message: Must be a file or folder that can be read
     fix: Give the path of a contract file or of a folder
     severity: error
@@ -1165,13 +1165,13 @@ rules:
     failure-message: Must be digits with an optional minus and fraction, in the shortest form, with at most 100000 digits
     fix: Write the number with digits, an optional minus and fraction, and no extra zeros
     severity: error
-  right-sort:
-    description: Each part URN names a part of the sort that its place needs
+  right-section:
+    description: Each part URN names a part of the section that its place needs
     intent: Refuses a rule where a definition belongs, and the like
     applies-to:
       - map
-    check: urn:urn-smith:contract-checking:operation:right-sort-check
-    failure-message: Must name a part of the sort that this place needs
+    check: urn:urn-smith:contract-checking:operation:right-section-check
+    failure-message: Must name a part of the section that this place needs
     fix: Name a definition, a rule or an operation, as the place needs
     severity: error
   rule-arguments:
@@ -2220,9 +2220,9 @@ operations:
                       string: urn:urn-smith:core:rule:max-entries
                     parameter:
                       string: count
-  load-check:
+  readable-path-check:
     description: True when the read of the path gave no error
-    intent: Checks the rule load
+    intent: Checks the rule readable-path
     type-parameters: none
     input: urn:urn-smith:contract-checking:definition:read-result
     outputs:
@@ -2261,9 +2261,9 @@ operations:
           when: always
     rules: none
     body: none
-  applies-to-check:
-    description: True when no file of the set breaks the rule applies-to
-    intent: Checks the rule applies-to across the whole set
+  listed-place-check:
+    description: True when no file of the set breaks the rule listed-place
+    intent: Checks the rule listed-place across the whole set
     type-parameters: none
     input: urn:urn-smith:contract-checking:definition:set-check-input
     outputs:
@@ -2568,9 +2568,9 @@ operations:
           when: always
     rules: none
     body: none
-  right-sort-check:
-    description: True when no file of the set breaks the rule right-sort
-    intent: Checks the rule right-sort across the whole set
+  right-section-check:
+    description: True when no file of the set breaks the rule right-section
+    intent: Checks the rule right-section across the whole set
     type-parameters: none
     input: urn:urn-smith:contract-checking:definition:set-check-input
     outputs:

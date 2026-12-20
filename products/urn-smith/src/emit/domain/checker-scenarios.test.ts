@@ -16,7 +16,7 @@ const checkerDomain = (): Domain => {
   return { contract: join(FOLDER, "contract-checking.contract.yaml"), model, byUrn, features: featuresIn(join(FOLDER, "contract-checking.features"), partsOf(model, byUrn)) };
 };
 
-const LOAD = "urn:urn-smith:contract-checking:rule:load";
+const LOAD = "urn:urn-smith:contract-checking:rule:readable-path";
 
 test("each feature file of the checker reads with no problems", () => {
   assert.deepEqual(featureProblemLines([checkerDomain()]), []);

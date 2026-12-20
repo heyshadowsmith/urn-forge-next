@@ -39,7 +39,7 @@ const use = (rule: string, args: string): string => {
   return (args.includes(":") ? [`- ${name}:`, ...args.split("\n").map((line) => `    ${line}`)] : [`- ${name}: ${args}`]).join("\n");
 };
 
-const CHECKED_ELSEWHERE = ["urn:urn-smith:contract-checking:rule:applies-to", "urn:urn-smith:contract-checking:rule:rule-arguments"];
+const CHECKED_ELSEWHERE = ["urn:urn-smith:contract-checking:rule:listed-place", "urn:urn-smith:contract-checking:rule:rule-arguments"];
 
 const problems = (...uses: string[]): string[] =>
   checkContractFile("billing.contract.yaml", contract(uses.join("\n")))

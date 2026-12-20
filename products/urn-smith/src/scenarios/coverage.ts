@@ -1,4 +1,4 @@
-import { uncoveredBodyRule, uncoveredOutputRule } from "../emit/domain/scenario-checking.generated.ts";
+import { compiledBodyCoveredRule, coveredOutputRule } from "../emit/domain/scenario-checking.generated.ts";
 import { type Domain, problemLines } from "./folder.ts";
 import { problem } from "./read.ts";
 
@@ -29,8 +29,8 @@ export const operationGaps = (domain: Domain): Map<string, string[]> => {
       operation.body !== "none"
         ? outputs.size > 0
           ? []
-          : problemLines(place, problem(0, uncoveredBodyRule))
-        : operation.outputs.flatMap((output, index) => (output.value === undefined || outputs.has(output.name) ? [] : problemLines(`${place}/outputs/${String(index)}`, problem(0, uncoveredOutputRule))));
+          : problemLines(place, problem(0, compiledBodyCoveredRule))
+        : operation.outputs.flatMap((output, index) => (output.value === undefined || outputs.has(output.name) ? [] : problemLines(`${place}/outputs/${String(index)}`, problem(0, coveredOutputRule))));
     if (lines.length > 0) gaps.set(operation.urn, lines);
   }
   return gaps;
