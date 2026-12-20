@@ -50,7 +50,7 @@ Each name in a generated file comes from the name of its part, with no prefix of
 
 - A definition `order-line` gives the type `OrderLine` and the schema `OrderLineSchema`.
 - An operation `total-of` gives the function `totalOf`.
-- A rule `minimum` gives the rule metadata `minimumRule`, in the file of the contract that holds the rule.
+- A rule `at-least-bound` gives the rule metadata `atLeastBoundRule`, in the file of the contract that holds the rule.
 
 A name that is a reserved word of JavaScript, such as `default`, gets a trailing `_`, as in `default_`.
 
@@ -97,7 +97,7 @@ Each issue and each warning is an object of four fields:
 - `fix` is the fix of the rule, with each parameter replaced by its argument.
 
 ```ts
-{ rule: "urn:urn-smith:core:rule:minimum", path: ["amount"], message: "Must be at least 1.5", fix: "Use 1.5 or more" }
+{ rule: "urn:urn-smith:core:rule:at-least-bound", path: ["amount"], message: "Must be at least 1.5", fix: "Use 1.5 or more" }
 ```
 
 A rule with the severity `warning` never fails a parse.
@@ -105,17 +105,17 @@ Its issue goes in `warnings`, and the value stays in the result.
 
 A value with an incorrect shape gives a core issue, not a rule issue:
 
-- `urn:urn-smith:core:rule:type` is a value with an incorrect type, such as `Must be a string`.
-- `urn:urn-smith:core:rule:unknown-key` is a key that the definition of an object does not list, with the message `Must not be here`.
+- `urn:urn-smith:core:rule:value-fits-type` is a value with an incorrect type, such as `Must be a string`.
+- `urn:urn-smith:core:rule:known-key` is a key that the definition of an object does not list, with the message `Must not be here`.
 
 A map refuses the keys `constructor`, `prototype` and `__proto__`, because JavaScript gives each object a property with each of these names.
-Each such key gives a `urn:urn-smith:core:rule:type` issue at its path, with the message `Must not use the key constructor, prototype or __proto__`.
+Each such key gives a `urn:urn-smith:core:rule:value-fits-type` issue at its path, with the message `Must not use the key constructor, prototype or __proto__`.
 The parse refuses the map, and does not drop the key.
 
 The rules of a value run only when its parts have no errors.
 Thus, one bad property gives one issue, and not a second issue from a rule of the object that holds it.
 
-The `urn:urn-smith:core:rule:required` rule is the one exception: it runs even when a property of its object has an error.
+The `urn:urn-smith:core:rule:required-properties` rule is the one exception: it runs even when a property of its object has an error.
 It gives one issue for each missing property, at the path of that property, such as `Must have id` at `["id"]`.
 A rule whose check throws a `Failure` is broken.
 

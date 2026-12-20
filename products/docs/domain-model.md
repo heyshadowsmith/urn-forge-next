@@ -43,7 +43,7 @@ It also holds these fields:
 - `narrows` is the type that the definition narrows.
   A definition whose `type` is a kind has no `narrows`.
 - `typeParameters` maps each type parameter to its list of kinds, or to `any`.
-- `properties` maps each property of an object to its `type` and to `required`, which is `true` when the `required` rule of the object names it.
+- `properties` maps each property of an object to its `type` and to `required`, which is `true` when the `required-properties` rule of the object names it.
 - `items` is the type of each item of an array, and `keys` and `values` are the types of a map.
 - `variants` maps each variant of a union to its `type`.
   In a union with no `tag`, each variant also has `json`, its JSON type: `number`, `string`, `boolean`, `array` or `object`.
@@ -53,7 +53,7 @@ It also holds these fields:
 Each rule use is an object with the URN of its `rule` and its `arguments`.
 A narrowing keeps only its own rules.
 Thus, an emitter first checks a value against the definition that the narrowing narrows.
-The `required` rule of an object stays in its `rules`, and also shows in the `required` of each property.
+The `required-properties` rule of an object stays in its `rules`, and also shows in the `required` of each property.
 
 ## Values
 

@@ -70,8 +70,8 @@ A contract writes `none` only in these places:
 - the `body` of an operation.
 - the `value` of an output that holds nothing.
 
-In each other place, `none` is a value of the wrong type, so an object with `properties: none` gives `urn:urn-smith:core:rule:type`.
-In one of these places, a word other than `none`, such as `uses: nothing`, breaks `urn:urn-smith:core:rule:enum`.
+In each other place, `none` is a value of the wrong type, so an object with `properties: none` gives `urn:urn-smith:core:rule:value-fits-type`.
+In one of these places, a word other than `none`, such as `uses: nothing`, breaks `urn:urn-smith:core:rule:one-of-choices`.
 
 The check refuses flow style, such as `{bound: 0}` or `[object]`, under `urn:urn-smith:contract-checking:rule:block-style`, and checks nothing else.
 
@@ -93,7 +93,7 @@ contract:
 - `domain` is the `<domain>` part of the file name.
 - `version` is `major.minor.patch`, with no suffix and no leading zero.
 - `description` says what the domain is, and `intent` says why it exists, each in one line of text that is not blank.
-- The header has no other field, so a `compatibility` field in the header names `urn:urn-smith:core:rule:unknown-key`.
+- The header has no other field, so a `compatibility` field in the header names `urn:urn-smith:core:rule:known-key`.
 
 ## References
 
@@ -179,26 +179,26 @@ Refer to [The core contract](#the-core-contract).
 
 URN Smith ships the core contract, `urn:urn-smith:core`, at version 0.1.0.
 It holds the operations that each body is built from, the standard rules, and the definitions that they use.
-Each standard rule has an operation that checks it, such as `urn:urn-smith:core:operation:minimum-check` for `urn:urn-smith:core:rule:minimum`.
+Each standard rule has an operation that checks it, such as `urn:urn-smith:core:operation:at-least-bound-check` for `urn:urn-smith:core:rule:at-least-bound`.
 The standard rules are these:
 
-- `enum`
-- `minimum`
-- `exclusive-minimum`
-- `maximum`
-- `exclusive-maximum`
-- `scale`
-- `multiple-of`
-- `min-length`
-- `max-length`
-- `pattern`
-- `format`
-- `min-items`
-- `max-items`
-- `unique-items`
-- `min-entries`
-- `max-entries`
-- `required`
+- `one-of-choices`
+- `at-least-bound`
+- `more-than-bound`
+- `at-most-bound`
+- `less-than-bound`
+- `at-most-fraction-digits`
+- `multiple-of-factor`
+- `at-least-characters`
+- `at-most-characters`
+- `matches-pattern`
+- `standard-format`
+- `at-least-items`
+- `at-most-items`
+- `distinct-items`
+- `at-least-entries`
+- `at-most-entries`
+- `required-properties`
 
 Each set that the check gets holds the core contract.
 Thus, a contract can name the parts of the core contract with no other file in the set.
@@ -217,7 +217,7 @@ So the core contract means the same thing in each set.
 URN Smith describes the contract language itself in a domain contract, `urn:urn-smith:contract-checking`, at version 0.1.0.
 It declares each definition of a contract file, such as `domain-contract`, `definition` and `rule-use`, and each rule that a contract file must follow.
 The check reads the shape of each file with the parse of the `domain-contract` definition.
-So a problem of shape is a problem of [parse](domain-typescript.md#parse-a-value), such as `urn:urn-smith:core:rule:type` or `urn:urn-smith:core:rule:required`.
+So a problem of shape is a problem of [parse](domain-typescript.md#parse-a-value), such as `urn:urn-smith:core:rule:value-fits-type` or `urn:urn-smith:core:rule:required-properties`.
 
 The rules of this contract are of three sorts:
 
@@ -345,24 +345,30 @@ The check refuses a variant whose JSON type an earlier variant has, under `urn:u
 
 The `rules` of a definition list the rules that each value keeps.
 Each rule use is a map of one entry: the URN of the rule, and a map of its arguments by name.
-When a rule has no argument, its map of arguments is `none`, as for the standard `unique-items` rule here.
+When a rule has no argument, its map of arguments is `none`, as for the standard `distinct-items` rule here.
 
 ```yaml
 rules:
-  - urn:urn-smith:core:rule:minimum:
+  - urn:urn-smith:core:rule:at-least-bound:
       bound: 0
-  - urn:urn-smith:core:rule:scale:
+  - urn:urn-smith:core:rule:at-most-fraction-digits:
       digits: 2
-  - urn:urn-smith:core:rule:unique-items: none
+  - urn:urn-smith:core:rule:distinct-items: none
 ```
 
 An argument is a string, a number, `true` or `false`, a list of arguments or a map of arguments.
 
-The check refuses two standard bounds on one side of one measure, such as `minimum` with `exclusive-minimum`, or two `max-length` uses.
-The measures are the value, by `minimum`, `exclusive-minimum`, `maximum` and `exclusive-maximum`, and the counts of `min-length` and `max-length`, `min-items` and `max-items`, and `min-entries` and `max-entries`.
-It also refuses a lower bound above the upper bound of the same measure.
-When either bound is exclusive, the lower bound must be below the upper bound.
-So the check refuses an `exclusive-minimum` with a `maximum` that has the same `bound`.
+The check refuses two standard bounds on one side of one measure, such as `at-least-bound` with `more-than-bound`, or two `at-most-characters` uses.
+The measures are these:
+
+- the value, by `at-least-bound`, `more-than-bound`, `at-most-bound` and `less-than-bound`.
+- the count of characters, by `at-least-characters` and `at-most-characters`.
+- the count of items, by `at-least-items` and `at-most-items`.
+- the count of entries, by `at-least-entries` and `at-most-entries`.
+
+The check also refuses a lower bound above the upper bound of the same measure.
+When the pair uses `more-than-bound` or `less-than-bound`, the lower bound must be below the upper bound.
+So the check refuses a `more-than-bound` with an `at-most-bound` that has the same `bound`.
 When a measure has both bounds, each needs its number, or the check refuses the pair.
 
 ### Parameters
@@ -373,10 +379,10 @@ The parameters of a rule are the properties of the input of its check, except th
 - on an output, `input` and `output`.
 - on an operation, `input`.
 
-For example, the input of `urn:urn-smith:core:operation:minimum-check` has `value` and `bound`, so a use of `minimum` gives `bound`.
+For example, the input of `urn:urn-smith:core:operation:at-least-bound-check` has `value` and `bound`, so a use of `at-least-bound` gives `bound`.
 A rule use gives each required parameter of the rule, and no other name.
 Each argument is a literal of the type of its parameter.
-When the check has a type parameter, the type of the place sets it, so `enum` on a string takes a list of strings.
+When the check has a type parameter, the type of the place sets it, so `one-of-choices` on a string takes a list of strings.
 The check refuses other arguments under `urn:urn-smith:contract-checking:rule:rule-arguments`.
 
 A contract uses a rule only at a place that the `applies-to` of the rule lists.
@@ -410,14 +416,14 @@ Each rule has every one of these fields, and may also have `deprecated`:
 - `failure-message` says what a broken rule means, and `fix` says what to change.
 - `severity` is `error`, which fails a build, or `warning`, which fails only a strict check.
 
-Each `{name}` in `failure-message` and in `fix` names a parameter of the rule, such as `{bound}` for `minimum`.
+Each `{name}` in `failure-message` and in `fix` names a parameter of the rule, such as `{bound}` for `at-least-bound`.
 The reserved names of each place that `applies-to` lists are not parameters, so a message cannot name `{value}`.
 The check refuses another name under `urn:urn-smith:contract-checking:rule:message-parameters`.
 
-The core contract holds two rules, `type` and `unknown-key`, that no operation checks.
+The core contract holds two rules, `value-fits-type` and `known-key`, that no operation checks.
 The parse of each type refuses a value that breaks one of them.
 Each has `applies-to: none` and `check: none`, so no contract can use it.
-A problem of shape names one of them, such as `urn:urn-smith:core:rule:type`.
+A problem of shape names one of them, such as `urn:urn-smith:core:rule:value-fits-type`.
 In each other contract, the check refuses `none` in `applies-to` or `check` under `urn:urn-smith:contract-checking:rule:parse-rule-in-core`.
 
 ## Operations
@@ -533,7 +539,7 @@ An object or a union fits only its own definition.
 ### Guards
 
 A path can read an optional property only after a `has` guard.
-A property is optional when the `urn:urn-smith:core:rule:required` use of its object does not name it.
+A property is optional when the `urn:urn-smith:core:rule:required-properties` use of its object does not name it.
 The guard protects the `then` of an `if` whose `condition` contains the guard, and the `right` of an `and` whose `left` contains it.
 A condition contains a guard when the condition is the guard.
 An `and` also contains a guard when one of its two sides contains it.
@@ -615,12 +621,12 @@ A part may have `deprecated: true`.
 A contract that names a deprecated part of another contract gets a warning under `urn:urn-smith:contract-checking:rule:deprecated-part`.
 A deprecated part of the same contract gives no warning.
 
-A broken rule names the rule, such as `urn:urn-smith:core:rule:pattern` for a version like `1.2.3-beta`.
-Each missing section or field names `urn:urn-smith:core:rule:required` at its own path, such as `/definitions/line/intent` with the message `Must have intent`.
-A key that a definition does not list names `urn:urn-smith:core:rule:unknown-key`, with the message `Must not be here`.
-A value of the wrong kind names `urn:urn-smith:core:rule:type`, such as `Must be a string`.
+A broken rule names the rule, such as `urn:urn-smith:core:rule:matches-pattern` for a version like `1.2.3-beta`.
+Each missing section or field names `urn:urn-smith:core:rule:required-properties` at its own path, such as `/definitions/line/intent` with the message `Must have intent`.
+A key that a definition does not list names `urn:urn-smith:core:rule:known-key`, with the message `Must not be here`.
+A value of the wrong kind names `urn:urn-smith:core:rule:value-fits-type`, such as `Must be a string`.
 
-A version of `1.2` without quotes is a number in YAML, so it names `urn:urn-smith:core:rule:type`.
-A file that is not a map also names `urn:urn-smith:core:rule:type`.
+A version of `1.2` without quotes is a number in YAML, so it names `urn:urn-smith:core:rule:value-fits-type`.
+A file that is not a map also names `urn:urn-smith:core:rule:value-fits-type`.
 A file with any other name names `urn:urn-smith:contract-checking:rule:contract-file-name`.
 A `domain` that differs from the file name names `urn:urn-smith:contract-checking:rule:domain-matches-file`.
