@@ -61,7 +61,7 @@ operations:
     body:
       urn:urn-smith:core:operation:if:
         condition:
-          urn:urn-smith:core:operation:contains:
+          urn:urn-smith:core:operation:contains-text:
             text:
               path: input.command
             part:

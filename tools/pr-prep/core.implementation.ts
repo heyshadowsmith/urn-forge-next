@@ -203,12 +203,12 @@ export const implementation: CoreImplementation = {
   add: (input) => input.left.add(input.right),
   negate: (input) => input.value.negate(),
   multiply: (input) => input.left.multiply(input.right),
-  div: (input) => input.dividend.divide(input.divisor, whole(input.scale), input.mode as Mode),
-  pow: (input) => input.base.pow(whole(input.exponent)),
-  sqrt: (input) => input.value.sqrt(whole(input.scale), input.mode as Mode),
+  divide: (input) => input.dividend.divide(input.divisor, whole(input.scale), input.mode as Mode),
+  power: (input) => input.base.pow(whole(input.exponent)),
+  squareRoot: (input) => input.value.sqrt(whole(input.scale), input.mode as Mode),
   scaleOf: (input) => Decimal.of(String(input.value.scaleOf())),
-  concat: (input) => `${input.left}${input.right}`,
-  characters: (input) => Array.from(input.text) as ListOf<string>,
+  concatenate: (input) => `${input.left}${input.right}`,
+  codePoints: (input) => Array.from(input.text) as ListOf<string>,
   codePoint: (input) => {
     const points = codePoints(input.text);
     return points.length === 1 ? Decimal.of(String(points[0])) : fail("code-point", "the text is not one code point");

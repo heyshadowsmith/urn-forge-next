@@ -1,8 +1,8 @@
-Feature: concat
+Feature: concatenate
   The left text followed by the right text.
 
   Scenario: Two words
-    When I run "urn:urn-smith:core:operation:concat" with:
+    When I run "urn:urn-smith:core:operation:concatenate" with:
       """
       {"left": "ab", "right": "cd"}
       """
@@ -12,7 +12,7 @@ Feature: concat
       """
 
   Scenario: An empty right
-    When I run "urn:urn-smith:core:operation:concat" with:
+    When I run "urn:urn-smith:core:operation:concatenate" with:
       """
       {"left": "ab", "right": ""}
       """

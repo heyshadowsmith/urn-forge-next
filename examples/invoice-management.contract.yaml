@@ -325,7 +325,7 @@ operations:
         left:
           path: input.subtotal-cents
         right:
-          urn:urn-smith:core:operation:div:
+          urn:urn-smith:core:operation:divide:
             dividend:
               urn:urn-smith:core:operation:multiply:
                 left:

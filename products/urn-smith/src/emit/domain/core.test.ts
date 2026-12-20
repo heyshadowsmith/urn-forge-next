@@ -58,17 +58,17 @@ test("the decimal primitives are exact, and the compiled ones build on them", ()
   assert.equal(core.subtract({ left: d("1"), right: d("0.25") }).toString(), "0.75");
   assert.equal(core.multiply({ left: d("1.5"), right: d("-2") }).toString(), "-3");
   assert.equal(core.negate({ value: d("2") }).toString(), "-2");
-  assert.equal(core.div({ dividend: d("1"), divisor: d("3"), scale: d("2") as core.ResultScale, mode: "half-up" as core.RoundingMode }).toString(), "0.33");
-  assert.equal(failure(() => core.div({ dividend: d("1"), divisor: d("0"), scale: d("2") as core.ResultScale, mode: "down" as core.RoundingMode })), "urn:urn-smith:core:operation:div");
+  assert.equal(core.divide({ dividend: d("1"), divisor: d("3"), scale: d("2") as core.ResultScale, mode: "half-up" as core.RoundingMode }).toString(), "0.33");
+  assert.equal(failure(() => core.divide({ dividend: d("1"), divisor: d("0"), scale: d("2") as core.ResultScale, mode: "down" as core.RoundingMode })), "urn:urn-smith:core:operation:divide");
   assert.equal(core.round({ value: d("2.5"), scale: d("0") as core.ResultScale, mode: "half-even" as core.RoundingMode }).toString(), "2");
   assert.equal(core.remainder({ left: d("-7"), right: d("2") }).toString(), "-1");
-  assert.equal(core.pow({ base: d("1.1"), exponent: d("2") as core.Exponent }).toString(), "1.21");
-  assert.equal(core.sqrt({ value: d("2"), scale: d("3") as core.ResultScale, mode: "down" as core.RoundingMode }).toString(), "1.414");
+  assert.equal(core.power({ base: d("1.1"), exponent: d("2") as core.Exponent }).toString(), "1.21");
+  assert.equal(core.squareRoot({ value: d("2"), scale: d("3") as core.ResultScale, mode: "down" as core.RoundingMode }).toString(), "1.414");
   assert.equal(core.scaleOf({ value: d("1.250") }).toString(), "2");
   assert.equal(core.toDecimal({ text: "-12.50" }).toString(), "-12.5");
   assert.equal(failure(() => core.toDecimal({ text: "1e3" })), "urn:urn-smith:core:operation:to-decimal");
   assert.equal(core.toString({ value: d("100.0") }), "100");
-  assert.equal(core.abs({ value: d("-3") }).toString(), "3");
+  assert.equal(core.absolute({ value: d("-3") }).toString(), "3");
 });
 
 test("equals compares by structure, and less-than orders strings by code point", () => {
@@ -80,19 +80,19 @@ test("equals compares by structure, and less-than orders strings by code point",
 });
 
 test("the text primitives work one code point at a time", () => {
-  assert.equal(core.concat({ left: "a", right: "b" }), "ab");
-  assert.deepEqual(core.characters({ text: "a😀b" }), ["a", "😀", "b"]);
+  assert.equal(core.concatenate({ left: "a", right: "b" }), "ab");
+  assert.deepEqual(core.codePoints({ text: "a😀b" }), ["a", "😀", "b"]);
   assert.equal(core.codePoint({ text: "😀" }).toString(), "128512");
   assert.equal(failure(() => core.codePoint({ text: "ab" })), "urn:urn-smith:core:operation:code-point");
   assert.equal(core.sha256({ text: "abc" }), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
 });
 
-test("starts-with, ends-with and contains give false for a part that does not fit in the text", () => {
+test("starts-with, ends-with and contains-text give false for a part that does not fit in the text", () => {
   assert.equal(core.startsWith({ text: "ab", part: "abc" }), false);
   assert.equal(core.endsWith({ text: "ab", part: "zab" }), false);
-  assert.equal(core.contains({ text: "abc", part: "xyz1" }), false);
-  assert.equal(core.contains({ text: "abcdef", part: "zz" }), false);
-  assert.equal(core.contains({ text: "abcdef", part: "ef" }), true);
+  assert.equal(core.containsText({ text: "abc", part: "xyz1" }), false);
+  assert.equal(core.containsText({ text: "abcdef", part: "zz" }), false);
+  assert.equal(core.containsText({ text: "abcdef", part: "ef" }), true);
 });
 
 test("matches reads an I-Regexp, where a dot never matches a line break", () => {

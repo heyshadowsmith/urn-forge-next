@@ -386,7 +386,7 @@ export const RoundingModeSchema: v.GenericSchema<unknown, RoundingMode> = rt.def
 /**
  * The number of digits after the point of a rounded result, from 0 to 10000
  *
- * @intent Bounds the work of div and sqrt
+ * @intent Bounds the work of divide and square-root
  * @see urn:urn-smith:core:definition:result-scale
  */
 export type ResultScale = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:result-scale">;
@@ -394,7 +394,7 @@ export type ResultScale = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:re
 /**
  * The number of digits after the point of a rounded result, from 0 to 10000
  *
- * @intent Bounds the work of div and sqrt
+ * @intent Bounds the work of divide and square-root
  * @see urn:urn-smith:core:definition:result-scale
  */
 export const ResultScaleSchema: v.GenericSchema<unknown, ResultScale> = rt.define<ResultScale>("urn:urn-smith:core:definition:result-scale", rt.decimal(), rt.ruleCheck(scaleRule, scaleCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(minimumRule, minimumCheck, { bound: rt.Decimal.of("0") }), rt.ruleCheck(maximumRule, maximumCheck, { bound: rt.Decimal.of("10000") }));
@@ -402,7 +402,7 @@ export const ResultScaleSchema: v.GenericSchema<unknown, ResultScale> = rt.defin
 /**
  * A whole power, from 0 to 10000
  *
- * @intent Bounds the work of pow
+ * @intent Bounds the work of power
  * @see urn:urn-smith:core:definition:exponent
  */
 export type Exponent = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:exponent">;
@@ -410,7 +410,7 @@ export type Exponent = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:expon
 /**
  * A whole power, from 0 to 10000
  *
- * @intent Bounds the work of pow
+ * @intent Bounds the work of power
  * @see urn:urn-smith:core:definition:exponent
  */
 export const ExponentSchema: v.GenericSchema<unknown, Exponent> = rt.define<Exponent>("urn:urn-smith:core:definition:exponent", rt.decimal(), rt.ruleCheck(scaleRule, scaleCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(minimumRule, minimumCheck, { bound: rt.Decimal.of("0") }), rt.ruleCheck(maximumRule, maximumCheck, { bound: rt.Decimal.of("10000") }));
@@ -418,10 +418,10 @@ export const ExponentSchema: v.GenericSchema<unknown, Exponent> = rt.define<Expo
 /**
  * A dividend, a divisor, the scale of the result and its rounding mode
  *
- * @intent Types the input of div
- * @see urn:urn-smith:core:definition:div-input
+ * @intent Types the input of divide
+ * @see urn:urn-smith:core:definition:divide-input
  */
-export type DivInputFields = {
+export type DivideInputFields = {
   dividend: rt.Decimal;
   divisor: rt.Decimal;
   scale: ResultScale;
@@ -431,23 +431,23 @@ export type DivInputFields = {
 /**
  * A dividend, a divisor, the scale of the result and its rounding mode
  *
- * @intent Types the input of div
- * @see urn:urn-smith:core:definition:div-input
+ * @intent Types the input of divide
+ * @see urn:urn-smith:core:definition:divide-input
  */
-export type DivInput = DivInputFields & v.Brand<"urn:urn-smith:core:definition:div-input">;
+export type DivideInput = DivideInputFields & v.Brand<"urn:urn-smith:core:definition:divide-input">;
 
 /**
  * A dividend, a divisor, the scale of the result and its rounding mode
  *
- * @intent Types the input of div
- * @see urn:urn-smith:core:definition:div-input
+ * @intent Types the input of divide
+ * @see urn:urn-smith:core:definition:divide-input
  */
-export const DivInputSchema: v.GenericSchema<unknown, DivInput> = rt.define<DivInput>("urn:urn-smith:core:definition:div-input", rt.object({ dividend: rt.decimal(), divisor: rt.decimal(), scale: ResultScaleSchema, mode: RoundingModeSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["dividend", "divisor", "scale", "mode"] }));
+export const DivideInputSchema: v.GenericSchema<unknown, DivideInput> = rt.define<DivideInput>("urn:urn-smith:core:definition:divide-input", rt.object({ dividend: rt.decimal(), divisor: rt.decimal(), scale: ResultScaleSchema, mode: RoundingModeSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["dividend", "divisor", "scale", "mode"] }));
 
 /**
  * A value, the scale of the result and its rounding mode
  *
- * @intent Types the input of round and sqrt
+ * @intent Types the input of round and square-root
  * @see urn:urn-smith:core:definition:round-input
  */
 export type RoundInputFields = {
@@ -459,7 +459,7 @@ export type RoundInputFields = {
 /**
  * A value, the scale of the result and its rounding mode
  *
- * @intent Types the input of round and sqrt
+ * @intent Types the input of round and square-root
  * @see urn:urn-smith:core:definition:round-input
  */
 export type RoundInput = RoundInputFields & v.Brand<"urn:urn-smith:core:definition:round-input">;
@@ -467,7 +467,7 @@ export type RoundInput = RoundInputFields & v.Brand<"urn:urn-smith:core:definiti
 /**
  * A value, the scale of the result and its rounding mode
  *
- * @intent Types the input of round and sqrt
+ * @intent Types the input of round and square-root
  * @see urn:urn-smith:core:definition:round-input
  */
 export const RoundInputSchema: v.GenericSchema<unknown, RoundInput> = rt.define<RoundInput>("urn:urn-smith:core:definition:round-input", rt.object({ value: rt.decimal(), scale: ResultScaleSchema, mode: RoundingModeSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["value", "scale", "mode"] }));
@@ -475,10 +475,10 @@ export const RoundInputSchema: v.GenericSchema<unknown, RoundInput> = rt.define<
 /**
  * A base and a whole exponent
  *
- * @intent Types the input of pow
- * @see urn:urn-smith:core:definition:pow-input
+ * @intent Types the input of power
+ * @see urn:urn-smith:core:definition:power-input
  */
-export type PowInputFields = {
+export type PowerInputFields = {
   base: rt.Decimal;
   exponent: Exponent;
 };
@@ -486,18 +486,18 @@ export type PowInputFields = {
 /**
  * A base and a whole exponent
  *
- * @intent Types the input of pow
- * @see urn:urn-smith:core:definition:pow-input
+ * @intent Types the input of power
+ * @see urn:urn-smith:core:definition:power-input
  */
-export type PowInput = PowInputFields & v.Brand<"urn:urn-smith:core:definition:pow-input">;
+export type PowerInput = PowerInputFields & v.Brand<"urn:urn-smith:core:definition:power-input">;
 
 /**
  * A base and a whole exponent
  *
- * @intent Types the input of pow
- * @see urn:urn-smith:core:definition:pow-input
+ * @intent Types the input of power
+ * @see urn:urn-smith:core:definition:power-input
  */
-export const PowInputSchema: v.GenericSchema<unknown, PowInput> = rt.define<PowInput>("urn:urn-smith:core:definition:pow-input", rt.object({ base: rt.decimal(), exponent: ExponentSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["base", "exponent"] }));
+export const PowerInputSchema: v.GenericSchema<unknown, PowerInput> = rt.define<PowerInput>("urn:urn-smith:core:definition:power-input", rt.object({ base: rt.decimal(), exponent: ExponentSchema }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["base", "exponent"] }));
 
 /**
  * An I-Regexp (RFC 9485) that a whole string must match. It is always a literal of the contract
@@ -642,7 +642,7 @@ export const HasFormatInputSchema: v.GenericSchema<unknown, HasFormatInput> = rt
 /**
  * A text and a part to look for in it
  *
- * @intent Types the input of starts-with, ends-with and contains
+ * @intent Types the input of starts-with, ends-with and contains-text
  * @see urn:urn-smith:core:definition:part-input
  */
 export type PartInputFields = {
@@ -653,7 +653,7 @@ export type PartInputFields = {
 /**
  * A text and a part to look for in it
  *
- * @intent Types the input of starts-with, ends-with and contains
+ * @intent Types the input of starts-with, ends-with and contains-text
  * @see urn:urn-smith:core:definition:part-input
  */
 export type PartInput = PartInputFields & v.Brand<"urn:urn-smith:core:definition:part-input">;
@@ -661,7 +661,7 @@ export type PartInput = PartInputFields & v.Brand<"urn:urn-smith:core:definition
 /**
  * A text and a part to look for in it
  *
- * @intent Types the input of starts-with, ends-with and contains
+ * @intent Types the input of starts-with, ends-with and contains-text
  * @see urn:urn-smith:core:definition:part-input
  */
 export const PartInputSchema: v.GenericSchema<unknown, PartInput> = rt.define<PartInput>("urn:urn-smith:core:definition:part-input", rt.object({ text: rt.string(), part: rt.string() }), rt.ruleCheck(requiredRule, requiredCheck, { properties: ["text", "part"] }));
@@ -1946,23 +1946,23 @@ export interface CoreImplementation {
    * The dividend divided by the divisor, rounded to scale digits by mode. A divisor of 0 fails
    *
    * @intent Is the only division, so every division says how it rounds
-   * @see urn:urn-smith:core:operation:div
+   * @see urn:urn-smith:core:operation:divide
    */
-  div(input: DivInputFields): rt.Decimal;
+  divide(input: DivideInputFields): rt.Decimal;
   /**
    * The base multiplied by itself exponent times, exactly, and 1 when the exponent is 0
    *
    * @intent Gives whole powers, such as compound interest, without rounding
-   * @see urn:urn-smith:core:operation:pow
+   * @see urn:urn-smith:core:operation:power
    */
-  pow(input: PowInputFields): rt.Decimal;
+  power(input: PowerInputFields): rt.Decimal;
   /**
    * The square root of the value, rounded to scale digits by mode. A negative value fails
    *
    * @intent Gives distances and deviations with stated rounding
-   * @see urn:urn-smith:core:operation:sqrt
+   * @see urn:urn-smith:core:operation:square-root
    */
-  sqrt(input: RoundInputFields): rt.Decimal;
+  squareRoot(input: RoundInputFields): rt.Decimal;
   /**
    * The number of digits after the point in the shortest exact form of the decimal
    *
@@ -1974,16 +1974,16 @@ export interface CoreImplementation {
    * The left text followed by the right text
    *
    * @intent Joins two strings
-   * @see urn:urn-smith:core:operation:concat
+   * @see urn:urn-smith:core:operation:concatenate
    */
-  concat(input: PairFields<string>): string;
+  concatenate(input: PairFields<string>): string;
   /**
    * The code points of the text in order, each as a string of one code point
    *
    * @intent Turns a string into a list, so that every string operation can be a body over lists
-   * @see urn:urn-smith:core:operation:characters
+   * @see urn:urn-smith:core:operation:code-points
    */
-  characters(input: TextInputFields): ListOf<string>;
+  codePoints(input: TextInputFields): ListOf<string>;
   /**
    * The code point of a text of one code point, as a decimal. Any other text fails
    *
@@ -2187,30 +2187,30 @@ export function multiply(input: PairFields<rt.Decimal>): rt.Decimal {
  * The dividend divided by the divisor, rounded to scale digits by mode. A divisor of 0 fails
  *
  * @intent Is the only division, so every division says how it rounds
- * @see urn:urn-smith:core:operation:div
+ * @see urn:urn-smith:core:operation:divide
  */
-export function div(input: DivInputFields): rt.Decimal {
-  return implementation.div(input);
+export function divide(input: DivideInputFields): rt.Decimal {
+  return implementation.divide(input);
 }
 
 /**
  * The base multiplied by itself exponent times, exactly, and 1 when the exponent is 0
  *
  * @intent Gives whole powers, such as compound interest, without rounding
- * @see urn:urn-smith:core:operation:pow
+ * @see urn:urn-smith:core:operation:power
  */
-export function pow(input: PowInputFields): rt.Decimal {
-  return implementation.pow(input);
+export function power(input: PowerInputFields): rt.Decimal {
+  return implementation.power(input);
 }
 
 /**
  * The square root of the value, rounded to scale digits by mode. A negative value fails
  *
  * @intent Gives distances and deviations with stated rounding
- * @see urn:urn-smith:core:operation:sqrt
+ * @see urn:urn-smith:core:operation:square-root
  */
-export function sqrt(input: RoundInputFields): rt.Decimal {
-  return implementation.sqrt(input);
+export function squareRoot(input: RoundInputFields): rt.Decimal {
+  return implementation.squareRoot(input);
 }
 
 /**
@@ -2227,20 +2227,20 @@ export function scaleOf(input: OneValueFields<rt.Decimal>): rt.Decimal {
  * The left text followed by the right text
  *
  * @intent Joins two strings
- * @see urn:urn-smith:core:operation:concat
+ * @see urn:urn-smith:core:operation:concatenate
  */
-export function concat(input: PairFields<string>): string {
-  return implementation.concat(input);
+export function concatenate(input: PairFields<string>): string {
+  return implementation.concatenate(input);
 }
 
 /**
  * The code points of the text in order, each as a string of one code point
  *
  * @intent Turns a string into a list, so that every string operation can be a body over lists
- * @see urn:urn-smith:core:operation:characters
+ * @see urn:urn-smith:core:operation:code-points
  */
-export function characters(input: TextInputFields): ListOf<string> {
-  return implementation.characters(input);
+export function codePoints(input: TextInputFields): ListOf<string> {
+  return implementation.codePoints(input);
 }
 
 /**
@@ -2526,30 +2526,30 @@ export function subtract(input: PairFields<rt.Decimal>): rt.Decimal {
 /**
  * The value rounded to scale digits by mode
  *
- * @intent Writes rounding through div
+ * @intent Writes rounding through divide
  * @see urn:urn-smith:core:operation:round
  */
 export function round(input: RoundInputFields): rt.Decimal {
-  return div({ dividend: input.value, divisor: rt.Decimal.of("1"), scale: input.scale, mode: input.mode });
+  return divide({ dividend: input.value, divisor: rt.Decimal.of("1"), scale: input.scale, mode: input.mode });
 }
 
 /**
  * What is left of left after the whole number of times right fits in it, with the sign of left. A right of 0 fails
  *
- * @intent Writes the remainder through div, as JavaScript, Go and Rust compute it
+ * @intent Writes the remainder through divide, as JavaScript, Go and Rust compute it
  * @see urn:urn-smith:core:operation:remainder
  */
 export function remainder(input: PairFields<rt.Decimal>): rt.Decimal {
-  return subtract({ left: input.left, right: multiply({ left: input.right, right: div({ dividend: input.left, divisor: input.right, scale: rt.parseOrFail(ResultScaleSchema, rt.Decimal.of("0"), "urn:urn-smith:core:operation:remainder"), mode: rt.parseOrFail(RoundingModeSchema, "down", "urn:urn-smith:core:operation:remainder") }) }) });
+  return subtract({ left: input.left, right: multiply({ left: input.right, right: divide({ dividend: input.left, divisor: input.right, scale: rt.parseOrFail(ResultScaleSchema, rt.Decimal.of("0"), "urn:urn-smith:core:operation:remainder"), mode: rt.parseOrFail(RoundingModeSchema, "down", "urn:urn-smith:core:operation:remainder") }) }) });
 }
 
 /**
  * The decimal without its sign
  *
  * @intent Writes the size of a difference
- * @see urn:urn-smith:core:operation:abs
+ * @see urn:urn-smith:core:operation:absolute
  */
-export function abs(input: OneValueFields<rt.Decimal>): rt.Decimal {
+export function absolute(input: OneValueFields<rt.Decimal>): rt.Decimal {
   return (lessThan<rt.Decimal>({ left: input.value, right: rt.Decimal.of("0") }) ? negate({ value: input.value }) : input.value);
 }
 
@@ -2640,7 +2640,7 @@ export function containsItem<T>(input: ItemInputFields<T>): boolean {
  * @see urn:urn-smith:core:operation:length
  */
 export function length(input: TextInputFields): rt.Decimal {
-  return size<string>({ list: characters({ text: input.text }) });
+  return size<string>({ list: codePoints({ text: input.text }) });
 }
 
 /**
@@ -2650,7 +2650,7 @@ export function length(input: TextInputFields): rt.Decimal {
  * @see urn:urn-smith:core:operation:slice
  */
 export function slice(input: SliceInputFields): string {
-  return ((atMost<rt.Decimal>({ left: rt.Decimal.of("0"), right: input.from }) && (atMost<rt.Decimal>({ left: input.from, right: input.to }) && atMost<rt.Decimal>({ left: input.to, right: length({ text: input.text }) }))) ? (() => { const done = reduce<string, SliceStateFields>({ list: characters({ text: input.text }), start: rt.parseOrFail(SliceStateSchema, { position: rt.Decimal.of("0"), built: "" }, "urn:urn-smith:core:operation:slice"), step: ({ total: state, item: character }) => rt.parseOrFail(SliceStateSchema, { position: add({ left: state.position, right: rt.Decimal.of("1") }), built: ((atMost<rt.Decimal>({ left: input.from, right: state.position }) && lessThan<rt.Decimal>({ left: state.position, right: input.to })) ? concat({ left: state.built, right: character }) : state.built) }, "urn:urn-smith:core:operation:slice") }); return done.built; })() : fail<string>({ because: "the range is outside the text" }));
+  return ((atMost<rt.Decimal>({ left: rt.Decimal.of("0"), right: input.from }) && (atMost<rt.Decimal>({ left: input.from, right: input.to }) && atMost<rt.Decimal>({ left: input.to, right: length({ text: input.text }) }))) ? (() => { const done = reduce<string, SliceStateFields>({ list: codePoints({ text: input.text }), start: rt.parseOrFail(SliceStateSchema, { position: rt.Decimal.of("0"), built: "" }, "urn:urn-smith:core:operation:slice"), step: ({ total: state, item: character }) => rt.parseOrFail(SliceStateSchema, { position: add({ left: state.position, right: rt.Decimal.of("1") }), built: ((atMost<rt.Decimal>({ left: input.from, right: state.position }) && lessThan<rt.Decimal>({ left: state.position, right: input.to })) ? concatenate({ left: state.built, right: character }) : state.built) }, "urn:urn-smith:core:operation:slice") }); return done.built; })() : fail<string>({ because: "the range is outside the text" }));
 }
 
 /**
@@ -2687,10 +2687,10 @@ export function endsWith(input: PartInputFields): boolean {
  * True when the part occurs in the text, and true for an empty part
  *
  * @intent Checks that a text holds another
- * @see urn:urn-smith:core:operation:contains
+ * @see urn:urn-smith:core:operation:contains-text
  */
-export function contains(input: PartInputFields): boolean {
-  return (equals<string>({ left: input.part, right: "" }) || exists<rt.Decimal>({ list: indices<string>({ list: characters({ text: input.text }) }), holds: ({ item: start }) => (atMost<rt.Decimal>({ left: add({ left: start, right: length({ text: input.part }) }), right: length({ text: input.text }) }) && equals<string>({ left: slice({ text: input.text, from: start, to: add({ left: start, right: length({ text: input.part }) }) }), right: input.part })) }));
+export function containsText(input: PartInputFields): boolean {
+  return (equals<string>({ left: input.part, right: "" }) || exists<rt.Decimal>({ list: indices<string>({ list: codePoints({ text: input.text }) }), holds: ({ item: start }) => (atMost<rt.Decimal>({ left: add({ left: start, right: length({ text: input.part }) }), right: length({ text: input.text }) }) && equals<string>({ left: slice({ text: input.text, from: start, to: add({ left: start, right: length({ text: input.part }) }) }), right: input.part })) }));
 }
 
 /**

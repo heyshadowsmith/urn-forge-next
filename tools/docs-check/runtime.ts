@@ -104,7 +104,7 @@ export class Decimal {
 
   
   divide(divisor: Decimal, scale: number, mode: Mode): Decimal {
-    if (divisor.units === 0n) throw new Failure("urn:urn-smith:core:operation:div", "the divisor is 0");
+    if (divisor.units === 0n) throw new Failure("urn:urn-smith:core:operation:divide", "the divisor is 0");
     const numerator = this.units * 10n ** BigInt(scale + divisor.scale);
     const denominator = divisor.units * 10n ** BigInt(this.scale);
     const negative = numerator < 0n !== denominator < 0n && numerator !== 0n;
@@ -119,7 +119,7 @@ export class Decimal {
 
   
   sqrt(scale: number, mode: Mode): Decimal {
-    if (this.units < 0n) throw new Failure("urn:urn-smith:core:operation:sqrt", "the value is negative");
+    if (this.units < 0n) throw new Failure("urn:urn-smith:core:operation:square-root", "the value is negative");
     const work = Math.max(scale, Math.ceil(this.scale / 2));
     const square = this.units * 10n ** BigInt(2 * work - this.scale);
     const root = isqrt(square);

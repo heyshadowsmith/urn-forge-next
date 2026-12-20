@@ -277,20 +277,20 @@ const primitive = (name: string, input: Record<string, Val>, maps: string[]): Va
       return new Dec(-decimalOf(at("value")).units, decimalOf(at("value")).scale);
     case "multiply":
       return decimalOf(at("left")).times(decimalOf(at("right")));
-    case "div":
+    case "divide":
       return divide(decimalOf(at("dividend")), decimalOf(at("divisor")), wholeOf(at("scale")), textOf(at("mode")) as Mode);
-    case "pow": {
+    case "power": {
       const base = decimalOf(at("base"));
       const exponent = wholeOf(at("exponent"));
       return new Dec(base.units ** BigInt(exponent), base.scale * exponent);
     }
-    case "sqrt":
+    case "square-root":
       return root(decimalOf(at("value")), wholeOf(at("scale")), textOf(at("mode")) as Mode);
     case "scale-of":
       return new Dec(BigInt(decimalOf(at("value")).scale), 0);
-    case "concat":
+    case "concatenate":
       return `${textOf(at("left"))}${textOf(at("right"))}`;
-    case "characters":
+    case "code-points":
       return [...textOf(at("text"))];
     case "code-point": {
       const found = points(textOf(at("text")));
