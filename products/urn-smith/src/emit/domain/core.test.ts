@@ -5,8 +5,8 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { driftErrors, typeErrors } from "../../gate.ts";
 import * as core from "./core.gen.ts";
-import { TZ } from "./tz.ts";
-import { UNICODE } from "./fold.gen.ts";
+import { TZ_VERSION } from "./tz-version.ts";
+import { UNICODE } from "./case-folding.gen.ts";
 import { Decimal, Failure, parse } from "./runtime.ts";
 
 const d = (text: string): Decimal => Decimal.of(text);
@@ -42,11 +42,11 @@ test("core.gen.ts, core-contract.gen.ts, contract-checking.gen.ts and scenario-c
   }
 });
 
-test("the core's gen file, implementation file, fold table and runtime type-check together", () => {
+test("the core's gen file, implementation file, case folding table and runtime type-check together", () => {
   mkdirSync(SCRATCH, { recursive: true });
   const directory = mkdtempSync(join(SCRATCH, "core-"));
   try {
-    for (const name of ["core.gen.ts", "core.implementation.ts", "fold.gen.ts", "runtime.ts", "tz.ts"]) copyFileSync(join(HERE, name), join(directory, name));
+    for (const name of ["core.gen.ts", "core.implementation.ts", "case-folding.gen.ts", "runtime.ts", "tz-version.ts"]) copyFileSync(join(HERE, name), join(directory, name));
     assert.deepEqual(typeErrors(directory), []);
   } finally {
     rmSync(directory, { recursive: true, force: true });
@@ -182,12 +182,12 @@ test("fail throws, and required-check backs the required rule", () => {
   assert.equal(parse(core.TimestampSchema, { seconds: 1 }).ok, true);
 });
 
-test("fold maps each code point by simple case folding from the pinned Unicode table", () => {
+test("caseFold maps each code point by simple case folding from the pinned Unicode table", () => {
   assert.equal(UNICODE, "17.0.0");
-  assert.equal(core.fold({ text: "ΣΑΣ ς" }), "σασ σ");
-  assert.equal(core.fold({ text: "Straße ẞ" }), "straße ß");
-  assert.equal(core.fold({ text: "\u212A İ" }), "k İ");
-  assert.equal(core.fold({ text: "\u{10400}x" }), "\u{10428}x");
+  assert.equal(core.caseFold({ text: "ΣΑΣ ς" }), "σασ σ");
+  assert.equal(core.caseFold({ text: "Straße ẞ" }), "straße ß");
+  assert.equal(core.caseFold({ text: "\u212A İ" }), "k İ");
+  assert.equal(core.caseFold({ text: "\u{10400}x" }), "\u{10428}x");
 });
 
 const at = (text: string): core.Timestamp => core.timestampOf({ text });
@@ -198,8 +198,8 @@ const time = (year: number, month: number, day: number, hour: number, minute: nu
   ({ year: d(String(year)), month: d(String(month)), day: d(String(day)), hour: d(String(hour)), minute: d(String(minute)), second: d(second), weekday: d("1"), "day-of-year": d("1") }) as unknown as core.TimeParts;
 
 test("the zone operations need the tz database version that the core pins", () => {
-  assert.equal(TZ, "2026c");
-  assert.equal(process.versions.tz, TZ);
+  assert.equal(TZ_VERSION, "2026c");
+  assert.equal(process.versions.tz, TZ_VERSION);
   const found = Object.getOwnPropertyDescriptor(process.versions, "tz") as PropertyDescriptor;
   Object.defineProperty(process.versions, "tz", { ...found, value: "2000a" });
   try {

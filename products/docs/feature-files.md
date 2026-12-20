@@ -212,7 +212,7 @@ An output with no value passes when the run gives that output.
 The `test` command reads the `<domain>.implementation.ts` file with the TypeScript compiler before it runs the implementation.
 It also reads each relative module that the implementation imports, and each module that those modules import.
 It does not read a trusted file.
-A trusted file is a `<name>.gen.ts` file, or a `runtime.ts`, `core.implementation.ts`, `tz.ts`, `fold.gen.ts` or `yaml.ts` file in the folder of the implementation.
+A trusted file is a `<name>.gen.ts` file, or a `runtime.ts`, `core.implementation.ts`, `tz-version.ts`, `case-folding.gen.ts` or `yaml.ts` file in the folder of the implementation.
 URN Smith writes or ships each trusted file.
 
 Each file that `test` reads must use only the pure subset of TypeScript.
@@ -269,7 +269,7 @@ The `test` command copies each value that it gives an implementation into the sa
 
 Each call of an operation loads the implementation again, with each file that it imports.
 Thus, a value that the implementation keeps in one call is gone in the next call.
-But `runtime.ts`, `core.gen.ts`, `core.implementation.ts`, `tz.ts`, `fold.gen.ts` and `yaml.ts` load one time for each run, and the sandbox freezes them.
+But `runtime.ts`, `core.gen.ts`, `core.implementation.ts`, `tz-version.ts`, `case-folding.gen.ts` and `yaml.ts` load one time for each run, and the sandbox freezes them.
 When an implementation uses what the sandbox does not hold, the implementation throws, as [An implementation](#an-implementation) tells.
 
 ### Values and refused inputs

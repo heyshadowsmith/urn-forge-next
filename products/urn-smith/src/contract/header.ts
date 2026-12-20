@@ -23,7 +23,7 @@ export const fixOf = (rule: string): string => FIXES.get(rule) ?? "";
 
 const WARNINGS = [`${LANGUAGE}:rule:deprecated-part`];
 
-export const SHIPPED_DOMAINS = ["core", "fold"];
+export const SHIPPED_DOMAINS = ["core", "case-folding"];
 
 export interface ContractFile {
   name: string;

@@ -22,7 +22,7 @@ This directory contains the scenarios of each rule of `urn:urn-smith:contract-ch
 - [`distinct-variants-check.feature`](distinct-variants-check.feature) runs `distinct-variants-check` on unions with no tag of two strings, two decimals or two objects, and on files that keep the rule.
 - [`domain-matches-file-check.feature`](domain-matches-file-check.feature) runs `domain-matches-file-check` on a file named after another domain, and on files that do not break the rule.
 - [`finite-definition-check.feature`](finite-definition-check.feature) runs `finite-definition-check` on an object that needs itself, and on objects that can end with a list, an optional property or a leaf.
-- [`free-domain-name-check.feature`](free-domain-name-check.feature) runs `free-domain-name-check` on a domain named `fold`, and on a domain with a different name.
+- [`free-domain-name-check.feature`](free-domain-name-check.feature) runs `free-domain-name-check` on a domain named `case-folding`, and on domains with other names, such as `fold`.
 - [`guarded-read-check.feature`](guarded-read-check.feature) runs `guarded-read-check` on reads of optional and variant properties with and without their has or variant guards.
 - [`identified-contract-check.feature`](identified-contract-check.feature) runs `identified-contract-check` on definitions that identify a contract with no identifier or with no `uses` entry, and on files that keep the rule.
 - [`identifier-property-check.feature`](identifier-property-check.feature) runs `identifier-property-check` on identifiers that are not a required string or decimal property, and on files that keep the rule.

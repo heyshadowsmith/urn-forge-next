@@ -13,15 +13,15 @@ This directory contains the emitter that turns the model of each domain contract
 - [`runtime.ts`](runtime.ts) is the runtime module that each generated file imports: the exact `Decimal`, `Failure`, `parse` and the schema helpers.
 - [`core.gen.ts`](core.gen.ts) is the file that the emitter writes from the core contract.
 - [`core-contract.gen.ts`](core-contract.gen.ts) holds the core contract as a value, with each number as a `Decimal`, so that the check parses no YAML when it loads.
-- [`core.implementation.ts`](core.implementation.ts) holds the implementation of the primitives of the core contract, such as `sha256`, `fold` and the zone operations.
+- [`core.implementation.ts`](core.implementation.ts) holds the implementation of the primitives of the core contract, such as `sha256`, `case-fold` and the zone operations.
 - [`contract-checking.gen.ts`](contract-checking.gen.ts) is the file that the emitter writes from the contract-checking contract, whose parse checks the shape of each contract file.
 - [`contract-checking.implementation.ts`](contract-checking.implementation.ts) holds the implementation of each set rule of the contract-checking contract, which fails only on a problem of that rule.
 - [`scenario-checking.gen.ts`](scenario-checking.gen.ts) is the file that the emitter writes from the scenario-checking contract, whose parse checks each scenario of a feature file.
 - [`scenario-checking.implementation.ts`](scenario-checking.implementation.ts) is the stub that the build writes for the implementation of each folder rule of the scenario-checking contract.
-- [`tz.ts`](tz.ts) holds the pinned tz database version and `needTz`, which makes each zone operation fail with a different version.
+- [`tz-version.ts`](tz-version.ts) holds `TZ_VERSION`, the pinned tz database version, and `requireTzVersion`, which makes each zone operation fail with a different version.
 - [`yaml.ts`](yaml.ts) reads YAML text into a tree that keeps the source text of each number and lists each flow collection, for the check.
 - [`core.features/`](core.features/README.md) holds the scenarios of each primitive in `core.implementation.ts` with no function in its input.
 - [`contract-checking.features/`](contract-checking.features/README.md) holds the scenarios of each rule of the contract-checking contract.
-- [`fold-table.ts`](fold-table.ts) downloads the case folding file of the pinned Unicode version and writes `fold.gen.ts`.
-- [`fold.gen.ts`](fold.gen.ts) holds the Unicode License V3 notice and the simple case folding table of the pinned Unicode version, one pair of code points per line.
+- [`case-folding-table.ts`](case-folding-table.ts) downloads the case folding file of the pinned Unicode version and writes `case-folding.gen.ts`.
+- [`case-folding.gen.ts`](case-folding.gen.ts) holds the Unicode License V3 notice and the simple case folding table of the pinned Unicode version, one pair of code points per line.
 - [`write.ts`](write.ts) writes only files with a `gen` marker, and writes an implementation file only when no file is at its path.

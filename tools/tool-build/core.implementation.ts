@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import { type CoreImplementation, DurationSchema, type Entry, type Link, type ListOf, type Timestamp, TimePartsSchema, TimestampSchema } from "./core.gen.ts";
-import { FOLDS } from "./fold.gen.ts";
+import { CASE_FOLDS } from "./case-folding.gen.ts";
 import { cast, Decimal, Failure, type Mode } from "./runtime.ts";
-import { needTz } from "./tz.ts";
+import { requireTzVersion } from "./tz-version.ts";
 
-export { TZ } from "./tz.ts";
+export { TZ_VERSION } from "./tz-version.ts";
 
 const OPERATION = "urn:urn-smith:core:operation:";
 
@@ -119,8 +119,8 @@ const FORMATS: Record<string, (text: string) => boolean> = {
 
 const UNITS: Record<string, string> = { h: String(HOUR), m: String(MINUTE), s: String(SECOND), ms: "0.001", us: "0.000001", ns: "0.000000001" };
 
-const FOLD = new Map(
-  FOLDS.trim()
+const CASE_FOLD = new Map(
+  CASE_FOLDS.trim()
     .split("\n")
     .map((line) => line.split(" ").map((point) => Number.parseInt(point, 16)))
     .map(([from, to]) => [from!, String.fromCodePoint(to!)] as const),
@@ -142,7 +142,7 @@ const fixedOffset = (text: string): number | undefined => {
 };
 
 const offsetsOf = (name: string, zone: string): ((seconds: number) => number) => {
-  needTz(`${OPERATION}${name}`);
+  requireTzVersion(`${OPERATION}${name}`);
   const fixed = fixedOffset(zone);
   if (fixed !== undefined) return () => fixed;
   if (!/^[A-Za-z]/.test(zone)) return fail(name, `${zone} is not a zone`);
@@ -215,7 +215,7 @@ export const implementation: CoreImplementation = {
   },
   matches: (input) => iRegexp(input.regex).test(input.text),
   hasFormat: (input) => FORMATS[input.format]!(input.text),
-  fold: (input) => Array.from(input.text, (character) => FOLD.get(character.codePointAt(0)!) ?? character).join(""),
+  caseFold: (input) => Array.from(input.text, (character) => CASE_FOLD.get(character.codePointAt(0)!) ?? character).join(""),
   toDecimal: (input) => Decimal.of(input.text),
   toString: (input) => input.value.toString(),
   sha256: (input) => createHash("sha256").update(input.text, "utf8").digest("hex"),

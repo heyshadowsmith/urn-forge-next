@@ -150,7 +150,7 @@ The check refuses these problems:
 - a second file with the URN of a contract, at `/contract` of that file, under `urn:urn-smith:contract-checking:rule:one-file-per-contract`.
 - a second contract with the domain of a different contract of the set, at `/contract/domain`, under `urn:urn-smith:contract-checking:rule:unique-domain`.
   Two such contracts write their files to the same names.
-- a domain named like a file that `build` ships, `core` or `fold`, at `/contract/domain`, under `urn:urn-smith:contract-checking:rule:free-domain-name`.
+- a domain named like a file that `build` ships, `core` or `case-folding`, at `/contract/domain`, under `urn:urn-smith:contract-checking:rule:free-domain-name`.
 - an entry in `uses` that starts a chain of `uses` through other contracts to this contract, under `urn:urn-smith:contract-checking:rule:acyclic-uses`.
 
 The check reports each problem in `uses` at the entry, such as `/uses/urn:acme:catalog`.

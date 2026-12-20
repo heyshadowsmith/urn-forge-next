@@ -2009,9 +2009,9 @@ export interface CoreImplementation {
    * The text with each code point mapped by Unicode simple case folding, from the Unicode version URN Smith pins
    *
    * @intent Compares texts without letter case, the same in every target
-   * @see urn:urn-smith:core:operation:fold
+   * @see urn:urn-smith:core:operation:case-fold
    */
-  fold(input: TextInputFields): string;
+  caseFold(input: TextInputFields): string;
   /**
    * The decimal that the text writes, with an optional minus, digits and an optional fraction. Any other text fails
    *
@@ -2277,10 +2277,10 @@ export function hasFormat(input: HasFormatInputFields): boolean {
  * The text with each code point mapped by Unicode simple case folding, from the Unicode version URN Smith pins
  *
  * @intent Compares texts without letter case, the same in every target
- * @see urn:urn-smith:core:operation:fold
+ * @see urn:urn-smith:core:operation:case-fold
  */
-export function fold(input: TextInputFields): string {
-  return implementation.fold(input);
+export function caseFold(input: TextInputFields): string {
+  return implementation.caseFold(input);
 }
 
 /**

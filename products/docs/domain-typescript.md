@@ -36,7 +36,7 @@ With `--strict`, a warning also stops the build, and the command writes nothing 
 The command writes these files into the out folder:
 
 - the `<domain>.gen.ts` file of each contract of the set.
-- a copy of `runtime.ts`, `core.gen.ts`, `core.implementation.ts`, `fold.gen.ts` and `tz.ts`, so the folder type-checks and runs with no file from outside it.
+- a copy of `runtime.ts`, `core.gen.ts`, `core.implementation.ts`, `case-folding.gen.ts` and `tz-version.ts`, so the folder type-checks and runs with no file from outside it.
 - a stub `<domain>.implementation.ts` file for each contract with an operation whose body is `none`, when the folder has no such file.
 - a [scenario stub](feature-files.md#scenario-stubs) for each operation that needs one, when the folder has no such file.
 
@@ -247,11 +247,11 @@ The scenario-checking contract belongs to URN Smith itself, so the `build` comma
 
 Two primitives use data that changes with time, so URN Smith pins the version of the data.
 
-`fold` maps each code point by simple case folding from Unicode 17.0.0.
-The table is in `fold.gen.ts`, which [the build](#build-the-files) copies into each out folder.
+`case-fold` maps each code point by simple case folding from Unicode 17.0.0.
+The table is in `case-folding.gen.ts`, which [the build](#build-the-files) copies into each out folder.
 
 The zone operations `date`, `parts`, `from-parts` and `format-time` read the tz database of Node.js.
-They work only with version `2026c` of the database, which `TZ` in `tz.ts` pins.
+They work only with version `2026c` of the database, which `TZ_VERSION` in `tz-version.ts` pins.
 Node.js 24.21.0 has this version.
 With a different version, each zone operation throws a `Failure`.
 

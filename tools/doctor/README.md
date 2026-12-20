@@ -13,5 +13,5 @@ This directory contains the check that finds a missing tool or setting that the 
 - [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that `doctor.gen.ts` imports.
 - [`core.gen.ts`](core.gen.ts) is the copy of the URN Smith core contract that `doctor.gen.ts` imports.
 - [`core.implementation.ts`](core.implementation.ts) is the copy of the implementation of the primitives of the URN Smith core that `core.gen.ts` imports.
-- [`fold.gen.ts`](fold.gen.ts) is the copy of the case folding table that `core.implementation.ts` imports.
-- [`tz.ts`](tz.ts) is the copy of the pinned tz database version that `core.implementation.ts` imports.
+- [`case-folding.gen.ts`](case-folding.gen.ts) is the copy of the case folding table that `core.implementation.ts` imports.
+- [`tz-version.ts`](tz-version.ts) is the copy of the pinned tz database version that `core.implementation.ts` imports.
