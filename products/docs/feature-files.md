@@ -115,10 +115,10 @@ For a scenario with a `When I run` step and a `Then the output is` step, they re
 - `scenario-breaks-contract` at the When step when the input is not YAML or does not pass the input type of the operation.
 - `scenario-breaks-contract` at the Then step when the operation has no output of that name.
 - `scenario-breaks-contract` at the Then step when the expected value is not YAML or does not pass the value type of the output.
-- `scenario-breaks-contract` at the When step when the `<name>Output` function of the operation refuses the input.
-- `scenario-breaks-contract` at the Then step when the `<name>Output` function picks an output for the input that is not the output of the Then step.
+- `scenario-breaks-contract` at the When step when the `<name>OutputName` function of the operation refuses the input.
+- `scenario-breaks-contract` at the Then step when the `<name>OutputName` function picks an output for the input that is not the output of the Then step.
 
-The `<name>Output` function is in the generated file of an operation with two or more outputs or with its own rules, as [Operations](domain-typescript.md#operations) tells.
+The `<name>OutputName` function is in the generated file of an operation with two or more outputs or with its own rules, as [Operations](domain-typescript.md#operations) tells.
 For the other operations, the commands skip the last two checks.
 
 For a scenario with a `When I check` step and a `Then the value is refused by` step, they check the value against the definition.
@@ -139,10 +139,10 @@ They report these problems:
 
 For a scenario with a `When I run` step and a `Then the run fails` step, they check the input against the input type of the operation.
 They report `scenario-breaks-contract` at the When step when the input is not YAML or does not pass the input type.
-They do not call the `<name>Output` function for such a scenario.
+They do not call the `<name>OutputName` function for such a scenario.
 Then they run the scenario, as [A run that fails](#a-run-that-fails) tells.
 
-To check a value, the commands load the `<Name>Schema` and `<name>Output` exports of the `<domain>.generated.ts` files and the `runtime.ts` file beside the contract.
+To check a value, the commands load the `<Name>Schema` and `<name>OutputName` exports of the `<domain>.generated.ts` files and the `runtime.ts` file beside the contract.
 Thus, these checks work only when the files that `build` writes are beside the contract.
 When these files cannot load, `check` skips the checks.
 
@@ -202,7 +202,7 @@ The `test` command reports these problems:
 - `scenario-failed` at the `Scenario:` line when the value of the output is not the expected value.
 - `pure-implementation` at `<file>:<line>` for each line of the implementation, or of a module that it imports, that breaks the [pure subset](#a-pure-implementation).
 
-The run gives an output that is different from the output of the Then step only when the generated file has no `<name>Output` function.
+The run gives an output that is different from the output of the Then step only when the generated file has no `<name>OutputName` function.
 Otherwise, the commands report `scenario-breaks-contract` at the Then step before the run.
 
 An output with no value passes when the run gives that output.
@@ -319,7 +319,7 @@ For each operation, the property run makes at most 100 inputs in this order:
 2. The edge values that the input type accepts.
 3. Random values.
 
-It keeps each input that the input type accepts and for which the `<name>Output` function picks an output.
+It keeps each input that the input type accepts and for which the `<name>OutputName` function picks an output.
 The random values come from a seed of the contract URN, its version and the name of the operation.
 Thus, the same contract gives the same inputs on each run.
 

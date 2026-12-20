@@ -2540,7 +2540,7 @@ export function round(input: RoundInputFields): rt.Decimal {
  * @see urn:urn-smith:core:operation:remainder
  */
 export function remainder(input: PairFields<rt.Decimal>): rt.Decimal {
-  return subtract({ left: input.left, right: multiply({ left: input.right, right: div({ dividend: input.left, divisor: input.right, scale: rt.cast(ResultScaleSchema, rt.Decimal.of("0"), "urn:urn-smith:core:operation:remainder"), mode: rt.cast(RoundingModeSchema, "down", "urn:urn-smith:core:operation:remainder") }) }) });
+  return subtract({ left: input.left, right: multiply({ left: input.right, right: div({ dividend: input.left, divisor: input.right, scale: rt.parseOrFail(ResultScaleSchema, rt.Decimal.of("0"), "urn:urn-smith:core:operation:remainder"), mode: rt.parseOrFail(RoundingModeSchema, "down", "urn:urn-smith:core:operation:remainder") }) }) });
 }
 
 /**
@@ -2650,7 +2650,7 @@ export function length(input: TextInputFields): rt.Decimal {
  * @see urn:urn-smith:core:operation:slice
  */
 export function slice(input: SliceInputFields): string {
-  return ((atMost<rt.Decimal>({ left: rt.Decimal.of("0"), right: input.from }) && (atMost<rt.Decimal>({ left: input.from, right: input.to }) && atMost<rt.Decimal>({ left: input.to, right: length({ text: input.text }) }))) ? (() => { const done = reduce<string, SliceStateFields>({ list: characters({ text: input.text }), start: rt.cast(SliceStateSchema, { position: rt.Decimal.of("0"), built: "" }, "urn:urn-smith:core:operation:slice"), step: ({ total: state, item: character }) => rt.cast(SliceStateSchema, { position: add({ left: state.position, right: rt.Decimal.of("1") }), built: ((atMost<rt.Decimal>({ left: input.from, right: state.position }) && lessThan<rt.Decimal>({ left: state.position, right: input.to })) ? concat({ left: state.built, right: character }) : state.built) }, "urn:urn-smith:core:operation:slice") }); return done.built; })() : fail<string>({ because: "the range is outside the text" }));
+  return ((atMost<rt.Decimal>({ left: rt.Decimal.of("0"), right: input.from }) && (atMost<rt.Decimal>({ left: input.from, right: input.to }) && atMost<rt.Decimal>({ left: input.to, right: length({ text: input.text }) }))) ? (() => { const done = reduce<string, SliceStateFields>({ list: characters({ text: input.text }), start: rt.parseOrFail(SliceStateSchema, { position: rt.Decimal.of("0"), built: "" }, "urn:urn-smith:core:operation:slice"), step: ({ total: state, item: character }) => rt.parseOrFail(SliceStateSchema, { position: add({ left: state.position, right: rt.Decimal.of("1") }), built: ((atMost<rt.Decimal>({ left: input.from, right: state.position }) && lessThan<rt.Decimal>({ left: state.position, right: input.to })) ? concat({ left: state.built, right: character }) : state.built) }, "urn:urn-smith:core:operation:slice") }); return done.built; })() : fail<string>({ because: "the range is outside the text" }));
 }
 
 /**
@@ -2660,7 +2660,7 @@ export function slice(input: SliceInputFields): string {
  * @see urn:urn-smith:core:operation:indices
  */
 export function indices<T>(input: ListInputFields<T>): ListOf<rt.Decimal> {
-  return rt.cast(listOfSchema(rt.decimal()), reduce<T, rt.Decimal[]>({ list: input.list, start: rt.cast(listOfSchema(rt.decimal()), [], "urn:urn-smith:core:operation:indices"), step: ({ total: positions }) => append<rt.Decimal>({ list: (positions as never), item: size<rt.Decimal>({ list: (positions as never) }) }) }), "urn:urn-smith:core:operation:indices");
+  return rt.parseOrFail(listOfSchema(rt.decimal()), reduce<T, rt.Decimal[]>({ list: input.list, start: rt.parseOrFail(listOfSchema(rt.decimal()), [], "urn:urn-smith:core:operation:indices"), step: ({ total: positions }) => append<rt.Decimal>({ list: (positions as never), item: size<rt.Decimal>({ list: (positions as never) }) }) }), "urn:urn-smith:core:operation:indices");
 }
 
 /**
@@ -2721,7 +2721,7 @@ export function get<T>(input: KeyInputFields<T>): T {
  * @see urn:urn-smith:core:operation:later
  */
 export function later(input: ShiftInputFields): Timestamp {
-  return rt.cast(TimestampSchema, { seconds: rt.cast(TimestampSecondsSchema, add({ left: input.at.seconds, right: input.by.seconds }), "urn:urn-smith:core:operation:later") }, "urn:urn-smith:core:operation:later");
+  return rt.parseOrFail(TimestampSchema, { seconds: rt.parseOrFail(TimestampSecondsSchema, add({ left: input.at.seconds, right: input.by.seconds }), "urn:urn-smith:core:operation:later") }, "urn:urn-smith:core:operation:later");
 }
 
 /**
@@ -2731,7 +2731,7 @@ export function later(input: ShiftInputFields): Timestamp {
  * @see urn:urn-smith:core:operation:between
  */
 export function between(input: TimestampsFields): Duration {
-  return rt.cast(DurationSchema, { seconds: rt.cast(DurationSecondsSchema, subtract({ left: input.end.seconds, right: input.start.seconds }), "urn:urn-smith:core:operation:between") }, "urn:urn-smith:core:operation:between");
+  return rt.parseOrFail(DurationSchema, { seconds: rt.parseOrFail(DurationSecondsSchema, subtract({ left: input.end.seconds, right: input.start.seconds }), "urn:urn-smith:core:operation:between") }, "urn:urn-smith:core:operation:between");
 }
 
 /**

@@ -1,4 +1,4 @@
-import { cast, Decimal } from "./runtime.ts";
+import { parseOrFail, Decimal } from "./runtime.ts";
 import { type Findings, FindingsSchema, findComments, type NoCommentsImplementation, languageOf } from "./no-comments.generated.ts";
 
 type Range = readonly [number, number];
@@ -180,7 +180,7 @@ const comments = (source: string, language: string): Findings => {
     start: Decimal.of(String(start)),
     end: Decimal.of(String(end)),
   }));
-  return cast(FindingsSchema, found, "urn:urn-smith-tools:no-comments:operation:find-comments");
+  return parseOrFail(FindingsSchema, found, "urn:urn-smith-tools:no-comments:operation:find-comments");
 };
 
 export const implementation: NoCommentsImplementation = {

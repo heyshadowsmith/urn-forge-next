@@ -8,9 +8,9 @@ This directory contains the emitter that turns the model of each domain contract
 - [`emit.ts`](emit.ts) writes the `<domain>.generated.ts` file and the stub `<domain>.implementation.ts` file of a contract, and the text of each `TOOL_FILES` file that the build checks.
 - [`context.ts`](context.ts) writes the type, the schema, the value, the doc comment and the rule checks of each part that a file names.
 - [`definitions.ts`](definitions.ts) writes a branded Valibot schema and a written-out type for each definition, and the metadata of each rule.
-- [`operations.ts`](operations.ts) compiles each body and each `<name>Output` function, and writes the implementation interface for each operation with no body.
+- [`operations.ts`](operations.ts) compiles each body and each `<name>OutputName` function, and writes the implementation interface for each operation with no body.
 - [`names.ts`](names.ts) turns each name of a contract into a PascalCase or camelCase name, and splits each URN into its parts.
-- [`runtime.ts`](runtime.ts) is the runtime module that each generated file imports: the exact `Decimal`, `Failure`, `parse` and the schema helpers.
+- [`runtime.ts`](runtime.ts) is the runtime module that each generated file imports: the exact `Decimal`, `Failure`, `parse`, `parseOrFail`, `checkOrFail` and the schema helpers.
 - [`core.generated.ts`](core.generated.ts) is the file that the emitter writes from the core contract.
 - [`core-contract.generated.ts`](core-contract.generated.ts) holds the core contract as a value, with each number as a `Decimal`, so that the check parses no YAML when it loads.
 - [`core.implementation.ts`](core.implementation.ts) holds the implementation of the primitives of the core contract, such as `sha256`, `case-fold` and the zone operations.

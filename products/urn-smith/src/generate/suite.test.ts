@@ -96,7 +96,7 @@ const functionCases = (loaded: Loaded, definition: DefinitionIr, report: (line: 
 const operationCases = (loaded: Loaded, domain: string, name: string, operation: OperationIr, implementations: Set<string>, report: (line: string) => void): number => {
   const guards = operation.outputs.flatMap((output): BodyIr[] => (typeof output.when === "object" ? [output.when] : []));
   const module = loaded.moduleOf(domain);
-  const picker = module[`${camel(name)}Output`];
+  const picker = module[`${camel(name)}OutputName`];
   const picks = operation.outputs.length > 1 || operation.rules.length > 0;
   if ((typeof picker === "function") !== picks) report(`${operation.urn}: the emitted code ${picks ? "has no" : "has a"} function that picks its output`);
   if ((operation.body === "none" && !picks) || !evaluable(loaded.byUrn, operation)) return 0;

@@ -191,7 +191,7 @@ const propertyLines = async (run: Run, domain: Domain, troubled: Set<string>): P
   for (const [name, operation] of Object.entries(model.operations)) {
     if (operation.body !== "none" || troubled.has(operation.urn)) continue;
     const call = callOf(run, model.contract.domain, name);
-    const pick = module[`${camel(name)}Output`];
+    const pick = module[`${camel(name)}OutputName`];
     const random = seeded(`${model.contract.urn}@${model.contract.version}#${name}`);
     for (const input of propertyInputsOf(domain.byUrn, operation.input, syncChecker(run), random, PROPERTY_INPUTS)) {
       const given = await checked(run, operation.input, plainOf(input, (decimal) => run.rt.Decimal.of(decimal)));
@@ -322,7 +322,7 @@ const scenarioOutcome = async (run: Run, domain: Domain, callImplementation: boo
         continue;
       }
       const { domain: owner, name } = partName(when.operation);
-      const pick = (await moduleOf(run, owner))[`${camel(name)}Output`];
+      const pick = (await moduleOf(run, owner))[`${camel(name)}OutputName`];
       if (typeof pick === "function") {
         let picked: unknown;
         try {

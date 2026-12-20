@@ -203,7 +203,7 @@ export function withinLimitCheck(input: WithinLimitInputFields): boolean {
  * @see urn:urn-smith-tools:gh:operation:is-transient
  */
 export function isTransient(input: ErrorOutputFields): boolean {
-  return core.not({ value: core.matches({ text: input.stderr, regex: rt.cast(core.RegexSchema, "(.|\\n|\\r)*HTTP 4[0-9][0-9](.|\\n|\\r)*", "urn:urn-smith-tools:gh:operation:is-transient") }) });
+  return core.not({ value: core.matches({ text: input.stderr, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*HTTP 4[0-9][0-9](.|\\n|\\r)*", "urn:urn-smith-tools:gh:operation:is-transient") }) });
 }
 
 /**
@@ -223,7 +223,7 @@ export function shouldRetry(input: FailureFields): boolean {
  * @see urn:urn-smith-tools:gh:operation:backoff-ms
  */
 export function backoffMs(input: WaitFields): rt.Decimal {
-  return core.multiply({ left: input["delay-ms"], right: core.pow({ base: rt.Decimal.of("2"), exponent: rt.cast(core.ExponentSchema, core.subtract({ left: input.attempt, right: rt.Decimal.of("1") }), "urn:urn-smith-tools:gh:operation:backoff-ms") }) });
+  return core.multiply({ left: input["delay-ms"], right: core.pow({ base: rt.Decimal.of("2"), exponent: rt.parseOrFail(core.ExponentSchema, core.subtract({ left: input.attempt, right: rt.Decimal.of("1") }), "urn:urn-smith-tools:gh:operation:backoff-ms") }) });
 }
 
 /**
@@ -251,7 +251,7 @@ export function retry(input: FailureFields): RetryResult {
  * @intent Lets a tool find the output that an input reaches
  * @see urn:urn-smith-tools:gh:operation:retry
  */
-export function retryOutput(input: FailureFields): "refused" | "retrying" {
+export function retryOutputName(input: FailureFields): "refused" | "retrying" {
   if (core.atLeast<rt.Decimal>({ left: input.attempt, right: input.attempts })) return "refused";
   return "retrying";
 }

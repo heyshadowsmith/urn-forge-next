@@ -2333,7 +2333,7 @@ export interface ContractCheckingImplementation {
  * @see urn:urn-smith:contract-checking:operation:not-reserved-check
  */
 export function notReservedCheck(input: PartNameCheckInputFields): boolean {
-  return core.not({ value: core.matches({ text: input.value, regex: rt.cast(core.RegexSchema, "boolean|decimal|string|object|array|map|union|none|always|otherwise|function|any", "urn:urn-smith:contract-checking:operation:not-reserved-check") }) });
+  return core.not({ value: core.matches({ text: input.value, regex: rt.parseOrFail(core.RegexSchema, "boolean|decimal|string|object|array|map|union|none|always|otherwise|function|any", "urn:urn-smith:contract-checking:operation:not-reserved-check") }) });
 }
 
 /**
@@ -2424,7 +2424,7 @@ export function guardIsBody(input: GuardInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:guards-in-order-check
  */
 export function guardsInOrderCheck(input: OutputsCheckInputFields): boolean {
-  return (core.equals<rt.Decimal>({ left: core.size<{ [key: string]: Output }>({ list: (input.value as never) }), right: rt.Decimal.of("1") }) ? guardIs({ guard: guardOf({ value: rt.cast(OutputEntrySchema, core.at<{ [key: string]: Output }>({ list: (input.value as never), index: rt.Decimal.of("0") }), "urn:urn-smith:contract-checking:operation:guards-in-order-check") }), word: "always" }) : core.all<rt.Decimal>({ list: core.indices<{ [key: string]: Output }>({ list: (input.value as never) }), holds: ({ item: position }) => (core.equals<rt.Decimal>({ left: position, right: core.subtract({ left: core.size<{ [key: string]: Output }>({ list: (input.value as never) }), right: rt.Decimal.of("1") }) }) ? guardIs({ guard: guardOf({ value: rt.cast(OutputEntrySchema, core.at<{ [key: string]: Output }>({ list: (input.value as never), index: position }), "urn:urn-smith:contract-checking:operation:guards-in-order-check") }), word: "otherwise" }) : guardIsBody({ value: guardOf({ value: rt.cast(OutputEntrySchema, core.at<{ [key: string]: Output }>({ list: (input.value as never), index: position }), "urn:urn-smith:contract-checking:operation:guards-in-order-check") }) })) }));
+  return (core.equals<rt.Decimal>({ left: core.size<{ [key: string]: Output }>({ list: (input.value as never) }), right: rt.Decimal.of("1") }) ? guardIs({ guard: guardOf({ value: rt.parseOrFail(OutputEntrySchema, core.at<{ [key: string]: Output }>({ list: (input.value as never), index: rt.Decimal.of("0") }), "urn:urn-smith:contract-checking:operation:guards-in-order-check") }), word: "always" }) : core.all<rt.Decimal>({ list: core.indices<{ [key: string]: Output }>({ list: (input.value as never) }), holds: ({ item: position }) => (core.equals<rt.Decimal>({ left: position, right: core.subtract({ left: core.size<{ [key: string]: Output }>({ list: (input.value as never) }), right: rt.Decimal.of("1") }) }) ? guardIs({ guard: guardOf({ value: rt.parseOrFail(OutputEntrySchema, core.at<{ [key: string]: Output }>({ list: (input.value as never), index: position }), "urn:urn-smith:contract-checking:operation:guards-in-order-check") }), word: "otherwise" }) : guardIsBody({ value: guardOf({ value: rt.parseOrFail(OutputEntrySchema, core.at<{ [key: string]: Output }>({ list: (input.value as never), index: position }), "urn:urn-smith:contract-checking:operation:guards-in-order-check") }) })) }));
 }
 
 /**
@@ -2466,7 +2466,7 @@ export function isNamed(input: NamedInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:named-count
  */
 export function namedCount(input: NamedCountInputFields): rt.Decimal {
-  return core.count<{ [key: string]: ArgumentsOrNone }>({ list: (input.uses as never), holds: ({ item: use }) => isNamed({ use: rt.cast(RuleUseSchema, use, "urn:urn-smith:contract-checking:operation:named-count"), first: input.first, second: input.second }) });
+  return core.count<{ [key: string]: ArgumentsOrNone }>({ list: (input.uses as never), holds: ({ item: use }) => isNamed({ use: rt.parseOrFail(RuleUseSchema, use, "urn:urn-smith:contract-checking:operation:named-count"), first: input.first, second: input.second }) });
 }
 
 /**
@@ -2518,7 +2518,7 @@ export function inOrder(input: OrderInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:measure-in-order
  */
 export function measureInOrder(input: MeasureInputFields): boolean {
-  return core.all<{ [key: string]: ArgumentsOrNone }>({ list: core.filter<{ [key: string]: ArgumentsOrNone }>({ list: (input.uses as never), holds: ({ item: candidate }) => isNamed({ use: rt.cast(RuleUseSchema, candidate, "urn:urn-smith:contract-checking:operation:measure-in-order"), first: input["lower-first"], second: input["lower-second"] }) }), holds: ({ item: low }) => core.all<{ [key: string]: ArgumentsOrNone }>({ list: core.filter<{ [key: string]: ArgumentsOrNone }>({ list: (input.uses as never), holds: ({ item: other }) => isNamed({ use: rt.cast(RuleUseSchema, other, "urn:urn-smith:contract-checking:operation:measure-in-order"), first: input["upper-first"], second: input["upper-second"] }) }), holds: ({ item: high }) => inOrder({ low: rt.cast(RuleUseSchema, low, "urn:urn-smith:contract-checking:operation:measure-in-order"), high: rt.cast(RuleUseSchema, high, "urn:urn-smith:contract-checking:operation:measure-in-order"), parameter: input.parameter }) }) });
+  return core.all<{ [key: string]: ArgumentsOrNone }>({ list: core.filter<{ [key: string]: ArgumentsOrNone }>({ list: (input.uses as never), holds: ({ item: candidate }) => isNamed({ use: rt.parseOrFail(RuleUseSchema, candidate, "urn:urn-smith:contract-checking:operation:measure-in-order"), first: input["lower-first"], second: input["lower-second"] }) }), holds: ({ item: low }) => core.all<{ [key: string]: ArgumentsOrNone }>({ list: core.filter<{ [key: string]: ArgumentsOrNone }>({ list: (input.uses as never), holds: ({ item: other }) => isNamed({ use: rt.parseOrFail(RuleUseSchema, other, "urn:urn-smith:contract-checking:operation:measure-in-order"), first: input["upper-first"], second: input["upper-second"] }) }), holds: ({ item: high }) => inOrder({ low: rt.parseOrFail(RuleUseSchema, low, "urn:urn-smith:contract-checking:operation:measure-in-order"), high: rt.parseOrFail(RuleUseSchema, high, "urn:urn-smith:contract-checking:operation:measure-in-order"), parameter: input.parameter }) }) });
 }
 
 /**
@@ -2678,7 +2678,7 @@ export function freeDomainNameCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:free-key-check
  */
 export function freeKeyCheck(input: NameCheckInputFields): boolean {
-  return core.not({ value: core.matches({ text: input.value, regex: rt.cast(core.RegexSchema, "constructor|prototype", "urn:urn-smith:contract-checking:operation:free-key-check") }) });
+  return core.not({ value: core.matches({ text: input.value, regex: rt.parseOrFail(core.RegexSchema, "constructor|prototype", "urn:urn-smith:contract-checking:operation:free-key-check") }) });
 }
 
 /**

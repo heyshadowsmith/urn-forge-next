@@ -266,7 +266,7 @@ export interface NoCommentsImplementation {
  * @see urn:urn-smith-tools:no-comments:operation:language-of
  */
 export function languageOf(input: FileNameTextFields): Language {
-  return ((core.endsWith({ text: input["file-name"], part: ".yml" }) || core.endsWith({ text: input["file-name"], part: ".yaml" })) ? rt.cast(LanguageSchema, "yaml", "urn:urn-smith-tools:no-comments:operation:language-of") : rt.cast(LanguageSchema, "typescript", "urn:urn-smith-tools:no-comments:operation:language-of"));
+  return ((core.endsWith({ text: input["file-name"], part: ".yml" }) || core.endsWith({ text: input["file-name"], part: ".yaml" })) ? rt.parseOrFail(LanguageSchema, "yaml", "urn:urn-smith-tools:no-comments:operation:language-of") : rt.parseOrFail(LanguageSchema, "typescript", "urn:urn-smith-tools:no-comments:operation:language-of"));
 }
 
 /**
@@ -276,7 +276,7 @@ export function languageOf(input: FileNameTextFields): Language {
  * @see urn:urn-smith-tools:no-comments:operation:has-generated-file-name
  */
 export function hasGeneratedFileName(input: FileNameTextFields): boolean {
-  return core.matches({ text: input["file-name"], regex: rt.cast(core.RegexSchema, "((.|\\n|\\r)*/)?[^./]+(\\.[^./]+)*[._]generated(\\.[^./]+)+", "urn:urn-smith-tools:no-comments:operation:has-generated-file-name") });
+  return core.matches({ text: input["file-name"], regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*/)?[^./]+(\\.[^./]+)*[._]generated(\\.[^./]+)+", "urn:urn-smith-tools:no-comments:operation:has-generated-file-name") });
 }
 
 /**
@@ -325,7 +325,7 @@ export function lint(input: FileFields): LintResult {
  * @intent Lets a tool find the output that an input reaches
  * @see urn:urn-smith-tools:no-comments:operation:lint
  */
-export function lintOutput(input: FileFields): "skipped" | "flagged" | "clean" {
+export function lintOutputName(input: FileFields): "skipped" | "flagged" | "clean" {
   if (hasGeneratedFileName({ "file-name": input["file-name"] })) return "skipped";
   if (hasComments({ "file-name": input["file-name"], source: input.source })) return "flagged";
   return "clean";

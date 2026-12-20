@@ -1,5 +1,5 @@
 import { type BandRanges, type CalloutUnit, type FileChange, type FileLinks, LabelPlanSchema, NumstatEntriesSchema, type PrSummaryImplementation, type RiskFacts, type SurfaceNames, SummarySchema } from "./pr-summary.generated.ts";
-import { cast, Decimal } from "./runtime.ts";
+import { parseOrFail, Decimal } from "./runtime.ts";
 
 const OPERATION = "urn:urn-smith-tools:pr-summary:operation:";
 const START = "<!-- pr-summary:start -->";
@@ -314,7 +314,7 @@ export const implementation: PrSummaryImplementation = {
       ...[...new Set(rows.map((row) => row.type))].sort().map((type) => `type: ${type}`),
       ...(rows.some((row) => row.reason === "") ? ["needs: commit reasons"] : []),
     ];
-    return cast(SummarySchema, { markdown, labels }, `${OPERATION}pr-summary`);
+    return parseOrFail(SummarySchema, { markdown, labels }, `${OPERATION}pr-summary`);
   },
   replaceBlock: ({ body, block }) => {
     const start = body.indexOf(START);
@@ -328,11 +328,11 @@ export const implementation: PrSummaryImplementation = {
   },
   labelPlan: ({ current, wanted }) => {
     const managed = current.filter((label) => MANAGED.some((prefix) => label.startsWith(prefix)));
-    return cast(LabelPlanSchema, { remove: managed.filter((label) => !wanted.includes(label)), add: wanted.filter((label) => !managed.includes(label)) }, `${OPERATION}label-plan`);
+    return parseOrFail(LabelPlanSchema, { remove: managed.filter((label) => !wanted.includes(label)), add: wanted.filter((label) => !managed.includes(label)) }, `${OPERATION}label-plan`);
   },
   parseNumstat: ({ text }) => {
     const count = (value: string): Decimal => Decimal.of(value === "-" ? "0" : value);
     const entries = [...text.matchAll(NUMSTAT)].map(([, added = "", deleted = "", path = ""]) => ({ path, added: count(added), deleted: count(deleted) }));
-    return cast(NumstatEntriesSchema, entries, `${OPERATION}parse-numstat`);
+    return parseOrFail(NumstatEntriesSchema, entries, `${OPERATION}parse-numstat`);
   },
 };

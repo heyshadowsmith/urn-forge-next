@@ -359,14 +359,14 @@ export const parse = <S extends v.GenericSchema>(schema: S, input: unknown): Par
   return issues.length === 0 ? { ok: true, value: dataset.value as v.InferOutput<S>, warnings } : { ok: false, issues, warnings };
 };
 
-export const cast = <T>(schema: v.GenericSchema<unknown, T>, value: unknown, operation: string): T => {
+export const parseOrFail = <T>(schema: v.GenericSchema<unknown, T>, value: unknown, operation: string): T => {
   const result = parse(schema, value);
   if (!result.ok) throw new Failure(operation, result.issues[0]?.message ?? "", result.issues);
   return result.value;
 };
 
-export const ensure = <T>(value: T, operation: string, ...checks: v.GenericValidation[]): T => {
-  cast(checked(v.unknown(), ...(checks as unknown as Check<unknown>[])), value, operation);
+export const checkOrFail = <T>(value: T, operation: string, ...checks: v.GenericValidation[]): T => {
+  parseOrFail(checked(v.unknown(), ...(checks as unknown as Check<unknown>[])), value, operation);
   return value;
 };
 

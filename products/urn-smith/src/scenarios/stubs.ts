@@ -41,7 +41,7 @@ const reaches = (loaded: Loaded, model: DomainModel, name: string, operation: Op
   const schema = schemaOf(loaded, operation.input);
   const parsed = schema === undefined ? undefined : loaded.rt.parse(schema, plain(loaded, value));
   if (parsed?.ok === false) return false;
-  const pick = loaded.modules.get(model.contract.domain)?.[`${camel(name)}Output`];
+  const pick = loaded.modules.get(model.contract.domain)?.[`${camel(name)}OutputName`];
   if (typeof pick !== "function") return operation.outputs.length === 1;
   try {
     return (pick as (input: unknown) => unknown)(parsed === undefined ? plain(loaded, value) : parsed.value) === output;

@@ -1,9 +1,9 @@
 import { type ToolBuildImplementation, ValuesSchema } from "./tool-build.generated.ts";
-import { cast } from "./runtime.ts";
+import { parseOrFail } from "./runtime.ts";
 
 const OPERATION = "urn:urn-smith-tools:tool-build:operation:";
 
-const values = (lines: string[], operation: string) => cast(ValuesSchema, lines, `${OPERATION}${operation}`);
+const values = (lines: string[], operation: string) => parseOrFail(ValuesSchema, lines, `${OPERATION}${operation}`);
 
 const inFolder = (folder: string, file: string): string => `${folder}/${file}`;
 

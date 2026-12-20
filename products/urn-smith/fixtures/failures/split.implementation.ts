@@ -1,6 +1,6 @@
 import type { SplitImplementation } from "./split.generated.ts";
 import { pairSchema } from "./core.generated.ts";
-import { cast, Decimal, decimal, Failure } from "./runtime.ts";
+import { parseOrFail, Decimal, decimal, Failure } from "./runtime.ts";
 
 export const implementation: SplitImplementation = {
   halve: (input) => {
@@ -9,5 +9,5 @@ export const implementation: SplitImplementation = {
     return half as never;
   },
   total: (input) => input.left.add(input.right),
-  swap: (input) => cast(pairSchema(decimal()), { left: input.right, right: input.left }, "urn:acme:split:operation:swap"),
+  swap: (input) => parseOrFail(pairSchema(decimal()), { left: input.right, right: input.left }, "urn:acme:split:operation:swap"),
 };
