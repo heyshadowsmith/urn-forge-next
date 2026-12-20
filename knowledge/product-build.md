@@ -11,7 +11,7 @@ npm run build
 ```
 
 The script runs [`products/urn-smith/src/check-build.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/check-build.ts).
-The root `build` script also runs it, through the `build` script of each workspace.
+The root `build` script also runs it, through the `build` script of the `urn-smith` workspace.
 The script prints one line for each problem, and exits with 1 when it prints a problem.
 
 It runs four checks:

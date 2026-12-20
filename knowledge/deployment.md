@@ -33,6 +33,9 @@ VitePress writes each site to `.vitepress/dist` in the folder of the site.
 When the Output Directory is empty, Vercel tries to find a `dist` folder.
 For this reason, each site sets the Output Directory.
 
+To build the two sites on your computer, run `npm run build:sites` in the root folder of the repository.
+The root `build` script does not build the sites.
+
 ## Skipped builds
 
 The free plan of Vercel allows 100 deployments a day, and each push deploys both sites.

@@ -122,7 +122,7 @@ Each type error gives one line, with the path of its file.
 
 ## Run it
 
-The root `build` script runs the check after the `build` script of each workspace:
+The root `build` script runs the check after the `build` script of the `urn-smith` workspace:
 
 ```sh
 npm run build
