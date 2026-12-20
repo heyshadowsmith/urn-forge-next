@@ -16,7 +16,7 @@ definitions:
       price: decimal
       note: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - price
   order:
@@ -30,7 +30,7 @@ definitions:
           t: urn:acme:orders:definition:line
       discount: decimal
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - lines
   floor-input:
@@ -42,7 +42,7 @@ definitions:
       value: decimal
       floor: decimal
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
             - floor
@@ -60,7 +60,7 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
   ledger:
     description: Amounts by name
@@ -76,7 +76,7 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
   box:
     description: A box that holds one value
@@ -87,7 +87,7 @@ definitions:
     properties:
       content: t
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - content
   boxed-cents:
@@ -109,7 +109,7 @@ definitions:
         urn:urn-smith:core:definition:list-of:
           t: t
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - items
   bagged-cents:
@@ -131,7 +131,7 @@ definitions:
         urn:urn-smith:core:definition:list-of:
           t: decimal
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
             - values
@@ -144,7 +144,7 @@ definitions:
       low: decimal
       high: decimal
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - low
             - high
@@ -157,7 +157,7 @@ definitions:
     properties:
       value: urn:acme:orders:definition:span
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
   stepper:
@@ -173,7 +173,7 @@ definitions:
             value: decimal
           gives: decimal
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - step
   payment:
@@ -185,7 +185,7 @@ definitions:
       amount: decimal
       owed: decimal
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - amount
             - owed
@@ -197,7 +197,7 @@ definitions:
     properties:
       amount: decimal
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - amount
   covers-input:
@@ -208,7 +208,7 @@ definitions:
     properties:
       input: urn:acme:orders:definition:payment
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - input
   grown-input:
@@ -220,7 +220,7 @@ definitions:
       input: urn:acme:orders:definition:order
       output: decimal
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - input
             - output
@@ -232,7 +232,7 @@ definitions:
     properties:
       radius: decimal
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - radius
   square:
@@ -243,7 +243,7 @@ definitions:
     properties:
       side: decimal
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - side
   shape:
@@ -264,7 +264,7 @@ definitions:
     properties:
       shape: urn:acme:orders:definition:shape
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - shape
   node:
@@ -278,7 +278,7 @@ definitions:
         urn:urn-smith:core:definition:map-of:
           t: urn:acme:orders:definition:node
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - name
 rules:

@@ -21,7 +21,7 @@ Feature: rule-arguments-check
               type-parameters: none
               type: decimal
               rules:
-                - urn:urn-smith:core:rule:minimum: none
+                - urn:urn-smith:core:rule:at-least-bound: none
           rules: none
           operations: none
       """
@@ -50,7 +50,7 @@ Feature: rule-arguments-check
               type-parameters: none
               type: decimal
               rules:
-                - urn:urn-smith:core:rule:minimum:
+                - urn:urn-smith:core:rule:at-least-bound:
                     bound: 0
           rules: none
           operations: none
@@ -80,9 +80,9 @@ Feature: rule-arguments-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:minimum:
+                - urn:urn-smith:core:rule:at-least-bound:
                     bound: 0
-                - urn:urn-smith:core:rule:enum:
+                - urn:urn-smith:core:rule:one-of-choices:
                     choices:
                       - 1
                       - 2.5
@@ -114,11 +114,11 @@ Feature: rule-arguments-check
               type: string
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:enum:
+                - urn:urn-smith:core:rule:one-of-choices:
                     choices:
                       - a
                       - b
-                - urn:urn-smith:core:rule:min-length:
+                - urn:urn-smith:core:rule:at-least-characters:
                     count: 1
           rules: none
           operations: none
@@ -148,7 +148,7 @@ Feature: rule-arguments-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:minimum:
+                - urn:urn-smith:core:rule:at-least-bound:
                     bound: 0
                     limit: 1
           rules: none
@@ -179,7 +179,7 @@ Feature: rule-arguments-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:minimum:
+                - urn:urn-smith:core:rule:at-least-bound:
                     bound: zero
           rules: none
           operations: none
@@ -209,7 +209,7 @@ Feature: rule-arguments-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:enum:
+                - urn:urn-smith:core:rule:one-of-choices:
                     choices:
                       - one
           rules: none

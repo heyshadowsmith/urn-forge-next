@@ -55,7 +55,7 @@ Feature: definition
       """
       deprecated: false
       """
-    Then the value is refused by "urn:urn-smith:core:rule:required"
+    Then the value is refused by "urn:urn-smith:core:rule:required-properties"
 
   Scenario: A definition name is not reserved
     When I check a "urn:urn-smith:contract-checking:definition:definitions" with:
@@ -79,7 +79,7 @@ Feature: definition
         rules: none
         type: string
       """
-    Then the value is refused by "urn:urn-smith:core:rule:pattern"
+    Then the value is refused by "urn:urn-smith:core:rule:matches-pattern"
 
   Scenario: An object with no properties is refused
     When I check a "urn:urn-smith:contract-checking:definition:definition" with:
@@ -206,14 +206,14 @@ Feature: definition
       """
       x: string
       """
-    Then the value is refused by "urn:urn-smith:core:rule:min-entries"
+    Then the value is refused by "urn:urn-smith:core:rule:at-least-entries"
 
   Scenario: A property name with a capital letter is refused
     When I check a "urn:urn-smith:contract-checking:definition:properties" with:
       """
       Bad: string
       """
-    Then the value is refused by "urn:urn-smith:core:rule:pattern"
+    Then the value is refused by "urn:urn-smith:core:rule:matches-pattern"
 
   Scenario: A type of two generic definitions is refused
     When I check a "urn:urn-smith:contract-checking:definition:type-application" with:
@@ -230,14 +230,14 @@ Feature: definition
       """
       t: all
       """
-    Then the value is refused by "urn:urn-smith:core:rule:enum"
+    Then the value is refused by "urn:urn-smith:core:rule:one-of-choices"
 
   Scenario: A type parameter that takes none is refused
     When I check a "urn:urn-smith:contract-checking:definition:type-parameters" with:
       """
       t: none
       """
-    Then the value is refused by "urn:urn-smith:core:rule:enum"
+    Then the value is refused by "urn:urn-smith:core:rule:one-of-choices"
 
   Scenario: A type parameter that takes one kind twice is refused
     When I check a "urn:urn-smith:contract-checking:definition:type-parameters" with:
@@ -246,7 +246,7 @@ Feature: definition
         - string
         - string
       """
-    Then the value is refused by "urn:urn-smith:core:rule:unique-items"
+    Then the value is refused by "urn:urn-smith:core:rule:distinct-items"
 
   Scenario: A type parameter that takes an unknown kind is refused
     When I check a "urn:urn-smith:contract-checking:definition:type-parameters" with:
@@ -254,7 +254,7 @@ Feature: definition
       t:
         - text
       """
-    Then the value is refused by "urn:urn-smith:core:rule:enum"
+    Then the value is refused by "urn:urn-smith:core:rule:one-of-choices"
 
   Scenario: A type parameter named any is refused
     When I check a "urn:urn-smith:contract-checking:definition:type-parameters" with:
@@ -268,7 +268,7 @@ Feature: definition
       """
       urn:acme
       """
-    Then the value is refused by "urn:urn-smith:core:rule:pattern"
+    Then the value is refused by "urn:urn-smith:core:rule:matches-pattern"
 
   Scenario: A name that is not reserved passes
     When I run "urn:urn-smith:contract-checking:operation:not-reserved-check" with:

@@ -78,7 +78,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         },
         {
           "arguments": {},
@@ -117,7 +117,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -135,7 +135,7 @@
               "string": "uuid"
             }
           },
-          "rule": "urn:urn-smith:core:rule:format"
+          "rule": "urn:urn-smith:core:rule:standard-format"
         }
       ],
       "typeParameters": {},
@@ -166,7 +166,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:enum"
+          "rule": "urn:urn-smith:core:rule:one-of-choices"
         }
       ],
       "typeParameters": {},
@@ -184,7 +184,7 @@
               "string": "email"
             }
           },
-          "rule": "urn:urn-smith:core:rule:format"
+          "rule": "urn:urn-smith:core:rule:standard-format"
         }
       ],
       "typeParameters": {},
@@ -202,7 +202,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-smith:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:at-most-fraction-digits"
         },
         {
           "arguments": {
@@ -210,7 +210,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-smith:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:at-least-bound"
         }
       ],
       "typeParameters": {},
@@ -237,7 +237,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-smith:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:at-most-fraction-digits"
         },
         {
           "arguments": {
@@ -245,7 +245,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-smith:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:at-least-bound"
         },
         {
           "arguments": {
@@ -253,7 +253,7 @@
               "decimal": "100"
             }
           },
-          "rule": "urn:urn-smith:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:at-most-bound"
         }
       ],
       "typeParameters": {},

@@ -1,8 +1,8 @@
-Feature: required-check
+Feature: required-properties-check
   True when the object has each of the properties.
 
   Scenario: Each property is there
-    When I run "urn:urn-smith:core:operation:required-check" with:
+    When I run "urn:urn-smith:core:operation:required-properties-check" with:
       """
       {"value": {"a": 1, "b": 2}, "properties": ["a", "b"]}
       """
@@ -12,7 +12,7 @@ Feature: required-check
       """
 
   Scenario: A property is missing
-    When I run "urn:urn-smith:core:operation:required-check" with:
+    When I run "urn:urn-smith:core:operation:required-properties-check" with:
       """
       {"value": {"a": 1}, "properties": ["a", "b"]}
       """

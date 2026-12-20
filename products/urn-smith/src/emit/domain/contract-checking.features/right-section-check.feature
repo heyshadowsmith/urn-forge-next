@@ -81,7 +81,7 @@ Feature: right-section-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none

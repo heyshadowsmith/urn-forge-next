@@ -179,12 +179,12 @@ test("a minimum check that accepts its bound minus one fails the generated suite
   const out = built(contractsIn(join(ROOT, "examples")));
   const path = join(out, "core.generated.ts");
   const text = readFileSync(path, "utf8");
-  const broken = text.replace(/(export function minimumCheck\(input: [^)]*\): boolean \{\n {2}return )(.*);/u, '$1atLeast({ left: input.value.add(rt.Decimal.of("1")), right: input.bound });');
+  const broken = text.replace(/(export function atLeastBoundCheck\(input: [^)]*\): boolean \{\n {2}return )(.*);/u, '$1atLeast({ left: input.value.add(rt.Decimal.of("1")), right: input.bound });');
   assert.notEqual(broken, text, "the check of the rule minimum is not where the test expects it");
   writeFileSync(path, broken);
   const { failures } = await generatedSuite(out, "all");
   assert.ok(
-    failures.some((line) => line.includes(" urn:urn-smith:core:rule:minimum ") && line.includes("the emitted code does not refuse")),
+    failures.some((line) => line.includes(" urn:urn-smith:core:rule:at-least-bound ") && line.includes("the emitted code does not refuse")),
     failures.join("\n"),
   );
 });
@@ -198,7 +198,7 @@ test("a runtime that names each shape issue unknown-key fails the generated suit
   writeFileSync(path, broken);
   const { failures } = await generatedSuite(out, "all");
   assert.ok(
-    failures.some((line) => line.includes(" shape ") && line.includes("urn:urn-smith:core:rule:unknown-key")),
+    failures.some((line) => line.includes(" shape ") && line.includes("urn:urn-smith:core:rule:known-key")),
     failures.slice(0, 5).join("\n"),
   );
 });

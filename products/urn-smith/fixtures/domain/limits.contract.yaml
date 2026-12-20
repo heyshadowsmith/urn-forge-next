@@ -28,7 +28,7 @@ definitions:
       used: urn:acme:limits:definition:used
       most: urn:acme:limits:definition:most
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - used
             - most

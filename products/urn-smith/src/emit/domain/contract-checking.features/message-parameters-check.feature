@@ -24,7 +24,7 @@ Feature: message-parameters-check
                 value: decimal
                 floor: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - value
                       - floor
@@ -85,7 +85,7 @@ Feature: message-parameters-check
                 value: decimal
                 floor: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - value
                       - floor
@@ -148,7 +148,7 @@ Feature: message-parameters-check
                 output: decimal
                 floor: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - floor
           rules:
@@ -205,7 +205,7 @@ Feature: message-parameters-check
                 output: decimal
                 floor: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - floor
           rules:
@@ -262,7 +262,7 @@ Feature: message-parameters-check
                 output: decimal
                 floor: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - floor
           rules:

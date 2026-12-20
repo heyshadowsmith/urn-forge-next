@@ -56,15 +56,15 @@ const LANGUAGE = "urn:urn-smith:contract-checking";
 
 test("a rule use names one rule with its arguments", () => {
   assert.deepEqual(
-    problems(use("minimum", "bound: 0"), use("scale", "digits: 2"), use("enum", "choices:\n  - 1\n  - 2.5"), use("unique-items", "none"), use("required", "flag: true\npart:\n  name: x")),
+    problems(use("at-least-bound", "bound: 0"), use("at-most-fraction-digits", "digits: 2"), use("one-of-choices", "choices:\n  - 1\n  - 2.5"), use("distinct-items", "none"), use("required-properties", "flag: true\npart:\n  name: x")),
     [],
   );
 });
 
 test("two bounds on one side are refused at the rules, with the message of one-bound-per-side", () => {
-  assert.deepEqual(found(use("minimum", "bound: 0"), use("exclusive-minimum", "bound: 1")), [`${AT} ${LANGUAGE}:rule:one-bound-per-side: Must have at most one lower and one upper bound for each measure`]);
+  assert.deepEqual(found(use("at-least-bound", "bound: 0"), use("more-than-bound", "bound: 1")), [`${AT} ${LANGUAGE}:rule:one-bound-per-side: Must have at most one lower and one upper bound for each measure`]);
 });
 
 test("a lower bound above the upper bound is refused at the rules, with the message of bounds-in-order", () => {
-  assert.deepEqual(found(use("minimum", "bound: 10"), use("maximum", "bound: 9")), [`${AT} ${LANGUAGE}:rule:bounds-in-order: Must have each lower bound at most its upper bound, and below it when either is exclusive`]);
+  assert.deepEqual(found(use("at-least-bound", "bound: 10"), use("at-most-bound", "bound: 9")), [`${AT} ${LANGUAGE}:rule:bounds-in-order: Must have each lower bound at most its upper bound, and below it when either is exclusive`]);
 });

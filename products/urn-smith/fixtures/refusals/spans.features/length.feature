@@ -18,7 +18,7 @@ Feature: length
       start: -1
       end: 3
       """
-    Then the input is refused by "urn:urn-smith:core:rule:minimum"
+    Then the input is refused by "urn:urn-smith:core:rule:at-least-bound"
 
   Scenario: A start after the end is refused by the rule of the operation
     When I run "urn:acme:spans:operation:length" with:
@@ -33,5 +33,5 @@ Feature: length
       """
       1.5
       """
-    Then the value is refused by "urn:urn-smith:core:rule:scale"
+    Then the value is refused by "urn:urn-smith:core:rule:at-most-fraction-digits"
 

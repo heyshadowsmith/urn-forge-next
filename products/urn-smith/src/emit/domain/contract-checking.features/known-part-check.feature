@@ -83,7 +83,7 @@ Feature: known-part-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none
@@ -184,7 +184,7 @@ Feature: known-part-check
               type-parameters: none
               type: decimal
               rules:
-                - urn:urn-smith:core:rule:minimum:
+                - urn:urn-smith:core:rule:at-least-bound:
                     bound: 0
                 - urn:acme:billing:rule:total-matches: none
           rules:

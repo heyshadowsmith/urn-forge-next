@@ -173,4 +173,4 @@ Feature: tampering-reason
       command: "git status"
       ledger-file: ""
       """
-    Then the value is refused by "urn:urn-smith:core:rule:min-length"
+    Then the value is refused by "urn:urn-smith:core:rule:at-least-characters"

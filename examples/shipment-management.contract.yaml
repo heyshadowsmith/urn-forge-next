@@ -14,7 +14,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:format:
+      - urn:urn-smith:core:rule:standard-format:
           format: uuid
   shipping-status:
     description: The step of the shipment on its way to the recipient
@@ -22,7 +22,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - manifested
             - in-transit
@@ -35,7 +35,7 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0.01
   postal-code:
     description: A US ZIP code of five digits
@@ -43,8 +43,8 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:pattern:
-          regex: "[0-9]{5}"
+      - urn:urn-smith:core:rule:matches-pattern:
+          pattern: "[0-9]{5}"
   shipment:
     description: A shipment, with its order, its step, its weight and its two postal codes
     intent: Holds every value that the transitions and the rules of a shipment read
@@ -58,7 +58,7 @@ definitions:
       origin-postal-code: urn:acme:shipment-management:definition:postal-code
       destination-postal-code: urn:acme:shipment-management:definition:postal-code
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - id
             - order-id
@@ -72,7 +72,7 @@ definitions:
     properties:
       value: urn:acme:shipment-management:definition:shipment
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
   route:
@@ -85,7 +85,7 @@ definitions:
       destination-postal-code: urn:acme:shipment-management:definition:postal-code
       weight-kg: urn:acme:shipment-management:definition:weight-kg
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - origin-postal-code
             - destination-postal-code
@@ -96,9 +96,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 1
 rules:
   weighed-past-manifest:

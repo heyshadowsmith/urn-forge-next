@@ -33,7 +33,7 @@ const contract = (operations: string): string =>
     "        urn:urn-smith:core:definition:list-of:",
     "          t: decimal",
     "    rules:",
-    "      - urn:urn-smith:core:rule:required:",
+    "      - urn:urn-smith:core:rule:required-properties:",
     "          properties:",
     "            - amount",
     "            - owed",

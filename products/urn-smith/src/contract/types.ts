@@ -24,7 +24,7 @@ export const CORE = "urn:urn-smith:core";
 export const URN = /^urn:[a-z0-9-]+:[a-z0-9-]+:(definition|rule|operation):[a-z0-9-]+$/u;
 export const UNKNOWN: Type = { k: "unknown" };
 const PRIMS = ["boolean", "decimal", "string"];
-const REQUIRED = `${CORE}:rule:required`;
+const REQUIRED = `${CORE}:rule:required-properties`;
 const DEPTH = 64;
 
 export const entries = (value: unknown): [string, unknown][] => (isRecord(value) ? Object.entries(value) : []);

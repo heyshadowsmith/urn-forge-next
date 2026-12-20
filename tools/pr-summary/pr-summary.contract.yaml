@@ -20,7 +20,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - schema
             - contract
@@ -37,7 +37,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - auto
             - review
@@ -49,7 +49,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - invalid
             - split
@@ -63,11 +63,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 1
-      - urn:urn-smith:core:rule:maximum:
+      - urn:urn-smith:core:rule:at-most-bound:
           bound: 5
   count:
     description: A count of lines, groups or points of risk
@@ -75,9 +75,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
   callout-unit:
     description: One scored file of the risk report, with its Surface, scores, reasons and whether its change can be undone
@@ -94,7 +94,7 @@ definitions:
       reversible: boolean
       reasons: urn:urn-smith-tools:pr-summary:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - path
             - surface
@@ -129,7 +129,7 @@ definitions:
       atomicity: urn:urn-smith-tools:pr-summary:definition:values
       units: urn:urn-smith-tools:pr-summary:definition:callout-units
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - verdict
             - risk
@@ -150,7 +150,7 @@ definitions:
       path: string
       url: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - path
             - url
@@ -170,7 +170,7 @@ definitions:
       low: urn:urn-smith-tools:pr-summary:definition:count
       high: urn:urn-smith-tools:pr-summary:definition:count
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - low
             - high
@@ -185,7 +185,7 @@ definitions:
       elevated: urn:urn-smith-tools:pr-summary:definition:band-range
       blocked: urn:urn-smith-tools:pr-summary:definition:band-range
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - auto
             - review
@@ -202,7 +202,7 @@ definitions:
       links: urn:urn-smith-tools:pr-summary:definition:file-links
       bands: urn:urn-smith-tools:pr-summary:definition:band-ranges
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - repo
             - links
@@ -218,7 +218,7 @@ definitions:
       surface: urn:urn-smith-tools:pr-summary:definition:surface
       lockfile: boolean
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - path
             - added
@@ -243,7 +243,7 @@ definitions:
       reason: string
       files: urn:urn-smith-tools:pr-summary:definition:file-changes
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - subject
             - type
@@ -272,7 +272,7 @@ definitions:
       test: string
       docs: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - schema
             - contract
@@ -294,7 +294,7 @@ definitions:
       names: urn:urn-smith-tools:pr-summary:definition:surface-names
       links: urn:urn-smith-tools:pr-summary:definition:file-links
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - callout
             - commits
@@ -309,7 +309,7 @@ definitions:
       markdown: string
       labels: urn:urn-smith-tools:pr-summary:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - markdown
             - labels
@@ -322,7 +322,7 @@ definitions:
       body: string
       block: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - body
             - block
@@ -334,7 +334,7 @@ definitions:
     properties:
       body: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - body
   label-facts:
@@ -346,7 +346,7 @@ definitions:
       current: urn:urn-smith-tools:pr-summary:definition:values
       wanted: urn:urn-smith-tools:pr-summary:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - current
             - wanted
@@ -359,7 +359,7 @@ definitions:
       remove: urn:urn-smith-tools:pr-summary:definition:values
       add: urn:urn-smith-tools:pr-summary:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - remove
             - add
@@ -371,7 +371,7 @@ definitions:
     properties:
       text: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - text
   numstat-entry:
@@ -384,7 +384,7 @@ definitions:
       added: urn:urn-smith-tools:pr-summary:definition:count
       deleted: urn:urn-smith-tools:pr-summary:definition:count
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - path
             - added

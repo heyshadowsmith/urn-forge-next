@@ -124,7 +124,7 @@ const object = (scope: Scope, given: Record<string, BodyIr>, properties: Record<
 const checked = (scope: Scope, type: TypeIr, code: string): string => {
   if (!("ref" in type) || hasParameter(type)) return code;
   const rules = definitionOf(scope.context, type.ref)?.rules ?? [];
-  return rules.some((use) => use.rule !== "urn:urn-smith:core:rule:required") ? `rt.parseOrFail(${schemaText(scope.context, type)}, ${code}, ${quote(scope.operation)})` : code;
+  return rules.some((use) => use.rule !== "urn:urn-smith:core:rule:required-properties") ? `rt.parseOrFail(${schemaText(scope.context, type)}, ${code}, ${quote(scope.operation)})` : code;
 };
 
 const isMap = (scope: Scope, type: TypeIr): boolean => "map" in type || ("ref" in type && definitionOf(scope.context, type.ref)?.kind === "map");

@@ -21,7 +21,7 @@ Feature: listed-place-check
               type-parameters: none
               type: string
               rules:
-                - urn:urn-smith:core:rule:minimum:
+                - urn:urn-smith:core:rule:at-least-bound:
                     bound: 0
           rules: none
           operations: none
@@ -51,7 +51,7 @@ Feature: listed-place-check
               type-parameters: none
               type: decimal
               rules:
-                - urn:urn-smith:core:rule:minimum:
+                - urn:urn-smith:core:rule:at-least-bound:
                     bound: 0
           rules: none
           operations: none
@@ -81,7 +81,7 @@ Feature: listed-place-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:unique-items: none
+                - urn:urn-smith:core:rule:distinct-items: none
           rules: none
           operations: none
       """
@@ -113,7 +113,7 @@ Feature: listed-place-check
                 value: decimal
                 floor: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - value
                       - floor
@@ -127,7 +127,7 @@ Feature: listed-place-check
                 output: decimal
                 floor: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - input
                       - output
@@ -192,7 +192,7 @@ Feature: listed-place-check
                 value: decimal
                 floor: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - value
                       - floor
@@ -206,7 +206,7 @@ Feature: listed-place-check
                 output: decimal
                 floor: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - input
                       - output
@@ -283,7 +283,7 @@ Feature: listed-place-check
                 value: decimal
                 floor: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - value
                       - floor
@@ -297,7 +297,7 @@ Feature: listed-place-check
                 output: decimal
                 floor: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - input
                       - output
@@ -364,7 +364,7 @@ Feature: listed-place-check
                 value: decimal
                 floor: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - value
                       - floor
@@ -378,7 +378,7 @@ Feature: listed-place-check
                 output: decimal
                 floor: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - input
                       - output

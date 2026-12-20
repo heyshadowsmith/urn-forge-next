@@ -13,9 +13,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
   above-half:
     description: A number more than one half
@@ -23,7 +23,7 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:exclusive-minimum:
+      - urn:urn-smith:core:rule:more-than-bound:
           bound: 0.5
   cents:
     description: An amount in cents, 10 or less
@@ -31,9 +31,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:maximum:
+      - urn:urn-smith:core:rule:at-most-bound:
           bound: 10
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 2
   below-one:
     description: A number less than 1
@@ -41,7 +41,7 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:exclusive-maximum:
+      - urn:urn-smith:core:rule:less-than-bound:
           bound: 1
   fives:
     description: A multiple of 5, 1 or more
@@ -49,9 +49,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:multiple-of:
+      - urn:urn-smith:core:rule:multiple-of-factor:
           factor: 5
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 1
   size:
     description: A size of a shirt
@@ -59,7 +59,7 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - 38
             - 40
@@ -69,9 +69,9 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:min-length:
+      - urn:urn-smith:core:rule:at-least-characters:
           count: 1
-      - urn:urn-smith:core:rule:max-length:
+      - urn:urn-smith:core:rule:at-most-characters:
           count: 3
   color:
     description: A color
@@ -79,7 +79,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - red
             - green
@@ -89,7 +89,7 @@ definitions:
     type: boolean
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - true
   names:
@@ -99,11 +99,11 @@ definitions:
     type-parameters: none
     items: urn:acme:edges:definition:name
     rules:
-      - urn:urn-smith:core:rule:min-items:
+      - urn:urn-smith:core:rule:at-least-items:
           count: 1
-      - urn:urn-smith:core:rule:max-items:
+      - urn:urn-smith:core:rule:at-most-items:
           count: 2
-      - urn:urn-smith:core:rule:unique-items: none
+      - urn:urn-smith:core:rule:distinct-items: none
   prices:
     description: One or two prices in cents, by name
     intent: Holds a min-entries and a max-entries, and the rules of its keys and its values
@@ -112,9 +112,9 @@ definitions:
     keys: urn:acme:edges:definition:name
     values: urn:acme:edges:definition:cents
     rules:
-      - urn:urn-smith:core:rule:min-entries:
+      - urn:urn-smith:core:rule:at-least-entries:
           count: 1
-      - urn:urn-smith:core:rule:max-entries:
+      - urn:urn-smith:core:rule:at-most-entries:
           count: 2
   item:
     description: An item with a name, and a price that may be absent
@@ -125,7 +125,7 @@ definitions:
       name: urn:acme:edges:definition:name
       price: urn:acme:edges:definition:cents
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - name
   count-of:
@@ -134,7 +134,7 @@ definitions:
     type: urn:urn-smith:core:definition:count
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:maximum:
+      - urn:urn-smith:core:rule:at-most-bound:
           bound: 9
   shape:
     description: An item or a count
@@ -154,7 +154,7 @@ definitions:
     properties:
       count: urn:acme:edges:definition:count-of
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - count
   either:
@@ -172,7 +172,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:format:
+      - urn:urn-smith:core:rule:standard-format:
           format: date
   moment:
     description: A moment
@@ -180,7 +180,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:format:
+      - urn:urn-smith:core:rule:standard-format:
           format: date-time
   clock:
     description: A time of day
@@ -188,7 +188,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:format:
+      - urn:urn-smith:core:rule:standard-format:
           format: time
   id:
     description: An identifier
@@ -196,7 +196,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:format:
+      - urn:urn-smith:core:rule:standard-format:
           format: uuid
   mail:
     description: An email address
@@ -204,7 +204,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:format:
+      - urn:urn-smith:core:rule:standard-format:
           format: email
   link:
     description: A link
@@ -212,7 +212,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:format:
+      - urn:urn-smith:core:rule:standard-format:
           format: uri
   slug:
     description: A name in lower case, with hyphens between its words
@@ -220,16 +220,16 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:pattern:
-          regex: '[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
+      - urn:urn-smith:core:rule:matches-pattern:
+          pattern: '[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
   zip:
     description: A postal code of five digits
     intent: Holds a pattern with a count
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:pattern:
-          regex: '[0-9]{5}'
+      - urn:urn-smith:core:rule:matches-pattern:
+          pattern: '[0-9]{5}'
   range:
     description: A low and a high whole number, the low one first
     intent: Holds a rule with a body, which only the built schema can check
@@ -239,7 +239,7 @@ definitions:
       low: urn:acme:edges:definition:whole
       high: urn:acme:edges:definition:whole
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - low
             - high
@@ -250,9 +250,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
       - urn:acme:edges:rule:one-digit: none
   digit-check-input:
@@ -263,7 +263,7 @@ definitions:
     properties:
       value: urn:acme:edges:definition:digit
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
   range-check-input:
@@ -274,7 +274,7 @@ definitions:
     properties:
       value: urn:acme:edges:definition:range
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
   parts-of-twelve:
@@ -283,9 +283,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
       - urn:acme:edges:rule:divides-twelve: none
   parts-check-input:
@@ -296,7 +296,7 @@ definitions:
     properties:
       value: decimal
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
 rules:

@@ -33,7 +33,7 @@ export type Major = rt.Decimal & v.Brand<"urn:urn-smith-tools:doctor:definition:
  * @intent Compares Node.js versions by their major number only
  * @see urn:urn-smith-tools:doctor:definition:major
  */
-export const MajorSchema: v.GenericSchema<unknown, Major> = rt.define<Major>("urn:urn-smith-tools:doctor:definition:major", rt.decimal(), rt.ruleCheck(core.scaleRule, core.scaleCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.minimumRule, core.minimumCheck, { bound: rt.Decimal.of("0") }));
+export const MajorSchema: v.GenericSchema<unknown, Major> = rt.define<Major>("urn:urn-smith-tools:doctor:definition:major", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck, { bound: rt.Decimal.of("0") }));
 
 /**
  * What vale --version prints
@@ -75,7 +75,7 @@ export type VersionText = VersionTextFields & v.Brand<"urn:urn-smith-tools:docto
  * @intent Gives has-major and major-of their one input
  * @see urn:urn-smith-tools:doctor:definition:version-text
  */
-export const VersionTextSchema: v.GenericSchema<unknown, VersionText> = rt.define<VersionText>("urn:urn-smith-tools:doctor:definition:version-text", rt.object({ version: VersionSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["version"] }));
+export const VersionTextSchema: v.GenericSchema<unknown, VersionText> = rt.define<VersionText>("urn:urn-smith-tools:doctor:definition:version-text", rt.object({ version: VersionSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["version"] }));
 
 /**
  * The output of vale --version
@@ -101,7 +101,7 @@ export type ValeText = ValeTextFields & v.Brand<"urn:urn-smith-tools:doctor:defi
  * @intent Gives vale-version-of its one input
  * @see urn:urn-smith-tools:doctor:definition:vale-text
  */
-export const ValeTextSchema: v.GenericSchema<unknown, ValeText> = rt.define<ValeText>("urn:urn-smith-tools:doctor:definition:vale-text", rt.object({ "vale-output": ValeOutputSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["vale-output"] }));
+export const ValeTextSchema: v.GenericSchema<unknown, ValeText> = rt.define<ValeText>("urn:urn-smith-tools:doctor:definition:vale-text", rt.object({ "vale-output": ValeOutputSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["vale-output"] }));
 
 /**
  * The Node.js range that package.json pins and the version that runs
@@ -128,7 +128,7 @@ export type NodeCheck = NodeCheckFields & v.Brand<"urn:urn-smith-tools:doctor:de
  * @intent Holds what the decision about Node.js reads
  * @see urn:urn-smith-tools:doctor:definition:node-check
  */
-export const NodeCheckSchema: v.GenericSchema<unknown, NodeCheck> = rt.define<NodeCheck>("urn:urn-smith-tools:doctor:definition:node-check", rt.object({ "node-range": VersionSchema, "node-version": VersionSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["node-range", "node-version"] }));
+export const NodeCheckSchema: v.GenericSchema<unknown, NodeCheck> = rt.define<NodeCheck>("urn:urn-smith-tools:doctor:definition:node-check", rt.object({ "node-range": VersionSchema, "node-version": VersionSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["node-range", "node-version"] }));
 
 /**
  * The Vale version that package.json pins and what vale --version prints
@@ -155,7 +155,7 @@ export type ValeCheck = ValeCheckFields & v.Brand<"urn:urn-smith-tools:doctor:de
  * @intent Holds what the decision about Vale reads
  * @see urn:urn-smith-tools:doctor:definition:vale-check
  */
-export const ValeCheckSchema: v.GenericSchema<unknown, ValeCheck> = rt.define<ValeCheck>("urn:urn-smith-tools:doctor:definition:vale-check", rt.object({ "vale-wanted": VersionSchema, "vale-output": ValeOutputSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["vale-wanted", "vale-output"] }));
+export const ValeCheckSchema: v.GenericSchema<unknown, ValeCheck> = rt.define<ValeCheck>("urn:urn-smith-tools:doctor:definition:vale-check", rt.object({ "vale-wanted": VersionSchema, "vale-output": ValeOutputSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["vale-wanted", "vale-output"] }));
 
 export interface DoctorImplementation {
   /**

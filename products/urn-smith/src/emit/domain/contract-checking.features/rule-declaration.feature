@@ -12,7 +12,7 @@ Feature: rule-declaration
       fix: Add up the lines again
       severity: error
       """
-    Then the value is refused by "urn:urn-smith:core:rule:required"
+    Then the value is refused by "urn:urn-smith:core:rule:required-properties"
 
   Scenario: A rule with no intent is refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-declaration" with:
@@ -25,7 +25,7 @@ Feature: rule-declaration
       fix: Add up the lines again
       severity: error
       """
-    Then the value is refused by "urn:urn-smith:core:rule:required"
+    Then the value is refused by "urn:urn-smith:core:rule:required-properties"
 
   Scenario: A rule with no applies-to is refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-declaration" with:
@@ -37,7 +37,7 @@ Feature: rule-declaration
       fix: Add up the lines again
       severity: error
       """
-    Then the value is refused by "urn:urn-smith:core:rule:required"
+    Then the value is refused by "urn:urn-smith:core:rule:required-properties"
 
   Scenario: A rule with no check is refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-declaration" with:
@@ -50,7 +50,7 @@ Feature: rule-declaration
       fix: Add up the lines again
       severity: error
       """
-    Then the value is refused by "urn:urn-smith:core:rule:required"
+    Then the value is refused by "urn:urn-smith:core:rule:required-properties"
 
   Scenario: A rule with no failure-message is refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-declaration" with:
@@ -63,7 +63,7 @@ Feature: rule-declaration
       fix: Add up the lines again
       severity: error
       """
-    Then the value is refused by "urn:urn-smith:core:rule:required"
+    Then the value is refused by "urn:urn-smith:core:rule:required-properties"
 
   Scenario: A rule with no fix is refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-declaration" with:
@@ -76,7 +76,7 @@ Feature: rule-declaration
       failure-message: Must total {lines}
       severity: error
       """
-    Then the value is refused by "urn:urn-smith:core:rule:required"
+    Then the value is refused by "urn:urn-smith:core:rule:required-properties"
 
   Scenario: A rule with no severity is refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-declaration" with:
@@ -89,7 +89,7 @@ Feature: rule-declaration
       failure-message: Must total {lines}
       fix: Add up the lines again
       """
-    Then the value is refused by "urn:urn-smith:core:rule:required"
+    Then the value is refused by "urn:urn-smith:core:rule:required-properties"
 
   Scenario: A rule name is not reserved
     When I check a "urn:urn-smith:contract-checking:definition:rule-declarations" with:
@@ -119,7 +119,7 @@ Feature: rule-declaration
         fix: Add up the lines again
         severity: error
       """
-    Then the value is refused by "urn:urn-smith:core:rule:pattern"
+    Then the value is refused by "urn:urn-smith:core:rule:matches-pattern"
 
   Scenario: A place listed twice is refused
     When I check a "urn:urn-smith:contract-checking:definition:places" with:
@@ -127,14 +127,14 @@ Feature: rule-declaration
       - string
       - string
       """
-    Then the value is refused by "urn:urn-smith:core:rule:unique-items"
+    Then the value is refused by "urn:urn-smith:core:rule:distinct-items"
 
   Scenario: An unknown place is refused
     When I check a "urn:urn-smith:contract-checking:definition:places" with:
       """
       - text
       """
-    Then the value is refused by "urn:urn-smith:core:rule:enum"
+    Then the value is refused by "urn:urn-smith:core:rule:one-of-choices"
 
   Scenario: A check that is not a URN is refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-declaration" with:
@@ -148,7 +148,7 @@ Feature: rule-declaration
       severity: error
       check: total-check
       """
-    Then the value is refused by "urn:urn-smith:core:rule:pattern"
+    Then the value is refused by "urn:urn-smith:core:rule:matches-pattern"
 
   Scenario: A failure message of only spaces is refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-declaration" with:
@@ -162,7 +162,7 @@ Feature: rule-declaration
       severity: error
       failure-message: "  "
       """
-    Then the value is refused by "urn:urn-smith:core:rule:pattern"
+    Then the value is refused by "urn:urn-smith:core:rule:matches-pattern"
 
   Scenario: A fix of two lines is refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-declaration" with:
@@ -176,11 +176,11 @@ Feature: rule-declaration
       severity: error
       fix: "one\ntwo"
       """
-    Then the value is refused by "urn:urn-smith:core:rule:pattern"
+    Then the value is refused by "urn:urn-smith:core:rule:matches-pattern"
 
   Scenario: A severity other than error or warning is refused
     When I check a "urn:urn-smith:contract-checking:definition:severity" with:
       """
       info
       """
-    Then the value is refused by "urn:urn-smith:core:rule:enum"
+    Then the value is refused by "urn:urn-smith:core:rule:one-of-choices"

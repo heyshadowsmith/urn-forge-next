@@ -24,7 +24,7 @@ Feature: type-match-check
                 total: decimal
                 note: string
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none
@@ -71,7 +71,7 @@ Feature: type-match-check
                 total: decimal
                 note: string
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none
@@ -117,7 +117,7 @@ Feature: type-match-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none
@@ -167,7 +167,7 @@ Feature: type-match-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none
@@ -217,7 +217,7 @@ Feature: type-match-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none
@@ -270,7 +270,7 @@ Feature: type-match-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none
@@ -324,7 +324,7 @@ Feature: type-match-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none
@@ -374,7 +374,7 @@ Feature: type-match-check
               properties:
                 total: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
           rules: none
@@ -426,7 +426,7 @@ Feature: type-match-check
                 total: decimal
                 shape: urn:acme:billing:definition:shape
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
                       - shape
@@ -448,7 +448,7 @@ Feature: type-match-check
               properties:
                 radius: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - radius
             square:
@@ -459,7 +459,7 @@ Feature: type-match-check
               properties:
                 side: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - side
           rules: none
@@ -520,7 +520,7 @@ Feature: type-match-check
                 total: decimal
                 shape: urn:acme:billing:definition:shape
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
                       - shape
@@ -542,7 +542,7 @@ Feature: type-match-check
               properties:
                 radius: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - radius
             square:
@@ -553,7 +553,7 @@ Feature: type-match-check
               properties:
                 side: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - side
           rules: none
@@ -614,7 +614,7 @@ Feature: type-match-check
                 total: decimal
                 shape: urn:acme:billing:definition:shape
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - total
                       - shape
@@ -636,7 +636,7 @@ Feature: type-match-check
               properties:
                 radius: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - radius
             square:
@@ -647,7 +647,7 @@ Feature: type-match-check
               properties:
                 side: decimal
               rules:
-                - urn:urn-smith:core:rule:required:
+                - urn:urn-smith:core:rule:required-properties:
                     properties:
                       - side
           rules: none

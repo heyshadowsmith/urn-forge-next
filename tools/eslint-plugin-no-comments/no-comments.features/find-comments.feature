@@ -118,7 +118,7 @@ Feature: find-comments
       source: ""
       language: "go"
       """
-    Then the value is refused by "urn:urn-smith:core:rule:enum"
+    Then the value is refused by "urn:urn-smith:core:rule:one-of-choices"
 
   Scenario: Escaped quotes in strings
     When I run "urn:urn-smith-tools:no-comments:operation:find-comments" with:

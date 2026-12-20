@@ -19,9 +19,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 1
   attempts:
     description: The most calls that the tool may make
@@ -29,9 +29,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 1
   delay-ms:
     description: The wait in milliseconds after the first failed call
@@ -39,9 +39,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
   error-output:
     description: The error output of a failed call
@@ -51,7 +51,7 @@ definitions:
     properties:
       stderr: urn:urn-smith-tools:gh:definition:stderr
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - stderr
   failure:
@@ -64,7 +64,7 @@ definitions:
       attempt: urn:urn-smith-tools:gh:definition:attempt
       attempts: urn:urn-smith-tools:gh:definition:attempts
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - stderr
             - attempt
@@ -79,7 +79,7 @@ definitions:
       delay-ms: urn:urn-smith-tools:gh:definition:delay-ms
       attempt: urn:urn-smith-tools:gh:definition:attempt
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - delay-ms
             - attempt
@@ -91,7 +91,7 @@ definitions:
     properties:
       value: urn:urn-smith-tools:gh:definition:failure
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
 rules:

@@ -43,7 +43,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "value",
             ],
@@ -64,7 +64,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "left",
               "right",
@@ -87,7 +87,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "condition",
               "then",
@@ -104,7 +104,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "type-parameters": "none",
       "rules": [
         {
-          "urn:urn-smith:core:rule:enum": {
+          "urn:urn-smith:core:rule:one-of-choices": {
             "choices": [
               "down",
               "up",
@@ -124,17 +124,17 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "type-parameters": "none",
       "rules": [
         {
-          "urn:urn-smith:core:rule:scale": {
+          "urn:urn-smith:core:rule:at-most-fraction-digits": {
             "digits": Decimal.of("0"),
           },
         },
         {
-          "urn:urn-smith:core:rule:minimum": {
+          "urn:urn-smith:core:rule:at-least-bound": {
             "bound": Decimal.of("0"),
           },
         },
         {
-          "urn:urn-smith:core:rule:maximum": {
+          "urn:urn-smith:core:rule:at-most-bound": {
             "bound": Decimal.of("10000"),
           },
         },
@@ -147,17 +147,17 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "type-parameters": "none",
       "rules": [
         {
-          "urn:urn-smith:core:rule:scale": {
+          "urn:urn-smith:core:rule:at-most-fraction-digits": {
             "digits": Decimal.of("0"),
           },
         },
         {
-          "urn:urn-smith:core:rule:minimum": {
+          "urn:urn-smith:core:rule:at-least-bound": {
             "bound": Decimal.of("0"),
           },
         },
         {
-          "urn:urn-smith:core:rule:maximum": {
+          "urn:urn-smith:core:rule:at-most-bound": {
             "bound": Decimal.of("10000"),
           },
         },
@@ -176,7 +176,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "dividend",
               "divisor",
@@ -199,7 +199,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "value",
               "scale",
@@ -220,7 +220,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "base",
               "exponent",
@@ -243,7 +243,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "type-parameters": "none",
       "rules": [
         {
-          "urn:urn-smith:core:rule:enum": {
+          "urn:urn-smith:core:rule:one-of-choices": {
             "choices": [
               "date",
               "date-time",
@@ -266,7 +266,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "text",
             ],
@@ -286,7 +286,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "text",
               "from",
@@ -307,7 +307,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "text",
               "regex",
@@ -327,7 +327,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "text",
               "format",
@@ -347,7 +347,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "text",
               "part",
@@ -372,7 +372,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "list",
             ],
@@ -397,7 +397,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "list",
               "index",
@@ -423,7 +423,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "list",
               "item",
@@ -449,7 +449,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "list",
               "item",
@@ -485,7 +485,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "list",
               "start",
@@ -519,7 +519,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "list",
               "holds",
@@ -552,7 +552,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "list",
               "of",
@@ -586,7 +586,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "list",
               "gives",
@@ -617,7 +617,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "root",
               "children",
@@ -642,7 +642,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "from",
               "to",
@@ -687,7 +687,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "links",
               "from",
@@ -713,7 +713,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "map",
             ],
@@ -734,7 +734,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "key",
               "value",
@@ -760,7 +760,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "map",
               "key",
@@ -779,7 +779,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "seconds",
             ],
@@ -794,17 +794,17 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "type-parameters": "none",
       "rules": [
         {
-          "urn:urn-smith:core:rule:scale": {
+          "urn:urn-smith:core:rule:at-most-fraction-digits": {
             "digits": Decimal.of("9"),
           },
         },
         {
-          "urn:urn-smith:core:rule:minimum": {
+          "urn:urn-smith:core:rule:at-least-bound": {
             "bound": Decimal.of("-62135596800"),
           },
         },
         {
-          "urn:urn-smith:core:rule:maximum": {
+          "urn:urn-smith:core:rule:at-most-bound": {
             "bound": Decimal.of("253402300799.999999999"),
           },
         },
@@ -820,7 +820,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "seconds",
             ],
@@ -835,17 +835,17 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "type-parameters": "none",
       "rules": [
         {
-          "urn:urn-smith:core:rule:scale": {
+          "urn:urn-smith:core:rule:at-most-fraction-digits": {
             "digits": Decimal.of("9"),
           },
         },
         {
-          "urn:urn-smith:core:rule:minimum": {
+          "urn:urn-smith:core:rule:at-least-bound": {
             "bound": Decimal.of("-315576000000"),
           },
         },
         {
-          "urn:urn-smith:core:rule:maximum": {
+          "urn:urn-smith:core:rule:at-most-bound": {
             "bound": Decimal.of("315576000000"),
           },
         },
@@ -869,7 +869,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "text",
               "zone",
@@ -889,7 +889,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "at",
               "zone",
@@ -915,7 +915,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "year",
               "month",
@@ -937,17 +937,17 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "type-parameters": "none",
       "rules": [
         {
-          "urn:urn-smith:core:rule:scale": {
+          "urn:urn-smith:core:rule:at-most-fraction-digits": {
             "digits": Decimal.of("0"),
           },
         },
         {
-          "urn:urn-smith:core:rule:minimum": {
+          "urn:urn-smith:core:rule:at-least-bound": {
             "bound": Decimal.of("1"),
           },
         },
         {
-          "urn:urn-smith:core:rule:maximum": {
+          "urn:urn-smith:core:rule:at-most-bound": {
             "bound": Decimal.of("9999"),
           },
         },
@@ -960,17 +960,17 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "type-parameters": "none",
       "rules": [
         {
-          "urn:urn-smith:core:rule:scale": {
+          "urn:urn-smith:core:rule:at-most-fraction-digits": {
             "digits": Decimal.of("0"),
           },
         },
         {
-          "urn:urn-smith:core:rule:minimum": {
+          "urn:urn-smith:core:rule:at-least-bound": {
             "bound": Decimal.of("1"),
           },
         },
         {
-          "urn:urn-smith:core:rule:maximum": {
+          "urn:urn-smith:core:rule:at-most-bound": {
             "bound": Decimal.of("12"),
           },
         },
@@ -983,17 +983,17 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "type-parameters": "none",
       "rules": [
         {
-          "urn:urn-smith:core:rule:scale": {
+          "urn:urn-smith:core:rule:at-most-fraction-digits": {
             "digits": Decimal.of("0"),
           },
         },
         {
-          "urn:urn-smith:core:rule:minimum": {
+          "urn:urn-smith:core:rule:at-least-bound": {
             "bound": Decimal.of("1"),
           },
         },
         {
-          "urn:urn-smith:core:rule:maximum": {
+          "urn:urn-smith:core:rule:at-most-bound": {
             "bound": Decimal.of("31"),
           },
         },
@@ -1006,17 +1006,17 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "type-parameters": "none",
       "rules": [
         {
-          "urn:urn-smith:core:rule:scale": {
+          "urn:urn-smith:core:rule:at-most-fraction-digits": {
             "digits": Decimal.of("0"),
           },
         },
         {
-          "urn:urn-smith:core:rule:minimum": {
+          "urn:urn-smith:core:rule:at-least-bound": {
             "bound": Decimal.of("0"),
           },
         },
         {
-          "urn:urn-smith:core:rule:maximum": {
+          "urn:urn-smith:core:rule:at-most-bound": {
             "bound": Decimal.of("23"),
           },
         },
@@ -1029,17 +1029,17 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "type-parameters": "none",
       "rules": [
         {
-          "urn:urn-smith:core:rule:scale": {
+          "urn:urn-smith:core:rule:at-most-fraction-digits": {
             "digits": Decimal.of("0"),
           },
         },
         {
-          "urn:urn-smith:core:rule:minimum": {
+          "urn:urn-smith:core:rule:at-least-bound": {
             "bound": Decimal.of("0"),
           },
         },
         {
-          "urn:urn-smith:core:rule:maximum": {
+          "urn:urn-smith:core:rule:at-most-bound": {
             "bound": Decimal.of("59"),
           },
         },
@@ -1052,17 +1052,17 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "type-parameters": "none",
       "rules": [
         {
-          "urn:urn-smith:core:rule:scale": {
+          "urn:urn-smith:core:rule:at-most-fraction-digits": {
             "digits": Decimal.of("9"),
           },
         },
         {
-          "urn:urn-smith:core:rule:minimum": {
+          "urn:urn-smith:core:rule:at-least-bound": {
             "bound": Decimal.of("0"),
           },
         },
         {
-          "urn:urn-smith:core:rule:maximum": {
+          "urn:urn-smith:core:rule:at-most-bound": {
             "bound": Decimal.of("59.999999999"),
           },
         },
@@ -1075,17 +1075,17 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "type-parameters": "none",
       "rules": [
         {
-          "urn:urn-smith:core:rule:scale": {
+          "urn:urn-smith:core:rule:at-most-fraction-digits": {
             "digits": Decimal.of("0"),
           },
         },
         {
-          "urn:urn-smith:core:rule:minimum": {
+          "urn:urn-smith:core:rule:at-least-bound": {
             "bound": Decimal.of("1"),
           },
         },
         {
-          "urn:urn-smith:core:rule:maximum": {
+          "urn:urn-smith:core:rule:at-most-bound": {
             "bound": Decimal.of("7"),
           },
         },
@@ -1098,17 +1098,17 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "type-parameters": "none",
       "rules": [
         {
-          "urn:urn-smith:core:rule:scale": {
+          "urn:urn-smith:core:rule:at-most-fraction-digits": {
             "digits": Decimal.of("0"),
           },
         },
         {
-          "urn:urn-smith:core:rule:minimum": {
+          "urn:urn-smith:core:rule:at-least-bound": {
             "bound": Decimal.of("1"),
           },
         },
         {
-          "urn:urn-smith:core:rule:maximum": {
+          "urn:urn-smith:core:rule:at-most-bound": {
             "bound": Decimal.of("366"),
           },
         },
@@ -1125,7 +1125,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "parts",
               "zone",
@@ -1145,7 +1145,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "at",
               "by",
@@ -1165,7 +1165,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "start",
               "end",
@@ -1185,7 +1185,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "position",
               "built",
@@ -1204,7 +1204,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "because",
             ],
@@ -1226,12 +1226,12 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "type-parameters": "none",
       "rules": [
         {
-          "urn:urn-smith:core:rule:scale": {
+          "urn:urn-smith:core:rule:at-most-fraction-digits": {
             "digits": Decimal.of("0"),
           },
         },
         {
-          "urn:urn-smith:core:rule:minimum": {
+          "urn:urn-smith:core:rule:at-least-bound": {
             "bound": Decimal.of("0"),
           },
         },
@@ -1244,12 +1244,12 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "type-parameters": "none",
       "rules": [
         {
-          "urn:urn-smith:core:rule:scale": {
+          "urn:urn-smith:core:rule:at-most-fraction-digits": {
             "digits": Decimal.of("0"),
           },
         },
         {
-          "urn:urn-smith:core:rule:minimum": {
+          "urn:urn-smith:core:rule:at-least-bound": {
             "bound": Decimal.of("0"),
           },
         },
@@ -1262,7 +1262,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "type-parameters": "none",
       "rules": [
         {
-          "urn:urn-smith:core:rule:exclusive-minimum": {
+          "urn:urn-smith:core:rule:more-than-bound": {
             "bound": Decimal.of("0"),
           },
         },
@@ -1282,12 +1282,12 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "items": "t",
       "rules": [
         {
-          "urn:urn-smith:core:rule:min-items": {
+          "urn:urn-smith:core:rule:at-least-items": {
             "count": Decimal.of("1"),
           },
         },
         {
-          "urn:urn-smith:core:rule:unique-items": "none",
+          "urn:urn-smith:core:rule:distinct-items": "none",
         },
       ],
     },
@@ -1299,18 +1299,18 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "items": "string",
       "rules": [
         {
-          "urn:urn-smith:core:rule:min-items": {
+          "urn:urn-smith:core:rule:at-least-items": {
             "count": Decimal.of("1"),
           },
         },
         {
-          "urn:urn-smith:core:rule:unique-items": "none",
+          "urn:urn-smith:core:rule:distinct-items": "none",
         },
       ],
     },
     "enum-input": {
       "description": "A value and the choices it must be one of",
-      "intent": "Types the input of the check of enum",
+      "intent": "Types the input of the check of one-of-choices",
       "type": "object",
       "type-parameters": {
         "t": [
@@ -1329,7 +1329,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "value",
               "choices",
@@ -1349,7 +1349,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "value",
               "bound",
@@ -1360,7 +1360,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
     },
     "scale-input": {
       "description": "A decimal and the most digits it may have after the point",
-      "intent": "Types the input of the check of scale",
+      "intent": "Types the input of the check of at-most-fraction-digits",
       "type": "object",
       "type-parameters": "none",
       "properties": {
@@ -1369,7 +1369,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "value",
               "digits",
@@ -1380,7 +1380,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
     },
     "multiple-input": {
       "description": "A decimal and the factor it must be a multiple of",
-      "intent": "Types the input of the check of multiple-of",
+      "intent": "Types the input of the check of multiple-of-factor",
       "type": "object",
       "type-parameters": "none",
       "properties": {
@@ -1389,7 +1389,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "value",
               "factor",
@@ -1400,7 +1400,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
     },
     "length-input": {
       "description": "A text and a count of code points",
-      "intent": "Types the input of the checks of min-length and max-length",
+      "intent": "Types the input of the checks of at-least-characters and at-most-characters",
       "type": "object",
       "type-parameters": "none",
       "properties": {
@@ -1409,7 +1409,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "value",
               "count",
@@ -1420,19 +1420,19 @@ export const CORE_CONTRACT: Record<string, unknown> = {
     },
     "pattern-input": {
       "description": "A text and the regular expression that the whole text must match",
-      "intent": "Types the input of the check of pattern",
+      "intent": "Types the input of the check of matches-pattern",
       "type": "object",
       "type-parameters": "none",
       "properties": {
         "value": "string",
-        "regex": "urn:urn-smith:core:definition:regex",
+        "pattern": "urn:urn-smith:core:definition:regex",
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "value",
-              "regex",
+              "pattern",
             ],
           },
         },
@@ -1440,7 +1440,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
     },
     "format-input": {
       "description": "A text and the format it must have",
-      "intent": "Types the input of the check of format",
+      "intent": "Types the input of the check of standard-format",
       "type": "object",
       "type-parameters": "none",
       "properties": {
@@ -1449,7 +1449,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "value",
               "format",
@@ -1460,7 +1460,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
     },
     "items-input": {
       "description": "A list and a count of items",
-      "intent": "Types the input of the checks of min-items and max-items",
+      "intent": "Types the input of the checks of at-least-items and at-most-items",
       "type": "object",
       "type-parameters": {
         "t": "any",
@@ -1475,7 +1475,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "value",
               "count",
@@ -1486,7 +1486,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
     },
     "unique-input": {
       "description": "A list whose items must differ",
-      "intent": "Types the input of the check of unique-items",
+      "intent": "Types the input of the check of distinct-items",
       "type": "object",
       "type-parameters": {
         "t": "any",
@@ -1500,7 +1500,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "value",
             ],
@@ -1510,7 +1510,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
     },
     "entries-input": {
       "description": "A map and a count of entries",
-      "intent": "Types the input of the checks of min-entries and max-entries",
+      "intent": "Types the input of the checks of at-least-entries and at-most-entries",
       "type": "object",
       "type-parameters": {
         "t": "any",
@@ -1525,7 +1525,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "value",
               "count",
@@ -1536,7 +1536,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
     },
     "required-input": {
       "description": "An object and the names of the properties it must have",
-      "intent": "Types the input of the check of required",
+      "intent": "Types the input of the check of required-properties",
       "type": "object",
       "type-parameters": {
         "t": [
@@ -1549,7 +1549,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       },
       "rules": [
         {
-          "urn:urn-smith:core:rule:required": {
+          "urn:urn-smith:core:rule:required-properties": {
             "properties": [
               "value",
               "properties",
@@ -1560,7 +1560,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
     },
   },
   "rules": {
-    "enum": {
+    "one-of-choices": {
       "description": "The value is one of the choices",
       "intent": "States every value allowed, when the list is short and fixed",
       "applies-to": [
@@ -1568,188 +1568,188 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         "decimal",
         "string",
       ],
-      "check": "urn:urn-smith:core:operation:enum-check",
+      "check": "urn:urn-smith:core:operation:one-of-choices-check",
       "failure-message": "Must be one of {choices}",
       "fix": "Use one of {choices}",
       "severity": "error",
     },
-    "minimum": {
+    "at-least-bound": {
       "description": "The value is the bound or more",
       "intent": "States the lowest value allowed",
       "applies-to": [
         "decimal",
       ],
-      "check": "urn:urn-smith:core:operation:minimum-check",
+      "check": "urn:urn-smith:core:operation:at-least-bound-check",
       "failure-message": "Must be at least {bound}",
       "fix": "Use {bound} or more",
       "severity": "error",
     },
-    "exclusive-minimum": {
+    "more-than-bound": {
       "description": "The value is more than the bound",
       "intent": "States a lower limit that the value never reaches",
       "applies-to": [
         "decimal",
       ],
-      "check": "urn:urn-smith:core:operation:exclusive-minimum-check",
+      "check": "urn:urn-smith:core:operation:more-than-bound-check",
       "failure-message": "Must be more than {bound}",
       "fix": "Use a number more than {bound}",
       "severity": "error",
     },
-    "maximum": {
+    "at-most-bound": {
       "description": "The value is the bound or less",
       "intent": "States the highest value allowed",
       "applies-to": [
         "decimal",
       ],
-      "check": "urn:urn-smith:core:operation:maximum-check",
+      "check": "urn:urn-smith:core:operation:at-most-bound-check",
       "failure-message": "Must be at most {bound}",
       "fix": "Use {bound} or less",
       "severity": "error",
     },
-    "exclusive-maximum": {
+    "less-than-bound": {
       "description": "The value is less than the bound",
       "intent": "States an upper limit that the value never reaches",
       "applies-to": [
         "decimal",
       ],
-      "check": "urn:urn-smith:core:operation:exclusive-maximum-check",
+      "check": "urn:urn-smith:core:operation:less-than-bound-check",
       "failure-message": "Must be less than {bound}",
       "fix": "Use a number less than {bound}",
       "severity": "error",
     },
-    "scale": {
+    "at-most-fraction-digits": {
       "description": "The value has at most the digits after the point",
       "intent": "States whole numbers with 0, and amounts such as cents with 2",
       "applies-to": [
         "decimal",
       ],
-      "check": "urn:urn-smith:core:operation:scale-check",
+      "check": "urn:urn-smith:core:operation:at-most-fraction-digits-check",
       "failure-message": "Must have at most {digits} digits after the point",
       "fix": "Round the number to {digits} digits after the point",
       "severity": "error",
     },
-    "multiple-of": {
+    "multiple-of-factor": {
       "description": "The value is a whole number of times the factor",
       "intent": "States steps, such as quantities sold in fives",
       "applies-to": [
         "decimal",
       ],
-      "check": "urn:urn-smith:core:operation:multiple-of-check",
+      "check": "urn:urn-smith:core:operation:multiple-of-factor-check",
       "failure-message": "Must be a multiple of {factor}",
       "fix": "Use a multiple of {factor}",
       "severity": "error",
     },
-    "min-length": {
+    "at-least-characters": {
       "description": "The text has the count of code points or more",
       "intent": "States the shortest text allowed",
       "applies-to": [
         "string",
       ],
-      "check": "urn:urn-smith:core:operation:min-length-check",
+      "check": "urn:urn-smith:core:operation:at-least-characters-check",
       "failure-message": "Must have at least {count} characters",
       "fix": "Write at least {count} characters",
       "severity": "error",
     },
-    "max-length": {
+    "at-most-characters": {
       "description": "The text has the count of code points or fewer",
       "intent": "States the longest text allowed",
       "applies-to": [
         "string",
       ],
-      "check": "urn:urn-smith:core:operation:max-length-check",
+      "check": "urn:urn-smith:core:operation:at-most-characters-check",
       "failure-message": "Must have at most {count} characters",
       "fix": "Shorten the text to {count} characters or fewer",
       "severity": "error",
     },
-    "pattern": {
+    "matches-pattern": {
       "description": "The whole text matches the regular expression, which the rule use writes as a literal",
       "intent": "States the form of a text, the same way in every language",
       "applies-to": [
         "string",
       ],
-      "check": "urn:urn-smith:core:operation:pattern-check",
-      "failure-message": "Must match {regex}",
-      "fix": "Change the text so that all of it matches {regex}",
+      "check": "urn:urn-smith:core:operation:matches-pattern-check",
+      "failure-message": "Must match {pattern}",
+      "fix": "Change the text so that all of it matches {pattern}",
       "severity": "error",
     },
-    "format": {
+    "standard-format": {
       "description": "The text has the standard format",
       "intent": "States a date, a time, a UUID, an email address or a URI by its standard, not by a hand-written pattern",
       "applies-to": [
         "string",
       ],
-      "check": "urn:urn-smith:core:operation:format-check",
+      "check": "urn:urn-smith:core:operation:standard-format-check",
       "failure-message": "Must be a {format}",
       "fix": "Write a valid {format}",
       "severity": "error",
     },
-    "min-items": {
+    "at-least-items": {
       "description": "The list has the count of items or more",
       "intent": "States the fewest items allowed",
       "applies-to": [
         "array",
       ],
-      "check": "urn:urn-smith:core:operation:min-items-check",
+      "check": "urn:urn-smith:core:operation:at-least-items-check",
       "failure-message": "Must have at least {count} items",
       "fix": "Add items until there are {count} or more",
       "severity": "error",
     },
-    "max-items": {
+    "at-most-items": {
       "description": "The list has the count of items or fewer",
       "intent": "States the most items allowed",
       "applies-to": [
         "array",
       ],
-      "check": "urn:urn-smith:core:operation:max-items-check",
+      "check": "urn:urn-smith:core:operation:at-most-items-check",
       "failure-message": "Must have at most {count} items",
       "fix": "Remove items until there are {count} or fewer",
       "severity": "error",
     },
-    "unique-items": {
+    "distinct-items": {
       "description": "No item of the list occurs two times",
       "intent": "States a list that is a set",
       "applies-to": [
         "array",
       ],
-      "check": "urn:urn-smith:core:operation:unique-items-check",
+      "check": "urn:urn-smith:core:operation:distinct-items-check",
       "failure-message": "Must not have an item two times",
       "fix": "Remove each item that repeats another",
       "severity": "error",
     },
-    "min-entries": {
+    "at-least-entries": {
       "description": "The map has the count of entries or more",
       "intent": "States the fewest entries allowed",
       "applies-to": [
         "map",
       ],
-      "check": "urn:urn-smith:core:operation:min-entries-check",
+      "check": "urn:urn-smith:core:operation:at-least-entries-check",
       "failure-message": "Must have at least {count} entries",
       "fix": "Add entries until there are {count} or more",
       "severity": "error",
     },
-    "max-entries": {
+    "at-most-entries": {
       "description": "The map has the count of entries or fewer",
       "intent": "States the most entries allowed",
       "applies-to": [
         "map",
       ],
-      "check": "urn:urn-smith:core:operation:max-entries-check",
+      "check": "urn:urn-smith:core:operation:at-most-entries-check",
       "failure-message": "Must have at most {count} entries",
       "fix": "Remove entries until there are {count} or fewer",
       "severity": "error",
     },
-    "required": {
+    "required-properties": {
       "description": "The object has each of the properties",
       "intent": "States which properties every value has; every other property may be absent",
       "applies-to": [
         "object",
       ],
-      "check": "urn:urn-smith:core:operation:required-check",
+      "check": "urn:urn-smith:core:operation:required-properties-check",
       "failure-message": "Must have {properties}",
       "fix": "Add each property of {properties}",
       "severity": "error",
     },
-    "type": {
+    "value-fits-type": {
       "description": "The value has the kind that its type names",
       "intent": "Names the problem of a value of the wrong kind, which the parse of each type refuses",
       "applies-to": "none",
@@ -1758,7 +1758,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "fix": "Use a value of the type",
       "severity": "error",
     },
-    "unknown-key": {
+    "known-key": {
       "description": "The object has no key that its definition does not list",
       "intent": "Names the problem of a key that the definition of an object does not list",
       "applies-to": "none",
@@ -4099,9 +4099,9 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       },
     },
-    "enum-check": {
+    "one-of-choices-check": {
       "description": "True when the value is one of the choices",
-      "intent": "Checks the rule enum",
+      "intent": "Checks the rule one-of-choices",
       "type-parameters": {
         "t": [
           "boolean",
@@ -4135,9 +4135,9 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       },
     },
-    "minimum-check": {
+    "at-least-bound-check": {
       "description": "True when the value is the bound or more",
-      "intent": "Checks the rule minimum",
+      "intent": "Checks the rule at-least-bound",
       "type-parameters": "none",
       "input": "urn:urn-smith:core:definition:bound-input",
       "outputs": [
@@ -4161,9 +4161,9 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       },
     },
-    "exclusive-minimum-check": {
+    "more-than-bound-check": {
       "description": "True when the value is more than the bound",
-      "intent": "Checks the rule exclusive-minimum",
+      "intent": "Checks the rule more-than-bound",
       "type-parameters": "none",
       "input": "urn:urn-smith:core:definition:bound-input",
       "outputs": [
@@ -4187,9 +4187,9 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       },
     },
-    "maximum-check": {
+    "at-most-bound-check": {
       "description": "True when the value is the bound or less",
-      "intent": "Checks the rule maximum",
+      "intent": "Checks the rule at-most-bound",
       "type-parameters": "none",
       "input": "urn:urn-smith:core:definition:bound-input",
       "outputs": [
@@ -4213,9 +4213,9 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       },
     },
-    "exclusive-maximum-check": {
+    "less-than-bound-check": {
       "description": "True when the value is less than the bound",
-      "intent": "Checks the rule exclusive-maximum",
+      "intent": "Checks the rule less-than-bound",
       "type-parameters": "none",
       "input": "urn:urn-smith:core:definition:bound-input",
       "outputs": [
@@ -4239,9 +4239,9 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       },
     },
-    "scale-check": {
+    "at-most-fraction-digits-check": {
       "description": "True when the value has at most the digits after the point",
-      "intent": "Checks the rule scale",
+      "intent": "Checks the rule at-most-fraction-digits",
       "type-parameters": "none",
       "input": "urn:urn-smith:core:definition:scale-input",
       "outputs": [
@@ -4269,9 +4269,9 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       },
     },
-    "multiple-of-check": {
+    "multiple-of-factor-check": {
       "description": "True when the value is a whole number of times the factor",
-      "intent": "Checks the rule multiple-of",
+      "intent": "Checks the rule multiple-of-factor",
       "type-parameters": "none",
       "input": "urn:urn-smith:core:definition:multiple-input",
       "outputs": [
@@ -4302,9 +4302,9 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       },
     },
-    "min-length-check": {
+    "at-least-characters-check": {
       "description": "True when the text has the count of code points or more",
-      "intent": "Checks the rule min-length",
+      "intent": "Checks the rule at-least-characters",
       "type-parameters": "none",
       "input": "urn:urn-smith:core:definition:length-input",
       "outputs": [
@@ -4332,9 +4332,9 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       },
     },
-    "max-length-check": {
+    "at-most-characters-check": {
       "description": "True when the text has the count of code points or fewer",
-      "intent": "Checks the rule max-length",
+      "intent": "Checks the rule at-most-characters",
       "type-parameters": "none",
       "input": "urn:urn-smith:core:definition:length-input",
       "outputs": [
@@ -4362,9 +4362,9 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       },
     },
-    "pattern-check": {
+    "matches-pattern-check": {
       "description": "True when the whole text matches the regular expression, which the rule use writes as a literal",
-      "intent": "Checks the rule pattern",
+      "intent": "Checks the rule matches-pattern",
       "type-parameters": "none",
       "input": "urn:urn-smith:core:definition:pattern-input",
       "outputs": [
@@ -4383,14 +4383,14 @@ export const CORE_CONTRACT: Record<string, unknown> = {
             "path": "input.value",
           },
           "regex": {
-            "path": "input.regex",
+            "path": "input.pattern",
           },
         },
       },
     },
-    "format-check": {
+    "standard-format-check": {
       "description": "True when the text has the standard format",
-      "intent": "Checks the rule format",
+      "intent": "Checks the rule standard-format",
       "type-parameters": "none",
       "input": "urn:urn-smith:core:definition:format-input",
       "outputs": [
@@ -4414,9 +4414,9 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       },
     },
-    "min-items-check": {
+    "at-least-items-check": {
       "description": "True when the list has the count of items or more",
-      "intent": "Checks the rule min-items",
+      "intent": "Checks the rule at-least-items",
       "type-parameters": {
         "t": "any",
       },
@@ -4450,9 +4450,9 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       },
     },
-    "max-items-check": {
+    "at-most-items-check": {
       "description": "True when the list has the count of items or fewer",
-      "intent": "Checks the rule max-items",
+      "intent": "Checks the rule at-most-items",
       "type-parameters": {
         "t": "any",
       },
@@ -4486,9 +4486,9 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       },
     },
-    "unique-items-check": {
+    "distinct-items-check": {
       "description": "True when no item of the list occurs two times",
-      "intent": "Checks the rule unique-items",
+      "intent": "Checks the rule distinct-items",
       "type-parameters": {
         "t": "any",
       },
@@ -4549,9 +4549,9 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       },
     },
-    "min-entries-check": {
+    "at-least-entries-check": {
       "description": "True when the map has the count of entries or more",
-      "intent": "Checks the rule min-entries",
+      "intent": "Checks the rule at-least-entries",
       "type-parameters": {
         "t": "any",
       },
@@ -4589,9 +4589,9 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       },
     },
-    "max-entries-check": {
+    "at-most-entries-check": {
       "description": "True when the map has the count of entries or fewer",
-      "intent": "Checks the rule max-entries",
+      "intent": "Checks the rule at-most-entries",
       "type-parameters": {
         "t": "any",
       },
@@ -4629,9 +4629,9 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       },
     },
-    "required-check": {
+    "required-properties-check": {
       "description": "True when the object has each of the properties. It is built in, because a body cannot name a property that the input gives",
-      "intent": "Checks the rule required",
+      "intent": "Checks the rule required-properties",
       "type-parameters": {
         "t": [
           "object",

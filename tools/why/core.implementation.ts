@@ -319,5 +319,5 @@ export const implementation: CoreImplementation = {
     const fraction = time.fraction.toString().replace(/^0/, "");
     return `${String(time.year).padStart(4, "0")}-${two(time.month)}-${two(time.day)}T${two(time.hour)}:${two(time.minute)}:${two(time.second)}${fraction}${offset}`;
   },
-  requiredCheck: (input) => input.properties.every((name) => isRecord(input.value) && (input.value as Record<string, unknown>)[name] !== undefined),
+  requiredPropertiesCheck: (input) => input.properties.every((name) => isRecord(input.value) && (input.value as Record<string, unknown>)[name] !== undefined),
 };

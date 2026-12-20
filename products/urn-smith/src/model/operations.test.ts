@@ -25,7 +25,7 @@ definitions:
       price: decimal
       note: string
     rules:
-      - ${CORE}:rule:required:
+      - ${CORE}:rule:required-properties:
           properties:
             - price
   order:
@@ -39,7 +39,7 @@ definitions:
           t: ${OWN}:definition:line
       discount: decimal
     rules:
-      - ${CORE}:rule:required:
+      - ${CORE}:rule:required-properties:
           properties:
             - lines
   floor-input:
@@ -51,7 +51,7 @@ definitions:
       value: decimal
       floor: decimal
     rules:
-      - ${CORE}:rule:required:
+      - ${CORE}:rule:required-properties:
           properties:
             - value
             - floor

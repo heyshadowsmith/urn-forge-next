@@ -36,7 +36,7 @@ definitions:
     properties:
       value: t
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
 
@@ -50,7 +50,7 @@ definitions:
       left: t
       right: t
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - left
             - right
@@ -66,7 +66,7 @@ definitions:
       then: t
       else: t
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - condition
             - then
@@ -78,7 +78,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - down
             - up
@@ -93,11 +93,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
-      - urn:urn-smith:core:rule:maximum:
+      - urn:urn-smith:core:rule:at-most-bound:
           bound: 10000
 
   exponent:
@@ -106,11 +106,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
-      - urn:urn-smith:core:rule:maximum:
+      - urn:urn-smith:core:rule:at-most-bound:
           bound: 10000
 
   divide-input:
@@ -124,7 +124,7 @@ definitions:
       scale: urn:urn-smith:core:definition:result-scale
       mode: urn:urn-smith:core:definition:rounding-mode
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - dividend
             - divisor
@@ -141,7 +141,7 @@ definitions:
       scale: urn:urn-smith:core:definition:result-scale
       mode: urn:urn-smith:core:definition:rounding-mode
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
             - scale
@@ -156,7 +156,7 @@ definitions:
       base: decimal
       exponent: urn:urn-smith:core:definition:exponent
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - base
             - exponent
@@ -174,7 +174,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - date
             - date-time
@@ -191,7 +191,7 @@ definitions:
     properties:
       text: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - text
 
@@ -205,7 +205,7 @@ definitions:
       from: decimal
       to: decimal
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - text
             - from
@@ -220,7 +220,7 @@ definitions:
       text: string
       regex: urn:urn-smith:core:definition:regex
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - text
             - regex
@@ -234,7 +234,7 @@ definitions:
       text: string
       format: urn:urn-smith:core:definition:format-name
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - text
             - format
@@ -248,7 +248,7 @@ definitions:
       text: string
       part: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - text
             - part
@@ -264,7 +264,7 @@ definitions:
         urn:urn-smith:core:definition:list-of:
           t: t
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - list
 
@@ -280,7 +280,7 @@ definitions:
           t: t
       index: decimal
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - list
             - index
@@ -297,7 +297,7 @@ definitions:
           t: t
       item: t
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - list
             - item
@@ -314,7 +314,7 @@ definitions:
           t: t
       item: t
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - list
             - item
@@ -338,7 +338,7 @@ definitions:
             item: t
           gives: a
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - list
             - start
@@ -360,7 +360,7 @@ definitions:
             item: t
           gives: boolean
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - list
             - holds
@@ -381,7 +381,7 @@ definitions:
             item: t
           gives: decimal
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - list
             - of
@@ -403,7 +403,7 @@ definitions:
             item: t
           gives: u
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - list
             - gives
@@ -423,7 +423,7 @@ definitions:
         urn:urn-smith:core:definition:list-of:
           t: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - root
             - children
@@ -440,7 +440,7 @@ definitions:
       from: k
       to: k
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - from
             - to
@@ -469,7 +469,7 @@ definitions:
             item: t
           gives: k
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - links
             - from
@@ -486,7 +486,7 @@ definitions:
         urn:urn-smith:core:definition:map-of:
           t: t
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - map
 
@@ -500,7 +500,7 @@ definitions:
       key: string
       value: t
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - key
             - value
@@ -517,7 +517,7 @@ definitions:
           t: t
       key: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - map
             - key
@@ -530,7 +530,7 @@ definitions:
     properties:
       seconds: urn:urn-smith:core:definition:timestamp-seconds
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - seconds
 
@@ -540,11 +540,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 9
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: -62135596800
-      - urn:urn-smith:core:rule:maximum:
+      - urn:urn-smith:core:rule:at-most-bound:
           bound: 253402300799.999999999
 
   duration:
@@ -555,7 +555,7 @@ definitions:
     properties:
       seconds: urn:urn-smith:core:definition:duration-seconds
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - seconds
 
@@ -565,11 +565,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 9
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: -315576000000
-      - urn:urn-smith:core:rule:maximum:
+      - urn:urn-smith:core:rule:at-most-bound:
           bound: 315576000000
 
   zone:
@@ -588,7 +588,7 @@ definitions:
       text: string
       zone: urn:urn-smith:core:definition:zone
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - text
             - zone
@@ -602,7 +602,7 @@ definitions:
       at: urn:urn-smith:core:definition:timestamp
       zone: urn:urn-smith:core:definition:zone
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - at
             - zone
@@ -622,7 +622,7 @@ definitions:
       weekday: urn:urn-smith:core:definition:weekday
       day-of-year: urn:urn-smith:core:definition:day-of-year
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - year
             - month
@@ -639,11 +639,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 1
-      - urn:urn-smith:core:rule:maximum:
+      - urn:urn-smith:core:rule:at-most-bound:
           bound: 9999
 
   month:
@@ -652,11 +652,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 1
-      - urn:urn-smith:core:rule:maximum:
+      - urn:urn-smith:core:rule:at-most-bound:
           bound: 12
 
   day:
@@ -665,11 +665,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 1
-      - urn:urn-smith:core:rule:maximum:
+      - urn:urn-smith:core:rule:at-most-bound:
           bound: 31
 
   hour:
@@ -678,11 +678,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
-      - urn:urn-smith:core:rule:maximum:
+      - urn:urn-smith:core:rule:at-most-bound:
           bound: 23
 
   minute:
@@ -691,11 +691,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
-      - urn:urn-smith:core:rule:maximum:
+      - urn:urn-smith:core:rule:at-most-bound:
           bound: 59
 
   second:
@@ -704,11 +704,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 9
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
-      - urn:urn-smith:core:rule:maximum:
+      - urn:urn-smith:core:rule:at-most-bound:
           bound: 59.999999999
 
   weekday:
@@ -717,11 +717,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 1
-      - urn:urn-smith:core:rule:maximum:
+      - urn:urn-smith:core:rule:at-most-bound:
           bound: 7
 
   day-of-year:
@@ -730,11 +730,11 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 1
-      - urn:urn-smith:core:rule:maximum:
+      - urn:urn-smith:core:rule:at-most-bound:
           bound: 366
 
   from-parts-input:
@@ -746,7 +746,7 @@ definitions:
       parts: urn:urn-smith:core:definition:time-parts
       zone: urn:urn-smith:core:definition:zone
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - parts
             - zone
@@ -760,7 +760,7 @@ definitions:
       at: urn:urn-smith:core:definition:timestamp
       by: urn:urn-smith:core:definition:duration
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - at
             - by
@@ -774,7 +774,7 @@ definitions:
       start: urn:urn-smith:core:definition:timestamp
       end: urn:urn-smith:core:definition:timestamp
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - start
             - end
@@ -788,7 +788,7 @@ definitions:
       position: decimal
       built: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - position
             - built
@@ -801,7 +801,7 @@ definitions:
     properties:
       because: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - because
 
@@ -818,9 +818,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
 
   digits:
@@ -829,9 +829,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
 
   factor:
@@ -840,7 +840,7 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:exclusive-minimum:
+      - urn:urn-smith:core:rule:more-than-bound:
           bound: 0
 
   choices:
@@ -854,9 +854,9 @@ definitions:
         - string
     items: t
     rules:
-      - urn:urn-smith:core:rule:min-items:
+      - urn:urn-smith:core:rule:at-least-items:
           count: 1
-      - urn:urn-smith:core:rule:unique-items: none
+      - urn:urn-smith:core:rule:distinct-items: none
 
   property-names:
     description: The names of properties of an object, each once
@@ -865,13 +865,13 @@ definitions:
     type-parameters: none
     items: string
     rules:
-      - urn:urn-smith:core:rule:min-items:
+      - urn:urn-smith:core:rule:at-least-items:
           count: 1
-      - urn:urn-smith:core:rule:unique-items: none
+      - urn:urn-smith:core:rule:distinct-items: none
 
   enum-input:
     description: A value and the choices it must be one of
-    intent: Types the input of the check of enum
+    intent: Types the input of the check of one-of-choices
     type: object
     type-parameters:
       t:
@@ -884,7 +884,7 @@ definitions:
         urn:urn-smith:core:definition:choices:
           t: t
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
             - choices
@@ -898,84 +898,84 @@ definitions:
       value: decimal
       bound: urn:urn-smith:core:definition:bound
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
             - bound
 
   scale-input:
     description: A decimal and the most digits it may have after the point
-    intent: Types the input of the check of scale
+    intent: Types the input of the check of at-most-fraction-digits
     type: object
     type-parameters: none
     properties:
       value: decimal
       digits: urn:urn-smith:core:definition:digits
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
             - digits
 
   multiple-input:
     description: A decimal and the factor it must be a multiple of
-    intent: Types the input of the check of multiple-of
+    intent: Types the input of the check of multiple-of-factor
     type: object
     type-parameters: none
     properties:
       value: decimal
       factor: urn:urn-smith:core:definition:factor
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
             - factor
 
   length-input:
     description: A text and a count of code points
-    intent: Types the input of the checks of min-length and max-length
+    intent: Types the input of the checks of at-least-characters and at-most-characters
     type: object
     type-parameters: none
     properties:
       value: string
       count: urn:urn-smith:core:definition:count
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
             - count
 
   pattern-input:
     description: A text and the regular expression that the whole text must match
-    intent: Types the input of the check of pattern
+    intent: Types the input of the check of matches-pattern
     type: object
     type-parameters: none
     properties:
       value: string
-      regex: urn:urn-smith:core:definition:regex
+      pattern: urn:urn-smith:core:definition:regex
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
-            - regex
+            - pattern
 
   format-input:
     description: A text and the format it must have
-    intent: Types the input of the check of format
+    intent: Types the input of the check of standard-format
     type: object
     type-parameters: none
     properties:
       value: string
       format: urn:urn-smith:core:definition:format-name
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
             - format
 
   items-input:
     description: A list and a count of items
-    intent: Types the input of the checks of min-items and max-items
+    intent: Types the input of the checks of at-least-items and at-most-items
     type: object
     type-parameters:
       t: any
@@ -985,14 +985,14 @@ definitions:
           t: t
       count: urn:urn-smith:core:definition:count
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
             - count
 
   unique-input:
     description: A list whose items must differ
-    intent: Types the input of the check of unique-items
+    intent: Types the input of the check of distinct-items
     type: object
     type-parameters:
       t: any
@@ -1001,13 +1001,13 @@ definitions:
         urn:urn-smith:core:definition:list-of:
           t: t
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
 
   entries-input:
     description: A map and a count of entries
-    intent: Types the input of the checks of min-entries and max-entries
+    intent: Types the input of the checks of at-least-entries and at-most-entries
     type: object
     type-parameters:
       t: any
@@ -1017,14 +1017,14 @@ definitions:
           t: t
       count: urn:urn-smith:core:definition:count
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
             - count
 
   required-input:
     description: An object and the names of the properties it must have
-    intent: Types the input of the check of required
+    intent: Types the input of the check of required-properties
     type: object
     type-parameters:
       t:
@@ -1033,184 +1033,184 @@ definitions:
       value: t
       properties: urn:urn-smith:core:definition:property-names
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
             - properties
 
 rules:
-  enum:
+  one-of-choices:
     description: The value is one of the choices
     intent: States every value allowed, when the list is short and fixed
     applies-to:
       - boolean
       - decimal
       - string
-    check: urn:urn-smith:core:operation:enum-check
+    check: urn:urn-smith:core:operation:one-of-choices-check
     failure-message: Must be one of {choices}
     fix: Use one of {choices}
     severity: error
 
-  minimum:
+  at-least-bound:
     description: The value is the bound or more
     intent: States the lowest value allowed
     applies-to:
       - decimal
-    check: urn:urn-smith:core:operation:minimum-check
+    check: urn:urn-smith:core:operation:at-least-bound-check
     failure-message: Must be at least {bound}
     fix: Use {bound} or more
     severity: error
 
-  exclusive-minimum:
+  more-than-bound:
     description: The value is more than the bound
     intent: States a lower limit that the value never reaches
     applies-to:
       - decimal
-    check: urn:urn-smith:core:operation:exclusive-minimum-check
+    check: urn:urn-smith:core:operation:more-than-bound-check
     failure-message: Must be more than {bound}
     fix: Use a number more than {bound}
     severity: error
 
-  maximum:
+  at-most-bound:
     description: The value is the bound or less
     intent: States the highest value allowed
     applies-to:
       - decimal
-    check: urn:urn-smith:core:operation:maximum-check
+    check: urn:urn-smith:core:operation:at-most-bound-check
     failure-message: Must be at most {bound}
     fix: Use {bound} or less
     severity: error
 
-  exclusive-maximum:
+  less-than-bound:
     description: The value is less than the bound
     intent: States an upper limit that the value never reaches
     applies-to:
       - decimal
-    check: urn:urn-smith:core:operation:exclusive-maximum-check
+    check: urn:urn-smith:core:operation:less-than-bound-check
     failure-message: Must be less than {bound}
     fix: Use a number less than {bound}
     severity: error
 
-  scale:
+  at-most-fraction-digits:
     description: The value has at most the digits after the point
     intent: States whole numbers with 0, and amounts such as cents with 2
     applies-to:
       - decimal
-    check: urn:urn-smith:core:operation:scale-check
+    check: urn:urn-smith:core:operation:at-most-fraction-digits-check
     failure-message: Must have at most {digits} digits after the point
     fix: Round the number to {digits} digits after the point
     severity: error
 
-  multiple-of:
+  multiple-of-factor:
     description: The value is a whole number of times the factor
     intent: States steps, such as quantities sold in fives
     applies-to:
       - decimal
-    check: urn:urn-smith:core:operation:multiple-of-check
+    check: urn:urn-smith:core:operation:multiple-of-factor-check
     failure-message: Must be a multiple of {factor}
     fix: Use a multiple of {factor}
     severity: error
 
-  min-length:
+  at-least-characters:
     description: The text has the count of code points or more
     intent: States the shortest text allowed
     applies-to:
       - string
-    check: urn:urn-smith:core:operation:min-length-check
+    check: urn:urn-smith:core:operation:at-least-characters-check
     failure-message: Must have at least {count} characters
     fix: Write at least {count} characters
     severity: error
 
-  max-length:
+  at-most-characters:
     description: The text has the count of code points or fewer
     intent: States the longest text allowed
     applies-to:
       - string
-    check: urn:urn-smith:core:operation:max-length-check
+    check: urn:urn-smith:core:operation:at-most-characters-check
     failure-message: Must have at most {count} characters
     fix: Shorten the text to {count} characters or fewer
     severity: error
 
-  pattern:
+  matches-pattern:
     description: The whole text matches the regular expression, which the rule use writes as a literal
     intent: States the form of a text, the same way in every language
     applies-to:
       - string
-    check: urn:urn-smith:core:operation:pattern-check
-    failure-message: Must match {regex}
-    fix: Change the text so that all of it matches {regex}
+    check: urn:urn-smith:core:operation:matches-pattern-check
+    failure-message: Must match {pattern}
+    fix: Change the text so that all of it matches {pattern}
     severity: error
 
-  format:
+  standard-format:
     description: The text has the standard format
     intent: States a date, a time, a UUID, an email address or a URI by its standard, not by a hand-written pattern
     applies-to:
       - string
-    check: urn:urn-smith:core:operation:format-check
+    check: urn:urn-smith:core:operation:standard-format-check
     failure-message: Must be a {format}
     fix: Write a valid {format}
     severity: error
 
-  min-items:
+  at-least-items:
     description: The list has the count of items or more
     intent: States the fewest items allowed
     applies-to:
       - array
-    check: urn:urn-smith:core:operation:min-items-check
+    check: urn:urn-smith:core:operation:at-least-items-check
     failure-message: Must have at least {count} items
     fix: Add items until there are {count} or more
     severity: error
 
-  max-items:
+  at-most-items:
     description: The list has the count of items or fewer
     intent: States the most items allowed
     applies-to:
       - array
-    check: urn:urn-smith:core:operation:max-items-check
+    check: urn:urn-smith:core:operation:at-most-items-check
     failure-message: Must have at most {count} items
     fix: Remove items until there are {count} or fewer
     severity: error
 
-  unique-items:
+  distinct-items:
     description: No item of the list occurs two times
     intent: States a list that is a set
     applies-to:
       - array
-    check: urn:urn-smith:core:operation:unique-items-check
+    check: urn:urn-smith:core:operation:distinct-items-check
     failure-message: Must not have an item two times
     fix: Remove each item that repeats another
     severity: error
 
-  min-entries:
+  at-least-entries:
     description: The map has the count of entries or more
     intent: States the fewest entries allowed
     applies-to:
       - map
-    check: urn:urn-smith:core:operation:min-entries-check
+    check: urn:urn-smith:core:operation:at-least-entries-check
     failure-message: Must have at least {count} entries
     fix: Add entries until there are {count} or more
     severity: error
 
-  max-entries:
+  at-most-entries:
     description: The map has the count of entries or fewer
     intent: States the most entries allowed
     applies-to:
       - map
-    check: urn:urn-smith:core:operation:max-entries-check
+    check: urn:urn-smith:core:operation:at-most-entries-check
     failure-message: Must have at most {count} entries
     fix: Remove entries until there are {count} or fewer
     severity: error
 
-  required:
+  required-properties:
     description: The object has each of the properties
     intent: States which properties every value has; every other property may be absent
     applies-to:
       - object
-    check: urn:urn-smith:core:operation:required-check
+    check: urn:urn-smith:core:operation:required-properties-check
     failure-message: Must have {properties}
     fix: Add each property of {properties}
     severity: error
-  type:
+  value-fits-type:
     description: The value has the kind that its type names
     intent: Names the problem of a value of the wrong kind, which the parse of each type refuses
     applies-to: none
@@ -1218,7 +1218,7 @@ rules:
     failure-message: Must be a value of its type
     fix: Use a value of the type
     severity: error
-  unknown-key:
+  known-key:
     description: The object has no key that its definition does not list
     intent: Names the problem of a key that the definition of an object does not list
     applies-to: none
@@ -2759,9 +2759,9 @@ operations:
               right:
                 path: input.start.seconds
 
-  enum-check:
+  one-of-choices-check:
     description: True when the value is one of the choices
-    intent: Checks the rule enum
+    intent: Checks the rule one-of-choices
     type-parameters:
       t:
         - boolean
@@ -2783,9 +2783,9 @@ operations:
         item:
           path: input.value
 
-  minimum-check:
+  at-least-bound-check:
     description: True when the value is the bound or more
-    intent: Checks the rule minimum
+    intent: Checks the rule at-least-bound
     type-parameters: none
     input: urn:urn-smith:core:definition:bound-input
     outputs:
@@ -2801,9 +2801,9 @@ operations:
         right:
           path: input.bound
 
-  exclusive-minimum-check:
+  more-than-bound-check:
     description: True when the value is more than the bound
-    intent: Checks the rule exclusive-minimum
+    intent: Checks the rule more-than-bound
     type-parameters: none
     input: urn:urn-smith:core:definition:bound-input
     outputs:
@@ -2819,9 +2819,9 @@ operations:
         right:
           path: input.bound
 
-  maximum-check:
+  at-most-bound-check:
     description: True when the value is the bound or less
-    intent: Checks the rule maximum
+    intent: Checks the rule at-most-bound
     type-parameters: none
     input: urn:urn-smith:core:definition:bound-input
     outputs:
@@ -2837,9 +2837,9 @@ operations:
         right:
           path: input.bound
 
-  exclusive-maximum-check:
+  less-than-bound-check:
     description: True when the value is less than the bound
-    intent: Checks the rule exclusive-maximum
+    intent: Checks the rule less-than-bound
     type-parameters: none
     input: urn:urn-smith:core:definition:bound-input
     outputs:
@@ -2855,9 +2855,9 @@ operations:
         right:
           path: input.bound
 
-  scale-check:
+  at-most-fraction-digits-check:
     description: True when the value has at most the digits after the point
-    intent: Checks the rule scale
+    intent: Checks the rule at-most-fraction-digits
     type-parameters: none
     input: urn:urn-smith:core:definition:scale-input
     outputs:
@@ -2875,9 +2875,9 @@ operations:
         right:
           path: input.digits
 
-  multiple-of-check:
+  multiple-of-factor-check:
     description: True when the value is a whole number of times the factor
-    intent: Checks the rule multiple-of
+    intent: Checks the rule multiple-of-factor
     type-parameters: none
     input: urn:urn-smith:core:definition:multiple-input
     outputs:
@@ -2897,9 +2897,9 @@ operations:
         right:
           decimal: 0
 
-  min-length-check:
+  at-least-characters-check:
     description: True when the text has the count of code points or more
-    intent: Checks the rule min-length
+    intent: Checks the rule at-least-characters
     type-parameters: none
     input: urn:urn-smith:core:definition:length-input
     outputs:
@@ -2917,9 +2917,9 @@ operations:
         right:
           path: input.count
 
-  max-length-check:
+  at-most-characters-check:
     description: True when the text has the count of code points or fewer
-    intent: Checks the rule max-length
+    intent: Checks the rule at-most-characters
     type-parameters: none
     input: urn:urn-smith:core:definition:length-input
     outputs:
@@ -2937,9 +2937,9 @@ operations:
         right:
           path: input.count
 
-  pattern-check:
+  matches-pattern-check:
     description: True when the whole text matches the regular expression, which the rule use writes as a literal
-    intent: Checks the rule pattern
+    intent: Checks the rule matches-pattern
     type-parameters: none
     input: urn:urn-smith:core:definition:pattern-input
     outputs:
@@ -2953,11 +2953,11 @@ operations:
         text:
           path: input.value
         regex:
-          path: input.regex
+          path: input.pattern
 
-  format-check:
+  standard-format-check:
     description: True when the text has the standard format
-    intent: Checks the rule format
+    intent: Checks the rule standard-format
     type-parameters: none
     input: urn:urn-smith:core:definition:format-input
     outputs:
@@ -2973,9 +2973,9 @@ operations:
         format:
           path: input.format
 
-  min-items-check:
+  at-least-items-check:
     description: True when the list has the count of items or more
-    intent: Checks the rule min-items
+    intent: Checks the rule at-least-items
     type-parameters:
       t: any
     input:
@@ -2996,9 +2996,9 @@ operations:
         right:
           path: input.count
 
-  max-items-check:
+  at-most-items-check:
     description: True when the list has the count of items or fewer
-    intent: Checks the rule max-items
+    intent: Checks the rule at-most-items
     type-parameters:
       t: any
     input:
@@ -3019,9 +3019,9 @@ operations:
         right:
           path: input.count
 
-  unique-items-check:
+  distinct-items-check:
     description: True when no item of the list occurs two times
-    intent: Checks the rule unique-items
+    intent: Checks the rule distinct-items
     type-parameters:
       t: any
     input:
@@ -3058,9 +3058,9 @@ operations:
               right:
                 decimal: 1
 
-  min-entries-check:
+  at-least-entries-check:
     description: True when the map has the count of entries or more
-    intent: Checks the rule min-entries
+    intent: Checks the rule at-least-entries
     type-parameters:
       t: any
     input:
@@ -3083,9 +3083,9 @@ operations:
         right:
           path: input.count
 
-  max-entries-check:
+  at-most-entries-check:
     description: True when the map has the count of entries or fewer
-    intent: Checks the rule max-entries
+    intent: Checks the rule at-most-entries
     type-parameters:
       t: any
     input:
@@ -3108,9 +3108,9 @@ operations:
         right:
           path: input.count
 
-  required-check:
+  required-properties-check:
     description: True when the object has each of the properties. It is built in, because a body cannot name a property that the input gives
-    intent: Checks the rule required
+    intent: Checks the rule required-properties
     type-parameters:
       t:
         - object

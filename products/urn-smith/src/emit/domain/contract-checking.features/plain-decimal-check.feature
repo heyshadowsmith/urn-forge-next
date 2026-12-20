@@ -21,7 +21,7 @@ Feature: plain-decimal-check
               type-parameters: none
               type: decimal
               rules:
-                - urn:urn-smith:core:rule:minimum:
+                - urn:urn-smith:core:rule:at-least-bound:
                     bound: 1e3
           rules: none
           operations: none
@@ -51,7 +51,7 @@ Feature: plain-decimal-check
               type-parameters: none
               type: decimal
               rules:
-                - urn:urn-smith:core:rule:minimum:
+                - urn:urn-smith:core:rule:at-least-bound:
                     bound: 1000
           rules: none
           operations: none
@@ -102,7 +102,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:minimum:
+                - urn:urn-smith:core:rule:at-least-bound:
                     bound: .5
           rules: none
           operations: none
@@ -132,7 +132,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:minimum:
+                - urn:urn-smith:core:rule:at-least-bound:
                     bound: 0x1F
           rules: none
           operations: none
@@ -162,7 +162,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:minimum:
+                - urn:urn-smith:core:rule:at-least-bound:
                     bound: 0o17
           rules: none
           operations: none
@@ -192,7 +192,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:minimum:
+                - urn:urn-smith:core:rule:at-least-bound:
                     bound: +5
           rules: none
           operations: none
@@ -222,7 +222,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:minimum:
+                - urn:urn-smith:core:rule:at-least-bound:
                     bound: .inf
           rules: none
           operations: none
@@ -252,7 +252,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:minimum:
+                - urn:urn-smith:core:rule:at-least-bound:
                     bound: -.inf
           rules: none
           operations: none
@@ -282,7 +282,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:minimum:
+                - urn:urn-smith:core:rule:at-least-bound:
                     bound: .nan
           rules: none
           operations: none
@@ -312,7 +312,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:minimum:
+                - urn:urn-smith:core:rule:at-least-bound:
                     bound: -0
           rules: none
           operations: none
@@ -342,7 +342,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:minimum:
+                - urn:urn-smith:core:rule:at-least-bound:
                     bound: 007
           rules: none
           operations: none
@@ -372,7 +372,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:minimum:
+                - urn:urn-smith:core:rule:at-least-bound:
                     bound: 1.50
           rules: none
           operations: none
@@ -402,7 +402,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:minimum:
+                - urn:urn-smith:core:rule:at-least-bound:
                     bound: 1.0
           rules: none
           operations: none
@@ -432,7 +432,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:minimum:
+                - urn:urn-smith:core:rule:at-least-bound:
                     bound: -0.0
           rules: none
           operations: none
@@ -462,7 +462,7 @@ Feature: plain-decimal-check
               type: decimal
               type-parameters: none
               rules:
-                - urn:urn-smith:core:rule:minimum:
+                - urn:urn-smith:core:rule:at-least-bound:
                     bound: -0.25
           rules: none
           operations: none

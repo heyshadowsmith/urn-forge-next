@@ -37,7 +37,7 @@ const found = (text: string): string[] =>
     .filter((problem) => CHECKED_HERE.includes(problem.rule))
     .map((problem) => `${problem.path} ${problem.rule}: ${problem.message}`);
 
-const required = (...properties: string[]): unknown => [{ "urn:urn-smith:core:rule:required": { properties } }];
+const required = (...properties: string[]): unknown => [{ "urn:urn-smith:core:rule:required-properties": { properties } }];
 
 test("a definition that narrows itself is refused at its path, with the message of acyclic-parts", () => {
   assert.deepEqual(found(contract([...definition("a", { type: `${OWN}:definition:a` })])), [`/definitions/a ${RULE}:acyclic-parts: Must not reach the definition itself through other parts`]);

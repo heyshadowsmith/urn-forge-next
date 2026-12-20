@@ -46,7 +46,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {
@@ -92,7 +92,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {
@@ -143,7 +143,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -164,11 +164,11 @@
               "decimal": "1"
             }
           },
-          "rule": "urn:urn-smith:core:rule:min-items"
+          "rule": "urn:urn-smith:core:rule:at-least-items"
         },
         {
           "arguments": {},
-          "rule": "urn:urn-smith:core:rule:unique-items"
+          "rule": "urn:urn-smith:core:rule:distinct-items"
         }
       ],
       "typeParameters": {
@@ -192,7 +192,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-smith:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:at-most-fraction-digits"
         },
         {
           "arguments": {
@@ -200,7 +200,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-smith:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:at-least-bound"
         }
       ],
       "typeParameters": {},
@@ -240,7 +240,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -258,7 +258,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-smith:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:at-most-fraction-digits"
         },
         {
           "arguments": {
@@ -266,7 +266,7 @@
               "decimal": "1"
             }
           },
-          "rule": "urn:urn-smith:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:at-least-bound"
         },
         {
           "arguments": {
@@ -274,7 +274,7 @@
               "decimal": "31"
             }
           },
-          "rule": "urn:urn-smith:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:at-most-bound"
         }
       ],
       "typeParameters": {},
@@ -292,7 +292,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-smith:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:at-most-fraction-digits"
         },
         {
           "arguments": {
@@ -300,7 +300,7 @@
               "decimal": "1"
             }
           },
-          "rule": "urn:urn-smith:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:at-least-bound"
         },
         {
           "arguments": {
@@ -308,7 +308,7 @@
               "decimal": "366"
             }
           },
-          "rule": "urn:urn-smith:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:at-most-bound"
         }
       ],
       "typeParameters": {},
@@ -363,7 +363,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {
@@ -383,7 +383,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-smith:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:at-most-fraction-digits"
         },
         {
           "arguments": {
@@ -391,7 +391,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-smith:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:at-least-bound"
         }
       ],
       "typeParameters": {},
@@ -450,7 +450,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -481,7 +481,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -499,7 +499,7 @@
               "decimal": "9"
             }
           },
-          "rule": "urn:urn-smith:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:at-most-fraction-digits"
         },
         {
           "arguments": {
@@ -507,7 +507,7 @@
               "decimal": "-315576000000"
             }
           },
-          "rule": "urn:urn-smith:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:at-least-bound"
         },
         {
           "arguments": {
@@ -515,7 +515,7 @@
               "decimal": "315576000000"
             }
           },
-          "rule": "urn:urn-smith:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:at-most-bound"
         }
       ],
       "typeParameters": {},
@@ -524,7 +524,7 @@
     "entries-input": {
       "deprecated": false,
       "description": "A map and a count of entries",
-      "intent": "Types the input of the checks of min-entries and max-entries",
+      "intent": "Types the input of the checks of at-least-entries and at-most-entries",
       "kind": "object",
       "properties": {
         "count": {
@@ -560,7 +560,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {
@@ -601,7 +601,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {
@@ -612,7 +612,7 @@
     "enum-input": {
       "deprecated": false,
       "description": "A value and the choices it must be one of",
-      "intent": "Types the input of the check of enum",
+      "intent": "Types the input of the check of one-of-choices",
       "kind": "object",
       "properties": {
         "choices": {
@@ -647,7 +647,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {
@@ -671,7 +671,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-smith:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:at-most-fraction-digits"
         },
         {
           "arguments": {
@@ -679,7 +679,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-smith:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:at-least-bound"
         },
         {
           "arguments": {
@@ -687,7 +687,7 @@
               "decimal": "10000"
             }
           },
-          "rule": "urn:urn-smith:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:at-most-bound"
         }
       ],
       "typeParameters": {},
@@ -705,7 +705,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-smith:core:rule:exclusive-minimum"
+          "rule": "urn:urn-smith:core:rule:more-than-bound"
         }
       ],
       "typeParameters": {},
@@ -735,7 +735,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -744,7 +744,7 @@
     "format-input": {
       "deprecated": false,
       "description": "A text and the format it must have",
-      "intent": "Types the input of the check of format",
+      "intent": "Types the input of the check of standard-format",
       "kind": "object",
       "properties": {
         "format": {
@@ -775,7 +775,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -812,7 +812,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:enum"
+          "rule": "urn:urn-smith:core:rule:one-of-choices"
         }
       ],
       "typeParameters": {},
@@ -853,7 +853,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -893,7 +893,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -911,7 +911,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-smith:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:at-most-fraction-digits"
         },
         {
           "arguments": {
@@ -919,7 +919,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-smith:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:at-least-bound"
         },
         {
           "arguments": {
@@ -927,7 +927,7 @@
               "decimal": "23"
             }
           },
-          "rule": "urn:urn-smith:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:at-most-bound"
         }
       ],
       "typeParameters": {},
@@ -975,7 +975,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {
@@ -1021,7 +1021,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {
@@ -1032,7 +1032,7 @@
     "items-input": {
       "deprecated": false,
       "description": "A list and a count of items",
-      "intent": "Types the input of the checks of min-items and max-items",
+      "intent": "Types the input of the checks of at-least-items and at-most-items",
       "kind": "object",
       "properties": {
         "count": {
@@ -1068,7 +1068,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {
@@ -1114,7 +1114,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {
@@ -1125,7 +1125,7 @@
     "length-input": {
       "deprecated": false,
       "description": "A text and a count of code points",
-      "intent": "Types the input of the checks of min-length and max-length",
+      "intent": "Types the input of the checks of at-least-characters and at-most-characters",
       "kind": "object",
       "properties": {
         "count": {
@@ -1156,7 +1156,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -1195,7 +1195,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {
@@ -1235,7 +1235,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {
@@ -1286,7 +1286,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {
@@ -1345,7 +1345,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -1363,7 +1363,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-smith:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:at-most-fraction-digits"
         },
         {
           "arguments": {
@@ -1371,7 +1371,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-smith:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:at-least-bound"
         },
         {
           "arguments": {
@@ -1379,7 +1379,7 @@
               "decimal": "59"
             }
           },
-          "rule": "urn:urn-smith:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:at-most-bound"
         }
       ],
       "typeParameters": {},
@@ -1397,7 +1397,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-smith:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:at-most-fraction-digits"
         },
         {
           "arguments": {
@@ -1405,7 +1405,7 @@
               "decimal": "1"
             }
           },
-          "rule": "urn:urn-smith:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:at-least-bound"
         },
         {
           "arguments": {
@@ -1413,7 +1413,7 @@
               "decimal": "12"
             }
           },
-          "rule": "urn:urn-smith:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:at-most-bound"
         }
       ],
       "typeParameters": {},
@@ -1422,7 +1422,7 @@
     "multiple-input": {
       "deprecated": false,
       "description": "A decimal and the factor it must be a multiple of",
-      "intent": "Types the input of the check of multiple-of",
+      "intent": "Types the input of the check of multiple-of-factor",
       "kind": "object",
       "properties": {
         "factor": {
@@ -1453,7 +1453,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -1483,7 +1483,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {
@@ -1524,7 +1524,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {
@@ -1565,7 +1565,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -1574,10 +1574,10 @@
     "pattern-input": {
       "deprecated": false,
       "description": "A text and the regular expression that the whole text must match",
-      "intent": "Types the input of the check of pattern",
+      "intent": "Types the input of the check of matches-pattern",
       "kind": "object",
       "properties": {
-        "regex": {
+        "pattern": {
           "required": true,
           "type": {
             "arguments": {},
@@ -1600,12 +1600,12 @@
                   "string": "value"
                 },
                 {
-                  "string": "regex"
+                  "string": "pattern"
                 }
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -1645,7 +1645,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -1666,11 +1666,11 @@
               "decimal": "1"
             }
           },
-          "rule": "urn:urn-smith:core:rule:min-items"
+          "rule": "urn:urn-smith:core:rule:at-least-items"
         },
         {
           "arguments": {},
-          "rule": "urn:urn-smith:core:rule:unique-items"
+          "rule": "urn:urn-smith:core:rule:distinct-items"
         }
       ],
       "typeParameters": {},
@@ -1741,7 +1741,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {
@@ -1812,7 +1812,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {
@@ -1833,7 +1833,7 @@
     "required-input": {
       "deprecated": false,
       "description": "An object and the names of the properties it must have",
-      "intent": "Types the input of the check of required",
+      "intent": "Types the input of the check of required-properties",
       "kind": "object",
       "properties": {
         "properties": {
@@ -1864,7 +1864,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {
@@ -1886,7 +1886,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-smith:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:at-most-fraction-digits"
         },
         {
           "arguments": {
@@ -1894,7 +1894,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-smith:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:at-least-bound"
         },
         {
           "arguments": {
@@ -1902,7 +1902,7 @@
               "decimal": "10000"
             }
           },
-          "rule": "urn:urn-smith:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:at-most-bound"
         }
       ],
       "typeParameters": {},
@@ -1952,7 +1952,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -1989,7 +1989,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:enum"
+          "rule": "urn:urn-smith:core:rule:one-of-choices"
         }
       ],
       "typeParameters": {},
@@ -1998,7 +1998,7 @@
     "scale-input": {
       "deprecated": false,
       "description": "A decimal and the most digits it may have after the point",
-      "intent": "Types the input of the check of scale",
+      "intent": "Types the input of the check of at-most-fraction-digits",
       "kind": "object",
       "properties": {
         "digits": {
@@ -2029,7 +2029,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -2047,7 +2047,7 @@
               "decimal": "9"
             }
           },
-          "rule": "urn:urn-smith:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:at-most-fraction-digits"
         },
         {
           "arguments": {
@@ -2055,7 +2055,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-smith:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:at-least-bound"
         },
         {
           "arguments": {
@@ -2063,7 +2063,7 @@
               "decimal": "59.999999999"
             }
           },
-          "rule": "urn:urn-smith:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:at-most-bound"
         }
       ],
       "typeParameters": {},
@@ -2104,7 +2104,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -2152,7 +2152,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -2191,7 +2191,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -2244,7 +2244,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {
@@ -2299,7 +2299,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {
@@ -2331,7 +2331,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -2432,7 +2432,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -2463,7 +2463,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -2481,7 +2481,7 @@
               "decimal": "9"
             }
           },
-          "rule": "urn:urn-smith:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:at-most-fraction-digits"
         },
         {
           "arguments": {
@@ -2489,7 +2489,7 @@
               "decimal": "-62135596800"
             }
           },
-          "rule": "urn:urn-smith:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:at-least-bound"
         },
         {
           "arguments": {
@@ -2497,7 +2497,7 @@
               "decimal": "253402300799.999999999"
             }
           },
-          "rule": "urn:urn-smith:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:at-most-bound"
         }
       ],
       "typeParameters": {},
@@ -2538,7 +2538,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -2591,7 +2591,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {
@@ -2603,7 +2603,7 @@
     "unique-input": {
       "deprecated": false,
       "description": "A list whose items must differ",
-      "intent": "Types the input of the check of unique-items",
+      "intent": "Types the input of the check of distinct-items",
       "kind": "object",
       "properties": {
         "value": {
@@ -2629,7 +2629,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {
@@ -2649,7 +2649,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-smith:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:at-most-fraction-digits"
         },
         {
           "arguments": {
@@ -2657,7 +2657,7 @@
               "decimal": "1"
             }
           },
-          "rule": "urn:urn-smith:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:at-least-bound"
         },
         {
           "arguments": {
@@ -2665,7 +2665,7 @@
               "decimal": "7"
             }
           },
-          "rule": "urn:urn-smith:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:at-most-bound"
         }
       ],
       "typeParameters": {},
@@ -2683,7 +2683,7 @@
               "decimal": "0"
             }
           },
-          "rule": "urn:urn-smith:core:rule:scale"
+          "rule": "urn:urn-smith:core:rule:at-most-fraction-digits"
         },
         {
           "arguments": {
@@ -2691,7 +2691,7 @@
               "decimal": "1"
             }
           },
-          "rule": "urn:urn-smith:core:rule:minimum"
+          "rule": "urn:urn-smith:core:rule:at-least-bound"
         },
         {
           "arguments": {
@@ -2699,7 +2699,7 @@
               "decimal": "9999"
             }
           },
-          "rule": "urn:urn-smith:core:rule:maximum"
+          "rule": "urn:urn-smith:core:rule:at-most-bound"
         }
       ],
       "typeParameters": {},
@@ -2749,7 +2749,7 @@
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:required"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
@@ -3253,6 +3253,293 @@
       },
       "urn": "urn:urn-smith:core:operation:at-least"
     },
+    "at-least-bound-check": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:at-least",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "decimal"
+          }
+        },
+        "with": {
+          "left": {
+            "path": [
+              "input",
+              "value"
+            ],
+            "type": {
+              "kind": "decimal"
+            }
+          },
+          "right": {
+            "path": [
+              "input",
+              "bound"
+            ],
+            "type": {
+              "kind": "decimal"
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the value is the bound or more",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:core:definition:bound-input"
+      },
+      "intent": "Checks the rule at-least-bound",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:core:operation:at-least-bound-check"
+    },
+    "at-least-characters-check": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:at-least",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "decimal"
+          }
+        },
+        "with": {
+          "left": {
+            "call": "urn:urn-smith:core:operation:length",
+            "type": {
+              "kind": "decimal"
+            },
+            "with": {
+              "text": {
+                "path": [
+                  "input",
+                  "value"
+                ],
+                "type": {
+                  "kind": "string"
+                }
+              }
+            }
+          },
+          "right": {
+            "path": [
+              "input",
+              "count"
+            ],
+            "type": {
+              "kind": "decimal"
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the text has the count of code points or more",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:core:definition:length-input"
+      },
+      "intent": "Checks the rule at-least-characters",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:core:operation:at-least-characters-check"
+    },
+    "at-least-entries-check": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:at-least",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "decimal"
+          }
+        },
+        "with": {
+          "left": {
+            "call": "urn:urn-smith:core:operation:size",
+            "type": {
+              "kind": "decimal"
+            },
+            "typeArguments": {
+              "t": {
+                "arguments": {
+                  "t": {
+                    "parameter": "t"
+                  }
+                },
+                "ref": "urn:urn-smith:core:definition:entry"
+              }
+            },
+            "with": {
+              "list": {
+                "call": "urn:urn-smith:core:operation:entries",
+                "type": {
+                  "list": {
+                    "arguments": {
+                      "t": {
+                        "parameter": "t"
+                      }
+                    },
+                    "ref": "urn:urn-smith:core:definition:entry"
+                  }
+                },
+                "typeArguments": {
+                  "t": {
+                    "parameter": "t"
+                  }
+                },
+                "with": {
+                  "map": {
+                    "path": [
+                      "input",
+                      "value"
+                    ],
+                    "type": {
+                      "map": {
+                        "parameter": "t"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right": {
+            "path": [
+              "input",
+              "count"
+            ],
+            "type": {
+              "kind": "decimal"
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the map has the count of entries or more",
+      "input": {
+        "arguments": {
+          "t": {
+            "parameter": "t"
+          }
+        },
+        "ref": "urn:urn-smith:core:definition:entries-input"
+      },
+      "intent": "Checks the rule at-least-entries",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {
+        "t": "any"
+      },
+      "urn": "urn:urn-smith:core:operation:at-least-entries-check"
+    },
+    "at-least-items-check": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:at-least",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "decimal"
+          }
+        },
+        "with": {
+          "left": {
+            "call": "urn:urn-smith:core:operation:size",
+            "type": {
+              "kind": "decimal"
+            },
+            "typeArguments": {
+              "t": {
+                "parameter": "t"
+              }
+            },
+            "with": {
+              "list": {
+                "path": [
+                  "input",
+                  "value"
+                ],
+                "type": {
+                  "list": {
+                    "parameter": "t"
+                  }
+                }
+              }
+            }
+          },
+          "right": {
+            "path": [
+              "input",
+              "count"
+            ],
+            "type": {
+              "kind": "decimal"
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the list has the count of items or more",
+      "input": {
+        "arguments": {
+          "t": {
+            "parameter": "t"
+          }
+        },
+        "ref": "urn:urn-smith:core:definition:items-input"
+      },
+      "intent": "Checks the rule at-least-items",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {
+        "t": "any"
+      },
+      "urn": "urn:urn-smith:core:operation:at-least-items-check"
+    },
     "at-most": {
       "body": {
         "call": "urn:urn-smith:core:operation:not",
@@ -3322,6 +3609,354 @@
         ]
       },
       "urn": "urn:urn-smith:core:operation:at-most"
+    },
+    "at-most-bound-check": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:at-most",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "decimal"
+          }
+        },
+        "with": {
+          "left": {
+            "path": [
+              "input",
+              "value"
+            ],
+            "type": {
+              "kind": "decimal"
+            }
+          },
+          "right": {
+            "path": [
+              "input",
+              "bound"
+            ],
+            "type": {
+              "kind": "decimal"
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the value is the bound or less",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:core:definition:bound-input"
+      },
+      "intent": "Checks the rule at-most-bound",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:core:operation:at-most-bound-check"
+    },
+    "at-most-characters-check": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:at-most",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "decimal"
+          }
+        },
+        "with": {
+          "left": {
+            "call": "urn:urn-smith:core:operation:length",
+            "type": {
+              "kind": "decimal"
+            },
+            "with": {
+              "text": {
+                "path": [
+                  "input",
+                  "value"
+                ],
+                "type": {
+                  "kind": "string"
+                }
+              }
+            }
+          },
+          "right": {
+            "path": [
+              "input",
+              "count"
+            ],
+            "type": {
+              "kind": "decimal"
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the text has the count of code points or fewer",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:core:definition:length-input"
+      },
+      "intent": "Checks the rule at-most-characters",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:core:operation:at-most-characters-check"
+    },
+    "at-most-entries-check": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:at-most",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "decimal"
+          }
+        },
+        "with": {
+          "left": {
+            "call": "urn:urn-smith:core:operation:size",
+            "type": {
+              "kind": "decimal"
+            },
+            "typeArguments": {
+              "t": {
+                "arguments": {
+                  "t": {
+                    "parameter": "t"
+                  }
+                },
+                "ref": "urn:urn-smith:core:definition:entry"
+              }
+            },
+            "with": {
+              "list": {
+                "call": "urn:urn-smith:core:operation:entries",
+                "type": {
+                  "list": {
+                    "arguments": {
+                      "t": {
+                        "parameter": "t"
+                      }
+                    },
+                    "ref": "urn:urn-smith:core:definition:entry"
+                  }
+                },
+                "typeArguments": {
+                  "t": {
+                    "parameter": "t"
+                  }
+                },
+                "with": {
+                  "map": {
+                    "path": [
+                      "input",
+                      "value"
+                    ],
+                    "type": {
+                      "map": {
+                        "parameter": "t"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "right": {
+            "path": [
+              "input",
+              "count"
+            ],
+            "type": {
+              "kind": "decimal"
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the map has the count of entries or fewer",
+      "input": {
+        "arguments": {
+          "t": {
+            "parameter": "t"
+          }
+        },
+        "ref": "urn:urn-smith:core:definition:entries-input"
+      },
+      "intent": "Checks the rule at-most-entries",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {
+        "t": "any"
+      },
+      "urn": "urn:urn-smith:core:operation:at-most-entries-check"
+    },
+    "at-most-fraction-digits-check": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:at-most",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "decimal"
+          }
+        },
+        "with": {
+          "left": {
+            "call": "urn:urn-smith:core:operation:scale-of",
+            "type": {
+              "kind": "decimal"
+            },
+            "with": {
+              "value": {
+                "path": [
+                  "input",
+                  "value"
+                ],
+                "type": {
+                  "kind": "decimal"
+                }
+              }
+            }
+          },
+          "right": {
+            "path": [
+              "input",
+              "digits"
+            ],
+            "type": {
+              "kind": "decimal"
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the value has at most the digits after the point",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:core:definition:scale-input"
+      },
+      "intent": "Checks the rule at-most-fraction-digits",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:core:operation:at-most-fraction-digits-check"
+    },
+    "at-most-items-check": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:at-most",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "decimal"
+          }
+        },
+        "with": {
+          "left": {
+            "call": "urn:urn-smith:core:operation:size",
+            "type": {
+              "kind": "decimal"
+            },
+            "typeArguments": {
+              "t": {
+                "parameter": "t"
+              }
+            },
+            "with": {
+              "list": {
+                "path": [
+                  "input",
+                  "value"
+                ],
+                "type": {
+                  "list": {
+                    "parameter": "t"
+                  }
+                }
+              }
+            }
+          },
+          "right": {
+            "path": [
+              "input",
+              "count"
+            ],
+            "type": {
+              "kind": "decimal"
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the list has the count of items or fewer",
+      "input": {
+        "arguments": {
+          "t": {
+            "parameter": "t"
+          }
+        },
+        "ref": "urn:urn-smith:core:definition:items-input"
+      },
+      "intent": "Checks the rule at-most-items",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {
+        "t": "any"
+      },
+      "urn": "urn:urn-smith:core:operation:at-most-items-check"
     },
     "between": {
       "body": {
@@ -4081,6 +4716,166 @@
       },
       "urn": "urn:urn-smith:core:operation:descendants"
     },
+    "distinct-items-check": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:all",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "parameter": "t"
+          }
+        },
+        "with": {
+          "holds": {
+            "each": {
+              "item": "candidate"
+            },
+            "gives": {
+              "call": "urn:urn-smith:core:operation:equals",
+              "type": {
+                "kind": "boolean"
+              },
+              "typeArguments": {
+                "t": {
+                  "kind": "decimal"
+                }
+              },
+              "with": {
+                "left": {
+                  "call": "urn:urn-smith:core:operation:count",
+                  "type": {
+                    "kind": "decimal"
+                  },
+                  "typeArguments": {
+                    "t": {
+                      "parameter": "t"
+                    }
+                  },
+                  "with": {
+                    "holds": {
+                      "each": {
+                        "item": "other"
+                      },
+                      "gives": {
+                        "call": "urn:urn-smith:core:operation:equals",
+                        "type": {
+                          "kind": "boolean"
+                        },
+                        "typeArguments": {
+                          "t": {
+                            "parameter": "t"
+                          }
+                        },
+                        "with": {
+                          "left": {
+                            "path": [
+                              "other"
+                            ],
+                            "type": {
+                              "parameter": "t"
+                            }
+                          },
+                          "right": {
+                            "path": [
+                              "candidate"
+                            ],
+                            "type": {
+                              "parameter": "t"
+                            }
+                          }
+                        }
+                      },
+                      "type": {
+                        "function": {
+                          "gives": {
+                            "kind": "boolean"
+                          },
+                          "takes": {
+                            "item": {
+                              "parameter": "t"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "list": {
+                      "path": [
+                        "input",
+                        "value"
+                      ],
+                      "type": {
+                        "list": {
+                          "parameter": "t"
+                        }
+                      }
+                    }
+                  }
+                },
+                "right": {
+                  "literal": {
+                    "decimal": "1"
+                  },
+                  "type": {
+                    "kind": "decimal"
+                  }
+                }
+              }
+            },
+            "type": {
+              "function": {
+                "gives": {
+                  "kind": "boolean"
+                },
+                "takes": {
+                  "item": {
+                    "parameter": "t"
+                  }
+                }
+              }
+            }
+          },
+          "list": {
+            "path": [
+              "input",
+              "value"
+            ],
+            "type": {
+              "list": {
+                "parameter": "t"
+              }
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when no item of the list occurs two times",
+      "input": {
+        "arguments": {
+          "t": {
+            "parameter": "t"
+          }
+        },
+        "ref": "urn:urn-smith:core:definition:unique-input"
+      },
+      "intent": "Checks the rule distinct-items",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {
+        "t": "any"
+      },
+      "urn": "urn:urn-smith:core:operation:distinct-items-check"
+    },
     "divide": {
       "body": "none",
       "deprecated": false,
@@ -4342,71 +5137,6 @@
       },
       "urn": "urn:urn-smith:core:operation:entries"
     },
-    "enum-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:contains-item",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "parameter": "t"
-          }
-        },
-        "with": {
-          "item": {
-            "path": [
-              "input",
-              "value"
-            ],
-            "type": {
-              "parameter": "t"
-            }
-          },
-          "list": {
-            "path": [
-              "input",
-              "choices"
-            ],
-            "type": {
-              "list": {
-                "parameter": "t"
-              }
-            }
-          }
-        }
-      },
-      "deprecated": false,
-      "description": "True when the value is one of the choices",
-      "input": {
-        "arguments": {
-          "t": {
-            "parameter": "t"
-          }
-        },
-        "ref": "urn:urn-smith:core:definition:enum-input"
-      },
-      "intent": "Checks the rule enum",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {
-        "t": [
-          "boolean",
-          "decimal",
-          "string"
-        ]
-      },
-      "urn": "urn:urn-smith:core:operation:enum-check"
-    },
     "equals": {
       "body": "none",
       "deprecated": false,
@@ -4435,112 +5165,6 @@
         "t": "any"
       },
       "urn": "urn:urn-smith:core:operation:equals"
-    },
-    "exclusive-maximum-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:less-than",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "decimal"
-          }
-        },
-        "with": {
-          "left": {
-            "path": [
-              "input",
-              "value"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          },
-          "right": {
-            "path": [
-              "input",
-              "bound"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          }
-        }
-      },
-      "deprecated": false,
-      "description": "True when the value is less than the bound",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:core:definition:bound-input"
-      },
-      "intent": "Checks the rule exclusive-maximum",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:core:operation:exclusive-maximum-check"
-    },
-    "exclusive-minimum-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:greater-than",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "decimal"
-          }
-        },
-        "with": {
-          "left": {
-            "path": [
-              "input",
-              "value"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          },
-          "right": {
-            "path": [
-              "input",
-              "bound"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          }
-        }
-      },
-      "deprecated": false,
-      "description": "True when the value is more than the bound",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:core:definition:bound-input"
-      },
-      "intent": "Checks the rule exclusive-minimum",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:core:operation:exclusive-minimum-check"
     },
     "exists": {
       "body": {
@@ -4884,54 +5508,6 @@
         "t": "any"
       },
       "urn": "urn:urn-smith:core:operation:filter"
-    },
-    "format-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:has-format",
-        "type": {
-          "kind": "boolean"
-        },
-        "with": {
-          "format": {
-            "path": [
-              "input",
-              "format"
-            ],
-            "type": {
-              "kind": "string"
-            }
-          },
-          "text": {
-            "path": [
-              "input",
-              "value"
-            ],
-            "type": {
-              "kind": "string"
-            }
-          }
-        }
-      },
-      "deprecated": false,
-      "description": "True when the text has the standard format",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:core:definition:format-input"
-      },
-      "intent": "Checks the rule format",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:core:operation:format-check"
     },
     "format-time": {
       "body": "none",
@@ -5740,6 +6316,59 @@
       },
       "urn": "urn:urn-smith:core:operation:less-than"
     },
+    "less-than-bound-check": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:less-than",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "decimal"
+          }
+        },
+        "with": {
+          "left": {
+            "path": [
+              "input",
+              "value"
+            ],
+            "type": {
+              "kind": "decimal"
+            }
+          },
+          "right": {
+            "path": [
+              "input",
+              "bound"
+            ],
+            "type": {
+              "kind": "decimal"
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the value is less than the bound",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:core:definition:bound-input"
+      },
+      "intent": "Checks the rule less-than-bound",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:core:operation:less-than-bound-check"
+    },
     "make": {
       "body": "none",
       "deprecated": false,
@@ -5794,226 +6423,40 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:core:operation:matches"
     },
-    "max-entries-check": {
+    "matches-pattern-check": {
       "body": {
-        "call": "urn:urn-smith:core:operation:at-most",
+        "call": "urn:urn-smith:core:operation:matches",
         "type": {
           "kind": "boolean"
         },
-        "typeArguments": {
-          "t": {
-            "kind": "decimal"
-          }
-        },
         "with": {
-          "left": {
-            "call": "urn:urn-smith:core:operation:size",
-            "type": {
-              "kind": "decimal"
-            },
-            "typeArguments": {
-              "t": {
-                "arguments": {
-                  "t": {
-                    "parameter": "t"
-                  }
-                },
-                "ref": "urn:urn-smith:core:definition:entry"
-              }
-            },
-            "with": {
-              "list": {
-                "call": "urn:urn-smith:core:operation:entries",
-                "type": {
-                  "list": {
-                    "arguments": {
-                      "t": {
-                        "parameter": "t"
-                      }
-                    },
-                    "ref": "urn:urn-smith:core:definition:entry"
-                  }
-                },
-                "typeArguments": {
-                  "t": {
-                    "parameter": "t"
-                  }
-                },
-                "with": {
-                  "map": {
-                    "path": [
-                      "input",
-                      "value"
-                    ],
-                    "type": {
-                      "map": {
-                        "parameter": "t"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "right": {
+          "regex": {
             "path": [
               "input",
-              "count"
+              "pattern"
             ],
             "type": {
-              "kind": "decimal"
+              "kind": "string"
+            }
+          },
+          "text": {
+            "path": [
+              "input",
+              "value"
+            ],
+            "type": {
+              "kind": "string"
             }
           }
         }
       },
       "deprecated": false,
-      "description": "True when the map has the count of entries or fewer",
-      "input": {
-        "arguments": {
-          "t": {
-            "parameter": "t"
-          }
-        },
-        "ref": "urn:urn-smith:core:definition:entries-input"
-      },
-      "intent": "Checks the rule max-entries",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {
-        "t": "any"
-      },
-      "urn": "urn:urn-smith:core:operation:max-entries-check"
-    },
-    "max-items-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:at-most",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "decimal"
-          }
-        },
-        "with": {
-          "left": {
-            "call": "urn:urn-smith:core:operation:size",
-            "type": {
-              "kind": "decimal"
-            },
-            "typeArguments": {
-              "t": {
-                "parameter": "t"
-              }
-            },
-            "with": {
-              "list": {
-                "path": [
-                  "input",
-                  "value"
-                ],
-                "type": {
-                  "list": {
-                    "parameter": "t"
-                  }
-                }
-              }
-            }
-          },
-          "right": {
-            "path": [
-              "input",
-              "count"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          }
-        }
-      },
-      "deprecated": false,
-      "description": "True when the list has the count of items or fewer",
-      "input": {
-        "arguments": {
-          "t": {
-            "parameter": "t"
-          }
-        },
-        "ref": "urn:urn-smith:core:definition:items-input"
-      },
-      "intent": "Checks the rule max-items",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {
-        "t": "any"
-      },
-      "urn": "urn:urn-smith:core:operation:max-items-check"
-    },
-    "max-length-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:at-most",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "decimal"
-          }
-        },
-        "with": {
-          "left": {
-            "call": "urn:urn-smith:core:operation:length",
-            "type": {
-              "kind": "decimal"
-            },
-            "with": {
-              "text": {
-                "path": [
-                  "input",
-                  "value"
-                ],
-                "type": {
-                  "kind": "string"
-                }
-              }
-            }
-          },
-          "right": {
-            "path": [
-              "input",
-              "count"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          }
-        }
-      },
-      "deprecated": false,
-      "description": "True when the text has the count of code points or fewer",
+      "description": "True when the whole text matches the regular expression, which the rule use writes as a literal",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-smith:core:definition:length-input"
+        "ref": "urn:urn-smith:core:definition:pattern-input"
       },
-      "intent": "Checks the rule max-length",
+      "intent": "Checks the rule matches-pattern",
       "outputs": [
         {
           "name": "result",
@@ -6026,11 +6469,11 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-smith:core:operation:max-length-check"
+      "urn": "urn:urn-smith:core:operation:matches-pattern-check"
     },
-    "maximum-check": {
+    "more-than-bound-check": {
       "body": {
-        "call": "urn:urn-smith:core:operation:at-most",
+        "call": "urn:urn-smith:core:operation:greater-than",
         "type": {
           "kind": "boolean"
         },
@@ -6061,12 +6504,12 @@
         }
       },
       "deprecated": false,
-      "description": "True when the value is the bound or less",
+      "description": "True when the value is more than the bound",
       "input": {
         "arguments": {},
         "ref": "urn:urn-smith:core:definition:bound-input"
       },
-      "intent": "Checks the rule maximum",
+      "intent": "Checks the rule more-than-bound",
       "outputs": [
         {
           "name": "result",
@@ -6079,296 +6522,9 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-smith:core:operation:maximum-check"
+      "urn": "urn:urn-smith:core:operation:more-than-bound-check"
     },
-    "min-entries-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:at-least",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "decimal"
-          }
-        },
-        "with": {
-          "left": {
-            "call": "urn:urn-smith:core:operation:size",
-            "type": {
-              "kind": "decimal"
-            },
-            "typeArguments": {
-              "t": {
-                "arguments": {
-                  "t": {
-                    "parameter": "t"
-                  }
-                },
-                "ref": "urn:urn-smith:core:definition:entry"
-              }
-            },
-            "with": {
-              "list": {
-                "call": "urn:urn-smith:core:operation:entries",
-                "type": {
-                  "list": {
-                    "arguments": {
-                      "t": {
-                        "parameter": "t"
-                      }
-                    },
-                    "ref": "urn:urn-smith:core:definition:entry"
-                  }
-                },
-                "typeArguments": {
-                  "t": {
-                    "parameter": "t"
-                  }
-                },
-                "with": {
-                  "map": {
-                    "path": [
-                      "input",
-                      "value"
-                    ],
-                    "type": {
-                      "map": {
-                        "parameter": "t"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "right": {
-            "path": [
-              "input",
-              "count"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          }
-        }
-      },
-      "deprecated": false,
-      "description": "True when the map has the count of entries or more",
-      "input": {
-        "arguments": {
-          "t": {
-            "parameter": "t"
-          }
-        },
-        "ref": "urn:urn-smith:core:definition:entries-input"
-      },
-      "intent": "Checks the rule min-entries",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {
-        "t": "any"
-      },
-      "urn": "urn:urn-smith:core:operation:min-entries-check"
-    },
-    "min-items-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:at-least",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "decimal"
-          }
-        },
-        "with": {
-          "left": {
-            "call": "urn:urn-smith:core:operation:size",
-            "type": {
-              "kind": "decimal"
-            },
-            "typeArguments": {
-              "t": {
-                "parameter": "t"
-              }
-            },
-            "with": {
-              "list": {
-                "path": [
-                  "input",
-                  "value"
-                ],
-                "type": {
-                  "list": {
-                    "parameter": "t"
-                  }
-                }
-              }
-            }
-          },
-          "right": {
-            "path": [
-              "input",
-              "count"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          }
-        }
-      },
-      "deprecated": false,
-      "description": "True when the list has the count of items or more",
-      "input": {
-        "arguments": {
-          "t": {
-            "parameter": "t"
-          }
-        },
-        "ref": "urn:urn-smith:core:definition:items-input"
-      },
-      "intent": "Checks the rule min-items",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {
-        "t": "any"
-      },
-      "urn": "urn:urn-smith:core:operation:min-items-check"
-    },
-    "min-length-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:at-least",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "decimal"
-          }
-        },
-        "with": {
-          "left": {
-            "call": "urn:urn-smith:core:operation:length",
-            "type": {
-              "kind": "decimal"
-            },
-            "with": {
-              "text": {
-                "path": [
-                  "input",
-                  "value"
-                ],
-                "type": {
-                  "kind": "string"
-                }
-              }
-            }
-          },
-          "right": {
-            "path": [
-              "input",
-              "count"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          }
-        }
-      },
-      "deprecated": false,
-      "description": "True when the text has the count of code points or more",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:core:definition:length-input"
-      },
-      "intent": "Checks the rule min-length",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:core:operation:min-length-check"
-    },
-    "minimum-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:at-least",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "decimal"
-          }
-        },
-        "with": {
-          "left": {
-            "path": [
-              "input",
-              "value"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          },
-          "right": {
-            "path": [
-              "input",
-              "bound"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          }
-        }
-      },
-      "deprecated": false,
-      "description": "True when the value is the bound or more",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:core:definition:bound-input"
-      },
-      "intent": "Checks the rule minimum",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:core:operation:minimum-check"
-    },
-    "multiple-of-check": {
+    "multiple-of-factor-check": {
       "body": {
         "call": "urn:urn-smith:core:operation:equals",
         "type": {
@@ -6422,7 +6578,7 @@
         "arguments": {},
         "ref": "urn:urn-smith:core:definition:multiple-input"
       },
-      "intent": "Checks the rule multiple-of",
+      "intent": "Checks the rule multiple-of-factor",
       "outputs": [
         {
           "name": "result",
@@ -6435,7 +6591,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-smith:core:operation:multiple-of-check"
+      "urn": "urn:urn-smith:core:operation:multiple-of-factor-check"
     },
     "multiply": {
       "body": "none",
@@ -6622,6 +6778,71 @@
       },
       "urn": "urn:urn-smith:core:operation:not-equals"
     },
+    "one-of-choices-check": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:contains-item",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "parameter": "t"
+          }
+        },
+        "with": {
+          "item": {
+            "path": [
+              "input",
+              "value"
+            ],
+            "type": {
+              "parameter": "t"
+            }
+          },
+          "list": {
+            "path": [
+              "input",
+              "choices"
+            ],
+            "type": {
+              "list": {
+                "parameter": "t"
+              }
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the value is one of the choices",
+      "input": {
+        "arguments": {
+          "t": {
+            "parameter": "t"
+          }
+        },
+        "ref": "urn:urn-smith:core:definition:enum-input"
+      },
+      "intent": "Checks the rule one-of-choices",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {
+        "t": [
+          "boolean",
+          "decimal",
+          "string"
+        ]
+      },
+      "urn": "urn:urn-smith:core:operation:one-of-choices-check"
+    },
     "or": {
       "body": {
         "call": "urn:urn-smith:core:operation:if",
@@ -6710,54 +6931,6 @@
       "rules": [],
       "typeParameters": {},
       "urn": "urn:urn-smith:core:operation:parts"
-    },
-    "pattern-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:matches",
-        "type": {
-          "kind": "boolean"
-        },
-        "with": {
-          "regex": {
-            "path": [
-              "input",
-              "regex"
-            ],
-            "type": {
-              "kind": "string"
-            }
-          },
-          "text": {
-            "path": [
-              "input",
-              "value"
-            ],
-            "type": {
-              "kind": "string"
-            }
-          }
-        }
-      },
-      "deprecated": false,
-      "description": "True when the whole text matches the regular expression, which the rule use writes as a literal",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:core:definition:pattern-input"
-      },
-      "intent": "Checks the rule pattern",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:core:operation:pattern-check"
     },
     "power": {
       "body": "none",
@@ -6963,7 +7136,7 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:core:operation:remainder"
     },
-    "required-check": {
+    "required-properties-check": {
       "body": "none",
       "deprecated": false,
       "description": "True when the object has each of the properties. It is built in, because a body cannot name a property that the input gives",
@@ -6975,7 +7148,7 @@
         },
         "ref": "urn:urn-smith:core:definition:required-input"
       },
-      "intent": "Checks the rule required",
+      "intent": "Checks the rule required-properties",
       "outputs": [
         {
           "name": "result",
@@ -6992,7 +7165,7 @@
           "object"
         ]
       },
-      "urn": "urn:urn-smith:core:operation:required-check"
+      "urn": "urn:urn-smith:core:operation:required-properties-check"
     },
     "round": {
       "body": {
@@ -7058,67 +7231,6 @@
       "rules": [],
       "typeParameters": {},
       "urn": "urn:urn-smith:core:operation:round"
-    },
-    "scale-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:at-most",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "decimal"
-          }
-        },
-        "with": {
-          "left": {
-            "call": "urn:urn-smith:core:operation:scale-of",
-            "type": {
-              "kind": "decimal"
-            },
-            "with": {
-              "value": {
-                "path": [
-                  "input",
-                  "value"
-                ],
-                "type": {
-                  "kind": "decimal"
-                }
-              }
-            }
-          },
-          "right": {
-            "path": [
-              "input",
-              "digits"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          }
-        }
-      },
-      "deprecated": false,
-      "description": "True when the value has at most the digits after the point",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:core:definition:scale-input"
-      },
-      "intent": "Checks the rule scale",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:core:operation:scale-check"
     },
     "scale-of": {
       "body": "none",
@@ -7730,6 +7842,54 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:core:operation:square-root"
     },
+    "standard-format-check": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:has-format",
+        "type": {
+          "kind": "boolean"
+        },
+        "with": {
+          "format": {
+            "path": [
+              "input",
+              "format"
+            ],
+            "type": {
+              "kind": "string"
+            }
+          },
+          "text": {
+            "path": [
+              "input",
+              "value"
+            ],
+            "type": {
+              "kind": "string"
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the text has the standard format",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:core:definition:format-input"
+      },
+      "intent": "Checks the rule standard-format",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:core:operation:standard-format-check"
+    },
     "starts-with": {
       "body": {
         "call": "urn:urn-smith:core:operation:and",
@@ -8307,166 +8467,6 @@
       },
       "urn": "urn:urn-smith:core:operation:transform"
     },
-    "unique-items-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:all",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "parameter": "t"
-          }
-        },
-        "with": {
-          "holds": {
-            "each": {
-              "item": "candidate"
-            },
-            "gives": {
-              "call": "urn:urn-smith:core:operation:equals",
-              "type": {
-                "kind": "boolean"
-              },
-              "typeArguments": {
-                "t": {
-                  "kind": "decimal"
-                }
-              },
-              "with": {
-                "left": {
-                  "call": "urn:urn-smith:core:operation:count",
-                  "type": {
-                    "kind": "decimal"
-                  },
-                  "typeArguments": {
-                    "t": {
-                      "parameter": "t"
-                    }
-                  },
-                  "with": {
-                    "holds": {
-                      "each": {
-                        "item": "other"
-                      },
-                      "gives": {
-                        "call": "urn:urn-smith:core:operation:equals",
-                        "type": {
-                          "kind": "boolean"
-                        },
-                        "typeArguments": {
-                          "t": {
-                            "parameter": "t"
-                          }
-                        },
-                        "with": {
-                          "left": {
-                            "path": [
-                              "other"
-                            ],
-                            "type": {
-                              "parameter": "t"
-                            }
-                          },
-                          "right": {
-                            "path": [
-                              "candidate"
-                            ],
-                            "type": {
-                              "parameter": "t"
-                            }
-                          }
-                        }
-                      },
-                      "type": {
-                        "function": {
-                          "gives": {
-                            "kind": "boolean"
-                          },
-                          "takes": {
-                            "item": {
-                              "parameter": "t"
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "list": {
-                      "path": [
-                        "input",
-                        "value"
-                      ],
-                      "type": {
-                        "list": {
-                          "parameter": "t"
-                        }
-                      }
-                    }
-                  }
-                },
-                "right": {
-                  "literal": {
-                    "decimal": "1"
-                  },
-                  "type": {
-                    "kind": "decimal"
-                  }
-                }
-              }
-            },
-            "type": {
-              "function": {
-                "gives": {
-                  "kind": "boolean"
-                },
-                "takes": {
-                  "item": {
-                    "parameter": "t"
-                  }
-                }
-              }
-            }
-          },
-          "list": {
-            "path": [
-              "input",
-              "value"
-            ],
-            "type": {
-              "list": {
-                "parameter": "t"
-              }
-            }
-          }
-        }
-      },
-      "deprecated": false,
-      "description": "True when no item of the list occurs two times",
-      "input": {
-        "arguments": {
-          "t": {
-            "parameter": "t"
-          }
-        },
-        "ref": "urn:urn-smith:core:definition:unique-input"
-      },
-      "intent": "Checks the rule unique-items",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {
-        "t": "any"
-      },
-      "urn": "urn:urn-smith:core:operation:unique-items-check"
-    },
     "variant": {
       "body": "none",
       "deprecated": false,
@@ -8500,13 +8500,479 @@
     }
   },
   "rules": {
-    "enum": {
+    "at-least-bound": {
+      "appliesTo": [
+        "decimal"
+      ],
+      "check": "urn:urn-smith:core:operation:at-least-bound-check",
+      "deprecated": false,
+      "description": "The value is the bound or more",
+      "failureMessage": [
+        "Must be at least ",
+        {
+          "parameter": "bound"
+        }
+      ],
+      "fix": [
+        "Use ",
+        {
+          "parameter": "bound"
+        },
+        " or more"
+      ],
+      "intent": "States the lowest value allowed",
+      "parameters": {
+        "bound": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:core:definition:bound"
+          }
+        }
+      },
+      "severity": "error",
+      "urn": "urn:urn-smith:core:rule:at-least-bound"
+    },
+    "at-least-characters": {
+      "appliesTo": [
+        "string"
+      ],
+      "check": "urn:urn-smith:core:operation:at-least-characters-check",
+      "deprecated": false,
+      "description": "The text has the count of code points or more",
+      "failureMessage": [
+        "Must have at least ",
+        {
+          "parameter": "count"
+        },
+        " characters"
+      ],
+      "fix": [
+        "Write at least ",
+        {
+          "parameter": "count"
+        },
+        " characters"
+      ],
+      "intent": "States the shortest text allowed",
+      "parameters": {
+        "count": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:core:definition:count"
+          }
+        }
+      },
+      "severity": "error",
+      "urn": "urn:urn-smith:core:rule:at-least-characters"
+    },
+    "at-least-entries": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:core:operation:at-least-entries-check",
+      "deprecated": false,
+      "description": "The map has the count of entries or more",
+      "failureMessage": [
+        "Must have at least ",
+        {
+          "parameter": "count"
+        },
+        " entries"
+      ],
+      "fix": [
+        "Add entries until there are ",
+        {
+          "parameter": "count"
+        },
+        " or more"
+      ],
+      "intent": "States the fewest entries allowed",
+      "parameters": {
+        "count": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:core:definition:count"
+          }
+        }
+      },
+      "severity": "error",
+      "urn": "urn:urn-smith:core:rule:at-least-entries"
+    },
+    "at-least-items": {
+      "appliesTo": [
+        "array"
+      ],
+      "check": "urn:urn-smith:core:operation:at-least-items-check",
+      "deprecated": false,
+      "description": "The list has the count of items or more",
+      "failureMessage": [
+        "Must have at least ",
+        {
+          "parameter": "count"
+        },
+        " items"
+      ],
+      "fix": [
+        "Add items until there are ",
+        {
+          "parameter": "count"
+        },
+        " or more"
+      ],
+      "intent": "States the fewest items allowed",
+      "parameters": {
+        "count": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:core:definition:count"
+          }
+        }
+      },
+      "severity": "error",
+      "urn": "urn:urn-smith:core:rule:at-least-items"
+    },
+    "at-most-bound": {
+      "appliesTo": [
+        "decimal"
+      ],
+      "check": "urn:urn-smith:core:operation:at-most-bound-check",
+      "deprecated": false,
+      "description": "The value is the bound or less",
+      "failureMessage": [
+        "Must be at most ",
+        {
+          "parameter": "bound"
+        }
+      ],
+      "fix": [
+        "Use ",
+        {
+          "parameter": "bound"
+        },
+        " or less"
+      ],
+      "intent": "States the highest value allowed",
+      "parameters": {
+        "bound": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:core:definition:bound"
+          }
+        }
+      },
+      "severity": "error",
+      "urn": "urn:urn-smith:core:rule:at-most-bound"
+    },
+    "at-most-characters": {
+      "appliesTo": [
+        "string"
+      ],
+      "check": "urn:urn-smith:core:operation:at-most-characters-check",
+      "deprecated": false,
+      "description": "The text has the count of code points or fewer",
+      "failureMessage": [
+        "Must have at most ",
+        {
+          "parameter": "count"
+        },
+        " characters"
+      ],
+      "fix": [
+        "Shorten the text to ",
+        {
+          "parameter": "count"
+        },
+        " characters or fewer"
+      ],
+      "intent": "States the longest text allowed",
+      "parameters": {
+        "count": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:core:definition:count"
+          }
+        }
+      },
+      "severity": "error",
+      "urn": "urn:urn-smith:core:rule:at-most-characters"
+    },
+    "at-most-entries": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:core:operation:at-most-entries-check",
+      "deprecated": false,
+      "description": "The map has the count of entries or fewer",
+      "failureMessage": [
+        "Must have at most ",
+        {
+          "parameter": "count"
+        },
+        " entries"
+      ],
+      "fix": [
+        "Remove entries until there are ",
+        {
+          "parameter": "count"
+        },
+        " or fewer"
+      ],
+      "intent": "States the most entries allowed",
+      "parameters": {
+        "count": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:core:definition:count"
+          }
+        }
+      },
+      "severity": "error",
+      "urn": "urn:urn-smith:core:rule:at-most-entries"
+    },
+    "at-most-fraction-digits": {
+      "appliesTo": [
+        "decimal"
+      ],
+      "check": "urn:urn-smith:core:operation:at-most-fraction-digits-check",
+      "deprecated": false,
+      "description": "The value has at most the digits after the point",
+      "failureMessage": [
+        "Must have at most ",
+        {
+          "parameter": "digits"
+        },
+        " digits after the point"
+      ],
+      "fix": [
+        "Round the number to ",
+        {
+          "parameter": "digits"
+        },
+        " digits after the point"
+      ],
+      "intent": "States whole numbers with 0, and amounts such as cents with 2",
+      "parameters": {
+        "digits": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:core:definition:digits"
+          }
+        }
+      },
+      "severity": "error",
+      "urn": "urn:urn-smith:core:rule:at-most-fraction-digits"
+    },
+    "at-most-items": {
+      "appliesTo": [
+        "array"
+      ],
+      "check": "urn:urn-smith:core:operation:at-most-items-check",
+      "deprecated": false,
+      "description": "The list has the count of items or fewer",
+      "failureMessage": [
+        "Must have at most ",
+        {
+          "parameter": "count"
+        },
+        " items"
+      ],
+      "fix": [
+        "Remove items until there are ",
+        {
+          "parameter": "count"
+        },
+        " or fewer"
+      ],
+      "intent": "States the most items allowed",
+      "parameters": {
+        "count": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:core:definition:count"
+          }
+        }
+      },
+      "severity": "error",
+      "urn": "urn:urn-smith:core:rule:at-most-items"
+    },
+    "distinct-items": {
+      "appliesTo": [
+        "array"
+      ],
+      "check": "urn:urn-smith:core:operation:distinct-items-check",
+      "deprecated": false,
+      "description": "No item of the list occurs two times",
+      "failureMessage": [
+        "Must not have an item two times"
+      ],
+      "fix": [
+        "Remove each item that repeats another"
+      ],
+      "intent": "States a list that is a set",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:core:rule:distinct-items"
+    },
+    "known-key": {
+      "appliesTo": [],
+      "check": "none",
+      "deprecated": false,
+      "description": "The object has no key that its definition does not list",
+      "failureMessage": [
+        "Must not be here"
+      ],
+      "fix": [
+        "Remove the key"
+      ],
+      "intent": "Names the problem of a key that the definition of an object does not list",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:core:rule:known-key"
+    },
+    "less-than-bound": {
+      "appliesTo": [
+        "decimal"
+      ],
+      "check": "urn:urn-smith:core:operation:less-than-bound-check",
+      "deprecated": false,
+      "description": "The value is less than the bound",
+      "failureMessage": [
+        "Must be less than ",
+        {
+          "parameter": "bound"
+        }
+      ],
+      "fix": [
+        "Use a number less than ",
+        {
+          "parameter": "bound"
+        }
+      ],
+      "intent": "States an upper limit that the value never reaches",
+      "parameters": {
+        "bound": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:core:definition:bound"
+          }
+        }
+      },
+      "severity": "error",
+      "urn": "urn:urn-smith:core:rule:less-than-bound"
+    },
+    "matches-pattern": {
+      "appliesTo": [
+        "string"
+      ],
+      "check": "urn:urn-smith:core:operation:matches-pattern-check",
+      "deprecated": false,
+      "description": "The whole text matches the regular expression, which the rule use writes as a literal",
+      "failureMessage": [
+        "Must match ",
+        {
+          "parameter": "pattern"
+        }
+      ],
+      "fix": [
+        "Change the text so that all of it matches ",
+        {
+          "parameter": "pattern"
+        }
+      ],
+      "intent": "States the form of a text, the same way in every language",
+      "parameters": {
+        "pattern": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:core:definition:regex"
+          }
+        }
+      },
+      "severity": "error",
+      "urn": "urn:urn-smith:core:rule:matches-pattern"
+    },
+    "more-than-bound": {
+      "appliesTo": [
+        "decimal"
+      ],
+      "check": "urn:urn-smith:core:operation:more-than-bound-check",
+      "deprecated": false,
+      "description": "The value is more than the bound",
+      "failureMessage": [
+        "Must be more than ",
+        {
+          "parameter": "bound"
+        }
+      ],
+      "fix": [
+        "Use a number more than ",
+        {
+          "parameter": "bound"
+        }
+      ],
+      "intent": "States a lower limit that the value never reaches",
+      "parameters": {
+        "bound": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:core:definition:bound"
+          }
+        }
+      },
+      "severity": "error",
+      "urn": "urn:urn-smith:core:rule:more-than-bound"
+    },
+    "multiple-of-factor": {
+      "appliesTo": [
+        "decimal"
+      ],
+      "check": "urn:urn-smith:core:operation:multiple-of-factor-check",
+      "deprecated": false,
+      "description": "The value is a whole number of times the factor",
+      "failureMessage": [
+        "Must be a multiple of ",
+        {
+          "parameter": "factor"
+        }
+      ],
+      "fix": [
+        "Use a multiple of ",
+        {
+          "parameter": "factor"
+        }
+      ],
+      "intent": "States steps, such as quantities sold in fives",
+      "parameters": {
+        "factor": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:core:definition:factor"
+          }
+        }
+      },
+      "severity": "error",
+      "urn": "urn:urn-smith:core:rule:multiple-of-factor"
+    },
+    "one-of-choices": {
       "appliesTo": [
         "boolean",
         "decimal",
         "string"
       ],
-      "check": "urn:urn-smith:core:operation:enum-check",
+      "check": "urn:urn-smith:core:operation:one-of-choices-check",
       "deprecated": false,
       "description": "The value is one of the choices",
       "failureMessage": [
@@ -8536,443 +9002,13 @@
         }
       },
       "severity": "error",
-      "urn": "urn:urn-smith:core:rule:enum"
+      "urn": "urn:urn-smith:core:rule:one-of-choices"
     },
-    "exclusive-maximum": {
-      "appliesTo": [
-        "decimal"
-      ],
-      "check": "urn:urn-smith:core:operation:exclusive-maximum-check",
-      "deprecated": false,
-      "description": "The value is less than the bound",
-      "failureMessage": [
-        "Must be less than ",
-        {
-          "parameter": "bound"
-        }
-      ],
-      "fix": [
-        "Use a number less than ",
-        {
-          "parameter": "bound"
-        }
-      ],
-      "intent": "States an upper limit that the value never reaches",
-      "parameters": {
-        "bound": {
-          "required": true,
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:core:definition:bound"
-          }
-        }
-      },
-      "severity": "error",
-      "urn": "urn:urn-smith:core:rule:exclusive-maximum"
-    },
-    "exclusive-minimum": {
-      "appliesTo": [
-        "decimal"
-      ],
-      "check": "urn:urn-smith:core:operation:exclusive-minimum-check",
-      "deprecated": false,
-      "description": "The value is more than the bound",
-      "failureMessage": [
-        "Must be more than ",
-        {
-          "parameter": "bound"
-        }
-      ],
-      "fix": [
-        "Use a number more than ",
-        {
-          "parameter": "bound"
-        }
-      ],
-      "intent": "States a lower limit that the value never reaches",
-      "parameters": {
-        "bound": {
-          "required": true,
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:core:definition:bound"
-          }
-        }
-      },
-      "severity": "error",
-      "urn": "urn:urn-smith:core:rule:exclusive-minimum"
-    },
-    "format": {
-      "appliesTo": [
-        "string"
-      ],
-      "check": "urn:urn-smith:core:operation:format-check",
-      "deprecated": false,
-      "description": "The text has the standard format",
-      "failureMessage": [
-        "Must be a ",
-        {
-          "parameter": "format"
-        }
-      ],
-      "fix": [
-        "Write a valid ",
-        {
-          "parameter": "format"
-        }
-      ],
-      "intent": "States a date, a time, a UUID, an email address or a URI by its standard, not by a hand-written pattern",
-      "parameters": {
-        "format": {
-          "required": true,
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:core:definition:format-name"
-          }
-        }
-      },
-      "severity": "error",
-      "urn": "urn:urn-smith:core:rule:format"
-    },
-    "max-entries": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:core:operation:max-entries-check",
-      "deprecated": false,
-      "description": "The map has the count of entries or fewer",
-      "failureMessage": [
-        "Must have at most ",
-        {
-          "parameter": "count"
-        },
-        " entries"
-      ],
-      "fix": [
-        "Remove entries until there are ",
-        {
-          "parameter": "count"
-        },
-        " or fewer"
-      ],
-      "intent": "States the most entries allowed",
-      "parameters": {
-        "count": {
-          "required": true,
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:core:definition:count"
-          }
-        }
-      },
-      "severity": "error",
-      "urn": "urn:urn-smith:core:rule:max-entries"
-    },
-    "max-items": {
-      "appliesTo": [
-        "array"
-      ],
-      "check": "urn:urn-smith:core:operation:max-items-check",
-      "deprecated": false,
-      "description": "The list has the count of items or fewer",
-      "failureMessage": [
-        "Must have at most ",
-        {
-          "parameter": "count"
-        },
-        " items"
-      ],
-      "fix": [
-        "Remove items until there are ",
-        {
-          "parameter": "count"
-        },
-        " or fewer"
-      ],
-      "intent": "States the most items allowed",
-      "parameters": {
-        "count": {
-          "required": true,
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:core:definition:count"
-          }
-        }
-      },
-      "severity": "error",
-      "urn": "urn:urn-smith:core:rule:max-items"
-    },
-    "max-length": {
-      "appliesTo": [
-        "string"
-      ],
-      "check": "urn:urn-smith:core:operation:max-length-check",
-      "deprecated": false,
-      "description": "The text has the count of code points or fewer",
-      "failureMessage": [
-        "Must have at most ",
-        {
-          "parameter": "count"
-        },
-        " characters"
-      ],
-      "fix": [
-        "Shorten the text to ",
-        {
-          "parameter": "count"
-        },
-        " characters or fewer"
-      ],
-      "intent": "States the longest text allowed",
-      "parameters": {
-        "count": {
-          "required": true,
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:core:definition:count"
-          }
-        }
-      },
-      "severity": "error",
-      "urn": "urn:urn-smith:core:rule:max-length"
-    },
-    "maximum": {
-      "appliesTo": [
-        "decimal"
-      ],
-      "check": "urn:urn-smith:core:operation:maximum-check",
-      "deprecated": false,
-      "description": "The value is the bound or less",
-      "failureMessage": [
-        "Must be at most ",
-        {
-          "parameter": "bound"
-        }
-      ],
-      "fix": [
-        "Use ",
-        {
-          "parameter": "bound"
-        },
-        " or less"
-      ],
-      "intent": "States the highest value allowed",
-      "parameters": {
-        "bound": {
-          "required": true,
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:core:definition:bound"
-          }
-        }
-      },
-      "severity": "error",
-      "urn": "urn:urn-smith:core:rule:maximum"
-    },
-    "min-entries": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:core:operation:min-entries-check",
-      "deprecated": false,
-      "description": "The map has the count of entries or more",
-      "failureMessage": [
-        "Must have at least ",
-        {
-          "parameter": "count"
-        },
-        " entries"
-      ],
-      "fix": [
-        "Add entries until there are ",
-        {
-          "parameter": "count"
-        },
-        " or more"
-      ],
-      "intent": "States the fewest entries allowed",
-      "parameters": {
-        "count": {
-          "required": true,
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:core:definition:count"
-          }
-        }
-      },
-      "severity": "error",
-      "urn": "urn:urn-smith:core:rule:min-entries"
-    },
-    "min-items": {
-      "appliesTo": [
-        "array"
-      ],
-      "check": "urn:urn-smith:core:operation:min-items-check",
-      "deprecated": false,
-      "description": "The list has the count of items or more",
-      "failureMessage": [
-        "Must have at least ",
-        {
-          "parameter": "count"
-        },
-        " items"
-      ],
-      "fix": [
-        "Add items until there are ",
-        {
-          "parameter": "count"
-        },
-        " or more"
-      ],
-      "intent": "States the fewest items allowed",
-      "parameters": {
-        "count": {
-          "required": true,
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:core:definition:count"
-          }
-        }
-      },
-      "severity": "error",
-      "urn": "urn:urn-smith:core:rule:min-items"
-    },
-    "min-length": {
-      "appliesTo": [
-        "string"
-      ],
-      "check": "urn:urn-smith:core:operation:min-length-check",
-      "deprecated": false,
-      "description": "The text has the count of code points or more",
-      "failureMessage": [
-        "Must have at least ",
-        {
-          "parameter": "count"
-        },
-        " characters"
-      ],
-      "fix": [
-        "Write at least ",
-        {
-          "parameter": "count"
-        },
-        " characters"
-      ],
-      "intent": "States the shortest text allowed",
-      "parameters": {
-        "count": {
-          "required": true,
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:core:definition:count"
-          }
-        }
-      },
-      "severity": "error",
-      "urn": "urn:urn-smith:core:rule:min-length"
-    },
-    "minimum": {
-      "appliesTo": [
-        "decimal"
-      ],
-      "check": "urn:urn-smith:core:operation:minimum-check",
-      "deprecated": false,
-      "description": "The value is the bound or more",
-      "failureMessage": [
-        "Must be at least ",
-        {
-          "parameter": "bound"
-        }
-      ],
-      "fix": [
-        "Use ",
-        {
-          "parameter": "bound"
-        },
-        " or more"
-      ],
-      "intent": "States the lowest value allowed",
-      "parameters": {
-        "bound": {
-          "required": true,
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:core:definition:bound"
-          }
-        }
-      },
-      "severity": "error",
-      "urn": "urn:urn-smith:core:rule:minimum"
-    },
-    "multiple-of": {
-      "appliesTo": [
-        "decimal"
-      ],
-      "check": "urn:urn-smith:core:operation:multiple-of-check",
-      "deprecated": false,
-      "description": "The value is a whole number of times the factor",
-      "failureMessage": [
-        "Must be a multiple of ",
-        {
-          "parameter": "factor"
-        }
-      ],
-      "fix": [
-        "Use a multiple of ",
-        {
-          "parameter": "factor"
-        }
-      ],
-      "intent": "States steps, such as quantities sold in fives",
-      "parameters": {
-        "factor": {
-          "required": true,
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:core:definition:factor"
-          }
-        }
-      },
-      "severity": "error",
-      "urn": "urn:urn-smith:core:rule:multiple-of"
-    },
-    "pattern": {
-      "appliesTo": [
-        "string"
-      ],
-      "check": "urn:urn-smith:core:operation:pattern-check",
-      "deprecated": false,
-      "description": "The whole text matches the regular expression, which the rule use writes as a literal",
-      "failureMessage": [
-        "Must match ",
-        {
-          "parameter": "regex"
-        }
-      ],
-      "fix": [
-        "Change the text so that all of it matches ",
-        {
-          "parameter": "regex"
-        }
-      ],
-      "intent": "States the form of a text, the same way in every language",
-      "parameters": {
-        "regex": {
-          "required": true,
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:core:definition:regex"
-          }
-        }
-      },
-      "severity": "error",
-      "urn": "urn:urn-smith:core:rule:pattern"
-    },
-    "required": {
+    "required-properties": {
       "appliesTo": [
         "object"
       ],
-      "check": "urn:urn-smith:core:operation:required-check",
+      "check": "urn:urn-smith:core:operation:required-properties-check",
       "deprecated": false,
       "description": "The object has each of the properties",
       "failureMessage": [
@@ -8998,43 +9034,41 @@
         }
       },
       "severity": "error",
-      "urn": "urn:urn-smith:core:rule:required"
+      "urn": "urn:urn-smith:core:rule:required-properties"
     },
-    "scale": {
+    "standard-format": {
       "appliesTo": [
-        "decimal"
+        "string"
       ],
-      "check": "urn:urn-smith:core:operation:scale-check",
+      "check": "urn:urn-smith:core:operation:standard-format-check",
       "deprecated": false,
-      "description": "The value has at most the digits after the point",
+      "description": "The text has the standard format",
       "failureMessage": [
-        "Must have at most ",
+        "Must be a ",
         {
-          "parameter": "digits"
-        },
-        " digits after the point"
+          "parameter": "format"
+        }
       ],
       "fix": [
-        "Round the number to ",
+        "Write a valid ",
         {
-          "parameter": "digits"
-        },
-        " digits after the point"
+          "parameter": "format"
+        }
       ],
-      "intent": "States whole numbers with 0, and amounts such as cents with 2",
+      "intent": "States a date, a time, a UUID, an email address or a URI by its standard, not by a hand-written pattern",
       "parameters": {
-        "digits": {
+        "format": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-smith:core:definition:digits"
+            "ref": "urn:urn-smith:core:definition:format-name"
           }
         }
       },
       "severity": "error",
-      "urn": "urn:urn-smith:core:rule:scale"
+      "urn": "urn:urn-smith:core:rule:standard-format"
     },
-    "type": {
+    "value-fits-type": {
       "appliesTo": [],
       "check": "none",
       "deprecated": false,
@@ -9048,41 +9082,7 @@
       "intent": "Names the problem of a value of the wrong kind, which the parse of each type refuses",
       "parameters": {},
       "severity": "error",
-      "urn": "urn:urn-smith:core:rule:type"
-    },
-    "unique-items": {
-      "appliesTo": [
-        "array"
-      ],
-      "check": "urn:urn-smith:core:operation:unique-items-check",
-      "deprecated": false,
-      "description": "No item of the list occurs two times",
-      "failureMessage": [
-        "Must not have an item two times"
-      ],
-      "fix": [
-        "Remove each item that repeats another"
-      ],
-      "intent": "States a list that is a set",
-      "parameters": {},
-      "severity": "error",
-      "urn": "urn:urn-smith:core:rule:unique-items"
-    },
-    "unknown-key": {
-      "appliesTo": [],
-      "check": "none",
-      "deprecated": false,
-      "description": "The object has no key that its definition does not list",
-      "failureMessage": [
-        "Must not be here"
-      ],
-      "fix": [
-        "Remove the key"
-      ],
-      "intent": "Names the problem of a key that the definition of an object does not list",
-      "parameters": {},
-      "severity": "error",
-      "urn": "urn:urn-smith:core:rule:unknown-key"
+      "urn": "urn:urn-smith:core:rule:value-fits-type"
     }
   },
   "uses": {}

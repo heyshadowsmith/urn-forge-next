@@ -46,7 +46,7 @@ definitions:
     properties:
       subject: urn:urn-smith-tools:pr-prep:definition:subject
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - subject
   commit-files:
@@ -58,7 +58,7 @@ definitions:
       subject: urn:urn-smith-tools:pr-prep:definition:subject
       paths: urn:urn-smith-tools:pr-prep:definition:paths
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - subject
             - paths
@@ -70,7 +70,7 @@ definitions:
     properties:
       paths: urn:urn-smith-tools:pr-prep:definition:paths
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - paths
   script:
@@ -95,7 +95,7 @@ definitions:
       tool-name: urn:urn-smith-tools:pr-prep:definition:tool-name
       command: urn:urn-smith-tools:pr-prep:definition:command
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - tool-name
             - command
@@ -107,7 +107,7 @@ definitions:
     properties:
       command: urn:urn-smith-tools:pr-prep:definition:command
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - command
 rules: none

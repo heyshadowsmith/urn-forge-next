@@ -17,7 +17,7 @@ type Path = (string | number)[];
 const RULE = "urn:urn-smith:core:rule:";
 const OBJECT_KEYS = ["constructor", "prototype", "__proto__"];
 const KNOWN = new Set(
-  ["enum", "minimum", "exclusive-minimum", "maximum", "exclusive-maximum", "scale", "multiple-of", "min-length", "max-length", "pattern", "format", "min-items", "max-items", "unique-items", "min-entries", "max-entries", "required"].map(
+  ["one-of-choices", "at-least-bound", "more-than-bound", "at-most-bound", "less-than-bound", "at-most-fraction-digits", "multiple-of-factor", "at-least-characters", "at-most-characters", "matches-pattern", "standard-format", "at-least-items", "at-most-items", "distinct-items", "at-least-entries", "at-most-entries", "required-properties"].map(
     (name) => `${RULE}${name}`,
   ),
 );
@@ -194,7 +194,7 @@ const fewest = (node: Node, name: string): number => counted(node, name, (counts
 
 const most = (node: Node, name: string): number => counted(node, name, (counts) => Math.min(...counts)) ?? Number.POSITIVE_INFINITY;
 
-const choicesOf = (node: Node): ValueIr[][] => uses(node, "enum").map((use) => listOf(use.arguments["choices"]));
+const choicesOf = (node: Node): ValueIr[][] => uses(node, "one-of-choices").map((use) => listOf(use.arguments["choices"]));
 
 const sameValue = (left: ValueIr, right: ValueIr): boolean => {
   if ("decimal" in left) return "decimal" in right && compare(dec(left.decimal), dec(right.decimal)) === 0;
@@ -244,12 +244,12 @@ const boundsOf = (node: Node, name: string): Bound[] => uses(node, name).flatMap
 });
 
 const stepOf = (node: Node): Dec => {
-  const factors = uses(node, "multiple-of").flatMap((use) => decimalOf(use.arguments["factor"]) ?? []);
-  const scales = uses(node, "scale").flatMap((use) => countOf(use.arguments["digits"]) ?? []);
+  const factors = uses(node, "multiple-of-factor").flatMap((use) => decimalOf(use.arguments["factor"]) ?? []);
+  const scales = uses(node, "at-most-fraction-digits").flatMap((use) => countOf(use.arguments["digits"]) ?? []);
   const scale = scales.length === 0 ? undefined : unit(Math.min(...scales));
   if (factors.length > 0) return [...factors, ...(scale === undefined ? [] : [scale])].reduce(lcm);
   if (scale !== undefined) return scale;
-  const bounds = ["minimum", "exclusive-minimum", "maximum", "exclusive-maximum"].flatMap((name) => boundsOf(node, name).map(({ bound }) => bound));
+  const bounds = ["at-least-bound", "more-than-bound", "at-most-bound", "less-than-bound"].flatMap((name) => boundsOf(node, name).map(({ bound }) => bound));
   const choices = choicesOf(node).flat().flatMap((choice) => decimalOf(choice) ?? []);
   return unit(Math.max(0, ...[...bounds, ...choices].map(digitsOf)));
 };
@@ -259,21 +259,21 @@ const decimalHolds = (node: Node, value: Dec, except?: string): boolean =>
     if (use.rule === except) return true;
     const bound = decimalOf(use.arguments["bound"]);
     switch (use.rule) {
-      case `${RULE}minimum`:
+      case `${RULE}at-least-bound`:
         return bound !== undefined && compare(value, bound) >= 0;
-      case `${RULE}exclusive-minimum`:
+      case `${RULE}more-than-bound`:
         return bound !== undefined && compare(value, bound) > 0;
-      case `${RULE}maximum`:
+      case `${RULE}at-most-bound`:
         return bound !== undefined && compare(value, bound) <= 0;
-      case `${RULE}exclusive-maximum`:
+      case `${RULE}less-than-bound`:
         return bound !== undefined && compare(value, bound) < 0;
-      case `${RULE}scale`:
+      case `${RULE}at-most-fraction-digits`:
         return digitsOf(value) <= (countOf(use.arguments["digits"]) ?? 0);
-      case `${RULE}multiple-of`: {
+      case `${RULE}multiple-of-factor`: {
         const factor = decimalOf(use.arguments["factor"]);
         return factor !== undefined && isMultiple(value, factor);
       }
-      case `${RULE}enum`:
+      case `${RULE}one-of-choices`:
         return listOf(use.arguments["choices"]).some((choice) => sameValue(choice, { decimal: text(value) }));
       default:
         return !KNOWN.has(use.rule);
@@ -283,8 +283,8 @@ const decimalHolds = (node: Node, value: Dec, except?: string): boolean =>
 const decimalSample = (node: Node): Dec | undefined => {
   const step = stepOf(node);
   const choices = choicesOf(node).flat().flatMap((choice) => decimalOf(choice) ?? []);
-  const lows = [...boundsOf(node, "minimum"), ...boundsOf(node, "exclusive-minimum")].map(({ bound }) => ceilTo(bound, step));
-  const highs = [...boundsOf(node, "maximum"), ...boundsOf(node, "exclusive-maximum")].map(({ bound }) => floorTo(bound, step));
+  const lows = [...boundsOf(node, "at-least-bound"), ...boundsOf(node, "more-than-bound")].map(({ bound }) => ceilTo(bound, step));
+  const highs = [...boundsOf(node, "at-most-bound"), ...boundsOf(node, "less-than-bound")].map(({ bound }) => floorTo(bound, step));
   const candidates = [...choices, { units: 0n, scale: 0 }, ...lows, ...lows.map((low) => add(low, step)), ...highs, ...highs.map((high) => minus(high, step))];
   return candidates.find((candidate) => decimalHolds(node, candidate));
 };
@@ -313,20 +313,20 @@ const decimalEdges = (node: Node): Edge[] => {
     const lowest = bound === undefined ? undefined : ceilTo(bound, step);
     const highest = bound === undefined ? undefined : floorTo(bound, step);
     switch (use.rule) {
-      case `${RULE}minimum`:
+      case `${RULE}at-least-bound`:
         return lowest === undefined || bound === undefined ? [] : decimalEdge(node, use, lowest, compare(highest ?? bound, bound) < 0 ? highest : minus(bound, step));
-      case `${RULE}exclusive-minimum`:
+      case `${RULE}more-than-bound`:
         return highest === undefined ? [] : decimalEdge(node, use, add(highest, step), highest);
-      case `${RULE}maximum`:
+      case `${RULE}at-most-bound`:
         return highest === undefined ? [] : decimalEdge(node, use, highest, add(highest, step));
-      case `${RULE}exclusive-maximum`:
+      case `${RULE}less-than-bound`:
         return lowest === undefined ? [] : decimalEdge(node, use, minus(lowest, step), lowest);
-      case `${RULE}scale`: {
+      case `${RULE}at-most-fraction-digits`: {
         const digits = countOf(use.arguments["digits"]) ?? 0;
         const finer = add(sample, unit(digits));
         return decimalEdge(node, use, decimalHolds(node, finer) ? finer : sample, add(sample, unit(digits + 1)));
       }
-      case `${RULE}multiple-of`: {
+      case `${RULE}multiple-of-factor`: {
         const factor = decimalOf(use.arguments["factor"]);
         if (factor === undefined) return [];
         const small = unit(digitsOf(factor));
@@ -334,7 +334,7 @@ const decimalEdges = (node: Node): Edge[] => {
         const up = add(sample, off);
         return decimalEdge(node, use, sample, decimalHolds(node, up, use.rule) ? up : minus(sample, off));
       }
-      case `${RULE}enum`: {
+      case `${RULE}one-of-choices`: {
         const choices = listOf(use.arguments["choices"]).flatMap((choice) => decimalOf(choice) ?? []);
         const near = choices.flatMap((choice) => [add(choice, step), minus(choice, step)]).filter((value) => !choices.some((choice) => compare(choice, value) === 0));
         return decimalEdge(node, use, sample, near.find((value) => decimalHolds(node, value, use.rule)) ?? near[0]);
@@ -382,21 +382,21 @@ const regexFor = (source: string): RegExp | undefined => {
   return compiled.get(source);
 };
 
-const lengthHolds = (node: Node, value: string): boolean => codePoints(value) >= fewest(node, "min-length") && codePoints(value) <= most(node, "max-length");
+const lengthHolds = (node: Node, value: string): boolean => codePoints(value) >= fewest(node, "at-least-characters") && codePoints(value) <= most(node, "at-most-characters");
 
 const shapeHolds = (node: Node, value: string): boolean =>
-  inChoices(node, { string: value }) && stringsOf(node, "pattern", "regex").every((source) => regexFor(source)?.test(value) ?? false) && stringsOf(node, "format", "format").every((format) => formatValues(format).includes(value));
+  inChoices(node, { string: value }) && stringsOf(node, "matches-pattern", "pattern").every((source) => regexFor(source)?.test(value) ?? false) && stringsOf(node, "standard-format", "format").every((format) => formatValues(format).includes(value));
 
 const stringHolds = (node: Node, value: string): boolean => lengthHolds(node, value) && shapeHolds(node, value);
 
-const lengthOf = (node: Node): number => Math.min(Math.max(1, fewest(node, "min-length")), most(node, "max-length"));
+const lengthOf = (node: Node): number => Math.min(Math.max(1, fewest(node, "at-least-characters")), most(node, "at-most-characters"));
 
 const stringCandidates = (node: Node, length: number): string[] => {
   const choices = choicesOf(node);
   if (choices.length > 0) return [...new Set(choices.flat().flatMap((choice) => ("string" in choice ? [choice.string] : [])))];
-  const [format] = stringsOf(node, "format", "format");
+  const [format] = stringsOf(node, "standard-format", "format");
   if (format !== undefined) return formatValues(format);
-  const [source] = stringsOf(node, "pattern", "regex");
+  const [source] = stringsOf(node, "matches-pattern", "pattern");
   if (source !== undefined) return matchesOf(source, length);
   return length === 0 ? [""] : [...LETTERS].map((letter) => `${letter}${"a".repeat(length - 1)}`);
 };
@@ -430,27 +430,27 @@ const stringEdges = (node: Node): Edge[] => {
     const pair = (accepted: string | undefined, refused: string | undefined): Edge[] =>
       accepted !== undefined && stringHolds(node, accepted) ? [{ rule: use.rule, path: [], accepted: { string: accepted }, ...(refused === undefined ? {} : { refused: { string: refused } }) }] : [];
     switch (use.rule) {
-      case `${RULE}min-length`:
+      case `${RULE}at-least-characters`:
         return pair(
           ofLength(node, count, (value) => stringHolds(node, value)),
           count > 0 ? ofLength(node, count - 1, (value) => shapeHolds(node, value)) ?? "a".repeat(count - 1) : undefined,
         );
-      case `${RULE}max-length`:
+      case `${RULE}at-most-characters`:
         return pair(
           ofLength(node, count, (value) => stringHolds(node, value)),
           ofLength(node, count + 1, (value) => shapeHolds(node, value)) ?? "a".repeat(count + 1),
         );
-      case `${RULE}enum`: {
+      case `${RULE}one-of-choices`: {
         const choices = listOf(use.arguments["choices"]);
         const length = lengthOf(node);
         const outside = [...LETTERS].map((letter) => `${letter}${"a".repeat(length - 1)}`).find((value) => !choices.some((choice) => sameValue(choice, { string: value })));
         return pair(sample, outside);
       }
-      case `${RULE}pattern`: {
-        const source = use.arguments["regex"];
+      case `${RULE}matches-pattern`: {
+        const source = use.arguments["pattern"];
         return source !== undefined && "string" in source ? pair(sample, nearMiss(node, sample, source.string)) : [];
       }
-      case `${RULE}format`: {
+      case `${RULE}standard-format`: {
         const format = use.arguments["format"];
         return format !== undefined && "string" in format ? pair(sample, FORMATS[format.string]?.miss) : [];
       }
@@ -465,7 +465,7 @@ const booleanValues = (node: Node): boolean[] => [true, false].filter((value) =>
 const booleanEdges = (node: Node): Edge[] => {
   const [sample] = booleanValues(node);
   if (sample === undefined) return [];
-  return uses(node, "enum").map((use) => {
+  return uses(node, "one-of-choices").map((use) => {
     const outside = [true, false].find((value) => !listOf(use.arguments["choices"]).some((choice) => sameValue(choice, { boolean: value })));
     return { rule: use.rule, path: [], accepted: { boolean: sample }, ...(outside === undefined ? {} : { refused: { boolean: outside } }) };
   });
@@ -539,12 +539,12 @@ const rawSample = (ctx: Ctx, node: Node, depth: number): ValueIr | undefined => 
     return { map: Object.fromEntries(entries) };
   }
   if ("items" in shape) {
-    const items = valuesOf(ctx, shape.items, fewest(node, "min-items"), uses(node, "unique-items").length > 0, depth + 1);
-    return items === undefined || items.length > most(node, "max-items") ? undefined : { list: items };
+    const items = valuesOf(ctx, shape.items, fewest(node, "at-least-items"), uses(node, "distinct-items").length > 0, depth + 1);
+    return items === undefined || items.length > most(node, "at-most-items") ? undefined : { list: items };
   }
   if ("keys" in shape) {
-    const count = fewest(node, "min-entries");
-    if (count > most(node, "max-entries")) return undefined;
+    const count = fewest(node, "at-least-entries");
+    if (count > most(node, "at-most-entries")) return undefined;
     const keys = valuesOf(ctx, shape.keys, count, true, depth + 1);
     const value = count === 0 ? undefined : sampleOf(ctx, shape.values.type, shape.values.env, depth + 1);
     if (keys === undefined || (count > 0 && value === undefined)) return undefined;
@@ -570,7 +570,7 @@ const wrap = (edges: Edge[], into: (value: ValueIr) => ValueIr, path: (edge: Edg
 const sized = (rule: string, path: Path, accepted: ValueIr | undefined, refused: ValueIr | undefined): Edge[] => (accepted === undefined ? [] : [{ rule, path, accepted, ...(refused === undefined ? {} : { refused }) }]);
 
 const listEdges = (ctx: Ctx, node: Node, items: Typed, sample: ValueIr[], depth: number): Edge[] => {
-  const unique = uses(node, "unique-items").length > 0;
+  const unique = uses(node, "distinct-items").length > 0;
   const list = (count: number): ValueIr | undefined => {
     const values = count < 0 ? undefined : valuesOf(ctx, items, count, unique, depth + 1);
     return values === undefined ? undefined : { list: values };
@@ -578,13 +578,13 @@ const listEdges = (ctx: Ctx, node: Node, items: Typed, sample: ValueIr[], depth:
   const own = node.rules.flatMap((use): Edge[] => {
     const count = countOf(use.arguments["count"]) ?? 0;
     switch (use.rule) {
-      case `${RULE}min-items`:
-        return count <= most(node, "max-items") ? sized(use.rule, [], list(count), list(count - 1)) : [];
-      case `${RULE}max-items`:
-        return count >= fewest(node, "min-items") ? sized(use.rule, [], list(count), list(count + 1)) : [];
-      case `${RULE}unique-items`: {
-        const size = Math.max(2, fewest(node, "min-items"));
-        if (size > most(node, "max-items")) return [];
+      case `${RULE}at-least-items`:
+        return count <= most(node, "at-most-items") ? sized(use.rule, [], list(count), list(count - 1)) : [];
+      case `${RULE}at-most-items`:
+        return count >= fewest(node, "at-least-items") ? sized(use.rule, [], list(count), list(count + 1)) : [];
+      case `${RULE}distinct-items`: {
+        const size = Math.max(2, fewest(node, "at-least-items"));
+        if (size > most(node, "at-most-items")) return [];
         const values = valuesOf(ctx, items, size, true, depth + 1);
         const [first] = values ?? [];
         return values === undefined || first === undefined ? [] : sized(use.rule, [], { list: values }, { list: [first, ...values.slice(0, -1)] });
@@ -593,7 +593,7 @@ const listEdges = (ctx: Ctx, node: Node, items: Typed, sample: ValueIr[], depth:
         return [];
     }
   });
-  const base = sample.length > 0 ? sample : most(node, "max-items") >= 1 ? (valuesOf(ctx, items, 1, false, depth + 1) ?? []) : [];
+  const base = sample.length > 0 ? sample : most(node, "at-most-items") >= 1 ? (valuesOf(ctx, items, 1, false, depth + 1) ?? []) : [];
   if (base.length === 0) return own;
   return [...own, ...wrap(edgesAt(ctx, items, depth + 1), (value) => ({ list: [value, ...base.slice(1)] }), (edge) => [0, ...edge.path])];
 };
@@ -608,20 +608,20 @@ const mapEdges = (ctx: Ctx, node: Node, keys: Typed, values: Typed, sample: Reco
   const own = node.rules.flatMap((use): Edge[] => {
     const count = countOf(use.arguments["count"]) ?? 0;
     switch (use.rule) {
-      case `${RULE}min-entries`:
-        return count <= most(node, "max-entries") ? sized(use.rule, [], map(count), map(count - 1)) : [];
-      case `${RULE}max-entries`:
-        return count >= fewest(node, "min-entries") ? sized(use.rule, [], map(count), map(count + 1)) : [];
+      case `${RULE}at-least-entries`:
+        return count <= most(node, "at-most-entries") ? sized(use.rule, [], map(count), map(count - 1)) : [];
+      case `${RULE}at-most-entries`:
+        return count >= fewest(node, "at-least-entries") ? sized(use.rule, [], map(count), map(count + 1)) : [];
       default:
         return [];
     }
   });
-  const first = Object.keys(sample)[0] ?? (most(node, "max-entries") >= 1 ? (valuesOf(ctx, keys, 1, false, depth + 1)?.[0] as { string: string } | undefined)?.string : undefined);
+  const first = Object.keys(sample)[0] ?? (most(node, "at-most-entries") >= 1 ? (valuesOf(ctx, keys, 1, false, depth + 1)?.[0] as { string: string } | undefined)?.string : undefined);
   if (first === undefined) return own;
   const rest = Object.fromEntries(Object.entries(sample).filter(([key]) => key !== first));
   const keyOf = (key: ValueIr): string => ("string" in key ? key.string : "");
   const keyEdges = edgesAt(ctx, keys, depth + 1).map((edge) => ({
-    rule: OBJECT_KEYS.includes(keyOf(edge.refused ?? edge.accepted)) ? `${RULE}type` : edge.rule,
+    rule: OBJECT_KEYS.includes(keyOf(edge.refused ?? edge.accepted)) ? `${RULE}value-fits-type` : edge.rule,
     path: [keyOf(edge.refused ?? edge.accepted), ...edge.path],
     accepted: { map: { ...rest, [keyOf(edge.accepted)]: sample[first] ?? value } },
     ...(edge.refused === undefined ? {} : { refused: { map: { ...rest, [keyOf(edge.refused)]: sample[first] ?? value } } }),
@@ -630,7 +630,7 @@ const mapEdges = (ctx: Ctx, node: Node, keys: Typed, values: Typed, sample: Reco
 };
 
 const objectEdges = (ctx: Ctx, node: Node, properties: [string, Typed, boolean][], sample: Record<string, ValueIr>, depth: number): Edge[] => {
-  const own = uses(node, "required").flatMap((use) =>
+  const own = uses(node, "required-properties").flatMap((use) =>
     listOf(use.arguments["properties"]).flatMap((name): Edge[] => {
       if (!("string" in name) || !(name.string in sample)) return [];
       return [{ rule: use.rule, path: [name.string], accepted: { map: sample }, refused: { map: Object.fromEntries(Object.entries(sample).filter(([key]) => key !== name.string)) } }];
@@ -867,8 +867,8 @@ const randomDecimal = (node: Node, random: Random): ValueIr | undefined => {
   const sample = decimalSample(node);
   if (sample === undefined) return undefined;
   const step = stepOf(node);
-  const lows = [...boundsOf(node, "minimum"), ...boundsOf(node, "exclusive-minimum")].map(({ bound }) => ceilTo(bound, step));
-  const highs = [...boundsOf(node, "maximum"), ...boundsOf(node, "exclusive-maximum")].map(({ bound }) => floorTo(bound, step));
+  const lows = [...boundsOf(node, "at-least-bound"), ...boundsOf(node, "more-than-bound")].map(({ bound }) => ceilTo(bound, step));
+  const highs = [...boundsOf(node, "at-most-bound"), ...boundsOf(node, "less-than-bound")].map(({ bound }) => floorTo(bound, step));
   const spread = { units: step.units * SPREAD, scale: step.scale };
   const low = lows.reduce((most, bound) => (compare(bound, most) > 0 ? bound : most), minus(sample, spread));
   const high = highs.reduce((least, bound) => (compare(bound, least) < 0 ? bound : least), add(sample, spread));
@@ -884,9 +884,9 @@ const randomDecimal = (node: Node, random: Random): ValueIr | undefined => {
 };
 
 const randomString = (node: Node, random: Random): ValueIr | undefined => {
-  const low = fewest(node, "min-length");
-  const length = Math.min(between(random, low, low + 8), most(node, "max-length"));
-  const shaped = choicesOf(node).length > 0 || stringsOf(node, "format", "format").length > 0 || stringsOf(node, "pattern", "regex").length > 0;
+  const low = fewest(node, "at-least-characters");
+  const length = Math.min(between(random, low, low + 8), most(node, "at-most-characters"));
+  const shaped = choicesOf(node).length > 0 || stringsOf(node, "standard-format", "format").length > 0 || stringsOf(node, "matches-pattern", "pattern").length > 0;
   const candidates = shaped ? stringCandidates(node, length).filter((value) => stringHolds(node, value)) : [Array.from({ length }, () => pick(random, CHARACTERS) ?? "a").join("")];
   const found = pick(random, candidates) ?? stringValues(node, 1)?.[0];
   return found === undefined ? undefined : { string: found };
@@ -913,15 +913,15 @@ const randomNode = (ctx: Ctx, typed: Typed, random: Random, depth: number): Valu
     return { map: Object.fromEntries(entries) };
   }
   if ("items" in shape) {
-    const low = fewest(node, "min-items");
-    const count = Math.min(between(random, low, low + 3), most(node, "max-items"));
+    const low = fewest(node, "at-least-items");
+    const count = Math.min(between(random, low, low + 3), most(node, "at-most-items"));
     const items = Array.from({ length: count }, () => randomNode(ctx, shape.items, random, depth + 1));
     if (items.some((item) => item === undefined)) return undefined;
     return { list: items as ValueIr[] };
   }
   if ("keys" in shape) {
-    const low = fewest(node, "min-entries");
-    const count = Math.min(between(random, low, low + 3), most(node, "max-entries"));
+    const low = fewest(node, "at-least-entries");
+    const count = Math.min(between(random, low, low + 3), most(node, "at-most-entries"));
     const map: Record<string, ValueIr> = {};
     for (let index = 0; index < count * 4 && Object.keys(map).length < count; index += 1) {
       const key = randomNode(ctx, shape.keys, random, depth + 1);

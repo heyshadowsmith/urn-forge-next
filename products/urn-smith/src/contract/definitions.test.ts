@@ -37,7 +37,7 @@ test("a definition of each kind with its structure has no problems", () => {
     definition("amount", "type: decimal"),
     definition("paid", "type: boolean"),
     definition("label", "type: string"),
-    definition("line", `type: object\nproperties:\n  label: ${own("label")}\n  amount: ${own("amount")}\nidentifier: label\nrules:\n  - urn:urn-smith:core:rule:required:\n      properties:\n        - label`),
+    definition("line", `type: object\nproperties:\n  label: ${own("label")}\n  amount: ${own("amount")}\nidentifier: label\nrules:\n  - urn:urn-smith:core:rule:required-properties:\n      properties:\n        - label`),
     definition("lines", `type: array\nitems: ${own("line")}`),
     definition("totals", `type: map\nkeys: ${own("label")}\nvalues: ${own("amount")}`),
     definition("payment", `type: union\ntag: kind\nvariants:\n  card: ${own("line")}\n  cash: ${own("line")}`),
@@ -60,14 +60,14 @@ test("a kind without its structure is refused at the definition, with the messag
   assert.deepEqual(found(definition("a", "type: union")), [`/definitions/a ${LANGUAGE}:rule:structure-of-a-union: A union needs variants, and only a union has variants or a tag`]);
 });
 
-test("a union of one variant is refused at its variants, with the message of min-entries", () => {
-  assert.deepEqual(found(definition("a", "type: union\nvariants:\n  x: string")), [`/definitions/a/variants ${STANDARD}:min-entries: Must have at least 2 entries`]);
+test("a union of one variant is refused at its variants, with the message of at-least-entries", () => {
+  assert.deepEqual(found(definition("a", "type: union\nvariants:\n  x: string")), [`/definitions/a/variants ${STANDARD}:at-least-entries: Must have at least 2 entries`]);
 });
 
 test("a type of two generic definitions is refused at its type, with the message of one-entry", () => {
   assert.deepEqual(found(definition("a", "type:\n  list-of:\n    t: string\n  map-of:\n    t: string")), [`/definitions/a/type ${LANGUAGE}:rule:one-entry: Must be one name with its value`]);
 });
 
-test("a type parameter that takes one kind twice is refused at its path, with the message of unique-items", () => {
-  assert.deepEqual(found(definition("a", "type: string\ntype-parameters:\n  t:\n    - string\n    - string")), [`/definitions/a/type-parameters/t ${STANDARD}:unique-items: Must not have an item two times`]);
+test("a type parameter that takes one kind twice is refused at its path, with the message of distinct-items", () => {
+  assert.deepEqual(found(definition("a", "type: string\ntype-parameters:\n  t:\n    - string\n    - string")), [`/definitions/a/type-parameters/t ${STANDARD}:distinct-items: Must not have an item two times`]);
 });

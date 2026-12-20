@@ -25,7 +25,7 @@ definitions:
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:enum:
+      - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - typescript
             - yaml
@@ -35,9 +35,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 1
   column:
     description: The column where a comment starts, counted from 1
@@ -45,9 +45,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 1
   start:
     description: The offset in the source of the first character of a comment, counted from 0
@@ -55,9 +55,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
   end:
     description: The offset in the source just after the last character of a comment
@@ -65,9 +65,9 @@ definitions:
     type: decimal
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:scale:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
           digits: 0
-      - urn:urn-smith:core:rule:minimum:
+      - urn:urn-smith:core:rule:at-least-bound:
           bound: 1
   finding:
     description: One comment in a file
@@ -80,7 +80,7 @@ definitions:
       start: urn:urn-smith-tools:no-comments:definition:start
       end: urn:urn-smith-tools:no-comments:definition:end
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - line
             - column
@@ -101,7 +101,7 @@ definitions:
     properties:
       file-name: urn:urn-smith-tools:no-comments:definition:file-name
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - file-name
   source-text:
@@ -113,7 +113,7 @@ definitions:
       source: urn:urn-smith-tools:no-comments:definition:source
       language: urn:urn-smith-tools:no-comments:definition:language
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - source
             - language
@@ -126,7 +126,7 @@ definitions:
       file-name: urn:urn-smith-tools:no-comments:definition:file-name
       source: urn:urn-smith-tools:no-comments:definition:source
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - file-name
             - source

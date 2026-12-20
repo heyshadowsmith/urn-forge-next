@@ -23,7 +23,7 @@ definitions:
       path: string
       files: urn:urn-smith-tools:tool-build:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - path
             - files
@@ -42,7 +42,7 @@ definitions:
     properties:
       folders: urn:urn-smith-tools:tool-build:definition:folder-list
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - folders
   build-output:
@@ -55,7 +55,7 @@ definitions:
       stdout: string
       stderr: string
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - folder
             - stdout
@@ -70,7 +70,7 @@ definitions:
       present: boolean
       same: boolean
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - file
             - present
@@ -92,7 +92,7 @@ definitions:
       written: urn:urn-smith-tools:tool-build:definition:written-files
       files: urn:urn-smith-tools:tool-build:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - folder
             - written
@@ -107,7 +107,7 @@ definitions:
       copy: string
       errors: urn:urn-smith-tools:tool-build:definition:values
     rules:
-      - urn:urn-smith:core:rule:required:
+      - urn:urn-smith:core:rule:required-properties:
           properties:
             - folder
             - copy
