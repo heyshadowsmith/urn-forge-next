@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkContractFile } from "./header.ts";
+import { checkContractFile, problemLines } from "./header.ts";
 
 const CORE_RULE = "urn:urn-smith:core:rule";
 
@@ -68,4 +68,12 @@ test("a number that is not a plain decimal stops the check at its path, with the
 
 test("a section in flow style is refused at its path, with the message of block-style", () => {
   assert.deepEqual(found(header({}).replace("uses: none", "uses: []")), ["/uses urn:urn-smith:contract-checking:rule:block-style: Must be written in block style, one entry on each line, and none when empty"]);
+});
+
+test("problemLines says that the place breaks the rule, then gives the message and the fix on their own lines", () => {
+  assert.deepEqual(problemLines("billing.contract.yaml#/contract/domain", { severity: "warning", rule: `${CORE_RULE}:required`, message: "Must be present", fix: "Add the field" }), [
+    `billing.contract.yaml#/contract/domain warning: breaks ${CORE_RULE}:required`,
+    "  Must be present",
+    "  fix: Add the field",
+  ]);
 });

@@ -79,7 +79,8 @@ test("a change to an implementation that no scenario catches is a surviving muta
     const result = run("test", folder);
     assert.equal(result.status, 1);
     assert.deepEqual(result.stdout.split("\n"), [
-      `${lineOf(folder, "double:")} error ${RULE}killed-mutant: Must make a scenario fail when this line of the implementation changes`,
+      `${lineOf(folder, "double:")} error: breaks ${RULE}killed-mutant`,
+      "  Must make a scenario fail when this line of the implementation changes",
       "  fix: Add a scenario that the changed line gives a wrong answer to",
       "  change: `input.n.add(input.n)` to `input.n`",
       "",
@@ -92,7 +93,7 @@ test("a change to a helper outside the operations must be caught by a scenario o
   const imports = 'import type { Decimal } from "./runtime.ts";\n';
   withTally(imports + helper, "(input) => twice(input.n) as never", scenario("double", "0", "result", "0"), (folder) => {
     const result = run("test", folder);
-    assert.match(result.stdout, new RegExp(`^${lineOf(folder, "const twice").replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")} error ${RULE}killed-mutant: `, "u"), result.stdout);
+    assert.match(result.stdout, new RegExp(`^${lineOf(folder, "const twice").replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")} error: breaks ${RULE}killed-mutant\\n {2}`, "u"), result.stdout);
   });
   withTally(imports + helper, "(input) => twice(input.n) as never", scenario("double", "2", "result", "4"), (folder) => {
     assert.equal(run("test", folder).stdout, "");
@@ -166,7 +167,7 @@ const edit = (path: string, from: string, to: string): void => {
 };
 
 const WEAK = "(input) => input.n.add(input.n) as never";
-const survivorAt = (folder: string, text: string): RegExp => new RegExp(`^${lineOf(folder, text).replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")} error ${RULE}killed-mutant: `, "mu");
+const survivorAt = (folder: string, text: string): RegExp => new RegExp(`^${lineOf(folder, text).replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")} error: breaks ${RULE}killed-mutant\\n {2}`, "mu");
 
 test("with a base, an operation whose code, scenarios and contract match the base is not mutated", () => {
   withTally("", WEAK, scenario("double", "0", "result", "0"), (folder) => {

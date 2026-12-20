@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { checkContractFiles, type ContractFile } from "./contract/header.ts";
+import { checkContractFiles, type ContractFile, problemLines } from "./contract/header.ts";
 import { readablePathRule } from "./emit/domain/contract-checking.generated.ts";
 import { buildDomain } from "./emit/domain/build.ts";
 import { coverageLines } from "./scenarios/coverage.ts";
@@ -19,8 +19,7 @@ const [command, ...rest] = process.argv.slice(2);
 
 const text = (parts: typeof readablePathRule.fix): string => parts.map((part) => (typeof part === "string" ? part : part.parameter)).join("");
 const unreadable = (path: string, error: unknown): string[] => [
-  `${path}# error ${readablePathRule.urn}: ${text(readablePathRule.message)}`,
-  `  fix: ${text(readablePathRule.fix)}`,
+  ...problemLines(`${path}#`, { rule: readablePathRule.urn, message: text(readablePathRule.message), fix: text(readablePathRule.fix) }),
   `  cause: ${error instanceof Error ? error.message : String(error)}`,
 ];
 
@@ -53,7 +52,7 @@ if (command === "check" || command === "test") {
   });
   for (const [name, problems] of Object.entries(checkContractFiles(files))) {
     for (const problem of problems) {
-      lines.push(`${name}#${problem.path} ${problem.severity} ${problem.rule}: ${problem.message}`, `  fix: ${problem.fix}`);
+      lines.push(...problemLines(`${name}#${problem.path}`, problem));
       if (problem.severity === "error" || strict) failed = true;
     }
   }

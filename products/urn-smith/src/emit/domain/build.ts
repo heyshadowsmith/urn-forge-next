@@ -1,6 +1,6 @@
 import { copyFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type ContractFile } from "../../contract/header.ts";
+import { type ContractFile, problemLines } from "../../contract/header.ts";
 import { buildModels, coreModel } from "../../model/normalize.ts";
 import { writeImplementationStub, writeGenerated } from "./write.ts";
 import { emitContract, fileName, implementationFileName, implementationStubText, RUNTIME_DIRECTORY } from "./emit.ts";
@@ -22,7 +22,7 @@ const ship = (file: string, out: string): boolean => {
 
 export const buildDomain = (files: ContractFile[], out: string, strict = false): DomainBuild => {
   const built = buildModels(files);
-  const lines = Object.entries(built.problems).flatMap(([name, problems]) => problems.flatMap((problem) => [`${name}#${problem.path} ${problem.severity} ${problem.rule}: ${problem.message}`, `  fix: ${problem.fix}`]));
+  const lines = Object.entries(built.problems).flatMap(([name, problems]) => problems.flatMap((problem) => problemLines(`${name}#${problem.path}`, problem)));
   if (built.models === undefined || (strict && lines.length > 0)) return { lines, failed: true, written: [] };
   const models = Object.values(built.models);
   const set = [...models, coreModel()];

@@ -54,7 +54,7 @@ test("an implementation that gives an output where the scenario expects the run 
   withSplit(halve('    return input.n.divide(Decimal.of("2"), 0, "down") as never;'), (folder) => {
     const result = run("test", folder);
     assert.equal(result.status, 1);
-    assert.equal(result.stdout.split("\n")[0], `${oddScenario(folder)} error ${RULE}passing-scenario: Must give the output and the value that the scenario expects`);
+    assert.equal(result.stdout.split("\n").slice(0, 2).join("\n"), `${oddScenario(folder)} error: breaks ${RULE}passing-scenario\n  Must give the output and the value that the scenario expects`);
   });
 });
 
@@ -62,7 +62,7 @@ test("an implementation that fails in the name of another operation throws, so t
   withSplit(halve('    throw new Failure("urn:acme:split:operation:total", "the amount is odd");'), (folder) => {
     const result = run("test", folder);
     assert.equal(result.status, 1);
-    assert.ok(result.stdout.split("\n").includes(`${oddScenario(folder)} error ${RULE}implementation-returns: Must give an output, not throw`), result.stdout);
+    assert.ok(result.stdout.includes(`${oddScenario(folder)} error: breaks ${RULE}implementation-returns\n  Must give an output, not throw`), result.stdout);
   });
 });
 
@@ -76,7 +76,7 @@ test("an implementation that fails in the name of another operation for a genera
   withSplit(halve(body), (folder) => {
     const result = run("test", folder);
     assert.equal(result.status, 1);
-    assert.equal(result.stdout.split("\n")[0], `${join(folder, "split.contract.yaml")}#/operations/halve error ${RULE}generated-inputs-pass: Must give an output that passes its rules, and not throw, for each generated input`);
+    assert.equal(result.stdout.split("\n").slice(0, 2).join("\n"), `${join(folder, "split.contract.yaml")}#/operations/halve error: breaks ${RULE}generated-inputs-pass\n  Must give an output that passes its rules, and not throw, for each generated input`);
   });
 });
 
@@ -90,7 +90,7 @@ test("a scenario of a check that expects the run to fail has the wrong shape", (
       const line = readFileSync(path, "utf8").split("\n").lastIndexOf("    Then the run fails") + 1;
       const result = run("check", folder);
       assert.equal(result.status, 1);
-      assert.equal(result.stdout.split("\n")[0], `${path}:${String(line)} error ${RULE}scenario-shape: Must give a run its input, a check its value and an output its expected value, and follow a check only with a refused value`);
+      assert.equal(result.stdout.split("\n").slice(0, 2).join("\n"), `${path}:${String(line)} error: breaks ${RULE}scenario-shape\n  Must give a run its input, a check its value and an output its expected value, and follow a check only with a refused value`);
     },
   );
 });

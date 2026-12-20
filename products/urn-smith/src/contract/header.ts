@@ -14,6 +14,12 @@ export interface Problem extends Found {
   fix: string;
 }
 
+export const problemLines = (place: string, { severity = "error", rule, message, fix }: { severity?: Severity; rule: string; message: string; fix: string }): string[] => [
+  `${place} ${severity}: breaks ${rule}`,
+  `  ${message}`,
+  `  fix: ${fix}`,
+];
+
 const isRule = (value: unknown): value is Rule => isRecord(value) && typeof valueOf(value, "urn") === "string" && Array.isArray(valueOf(value, "fix"));
 const FIXES = new Map(
   [...Object.values(checking), ...Object.values(standard)].filter(isRule).map((rule) => [rule.urn, rule.fix.map((part) => (typeof part === "string" ? part : part.parameter)).join("")]),

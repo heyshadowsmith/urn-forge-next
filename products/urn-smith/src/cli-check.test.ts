@@ -57,8 +57,8 @@ test("check reports each operation with no scenario as a gap once its domain has
     assert.equal(result.status, 1);
     const gaps = result.stdout
       .split("\n")
-      .filter((line) => line.includes(" error "))
-      .map((line) => line.replace(domain, "").replace(/ error urn:urn-smith:scenario-checking:rule:(\S+): .*$/u, " $1"));
+      .filter((line) => line.includes(" error: "))
+      .map((line) => line.replace(domain, "").replace(/ error: breaks urn:urn-smith:scenario-checking:rule:(\S+)$/u, " $1"));
     assert.deepEqual(gaps, [
       "/checks.contract.yaml#/operations/total-check/outputs/0 covered-output",
       "/limits.contract.yaml#/operations/within compiled-body-covered",
@@ -76,7 +76,7 @@ test("check reads each contract file in each folder as one set, and prints each 
     assert.equal(result.status, 1);
     assert.equal(
       result.stdout,
-      `${join(root, "billing.contract.yaml")}#/definitions/line/type error ${RULE}:known-part: Must name a kind, a type parameter of this part, or a part of this contract that exists\n  fix: Name a kind, a type parameter or a part that exists\n`,
+      `${join(root, "billing.contract.yaml")}#/definitions/line/type error: breaks ${RULE}:known-part\n  Must name a kind, a type parameter of this part, or a part of this contract that exists\n  fix: Name a kind, a type parameter or a part that exists\n`,
     );
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -88,7 +88,7 @@ test("a warning fails the check only with --strict", () => {
   try {
     const result = run(root);
     assert.equal(result.status, 0, result.stdout);
-    assert.match(result.stdout, new RegExp(`#/definitions/line/type warning ${RULE}:deprecated-part: `, "u"));
+    assert.match(result.stdout, new RegExp(`#/definitions/line/type warning: breaks ${RULE}:deprecated-part\\n {2}`, "u"));
     assert.equal(run("--strict", root).status, 1);
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -99,7 +99,7 @@ test("check reports a path that it cannot read, and fails", () => {
   const missing = at("fixtures/missing.contract.yaml");
   const result = run(missing);
   assert.equal(result.status, 1);
-  assert.match(result.stdout, new RegExp(`^${missing}# error ${RULE}:readable-path: Must be a file or folder that can be read\\n {2}fix: Give the path of a contract file or of a folder\\n {2}cause: ENOENT: `, "u"), result.stdout);
+  assert.match(result.stdout, new RegExp(`^${missing}# error: breaks ${RULE}:readable-path\\n {2}Must be a file or folder that can be read\\n {2}fix: Give the path of a contract file or of a folder\\n {2}cause: ENOENT: `, "u"), result.stdout);
 });
 
 test("check without a path prints how to use it, and fails", () => {
@@ -110,15 +110,16 @@ test("check without a path prints how to use it, and fails", () => {
   }
 });
 
-test("each problem of check is one line of place, severity, rule URN and message, then a fix line", () => {
+test("each problem of check says that its place breaks a rule URN, then gives the message and the fix on their own lines", () => {
   const root = folder({ "billing.contract.yaml": contract("billing", "urn:acme:catalog", "urn:acme:catalog:definition:lines").replace("  description: A domain of the test\n", "  descriptionx: A domain of the test\n") });
   try {
     const lines = run(at("fixtures/missing.contract.yaml"), root).stdout.split("\n").filter((line) => line !== "");
     const heads = lines.flatMap((line, i) => (line.startsWith("  ") ? [] : [i]));
     assert.ok(heads.length >= 3, lines.join("\n"));
     for (const i of heads) {
-      assert.match(lines[i] ?? "", /^\S+ (error|warning) urn:urn-smith:\S+: \S/u, lines[i]);
-      assert.match(lines[i + 1] ?? "", /^ {2}fix: \S/u, lines[i]);
+      assert.match(lines[i] ?? "", /^\S+ (error|warning): breaks urn:urn-smith:\S+$/u, lines[i]);
+      assert.match(lines[i + 1] ?? "", /^ {2}Must \S/u, lines[i]);
+      assert.match(lines[i + 2] ?? "", /^ {2}fix: \S/u, lines[i]);
     }
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -132,11 +133,11 @@ test("check refuses two contracts of a set that share a domain, and a domain tha
   try {
     const first = run(shared);
     assert.equal(first.status, 1, first.stdout);
-    assert.match(first.stdout, new RegExp(`b/ledger\\.contract\\.yaml#/contract/domain error ${RULE}:unique-domain: Must be a domain that no other contract of the set has\\n {2}fix: Rename the domain of one of the two contracts\\n`, "u"), first.stdout);
+    assert.match(first.stdout, new RegExp(`b/ledger\\.contract\\.yaml#/contract/domain error: breaks ${RULE}:unique-domain\\n {2}Must be a domain that no other contract of the set has\\n {2}fix: Rename the domain of one of the two contracts\\n`, "u"), first.stdout);
     const second = run(shipped);
     assert.equal(second.status, 1, second.stdout);
-    assert.match(second.stdout, new RegExp(`case-folding\\.contract\\.yaml#/contract/domain error ${RULE}:free-domain-name: Must not be the name of a file that build ships, such as case-folding\\n {2}fix: Rename the domain\\n`, "u"), second.stdout);
-    assert.match(second.stdout, new RegExp(`core\\.contract\\.yaml#/contract/domain error ${RULE}:unique-domain: `, "u"), second.stdout);
+    assert.match(second.stdout, new RegExp(`case-folding\\.contract\\.yaml#/contract/domain error: breaks ${RULE}:free-domain-name\\n {2}Must not be the name of a file that build ships, such as case-folding\\n {2}fix: Rename the domain\\n`, "u"), second.stdout);
+    assert.match(second.stdout, new RegExp(`core\\.contract\\.yaml#/contract/domain error: breaks ${RULE}:unique-domain\\n {2}`, "u"), second.stdout);
   } finally {
     rmSync(shared, { recursive: true, force: true });
     rmSync(shipped, { recursive: true, force: true });

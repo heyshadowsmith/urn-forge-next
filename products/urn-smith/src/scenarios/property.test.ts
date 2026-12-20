@@ -84,11 +84,12 @@ test("the property run finds an input past the edges of the input type, and give
     const first = run("test", folder);
     assert.equal(first.status, 1);
     const lines = first.stdout.split("\n");
-    assert.equal(lines[0], `${join(folder, "tally.contract.yaml")}#/operations/double error ${RULE}generated-inputs-pass: Must give an output that passes its rules, and not throw, for each generated input`);
-    assert.equal(lines[1], "  fix: Add a scenario for the input below, then fix the implementation");
-    const input = parse((lines[2] ?? "").replace(/^ {2}input: /u, "")) as { n: number };
-    assert.ok(input.n > 50 && input.n <= 99, lines[2]);
-    assert.equal(lines.length, 4, first.stdout);
+    assert.equal(lines[0], `${join(folder, "tally.contract.yaml")}#/operations/double error: breaks ${RULE}generated-inputs-pass`);
+    assert.equal(lines[1], "  Must give an output that passes its rules, and not throw, for each generated input");
+    assert.equal(lines[2], "  fix: Add a scenario for the input below, then fix the implementation");
+    const input = parse((lines[3] ?? "").replace(/^ {2}input: /u, "")) as { n: number };
+    assert.ok(input.n > 50 && input.n <= 99, lines[3]);
+    assert.equal(lines.length, 5, first.stdout);
     assert.equal(run("test", folder).stdout, first.stdout);
   });
 });
@@ -96,6 +97,6 @@ test("the property run finds an input past the edges of the input type, and give
 test("an implementation that throws for a generated input fails the property run", () => {
   withTally('(input) => { if (input.n.compare(Decimal.of("0")) === 0 || input.n.compare(Decimal.of("2")) === 0) return input.n.add(input.n) as never; throw new Error("broken"); }', (folder) => {
     const result = run("test", folder);
-    assert.match(result.stdout, new RegExp(`#/operations/double error ${RULE}generated-inputs-pass: .+\\n {2}fix: .+\\n {2}input: \\{ n: 1 \\}\\n$`, "u"), result.stdout);
+    assert.match(result.stdout, new RegExp(`#/operations/double error: breaks ${RULE}generated-inputs-pass\\n {2}.+\\n {2}fix: .+\\n {2}input: \\{ n: 1 \\}\\n$`, "u"), result.stdout);
   });
 });
