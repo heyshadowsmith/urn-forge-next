@@ -10,7 +10,7 @@ import { scenarioRunLines } from "./scenarios/run.ts";
 import { writeStubs } from "./scenarios/stubs.ts";
 
 const USAGE = [
-  "usage: urn-smith build [--strict] --out <dir> <file or folder>...",
+  "usage: urn-smith build [--strict] --out <contract folder> <file or folder>...",
   "       urn-smith check [--strict] <file or folder>...",
   "       urn-smith test [--base <ref>] <file or folder>...",
   "",
