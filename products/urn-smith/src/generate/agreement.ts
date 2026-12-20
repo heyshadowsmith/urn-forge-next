@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type * as Runtime from "../emit/domain/runtime.ts";
 import { partName, pascal } from "../emit/domain/names.ts";
-import type { DomainModel, TypeIr, ValueIr } from "../model/model.ts";
+import type { DomainModel, TypeModel, ValueModel } from "../model/model.ts";
 import { buildModels, coreModel } from "../model/normalize.ts";
 import { buildDomain } from "../emit/domain/build.ts";
 import type { Evaluated } from "./evaluate.ts";
@@ -82,10 +82,10 @@ export interface Loaded {
   rt: typeof Runtime;
   moduleOf: (domain: string) => Module;
   checker: Checker;
-  given: (value: ValueIr | null) => unknown;
+  given: (value: ValueModel | null) => unknown;
   emitted: (run: () => unknown) => Evaluated;
-  parsed: (type: TypeIr, value: ValueIr | null) => { ok: true; value: Evaluated } | { ok: false; issues: { rule: string; path: (string | number)[] }[] } | undefined;
-  parsedWithFunctions: (type: TypeIr, entries: Record<string, ValueIr | "function">) => { ok: true; value: Evaluated } | { ok: false; issues: { rule: string; path: (string | number)[] }[] } | undefined;
+  parsed: (type: TypeModel, value: ValueModel | null) => { ok: true; value: Evaluated } | { ok: false; issues: { rule: string; path: (string | number)[] }[] } | undefined;
+  parsedWithFunctions: (type: TypeModel, entries: Record<string, ValueModel | "function">) => { ok: true; value: Evaluated } | { ok: false; issues: { rule: string; path: (string | number)[] }[] } | undefined;
   inScope: (scope: "all" | "own" | "core") => DomainModel[];
 }
 
@@ -98,8 +98,8 @@ export const loaded = async (out: string): Promise<Loaded> => {
     if (!modules.has(domain)) modules.set(domain, (await import(pathToFileURL(join(out, `${domain}.generated.ts`)).href)) as Module);
   }
   const moduleOf = (domain: string): Module => modules.get(domain) ?? {};
-  const given = (value: ValueIr | null): unknown => (value === null ? null : plainOf(value, (text) => rt.Decimal.of(text)));
-  const parsedPlain = (type: TypeIr, value: unknown): ReturnType<Loaded["parsed"]> => {
+  const given = (value: ValueModel | null): unknown => (value === null ? null : plainOf(value, (text) => rt.Decimal.of(text)));
+  const parsedPlain = (type: TypeModel, value: unknown): ReturnType<Loaded["parsed"]> => {
     if (!("ref" in type) || Object.keys(type.arguments).length > 0) return undefined;
     const { domain, name } = partName(type.ref);
     const schema = moduleOf(domain)[`${pascal(name)}Schema`];

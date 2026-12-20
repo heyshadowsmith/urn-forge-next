@@ -5,8 +5,8 @@ import { ESLint } from "eslint";
 import ts from "typescript";
 import { buildDomain } from "./emit/domain/build.ts";
 import { RUNTIME_DIRECTORY, TOOL_FILES } from "./emit/domain/emit.ts";
-import { ratchetSections } from "./model/ratchet.ts";
-import { ratchetedModels } from "./model/snapshots.ts";
+import { changedSnapshotSections } from "./model/compare-snapshots.ts";
+import { snapshotModels } from "./model/snapshots.ts";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const DOMAIN_FIXTURES = fileURLToPath(new URL("../fixtures/domain/", import.meta.url));
@@ -33,7 +33,7 @@ export const driftErrors = (directory: string = RUNTIME_DIRECTORY): string[] =>
     return read(path) === text() ? [] : [`${path} differs from what the build writes`];
   });
 
-export const snapshotErrors = (): string[] => ratchetSections(ratchetedModels());
+export const snapshotErrors = (): string[] => changedSnapshotSections(snapshotModels());
 
 const OPTIONS: ts.CompilerOptions = { strict: true, noEmit: true, allowImportingTsExtensions: true, target: ts.ScriptTarget.ES2024, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, skipLibCheck: true, types: ["node"], typeRoots: [join(ROOT, "node_modules", "@types")] };
 

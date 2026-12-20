@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { after, test } from "node:test";
 import { lintErrors, typeErrors } from "../gate.ts";
 import { camel } from "../emit/domain/names.ts";
-import type { BodyIr, DefinitionIr, OperationIr, TypeIr, ValueIr } from "../model/model.ts";
+import type { BodyModel, DefinitionModel, OperationModel, TypeModel, ValueModel } from "../model/model.ts";
 import { built, contractsIn, implementationsOf, loaded, type Loaded, removeBuilt, ROOT, same, scopeOf, SETS } from "./agreement.ts";
 import { evaluable, evaluateGuard, evaluateOperation, evaluateValue, refusalsOf, refusalsWithFunctions, type Evaluated } from "./evaluate.ts";
 import { edgesOf, inputsOf, sampleOf } from "./generate.ts";
@@ -19,7 +19,7 @@ interface Suite {
 
 const shown = (value: unknown): string => JSON.stringify(value);
 
-const ruleCases = (loaded: Loaded, urn: string, type: TypeIr, report: (line: string) => void): number => {
+const ruleCases = (loaded: Loaded, urn: string, type: TypeModel, report: (line: string) => void): number => {
   let cases = 0;
   for (const edge of edgesOf(loaded.byUrn, type, loaded.checker)) {
     const where = `${urn} ${edge.rule} ${shown(edge.path)}`;
@@ -43,12 +43,12 @@ const ruleCases = (loaded: Loaded, urn: string, type: TypeIr, report: (line: str
   return cases;
 };
 
-const KINDS: ValueIr[] = [{ string: "x" }, { decimal: "1" }, { boolean: true }, { list: [] }, { map: {} }];
-const kindOf = (value: ValueIr): string => Object.keys(value)[0] ?? "";
-const otherKind = (value: ValueIr): ValueIr => KINDS.find((kind) => kindOf(kind) !== kindOf(value)) ?? { string: "x" };
+const KINDS: ValueModel[] = [{ string: "x" }, { decimal: "1" }, { boolean: true }, { list: [] }, { map: {} }];
+const kindOf = (value: ValueModel): string => Object.keys(value)[0] ?? "";
+const otherKind = (value: ValueModel): ValueModel => KINDS.find((kind) => kindOf(kind) !== kindOf(value)) ?? { string: "x" };
 
-const shapesOf = (sample: ValueIr): (ValueIr | null)[] => {
-  const shapes: (ValueIr | null)[] = [null, ...KINDS.filter((kind) => kindOf(kind) !== kindOf(sample))];
+const shapesOf = (sample: ValueModel): (ValueModel | null)[] => {
+  const shapes: (ValueModel | null)[] = [null, ...KINDS.filter((kind) => kindOf(kind) !== kindOf(sample))];
   if (!("map" in sample)) return shapes;
   for (const [key, value] of Object.entries(sample.map)) {
     shapes.push({ map: { ...sample.map, [key]: otherKind(value) } });
@@ -60,7 +60,7 @@ const shapesOf = (sample: ValueIr): (ValueIr | null)[] => {
 
 const listed = (issues: { rule: string; path: (string | number)[] }[]): string[] => [...new Set(issues.map(({ rule, path }) => `${rule} ${shown(path.map(String))}`))].sort();
 
-const shapeCases = (loaded: Loaded, urn: string, type: TypeIr, report: (line: string) => void): number => {
+const shapeCases = (loaded: Loaded, urn: string, type: TypeModel, report: (line: string) => void): number => {
   const sample = sampleOf(loaded.byUrn, type, loaded.checker);
   if (sample === undefined) return 0;
   let cases = 0;
@@ -75,13 +75,13 @@ const shapeCases = (loaded: Loaded, urn: string, type: TypeIr, report: (line: st
   return cases;
 };
 
-const functionCases = (loaded: Loaded, definition: DefinitionIr, report: (line: string) => void): number => {
-  const type: TypeIr = { ref: definition.urn, arguments: {} };
+const functionCases = (loaded: Loaded, definition: DefinitionModel, report: (line: string) => void): number => {
+  const type: TypeModel = { ref: definition.urn, arguments: {} };
   const functions = Object.entries(definition.properties ?? {}).flatMap(([name, property]) => ("function" in property.type ? [name] : []));
   let cases = 0;
   for (const name of functions) {
     for (const kind of KINDS) {
-      const entries = Object.fromEntries(functions.map((other): [string, ValueIr | "function"] => [other, other === name ? kind : "function"]));
+      const entries = Object.fromEntries(functions.map((other): [string, ValueModel | "function"] => [other, other === name ? kind : "function"]));
       const emitted = loaded.parsedWithFunctions(type, entries);
       const evaluated = refusalsWithFunctions(loaded.byUrn, type, entries);
       if (emitted === undefined || evaluated === undefined) continue;
@@ -93,14 +93,14 @@ const functionCases = (loaded: Loaded, definition: DefinitionIr, report: (line: 
   return cases;
 };
 
-const operationCases = (loaded: Loaded, domain: string, name: string, operation: OperationIr, implementations: Set<string>, report: (line: string) => void): number => {
-  const guards = operation.outputs.flatMap((output): BodyIr[] => (typeof output.when === "object" ? [output.when] : []));
+const operationCases = (loaded: Loaded, domain: string, name: string, operation: OperationModel, implementations: Set<string>, report: (line: string) => void): number => {
+  const guards = operation.outputs.flatMap((output): BodyModel[] => (typeof output.when === "object" ? [output.when] : []));
   const module = loaded.moduleOf(domain);
   const picker = module[`${camel(name)}OutputName`];
   const picks = operation.outputs.length > 1 || operation.rules.length > 0;
   if ((typeof picker === "function") !== picks) report(`${operation.urn}: the emitted code ${picks ? "has no" : "has a"} function that picks its output`);
   if ((operation.body === "none" && !picks) || !evaluable(loaded.byUrn, operation)) return 0;
-  const compare = (urn: string, input: ValueIr, answer: Evaluated, evaluated: Evaluated | undefined): number => {
+  const compare = (urn: string, input: ValueModel, answer: Evaluated, evaluated: Evaluated | undefined): number => {
     if (evaluated === undefined) return 0;
     if (!same(answer, evaluated)) report(`${urn} ${shown(input)}: emitted ${shown(answer)}, evaluated ${shown(evaluated)}`);
     return 1;

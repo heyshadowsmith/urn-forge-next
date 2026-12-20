@@ -14,7 +14,7 @@ const changedSections = (current: string, snapshot: string): string[] => {
   return Object.keys(now).filter((name) => !(name in saved) || canonicalJson(now[name]) !== canonicalJson(saved[name]));
 };
 
-export const ratchetSections = (models: Sections[]): string[] =>
+export const changedSnapshotSections = (models: Sections[]): string[] =>
   models.flatMap(({ name, current, snapshot }) =>
-    snapshot === undefined ? [`${name} has no snapshot`] : changedSections(current, snapshot).map((section) => `${name}: the locked section ${section} differs from its snapshot`),
+    snapshot === undefined ? [`${name} has no snapshot`] : changedSections(current, snapshot).map((section) => `${name}: the section ${section} differs from its snapshot`),
   );

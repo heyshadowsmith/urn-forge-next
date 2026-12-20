@@ -7,7 +7,7 @@ import { type Checker, plainOf, propertyInputsOf, seeded } from "../generate/gen
 import { scenarioMatchesCompiledBodyRule, builtFilesPresentRule, implementationPresentRule, plainNumberRule, generatedInputsPassRule, pureImplementationRule, implementationReturnsRule, outputKeepsRulesRule, stepValueFitsTypeRule, passingScenarioRule, killedMutantRule } from "../emit/domain/scenario-checking.generated.ts";
 import { camel, partName, pascal } from "../emit/domain/names.ts";
 import type * as Runtime from "../emit/domain/runtime.ts";
-import type { BodyIr, DomainModel, OperationIr, TypeIr } from "../model/model.ts";
+import type { BodyModel, DomainModel, OperationModel, TypeModel } from "../model/model.ts";
 import { operationGaps } from "./coverage.ts";
 import { problemLines } from "../contract/header.ts";
 import { type Domain, partsOf } from "./folder.ts";
@@ -85,7 +85,7 @@ const callOf = (run: Run, domain: string, name: string) => (input: unknown): unk
   return call(run.sandbox.enter(input));
 };
 
-const schemaOf = async (run: Run, type: TypeIr): Promise<Schema | undefined> => {
+const schemaOf = async (run: Run, type: TypeModel): Promise<Schema | undefined> => {
   if ("kind" in type) return run.rt[type.kind]();
   if ("ref" in type) {
     const { domain, name } = partName(type.ref);
@@ -103,7 +103,7 @@ const decimals = (run: Run, value: unknown): unknown => {
   return value;
 };
 
-const checked = async (run: Run, type: TypeIr, value: unknown): Promise<{ ok: true; value: unknown } | { ok: false; rules: string[] }> => {
+const checked = async (run: Run, type: TypeModel, value: unknown): Promise<{ ok: true; value: unknown } | { ok: false; rules: string[] }> => {
   const schema = await schemaOf(run, type);
   if (schema === undefined) return { ok: true, value: run.sandbox.enter(decimals(run, value)) };
   const parsed = run.rt.parse(schema, run.sandbox.enter(value));
@@ -116,12 +116,12 @@ const refusedBy = (run: Run, error: unknown): string[] => (error instanceof run.
 
 const modelOf = (domain: Domain, contract: string): DomainModel | undefined => domain.byUrn.get(contract) ?? (domain.model.contract.urn === contract ? domain.model : undefined);
 
-const operationOf = (domain: Domain, urn: string): OperationIr | undefined => {
+const operationOf = (domain: Domain, urn: string): OperationModel | undefined => {
   const { contract, name } = partName(urn);
   return modelOf(domain, contract)?.operations[name];
 };
 
-const refsOf = (type: TypeIr | undefined): string[] => (type === undefined ? [] : [...JSON.stringify(type).matchAll(/"ref":"([^"]*)"/gu)].map((found) => found[1] ?? ""));
+const refsOf = (type: TypeModel | undefined): string[] => (type === undefined ? [] : [...JSON.stringify(type).matchAll(/"ref":"([^"]*)"/gu)].map((found) => found[1] ?? ""));
 
 const checksOf = (domain: Domain, definition: string): Set<string> => {
   const checks = new Set<string>();
@@ -152,7 +152,7 @@ const checksOf = (domain: Domain, definition: string): Set<string> => {
 
 const CORE = "urn:urn-smith:core";
 
-const callsOf = (body: BodyIr): string[] => {
+const callsOf = (body: BodyModel): string[] => {
   if ("call" in body) return [body.call, ...Object.values(body.with).flatMap(callsOf)];
   if ("let" in body) return [...callsOf(body.value), ...callsOf(body.in)];
   if ("make" in body) return Object.values(body.properties).flatMap(callsOf);
@@ -161,7 +161,7 @@ const callsOf = (body: BodyIr): string[] => {
   return [];
 };
 
-const pure = (domain: Domain, operation: OperationIr, seen: Set<string>): boolean => {
+const pure = (domain: Domain, operation: OperationModel, seen: Set<string>): boolean => {
   if (operation.body === "none" || seen.has(operation.urn)) return operation.body !== "none";
   seen.add(operation.urn);
   return callsOf(operation.body).every((urn) => {

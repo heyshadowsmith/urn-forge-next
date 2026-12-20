@@ -1,9 +1,9 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { RUNTIME_DIRECTORY, TOOL_FILES } from "../emit/domain/emit.ts";
-import { modelSnapshotFile, ratchetedModels } from "./snapshots.ts";
+import { modelSnapshotFile, snapshotModels } from "./snapshots.ts";
 
-for (const { name, current } of ratchetedModels()) {
+for (const { name, current } of snapshotModels()) {
   const file = modelSnapshotFile(name);
   mkdirSync(new URL(".", file), { recursive: true });
   writeFileSync(file, current);
