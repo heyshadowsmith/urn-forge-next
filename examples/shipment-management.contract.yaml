@@ -152,7 +152,7 @@ operations:
             left:
               decimal: 1
             right:
-              urn:urn-smith:core:operation:abs:
+              urn:urn-smith:core:operation:absolute:
                 value:
                   urn:urn-smith:core:operation:subtract:
                     left:

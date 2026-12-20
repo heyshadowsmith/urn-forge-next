@@ -119,7 +119,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
     },
     "result-scale": {
       "description": "The number of digits after the point of a rounded result, from 0 to 10000",
-      "intent": "Bounds the work of div and sqrt",
+      "intent": "Bounds the work of divide and square-root",
       "type": "decimal",
       "type-parameters": "none",
       "rules": [
@@ -142,7 +142,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
     },
     "exponent": {
       "description": "A whole power, from 0 to 10000",
-      "intent": "Bounds the work of pow",
+      "intent": "Bounds the work of power",
       "type": "decimal",
       "type-parameters": "none",
       "rules": [
@@ -163,9 +163,9 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       ],
     },
-    "div-input": {
+    "divide-input": {
       "description": "A dividend, a divisor, the scale of the result and its rounding mode",
-      "intent": "Types the input of div",
+      "intent": "Types the input of divide",
       "type": "object",
       "type-parameters": "none",
       "properties": {
@@ -189,7 +189,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
     },
     "round-input": {
       "description": "A value, the scale of the result and its rounding mode",
-      "intent": "Types the input of round and sqrt",
+      "intent": "Types the input of round and square-root",
       "type": "object",
       "type-parameters": "none",
       "properties": {
@@ -209,9 +209,9 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       ],
     },
-    "pow-input": {
+    "power-input": {
       "description": "A base and a whole exponent",
-      "intent": "Types the input of pow",
+      "intent": "Types the input of power",
       "type": "object",
       "type-parameters": "none",
       "properties": {
@@ -338,7 +338,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
     },
     "part-input": {
       "description": "A text and a part to look for in it",
-      "intent": "Types the input of starts-with, ends-with and contains",
+      "intent": "Types the input of starts-with, ends-with and contains-text",
       "type": "object",
       "type-parameters": "none",
       "properties": {
@@ -1904,11 +1904,11 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "rules": "none",
       "body": "none",
     },
-    "div": {
+    "divide": {
       "description": "The dividend divided by the divisor, rounded to scale digits by mode. A divisor of 0 fails",
       "intent": "Is the only division, so every division says how it rounds",
       "type-parameters": "none",
-      "input": "urn:urn-smith:core:definition:div-input",
+      "input": "urn:urn-smith:core:definition:divide-input",
       "outputs": [
         {
           "result": {
@@ -1921,11 +1921,11 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "rules": "none",
       "body": "none",
     },
-    "pow": {
+    "power": {
       "description": "The base multiplied by itself exponent times, exactly, and 1 when the exponent is 0",
       "intent": "Gives whole powers, such as compound interest, without rounding",
       "type-parameters": "none",
-      "input": "urn:urn-smith:core:definition:pow-input",
+      "input": "urn:urn-smith:core:definition:power-input",
       "outputs": [
         {
           "result": {
@@ -1938,7 +1938,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "rules": "none",
       "body": "none",
     },
-    "sqrt": {
+    "square-root": {
       "description": "The square root of the value, rounded to scale digits by mode. A negative value fails",
       "intent": "Gives distances and deviations with stated rounding",
       "type-parameters": "none",
@@ -1976,7 +1976,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "rules": "none",
       "body": "none",
     },
-    "concat": {
+    "concatenate": {
       "description": "The left text followed by the right text",
       "intent": "Joins two strings",
       "type-parameters": "none",
@@ -1997,7 +1997,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "rules": "none",
       "body": "none",
     },
-    "characters": {
+    "code-points": {
       "description": "The code points of the text in order, each as a string of one code point",
       "intent": "Turns a string into a list, so that every string operation can be a body over lists",
       "type-parameters": "none",
@@ -2811,7 +2811,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
     },
     "round": {
       "description": "The value rounded to scale digits by mode",
-      "intent": "Writes rounding through div",
+      "intent": "Writes rounding through divide",
       "type-parameters": "none",
       "input": "urn:urn-smith:core:definition:round-input",
       "outputs": [
@@ -2825,7 +2825,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       ],
       "rules": "none",
       "body": {
-        "urn:urn-smith:core:operation:div": {
+        "urn:urn-smith:core:operation:divide": {
           "dividend": {
             "path": "input.value",
           },
@@ -2843,7 +2843,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
     },
     "remainder": {
       "description": "What is left of left after the whole number of times right fits in it, with the sign of left. A right of 0 fails",
-      "intent": "Writes the remainder through div, as JavaScript, Go and Rust compute it",
+      "intent": "Writes the remainder through divide, as JavaScript, Go and Rust compute it",
       "type-parameters": "none",
       "input": {
         "urn:urn-smith:core:definition:pair": {
@@ -2871,7 +2871,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
                 "path": "input.right",
               },
               "right": {
-                "urn:urn-smith:core:operation:div": {
+                "urn:urn-smith:core:operation:divide": {
                   "dividend": {
                     "path": "input.left",
                   },
@@ -2891,7 +2891,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       },
     },
-    "abs": {
+    "absolute": {
       "description": "The decimal without its sign",
       "intent": "Writes the size of a difference",
       "type-parameters": "none",
@@ -3436,7 +3436,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
       "body": {
         "urn:urn-smith:core:operation:size": {
           "list": {
-            "urn:urn-smith:core:operation:characters": {
+            "urn:urn-smith:core:operation:code-points": {
               "text": {
                 "path": "input.text",
               },
@@ -3510,7 +3510,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
               "value": {
                 "urn:urn-smith:core:operation:reduce": {
                   "list": {
-                    "urn:urn-smith:core:operation:characters": {
+                    "urn:urn-smith:core:operation:code-points": {
                       "text": {
                         "path": "input.text",
                       },
@@ -3575,7 +3575,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
                                 },
                               },
                               "then": {
-                                "urn:urn-smith:core:operation:concat": {
+                                "urn:urn-smith:core:operation:concatenate": {
                                   "left": {
                                     "path": "state.built",
                                   },
@@ -3812,7 +3812,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       },
     },
-    "contains": {
+    "contains-text": {
       "description": "True when the part occurs in the text, and true for an empty part",
       "intent": "Checks that a text holds another",
       "type-parameters": "none",
@@ -3844,7 +3844,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
               "list": {
                 "urn:urn-smith:core:operation:indices": {
                   "list": {
-                    "urn:urn-smith:core:operation:characters": {
+                    "urn:urn-smith:core:operation:code-points": {
                       "text": {
                         "path": "input.text",
                       },

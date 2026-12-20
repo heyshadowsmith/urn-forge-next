@@ -223,7 +223,7 @@ export function shouldRetry(input: FailureFields): boolean {
  * @see urn:urn-smith-tools:gh:operation:backoff-ms
  */
 export function backoffMs(input: WaitFields): rt.Decimal {
-  return core.multiply({ left: input["delay-ms"], right: core.pow({ base: rt.Decimal.of("2"), exponent: rt.parseOrFail(core.ExponentSchema, core.subtract({ left: input.attempt, right: rt.Decimal.of("1") }), "urn:urn-smith-tools:gh:operation:backoff-ms") }) });
+  return core.multiply({ left: input["delay-ms"], right: core.power({ base: rt.Decimal.of("2"), exponent: rt.parseOrFail(core.ExponentSchema, core.subtract({ left: input.attempt, right: rt.Decimal.of("1") }), "urn:urn-smith-tools:gh:operation:backoff-ms") }) });
 }
 
 /**

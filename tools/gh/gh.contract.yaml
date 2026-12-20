@@ -180,7 +180,7 @@ operations:
         left:
           path: input.delay-ms
         right:
-          urn:urn-smith:core:operation:pow:
+          urn:urn-smith:core:operation:power:
             base:
               decimal: 2
             exponent:

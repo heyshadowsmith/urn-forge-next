@@ -397,10 +397,10 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:core:definition:digits"
     },
-    "div-input": {
+    "divide-input": {
       "deprecated": false,
       "description": "A dividend, a divisor, the scale of the result and its rounding mode",
-      "intent": "Types the input of div",
+      "intent": "Types the input of divide",
       "kind": "object",
       "properties": {
         "dividend": {
@@ -454,7 +454,7 @@
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-smith:core:definition:div-input"
+      "urn": "urn:urn-smith:core:definition:divide-input"
     },
     "duration": {
       "deprecated": false,
@@ -662,7 +662,7 @@
     "exponent": {
       "deprecated": false,
       "description": "A whole power, from 0 to 10000",
-      "intent": "Bounds the work of pow",
+      "intent": "Bounds the work of power",
       "kind": "decimal",
       "rules": [
         {
@@ -1535,7 +1535,7 @@
     "part-input": {
       "deprecated": false,
       "description": "A text and a part to look for in it",
-      "intent": "Types the input of starts-with, ends-with and contains",
+      "intent": "Types the input of starts-with, ends-with and contains-text",
       "kind": "object",
       "properties": {
         "part": {
@@ -1611,10 +1611,10 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:core:definition:pattern-input"
     },
-    "pow-input": {
+    "power-input": {
       "deprecated": false,
       "description": "A base and a whole exponent",
-      "intent": "Types the input of pow",
+      "intent": "Types the input of power",
       "kind": "object",
       "properties": {
         "base": {
@@ -1649,7 +1649,7 @@
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-smith:core:definition:pow-input"
+      "urn": "urn:urn-smith:core:definition:power-input"
     },
     "property-names": {
       "deprecated": false,
@@ -1877,7 +1877,7 @@
     "result-scale": {
       "deprecated": false,
       "description": "The number of digits after the point of a rounded result, from 0 to 10000",
-      "intent": "Bounds the work of div and sqrt",
+      "intent": "Bounds the work of divide and square-root",
       "kind": "decimal",
       "rules": [
         {
@@ -1911,7 +1911,7 @@
     "round-input": {
       "deprecated": false,
       "description": "A value, the scale of the result and its rounding mode",
-      "intent": "Types the input of round and sqrt",
+      "intent": "Types the input of round and square-root",
       "kind": "object",
       "properties": {
         "mode": {
@@ -2757,7 +2757,7 @@
     }
   },
   "operations": {
-    "abs": {
+    "absolute": {
       "body": {
         "call": "urn:urn-smith:core:operation:if",
         "type": {
@@ -2850,7 +2850,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-smith:core:operation:abs"
+      "urn": "urn:urn-smith:core:operation:absolute"
     },
     "add": {
       "body": "none",
@@ -3409,7 +3409,30 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:core:operation:case-fold"
     },
-    "characters": {
+    "code-point": {
+      "body": "none",
+      "deprecated": false,
+      "description": "The code point of a text of one code point, as a decimal. Any other text fails",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:core:definition:text-input"
+      },
+      "intent": "Lets a rule compute check digits and character classes",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "decimal"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:core:operation:code-point"
+    },
+    "code-points": {
       "body": "none",
       "deprecated": false,
       "description": "The code points of the text in order, each as a string of one code point",
@@ -3435,32 +3458,9 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-smith:core:operation:characters"
+      "urn": "urn:urn-smith:core:operation:code-points"
     },
-    "code-point": {
-      "body": "none",
-      "deprecated": false,
-      "description": "The code point of a text of one code point, as a decimal. Any other text fails",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:core:definition:text-input"
-      },
-      "intent": "Lets a rule compute check digits and character classes",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "decimal"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:core:operation:code-point"
-    },
-    "concat": {
+    "concatenate": {
       "body": "none",
       "deprecated": false,
       "description": "The left text followed by the right text",
@@ -3485,9 +3485,108 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-smith:core:operation:concat"
+      "urn": "urn:urn-smith:core:operation:concatenate"
     },
-    "contains": {
+    "contains-item": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:exists",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "parameter": "t"
+          }
+        },
+        "with": {
+          "holds": {
+            "each": {
+              "item": "candidate"
+            },
+            "gives": {
+              "call": "urn:urn-smith:core:operation:equals",
+              "type": {
+                "kind": "boolean"
+              },
+              "typeArguments": {
+                "t": {
+                  "parameter": "t"
+                }
+              },
+              "with": {
+                "left": {
+                  "path": [
+                    "candidate"
+                  ],
+                  "type": {
+                    "parameter": "t"
+                  }
+                },
+                "right": {
+                  "path": [
+                    "input",
+                    "item"
+                  ],
+                  "type": {
+                    "parameter": "t"
+                  }
+                }
+              }
+            },
+            "type": {
+              "function": {
+                "gives": {
+                  "kind": "boolean"
+                },
+                "takes": {
+                  "item": {
+                    "parameter": "t"
+                  }
+                }
+              }
+            }
+          },
+          "list": {
+            "path": [
+              "input",
+              "list"
+            ],
+            "type": {
+              "list": {
+                "parameter": "t"
+              }
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the list has an item equal to the value",
+      "input": {
+        "arguments": {
+          "t": {
+            "parameter": "t"
+          }
+        },
+        "ref": "urn:urn-smith:core:definition:item-input"
+      },
+      "intent": "Checks membership, such as a value among the choices of enum",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {
+        "t": "any"
+      },
+      "urn": "urn:urn-smith:core:operation:contains-item"
+    },
+    "contains-text": {
       "body": {
         "call": "urn:urn-smith:core:operation:or",
         "type": {
@@ -3717,7 +3816,7 @@
                 },
                 "with": {
                   "list": {
-                    "call": "urn:urn-smith:core:operation:characters",
+                    "call": "urn:urn-smith:core:operation:code-points",
                     "type": {
                       "list": {
                         "kind": "string"
@@ -3760,106 +3859,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-smith:core:operation:contains"
-    },
-    "contains-item": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:exists",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "parameter": "t"
-          }
-        },
-        "with": {
-          "holds": {
-            "each": {
-              "item": "candidate"
-            },
-            "gives": {
-              "call": "urn:urn-smith:core:operation:equals",
-              "type": {
-                "kind": "boolean"
-              },
-              "typeArguments": {
-                "t": {
-                  "parameter": "t"
-                }
-              },
-              "with": {
-                "left": {
-                  "path": [
-                    "candidate"
-                  ],
-                  "type": {
-                    "parameter": "t"
-                  }
-                },
-                "right": {
-                  "path": [
-                    "input",
-                    "item"
-                  ],
-                  "type": {
-                    "parameter": "t"
-                  }
-                }
-              }
-            },
-            "type": {
-              "function": {
-                "gives": {
-                  "kind": "boolean"
-                },
-                "takes": {
-                  "item": {
-                    "parameter": "t"
-                  }
-                }
-              }
-            }
-          },
-          "list": {
-            "path": [
-              "input",
-              "list"
-            ],
-            "type": {
-              "list": {
-                "parameter": "t"
-              }
-            }
-          }
-        }
-      },
-      "deprecated": false,
-      "description": "True when the list has an item equal to the value",
-      "input": {
-        "arguments": {
-          "t": {
-            "parameter": "t"
-          }
-        },
-        "ref": "urn:urn-smith:core:definition:item-input"
-      },
-      "intent": "Checks membership, such as a value among the choices of enum",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {
-        "t": "any"
-      },
-      "urn": "urn:urn-smith:core:operation:contains-item"
+      "urn": "urn:urn-smith:core:operation:contains-text"
     },
     "count": {
       "body": {
@@ -4081,13 +4081,13 @@
       },
       "urn": "urn:urn-smith:core:operation:descendants"
     },
-    "div": {
+    "divide": {
       "body": "none",
       "deprecated": false,
       "description": "The dividend divided by the divisor, rounded to scale digits by mode. A divisor of 0 fails",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-smith:core:definition:div-input"
+        "ref": "urn:urn-smith:core:definition:divide-input"
       },
       "intent": "Is the only division, so every division says how it rounds",
       "outputs": [
@@ -4102,7 +4102,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-smith:core:operation:div"
+      "urn": "urn:urn-smith:core:operation:divide"
     },
     "duration-of": {
       "body": "none",
@@ -5667,7 +5667,7 @@
         },
         "with": {
           "list": {
-            "call": "urn:urn-smith:core:operation:characters",
+            "call": "urn:urn-smith:core:operation:code-points",
             "type": {
               "list": {
                 "kind": "string"
@@ -6759,13 +6759,13 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:core:operation:pattern-check"
     },
-    "pow": {
+    "power": {
       "body": "none",
       "deprecated": false,
       "description": "The base multiplied by itself exponent times, exactly, and 1 when the exponent is 0",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-smith:core:definition:pow-input"
+        "ref": "urn:urn-smith:core:definition:power-input"
       },
       "intent": "Gives whole powers, such as compound interest, without rounding",
       "outputs": [
@@ -6780,7 +6780,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-smith:core:operation:pow"
+      "urn": "urn:urn-smith:core:operation:power"
     },
     "reaches": {
       "body": "none",
@@ -6893,7 +6893,7 @@
                 }
               },
               "right": {
-                "call": "urn:urn-smith:core:operation:div",
+                "call": "urn:urn-smith:core:operation:divide",
                 "type": {
                   "kind": "decimal"
                 },
@@ -6948,7 +6948,7 @@
         },
         "ref": "urn:urn-smith:core:definition:pair"
       },
-      "intent": "Writes the remainder through div, as JavaScript, Go and Rust compute it",
+      "intent": "Writes the remainder through divide, as JavaScript, Go and Rust compute it",
       "outputs": [
         {
           "name": "result",
@@ -6996,7 +6996,7 @@
     },
     "round": {
       "body": {
-        "call": "urn:urn-smith:core:operation:div",
+        "call": "urn:urn-smith:core:operation:divide",
         "type": {
           "kind": "decimal"
         },
@@ -7044,7 +7044,7 @@
         "arguments": {},
         "ref": "urn:urn-smith:core:definition:round-input"
       },
-      "intent": "Writes rounding through div",
+      "intent": "Writes rounding through divide",
       "outputs": [
         {
           "name": "result",
@@ -7458,7 +7458,7 @@
               },
               "with": {
                 "list": {
-                  "call": "urn:urn-smith:core:operation:characters",
+                  "call": "urn:urn-smith:core:operation:code-points",
                   "type": {
                     "list": {
                       "kind": "string"
@@ -7606,7 +7606,7 @@
                             }
                           },
                           "then": {
-                            "call": "urn:urn-smith:core:operation:concat",
+                            "call": "urn:urn-smith:core:operation:concatenate",
                             "type": {
                               "kind": "string"
                             },
@@ -7707,7 +7707,7 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:core:operation:slice"
     },
-    "sqrt": {
+    "square-root": {
       "body": "none",
       "deprecated": false,
       "description": "The square root of the value, rounded to scale digits by mode. A negative value fails",
@@ -7728,7 +7728,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-smith:core:operation:sqrt"
+      "urn": "urn:urn-smith:core:operation:square-root"
     },
     "starts-with": {
       "body": {

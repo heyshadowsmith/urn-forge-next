@@ -1,8 +1,8 @@
-Feature: pow
+Feature: power
   The base multiplied by itself exponent times.
 
   Scenario: A whole base
-    When I run "urn:urn-smith:core:operation:pow" with:
+    When I run "urn:urn-smith:core:operation:power" with:
       """
       {"base": 2, "exponent": 10}
       """
@@ -12,7 +12,7 @@ Feature: pow
       """
 
   Scenario: A fraction
-    When I run "urn:urn-smith:core:operation:pow" with:
+    When I run "urn:urn-smith:core:operation:power" with:
       """
       {"base": 1.5, "exponent": 2}
       """
@@ -22,7 +22,7 @@ Feature: pow
       """
 
   Scenario: An exponent of 0
-    When I run "urn:urn-smith:core:operation:pow" with:
+    When I run "urn:urn-smith:core:operation:power" with:
       """
       {"base": 7, "exponent": 0}
       """

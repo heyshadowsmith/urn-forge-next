@@ -745,7 +745,7 @@
             }
           },
           "right": {
-            "call": "urn:urn-smith:core:operation:div",
+            "call": "urn:urn-smith:core:operation:divide",
             "type": {
               "kind": "decimal"
             },

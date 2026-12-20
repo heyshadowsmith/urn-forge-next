@@ -304,7 +304,7 @@
                 }
               },
               "right": {
-                "call": "urn:urn-smith:core:operation:abs",
+                "call": "urn:urn-smith:core:operation:absolute",
                 "type": {
                   "kind": "decimal"
                 },
