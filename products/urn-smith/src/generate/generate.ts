@@ -1,4 +1,4 @@
-import { partName } from "../emit/domain/names.ts";
+import { partName } from "../emit/typescript/names.ts";
 import { matchesOf, regexOf } from "./regex.ts";
 import type { BodyModel, DefinitionModel, DomainModel, RuleUseModel, TypeModel, ValueModel } from "../model/model.ts";
 

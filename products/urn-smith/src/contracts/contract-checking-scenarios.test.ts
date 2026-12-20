@@ -1,20 +1,25 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { checkingModel, coreModel } from "../../model/normalize.ts";
-import { type Domain, featureProblemLines, featuresIn, partsOf } from "../../scenarios/folder.ts";
-import { scenarioRunLines } from "../../scenarios/run.ts";
+import { checkingModel, coreModel } from "../model/normalize.ts";
+import { type ContractWithFeatures, featureProblemLines, featuresIn, partsOf } from "../scenarios/folder.ts";
+import { scenarioRunLines } from "../scenarios/run.ts";
 
 const FOLDER = fileURLToPath(new URL(".", import.meta.url));
 const BRANCH_BASE = execFileSync("git", ["merge-base", "HEAD", "origin/main"], { cwd: fileURLToPath(new URL(".", import.meta.url)), encoding: "utf8" }).trim();
 
-const checkerDomain = (): Domain => {
+const checkerDomain = (): ContractWithFeatures => {
   const model = checkingModel();
   const byUrn = new Map([coreModel(), model].map((each) => [each.contract.urn, each]));
   return { contract: join(FOLDER, "contract-checking.contract.yaml"), model, byUrn, features: featuresIn(join(FOLDER, "contract-checking.features"), partsOf(model, byUrn)) };
 };
+
+test("the contract path that each problem of the scenarios prints is a file", () => {
+  assert.ok(existsSync(checkerDomain().contract), checkerDomain().contract);
+});
 
 const LOAD = "urn:urn-smith:contract-checking:rule:readable-path";
 

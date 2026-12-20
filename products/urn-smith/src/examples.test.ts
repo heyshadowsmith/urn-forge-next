@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { pathToFileURL } from "node:url";
-import type * as rt from "./emit/domain/runtime.ts";
-import { buildDomain } from "./emit/domain/build.ts";
+import type * as rt from "./contracts/runtime.ts";
+import { buildContractSet } from "./emit/typescript/build.ts";
 import { GENERATED, lintErrors, typeErrors } from "./gate.ts";
 import { EXAMPLES } from "./model/snapshots.ts";
 
@@ -53,7 +53,7 @@ before(async () => {
     .filter((file) => file.endsWith(".contract.yaml"))
     .sort()
     .map((file) => ({ name: join(EXAMPLES, file), text: readFileSync(join(EXAMPLES, file), "utf8") }));
-  lines = buildDomain(files, out, true).lines;
+  lines = buildContractSet(files, out, true).lines;
   account = (await import(pathToFileURL(join(out, "account-management.generated.ts")).href)) as Account;
   invoice = (await import(pathToFileURL(join(out, "invoice-management.generated.ts")).href)) as Invoice;
   shipment = (await import(pathToFileURL(join(out, "shipment-management.generated.ts")).href)) as Shipment;

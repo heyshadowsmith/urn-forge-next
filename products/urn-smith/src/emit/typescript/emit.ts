@@ -6,7 +6,7 @@ import { type Context, escaped, quote } from "./context.ts";
 import { emitDefinition, emitRule, inOrder } from "./definitions.ts";
 import { camel, partName } from "./names.ts";
 import { readYaml } from "../../contract/read.ts";
-import { Decimal } from "./runtime.ts";
+import { Decimal } from "../../contracts/runtime.ts";
 import { emitOperation, implementationInterface, implementationMembers, SPECIAL } from "./operations.ts";
 
 const aliasesOf = (model: DomainModel): Map<string, string> => new Map(Object.keys(model.uses).map((urn) => [urn, camel(partName(urn).domain)]));
@@ -66,7 +66,7 @@ export const implementationStubText = (model: DomainModel): string | undefined =
   ].join("\n");
 };
 
-export const RUNTIME_DIRECTORY = fileURLToPath(new URL(".", import.meta.url));
+export const RUNTIME_DIRECTORY = fileURLToPath(new URL("../../contracts/", import.meta.url));
 
 const coreText = (): string => {
   const model = coreModel();
@@ -85,18 +85,18 @@ const literal = (value: unknown, indent: string): string => {
 };
 
 const coreContractText = (): string => {
-  const { value } = readYaml(readFileSync(new URL("../../contract/core.contract.yaml", import.meta.url), "utf8"));
+  const { value } = readYaml(readFileSync(new URL("../../contracts/core.contract.yaml", import.meta.url), "utf8"));
   return `import { Decimal } from "./runtime.ts";\n\nexport const CORE_CONTRACT: Record<string, unknown> = ${literal(value, "")};\n`;
 };
 
-const toolText = (build: () => DomainModel) => (): string => {
+const ownContractText = (build: () => DomainModel) => (): string => {
   const model = build();
   return emitContract(model, [model, coreModel()]);
 };
 
-export const TOOL_FILES: Record<string, () => string> = {
+export const OWN_CONTRACT_FILES: Record<string, () => string> = {
   "core.generated.ts": coreText,
   "core-contract.generated.ts": coreContractText,
-  "contract-checking.generated.ts": toolText(checkingModel),
-  "scenario-checking.generated.ts": toolText(scenarioModel),
+  "contract-checking.generated.ts": ownContractText(checkingModel),
+  "scenario-checking.generated.ts": ownContractText(scenarioModel),
 };

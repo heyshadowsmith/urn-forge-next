@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { checkBodies } from "../contract/bodies.ts";
 import { EMPTY, isRecord } from "../contract/check.ts";
-import { Decimal } from "../emit/domain/runtime.ts";
+import { Decimal } from "../contracts/runtime.ts";
 import { type CheckedSet, type ContractFile, checkContractSet, type Problem } from "../contract/header.ts";
 import type { Type } from "../contract/types.ts";
 import type { BodyModel, DefinitionModel, DomainModel, JsonType, Kind, MessageModel, OperationModel, OutputModel, PropertyModel, RuleModel, RuleUseModel, TypeModel, ValueModel, VariantModel } from "./model.ts";
@@ -267,16 +267,16 @@ export const coreModel = (): DomainModel => {
   return modelOf(core.contract, findIn(contracts));
 };
 
-const toolModel = (file: string): DomainModel => {
-  const text = readFileSync(new URL(`../contract/${file}`, import.meta.url), "utf8");
+const ownContractModel = (file: string): DomainModel => {
+  const text = readFileSync(new URL(`../contracts/${file}`, import.meta.url), "utf8");
   const model = buildModels([{ name: file, text }]).models?.[file];
   if (model === undefined) throw new Error(`The contract ${file} does not build`);
   return model;
 };
 
-export const checkingModel = (): DomainModel => toolModel("contract-checking.contract.yaml");
+export const checkingModel = (): DomainModel => ownContractModel("contract-checking.contract.yaml");
 
-export const scenarioModel = (): DomainModel => toolModel("scenario-checking.contract.yaml");
+export const scenarioModel = (): DomainModel => ownContractModel("scenario-checking.contract.yaml");
 
 export const buildModels = (files: ContractFile[]): Built => {
   const { problems, contracts } = checkContractSet(files);

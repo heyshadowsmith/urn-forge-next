@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { implementation } from "./contract-checking.implementation.ts";
 import type { ContractSet } from "./contract-checking.generated.ts";
 
-const TEXT = readFileSync(new URL("../../../../../examples/invoice-management.contract.yaml", import.meta.url), "utf8");
+const TEXT = readFileSync(new URL("../../../../examples/invoice-management.contract.yaml", import.meta.url), "utf8");
 const set = (name: string) => ({ value: { [name]: TEXT } as ContractSet });
 
 test("the check of a set rule holds unless today's check finds a problem of that rule", () => {

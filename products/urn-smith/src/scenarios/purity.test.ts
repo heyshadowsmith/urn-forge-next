@@ -172,8 +172,8 @@ test("an implementation that is not there has no problem of purity", () => {
 test("each implementation that URN Smith and its tools ship uses only the pure subset", () => {
   const root = fileURLToPath(new URL("../../../../", import.meta.url));
   const tools = readdirSync(join(root, "tools"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).flatMap((tool) => readdirSync(join(root, "tools", tool)).filter((file) => file.endsWith(".implementation.ts") && file !== "core.implementation.ts").map((file) => join(root, "tools", tool, file)));
-  const domain = join(root, "products/urn-smith/src/emit/domain");
-  const cores = [...tools, join(domain, "contract-checking.implementation.ts"), join(domain, "scenario-checking.implementation.ts")];
+  const contracts = join(root, "products/urn-smith/src/contracts");
+  const cores = [...tools, join(contracts, "contract-checking.implementation.ts"), join(contracts, "scenario-checking.implementation.ts")];
   assert.equal(tools.length, 8);
   for (const core of cores) assert.deepEqual(impurePlaces(core), [], core);
 });

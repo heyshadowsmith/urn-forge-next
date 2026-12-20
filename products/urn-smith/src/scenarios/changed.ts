@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import ts from "typescript";
 import { parse } from "yaml";
-import { type Domain, partsOf } from "./folder.ts";
+import { type ContractWithFeatures, partsOf } from "./folder.ts";
 import { readFeature } from "./read.ts";
 
 export interface ChangedScope {
@@ -87,7 +87,7 @@ const withoutLines = (value: unknown): unknown => {
   );
 };
 
-const scenarioKeys = (domain: Domain, texts: string[]): Map<string, string[]> => {
+const scenarioKeys = (domain: ContractWithFeatures, texts: string[]): Map<string, string[]> => {
   const parts = partsOf(domain.model, domain.byUrn);
   const keys = new Map<string, string[]>();
   for (const text of texts) {
@@ -110,7 +110,7 @@ const contractParts = (text: string): { rest: string; operations: Record<string,
   }
 };
 
-export const changedSince = (domain: Domain, implementation: string, base: string): ChangedScope => {
+export const changedSince = (domain: ContractWithFeatures, implementation: string, base: string): ChangedScope => {
   const all = new Set(Object.values(domain.model.operations).map((operation) => operation.urn));
   const source = readFileSync(implementation, "utf8");
   const everything: ChangedScope = { operations: all, helperLines: new Set(source.split("\n").map((_, index) => index + 1)) };

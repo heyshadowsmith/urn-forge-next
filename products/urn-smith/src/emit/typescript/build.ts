@@ -5,22 +5,22 @@ import { buildModels, coreModel } from "../../model/normalize.ts";
 import { writeImplementationStub, writeGenerated } from "./write.ts";
 import { emitContract, fileName, implementationFileName, implementationStubText, RUNTIME_DIRECTORY } from "./emit.ts";
 
-export interface DomainBuild {
+export interface BuildResult {
   lines: string[];
   failed: boolean;
   written: string[];
 }
 
-const SHIPPED = ["core.implementation.ts", "core.generated.ts", "case-folding.generated.ts", "runtime.ts", "tz-version.ts"];
+const COPIED_FILES = ["core.implementation.ts", "core.generated.ts", "case-folding.generated.ts", "runtime.ts", "tz-version.ts"];
 
-const ship = (file: string, out: string): boolean => {
+const copy = (file: string, out: string): boolean => {
   const [from, to] = [join(RUNTIME_DIRECTORY, file), join(out, file)];
   if (existsSync(to) && readFileSync(to, "utf8") === readFileSync(from, "utf8")) return false;
   copyFileSync(from, to);
   return true;
 };
 
-export const buildDomain = (files: ContractFile[], out: string, strict = false): DomainBuild => {
+export const buildContractSet = (files: ContractFile[], out: string, strict = false): BuildResult => {
   const built = buildModels(files);
   const lines = Object.entries(built.problems).flatMap(([name, problems]) => problems.flatMap((problem) => problemLines(`${name}#${problem.path}`, problem)));
   if (built.models === undefined || (strict && lines.length > 0)) return { lines, failed: true, written: [] };
@@ -32,6 +32,6 @@ export const buildDomain = (files: ContractFile[], out: string, strict = false):
     const stub = implementationStubText(model);
     if (stub !== undefined && writeImplementationStub(join(out, implementationFileName(model.contract.domain)), stub)) written.push(implementationFileName(model.contract.domain));
   }
-  for (const file of SHIPPED) if (ship(file, out)) written.push(file);
+  for (const file of COPIED_FILES) if (copy(file, out)) written.push(file);
   return { lines, failed: false, written: written.sort().map((file) => join(out, file)) };
 };

@@ -10,7 +10,7 @@ export interface FeatureFile {
   read: ReadFeature;
 }
 
-export interface Domain {
+export interface ContractWithFeatures {
   contract: string;
   model: DomainModel;
   byUrn: Map<string, DomainModel>;
@@ -34,7 +34,7 @@ export const featuresIn = (folder: string, parts: Parts): FeatureFile[] =>
       return { path, read: readFeature(readFileSync(path, "utf8"), parts) };
     });
 
-export const readDomains = (files: ContractFile[]): Domain[] => {
+export const readDomains = (files: ContractFile[]): ContractWithFeatures[] => {
   const { models } = buildModels(files);
   if (models === undefined) return [];
   const byUrn = new Map([coreModel(), ...Object.values(models)].map((model) => [model.contract.urn, model]));
@@ -46,5 +46,5 @@ export const readDomains = (files: ContractFile[]): Domain[] => {
   });
 };
 
-export const featureProblemLines = (domains: Domain[]): string[] =>
+export const featureProblemLines = (domains: ContractWithFeatures[]): string[] =>
   domains.flatMap(({ features }) => features.flatMap(({ path, read }) => read.problems.flatMap((found) => problemLines(`${path}:${String(found.line)}`, found))));

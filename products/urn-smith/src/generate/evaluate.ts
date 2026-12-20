@@ -1,6 +1,6 @@
-import { implementation } from "../emit/domain/core.implementation.ts";
-import { Decimal, Failure } from "../emit/domain/runtime.ts";
-import { partName } from "../emit/domain/names.ts";
+import { implementation } from "../contracts/core.implementation.ts";
+import { Decimal, Failure } from "../contracts/runtime.ts";
+import { partName } from "../emit/typescript/names.ts";
 import type { BodyModel, DefinitionModel, DomainModel, OperationModel, OutputModel, RuleUseModel, TypeModel, ValueModel } from "../model/model.ts";
 
 export type Evaluated = { ok: true; value: unknown } | { ok: false; rules: string[]; operation?: string };

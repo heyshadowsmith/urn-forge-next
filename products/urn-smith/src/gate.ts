@@ -3,13 +3,13 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ESLint } from "eslint";
 import ts from "typescript";
-import { buildDomain } from "./emit/domain/build.ts";
-import { RUNTIME_DIRECTORY, TOOL_FILES } from "./emit/domain/emit.ts";
+import { buildContractSet } from "./emit/typescript/build.ts";
+import { RUNTIME_DIRECTORY, OWN_CONTRACT_FILES } from "./emit/typescript/emit.ts";
 import { changedSnapshotSections } from "./model/compare-snapshots.ts";
 import { snapshotModels } from "./model/snapshots.ts";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
-const DOMAIN_FIXTURES = fileURLToPath(new URL("../fixtures/domain/", import.meta.url));
+const TEST_CONTRACT_SET = fileURLToPath(new URL("../fixtures/test-contract-set/", import.meta.url));
 
 export const GENERATED = fileURLToPath(new URL("../generated/", import.meta.url));
 
@@ -28,7 +28,7 @@ const read = (path: string): string | undefined => {
 };
 
 export const driftErrors = (directory: string = RUNTIME_DIRECTORY): string[] =>
-  Object.entries(TOOL_FILES).flatMap(([name, text]) => {
+  Object.entries(OWN_CONTRACT_FILES).flatMap(([name, text]) => {
     const path = join(directory, name);
     return read(path) === text() ? [] : [`${path} differs from what the build writes`];
   });
@@ -85,11 +85,11 @@ export const lintErrors = async (directory: string): Promise<string[]> => {
 export const domainBuildErrors = async (out: string = join(GENERATED, "domain-build")): Promise<string[]> => {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
-  const files = readdirSync(DOMAIN_FIXTURES)
+  const files = readdirSync(TEST_CONTRACT_SET)
     .filter((file) => file.endsWith(".contract.yaml"))
     .sort()
-    .map((file) => ({ name: join(DOMAIN_FIXTURES, file), text: readFileSync(join(DOMAIN_FIXTURES, file), "utf8") }));
-  const result = buildDomain(files, out, true);
+    .map((file) => ({ name: join(TEST_CONTRACT_SET, file), text: readFileSync(join(TEST_CONTRACT_SET, file), "utf8") }));
+  const result = buildContractSet(files, out, true);
   if (result.failed) return result.lines;
   return [...typeErrors(out), ...(await lintErrors(out))];
 };

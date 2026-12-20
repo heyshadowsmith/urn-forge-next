@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
-import { camel } from "../emit/domain/names.ts";
+import { camel } from "../emit/typescript/names.ts";
 import type { OperationModel, ValueModel } from "../model/model.ts";
 import { built, contractsIn, loaded, modelsOf, removeBuilt, ROOT, same, scopeOf, SETS } from "./agreement.ts";
 import { evaluable, evaluateGuard, evaluateOperation, type Evaluated } from "./evaluate.ts";

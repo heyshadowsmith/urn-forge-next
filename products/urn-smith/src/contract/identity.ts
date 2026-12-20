@@ -1,4 +1,4 @@
-import { valueOf } from "../emit/domain/runtime.ts";
+import { valueOf } from "../contracts/runtime.ts";
 import { isRecord, LANGUAGE, type Problem } from "./check.ts";
 import { createTypes, entries, type Find, type Type } from "./types.ts";
 

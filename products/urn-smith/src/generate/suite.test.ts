@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { lintErrors, typeErrors } from "../gate.ts";
-import { camel } from "../emit/domain/names.ts";
+import { camel } from "../emit/typescript/names.ts";
 import type { BodyModel, DefinitionModel, OperationModel, TypeModel, ValueModel } from "../model/model.ts";
 import { built, contractsIn, implementationsOf, loaded, type Loaded, removeBuilt, ROOT, same, scopeOf, SETS } from "./agreement.ts";
 import { evaluable, evaluateGuard, evaluateOperation, evaluateValue, refusalsOf, refusalsWithFunctions, type Evaluated } from "./evaluate.ts";

@@ -67,7 +67,7 @@ test("build without --out or a path prints how to use it, and fails", () => {
   }
 });
 
-const DOMAIN = at("fixtures/domain");
+const DOMAIN = at("fixtures/test-contract-set");
 
 test("build turns a folder of domain contracts into one set", () => {
   const out = mkdtempSync(join(tmpdir(), "urn-smith-"));

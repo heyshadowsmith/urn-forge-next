@@ -2,8 +2,8 @@
 import { mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { checkContractFiles, type ContractFile, problemLines } from "./contract/header.ts";
-import { readablePathRule } from "./emit/domain/contract-checking.generated.ts";
-import { buildDomain } from "./emit/domain/build.ts";
+import { readablePathRule } from "./contracts/contract-checking.generated.ts";
+import { buildContractSet } from "./emit/typescript/build.ts";
 import { coverageLines } from "./scenarios/coverage.ts";
 import { featureProblemLines, readDomains } from "./scenarios/folder.ts";
 import { scenarioRunLines } from "./scenarios/run.ts";
@@ -84,7 +84,7 @@ for (const path of paths) {
     unread.push(...unreadable(path, error));
   }
 }
-const result = unread.length > 0 ? { written: [], lines: unread, failed: true } : buildDomain(loaded, out, strict);
+const result = unread.length > 0 ? { written: [], lines: unread, failed: true } : buildContractSet(loaded, out, strict);
 const stubs = result.failed ? [] : await writeStubs(loaded, out);
 for (const path of [...result.written, ...stubs]) process.stdout.write(`wrote ${path}\n`);
 for (const line of result.lines) process.stdout.write(`${line}\n`);

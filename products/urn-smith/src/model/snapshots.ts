@@ -29,7 +29,7 @@ export const modelSnapshotOf = (model: DomainModel): string => canonicalJson(Obj
 export const modelSnapshotFile = (name: string): URL => new URL(`${name}.model.json`, snapshots);
 
 export const snapshotModels = (): Sections[] =>
-  [{ name: "domain/core", model: coreModel() }, { name: "domain/contract-checking", model: checkingModel() }, { name: "domain/scenario-checking", model: scenarioModel() }, ...exampleModels()].map(({ name, model }) => {
+  [{ name: "urn-smith/core", model: coreModel() }, { name: "urn-smith/contract-checking", model: checkingModel() }, { name: "urn-smith/scenario-checking", model: scenarioModel() }, ...exampleModels()].map(({ name, model }) => {
     const file = modelSnapshotFile(name);
     const current = modelSnapshotOf(model);
     return existsSync(file) ? { name, current, snapshot: readFileSync(file, "utf8") } : { name, current };

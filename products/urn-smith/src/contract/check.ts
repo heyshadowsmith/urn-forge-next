@@ -1,4 +1,4 @@
-import { Decimal } from "../emit/domain/runtime.ts";
+import { Decimal } from "../contracts/runtime.ts";
 
 export interface Problem {
   path: string;

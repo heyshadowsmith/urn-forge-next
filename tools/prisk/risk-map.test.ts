@@ -41,19 +41,19 @@ test("tooling is build, prose is docs, lockfiles are deps", () => {
 });
 
 test("product fixtures are tests, and the rest of the product is code", () => {
-  assert.equal(c.surface("products/urn-smith/fixtures/domain/math.contract.yaml").surface, "test");
-  assert.equal(c.surface("products/urn-smith/fixtures/domain/money.contract.yaml").surface, "test");
+  assert.equal(c.surface("products/urn-smith/fixtures/test-contract-set/math.contract.yaml").surface, "test");
+  assert.equal(c.surface("products/urn-smith/fixtures/test-contract-set/money.contract.yaml").surface, "test");
   assert.equal(c.surface("products/urn-smith/src/cli.ts").surface, "code");
 });
 
 test("the tests and the feature files of the product are tests", () => {
   assert.equal(c.surface("products/urn-smith/src/cli.test.ts").surface, "test");
-  assert.equal(c.surface("products/urn-smith/src/emit/domain/core.features/add.feature").surface, "test");
-  assert.equal(c.surface("products/urn-smith/src/emit/domain/core.features/README.md").surface, "docs");
+  assert.equal(c.surface("products/urn-smith/src/contracts/core.features/add.feature").surface, "test");
+  assert.equal(c.surface("products/urn-smith/src/contracts/core.features/README.md").surface, "docs");
 });
 
 test("golden model snapshots are tests, and their READMEs are docs", () => {
-  assert.equal(c.surface("products/urn-smith/snapshots/domain/core.model.json").surface, "test");
+  assert.equal(c.surface("products/urn-smith/snapshots/urn-smith/core.model.json").surface, "test");
   assert.equal(c.surface("products/urn-smith/snapshots/examples/invoice-management.model.json").surface, "test");
   assert.equal(c.surface("products/urn-smith/snapshots/README.md").surface, "docs");
 });
@@ -64,12 +64,12 @@ test("the example contracts are tests, and their READMEs are docs", () => {
 });
 
 test("generated files are code at tier 1, and the agent's core file keeps the default tier", () => {
-  for (const path of ["products/urn-smith/src/emit/domain/core.generated.ts", "products/urn-smith/src/emit/domain/case-folding.generated.ts", "products/urn-smith/src/emit/domain/core_generated.go"]) {
+  for (const path of ["products/urn-smith/src/contracts/core.generated.ts", "products/urn-smith/src/contracts/case-folding.generated.ts", "products/urn-smith/src/contracts/core_generated.go"]) {
     assert.equal(c.surface(path).surface, "code", path);
     assert.equal(c.tier(path).tier, 1, path);
   }
-  assert.equal(c.tier("products/urn-smith/src/emit/domain/core.implementation.ts").tier, 3);
-  assert.equal(c.tier("products/urn-smith/src/emit/domain/emit.ts").tier, 3);
+  assert.equal(c.tier("products/urn-smith/src/contracts/core.implementation.ts").tier, 3);
+  assert.equal(c.tier("products/urn-smith/src/emit/typescript/emit.ts").tier, 3);
 });
 
 test("the license files are docs, at the root and in the product", () => {
