@@ -14,20 +14,24 @@ The `check` command takes files and folders, and checks every `<domain>.contract
 node products/urn-smith/src/cli.ts check products/urn-smith/fixtures/domain
 ```
 
-It prints two lines for each problem.
-The first line has the file, the path, the severity, the URN of the rule and the message.
-The second line starts with `  fix:` and tells how to fix the problem:
+It prints three lines for each problem.
+The first line gives the file, the path and the severity.
+Then it says that the item at the path breaks a rule, and gives the URN of that rule.
+The second line gives the message of the rule.
+The third line starts with `  fix:` and tells how to fix the problem:
 
 ```text
-billing.contract.yaml#/definitions/line/type error urn:urn-smith:contract-checking:rule:known-part: Must name a kind, a type parameter of this part, or a part of this contract that exists
+billing.contract.yaml#/definitions/line/type error: breaks urn:urn-smith:contract-checking:rule:known-part
+  Must name a kind, a type parameter of this part, or a part of this contract that exists
   fix: Name a kind, a type parameter or a part that exists
 ```
 
 A path that it cannot read breaks the rule `urn:urn-smith:contract-checking:rule:readable-path`.
-For that problem, a third line starts with `  cause:` and gives the error of the read:
+For that problem, a fourth line starts with `  cause:` and gives the error of the read:
 
 ```text
-nope.contract.yaml# error urn:urn-smith:contract-checking:rule:readable-path: Must be a file or folder that can be read
+nope.contract.yaml# error: breaks urn:urn-smith:contract-checking:rule:readable-path
+  Must be a file or folder that can be read
   fix: Give the path of a contract file or of a folder
   cause: ENOENT: no such file or directory, stat 'nope.contract.yaml'
 ```
@@ -211,7 +215,7 @@ So the core contract means the same thing in each set.
 ## The contract-checking contract
 
 URN Smith describes the contract language itself in a domain contract, `urn:urn-smith:contract-checking`, at version 0.1.0.
-It declares each definition of a contract file, such as `domain-contract`, `definition` and `rule-use`, and each rule that the check reports.
+It declares each definition of a contract file, such as `domain-contract`, `definition` and `rule-use`, and each rule that a contract file must follow.
 The check reads the shape of each file with the parse of the `domain-contract` definition.
 So a problem of shape is a problem of [parse](domain-typescript.md#parse-a-value), such as `urn:urn-smith:core:rule:type` or `urn:urn-smith:core:rule:required`.
 
@@ -231,7 +235,7 @@ Unlike the core contract, a set does not hold this contract.
 
 The scenarios of a domain have their own domain contract, `urn:urn-smith:scenario-checking`, at version 0.1.0.
 It declares each definition of a parsed feature file, such as `feature`, `scenario` and `when-step`.
-It also declares each problem that a scenario or an implementation can have.
+It also declares each rule that a scenario or an implementation can break.
 [Feature files](feature-files.md) tells how scenarios grade an implementation, and what each problem means.
 
 The rules of this contract are of two sorts:
@@ -552,7 +556,8 @@ After the guard, a path that ends at the union value itself, such as `input.shap
 
 ### Problems in bodies
 
-The check reports these problems, each under `urn:urn-smith:contract-checking:rule:`:
+The URN of each of these rules starts with `urn:urn-smith:contract-checking:rule:`.
+The check reports that a body breaks one of these rules when the body has the item that follows the name of the rule:
 
 - `body-form`: a node that is not a call, a path, a literal, a `let` or a function.
 - `call-arguments`: a name that the input does not have, or a required property that the call does not give.
@@ -561,7 +566,7 @@ The check reports these problems, each under `urn:urn-smith:contract-checking:ru
 - `type-match`: a node whose type does not fit its place.
 - `guarded-read`: a read of an optional property or a variant with no guard.
 
-A call to a URN that does not name an operation fails under `known-part` or `right-section`, as for each other reference.
+A call to a URN that does not name an operation breaks `known-part` or `right-section`, as for each other reference.
 
 ## Cycles and finite values
 

@@ -24,12 +24,12 @@ An output with no value has no scenario, because the contract alone sets that ou
 Each scenario has a `When I run` step and a `Then the output is` step:
 
 - The When step holds a generated input as YAML, for which the guards of the operation select the output.
-- The Then step holds an empty doc string, so `check` reports `filled-scenario` until you write the expected value.
+- The Then step holds an empty doc string, so `check` reports that it breaks `filled-scenario` until you write the expected value.
 
 The When step holds an empty doc string when the guards select the output for no generated input.
 It also holds an empty doc string when the files in the out folder cannot load.
 This occurs, for example, when Node.js cannot find Valibot from that folder.
-In these two conditions, `check` reports `filled-input` until you write an input.
+In these two conditions, `check` reports that the When step breaks `filled-input` until you write an input.
 
 ## The parts of a feature file
 
@@ -79,22 +79,22 @@ Feature: double
 
 The commands report each of these problems at a line of the feature file:
 
-- `known-step` at a line in a scenario when that line is not one of the six steps.
-- `known-step` at a step when its URN does not name a part of the correct section for that step.
-- `known-step` at the first line that is not empty, when that line is not a `Feature:` line.
-- `scenario-shape` at a second When step, at a Then step before a When step, and at a second Then step.
-- `scenario-shape` at the `Scenario:` line of a scenario that has fewer than two steps.
-- `scenario-shape` at line 1 of a feature file without a scenario.
-- `scenario-shape` at the opening line of a doc string that has no closing `"""` line.
+- A line in a scenario breaks `known-step` when that line is not one of the six steps.
+- A step breaks `known-step` when its URN does not name a part of the correct section for that step.
+- The first line that is not empty breaks `known-step` when that line is not a `Feature:` line.
+- A second When step, a Then step before a When step, and a second Then step break `scenario-shape`.
+- The `Scenario:` line of a scenario that has fewer than two steps breaks `scenario-shape`.
+- Line 1 of a feature file without a scenario breaks `scenario-shape`.
+- The opening line of a doc string that has no closing `"""` line breaks `scenario-shape`.
 
 After one of these problems, the commands ignore the other lines of that scenario.
 After a doc string without a closing line, they ignore the other lines of the file.
 Then the parse of the `feature` definition runs the scenario rules of the [scenario-checking contract](domain-contracts.md#the-scenario-checking-contract) on each of the other scenarios:
 
-- `scenario-shape` at the When step when that step has no doc string, or else at the Then step.
+- The When step breaks `scenario-shape` when that step has no doc string, or else the Then step breaks it.
   A `When I check` step must have a `Then the value is refused by` step, and a `When I run` step must have one of the other three Then steps.
-- `filled-input` at the When step.
-- `filled-scenario` at the Then step.
+- The When step breaks `filled-input` when its doc string is empty.
+- The Then step breaks `filled-scenario` when its doc string is empty.
 
 Each problem is an error, with the message and the fix of its rule in the scenario-checking contract.
 
@@ -108,15 +108,15 @@ They read a YAML number with only digits, an optional minus sign and an optional
 This decimal keeps each digit of the YAML text.
 The decimals `1.50` and `1.5` have the same value.
 They refuse the other YAML numbers, such as `1e3`, because a JavaScript number can lose their digits.
-They report `plain-number` at the step of the doc string.
+They report that the step of the doc string breaks `plain-number`.
 
 For a scenario with a `When I run` step and a `Then the output is` step, they report these problems:
 
-- `step-value-fits-type` at the When step when the input is not YAML or does not pass the input type of the operation.
-- `step-value-fits-type` at the Then step when the operation has no output of that name.
-- `step-value-fits-type` at the Then step when the expected value is not YAML or does not pass the value type of the output.
-- `step-value-fits-type` at the When step when the `<name>OutputName` function of the operation refuses the input.
-- `step-value-fits-type` at the Then step when the `<name>OutputName` function picks an output for the input that is not the output of the Then step.
+- The When step breaks `step-value-fits-type` when the input is not YAML or does not pass the input type of the operation.
+- The Then step breaks `step-value-fits-type` when the operation has no output of that name.
+- The Then step breaks `step-value-fits-type` when the expected value is not YAML or does not pass the value type of the output.
+- The When step breaks `step-value-fits-type` when the `<name>OutputName` function of the operation refuses the input.
+- The Then step breaks `step-value-fits-type` when the `<name>OutputName` function picks an output for the input that is not the output of the Then step.
 
 The `<name>OutputName` function is in the generated file of an operation with two or more outputs or with its own rules, as [Operations](domain-typescript.md#operations) tells.
 For the other operations, the commands skip the last two checks.
@@ -125,20 +125,20 @@ For a scenario with a `When I check` step and a `Then the value is refused by` s
 The scenario passes when the definition refuses the value and the named rule is one of the rules that refuse it.
 They report these problems:
 
-- `step-value-fits-type` at the When step when the value is not YAML.
-- `step-value-fits-type` at the Then step when the definition accepts the value.
-- `step-value-fits-type` at the Then step when the definition refuses the value, but the named rule is not one of the rules that refuse it.
+- The When step breaks `step-value-fits-type` when the value is not YAML.
+- The Then step breaks `step-value-fits-type` when the definition accepts the value.
+- The Then step breaks `step-value-fits-type` when the definition refuses the value, but the named rule is not one of the rules that refuse it.
 
 For a scenario with a `When I run` step and a `Then the input is refused by` step, they check the input against the input type of the operation.
 When the input type refuses the input, the scenario passes when the named rule is one of the rules that refuse it.
 When the input type accepts the input, only the `test` command continues, as [The run of a scenario](#the-run-of-a-scenario) tells.
 They report these problems:
 
-- `step-value-fits-type` at the When step when the input is not YAML.
-- `step-value-fits-type` at the Then step when the input type refuses the input, but the named rule is not one of the rules that refuse it.
+- The When step breaks `step-value-fits-type` when the input is not YAML.
+- The Then step breaks `step-value-fits-type` when the input type refuses the input, but the named rule is not one of the rules that refuse it.
 
 For a scenario with a `When I run` step and a `Then the run fails` step, they check the input against the input type of the operation.
-They report `step-value-fits-type` at the When step when the input is not YAML or does not pass the input type.
+They report that the When step breaks `step-value-fits-type` when the input is not YAML or does not pass the input type.
 They do not call the `<name>OutputName` function for such a scenario.
 Then they run the scenario, as [A run that fails](#a-run-that-fails) tells.
 
@@ -154,13 +154,13 @@ A filled scenario has a `When I run` step and a `Then the output is` step.
 It has none of the [problems of a feature file](#the-problems-of-a-feature-file).
 The commands report these problems:
 
-- `covered-output` at `<contract>#/operations/<name>/outputs/<index>` for each output with a value that no filled scenario covers, when the body of the operation is `none`.
-- `compiled-body-covered` at `<contract>#/operations/<name>` for each operation with a compiled body and no filled scenario.
+- Each output with a value that no filled scenario covers breaks `covered-output` at `<contract>#/operations/<name>/outputs/<index>`, when the body of the operation is `none`.
+- Each operation with a compiled body and no filled scenario breaks `compiled-body-covered` at `<contract>#/operations/<name>`.
 
 They skip each operation that is the check of a rule, as `build` does when it writes the stubs.
 A filled scenario covers its output also when it breaks the contract.
 For example, the guards can pick a different output for its input.
-For such a scenario, the commands report `step-value-fits-type` at the step, but no `covered-output` for that output.
+For such a scenario, the commands report that the step breaks `step-value-fits-type`, but not that the output breaks `covered-output`.
 The coverage check does not use the implementation, so `check` reports these problems too.
 
 ## The run of a scenario
@@ -174,7 +174,7 @@ A compiled body is pure when it calls no operation with the body `none`, directl
 When a body calls an operation of `urn:urn-smith:core`, the body stays pure.
 The generated function of an operation with a pure body does not use an implementation.
 The `check` and `test` commands run the scenarios of such an operation only when the files that `build` writes load beside the contract.
-They report `scenario-matches-compiled-body` at the `Scenario:` line when one of these things occurs:
+They report that the `Scenario:` line breaks `scenario-matches-compiled-body` when one of these things occurs:
 
 - The body throws.
 - The output has a value, and the value that the body gives does not pass the value type of the output.
@@ -188,22 +188,23 @@ The `test` command runs each of the other scenarios.
 For these scenarios, the generated function of the operation calls the implementation.
 A compiled body that calls an operation with the body `none` also uses the implementation.
 Thus, `test` grades this body as an implementation, and `check` does not run its scenarios.
-For example, when the compiled body of `total` calls `discount-of`, whose body is `none`, an implementation with a bug in `discount-of` fails `total` because it breaks `passing-scenario`.
+For example, the compiled body of `total` calls `discount-of`, whose body is `none`.
+Then a bug in the implementation of `discount-of` makes a scenario of `total` break `passing-scenario`.
 The `test` command reports these problems:
 
-- `implementation-present` at the `<domain>.implementation.ts` path, one time, when the implementation throws a `Failure` with `is not written yet` for one or more scenarios or in the [property run](#the-property-run).
-- `built-files-present` at the `<domain>.generated.ts` path when that file or `runtime.ts` is not in the folder of the contract.
-- `implementation-present` at the `<domain>.implementation.ts` path when the generated file or `runtime.ts` cannot load and the implementation file is not there.
-- `implementation-returns` at the `<domain>.implementation.ts` path when the generated file or `runtime.ts` cannot load and the implementation file is there.
-- `output-keeps-rules` at the `Scenario:` line when the run throws a `Failure` with issues of rules.
-- `implementation-returns` at the `Scenario:` line when the run throws a different error.
-- `passing-scenario` at the `Scenario:` line when the run gives an output that is different from the output of the Then step.
-- `output-keeps-rules` at the `Scenario:` line when the value of the output does not pass the value type of the output.
-- `passing-scenario` at the `Scenario:` line when the value of the output is not the expected value.
-- `pure-implementation` at `<file>:<line>` for each line of the implementation, or of a module that it imports, that breaks the [pure subset](#a-pure-implementation).
+- The `<domain>.implementation.ts` path breaks `implementation-present`, one time, when the implementation throws a `Failure` with `is not written yet` for one or more scenarios or in the [property run](#the-property-run).
+- The `<domain>.generated.ts` path breaks `built-files-present` when that file or `runtime.ts` is not in the folder of the contract.
+- The `<domain>.implementation.ts` path breaks `implementation-present` when the generated file or `runtime.ts` cannot load and the implementation file is not there.
+- The `<domain>.implementation.ts` path breaks `implementation-returns` when the generated file or `runtime.ts` cannot load and the implementation file is there.
+- The `Scenario:` line breaks `output-keeps-rules` when the run throws a `Failure` with issues of rules.
+- The `Scenario:` line breaks `implementation-returns` when the run throws a different error.
+- The `Scenario:` line breaks `passing-scenario` when the run gives an output that is different from the output of the Then step.
+- The `Scenario:` line breaks `output-keeps-rules` when the value of the output does not pass the value type of the output.
+- The `Scenario:` line breaks `passing-scenario` when the value of the output is not the expected value.
+- Each line of the implementation, or of a module that it imports, that is not in the [pure subset](#a-pure-implementation) breaks `pure-implementation` at `<file>:<line>`.
 
 The run gives an output that is different from the output of the Then step only when the generated file has no `<name>OutputName` function.
-Otherwise, the commands report `step-value-fits-type` at the Then step before the run.
+Otherwise, the commands report that the Then step breaks `step-value-fits-type` before the run.
 
 An output with no value passes when the run gives that output.
 
@@ -242,11 +243,12 @@ The pure subset refuses these things:
   But the top level of a file can change its values, and a function can change its own values and its input.
 
 The pure subset never refuses a type, an interface or an `import type`.
-For each line that breaks the subset, `test` reports one `pure-implementation` problem.
+For each line that breaks the subset, `test` reports that the line breaks `pure-implementation`.
 For example, when line 34 of `grading.implementation.ts` holds `Date.now()`, `test` gives this problem:
 
 ```text
-products/urn-smith/fixtures/scenarios/grading.implementation.ts:34 error urn:urn-smith:scenario-checking:rule:pure-implementation: Must use only the pure subset: no other import, no impure global, no x[key], no constructor, no state
+products/urn-smith/fixtures/scenarios/grading.implementation.ts:34 error: breaks urn:urn-smith:scenario-checking:rule:pure-implementation
+  Must use only the pure subset: no other import, no impure global, no x[key], no constructor, no state
   fix: Import only the generated files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls
 ```
 
@@ -254,7 +256,7 @@ To read a key of a record, use `valueOf` from `runtime.ts`.
 When an operation must have the time or a random value, add it to the input of the operation.
 To use a value in a subsequent call, put it in the output of the operation.
 Then add it to the input of that call.
-The `check` command does not read the implementation, so it does not report `pure-implementation`.
+The `check` command does not read the implementation, so it does not report that a line breaks `pure-implementation`.
 
 The `test` command also runs each implementation in a sandbox, so an implementation cannot get what the pure subset refuses.
 The sandbox holds only the globals of the pure subset.
@@ -281,7 +283,7 @@ The `test` command also runs each scenario with a `Then the input is refused by`
 It gives that input to the generated function of the operation.
 That function checks the rules of the operation before it calls the implementation.
 The scenario passes when the call throws a `Failure` with an issue of the named rule.
-When the call does not throw such a `Failure`, the `test` command reports `step-value-fits-type` at the Then step.
+When the call does not throw such a `Failure`, the `test` command reports that the Then step breaks `step-value-fits-type`.
 The `check` command does not call the operation, so it reports no problem for such a scenario.
 
 ### A run that fails
@@ -292,16 +294,16 @@ An implementation throws such a `Failure` when the operation fails on purpose fo
 The commands run each scenario with a `Then the run fails` step as they run a scenario with a `Then the output is` step.
 
 For an operation with a pure compiled body, the scenario passes when the body throws a `Failure` with no rule issue.
-The commands report `scenario-matches-compiled-body` at the `Scenario:` line when the body gives an output or throws a different error.
+The commands report that the `Scenario:` line breaks `scenario-matches-compiled-body` when the body gives an output or throws a different error.
 
 For the other operations, only the `test` command runs the scenario.
 The scenario passes when the run fails in the name of its operation.
 The `test` command reports these problems:
 
-- `implementation-present` at the `<domain>.implementation.ts` path, one time, when the implementation throws a `Failure` with `is not written yet`.
-- `passing-scenario` at the `Scenario:` line when the run gives an output.
-- `output-keeps-rules` at the `Scenario:` line when the run throws a `Failure` with issues of rules.
-- `implementation-returns` at the `Scenario:` line when the run throws a different error, such as a `Failure` that names a different operation.
+- The `<domain>.implementation.ts` path breaks `implementation-present`, one time, when the implementation throws a `Failure` with `is not written yet`.
+- The `Scenario:` line breaks `passing-scenario` when the run gives an output.
+- The `Scenario:` line breaks `output-keeps-rules` when the run throws a `Failure` with issues of rules.
+- The `Scenario:` line breaks `implementation-returns` when the run throws a different error, such as a `Failure` that names a different operation.
 
 ## The property run
 
@@ -329,12 +331,13 @@ The value of that output must also pass its value type.
 An input also passes when the run fails in the name of its operation, as [A run that fails](#a-run-that-fails) tells.
 A `Failure` in the name of a different operation fails the input.
 
-At the first input that fails, the `test` command reports `generated-inputs-pass` at `<contract>#/operations/<name>`.
+At the first input that fails, the `test` command reports that `<contract>#/operations/<name>` breaks `generated-inputs-pass`.
 Then it goes to the next operation.
-The problem has a third line with the input as flow YAML:
+The problem has a fourth line with the input as flow YAML:
 
 ```text
-products/urn-smith/fixtures/scenarios/grading.contract.yaml#/operations/shrink error urn:urn-smith:scenario-checking:rule:generated-inputs-pass: Must give an output that passes its rules, and not throw, for each generated input
+products/urn-smith/fixtures/scenarios/grading.contract.yaml#/operations/shrink error: breaks urn:urn-smith:scenario-checking:rule:generated-inputs-pass
+  Must give an output that passes its rules, and not throw, for each generated input
   fix: Add a scenario for the input below, then fix the implementation
   input: { n: 0 }
 ```
@@ -346,7 +349,7 @@ The `check` command never runs it.
 
 The mutation gate grades each operation that has the body `none` and has no problem.
 It skips an operation when its feature file has a problem of the file, or when one of its scenarios has a problem.
-It also skips an operation with a [coverage](#coverage) problem or a `generated-inputs-pass` problem.
+It also skips an operation with a [coverage](#coverage) problem, or an operation that breaks `generated-inputs-pass`.
 It skips an operation when the implementation throws a `Failure` with `is not written yet` in the property run of that operation.
 
 The gate reads the `<domain>.implementation.ts` file with the TypeScript compiler, and makes one mutant for each of these changes:
@@ -408,11 +411,12 @@ The gate replaces a worker when the heap of that worker is larger than 512 MB.
 Thus, a long run does not use all the memory.
 The gate loads each mutant from memory into a sandbox of its own, so it writes no file in your folder.
 
-For each mutant that survives, the `test` command reports `killed-mutant` at `<domain>.implementation.ts:<line>`, where `<line>` is the line of the change.
-The problem has a third line with the change:
+For each mutant that survives, the `test` command reports that `<domain>.implementation.ts:<line>` breaks `killed-mutant`, where `<line>` is the line of the change.
+The problem has a fourth line with the change:
 
 ```text
-products/urn-smith/fixtures/scenarios/grading.implementation.ts:24 error urn:urn-smith:scenario-checking:rule:killed-mutant: Must make a scenario fail when this line of the implementation changes
+products/urn-smith/fixtures/scenarios/grading.implementation.ts:24 error: breaks urn:urn-smith:scenario-checking:rule:killed-mutant
+  Must make a scenario fail when this line of the implementation changes
   fix: Add a scenario that the changed line gives a wrong answer to
   change: `>=` to `>`
 ```
@@ -443,11 +447,14 @@ Without `--base`, the base is `HEAD`.
 When `--base` has no ref, or comes after a file or a folder, `test` prints the usage and exits with 2.
 The `check` command has no `--base` option.
 
-Each command prints each problem of a feature file as two lines.
-The first line starts with the file and the line number, and the second line gives the fix:
+Each command prints each problem of a feature file as three lines, in the format of [the check command](domain-contracts.md#the-check-command).
+The first line starts with the file and the line number.
+Then it says that this line of the feature file breaks a rule, and gives the URN of that rule.
+The second line gives the message, and the third line gives the fix:
 
 ```text
-products/urn-smith/fixtures/scenarios/grading.features/triple.feature:5 error urn:urn-smith:scenario-checking:rule:known-step: Must be one of the six steps and name a known part by its URN
+products/urn-smith/fixtures/scenarios/grading.features/triple.feature:5 error: breaks urn:urn-smith:scenario-checking:rule:known-step
+  Must be one of the six steps and name a known part by its URN
   fix: Write the step as one of the six steps, with the full URN of a known part
 ```
 
