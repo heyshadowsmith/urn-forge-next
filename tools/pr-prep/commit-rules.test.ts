@@ -25,8 +25,8 @@ test("each input runs through the boundary built from the pr-prep contract", () 
   assert.throws(() => commitType(7 as unknown as string), at("subject"));
 });
 
-test("a commit that changes only Markdown runs the lint of Markdown and the build, and any other commit runs every script", () => {
-  assert.deepEqual(checksOfCommit(["README.md", "docs/Guide.MD"]), ["lint:markdown", "lint:prose", "build"]);
-  assert.deepEqual(checksOfCommit(["README.md", "a.ts"]), ["test", "lint", "lint:markdown", "lint:prose", "build"]);
+test("a commit that changes only Markdown runs the lint of Markdown and the build of the sites, and any other commit runs every script", () => {
+  assert.deepEqual(checksOfCommit(["README.md", "docs/Guide.MD"]), ["lint:markdown", "lint:prose", "build:sites"]);
+  assert.deepEqual(checksOfCommit(["README.md", "a.ts"]), ["test", "lint", "lint:markdown", "lint:prose", "build", "build:sites"]);
   assert.throws(() => checksOfCommit([7 as unknown as string]), (error: unknown) => error instanceof v.ValiError);
 });

@@ -23,7 +23,8 @@
     "lint": "eslint .",
     "lint:markdown": "markdownlint-cli2",
     "lint:prose": "vale --glob='{knowledge,products}/**/*.md' .",
-    "build": "npm run build --workspaces --if-present && node tools/tool-build/cli.ts",
+    "build": "npm run build --workspace products/urn-smith && node tools/tool-build/cli.ts",
+    "build:sites": "npm run build --workspace knowledge --workspace products/docs",
     "doctor": "node tools/doctor/cli.ts"
   },
   "lint-staged": {

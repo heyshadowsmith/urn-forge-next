@@ -5,7 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { checksOfCommit, markdownInCodeCommit } from "./commit-rules.ts";
 import { cacheKey, coverageFile, pool, readCache, withCoverage, writeCache, type Result } from "./tree-cache.ts";
 
-const SCRIPTS = ["test", "lint", "lint:markdown", "lint:prose", "build"];
+const SCRIPTS = ["test", "lint", "lint:markdown", "lint:prose", "build", "build:sites"];
 
 const [base, head] = process.argv.slice(2);
 
