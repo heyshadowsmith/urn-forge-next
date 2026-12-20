@@ -34,13 +34,13 @@ test("a rule of a contract is exported with its URN, severity, message and fix",
   );
 });
 
-test("the build writes the read value of the core contract into core-contract.gen.ts, so the check reads and parses no file", async () => {
+test("the build writes the read value of the core contract into core-contract.generated.ts, so the check reads and parses no file", async () => {
   const { TOOL_FILES } = await import("./emit.ts");
   const { readYaml } = await import("../../contract/read.ts");
-  const { CORE_CONTRACT } = await import("./core-contract.gen.ts");
+  const { CORE_CONTRACT } = await import("./core-contract.generated.ts");
   const text = readFileSync(new URL("../../contract/core.contract.yaml", import.meta.url), "utf8");
   assert.deepEqual(CORE_CONTRACT, readYaml(text).value);
-  assert.match(TOOL_FILES["core-contract.gen.ts"]?.() ?? "", /^import \{ Decimal \} from "\.\/runtime\.ts";\n\nexport const CORE_CONTRACT: Record<string, unknown> = \{/u);
+  assert.match(TOOL_FILES["core-contract.generated.ts"]?.() ?? "", /^import \{ Decimal \} from "\.\/runtime\.ts";\n\nexport const CORE_CONTRACT: Record<string, unknown> = \{/u);
   const header = readFileSync(new URL("../../contract/header.ts", import.meta.url), "utf8");
   assert.doesNotMatch(header, /node:fs/);
   assert.doesNotMatch(header, /readContract\(CORE\)/);

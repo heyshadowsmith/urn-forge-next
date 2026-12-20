@@ -1,4 +1,4 @@
-import { type BandRanges, type CalloutUnit, type FileChange, type FileLinks, LabelPlanSchema, NumstatEntriesSchema, type PrSummaryImplementation, type RiskFacts, type SurfaceNames, SummarySchema } from "./pr-summary.gen.ts";
+import { type BandRanges, type CalloutUnit, type FileChange, type FileLinks, LabelPlanSchema, NumstatEntriesSchema, type PrSummaryImplementation, type RiskFacts, type SurfaceNames, SummarySchema } from "./pr-summary.generated.ts";
 import { cast, Decimal } from "./runtime.ts";
 
 const OPERATION = "urn:urn-smith-tools:pr-summary:operation:";

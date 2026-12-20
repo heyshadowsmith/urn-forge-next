@@ -117,7 +117,7 @@ export const changedSince = (domain: Domain, implementation: string, base: strin
   const before = atBase(base, implementation);
   const contractBefore = atBase(base, domain.contract);
   if (before === undefined || contractBefore === undefined) return everything;
-  const gen = join(dirname(implementation), `${domain.model.contract.domain}.gen.ts`);
+  const gen = join(dirname(implementation), `${domain.model.contract.domain}.generated.ts`);
   if (importsOf(implementation, gen).some((path) => existsSync(path) && atBase(base, path) !== readFileSync(path, "utf8"))) return everything;
   const now = contractParts(readFileSync(domain.contract, "utf8"));
   const then = contractParts(contractBefore);

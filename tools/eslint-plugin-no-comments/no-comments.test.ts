@@ -14,7 +14,7 @@ const INPUTS: Record<string, string> = {
   "shebang-and-comment.ts": "#!/usr/bin/env node\n// One.\nexport const a = 1;\n",
   "strings.ts": "export const s = '// not a comment';\nexport const r = /\\/\\*x/u;\nexport const t = `/* ${s} */`;\n",
   "ci.yml": "# One.\non: [push] # Two.\njobs:\n  test:\n    run: |\n      echo '# not a comment'\n    # Three.\n    name: '# not a comment'\n",
-  "invoice.gen.ts": "/**\n * The total, in cents.\n */\nexport type TotalCents = number;\n// One.\n",
+  "invoice.generated.ts": "/**\n * The total, in cents.\n */\nexport type TotalCents = number;\n// One.\n",
 };
 
 const eslintComments = (name: string, source: string): { line: number; column: number; start: number; end: number }[] => {
@@ -36,7 +36,7 @@ const eslintComments = (name: string, source: string): { line: number; column: n
 };
 
 test("the compiled linter finds the same comments as the parsers that ESLint uses", () => {
-  for (const [name, source] of Object.entries(INPUTS)) assert.deepEqual(lintComments(name, source), name.includes(".gen.") ? [] : eslintComments(name, source), name);
+  for (const [name, source] of Object.entries(INPUTS)) assert.deepEqual(lintComments(name, source), name.includes(".generated.") ? [] : eslintComments(name, source), name);
   assert.equal(lintComments("line.ts", INPUTS["line.ts"] ?? "").length, 2);
   assert.equal(lintComments("ci.yml", INPUTS["ci.yml"] ?? "").length, 3);
 });

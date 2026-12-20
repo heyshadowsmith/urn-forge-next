@@ -3,7 +3,7 @@ import picomatch from "picomatch";
 import { gitignoreMatcher } from "../prisk/globs.ts";
 import type { DocsMap } from "./config.ts";
 import * as v from "valibot";
-import * as docs from "./docs-check.gen.ts";
+import * as docs from "./docs-check.generated.ts";
 import { coreDoc, parseDoc, type Doc } from "./markdown.ts";
 import { Decimal } from "./runtime.ts";
 

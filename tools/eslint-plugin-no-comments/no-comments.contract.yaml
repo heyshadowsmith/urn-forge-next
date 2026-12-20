@@ -2,7 +2,7 @@ contract:
   namespace: urn-smith-tools
   domain: no-comments
   version: 1.0.0
-  description: Finds each comment in a TypeScript or YAML file that an agent writes, and skips each file with a gen marker
+  description: Finds each comment in a TypeScript or YAML file that an agent writes, and skips each file named as a generated file
   intent: Keeps agent code free of comments, so the code and its contract carry all intent, while generated files keep their doc comments
 uses:
   urn:urn-smith:core: 0.1.0
@@ -95,7 +95,7 @@ definitions:
     rules: none
   file-name-text:
     description: One file name to read
-    intent: Gives language-of and has-gen-marker their input
+    intent: Gives language-of and has-generated-file-name their input
     type: object
     type-parameters: none
     properties:
@@ -163,8 +163,8 @@ operations:
           string: yaml
         else:
           string: typescript
-  has-gen-marker:
-    description: True when the last part of the file name has .gen. or _gen. after at least one other character
+  has-generated-file-name:
+    description: True when the last part of the file name has .generated. or _generated. after at least one other character
     intent: Uses the same marker as the build, so the linter skips exactly the files the build may write
     type-parameters: none
     input: urn:urn-smith-tools:no-comments:definition:file-name-text
@@ -179,7 +179,7 @@ operations:
         text:
           path: input.file-name
         regex:
-          string: "((.|\\n|\\r)*/)?[^./]+(\\.[^./]+)*[._]gen(\\.[^./]+)+"
+          string: "((.|\\n|\\r)*/)?[^./]+(\\.[^./]+)*[._]generated(\\.[^./]+)+"
   find-comments:
     description: The line and column, each counted from 1, and the start and end offsets of each comment of the source in its language, except a shebang, in the order of the source
     intent: Finds every comment that the agent must remove, and never mistakes a string, a regular expression or a block scalar for one
@@ -227,7 +227,7 @@ operations:
           value: none
           rules: none
           when:
-            urn:urn-smith-tools:no-comments:operation:has-gen-marker:
+            urn:urn-smith-tools:no-comments:operation:has-generated-file-name:
               file-name:
                 path: input.file-name
       - flagged:

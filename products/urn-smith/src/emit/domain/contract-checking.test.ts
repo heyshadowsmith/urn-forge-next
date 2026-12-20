@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { implementation } from "./contract-checking.implementation.ts";
-import type { ContractSet } from "./contract-checking.gen.ts";
+import type { ContractSet } from "./contract-checking.generated.ts";
 
 const TEXT = readFileSync(new URL("../../../../../examples/invoice-management.contract.yaml", import.meta.url), "utf8");
 const set = (name: string) => ({ value: { [name]: TEXT } as ContractSet });

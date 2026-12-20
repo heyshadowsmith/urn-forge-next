@@ -1,4 +1,4 @@
-import { type DoctorImplementation, MajorSchema } from "./doctor.gen.ts";
+import { type DoctorImplementation, MajorSchema } from "./doctor.generated.ts";
 import { cast, Decimal } from "./runtime.ts";
 
 export const implementation: DoctorImplementation = {

@@ -17,8 +17,8 @@ Feature: build-drift
     When I run "urn:urn-smith-tools:tool-build:operation:build-drift" with:
       """
       folder: "/t/a"
-      written: [{"file": "a.gen.ts", "present": true, "same": true}, {"file": "runtime.ts", "present": true, "same": true}]
-      files: ["a.contract.yaml", "a.gen.ts", "runtime.ts"]
+      written: [{"file": "a.generated.ts", "present": true, "same": true}, {"file": "runtime.ts", "present": true, "same": true}]
+      files: ["a.contract.yaml", "a.generated.ts", "runtime.ts"]
       """
     Then the output is "result":
       """
@@ -53,32 +53,32 @@ Feature: build-drift
     When I run "urn:urn-smith-tools:tool-build:operation:build-drift" with:
       """
       folder: "/t/a"
-      written: [{"file": "a.gen.ts", "present": true, "same": false}]
-      files: ["a.gen.ts"]
+      written: [{"file": "a.generated.ts", "present": true, "same": false}]
+      files: ["a.generated.ts"]
       """
     Then the output is "result":
       """
-      ["/t/a/a.gen.ts differs from what the build writes"]
+      ["/t/a/a.generated.ts differs from what the build writes"]
       """
 
   Scenario: A generated file that the build no longer writes
     When I run "urn:urn-smith-tools:tool-build:operation:build-drift" with:
       """
       folder: "/t/a"
-      written: [{"file": "a.gen.ts", "present": true, "same": true}]
-      files: ["a.gen.ts", "old.gen.ts"]
+      written: [{"file": "a.generated.ts", "present": true, "same": true}]
+      files: ["a.generated.ts", "old.generated.ts"]
       """
     Then the output is "result":
       """
-      ["/t/a/old.gen.ts is not written by the build"]
+      ["/t/a/old.generated.ts is not written by the build"]
       """
 
   Scenario: A hand file that the build does not write is fine
     When I run "urn:urn-smith-tools:tool-build:operation:build-drift" with:
       """
       folder: "/t/a"
-      written: [{"file": "a.gen.ts", "present": true, "same": true}]
-      files: ["a.gen.ts", "cli.ts", "a.gen.ts.bak", "README.md"]
+      written: [{"file": "a.generated.ts", "present": true, "same": true}]
+      files: ["a.generated.ts", "cli.ts", "a.generated.ts.bak", "README.md"]
       """
     Then the output is "result":
       """
@@ -89,12 +89,12 @@ Feature: build-drift
     When I run "urn:urn-smith-tools:tool-build:operation:build-drift" with:
       """
       folder: "/t/a"
-      written: [{"file": "runtime.ts", "present": false, "same": false}, {"file": "b.gen.ts", "present": true, "same": false}]
-      files: ["b.gen.ts", "a.gen.ts"]
+      written: [{"file": "runtime.ts", "present": false, "same": false}, {"file": "b.generated.ts", "present": true, "same": false}]
+      files: ["b.generated.ts", "a.generated.ts"]
       """
     Then the output is "result":
       """
-      ["/t/a/a.gen.ts is not written by the build", "/t/a/b.gen.ts differs from what the build writes", "/t/a/runtime.ts is missing"]
+      ["/t/a/a.generated.ts is not written by the build", "/t/a/b.generated.ts differs from what the build writes", "/t/a/runtime.ts is missing"]
       """
 
   Scenario: Missing files come back in order

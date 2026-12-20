@@ -21,8 +21,8 @@ const scratch = (): string => {
   return mkdtempSync(join(GENERATED, "domain-"));
 };
 
-const SHIPPED = ["core.implementation.ts", "core.gen.ts", "case-folding.gen.ts", "runtime.ts", "tz-version.ts"];
-const GEN = ["catalog", "checks", "limits", "math", "money", "payments", "shipments"].map((domain) => `${domain}.gen.ts`);
+const SHIPPED = ["core.implementation.ts", "core.generated.ts", "case-folding.generated.ts", "runtime.ts", "tz-version.ts"];
+const GEN = ["catalog", "checks", "limits", "math", "money", "payments", "shipments"].map((domain) => `${domain}.generated.ts`);
 const STUBS = ["checks.implementation.ts", "math.implementation.ts", "payments.implementation.ts"];
 
 const contract = (domain: string, body: string[]): ContractFile => ({
@@ -63,7 +63,7 @@ test("build writes each contract of a set, the runtime and the core, and a stub 
     assert.deepEqual(typeErrors(out), []);
     assert.deepEqual(await lintErrors(out), []);
     assert.deepEqual(buildDomain(fixtures(), out).written, []);
-    const limits = (await import(pathToFileURL(join(out, "limits.gen.ts")).href)) as { within: (input: unknown) => boolean; halt: (input: unknown) => unknown };
+    const limits = (await import(pathToFileURL(join(out, "limits.generated.ts")).href)) as { within: (input: unknown) => boolean; halt: (input: unknown) => unknown };
     assert.equal(limits.within({ used: rt.Decimal.of("2"), most: rt.Decimal.of("3") }), true);
     assert.equal(limits.halt({ used: rt.Decimal.of("2"), most: rt.Decimal.of("3") }), undefined);
     const { implementation } = (await import(pathToFileURL(join(out, "math.implementation.ts")).href)) as { implementation: { add: () => unknown } };
@@ -106,7 +106,7 @@ test("build goes on after a warning, and stops on it with strict", () => {
     assert.equal(loose.lines.length, 2);
     assert.match(loose.lines[0] ?? "", /^billing\.contract\.yaml#\S* warning /);
     assert.match(loose.lines[1] ?? "", /^ {2}fix: \S/);
-    assert.ok(loose.written.includes(join(out, "billing.gen.ts")));
+    assert.ok(loose.written.includes(join(out, "billing.generated.ts")));
     rmSync(out, { recursive: true, force: true });
     mkdirSync(out);
     const strict = buildDomain([CATALOG, BILLING], out, true);
@@ -118,6 +118,6 @@ test("build goes on after a warning, and stops on it with strict", () => {
 });
 
 test("the domains that a contract may not take are the names of the generated and implementation files that build ships", () => {
-  const stems = SHIPPED.flatMap((file) => (/\.(gen|implementation)\.ts$/u.test(file) ? [file.slice(0, file.indexOf("."))] : []));
+  const stems = SHIPPED.flatMap((file) => (/\.(generated|implementation)\.ts$/u.test(file) ? [file.slice(0, file.indexOf("."))] : []));
   assert.deepEqual([...new Set(stems)].sort(), [...SHIPPED_DOMAINS].sort());
 });

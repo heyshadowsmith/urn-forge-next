@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import * as rt from "./runtime.ts";
-import * as core from "./core.gen.ts";
+import * as core from "./core.generated.ts";
 import { implementation } from "./scenario-checking.implementation.ts";
 
 /**
@@ -104,7 +104,7 @@ export const pureImplementationRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:pure-implementation",
   severity: "error",
   message: ["Must use only the pure subset: no other import, no impure global, no x[key], no constructor, no state"],
-  fix: ["Import only the gen files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls"],
+  fix: ["Import only the generated files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls"],
 };
 
 /**

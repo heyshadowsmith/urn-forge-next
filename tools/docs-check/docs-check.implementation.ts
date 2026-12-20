@@ -1,4 +1,4 @@
-import { type Block, BlocksSchema, type DocLine, DocSchema, type DocsCheckImplementation, FailuresSchema, PathPatternsSchema, ResolvedRefsSchema } from "./docs-check.gen.ts";
+import { type Block, BlocksSchema, type DocLine, DocSchema, type DocsCheckImplementation, FailuresSchema, PathPatternsSchema, ResolvedRefsSchema } from "./docs-check.generated.ts";
 import { cast, Decimal } from "./runtime.ts";
 
 const OPERATION = "urn:urn-smith-tools:docs-check:operation:";

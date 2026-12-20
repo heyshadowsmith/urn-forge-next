@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import * as prisk from "./prisk.gen.ts";
+import * as prisk from "./prisk.generated.ts";
 
 export const EFFECTS = ["none", "additive", "modify", "remove"] as const;
 export type Effect = (typeof EFFECTS)[number];

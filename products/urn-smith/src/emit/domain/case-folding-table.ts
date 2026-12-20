@@ -69,6 +69,6 @@ export const caseFoldingTable = (source: string, version: string): string => {
 if (import.meta.main) {
   const response = await fetch(`https://www.unicode.org/Public/${UNICODE}/ucd/CaseFolding.txt`);
   if (!response.ok) throw new Error(`unicode.org answered ${String(response.status)}`);
-  writeFileSync(new URL("case-folding.gen.ts", import.meta.url), caseFoldingTable(await response.text(), UNICODE));
-  process.stdout.write("case-folding.gen.ts\n");
+  writeFileSync(new URL("case-folding.generated.ts", import.meta.url), caseFoldingTable(await response.text(), UNICODE));
+  process.stdout.write("case-folding.generated.ts\n");
 }

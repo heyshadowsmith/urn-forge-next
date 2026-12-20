@@ -1,5 +1,5 @@
 import { cast, Decimal } from "./runtime.ts";
-import { type Findings, FindingsSchema, findComments, type NoCommentsImplementation, languageOf } from "./no-comments.gen.ts";
+import { type Findings, FindingsSchema, findComments, type NoCommentsImplementation, languageOf } from "./no-comments.generated.ts";
 
 type Range = readonly [number, number];
 type Token = { readonly text: string; readonly index: number; readonly end: number };

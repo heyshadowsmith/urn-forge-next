@@ -1,6 +1,6 @@
 import semver from "semver";
 import * as v from "valibot";
-import * as prisk from "./prisk.gen.ts";
+import * as prisk from "./prisk.generated.ts";
 
 export const manifestOf = (path: string): string | undefined => {
   const manifest = prisk.manifestOf(v.parse(prisk.PathTextSchema, { path }));

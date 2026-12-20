@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { ChangedFilesSchema, checksOfCommit as checksOf, CommitFilesSchema, commitType as commitTypeOf, markdownInCodeCommit as markdownIn, SubjectTextSchema } from "./pr-prep.gen.ts";
+import { ChangedFilesSchema, checksOfCommit as checksOf, CommitFilesSchema, commitType as commitTypeOf, markdownInCodeCommit as markdownIn, SubjectTextSchema } from "./pr-prep.generated.ts";
 
 export const commitType = (subject: string): string => {
   const read = commitTypeOf(v.parse(SubjectTextSchema, { subject }));

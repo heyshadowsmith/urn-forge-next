@@ -1,4 +1,4 @@
-import type { Count, GradingImplementation } from "./grading.gen.ts";
+import type { Count, GradingImplementation } from "./grading.generated.ts";
 import { Decimal, Failure } from "./runtime.ts";
 
 const missing = (operation: string) => (): never => {

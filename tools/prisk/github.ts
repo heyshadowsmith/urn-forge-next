@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { ghApi, ghJson } from "../gh/gh.ts";
 import * as v from "valibot";
-import * as prisk from "./prisk.gen.ts";
+import * as prisk from "./prisk.generated.ts";
 import { MARKER, squashTrailers } from "./report.ts";
 import { Decimal } from "./runtime.ts";
 import type { Report } from "./types.ts";

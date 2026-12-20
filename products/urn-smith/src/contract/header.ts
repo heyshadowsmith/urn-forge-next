@@ -1,7 +1,7 @@
-import * as checking from "../emit/domain/contract-checking.gen.ts";
-import { CORE_CONTRACT } from "../emit/domain/core-contract.gen.ts";
-import { DomainContractSchema } from "../emit/domain/contract-checking.gen.ts";
-import * as standard from "../emit/domain/core.gen.ts";
+import * as checking from "../emit/domain/contract-checking.generated.ts";
+import { CORE_CONTRACT } from "../emit/domain/core-contract.generated.ts";
+import { DomainContractSchema } from "../emit/domain/contract-checking.generated.ts";
+import * as standard from "../emit/domain/core.generated.ts";
 import { parse, type Rule, valueOf } from "../emit/domain/runtime.ts";
 import { isRecord, LANGUAGE, type Problem as Found } from "./check.ts";
 import { readYaml } from "./read.ts";

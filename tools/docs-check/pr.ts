@@ -2,7 +2,7 @@ import { gitignoreMatcher } from "../prisk/globs.ts";
 import type { Effect } from "../prisk/message.ts";
 import type { DocsMap } from "./config.ts";
 import * as v from "valibot";
-import * as docs from "./docs-check.gen.ts";
+import * as docs from "./docs-check.generated.ts";
 import { dirOf, targetsOf, type Failure, type Index } from "./tree.ts";
 
 export interface PrCommit {

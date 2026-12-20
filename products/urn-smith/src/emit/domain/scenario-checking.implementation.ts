@@ -1,4 +1,4 @@
-import type { ScenarioCheckingImplementation } from "./scenario-checking.gen.ts";
+import type { ScenarioCheckingImplementation } from "./scenario-checking.generated.ts";
 import { Failure } from "./runtime.ts";
 
 const missing = (operation: string) => (): never => {

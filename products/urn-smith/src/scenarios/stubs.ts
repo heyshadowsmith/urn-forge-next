@@ -81,7 +81,7 @@ const load = async (set: DomainModel[], out: string): Promise<Loaded | undefined
     const rt = (await import(pathToFileURL(join(out, "runtime.ts")).href)) as typeof Runtime;
     const loaded: Loaded = { rt, modules: new Map() };
     for (const model of set) {
-      const file = join(out, `${model.contract.domain}.gen.ts`);
+      const file = join(out, `${model.contract.domain}.generated.ts`);
       if (existsSync(file)) loaded.modules.set(model.contract.domain, (await import(pathToFileURL(file).href)) as Module);
     }
     return loaded;

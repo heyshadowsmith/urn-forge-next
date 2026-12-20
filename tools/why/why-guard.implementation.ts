@@ -1,4 +1,4 @@
-import type { WhyGuardImplementation } from "./why-guard.gen.ts";
+import type { WhyGuardImplementation } from "./why-guard.generated.ts";
 
 const PUSH = /\bgit\s+push\b(.*)$/m;
 const TITLE = /(?:-[fF]\s+title=|--title[=\s]+)(?:"((?:[^"\\]|\\.)*)"|'([^']*)'|(\S+))/;

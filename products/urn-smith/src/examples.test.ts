@@ -54,9 +54,9 @@ before(async () => {
     .sort()
     .map((file) => ({ name: join(EXAMPLES, file), text: readFileSync(join(EXAMPLES, file), "utf8") }));
   lines = buildDomain(files, out, true).lines;
-  account = (await import(pathToFileURL(join(out, "account-management.gen.ts")).href)) as Account;
-  invoice = (await import(pathToFileURL(join(out, "invoice-management.gen.ts")).href)) as Invoice;
-  shipment = (await import(pathToFileURL(join(out, "shipment-management.gen.ts")).href)) as Shipment;
+  account = (await import(pathToFileURL(join(out, "account-management.generated.ts")).href)) as Account;
+  invoice = (await import(pathToFileURL(join(out, "invoice-management.generated.ts")).href)) as Invoice;
+  shipment = (await import(pathToFileURL(join(out, "shipment-management.generated.ts")).href)) as Shipment;
   const runtime = (await import(pathToFileURL(join(out, "runtime.ts")).href)) as typeof rt;
   decimal = (text) => runtime.Decimal.of(text);
 });

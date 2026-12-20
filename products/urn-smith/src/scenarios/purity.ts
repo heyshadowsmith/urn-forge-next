@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import ts from "typescript";
 
-export const SHIPPED = ["runtime.ts", "core.implementation.ts", "tz-version.ts", "case-folding.gen.ts", "yaml.ts"];
+export const SHIPPED = ["runtime.ts", "core.implementation.ts", "tz-version.ts", "case-folding.generated.ts", "yaml.ts"];
 const FORBIDDEN = ["constructor", "prototype", "__proto__"];
 const VALUES = new Set(["undefined", "NaN", "Infinity"]);
 const FUNCTIONS = new Set(["isNaN", "isFinite", "parseInt", "parseFloat"]);
@@ -25,7 +25,7 @@ const MEMBERS = new Map<string, Set<string>>([
 
 export const PURE_GLOBALS = [...VALUES, ...FUNCTIONS, ...MEMBERS.keys()];
 
-const trusted = (folder: string, path: string): boolean => path.endsWith(".gen.ts") || SHIPPED.some((name) => resolve(folder, name) === path);
+const trusted = (folder: string, path: string): boolean => path.endsWith(".generated.ts") || SHIPPED.some((name) => resolve(folder, name) === path);
 
 const located = (from: string, specifier: string): string | undefined => (/^\.{0,2}\//u.test(specifier) ? resolve(dirname(from), specifier) : undefined);
 

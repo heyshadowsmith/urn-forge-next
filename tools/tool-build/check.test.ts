@@ -22,9 +22,9 @@ test("a tool built by the public build command passes, and the check names each 
     assert.deepEqual(toolBuildErrors([tool]), []);
     writeFileSync(join(tool, "math.implementation.ts"), `${readFileSync(join(tool, "math.implementation.ts"), "utf8")}\n`);
     assert.deepEqual(toolBuildErrors([tool]), []);
-    writeFileSync(join(tool, "math.gen.ts"), "export {};\n");
+    writeFileSync(join(tool, "math.generated.ts"), "export {};\n");
     rmSync(join(tool, "runtime.ts"));
-    assert.deepEqual(toolBuildErrors([tool]), [`${join(tool, "math.gen.ts")} differs from what the build writes`, `${join(tool, "runtime.ts")} is missing`]);
+    assert.deepEqual(toolBuildErrors([tool]), [`${join(tool, "math.generated.ts")} differs from what the build writes`, `${join(tool, "runtime.ts")} is missing`]);
   } finally {
     rmSync(tool, { recursive: true, force: true });
   }
@@ -35,9 +35,9 @@ test("the check names a generated file the build no longer writes, and a hand fi
   try {
     cpSync(MATH, join(tool, "math.contract.yaml"));
     buildInto(tool);
-    writeFileSync(join(tool, "old.gen.ts"), "export {};\n");
+    writeFileSync(join(tool, "old.generated.ts"), "export {};\n");
     rmSync(join(tool, "math.implementation.ts"));
-    assert.deepEqual(toolBuildErrors([tool]), [`${join(tool, "math.implementation.ts")} is missing`, `${join(tool, "old.gen.ts")} is not written by the build`]);
+    assert.deepEqual(toolBuildErrors([tool]), [`${join(tool, "math.implementation.ts")} is missing`, `${join(tool, "old.generated.ts")} is not written by the build`]);
   } finally {
     rmSync(tool, { recursive: true, force: true });
   }
@@ -82,11 +82,11 @@ test("the check names each type error in what the build command writes", () => {
   const tool = scratch();
   try {
     const fake = join(tool, "fake.ts");
-    writeFileSync(fake, 'import { writeFileSync } from "node:fs";\nconst out = process.argv[process.argv.indexOf("--out") + 1];\nwriteFileSync(`${out}/bad.gen.ts`, "export const n: number = \\"text\\";\\n");\nprocess.stdout.write(`wrote ${out}/bad.gen.ts\\n`);\n');
-    writeFileSync(join(tool, "bad.gen.ts"), 'export const n: number = "text";\n');
+    writeFileSync(fake, 'import { writeFileSync } from "node:fs";\nconst out = process.argv[process.argv.indexOf("--out") + 1];\nwriteFileSync(`${out}/bad.generated.ts`, "export const n: number = \\"text\\";\\n");\nprocess.stdout.write(`wrote ${out}/bad.generated.ts\\n`);\n');
+    writeFileSync(join(tool, "bad.generated.ts"), 'export const n: number = "text";\n');
     const errors = toolBuildErrors([tool], fake);
     assert.equal(errors.length, 1, errors.join("\n"));
-    assert.ok((errors[0] ?? "").startsWith(`${join(tool, "bad.gen.ts")}(1,14): Type 'string' is not assignable to type 'number'.`), errors[0]);
+    assert.ok((errors[0] ?? "").startsWith(`${join(tool, "bad.generated.ts")}(1,14): Type 'string' is not assignable to type 'number'.`), errors[0]);
   } finally {
     rmSync(tool, { recursive: true, force: true });
   }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { implementation } from "./scenario-checking.implementation.ts";
-import { type DomainFolder, FeatureSchema } from "./scenario-checking.gen.ts";
+import { type DomainFolder, FeatureSchema } from "./scenario-checking.generated.ts";
 import { Decimal, Failure, parse } from "./runtime.ts";
 
 const RULE = "urn:urn-smith:scenario-checking:rule";

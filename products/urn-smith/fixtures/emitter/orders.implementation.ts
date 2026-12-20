@@ -1,4 +1,4 @@
-import type { OrdersImplementation } from "./orders.gen.ts";
+import type { OrdersImplementation } from "./orders.generated.ts";
 
 export const implementation: OrdersImplementation = {
   classify: { discounted: (input) => input.discount as never },

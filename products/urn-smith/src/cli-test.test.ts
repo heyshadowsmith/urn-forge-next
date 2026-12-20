@@ -144,14 +144,14 @@ test("each operation stops at its first failing gate", () => {
   assert.equal(placesOf("implementation-present").length, 1);
 });
 
-test("a folder that build did not write into is reported as build-missing at each gen file, not as implementation-present", () => {
+test("a folder that build did not write into is reported as build-missing at each generated file, not as implementation-present", () => {
   const bare = mkdtempSync(join(GENERATED, "unbuilt-"));
   try {
     cpSync(at("fixtures/scenarios"), bare, { recursive: true });
     rmSync(join(bare, "grading.implementation.ts"));
     const result = run("test", bare);
     assert.equal(result.status, 1);
-    reports(result.stdout, join(bare, "grading.gen.ts"), "build-missing");
+    reports(result.stdout, join(bare, "grading.generated.ts"), "build-missing");
     assert.match(result.stdout, /^ {2}fix: Run urn-smith build with --out set to the folder of the contract$/mu);
     assert.doesNotMatch(result.stdout, /implementation-present/u);
   } finally {
@@ -236,7 +236,7 @@ test("an implementation that is not pure is refused by test at each line that br
     for (const line of [lines - 1, lines]) {
       assert.match(
         result.stdout,
-        new RegExp(`^${escaped(`${core}:${String(line)}`)} error ${escaped(`${RULE}:pure-implementation`)}: Must use only the pure subset: no other import, no impure global, no x\\[key\\], no constructor, no state\\n {2}fix: Import only the gen files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls$`, "mu"),
+        new RegExp(`^${escaped(`${core}:${String(line)}`)} error ${escaped(`${RULE}:pure-implementation`)}: Must use only the pure subset: no other import, no impure global, no x\\[key\\], no constructor, no state\\n {2}fix: Import only the generated files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls$`, "mu"),
         result.stdout,
       );
     }

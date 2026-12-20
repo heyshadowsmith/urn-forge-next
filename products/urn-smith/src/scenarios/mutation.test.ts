@@ -11,7 +11,7 @@ const STUBS = fileURLToPath(new URL("../../fixtures/stubs", import.meta.url));
 const RULE = "urn:urn-smith:scenario-checking:rule:";
 const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
 
-const core = (helpers: string, double: string): string => `import type { TallyImplementation } from "./tally.gen.ts";
+const core = (helpers: string, double: string): string => `import type { TallyImplementation } from "./tally.generated.ts";
 ${helpers}
 export const implementation: TallyImplementation = {
   double: ${double},

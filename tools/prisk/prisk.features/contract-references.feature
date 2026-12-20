@@ -8,7 +8,7 @@ Feature: contract-references
       from: "src/a.ts"
       targets: 
         - "src/api.contract.yaml"
-        - "src/api.gen.ts"
+        - "src/api.generated.ts"
         - "other/b.contract.yaml"
       """
     Then the output is "result":
@@ -19,26 +19,26 @@ Feature: contract-references
   Scenario: A relative import with its extension
     When I run "urn:urn-smith-tools:prisk:operation:contract-references" with:
       """
-      text: "import x from \"./api.gen.ts\";"
+      text: "import x from \"./api.generated.ts\";"
       from: "src/a.ts"
       targets: 
         - "src/api.contract.yaml"
-        - "src/api.gen.ts"
+        - "src/api.generated.ts"
         - "other/b.contract.yaml"
       """
     Then the output is "result":
       """
-      - "src/api.gen.ts"
+      - "src/api.generated.ts"
       """
 
   Scenario: A relative import with no extension
     When I run "urn:urn-smith-tools:prisk:operation:contract-references" with:
       """
-      text: "import x from './api.gen';"
+      text: "import x from './api.generated';"
       from: "src/a.ts"
       targets: 
         - "src/api.contract.yaml"
-        - "src/api.gen.ts"
+        - "src/api.generated.ts"
         - "other/b.contract.yaml"
       """
     Then the output is "result":
@@ -53,7 +53,7 @@ Feature: contract-references
       from: "src/deep/a.ts"
       targets: 
         - "src/api.contract.yaml"
-        - "src/api.gen.ts"
+        - "src/api.generated.ts"
         - "other/b.contract.yaml"
       """
     Then the output is "result":
@@ -68,7 +68,7 @@ Feature: contract-references
       from: "tools/x.ts"
       targets: 
         - "src/api.contract.yaml"
-        - "src/api.gen.ts"
+        - "src/api.generated.ts"
         - "other/b.contract.yaml"
       """
     Then the output is "result":
@@ -83,7 +83,7 @@ Feature: contract-references
       from: "tools/x.ts"
       targets: 
         - "src/api.contract.yaml"
-        - "src/api.gen.ts"
+        - "src/api.generated.ts"
         - "other/b.contract.yaml"
       """
     Then the output is "result":
@@ -94,26 +94,26 @@ Feature: contract-references
   Scenario: A file at the root imports from a folder
     When I run "urn:urn-smith-tools:prisk:operation:contract-references" with:
       """
-      text: "import z from \"./src/api.gen.ts\";"
+      text: "import z from \"./src/api.generated.ts\";"
       from: "a.ts"
       targets: 
         - "src/api.contract.yaml"
-        - "src/api.gen.ts"
+        - "src/api.generated.ts"
         - "other/b.contract.yaml"
       """
     Then the output is "result":
       """
-      - "src/api.gen.ts"
+      - "src/api.generated.ts"
       """
 
   Scenario: A relative import that resolves elsewhere
     When I run "urn:urn-smith-tools:prisk:operation:contract-references" with:
       """
-      text: "import x from \"./other/api.gen.ts\"; const s = \"src/api\";"
+      text: "import x from \"./other/api.generated.ts\"; const s = \"src/api\";"
       from: "src/a.ts"
       targets: 
         - "src/api.contract.yaml"
-        - "src/api.gen.ts"
+        - "src/api.generated.ts"
         - "other/b.contract.yaml"
       """
     Then the output is "result":
@@ -128,7 +128,7 @@ Feature: contract-references
       from: "src/a.ts"
       targets: 
         - "src/api.contract.yaml"
-        - "src/api.gen.ts"
+        - "src/api.generated.ts"
         - "other/b.contract.yaml"
       """
     Then the output is "result":
@@ -139,7 +139,7 @@ Feature: contract-references
   Scenario: No contract to look for
     When I run "urn:urn-smith-tools:prisk:operation:contract-references" with:
       """
-      text: "import x from \"./api.gen.ts\";"
+      text: "import x from \"./api.generated.ts\";"
       from: "src/a.ts"
       targets: []
       """

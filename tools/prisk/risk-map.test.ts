@@ -64,7 +64,7 @@ test("the example contracts are tests, and their READMEs are docs", () => {
 });
 
 test("generated files are code at tier 1, and the agent's core file keeps the default tier", () => {
-  for (const path of ["products/urn-smith/src/emit/domain/core.gen.ts", "products/urn-smith/src/emit/domain/case-folding.gen.ts", "products/urn-smith/src/emit/domain/core_gen.go"]) {
+  for (const path of ["products/urn-smith/src/emit/domain/core.generated.ts", "products/urn-smith/src/emit/domain/case-folding.generated.ts", "products/urn-smith/src/emit/domain/core_generated.go"]) {
     assert.equal(c.surface(path).surface, "code", path);
     assert.equal(c.tier(path).tier, 1, path);
   }

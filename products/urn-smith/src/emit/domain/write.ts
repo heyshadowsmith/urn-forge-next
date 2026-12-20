@@ -1,10 +1,10 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename } from "node:path";
 
-const GEN = /^[^.]+(\.[^.]+)*[._]gen(\.[^.]+)+$/;
+const GENERATED = /^[^.]+(\.[^.]+)*[._]generated(\.[^.]+)+$/;
 
 export const writeGenerated = (path: string, text: string): boolean => {
-  if (!GEN.test(basename(path))) throw new Error(`${path} has no gen marker, so the build may not write it`);
+  if (!GENERATED.test(basename(path))) throw new Error(`${path} is not named as a generated file, so the build may not write it`);
   if (existsSync(path) && readFileSync(path, "utf8") === text) return false;
   writeFileSync(path, text);
   return true;

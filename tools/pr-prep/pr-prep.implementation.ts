@@ -1,4 +1,4 @@
-import type { PrPrepImplementation } from "./pr-prep.gen.ts";
+import type { PrPrepImplementation } from "./pr-prep.generated.ts";
 
 const first = (pattern: RegExp, text: string): string => {
   const [, found = ""] = pattern.exec(text) ?? [];

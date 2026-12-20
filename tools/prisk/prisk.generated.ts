@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import * as rt from "./runtime.ts";
-import * as core from "./core.gen.ts";
+import * as core from "./core.generated.ts";
 import { implementation } from "./prisk.implementation.ts";
 
 /**

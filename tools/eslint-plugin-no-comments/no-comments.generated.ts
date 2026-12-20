@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import * as rt from "./runtime.ts";
-import * as core from "./core.gen.ts";
+import * as core from "./core.generated.ts";
 import { implementation } from "./no-comments.implementation.ts";
 
 /**
@@ -163,7 +163,7 @@ export const FindingsSchema: v.GenericSchema<unknown, Findings> = rt.define<Find
 /**
  * One file name to read
  *
- * @intent Gives language-of and has-gen-marker their input
+ * @intent Gives language-of and has-generated-file-name their input
  * @see urn:urn-smith-tools:no-comments:definition:file-name-text
  */
 export type FileNameTextFields = {
@@ -173,7 +173,7 @@ export type FileNameTextFields = {
 /**
  * One file name to read
  *
- * @intent Gives language-of and has-gen-marker their input
+ * @intent Gives language-of and has-generated-file-name their input
  * @see urn:urn-smith-tools:no-comments:definition:file-name-text
  */
 export type FileNameText = FileNameTextFields & v.Brand<"urn:urn-smith-tools:no-comments:definition:file-name-text">;
@@ -181,7 +181,7 @@ export type FileNameText = FileNameTextFields & v.Brand<"urn:urn-smith-tools:no-
 /**
  * One file name to read
  *
- * @intent Gives language-of and has-gen-marker their input
+ * @intent Gives language-of and has-generated-file-name their input
  * @see urn:urn-smith-tools:no-comments:definition:file-name-text
  */
 export const FileNameTextSchema: v.GenericSchema<unknown, FileNameText> = rt.define<FileNameText>("urn:urn-smith-tools:no-comments:definition:file-name-text", rt.object({ "file-name": FileNameSchema }), rt.ruleCheck(core.requiredRule, core.requiredCheck, { properties: ["file-name"] }));
@@ -270,13 +270,13 @@ export function languageOf(input: FileNameTextFields): Language {
 }
 
 /**
- * True when the last part of the file name has .gen. or _gen. after at least one other character
+ * True when the last part of the file name has .generated. or _generated. after at least one other character
  *
  * @intent Uses the same marker as the build, so the linter skips exactly the files the build may write
- * @see urn:urn-smith-tools:no-comments:operation:has-gen-marker
+ * @see urn:urn-smith-tools:no-comments:operation:has-generated-file-name
  */
-export function hasGenMarker(input: FileNameTextFields): boolean {
-  return core.matches({ text: input["file-name"], regex: rt.cast(core.RegexSchema, "((.|\\n|\\r)*/)?[^./]+(\\.[^./]+)*[._]gen(\\.[^./]+)+", "urn:urn-smith-tools:no-comments:operation:has-gen-marker") });
+export function hasGeneratedFileName(input: FileNameTextFields): boolean {
+  return core.matches({ text: input["file-name"], regex: rt.cast(core.RegexSchema, "((.|\\n|\\r)*/)?[^./]+(\\.[^./]+)*[._]generated(\\.[^./]+)+", "urn:urn-smith-tools:no-comments:operation:has-generated-file-name") });
 }
 
 /**
@@ -314,7 +314,7 @@ export type LintResult = { output: "skipped" } | { output: "flagged"; value: Fin
  * @see urn:urn-smith-tools:no-comments:operation:lint
  */
 export function lint(input: FileFields): LintResult {
-  if (hasGenMarker({ "file-name": input["file-name"] })) return { output: "skipped" };
+  if (hasGeneratedFileName({ "file-name": input["file-name"] })) return { output: "skipped" };
   if (hasComments({ "file-name": input["file-name"], source: input.source })) return { output: "flagged", value: implementation.lint.flagged(input) };
   return { output: "clean" };
 }
@@ -326,7 +326,7 @@ export function lint(input: FileFields): LintResult {
  * @see urn:urn-smith-tools:no-comments:operation:lint
  */
 export function lintOutput(input: FileFields): "skipped" | "flagged" | "clean" {
-  if (hasGenMarker({ "file-name": input["file-name"] })) return "skipped";
+  if (hasGeneratedFileName({ "file-name": input["file-name"] })) return "skipped";
   if (hasComments({ "file-name": input["file-name"], source: input.source })) return "flagged";
   return "clean";
 }
