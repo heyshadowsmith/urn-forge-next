@@ -50,15 +50,15 @@ In the commit body, say why you made the change.
 ## Generated files
 
 The core contract, the contract-checking contract and the scenario-checking contract each have a generated file in [`products/urn-smith/src/emit/domain/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-smith/src/emit/domain).
-The files are `core.gen.ts`, `contract-checking.gen.ts` and `scenario-checking.gen.ts`.
-The build also writes the core contract into `core-contract.gen.ts` as the value that the contract reader gives, so the check reads no file.
+The files are `core.generated.ts`, `contract-checking.generated.ts` and `scenario-checking.generated.ts`.
+The build also writes the core contract into `core-contract.generated.ts` as the value that the contract reader gives, so the check reads no file.
 
 The `build` script fails when a committed file is different from what the emitter writes.
 After a change to one of these contracts or to the emitter, write the files again with the command in [Snapshots](#snapshots).
 
 ## The case folding table
 
-`case-folding.gen.ts` holds the table of simple case folding that `case-fold` uses.
+`case-folding.generated.ts` holds the table of simple case folding that `case-fold` uses.
 To move to a new Unicode version, change `UNICODE` in `case-folding-table.ts`.
 Then, run this command in the root folder of the repository:
 
@@ -66,4 +66,4 @@ Then, run this command in the root folder of the repository:
 node products/urn-smith/src/emit/domain/case-folding-table.ts
 ```
 
-The command downloads the case folding data of that version from the Unicode website, and writes `case-folding.gen.ts` again.
+The command downloads the case folding data of that version from the Unicode website, and writes `case-folding.generated.ts` again.

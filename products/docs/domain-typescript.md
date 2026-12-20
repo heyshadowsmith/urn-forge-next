@@ -4,10 +4,10 @@ URN Smith turns the model of each domain contract into a TypeScript file that ch
 
 ## The files
 
-Each contract becomes one file, `<domain>.gen.ts`, so the `billing` domain becomes billing.gen.ts.
+Each contract becomes one file, `<domain>.generated.ts`, so the `billing` domain becomes billing.generated.ts.
 
 Each generated file imports Valibot, and the one shared runtime module, `runtime.ts`, as `rt`.
-It imports each other contract that it uses as one namespace, named by its domain, such as `import * as money from "./money.gen.ts"`.
+It imports each other contract that it uses as one namespace, named by its domain, such as `import * as money from "./money.generated.ts"`.
 [The check](domain-contracts.md#a-set-of-contracts) makes sure that no two contracts of a set share a domain.
 Thus no two files or namespaces share a name.
 
@@ -35,8 +35,8 @@ With `--strict`, a warning also stops the build, and the command writes nothing 
 
 The command writes these files into the out folder:
 
-- the `<domain>.gen.ts` file of each contract of the set.
-- a copy of `runtime.ts`, `core.gen.ts`, `core.implementation.ts`, `case-folding.gen.ts` and `tz-version.ts`, so the folder type-checks and runs with no file from outside it.
+- the `<domain>.generated.ts` file of each contract of the set.
+- a copy of `runtime.ts`, `core.generated.ts`, `core.implementation.ts`, `case-folding.generated.ts` and `tz-version.ts`, so the folder type-checks and runs with no file from outside it.
 - a stub `<domain>.implementation.ts` file for each contract with an operation whose body is `none`, when the folder has no such file.
 - a [scenario stub](feature-files.md#scenario-stubs) for each operation that needs one, when the folder has no such file.
 
@@ -174,7 +174,7 @@ It is a member of the interface `<Domain>Implementation` in the generated file, 
 You write `<domain>.implementation.ts`, which exports the code of each member as `implementation`:
 
 ```ts
-import type { OrdersImplementation } from "./orders.gen.ts";
+import type { OrdersImplementation } from "./orders.generated.ts";
 
 export const implementation: OrdersImplementation = {
   settle: (input) => ...,
@@ -214,7 +214,7 @@ A scenario expects such a failure with the step `Then the run fails`, as [A run 
 ## The core files
 
 The core contract has two TypeScript files, which [the build](#build-the-files) copies into each out folder.
-The emitter writes `core.gen.ts`, and `core.implementation.ts` holds the implementation of the core primitives.
+The emitter writes `core.generated.ts`, and `core.implementation.ts` holds the implementation of the core primitives.
 
 The core primitives work as follows:
 
@@ -230,7 +230,7 @@ The core primitives work as follows:
 ## The contract-checking files
 
 The [contract-checking contract](domain-contracts.md#the-contract-checking-contract) has two TypeScript files in URN Smith.
-The emitter writes `contract-checking.gen.ts`, and the check parses each contract file with its `DomainContractSchema`.
+The emitter writes `contract-checking.generated.ts`, and the check parses each contract file with its `DomainContractSchema`.
 `contract-checking.implementation.ts` holds the implementation of each set rule.
 The check of a set rule holds unless the check of the whole set finds a problem of that rule.
 The contract-checking contract belongs to URN Smith itself, so the `build` command never copies these two files into an out folder.
@@ -238,7 +238,7 @@ The contract-checking contract belongs to URN Smith itself, so the `build` comma
 ## The scenario-checking files
 
 The [scenario-checking contract](domain-contracts.md#the-scenario-checking-contract) has two TypeScript files in URN Smith.
-The emitter writes `scenario-checking.gen.ts`, whose `FeatureSchema` checks a parsed feature file and runs each scenario rule on each scenario.
+The emitter writes `scenario-checking.generated.ts`, whose `FeatureSchema` checks a parsed feature file and runs each scenario rule on each scenario.
 `scenario-checking.implementation.ts` holds the implementation of each folder rule.
 So far it is the stub that the build writes, so the check of each folder rule fails with `is not written yet`.
 The scenario-checking contract belongs to URN Smith itself, so the `build` command never copies these two files into an out folder.
@@ -248,7 +248,7 @@ The scenario-checking contract belongs to URN Smith itself, so the `build` comma
 Two primitives use data that changes with time, so URN Smith pins the version of the data.
 
 `case-fold` maps each code point by simple case folding from Unicode 17.0.0.
-The table is in `case-folding.gen.ts`, which [the build](#build-the-files) copies into each out folder.
+The table is in `case-folding.generated.ts`, which [the build](#build-the-files) copies into each out folder.
 
 The zone operations `date`, `parts`, `from-parts` and `format-time` read the tz database of Node.js.
 They work only with version `2026c` of the database, which `TZ_VERSION` in `tz-version.ts` pins.

@@ -50,7 +50,7 @@ Each tool folder holds case-folding.gen.ts and tz-version.ts after the next buil
 - [`products/urn-smith/src/contract/header.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/header.ts)
 - [`products/urn-smith/src/emit/domain/build.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/build.ts)
 - [`products/urn-smith/src/emit/domain/case-folding-table.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/case-folding-table.ts)
-- [`products/urn-smith/src/emit/domain/case-folding.gen.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/case-folding.gen.ts)
+- [`products/urn-smith/src/emit/domain/case-folding.generated.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/case-folding.generated.ts)
 - [`products/urn-smith/src/emit/domain/tz-version.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/tz-version.ts)
 - [`products/urn-smith/src/emit/domain/core.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/core.implementation.ts)
 - [`products/urn-smith/src/scenarios/purity.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/purity.ts)
