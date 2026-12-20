@@ -1,5 +1,5 @@
-import { type Feature, type Scenario as ScenarioValue, ScenarioSchema, scenarioShapeRule, filledInputRule, filledScenarioRule, knownStepRule } from "../emit/domain/scenario-checking.generated.ts";
-import { Decimal, type MessagePart, parse, type Rule } from "../emit/domain/runtime.ts";
+import { type Feature, type Scenario as ScenarioValue, ScenarioSchema, scenarioShapeRule, filledInputRule, filledScenarioRule, knownStepRule } from "../contracts/scenario-checking.generated.ts";
+import { Decimal, type MessagePart, parse, type Rule } from "../contracts/runtime.ts";
 
 export interface Parts {
   operations: ReadonlySet<string>;

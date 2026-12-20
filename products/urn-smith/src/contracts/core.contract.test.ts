@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { checkContractFile, checkContractFiles, type ContractFile } from "./header.ts";
+import { checkContractFile, checkContractFiles, type ContractFile } from "../contract/header.ts";
 
 const CORE = readFileSync(new URL("core.contract.yaml", import.meta.url), "utf8");
 const RULE = "urn:urn-smith:contract-checking:rule";

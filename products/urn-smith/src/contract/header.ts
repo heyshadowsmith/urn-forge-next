@@ -1,8 +1,8 @@
-import * as checking from "../emit/domain/contract-checking.generated.ts";
-import { CORE_CONTRACT } from "../emit/domain/core-contract.generated.ts";
-import { DomainContractSchema } from "../emit/domain/contract-checking.generated.ts";
-import * as standard from "../emit/domain/core.generated.ts";
-import { parse, type Rule, valueOf } from "../emit/domain/runtime.ts";
+import * as checking from "../contracts/contract-checking.generated.ts";
+import { CORE_CONTRACT } from "../contracts/core-contract.generated.ts";
+import { DomainContractSchema } from "../contracts/contract-checking.generated.ts";
+import * as standard from "../contracts/core.generated.ts";
+import { parse, type Rule, valueOf } from "../contracts/runtime.ts";
 import { isRecord, LANGUAGE, type Problem as Found } from "./check.ts";
 import { readYaml } from "./read.ts";
 import { checkReferences } from "./references.ts";
@@ -29,7 +29,7 @@ export const fixOf = (rule: string): string => FIXES.get(rule) ?? "";
 
 const WARNINGS = [`${LANGUAGE}:rule:deprecated-part`];
 
-export const SHIPPED_DOMAINS = ["core", "case-folding"];
+export const RESERVED_DOMAINS = ["core", "case-folding"];
 
 export interface ContractFile {
   name: string;
@@ -95,7 +95,7 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
     const first = domains.get(domain);
     if (first === undefined) domains.set(domain, read.urn);
     else if (first !== read.urn) read.problems.push(problem("/contract/domain", "unique-domain", "Must be a domain that no other contract of the set has"));
-    if (read.urn !== CORE_READ.urn && SHIPPED_DOMAINS.includes(domain)) read.problems.push(problem("/contract/domain", "free-domain-name", `Must not be the name of a file that build ships, such as ${domain}`));
+    if (read.urn !== CORE_READ.urn && RESERVED_DOMAINS.includes(domain)) read.problems.push(problem("/contract/domain", "free-domain-name", `Must not be the name of a file that build ships, such as ${domain}`));
   }
   const reaches = (from: string, to: string, seen = new Set<string>()): boolean => {
     if (from === to) return true;

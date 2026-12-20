@@ -1,6 +1,6 @@
 # Feature files
 
-A feature file holds the scenarios of one operation of a domain, and `test` runs them against the implementation of the domain.
+A feature file holds the scenarios of one operation, or one area of definition checks, and `test` runs them against the implementation.
 
 ## The features folder
 

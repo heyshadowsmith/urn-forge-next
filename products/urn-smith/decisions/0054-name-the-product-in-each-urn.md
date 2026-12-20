@@ -54,5 +54,5 @@ Each URN that the product ships carries the name of the product.
 
 ## Code
 
-- [`products/urn-smith/src/contract/core.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/core.contract.yaml)
+- [`products/urn-smith/src/contracts/core.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/core.contract.yaml)
 - [`products/urn-smith/src/contract/types.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/types.ts)

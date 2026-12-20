@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { coreModel } from "../../model/normalize.ts";
-import { coverageLines } from "../../scenarios/coverage.ts";
-import { type Domain, featuresIn, partsOf } from "../../scenarios/folder.ts";
-import { scenarioRunLines } from "../../scenarios/run.ts";
+import { coreModel } from "../model/normalize.ts";
+import { coverageLines } from "../scenarios/coverage.ts";
+import { type ContractWithFeatures, featuresIn, partsOf } from "../scenarios/folder.ts";
+import { scenarioRunLines } from "../scenarios/run.ts";
 
 const FOLDER = fileURLToPath(new URL(".", import.meta.url));
 const BRANCH_BASE = execFileSync("git", ["merge-base", "HEAD", "origin/main"], { cwd: fileURLToPath(new URL(".", import.meta.url)), encoding: "utf8" }).trim();
@@ -16,11 +16,15 @@ const FEATURES = join(FOLDER, "core.features");
 const INLINE = ["if", "has", "variant", "make", "apply"];
 const FUNCTIONS = ["reduce", "reaches"];
 
-const coreDomain = (): Domain => {
+const coreDomain = (): ContractWithFeatures => {
   const model = coreModel();
   const byUrn = new Map([[model.contract.urn, model]]);
   return { contract: join(FOLDER, "core.contract.yaml"), model, byUrn, features: featuresIn(FEATURES, partsOf(model, byUrn)) };
 };
+
+test("the contract path that each problem of the scenarios prints is a file", () => {
+  assert.ok(existsSync(coreDomain().contract), coreDomain().contract);
+});
 
 const handWritten = (): string[] =>
   Object.entries(coreModel().operations)

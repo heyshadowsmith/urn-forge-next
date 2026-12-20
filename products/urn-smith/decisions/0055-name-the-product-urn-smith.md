@@ -39,5 +39,5 @@ A user and a contributor see one name, URN Smith, in the command, the package an
 
 - [`products/urn-smith/package.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/package.json)
 - [`products/urn-smith/src/cli.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/cli.ts)
-- [`products/urn-smith/src/emit/domain/runtime.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/runtime.ts)
+- [`products/urn-smith/src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/runtime.ts)
 - [`.vale.ini`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.vale.ini)

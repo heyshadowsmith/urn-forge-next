@@ -48,8 +48,8 @@ The name contains-text sits next to contains-item, so each says what it searches
 
 ## Code
 
-- [`products/urn-smith/src/contract/core.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/core.contract.yaml)
-- [`products/urn-smith/src/emit/domain/core.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/core.implementation.ts)
-- [`products/urn-smith/src/emit/domain/core.features/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-smith/src/emit/domain/core.features)
-- [`products/urn-smith/src/emit/domain/runtime.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/runtime.ts)
+- [`products/urn-smith/src/contracts/core.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/core.contract.yaml)
+- [`products/urn-smith/src/contracts/core.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/core.implementation.ts)
+- [`products/urn-smith/src/contracts/core.features/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-smith/src/contracts/core.features)
+- [`products/urn-smith/src/contracts/runtime.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/runtime.ts)
 - [`products/urn-smith/src/generate/evaluate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/generate/evaluate.ts)

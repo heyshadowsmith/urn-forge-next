@@ -1,11 +1,11 @@
-import { compiledBodyCoveredRule, coveredOutputRule } from "../emit/domain/scenario-checking.generated.ts";
+import { compiledBodyCoveredRule, coveredOutputRule } from "../contracts/scenario-checking.generated.ts";
 import { problemLines } from "../contract/header.ts";
-import { type Domain } from "./folder.ts";
+import { type ContractWithFeatures } from "./folder.ts";
 import { problem } from "./read.ts";
 
-const checksOfRules = (domain: Domain): Set<string> => new Set([domain.model, ...domain.byUrn.values()].flatMap((model) => Object.values(model.rules).map((rule) => rule.check)));
+const checksOfRules = (domain: ContractWithFeatures): Set<string> => new Set([domain.model, ...domain.byUrn.values()].flatMap((model) => Object.values(model.rules).map((rule) => rule.check)));
 
-const coveredOf = (domain: Domain): Map<string, Set<string>> => {
+const coveredOf = (domain: ContractWithFeatures): Map<string, Set<string>> => {
   const covered = new Map<string, Set<string>>();
   for (const { read } of domain.features) {
     for (const { when, then } of read.feature?.scenarios ?? []) {
@@ -18,7 +18,7 @@ const coveredOf = (domain: Domain): Map<string, Set<string>> => {
   return covered;
 };
 
-export const operationGaps = (domain: Domain): Map<string, string[]> => {
+export const operationGaps = (domain: ContractWithFeatures): Map<string, string[]> => {
   const covered = coveredOf(domain);
   const checks = checksOfRules(domain);
   const gaps = new Map<string, string[]>();
@@ -37,4 +37,4 @@ export const operationGaps = (domain: Domain): Map<string, string[]> => {
   return gaps;
 };
 
-export const coverageLines = (domains: Domain[]): string[] => domains.flatMap((domain) => [...operationGaps(domain).values()].flat());
+export const coverageLines = (domains: ContractWithFeatures[]): string[] => domains.flatMap((domain) => [...operationGaps(domain).values()].flat());

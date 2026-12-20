@@ -3,7 +3,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "nod
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { driftErrors, typeErrors } from "../../gate.ts";
+import { driftErrors, typeErrors } from "../gate.ts";
 import * as core from "./core.generated.ts";
 import { TZ_VERSION } from "./tz-version.ts";
 import { UNICODE } from "./case-folding.generated.ts";
@@ -23,9 +23,9 @@ const failure = (run: () => unknown): string => {
 };
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
-const SCRATCH = fileURLToPath(new URL("../../../generated/", import.meta.url));
+const SCRATCH = fileURLToPath(new URL("../../generated/", import.meta.url));
 
-test("core.generated.ts, core-contract.generated.ts, contract-checking.generated.ts and scenario-checking.generated.ts are what the build writes for the tool's contracts", () => {
+test("core.generated.ts, core-contract.generated.ts, contract-checking.generated.ts and scenario-checking.generated.ts are what the build writes for the own contracts", () => {
   assert.deepEqual(driftErrors(), []);
   mkdirSync(SCRATCH, { recursive: true });
   const directory = mkdtempSync(join(SCRATCH, "core-"));

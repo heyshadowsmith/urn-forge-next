@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Decimal } from "../emit/domain/runtime.ts";
+import { Decimal } from "../contracts/runtime.ts";
 import { readYaml } from "./read.ts";
 
 const PLAIN = "urn:urn-smith:contract-checking:rule:plain-decimal";

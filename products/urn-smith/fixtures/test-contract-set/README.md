@@ -1,4 +1,4 @@
-# Domain Fixtures
+# Test Contract Set
 
 This directory contains the valid domain contracts that the tests check as a set, and that the `build` script builds.
 

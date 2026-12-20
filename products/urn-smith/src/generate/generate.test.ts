@@ -3,9 +3,9 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { buildDomain } from "../emit/domain/build.ts";
-import { partName, pascal } from "../emit/domain/names.ts";
-import type * as Runtime from "../emit/domain/runtime.ts";
+import { buildContractSet } from "../emit/typescript/build.ts";
+import { partName, pascal } from "../emit/typescript/names.ts";
+import type * as Runtime from "../contracts/runtime.ts";
 import type { DomainModel } from "../model/model.ts";
 import { buildModels, checkingModel, coreModel, scenarioModel } from "../model/normalize.ts";
 import { type Checker, type Edge, edgesOf, plainOf, sampleOf } from "./generate.ts";
@@ -14,7 +14,7 @@ const EDGES = fileURLToPath(new URL("../../fixtures/edges/edges.contract.yaml", 
 const EXAMPLES = fileURLToPath(new URL("../../../../examples/", import.meta.url));
 const TOOLS = fileURLToPath(new URL("../../../../tools/", import.meta.url));
 const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
-const SHIPPED = fileURLToPath(new URL("../emit/domain/", import.meta.url));
+const SHIPPED = fileURLToPath(new URL("../contracts/", import.meta.url));
 const CORE = "urn:urn-smith:core:rule:";
 const ACME = "urn:acme:edges:definition:";
 const STANDARD = [
@@ -58,7 +58,7 @@ const out = mkdtempSync(join(GENERATED, "edges-"));
 after(() => {
   rmSync(out, { recursive: true, force: true });
 });
-assert.equal(buildDomain(files, out).failed, false);
+assert.equal(buildContractSet(files, out).failed, false);
 
 const SHIPPED_URNS = new Set(["urn:urn-smith:contract-checking", "urn:urn-smith:scenario-checking"]);
 

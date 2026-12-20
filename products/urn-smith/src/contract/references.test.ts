@@ -5,7 +5,7 @@ import { checkContractFiles } from "./header.ts";
 
 const CORE_RULE = "urn:urn-smith:core:rule";
 
-const FIXTURES = new URL("../../fixtures/domain/", import.meta.url);
+const FIXTURES = new URL("../../fixtures/test-contract-set/", import.meta.url);
 const fixtures = readdirSync(FIXTURES)
   .filter((name) => name.endsWith(".contract.yaml"))
   .map((name) => ({ name, text: readFileSync(new URL(name, FIXTURES), "utf8") }));

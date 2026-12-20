@@ -6,7 +6,7 @@ import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { sandboxFor } from "./sandbox.ts";
 
-const RUNTIME = fileURLToPath(new URL("../emit/domain/runtime.ts", import.meta.url));
+const RUNTIME = fileURLToPath(new URL("../contracts/runtime.ts", import.meta.url));
 const folders: string[] = [];
 
 const folderWith = (files: Record<string, string>): string => {

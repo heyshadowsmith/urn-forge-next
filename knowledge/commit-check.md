@@ -27,7 +27,7 @@ For each commit, the check runs these steps:
    This list includes the `build:sites` script, because the two VitePress sites build from Markdown.
    All other commits run `test`, `lint`, `lint:markdown`, `lint:prose`, `build` and `build:sites`.
    The root `build` script runs the `build` script of the `urn-smith` workspace, which runs [the product build](product-build.md).
-   The product build compares each model with its snapshot, builds the domain fixtures, and type-checks and lints the output.
+   The product build compares each model with its snapshot, builds the test contract set, and type-checks and lints the output.
    Then the root `build` script runs [the tool build check](tool-build.md).
    The root `build:sites` script runs the `build` script of the `knowledge` and `products/docs` workspaces, which build [the two sites](deployment.md).
 

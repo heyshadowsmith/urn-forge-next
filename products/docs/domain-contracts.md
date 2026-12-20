@@ -11,7 +11,7 @@ The `build` command writes the TypeScript of a set of domain contracts, as [Buil
 The `check` command takes files and folders, and checks every `<domain>.contract.yaml` file in each folder and its subfolders as one set:
 
 ```sh
-node products/urn-smith/src/cli.ts check products/urn-smith/fixtures/domain
+node products/urn-smith/src/cli.ts check products/urn-smith/fixtures/test-contract-set
 ```
 
 It prints three lines for each problem.

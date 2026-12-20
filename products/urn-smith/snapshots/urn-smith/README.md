@@ -1,6 +1,6 @@
-# URN Smith Domain Snapshots
+# URN Smith Own Contract Snapshots
 
-This directory contains the golden snapshot of the model of each contract of URN Smith itself: the core, contract-checking and scenario-checking contracts.
+This directory contains the golden snapshot of the model of each own contract of URN Smith: the core, contract-checking and scenario-checking contracts.
 
 ## Contents
 

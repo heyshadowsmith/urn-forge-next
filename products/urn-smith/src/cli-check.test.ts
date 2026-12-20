@@ -43,7 +43,7 @@ const folder = (files: Record<string, string>): string => {
 };
 
 test("check passes a folder of contracts that pass, and prints nothing", () => {
-  const result = run(at("fixtures/domain"));
+  const result = run(at("fixtures/test-contract-set"));
   assert.equal(result.stdout, "");
   assert.equal(result.status, 0, result.stderr);
 });
@@ -51,7 +51,7 @@ test("check passes a folder of contracts that pass, and prints nothing", () => {
 test("check reports each operation with no scenario as a gap once its domain has a features folder, but the checks of rules", () => {
   const domain = mkdtempSync(join(tmpdir(), "urn-smith-domain-"));
   try {
-    cpSync(at("fixtures/domain"), domain, { recursive: true });
+    cpSync(at("fixtures/test-contract-set"), domain, { recursive: true });
     for (const file of readdirSync(domain).filter((name) => name.endsWith(".contract.yaml"))) mkdirSync(join(domain, file.replace(".contract.yaml", ".features")));
     const result = run(domain);
     assert.equal(result.status, 1);

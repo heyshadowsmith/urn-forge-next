@@ -4,19 +4,19 @@ import { availableParallelism } from "node:os";
 import { Worker } from "node:worker_threads";
 import { parseDocument, stringify, visit } from "yaml";
 import { type Checker, plainOf, propertyInputsOf, seeded } from "../generate/generate.ts";
-import { scenarioMatchesCompiledBodyRule, builtFilesPresentRule, implementationPresentRule, plainNumberRule, generatedInputsPassRule, pureImplementationRule, implementationReturnsRule, outputKeepsRulesRule, stepValueFitsTypeRule, passingScenarioRule, killedMutantRule } from "../emit/domain/scenario-checking.generated.ts";
-import { camel, partName, pascal } from "../emit/domain/names.ts";
-import type * as Runtime from "../emit/domain/runtime.ts";
+import { scenarioMatchesCompiledBodyRule, builtFilesPresentRule, implementationPresentRule, plainNumberRule, generatedInputsPassRule, pureImplementationRule, implementationReturnsRule, outputKeepsRulesRule, stepValueFitsTypeRule, passingScenarioRule, killedMutantRule } from "../contracts/scenario-checking.generated.ts";
+import { camel, partName, pascal } from "../emit/typescript/names.ts";
+import type * as Runtime from "../contracts/runtime.ts";
 import type { BodyModel, DomainModel, OperationModel, TypeModel } from "../model/model.ts";
 import { operationGaps } from "./coverage.ts";
 import { problemLines } from "../contract/header.ts";
-import { type Domain, partsOf } from "./folder.ts";
+import { type ContractWithFeatures, partsOf } from "./folder.ts";
 import { changedSince } from "./changed.ts";
 import { mutantsOf, operationLines } from "./mutate.ts";
 import { impurePlaces } from "./purity.ts";
 import { problem, readFeature } from "./read.ts";
 import { type Sandbox, sandboxFor } from "./sandbox.ts";
-import type { Rule } from "../emit/domain/runtime.ts";
+import type { Rule } from "../contracts/runtime.ts";
 
 type Module = Record<string, unknown>;
 type Schema = Parameters<typeof Runtime.parse>[0];
@@ -114,16 +114,16 @@ const failedAs = (run: Run, error: unknown, operation: string): boolean => error
 
 const refusedBy = (run: Run, error: unknown): string[] => (error instanceof run.rt.Failure ? error.issues.map((issue) => issue.rule) : []);
 
-const modelOf = (domain: Domain, contract: string): DomainModel | undefined => domain.byUrn.get(contract) ?? (domain.model.contract.urn === contract ? domain.model : undefined);
+const modelOf = (domain: ContractWithFeatures, contract: string): DomainModel | undefined => domain.byUrn.get(contract) ?? (domain.model.contract.urn === contract ? domain.model : undefined);
 
-const operationOf = (domain: Domain, urn: string): OperationModel | undefined => {
+const operationOf = (domain: ContractWithFeatures, urn: string): OperationModel | undefined => {
   const { contract, name } = partName(urn);
   return modelOf(domain, contract)?.operations[name];
 };
 
 const refsOf = (type: TypeModel | undefined): string[] => (type === undefined ? [] : [...JSON.stringify(type).matchAll(/"ref":"([^"]*)"/gu)].map((found) => found[1] ?? ""));
 
-const checksOf = (domain: Domain, definition: string): Set<string> => {
+const checksOf = (domain: ContractWithFeatures, definition: string): Set<string> => {
   const checks = new Set<string>();
   const seen = new Set<string>();
   const addCheck = (urn: string): void => {
@@ -161,7 +161,7 @@ const callsOf = (body: BodyModel): string[] => {
   return [];
 };
 
-const pure = (domain: Domain, operation: OperationModel, seen: Set<string>): boolean => {
+const pure = (domain: ContractWithFeatures, operation: OperationModel, seen: Set<string>): boolean => {
   if (operation.body === "none" || seen.has(operation.urn)) return operation.body !== "none";
   seen.add(operation.urn);
   return callsOf(operation.body).every((urn) => {
@@ -182,7 +182,7 @@ const syncChecker = (run: Run): Checker => (type, value) => {
   return parsed.ok ? [] : parsed.issues.map(({ rule, path }) => ({ rule, path }));
 };
 
-const propertyLines = async (run: Run, domain: Domain, troubled: Set<string>): Promise<{ lines: string[]; missing: boolean; failed: string[] }> => {
+const propertyLines = async (run: Run, domain: ContractWithFeatures, troubled: Set<string>): Promise<{ lines: string[]; missing: boolean; failed: string[] }> => {
   const { model } = domain;
   for (const used of [model, ...Object.keys(model.uses).flatMap((urn) => domain.byUrn.get(urn) ?? [])]) await moduleOf(run, used.contract.domain).catch(() => undefined);
   const module = await moduleOf(run, model.contract.domain);
@@ -234,7 +234,7 @@ interface Outcome {
   missing: boolean;
 }
 
-const scenarioOutcome = async (run: Run, domain: Domain, callImplementation: boolean, scope?: Set<string>): Promise<Outcome> => {
+const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImplementation: boolean, scope?: Set<string>): Promise<Outcome> => {
   const lines: string[] = [];
   let missing = false;
   const troubled = new Set<string>();
@@ -404,7 +404,7 @@ export const mutantRunner = async (setup: MutantSetup): Promise<(job: MutantJob)
   const model = byUrn.get(setup.urn);
   if (model === undefined) throw new Error(`no model for ${setup.urn}`);
   const parts = partsOf(model, byUrn);
-  const domain: Domain = { contract: setup.contract, model, byUrn, features: setup.paths.map((path) => ({ path, read: readFeature(readFileSync(path, "utf8"), parts) })) };
+  const domain: ContractWithFeatures = { contract: setup.contract, model, byUrn, features: setup.paths.map((path) => ({ path, read: readFeature(readFileSync(path, "utf8"), parts) })) };
   const folder = dirname(setup.contract);
   const run = runIn(folder);
   await moduleOf(run, model.contract.domain);
@@ -445,7 +445,7 @@ const asked = (worker: Worker, job: MutantJob, limit: number | undefined): Promi
     worker.postMessage(job);
   });
 
-const mutationLines = async (domain: Domain, troubled: Set<string>, implementation: string, base: string): Promise<string[]> => {
+const mutationLines = async (domain: ContractWithFeatures, troubled: Set<string>, implementation: string, base: string): Promise<string[]> => {
   const { model } = domain;
   const gaps = operationGaps(domain);
   const graded = new Map<string, string>();
@@ -497,7 +497,7 @@ const mutationLines = async (domain: Domain, troubled: Set<string>, implementati
   return lines;
 };
 
-const runDomain = async (domain: Domain, callImplementation: boolean, base: string): Promise<string[]> => {
+const runDomain = async (domain: ContractWithFeatures, callImplementation: boolean, base: string): Promise<string[]> => {
   const folder = dirname(domain.contract);
   const implementation = join(folder, `${domain.model.contract.domain}.implementation.ts`);
   const gen = join(folder, `${domain.model.contract.domain}.generated.ts`);
@@ -522,7 +522,7 @@ const runDomain = async (domain: Domain, callImplementation: boolean, base: stri
   return lines;
 };
 
-export const scenarioRunLines = async (domains: Domain[], callImplementation: boolean, base = "HEAD"): Promise<string[]> => {
+export const scenarioRunLines = async (domains: ContractWithFeatures[], callImplementation: boolean, base = "HEAD"): Promise<string[]> => {
   const lines: string[] = [];
   for (const found of await Promise.all(domains.map((domain) => runDomain(domain, callImplementation, base)))) lines.push(...found);
   return lines;

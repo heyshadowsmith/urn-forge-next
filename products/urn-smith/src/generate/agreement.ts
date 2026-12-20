@@ -1,11 +1,11 @@
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import type * as Runtime from "../emit/domain/runtime.ts";
-import { partName, pascal } from "../emit/domain/names.ts";
+import type * as Runtime from "../contracts/runtime.ts";
+import { partName, pascal } from "../emit/typescript/names.ts";
 import type { DomainModel, TypeModel, ValueModel } from "../model/model.ts";
 import { buildModels, coreModel } from "../model/normalize.ts";
-import { buildDomain } from "../emit/domain/build.ts";
+import { buildContractSet } from "../emit/typescript/build.ts";
 import type { Evaluated } from "./evaluate.ts";
 import { type Checker, plainOf } from "./generate.ts";
 
@@ -22,7 +22,7 @@ const foldersIn = (folder: string): string[] => readdirSync(join(ROOT, folder)).
 export const SETS: [string, string[]][] = [
   ["examples", contractsIn(join(ROOT, "examples"))],
   ...foldersIn("products/urn-smith/fixtures").map((name): [string, string[]] => [`fixtures/${name}`, contractsIn(join(ROOT, "products/urn-smith/fixtures", name))]),
-  ["contract", ["contract-checking", "scenario-checking"].map((name) => join(ROOT, `products/urn-smith/src/contract/${name}.contract.yaml`))],
+  ["src/contracts", ["contract-checking", "scenario-checking"].map((name) => join(ROOT, `products/urn-smith/src/contracts/${name}.contract.yaml`))],
   ...foldersIn("tools").map((name): [string, string[]] => [`tools/${name}`, contractsIn(join(ROOT, "tools", name))]),
 ];
 
@@ -46,7 +46,7 @@ export const built = (contracts: string[]): string => {
   for (const contract of contracts) cpSync(contract, join(out, contract.split("/").at(-1) ?? ""));
   for (const implementation of implementationsOf(contracts)) cpSync(implementation, join(out, implementation.split("/").at(-1) ?? ""));
   const files = contractsIn(out).map((name) => ({ name, text: readFileSync(name, "utf8") }));
-  const result = buildDomain(files, out, false);
+  const result = buildContractSet(files, out, false);
   if (result.failed) throw new Error(result.lines.join("\n"));
   return out;
 };

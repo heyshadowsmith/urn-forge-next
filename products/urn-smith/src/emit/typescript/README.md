@@ -1,0 +1,13 @@
+# URN Smith TypeScript Emitter
+
+This directory contains the emitter that turns the model of each domain contract into TypeScript.
+
+## Contents
+
+- [`build.ts`](build.ts) builds domain contracts into a folder, copies each `COPIED_FILES` file from the [own contracts folder](../../contracts/README.md) into it, and writes each missing implementation stub.
+- [`emit.ts`](emit.ts) writes the `<domain>.generated.ts` file and the stub `<domain>.implementation.ts` file of a contract, and the text of each `OWN_CONTRACT_FILES` file that the build checks.
+- [`context.ts`](context.ts) writes the type, the schema, the value, the doc comment and the rule checks of each part that a file names.
+- [`definitions.ts`](definitions.ts) writes a branded Valibot schema and a written-out type for each definition, and the metadata of each rule.
+- [`operations.ts`](operations.ts) compiles each body and each `<name>OutputName` function, and writes the implementation interface for each operation with no body.
+- [`names.ts`](names.ts) turns each name of a contract into a PascalCase or camelCase name, and splits each URN into its parts.
+- [`write.ts`](write.ts) writes only files with a `gen` marker, and writes an implementation file only when no file is at its path.

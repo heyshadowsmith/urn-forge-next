@@ -8,13 +8,13 @@ test("the snapshot sections of a model are all five sections of its contract", (
 });
 
 test("each snapshot file is named for the model that it holds", () => {
-  assert.match(modelSnapshotFile("domain/core").pathname, /\/snapshots\/domain\/core\.model\.json$/u);
+  assert.match(modelSnapshotFile("urn-smith/core").pathname, /\/snapshots\/urn-smith\/core\.model\.json$/u);
 });
 
 test("the core, contract-checking, scenario-checking and the examples have a model snapshot, and each model matches its snapshot", () => {
   assert.deepEqual(
     snapshotModels().map(({ name }) => name),
-    ["domain/core", "domain/contract-checking", "domain/scenario-checking", "examples/account-management", "examples/invoice-management", "examples/shipment-management"],
+    ["urn-smith/core", "urn-smith/contract-checking", "urn-smith/scenario-checking", "examples/account-management", "examples/invoice-management", "examples/shipment-management"],
   );
   assert.deepEqual(changedSnapshotSections(snapshotModels()), []);
 });
@@ -28,16 +28,16 @@ test("a changed body in a scratch copy of the core model fails the snapshot comp
   const snapshot = modelSnapshotOf(core);
   const changed = structuredClone(core);
   changed.operations["sum"]!.description = "Changed.";
-  assert.deepEqual(changedSnapshotSections([{ name: "domain/core", current: modelSnapshotOf(changed), snapshot }]), ["domain/core: the section operations differs from its snapshot"]);
+  assert.deepEqual(changedSnapshotSections([{ name: "urn-smith/core", current: modelSnapshotOf(changed), snapshot }]), ["urn-smith/core: the section operations differs from its snapshot"]);
   changed.contract.version = "0.2.0";
-  assert.deepEqual(changedSnapshotSections([{ name: "domain/core", current: modelSnapshotOf(changed), snapshot }]), [
-    "domain/core: the section contract differs from its snapshot",
-    "domain/core: the section operations differs from its snapshot",
+  assert.deepEqual(changedSnapshotSections([{ name: "urn-smith/core", current: modelSnapshotOf(changed), snapshot }]), [
+    "urn-smith/core: the section contract differs from its snapshot",
+    "urn-smith/core: the section operations differs from its snapshot",
   ]);
 });
 
 test("a model with no snapshot fails the snapshot comparison", () => {
-  assert.deepEqual(changedSnapshotSections([{ name: "domain/core", current: modelSnapshotOf(coreModel()) }]), ["domain/core has no snapshot"]);
+  assert.deepEqual(changedSnapshotSections([{ name: "urn-smith/core", current: modelSnapshotOf(coreModel()) }]), ["urn-smith/core has no snapshot"]);
 });
 
 test("a snapshot writes each decimal as a tagged string", () => {

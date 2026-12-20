@@ -36,4 +36,4 @@ A user can put the files that URN Smith writes into any project, open or closed.
 
 - [`LICENSE`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/LICENSE)
 - [`products/urn-smith/src/smoke.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/smoke.test.ts)
-- [`products/urn-smith/src/emit/domain/case-folding-table.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/domain/case-folding-table.ts)
+- [`products/urn-smith/src/contracts/case-folding-table.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contracts/case-folding-table.ts)

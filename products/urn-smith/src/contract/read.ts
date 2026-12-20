@@ -1,6 +1,6 @@
 import { LANGUAGE, type Problem } from "./check.ts";
-import { Decimal } from "../emit/domain/runtime.ts";
-import { readYaml as readTree, YamlNumber } from "../emit/domain/yaml.ts";
+import { Decimal } from "../contracts/runtime.ts";
+import { readYaml as readTree, YamlNumber } from "../contracts/yaml.ts";
 
 const PLAIN = /^-?(0|[1-9][0-9]*)(\.[0-9]*[1-9])?$/u;
 const MOST_DIGITS = 100000;

@@ -4,5 +4,5 @@ This directory contains the golden snapshot of the model of each contract with a
 
 ## Contents
 
-- [`domain/`](domain/README.md) holds the snapshots of the models of the domain contracts.
+- [`urn-smith/`](urn-smith/README.md) holds the snapshots of the models of the own contracts of URN Smith.
 - [`examples/`](examples/README.md) holds the snapshots of the models of the example contracts.

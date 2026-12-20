@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writ
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildDomain } from "./emit/domain/build.ts";
+import { buildContractSet } from "./emit/typescript/build.ts";
 import { domainBuildErrors, GENERATED, sourceTypeErrors } from "./gate.ts";
 import { EXAMPLES } from "./model/snapshots.ts";
 
@@ -22,7 +22,7 @@ test("the gate passes on the build of the examples and fails on a scratch copy w
     const files = readdirSync(EXAMPLES)
       .filter((file) => file.endsWith(".contract.yaml"))
       .map((file) => ({ name: join(EXAMPLES, file), text: readFileSync(join(EXAMPLES, file), "utf8") }));
-    assert.equal(buildDomain(files, real, true).failed, false);
+    assert.equal(buildContractSet(files, real, true).failed, false);
     const passed = check(real);
     assert.equal(passed.status, 0, passed.stdout + passed.stderr);
     cpSync(real, copy, { recursive: true });
