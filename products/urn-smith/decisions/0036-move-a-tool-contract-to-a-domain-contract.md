@@ -1,6 +1,6 @@
 # 0036: Move a tool contract to a domain contract
 
-Status: accepted
+Status: amended by 0073
 
 Date: 2026-12-10
 

@@ -1,6 +1,6 @@
 # 0065: Refuse each key that a definition does not list
 
-Status: accepted
+Status: amended by 0073
 
 Date: 2026-12-19
 

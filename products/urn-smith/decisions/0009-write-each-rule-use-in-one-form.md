@@ -1,6 +1,6 @@
 # 0009: Write each rule use in one form
 
-Status: accepted
+Status: amended by 0073
 
 Date: 2026-12-08
 

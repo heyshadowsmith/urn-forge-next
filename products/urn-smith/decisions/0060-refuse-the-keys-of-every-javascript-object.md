@@ -1,6 +1,6 @@
 # 0060: Refuse the keys of every JavaScript object
 
-Status: accepted
+Status: amended by 0073
 
 Date: 2026-12-16
 
