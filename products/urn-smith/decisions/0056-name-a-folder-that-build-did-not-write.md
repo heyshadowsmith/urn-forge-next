@@ -1,6 +1,6 @@
 # 0056: Name a folder that build did not write
 
-Status: accepted
+Status: amended by 0070
 
 Date: 2026-12-16
 

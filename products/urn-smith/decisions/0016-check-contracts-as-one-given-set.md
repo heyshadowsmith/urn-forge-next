@@ -1,6 +1,6 @@
 # 0016: Check contracts as one given set
 
-Status: accepted
+Status: amended by 0070
 
 Date: 2026-12-08
 

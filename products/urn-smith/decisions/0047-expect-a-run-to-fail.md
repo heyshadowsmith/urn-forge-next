@@ -1,6 +1,6 @@
 # 0047: Expect a run to fail
 
-Status: accepted
+Status: amended by 0070
 
 Date: 2026-12-13
 

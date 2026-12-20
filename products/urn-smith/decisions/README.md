@@ -59,8 +59,8 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0053-keep-the-tool-contracts-in-their-own-namespace.md`](0053-keep-the-tool-contracts-in-their-own-namespace.md) decides that each tool contract has the namespace `urn-smith-tools`.
 - [`0054-name-the-product-in-each-urn.md`](0054-name-the-product-in-each-urn.md) decides that each URN of the product starts with `urn:urn-smith:`.
 - [`0055-name-the-product-urn-smith.md`](0055-name-the-product-urn-smith.md) decides that the product, its command, its package and its folder have the name URN Smith.
-- [`0056-name-a-folder-that-build-did-not-write.md`](0056-name-a-folder-that-build-did-not-write.md) decides that `test` reports `build-missing` when the files that `build` writes are not beside the contract.
-- [`0057-give-each-problem-a-rule-and-a-fix.md`](0057-give-each-problem-a-rule-and-a-fix.md) decides that each problem names its rule URN and has a fix line, and that `load` is a rule.
+- [`0056-name-a-folder-that-build-did-not-write.md`](0056-name-a-folder-that-build-did-not-write.md) decides that `test` reports `built-files-present` when the files that `build` writes are not beside the contract.
+- [`0057-give-each-problem-a-rule-and-a-fix.md`](0057-give-each-problem-a-rule-and-a-fix.md) decides that each problem names its rule URN and has a fix line, and that `readable-path` is a rule.
 - [`0058-give-each-generated-file-its-own-name.md`](0058-give-each-generated-file-its-own-name.md) decides that a set refuses two contracts with one domain, and a domain named `core` or `case-folding`.
 - [`0059-read-each-number-of-a-scenario-exactly.md`](0059-read-each-number-of-a-scenario-exactly.md) decides that a feature file writes each number as a plain decimal, under the rule `plain-number`.
 - [`0060-refuse-the-keys-of-every-javascript-object.md`](0060-refuse-the-keys-of-every-javascript-object.md) decides that each map refuses the keys `constructor`, `prototype` and `__proto__`, and that the rule `free-key` refuses the names `constructor` and `prototype`.
@@ -73,3 +73,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0067-name-the-case-folding-and-tz-files-in-full.md`](0067-name-the-case-folding-and-tz-files-in-full.md) decides that the core ships `case-fold`, `case-folding.generated.ts` and `tz-version.ts`, and reserves `case-folding`.
 - [`0068-name-each-generated-file-in-full.md`](0068-name-each-generated-file-in-full.md) decides that the build writes and overwrites only files named `<name>.generated.<ext>` or `<name>_generated.<ext>`.
 - [`0069-name-the-functions-that-fail-and-the-output-name-in-full.md`](0069-name-the-functions-that-fail-and-the-output-name-in-full.md) decides that the runtime functions that throw are `parseOrFail` and `checkOrFail`, and that each output name function is `<name>OutputName`.
+- [`0070-name-each-rule-by-the-requirement-it-states.md`](0070-name-each-rule-by-the-requirement-it-states.md) decides that each rule has a name that says what must hold, such as `built-files-present` and `killed-mutant`.
