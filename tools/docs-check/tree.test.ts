@@ -128,7 +128,7 @@ test("a file dropped from a copy must stay deleted", () => {
   assert.deepEqual(check({ "skills/vendor/SKILL.md": "# S\n", "skills/vendor/drop.md": "# D\n", "README.md": readme }), ["vendored-dropped skills/vendor/drop.md"]);
 });
 
-test("a path under node_modules is an installed file, not a gap", () => {
+test("a path under node_modules is an installed file, not a problem", () => {
   assert.deepEqual(check({ "site/guide.md": `${CLEAN["site/guide.md"]}\nRead \`node_modules/pkg/docs/llms.txt\`.\n` }), []);
 });
 

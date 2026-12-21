@@ -38,5 +38,5 @@ export const checkPr = (commits: PrCommit[], changes: PrChange[], index: Index, 
     triggered: commits.map((c) => ({ sha: c.sha, paths: c.paths.filter(triggers) })),
     recorded: changes.some((c) => c.status !== "D" && index.isDecision(c.path) && dirOf(c.path) === index.decisionsDir),
   };
-  return docs.prGaps(v.parse(docs.PrFactsSchema, facts)).map((gap) => ({ rule: String(gap.rule), path: gap.path, message: gap.message }));
+  return docs.prProblems(v.parse(docs.PrFactsSchema, facts)).map((problem) => ({ rule: String(problem.rule), path: problem.path, message: problem.message }));
 };

@@ -19,8 +19,8 @@ export interface Tree {
   read(path: string): string | undefined;
 }
 
-const failuresOf = (gaps: readonly docs.Failure[]): Failure[] =>
-  gaps.map((gap) => ({ rule: String(gap.rule), path: gap.path, ...(gap.line === undefined ? {} : { line: Number(gap.line.toString()) }), message: gap.message }));
+const failuresOf = (problems: readonly docs.Failure[]): Failure[] =>
+  problems.map((problem) => ({ rule: String(problem.rule), path: problem.path, ...(problem.line === undefined ? {} : { line: Number(problem.line.toString()) }), message: problem.message }));
 
 const coreFailures = (failures: Failure[]) => failures.map((failure) => ({ ...failure, ...(failure.line === undefined ? {} : { line: Decimal.of(String(failure.line)) }) }));
 
@@ -262,7 +262,7 @@ export const checkTree = (tree: Tree, map: DocsMap, index: Index): Failure[] => 
       return { target: code.target, line: Decimal.of(String(code.line)), checked: ref.checked, found: ref.found };
     });
     const facts = { path, "in-site": index.site(path) !== undefined, readme: index.layer(path) === "readme", ...(map.repo_url === undefined ? {} : { "repo-url": map.repo_url }), links, paths };
-    failures.push(...failuresOf(docs.linkGaps(v.parse(docs.LinkGapFactsSchema, facts))));
+    failures.push(...failuresOf(docs.linkProblems(v.parse(docs.LinkProblemFactsSchema, facts))));
     const core = coreDoc(doc);
     failures.push(...failuresOf(docs.scriptsExist(v.parse(docs.ScriptFactsSchema, { path, lines: [...core.prose, ...core.fenced], scripts: [...scripts] }))));
   }

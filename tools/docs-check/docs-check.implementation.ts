@@ -36,11 +36,11 @@ const RULES = [...TITLES.keys()];
 const DECISION_SECTIONS = ["Context", "Options considered", "Decision", "Consequences", "Code"];
 const SHORT_MONTHS = ["04", "06", "09", "11"];
 
-type Gap = { rule: string; path: string; line?: Decimal; message: string };
+type Problem = { rule: string; path: string; line?: Decimal; message: string };
 
 const whole = (value: Decimal): number => Number(value.toString());
-const failed = (gaps: Gap[], operation: string) => parseOrFail(FailuresSchema, gaps, `${OPERATION}${operation}`);
-const gap = (rule: string, path: string, line: Decimal | undefined, message: string): Gap => ({ rule, path, ...(line === undefined ? {} : { line }), message });
+const failed = (problems: Problem[], operation: string) => parseOrFail(FailuresSchema, problems, `${OPERATION}${operation}`);
+const problem = (rule: string, path: string, line: Decimal | undefined, message: string): Problem => ({ rule, path, ...(line === undefined ? {} : { line }), message });
 
 const plain = (text: string): string =>
   text
@@ -61,8 +61,8 @@ const opening = (all: readonly Block[]): { line: Decimal | undefined; h1: boolea
   return { line: firstLine(purpose) ?? firstLine(title), h1: isH1(title), purpose: oneLineParagraph(purpose) };
 };
 
-const readmeShape = (path: string, all: readonly Block[]): Gap[] => {
-  const fail = (line: Decimal | undefined, message: string): Gap[] => [gap("readme-shape", path, line, message)];
+const readmeShape = (path: string, all: readonly Block[]): Problem[] => {
+  const fail = (line: Decimal | undefined, message: string): Problem[] => [problem("readme-shape", path, line, message)];
   const start = opening(all);
   if (!start.h1) return fail(firstLine(all.at(0)), "a README starts with one H1");
   if (!start.purpose) return fail(start.line, "the H1 is followed by exactly one purpose sentence");
@@ -84,8 +84,8 @@ const readmeShape = (path: string, all: readonly Block[]): Gap[] => {
   return [];
 };
 
-const indexShape = (path: string, all: readonly Block[]): Gap[] => {
-  const fail = (line: Decimal | undefined, message: string): Gap[] => [gap("index-shape", path, line, message)];
+const indexShape = (path: string, all: readonly Block[]): Problem[] => {
+  const fail = (line: Decimal | undefined, message: string): Problem[] => [problem("index-shape", path, line, message)];
   const start = opening(all);
   if (!start.h1) return fail(firstLine(all.at(0)), "an index starts with one H1");
   if (!start.purpose) return fail(start.line, "the H1 is followed by exactly one purpose sentence");
@@ -93,10 +93,10 @@ const indexShape = (path: string, all: readonly Block[]): Gap[] => {
   return extra === undefined ? [] : fail(firstLine(extra), "after the purpose sentence, an index holds only headings and lists of links");
 };
 
-const pageSummary = (path: string, all: readonly Block[]): Gap[] => {
+const pageSummary = (path: string, all: readonly Block[]): Problem[] => {
   const start = opening(all);
-  if (!start.h1) return [gap("page-summary", path, firstLine(all.at(0)), "a page starts with one H1")];
-  return start.purpose ? [] : [gap("page-summary", path, start.line, "the H1 is followed by a one-sentence summary")];
+  if (!start.h1) return [problem("page-summary", path, firstLine(all.at(0)), "a page starts with one H1")];
+  return start.purpose ? [] : [problem("page-summary", path, start.line, "the H1 is followed by a one-sentence summary")];
 };
 
 const SHAPES = new Map([
@@ -191,16 +191,16 @@ export const implementation: DocsCheckImplementation = {
   },
   plainText: ({ text }) => plain(text),
   docsComment: ({ mode, failures }) => {
-    const gaps = failures.length;
+    const problems = failures.length;
     const verdict =
-      gaps === 0
+      problems === 0
         ? "**Docs: `ok`.** Every fact has one home and every reference resolves."
-        : `**Docs: \`${String(gaps)} gap${gaps === 1 ? "" : "s"}\`.** Run the \`knowledge-manager\` agent to close them.`;
+        : `**Docs: \`${String(problems)} problem${problems === 1 ? "" : "s"}\`.** Run the \`knowledge-manager\` agent to close them.`;
     const rules = [...new Set(failures.map((failure) => String(failure.rule)))];
     return `${[
       MARKER,
       verdict,
-      ...(String(mode) === "shadow" ? ["", "> [!NOTE]", "> Shadow mode: these gaps are reported but not enforced."] : []),
+      ...(String(mode) === "shadow" ? ["", "> [!NOTE]", "> Shadow mode: these problems are reported but not enforced."] : []),
       ...rules.flatMap((rule) => [
         "",
         `**${TITLES.get(rule) ?? ""}** (\`${rule}\`)`,
@@ -224,72 +224,72 @@ export const implementation: DocsCheckImplementation = {
   },
   docShape: ({ path, layer, blocks }) => failed((SHAPES.get(String(layer)) ?? pageSummary)(path, blocks), "doc-shape"),
   decisionShape: ({ path, prose, blocks, links, numbers, "repo-url": repoUrl, "in-site": inSite }) => {
-    const fail = (line: Decimal | undefined, message: string): Gap => gap("decision-shape", path, line, message);
+    const fail = (line: Decimal | undefined, message: string): Problem => problem("decision-shape", path, line, message);
     if (!isH1(blocks.at(0))) return failed([fail(firstLine(blocks.at(0)), "a decision record starts with one H1")], "decision-shape");
     const field = (name: string): { line: Decimal | undefined; value: string | undefined } => {
       const found = prose.find((line) => line.text.startsWith(`${name}: `));
       return { line: found?.number, value: found?.text.slice(name.length + 2) };
     };
-    const gaps: Gap[] = [];
+    const problems: Problem[] = [];
     const status = field("Status");
     const [, kind, replacement] = /^(superseded|amended) by (\d{4})$/.exec(status.value ?? "") ?? [];
     if (status.value !== "accepted" && (replacement === undefined || !numbers.includes(replacement))) {
-      gaps.push(fail(status.line, 'needs a "Status: accepted", "Status: superseded by NNNN" or "Status: amended by NNNN" line naming an existing record'));
+      problems.push(fail(status.line, 'needs a "Status: accepted", "Status: superseded by NNNN" or "Status: amended by NNNN" line naming an existing record'));
     }
     const date = field("Date");
-    if (!realDate(date.value ?? "")) gaps.push(fail(date.line, 'needs a "Date: YYYY-MM-DD" line with the day of the decision'));
+    if (!realDate(date.value ?? "")) problems.push(fail(date.line, 'needs a "Date: YYYY-MM-DD" line with the day of the decision'));
     const pr = field("PR");
     const [, shown, repo, number] = /^\[#(\d+)\]\((\S+)\/pull\/(\d+)\)$/.exec(pr.value ?? "") ?? [];
     if (pr.value === "pending") {
-      gaps.push(fail(pr.line, 'says "PR: pending"; once the pull request is open, replace it with a link such as "PR: [#12](…/pull/12)"'));
+      problems.push(fail(pr.line, 'says "PR: pending"; once the pull request is open, replace it with a link such as "PR: [#12](…/pull/12)"'));
     } else if (shown === undefined || shown !== number || (repoUrl !== undefined && repo !== repoUrl)) {
-      gaps.push(fail(pr.line, `needs a "PR: [#N](${repoUrl ?? "<repo_url>"}/pull/N)" line linking the pull request that made the decision`));
+      problems.push(fail(pr.line, `needs a "PR: [#N](${repoUrl ?? "<repo_url>"}/pull/N)" line linking the pull request that made the decision`));
     }
     const headings = blocks.filter((block) => String(block.kind) === "heading" && block.level !== undefined && whole(block.level) === 2);
     if (headings.map((block) => block.title).join("|") !== DECISION_SECTIONS.join("|")) {
-      gaps.push(fail(undefined, `has exactly the sections ${DECISION_SECTIONS.map((section) => `## ${section}`).join(", ")}, in that order`));
-      return failed(gaps, "decision-shape");
+      problems.push(fail(undefined, `has exactly the sections ${DECISION_SECTIONS.map((section) => `## ${section}`).join(", ")}, in that order`));
+      return failed(problems, "decision-shape");
     }
     const section = (title: string): number => blocks.findIndex((block) => headings.includes(block) && block.title === title);
     const lineOf = (index: number): Decimal | undefined => firstLine(blocks.at(index));
     const options = section("Options considered");
     if (!blocks.slice(options, section("Decision")).some((block) => String(block.kind) === "list")) {
-      gaps.push(fail(lineOf(options), "## Options considered lists each option that lost, with why it lost"));
+      problems.push(fail(lineOf(options), "## Options considered lists each option that lost, with why it lost"));
     }
     const code = section("Code");
     const codeLines = new Set(blocks.slice(code).flatMap((block) => block.lines.map((line) => line.number.toString())));
     const codeLinks = links.filter((link) => codeLines.has(link.line.toString()));
-    if (codeLinks.length === 0) gaps.push(fail(lineOf(code), "## Code links each file or folder that carries out the decision"));
+    if (codeLinks.length === 0) problems.push(fail(lineOf(code), "## Code links each file or folder that carries out the decision"));
     if (status.value === "accepted" || kind === "amended") {
       for (const link of codeLinks) {
         const { target, line, resolved, exists, "on-github": onGitHub, "same-site": sameSite } = link;
-        if (resolved === undefined || !exists) gaps.push(fail(line, `## Code links to \`${target}\`, which does not exist`));
+        if (resolved === undefined || !exists) problems.push(fail(line, `## Code links to \`${target}\`, which does not exist`));
         else if (!onGitHub && inSite && !sameSite) {
-          gaps.push(fail(line, `## Code links to \`${target}\` outside the docs site; link to it on GitHub${repoUrl === undefined ? "" : ` at ${repoUrl}/blob/main/${resolved}`}`));
+          problems.push(fail(line, `## Code links to \`${target}\` outside the docs site; link to it on GitHub${repoUrl === undefined ? "" : ` at ${repoUrl}/blob/main/${resolved}`}`));
         }
       }
     }
-    return failed(gaps, "decision-shape");
+    return failed(problems, "decision-shape");
   },
   agentsImports: ({ path, text, files }) => {
     const known = new Set(files);
     const imports = new Set<string>();
-    const gaps = text.split("\n").flatMap((raw, index) => {
+    const problems = text.split("\n").flatMap((raw, index) => {
       const line = Decimal.of(String(index + 1));
       if (raw.trim() === "") return [];
       const [, target] = /^@(\S+)$/.exec(raw.trim()) ?? [];
-      if (target === undefined) return [gap("agents-imports-only", path, line, `${path} holds only @path import lines`)];
-      if (!known.has(target)) return [gap("agents-imports-only", path, line, `\`${target}\` does not exist`)];
+      if (target === undefined) return [problem("agents-imports-only", path, line, `${path} holds only @path import lines`)];
+      if (!known.has(target)) return [problem("agents-imports-only", path, line, `\`${target}\` does not exist`)];
       imports.add(target);
       return [];
     });
-    const root = known.has("README.md") && !imports.has("README.md") ? [gap("agents-imports-only", path, undefined, `${path} must import the root README.md`)] : [];
-    return failed([...gaps, ...root], "agents-imports");
+    const root = known.has("README.md") && !imports.has("README.md") ? [problem("agents-imports-only", path, undefined, `${path} must import the root README.md`)] : [];
+    return failed([...problems, ...root], "agents-imports");
   },
   duplicates: ({ docs, "min-words": minWords }) => {
     const fewest = whole(minWords);
     const seen = new Map<string, string>();
-    const gaps = docs.flatMap(({ path, lines }) => {
+    const problems = docs.flatMap(({ path, lines }) => {
       const reported = new Set<string>();
       return lines.flatMap((line) => {
         const key = plain(line.text);
@@ -298,22 +298,22 @@ export const implementation: DocsCheckImplementation = {
         if (first === undefined) seen.set(key, path);
         if (first === undefined || first === path || reported.has(key)) return [];
         reported.add(key);
-        return [gap("no-duplicates", path, line.number, `repeats a sentence from \`${first}\`; keep it in one place and link to it`)];
+        return [problem("no-duplicates", path, line.number, `repeats a sentence from \`${first}\`; keep it in one place and link to it`)];
       });
     });
-    return failed(gaps, "duplicates");
+    return failed(problems, "duplicates");
   },
   scriptsExist: ({ path, lines, scripts }) =>
     failed(
       lines.flatMap((line) =>
         [...line.text.matchAll(/\bnpm (?:run(?:-script)? ([\w:.-]+)|(test)\b)/g)].flatMap(([, run, test]) => {
           const name = run ?? test ?? "";
-          return scripts.includes(name) ? [] : [gap("scripts-exist", path, line.number, `runs the npm script \`${name}\`, which no package.json defines`)];
+          return scripts.includes(name) ? [] : [problem("scripts-exist", path, line.number, `runs the npm script \`${name}\`, which no package.json defines`)];
         }),
       ),
       "scripts-exist",
     ),
-  prGaps: ({ commits, drift, linked, records, "decisions-dir": decisionsDir, triggered, recorded }) => {
+  prProblems: ({ commits, drift, linked, records, "decisions-dir": decisionsDir, triggered, recorded }) => {
     const behaves = commits.filter((commit) => commit.effect !== "none");
     const pathsOf = (list: readonly { sha: string; paths: readonly string[] }[], sha: string): readonly string[] => list.find((entry) => entry.sha === sha)?.paths ?? [];
     const covered = (path: string): boolean => {
@@ -321,7 +321,7 @@ export const implementation: DocsCheckImplementation = {
       const wanted = [path, ...dirs.map((part, index) => [...dirs.slice(0, index), part].join("/"))];
       return linked.some((target) => wanted.includes(target));
     };
-    const driftGaps = drift.flatMap(({ docs, "docs-changed": docsChanged, matches }) => {
+    const driftProblems = drift.flatMap(({ docs, "docs-changed": docsChanged, matches }) => {
       const reported = new Set<string>();
       return behaves
         .filter(({ "docs-unchanged": unchanged }) => !unchanged)
@@ -331,18 +331,18 @@ export const implementation: DocsCheckImplementation = {
             reported.add(path);
             const where = docs === undefined ? "that links it" : `under ${docs.map((doc) => `\`${doc}\``).join(", ")}`;
             return [
-              gap("drift", path, undefined, `changed in \`${commit.sha.slice(0, 7)}\` with Effect \`${commit.effect ?? "unknown"}\`, but no doc ${where} changed; update the doc, or add a \`Docs: unchanged\` trailer if it is still true`),
+              problem("drift", path, undefined, `changed in \`${commit.sha.slice(0, 7)}\` with Effect \`${commit.effect ?? "unknown"}\`, but no doc ${where} changed; update the doc, or add a \`Docs: unchanged\` trailer if it is still true`),
             ];
           }),
         );
     });
     const unknown = [...new Set(commits.flatMap((commit) => commit.decisions.filter((number) => !records.includes(number))))].sort();
-    const unknownGaps = unknown.map((number) => gap("decision-needed", decisionsDir, undefined, `a \`Decision: ${number}\` trailer names a record that does not exist in \`${decisionsDir}\``));
+    const unknownProblems = unknown.map((number) => problem("decision-needed", decisionsDir, undefined, `a \`Decision: ${number}\` trailer names a record that does not exist in \`${decisionsDir}\``));
     const needing = [...new Set(behaves.filter((commit) => commit.decisions.length === 0).flatMap((commit) => pathsOf(triggered, commit.sha)))].sort();
-    const recordGaps =
+    const recordProblems =
       needing.length > 0 && !recorded
         ? [
-            gap(
+            problem(
               "decision-needed",
               decisionsDir,
               undefined,
@@ -350,21 +350,21 @@ export const implementation: DocsCheckImplementation = {
             ),
           ]
         : [];
-    return failed([...driftGaps, ...unknownGaps, ...recordGaps], "pr-gaps");
+    return failed([...driftProblems, ...unknownProblems, ...recordProblems], "pr-problems");
   },
   droppedFiles: ({ dropped, files }) =>
     failed(
       dropped
         .map((entry) => entry.slice(1))
         .filter((path) => files.includes(path))
-        .map((path) => gap("vendored-dropped", path, undefined, "this file was dropped from a copy from another project, so delete it again after each update of the copy")),
+        .map((path) => problem("vendored-dropped", path, undefined, "this file was dropped from a copy from another project, so delete it again after each update of the copy")),
       "dropped-files",
     ),
   readmeRequired: ({ folders }) =>
     failed(
       folders
         .filter(({ "other-files": other, readme }) => other && !readme)
-        .map(({ dir }) => gap("readme-required", joinPath(dir, "README.md"), undefined, `${dir === "" ? "the repository root" : `\`${dir}\``} holds files other than Markdown, so it needs a README`)),
+        .map(({ dir }) => problem("readme-required", joinPath(dir, "README.md"), undefined, `${dir === "" ? "the repository root" : `\`${dir}\``} holds files other than Markdown, so it needs a README`)),
       "readme-required",
     ),
   readmeChildren: ({ files, entries, folders, sites, links }) => {
@@ -394,7 +394,7 @@ export const implementation: DocsCheckImplementation = {
         const shown = paths.map((path) => {
           return `\`${relativePath(dirOf(readme), path) || path}${path.endsWith("/") ? "/" : ""}\``;
         });
-        return gap("readme-lists-children", readme, undefined, `## Contents does not link ${shown.join(", ")}`);
+        return problem("readme-lists-children", readme, undefined, `## Contents does not link ${shown.join(", ")}`);
       }),
       "readme-children",
     );
@@ -404,9 +404,9 @@ export const implementation: DocsCheckImplementation = {
       folders.flatMap(({ dir, site, pages, children, "has-index": hasIndex, targets }) => {
         const indexPath = joinPath(dir, "index.md");
         if (pages.length === 0 && children.length === 0 && dir !== site) return [];
-        if (!hasIndex) return [gap("index-lists-pages", indexPath, undefined, `\`${dir}\` holds pages, so it needs an index.md that links each one`)];
+        if (!hasIndex) return [problem("index-lists-pages", indexPath, undefined, `\`${dir}\` holds pages, so it needs an index.md that links each one`)];
         const unlinked = [...pages, ...children.map((child) => joinPath(child, "index.md"))].filter((path) => !targets.includes(path) && !targets.includes(dirOf(path) === dir ? path : dirOf(path)));
-        return unlinked.length === 0 ? [] : [gap("index-lists-pages", indexPath, undefined, `does not link ${unlinked.map((path) => `\`${relativePath(dir, path)}\``).join(", ")}`)];
+        return unlinked.length === 0 ? [] : [problem("index-lists-pages", indexPath, undefined, `does not link ${unlinked.map((path) => `\`${relativePath(dir, path)}\``).join(", ")}`)];
       }),
       "index-pages",
     ),
@@ -417,9 +417,9 @@ export const implementation: DocsCheckImplementation = {
         const records = docs.filter((name) => RECORD.test(name));
         const numbered = records.flatMap((name, index) => {
           const expected = String(index + 1).padStart(4, "0");
-          return name.startsWith(expected) ? [] : [gap("decision-shape", joinPath(dir, name), undefined, `decision records are numbered from 0001 with no gaps; expected ${expected}`)];
+          return name.startsWith(expected) ? [] : [problem("decision-shape", joinPath(dir, name), undefined, `decision records are numbered from 0001 with no gaps; expected ${expected}`)];
         });
-        const named = docs.filter((name) => !RECORD.test(name)).map((name) => gap("decision-shape", joinPath(dir, name), undefined, "a decision record is named NNNN-kebab-title.md"));
+        const named = docs.filter((name) => !RECORD.test(name)).map((name) => problem("decision-shape", joinPath(dir, name), undefined, "a decision record is named NNNN-kebab-title.md"));
         return [...numbered, ...named];
       }),
       "record-numbers",
@@ -478,15 +478,15 @@ export const implementation: DocsCheckImplementation = {
       `${OPERATION}resolve-refs`,
     );
   },
-  linkGaps: ({ path, "in-site": inSite, readme, "repo-url": repoUrl, links, paths }) => {
-    const linkGaps = links.flatMap(({ target, line, resolved, exists, "on-github": github, "same-site": sameSite }) => {
+  linkProblems: ({ path, "in-site": inSite, readme, "repo-url": repoUrl, links, paths }) => {
+    const linkProblems = links.flatMap(({ target, line, resolved, exists, "on-github": github, "same-site": sameSite }) => {
       if (resolved === undefined) return [];
-      if (!exists) return [gap("links-resolve", path, line, `links to \`${target}\`, which does not exist`)];
+      if (!exists) return [problem("links-resolve", path, line, `links to \`${target}\`, which does not exist`)];
       if (github || !inSite || readme || sameSite) return [];
       const hint = repoUrl === undefined ? "" : ` at ${repoUrl}/blob/main/${resolved}`;
-      return [gap("links-resolve", path, line, `links to \`${target}\` outside the docs site, which the site cannot serve; link to it on GitHub${hint}`)];
+      return [problem("links-resolve", path, line, `links to \`${target}\` outside the docs site, which the site cannot serve; link to it on GitHub${hint}`)];
     });
-    const pathGaps = paths.filter(({ checked, found }) => checked && !found).map(({ target, line }) => gap("paths-exist", path, line, `names \`${target}\`, which does not exist`));
-    return failed([...linkGaps, ...pathGaps], "link-gaps");
+    const pathProblems = paths.filter(({ checked, found }) => checked && !found).map(({ target, line }) => problem("paths-exist", path, line, `names \`${target}\`, which does not exist`));
+    return failed([...linkProblems, ...pathProblems], "link-problems");
   },
 };

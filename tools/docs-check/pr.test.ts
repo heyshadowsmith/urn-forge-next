@@ -82,7 +82,7 @@ test("the CLI writes the report, passes in shadow mode and fails when enforced",
   assert.equal(ok.status, 0, ok.stderr);
   const failures = JSON.parse(readFileSync(join(shadow.dir, "r.json"), "utf8")).failures.length;
   assert.ok(failures > 1);
-  assert.ok(ok.stdout.startsWith(`${MARKER}\n**Docs: \`${failures} gaps\`.**`));
+  assert.ok(ok.stdout.startsWith(`${MARKER}\n**Docs: \`${failures} problems\`.**`));
   assert.ok(ok.stdout.includes("Shadow mode"));
   assert.equal(readFileSync(join(shadow.dir, "c.md"), "utf8"), ok.stdout);
   const enforced = prRepo([change], MAP.replace("mode: shadow", "mode: enforce"));

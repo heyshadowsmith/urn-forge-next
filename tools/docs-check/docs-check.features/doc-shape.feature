@@ -1,5 +1,5 @@
 Feature: doc-shape
-  The gap in the shape of a README, an index or a page, or none
+  The problem in the shape of a README, an index or a page, or none
   Keeps each README, index and page in the shape of its layer
 
   Scenario: A README with a purpose and its lists passes
