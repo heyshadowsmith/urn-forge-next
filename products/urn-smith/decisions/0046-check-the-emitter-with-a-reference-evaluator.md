@@ -53,5 +53,5 @@ Each change to the language of bodies needs a change in the emitter and in the e
 
 ## Code
 
-- [`products/urn-smith/src/generate/evaluate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/generate/evaluate.ts)
-- [`products/urn-smith/src/generate/evaluate.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/generate/evaluate.test.ts)
+- [`products/urn-smith/src/value-generator/reference-evaluator.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/value-generator/reference-evaluator.ts)
+- [`products/urn-smith/src/value-generator/reference-evaluator.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/value-generator/reference-evaluator.test.ts)
