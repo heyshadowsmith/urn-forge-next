@@ -1,9 +1,9 @@
-Feature: link-gaps
+Feature: link-problems
   The links and code spans of a doc that name a path that does not exist, and the links of a site page that leave the site
   Keeps each link and path of the docs working
 
   Scenario: A site page fails missing links, links out of the site and missing paths
-    When I run "urn:urn-smith-tools:docs-check:operation:link-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:link-problems" with:
       """
       path: "docs/guide.md"
       in-site: true
@@ -68,7 +68,7 @@ Feature: link-gaps
       """
 
   Scenario: Without a repository URL the hint names no GitHub link
-    When I run "urn:urn-smith-tools:docs-check:operation:link-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:link-problems" with:
       """
       path: "docs/guide.md"
       in-site: true
@@ -132,7 +132,7 @@ Feature: link-gaps
       """
 
   Scenario: A README of a site may link out of the site
-    When I run "urn:urn-smith-tools:docs-check:operation:link-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:link-problems" with:
       """
       path: "docs/README.md"
       in-site: true
@@ -162,7 +162,7 @@ Feature: link-gaps
       """
 
   Scenario: A doc outside a site may link anywhere
-    When I run "urn:urn-smith-tools:docs-check:operation:link-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:link-problems" with:
       """
       path: "notes/a.md"
       in-site: false
@@ -198,7 +198,7 @@ Feature: link-gaps
       """
 
   Scenario: A site page may link the repository on GitHub
-    When I run "urn:urn-smith-tools:docs-check:operation:link-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:link-problems" with:
       """
       path: "docs/api/calls.md"
       in-site: true
@@ -228,7 +228,7 @@ Feature: link-gaps
       """
 
   Scenario: A doc with no links and no spans passes
-    When I run "urn:urn-smith-tools:docs-check:operation:link-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:link-problems" with:
       """
       path: "tool/README.md"
       in-site: false

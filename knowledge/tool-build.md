@@ -19,7 +19,7 @@ Each folder directly in `tools/` that holds a `<domain>.contract.yaml` file is a
 No list names the tools.
 These folders hold a contract:
 
-- [The folder of the docs check](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/docs-check) holds `urn:urn-smith-tools:docs-check`, which finds the gaps in the docs of a pull request.
+- [The folder of the docs check](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/docs-check) holds `urn:urn-smith-tools:docs-check`, which finds the problems in the docs of a pull request.
 - [The folder of the GitHub retry helper](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/github-retry) holds `urn:urn-smith-tools:github-retry`, which sets if and when a tool tries a GitHub API request again.
 - [The folder of the doctor](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/doctor) holds `urn:urn-smith-tools:doctor`, which compares the versions of Node.js and Vale.
 - [The folder of the why ledger](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/why-ledger) holds `urn:urn-smith-tools:why-ledger`, which reads each command.

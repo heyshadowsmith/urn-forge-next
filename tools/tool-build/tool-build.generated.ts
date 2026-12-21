@@ -119,7 +119,7 @@ export const BuildOutputSchema: v.GenericSchema<unknown, BuildOutput> = rt.defin
 /**
  * A file that the build writes, whether the tool folder has it, and whether its copy there is the same as what the build writes
  *
- * @intent Gives build-drift the facts about one written file
+ * @intent Gives build-differences the facts about one written file
  * @see urn:urn-smith-tools:tool-build:definition:written-file
  */
 export type WrittenFileFields = {
@@ -131,7 +131,7 @@ export type WrittenFileFields = {
 /**
  * A file that the build writes, whether the tool folder has it, and whether its copy there is the same as what the build writes
  *
- * @intent Gives build-drift the facts about one written file
+ * @intent Gives build-differences the facts about one written file
  * @see urn:urn-smith-tools:tool-build:definition:written-file
  */
 export type WrittenFile = WrittenFileFields & v.Brand<"urn:urn-smith-tools:tool-build:definition:written-file">;
@@ -139,7 +139,7 @@ export type WrittenFile = WrittenFileFields & v.Brand<"urn:urn-smith-tools:tool-
 /**
  * A file that the build writes, whether the tool folder has it, and whether its copy there is the same as what the build writes
  *
- * @intent Gives build-drift the facts about one written file
+ * @intent Gives build-differences the facts about one written file
  * @see urn:urn-smith-tools:tool-build:definition:written-file
  */
 export const WrittenFileSchema: v.GenericSchema<unknown, WrittenFile> = rt.define<WrittenFile>("urn:urn-smith-tools:tool-build:definition:written-file", rt.object({ file: rt.string(), present: rt.boolean(), same: rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["file", "present", "same"] }));
@@ -147,7 +147,7 @@ export const WrittenFileSchema: v.GenericSchema<unknown, WrittenFile> = rt.defin
 /**
  * The files that the build writes, with their facts
  *
- * @intent Lists each file that build-drift compares
+ * @intent Lists each file that build-differences compares
  * @see urn:urn-smith-tools:tool-build:definition:written-files
  */
 export type WrittenFiles = WrittenFile[] & v.Brand<"urn:urn-smith-tools:tool-build:definition:written-files">;
@@ -155,7 +155,7 @@ export type WrittenFiles = WrittenFile[] & v.Brand<"urn:urn-smith-tools:tool-bui
 /**
  * The files that the build writes, with their facts
  *
- * @intent Lists each file that build-drift compares
+ * @intent Lists each file that build-differences compares
  * @see urn:urn-smith-tools:tool-build:definition:written-files
  */
 export const WrittenFilesSchema: v.GenericSchema<unknown, WrittenFiles> = rt.define<WrittenFiles>("urn:urn-smith-tools:tool-build:definition:written-files", rt.list(WrittenFileSchema));
@@ -163,10 +163,10 @@ export const WrittenFilesSchema: v.GenericSchema<unknown, WrittenFiles> = rt.def
 /**
  * A tool folder, the files that the build writes into it, and the names of the files it holds
  *
- * @intent Gives build-drift what it compares
- * @see urn:urn-smith-tools:tool-build:definition:drift-facts
+ * @intent Gives build-differences what it compares
+ * @see urn:urn-smith-tools:tool-build:definition:difference-facts
  */
-export type DriftFactsFields = {
+export type DifferenceFactsFields = {
   folder: string;
   written: WrittenFiles;
   files: Values;
@@ -175,18 +175,18 @@ export type DriftFactsFields = {
 /**
  * A tool folder, the files that the build writes into it, and the names of the files it holds
  *
- * @intent Gives build-drift what it compares
- * @see urn:urn-smith-tools:tool-build:definition:drift-facts
+ * @intent Gives build-differences what it compares
+ * @see urn:urn-smith-tools:tool-build:definition:difference-facts
  */
-export type DriftFacts = DriftFactsFields & v.Brand<"urn:urn-smith-tools:tool-build:definition:drift-facts">;
+export type DifferenceFacts = DifferenceFactsFields & v.Brand<"urn:urn-smith-tools:tool-build:definition:difference-facts">;
 
 /**
  * A tool folder, the files that the build writes into it, and the names of the files it holds
  *
- * @intent Gives build-drift what it compares
- * @see urn:urn-smith-tools:tool-build:definition:drift-facts
+ * @intent Gives build-differences what it compares
+ * @see urn:urn-smith-tools:tool-build:definition:difference-facts
  */
-export const DriftFactsSchema: v.GenericSchema<unknown, DriftFacts> = rt.define<DriftFacts>("urn:urn-smith-tools:tool-build:definition:drift-facts", rt.object({ folder: rt.string(), written: WrittenFilesSchema, files: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["folder", "written", "files"] }));
+export const DifferenceFactsSchema: v.GenericSchema<unknown, DifferenceFacts> = rt.define<DifferenceFacts>("urn:urn-smith-tools:tool-build:definition:difference-facts", rt.object({ folder: rt.string(), written: WrittenFilesSchema, files: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["folder", "written", "files"] }));
 
 /**
  * A tool folder, the scratch copy that the type check ran in, and the type errors it found
@@ -235,9 +235,9 @@ export interface ToolBuildImplementation {
    * Each written file that the tool folder lacks or holds with other text, and each generated file that the build no longer writes, in order
    *
    * @intent Names each file of a tool that differs from what the build writes
-   * @see urn:urn-smith-tools:tool-build:operation:build-drift
+   * @see urn:urn-smith-tools:tool-build:operation:build-differences
    */
-  buildDrift(input: DriftFactsFields): Values;
+  buildDifferences(input: DifferenceFactsFields): Values;
   /**
    * The path of each TypeScript file of a folder
    *
@@ -278,10 +278,10 @@ export function buildFailure(input: BuildOutputFields): Values {
  * Each written file that the tool folder lacks or holds with other text, and each generated file that the build no longer writes, in order
  *
  * @intent Names each file of a tool that differs from what the build writes
- * @see urn:urn-smith-tools:tool-build:operation:build-drift
+ * @see urn:urn-smith-tools:tool-build:operation:build-differences
  */
-export function buildDrift(input: DriftFactsFields): Values {
-  return implementation.buildDrift(input);
+export function buildDifferences(input: DifferenceFactsFields): Values {
+  return implementation.buildDifferences(input);
 }
 
 /**

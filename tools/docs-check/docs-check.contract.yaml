@@ -2,7 +2,7 @@ contract:
   namespace: urn-smith-tools
   domain: docs-check
   version: 1.4.0
-  description: Reads the Markdown files of a repository, checks their shape, their facts and the docs of each change, and writes the comment that lists their gaps
+  description: Reads the Markdown files of a repository, checks their shape, their facts and the docs of each change, and writes the comment that lists their problems
   intent: Keeps each fact of the docs in one true place
 uses:
   urn:urn-smith:core: 0.1.0
@@ -30,7 +30,7 @@ definitions:
             - text
   doc-line:
     description: One line of a Markdown file and its number, counted from 1
-    intent: Lets docs-check point at the line of a gap
+    intent: Lets docs-check point at the line of a problem
     type: object
     type-parameters: none
     properties:
@@ -145,9 +145,9 @@ definitions:
             - scripts-exist
             - drift
             - decision-needed
-  rollout:
-    description: Whether docs-check only reports its gaps or also fails the pull request
-    intent: Names the two rollout modes of docs-check
+  mode:
+    description: Whether docs-check only reports its problems or also fails the pull request
+    intent: Names the two modes of docs-check
     type: string
     type-parameters: none
     rules:
@@ -156,7 +156,7 @@ definitions:
             - shadow
             - enforce
   failure:
-    description: A gap that a rule found, with its path, its line when it has one, and a message
+    description: A problem that a rule found, with its path, its line when it has one, and a message
     intent: Tells the author what to fix and where
     type: object
     type-parameters: none
@@ -172,24 +172,24 @@ definitions:
             - path
             - message
   failures:
-    description: The gaps that docs-check found, in their order
-    intent: Lists each gap of a pull request
+    description: The problems that docs-check found, in their order
+    intent: Lists each problem of a pull request
     type: array
     type-parameters: none
     items: urn:urn-smith-tools:docs-check:definition:failure
     rules: none
   comment-facts:
-    description: The rollout mode of docs-check and the gaps it found
+    description: The mode of docs-check and the problems it found
     intent: Gives docs-comment what it writes
     type: object
     type-parameters: none
     properties:
-      rollout: urn:urn-smith-tools:docs-check:definition:rollout
+      mode: urn:urn-smith-tools:docs-check:definition:mode
       failures: urn:urn-smith-tools:docs-check:definition:failures
     rules:
       - urn:urn-smith:core:rule:required-properties:
           properties:
-            - rollout
+            - mode
             - failures
   values:
     description: Texts in their order, such as paths, record numbers or npm script names
@@ -199,7 +199,7 @@ definitions:
     items: string
     rules: none
   failure-set:
-    description: The gaps that docs-check found, in any order
+    description: The problems that docs-check found, in any order
     intent: Gives sort-failures what it orders
     type: object
     type-parameters: none
@@ -349,7 +349,7 @@ definitions:
             - scripts
   pr-commit:
     description: A commit of a pull request, with its sha, its Effect when it has one, whether it says its docs are unchanged, and the records it follows
-    intent: Gives pr-gaps what the trailers of one commit say
+    intent: Gives pr-problems what the trailers of one commit say
     type: object
     type-parameters: none
     properties:
@@ -365,14 +365,14 @@ definitions:
             - decisions
   pr-commits:
     description: The commits of a pull request, oldest first
-    intent: Lists each commit that pr-gaps reads
+    intent: Lists each commit that pr-problems reads
     type: array
     type-parameters: none
     items: urn:urn-smith-tools:docs-check:definition:pr-commit
     rules: none
   commit-paths:
     description: The paths that one commit changes and that a rule of the docs map matches
-    intent: Gives pr-gaps the matching paths of one commit
+    intent: Gives pr-problems the matching paths of one commit
     type: object
     type-parameters: none
     properties:
@@ -392,7 +392,7 @@ definitions:
     rules: none
   drift-rule:
     description: A drift rule of the docs map, with its docs when it names them, whether a change matches those docs, and the paths it matches in each commit
-    intent: Gives pr-gaps one rule that ties code to its docs
+    intent: Gives pr-problems one rule that ties code to its docs
     type: object
     type-parameters: none
     properties:
@@ -413,7 +413,7 @@ definitions:
     rules: none
   pr-facts:
     description: The commits of a pull request, its drift rules, the targets of its changed docs, the existing records, the records folder, the paths that need a record, and whether the pull request adds or changes a record
-    intent: Gives pr-gaps what it checks
+    intent: Gives pr-problems what it checks
     type: object
     type-parameters: none
     properties:
@@ -770,7 +770,7 @@ definitions:
             - paths
   path-check:
     description: A code span of a doc, its line, whether it names a path, and whether that path exists
-    intent: Gives link-gaps one code span
+    intent: Gives link-problems one code span
     type: object
     type-parameters: none
     properties:
@@ -787,14 +787,14 @@ definitions:
             - found
   path-checks:
     description: The code spans of a doc, in their order
-    intent: Lists each code span that link-gaps checks
+    intent: Lists each code span that link-problems checks
     type: array
     type-parameters: none
     items: urn:urn-smith-tools:docs-check:definition:path-check
     rules: none
-  link-gap-facts:
+  link-problem-facts:
     description: A doc with its links and code spans, whether it is in a docs site, whether it is a README, and the URL of the repository
-    intent: Gives link-gaps what it checks
+    intent: Gives link-problems what it checks
     type: object
     type-parameters: none
     properties:
@@ -851,7 +851,7 @@ operations:
     rules: none
     body: none
   docs-comment:
-    description: The comment that docs-check writes on a pull request, with its verdict and its gaps grouped by rule
+    description: The comment that docs-check writes on a pull request, with its verdict and its problems grouped by rule
     intent: Tells the author which docs to fix and how
     type-parameters: none
     input: urn:urn-smith-tools:docs-check:definition:comment-facts
@@ -863,8 +863,8 @@ operations:
     rules: none
     body: none
   sort-failures:
-    description: The gaps in the order of their rule, then their path, then their line
-    intent: Lists the gaps in the same order on every run
+    description: The problems in the order of their rule, then their path, then their line
+    intent: Lists the problems in the same order on every run
     type-parameters: none
     input: urn:urn-smith-tools:docs-check:definition:failure-set
     outputs:
@@ -875,7 +875,7 @@ operations:
     rules: none
     body: none
   doc-shape:
-    description: The gap in the shape of a README, an index or a page, or none
+    description: The problem in the shape of a README, an index or a page, or none
     intent: Keeps each README, index and page in the shape of its layer
     type-parameters: none
     input: urn:urn-smith-tools:docs-check:definition:shape-facts
@@ -887,7 +887,7 @@ operations:
     rules: none
     body: none
   decision-shape:
-    description: The gaps in the status, date, pull request link, sections, options and code links of a decision record
+    description: The problems in the status, date, pull request link, sections, options and code links of a decision record
     intent: Keeps each decision record complete and its links true
     type-parameters: none
     input: urn:urn-smith-tools:docs-check:definition:decision-facts
@@ -934,8 +934,8 @@ operations:
           when: always
     rules: none
     body: none
-  pr-gaps:
-    description: The drift and decision gaps of a pull request, from its commits, its changed docs and the rules of the docs map
+  pr-problems:
+    description: The drift and decision problems of a pull request, from its commits, its changed docs and the rules of the docs map
     intent: Keeps the docs and the decision records in step with each change
     type-parameters: none
     input: urn:urn-smith-tools:docs-check:definition:pr-facts
@@ -1030,11 +1030,11 @@ operations:
           when: always
     rules: none
     body: none
-  link-gaps:
+  link-problems:
     description: The links and code spans of a doc that name a path that does not exist, and the links of a site page that leave the site
     intent: Keeps each link and path of the docs working
     type-parameters: none
-    input: urn:urn-smith-tools:docs-check:definition:link-gap-facts
+    input: urn:urn-smith-tools:docs-check:definition:link-problem-facts
     outputs:
       - result:
           value: urn:urn-smith-tools:docs-check:definition:failures

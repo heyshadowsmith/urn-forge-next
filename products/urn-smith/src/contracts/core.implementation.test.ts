@@ -3,7 +3,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "nod
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { driftErrors, typeErrors } from "../gate.ts";
+import { differenceErrors, typeErrors } from "../gate.ts";
 import * as core from "./core.generated.ts";
 import { TZ_VERSION } from "./tz-version.ts";
 import { UNICODE } from "./case-folding.generated.ts";
@@ -26,12 +26,12 @@ const HERE = fileURLToPath(new URL(".", import.meta.url));
 const SCRATCH = fileURLToPath(new URL("../../generated/", import.meta.url));
 
 test("core.generated.ts, core-contract.generated.ts, contract-checking.generated.ts and scenario-checking.generated.ts are what the build writes for the own contracts", () => {
-  assert.deepEqual(driftErrors(), []);
+  assert.deepEqual(differenceErrors(), []);
   mkdirSync(SCRATCH, { recursive: true });
   const directory = mkdtempSync(join(SCRATCH, "core-"));
   try {
     for (const name of ["core.generated.ts", "core-contract.generated.ts", "contract-checking.generated.ts", "scenario-checking.generated.ts"]) writeFileSync(join(directory, name), "export {};\n");
-    assert.deepEqual(driftErrors(directory), [
+    assert.deepEqual(differenceErrors(directory), [
       `${join(directory, "core.generated.ts")} differs from what the build writes`,
       `${join(directory, "core-contract.generated.ts")} differs from what the build writes`,
       `${join(directory, "contract-checking.generated.ts")} differs from what the build writes`,

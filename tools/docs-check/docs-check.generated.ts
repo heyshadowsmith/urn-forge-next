@@ -48,7 +48,7 @@ export const MarkdownTextSchema: v.GenericSchema<unknown, MarkdownText> = rt.def
 /**
  * One line of a Markdown file and its number, counted from 1
  *
- * @intent Lets docs-check point at the line of a gap
+ * @intent Lets docs-check point at the line of a problem
  * @see urn:urn-smith-tools:docs-check:definition:doc-line
  */
 export type DocLineFields = {
@@ -59,7 +59,7 @@ export type DocLineFields = {
 /**
  * One line of a Markdown file and its number, counted from 1
  *
- * @intent Lets docs-check point at the line of a gap
+ * @intent Lets docs-check point at the line of a problem
  * @see urn:urn-smith-tools:docs-check:definition:doc-line
  */
 export type DocLine = DocLineFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:doc-line">;
@@ -67,7 +67,7 @@ export type DocLine = DocLineFields & v.Brand<"urn:urn-smith-tools:docs-check:de
 /**
  * One line of a Markdown file and its number, counted from 1
  *
- * @intent Lets docs-check point at the line of a gap
+ * @intent Lets docs-check point at the line of a problem
  * @see urn:urn-smith-tools:docs-check:definition:doc-line
  */
 export const DocLineSchema: v.GenericSchema<unknown, DocLine> = rt.define<DocLine>("urn:urn-smith-tools:docs-check:definition:doc-line", rt.object({ number: CountSchema, text: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["number", "text"] }));
@@ -239,23 +239,23 @@ export type Rule = string & v.Brand<"urn:urn-smith-tools:docs-check:definition:r
 export const RuleSchema: v.GenericSchema<unknown, Rule> = rt.define<Rule>("urn:urn-smith-tools:docs-check:definition:rule", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["readme-required", "readme-lists-children", "index-lists-pages", "agents-imports-only", "readme-shape", "index-shape", "page-summary", "decision-shape", "vendored-dropped", "no-duplicates", "links-resolve", "paths-exist", "scripts-exist", "drift", "decision-needed"] }));
 
 /**
- * Whether docs-check only reports its gaps or also fails the pull request
+ * Whether docs-check only reports its problems or also fails the pull request
  *
- * @intent Names the two rollout modes of docs-check
- * @see urn:urn-smith-tools:docs-check:definition:rollout
+ * @intent Names the two modes of docs-check
+ * @see urn:urn-smith-tools:docs-check:definition:mode
  */
-export type Rollout = string & v.Brand<"urn:urn-smith-tools:docs-check:definition:rollout">;
+export type Mode = string & v.Brand<"urn:urn-smith-tools:docs-check:definition:mode">;
 
 /**
- * Whether docs-check only reports its gaps or also fails the pull request
+ * Whether docs-check only reports its problems or also fails the pull request
  *
- * @intent Names the two rollout modes of docs-check
- * @see urn:urn-smith-tools:docs-check:definition:rollout
+ * @intent Names the two modes of docs-check
+ * @see urn:urn-smith-tools:docs-check:definition:mode
  */
-export const RolloutSchema: v.GenericSchema<unknown, Rollout> = rt.define<Rollout>("urn:urn-smith-tools:docs-check:definition:rollout", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["shadow", "enforce"] }));
+export const ModeSchema: v.GenericSchema<unknown, Mode> = rt.define<Mode>("urn:urn-smith-tools:docs-check:definition:mode", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["shadow", "enforce"] }));
 
 /**
- * A gap that a rule found, with its path, its line when it has one, and a message
+ * A problem that a rule found, with its path, its line when it has one, and a message
  *
  * @intent Tells the author what to fix and where
  * @see urn:urn-smith-tools:docs-check:definition:failure
@@ -268,7 +268,7 @@ export type FailureFields = {
 };
 
 /**
- * A gap that a rule found, with its path, its line when it has one, and a message
+ * A problem that a rule found, with its path, its line when it has one, and a message
  *
  * @intent Tells the author what to fix and where
  * @see urn:urn-smith-tools:docs-check:definition:failure
@@ -276,7 +276,7 @@ export type FailureFields = {
 export type Failure = FailureFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:failure">;
 
 /**
- * A gap that a rule found, with its path, its line when it has one, and a message
+ * A problem that a rule found, with its path, its line when it has one, and a message
  *
  * @intent Tells the author what to fix and where
  * @see urn:urn-smith-tools:docs-check:definition:failure
@@ -284,34 +284,34 @@ export type Failure = FailureFields & v.Brand<"urn:urn-smith-tools:docs-check:de
 export const FailureSchema: v.GenericSchema<unknown, Failure> = rt.define<Failure>("urn:urn-smith-tools:docs-check:definition:failure", rt.object({ rule: RuleSchema, path: rt.string(), line: CountSchema, message: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["rule", "path", "message"] }));
 
 /**
- * The gaps that docs-check found, in their order
+ * The problems that docs-check found, in their order
  *
- * @intent Lists each gap of a pull request
+ * @intent Lists each problem of a pull request
  * @see urn:urn-smith-tools:docs-check:definition:failures
  */
 export type Failures = Failure[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:failures">;
 
 /**
- * The gaps that docs-check found, in their order
+ * The problems that docs-check found, in their order
  *
- * @intent Lists each gap of a pull request
+ * @intent Lists each problem of a pull request
  * @see urn:urn-smith-tools:docs-check:definition:failures
  */
 export const FailuresSchema: v.GenericSchema<unknown, Failures> = rt.define<Failures>("urn:urn-smith-tools:docs-check:definition:failures", rt.list(FailureSchema));
 
 /**
- * The rollout mode of docs-check and the gaps it found
+ * The mode of docs-check and the problems it found
  *
  * @intent Gives docs-comment what it writes
  * @see urn:urn-smith-tools:docs-check:definition:comment-facts
  */
 export type CommentFactsFields = {
-  rollout: Rollout;
+  mode: Mode;
   failures: Failures;
 };
 
 /**
- * The rollout mode of docs-check and the gaps it found
+ * The mode of docs-check and the problems it found
  *
  * @intent Gives docs-comment what it writes
  * @see urn:urn-smith-tools:docs-check:definition:comment-facts
@@ -319,12 +319,12 @@ export type CommentFactsFields = {
 export type CommentFacts = CommentFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:comment-facts">;
 
 /**
- * The rollout mode of docs-check and the gaps it found
+ * The mode of docs-check and the problems it found
  *
  * @intent Gives docs-comment what it writes
  * @see urn:urn-smith-tools:docs-check:definition:comment-facts
  */
-export const CommentFactsSchema: v.GenericSchema<unknown, CommentFacts> = rt.define<CommentFacts>("urn:urn-smith-tools:docs-check:definition:comment-facts", rt.object({ rollout: RolloutSchema, failures: FailuresSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["rollout", "failures"] }));
+export const CommentFactsSchema: v.GenericSchema<unknown, CommentFacts> = rt.define<CommentFacts>("urn:urn-smith-tools:docs-check:definition:comment-facts", rt.object({ mode: ModeSchema, failures: FailuresSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["mode", "failures"] }));
 
 /**
  * Texts in their order, such as paths, record numbers or npm script names
@@ -343,7 +343,7 @@ export type Values = string[] & v.Brand<"urn:urn-smith-tools:docs-check:definiti
 export const ValuesSchema: v.GenericSchema<unknown, Values> = rt.define<Values>("urn:urn-smith-tools:docs-check:definition:values", rt.list(rt.string()));
 
 /**
- * The gaps that docs-check found, in any order
+ * The problems that docs-check found, in any order
  *
  * @intent Gives sort-failures what it orders
  * @see urn:urn-smith-tools:docs-check:definition:failure-set
@@ -353,7 +353,7 @@ export type FailureSetFields = {
 };
 
 /**
- * The gaps that docs-check found, in any order
+ * The problems that docs-check found, in any order
  *
  * @intent Gives sort-failures what it orders
  * @see urn:urn-smith-tools:docs-check:definition:failure-set
@@ -361,7 +361,7 @@ export type FailureSetFields = {
 export type FailureSet = FailureSetFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:failure-set">;
 
 /**
- * The gaps that docs-check found, in any order
+ * The problems that docs-check found, in any order
  *
  * @intent Gives sort-failures what it orders
  * @see urn:urn-smith-tools:docs-check:definition:failure-set
@@ -620,7 +620,7 @@ export const ScriptFactsSchema: v.GenericSchema<unknown, ScriptFacts> = rt.defin
 /**
  * A commit of a pull request, with its sha, its Effect when it has one, whether it says its docs are unchanged, and the records it follows
  *
- * @intent Gives pr-gaps what the trailers of one commit say
+ * @intent Gives pr-problems what the trailers of one commit say
  * @see urn:urn-smith-tools:docs-check:definition:pr-commit
  */
 export type PrCommitFields = {
@@ -633,7 +633,7 @@ export type PrCommitFields = {
 /**
  * A commit of a pull request, with its sha, its Effect when it has one, whether it says its docs are unchanged, and the records it follows
  *
- * @intent Gives pr-gaps what the trailers of one commit say
+ * @intent Gives pr-problems what the trailers of one commit say
  * @see urn:urn-smith-tools:docs-check:definition:pr-commit
  */
 export type PrCommit = PrCommitFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:pr-commit">;
@@ -641,7 +641,7 @@ export type PrCommit = PrCommitFields & v.Brand<"urn:urn-smith-tools:docs-check:
 /**
  * A commit of a pull request, with its sha, its Effect when it has one, whether it says its docs are unchanged, and the records it follows
  *
- * @intent Gives pr-gaps what the trailers of one commit say
+ * @intent Gives pr-problems what the trailers of one commit say
  * @see urn:urn-smith-tools:docs-check:definition:pr-commit
  */
 export const PrCommitSchema: v.GenericSchema<unknown, PrCommit> = rt.define<PrCommit>("urn:urn-smith-tools:docs-check:definition:pr-commit", rt.object({ sha: rt.string(), effect: rt.string(), "docs-unchanged": rt.boolean(), decisions: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["sha", "docs-unchanged", "decisions"] }));
@@ -649,7 +649,7 @@ export const PrCommitSchema: v.GenericSchema<unknown, PrCommit> = rt.define<PrCo
 /**
  * The commits of a pull request, oldest first
  *
- * @intent Lists each commit that pr-gaps reads
+ * @intent Lists each commit that pr-problems reads
  * @see urn:urn-smith-tools:docs-check:definition:pr-commits
  */
 export type PrCommits = PrCommit[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:pr-commits">;
@@ -657,7 +657,7 @@ export type PrCommits = PrCommit[] & v.Brand<"urn:urn-smith-tools:docs-check:def
 /**
  * The commits of a pull request, oldest first
  *
- * @intent Lists each commit that pr-gaps reads
+ * @intent Lists each commit that pr-problems reads
  * @see urn:urn-smith-tools:docs-check:definition:pr-commits
  */
 export const PrCommitsSchema: v.GenericSchema<unknown, PrCommits> = rt.define<PrCommits>("urn:urn-smith-tools:docs-check:definition:pr-commits", rt.list(PrCommitSchema));
@@ -665,7 +665,7 @@ export const PrCommitsSchema: v.GenericSchema<unknown, PrCommits> = rt.define<Pr
 /**
  * The paths that one commit changes and that a rule of the docs map matches
  *
- * @intent Gives pr-gaps the matching paths of one commit
+ * @intent Gives pr-problems the matching paths of one commit
  * @see urn:urn-smith-tools:docs-check:definition:commit-paths
  */
 export type CommitPathsFields = {
@@ -676,7 +676,7 @@ export type CommitPathsFields = {
 /**
  * The paths that one commit changes and that a rule of the docs map matches
  *
- * @intent Gives pr-gaps the matching paths of one commit
+ * @intent Gives pr-problems the matching paths of one commit
  * @see urn:urn-smith-tools:docs-check:definition:commit-paths
  */
 export type CommitPaths = CommitPathsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:commit-paths">;
@@ -684,7 +684,7 @@ export type CommitPaths = CommitPathsFields & v.Brand<"urn:urn-smith-tools:docs-
 /**
  * The paths that one commit changes and that a rule of the docs map matches
  *
- * @intent Gives pr-gaps the matching paths of one commit
+ * @intent Gives pr-problems the matching paths of one commit
  * @see urn:urn-smith-tools:docs-check:definition:commit-paths
  */
 export const CommitPathsSchema: v.GenericSchema<unknown, CommitPaths> = rt.define<CommitPaths>("urn:urn-smith-tools:docs-check:definition:commit-paths", rt.object({ sha: rt.string(), paths: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["sha", "paths"] }));
@@ -708,7 +708,7 @@ export const CommitPathsListSchema: v.GenericSchema<unknown, CommitPathsList> = 
 /**
  * A drift rule of the docs map, with its docs when it names them, whether a change matches those docs, and the paths it matches in each commit
  *
- * @intent Gives pr-gaps one rule that ties code to its docs
+ * @intent Gives pr-problems one rule that ties code to its docs
  * @see urn:urn-smith-tools:docs-check:definition:drift-rule
  */
 export type DriftRuleFields = {
@@ -720,7 +720,7 @@ export type DriftRuleFields = {
 /**
  * A drift rule of the docs map, with its docs when it names them, whether a change matches those docs, and the paths it matches in each commit
  *
- * @intent Gives pr-gaps one rule that ties code to its docs
+ * @intent Gives pr-problems one rule that ties code to its docs
  * @see urn:urn-smith-tools:docs-check:definition:drift-rule
  */
 export type DriftRule = DriftRuleFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:drift-rule">;
@@ -728,7 +728,7 @@ export type DriftRule = DriftRuleFields & v.Brand<"urn:urn-smith-tools:docs-chec
 /**
  * A drift rule of the docs map, with its docs when it names them, whether a change matches those docs, and the paths it matches in each commit
  *
- * @intent Gives pr-gaps one rule that ties code to its docs
+ * @intent Gives pr-problems one rule that ties code to its docs
  * @see urn:urn-smith-tools:docs-check:definition:drift-rule
  */
 export const DriftRuleSchema: v.GenericSchema<unknown, DriftRule> = rt.define<DriftRule>("urn:urn-smith-tools:docs-check:definition:drift-rule", rt.object({ docs: ValuesSchema, "docs-changed": rt.boolean(), matches: CommitPathsListSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["docs-changed", "matches"] }));
@@ -752,7 +752,7 @@ export const DriftRulesSchema: v.GenericSchema<unknown, DriftRules> = rt.define<
 /**
  * The commits of a pull request, its drift rules, the targets of its changed docs, the existing records, the records folder, the paths that need a record, and whether the pull request adds or changes a record
  *
- * @intent Gives pr-gaps what it checks
+ * @intent Gives pr-problems what it checks
  * @see urn:urn-smith-tools:docs-check:definition:pr-facts
  */
 export type PrFactsFields = {
@@ -768,7 +768,7 @@ export type PrFactsFields = {
 /**
  * The commits of a pull request, its drift rules, the targets of its changed docs, the existing records, the records folder, the paths that need a record, and whether the pull request adds or changes a record
  *
- * @intent Gives pr-gaps what it checks
+ * @intent Gives pr-problems what it checks
  * @see urn:urn-smith-tools:docs-check:definition:pr-facts
  */
 export type PrFacts = PrFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:pr-facts">;
@@ -776,7 +776,7 @@ export type PrFacts = PrFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:de
 /**
  * The commits of a pull request, its drift rules, the targets of its changed docs, the existing records, the records folder, the paths that need a record, and whether the pull request adds or changes a record
  *
- * @intent Gives pr-gaps what it checks
+ * @intent Gives pr-problems what it checks
  * @see urn:urn-smith-tools:docs-check:definition:pr-facts
  */
 export const PrFactsSchema: v.GenericSchema<unknown, PrFacts> = rt.define<PrFacts>("urn:urn-smith-tools:docs-check:definition:pr-facts", rt.object({ commits: PrCommitsSchema, drift: DriftRulesSchema, linked: ValuesSchema, records: ValuesSchema, "decisions-dir": rt.string(), triggered: CommitPathsListSchema, recorded: rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["commits", "drift", "linked", "records", "decisions-dir", "triggered", "recorded"] }));
@@ -1447,7 +1447,7 @@ export const ResolvedRefsSchema: v.GenericSchema<unknown, ResolvedRefs> = rt.def
 /**
  * A code span of a doc, its line, whether it names a path, and whether that path exists
  *
- * @intent Gives link-gaps one code span
+ * @intent Gives link-problems one code span
  * @see urn:urn-smith-tools:docs-check:definition:path-check
  */
 export type PathCheckFields = {
@@ -1460,7 +1460,7 @@ export type PathCheckFields = {
 /**
  * A code span of a doc, its line, whether it names a path, and whether that path exists
  *
- * @intent Gives link-gaps one code span
+ * @intent Gives link-problems one code span
  * @see urn:urn-smith-tools:docs-check:definition:path-check
  */
 export type PathCheck = PathCheckFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:path-check">;
@@ -1468,7 +1468,7 @@ export type PathCheck = PathCheckFields & v.Brand<"urn:urn-smith-tools:docs-chec
 /**
  * A code span of a doc, its line, whether it names a path, and whether that path exists
  *
- * @intent Gives link-gaps one code span
+ * @intent Gives link-problems one code span
  * @see urn:urn-smith-tools:docs-check:definition:path-check
  */
 export const PathCheckSchema: v.GenericSchema<unknown, PathCheck> = rt.define<PathCheck>("urn:urn-smith-tools:docs-check:definition:path-check", rt.object({ target: rt.string(), line: CountSchema, checked: rt.boolean(), found: rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["target", "line", "checked", "found"] }));
@@ -1476,7 +1476,7 @@ export const PathCheckSchema: v.GenericSchema<unknown, PathCheck> = rt.define<Pa
 /**
  * The code spans of a doc, in their order
  *
- * @intent Lists each code span that link-gaps checks
+ * @intent Lists each code span that link-problems checks
  * @see urn:urn-smith-tools:docs-check:definition:path-checks
  */
 export type PathChecks = PathCheck[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:path-checks">;
@@ -1484,7 +1484,7 @@ export type PathChecks = PathCheck[] & v.Brand<"urn:urn-smith-tools:docs-check:d
 /**
  * The code spans of a doc, in their order
  *
- * @intent Lists each code span that link-gaps checks
+ * @intent Lists each code span that link-problems checks
  * @see urn:urn-smith-tools:docs-check:definition:path-checks
  */
 export const PathChecksSchema: v.GenericSchema<unknown, PathChecks> = rt.define<PathChecks>("urn:urn-smith-tools:docs-check:definition:path-checks", rt.list(PathCheckSchema));
@@ -1492,10 +1492,10 @@ export const PathChecksSchema: v.GenericSchema<unknown, PathChecks> = rt.define<
 /**
  * A doc with its links and code spans, whether it is in a docs site, whether it is a README, and the URL of the repository
  *
- * @intent Gives link-gaps what it checks
- * @see urn:urn-smith-tools:docs-check:definition:link-gap-facts
+ * @intent Gives link-problems what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:link-problem-facts
  */
-export type LinkGapFactsFields = {
+export type LinkProblemFactsFields = {
   path: string;
   "in-site": boolean;
   readme: boolean;
@@ -1507,18 +1507,18 @@ export type LinkGapFactsFields = {
 /**
  * A doc with its links and code spans, whether it is in a docs site, whether it is a README, and the URL of the repository
  *
- * @intent Gives link-gaps what it checks
- * @see urn:urn-smith-tools:docs-check:definition:link-gap-facts
+ * @intent Gives link-problems what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:link-problem-facts
  */
-export type LinkGapFacts = LinkGapFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:link-gap-facts">;
+export type LinkProblemFacts = LinkProblemFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:link-problem-facts">;
 
 /**
  * A doc with its links and code spans, whether it is in a docs site, whether it is a README, and the URL of the repository
  *
- * @intent Gives link-gaps what it checks
- * @see urn:urn-smith-tools:docs-check:definition:link-gap-facts
+ * @intent Gives link-problems what it checks
+ * @see urn:urn-smith-tools:docs-check:definition:link-problem-facts
  */
-export const LinkGapFactsSchema: v.GenericSchema<unknown, LinkGapFacts> = rt.define<LinkGapFacts>("urn:urn-smith-tools:docs-check:definition:link-gap-facts", rt.object({ path: rt.string(), "in-site": rt.boolean(), readme: rt.boolean(), "repo-url": rt.string(), links: CodeLinksSchema, paths: PathChecksSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path", "in-site", "readme", "links", "paths"] }));
+export const LinkProblemFactsSchema: v.GenericSchema<unknown, LinkProblemFacts> = rt.define<LinkProblemFacts>("urn:urn-smith-tools:docs-check:definition:link-problem-facts", rt.object({ path: rt.string(), "in-site": rt.boolean(), readme: rt.boolean(), "repo-url": rt.string(), links: CodeLinksSchema, paths: PathChecksSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path", "in-site", "readme", "links", "paths"] }));
 
 export interface DocsCheckImplementation {
   /**
@@ -1543,28 +1543,28 @@ export interface DocsCheckImplementation {
    */
   plainText(input: MarkdownTextFields): string;
   /**
-   * The comment that docs-check writes on a pull request, with its verdict and its gaps grouped by rule
+   * The comment that docs-check writes on a pull request, with its verdict and its problems grouped by rule
    *
    * @intent Tells the author which docs to fix and how
    * @see urn:urn-smith-tools:docs-check:operation:docs-comment
    */
   docsComment(input: CommentFactsFields): string;
   /**
-   * The gaps in the order of their rule, then their path, then their line
+   * The problems in the order of their rule, then their path, then their line
    *
-   * @intent Lists the gaps in the same order on every run
+   * @intent Lists the problems in the same order on every run
    * @see urn:urn-smith-tools:docs-check:operation:sort-failures
    */
   sortFailures(input: FailureSetFields): Failures;
   /**
-   * The gap in the shape of a README, an index or a page, or none
+   * The problem in the shape of a README, an index or a page, or none
    *
    * @intent Keeps each README, index and page in the shape of its layer
    * @see urn:urn-smith-tools:docs-check:operation:doc-shape
    */
   docShape(input: ShapeFactsFields): Failures;
   /**
-   * The gaps in the status, date, pull request link, sections, options and code links of a decision record
+   * The problems in the status, date, pull request link, sections, options and code links of a decision record
    *
    * @intent Keeps each decision record complete and its links true
    * @see urn:urn-smith-tools:docs-check:operation:decision-shape
@@ -1592,12 +1592,12 @@ export interface DocsCheckImplementation {
    */
   scriptsExist(input: ScriptFactsFields): Failures;
   /**
-   * The drift and decision gaps of a pull request, from its commits, its changed docs and the rules of the docs map
+   * The drift and decision problems of a pull request, from its commits, its changed docs and the rules of the docs map
    *
    * @intent Keeps the docs and the decision records in step with each change
-   * @see urn:urn-smith-tools:docs-check:operation:pr-gaps
+   * @see urn:urn-smith-tools:docs-check:operation:pr-problems
    */
-  prGaps(input: PrFactsFields): Failures;
+  prProblems(input: PrFactsFields): Failures;
   /**
    * The files that a copy from another project dropped and that are back in the repository
    *
@@ -1651,9 +1651,9 @@ export interface DocsCheckImplementation {
    * The links and code spans of a doc that name a path that does not exist, and the links of a site page that leave the site
    *
    * @intent Keeps each link and path of the docs working
-   * @see urn:urn-smith-tools:docs-check:operation:link-gaps
+   * @see urn:urn-smith-tools:docs-check:operation:link-problems
    */
-  linkGaps(input: LinkGapFactsFields): Failures;
+  linkProblems(input: LinkProblemFactsFields): Failures;
 }
 
 /**
@@ -1687,7 +1687,7 @@ export function plainText(input: MarkdownTextFields): string {
 }
 
 /**
- * The comment that docs-check writes on a pull request, with its verdict and its gaps grouped by rule
+ * The comment that docs-check writes on a pull request, with its verdict and its problems grouped by rule
  *
  * @intent Tells the author which docs to fix and how
  * @see urn:urn-smith-tools:docs-check:operation:docs-comment
@@ -1697,9 +1697,9 @@ export function docsComment(input: CommentFactsFields): string {
 }
 
 /**
- * The gaps in the order of their rule, then their path, then their line
+ * The problems in the order of their rule, then their path, then their line
  *
- * @intent Lists the gaps in the same order on every run
+ * @intent Lists the problems in the same order on every run
  * @see urn:urn-smith-tools:docs-check:operation:sort-failures
  */
 export function sortFailures(input: FailureSetFields): Failures {
@@ -1707,7 +1707,7 @@ export function sortFailures(input: FailureSetFields): Failures {
 }
 
 /**
- * The gap in the shape of a README, an index or a page, or none
+ * The problem in the shape of a README, an index or a page, or none
  *
  * @intent Keeps each README, index and page in the shape of its layer
  * @see urn:urn-smith-tools:docs-check:operation:doc-shape
@@ -1717,7 +1717,7 @@ export function docShape(input: ShapeFactsFields): Failures {
 }
 
 /**
- * The gaps in the status, date, pull request link, sections, options and code links of a decision record
+ * The problems in the status, date, pull request link, sections, options and code links of a decision record
  *
  * @intent Keeps each decision record complete and its links true
  * @see urn:urn-smith-tools:docs-check:operation:decision-shape
@@ -1757,13 +1757,13 @@ export function scriptsExist(input: ScriptFactsFields): Failures {
 }
 
 /**
- * The drift and decision gaps of a pull request, from its commits, its changed docs and the rules of the docs map
+ * The drift and decision problems of a pull request, from its commits, its changed docs and the rules of the docs map
  *
  * @intent Keeps the docs and the decision records in step with each change
- * @see urn:urn-smith-tools:docs-check:operation:pr-gaps
+ * @see urn:urn-smith-tools:docs-check:operation:pr-problems
  */
-export function prGaps(input: PrFactsFields): Failures {
-  return implementation.prGaps(input);
+export function prProblems(input: PrFactsFields): Failures {
+  return implementation.prProblems(input);
 }
 
 /**
@@ -1840,8 +1840,8 @@ export function resolveRefs(input: ResolveFactsFields): ResolvedRefs {
  * The links and code spans of a doc that name a path that does not exist, and the links of a site page that leave the site
  *
  * @intent Keeps each link and path of the docs working
- * @see urn:urn-smith-tools:docs-check:operation:link-gaps
+ * @see urn:urn-smith-tools:docs-check:operation:link-problems
  */
-export function linkGaps(input: LinkGapFactsFields): Failures {
-  return implementation.linkGaps(input);
+export function linkProblems(input: LinkProblemFactsFields): Failures {
+  return implementation.linkProblems(input);
 }

@@ -1,5 +1,5 @@
 Feature: decision-shape
-  The gaps in the status, date, pull request link, sections, options and code links of a decision record
+  The problems in the status, date, pull request link, sections, options and code links of a decision record
   Keeps each decision record complete and its links true
 
   Scenario: A complete record passes

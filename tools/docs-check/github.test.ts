@@ -27,9 +27,9 @@ else process.stdout.write(JSON.stringify({ labels: state.labels.map((name) => ({
 );
 chmodSync(join(dir, "gh"), 0o755);
 
-const reportOf = (failures: number, rollout: Report["rollout"] = "shadow"): Report => ({
+const reportOf = (failures: number, mode: Report["mode"] = "shadow"): Report => ({
   schema_version: 1,
-  rollout,
+  mode,
   base: "b",
   head: "h",
   failures: Array.from({ length: failures }, (_, i) => ({ rule: "drift", path: `f${i}`, message: "m" })),
@@ -56,25 +56,25 @@ test("a missing report sets an error status", () => {
   assert.deepEqual(adapter(undefined), ["-X POST repos/o/r/statuses/abc -f state=error -f context=docs-check -f description=The docs check could not run"]);
 });
 
-test("in shadow mode gaps are reported but the status passes", () => {
+test("in shadow mode problems are reported but the status passes", () => {
   assert.deepEqual(adapter(reportOf(2), { labels: ["docs:ok", "other"] }), [
     `-X POST repos/o/r/issues/7/comments -f body=${MARKER}\nnew`,
     "-X DELETE repos/o/r/issues/7/labels/docs%3Aok",
-    "-X POST repos/o/r/labels -f name=docs:gaps -f color=d93f0b",
-    "-X POST repos/o/r/issues/7/labels -f labels[]=docs:gaps",
-    "-X POST repos/o/r/statuses/abc -f state=success -f context=docs-check -f description=shadow: 2 gaps",
+    "-X POST repos/o/r/labels -f name=docs:problems -f color=d93f0b",
+    "-X POST repos/o/r/issues/7/labels -f labels[]=docs:problems",
+    "-X POST repos/o/r/statuses/abc -f state=success -f context=docs-check -f description=shadow: 2 problems",
   ]);
 });
 
-test("when enforced, gaps fail and a clean PR passes", () => {
-  assert.deepEqual(adapter(reportOf(1, "enforce"), { comments: [{ id: 5, body: `${MARKER}\nold` }], labels: ["docs:gaps"] }), [
+test("when enforced, problems fail and a clean PR passes", () => {
+  assert.deepEqual(adapter(reportOf(1, "enforce"), { comments: [{ id: 5, body: `${MARKER}\nold` }], labels: ["docs:problems"] }), [
     `-X PATCH repos/o/r/issues/comments/5 -f body=${MARKER}\nnew`,
-    "-X POST repos/o/r/statuses/abc -f state=failure -f context=docs-check -f description=1 gap",
+    "-X POST repos/o/r/statuses/abc -f state=failure -f context=docs-check -f description=1 problem",
   ]);
-  assert.deepEqual(adapter(reportOf(0, "enforce"), { comments: [{ id: 5, body: `${MARKER}\nnew` }], labels: ["docs:gaps"], labelExists: true }), [
-    "-X DELETE repos/o/r/issues/7/labels/docs%3Agaps",
+  assert.deepEqual(adapter(reportOf(0, "enforce"), { comments: [{ id: 5, body: `${MARKER}\nnew` }], labels: ["docs:problems"], labelExists: true }), [
+    "-X DELETE repos/o/r/issues/7/labels/docs%3Aproblems",
     "-X POST repos/o/r/labels -f name=docs:ok -f color=0e8a16",
     "-X POST repos/o/r/issues/7/labels -f labels[]=docs:ok",
-    "-X POST repos/o/r/statuses/abc -f state=success -f context=docs-check -f description=no gaps",
+    "-X POST repos/o/r/statuses/abc -f state=success -f context=docs-check -f description=no problems",
   ]);
 });

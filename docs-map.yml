@@ -1,5 +1,5 @@
 version: 1
-rollout: enforce
+mode: enforce
 repo_url: https://github.com/heyshadowsmith/urn-forge-next
 
 sites: [knowledge, products/docs]

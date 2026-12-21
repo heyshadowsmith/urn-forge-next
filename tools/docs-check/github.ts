@@ -30,7 +30,7 @@ if (existing === undefined) githubApi(["-X", "POST", `repos/${repo}/issues/${num
 else if (existing.body !== body) callGithub("-X", "PATCH", `repos/${repo}/issues/comments/${existing.id}`, "-f", `body=${body}`);
 
 const labels = readGithubJson<{ labels: { name: string }[] }>(`repos/${repo}/pulls/${number}`).labels.map((l) => l.name);
-const label = report.failures.length === 0 ? "docs:ok" : "docs:gaps";
+const label = report.failures.length === 0 ? "docs:ok" : "docs:problems";
 for (const name of labels.filter((n) => n.startsWith("docs:") && n !== label)) githubApi(["-X", "DELETE", `repos/${repo}/issues/${number}/labels/${encodeURIComponent(name)}`], { ok: /HTTP 404/ });
 if (!labels.includes(label)) {
   try {
@@ -41,6 +41,6 @@ if (!labels.includes(label)) {
   callGithub("-X", "POST", `repos/${repo}/issues/${number}/labels`, "-f", `labels[]=${label}`);
 }
 
-const shadow = report.rollout === "shadow";
+const shadow = report.mode === "shadow";
 const count = report.failures.length;
-status(shadow || count === 0 ? "success" : "failure", `${shadow ? "shadow: " : ""}${count === 0 ? "no gaps" : `${count} gap${count === 1 ? "" : "s"}`}`);
+status(shadow || count === 0 ? "success" : "failure", `${shadow ? "shadow: " : ""}${count === 0 ? "no problems" : `${count} problem${count === 1 ? "" : "s"}`}`);

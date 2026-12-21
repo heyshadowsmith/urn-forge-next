@@ -1,9 +1,9 @@
-Feature: pr-gaps
-  The drift and decision gaps of a pull request, from its commits, its changed docs and the rules of the docs map
+Feature: pr-problems
+  The drift and decision problems of a pull request, from its commits, its changed docs and the rules of the docs map
   Keeps the docs and the decision records in step with each change
 
   Scenario: A code change with no doc fails
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: 
         - sha: "abcdef1234567"
@@ -40,7 +40,7 @@ Feature: pr-gaps
       """
 
   Scenario: A doc that links the changed file covers it
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: 
         - sha: "abcdef1234567"
@@ -76,7 +76,7 @@ Feature: pr-gaps
       """
 
   Scenario: A doc that links a folder covers the files in it
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: 
         - sha: "abcdef1234567"
@@ -112,7 +112,7 @@ Feature: pr-gaps
       """
 
   Scenario: A doc that links a nested folder covers the files in it
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: 
         - sha: "abcdef1234567"
@@ -148,7 +148,7 @@ Feature: pr-gaps
       """
 
   Scenario: A doc that links a sibling folder does not cover
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: 
         - sha: "abcdef1234567"
@@ -186,7 +186,7 @@ Feature: pr-gaps
       """
 
   Scenario: A doc that names the path in code covers it
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: 
         - sha: "abcdef1234567"
@@ -222,7 +222,7 @@ Feature: pr-gaps
       """
 
   Scenario: A deleted doc does not cover a change
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: 
         - sha: "abcdef1234567"
@@ -259,7 +259,7 @@ Feature: pr-gaps
       """
 
   Scenario: Effect none needs no doc
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: 
         - sha: "abcdef1234567"
@@ -294,7 +294,7 @@ Feature: pr-gaps
       """
 
   Scenario: A commit with no Effect still needs a doc
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: 
         - sha: "abcdef1234567"
@@ -330,7 +330,7 @@ Feature: pr-gaps
       """
 
   Scenario: Docs unchanged needs no doc
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: 
         - sha: "abcdef1234567"
@@ -365,7 +365,7 @@ Feature: pr-gaps
       """
 
   Scenario: A path is reported once across commits
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: 
         - sha: "abcdef1234567"
@@ -413,7 +413,7 @@ Feature: pr-gaps
       """
 
   Scenario: Markdown under a drift path is not a change to cover
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: 
         - sha: "abcdef1234567"
@@ -447,7 +447,7 @@ Feature: pr-gaps
       """
 
   Scenario: A drift rule with docs needs a change under them
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: 
         - sha: "abcdef1234567"
@@ -484,7 +484,7 @@ Feature: pr-gaps
       """
 
   Scenario: A change under the docs of a rule covers it
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: 
         - sha: "abcdef1234567"
@@ -519,7 +519,7 @@ Feature: pr-gaps
       """
 
   Scenario: A linking doc does not cover a rule with its own docs
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: 
         - sha: "abcdef1234567"
@@ -557,7 +557,7 @@ Feature: pr-gaps
       """
 
   Scenario: A rule file change needs a record
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: 
         - sha: "abcdef1234567"
@@ -594,7 +594,7 @@ Feature: pr-gaps
       """
 
   Scenario: A rule file change with a new record passes
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: 
         - sha: "abcdef1234567"
@@ -630,7 +630,7 @@ Feature: pr-gaps
       """
 
   Scenario: A deleted record is not a record
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: 
         - sha: "abcdef1234567"
@@ -667,7 +667,7 @@ Feature: pr-gaps
       """
 
   Scenario: A README in the records folder is not a record
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: 
         - sha: "abcdef1234567"
@@ -704,7 +704,7 @@ Feature: pr-gaps
       """
 
   Scenario: A commit that follows a record needs no new record
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: 
         - sha: "abcdef1234567"
@@ -740,7 +740,7 @@ Feature: pr-gaps
       """
 
   Scenario: A trailer that names a missing record fails
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: 
         - sha: "abcdef1234567"
@@ -794,7 +794,7 @@ Feature: pr-gaps
       """
 
   Scenario: Effect none on a rule file needs no record
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: 
         - sha: "abcdef1234567"
@@ -829,7 +829,7 @@ Feature: pr-gaps
       """
 
   Scenario: Each triggered path is named once, in order
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: 
         - sha: "abcdef1234567"
@@ -877,7 +877,7 @@ Feature: pr-gaps
       """
 
   Scenario: Triggered paths are sorted
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: 
         - sha: "abcdef1234567"
@@ -924,8 +924,8 @@ Feature: pr-gaps
         message: "`rules.yml`, `z.yml` changed how the repository works, so the PR needs a new or updated decision record in `decisions`, or a `Decision: NNNN` trailer on each commit that follows an existing record"
       """
 
-  Scenario: No commits give no gaps
-    When I run "urn:urn-smith-tools:docs-check:operation:pr-gaps" with:
+  Scenario: No commits give no problems
+    When I run "urn:urn-smith-tools:docs-check:operation:pr-problems" with:
       """
       commits: []
       drift: 

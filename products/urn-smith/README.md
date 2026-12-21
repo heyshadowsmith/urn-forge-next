@@ -12,7 +12,7 @@ This directory contains the URN Smith product.
 - [`package.json`](package.json) names the `urn-smith` workspace, makes it an ES module package, sets its Node.js version to 24 and holds its `build` script.
 - [`tsconfig.json`](tsconfig.json) sets the strict TypeScript options that the source code must follow.
 
-## Tools
+## Dependencies
 
 - [Node.js](https://nodejs.org/) 24, with its [test runner](https://nodejs.org/api/test.html) and its types from [`@types/node`](https://www.npmjs.com/package/@types/node) 24
 - [TypeScript](https://www.typescriptlang.org/) 6.0.3

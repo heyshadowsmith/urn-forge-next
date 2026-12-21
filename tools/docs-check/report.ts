@@ -10,7 +10,7 @@ export const serialize = (report: Report): string => `${JSON.stringify(report, n
 export const comment = (report: Report): string =>
   docs.docsComment(
     v.parse(docs.CommentFactsSchema, {
-      rollout: report.rollout,
+      mode: report.mode,
       failures: report.failures.map((failure) => ({ ...failure, ...(failure.line === undefined ? {} : { line: Decimal.of(String(failure.line)) }) })),
     }),
   );

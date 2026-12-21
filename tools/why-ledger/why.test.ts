@@ -111,7 +111,7 @@ test("a branch check skips published messages and checks every new commit", (t) 
   assert.deepEqual(problems.map((p) => p.rule), ["why-from-human"]);
 });
 
-const MOVE_MAP = "version: 1\nrollout: shadow\nsites: []\ndecisions: { dir: knowledge/decisions, dirs: [products/old/decisions, products/new/decisions], triggers: [] }\nreadme_optional: []\nunlisted: []\ndrift: []\nduplicates: { min_words: 8, exempt: [] }\n";
+const MOVE_MAP = "version: 1\nmode: shadow\nsites: []\ndecisions: { dir: knowledge/decisions, dirs: [products/old/decisions, products/new/decisions], triggers: [] }\nreadme_optional: []\nunlisted: []\ndrift: []\nduplicates: { min_words: 8, exempt: [] }\n";
 const MOVED = "# 0001: X\n\nStatus: accepted\n\n## Options considered\n\n- An agent guessed this.\n\n## Consequences\n\nOld consequence.\n";
 
 test("a record that moves keeps its old lines, and only its new lines need picked answers", (t) => {
@@ -136,6 +136,6 @@ test("a record that moves and changes in one commit is checked against its old t
 
 test("the records to check come from the docs map, with the folders of products", () => {
   assert.deepEqual(recordDirs(undefined), ["knowledge/decisions"]);
-  const map = "version: 1\nrollout: shadow\nsites: []\ndecisions: { dir: knowledge/decisions, dirs: [products/p/decisions], triggers: [] }\nreadme_optional: []\nunlisted: []\ndrift: []\nduplicates: { min_words: 8, exempt: [] }\n";
+  const map = "version: 1\nmode: shadow\nsites: []\ndecisions: { dir: knowledge/decisions, dirs: [products/p/decisions], triggers: [] }\nreadme_optional: []\nunlisted: []\ndrift: []\nduplicates: { min_words: 8, exempt: [] }\n";
   assert.deepEqual(recordDirs(map), ["knowledge/decisions", "products/p/decisions"]);
 });

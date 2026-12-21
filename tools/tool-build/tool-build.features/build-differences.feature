@@ -1,8 +1,8 @@
-Feature: build-drift
+Feature: build-differences
   Each file of a tool folder that differs from what the build writes, in order.
 
   Scenario: Nothing to compare
-    When I run "urn:urn-smith-tools:tool-build:operation:build-drift" with:
+    When I run "urn:urn-smith-tools:tool-build:operation:build-differences" with:
       """
       folder: "/t/a"
       written: []
@@ -14,7 +14,7 @@ Feature: build-drift
       """
 
   Scenario: Each written file is the same
-    When I run "urn:urn-smith-tools:tool-build:operation:build-drift" with:
+    When I run "urn:urn-smith-tools:tool-build:operation:build-differences" with:
       """
       folder: "/t/a"
       written: [{"file": "a.generated.ts", "present": true, "same": true}, {"file": "runtime.ts", "present": true, "same": true}]
@@ -26,7 +26,7 @@ Feature: build-drift
       """
 
   Scenario: A written file is missing
-    When I run "urn:urn-smith-tools:tool-build:operation:build-drift" with:
+    When I run "urn:urn-smith-tools:tool-build:operation:build-differences" with:
       """
       folder: "/t/a"
       written: [{"file": "runtime.ts", "present": false, "same": false}]
@@ -38,7 +38,7 @@ Feature: build-drift
       """
 
   Scenario: A missing file is missing even when its facts say same
-    When I run "urn:urn-smith-tools:tool-build:operation:build-drift" with:
+    When I run "urn:urn-smith-tools:tool-build:operation:build-differences" with:
       """
       folder: "/t/a"
       written: [{"file": "runtime.ts", "present": false, "same": true}]
@@ -50,7 +50,7 @@ Feature: build-drift
       """
 
   Scenario: A written file differs
-    When I run "urn:urn-smith-tools:tool-build:operation:build-drift" with:
+    When I run "urn:urn-smith-tools:tool-build:operation:build-differences" with:
       """
       folder: "/t/a"
       written: [{"file": "a.generated.ts", "present": true, "same": false}]
@@ -62,7 +62,7 @@ Feature: build-drift
       """
 
   Scenario: A generated file that the build no longer writes
-    When I run "urn:urn-smith-tools:tool-build:operation:build-drift" with:
+    When I run "urn:urn-smith-tools:tool-build:operation:build-differences" with:
       """
       folder: "/t/a"
       written: [{"file": "a.generated.ts", "present": true, "same": true}]
@@ -74,7 +74,7 @@ Feature: build-drift
       """
 
   Scenario: A hand file that the build does not write is fine
-    When I run "urn:urn-smith-tools:tool-build:operation:build-drift" with:
+    When I run "urn:urn-smith-tools:tool-build:operation:build-differences" with:
       """
       folder: "/t/a"
       written: [{"file": "a.generated.ts", "present": true, "same": true}]
@@ -86,7 +86,7 @@ Feature: build-drift
       """
 
   Scenario: Problems come back in the order of their files
-    When I run "urn:urn-smith-tools:tool-build:operation:build-drift" with:
+    When I run "urn:urn-smith-tools:tool-build:operation:build-differences" with:
       """
       folder: "/t/a"
       written: [{"file": "runtime.ts", "present": false, "same": false}, {"file": "b.generated.ts", "present": true, "same": false}]
@@ -98,7 +98,7 @@ Feature: build-drift
       """
 
   Scenario: Missing files come back in order
-    When I run "urn:urn-smith-tools:tool-build:operation:build-drift" with:
+    When I run "urn:urn-smith-tools:tool-build:operation:build-differences" with:
       """
       folder: "/t/a"
       written: [{"file": "z.ts", "present": false, "same": false}, {"file": "m.ts", "present": false, "same": false}]

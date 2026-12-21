@@ -1,8 +1,8 @@
 Feature: sort-failures
-  The gaps in the order of their rule, then their path, then their line
-  Lists the gaps in the same order on every run
+  The problems in the order of their rule, then their path, then their line
+  Lists the problems in the same order on every run
 
-  Scenario: Gaps sort by rule, then path, then line
+  Scenario: Problems sort by rule, then path, then line
     When I run "urn:urn-smith-tools:docs-check:operation:sort-failures" with:
       """
       failures: 
@@ -47,7 +47,7 @@ Feature: sort-failures
         message: "m"
       """
 
-  Scenario: A gap with no line comes before line 1
+  Scenario: A problem with no line comes before line 1
     When I run "urn:urn-smith-tools:docs-check:operation:sort-failures" with:
       """
       failures: 
@@ -70,7 +70,7 @@ Feature: sort-failures
         message: "m"
       """
 
-  Scenario: A gap with no line and a gap on line 0 keep their order
+  Scenario: A problem with no line and a problem on line 0 keep their order
     When I run "urn:urn-smith-tools:docs-check:operation:sort-failures" with:
       """
       failures: 
@@ -93,7 +93,7 @@ Feature: sort-failures
         message: "n"
       """
 
-  Scenario: Equal gaps keep their order
+  Scenario: Equal problems keep their order
     When I run "urn:urn-smith-tools:docs-check:operation:sort-failures" with:
       """
       failures: 
@@ -114,7 +114,7 @@ Feature: sort-failures
         message: "second"
       """
 
-  Scenario: No gaps stay none
+  Scenario: No problems stay none
     When I run "urn:urn-smith-tools:docs-check:operation:sort-failures" with:
       """
       failures: []

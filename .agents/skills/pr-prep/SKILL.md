@@ -163,7 +163,7 @@ For each commit:
   If it is `split`, follow the split plan and regroup.
   If it is `elevated`, write a `## Rollback` section for that pull request that says how to undo it.
 - Run `node tools/docs-check/cli.ts --base <base> --head <head>` for each pull request.
-  It must report no `drift` and no `decision-needed` gap.
+  It must report no `drift` and no `decision-needed` problem.
   If it does, go back to step 2.
 - Compare the final tree with the tree from step 2: `git diff <recorded-tree> HEAD`.
   The diff must be empty, or hold only changes the user approved.

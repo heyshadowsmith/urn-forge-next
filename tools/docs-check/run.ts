@@ -8,7 +8,7 @@ export const OUTPUTS = ["risk-scan-report.json", "docs-report.json", "coverage/"
 
 export interface Report {
   schema_version: 1;
-  rollout: DocsMap["rollout"];
+  mode: DocsMap["mode"];
   base: string | null;
   head: string;
   failures: Failure[];
@@ -48,5 +48,5 @@ export const run = (input: RunInput): Report => {
     });
     failures.push(...checkPr(commits, changes, index, map));
   }
-  return { schema_version: 1, rollout: map.rollout, base: mergeBase ?? null, head, failures: sortFailures(failures) };
+  return { schema_version: 1, mode: map.mode, base: mergeBase ?? null, head, failures: sortFailures(failures) };
 };

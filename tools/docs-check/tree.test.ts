@@ -5,7 +5,7 @@ import { OUTPUTS } from "./run.ts";
 import { checkTree, indexTree, sortFailures } from "./tree.ts";
 
 const MAP = parseDocsMap(`version: 1
-rollout: shadow
+mode: shadow
 repo_url: https://github.com/o/r
 sites: [site]
 decisions: { dir: site/decisions, dirs: [product/decisions], triggers: [/rules.yml] }
@@ -21,7 +21,7 @@ const RECORD = "# 0002: Use YAML\n\nStatus: accepted\n\nDate: 2026-02-03\n\nPR: 
 
 const CLEAN: Record<string, string> = {
   "AGENTS.md": "@README.md\n@site/README.md\n",
-  "README.md": "# Repo\n\nThis repository holds the tools.\n\n## Contents\n\n- [`AGENTS.md`](AGENTS.md) loads the READMEs.\n- [`package.json`](package.json) holds the scripts.\n- [`rules.yml`](rules.yml) holds the rules.\n- [`site/`](site) holds the docs site.\n- [`tool/`](tool/README.md) checks things.\n\n## Tools\n\n- [Node](https://nodejs.org) 24\n",
+  "README.md": "# Repo\n\nThis repository holds the tools.\n\n## Contents\n\n- [`AGENTS.md`](AGENTS.md) loads the READMEs.\n- [`package.json`](package.json) holds the scripts.\n- [`rules.yml`](rules.yml) holds the rules.\n- [`site/`](site) holds the docs site.\n- [`tool/`](tool/README.md) checks things.\n\n## Dependencies\n\n- [Node](https://nodejs.org) 24\n",
   ".gitignore": "x\n",
   "package.json": '{ "scripts": { "build": "x", "test": "y" } }\n',
   "rules.yml": "a: 1\n",
@@ -51,7 +51,7 @@ test("a clean tree passes", () => {
 
 test("a folder with code needs a README, a Markdown-only or optional folder does not", () => {
   assert.deepEqual(check({ "tool/README.md": null }), ["readme-required tool/README.md", "readme-lists-children README.md", "links-resolve README.md:11"]);
-  assert.deepEqual(check({ "agents/a.md": "# A\n", "README.md": CLEAN["README.md"].replace("## Tools", "- [`agents/a.md`](agents/a.md) is an agent.\n\n## Tools") }), []);
+  assert.deepEqual(check({ "agents/a.md": "# A\n", "README.md": CLEAN["README.md"].replace("## Dependencies", "- [`agents/a.md`](agents/a.md) is an agent.\n\n## Dependencies") }), []);
 });
 
 test("a README links every file it owns and every child README", () => {
@@ -119,23 +119,29 @@ test("a site page links outside the site through GitHub, and the GitHub link mus
 test("a vendored folder is listed as one entry and its files are not checked", () => {
   const vendor = { "skills/vendor/SKILL.md": "Read `docs/gone.md` and [this](gone.md).\n", "skills/vendor/refs/more.md": "No H1 here.\n" };
   assert.deepEqual(check(vendor), ["readme-lists-children README.md"]);
-  assert.deepEqual(check({ ...vendor, "README.md": CLEAN["README.md"].replace("## Tools", "- [`skills/vendor/`](skills/vendor) is a vendored skill.\n\n## Tools") }), []);
+  assert.deepEqual(check({ ...vendor, "README.md": CLEAN["README.md"].replace("## Dependencies", "- [`skills/vendor/`](skills/vendor) is a vendored skill.\n\n## Dependencies") }), []);
 });
 
 test("a file dropped from a copy must stay deleted", () => {
-  const readme = CLEAN["README.md"].replace("## Tools", "- [`skills/vendor/`](skills/vendor) is a vendored skill.\n\n## Tools");
+  const readme = CLEAN["README.md"].replace("## Dependencies", "- [`skills/vendor/`](skills/vendor) is a vendored skill.\n\n## Dependencies");
   assert.deepEqual(check({ "skills/vendor/SKILL.md": "# S\n", "README.md": readme }), []);
   assert.deepEqual(check({ "skills/vendor/SKILL.md": "# S\n", "skills/vendor/drop.md": "# D\n", "README.md": readme }), ["vendored-dropped skills/vendor/drop.md"]);
 });
 
-test("a path under node_modules is an installed file, not a gap", () => {
+test("a path under node_modules is an installed file, not a problem", () => {
   assert.deepEqual(check({ "site/guide.md": `${CLEAN["site/guide.md"]}\nRead \`node_modules/pkg/docs/llms.txt\`.\n` }), []);
 });
 
 test("a product keeps its own records outside the site, numbered from 0001 and checked the same way", () => {
   const record = RECORD.replace("# 0002: Use YAML", "# 0001: Serve agents");
-  const readme = CLEAN["README.md"].replace("## Tools", "- [`product/decisions/0001-serve-agents.md`](product/decisions/0001-serve-agents.md) is the first product decision.\n\n## Tools");
+  const readme = CLEAN["README.md"].replace("## Dependencies", "- [`product/decisions/0001-serve-agents.md`](product/decisions/0001-serve-agents.md) is the first product decision.\n\n## Dependencies");
   assert.deepEqual(check({ "product/decisions/0001-serve-agents.md": record, "README.md": readme }), []);
   assert.deepEqual(check({ "product/decisions/0002-serve-agents.md": record, "README.md": readme.replace(/0001-serve-agents/g, "0002-serve-agents") }), ["decision-shape product/decisions/0002-serve-agents.md"]);
   assert.deepEqual(check({ "product/decisions/0001-serve-agents.md": record.replace("## Consequences\n\nC.\n\n", ""), "README.md": readme }), ["decision-shape product/decisions/0001-serve-agents.md"]);
+});
+
+test("a docs map from before the rename reads its rollout key as the mode", () => {
+  const old = parseDocsMap("version: 1\nrollout: enforce\nsites: []\ndecisions: { dir: d, triggers: [] }\nreadme_optional: []\nunlisted: []\ndrift: []\nduplicates: { min_words: 8, exempt: [] }\n");
+  assert.equal(old.mode, "enforce");
+  assert.equal("rollout" in old, false);
 });

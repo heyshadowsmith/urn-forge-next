@@ -18,7 +18,7 @@ Each record tells why the repository works as it does.
 - [0014: Keep agent instructions in AGENTS.md and .agents](0014-keep-agent-instructions-in-agents-md.md)
 - [0015: Move a file in the same pull request as the files that name it](0015-move-files-with-their-references.md)
 - [0016: Review, approve and pin each skill copied from another project](0016-review-and-pin-copied-skills.md)
-- [0017: Block a merge when docs-check finds a gap](0017-block-a-merge-on-a-doc-gap.md)
+- [0017: Block a merge when docs-check finds a problem](0017-block-a-merge-on-a-doc-gap.md)
 - [0018: Run deployment work as a skill, and redeploy after a yes](0018-run-deployment-work-as-a-skill.md)
 - [0019: Every why is an answer that the human picked](0019-every-why-is-an-answer-the-human-picked.md)
 - [0020: Give the URN Smith product its own decision records](0020-give-urn-forge-its-own-decision-records.md)
@@ -37,3 +37,4 @@ Each record tells why the repository works as it does.
 - [0033: Reuse the coverage and the tool suites that passed](0033-reuse-the-coverage-and-the-tool-suites-that-passed.md)
 - [0034: Match generated files by their full name](0034-match-generated-files-by-their-full-name.md)
 - [0035: Name each tool by its knowledge page](0035-name-each-tool-by-its-knowledge-page.md)
+- [0036: Give each check one word for what it reports](0036-give-each-check-one-word-for-what-it-reports.md)

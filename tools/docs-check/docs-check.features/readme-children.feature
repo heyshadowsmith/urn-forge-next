@@ -450,7 +450,7 @@ Feature: readme-children
       []
       """
 
-  Scenario: Each README with gaps fails once, in order
+  Scenario: Each README with problems fails once, in order
     When I run "urn:urn-smith-tools:docs-check:operation:readme-children" with:
       """
       files: 
