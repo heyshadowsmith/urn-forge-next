@@ -76,3 +76,18 @@ test("the license files are docs, at the root and in the product", () => {
   assert.equal(c.surface("LICENSE").surface, "docs");
   assert.equal(c.surface("products/urn-smith/LICENSE").surface, "docs");
 });
+
+test("the contracts of the language, their scenarios, the docs and the decision records are tier 4, and the product code keeps tier 3", () => {
+  for (const path of [
+    "products/urn-smith/src/contracts/core.contract.yaml",
+    "products/urn-smith/src/contracts/contract-checking.contract.yaml",
+    "products/urn-smith/src/contracts/scenario-checking.contract.yaml",
+    "products/urn-smith/src/contracts/core.features/README.md",
+    "products/docs/domain-contracts.md",
+    "products/urn-smith/decisions/0059-read-each-number-of-a-scenario-exactly.md",
+    "knowledge/decisions/0019-every-why-is-an-answer-the-human-picked.md",
+  ]) assert.equal(c.tier(path).tier, 4, path);
+  assert.equal(c.tier("products/urn-smith/src/contracts/core.implementation.ts").tier, 3);
+  assert.equal(c.tier("products/urn-smith/src/contracts/core.generated.ts").tier, 1);
+  assert.equal(c.tier("knowledge/risk-scan.md").tier, 1);
+});

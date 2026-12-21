@@ -41,6 +41,12 @@ instruction_imports: true
 
 tiers:
   5: ["/risk-map.yml", "/tools/risk-scan/**", "/tools/pr-prep/risk-scan.ts"]
+  4:
+    - /products/urn-smith/src/contracts/*.contract.yaml
+    - /products/urn-smith/src/contracts/*.features/**
+    - /products/docs/**
+    - /products/urn-smith/decisions/**
+    - /knowledge/decisions/**
   2: ["/tools/**", "/.github/**", "/.husky/**", "/.agents/**", "/.claude/**"]
   1: ["/knowledge/**", "/products/docs/**", "*.generated.*", "*_generated.*"]
 

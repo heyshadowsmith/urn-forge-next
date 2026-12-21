@@ -22,8 +22,15 @@ export const checkMessage = (raw: string, ledger: Answer[]): Problem[] => {
     .map((line) => ({ rule: "why-from-human", message: `"${line}" is not the text of an option that the human picked` }));
 };
 
-export const checkTitle = (title: string, ledger: Answer[]): Problem[] =>
-  [...usable(ledger).values()].some((answer) => answer.text === normalize(title))
+export const STANDING_DECISION = "0038";
+
+export const followsStanding = (raw: string): boolean => trailerValues(parseMessage(raw), "Decision").includes(STANDING_DECISION);
+
+const standingTitle = (title: string, commits: readonly string[]): boolean =>
+  commits.length > 0 && commits.every(followsStanding) && commits.some((raw) => parseMessage(raw).header === normalize(title));
+
+export const checkTitle = (title: string, ledger: Answer[], commits: readonly string[] = []): Problem[] =>
+  standingTitle(title, commits) || [...usable(ledger).values()].some((answer) => answer.text === normalize(title))
     ? []
     : [{ rule: "why-title-from-human", message: `the pull request title "${title}" is not the text of an option that the human picked` }];
 
