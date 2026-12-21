@@ -3,7 +3,7 @@ import { basename, dirname, join } from "node:path";
 import { availableParallelism } from "node:os";
 import { Worker } from "node:worker_threads";
 import { parseDocument, stringify, visit } from "yaml";
-import { type Checker, plainOf, propertyInputsOf, seeded } from "../generate/generate.ts";
+import { type Checker, plainOf, propertyInputsOf, seeded } from "../value-generator/value-generator.ts";
 import { scenarioMatchesCompiledBodyRule, builtFilesPresentRule, implementationPresentRule, plainNumberRule, generatedInputsPassRule, pureImplementationRule, implementationReturnsRule, outputKeepsRulesRule, stepValueFitsTypeRule, passingScenarioRule, killedMutantRule } from "../contracts/scenario-checking.generated.ts";
 import { camel, partName, pascal } from "../emit/typescript/names.ts";
 import type * as Runtime from "../contracts/runtime.ts";

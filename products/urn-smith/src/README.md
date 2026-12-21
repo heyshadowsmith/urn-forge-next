@@ -7,7 +7,7 @@ This directory contains the source code of the URN Smith product.
 - [`contract/`](contract/README.md) holds the code that reads a domain contract file.
 - [`contracts/`](contracts/README.md) holds the own contracts of URN Smith, with their feature files, generated files, implementations and the files that the build copies.
 - [`emit/`](emit/README.md) holds the emitters that turn the normalized model into code for each target language.
-- [`generate/`](generate/README.md) holds the value generator, which gives the values of a type at the edge of each of its rules.
+- [`value-generator/`](value-generator/README.md) holds the reference evaluator and the value generator, which gives the values of a type at the edge of each of its rules.
 - [`model/`](model/README.md) holds the code that turns a checked set of domain contracts into the model of each contract.
 - [`scenarios/`](scenarios/README.md) holds the code that reads the feature files of a domain, checks their scenarios and their coverage, and runs the scenarios against the implementation.
 - [`check-build.ts`](check-build.ts) runs the checks of `gate.ts` for the `build` script, or type-checks and lints a given folder.

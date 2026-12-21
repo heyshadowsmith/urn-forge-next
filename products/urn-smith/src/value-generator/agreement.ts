@@ -6,8 +6,8 @@ import { partName, pascal } from "../emit/typescript/names.ts";
 import type { DomainModel, TypeModel, ValueModel } from "../model/model.ts";
 import { buildModels, coreModel } from "../model/normalize.ts";
 import { buildContractSet } from "../emit/typescript/build.ts";
-import type { Evaluated } from "./evaluate.ts";
-import { type Checker, plainOf } from "./generate.ts";
+import type { Evaluated } from "./reference-evaluator.ts";
+import { type Checker, plainOf } from "./value-generator.ts";
 
 export const ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
 const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));

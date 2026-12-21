@@ -5,8 +5,8 @@ import { after, test } from "node:test";
 import { camel } from "../emit/typescript/names.ts";
 import type { OperationModel, ValueModel } from "../model/model.ts";
 import { built, contractsIn, loaded, modelsOf, removeBuilt, ROOT, same, scopeOf, SETS } from "./agreement.ts";
-import { evaluable, evaluateGuard, evaluateOperation, type Evaluated } from "./evaluate.ts";
-import { propertyInputsOf, seeded } from "./generate.ts";
+import { evaluable, evaluateGuard, evaluateOperation, type Evaluated } from "./reference-evaluator.ts";
+import { propertyInputsOf, seeded } from "./value-generator.ts";
 
 const INPUTS = 25;
 
