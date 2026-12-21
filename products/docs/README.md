@@ -11,7 +11,7 @@ This directory contains the docs that humans and AI agents use to understand the
 - [`package.json`](package.json) holds the VitePress scripts of the product docs site.
 - [`vercel.json`](vercel.json) holds the Vercel build settings of the product docs site.
 
-## Tools
+## Dependencies
 
 - [VitePress](https://vitepress.dev/) 1.6.4
 - [vitepress-sidebar](https://vitepress-sidebar.cdget.com/) 1.41.0, which lists each page of the product docs in the sidebar, as the home page orders them

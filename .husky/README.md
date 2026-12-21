@@ -7,7 +7,7 @@ This directory contains the Git hooks that check each commit in the URN Smith re
 - [`commit-msg`](commit-msg) runs commitlint on the commit message.
 - [`pre-commit`](pre-commit) runs lint-staged.
 
-## Tools
+## Dependencies
 
 - [Husky](https://typicode.github.io/husky/) 9.1.7
 - [commitlint](https://commitlint.js.org/) 21.3.0

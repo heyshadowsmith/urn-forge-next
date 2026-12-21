@@ -14,7 +14,7 @@ This directory contains the tools that humans and AI agents write for the URN Sm
 - [`tool-build/`](tool-build/README.md) checks that the files of each tool are the same as the files that the public command of URN Smith writes.
 - [`why-ledger/`](why-ledger/README.md) records each answer of the human, and checks that each why comes from one.
 
-## Tools
+## Dependencies
 
 - [Ajv](https://ajv.js.org/) 8.20.0
 - [ESLint](https://eslint.org/) 10.16.0

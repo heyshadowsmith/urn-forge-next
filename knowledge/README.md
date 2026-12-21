@@ -11,7 +11,7 @@ This directory contains the knowledge that humans and AI agents use to make [URN
 - [`package.json`](package.json) holds the `dev`, `build` and `preview` scripts of the site.
 - [`vercel.json`](vercel.json) holds the Vercel build settings of the site.
 
-## Tools
+## Dependencies
 
 - [VitePress](https://vitepress.dev/) 1.6.4
 - [vitepress-sidebar](https://vitepress-sidebar.cdget.com/) 1.41.0, which builds the sidebar from the pages in the order of the index
