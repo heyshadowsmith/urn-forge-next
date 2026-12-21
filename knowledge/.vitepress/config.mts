@@ -15,10 +15,18 @@ export default defineConfig(
       title: 'URN Smith Knowledge',
       description: 'How humans and AI agents make URN Smith.',
       srcExclude: ['README.md'],
+      head: [
+        ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+        ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
+        ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
+        ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@700&family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap' }],
+      ],
       vite: {
         plugins: [tailwindcss()],
       },
       themeConfig: {
+        logo: { light: '/urn-smith-wordmark.svg', dark: '/urn-smith-wordmark-reverse.svg', alt: 'urn:smith' },
+        siteTitle: 'Knowledge',
         nav: [{ text: 'Home', link: '/' }],
       },
     },
