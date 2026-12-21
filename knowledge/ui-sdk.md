@@ -31,3 +31,4 @@ The [`ui-sdk` skill](https://github.com/heyshadowsmith/urn-forge-next/tree/main/
 Each site loads one global stylesheet, `.vitepress/theme/style.css`.
 It declares the ui-sdk layer first, then loads Tailwind CSS, then loads the ui-sdk styles in the `components` layer.
 This order stops the base styles of Tailwind from a reset of the ui-sdk styles.
+Last, it loads `brand.css`, which sets the colors and fonts of the [brand](brand.md).
