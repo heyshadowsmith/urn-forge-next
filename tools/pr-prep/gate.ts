@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { baseBranch, createsPr, headBranch, repoOf } from "./creates-pr.ts";
 import { riskProblem, riskReportFile, type RiskVerdict } from "./risk-report.ts";
 import { stackProblem, type Stack } from "./stack.ts";
+import { branchMessages } from "../why-ledger/branch.ts";
+import { followsStanding } from "../why-ledger/check.ts";
 
 interface HookInput {
   tool_name: string;
@@ -38,7 +40,8 @@ if (prepared !== head) {
 }
 
 const report = riskReportFile(git("rev-parse", "--absolute-git-dir"), head);
-const risk = riskProblem(branch, head, existsSync(report) ? (JSON.parse(readFileSync(report, "utf8")) as RiskVerdict) : undefined);
+const standing = branchMessages(process.cwd(), "origin/main", head).some(followsStanding);
+const risk = riskProblem(branch, head, existsSync(report) ? (JSON.parse(readFileSync(report, "utf8")) as RiskVerdict) : undefined, standing);
 if (risk !== undefined) {
   process.stderr.write(risk);
   process.exit(2);
