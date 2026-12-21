@@ -40,6 +40,22 @@ It exits with 1 when a problem is an error, or when a problem is a warning and `
 It exits with 2 and prints how to use it when it gets no path.
 Otherwise it exits with 0.
 
+### Colors
+
+On a terminal, the command shows its output in color.
+The file and the path of a problem are dim.
+The severity is bold, red for `error` and yellow for `warning`.
+Each colon of a URN is green.
+The `fix:` and `cause:` labels are bold.
+The command uses the 16 colors of the terminal, so its output is clear on a light or a dark terminal.
+
+When the command prints to a pipe or a file, it prints plain text without color.
+It also prints plain text when the `NO_COLOR` environment variable holds a value that is not empty:
+
+```sh
+NO_COLOR=1 node products/urn-smith/src/cli.ts check examples
+```
+
 The `check` command also reports the problems of the feature files of each contract and the [coverage](feature-files.md#coverage) problems, as [Feature files](feature-files.md) tells.
 
 ## Sections

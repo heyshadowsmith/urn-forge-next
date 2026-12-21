@@ -14,3 +14,4 @@ This directory contains the source code of the URN Smith product.
 - [`cli.ts`](cli.ts) is the shell of the `urn-smith` command, with its `check`, `test` and `build` commands for domain contracts and their feature files: it reads files, prints the problems and the written files, and sets the exit code.
 - [`gate.ts`](gate.ts) holds the checks of the build output, of the committed generated files, of the types of the source and of the test contract set.
 - [`index.ts`](index.ts) is the entry point of the product, and exports its name.
+- [`paint.ts`](paint.ts) adds color to each line that the `urn-smith` command prints to a terminal.

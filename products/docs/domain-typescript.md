@@ -45,6 +45,7 @@ The command writes these files into the out folder:
 The command prints `wrote` and the path of each file that it writes.
 It writes a file only when its text changes, so a second build of the same contracts writes nothing.
 It never replaces a `<domain>.implementation.ts` file that is in the out folder.
+On a terminal, `wrote` is green and the path is dim, as [Colors](domain-contracts.md#colors) tells.
 
 ## Names
 
