@@ -1,6 +1,6 @@
 # 0038: Let one standing reason cover a fix that scores auto
 
-Status: proposed
+Status: accepted
 
 Date: 2026-12-21
 
