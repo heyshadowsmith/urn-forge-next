@@ -39,3 +39,4 @@ Each record tells why the repository works as it does.
 - [0035: Name each tool by its knowledge page](0035-name-each-tool-by-its-knowledge-page.md)
 - [0036: Give each check one word for what it reports](0036-give-each-check-one-word-for-what-it-reports.md)
 - [0037: Allow one logo banner above a README title](0037-allow-one-logo-banner-above-a-readme-title.md)
+- [0038: Let one standing reason cover a fix that scores auto](0038-let-one-standing-reason-cover-a-fix-that-scores-auto.md)
