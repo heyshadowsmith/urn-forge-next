@@ -33,5 +33,5 @@ A move of a file that ships still splits from other changes, so a rename cannot 
 
 ## Code
 
-- [`tools/prisk/scan.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/prisk/scan.ts)
-- [`tools/prisk/acceptance.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/prisk/acceptance.test.ts)
+- [`tools/risk-scan/scan.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/scan.ts)
+- [`tools/risk-scan/acceptance.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/acceptance.test.ts)

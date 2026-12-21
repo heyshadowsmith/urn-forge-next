@@ -42,7 +42,7 @@ A comment in a file with the old gen name now fails the no-comments rule.
 
 - [`eslint.config.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/eslint.config.ts)
 - [`risk-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/risk-map.yml)
-- [`tools/prisk/risk-map.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/prisk/risk-map.test.ts)
+- [`tools/risk-scan/risk-map.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/risk-map.test.ts)
 - [`tools/eslint-plugin-no-comments/no-comments.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/eslint-plugin-no-comments/no-comments.contract.yaml)
 - [`tools/eslint-plugin-no-comments/generated.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/eslint-plugin-no-comments/generated.test.ts)
 - [`tools/tool-build/tool-build.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/tool-build/tool-build.implementation.ts)

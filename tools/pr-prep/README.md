@@ -18,7 +18,7 @@ This directory contains the checks that prepare a branch before it becomes a pul
 - [`case-folding.generated.ts`](case-folding.generated.ts) is the copy of the case folding table that the local `core.implementation.ts` loads.
 - [`tz-version.ts`](tz-version.ts) is the copy of the pinned tz database version that the local `core.implementation.ts` loads.
 - [`gate.ts`](gate.ts) is the Claude Code hook that blocks a pull request unless `pr-prep` prepared it with a risk report and it can join a stack.
-- [`risk-scan.ts`](risk-scan.ts) runs `prisk` with the coverage file of the head commit, or with a new coverage run, and writes the risk report.
+- [`risk-scan.ts`](risk-scan.ts) runs the risk scan with the coverage file of the head commit, or with a new coverage run, and writes the risk report.
 - [`risk-report.ts`](risk-report.ts) finds the risk report and the coverage file of a commit, and tells the PR gate when a report is invalid or not there.
 - [`stack.ts`](stack.ts) tells if a pull request on another branch can join the GitHub stack of that branch.
 - [`instruction-files.ts`](instruction-files.ts) finds `AGENTS.md`, the Markdown files in `.agents` and `.claude`, and the files that they import.

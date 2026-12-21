@@ -36,3 +36,4 @@ Each record tells why the repository works as it does.
 - [0032: Run the slow checks before the push](0032-run-the-slow-checks-before-the-push.md)
 - [0033: Reuse the coverage and the tool suites that passed](0033-reuse-the-coverage-and-the-tool-suites-that-passed.md)
 - [0034: Match generated files by their full name](0034-match-generated-files-by-their-full-name.md)
+- [0035: Name each tool by its knowledge page](0035-name-each-tool-by-its-knowledge-page.md)

@@ -1,4 +1,4 @@
-# why
+# Why Ledger
 
 This directory contains the ledger of the answers of the human, and the checks that each why comes from it.
 
@@ -10,7 +10,7 @@ This directory contains the ledger of the answers of the human, and the checks t
 - [`branch.ts`](branch.ts) checks each new commit of a branch and the new lines of each decision record that it adds, changes or moves.
 - [`guard.ts`](guard.ts) is the Claude Code hook that keeps the ledger and the commit hooks safe, and checks pushes and new pull requests through its contract.
 - [`why-guard.contract.yaml`](why-guard.contract.yaml) is the domain contract `urn:urn-smith-tools:why-guard` for commands that bypass the hooks or the ledger, pushes and branches, and the titles of new pull requests.
-- [`why-guard.features/`](why-guard.features/README.md) holds the scenarios that `urn-smith test tools/why` runs against each operation of the why-guard contract.
+- [`why-guard.features/`](why-guard.features/README.md) holds the scenarios that `urn-smith test tools/why-ledger` runs against each operation of the why-guard contract.
 - [`why-guard.generated.ts`](why-guard.generated.ts) holds the boundary parsers and the compiled operations that URN Smith builds from the why-guard contract.
 - [`why-guard.implementation.ts`](why-guard.implementation.ts) holds the implementation of `pushed-branch` and `title`, the two operations of the why-guard contract with no body.
 - [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that `why-guard.generated.ts` imports.

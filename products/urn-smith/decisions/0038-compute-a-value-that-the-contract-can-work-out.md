@@ -61,4 +61,4 @@ Each later move sorts each invariant into an operation or a rule by where its va
 - [`tools/doctor/doctor.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/doctor.implementation.ts)
 - [`tools/doctor/doctor.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/doctor.ts)
 - [`tools/doctor/doctor.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/doctor/doctor.test.ts)
-- [`tools/gh/gh.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/gh/gh.contract.yaml)
+- [`tools/github-retry/github-retry.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/github-retry/github-retry.contract.yaml)

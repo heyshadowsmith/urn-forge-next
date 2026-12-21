@@ -1,6 +1,6 @@
 # why-guard Features
 
-This directory contains one feature file for each operation of `urn:urn-smith-tools:why-guard`, with the scenarios that `urn-smith test tools/why` runs against the compiled bodies and the implementation.
+This directory contains one feature file for each operation of `urn:urn-smith-tools:why-guard`, with the scenarios that `urn-smith test tools/why-ledger` runs against the compiled bodies and the implementation.
 
 ## Contents
 

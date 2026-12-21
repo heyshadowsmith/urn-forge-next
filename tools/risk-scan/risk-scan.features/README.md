@@ -1,6 +1,6 @@
-# Prisk Features
+# Risk Scan Features
 
-This directory contains one feature file for each operation of `urn:urn-smith-tools:prisk`, with the scenarios that `urn-smith test tools/prisk` runs against the implementation.
+This directory contains one feature file for each operation of `urn:urn-smith-tools:risk-scan`, with the scenarios that `urn-smith test tools/risk-scan` runs against the implementation.
 
 ## Contents
 
