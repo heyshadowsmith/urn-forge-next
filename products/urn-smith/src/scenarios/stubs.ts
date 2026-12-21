@@ -5,7 +5,7 @@ import { stringify } from "yaml";
 import type { ContractFile } from "../contract/header.ts";
 import { camel, partName, pascal } from "../emit/typescript/names.ts";
 import type * as Runtime from "../contracts/runtime.ts";
-import { type Checker, inputsOf, plainOf } from "../generate/generate.ts";
+import { type Checker, inputsOf, plainOf } from "../value-generator/value-generator.ts";
 import type { BodyModel, DomainModel, OperationModel, TypeModel, ValueModel } from "../model/model.ts";
 import { buildModels, coreModel } from "../model/normalize.ts";
 

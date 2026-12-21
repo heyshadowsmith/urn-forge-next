@@ -8,7 +8,7 @@ import { partName, pascal } from "../emit/typescript/names.ts";
 import type * as Runtime from "../contracts/runtime.ts";
 import type { DomainModel } from "../model/model.ts";
 import { buildModels, checkingModel, coreModel, scenarioModel } from "../model/normalize.ts";
-import { type Checker, type Edge, edgesOf, plainOf, sampleOf } from "./generate.ts";
+import { type Checker, type Edge, edgesOf, plainOf, sampleOf } from "./value-generator.ts";
 
 const EDGES = fileURLToPath(new URL("../../fixtures/edges/edges.contract.yaml", import.meta.url));
 const EXAMPLES = fileURLToPath(new URL("../../../../examples/", import.meta.url));

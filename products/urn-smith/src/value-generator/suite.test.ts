@@ -6,8 +6,8 @@ import { lintErrors, typeErrors } from "../gate.ts";
 import { camel } from "../emit/typescript/names.ts";
 import type { BodyModel, DefinitionModel, OperationModel, TypeModel, ValueModel } from "../model/model.ts";
 import { built, contractsIn, implementationsOf, loaded, type Loaded, removeBuilt, ROOT, same, scopeOf, SETS } from "./agreement.ts";
-import { evaluable, evaluateGuard, evaluateOperation, evaluateValue, refusalsOf, refusalsWithFunctions, type Evaluated } from "./evaluate.ts";
-import { edgesOf, inputsOf, sampleOf } from "./generate.ts";
+import { evaluable, evaluateGuard, evaluateOperation, evaluateValue, refusalsOf, refusalsWithFunctions, type Evaluated } from "./reference-evaluator.ts";
+import { edgesOf, inputsOf, sampleOf } from "./value-generator.ts";
 
 after(removeBuilt);
 
