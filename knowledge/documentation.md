@@ -8,6 +8,8 @@ A reader starts at the top layer and stops at the first layer that answers the q
 
 1. `AGENTS.md` imports the READMEs that each agent session reads, as [decision 0014](decisions/0014-keep-agent-instructions-in-agents-md.md) explains.
 2. A `README.md` says what its folder is for and links each file in it.
+   It can start with one logo banner above its H1.
+   The banner is a block of only `<picture>`, `<source>` and `<img>` lines, as [decision 0037](decisions/0037-allow-one-logo-banner-above-a-readme-title.md) tells.
 3. An `index.md` in a docs site links each page below it.
 4. A page gives information about one topic, and its first sentence is a summary of that topic.
 5. A decision record tells why the repository follows one lasting rule.
