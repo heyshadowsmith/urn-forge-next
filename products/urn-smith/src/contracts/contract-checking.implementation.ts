@@ -1,4 +1,4 @@
-import { checkContractFiles } from "../contract/header.ts";
+import { checkContractFiles } from "../contract/check-set.ts";
 import type { ContractCheckingImplementation, SetCheckInputFields } from "./contract-checking.generated.ts";
 
 const RULE = "urn:urn-smith:contract-checking:rule:";

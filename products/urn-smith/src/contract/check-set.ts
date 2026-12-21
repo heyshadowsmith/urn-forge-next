@@ -3,13 +3,13 @@ import { CORE_CONTRACT } from "../contracts/core-contract.generated.ts";
 import { DomainContractSchema } from "../contracts/contract-checking.generated.ts";
 import * as standard from "../contracts/core.generated.ts";
 import { parse, type Rule, valueOf } from "../contracts/runtime.ts";
-import { isRecord, LANGUAGE, type Problem as Found } from "./check.ts";
+import { isRecord, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
 import { readYaml } from "./read.ts";
 import { checkReferences } from "./references.ts";
 
 export type Severity = "error" | "warning";
 
-export interface Problem extends Found {
+export interface Problem extends ProblemWithoutSeverity {
   severity: Severity;
   fix: string;
 }
@@ -27,7 +27,7 @@ const FIXES = new Map(
 
 export const fixOf = (rule: string): string => FIXES.get(rule) ?? "";
 
-const WARNINGS = [`${LANGUAGE}:rule:deprecated-part`];
+const WARNINGS = [`${CONTRACT_CHECKING_URN}:rule:deprecated-part`];
 
 export const RESERVED_DOMAINS = ["core", "case-folding"];
 
@@ -40,13 +40,13 @@ const SUFFIX = ".contract.yaml";
 const CORE: ContractFile = { name: "core.contract.yaml", text: "" };
 
 interface Read {
-  problems: Found[];
+  problems: ProblemWithoutSeverity[];
   contract?: Record<string, unknown>;
   urn?: string;
   version?: unknown;
 }
 
-const problem = (path: string, rule: string, message: string): Found => ({ path, rule: `${LANGUAGE}:rule:${rule}`, message });
+const problem = (path: string, rule: string, message: string): ProblemWithoutSeverity => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:${rule}`, message });
 
 const identityOf = (value: unknown): { urn?: string; version: unknown; domain: unknown } => {
   const declared = valueOf(value, "contract");
@@ -61,7 +61,7 @@ const readContract = ({ name, text }: ContractFile): Read => {
   const { value, problems: unread } = readYaml(text);
   if (unread.length > 0) return { problems: unread };
   const parsed = parse(DomainContractSchema, value);
-  const problems: Found[] = parsed.ok ? [] : parsed.issues.map(({ path, rule, message, fix }) => ({ path: path.map((key) => `/${String(key)}`).join(""), rule, message, fix }));
+  const problems: ProblemWithoutSeverity[] = parsed.ok ? [] : parsed.issues.map(({ path, rule, message, fix }) => ({ path: path.map((key) => `/${String(key)}`).join(""), rule, message, fix }));
   const { urn, version, domain } = identityOf(value);
   const shaped = problems.length === 0;
   if (typeof domain === "string" && domain !== stem) problems.push(problem("/contract/domain", "domain-matches-file", `Must be ${stem}, the name of the file`));
@@ -116,8 +116,8 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
         else if (found.version !== version) read.problems.push(problem(`/uses/${other}`, "pinned-version", `Must pin the version of ${other} that is given, ${String(found.version)}`));
         else if (reaches(other, urn)) read.problems.push(problem(`/uses/${other}`, "acyclic-uses", `Must not use ${other}, which uses this contract in turn`));
       }
-      const load = (other: string): Record<string, unknown> | undefined => (pins.get(other) === index.get(other)?.version ? index.get(other)?.contract : undefined);
-      if (read.file !== CORE) read.problems.push(...checkReferences(contract, load));
+      const findContract = (other: string): Record<string, unknown> | undefined => (pins.get(other) === index.get(other)?.version ? index.get(other)?.contract : undefined);
+      if (read.file !== CORE) read.problems.push(...checkReferences(contract, findContract));
     }
     const graded = read.problems.map((found): Problem => ({ ...found, severity: WARNINGS.includes(found.rule) ? "warning" : "error", fix: found.fix ?? fixOf(found.rule) }));
     if (read.file !== CORE) result.set(read.name, [...(result.get(read.name) ?? []), ...graded]);

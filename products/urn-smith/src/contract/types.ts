@@ -1,4 +1,4 @@
-import { EMPTY, isRecord } from "./check.ts";
+import { NONE, isRecord } from "./problem.ts";
 import { Decimal, valueOf } from "../contracts/runtime.ts";
 
 export type Kinds = string[] | "any";
@@ -13,7 +13,7 @@ export type Type =
   | { k: "var"; id: number; kinds: Kinds }
   | { k: "unknown" };
 
-export type Find = (urn: string) => Record<string, unknown> | undefined;
+export type FindPart = (urn: string) => Record<string, unknown> | undefined;
 
 export interface Mismatch {
   path: string;
@@ -28,11 +28,11 @@ const REQUIRED = `${CORE}:rule:required-properties`;
 const DEPTH = 64;
 
 export const entries = (value: unknown): [string, unknown][] => (isRecord(value) ? Object.entries(value) : []);
-export const keys = (value: unknown): string[] => (value === EMPTY ? [] : Object.keys(isRecord(value) ? value : {}));
+export const keys = (value: unknown): string[] => (value === NONE ? [] : Object.keys(isRecord(value) ? value : {}));
 export const kindsOf = (value: unknown): Kinds => (Array.isArray(value) ? value.map((item) => String(item)) : "any");
 export const typeIn = (types: Record<string, Type>, name: string): Type | undefined => new Map(Object.entries(types)).get(name);
 
-export const createTypes = (find: Find) => {
+export const createTypes = (find: FindPart) => {
   let fresh = 0;
   let bound = new Map<number, Type>();
 
@@ -148,11 +148,11 @@ export const createTypes = (find: Find) => {
       return ok ? [] : fails;
     }
     if (t.k === "list") {
-      if (value === EMPTY) return [];
+      if (value === NONE) return [];
       return Array.isArray(value) ? value.flatMap((item, index) => literal(t.item, item, `${at}/${index}`)) : fails;
     }
     if (t.k === "map") {
-      if (value === EMPTY) return [];
+      if (value === NONE) return [];
       return isRecord(value) ? Object.entries(value).flatMap(([key, item]) => literal(t.value, item, `${at}/${key}`)) : fails;
     }
     if (t.k === "def" && t.kind === "object") {

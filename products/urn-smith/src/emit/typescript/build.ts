@@ -1,6 +1,6 @@
 import { copyFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { type ContractFile, problemLines } from "../../contract/header.ts";
+import { type ContractFile, problemLines } from "../../contract/check-set.ts";
 import { buildModels, coreModel } from "../../model/normalize.ts";
 import { writeImplementationStub, writeGenerated } from "./write.ts";
 import { emitContract, fileName, implementationFileName, implementationStubText, RUNTIME_DIRECTORY } from "./emit.ts";

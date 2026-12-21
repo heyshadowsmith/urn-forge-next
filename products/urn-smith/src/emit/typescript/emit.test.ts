@@ -41,7 +41,7 @@ test("the build writes the read value of the core contract into core-contract.ge
   const text = readFileSync(new URL("../../contracts/core.contract.yaml", import.meta.url), "utf8");
   assert.deepEqual(CORE_CONTRACT, readYaml(text).value);
   assert.match(OWN_CONTRACT_FILES["core-contract.generated.ts"]?.() ?? "", /^import \{ Decimal \} from "\.\/runtime\.ts";\n\nexport const CORE_CONTRACT: Record<string, unknown> = \{/u);
-  const header = readFileSync(new URL("../../contract/header.ts", import.meta.url), "utf8");
+  const header = readFileSync(new URL("../../contract/check-set.ts", import.meta.url), "utf8");
   assert.doesNotMatch(header, /node:fs/);
   assert.doesNotMatch(header, /readContract\(CORE\)/);
 });

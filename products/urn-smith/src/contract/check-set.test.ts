@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkContractFile, problemLines } from "./header.ts";
+import { checkContractFile, problemLines } from "./check-set.ts";
 
 const CORE_RULE = "urn:urn-smith:core:rule";
 

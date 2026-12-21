@@ -1,5 +1,5 @@
 import { compiledBodyCoveredRule, coveredOutputRule } from "../contracts/scenario-checking.generated.ts";
-import { problemLines } from "../contract/header.ts";
+import { problemLines } from "../contract/check-set.ts";
 import { type ContractWithFeatures } from "./folder.ts";
 import { problem } from "./read.ts";
 

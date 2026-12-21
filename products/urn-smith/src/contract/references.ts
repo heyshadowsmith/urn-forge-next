@@ -1,6 +1,6 @@
 import { valueOf } from "../contracts/runtime.ts";
 import { checkBodies } from "./bodies.ts";
-import { EMPTY, isRecord, LANGUAGE, type Problem } from "./check.ts";
+import { NONE, isRecord, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
 import { checkCycles } from "./cycles.ts";
 import { checkIdentity } from "./identity.ts";
 import { checkMessageParameters, checkRuleArguments } from "./rule-arguments.ts";
@@ -17,22 +17,22 @@ const CORE_CONTRACT = "urn:urn-smith:core";
 
 const URN = /^urn:[a-z0-9-]+:[a-z0-9-]+:(definition|rule|operation):[a-z0-9-]+$/u;
 
-const problem = (path: string, rule: string, message: string): Problem => ({ path, rule: `${LANGUAGE}:rule:${rule}`, message });
-const knownPart = (path: string): Problem => problem(path, "known-part", "Must name a kind, a type parameter of this part, or a part of this contract that exists");
-const argumentsMatch = (path: string): Problem => problem(path, "type-arguments-match", "Must give each type parameter of the definition once, and no other");
+const problem = (path: string, rule: string, message: string): ProblemWithoutSeverity => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:${rule}`, message });
+const knownPart = (path: string): ProblemWithoutSeverity => problem(path, "known-part", "Must name a kind, a type parameter of this part, or a part of this contract that exists");
+const argumentsMatch = (path: string): ProblemWithoutSeverity => problem(path, "type-arguments-match", "Must give each type parameter of the definition once, and no other");
 
 const entries = (value: unknown): [string, unknown][] => (isRecord(value) ? Object.entries(value) : []);
-const keys = (value: unknown): string[] => (value === EMPTY ? [] : Object.keys(isRecord(value) ? value : {}));
+const keys = (value: unknown): string[] => (value === NONE ? [] : Object.keys(isRecord(value) ? value : {}));
 const sameKeys = (given: string[], wanted: string[]): boolean => given.length === wanted.length && wanted.every((key) => given.includes(key));
 
 interface Contract {
   own: string;
   uses: string[];
   parts: Map<string, Record<string, unknown>>;
-  load: Load;
+  findContract: FindContract;
 }
 
-export type Load = (urn: string) => Record<string, unknown> | undefined;
+export type FindContract = (urn: string) => Record<string, unknown> | undefined;
 
 const partsOf = (file: Record<string, unknown>): Map<string, Record<string, unknown>> =>
   new Map(
@@ -47,13 +47,13 @@ const split = (urn: string): { contract: string; section: string; name: string }
   return { contract: `urn:${namespace}:${domain}`, section, name };
 };
 
-const resolvePart = (contract: Contract, urn: string, section: string, path: string): { problems: Problem[]; part?: unknown } => {
+const resolvePart = (contract: Contract, urn: string, section: string, path: string): { problems: ProblemWithoutSeverity[]; part?: unknown } => {
   const found = split(urn);
   if (found.section !== section) return { problems: [problem(path, "right-section", `Must name ${section === "operation" ? "an" : "a"} ${section}`)] };
   let parts = contract.parts;
   if (found.contract !== contract.own) {
     if (!contract.uses.includes(found.contract)) return { problems: [problem(path, "listed-contract", `Must list ${found.contract} in uses with its version`)] };
-    const other = contract.load(found.contract);
+    const other = contract.findContract(found.contract);
     if (other === undefined) return { problems: [] };
     parts = partsOf(other);
   }
@@ -63,12 +63,12 @@ const resolvePart = (contract: Contract, urn: string, section: string, path: str
   return { problems: deprecated ? [problem(path, "deprecated-part", `Must not name ${urn}, which its contract marks deprecated`)] : [], part };
 };
 
-const resolveType = (contract: Contract, parameters: string[], name: string, given: unknown, path: string): Problem[] => {
+const resolveType = (contract: Contract, parameters: string[], name: string, given: unknown, path: string): ProblemWithoutSeverity[] => {
   const argumentNames = given === undefined ? [] : keys(given);
-  const resolveArguments = (prefix: string): Problem[] => entries(given).flatMap(([key, argument]) => resolveArgument(contract, parameters, argument, `${prefix}/${key}`));
+  const resolveArguments = (prefix: string): ProblemWithoutSeverity[] => entries(given).flatMap(([key, argument]) => resolveArgument(contract, parameters, argument, `${prefix}/${key}`));
   if (name === "function") {
     const takes = valueOf(given, "takes");
-    if (!isRecord(given) || !sameKeys(argumentNames, ["takes", "gives"]) || !(isRecord(takes) || takes === EMPTY)) return [argumentsMatch(path)];
+    if (!isRecord(given) || !sameKeys(argumentNames, ["takes", "gives"]) || !(isRecord(takes) || takes === NONE)) return [argumentsMatch(path)];
     return [...entries(takes).flatMap(([key, argument]) => resolveArgument(contract, parameters, argument, `${path}/takes/${key}`)), ...resolveArgument(contract, parameters, valueOf(given, "gives"), `${path}/gives`)];
   }
   if (KINDS.includes(name) || parameters.includes(name)) return [...(argumentNames.length === 0 ? [] : [argumentsMatch(path)]), ...resolveArguments(path)];
@@ -79,12 +79,12 @@ const resolveType = (contract: Contract, parameters: string[], name: string, giv
   return [...problems, ...(sameKeys(argumentNames, wanted) ? [] : [argumentsMatch(path)]), ...resolveArguments(path)];
 };
 
-const resolveArgument = (contract: Contract, parameters: string[], argument: unknown, path: string): Problem[] => {
+const resolveArgument = (contract: Contract, parameters: string[], argument: unknown, path: string): ProblemWithoutSeverity[] => {
   if (typeof argument === "string") return resolveType(contract, parameters, argument, undefined, path);
   return entries(argument).flatMap(([name, given]) => resolveType(contract, parameters, name, given, `${path}/${name}`));
 };
 
-const resolveRuleUses = (contract: Contract, uses: unknown, path: string): Problem[] =>
+const resolveRuleUses = (contract: Contract, uses: unknown, path: string): ProblemWithoutSeverity[] =>
   (Array.isArray(uses) ? uses : []).flatMap((use, index) => entries(use).flatMap(([urn]) => resolvePart(contract, urn, "rule", `${path}/${index}/${urn}`).problems));
 
 const urnsIn = (value: unknown): string[] => {
@@ -93,11 +93,11 @@ const urnsIn = (value: unknown): string[] => {
   return entries(value).flatMap(([key, item]) => [...(URN.test(key) ? [key] : []), ...urnsIn(item)]);
 };
 
-export const checkReferences = (file: Record<string, unknown>, load: Load): Problem[] => {
+export const checkReferences = (file: Record<string, unknown>, findContract: FindContract): ProblemWithoutSeverity[] => {
   const declared = valueOf(file, "contract");
   const header = isRecord(declared) ? declared : {};
   const own = `urn:${String(valueOf(header, "namespace"))}:${String(valueOf(header, "domain"))}`;
-  const contract: Contract = { own, uses: keys(valueOf(file, "uses")), parts: partsOf(file), load };
+  const contract: Contract = { own, uses: keys(valueOf(file, "uses")), parts: partsOf(file), findContract };
   const identified = entries(valueOf(file, "definitions")).flatMap(([, definition]) => {
     const identifies = valueOf(definition, "identifies");
     return typeof identifies === "string" ? [identifies] : [];
@@ -105,7 +105,7 @@ export const checkReferences = (file: Record<string, unknown>, load: Load): Prob
   const named = new Set([...urnsIn([valueOf(file, "definitions"), valueOf(file, "rules"), valueOf(file, "operations")]).map((urn) => split(urn).contract), ...identified]);
   const find = (urn: string): Record<string, unknown> | undefined => {
     const found = split(urn);
-    const other = found.contract === own ? file : contract.uses.includes(found.contract) ? load(found.contract) : undefined;
+    const other = found.contract === own ? file : contract.uses.includes(found.contract) ? findContract(found.contract) : undefined;
     const part = other === undefined ? undefined : valueOf(partsOf(other).get(SECTIONS.get(found.section) ?? ""), found.name);
     return isRecord(part) ? part : undefined;
   };
@@ -152,7 +152,7 @@ export const checkReferences = (file: Record<string, unknown>, load: Load): Prob
     ...checkRuleArguments(own, file, find),
     ...checkCycles(own, file, find),
     ...checkMessageParameters(file, find),
-    ...checkIdentity(own, file, find, (urn) => (urn === own ? file : load(urn))),
+    ...checkIdentity(own, file, find, (urn) => (urn === own ? file : findContract(urn))),
     ...checkBodies(
       contract.parts.get("operations") ?? {},
       find,

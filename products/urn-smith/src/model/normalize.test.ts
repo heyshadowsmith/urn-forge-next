@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { ContractFile } from "../contract/header.ts";
+import type { ContractFile } from "../contract/check-set.ts";
 import { buildModels } from "./normalize.ts";
 
 const file = (domain: string, uses: string[], definitions: string[]): ContractFile => ({

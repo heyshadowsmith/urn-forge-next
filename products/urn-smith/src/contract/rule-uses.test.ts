@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { checkContractFiles } from "./header.ts";
+import { checkContractFiles } from "./check-set.ts";
 
 const FIXTURES = new URL("../../fixtures/test-contract-set/", import.meta.url);
 const fixtures = readdirSync(FIXTURES)
@@ -52,7 +52,7 @@ const found = (...uses: string[]): string[] =>
     .map((problem) => `${problem.path} ${problem.rule}: ${problem.message}`);
 
 const AT = "/definitions/amount/rules";
-const LANGUAGE = "urn:urn-smith:contract-checking";
+const CONTRACT_CHECKING_URN = "urn:urn-smith:contract-checking";
 
 test("a rule use names one rule with its arguments", () => {
   assert.deepEqual(
@@ -62,9 +62,9 @@ test("a rule use names one rule with its arguments", () => {
 });
 
 test("two bounds on one side are refused at the rules, with the message of one-bound-per-side", () => {
-  assert.deepEqual(found(use("at-least-bound", "bound: 0"), use("more-than-bound", "bound: 1")), [`${AT} ${LANGUAGE}:rule:one-bound-per-side: Must have at most one lower and one upper bound for each measure`]);
+  assert.deepEqual(found(use("at-least-bound", "bound: 0"), use("more-than-bound", "bound: 1")), [`${AT} ${CONTRACT_CHECKING_URN}:rule:one-bound-per-side: Must have at most one lower and one upper bound for each measure`]);
 });
 
 test("a lower bound above the upper bound is refused at the rules, with the message of bounds-in-order", () => {
-  assert.deepEqual(found(use("at-least-bound", "bound: 10"), use("at-most-bound", "bound: 9")), [`${AT} ${LANGUAGE}:rule:bounds-in-order: Must have each lower bound at most its upper bound, and below it when either is exclusive`]);
+  assert.deepEqual(found(use("at-least-bound", "bound: 10"), use("at-most-bound", "bound: 9")), [`${AT} ${CONTRACT_CHECKING_URN}:rule:bounds-in-order: Must have each lower bound at most its upper bound, and below it when either is exclusive`]);
 });

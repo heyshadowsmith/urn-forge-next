@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkContractFiles } from "./header.ts";
+import { checkContractFiles } from "./check-set.ts";
 
 const RULE = "urn:urn-smith:contract-checking:rule";
 
