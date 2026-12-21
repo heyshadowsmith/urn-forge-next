@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { after, beforeEach, test } from "node:test";
 import * as v from "valibot";
 import * as generated from "./github-retry.generated.ts";
-import { GhError, ghApi, ghJson, retryWait } from "./gh.ts";
+import { GithubError, githubApi, githubJson, retryWait } from "./gh.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "gh-retry-"));
 const count = join(dir, "count");
@@ -28,37 +28,37 @@ beforeEach(() => {
 
 test("a call that works returns its output once", () => {
   fake(`process.stdout.write('{"a":1}');`);
-  assert.deepEqual(ghJson(["repos/o/r"], { delayMs: 0 }), { a: 1 });
+  assert.deepEqual(githubJson(["repos/o/r"], { delayMs: 0 }), { a: 1 });
   assert.equal(calls(), 1);
 });
 
 test("an empty or server error is retried until it works", () => {
   fake(`if (n < 3) { process.stderr.write(n === 1 ? "unexpected end of JSON input" : "HTTP 502"); process.exit(1); } process.stdout.write("done");`);
-  assert.equal(ghApi(["-X", "POST", "repos/o/r/issues/1/labels"], { delayMs: 0 }), "done");
+  assert.equal(githubApi(["-X", "POST", "repos/o/r/issues/1/labels"], { delayMs: 0 }), "done");
   assert.equal(calls(), 3);
 });
 
 test("a call that keeps failing throws after the last attempt", () => {
   fake(`process.stderr.write("HTTP 503"); process.exit(1);`);
-  assert.throws(() => ghApi(["repos/o/r"], { delayMs: 0 }), (error: unknown) => error instanceof GhError && /after 3 attempts: HTTP 503/.test(error.message));
+  assert.throws(() => githubApi(["repos/o/r"], { delayMs: 0 }), (error: unknown) => error instanceof GithubError && /after 3 attempts: HTTP 503/.test(error.message));
   assert.equal(calls(), 3);
 });
 
 test("a client error is not retried", () => {
   fake(`process.stderr.write("HTTP 422: already_exists"); process.exit(1);`);
-  assert.throws(() => ghApi(["-X", "POST", "repos/o/r/labels"], { delayMs: 0 }), GhError);
+  assert.throws(() => githubApi(["-X", "POST", "repos/o/r/labels"], { delayMs: 0 }), GithubError);
   assert.equal(calls(), 1);
 });
 
 test("a call that must not repeat runs once", () => {
   fake(`process.stderr.write("HTTP 502"); process.exit(1);`);
-  assert.throws(() => ghApi(["-X", "POST", "repos/o/r/issues/1/comments"], { retry: false, delayMs: 0 }), GhError);
+  assert.throws(() => githubApi(["-X", "POST", "repos/o/r/issues/1/comments"], { retry: false, delayMs: 0 }), GithubError);
   assert.equal(calls(), 1);
 });
 
 test("an error that means the work is done counts as success", () => {
   fake(`process.stderr.write("HTTP 404: Label does not exist"); process.exit(1);`);
-  assert.equal(ghApi(["-X", "DELETE", "repos/o/r/issues/1/labels/x"], { ok: /HTTP 404/, delayMs: 0 }), "");
+  assert.equal(githubApi(["-X", "DELETE", "repos/o/r/issues/1/labels/x"], { ok: /HTTP 404/, delayMs: 0 }), "");
   assert.equal(calls(), 1);
 });
 

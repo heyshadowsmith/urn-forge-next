@@ -2,13 +2,13 @@ import { spawnSync } from "node:child_process";
 import * as v from "valibot";
 import { backoffMs, FailureSchema, shouldRetry, WaitSchema } from "./github-retry.generated.ts";
 
-export interface GhOptions {
+export interface GithubOptions {
   retry?: boolean;
   delayMs?: number;
   ok?: RegExp;
 }
 
-export class GhError extends Error {}
+export class GithubError extends Error {}
 
 const sleep = (ms: number): void => {
   if (ms > 0) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
@@ -25,7 +25,7 @@ export const retryWait = (attempt: number, attempts: number, stderr: string, del
   return shouldRetry(failure) ? Number(backoffMs(wait).toString()) : undefined;
 };
 
-export const ghApi = (args: string[], options: GhOptions = {}): string => {
+export const githubApi = (args: string[], options: GithubOptions = {}): string => {
   const attempts = options.retry === false ? 1 : 3;
   const delay = options.delayMs ?? defaultDelay();
   for (let attempt = 1; ; attempt++) {
@@ -35,11 +35,11 @@ export const ghApi = (args: string[], options: GhOptions = {}): string => {
     if (options.ok?.test(stderr)) return "";
     const wait = retryWait(attempt, attempts, stderr, delay);
     if (wait === undefined) {
-      throw new GhError(`gh api ${args.slice(0, 3).join(" ")} failed after ${attempt} attempt${attempt === 1 ? "" : "s"}: ${stderr.trim()}`);
+      throw new GithubError(`gh api ${args.slice(0, 3).join(" ")} failed after ${attempt} attempt${attempt === 1 ? "" : "s"}: ${stderr.trim()}`);
     }
     process.stderr.write(`gh api ${args.slice(0, 3).join(" ")} failed (${stderr.trim()}); retrying\n`);
     sleep(wait);
   }
 };
 
-export const ghJson = <T>(args: string[], options: GhOptions = {}): T => JSON.parse(ghApi(args, options)) as T;
+export const githubJson = <T>(args: string[], options: GithubOptions = {}): T => JSON.parse(githubApi(args, options)) as T;

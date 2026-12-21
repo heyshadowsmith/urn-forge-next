@@ -48,13 +48,13 @@ const base = baseBranch(command) ?? "main";
 if (base === "main") process.exit(0);
 
 const repo = repoOf(command) ?? /github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?$/.exec(git("remote", "get-url", "origin"))?.[1];
-const ghJson = <T>(path: string): T => JSON.parse(execFileSync("gh", ["api", path], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] })) as T;
+const readGithubJson = <T>(path: string): T => JSON.parse(execFileSync("gh", ["api", path], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] })) as T;
 let problem: string | undefined;
 try {
   if (repo === undefined) throw new Error("the repository of origin is not on github.com");
   const owner = repo.split("/")[0];
-  const below = ghJson<{ number: number }[]>(`repos/${repo}/pulls?state=open&head=${owner}:${base}`)[0]?.number;
-  problem = stackProblem(base, below, ghJson<Stack[]>(`repos/${repo}/stacks?per_page=100`));
+  const below = readGithubJson<{ number: number }[]>(`repos/${repo}/pulls?state=open&head=${owner}:${base}`)[0]?.number;
+  problem = stackProblem(base, below, readGithubJson<Stack[]>(`repos/${repo}/stacks?per_page=100`));
 } catch (error) {
   problem = `The PR gate could not read the stacks of the repository, so it cannot tell if a pull request on ${base} can join a stack: ${(error as Error).message}\n`;
 }
