@@ -9,20 +9,20 @@ PR: [#286](https://github.com/heyshadowsmith/urn-forge-next/pull/286)
 ## Context
 
 [Decision 0019](0019-every-why-is-an-answer-the-human-picked.md) makes each why in a commit body, a pull request title and a decision record an option that the human picked in `AskUserQuestion`.
-Plan 11 of URN Smith lists 74 fixes that make URN Smith do what its docs and decisions already say, and change no promise.
-Under decision 0019, each of those fixes asks the human the same question, and the human gives the same answer each time.
+Many fixes make URN Smith do what its docs and decisions already say, and change no promise.
+Under decision 0019, each such fix asks the human the same question, and the human gives the same answer each time.
 The risk scan also scored each such fix `review`, because a small change to product code scored 27, and `auto` ends at 12.
 So no fix could merge on its own, even with `rollout: auto`.
 
 ## Options considered
 
 - Let the standing reason cover a fix that scores auto: The human picks the reason once, and each fix still names it.
-- Ask the human for the why of each fix: The human answers the same question 74 times.
+- Ask the human for the why of each fix: The human answers the same question for every fix.
 - Lower the tier of the product code in the risk map: Any small change to the product could merge on its own.
 
 ## Decision
 
-The standing reason is this sentence, which the human picked for plan 11:
+The standing reason is this sentence, which the human picked:
 
 > Close the gap between what URN Smith promises and what it does, without changing the promise.
 
