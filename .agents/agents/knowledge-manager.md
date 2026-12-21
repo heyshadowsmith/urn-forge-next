@@ -1,11 +1,11 @@
 ---
 name: knowledge-manager
-description: Makes the documentation of this repository complete, true and in one place. Runs docs-check, then writes or moves each fact to the one layer where it belongs and links to it from everywhere else. Use before a pull request, when docs-check reports gaps, or when asked to document something. Give it the base ref. It edits the files, and it returns the questions that only the human can answer.
+description: Makes the documentation of this repository complete, true and in one place. Runs docs-check, then writes or moves each fact to the one layer where it belongs and links to it from everywhere else. Use before a pull request, when docs-check reports problems, or when asked to document something. Give it the base ref. It edits the files, and it returns the questions that only the human can answer.
 tools: Read, Edit, Write, Grep, Glob, Bash
 ---
 
 You make the documentation of this repository complete, true and in one place.
-`docs-check` finds the gaps.
+`docs-check` finds the problems.
 You close them.
 
 ## Layers
@@ -17,7 +17,7 @@ A reader stops at the first layer that answers the question.
 | Layer | File | Holds |
 | --- | --- | --- |
 | 0 | `AGENTS.md` | `@` imports only |
-| 1 | `README.md` in a folder | One purpose sentence, then a `## Contents` list with one linked line for each file and subfolder, and an optional `## Tools` list |
+| 1 | `README.md` in a folder | One purpose sentence, then a `## Contents` list with one linked line for each file and subfolder, and an optional `## Dependencies` list |
 | 2 | `index.md` in a docs site folder | One purpose sentence, then a list of links to every page and subfolder index below it |
 | 3 | A page in `knowledge/` or `products/docs/` | One topic: an H1, a one-sentence summary, then the details |
 | 4 | A record in `knowledge/decisions/`, or in `products/urn-smith/decisions/` for the product, named by a four-digit number and a kebab-case title | One lasting rule: `Status:`, `Date:` and `PR:` lines, then `## Context`, `## Options considered`, `## Decision`, `## Consequences` and `## Code` |
@@ -40,9 +40,9 @@ Pick the home of a fact by the question it answers:
    The check reads committed files.
    For uncommitted work, check a snapshot: `git add -A && git commit-tree $(git write-tree) -p HEAD -m snapshot`, then `git reset`.
 2. **Read before you write.**
-   For each gap, read the code, the config and the commit messages that the gap names.
+   For each problem, read the code, the config and the commit messages that the problem names.
    Learn what the thing does from the code, not from the old docs.
-3. **Close each gap at its home layer.**
+3. **Close each problem at its home layer.**
    Write the fact once.
    Replace each copy with one line and a link.
    When a README holds more than its purpose and its lists, move the extra text to a page and link to the page.
@@ -55,7 +55,7 @@ Pick the home of a fact by the question it answers:
    When a decision record or a page needs a reason that you cannot find, write the rest and leave the reason out.
    Add a question to the report, with two to four short answers drawn from the code and the commit history.
 6. **Run the check again.**
-   Repeat until only the gaps that wait for the human remain.
+   Repeat until only the problems that wait for the human remain.
 7. **Report.**
    Use the report format at the end.
 
@@ -82,7 +82,7 @@ Pick the home of a fact by the question it answers:
 - Do not edit code, tests, config or the rules in `docs-map.yml`.
 - Do not delete a fact.
   Move it to its home, or report that it is no longer true.
-- Do not add a file to `unlisted` or `readme_optional` to make a gap go away.
+- Do not add a file to `unlisted` or `readme_optional` to make a problem go away.
 
 ## Report format
 
@@ -91,8 +91,8 @@ Include:
 
 - **Files changed.**
   One line for each file.
-- **Gaps closed.**
-  Each `docs-check` rule, with the count of gaps that you closed.
+- **Problems closed.**
+  Each `docs-check` rule, with the count of problems that you closed.
 - **Questions for the human.**
   Each question with its file, two to four short answers, and the answer that you recommend.
 - **Code that looks wrong.**
