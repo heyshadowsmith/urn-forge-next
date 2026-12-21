@@ -126,6 +126,98 @@ Feature: doc-shape
         message: "a README starts with one H1"
       """
 
+  Scenario: A README may start with one logo picture before its H1
+    When I run "urn:urn-smith-tools:docs-check:operation:doc-shape" with:
+      """
+      path: "README.md"
+      layer: "readme"
+      blocks: 
+        - kind: "other"
+          lines: 
+            - number: 1
+              text: "<picture>"
+            - number: 2
+              text: "  <img alt=\"urn:smith\" src=\"logo.svg\">"
+            - number: 3
+              text: "</picture>"
+        - kind: "heading"
+          level: 1
+          title: "X"
+          lines: 
+            - number: 5
+              text: "# X"
+        - kind: "paragraph"
+          lines: 
+            - number: 7
+              text: "This holds x."
+      """
+    Then the output is "result":
+      """
+      []
+      """
+
+  Scenario: A README with two logo pictures before its H1 has no H1 after the first
+    When I run "urn:urn-smith-tools:docs-check:operation:doc-shape" with:
+      """
+      path: "README.md"
+      layer: "readme"
+      blocks: 
+        - kind: "other"
+          lines: 
+            - number: 1
+              text: "<picture>"
+            - number: 2
+              text: "  <img alt=\"urn:smith\" src=\"logo.svg\">"
+            - number: 3
+              text: "</picture>"
+        - kind: "other"
+          lines: 
+            - number: 5
+              text: "<picture>"
+            - number: 6
+              text: "  <img alt=\"urn:smith\" src=\"logo.svg\">"
+            - number: 7
+              text: "</picture>"
+        - kind: "heading"
+          level: 1
+          title: "X"
+          lines: 
+            - number: 9
+              text: "# X"
+      """
+    Then the output is "result":
+      """
+      - rule: "readme-shape"
+        path: "README.md"
+        line: 5
+        message: "a README starts with one H1"
+      """
+
+  Scenario: A README that starts with other HTML has no H1
+    When I run "urn:urn-smith-tools:docs-check:operation:doc-shape" with:
+      """
+      path: "README.md"
+      layer: "readme"
+      blocks: 
+        - kind: "other"
+          lines: 
+            - number: 1
+              text: "<div>Hi</div>"
+        - kind: "heading"
+          level: 1
+          title: "X"
+          lines: 
+            - number: 3
+              text: "# X"
+      """
+    Then the output is "result":
+      """
+      - rule: "readme-shape"
+        path: "README.md"
+        line: 1
+        message: "a README starts with one H1"
+      """
+
   Scenario: A README with no purpose points at the H1
     When I run "urn:urn-smith-tools:docs-check:operation:doc-shape" with:
       """
