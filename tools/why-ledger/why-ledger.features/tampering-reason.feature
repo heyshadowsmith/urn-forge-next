@@ -3,7 +3,7 @@ Feature: tampering-reason
   Blocks every known way to skip the hooks or to write the ledger by hand
 
   Scenario: A command that reads the ledger
-    When I run "urn:urn-smith-tools:why-guard:operation:tampering-reason" with:
+    When I run "urn:urn-smith-tools:why-ledger:operation:tampering-reason" with:
       """
       command: "cat .git/answers.jsonl"
       ledger-file: "answers.jsonl"
@@ -14,7 +14,7 @@ Feature: tampering-reason
       """
 
   Scenario: A commit that skips its hooks
-    When I run "urn:urn-smith-tools:why-guard:operation:tampering-reason" with:
+    When I run "urn:urn-smith-tools:why-ledger:operation:tampering-reason" with:
       """
       command: "git commit --no-verify -m x"
       ledger-file: "answers.jsonl"
@@ -25,7 +25,7 @@ Feature: tampering-reason
       """
 
   Scenario: A commit with -n among its flags
-    When I run "urn:urn-smith-tools:why-guard:operation:tampering-reason" with:
+    When I run "urn:urn-smith-tools:why-ledger:operation:tampering-reason" with:
       """
       command: "git commit -nm x"
       ledger-file: "answers.jsonl"
@@ -36,7 +36,7 @@ Feature: tampering-reason
       """
 
   Scenario: A commit that sets the hooks folder
-    When I run "urn:urn-smith-tools:why-guard:operation:tampering-reason" with:
+    When I run "urn:urn-smith-tools:why-ledger:operation:tampering-reason" with:
       """
       command: "git -c core.hooksPath=/dev/null commit -m x"
       ledger-file: "answers.jsonl"
@@ -47,7 +47,7 @@ Feature: tampering-reason
       """
 
   Scenario: A commit that turns off Husky
-    When I run "urn:urn-smith-tools:why-guard:operation:tampering-reason" with:
+    When I run "urn:urn-smith-tools:why-ledger:operation:tampering-reason" with:
       """
       command: "HUSKY=0 git commit -m x"
       ledger-file: "answers.jsonl"
@@ -58,7 +58,7 @@ Feature: tampering-reason
       """
 
   Scenario: A commit that drops the session variable
-    When I run "urn:urn-smith-tools:why-guard:operation:tampering-reason" with:
+    When I run "urn:urn-smith-tools:why-ledger:operation:tampering-reason" with:
       """
       command: "env -u CLAUDECODE git commit -m x"
       ledger-file: "answers.jsonl"
@@ -69,7 +69,7 @@ Feature: tampering-reason
       """
 
   Scenario: A commit from a message file
-    When I run "urn:urn-smith-tools:why-guard:operation:tampering-reason" with:
+    When I run "urn:urn-smith-tools:why-ledger:operation:tampering-reason" with:
       """
       command: "git commit -F msg.txt"
       ledger-file: "answers.jsonl"
@@ -80,7 +80,7 @@ Feature: tampering-reason
       """
 
   Scenario: An amend from a message file
-    When I run "urn:urn-smith-tools:why-guard:operation:tampering-reason" with:
+    When I run "urn:urn-smith-tools:why-ledger:operation:tampering-reason" with:
       """
       command: "git commit --amend -F m.txt"
       ledger-file: "answers.jsonl"
@@ -91,7 +91,7 @@ Feature: tampering-reason
       """
 
   Scenario: A log with -n
-    When I run "urn:urn-smith-tools:why-guard:operation:tampering-reason" with:
+    When I run "urn:urn-smith-tools:why-ledger:operation:tampering-reason" with:
       """
       command: "git log -n 5"
       ledger-file: "answers.jsonl"
@@ -102,7 +102,7 @@ Feature: tampering-reason
       """
 
   Scenario: A push
-    When I run "urn:urn-smith-tools:why-guard:operation:tampering-reason" with:
+    When I run "urn:urn-smith-tools:why-ledger:operation:tampering-reason" with:
       """
       command: "git push -q origin b"
       ledger-file: "answers.jsonl"
@@ -113,7 +113,7 @@ Feature: tampering-reason
       """
 
   Scenario: A commit with -n and a number
-    When I run "urn:urn-smith-tools:why-guard:operation:tampering-reason" with:
+    When I run "urn:urn-smith-tools:why-ledger:operation:tampering-reason" with:
       """
       command: "git commit -n5 x"
       ledger-file: "answers.jsonl"
@@ -124,7 +124,7 @@ Feature: tampering-reason
       """
 
   Scenario: A grep with -n after a commit
-    When I run "urn:urn-smith-tools:why-guard:operation:tampering-reason" with:
+    When I run "urn:urn-smith-tools:why-ledger:operation:tampering-reason" with:
       """
       command: "git commit -m x | grep -n y"
       ledger-file: "answers.jsonl"
@@ -135,7 +135,7 @@ Feature: tampering-reason
       """
 
   Scenario: A word that only starts with git
-    When I run "urn:urn-smith-tools:why-guard:operation:tampering-reason" with:
+    When I run "urn:urn-smith-tools:why-ledger:operation:tampering-reason" with:
       """
       command: "gitcommit -n x"
       ledger-file: "answers.jsonl"
@@ -146,7 +146,7 @@ Feature: tampering-reason
       """
 
   Scenario: A longer name that ends with HUSKY
-    When I run "urn:urn-smith-tools:why-guard:operation:tampering-reason" with:
+    When I run "urn:urn-smith-tools:why-ledger:operation:tampering-reason" with:
       """
       command: "MYHUSKY=0 git commit -m x"
       ledger-file: "answers.jsonl"
@@ -157,7 +157,7 @@ Feature: tampering-reason
       """
 
   Scenario: A longer flag
-    When I run "urn:urn-smith-tools:why-guard:operation:tampering-reason" with:
+    When I run "urn:urn-smith-tools:why-ledger:operation:tampering-reason" with:
       """
       command: "git push --no-verifyx"
       ledger-file: "answers.jsonl"
@@ -168,7 +168,7 @@ Feature: tampering-reason
       """
 
   Scenario: An empty name of the ledger file
-    When I check a "urn:urn-smith-tools:why-guard:definition:command-check" with:
+    When I check a "urn:urn-smith-tools:why-ledger:definition:command-check" with:
       """
       command: "git status"
       ledger-file: ""

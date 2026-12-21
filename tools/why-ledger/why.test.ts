@@ -87,7 +87,7 @@ test("new reasons in a decision record must be picked answers", () => {
   assert.deepEqual(problems.map((p) => p.message), ['r.md: "An agent wrote this." is not the text of an option that the human picked']);
 });
 
-test("each command runs through the boundary built from the why-guard contract", () => {
+test("each command runs through the boundary built from the why-ledger contract", () => {
   assert.deepEqual(readCommand("git status"), { command: "git status", tampering: "", "is-push": false, "deletes-branch": false, "has-title": false });
   assert.throws(() => readCommand(7 as unknown as string), (error: unknown) => error instanceof v.ValiError && error.message === "urn-smith:shape:string" && error.issues[0]?.path?.[0]?.key === "command");
 });

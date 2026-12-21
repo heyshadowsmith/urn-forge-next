@@ -1,9 +1,9 @@
-import type { WhyGuardImplementation } from "./why-guard.generated.ts";
+import type { WhyLedgerImplementation } from "./why-ledger.generated.ts";
 
 const PUSH = /\bgit\s+push\b(.*)$/m;
 const TITLE = /(?:-[fF]\s+title=|--title[=\s]+)(?:"((?:[^"\\]|\\.)*)"|'([^']*)'|(\S+))/;
 
-export const implementation: WhyGuardImplementation = {
+export const implementation: WhyLedgerImplementation = {
   pushedBranch: {
     pushed: ({ command }) => {
       const [, rest = ""] = PUSH.exec(command) ?? [];

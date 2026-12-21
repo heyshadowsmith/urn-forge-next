@@ -3,7 +3,7 @@ Feature: has-title
   Finds each command that opens a pull request with a title
 
   Scenario: A title field
-    When I run "urn:urn-smith-tools:why-guard:operation:has-title" with:
+    When I run "urn:urn-smith-tools:why-ledger:operation:has-title" with:
       """
       command: "gh api -X POST repos/o/r/pulls -f title=\"fix: keep it\" -f head=b"
       """
@@ -13,7 +13,7 @@ Feature: has-title
       """
 
   Scenario: A --title flag
-    When I run "urn:urn-smith-tools:why-guard:operation:has-title" with:
+    When I run "urn:urn-smith-tools:why-ledger:operation:has-title" with:
       """
       command: "gh pr create --title fix --fill"
       """
@@ -23,7 +23,7 @@ Feature: has-title
       """
 
   Scenario: An empty title field
-    When I run "urn:urn-smith-tools:why-guard:operation:has-title" with:
+    When I run "urn:urn-smith-tools:why-ledger:operation:has-title" with:
       """
       command: "gh api repos/o/r/pulls -f title=\"\" -f head=b"
       """
@@ -33,7 +33,7 @@ Feature: has-title
       """
 
   Scenario: A body file
-    When I run "urn:urn-smith-tools:why-guard:operation:has-title" with:
+    When I run "urn:urn-smith-tools:why-ledger:operation:has-title" with:
       """
       command: "gh api repos/o/r/pulls --input body.json"
       """
@@ -43,7 +43,7 @@ Feature: has-title
       """
 
   Scenario: A --title flag with no value
-    When I run "urn:urn-smith-tools:why-guard:operation:has-title" with:
+    When I run "urn:urn-smith-tools:why-ledger:operation:has-title" with:
       """
       command: "gh pr create --title"
       """

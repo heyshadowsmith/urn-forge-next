@@ -3,7 +3,7 @@ Feature: title
   Lets the guard check the title of a pull request against the answers of the human
 
   Scenario: A title in double quotes
-    When I run "urn:urn-smith-tools:why-guard:operation:title" with:
+    When I run "urn:urn-smith-tools:why-ledger:operation:title" with:
       """
       command: "gh api -X POST repos/o/r/pulls -f title=\"fix: keep it\" -f head=b"
       """
@@ -13,7 +13,7 @@ Feature: title
       """
 
   Scenario: A title in single quotes
-    When I run "urn:urn-smith-tools:why-guard:operation:title" with:
+    When I run "urn:urn-smith-tools:why-ledger:operation:title" with:
       """
       command: "gh api repos/o/r/pulls -f title='docs: x y' -f head=b"
       """
@@ -23,7 +23,7 @@ Feature: title
       """
 
   Scenario: A title with escaped quotes
-    When I run "urn:urn-smith-tools:why-guard:operation:title" with:
+    When I run "urn:urn-smith-tools:why-ledger:operation:title" with:
       """
       command: "gh api repos/o/r/pulls -f title=\"say \\\"hi\\\"\" -f head=b"
       """
@@ -33,7 +33,7 @@ Feature: title
       """
 
   Scenario: A --title flag
-    When I run "urn:urn-smith-tools:why-guard:operation:title" with:
+    When I run "urn:urn-smith-tools:why-ledger:operation:title" with:
       """
       command: "gh pr create --title fix --fill"
       """

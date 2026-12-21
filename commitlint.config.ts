@@ -1,10 +1,10 @@
 import { RuleConfigSeverity, type UserConfig } from '@commitlint/types';
 import riskScan from './tools/risk-scan/commitlint-plugin.ts';
-import why from './tools/why-ledger/commitlint-plugin.ts';
+import whyLedger from './tools/why-ledger/commitlint-plugin.ts';
 
 const config: UserConfig = {
   extends: ['@commitlint/config-conventional'],
-  plugins: [riskScan, why],
+  plugins: [riskScan, whyLedger],
   rules: {
     'header-max-length': [RuleConfigSeverity.Error, 'always', 72],
     'scope-empty': [RuleConfigSeverity.Error, 'always'],
