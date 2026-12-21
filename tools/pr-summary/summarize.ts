@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import { commitType } from "../pr-prep/commit-rules.ts";
-import { manifestOf } from "../prisk/deps.ts";
-import { parseMessage } from "../prisk/message.ts";
-import { BANDS, type Band, type Surface } from "../prisk/config.ts";
-import type { Report } from "../prisk/types.ts";
+import { manifestOf } from "../risk-scan/deps.ts";
+import { parseMessage } from "../risk-scan/message.ts";
+import { BANDS, type Band, type Surface } from "../risk-scan/config.ts";
+import type { Report } from "../risk-scan/types.ts";
 import * as v from "valibot";
 import * as summary from "./pr-summary.generated.ts";
 import { Decimal } from "./runtime.ts";

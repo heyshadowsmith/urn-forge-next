@@ -1,6 +1,6 @@
 import { posix } from "node:path";
 import picomatch from "picomatch";
-import { gitignoreMatcher } from "../prisk/globs.ts";
+import { gitignoreMatcher } from "../risk-scan/globs.ts";
 import type { DocsMap } from "./config.ts";
 import * as v from "valibot";
 import * as docs from "./docs-check.generated.ts";

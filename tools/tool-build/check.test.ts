@@ -137,7 +137,7 @@ test("each TypeScript file of the tools passes the strict type check", () => {
 });
 
 test("every tool of the repository matches what the public build command writes", () => {
-  assert.deepEqual(toolFolders(), [fileURLToPath(new URL("../docs-check", import.meta.url)), fileURLToPath(new URL("../doctor", import.meta.url)), fileURLToPath(new URL("../eslint-plugin-no-comments", import.meta.url)), fileURLToPath(new URL("../gh", import.meta.url)), fileURLToPath(new URL("../pr-prep", import.meta.url)), fileURLToPath(new URL("../pr-summary", import.meta.url)), fileURLToPath(new URL("../prisk", import.meta.url)), fileURLToPath(new URL("../tool-build", import.meta.url)), fileURLToPath(new URL("../why", import.meta.url))]);
+  assert.deepEqual(toolFolders(), [fileURLToPath(new URL("../docs-check", import.meta.url)), fileURLToPath(new URL("../doctor", import.meta.url)), fileURLToPath(new URL("../eslint-plugin-no-comments", import.meta.url)), fileURLToPath(new URL("../github-retry", import.meta.url)), fileURLToPath(new URL("../pr-prep", import.meta.url)), fileURLToPath(new URL("../pr-summary", import.meta.url)), fileURLToPath(new URL("../risk-scan", import.meta.url)), fileURLToPath(new URL("../tool-build", import.meta.url)), fileURLToPath(new URL("../why-ledger", import.meta.url))]);
   assert.deepEqual(toolBuildErrors(toolFolders()), []);
 });
 

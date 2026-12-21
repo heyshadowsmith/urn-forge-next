@@ -1,10 +1,10 @@
-import { gitAt, lines } from "../prisk/git.ts";
-import { declaredEffect, parseMessage, trailerValues } from "../prisk/message.ts";
+import { gitAt, lines } from "../risk-scan/git.ts";
+import { declaredEffect, parseMessage, trailerValues } from "../risk-scan/message.ts";
 import { ConfigError, parseDocsMap, type DocsMap } from "./config.ts";
 import { checkPr, type PrChange, type PrCommit } from "./pr.ts";
 import { checkTree, indexTree, sortFailures, type Failure } from "./tree.ts";
 
-export const OUTPUTS = ["prisk-report.json", "docs-report.json", "coverage/", "coverage/lcov.info", "**/.vitepress/dist", "node_modules/**"];
+export const OUTPUTS = ["risk-scan-report.json", "docs-report.json", "coverage/", "coverage/lcov.info", "**/.vitepress/dist", "node_modules/**"];
 
 export interface Report {
   schema_version: 1;

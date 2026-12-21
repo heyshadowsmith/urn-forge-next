@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { ghApi } from "../gh/gh.ts";
+import { ghApi } from "../github-retry/gh.ts";
 import { type Summary, labelPlan, replaceBlock, stripAttribution } from "./summarize.ts";
 
 const [repo, number, summaryPath] = process.argv.slice(2);

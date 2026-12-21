@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { ghApi, ghJson } from "../gh/gh.ts";
+import { ghApi, ghJson } from "../github-retry/gh.ts";
 import { MARKER } from "./report.ts";
 import type { Report } from "./run.ts";
 

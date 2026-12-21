@@ -1,5 +1,5 @@
-import { gitignoreMatcher } from "../prisk/globs.ts";
-import type { Effect } from "../prisk/message.ts";
+import { gitignoreMatcher } from "../risk-scan/globs.ts";
+import type { Effect } from "../risk-scan/message.ts";
 import type { DocsMap } from "./config.ts";
 import * as v from "valibot";
 import * as docs from "./docs-check.generated.ts";

@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
-import { createRepo, type Files, type Repo } from "../prisk/fixture.ts";
+import { createRepo, type Files, type Repo } from "../risk-scan/fixture.ts";
 import { MARKER } from "./report.ts";
 import { run } from "./run.ts";
 

@@ -29,7 +29,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/tools/why/guard.ts\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/tools/why-ledger/guard.ts\""
           }
         ]
       }
@@ -40,7 +40,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/tools/why/record.ts\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/tools/why-ledger/record.ts\""
           }
         ]
       }

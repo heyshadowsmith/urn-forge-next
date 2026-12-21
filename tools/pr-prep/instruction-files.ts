@@ -1,5 +1,5 @@
 import picomatch from "picomatch";
-import { followImports } from "../prisk/instructions.ts";
+import { followImports } from "../risk-scan/instructions.ts";
 
 const isAgentFile = picomatch(["AGENTS.md", ".agents/**/*.md", ".claude/**/*.md"], { dot: true });
 
