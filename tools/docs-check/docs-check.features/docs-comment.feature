@@ -5,7 +5,7 @@ Feature: docs-comment
   Scenario: No gaps says ok
     When I run "urn:urn-smith-tools:docs-check:operation:docs-comment" with:
       """
-      rollout: "enforce"
+      mode: "enforce"
       failures: []
       """
     Then the output is "result":
@@ -16,7 +16,7 @@ Feature: docs-comment
   Scenario: Shadow mode adds a note
     When I run "urn:urn-smith-tools:docs-check:operation:docs-comment" with:
       """
-      rollout: "shadow"
+      mode: "shadow"
       failures: []
       """
     Then the output is "result":
@@ -27,7 +27,7 @@ Feature: docs-comment
   Scenario: One gap is one gap
     When I run "urn:urn-smith-tools:docs-check:operation:docs-comment" with:
       """
-      rollout: "enforce"
+      mode: "enforce"
       failures: 
         - rule: "links-resolve"
           path: "a.md"
@@ -42,7 +42,7 @@ Feature: docs-comment
   Scenario: Gaps are grouped by rule in the order they first appear
     When I run "urn:urn-smith-tools:docs-check:operation:docs-comment" with:
       """
-      rollout: "shadow"
+      mode: "shadow"
       failures: 
         - rule: "drift"
           path: "src/a.ts"
@@ -66,7 +66,7 @@ Feature: docs-comment
   Scenario: Every rule has its title
     When I run "urn:urn-smith-tools:docs-check:operation:docs-comment" with:
       """
-      rollout: "enforce"
+      mode: "enforce"
       failures: 
         - rule: "readme-required"
           path: "p"
@@ -122,7 +122,7 @@ Feature: docs-comment
   Scenario: A gap on line 0 shows the line
     When I run "urn:urn-smith-tools:docs-check:operation:docs-comment" with:
       """
-      rollout: "enforce"
+      mode: "enforce"
       failures: 
         - rule: "paths-exist"
           path: "a.md"

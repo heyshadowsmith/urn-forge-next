@@ -5,7 +5,7 @@ import { OUTPUTS } from "./run.ts";
 import { checkTree, indexTree, sortFailures } from "./tree.ts";
 
 const MAP = parseDocsMap(`version: 1
-rollout: shadow
+mode: shadow
 repo_url: https://github.com/o/r
 sites: [site]
 decisions: { dir: site/decisions, dirs: [product/decisions], triggers: [/rules.yml] }
@@ -138,4 +138,10 @@ test("a product keeps its own records outside the site, numbered from 0001 and c
   assert.deepEqual(check({ "product/decisions/0001-serve-agents.md": record, "README.md": readme }), []);
   assert.deepEqual(check({ "product/decisions/0002-serve-agents.md": record, "README.md": readme.replace(/0001-serve-agents/g, "0002-serve-agents") }), ["decision-shape product/decisions/0002-serve-agents.md"]);
   assert.deepEqual(check({ "product/decisions/0001-serve-agents.md": record.replace("## Consequences\n\nC.\n\n", ""), "README.md": readme }), ["decision-shape product/decisions/0001-serve-agents.md"]);
+});
+
+test("a docs map from before the rename reads its rollout key as the mode", () => {
+  const old = parseDocsMap("version: 1\nrollout: enforce\nsites: []\ndecisions: { dir: d, triggers: [] }\nreadme_optional: []\nunlisted: []\ndrift: []\nduplicates: { min_words: 8, exempt: [] }\n");
+  assert.equal(old.mode, "enforce");
+  assert.equal("rollout" in old, false);
 });

@@ -15,7 +15,7 @@ try {
   const text = comment(report);
   if (option("comment") !== undefined) writeFileSync(option("comment")!, text);
   process.stdout.write(text);
-  process.exit(report.rollout === "shadow" || report.failures.length === 0 ? 0 : 1);
+  process.exit(report.mode === "shadow" || report.failures.length === 0 ? 0 : 1);
 } catch (error) {
   process.stderr.write(`${error instanceof ConfigError ? "" : "docs-check failed: "}${(error as Error).message}\n`);
   process.exit(3);

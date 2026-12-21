@@ -145,9 +145,9 @@ definitions:
             - scripts-exist
             - drift
             - decision-needed
-  rollout:
+  mode:
     description: Whether docs-check only reports its gaps or also fails the pull request
-    intent: Names the two rollout modes of docs-check
+    intent: Names the two modes of docs-check
     type: string
     type-parameters: none
     rules:
@@ -179,17 +179,17 @@ definitions:
     items: urn:urn-smith-tools:docs-check:definition:failure
     rules: none
   comment-facts:
-    description: The rollout mode of docs-check and the gaps it found
+    description: The mode of docs-check and the gaps it found
     intent: Gives docs-comment what it writes
     type: object
     type-parameters: none
     properties:
-      rollout: urn:urn-smith-tools:docs-check:definition:rollout
+      mode: urn:urn-smith-tools:docs-check:definition:mode
       failures: urn:urn-smith-tools:docs-check:definition:failures
     rules:
       - urn:urn-smith:core:rule:required-properties:
           properties:
-            - rollout
+            - mode
             - failures
   values:
     description: Texts in their order, such as paths, record numbers or npm script names

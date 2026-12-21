@@ -190,7 +190,7 @@ export const implementation: DocsCheckImplementation = {
     return parseOrFail(BlocksSchema, out, `${OPERATION}doc-blocks`);
   },
   plainText: ({ text }) => plain(text),
-  docsComment: ({ rollout, failures }) => {
+  docsComment: ({ mode, failures }) => {
     const gaps = failures.length;
     const verdict =
       gaps === 0
@@ -200,7 +200,7 @@ export const implementation: DocsCheckImplementation = {
     return `${[
       MARKER,
       verdict,
-      ...(String(rollout) === "shadow" ? ["", "> [!NOTE]", "> Shadow mode: these gaps are reported but not enforced."] : []),
+      ...(String(mode) === "shadow" ? ["", "> [!NOTE]", "> Shadow mode: these gaps are reported but not enforced."] : []),
       ...rules.flatMap((rule) => [
         "",
         `**${TITLES.get(rule) ?? ""}** (\`${rule}\`)`,

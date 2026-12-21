@@ -41,6 +41,6 @@ if (!labels.includes(label)) {
   callGithub("-X", "POST", `repos/${repo}/issues/${number}/labels`, "-f", `labels[]=${label}`);
 }
 
-const shadow = report.rollout === "shadow";
+const shadow = report.mode === "shadow";
 const count = report.failures.length;
 status(shadow || count === 0 ? "success" : "failure", `${shadow ? "shadow: " : ""}${count === 0 ? "no gaps" : `${count} gap${count === 1 ? "" : "s"}`}`);

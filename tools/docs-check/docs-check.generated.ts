@@ -241,18 +241,18 @@ export const RuleSchema: v.GenericSchema<unknown, Rule> = rt.define<Rule>("urn:u
 /**
  * Whether docs-check only reports its gaps or also fails the pull request
  *
- * @intent Names the two rollout modes of docs-check
- * @see urn:urn-smith-tools:docs-check:definition:rollout
+ * @intent Names the two modes of docs-check
+ * @see urn:urn-smith-tools:docs-check:definition:mode
  */
-export type Rollout = string & v.Brand<"urn:urn-smith-tools:docs-check:definition:rollout">;
+export type Mode = string & v.Brand<"urn:urn-smith-tools:docs-check:definition:mode">;
 
 /**
  * Whether docs-check only reports its gaps or also fails the pull request
  *
- * @intent Names the two rollout modes of docs-check
- * @see urn:urn-smith-tools:docs-check:definition:rollout
+ * @intent Names the two modes of docs-check
+ * @see urn:urn-smith-tools:docs-check:definition:mode
  */
-export const RolloutSchema: v.GenericSchema<unknown, Rollout> = rt.define<Rollout>("urn:urn-smith-tools:docs-check:definition:rollout", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["shadow", "enforce"] }));
+export const ModeSchema: v.GenericSchema<unknown, Mode> = rt.define<Mode>("urn:urn-smith-tools:docs-check:definition:mode", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["shadow", "enforce"] }));
 
 /**
  * A gap that a rule found, with its path, its line when it has one, and a message
@@ -300,18 +300,18 @@ export type Failures = Failure[] & v.Brand<"urn:urn-smith-tools:docs-check:defin
 export const FailuresSchema: v.GenericSchema<unknown, Failures> = rt.define<Failures>("urn:urn-smith-tools:docs-check:definition:failures", rt.list(FailureSchema));
 
 /**
- * The rollout mode of docs-check and the gaps it found
+ * The mode of docs-check and the gaps it found
  *
  * @intent Gives docs-comment what it writes
  * @see urn:urn-smith-tools:docs-check:definition:comment-facts
  */
 export type CommentFactsFields = {
-  rollout: Rollout;
+  mode: Mode;
   failures: Failures;
 };
 
 /**
- * The rollout mode of docs-check and the gaps it found
+ * The mode of docs-check and the gaps it found
  *
  * @intent Gives docs-comment what it writes
  * @see urn:urn-smith-tools:docs-check:definition:comment-facts
@@ -319,12 +319,12 @@ export type CommentFactsFields = {
 export type CommentFacts = CommentFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:comment-facts">;
 
 /**
- * The rollout mode of docs-check and the gaps it found
+ * The mode of docs-check and the gaps it found
  *
  * @intent Gives docs-comment what it writes
  * @see urn:urn-smith-tools:docs-check:definition:comment-facts
  */
-export const CommentFactsSchema: v.GenericSchema<unknown, CommentFacts> = rt.define<CommentFacts>("urn:urn-smith-tools:docs-check:definition:comment-facts", rt.object({ rollout: RolloutSchema, failures: FailuresSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["rollout", "failures"] }));
+export const CommentFactsSchema: v.GenericSchema<unknown, CommentFacts> = rt.define<CommentFacts>("urn:urn-smith-tools:docs-check:definition:comment-facts", rt.object({ mode: ModeSchema, failures: FailuresSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["mode", "failures"] }));
 
 /**
  * Texts in their order, such as paths, record numbers or npm script names

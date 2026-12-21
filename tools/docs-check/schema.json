@@ -2,10 +2,10 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "rollout", "sites", "decisions", "readme_optional", "unlisted", "drift", "duplicates"],
+  "required": ["version", "mode", "sites", "decisions", "readme_optional", "unlisted", "drift", "duplicates"],
   "properties": {
     "version": { "const": 1 },
-    "rollout": { "enum": ["shadow", "enforce"] },
+    "mode": { "enum": ["shadow", "enforce"] },
     "repo_url": { "type": "string", "pattern": "^https://[^\\s]+[^/]$" },
     "sites": { "type": "array", "items": { "type": "string" } },
     "decisions": {

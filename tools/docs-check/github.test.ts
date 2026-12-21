@@ -27,9 +27,9 @@ else process.stdout.write(JSON.stringify({ labels: state.labels.map((name) => ({
 );
 chmodSync(join(dir, "gh"), 0o755);
 
-const reportOf = (failures: number, rollout: Report["rollout"] = "shadow"): Report => ({
+const reportOf = (failures: number, mode: Report["mode"] = "shadow"): Report => ({
   schema_version: 1,
-  rollout,
+  mode,
   base: "b",
   head: "h",
   failures: Array.from({ length: failures }, (_, i) => ({ rule: "drift", path: `f${i}`, message: "m" })),

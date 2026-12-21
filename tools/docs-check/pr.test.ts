@@ -12,7 +12,7 @@ const repos: Repo[] = [];
 after(() => repos.forEach((r) => r.remove()));
 
 const MAP = `version: 1
-rollout: shadow
+mode: shadow
 sites: []
 decisions: { dir: decisions, triggers: [/rules.yml] }
 readme_optional: []
@@ -85,12 +85,12 @@ test("the CLI writes the report, passes in shadow mode and fails when enforced",
   assert.ok(ok.stdout.startsWith(`${MARKER}\n**Docs: \`${failures} gaps\`.**`));
   assert.ok(ok.stdout.includes("Shadow mode"));
   assert.equal(readFileSync(join(shadow.dir, "c.md"), "utf8"), ok.stdout);
-  const enforced = prRepo([change], MAP.replace("rollout: shadow", "rollout: enforce"));
+  const enforced = prRepo([change], MAP.replace("mode: shadow", "mode: enforce"));
   assert.equal(spawnSync(process.execPath, [CLI, "--base", "main", "--head", "pr"], { cwd: enforced.dir }).status, 1);
   const clean = createRepo();
   repos.push(clean);
   clean.commit(
-    { "docs-map.yml": MAP.replace("rollout: shadow", "rollout: enforce"), "README.md": "# R\n\nThe repository holds one file.\n\n## Contents\n\n- [`docs-map.yml`](docs-map.yml) sets the rules.\n" },
+    { "docs-map.yml": MAP.replace("mode: shadow", "mode: enforce"), "README.md": "# R\n\nThe repository holds one file.\n\n## Contents\n\n- [`docs-map.yml`](docs-map.yml) sets the rules.\n" },
     message("chore: start", ["Effect: none"]),
   );
   clean.branch("pr");
