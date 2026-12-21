@@ -31,6 +31,9 @@ Most changes reach only some of the test files.
 - A test that lists files, with `readdir`, a glob or `git ls-files`, runs for every change.
 - A changed TypeScript file that no test imports or names runs the whole suite.
 
+The [`pr-prep` contract](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/pr-prep.contract.yaml) holds these rules, and its scenarios test them.
+`affected-tests.ts` reads the diff, follows the imports and finds the tests that list files, then gives these facts to the contract.
+
 The `Risk` workflow runs on `pull_request_target`, so it uses the workflow, the scan and the risk map of the base.
 A pull request cannot change them.
 The workflow runs only for a pull request from a branch of this repository.
@@ -40,6 +43,8 @@ Then it gives the coverage and the result to the second job.
 The second job, `Score the risk of the pull request`, runs the scan of the base on the commits of the head with that coverage and result.
 Then `tools/risk-scan/github.ts` posts the comment, the `risk:` label and the `risk-scan` status, and turns on auto-merge for `auto` when `rollout` is `auto`.
 `tools/pr-prep/standing.ts` marks the `risk-scan` status as failed when a commit follows [decision 0038](0038-let-one-standing-reason-cover-a-fix-that-scores-auto.md) and the scan does not score the pull request `auto`.
+The `can-use-standing-reason` operation of the same contract makes that decision.
+
 Then `pr-summary` writes the description of the pull request.
 
 A test that the rules do not pick neither imports nor names a changed file, so its own process covers none of the changed lines.
@@ -48,7 +53,12 @@ So the coverage of the changed lines from the picked tests matches the whole sui
 `check-commits` runs the tests that each commit reaches, by the same rules, in place of the whole suite.
 The PR gate no longer asks for a risk report on the machine that opens the pull request.
 
-`risk-map.yml` puts `affected-tests.ts`, `standing.ts` and `risk.yml` at tier 5 on the `config` Surface, beside the scan.
+`risk-map.yml` puts these files at tier 5 on the `config` Surface, beside the scan:
+
+- `affected-tests.ts`, `standing.ts` and `risk-report.ts`
+- the `pr-prep` contract and the file that URN Smith builds from it
+- `risk.yml`
+
 So a change to how the workflow scores a pull request never scores `auto`.
 
 The rules read only Git objects.
@@ -67,6 +77,7 @@ Code on a branch of this repository can still write a false coverage file or tes
 
 ## Code
 
+- [`tools/pr-prep/pr-prep.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/pr-prep.contract.yaml)
 - [`tools/pr-prep/affected-tests.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/affected-tests.ts)
 - [`tools/pr-prep/standing.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/standing.ts)
 - [`tools/pr-prep/check-commits.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/check-commits.ts)
