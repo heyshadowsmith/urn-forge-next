@@ -17,14 +17,18 @@ Apart from the core contract, the contract-checking contract and the scenario-ch
 
 Each folder directly in `tools/` that holds a `<domain>.contract.yaml` file is a tool.
 No list names the tools.
-For now, only these folders hold a contract:
+These folders hold a contract:
 
-- [The folder of the GitHub helper](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/gh) holds `urn:urn-smith-tools:gh`, which decides each retry.
+- [The folder of the docs check](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/docs-check) holds `urn:urn-smith-tools:docs-check`, which finds the gaps in the docs of a pull request.
+- [The folder of the GitHub retry helper](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/github-retry) holds `urn:urn-smith-tools:github-retry`, which sets if and when a tool tries a GitHub API request again.
 - [The folder of the doctor](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/doctor) holds `urn:urn-smith-tools:doctor`, which compares the versions of Node.js and Vale.
-- [The folder of the why guard](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/why) holds `urn:urn-smith-tools:why-guard`, which reads each command.
+- [The folder of the why ledger](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/why-ledger) holds `urn:urn-smith-tools:why-ledger`, which reads each command.
 - [The folder of the pr-prep checks](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/pr-prep) holds `urn:urn-smith-tools:pr-prep`, which reads each commit and each command that makes a pull request.
 - [The folder of the `local/no-comments` ESLint rule](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/eslint-plugin-no-comments) holds `urn:urn-smith-tools:no-comments`.
   It finds each comment in a TypeScript or YAML file that an agent writes.
+- [The folder of the PR summary](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/pr-summary) holds `urn:urn-smith-tools:pr-summary`, which writes the description of a pull request.
+- [The folder of the risk scan](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/risk-scan) holds `urn:urn-smith-tools:risk-scan`, which scores each pull request by its risk.
+- [The folder of the tool build check](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/tool-build) holds `urn:urn-smith-tools:tool-build`, which compares the files of each tool with the output of the build command.
 
 Each of these folders also holds a `<domain>.features` folder with scenarios.
 
@@ -37,24 +41,32 @@ node products/urn-smith/src/cli.ts build --strict --out <tool folder> <tool fold
 ```
 
 The tool folder holds what the command writes, with its own copy of the five files that [the build](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/docs/domain-typescript.md#build-the-files) copies.
-To build the files of the five tools again, run these commands in the root folder of the repository:
+To build the files of the tools again, run these commands in the root folder of the repository:
 
 ```sh
-node products/urn-smith/src/cli.ts build --strict --out tools/gh tools/gh
+node products/urn-smith/src/cli.ts build --strict --out tools/docs-check tools/docs-check
 node products/urn-smith/src/cli.ts build --strict --out tools/doctor tools/doctor
-node products/urn-smith/src/cli.ts build --strict --out tools/why tools/why
-node products/urn-smith/src/cli.ts build --strict --out tools/pr-prep tools/pr-prep
 node products/urn-smith/src/cli.ts build --strict --out tools/eslint-plugin-no-comments tools/eslint-plugin-no-comments
+node products/urn-smith/src/cli.ts build --strict --out tools/github-retry tools/github-retry
+node products/urn-smith/src/cli.ts build --strict --out tools/pr-prep tools/pr-prep
+node products/urn-smith/src/cli.ts build --strict --out tools/pr-summary tools/pr-summary
+node products/urn-smith/src/cli.ts build --strict --out tools/risk-scan tools/risk-scan
+node products/urn-smith/src/cli.ts build --strict --out tools/tool-build tools/tool-build
+node products/urn-smith/src/cli.ts build --strict --out tools/why-ledger tools/why-ledger
 ```
 
-To test the scenarios of the five tools, run these commands in the root folder of the repository:
+To test the scenarios of the tools, run these commands in the root folder of the repository:
 
 ```sh
-node products/urn-smith/src/cli.ts test tools/gh
+node products/urn-smith/src/cli.ts test tools/docs-check
 node products/urn-smith/src/cli.ts test tools/doctor
-node products/urn-smith/src/cli.ts test tools/pr-prep
-node products/urn-smith/src/cli.ts test tools/why
 node products/urn-smith/src/cli.ts test tools/eslint-plugin-no-comments
+node products/urn-smith/src/cli.ts test tools/github-retry
+node products/urn-smith/src/cli.ts test tools/pr-prep
+node products/urn-smith/src/cli.ts test tools/pr-summary
+node products/urn-smith/src/cli.ts test tools/risk-scan
+node products/urn-smith/src/cli.ts test tools/tool-build
+node products/urn-smith/src/cli.ts test tools/why-ledger
 ```
 
 Without `--base`, the mutation gate of `test` mutates only the changes that are not committed, as [Changed operations](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/docs/feature-files.md#changed-operations) tells.

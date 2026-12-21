@@ -167,11 +167,11 @@ const whereToLook = (risk: RiskFacts, links: FileLinks): string => {
   const { verdict, homogeneity, units, "failed-rules": failed, "split-groups": groups } = risk;
   if (verdict === "invalid") {
     const rules = [...new Set(failed.map((rule) => `\`${rule}\``))];
-    return `${plural(failed.length, "check fails", "checks fail")} (${joinPhrases(rules)}), so the PR has no score yet. The prisk comment lists each failure.`;
+    return `${plural(failed.length, "check fails", "checks fail")} (${joinPhrases(rules)}), so the PR has no score yet. The risk scan comment lists each failure.`;
   }
   if (verdict === "split") {
     const why = joinPhrases(homogeneity.map((rule) => SPLIT_RULES.get(rule) ?? `it fails the ${rule} rule`));
-    const plan = groups === undefined ? "" : ` The prisk comment gives a plan for ${plural(whole(groups), "PR", "PRs")}.`;
+    const plan = groups === undefined ? "" : ` The risk scan comment gives a plan for ${plural(whole(groups), "PR", "PRs")}.`;
     return `It can't be reviewed as one PR because ${why}.${plan}`;
   }
   const [top] = riskiest(units);

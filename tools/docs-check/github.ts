@@ -1,14 +1,14 @@
 import { existsSync, readFileSync } from "node:fs";
-import { ghApi, ghJson } from "../gh/gh.ts";
+import { githubApi, githubJson } from "../github-retry/gh.ts";
 import { MARKER } from "./report.ts";
 import type { Report } from "./run.ts";
 
 const [repo, number, sha, reportPath, commentPath] = process.argv.slice(2);
 
-const gh = (...args: string[]): string => ghApi(args);
-const json = <T>(...args: string[]): T => ghJson<T>(args);
+const callGithub = (...args: string[]): string => githubApi(args);
+const readGithubJson = <T>(...args: string[]): T => githubJson<T>(args);
 const status = (state: string, description: string): void => {
-  gh("-X", "POST", `repos/${repo}/statuses/${sha}`, "-f", `state=${state}`, "-f", "context=docs-check", "-f", `description=${description.slice(0, 140)}`);
+  callGithub("-X", "POST", `repos/${repo}/statuses/${sha}`, "-f", `state=${state}`, "-f", "context=docs-check", "-f", `description=${description.slice(0, 140)}`);
 };
 
 if (!existsSync(reportPath)) {
@@ -21,24 +21,24 @@ const body = readFileSync(commentPath, "utf8");
 
 const comments: { id: number; body: string }[] = [];
 for (let page = 1; ; page++) {
-  const batch = json<{ id: number; body: string }[]>(`repos/${repo}/issues/${number}/comments?per_page=100&page=${page}`);
+  const batch = readGithubJson<{ id: number; body: string }[]>(`repos/${repo}/issues/${number}/comments?per_page=100&page=${page}`);
   comments.push(...batch);
   if (batch.length < 100) break;
 }
 const existing = comments.find((c) => c.body.includes(MARKER));
-if (existing === undefined) ghApi(["-X", "POST", `repos/${repo}/issues/${number}/comments`, "-f", `body=${body}`], { retry: false });
-else if (existing.body !== body) gh("-X", "PATCH", `repos/${repo}/issues/comments/${existing.id}`, "-f", `body=${body}`);
+if (existing === undefined) githubApi(["-X", "POST", `repos/${repo}/issues/${number}/comments`, "-f", `body=${body}`], { retry: false });
+else if (existing.body !== body) callGithub("-X", "PATCH", `repos/${repo}/issues/comments/${existing.id}`, "-f", `body=${body}`);
 
-const labels = json<{ labels: { name: string }[] }>(`repos/${repo}/pulls/${number}`).labels.map((l) => l.name);
+const labels = readGithubJson<{ labels: { name: string }[] }>(`repos/${repo}/pulls/${number}`).labels.map((l) => l.name);
 const label = report.failures.length === 0 ? "docs:ok" : "docs:gaps";
-for (const name of labels.filter((n) => n.startsWith("docs:") && n !== label)) ghApi(["-X", "DELETE", `repos/${repo}/issues/${number}/labels/${encodeURIComponent(name)}`], { ok: /HTTP 404/ });
+for (const name of labels.filter((n) => n.startsWith("docs:") && n !== label)) githubApi(["-X", "DELETE", `repos/${repo}/issues/${number}/labels/${encodeURIComponent(name)}`], { ok: /HTTP 404/ });
 if (!labels.includes(label)) {
   try {
-    gh("-X", "POST", `repos/${repo}/labels`, "-f", `name=${label}`, "-f", `color=${label === "docs:ok" ? "0e8a16" : "d93f0b"}`);
+    callGithub("-X", "POST", `repos/${repo}/labels`, "-f", `name=${label}`, "-f", `color=${label === "docs:ok" ? "0e8a16" : "d93f0b"}`);
   } catch {
     process.stderr.write(`The ${label} label already exists.\n`);
   }
-  gh("-X", "POST", `repos/${repo}/issues/${number}/labels`, "-f", `labels[]=${label}`);
+  callGithub("-X", "POST", `repos/${repo}/issues/${number}/labels`, "-f", `labels[]=${label}`);
 }
 
 const shadow = report.rollout === "shadow";

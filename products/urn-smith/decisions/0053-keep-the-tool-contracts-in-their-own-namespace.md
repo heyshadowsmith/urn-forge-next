@@ -30,5 +30,5 @@ The product namespace holds only the contracts that ship, so the tools can chang
 
 ## Code
 
-- [`tools/gh/gh.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/gh/gh.contract.yaml)
+- [`tools/github-retry/github-retry.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/github-retry/github-retry.contract.yaml)
 - [`tools/tool-build/check.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/tool-build/check.test.ts)

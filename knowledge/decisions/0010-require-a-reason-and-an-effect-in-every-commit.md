@@ -34,7 +34,7 @@ The reason for a change stays next to it, for reviewers and future readers.
 ## Code
 
 - [`commitlint.config.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/commitlint.config.ts)
-- [`tools/prisk/message.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/prisk/message.ts)
-- [`tools/prisk/prisk.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/prisk/prisk.contract.yaml)
-- [`tools/prisk/prisk.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/prisk/prisk.implementation.ts)
-- [`tools/prisk/commitlint-plugin.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/prisk/commitlint-plugin.ts)
+- [`tools/risk-scan/message.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/message.ts)
+- [`tools/risk-scan/risk-scan.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/risk-scan.contract.yaml)
+- [`tools/risk-scan/risk-scan.implementation.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/risk-scan.implementation.ts)
+- [`tools/risk-scan/commitlint-plugin.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/commitlint-plugin.ts)

@@ -37,7 +37,7 @@ const tests = saved !== undefined ? { status: 0 } : spawnSync(
 
 const scan = spawnSync(
   process.execPath,
-  ["tools/prisk/cli.ts", "scan", "--base", base, "--head", sha, "--coverage", lcov, "--suite", tests.status === 0 ? "passed" : "failed", "--out", out, ...rest],
+  ["tools/risk-scan/cli.ts", "scan", "--base", base, "--head", sha, "--coverage", lcov, "--suite", tests.status === 0 ? "passed" : "failed", "--out", out, ...rest],
   { stdio: ["ignore", "inherit", "inherit"] },
 );
 

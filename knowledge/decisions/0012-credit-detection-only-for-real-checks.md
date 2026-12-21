@@ -38,6 +38,6 @@ A pull request cannot loosen its own rules.
 
 ## Code
 
-- [`tools/prisk/scan.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/prisk/scan.ts)
-- [`tools/prisk/ts-analysis.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/prisk/ts-analysis.ts)
+- [`tools/risk-scan/scan.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/scan.ts)
+- [`tools/risk-scan/ts-analysis.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/ts-analysis.ts)
 - [`risk-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/risk-map.yml)

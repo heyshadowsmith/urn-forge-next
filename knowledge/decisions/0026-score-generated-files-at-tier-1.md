@@ -33,4 +33,4 @@ Generated files stay code, so the Effect checks still apply to them.
 ## Code
 
 - [`risk-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/risk-map.yml)
-- [`tools/prisk/risk-map.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/prisk/risk-map.test.ts)
+- [`tools/risk-scan/risk-map.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/risk-scan/risk-map.test.ts)

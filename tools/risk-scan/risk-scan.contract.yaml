@@ -1,0 +1,2437 @@
+contract:
+  namespace: urn-smith-tools
+  domain: risk-scan
+  version: 1.8.0
+  description: Reads the message of a commit and checks its trailers, sorts each changed path into its Surface and tier, reads the diff, coverage, dependencies and flags of a change, checks the Effect of each file, scores its risk, checks that it is safe to merge alone, plans its split, writes its report, and sets the status of its pull request
+  intent: Gives the risk scan, the commit hooks and the other tools one reading of each commit message and each changed path
+uses:
+  urn:urn-smith:core: 0.1.0
+definitions:
+  raw-message:
+    description: The full text of a commit message, as git gives it
+    intent: Holds the text that the message is read from
+    type: string
+    type-parameters: none
+    rules: none
+  trailer:
+    description: One line of the last paragraph of a message, such as Effect, a colon, a space and modify
+    intent: Holds one key and its value, in the order of the message
+    type: object
+    type-parameters: none
+    properties:
+      key: string
+      value: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - key
+            - value
+  trailers:
+    description: The trailers of a message, in their order
+    intent: Keeps each trailer, with each repeated key
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:trailer
+    rules: none
+  message:
+    description: A commit message read into its header, its Conventional Commits type and scope, its body and its trailers
+    intent: Gives each check of a commit one reading of its message
+    type: object
+    type-parameters: none
+    properties:
+      header: string
+      type: string
+      scope: string
+      breaking: boolean
+      body: string
+      trailers: urn:urn-smith-tools:risk-scan:definition:trailers
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - header
+            - breaking
+            - body
+            - trailers
+  effect:
+    description: The strongest change that a commit makes to the behavior of the code
+    intent: Names the four Effects that a commit can declare
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - none
+            - additive
+            - modify
+            - remove
+  problem:
+    description: A broken commitlint rule and the message that tells how
+    intent: Reports one problem of a commit message under its own rule
+    type: object
+    type-parameters: none
+    properties:
+      rule: string
+      message: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - rule
+            - message
+  problems:
+    description: The problems of a commit message, in the order of the checks
+    intent: Lists every problem of one check
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:problem
+    rules: none
+  values:
+    description: The values of the trailers with one key, in their order
+    intent: Lists what each trailer with the key says
+    type: array
+    type-parameters: none
+    items: string
+    rules: none
+  message-text:
+    description: The text of one commit message
+    intent: Gives each operation that reads a message its one input
+    type: object
+    type-parameters: none
+    properties:
+      raw: urn:urn-smith-tools:risk-scan:definition:raw-message
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - raw
+  trailer-key:
+    description: A read message and the key of the trailers to find
+    intent: Gives trailer-values its inputs
+    type: object
+    type-parameters: none
+    properties:
+      message: urn:urn-smith-tools:risk-scan:definition:message
+      key: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - message
+            - key
+  read-message:
+    description: A read message
+    intent: Gives declared-effect its one input
+    type: object
+    type-parameters: none
+    properties:
+      message: urn:urn-smith-tools:risk-scan:definition:message
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - message
+  pattern:
+    description: A pattern in the style of .gitignore, such as /tools/**, *.md or !*.test.ts
+    intent: Holds one line of a list of globs in the risk map or the docs map
+    type: string
+    type-parameters: none
+    rules: none
+  glob-rule:
+    description: A pattern read into its negation and the glob that a glob matcher tests a path against
+    intent: Lets the shell test a path with the glob, and the core decide what the tests mean
+    type: object
+    type-parameters: none
+    properties:
+      negated: boolean
+      glob: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - negated
+            - glob
+  pattern-text:
+    description: One pattern to read
+    intent: Gives glob-rule its one input
+    type: object
+    type-parameters: none
+    properties:
+      pattern: urn:urn-smith-tools:risk-scan:definition:pattern
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - pattern
+  rule-hit:
+    description: Whether a path matches the glob of one pattern, and whether the pattern is a negation
+    intent: Gives globs-match one fact for each pattern, in the order of the list
+    type: object
+    type-parameters: none
+    properties:
+      negated: boolean
+      hit: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - negated
+            - hit
+  rule-hits:
+    description: The facts of each pattern of a list, in its order
+    intent: Lets a later pattern win over an earlier one
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:rule-hit
+    rules: none
+  hits-input:
+    description: The facts of each pattern of a list for one path
+    intent: Gives globs-match its one input
+    type: object
+    type-parameters: none
+    properties:
+      hits: urn:urn-smith-tools:risk-scan:definition:rule-hits
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - hits
+  surface:
+    description: The kind of file that a path is, which sets how much its change can hurt
+    intent: Names the nine Surfaces of the risk map, in the order in which they win
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - schema
+            - contract
+            - instruction
+            - config
+            - deps
+            - code
+            - build
+            - test
+            - docs
+  surface-hits:
+    description: For each Surface, whether its globs match the path, and the Surface of a path that no glob matches
+    intent: Gives pick-surface the facts of one path
+    type: object
+    type-parameters: none
+    properties:
+      matched:
+        urn:urn-smith:core:definition:map-of:
+          t: boolean
+      fallback: urn:urn-smith-tools:risk-scan:definition:surface
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - matched
+            - fallback
+  surface-pick:
+    description: The Surface of a path, and whether a glob of the risk map matched it
+    intent: Tells a path that the map sorts from a path that falls back to the default
+    type: object
+    type-parameters: none
+    properties:
+      surface: urn:urn-smith-tools:risk-scan:definition:surface
+      matched: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - surface
+            - matched
+  tier:
+    description: How much a part of the repository matters, from 1 to 5
+    intent: Scales the Severity of a change by where it lands
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
+          digits: 0
+      - urn:urn-smith:core:rule:at-least-bound:
+          bound: 1
+      - urn:urn-smith:core:rule:at-most-bound:
+          bound: 5
+  tier-hit:
+    description: Whether the globs of one tier match a path
+    intent: Gives pick-tier one fact for each tier of the map
+    type: object
+    type-parameters: none
+    properties:
+      tier: urn:urn-smith-tools:risk-scan:definition:tier
+      matched: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - tier
+            - matched
+  tier-hits:
+    description: The facts of each tier of the map for one path, in any order
+    intent: Lets the highest tier that matches win
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:tier-hit
+    rules: none
+  tier-facts:
+    description: The facts of each tier for one path, and the tier of a path that no tier matches
+    intent: Gives pick-tier its inputs
+    type: object
+    type-parameters: none
+    properties:
+      tiers: urn:urn-smith-tools:risk-scan:definition:tier-hits
+      fallback: urn:urn-smith-tools:risk-scan:definition:tier
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - tiers
+            - fallback
+  tier-pick:
+    description: The tier of a path, and whether a glob of the risk map matched it
+    intent: Tells a path that the map sorts from a path that falls back to the default
+    type: object
+    type-parameters: none
+    properties:
+      tier: urn:urn-smith-tools:risk-scan:definition:tier
+      matched: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - tier
+            - matched
+  paths:
+    description: Paths of files of the repository, relative to its root and with forward slashes
+    intent: Lists the files that a step reads or finds
+    type: array
+    type-parameters: none
+    items: string
+    rules: none
+  file-text:
+    description: A path and the text of its file
+    intent: Gives the core the text of a file that the shell read
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      text: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - path
+            - text
+  file-texts:
+    description: The text of each file that the shell read
+    intent: Gives import-step the files that it reads
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:file-text
+    rules: none
+  import-state:
+    description: The files of the head, the files found so far and the text of the files found last
+    intent: Gives import-step what it needs to find the next files
+    type: object
+    type-parameters: none
+    properties:
+      existing: urn:urn-smith-tools:risk-scan:definition:paths
+      found: urn:urn-smith-tools:risk-scan:definition:paths
+      texts: urn:urn-smith-tools:risk-scan:definition:file-texts
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - existing
+            - found
+            - texts
+  import-next:
+    description: Every file found so far, sorted, and the files found in this step, whose text the shell reads next
+    intent: Lets the shell read each file once and stop when a step finds nothing new
+    type: object
+    type-parameters: none
+    properties:
+      found: urn:urn-smith-tools:risk-scan:definition:paths
+      fresh: urn:urn-smith-tools:risk-scan:definition:paths
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - found
+            - fresh
+  sql-lines:
+    description: The added lines of a schema file
+    intent: Gives destructive-schema the lines that it reads
+    type: object
+    type-parameters: none
+    properties:
+      lines: urn:urn-smith-tools:risk-scan:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - lines
+  sql-text:
+    description: The full text of a schema file at the head
+    intent: Gives additive-schema the text that it reads
+    type: object
+    type-parameters: none
+    properties:
+      text: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - text
+  line-number:
+    description: The number of a line in a file, counted from 1
+    intent: Places a changed line in its file
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
+          digits: 0
+      - urn:urn-smith:core:rule:at-least-bound:
+          bound: 0
+  line-numbers:
+    description: Numbers of lines of one file
+    intent: Lists the changed lines, or the lines that hold code
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:line-number
+    rules: none
+  line:
+    description: One added or deleted line and its number in its file
+    intent: Holds one line of a diff
+    type: object
+    type-parameters: none
+    properties:
+      number: urn:urn-smith-tools:risk-scan:definition:line-number
+      text: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - number
+            - text
+  lines:
+    description: Lines of a diff, in their order
+    intent: Lists the added or the deleted lines of one file
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:line
+    rules: none
+  patch-text:
+    description: The output of git diff -U0 for one file
+    intent: Gives parse-hunks the patch that it reads
+    type: object
+    type-parameters: none
+    properties:
+      patch: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - patch
+  hunks:
+    description: The added lines with their numbers at the head, and the deleted lines with their numbers at the base
+    intent: Holds what one file of a change adds and deletes
+    type: object
+    type-parameters: none
+    properties:
+      added: urn:urn-smith-tools:risk-scan:definition:lines
+      deleted: urn:urn-smith-tools:risk-scan:definition:lines
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - added
+            - deleted
+  status:
+    description: How a file changes, A for added, M for modified, D for deleted and R for renamed
+    intent: Names the four kinds of change that the scan scores
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - A
+            - M
+            - D
+            - R
+  change-entry:
+    description: A changed file, how it changes, and its path at the base and at the head
+    intent: Holds one line of git diff --name-status
+    type: object
+    type-parameters: none
+    properties:
+      status: urn:urn-smith-tools:risk-scan:definition:status
+      old-path: string
+      path: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - status
+            - old-path
+            - path
+  change-entries:
+    description: The changed files of a diff, in the order of git
+    intent: Lists each file that the scan scores
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:change-entry
+    rules: none
+  name-status:
+    description: The fields of git diff --name-status -z, split at each NUL byte
+    intent: Gives parse-name-status the fields that it reads
+    type: object
+    type-parameters: none
+    properties:
+      fields: urn:urn-smith-tools:risk-scan:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - fields
+  line-hits:
+    description: A line of a file and the most times that a test ran it
+    intent: Holds one DA line of an LCOV report
+    type: object
+    type-parameters: none
+    properties:
+      line: urn:urn-smith-tools:risk-scan:definition:line-number
+      hits: decimal
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - line
+            - hits
+  line-hit-list:
+    description: The covered lines of one file, by line number
+    intent: Lists the lines that a coverage report knows
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:line-hits
+    rules: none
+  file-coverage:
+    description: A file of an LCOV report, relative to the root, and its lines
+    intent: Holds the coverage of one file
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      lines: urn:urn-smith-tools:risk-scan:definition:line-hit-list
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - path
+            - lines
+  coverage:
+    description: The files of an LCOV report, sorted by path
+    intent: Holds the coverage that the scan reads
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:file-coverage
+    rules: none
+  lcov-text:
+    description: The text of an LCOV report and the root of the repository
+    intent: Gives parse-lcov its inputs
+    type: object
+    type-parameters: none
+    properties:
+      text: string
+      root: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - text
+            - root
+  coverage-query:
+    description: A coverage report, a file and its added lines
+    intent: Gives diff-coverage its inputs
+    type: object
+    type-parameters: none
+    properties:
+      coverage: urn:urn-smith-tools:risk-scan:definition:coverage
+      path: string
+      added: urn:urn-smith-tools:risk-scan:definition:line-numbers
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - coverage
+            - path
+            - added
+  coverage-result:
+    description: Whether the report has the file, and the share of its executable added lines that tests ran, from 0 to 100
+    intent: Tells a file with no coverage data from a file whose added lines no test runs
+    type: object
+    type-parameters: none
+    properties:
+      measured: boolean
+      percent: decimal
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - measured
+            - percent
+  path-text:
+    description: The path of one file
+    intent: Gives manifest-of its one input
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - path
+  manifest-texts:
+    description: The text of a manifest at the base and at the head, when the file is there
+    intent: Gives dependency-diff its inputs
+    type: object
+    type-parameters: none
+    properties:
+      base: string
+      head: string
+    rules: none
+  bump:
+    description: A dependency whose range changes, and its range before and after
+    intent: Lets the shell ask semver whether the change is a major one
+    type: object
+    type-parameters: none
+    properties:
+      name: string
+      from: string
+      to: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - name
+            - from
+            - to
+  bumps:
+    description: The dependencies whose range changes, sorted by name
+    intent: Lists the ranges that the shell compares
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:bump
+    rules: none
+  dependency-diff:
+    description: The direct dependencies that a change adds, removes and moves to another range
+    intent: Holds what a change does to a manifest
+    type: object
+    type-parameters: none
+    properties:
+      added: urn:urn-smith-tools:risk-scan:definition:values
+      removed: urn:urn-smith-tools:risk-scan:definition:values
+      bumped: urn:urn-smith-tools:risk-scan:definition:bumps
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - added
+            - removed
+            - bumped
+  graded-bump:
+    description: A dependency whose range changes, and whether its major version changes
+    intent: Holds one fact that the shell found with semver
+    type: object
+    type-parameters: none
+    properties:
+      name: string
+      major: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - name
+            - major
+  graded-bumps:
+    description: The dependencies whose range changes, with their facts
+    intent: Gives dependency-occurrence the bumps
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:graded-bump
+    rules: none
+  dependency-changes:
+    description: The dependencies that a change adds and removes, and those whose range changes
+    intent: Gives dependency-occurrence its inputs
+    type: object
+    type-parameters: none
+    properties:
+      added: urn:urn-smith-tools:risk-scan:definition:values
+      removed: urn:urn-smith-tools:risk-scan:definition:values
+      bumped: urn:urn-smith-tools:risk-scan:definition:graded-bumps
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - added
+            - removed
+            - bumped
+  occurrence-result:
+    description: Whether the change touches a dependency, and the Occurrence that it scores, from 3 to 5
+    intent: Scores how often a dependency change goes wrong
+    type: object
+    type-parameters: none
+    properties:
+      changed: boolean
+      occurrence: decimal
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - changed
+            - occurrence
+  logic-input:
+    description: A changed file, its added and deleted lines, and for a script the lines that hold code at the head and at the base
+    intent: Gives logic-lines what it needs
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      old-path: string
+      added: urn:urn-smith-tools:risk-scan:definition:lines
+      deleted: urn:urn-smith-tools:risk-scan:definition:lines
+      added-code: urn:urn-smith-tools:risk-scan:definition:line-numbers
+      deleted-code: urn:urn-smith-tools:risk-scan:definition:line-numbers
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - path
+            - old-path
+            - added
+            - deleted
+  logic-result:
+    description: The added and deleted lines that hold logic, and their count
+    intent: Scores a change by the logic that it adds or removes, not its blank lines, comments or formatting
+    type: object
+    type-parameters: none
+    properties:
+      added: urn:urn-smith-tools:risk-scan:definition:lines
+      deleted: urn:urn-smith-tools:risk-scan:definition:lines
+      count: decimal
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - added
+            - deleted
+            - count
+  registry-entry:
+    description: A key of the flag registry and its value as JSON
+    intent: Gives read-registry one entry of the YAML that the shell read
+    type: object
+    type-parameters: none
+    properties:
+      key: string
+      json: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - key
+            - json
+  registry-entries:
+    description: The entries of the flag registry, in their order
+    intent: Gives read-registry the registry that the shell read
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:registry-entry
+    rules: none
+  registry-text:
+    description: The entries of a flag registry
+    intent: Gives read-registry its one input
+    type: object
+    type-parameters: none
+    properties:
+      entries: urn:urn-smith-tools:risk-scan:definition:registry-entries
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - entries
+  flag:
+    description: A flag of the registry and whether it is on by default
+    intent: Holds one flag of the registry
+    type: object
+    type-parameters: none
+    properties:
+      key: string
+      on: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - key
+            - on
+  registry:
+    description: The flags of a registry, in their order
+    intent: Holds the registry at the base or at the head
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:flag
+    rules: none
+  registry-pair:
+    description: The flag registry at the base and at the head
+    intent: Gives flag-flips, removed-flags and only-values-changed their inputs
+    type: object
+    type-parameters: none
+    properties:
+      base: urn:urn-smith-tools:risk-scan:definition:registry
+      head: urn:urn-smith-tools:risk-scan:definition:registry
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - base
+            - head
+  band:
+    description: The band of a risk score, from the safest to the most risky
+    intent: Names the four bands that a pull request falls in
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - auto
+            - review
+            - elevated
+            - blocked
+  verification:
+    description: How the scan proved the Effect of a file
+    intent: Names the four ways that a change can be checked
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - mechanical
+            - test-backed
+            - verified
+            - unverified
+  suite:
+    description: Whether the test suite passed on the head
+    intent: Tells a passing suite from a failing or unknown one
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - passed
+            - failed
+            - unknown
+  schema-check:
+    description: The result of the migration checks of a schema file
+    intent: Tells a passing migration check from a failing or missing one
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - pass
+            - fail
+            - none
+  verdict:
+    description: What the scan decides about a pull request
+    intent: Names the six verdicts, from a broken claim to a safe change
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - invalid
+            - split
+            - blocked
+            - elevated
+            - review
+            - auto
+  score:
+    description: One of Severity, Occurrence and Detection, from 1 to 5
+    intent: Holds one factor of the risk score
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
+          digits: 0
+      - urn:urn-smith:core:rule:at-least-bound:
+          bound: 1
+      - urn:urn-smith:core:rule:at-most-bound:
+          bound: 5
+  count:
+    description: A count of lines, incidents or items
+    intent: Holds a size that a threshold compares
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
+          digits: 0
+      - urn:urn-smith:core:rule:at-least-bound:
+          bound: 0
+  thresholds:
+    description: The limits of the risk map for Occurrence and Detection
+    intent: Gives unit-score the limits that the map sets
+    type: object
+    type-parameters: none
+    properties:
+      logic-o3-max: urn:urn-smith-tools:risk-scan:definition:count
+      logic-o4-max: urn:urn-smith-tools:risk-scan:definition:count
+      complexity-o3-max: decimal
+      complexity-o4-max: decimal
+      hotspot-o4: urn:urn-smith-tools:risk-scan:definition:count
+      hotspot-o5: urn:urn-smith-tools:risk-scan:definition:count
+      d2-min-coverage: decimal
+      d3-min-coverage: decimal
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - logic-o3-max
+            - logic-o4-max
+            - complexity-o3-max
+            - complexity-o4-max
+            - hotspot-o4
+            - hotspot-o5
+            - d2-min-coverage
+            - d3-min-coverage
+  unit-facts:
+    description: Every fact that the shell found about one changed file
+    intent: Gives unit-score what it scores
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      surface: urn:urn-smith-tools:risk-scan:definition:surface
+      tier: urn:urn-smith-tools:risk-scan:definition:tier
+      lockfile: boolean
+      companion: boolean
+      reversible: boolean
+      effect: urn:urn-smith-tools:risk-scan:definition:effect
+      verification: urn:urn-smith-tools:risk-scan:definition:verification
+      dependency-occurrence: urn:urn-smith-tools:risk-scan:definition:score
+      lockfile-alone: boolean
+      logic: urn:urn-smith-tools:risk-scan:definition:count
+      complexity: decimal
+      hotspots: urn:urn-smith-tools:risk-scan:definition:count
+      concurrency-patterns: urn:urn-smith-tools:risk-scan:definition:values
+      added-texts: urn:urn-smith-tools:risk-scan:definition:values
+      coverage: decimal
+      flag-gated: boolean
+      risk-map: boolean
+      map-valid: boolean
+      suite: urn:urn-smith-tools:risk-scan:definition:suite
+      registry-values-only: boolean
+      canary: boolean
+      schema-check: urn:urn-smith-tools:risk-scan:definition:schema-check
+      runs-on-pull-request: boolean
+      loaded-by-tested-code: boolean
+      script: boolean
+      thresholds: urn:urn-smith-tools:risk-scan:definition:thresholds
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - path
+            - surface
+            - tier
+            - lockfile
+            - companion
+            - reversible
+            - effect
+            - lockfile-alone
+            - logic
+            - complexity
+            - hotspots
+            - concurrency-patterns
+            - added-texts
+            - flag-gated
+            - risk-map
+            - map-valid
+            - suite
+            - registry-values-only
+            - canary
+            - schema-check
+            - runs-on-pull-request
+            - loaded-by-tested-code
+            - script
+            - thresholds
+  unit-score:
+    description: The Severity, Occurrence and Detection of a changed file, their product, whether a flag or a canary controls its rollout, and the reason for each
+    intent: Scores one changed file by the FMEA method
+    type: object
+    type-parameters: none
+    properties:
+      s: urn:urn-smith-tools:risk-scan:definition:score
+      o: urn:urn-smith-tools:risk-scan:definition:score
+      d: urn:urn-smith-tools:risk-scan:definition:score
+      rpn: urn:urn-smith-tools:risk-scan:definition:count
+      rollout: boolean
+      reasons: urn:urn-smith-tools:risk-scan:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - s
+            - o
+            - d
+            - rpn
+            - rollout
+            - reasons
+  coverage-facts:
+    description: Whether a file is executable, whether a coverage report was given, the coverage that it measured, and whether the file holds only types
+    intent: Gives coverage-value its inputs
+    type: object
+    type-parameters: none
+    properties:
+      executable: boolean
+      report: boolean
+      measured: decimal
+      type-only: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - executable
+            - report
+            - type-only
+  coverage-value:
+    description: Whether a coverage value is known, and the value
+    intent: Gives unit-score the coverage of a file, or no value when the scan has no signal
+    type: object
+    type-parameters: none
+    properties:
+      known: boolean
+      value: decimal
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - known
+            - value
+  range:
+    description: The lowest and the highest risk score of a band
+    intent: Holds the scores that one band covers
+    type: array
+    type-parameters: none
+    items: decimal
+    rules: none
+  bands:
+    description: The range of each band of the risk map
+    intent: Maps a risk score to its band
+    type: object
+    type-parameters: none
+    properties:
+      auto: urn:urn-smith-tools:risk-scan:definition:range
+      review: urn:urn-smith-tools:risk-scan:definition:range
+      elevated: urn:urn-smith-tools:risk-scan:definition:range
+      blocked: urn:urn-smith-tools:risk-scan:definition:range
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - auto
+            - review
+            - elevated
+            - blocked
+  band-query:
+    description: The bands of the map and a risk score
+    intent: Gives band-of its inputs
+    type: object
+    type-parameters: none
+    properties:
+      bands: urn:urn-smith-tools:risk-scan:definition:bands
+      rpn: urn:urn-smith-tools:risk-scan:definition:count
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - bands
+            - rpn
+  scored-unit:
+    description: The Severity, the Detection and the risk score of one changed file
+    intent: Gives score-group one file
+    type: object
+    type-parameters: none
+    properties:
+      s: urn:urn-smith-tools:risk-scan:definition:score
+      d: urn:urn-smith-tools:risk-scan:definition:score
+      rpn: urn:urn-smith-tools:risk-scan:definition:count
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - s
+            - d
+            - rpn
+  scored-units:
+    description: The scored files of a pull request or of one group of a split
+    intent: Lists the files that a group score reads
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:scored-unit
+    rules: none
+  group-input:
+    description: The scored files of a group and the bands of the map
+    intent: Gives score-group its inputs
+    type: object
+    type-parameters: none
+    properties:
+      units: urn:urn-smith-tools:risk-scan:definition:scored-units
+      bands: urn:urn-smith-tools:risk-scan:definition:bands
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - units
+            - bands
+  group-score:
+    description: The highest risk score of a group, its band after the overrides, and the overrides that apply
+    intent: Scores a whole pull request by its riskiest file, with floors for severe changes
+    type: object
+    type-parameters: none
+    properties:
+      risk: urn:urn-smith-tools:risk-scan:definition:count
+      band: urn:urn-smith-tools:risk-scan:definition:band
+      overrides: urn:urn-smith-tools:risk-scan:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - risk
+            - band
+            - overrides
+  verdict-input:
+    description: The number of failed checks, whether the pull request must split, whether an atomicity check failed, and its band
+    intent: Gives verdict-of its inputs
+    type: object
+    type-parameters: none
+    properties:
+      invalid: urn:urn-smith-tools:risk-scan:definition:count
+      split: boolean
+      atomicity: boolean
+      band: urn:urn-smith-tools:risk-scan:definition:band
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - invalid
+            - split
+            - atomicity
+            - band
+  verdict-result:
+    description: The verdict and the exit code of the scan, 2 for invalid, 1 for split or blocked and 0 otherwise
+    intent: Gives the shell the verdict and how to exit
+    type: object
+    type-parameters: none
+    properties:
+      verdict: urn:urn-smith-tools:risk-scan:definition:verdict
+      exit-code: decimal
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - verdict
+            - exit-code
+  rollback-input:
+    description: The band of a pull request and its description
+    intent: Gives rollback-missing its inputs
+    type: object
+    type-parameters: none
+    properties:
+      band: urn:urn-smith-tools:risk-scan:definition:band
+      body: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - band
+            - body
+  effects:
+    description: The Effects that the commits of a file declare, in their order
+    intent: Lists each Effect that a file takes from its commits
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:effect
+    rules: none
+  surfaces:
+    description: The Surfaces of the files that a commit changes
+    intent: Tells which kinds of file one commit touches
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:surface
+    rules: none
+  effect-facts:
+    description: The Surface of a file, whether it is a lockfile that comes with its manifest, and the Effects of its commits
+    intent: Gives unit-effect what it reads
+    type: object
+    type-parameters: none
+    properties:
+      surface: urn:urn-smith-tools:risk-scan:definition:surface
+      lockfile: boolean
+      effects: urn:urn-smith-tools:risk-scan:definition:effects
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - surface
+            - lockfile
+            - effects
+  unit-effect:
+    description: The strongest Effect that the commits of a file declare, the Effect that the scan checks, and whether the file only comes with a change
+    intent: Holds the Effect of one file before its checks
+    type: object
+    type-parameters: none
+    properties:
+      declared: urn:urn-smith-tools:risk-scan:definition:effect
+      effect: urn:urn-smith-tools:risk-scan:definition:effect
+      companion: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - declared
+            - effect
+            - companion
+  check-kind:
+    description: The check that a failure comes from, lint for the form of a commit and verify for the proof of its claims
+    intent: Names the two checks that make a pull request invalid
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - lint
+            - verify
+  check-failure:
+    description: A failed check, the rule that it breaks and the message that tells how
+    intent: Reports one reason that a pull request is invalid
+    type: object
+    type-parameters: none
+    properties:
+      check: urn:urn-smith-tools:risk-scan:definition:check-kind
+      rule: string
+      message: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - check
+            - rule
+            - message
+  check-failures:
+    description: Failed checks, in the order of the checks
+    intent: Lists every reason that a pull request is invalid
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:check-failure
+    rules: none
+  commit-facts:
+    description: The type and Effect of a commit, the Surfaces of the files it changes, its Flag trailers and the flags that the registry turns off
+    intent: Gives commit-checks what it checks
+    type: object
+    type-parameters: none
+    properties:
+      type: string
+      effect: urn:urn-smith-tools:risk-scan:definition:effect
+      surfaces: urn:urn-smith-tools:risk-scan:definition:surfaces
+      flags: urn:urn-smith-tools:risk-scan:definition:values
+      off-flags: urn:urn-smith-tools:risk-scan:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - type
+            - surfaces
+            - flags
+            - off-flags
+  additive-facts:
+    description: Every fact that the shell found about a file whose commits declare Effect additive
+    intent: Gives additive-problems what it checks
+    type: object
+    type-parameters: none
+    properties:
+      tests-touched: boolean
+      surface: urn:urn-smith-tools:risk-scan:definition:surface
+      status: urn:urn-smith-tools:risk-scan:definition:status
+      schema-additive: boolean
+      dependencies-narrowed: boolean
+      parsed: boolean
+      lines-deleted: boolean
+      head: boolean
+      script: boolean
+      offending: urn:urn-smith-tools:risk-scan:definition:line-numbers
+      structured: boolean
+      subset: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - tests-touched
+            - surface
+            - status
+            - schema-additive
+            - dependencies-narrowed
+            - parsed
+            - lines-deleted
+            - head
+            - script
+            - offending
+            - structured
+            - subset
+  verify-facts:
+    description: Every fact that the shell found to check the Effect of one file
+    intent: Gives effect-check what it checks
+    type: object
+    type-parameters: none
+    properties:
+      surface: urn:urn-smith-tools:risk-scan:definition:surface
+      effect: urn:urn-smith-tools:risk-scan:definition:effect
+      companion: boolean
+      mechanical: boolean
+      tests-touched: boolean
+      suite: urn:urn-smith-tools:risk-scan:definition:suite
+      coverage: decimal
+      d2-min-coverage: decimal
+      additive-problems: urn:urn-smith-tools:risk-scan:definition:values
+      deleted: boolean
+      exports-unreadable: boolean
+      gone-exports: urn:urn-smith-tools:risk-scan:definition:values
+      removed-flags: urn:urn-smith-tools:risk-scan:definition:values
+      destructive: urn:urn-smith-tools:risk-scan:definition:values
+      removed-dependencies: urn:urn-smith-tools:risk-scan:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - surface
+            - effect
+            - companion
+            - mechanical
+            - tests-touched
+            - suite
+            - d2-min-coverage
+            - additive-problems
+            - deleted
+            - exports-unreadable
+            - gone-exports
+            - removed-flags
+            - destructive
+            - removed-dependencies
+  verify-result:
+    description: The Effect of a file after its checks, how the scan proved it, whether the additive checks ran, and the checks that failed
+    intent: Holds what the scan learned about the Effect of one file
+    type: object
+    type-parameters: none
+    properties:
+      effect: urn:urn-smith-tools:risk-scan:definition:effect
+      verification: urn:urn-smith-tools:risk-scan:definition:verification
+      additive-checked: boolean
+      failures: urn:urn-smith-tools:risk-scan:definition:check-failures
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - effect
+            - additive-checked
+            - failures
+  call-site-facts:
+    description: The added lines of a file, the lines behind its flag, and the modules and names that additive changes add
+    intent: Gives call-site what it checks
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      status: urn:urn-smith-tools:risk-scan:definition:status
+      companion: boolean
+      verified: boolean
+      added: urn:urn-smith-tools:risk-scan:definition:lines
+      guarded: urn:urn-smith-tools:risk-scan:definition:line-numbers
+      new-modules: urn:urn-smith-tools:risk-scan:definition:values
+      new-names: urn:urn-smith-tools:risk-scan:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - path
+            - status
+            - companion
+            - verified
+            - added
+            - guarded
+            - new-modules
+            - new-names
+  reversible-facts:
+    description: The Surface and Effect of a file, its destructive schema lines, whether the risk map marks its path irreversible, and its Reversible trailers
+    intent: Gives reversible-check what it checks
+    type: object
+    type-parameters: none
+    properties:
+      surface: urn:urn-smith-tools:risk-scan:definition:surface
+      effect: urn:urn-smith-tools:risk-scan:definition:effect
+      destructive: urn:urn-smith-tools:risk-scan:definition:values
+      irreversible-path: boolean
+      declared: urn:urn-smith-tools:risk-scan:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - surface
+            - effect
+            - destructive
+            - irreversible-path
+            - declared
+  reversible-result:
+    description: Whether a deploy of the file can be undone, and the checks that failed
+    intent: Holds the reversibility of one file
+    type: object
+    type-parameters: none
+    properties:
+      reversible: boolean
+      failures: urn:urn-smith-tools:risk-scan:definition:check-failures
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - reversible
+            - failures
+  mix-unit:
+    description: One changed file as the homogeneity checks see it, with the contract paths that its head text names
+    intent: Gives the homogeneity checks the facts of one file
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      companion: boolean
+      effect: urn:urn-smith-tools:risk-scan:definition:effect
+      band: urn:urn-smith-tools:risk-scan:definition:band
+      surface: urn:urn-smith-tools:risk-scan:definition:surface
+      logic: urn:urn-smith-tools:risk-scan:definition:count
+      moved-unchanged: boolean
+      references: urn:urn-smith-tools:risk-scan:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - path
+            - companion
+            - effect
+            - band
+            - surface
+            - logic
+            - moved-unchanged
+            - references
+  mix-units:
+    description: The changed files of a pull request
+    intent: Lists every file that the homogeneity checks read
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:mix-unit
+    rules: none
+  mix-facts:
+    description: The changed files of a pull request and the dilution limits of the risk map
+    intent: Gives homogeneity what it checks
+    type: object
+    type-parameters: none
+    properties:
+      units: urn:urn-smith-tools:risk-scan:definition:mix-units
+      dilution-share: decimal
+      dilution-min-lines: urn:urn-smith-tools:risk-scan:definition:count
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - units
+            - dilution-share
+            - dilution-min-lines
+  mix-result:
+    description: The homogeneity rules that a pull request breaks, its Effects from weakest to strongest, and the share of logic lines in its top band
+    intent: Holds why a pull request must split
+    type: object
+    type-parameters: none
+    properties:
+      failed: urn:urn-smith-tools:risk-scan:definition:values
+      effects: urn:urn-smith-tools:risk-scan:definition:effects
+      top-band-share: decimal
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - failed
+            - effects
+  pr-numbers:
+    description: Numbers of pull requests
+    intent: Lists the open pull requests of a repository
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:count
+    rules: none
+  contract-use:
+    description: The Effect of a contract file and whether code outside it still names one of its exports
+    intent: Tells whether a removed contract still has consumers
+    type: object
+    type-parameters: none
+    properties:
+      effect: urn:urn-smith-tools:risk-scan:definition:effect
+      consumed: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - effect
+            - consumed
+  contract-uses:
+    description: The contract files of a change
+    intent: Lists each contract file that the safe-consumers check reads
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:contract-use
+    rules: none
+  flip-use:
+    description: Whether a flag that a change turns on is named on main outside the registry, and whether the change itself adds a line that names it
+    intent: Tells whether a flag flip comes after its code
+    type: object
+    type-parameters: none
+    properties:
+      on-main: boolean
+      added-here: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - on-main
+            - added-here
+  flip-uses:
+    description: The flags that a change turns on
+    intent: Lists each flag that the flag-flips-last check reads
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:flip-use
+    rules: none
+  schema-lines:
+    description: The added lines of the schema files of a change
+    intent: Gives dropped-names the lines that it reads
+    type: object
+    type-parameters: none
+    properties:
+      lines: urn:urn-smith-tools:risk-scan:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - lines
+  atomicity-facts:
+    description: Every fact that the atomicity checks read about a pull request that does not split
+    intent: Gives atomicity what it checks
+    type: object
+    type-parameters: none
+    properties:
+      split: boolean
+      suite: urn:urn-smith-tools:risk-scan:definition:suite
+      body: string
+      open-prs: urn:urn-smith-tools:risk-scan:definition:pr-numbers
+      effects: urn:urn-smith-tools:risk-scan:definition:effects
+      schema-lines: urn:urn-smith-tools:risk-scan:definition:values
+      dropped-used: boolean
+      contracts: urn:urn-smith-tools:risk-scan:definition:contract-uses
+      flips: urn:urn-smith-tools:risk-scan:definition:flip-uses
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - split
+            - suite
+            - body
+            - effects
+            - schema-lines
+            - dropped-used
+            - contracts
+            - flips
+  split-unit:
+    description: One changed file as the split plan sees it, with the head text of a docs file
+    intent: Gives the split plan the facts of one file
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      effect: urn:urn-smith-tools:risk-scan:definition:effect
+      surface: urn:urn-smith-tools:risk-scan:definition:surface
+      band: urn:urn-smith-tools:risk-scan:definition:band
+      companion: boolean
+      s: urn:urn-smith-tools:risk-scan:definition:score
+      d: urn:urn-smith-tools:risk-scan:definition:score
+      rpn: urn:urn-smith-tools:risk-scan:definition:count
+      text: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - path
+            - effect
+            - surface
+            - band
+            - companion
+            - s
+            - d
+            - rpn
+  split-units:
+    description: The changed files of a pull request, in the order of the diff
+    intent: Lists every file that the split plan places
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:split-unit
+    rules: none
+  commit-paths:
+    description: A commit and the paths that it changes
+    intent: Tells the split plan which group each commit belongs to
+    type: object
+    type-parameters: none
+    properties:
+      sha: string
+      paths: urn:urn-smith-tools:risk-scan:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - sha
+            - paths
+  commit-path-list:
+    description: The commits of a pull request, oldest first
+    intent: Lists every commit that the split plan places
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:commit-paths
+    rules: none
+  split-facts:
+    description: The files and commits of a pull request, its base and head, the flag registry that it flips, and the bands of the risk map
+    intent: Gives split-plan what it plans
+    type: object
+    type-parameters: none
+    properties:
+      units: urn:urn-smith-tools:risk-scan:definition:split-units
+      commits: urn:urn-smith-tools:risk-scan:definition:commit-path-list
+      merge-base: string
+      head: string
+      flips: string
+      bands: urn:urn-smith-tools:risk-scan:definition:bands
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - units
+            - commits
+            - merge-base
+            - head
+            - bands
+  split-step:
+    description: The step of a safe rollout that a group of files belongs to
+    intent: Orders the groups of a split from safest to riskiest
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - prepare
+            - expand-schema
+            - add-dark
+            - flip
+            - modify
+            - contract
+  strategy:
+    description: How to rebuild each group, by cherry-pick when each commit fits one group, and file by file otherwise
+    intent: Names the two ways to split a pull request
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - cherry-pick
+            - file-level
+  split-group:
+    description: One pull request of a split, with its step, Effect, risk, band, paths and commits
+    intent: Holds one part of a split plan
+    type: object
+    type-parameters: none
+    properties:
+      step: urn:urn-smith-tools:risk-scan:definition:split-step
+      effect: urn:urn-smith-tools:risk-scan:definition:effect
+      risk: urn:urn-smith-tools:risk-scan:definition:count
+      band: urn:urn-smith-tools:risk-scan:definition:band
+      paths: urn:urn-smith-tools:risk-scan:definition:values
+      commits: urn:urn-smith-tools:risk-scan:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - step
+            - effect
+            - risk
+            - band
+            - paths
+            - commits
+  split-groups:
+    description: The pull requests of a split, in the order to merge them
+    intent: Lists every part of a split plan
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:split-group
+    rules: none
+  split-plan:
+    description: The strategy, groups, commits that span groups, and git commands of a split
+    intent: Tells the author how to split a pull request
+    type: object
+    type-parameters: none
+    properties:
+      strategy: urn:urn-smith-tools:risk-scan:definition:strategy
+      groups: urn:urn-smith-tools:risk-scan:definition:split-groups
+      manual: urn:urn-smith-tools:risk-scan:definition:values
+      commands: urn:urn-smith-tools:risk-scan:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - strategy
+            - groups
+            - manual
+            - commands
+  report-failure:
+    description: A failed check as the comment shows it, with its commit and path when it has them
+    intent: Gives the comment one line of the failed checks
+    type: object
+    type-parameters: none
+    properties:
+      rule: string
+      message: string
+      commit: string
+      path: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - rule
+            - message
+  report-failures:
+    description: The failed checks of a pull request, in their order
+    intent: Lists each failed check that the comment shows
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:report-failure
+    rules: none
+  report-unit:
+    description: One scored file as the comment shows it
+    intent: Gives the comment one row of its table
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      s: urn:urn-smith-tools:risk-scan:definition:score
+      o: urn:urn-smith-tools:risk-scan:definition:score
+      d: urn:urn-smith-tools:risk-scan:definition:score
+      rpn: urn:urn-smith-tools:risk-scan:definition:count
+      reasons: urn:urn-smith-tools:risk-scan:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - path
+            - s
+            - o
+            - d
+            - rpn
+            - reasons
+  report-units:
+    description: The scored files of a pull request
+    intent: Lists each file that the comment can show
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:report-unit
+    rules: none
+  report-split:
+    description: The homogeneity rules that a pull request breaks and the plan that splits it
+    intent: Gives the comment its split section
+    type: object
+    type-parameters: none
+    properties:
+      failed: urn:urn-smith-tools:risk-scan:definition:values
+      plan: urn:urn-smith-tools:risk-scan:definition:split-plan
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - failed
+            - plan
+  comment-facts:
+    description: The verdict, risk, band and overrides of a pull request, its failed checks, its split, its atomicity, its scored files, and whether the scan runs in shadow mode
+    intent: Gives risk-comment what it writes
+    type: object
+    type-parameters: none
+    properties:
+      verdict: urn:urn-smith-tools:risk-scan:definition:verdict
+      risk: urn:urn-smith-tools:risk-scan:definition:count
+      band: urn:urn-smith-tools:risk-scan:definition:band
+      overrides: urn:urn-smith-tools:risk-scan:definition:values
+      shadow: boolean
+      failures: urn:urn-smith-tools:risk-scan:definition:report-failures
+      split: urn:urn-smith-tools:risk-scan:definition:report-split
+      atomicity: urn:urn-smith-tools:risk-scan:definition:values
+      rollback-missing: boolean
+      unmatched: urn:urn-smith-tools:risk-scan:definition:values
+      units: urn:urn-smith-tools:risk-scan:definition:report-units
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - verdict
+            - risk
+            - band
+            - overrides
+            - shadow
+            - failures
+            - atomicity
+            - rollback-missing
+            - unmatched
+            - units
+  squash-facts:
+    description: The Effects, risk and band of a pull request
+    intent: Gives squash-trailers what it writes
+    type: object
+    type-parameters: none
+    properties:
+      effects: urn:urn-smith-tools:risk-scan:definition:effects
+      risk: urn:urn-smith-tools:risk-scan:definition:count
+      band: urn:urn-smith-tools:risk-scan:definition:band
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - effects
+            - risk
+            - band
+  hotspot-facts:
+    description: The git log of a file, one record for each commit with its time, subject and Incident trailers, and the window of time that counts
+    intent: Gives hotspot-count what it counts
+    type: object
+    type-parameters: none
+    properties:
+      log: string
+      until: urn:urn-smith-tools:risk-scan:definition:count
+      lookback-days: urn:urn-smith-tools:risk-scan:definition:count
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - log
+            - until
+            - lookback-days
+  reference-facts:
+    description: The text of a file, its path, and the contract files that it can import
+    intent: Gives contract-references what it reads
+    type: object
+    type-parameters: none
+    properties:
+      text: string
+      from: string
+      targets: urn:urn-smith-tools:risk-scan:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - from
+            - targets
+  structure-facts:
+    description: The path of a file, and the JSON of its base and head when the shell could read them as JSON or YAML
+    intent: Gives structure-compare what it compares
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      base: string
+      head: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - path
+  structure-result:
+    description: Whether a file holds JSON or YAML, whether its base and head hold the same data, and whether its head keeps every value of its base
+    intent: Tells the Effect checks how the data of a file changed
+    type: object
+    type-parameters: none
+    properties:
+      structured: boolean
+      equal: boolean
+      subset: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - structured
+            - equal
+            - subset
+  rollout:
+    description: How far the scan enforces its verdict, from a shadow report to automatic merges
+    intent: Names the four stages of the rollout of the scan
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - shadow
+            - hygiene
+            - bands
+            - auto
+  status-facts:
+    description: The verdict, risk and rollout of a scan, whether its Rollback is missing, and the labels of its pull request
+    intent: Gives pr-status what it decides
+    type: object
+    type-parameters: none
+    properties:
+      verdict: urn:urn-smith-tools:risk-scan:definition:verdict
+      risk: urn:urn-smith-tools:risk-scan:definition:count
+      rollout: urn:urn-smith-tools:risk-scan:definition:rollout
+      rollback-missing: boolean
+      labels: urn:urn-smith-tools:risk-scan:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - verdict
+            - risk
+            - rollout
+            - rollback-missing
+            - labels
+  status-state:
+    description: The state of the commit status of the scan
+    intent: Names the two states that the scan sets
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - success
+            - failure
+  pr-status:
+    description: The risk label of a pull request, its stale risk labels, the state and description of its commit status, the verdict before this scan, and whether to clear approvals and merge on its own
+    intent: Tells the shell what to change on the pull request
+    type: object
+    type-parameters: none
+    properties:
+      label: string
+      stale: urn:urn-smith-tools:risk-scan:definition:values
+      state: urn:urn-smith-tools:risk-scan:definition:status-state
+      description: string
+      previous: urn:urn-smith-tools:risk-scan:definition:verdict
+      dismiss: boolean
+      automerge: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - label
+            - stale
+            - state
+            - description
+            - dismiss
+            - automerge
+rules: none
+operations:
+  parse-message:
+    description: Reads a message into its header, its type, scope and bang, its body and the trailers of its last paragraph
+    intent: Reads every commit message the same way, after carriage returns and comment lines are gone
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:message-text
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:message
+          rules: none
+          when: always
+    rules: none
+    body: none
+  trailer-values:
+    description: The values of the trailers whose key is the given key in any case, in their order
+    intent: Finds what a message says under one trailer, as git reads trailer keys
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:trailer-key
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:values
+          rules: none
+          when: always
+    rules: none
+    body: none
+  has-declared-effect:
+    description: True when the message has exactly one Effect trailer, and its value is one of the four Effects
+    intent: Tells a clear claim of an Effect from a missing, repeated or unknown one
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:read-message
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  declared-effect:
+    description: The Effect of the one Effect trailer, or an empty text when the message has none, more than one or an unknown value
+    intent: Gives the risk scan the Effect that a commit claims, only when the claim is clear
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:read-message
+    outputs:
+      - result:
+          value: string
+          rules: none
+          when: always
+    rules: none
+    body: none
+  lint-trailers:
+    description: The problems of the Effect, Flag, Reversible, Docs and Decision trailers of a message
+    intent: Keeps each commit to one known Effect that its type allows, and each trailer to its form
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:message-text
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:problems
+          rules: none
+          when: always
+    rules: none
+    body: none
+  lint-footer:
+    description: A problem for each trailer whose key is not one of the trailers that the tools read
+    intent: Keeps trailers to the keys that the risk scan and the other tools know
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:message-text
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:problems
+          rules: none
+          when: always
+    rules: none
+    body: none
+  lint-body:
+    description: A problem when the body of a message is empty
+    intent: Makes each commit say why the change matters
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:message-text
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:problems
+          rules: none
+          when: always
+    rules: none
+    body: none
+  glob-rule:
+    description: The negation of a pattern, and its glob, with no slash at the end, no slash at the start, and **/ before a pattern with no slash
+    intent: Reads a pattern as .gitignore does, rooted when it starts with a slash and matched at any depth when it has no slash
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:pattern-text
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:glob-rule
+          rules: none
+          when: always
+    rules: none
+    body: none
+  globs-match:
+    description: True when the last pattern that hits the path is not a negation
+    intent: Lets a later negation, such as !*.test.ts, take a path back out of a list
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:hits-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  pick-surface:
+    description: The first Surface in the order schema, contract, instruction, config, deps, code, build, test and docs that matches the path, or the fallback
+    intent: Gives each path one Surface, the earliest that its globs name
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:surface-hits
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:surface-pick
+          rules: none
+          when: always
+    rules: none
+    body: none
+  pick-tier:
+    description: The highest tier whose globs match the path, or the fallback
+    intent: Gives each path the tier of the most important part that names it
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:tier-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:tier-pick
+          rules: none
+          when: always
+    rules: none
+    body: none
+  import-step:
+    description: Adds each file of the head that a line of the form @path in the texts names, relative to the folder of its file, to the files found
+    intent: Treats each file that an instruction file imports as an instruction too
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:import-state
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:import-next
+          rules: none
+          when: always
+    rules: none
+    body: none
+  destructive-schema:
+    description: Each added line, trimmed, that drops, renames, updates or deletes, changes a column type, or adds NOT NULL with no DEFAULT
+    intent: Finds the schema changes that lose data or break the code that reads them
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:sql-lines
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:values
+          rules: none
+          when: always
+    rules: none
+    body: none
+  additive-schema:
+    description: True when each statement of the file, after comments, creates a table, adds a column that is not NOT NULL with no DEFAULT, or creates an index concurrently
+    intent: Lets a schema change that only adds count as additive
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:sql-text
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  parse-hunks:
+    description: The added and deleted lines of a patch, numbered from the start of each hunk
+    intent: Reads which lines of a file a change touches
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:patch-text
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:hunks
+          rules: none
+          when: always
+    rules: none
+    body: none
+  parse-name-status:
+    description: Each changed file of the fields, with R for a rename and its two paths, and M for each code that is not A, D or R
+    intent: Reads which files a change touches, and how
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:name-status
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:change-entries
+          rules: none
+          when: always
+    rules: none
+    body: none
+  parse-lcov:
+    description: The coverage of each file of an LCOV report, with paths relative to the root, and the most hits of each line
+    intent: Reads which lines the tests ran
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:lcov-text
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:coverage
+          rules: none
+          when: always
+    rules: none
+    body: none
+  diff-coverage:
+    description: The share of the added lines that the report knows that tests ran, rounded down, or 100 when it knows none of them
+    intent: Gives Detection credit for added code that a test runs
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:coverage-query
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:coverage-result
+          rules: none
+          when: always
+    rules: none
+    body: none
+  manifest-of:
+    description: The manifest next to a lockfile, such as package.json for package-lock.json, or an empty text for another file
+    intent: Scores a lockfile change through the dependencies of its manifest
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:path-text
+    outputs:
+      - result:
+          value: string
+          rules: none
+          when: always
+    rules: none
+    body: none
+  dependency-diff:
+    description: The direct dependencies of a package.json that a change adds, removes and moves to another range, each sorted by name
+    intent: Finds the dependency changes that need review
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:manifest-texts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:dependency-diff
+          rules: none
+          when: always
+    rules: none
+    body: none
+  dependency-occurrence:
+    description: 5 for more than five changes, 4 for more than one, an added dependency or a major bump, 3 otherwise, and no score for none
+    intent: Scores how often a dependency change goes wrong
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:dependency-changes
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:occurrence-result
+          rules: none
+          when: always
+    rules: none
+    body: none
+  logic-lines:
+    description: The added and deleted lines that hold code or text that is not a comment, minus the pairs that differ only in white space
+    intent: Scores a change by the logic that it adds or removes
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:logic-input
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:logic-result
+          rules: none
+          when: always
+    rules: none
+    body: none
+  read-registry:
+    description: Each flag of the registry, on when its value, or the default of an object value, is true, on or the text true
+    intent: Reads which flags are on by default
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:registry-text
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:registry
+          rules: none
+          when: always
+    rules: none
+    body: none
+  flag-flips:
+    description: The flags that are off at the base and on at the head, sorted
+    intent: Finds the changes that turn a flag on for everyone
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:registry-pair
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:values
+          rules: none
+          when: always
+    rules: none
+    body: none
+  removed-flags:
+    description: The flags of the base that the head does not have, sorted
+    intent: Finds the flags that a change removes
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:registry-pair
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:values
+          rules: none
+          when: always
+    rules: none
+    body: none
+  only-values-changed:
+    description: True when the base and the head have the same flags, in any order
+    intent: Tells a change of flag values from a change of which flags exist
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:registry-pair
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  unit-score:
+    description: The Severity from the Surface, tier and reversibility, the highest Occurrence signal, and the Detection from the strongest check of a file
+    intent: Scores one changed file by the FMEA method of the risk map
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:unit-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:unit-score
+          rules: none
+          when: always
+    rules: none
+    body: none
+  coverage-value:
+    description: The measured coverage, or 100 for a file of only types, or 0 for an executable file that a given report lacks, or no value
+    intent: Tells a file with no coverage signal from a file that no test runs
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:coverage-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:coverage-value
+          rules: none
+          when: always
+    rules: none
+    body: none
+  band-of:
+    description: The band whose range holds the score, or blocked when no range holds it
+    intent: Maps a risk score to the band that sets the review
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:band-query
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:band
+          rules: none
+          when: always
+    rules: none
+    body: none
+  score-group:
+    description: The highest risk score of the files, with review for a Severity of 4, elevated for 5, and blocked for a Severity of 4 or more with a Detection of 5
+    intent: Scores a whole pull request by its riskiest file, with floors for severe changes
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:group-input
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:group-score
+          rules: none
+          when: always
+    rules: none
+    body: none
+  verdict-of:
+    description: Invalid when a check failed, then split, then blocked when atomicity failed, and otherwise the band
+    intent: Decides what happens to a pull request, from the worst problem down
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:verdict-input
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:verdict-result
+          rules: none
+          when: always
+    rules: none
+    body: none
+  rollback-missing:
+    description: True when the band is elevated and the description has no Rollback heading
+    intent: Makes each elevated pull request say how to undo it
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:rollback-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  unit-effect:
+    description: The strongest Effect of the commits of a file, and none for a test, a docs file or a lockfile that comes with its manifest
+    intent: Finds the Effect that the scan checks for each file
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:effect-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:unit-effect
+          rules: none
+          when: always
+    rules: none
+    body: none
+  commit-checks:
+    description: The failures of a commit that claims an Effect on only test or docs files, a chore that changes more than dependencies, or a Flag that the registry does not turn off
+    intent: Keeps each commit to an Effect and a Flag that its files allow
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:commit-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:check-failures
+          rules: none
+          when: always
+    rules: none
+    body: none
+  additive-problems:
+    description: The reasons that a file of Effect additive may change existing behavior, in the order of the checks
+    intent: Proves that an additive change only adds
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:additive-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:values
+          rules: none
+          when: always
+    rules: none
+    body: none
+  effect-check:
+    description: How the scan proves the Effect of a file, and the failures of an Effect none or additive that no check proves, or of a removal under a weaker Effect
+    intent: Checks that each file does no more than its Effect says
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:verify-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:verify-result
+          rules: none
+          when: always
+    rules: none
+    body: none
+  call-site:
+    description: The failure of the first added line that calls a new module or a new name outside a flag check
+    intent: Keeps new code unreachable until its flag turns on
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:call-site-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:check-failures
+          rules: none
+          when: always
+    rules: none
+    body: none
+  reversible-check:
+    description: False when a detector or a Reversible trailer marks the file irreversible, with a failure for Reversible yes on a file that a detector marks
+    intent: Finds each change that a deploy cannot undo
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:reversible-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:reversible-result
+          rules: none
+          when: always
+    rules: none
+    body: none
+  homogeneity:
+    description: H1 for more than one Effect, H2 for a top band diluted by other lines, H3 for schema with other files, and H4 for code that names a contract that changes
+    intent: Finds a pull request that must split into safer parts
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:mix-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:mix-result
+          rules: none
+          when: always
+    rules: none
+    body: none
+  dropped-names:
+    description: The tables and columns that DROP TABLE and DROP COLUMN lines drop, in their order
+    intent: Names what a migration drops so the shell can find code that still reads it
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:schema-lines
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:values
+          rules: none
+          when: always
+    rules: none
+    body: none
+  atomicity:
+    description: The atomicity checks that a pull request fails, once each in their order, and none for a pull request that must split
+    intent: Keeps each pull request safe to merge and deploy on its own
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:atomicity-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:values
+          rules: none
+          when: always
+    rules: none
+    body: none
+  split-plan:
+    description: Groups the files by rollout step, band and Effect, places each test, docs file and lockfile with the code it names, and writes the git commands of each group
+    intent: Shows how to split a pull request into parts that are each safe to merge
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:split-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:split-plan
+          rules: none
+          when: always
+    rules: none
+    body: none
+  risk-comment:
+    description: The Markdown comment of a scan, with its verdict line, shadow note, failed checks, split plan, atomicity, missing Rollback, unmatched paths and the ten riskiest files
+    intent: Tells the author of a pull request its risk and what to fix
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:comment-facts
+    outputs:
+      - result:
+          value: string
+          rules: none
+          when: always
+    rules: none
+    body: none
+  squash-trailers:
+    description: The Effect, Risk-Score and Risk-Band trailers of the squash commit, with the strongest Effect of the pull request
+    intent: Carries the scan into the history of main
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:squash-facts
+    outputs:
+      - result:
+          value: string
+          rules: none
+          when: always
+    rules: none
+    body: none
+  hotspot-count:
+    description: The number of commits in the window that fix, revert or carry an Incident trailer
+    intent: Finds how often a file broke before
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:hotspot-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:count
+          rules: none
+          when: always
+    rules: none
+    body: none
+  contract-references:
+    description: The contract files that the text of a file imports, by a relative or a bare specifier, with or without its extension
+    intent: Finds which files use a contract
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:reference-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:values
+          rules: none
+          when: always
+    rules: none
+    body: none
+  structure-compare:
+    description: Whether a JSON or YAML file holds the same data at its base and head, and whether its head keeps every value of its base
+    intent: Tells a change of values from a change of shape
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:structure-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:structure-result
+          rules: none
+          when: always
+    rules: none
+    body: none
+  pr-status:
+    description: The label, commit status, approvals and automatic merge that a scan sets on its pull request, by its rollout
+    intent: Applies the verdict to the pull request
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:status-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:pr-status
+          rules: none
+          when: always
+    rules: none
+    body: none

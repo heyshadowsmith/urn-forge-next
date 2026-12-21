@@ -5,12 +5,12 @@ Each why in a commit, a pull request title or a decision record is an option tha
 ## Record an answer
 
 An agent asks the human with `AskUserQuestion`.
-After each question, the [`record.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/why/record.ts) hook writes each picked option to the ledger file in the `.git` folder of the clone.
+After each question, the [`record.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/why-ledger/record.ts) hook writes each picked option to the ledger file in the `.git` folder of the clone.
 Each entry holds an id, the question, the label, the text of the option and a mark when the option was the recommended one.
 Text that the human types counts only after an agent cleans it up and the human picks it as an option.
 Subagents cannot ask the human, so they cannot add an entry.
 
-`node tools/why/answers.ts` lists the latest picks.
+`node tools/why-ledger/answers.ts` lists the latest picks.
 
 ## Check an answer
 
@@ -22,7 +22,7 @@ Subagents cannot ask the human, so they cannot add an entry.
 
 The `why-from-human` rule of commitlint checks each commit that an agent makes.
 It does not check a commit that a human makes outside Claude Code.
-The [`guard.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/why/guard.ts) hook checks each new commit and each decision record before a push, and the title before a new pull request.
+The [`guard.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/why-ledger/guard.ts) hook checks each new commit and each decision record before a push, and the title before a new pull request.
 
 ## Protect the ledger
 

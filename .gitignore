@@ -1,5 +1,5 @@
 node_modules
 coverage/
 /docs-report.json
-/prisk-report.json
+/risk-scan-report.json
 /products/urn-smith/generated/

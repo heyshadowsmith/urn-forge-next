@@ -284,7 +284,7 @@ Feature: risk-callout
       """
     Then the output is "result":
       """
-      "> [!CAUTION]\n> **Fix the failed checks first.**\n> 3 checks fail (`effect-none` and `pr-title`), so the PR has no score yet. The prisk comment lists each failure."
+      "> [!CAUTION]\n> **Fix the failed checks first.**\n> 3 checks fail (`effect-none` and `pr-title`), so the PR has no score yet. The risk scan comment lists each failure."
       """
 
   Scenario: One failed check
@@ -307,7 +307,7 @@ Feature: risk-callout
       """
     Then the output is "result":
       """
-      "> [!CAUTION]\n> **Fix the failed checks first.**\n> 1 check fails (`pr-title`), so the PR has no score yet. The prisk comment lists each failure."
+      "> [!CAUTION]\n> **Fix the failed checks first.**\n> 1 check fails (`pr-title`), so the PR has no score yet. The risk scan comment lists each failure."
       """
 
   Scenario: A split names each broken rule and its plan
@@ -348,7 +348,7 @@ Feature: risk-callout
       """
     Then the output is "result":
       """
-      "> [!CAUTION]\n> **Split this PR before review.**\n> It can't be reviewed as one PR because it mixes more than one Effect, its riskiest part is buried in other changes, it mixes schema changes with other changes, it changes a contract and the files that use it and it fails the H9 rule. The prisk comment gives a plan for 3 PRs.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 12 logic lines | 3/5 \u00b7 has 80% test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
+      "> [!CAUTION]\n> **Split this PR before review.**\n> It can't be reviewed as one PR because it mixes more than one Effect, its riskiest part is buried in other changes, it mixes schema changes with other changes, it changes a contract and the files that use it and it fails the H9 rule. The risk scan comment gives a plan for 3 PRs.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 12 logic lines | 3/5 \u00b7 has 80% test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
       """
 
   Scenario: A split of one rule with a plan of one PR
@@ -372,7 +372,7 @@ Feature: risk-callout
       """
     Then the output is "result":
       """
-      "> [!CAUTION]\n> **Split this PR before review.**\n> It can't be reviewed as one PR because it mixes more than one Effect. The prisk comment gives a plan for 1 PR."
+      "> [!CAUTION]\n> **Split this PR before review.**\n> It can't be reviewed as one PR because it mixes more than one Effect. The risk scan comment gives a plan for 1 PR."
       """
 
   Scenario: A split with no plan

@@ -9,7 +9,7 @@ surfaces:
   instruction: ["/AGENTS.md", "/.agents/**/*.md", "/.claude/**/*.md"]
   config:
     - /risk-map.yml
-    - /tools/prisk/**
+    - /tools/risk-scan/**
     - /tools/pr-prep/risk-scan.ts
     - "!*.test.ts"
     - "!*.md"
@@ -39,7 +39,7 @@ surfaces:
 instruction_imports: true
 
 tiers:
-  5: ["/risk-map.yml", "/tools/prisk/**", "/tools/pr-prep/risk-scan.ts"]
+  5: ["/risk-map.yml", "/tools/risk-scan/**", "/tools/pr-prep/risk-scan.ts"]
   2: ["/tools/**", "/.github/**", "/.husky/**", "/.agents/**", "/.claude/**"]
   1: ["/knowledge/**", "/products/docs/**", "*.generated.*", "*_generated.*"]
 

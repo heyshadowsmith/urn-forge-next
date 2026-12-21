@@ -11,7 +11,7 @@ decisions:
     - /risk-map.yml
     - /docs-map.yml
     - /commitlint.config.ts
-    - /tools/prisk/message.ts
+    - /tools/risk-scan/message.ts
     - /.github/workflows/**
     - /eslint.config.ts
     - /.markdownlint-cli2.yaml

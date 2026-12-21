@@ -38,5 +38,5 @@ Branch rulesets can later read the `risk:` label to ask for the right reviewers.
 ## Code
 
 - [`risk-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/risk-map.yml)
-- [`tools/prisk/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/prisk)
+- [`tools/risk-scan/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/risk-scan)
 - [`tools/pr-prep/risk-scan.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/pr-prep/risk-scan.ts)

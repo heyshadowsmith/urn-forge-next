@@ -1,10 +1,10 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { classifier } from "../prisk/classify.ts";
-import type { Surface } from "../prisk/config.ts";
-import { gitAt, lines } from "../prisk/git.ts";
-import { loadMap } from "../prisk/scan.ts";
-import type { Report } from "../prisk/types.ts";
+import { classifier } from "../risk-scan/classify.ts";
+import type { Surface } from "../risk-scan/config.ts";
+import { gitAt, lines } from "../risk-scan/git.ts";
+import { loadMap } from "../risk-scan/scan.ts";
+import type { Report } from "../risk-scan/types.ts";
 import { type Commit, type Config, parseNumstat, summarize } from "./summarize.ts";
 
 const [base, head, repo, number, reportPath] = process.argv.slice(2);

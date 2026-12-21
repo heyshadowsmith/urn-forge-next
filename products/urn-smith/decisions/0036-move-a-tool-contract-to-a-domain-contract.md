@@ -69,7 +69,7 @@ The check of a rule on a definition gets the value as `value`, so the input of t
 
 ## Code
 
-- [`tools/gh/gh.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/gh/gh.contract.yaml)
-- [`tools/gh/gh.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/gh/gh.ts)
-- [`tools/gh/gh.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/gh/gh.test.ts)
+- [`tools/github-retry/github-retry.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/github-retry/github-retry.contract.yaml)
+- [`tools/github-retry/gh.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/github-retry/gh.ts)
+- [`tools/github-retry/gh.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/github-retry/gh.test.ts)
 - [`tools/tool-build/check.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/tool-build/check.ts)

@@ -6,7 +6,7 @@ description: Prepares a branch for pull requests. Completes the docs with the kn
 # PR Prep
 
 Turn the work on a branch into atomic commits, and the commits into pull requests that are safe to merge one at a time.
-`prisk` scores each pull request on this machine, and the trailers on the commits are its input.
+The risk scan scores each pull request on this machine, and the trailers on the commits are its input.
 `pr-summary` writes the pull request description from the commits and the risk report, so the commits are the description.
 The `Docs` workflow checks each pull request with `docs-check`.
 
@@ -30,7 +30,7 @@ The `Docs` workflow checks each pull request with `docs-check`.
 - Each commit stands alone: `node tools/pr-prep/check-commits.ts <base> <head>` passes for it.
 - Each commit brings what it needs: its dependencies, its `package.json` scripts, its `lint-staged` entries and its CI steps.
 - A check turns on in the same commit as its config, never before.
-- Each pull request holds one Effect, not counting tests and docs, so `prisk` does not ask for a split.
+- Each pull request holds one Effect, not counting tests and docs, so the risk scan does not ask for a split.
 - The human answers only why.
 - Never ask the human what changed, because the diff shows that.
 
@@ -89,7 +89,7 @@ Group the changes into commits:
 - Otherwise, put commits that a reviewer can approve together into one pull request.
 - Each pull request must leave `main` working when it merges.
 - Put commits with different Effects in different pull requests.
-  Order them the way `prisk` orders a split: `none` first, then `additive`, then `modify`, then `remove`.
+  Put them in the order that the risk scan gives a split: `none` first, then `additive`, then `modify`, then `remove`.
 - Stack the pull requests in one line, and point each one at the branch below it.
   They all change `package-lock.json`, so pull requests side by side would conflict.
   Step 10 links them into a GitHub stack.
@@ -133,7 +133,7 @@ Each reason in `## Options considered` and each line in `## Consequences` is the
 
 ## 7. Write the commit bodies
 
-Run `node tools/why/answers.ts` to list the latest picks.
+Run `node tools/why-ledger/answers.ts` to list the latest picks.
 For each commit:
 
 - Write the description of each picked option as one line of the body, word for word.
@@ -157,7 +157,7 @@ For each commit:
 - Run `node tools/pr-prep/check-commits.ts <base> <head>` for each pull request.
   Every cell must pass.
 - Run `node tools/pr-prep/risk-scan.ts <base> <head>` for each pull request.
-  It runs `prisk` with the coverage file that `check-commits.ts` wrote, or with a new coverage run.
+  It runs the risk scan with the coverage file that `check-commits.ts` wrote, or with a new coverage run.
   It writes the risk report to the location that the PR gate reads.
   If the verdict is `invalid`, fix the trailers.
   If it is `split`, follow the split plan and regroup.

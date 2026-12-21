@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import config from "./config.json" with { type: "json" };
-import type { Band, Surface } from "../prisk/config.ts";
-import { reportOf, unitOf } from "../prisk/fixture.ts";
+import type { Band, Surface } from "../risk-scan/config.ts";
+import { reportOf, unitOf } from "../risk-scan/fixture.ts";
 import { type Commit, diffLink, labelPlan, parseNumstat, replaceBlock, riskCallout, stripAttribution, summarize } from "./summarize.ts";
 
 const target = { repo: "owner/repo", number: 1 };
