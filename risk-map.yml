@@ -11,6 +11,9 @@ surfaces:
     - /risk-map.yml
     - /tools/risk-scan/**
     - /tools/pr-prep/risk-scan.ts
+    - /tools/pr-prep/affected-tests.ts
+    - /tools/pr-prep/standing.ts
+    - /.github/workflows/risk.yml
     - "!*.test.ts"
     - "!*.md"
   deps: ["package.json", "package-lock.json", "skills-lock.json"]
@@ -40,7 +43,7 @@ surfaces:
 instruction_imports: true
 
 tiers:
-  5: ["/risk-map.yml", "/tools/risk-scan/**", "/tools/pr-prep/risk-scan.ts"]
+  5: ["/risk-map.yml", "/tools/risk-scan/**", "/tools/pr-prep/risk-scan.ts", "/tools/pr-prep/affected-tests.ts", "/tools/pr-prep/standing.ts", "/.github/workflows/risk.yml"]
   4:
     - /products/urn-smith/src/contracts/*.contract.yaml
     - /products/urn-smith/src/contracts/*.features/**

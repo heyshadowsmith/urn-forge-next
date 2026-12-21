@@ -8,10 +8,10 @@ export interface RiskVerdict {
 
 export const riskReportFile = (gitDir: string, sha: string): string => join(gitDir, "pr-prep-risk", `${sha}.json`);
 
-export const riskProblem = (branch: string, sha: string, report: RiskVerdict | undefined, standing = false): string | undefined => {
-  if (report === undefined) return `Branch ${branch} has no risk report for ${sha}. Run node tools/pr-prep/risk-scan.ts <base> ${branch}, then create the pull request.\n`;
-  if (report.verdict === "invalid") return `The risk report of ${branch} is invalid. Fix the trailers, run the risk scan again, then create the pull request.\n`;
-  if (standing && report.verdict !== "auto") return `Branch ${branch} follows the standing reason of decision ${STANDING_DECISION}, but the risk scan scores it ${report.verdict}, not auto. Ask the human why each commit matters, then create the pull request.\n`;
+export const standingProblem = (standing: boolean, report: RiskVerdict | undefined): string | undefined => {
+  if (!standing) return undefined;
+  if (report === undefined) return `The branch follows the standing reason of decision ${STANDING_DECISION}, but it has no risk report, so it cannot show that it scores auto.\n`;
+  if (report.verdict !== "auto") return `The branch follows the standing reason of decision ${STANDING_DECISION}, but the risk scan scores it ${report.verdict}, not auto. Ask the human why each commit matters.\n`;
   return undefined;
 };
 
