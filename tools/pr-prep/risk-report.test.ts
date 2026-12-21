@@ -24,3 +24,9 @@ test("the risk scan reuses the coverage that check-commits saved for the tree of
   assert.equal(savedCoverage("/repo/.git/pr-prep-cache", "abc", (path) => path === "/repo/.git/pr-prep-cache/abc.lcov.info"), "/repo/.git/pr-prep-cache/abc.lcov.info");
   assert.equal(savedCoverage("/repo/.git/pr-prep-cache", "abc", () => false), undefined);
 });
+
+test("a head that follows the standing reason opens a pull request only when the risk scan scores it auto", () => {
+  assert.equal(riskProblem("claude/a", "abc123", { verdict: "auto" }, true), undefined);
+  assert.match(riskProblem("claude/a", "abc123", { verdict: "review" }, true) ?? "", /follows the standing reason of decision 0038, but the risk scan scores it review, not auto/);
+  assert.equal(riskProblem("claude/a", "abc123", { verdict: "review" }, false), undefined);
+});
