@@ -1,10 +1,9 @@
 import { execFileSync } from "node:child_process";
 import { posix } from "node:path";
+import * as v from "valibot";
 import { importedPaths } from "../risk-scan/ts-analysis.ts";
+import { ChangedFilesSchema, FilePathSchema, isTestFile, pickedTests, TestedChangeSchema, testScope, unreachedPaths, untracedPaths } from "./pr-prep.generated.ts";
 
-export const TEST_FILE = /^(?:tools|products\/urn-smith)\/.*\.test\.ts$/;
-
-const DOCS = /(?:\.md|(?:^|\/)LICENSE)$/;
 const TYPESCRIPT = /\.ts$/;
 const PATH_LITERAL = /["'`]((?:\.{1,2}\/)?[\w@.-]+(?:\/[\w@.-]+)*\.ts)["'`]/g;
 const REPO_WIDE = /\b(?:readdirSync|readdir|globSync|glob)\s*\(|ls-files/;
@@ -38,19 +37,30 @@ const reach = (start: string, edges: ReadonlyMap<string, string[]>): Set<string>
   return seen;
 };
 
-export const selectTests = (changed: readonly string[], files: ReadonlyMap<string, string>): Selection => {
-  const relevant = [...new Set(changed)].filter((path) => !DOCS.test(path)).sort();
-  if (relevant.length === 0) return { all: false, reason: "only docs changed", tests: [] };
-  const untraced = relevant.find((path) => !TYPESCRIPT.test(path));
-  if (untraced !== undefined) return { all: true, reason: `${untraced} is not TypeScript, so the tests that read it cannot be traced`, tests: [] };
+const testFacts = (files: ReadonlyMap<string, string>): { path: string; "lists-files": boolean; reaches: string[] }[] => {
   const edges = edgesOf(files);
-  const tests = [...files.keys()].filter((path) => TEST_FILE.test(path)).sort();
-  const reached = new Map(tests.map((test) => [test, reach(test, edges)]));
-  const target = new Set(relevant);
-  const missed = relevant.find((path) => !TEST_FILE.test(path) && !tests.some((test) => reached.get(test)?.has(path)));
-  if (missed !== undefined) return { all: true, reason: `no test imports or names ${missed}`, tests: [] };
-  const chosen = tests.filter((test) => REPO_WIDE.test(files.get(test) ?? "") || [...(reached.get(test) ?? [])].some((path) => target.has(path)));
-  return { all: false, reason: `${String(chosen.length)} of ${String(tests.length)} test files import, name or list a changed file`, tests: chosen };
+  return [...files]
+    .filter(([path]) => isTestFile(v.parse(FilePathSchema, { path })))
+    .map(([path, text]) => ({ path, "lists-files": REPO_WIDE.test(text), reaches: [...reach(path, edges)].filter((target) => target !== path) }))
+    .sort((left, right) => (left.path < right.path ? -1 : 1));
+};
+
+const reasonFor = (untraced: string | undefined, unreached: string | undefined): string =>
+  untraced === undefined ? `no test imports or names ${String(unreached)}` : `${untraced} is not TypeScript, so the tests that read it cannot be traced`;
+
+export const selectTests = (changed: readonly string[], files: ReadonlyMap<string, string>): Selection => {
+  const paths = [...new Set(changed)].sort();
+  const facts = testFacts(files);
+  const change = v.parse(TestedChangeSchema, { paths, tests: facts });
+  const scope = testScope(change);
+  if (scope === "none") return { all: false, reason: "only docs changed", tests: [] };
+  if (scope === "whole") {
+    const [untraced] = untracedPaths(v.parse(ChangedFilesSchema, { paths }));
+    const [unreached] = unreachedPaths(change);
+    return { all: true, reason: reasonFor(untraced, unreached), tests: [] };
+  }
+  const tests = pickedTests(change).map((test) => test.path);
+  return { all: false, reason: `${String(tests.length)} of ${String(facts.length)} test files import, name or list a changed file`, tests };
 };
 
 export const selectBetween = (base: string, head: string, cwd = process.cwd()): Selection => {

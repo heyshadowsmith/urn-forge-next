@@ -13,6 +13,9 @@ surfaces:
     - /tools/pr-prep/risk-scan.ts
     - /tools/pr-prep/affected-tests.ts
     - /tools/pr-prep/standing.ts
+    - /tools/pr-prep/risk-report.ts
+    - /tools/pr-prep/pr-prep.contract.yaml
+    - /tools/pr-prep/pr-prep.generated.ts
     - /.github/workflows/risk.yml
     - "!*.test.ts"
     - "!*.md"
@@ -43,7 +46,7 @@ surfaces:
 instruction_imports: true
 
 tiers:
-  5: ["/risk-map.yml", "/tools/risk-scan/**", "/tools/pr-prep/risk-scan.ts", "/tools/pr-prep/affected-tests.ts", "/tools/pr-prep/standing.ts", "/.github/workflows/risk.yml"]
+  5: ["/risk-map.yml", "/tools/risk-scan/**", "/tools/pr-prep/risk-scan.ts", "/tools/pr-prep/affected-tests.ts", "/tools/pr-prep/standing.ts", "/tools/pr-prep/risk-report.ts", "/tools/pr-prep/pr-prep.contract.yaml", "/tools/pr-prep/pr-prep.generated.ts", "/.github/workflows/risk.yml"]
   4:
     - /products/urn-smith/src/contracts/*.contract.yaml
     - /products/urn-smith/src/contracts/*.features/**

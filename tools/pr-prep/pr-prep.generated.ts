@@ -247,6 +247,146 @@ export type CommandText = CommandTextFields & v.Brand<"urn:urn-smith-tools:pr-pr
  */
 export const CommandTextSchema: v.GenericSchema<unknown, CommandText> = rt.define<CommandText>("urn:urn-smith-tools:pr-prep:definition:command-text", rt.object({ command: CommandSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["command"] }));
 
+/**
+ * The path of one file
+ *
+ * @intent Gives is-test-file its input
+ * @see urn:urn-smith-tools:pr-prep:definition:file-path
+ */
+export type FilePathFields = {
+  path: Path;
+};
+
+/**
+ * The path of one file
+ *
+ * @intent Gives is-test-file its input
+ * @see urn:urn-smith-tools:pr-prep:definition:file-path
+ */
+export type FilePath = FilePathFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:file-path">;
+
+/**
+ * The path of one file
+ *
+ * @intent Gives is-test-file its input
+ * @see urn:urn-smith-tools:pr-prep:definition:file-path
+ */
+export const FilePathSchema: v.GenericSchema<unknown, FilePath> = rt.define<FilePath>("urn:urn-smith-tools:pr-prep:definition:file-path", rt.object({ path: PathSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path"] }));
+
+/**
+ * The path of one test file, whether it lists the files of the repository, and the paths that it reaches through its imports and the paths that it names
+ *
+ * @intent Holds the facts of one test file that decide if a change runs it
+ * @see urn:urn-smith-tools:pr-prep:definition:test-file
+ */
+export type TestFileFields = {
+  path: Path;
+  "lists-files": boolean;
+  reaches: Paths;
+};
+
+/**
+ * The path of one test file, whether it lists the files of the repository, and the paths that it reaches through its imports and the paths that it names
+ *
+ * @intent Holds the facts of one test file that decide if a change runs it
+ * @see urn:urn-smith-tools:pr-prep:definition:test-file
+ */
+export type TestFile = TestFileFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:test-file">;
+
+/**
+ * The path of one test file, whether it lists the files of the repository, and the paths that it reaches through its imports and the paths that it names
+ *
+ * @intent Holds the facts of one test file that decide if a change runs it
+ * @see urn:urn-smith-tools:pr-prep:definition:test-file
+ */
+export const TestFileSchema: v.GenericSchema<unknown, TestFile> = rt.define<TestFile>("urn:urn-smith-tools:pr-prep:definition:test-file", rt.object({ path: PathSchema, "lists-files": rt.boolean(), reaches: PathsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path", "lists-files", "reaches"] }));
+
+/**
+ * The test files of the repository, in their order
+ *
+ * @intent Holds the test files to pick from
+ * @see urn:urn-smith-tools:pr-prep:definition:test-files
+ */
+export type TestFiles = TestFile[] & v.Brand<"urn:urn-smith-tools:pr-prep:definition:test-files">;
+
+/**
+ * The test files of the repository, in their order
+ *
+ * @intent Holds the test files to pick from
+ * @see urn:urn-smith-tools:pr-prep:definition:test-files
+ */
+export const TestFilesSchema: v.GenericSchema<unknown, TestFiles> = rt.define<TestFiles>("urn:urn-smith-tools:pr-prep:definition:test-files", rt.list(TestFileSchema));
+
+/**
+ * The paths of the files that a change holds, and the test files of the repository
+ *
+ * @intent Gives each operation that picks tests its input
+ * @see urn:urn-smith-tools:pr-prep:definition:tested-change
+ */
+export type TestedChangeFields = {
+  paths: Paths;
+  tests: TestFiles;
+};
+
+/**
+ * The paths of the files that a change holds, and the test files of the repository
+ *
+ * @intent Gives each operation that picks tests its input
+ * @see urn:urn-smith-tools:pr-prep:definition:tested-change
+ */
+export type TestedChange = TestedChangeFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:tested-change">;
+
+/**
+ * The paths of the files that a change holds, and the test files of the repository
+ *
+ * @intent Gives each operation that picks tests its input
+ * @see urn:urn-smith-tools:pr-prep:definition:tested-change
+ */
+export const TestedChangeSchema: v.GenericSchema<unknown, TestedChange> = rt.define<TestedChange>("urn:urn-smith-tools:pr-prep:definition:tested-change", rt.object({ paths: PathsSchema, tests: TestFilesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["paths", "tests"] }));
+
+/**
+ * How much of the test suite a change runs, none of it, the picked test files or the whole suite
+ *
+ * @intent Names the three answers of test-scope
+ * @see urn:urn-smith-tools:pr-prep:definition:test-scope
+ */
+export type TestScope = string & v.Brand<"urn:urn-smith-tools:pr-prep:definition:test-scope">;
+
+/**
+ * How much of the test suite a change runs, none of it, the picked test files or the whole suite
+ *
+ * @intent Names the three answers of test-scope
+ * @see urn:urn-smith-tools:pr-prep:definition:test-scope
+ */
+export const TestScopeSchema: v.GenericSchema<unknown, TestScope> = rt.define<TestScope>("urn:urn-smith-tools:pr-prep:definition:test-scope", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["none", "picked", "whole"] }));
+
+/**
+ * Whether a commit of the branch follows the standing reason, and the verdict of the risk scan when the branch has a risk report
+ *
+ * @intent Gives can-use-standing-reason its input
+ * @see urn:urn-smith-tools:pr-prep:definition:scored-branch
+ */
+export type ScoredBranchFields = {
+  "follows-standing-reason": boolean;
+  verdict?: string;
+};
+
+/**
+ * Whether a commit of the branch follows the standing reason, and the verdict of the risk scan when the branch has a risk report
+ *
+ * @intent Gives can-use-standing-reason its input
+ * @see urn:urn-smith-tools:pr-prep:definition:scored-branch
+ */
+export type ScoredBranch = ScoredBranchFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:scored-branch">;
+
+/**
+ * Whether a commit of the branch follows the standing reason, and the verdict of the risk scan when the branch has a risk report
+ *
+ * @intent Gives can-use-standing-reason its input
+ * @see urn:urn-smith-tools:pr-prep:definition:scored-branch
+ */
+export const ScoredBranchSchema: v.GenericSchema<unknown, ScoredBranch> = rt.define<ScoredBranch>("urn:urn-smith-tools:pr-prep:definition:scored-branch", rt.object({ "follows-standing-reason": rt.boolean(), verdict: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["follows-standing-reason"] }));
+
 export interface PrPrepImplementation {
   /**
    * The word at the start of a typed subject
@@ -344,6 +484,77 @@ export function markdownInCodeCommit(input: CommitFilesFields): Paths {
  */
 export function checksOfCommit(input: ChangedFilesFields): Scripts {
   return (core.all<string>({ list: (input.paths as never), holds: ({ item: file }) => core.endsWith({ text: core.caseFold({ text: file }), part: ".md" }) }) ? rt.parseOrFail(ScriptsSchema, ["lint:markdown", "lint:prose", "build:sites"], "urn:urn-smith-tools:pr-prep:operation:checks-of-commit") : rt.parseOrFail(ScriptsSchema, ["test", "lint", "lint:markdown", "lint:prose", "build", "build:sites"], "urn:urn-smith-tools:pr-prep:operation:checks-of-commit"));
+}
+
+/**
+ * True for a path in tools or products/urn-smith that ends with .test.ts
+ *
+ * @intent Tells the files that npm test runs from the files that they check
+ * @see urn:urn-smith-tools:pr-prep:operation:is-test-file
+ */
+export function isTestFile(input: FilePathFields): boolean {
+  return core.matches({ text: input.path, regex: rt.parseOrFail(core.RegexSchema, "(tools|products/urn-smith)/(.|\\n|\\r)*\\.test\\.ts", "urn:urn-smith-tools:pr-prep:operation:is-test-file") });
+}
+
+/**
+ * The paths that do not end with .md and are not a LICENSE file, in their order
+ *
+ * @intent Leaves out the files that no test needs to run for
+ * @see urn:urn-smith-tools:pr-prep:operation:code-paths
+ */
+export function codePaths(input: ChangedFilesFields): Paths {
+  return rt.parseOrFail(PathsSchema, core.filter<string>({ list: (input.paths as never), holds: ({ item: file }) => core.not({ value: core.matches({ text: file, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*\\.md|((.|\\n|\\r)*/)?LICENSE", "urn:urn-smith-tools:pr-prep:operation:code-paths") }) }) }), "urn:urn-smith-tools:pr-prep:operation:code-paths");
+}
+
+/**
+ * The code paths that do not end with .ts, in their order
+ *
+ * @intent Finds the files that a test can read in a way that no import shows
+ * @see urn:urn-smith-tools:pr-prep:operation:untraced-paths
+ */
+export function untracedPaths(input: ChangedFilesFields): Paths {
+  return rt.parseOrFail(PathsSchema, core.filter<string>({ list: (codePaths({ paths: input.paths }) as never), holds: ({ item: file }) => core.not({ value: core.endsWith({ text: file, part: ".ts" }) }) }), "urn:urn-smith-tools:pr-prep:operation:untraced-paths");
+}
+
+/**
+ * The code paths that end with .ts, are not test files and are not in the reaches of a test file, in their order
+ *
+ * @intent Finds the files that no test imports or names, so that a change to one never skips the tests in silence
+ * @see urn:urn-smith-tools:pr-prep:operation:unreached-paths
+ */
+export function unreachedPaths(input: TestedChangeFields): Paths {
+  return rt.parseOrFail(PathsSchema, core.filter<string>({ list: (codePaths({ paths: input.paths }) as never), holds: ({ item: file }) => ((core.endsWith({ text: file, part: ".ts" }) && core.not({ value: isTestFile({ path: rt.parseOrFail(PathSchema, file, "urn:urn-smith-tools:pr-prep:operation:unreached-paths") }) })) && core.not({ value: core.exists<TestFile>({ list: (input.tests as never), holds: ({ item: test }) => core.containsItem<string>({ list: (test.reaches as never), item: file }) }) })) }), "urn:urn-smith-tools:pr-prep:operation:unreached-paths");
+}
+
+/**
+ * None when the change holds no code path, whole when it holds an untraced or an unreached path, and otherwise picked
+ *
+ * @intent Runs the whole suite when the tests that a change can break are not certain
+ * @see urn:urn-smith-tools:pr-prep:operation:test-scope
+ */
+export function testScope(input: TestedChangeFields): TestScope {
+  return (core.equals<rt.Decimal>({ left: core.size<string>({ list: (codePaths({ paths: input.paths }) as never) }), right: rt.Decimal.of("0") }) ? rt.parseOrFail(TestScopeSchema, "none", "urn:urn-smith-tools:pr-prep:operation:test-scope") : ((core.equals<rt.Decimal>({ left: core.size<string>({ list: (untracedPaths({ paths: input.paths }) as never) }), right: rt.Decimal.of("0") }) && core.equals<rt.Decimal>({ left: core.size<string>({ list: (unreachedPaths({ paths: input.paths, tests: input.tests }) as never) }), right: rt.Decimal.of("0") })) ? rt.parseOrFail(TestScopeSchema, "picked", "urn:urn-smith-tools:pr-prep:operation:test-scope") : rt.parseOrFail(TestScopeSchema, "whole", "urn:urn-smith-tools:pr-prep:operation:test-scope")));
+}
+
+/**
+ * When the test scope is picked, the test files that list files, that changed or that reach a changed path, in their order, and otherwise no test files
+ *
+ * @intent Runs each test that the change can break, and no other
+ * @see urn:urn-smith-tools:pr-prep:operation:picked-tests
+ */
+export function pickedTests(input: TestedChangeFields): TestFiles {
+  const scope = testScope({ paths: input.paths, tests: input.tests });
+  return rt.parseOrFail(TestFilesSchema, core.filter<TestFile>({ list: (input.tests as never), holds: ({ item: test }) => (core.equals<string>({ left: scope, right: "picked" }) && (test["lists-files"] || core.exists<string>({ list: (input.paths as never), holds: ({ item: file }) => (core.equals<string>({ left: test.path, right: file }) || core.containsItem<string>({ list: (test.reaches as never), item: file })) }))) }), "urn:urn-smith-tools:pr-prep:operation:picked-tests");
+}
+
+/**
+ * True when no commit follows the standing reason, or when the verdict of the risk scan is auto
+ *
+ * @intent Stops a branch that skips the question to the human but does not score auto
+ * @see urn:urn-smith-tools:pr-prep:operation:can-use-standing-reason
+ */
+export function canUseStandingReason(input: ScoredBranchFields): boolean {
+  return (core.not({ value: input["follows-standing-reason"] }) || (rt.has(input, ["verdict"]) && core.equals<string>({ left: (rt.read(input, ["verdict"]) as string), right: "auto" })));
 }
 
 /**
