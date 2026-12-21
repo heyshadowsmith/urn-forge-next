@@ -17,7 +17,7 @@ A reader stops at the first layer that answers the question.
 | Layer | File | Holds |
 | --- | --- | --- |
 | 0 | `AGENTS.md` | `@` imports only |
-| 1 | `README.md` in a folder | One purpose sentence, then a `## Contents` list with one linked line for each file and subfolder, and an optional `## Dependencies` list |
+| 1 | `README.md` in a folder | An optional logo banner above the H1, one purpose sentence, then a `## Contents` list with one linked line for each file and subfolder, and an optional `## Dependencies` list |
 | 2 | `index.md` in a docs site folder | One purpose sentence, then a list of links to every page and subfolder index below it |
 | 3 | A page in `knowledge/` or `products/docs/` | One topic: an H1, a one-sentence summary, then the details |
 | 4 | A record in `knowledge/decisions/`, or in `products/urn-smith/decisions/` for the product, named by a four-digit number and a kebab-case title | One lasting rule: `Status:`, `Date:` and `PR:` lines, then `## Context`, `## Options considered`, `## Decision`, `## Consequences` and `## Code` |

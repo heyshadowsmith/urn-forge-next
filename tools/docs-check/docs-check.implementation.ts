@@ -61,8 +61,12 @@ const opening = (all: readonly Block[]): { line: Decimal | undefined; h1: boolea
   return { line: firstLine(purpose) ?? firstLine(title), h1: isH1(title), purpose: oneLineParagraph(purpose) };
 };
 
-const readmeShape = (path: string, all: readonly Block[]): Problem[] => {
+const isBanner = (block: Block | undefined): boolean =>
+  block !== undefined && String(block.kind) === "other" && block.lines.every((line) => /^\s*<\/?(picture|source|img)\b/.test(line.text));
+
+const readmeShape = (path: string, blocks: readonly Block[]): Problem[] => {
   const fail = (line: Decimal | undefined, message: string): Problem[] => [problem("readme-shape", path, line, message)];
+  const all = isBanner(blocks.at(0)) ? blocks.slice(1) : blocks;
   const start = opening(all);
   if (!start.h1) return fail(firstLine(all.at(0)), "a README starts with one H1");
   if (!start.purpose) return fail(start.line, "the H1 is followed by exactly one purpose sentence");

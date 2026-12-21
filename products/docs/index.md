@@ -3,6 +3,10 @@ layout: home
 hero:
   name: URN Smith
   tagline: Write a domain contract, and URN Smith builds and grades the code of the domain.
+  image:
+    light: /urn-smith-mark.svg
+    dark: /urn-smith-mark-reverse.svg
+    alt: u:s
   actions:
     - theme: brand
       text: Get Started

@@ -8,6 +8,7 @@ import { coverageLines } from "./scenarios/coverage.ts";
 import { featureProblemLines, readDomains } from "./scenarios/folder.ts";
 import { scenarioRunLines } from "./scenarios/run.ts";
 import { writeScenarioStubs } from "./scenarios/stubs.ts";
+import { paint, usesColor } from "./paint.ts";
 
 const USAGE = [
   "usage: urn-smith build [--strict] --out <contract folder> <file or folder>...",
@@ -16,6 +17,10 @@ const USAGE = [
   "",
 ].join("\n");
 const [command, ...rest] = process.argv.slice(2);
+const color = usesColor(process.stdout, process.env);
+const print = (line: string): void => {
+  process.stdout.write(`${color ? paint(line) : line}\n`);
+};
 
 const text = (parts: typeof readablePathRule.fix): string => parts.map((part) => (typeof part === "string" ? part : part.parameter)).join("");
 const unreadable = (path: string, error: unknown): string[] => [
@@ -60,7 +65,7 @@ if (command === "check" || command === "test") {
   const features = [...featureProblemLines(domains), ...(await scenarioRunLines(domains, command === "test", base)), ...coverageLines(domains)];
   if (features.length > 0) failed = true;
   lines.push(...features);
-  for (const line of lines) process.stdout.write(`${line}\n`);
+  for (const line of lines) print(line);
   process.exit(failed ? 1 : 0);
 }
 if (command !== "build") {
@@ -86,6 +91,6 @@ for (const path of paths) {
 }
 const result = unread.length > 0 ? { written: [], lines: unread, failed: true } : buildContractSet(loaded, out, strict);
 const stubs = result.failed ? [] : await writeScenarioStubs(loaded, out);
-for (const path of [...result.written, ...stubs]) process.stdout.write(`wrote ${path}\n`);
-for (const line of result.lines) process.stdout.write(`${line}\n`);
+for (const path of [...result.written, ...stubs]) print(`wrote ${path}`);
+for (const line of result.lines) print(line);
 process.exit(result.failed ? 1 : 0);
