@@ -62,12 +62,12 @@ assert.equal(buildContractSet(files, out).failed, false);
 
 const SHIPPED_URNS = new Set(["urn:urn-smith:contract-checking", "urn:urn-smith:scenario-checking"]);
 
-interface Loaded {
+interface LoadedModule {
   rt: typeof Runtime;
   module: Record<string, unknown>;
 }
 
-const loaded = new Map<string, Loaded>();
+const loaded = new Map<string, LoadedModule>();
 for (const model of models.values()) {
   const folder = SHIPPED_URNS.has(model.contract.urn) ? SHIPPED : out;
   const rt = (await import(pathToFileURL(join(folder, "runtime.ts")).href)) as typeof Runtime;
@@ -248,7 +248,7 @@ interface Subject {
 const subjects = (): Subject[] => {
   const found: Subject[] = [];
   for (const model of models.values()) {
-    const { rt, module } = loaded.get(model.contract.urn) as Loaded;
+    const { rt, module } = loaded.get(model.contract.urn) as LoadedModule;
     for (const [name, definition] of Object.entries(model.definitions)) {
       if (Object.keys(definition.typeParameters).length > 0) continue;
       found.push({ model, name, schema: module[`${pascal(name)}Schema`] as Subject["schema"], rt });

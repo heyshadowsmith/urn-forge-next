@@ -8,11 +8,10 @@ import { buildModels, coreModel } from "../model/normalize.ts";
 import { buildContractSet } from "../emit/typescript/build.ts";
 import type { Evaluated } from "./reference-evaluator.ts";
 import { type Checker, plainOf } from "./value-generator.ts";
+import type { GeneratedModule } from "../scenarios/sandbox.ts";
 
 export const ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
 const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
-
-export type Module = Record<string, unknown>;
 
 export const contractsIn = (folder: string): string[] =>
   readdirSync(folder, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? [] : entry.name.endsWith(".contract.yaml") ? [join(folder, entry.name)] : []));
@@ -64,9 +63,9 @@ const plain = (value: unknown, rt: typeof Runtime): unknown => {
   if (typeof value === "object" && value !== null) {
     return Object.fromEntries(
       Object.keys(value)
-        .filter((key) => (value as Module)[key] !== undefined)
+        .filter((key) => (value as GeneratedModule)[key] !== undefined)
         .sort()
-        .map((key) => [key, plain((value as Module)[key], rt)]),
+        .map((key) => [key, plain((value as GeneratedModule)[key], rt)]),
     );
   }
   return value;
@@ -76,11 +75,11 @@ export const ordered = (outcome: Evaluated): Evaluated => (outcome.ok ? { ok: tr
 
 export const same = (left: Evaluated, right: Evaluated): boolean => JSON.stringify(ordered(left)) === JSON.stringify(ordered(right));
 
-export interface Loaded {
+export interface LoadedSet {
   byUrn: Map<string, DomainModel>;
   models: DomainModel[];
   rt: typeof Runtime;
-  moduleOf: (domain: string) => Module;
+  moduleOf: (domain: string) => GeneratedModule;
   checker: Checker;
   given: (value: ValueModel | null) => unknown;
   emitted: (run: () => unknown) => Evaluated;
@@ -89,17 +88,17 @@ export interface Loaded {
   inScope: (scope: "all" | "own" | "core") => DomainModel[];
 }
 
-export const loaded = async (out: string): Promise<Loaded> => {
+export const loaded = async (out: string): Promise<LoadedSet> => {
   const { byUrn, models } = modelsOf(out);
   const rt = (await import(pathToFileURL(join(out, "runtime.ts")).href)) as typeof Runtime;
-  const modules = new Map<string, Module>();
+  const modules = new Map<string, GeneratedModule>();
   for (const model of [coreModel(), ...models]) {
     const { domain } = model.contract;
-    if (!modules.has(domain)) modules.set(domain, (await import(pathToFileURL(join(out, `${domain}.generated.ts`)).href)) as Module);
+    if (!modules.has(domain)) modules.set(domain, (await import(pathToFileURL(join(out, `${domain}.generated.ts`)).href)) as GeneratedModule);
   }
-  const moduleOf = (domain: string): Module => modules.get(domain) ?? {};
+  const moduleOf = (domain: string): GeneratedModule => modules.get(domain) ?? {};
   const given = (value: ValueModel | null): unknown => (value === null ? null : plainOf(value, (text) => rt.Decimal.of(text)));
-  const parsedPlain = (type: TypeModel, value: unknown): ReturnType<Loaded["parsed"]> => {
+  const parsedPlain = (type: TypeModel, value: unknown): ReturnType<LoadedSet["parsed"]> => {
     if (!("ref" in type) || Object.keys(type.arguments).length > 0) return undefined;
     const { domain, name } = partName(type.ref);
     const schema = moduleOf(domain)[`${pascal(name)}Schema`];
@@ -107,8 +106,8 @@ export const loaded = async (out: string): Promise<Loaded> => {
     const result = rt.parse(schema as Parameters<typeof rt.parse>[0], value);
     return result.ok ? { ok: true, value: { ok: true, value: plain(result.value, rt) } } : { ok: false, issues: result.issues.map(({ rule, path }) => ({ rule, path })) };
   };
-  const parsed: Loaded["parsed"] = (type, value) => parsedPlain(type, given(value));
-  const parsedWithFunctions: Loaded["parsedWithFunctions"] = (type, entries) =>
+  const parsed: LoadedSet["parsed"] = (type, value) => parsedPlain(type, given(value));
+  const parsedWithFunctions: LoadedSet["parsedWithFunctions"] = (type, entries) =>
     parsedPlain(type, Object.fromEntries(Object.entries(entries).map(([key, entry]) => [key, entry === "function" ? () => undefined : given(entry)])));
   const checker: Checker = (type, value) => {
     const result = parsed(type, value);

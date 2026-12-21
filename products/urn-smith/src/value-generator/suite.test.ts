@@ -5,7 +5,7 @@ import { after, test } from "node:test";
 import { lintErrors, typeErrors } from "../gate.ts";
 import { camel } from "../emit/typescript/names.ts";
 import type { BodyModel, DefinitionModel, OperationModel, TypeModel, ValueModel } from "../model/model.ts";
-import { built, contractsIn, implementationsOf, loaded, type Loaded, removeBuilt, ROOT, same, scopeOf, SETS } from "./agreement.ts";
+import { built, contractsIn, implementationsOf, loaded, type LoadedSet, removeBuilt, ROOT, same, scopeOf, SETS } from "./agreement.ts";
 import { evaluable, evaluateGuard, evaluateOperation, evaluateValue, refusalsOf, refusalsWithFunctions, type Evaluated } from "./reference-evaluator.ts";
 import { edgesOf, inputsOf, sampleOf } from "./value-generator.ts";
 
@@ -19,7 +19,7 @@ interface Suite {
 
 const shown = (value: unknown): string => JSON.stringify(value);
 
-const ruleCases = (loaded: Loaded, urn: string, type: TypeModel, report: (line: string) => void): number => {
+const ruleCases = (loaded: LoadedSet, urn: string, type: TypeModel, report: (line: string) => void): number => {
   let cases = 0;
   for (const edge of edgesOf(loaded.byUrn, type, loaded.checker)) {
     const where = `${urn} ${edge.rule} ${shown(edge.path)}`;
@@ -60,7 +60,7 @@ const shapesOf = (sample: ValueModel): (ValueModel | null)[] => {
 
 const listed = (issues: { rule: string; path: (string | number)[] }[]): string[] => [...new Set(issues.map(({ rule, path }) => `${rule} ${shown(path.map(String))}`))].sort();
 
-const shapeCases = (loaded: Loaded, urn: string, type: TypeModel, report: (line: string) => void): number => {
+const shapeCases = (loaded: LoadedSet, urn: string, type: TypeModel, report: (line: string) => void): number => {
   const sample = sampleOf(loaded.byUrn, type, loaded.checker);
   if (sample === undefined) return 0;
   let cases = 0;
@@ -75,7 +75,7 @@ const shapeCases = (loaded: Loaded, urn: string, type: TypeModel, report: (line:
   return cases;
 };
 
-const functionCases = (loaded: Loaded, definition: DefinitionModel, report: (line: string) => void): number => {
+const functionCases = (loaded: LoadedSet, definition: DefinitionModel, report: (line: string) => void): number => {
   const type: TypeModel = { ref: definition.urn, arguments: {} };
   const functions = Object.entries(definition.properties ?? {}).flatMap(([name, property]) => ("function" in property.type ? [name] : []));
   let cases = 0;
@@ -93,7 +93,7 @@ const functionCases = (loaded: Loaded, definition: DefinitionModel, report: (lin
   return cases;
 };
 
-const operationCases = (loaded: Loaded, domain: string, name: string, operation: OperationModel, implementations: Set<string>, report: (line: string) => void): number => {
+const operationCases = (loaded: LoadedSet, domain: string, name: string, operation: OperationModel, implementations: Set<string>, report: (line: string) => void): number => {
   const guards = operation.outputs.flatMap((output): BodyModel[] => (typeof output.when === "object" ? [output.when] : []));
   const module = loaded.moduleOf(domain);
   const picker = module[`${camel(name)}OutputName`];

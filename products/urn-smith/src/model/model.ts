@@ -1,4 +1,4 @@
-export type Kind = "boolean" | "decimal" | "string" | "object" | "array" | "map" | "union";
+export type TypeKind = "boolean" | "decimal" | "string" | "object" | "array" | "map" | "union";
 
 export type JsonType = "boolean" | "number" | "string" | "object" | "array";
 
@@ -9,7 +9,7 @@ export type TypeModel =
   | { function: { takes: Record<string, TypeModel>; gives: TypeModel } }
   | { list: TypeModel }
   | { map: TypeModel }
-  | { open: Kind[] | "any" };
+  | { open: TypeKind[] | "any" };
 
 export type ValueModel = { decimal: string } | { string: string } | { boolean: boolean } | { list: ValueModel[] } | { map: Record<string, ValueModel> };
 
@@ -32,9 +32,9 @@ export interface DefinitionModel {
   urn: string;
   description: string;
   intent: string;
-  kind: Kind;
+  kind: TypeKind;
   narrows?: TypeModel;
-  typeParameters: Record<string, Kind[] | "any">;
+  typeParameters: Record<string, TypeKind[] | "any">;
   properties?: Record<string, PropertyModel>;
   items?: TypeModel;
   keys?: TypeModel;
@@ -83,7 +83,7 @@ export interface OperationModel {
   urn: string;
   description: string;
   intent: string;
-  typeParameters: Record<string, Kind[] | "any">;
+  typeParameters: Record<string, TypeKind[] | "any">;
   input: TypeModel;
   outputs: OutputModel[];
   rules: RuleUseModel[];

@@ -19,10 +19,10 @@ export interface ReadFeature {
   problems: FeatureProblem[];
 }
 
-type Kind = "run" | "check" | "output" | "input-refused" | "value-refused" | "fails";
+type StepForm = "run" | "check" | "output" | "input-refused" | "value-refused" | "fails";
 
 interface Step {
-  kind: Kind;
+  kind: StepForm;
   line: number;
   name: string;
   doc?: string;
@@ -34,7 +34,7 @@ interface Scenario {
   steps: Step[];
 }
 
-const STEPS: { kind: Kind; pattern: RegExp; part: keyof Parts | undefined; doc: boolean }[] = [
+const STEPS: { kind: StepForm; pattern: RegExp; part: keyof Parts | undefined; doc: boolean }[] = [
   { kind: "run", pattern: /^When I run "([^"]+)" with:$/u, part: "operations", doc: true },
   { kind: "check", pattern: /^When I check a "([^"]+)" with:$/u, part: "definitions", doc: true },
   { kind: "output", pattern: /^Then the output is "([^"]+)":$/u, part: undefined, doc: true },
@@ -43,7 +43,7 @@ const STEPS: { kind: Kind; pattern: RegExp; part: keyof Parts | undefined; doc: 
   { kind: "fails", pattern: /^Then the run fails$/u, part: undefined, doc: false },
 ];
 
-const WHEN: Kind[] = ["run", "check"];
+const WHEN: StepForm[] = ["run", "check"];
 
 const text = (parts: MessagePart[]): string => parts.map((part) => (typeof part === "string" ? part : part.parameter)).join("");
 export const problem = (line: number, rule: Rule): FeatureProblem => ({ line, rule: rule.urn, message: text(rule.message), fix: text(rule.fix) });

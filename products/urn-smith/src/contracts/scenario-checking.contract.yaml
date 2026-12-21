@@ -273,7 +273,7 @@ rules:
     fix: Import only the generated files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls
     severity: error
   step-value-fits-type:
-    description: The doc string of each step is a value of the type that the step needs
+    description: The doc string of each step is a value of the type that its step needs
     intent: Refuses a scenario whose input or expected value the contract does not allow
     applies-to:
       - map

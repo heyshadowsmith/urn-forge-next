@@ -1,6 +1,6 @@
 import { valueOf } from "../contracts/runtime.ts";
 import { isRecord, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
-import { createTypes, entries, type FindPart, type Type } from "./types.ts";
+import { createTypes, entries, type FindPart, type InferredType } from "./types.ts";
 
 const MESSAGES = new Map([
   ["identifier-property", "Must name a required property of the object that is a string or a decimal"],
@@ -17,13 +17,13 @@ export const checkIdentity = (own: string, file: Record<string, unknown>, find: 
     problems.push({ path, rule: `${CONTRACT_CHECKING_URN}:rule:${rule}`, message: MESSAGES.get(rule) ?? "" });
   };
   const { typeOf, prune, members, kindOf, requiredOf } = createTypes(find);
-  const rigid = (parameters: unknown): Record<string, Type> => Object.fromEntries(entries(parameters).map(([name]) => [name, { k: "param", name, kinds: "any" } as Type]));
+  const rigid = (parameters: unknown): Record<string, InferredType> => Object.fromEntries(entries(parameters).map(([name]) => [name, { k: "param", name, kinds: "any" } as InferredType]));
   const declared = valueOf(file, "uses");
   const uses = isRecord(declared) ? Object.keys(declared) : [];
 
   const hasIdentifier = (contract: Record<string, unknown>): boolean => entries(valueOf(contract, "definitions")).some(([, definition]) => typeof valueOf(definition, "identifier") === "string");
 
-  const jsonTypes = (type: Type, depth: number): string[] => {
+  const jsonTypes = (type: InferredType, depth: number): string[] => {
     const t = prune(type);
     if (depth > DEPTH || t.k === "unknown" || t.k === "param" || t.k === "var" || t.k === "fn") return [];
     if (t.k === "prim") return [t.name === "decimal" ? "number" : t.name];

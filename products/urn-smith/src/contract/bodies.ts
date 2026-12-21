@@ -1,6 +1,6 @@
 import { NONE, isRecord, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
 import { Decimal, valueOf } from "../contracts/runtime.ts";
-import { CORE, createTypes, entries, type FindPart, keys, kindsOf, type Type, typeIn, UNKNOWN, URN } from "./types.ts";
+import { CORE, createTypes, entries, type FindPart, keys, kindsOf, type InferredType, typeIn, UNKNOWN, URN } from "./types.ts";
 
 interface Facts {
   has: Set<string>;
@@ -10,8 +10,8 @@ interface Facts {
 export type Resolve = (urn: string, sort: string, path: string) => { problems: ProblemWithoutSeverity[]; part?: unknown };
 export type ResolveType = (parameters: string[], type: unknown, path: string) => ProblemWithoutSeverity[];
 
-const BOOLEAN: Type = { k: "prim", name: "boolean" };
-const STRING: Type = { k: "prim", name: "string" };
+const BOOLEAN: InferredType = { k: "prim", name: "boolean" };
+const STRING: InferredType = { k: "prim", name: "string" };
 
 const MESSAGES = new Map([
   ["body-form", "Must be a call, a path, a literal, a let or a function, each a map of one entry"],
@@ -26,7 +26,7 @@ const only = (value: unknown, names: string[]): value is Record<string, unknown>
 const merge = (facts: Facts, more: Facts): Facts => ({ has: new Set([...facts.has, ...more.has]), variants: new Map([...facts.variants, ...more.variants]) });
 const NO_FACTS: Facts = { has: new Set(), variants: new Map() };
 
-export type RecordTypes = (operation: string, types: Map<string, Type>) => void;
+export type RecordTypes = (operation: string, types: Map<string, InferredType>) => void;
 
 export const checkBodies = (operations: Record<string, unknown>, find: FindPart, resolve: Resolve, resolveType: ResolveType, recordTypes?: RecordTypes): ProblemWithoutSeverity[] => {
   const problems: ProblemWithoutSeverity[] = [];
@@ -35,8 +35,8 @@ export const checkBodies = (operations: Record<string, unknown>, find: FindPart,
   };
   const { reset, variable, prune, typeOf, members, required, unify, literal: mismatches } = createTypes(find);
 
-  let seen = new Map<string, Type>();
-  const resolved = (type: Type): Type => {
+  let seen = new Map<string, InferredType>();
+  const resolved = (type: InferredType): InferredType => {
     const current = prune(type);
     if (current.k === "list") return { k: "list", item: resolved(current.item) };
     if (current.k === "map") return { k: "map", value: resolved(current.value) };
@@ -45,11 +45,11 @@ export const checkBodies = (operations: Record<string, unknown>, find: FindPart,
     return current;
   };
 
-  const expect = (wanted: Type, given: Type, path: string): void => {
+  const expect = (wanted: InferredType, given: InferredType, path: string): void => {
     if (!unify(wanted, given)) report(path, "type-match");
   };
 
-  const read = (text: unknown, at: string, env: Map<string, Type>, facts: Facts, optionalEnd = false): { type: Type; optional: boolean } => {
+  const read = (text: unknown, at: string, env: Map<string, InferredType>, facts: Facts, optionalEnd = false): { type: InferredType; optional: boolean } => {
     if (typeof text !== "string") {
       report(at, "body-form");
       return { type: UNKNOWN, optional: false };
@@ -115,11 +115,11 @@ export const checkBodies = (operations: Record<string, unknown>, find: FindPart,
     return NO_FACTS;
   };
 
-  const literal = (type: Type, value: unknown, at: string): void => {
+  const literal = (type: InferredType, value: unknown, at: string): void => {
     for (const mismatch of mismatches(type, value, at)) report(mismatch.path, mismatch.name ? "call-arguments" : "type-match");
   };
 
-  const lambda = (node: Record<string, unknown>, fn: Type & { k: "fn" }, at: string, env: Map<string, Type>, facts: Facts): void => {
+  const lambda = (node: Record<string, unknown>, fn: InferredType & { k: "fn" }, at: string, env: Map<string, InferredType>, facts: Facts): void => {
     const names = valueOf(node, "each");
     if (!isRecord(names) || keys(names).join() !== keys(fn.takes).join()) {
       report(`${at}/each`, "call-arguments");
@@ -136,7 +136,7 @@ export const checkBodies = (operations: Record<string, unknown>, find: FindPart,
     expect(fn.gives, body(valueOf(node, "gives"), `${at}/gives`, inner, facts), `${at}/gives`);
   };
 
-  const argument = (wanted: Type, node: unknown, at: string, env: Map<string, Type>, facts: Facts): void => {
+  const argument = (wanted: InferredType, node: unknown, at: string, env: Map<string, InferredType>, facts: Facts): void => {
     const fn = prune(wanted);
     if (fn.k === "fn" && only(node, ["each", "gives"])) {
       seen.set(at, fn);
@@ -144,7 +144,7 @@ export const checkBodies = (operations: Record<string, unknown>, find: FindPart,
     } else expect(wanted, body(node, at, env, facts), at);
   };
 
-  const special = (name: string, args: Record<string, unknown>, at: string, env: Map<string, Type>, facts: Facts, scope: Record<string, Type>): Type | undefined => {
+  const special = (name: string, args: Record<string, unknown>, at: string, env: Map<string, InferredType>, facts: Facts, scope: Record<string, InferredType>): InferredType | undefined => {
     if (name === "has") {
       if (!only(args, ["value"]) || pathOf(valueOf(args, "value")) === undefined) {
         report(at, "call-arguments");
@@ -206,9 +206,9 @@ export const checkBodies = (operations: Record<string, unknown>, find: FindPart,
     return undefined;
   };
 
-  let scope: Record<string, Type> = {};
+  let scope: Record<string, InferredType> = {};
 
-  const call = (urn: string, args: unknown, at: string, env: Map<string, Type>, facts: Facts): Type => {
+  const call = (urn: string, args: unknown, at: string, env: Map<string, InferredType>, facts: Facts): InferredType => {
     const { problems: found, part } = resolve(urn, "operation", at);
     problems.push(...found);
     if (!isRecord(part)) return UNKNOWN;
@@ -221,7 +221,7 @@ export const checkBodies = (operations: Record<string, unknown>, find: FindPart,
       const result = special(urn.slice(`${CORE}:operation:`.length), given, at, env, facts, scope);
       if (result !== undefined) return result;
     }
-    const vars: Record<string, Type> = Object.fromEntries(entries(valueOf(part, "type-parameters")).map(([name, kinds]) => [name, variable(kindsOf(kinds))]));
+    const vars: Record<string, InferredType> = Object.fromEntries(entries(valueOf(part, "type-parameters")).map(([name, kinds]) => [name, variable(kindsOf(kinds))]));
     for (const [name, bound] of Object.entries(vars)) seen.set(`${at}#type/${name}`, bound);
     const input = prune(typeOf(valueOf(part, "input"), vars));
     const declared = valueOf(part, "outputs");
@@ -250,13 +250,13 @@ export const checkBodies = (operations: Record<string, unknown>, find: FindPart,
     return typeOf(value, vars);
   };
 
-  const body = (node: unknown, at: string, env: Map<string, Type>, facts: Facts): Type => {
+  const body = (node: unknown, at: string, env: Map<string, InferredType>, facts: Facts): InferredType => {
     const type = checkNode(node, at, env, facts);
     seen.set(at, type);
     return type;
   };
 
-  const checkNode = (node: unknown, at: string, env: Map<string, Type>, facts: Facts): Type => {
+  const checkNode = (node: unknown, at: string, env: Map<string, InferredType>, facts: Facts): InferredType => {
     if (!isRecord(node) || Object.keys(node).length !== 1) {
       report(at, "body-form");
       return UNKNOWN;
@@ -302,7 +302,7 @@ export const checkBodies = (operations: Record<string, unknown>, find: FindPart,
     const path = `/operations/${name}`;
     reset();
     seen = new Map();
-    scope = Object.fromEntries(entries(valueOf(operation, "type-parameters")).map(([parameter, kinds]) => [parameter, { k: "param", name: parameter, kinds: kindsOf(kinds) } as Type]));
+    scope = Object.fromEntries(entries(valueOf(operation, "type-parameters")).map(([parameter, kinds]) => [parameter, { k: "param", name: parameter, kinds: kindsOf(kinds) } as InferredType]));
     const env = new Map([["input", typeOf(valueOf(operation, "input"), scope)]]);
     const declared = valueOf(operation, "outputs");
     const outputs = Array.isArray(declared) ? declared : [];

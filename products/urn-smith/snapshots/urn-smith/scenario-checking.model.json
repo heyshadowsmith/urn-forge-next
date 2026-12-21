@@ -2058,7 +2058,7 @@
       ],
       "check": "urn:urn-smith:scenario-checking:operation:step-value-fits-type-check",
       "deprecated": false,
-      "description": "The doc string of each step is a value of the type that the step needs",
+      "description": "The doc string of each step is a value of the type that its step needs",
       "failureMessage": [
         "Must be a value of the type that the step needs"
       ],

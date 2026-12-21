@@ -39,7 +39,7 @@ export interface ContractFile {
 const SUFFIX = ".contract.yaml";
 const CORE: ContractFile = { name: "core.contract.yaml", text: "" };
 
-interface Read {
+interface ContractRead {
   problems: ProblemWithoutSeverity[];
   contract?: Record<string, unknown>;
   urn?: string;
@@ -55,7 +55,7 @@ const identityOf = (value: unknown): { urn?: string; version: unknown; domain: u
   return { ...(typeof namespace === "string" && typeof domain === "string" ? { urn: `urn:${namespace}:${domain}` } : {}), version, domain };
 };
 
-const readContract = ({ name, text }: ContractFile): Read => {
+const readContract = ({ name, text }: ContractFile): ContractRead => {
   const stem = name.slice(name.lastIndexOf("/") + 1, -SUFFIX.length);
   if (!name.endsWith(SUFFIX) || stem === "") return { problems: [problem("", "contract-file-name", `Must be named <domain>${SUFFIX}`)] };
   const { value, problems: unread } = readYaml(text);
@@ -68,7 +68,7 @@ const readContract = ({ name, text }: ContractFile): Read => {
   return { problems, ...(shaped && isRecord(value) ? { contract: value } : {}), ...(urn === undefined ? {} : { urn }), version };
 };
 
-const CORE_READ: Read = { problems: [], contract: CORE_CONTRACT, ...identityOf(CORE_CONTRACT) };
+const CORE_READ: ContractRead = { problems: [], contract: CORE_CONTRACT, ...identityOf(CORE_CONTRACT) };
 
 const usesOf = (contract: Record<string, unknown>): [string, unknown][] => {
   const uses = valueOf(contract, "uses");
@@ -82,7 +82,7 @@ export interface CheckedSet {
 
 export const checkContractSet = (files: ContractFile[]): CheckedSet => {
   const reads = [{ file: CORE, name: CORE.name, ...CORE_READ, problems: [] }, ...files.map((file) => ({ file, name: file.name, ...readContract(file) }))];
-  const index = new Map<string, Read & { name: string }>();
+  const index = new Map<string, ContractRead & { name: string }>();
   for (const read of reads) {
     if (read.urn === undefined) continue;
     if (index.has(read.urn)) read.problems.push(problem("/contract", "one-file-per-contract", `Must be the only file of ${read.urn} in the set`));

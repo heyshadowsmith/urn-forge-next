@@ -8,26 +8,26 @@ import type * as Runtime from "../contracts/runtime.ts";
 import { type Checker, inputsOf, plainOf } from "../value-generator/value-generator.ts";
 import type { BodyModel, DomainModel, OperationModel, TypeModel, ValueModel } from "../model/model.ts";
 import { buildModels, coreModel } from "../model/normalize.ts";
+import type { GeneratedModule } from "./sandbox.ts";
 
-type Module = Record<string, unknown>;
 type Schema = Parameters<typeof Runtime.parse>[0];
 
-interface Loaded {
+interface LoadedModules {
   rt: typeof Runtime;
-  modules: Map<string, Module>;
+  modules: Map<string, GeneratedModule>;
 }
 
-const schemaOf = (loaded: Loaded, type: TypeModel): Schema | undefined => {
+const schemaOf = (loaded: LoadedModules, type: TypeModel): Schema | undefined => {
   if (!("ref" in type) || Object.keys(type.arguments).length > 0) return undefined;
   const { domain, name } = partName(type.ref);
   const schema = loaded.modules.get(domain)?.[`${pascal(name)}Schema`];
   return typeof schema === "object" && schema !== null ? (schema as Schema) : undefined;
 };
 
-const plain = (loaded: Loaded, value: ValueModel): unknown => plainOf(value, (decimal) => loaded.rt.Decimal.of(decimal));
+const plain = (loaded: LoadedModules, value: ValueModel): unknown => plainOf(value, (decimal) => loaded.rt.Decimal.of(decimal));
 
 const checkerOf =
-  (loaded: Loaded): Checker =>
+  (loaded: LoadedModules): Checker =>
   (type, value) => {
     const schema = schemaOf(loaded, type);
     if (schema === undefined) return undefined;
@@ -37,7 +37,7 @@ const checkerOf =
 
 const isCheck = (models: DomainModel[], operation: OperationModel): boolean => models.some((model) => Object.values(model.rules).some((rule) => rule.check === operation.urn));
 
-const reaches = (loaded: Loaded, model: DomainModel, name: string, operation: OperationModel, output: string, value: ValueModel): boolean => {
+const reaches = (loaded: LoadedModules, model: DomainModel, name: string, operation: OperationModel, output: string, value: ValueModel): boolean => {
   const schema = schemaOf(loaded, operation.input);
   const parsed = schema === undefined ? undefined : loaded.rt.parse(schema, plain(loaded, value));
   if (parsed?.ok === false) return false;
@@ -57,7 +57,7 @@ const yamlText = (value: ValueModel): string => {
 
 const docString = (text: string): string[] => ['      """', ...(text === "" ? [] : text.split("\n").map((line) => `      ${line}`)), '      """'];
 
-const stubOf = (loaded: Loaded | undefined, models: Map<string, DomainModel>, model: DomainModel, name: string, operation: OperationModel): string => {
+const stubOf = (loaded: LoadedModules | undefined, models: Map<string, DomainModel>, model: DomainModel, name: string, operation: OperationModel): string => {
   const guards = operation.outputs.flatMap((output): BodyModel[] => (typeof output.when === "object" ? [output.when] : []));
   const inputs = loaded === undefined ? [] : inputsOf(models, operation.input, guards, checkerOf(loaded));
   const scenarios = operation.outputs
@@ -76,13 +76,13 @@ const stubOf = (loaded: Loaded | undefined, models: Map<string, DomainModel>, mo
   return [`Feature: ${name}`, `  ${operation.description}`, `  ${operation.intent}`, ...scenarios.flat(), ""].join("\n");
 };
 
-const load = async (set: DomainModel[], out: string): Promise<Loaded | undefined> => {
+const load = async (set: DomainModel[], out: string): Promise<LoadedModules | undefined> => {
   try {
     const rt = (await import(pathToFileURL(join(out, "runtime.ts")).href)) as typeof Runtime;
-    const loaded: Loaded = { rt, modules: new Map() };
+    const loaded: LoadedModules = { rt, modules: new Map() };
     for (const model of set) {
       const file = join(out, `${model.contract.domain}.generated.ts`);
-      if (existsSync(file)) loaded.modules.set(model.contract.domain, (await import(pathToFileURL(file).href)) as Module);
+      if (existsSync(file)) loaded.modules.set(model.contract.domain, (await import(pathToFileURL(file).href)) as GeneratedModule);
     }
     return loaded;
   } catch {
@@ -90,7 +90,7 @@ const load = async (set: DomainModel[], out: string): Promise<Loaded | undefined
   }
 };
 
-export const writeStubs = async (files: ContractFile[], out: string): Promise<string[]> => {
+export const writeScenarioStubs = async (files: ContractFile[], out: string): Promise<string[]> => {
   const built = Object.entries(buildModels(files).models ?? {});
   const set = [...built.map(([, model]) => model), coreModel()];
   const loaded = await load(set, out);
