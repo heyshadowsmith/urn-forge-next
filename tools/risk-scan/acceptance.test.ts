@@ -316,3 +316,42 @@ test("a pure move of a build file joins the change around it, but a moved code f
   });
   assert.ok(code.homogeneity.failed.includes("H1"));
 });
+
+const CART = ["export function cartTotal(prices: number[]): number {", "  const sum = prices.reduce((a, b) => a + b, 0);", "  return sum;", "}", ""].join("\n");
+const CART_FIXED = CART.replace("a + b, 0);", "a + b, 0) + 0;");
+const CART_TEST = 'import { cartTotal } from "../../services/cart/cart.ts";\nexport const sumsTwo = cartTotal([1, 2]) === 3;\n';
+const cartFix = { files: { "services/cart/cart.ts": CART_FIXED }, message: commitMessage("fix: sum the cart", ["Effect: modify"]) };
+const cartTest = { files: { "tests/cart/cart.test.ts": CART_TEST }, message: commitMessage("test: sum the cart", ["Effect: none"]) };
+const cartCoverage = lcov({ "services/cart/cart.ts": { hit: [2, 3], miss: [] } });
+
+test("a covered fix that brings its own new test scores auto", () => {
+  const report = run({ base: { "services/cart/cart.ts": CART }, commits: [cartTest, cartFix], coverage: cartCoverage });
+  assert.equal(sod(unit(report, "services/cart/cart.ts")), "3 × 3 × 1 = 9");
+  assert.equal(report.verdict, "auto");
+});
+
+test("the same fix without a new test scores review", () => {
+  const report = run({ base: { "services/cart/cart.ts": CART }, commits: [cartFix], coverage: cartCoverage });
+  assert.equal(sod(unit(report, "services/cart/cart.ts")), "3 × 3 × 3 = 27");
+  assert.equal(report.verdict, "review");
+});
+
+test("a fix that edits an existing test gets no credit for a new test", () => {
+  const report = run({
+    base: { "services/cart/cart.ts": CART, "tests/cart/old.test.ts": "export const ok = true;\n" },
+    commits: [{ files: { "tests/cart/old.test.ts": "export const ok = 1 === 1;\n", "tests/cart/cart.test.ts": CART_TEST }, message: commitMessage("test: sum the cart", ["Effect: none"]) }, cartFix],
+    coverage: cartCoverage,
+  });
+  assert.equal(sod(unit(report, "services/cart/cart.ts")), "3 × 3 × 3 = 27");
+});
+
+test("a docs file at a guarded tier keeps its pull request out of auto", () => {
+  const report = run({ base: { "infra/guide.md": "# Guide\n" }, commits: [{ files: { "infra/guide.md": "# Guide\n\nMore.\n" }, message: commitMessage("docs: say more", ["Effect: none"]) }] });
+  assert.equal(unit(report, "infra/guide.md").S, 4);
+  assert.equal(report.verdict, "review");
+});
+
+test("the scan gives the same report each time for the same diff", () => {
+  const setup = { base: { "services/cart/cart.ts": CART }, commits: [cartTest, cartFix], coverage: cartCoverage };
+  assert.equal(serialize(run(setup)), serialize(run(setup)));
+});

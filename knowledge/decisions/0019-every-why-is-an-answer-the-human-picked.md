@@ -1,6 +1,6 @@
 # 0019: Every why is an answer that the human picked
 
-Status: accepted
+Status: amended by 0038
 
 Date: 2026-12-05
 

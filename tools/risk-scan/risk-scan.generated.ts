@@ -1714,6 +1714,7 @@ export type UnitFactsFields = {
   "schema-check": SchemaCheck;
   "runs-on-pull-request": boolean;
   "loaded-by-tested-code": boolean;
+  "regression-test"?: boolean;
   script: boolean;
   thresholds: Thresholds;
 };
@@ -1732,7 +1733,7 @@ export type UnitFacts = UnitFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan
  * @intent Gives unit-score what it scores
  * @see urn:urn-smith-tools:risk-scan:definition:unit-facts
  */
-export const UnitFactsSchema: v.GenericSchema<unknown, UnitFacts> = rt.define<UnitFacts>("urn:urn-smith-tools:risk-scan:definition:unit-facts", rt.object({ path: rt.string(), surface: SurfaceSchema, tier: TierSchema, lockfile: rt.boolean(), companion: rt.boolean(), reversible: rt.boolean(), effect: EffectSchema, verification: VerificationSchema, "dependency-occurrence": ScoreSchema, "lockfile-alone": rt.boolean(), logic: CountSchema, complexity: rt.decimal(), hotspots: CountSchema, "concurrency-patterns": ValuesSchema, "added-texts": ValuesSchema, coverage: rt.decimal(), "flag-gated": rt.boolean(), "risk-map": rt.boolean(), "map-valid": rt.boolean(), suite: SuiteSchema, "registry-values-only": rt.boolean(), canary: rt.boolean(), "schema-check": SchemaCheckSchema, "runs-on-pull-request": rt.boolean(), "loaded-by-tested-code": rt.boolean(), script: rt.boolean(), thresholds: ThresholdsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path", "surface", "tier", "lockfile", "companion", "reversible", "effect", "lockfile-alone", "logic", "complexity", "hotspots", "concurrency-patterns", "added-texts", "flag-gated", "risk-map", "map-valid", "suite", "registry-values-only", "canary", "schema-check", "runs-on-pull-request", "loaded-by-tested-code", "script", "thresholds"] }));
+export const UnitFactsSchema: v.GenericSchema<unknown, UnitFacts> = rt.define<UnitFacts>("urn:urn-smith-tools:risk-scan:definition:unit-facts", rt.object({ path: rt.string(), surface: SurfaceSchema, tier: TierSchema, lockfile: rt.boolean(), companion: rt.boolean(), reversible: rt.boolean(), effect: EffectSchema, verification: VerificationSchema, "dependency-occurrence": ScoreSchema, "lockfile-alone": rt.boolean(), logic: CountSchema, complexity: rt.decimal(), hotspots: CountSchema, "concurrency-patterns": ValuesSchema, "added-texts": ValuesSchema, coverage: rt.decimal(), "flag-gated": rt.boolean(), "risk-map": rt.boolean(), "map-valid": rt.boolean(), suite: SuiteSchema, "registry-values-only": rt.boolean(), canary: rt.boolean(), "schema-check": SchemaCheckSchema, "runs-on-pull-request": rt.boolean(), "loaded-by-tested-code": rt.boolean(), "regression-test": rt.boolean(), script: rt.boolean(), thresholds: ThresholdsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path", "surface", "tier", "lockfile", "companion", "reversible", "effect", "lockfile-alone", "logic", "complexity", "hotspots", "concurrency-patterns", "added-texts", "flag-gated", "risk-map", "map-valid", "suite", "registry-values-only", "canary", "schema-check", "runs-on-pull-request", "loaded-by-tested-code", "script", "thresholds"] }));
 
 /**
  * The Severity, Occurrence and Detection of a changed file, their product, whether a flag or a canary controls its rollout, and the reason for each
@@ -3521,7 +3522,7 @@ export interface RiskScanImplementation {
    */
   onlyValuesChanged(input: RegistryPairFields): boolean;
   /**
-   * The Severity from the Surface, tier and reversibility, the highest Occurrence signal, and the Detection from the strongest check of a file
+   * The Severity from the Surface, tier and reversibility, the highest Occurrence signal, and the Detection from the strongest check of a file, with a guarded tier for docs and tests and full credit for a covered change that brings its own new test
    *
    * @intent Scores one changed file by the FMEA method of the risk map
    * @see urn:urn-smith-tools:risk-scan:operation:unit-score
@@ -3937,7 +3938,7 @@ export function onlyValuesChanged(input: RegistryPairFields): boolean {
 }
 
 /**
- * The Severity from the Surface, tier and reversibility, the highest Occurrence signal, and the Detection from the strongest check of a file
+ * The Severity from the Surface, tier and reversibility, the highest Occurrence signal, and the Detection from the strongest check of a file, with a guarded tier for docs and tests and full credit for a covered change that brings its own new test
  *
  * @intent Scores one changed file by the FMEA method of the risk map
  * @see urn:urn-smith-tools:risk-scan:operation:unit-score

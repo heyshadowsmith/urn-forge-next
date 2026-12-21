@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createRepo } from "../risk-scan/fixture.ts";
 import { checkBranch, recordDirs } from "./branch.ts";
-import { addedLinesBySection, checkMessage, checkReasons, checkTitle } from "./check.ts";
+import { addedLinesBySection, checkMessage, checkReasons, checkTitle, followsStanding } from "./check.ts";
 import * as v from "valibot";
 import { readCommand } from "./guard.ts";
 import { answersFrom, type HookInput } from "./ledger.ts";
@@ -78,6 +78,23 @@ test("a commit that follows a decision may say only that, or that plus answers",
 test("a pull request title must be the text of a picked option", () => {
   assert.deepEqual(checkTitle("fix: keep a brief glitch from turning a check red", LEDGER), []);
   assert.equal(checkTitle("fix: a title an agent wrote", LEDGER).length, 1);
+});
+
+test("a title needs no answer only when every commit follows the standing decision and one commit has that header", () => {
+  const standing = "fix: say at least 1 character\n\nFollows decision 0038.\n\nEffect: modify\nDecision: 0038\n";
+  const other = "fix: keep a brief glitch from turning a check red\n\nA brief glitch no longer turns a check red.\n\nEffect: modify\n";
+  assert.deepEqual(checkTitle("fix: say at least 1 character", [], [standing]), []);
+  assert.equal(checkTitle("fix: a title an agent wrote", [], [standing]).length, 1);
+  assert.equal(checkTitle("fix: say at least 1 character", [], [standing, other]).length, 1);
+  assert.equal(checkTitle("fix: say at least 1 character", [], []).length, 1);
+  assert.equal(followsStanding(standing), true);
+  assert.equal(followsStanding(other), false);
+});
+
+test("the why checks give the same answer each time for the same input", () => {
+  const standing = "fix: say at least 1 character\n\nFollows decision 0038.\n\nEffect: modify\nDecision: 0038\n";
+  assert.deepEqual(checkMessage(standing, LEDGER), checkMessage(standing, LEDGER));
+  assert.deepEqual(checkTitle("fix: say at least 1 character", LEDGER, [standing]), checkTitle("fix: say at least 1 character", LEDGER, [standing]));
 });
 
 test("new reasons in a decision record must be picked answers", () => {

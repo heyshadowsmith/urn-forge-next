@@ -69,6 +69,8 @@ Before you use `bands`, set these rulesets in the repository settings.
   It scores a Detection of 3 when the suite passes and 5 when it fails.
 - A workflow that runs on `pull_request` scores a Detection of 2.
   A `pull_request_target` workflow runs the base version, so it gets no such credit.
+- A docs or test file on a path of tier 4 or 5 takes a Severity of 4, so a change to the contracts of the language, their scenarios, the docs or the decision records scores at least `review`.
+- A `modify` of code gets a Detection of 1 when its pull request adds a test file, edits no existing test, passes the suite and covers at least `d2_min_coverage` of the changed lines, as [decision 0038](decisions/0038-let-one-standing-reason-cover-a-fix-that-scores-auto.md) explains.
 - The scan reads the risk map from the merge base, so a pull request cannot loosen its own rules.
   An edit to it scores a Detection of 2 when the new map validates and the suite passes.
 - The scan uses the TypeScript compiler for the structural check, complexity and exports, so the mechanical check covers scripts, JSON and YAML.

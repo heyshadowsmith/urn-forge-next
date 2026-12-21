@@ -177,13 +177,14 @@ const onOf = (json: string): boolean => {
 
 const BANDS = ["auto", "review", "elevated", "blocked"];
 const COMPANIONS = ["docs", "test"];
+const GUARDED_TIER = 4;
 
 const whole = (value: Decimal): number => Number(value.toString());
 
 const severity = ({ surface, tier, reversible }: UnitFactsFields): [number, string[]] => {
   const t = whole(tier);
   const [s, why] =
-    COMPANIONS.includes(surface) ? [1, `S: ${surface}`]
+    COMPANIONS.includes(surface) ? (t >= GUARDED_TIER ? [GUARDED_TIER, `S: ${surface}, tier ${String(t)} guarded at ${String(GUARDED_TIER)}`] : [1, `S: ${surface}`])
     : surface === "build" ? [Math.min(t, 2), `S: build, tier ${String(t)} capped at 2`]
     : surface === "deps" ? [Math.max(t, 3), `S: deps, tier ${String(t)} raised to at least 3`]
     : surface === "contract" || surface === "schema" || surface === "instruction" ? [Math.max(t, 4), `S: ${surface}, tier ${String(t)} raised to at least 4`]
@@ -241,12 +242,14 @@ const coverageDetection = ({ thresholds, logic }: UnitFactsFields, coverage: num
 };
 
 const detection = (facts: UnitFactsFields, rollout: boolean): [number, string] => {
-  const { surface, verification, suite, canary, script } = facts;
+  const { surface, verification, suite, canary, script, effect, "regression-test": regressionTest, thresholds } = facts;
+  const { "d2-min-coverage": d2Minimum } = thresholds;
   const { "flag-gated": flagGated, "risk-map": riskMap, "map-valid": mapValid, "registry-values-only": valuesOnly, "schema-check": check, "runs-on-pull-request": onPullRequest, "loaded-by-tested-code": loaded } = facts;
   const coverage = facts.coverage === undefined ? undefined : whole(facts.coverage);
   if (surface === "docs") return [1, "docs"];
   if (verification === "mechanical") return [1, "none, mechanical check"];
   if (coverage === 100 && flagGated) return [1, "full coverage behind a default-off flag"];
+  if (surface === "code" && effect === "modify" && regressionTest === true && suite === "passed" && coverage !== undefined && coverage >= whole(d2Minimum)) return [1, `coverage ${String(coverage)}% with a new test that this change adds`];
   if (surface === "test") return [2, "test, run by CI"];
   if (surface === "build") return [2, "build, run by CI"];
   if (surface === "instruction") return [3, "instruction, read by agents with no test signal"];

@@ -212,6 +212,7 @@ export const scan = (input: ScanInput): ScanResult => {
   };
 
   const testsTouched = work.some((w) => w.surface === "test" && w.change.status !== "A");
+  const regressionTest = !testsTouched && work.some((w) => w.surface === "test" && w.change.status === "A" && /\.test\.[cm]?[jt]s$/.test(w.change.path));
   const coverageOf = (w: Work): number | undefined => {
     if (coverage === undefined) return undefined;
     const measured = diffCoverage(coverage, w.change.path, w.change.added.map((l) => l.number));
@@ -411,6 +412,7 @@ export const scan = (input: ScanInput): ScanResult => {
       "schema-check": w.surface !== "schema" ? "none" : adapters.schema === undefined ? "none" : adapters.schema.migrationChecks({ path: change.path, base: change.base, head: change.head }) ? "pass" : "fail",
       "runs-on-pull-request": runsOnPullRequest(change),
       "loaded-by-tested-code": testedImports.has(change.path),
+      "regression-test": regressionTest,
       script: isScript(change.path),
       thresholds,
     };
