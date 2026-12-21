@@ -6,32 +6,32 @@ import vm from "node:vm";
 import ts from "typescript";
 import { PURE_GLOBALS, SHIPPED } from "./purity.ts";
 
-export type Module = Record<string, unknown>;
+export type GeneratedModule = Record<string, unknown>;
 
 export interface Sandbox {
-  load: (path: string) => Module;
+  load: (path: string) => GeneratedModule;
   enter: (value: unknown) => unknown;
   fresh: () => Sandbox;
 }
 
-type Lookup = (specifier: string) => Module | string;
+type Lookup = (specifier: string) => GeneratedModule | string;
 
 interface Helpers {
   kept: Record<string, unknown>;
   pure: Record<string, unknown>;
   harden: (value: unknown) => unknown;
-  hardenModule: (exports: Module | undefined) => void;
+  hardenModule: (exports: GeneratedModule | undefined) => void;
   owned: (value: unknown) => boolean;
   array: (...items: unknown[]) => unknown[];
-  object: (entries: [string, unknown][]) => Module;
-  exports: () => Module;
-  exporter: (target: Module) => (name: string, get: () => unknown) => void;
-  importer: (lookup: Lookup) => (specifier: string) => Module;
-  star: (target: Module) => (source: Module) => void;
-  module: (exports: Module) => { exports: Module };
-  hasher: (hash: (algorithm: string, text: string, form: string) => string | undefined) => Module;
-  process: () => Module;
-  empty: () => Module;
+  object: (entries: [string, unknown][]) => GeneratedModule;
+  exports: () => GeneratedModule;
+  exporter: (target: GeneratedModule) => (name: string, get: () => unknown) => void;
+  importer: (lookup: Lookup) => (specifier: string) => GeneratedModule;
+  star: (target: GeneratedModule) => (source: GeneratedModule) => void;
+  module: (exports: GeneratedModule) => { exports: GeneratedModule };
+  hasher: (hash: (algorithm: string, text: string, form: string) => string | undefined) => GeneratedModule;
+  process: () => GeneratedModule;
+  empty: () => GeneratedModule;
 }
 
 const PACKAGES = ["valibot", "yaml"];
@@ -157,7 +157,7 @@ interface Realm {
   helpers: Helpers;
   trusted: string[];
   pure: string[];
-  packages: Map<string, Module>;
+  packages: Map<string, GeneratedModule>;
   scripts: Map<string, vm.Script>;
 }
 
@@ -344,7 +344,7 @@ const trustedIn = (folder: string, path: string): boolean => path.endsWith(".gen
 
 const sharedIn = (folder: string, path: string): boolean => SHIPPED.some((name) => resolve(folder, name) === path) || resolve(folder, "core.generated.ts") === path;
 
-const messageOf = (error: unknown): Module | string => {
+const messageOf = (error: unknown): GeneratedModule | string => {
   if (error instanceof Error) return error.message;
   throw error;
 };
@@ -360,7 +360,7 @@ const hash = (algorithm: string, text: string, form: string): string | undefined
 interface Layer {
   folder: string;
   overrides: Map<string, string>;
-  shared: Map<string, Module>;
+  shared: Map<string, GeneratedModule>;
   loading: string[];
   depth: number;
 }
@@ -374,7 +374,7 @@ const compiled = (state: Realm, path: string, wrapper: string, changed: boolean)
   return script;
 };
 
-const loadPackage = (state: Realm, path: string): Module => {
+const loadPackage = (state: Realm, path: string): GeneratedModule => {
   const known = state.packages.get(path);
   if (known !== undefined) return known;
   const { helpers } = state;
@@ -398,7 +398,7 @@ const loadPackage = (state: Realm, path: string): Module => {
   return module.exports;
 };
 
-const loadFile = (state: Realm, layer: Layer, cache: Map<string, Module>, path: string): Module => {
+const loadFile = (state: Realm, layer: Layer, cache: Map<string, GeneratedModule>, path: string): GeneratedModule => {
   const shared = sharedIn(layer.folder, path);
   const home = shared ? layer.shared : cache;
   const known = home.get(path);
@@ -450,7 +450,7 @@ const enterIn = (state: Realm, value: unknown): unknown => {
 };
 
 const sandboxIn = (state: Realm, layer: Layer): Sandbox => {
-  const cache = new Map<string, Module>();
+  const cache = new Map<string, GeneratedModule>();
   return {
     load: (path) => loadFile(state, layer, cache, resolve(path)),
     enter: (value) => enterIn(state, value),

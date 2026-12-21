@@ -1,6 +1,6 @@
 import { valueOf } from "../contracts/runtime.ts";
 import { NONE, isRecord, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
-import { createTypes, entries, type FindPart, keys, kindsOf, type Type, UNKNOWN } from "./types.ts";
+import { createTypes, entries, type FindPart, keys, kindsOf, type InferredType, UNKNOWN } from "./types.ts";
 
 const MESSAGES = new Map([
   ["rule-arguments", "Must give each parameter that the check of the rule needs, with a value of its type, and no other"],
@@ -10,7 +10,7 @@ const MESSAGES = new Map([
 interface Place {
   at: string;
   name: string;
-  reserved: Record<string, Type>;
+  reserved: Record<string, InferredType>;
   uses: unknown;
 }
 
@@ -25,7 +25,7 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
   const types = createTypes(find);
   const { reset, variable, prune, typeOf, members, required, kindOf, unify, literal } = types;
 
-  const rigid = (parameters: unknown): Record<string, Type> => Object.fromEntries(entries(parameters).map(([name, kinds]) => [name, { k: "param", name, kinds: kindsOf(kinds) } as Type]));
+  const rigid = (parameters: unknown): Record<string, InferredType> => Object.fromEntries(entries(parameters).map(([name, kinds]) => [name, { k: "param", name, kinds: kindsOf(kinds) } as InferredType]));
 
   const checkUse = (place: Place, index: number, use: unknown): void => {
     for (const [urn, given] of entries(use)) {

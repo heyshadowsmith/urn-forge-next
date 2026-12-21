@@ -108,7 +108,7 @@ export const pureImplementationRule: rt.Rule = {
 };
 
 /**
- * The doc string of each step is a value of the type that the step needs
+ * The doc string of each step is a value of the type that its step needs
  *
  * @intent Refuses a scenario whose input or expected value the contract does not allow
  * @see urn:urn-smith:scenario-checking:rule:step-value-fits-type

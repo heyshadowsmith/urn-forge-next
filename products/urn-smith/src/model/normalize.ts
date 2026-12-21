@@ -3,16 +3,16 @@ import { checkBodies } from "../contract/bodies.ts";
 import { NONE, isRecord } from "../contract/problem.ts";
 import { Decimal } from "../contracts/runtime.ts";
 import { type CheckedSet, type ContractFile, checkContractSet, type Problem } from "../contract/check-set.ts";
-import type { Type } from "../contract/types.ts";
-import type { BodyModel, DefinitionModel, DomainModel, JsonType, Kind, MessageModel, OperationModel, OutputModel, PropertyModel, RuleModel, RuleUseModel, TypeModel, ValueModel, VariantModel } from "./model.ts";
+import type { InferredType } from "../contract/types.ts";
+import type { BodyModel, DefinitionModel, DomainModel, JsonType, TypeKind, MessageModel, OperationModel, OutputModel, PropertyModel, RuleModel, RuleUseModel, TypeModel, ValueModel, VariantModel } from "./model.ts";
 
-const KINDS: Kind[] = ["boolean", "decimal", "string", "object", "array", "map", "union"];
+const KINDS: TypeKind[] = ["boolean", "decimal", "string", "object", "array", "map", "union"];
 const PRIMS = ["boolean", "decimal", "string"] as const;
 const URN = /^urn:[a-z0-9-]+:[a-z0-9-]+:(definition|rule|operation):[a-z0-9-]+$/u;
 const CORE_OPERATION = "urn:urn-smith:core:operation:";
 const REQUIRED = "urn:urn-smith:core:rule:required-properties";
 const RESERVED: Record<string, string[]> = { operation: ["input"], output: ["input", "output"] };
-const JSON_OF: Record<Kind, JsonType | undefined> = { boolean: "boolean", decimal: "number", string: "string", object: "object", map: "object", array: "array", union: undefined };
+const JSON_OF: Record<TypeKind, JsonType | undefined> = { boolean: "boolean", decimal: "number", string: "string", object: "object", map: "object", array: "array", union: undefined };
 
 type Part = Record<string, unknown>;
 type FindPart = (urn: string) => Part | undefined;
@@ -43,8 +43,8 @@ const typeModel = (expression: unknown): TypeModel => {
   return { ref: name, arguments: Object.fromEntries(entries(given).map(([key, type]) => [key, typeModel(type)])) };
 };
 
-const engineModel = (type: Type): TypeModel => {
-  const map = (types: Record<string, Type>): Record<string, TypeModel> => Object.fromEntries(Object.entries(types).map(([name, inner]) => [name, engineModel(inner)]));
+const engineModel = (type: InferredType): TypeModel => {
+  const map = (types: Record<string, InferredType>): Record<string, TypeModel> => Object.fromEntries(Object.entries(types).map(([name, inner]) => [name, engineModel(inner)]));
   switch (type.k) {
     case "prim":
       return { kind: type.name as "boolean" | "decimal" | "string" };
@@ -59,7 +59,7 @@ const engineModel = (type: Type): TypeModel => {
     case "param":
       return { parameter: type.name };
     case "var":
-      return { open: type.kinds as Kind[] | "any" };
+      return { open: type.kinds as TypeKind[] | "any" };
     default:
       return { open: "any" };
   }
@@ -88,25 +88,25 @@ const ruleUses = (rules: unknown): RuleUseModel[] =>
   });
 
 const createKinds = (find: FindPart) => {
-  const kindOfPart = (urn: string, seen: Set<string>): Kind | undefined => {
+  const kindOfPart = (urn: string, seen: Set<string>): TypeKind | undefined => {
     if (seen.has(urn)) return undefined;
     seen.add(urn);
     const type = find(urn)?.["type"];
-    if (typeof type === "string" && (KINDS as string[]).includes(type)) return type as Kind;
+    if (typeof type === "string" && (KINDS as string[]).includes(type)) return type as TypeKind;
     const narrowed = typeModel(type);
     return "ref" in narrowed ? kindOfPart(narrowed.ref, seen) : undefined;
   };
-  return (type: TypeModel): Kind | undefined => {
+  return (type: TypeModel): TypeKind | undefined => {
     if ("kind" in type) return type.kind;
     return "ref" in type ? kindOfPart(type.ref, new Set()) : undefined;
   };
 };
 
-const definitionModel = (urn: string, part: Part, kindOf: (type: TypeModel) => Kind | undefined): DefinitionModel => {
+const definitionModel = (urn: string, part: Part, kindOf: (type: TypeModel) => TypeKind | undefined): DefinitionModel => {
   const type = part["type"];
   const own = typeof type === "string" && (KINDS as string[]).includes(type);
   const narrows = own ? undefined : typeModel(type);
-  const kind = own ? (type as Kind) : narrows === undefined ? undefined : kindOf(narrows);
+  const kind = own ? (type as TypeKind) : narrows === undefined ? undefined : kindOf(narrows);
   if (kind === undefined) throw new Error(`${urn} has no base kind`);
   const rules = ruleUses(part["rules"]);
   const required = rules.flatMap((use) => (use.rule === REQUIRED ? strings(use.arguments["properties"]) : []));
@@ -139,8 +139,8 @@ const definitionModel = (urn: string, part: Part, kindOf: (type: TypeModel) => K
   };
 };
 
-const typeParameters = (part: Part): Record<string, Kind[] | "any"> =>
-  Object.fromEntries(entries(part["type-parameters"]).map(([name, kinds]) => [name, Array.isArray(kinds) ? (kinds as Kind[]) : "any"]));
+const typeParameters = (part: Part): Record<string, TypeKind[] | "any"> =>
+  Object.fromEntries(entries(part["type-parameters"]).map(([name, kinds]) => [name, Array.isArray(kinds) ? (kinds as TypeKind[]) : "any"]));
 
 const ruleModel = (urn: string, part: Part, find: FindPart): RuleModel => {
   const appliesTo = Array.isArray(part["applies-to"]) ? part["applies-to"].map(String) : [];
@@ -167,7 +167,7 @@ const ruleModel = (urn: string, part: Part, find: FindPart): RuleModel => {
   };
 };
 
-const createBodies = (types: Map<string, Type>) => {
+const createBodies = (types: Map<string, InferredType>) => {
   const typeAt = (at: string): TypeModel => engineModel(types.get(at) ?? { k: "unknown" });
   const mapOf = (given: unknown, at: (name: string) => string, each: (node: unknown, path: string) => BodyModel): Record<string, BodyModel> =>
     Object.fromEntries(entries(given === NONE ? {} : given).map(([name, node]) => [name, each(node, at(name))]));
@@ -195,7 +195,7 @@ const createBodies = (types: Map<string, Type>) => {
   return body;
 };
 
-const operationModel = (urn: string, name: string, part: Part, types: Map<string, Type>): OperationModel => {
+const operationModel = (urn: string, name: string, part: Part, types: Map<string, InferredType>): OperationModel => {
   const body = createBodies(types);
   const outputs = (Array.isArray(part["outputs"]) ? part["outputs"] : []).flatMap((output, index) =>
     entries(output).map(([outputName, fields]): OutputModel => {
@@ -227,7 +227,7 @@ const modelOf = (contract: Part, find: FindPart): DomainModel => {
   const header = isRecord(contract["contract"]) ? contract["contract"] : {};
   const urn = `urn:${text(header["namespace"])}:${text(header["domain"])}`;
   const kindOf = createKinds(find);
-  const types = new Map<string, Map<string, Type>>();
+  const types = new Map<string, Map<string, InferredType>>();
   const operations = isRecord(contract["operations"]) ? contract["operations"] : {};
   checkBodies(operations, find, (part) => ({ problems: [], part: find(part) }), () => [], (name, found) => types.set(name, found));
   return {

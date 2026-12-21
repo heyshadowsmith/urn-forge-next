@@ -1,4 +1,4 @@
-import type { DefinitionModel, DomainModel, Kind, OperationModel, RuleModel, RuleUseModel, TypeModel, ValueModel } from "../../model/model.ts";
+import type { DefinitionModel, DomainModel, TypeKind, OperationModel, RuleModel, RuleUseModel, TypeModel, ValueModel } from "../../model/model.ts";
 import { camel, partName, pascal } from "./names.ts";
 
 export interface Context {
@@ -79,9 +79,9 @@ export const typeText = (context: Context, type: TypeModel): string => {
 export const fieldsText = (context: Context, type: TypeModel): string =>
   "ref" in type && definitionOf(context, type.ref)?.properties !== undefined ? named(context, type, "Fields") : typeText(context, type);
 
-const KIND_TYPES: Record<Kind, string> = { boolean: "boolean", decimal: "rt.Decimal", string: "string", object: "object", array: "unknown[]", map: "Record<string, unknown>", union: "unknown" };
+const KIND_TYPES: Record<TypeKind, string> = { boolean: "boolean", decimal: "rt.Decimal", string: "string", object: "object", array: "unknown[]", map: "Record<string, unknown>", union: "unknown" };
 
-export const typeParameters = (parameters: Record<string, Kind[] | "any">): string => {
+export const typeParameters = (parameters: Record<string, TypeKind[] | "any">): string => {
   const entries = Object.entries(parameters);
   if (entries.length === 0) return "";
   return `<${entries.map(([name, kinds]) => (kinds === "any" ? pascal(name) : `${pascal(name)} extends ${kinds.map((kind) => KIND_TYPES[kind]).join(" | ")}`)).join(", ")}>`;

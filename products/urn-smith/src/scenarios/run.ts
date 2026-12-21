@@ -15,10 +15,9 @@ import { changedSince } from "./changed.ts";
 import { mutantsOf, operationLines } from "./mutate.ts";
 import { impurePlaces } from "./purity.ts";
 import { problem, readFeature } from "./read.ts";
-import { type Sandbox, sandboxFor } from "./sandbox.ts";
+import { type GeneratedModule, type Sandbox, sandboxFor } from "./sandbox.ts";
 import type { Rule } from "../contracts/runtime.ts";
 
-type Module = Record<string, unknown>;
 type Schema = Parameters<typeof Runtime.parse>[0];
 
 const NOT_WRITTEN = "is not written yet";
@@ -29,7 +28,7 @@ const same = (left: unknown, right: unknown): boolean => {
   if (typeof left === "object" && left !== null) {
     if (typeof right !== "object" || right === null || Array.isArray(right)) return false;
     const keys = Object.keys(left);
-    return keys.length === Object.keys(right).length && keys.every((key) => same((left as Module)[key], (right as Module)[key]));
+    return keys.length === Object.keys(right).length && keys.every((key) => same((left as GeneratedModule)[key], (right as GeneratedModule)[key]));
   }
   return Object.is(left, right);
 };
@@ -37,7 +36,7 @@ const same = (left: unknown, right: unknown): boolean => {
 
 interface Run {
   rt: typeof Runtime;
-  modules: Map<string, Module>;
+  modules: Map<string, GeneratedModule>;
   folder: string;
   sandbox: Sandbox;
 }
@@ -47,9 +46,9 @@ const runIn = (folder: string, overrides?: Map<string, string>): Run => {
   return { rt: sandbox.load(join(folder, "runtime.ts")) as unknown as typeof Runtime, modules: new Map(), folder, sandbox };
 };
 
-type Read = { ok: true; value: unknown } | { ok: false; rule?: typeof plainNumberRule };
+type NumberRead = { ok: true; value: unknown } | { ok: false; rule?: typeof plainNumberRule };
 
-const yamlOf = (run: Run, text: string): Read => {
+const yamlOf = (run: Run, text: string): NumberRead => {
   const document = parseDocument(text);
   if (document.errors.length > 0) return { ok: false };
   let plain = true;
@@ -64,9 +63,9 @@ const yamlOf = (run: Run, text: string): Read => {
   return plain ? { ok: true, value: document.toJS() as unknown } : { ok: false, rule: plainNumberRule };
 };
 
-const unread = (read: Read): typeof plainNumberRule => (!read.ok && read.rule !== undefined ? read.rule : stepValueFitsTypeRule);
+const unread = (read: NumberRead): typeof plainNumberRule => (!read.ok && read.rule !== undefined ? read.rule : stepValueFitsTypeRule);
 
-const moduleOf = async (run: Run, domain: string): Promise<Module> => {
+const moduleOf = async (run: Run, domain: string): Promise<GeneratedModule> => {
   const known = run.modules.get(domain);
   if (known !== undefined) return known;
   const loaded = domainIn(run.sandbox, run.folder, domain);
@@ -74,7 +73,7 @@ const moduleOf = async (run: Run, domain: string): Promise<Module> => {
   return loaded;
 };
 
-const domainIn = (sandbox: Sandbox, folder: string, domain: string): Module => {
+const domainIn = (sandbox: Sandbox, folder: string, domain: string): GeneratedModule => {
   const implementation = join(folder, `${domain}.implementation.ts`);
   if (existsSync(implementation)) sandbox.load(implementation);
   return sandbox.load(join(folder, `${domain}.generated.ts`));
