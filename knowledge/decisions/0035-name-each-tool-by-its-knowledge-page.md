@@ -24,7 +24,7 @@ A reader had to learn each short name before they could find the tool.
 
 The folder `tools/prisk` is now `tools/risk-scan`, and its contract uses the domain `risk-scan`.
 The folder `tools/gh` is now `tools/github-retry`, and its contract uses the domain `github-retry`.
-The folder `tools/why` is now `tools/why-ledger`, and its contract keeps the domain `why-guard`.
+The folder `tools/why` is now `tools/why-ledger`, and its contract uses the domain `why-ledger`.
 The risk scan writes `risk-scan-report.json`, and posts its comment and its status as `risk-scan`.
 The files `gh.ts` and `gh.test.ts` keep their names, because in these files, gh is the name of the GitHub CLI.
 In the decision records from before this change, only the links in the `## Code` section change.
