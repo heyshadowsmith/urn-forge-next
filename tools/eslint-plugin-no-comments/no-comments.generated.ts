@@ -119,9 +119,9 @@ export const EndSchema: v.GenericSchema<unknown, End> = rt.define<End>("urn:urn-
  * One comment in a file
  *
  * @intent Holds one comment that the agent must remove
- * @see urn:urn-smith-tools:no-comments:definition:finding
+ * @see urn:urn-smith-tools:no-comments:definition:problem
  */
-export type FindingFields = {
+export type ProblemFields = {
   line: Line;
   column: Column;
   start: Start;
@@ -132,33 +132,33 @@ export type FindingFields = {
  * One comment in a file
  *
  * @intent Holds one comment that the agent must remove
- * @see urn:urn-smith-tools:no-comments:definition:finding
+ * @see urn:urn-smith-tools:no-comments:definition:problem
  */
-export type Finding = FindingFields & v.Brand<"urn:urn-smith-tools:no-comments:definition:finding">;
+export type Problem = ProblemFields & v.Brand<"urn:urn-smith-tools:no-comments:definition:problem">;
 
 /**
  * One comment in a file
  *
  * @intent Holds one comment that the agent must remove
- * @see urn:urn-smith-tools:no-comments:definition:finding
+ * @see urn:urn-smith-tools:no-comments:definition:problem
  */
-export const FindingSchema: v.GenericSchema<unknown, Finding> = rt.define<Finding>("urn:urn-smith-tools:no-comments:definition:finding", rt.object({ line: LineSchema, column: ColumnSchema, start: StartSchema, end: EndSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["line", "column", "start", "end"] }));
+export const ProblemSchema: v.GenericSchema<unknown, Problem> = rt.define<Problem>("urn:urn-smith-tools:no-comments:definition:problem", rt.object({ line: LineSchema, column: ColumnSchema, start: StartSchema, end: EndSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["line", "column", "start", "end"] }));
 
 /**
  * The comments of a file, in the order of the file
  *
  * @intent Gives the caller every comment it reports
- * @see urn:urn-smith-tools:no-comments:definition:findings
+ * @see urn:urn-smith-tools:no-comments:definition:problems
  */
-export type Findings = Finding[] & v.Brand<"urn:urn-smith-tools:no-comments:definition:findings">;
+export type Problems = Problem[] & v.Brand<"urn:urn-smith-tools:no-comments:definition:problems">;
 
 /**
  * The comments of a file, in the order of the file
  *
  * @intent Gives the caller every comment it reports
- * @see urn:urn-smith-tools:no-comments:definition:findings
+ * @see urn:urn-smith-tools:no-comments:definition:problems
  */
-export const FindingsSchema: v.GenericSchema<unknown, Findings> = rt.define<Findings>("urn:urn-smith-tools:no-comments:definition:findings", rt.list(FindingSchema));
+export const ProblemsSchema: v.GenericSchema<unknown, Problems> = rt.define<Problems>("urn:urn-smith-tools:no-comments:definition:problems", rt.list(ProblemSchema));
 
 /**
  * One file name to read
@@ -247,7 +247,7 @@ export interface NoCommentsImplementation {
    * @intent Finds every comment that the agent must remove, and never mistakes a string, a regular expression or a block scalar for one
    * @see urn:urn-smith-tools:no-comments:operation:find-comments
    */
-  findComments(input: SourceTextFields): Findings;
+  findComments(input: SourceTextFields): Problems;
   /**
    * Skips a generated file, flags a file with comments with each comment, and passes a file with none
    *
@@ -255,7 +255,7 @@ export interface NoCommentsImplementation {
    * @see urn:urn-smith-tools:no-comments:operation:lint
    */
   lint: {
-    flagged(input: FileFields): Findings;
+    flagged(input: FileFields): Problems;
   };
 }
 
@@ -285,7 +285,7 @@ export function hasGeneratedFileName(input: FileNameTextFields): boolean {
  * @intent Finds every comment that the agent must remove, and never mistakes a string, a regular expression or a block scalar for one
  * @see urn:urn-smith-tools:no-comments:operation:find-comments
  */
-export function findComments(input: SourceTextFields): Findings {
+export function findComments(input: SourceTextFields): Problems {
   return implementation.findComments(input);
 }
 
@@ -296,7 +296,7 @@ export function findComments(input: SourceTextFields): Findings {
  * @see urn:urn-smith-tools:no-comments:operation:has-comments
  */
 export function hasComments(input: FileFields): boolean {
-  return core.greaterThan<rt.Decimal>({ left: core.size<Finding>({ list: (findComments({ source: input.source, language: languageOf({ "file-name": input["file-name"] }) }) as never) }), right: rt.Decimal.of("0") });
+  return core.greaterThan<rt.Decimal>({ left: core.size<Problem>({ list: (findComments({ source: input.source, language: languageOf({ "file-name": input["file-name"] }) }) as never) }), right: rt.Decimal.of("0") });
 }
 
 /**
@@ -305,7 +305,7 @@ export function hasComments(input: FileFields): boolean {
  * @intent Gives every file exactly one verdict, and points each failure at its comments
  * @see urn:urn-smith-tools:no-comments:operation:lint
  */
-export type LintResult = { output: "skipped" } | { output: "flagged"; value: Findings } | { output: "clean" };
+export type LintResult = { output: "skipped" } | { output: "flagged"; value: Problems } | { output: "clean" };
 
 /**
  * Skips a generated file, flags a file with comments with each comment, and passes a file with none

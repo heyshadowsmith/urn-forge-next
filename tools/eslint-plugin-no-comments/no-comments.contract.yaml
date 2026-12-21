@@ -69,7 +69,7 @@ definitions:
           digits: 0
       - urn:urn-smith:core:rule:at-least-bound:
           bound: 1
-  finding:
+  problem:
     description: One comment in a file
     intent: Holds one comment that the agent must remove
     type: object
@@ -86,12 +86,12 @@ definitions:
             - column
             - start
             - end
-  findings:
+  problems:
     description: The comments of a file, in the order of the file
     intent: Gives the caller every comment it reports
     type: array
     type-parameters: none
-    items: urn:urn-smith-tools:no-comments:definition:finding
+    items: urn:urn-smith-tools:no-comments:definition:problem
     rules: none
   file-name-text:
     description: One file name to read
@@ -187,7 +187,7 @@ operations:
     input: urn:urn-smith-tools:no-comments:definition:source-text
     outputs:
       - result:
-          value: urn:urn-smith-tools:no-comments:definition:findings
+          value: urn:urn-smith-tools:no-comments:definition:problems
           rules: none
           when: always
     rules: none
@@ -231,7 +231,7 @@ operations:
               file-name:
                 path: input.file-name
       - flagged:
-          value: urn:urn-smith-tools:no-comments:definition:findings
+          value: urn:urn-smith-tools:no-comments:definition:problems
           rules: none
           when:
             urn:urn-smith-tools:no-comments:operation:has-comments:

@@ -1,5 +1,5 @@
 import { parseOrFail, Decimal } from "./runtime.ts";
-import { type Findings, FindingsSchema, findComments, type NoCommentsImplementation, languageOf } from "./no-comments.generated.ts";
+import { type Problems, ProblemsSchema, findComments, type NoCommentsImplementation, languageOf } from "./no-comments.generated.ts";
 
 type Range = readonly [number, number];
 type Token = { readonly text: string; readonly index: number; readonly end: number };
@@ -173,14 +173,14 @@ const yamlComments = (text: string): Range[] => {
   return found;
 };
 
-const comments = (source: string, language: string): Findings => {
+const comments = (source: string, language: string): Problems => {
   const found = (language === "yaml" ? yamlComments : scriptComments)(source).map(([start, end]) => ({
     line: Decimal.of(String(source.slice(0, start).split("\n").length)),
     column: Decimal.of(String(start - source.lastIndexOf("\n", start))),
     start: Decimal.of(String(start)),
     end: Decimal.of(String(end)),
   }));
-  return parseOrFail(FindingsSchema, found, "urn:urn-smith-tools:no-comments:operation:find-comments");
+  return parseOrFail(ProblemsSchema, found, "urn:urn-smith-tools:no-comments:operation:find-comments");
 };
 
 export const implementation: NoCommentsImplementation = {

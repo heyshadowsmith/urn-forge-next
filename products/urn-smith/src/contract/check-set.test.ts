@@ -22,9 +22,9 @@ const header = (fields: Record<string, string>): string =>
     "",
   ].join("\n");
 
-const found = (text: string, name = "billing.contract.yaml"): string[] => checkContractFile(name, text).map((finding) => `${finding.path} ${finding.rule}: ${finding.message}`);
+const found = (text: string, name = "billing.contract.yaml"): string[] => checkContractFile(name, text).map((problem) => `${problem.path} ${problem.rule}: ${problem.message}`);
 
-test("a contract with a valid header has no findings", () => {
+test("a contract with a valid header has no problems", () => {
   assert.deepEqual(checkContractFile("billing.contract.yaml", header({})), []);
   assert.deepEqual(checkContractFile("billing.contract.yaml", header({ namespace: "acme-co2", version: "0.10.0" })), []);
 });
@@ -41,7 +41,7 @@ test("a file that is not a mapping is refused at its root, with the message of i
   assert.deepEqual(found("- one\n"), [` ${CORE_RULE}:value-fits-type: Must be an object`]);
 });
 
-test("each missing section is a finding of required at its path, with its message", () => {
+test("each missing section is a problem of required at its path, with its message", () => {
   const text = header({}).replace("uses: none\n", "").replace("rules: none\n", "");
   assert.deepEqual(found(text), ["/uses urn:urn-smith:core:rule:required-properties: Must have uses", "/rules urn:urn-smith:core:rule:required-properties: Must have rules"]);
 });
