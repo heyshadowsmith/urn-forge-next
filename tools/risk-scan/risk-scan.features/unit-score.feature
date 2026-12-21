@@ -3565,3 +3565,355 @@ Feature: unit-score
         - "O: modify, 1 logic lines"
         - "D: coverage 0%"
       """
+
+  Scenario: A covered fix that brings its own new test
+    When I run "urn:urn-smith-tools:risk-scan:operation:unit-score" with:
+      """
+      path: "src/a.ts"
+      surface: "code"
+      tier: 3
+      lockfile: false
+      companion: false
+      reversible: true
+      effect: "modify"
+      lockfile-alone: false
+      logic: 10
+      complexity: 0
+      hotspots: 0
+      concurrency-patterns: []
+      added-texts: []
+      coverage: 85
+      flag-gated: false
+      risk-map: false
+      map-valid: true
+      suite: "passed"
+      registry-values-only: false
+      canary: false
+      schema-check: "none"
+      runs-on-pull-request: false
+      loaded-by-tested-code: false
+      regression-test: true
+      script: true
+      thresholds: 
+        logic-o3-max: 50
+        logic-o4-max: 400
+        complexity-o3-max: 2
+        complexity-o4-max: 10
+        hotspot-o4: 1
+        hotspot-o5: 2
+        d2-min-coverage: 80
+        d3-min-coverage: 50
+      """
+    Then the output is "result":
+      """
+      s: 3
+      o: 3
+      d: 1
+      rpn: 9
+      rollout: false
+      reasons: 
+        - "S: tier 3"
+        - "O: modify, 10 logic lines"
+        - "D: coverage 85% with a new test that this change adds"
+      """
+
+  Scenario: A fix with its own new test at exactly the coverage minimum
+    When I run "urn:urn-smith-tools:risk-scan:operation:unit-score" with:
+      """
+      path: "src/a.ts"
+      surface: "code"
+      tier: 3
+      lockfile: false
+      companion: false
+      reversible: true
+      effect: "modify"
+      lockfile-alone: false
+      logic: 10
+      complexity: 0
+      hotspots: 0
+      concurrency-patterns: []
+      added-texts: []
+      coverage: 80
+      flag-gated: false
+      risk-map: false
+      map-valid: true
+      suite: "passed"
+      registry-values-only: false
+      canary: false
+      schema-check: "none"
+      runs-on-pull-request: false
+      loaded-by-tested-code: false
+      regression-test: true
+      script: true
+      thresholds: 
+        logic-o3-max: 50
+        logic-o4-max: 400
+        complexity-o3-max: 2
+        complexity-o4-max: 10
+        hotspot-o4: 1
+        hotspot-o5: 2
+        d2-min-coverage: 80
+        d3-min-coverage: 50
+      """
+    Then the output is "result":
+      """
+      s: 3
+      o: 3
+      d: 1
+      rpn: 9
+      rollout: false
+      reasons: 
+        - "S: tier 3"
+        - "O: modify, 10 logic lines"
+        - "D: coverage 80% with a new test that this change adds"
+      """
+
+  Scenario: A fix with its own new test below the coverage minimum
+    When I run "urn:urn-smith-tools:risk-scan:operation:unit-score" with:
+      """
+      path: "src/a.ts"
+      surface: "code"
+      tier: 3
+      lockfile: false
+      companion: false
+      reversible: true
+      effect: "modify"
+      lockfile-alone: false
+      logic: 10
+      complexity: 0
+      hotspots: 0
+      concurrency-patterns: []
+      added-texts: []
+      coverage: 70
+      flag-gated: false
+      risk-map: false
+      map-valid: true
+      suite: "passed"
+      registry-values-only: false
+      canary: false
+      schema-check: "none"
+      runs-on-pull-request: false
+      loaded-by-tested-code: false
+      regression-test: true
+      script: true
+      thresholds: 
+        logic-o3-max: 50
+        logic-o4-max: 400
+        complexity-o3-max: 2
+        complexity-o4-max: 10
+        hotspot-o4: 1
+        hotspot-o5: 2
+        d2-min-coverage: 80
+        d3-min-coverage: 50
+      """
+    Then the output is "result":
+      """
+      s: 3
+      o: 3
+      d: 4
+      rpn: 36
+      rollout: false
+      reasons: 
+        - "S: tier 3"
+        - "O: modify, 10 logic lines"
+        - "D: coverage 70%"
+      """
+
+  Scenario: An additive change with a new test gets no test credit
+    When I run "urn:urn-smith-tools:risk-scan:operation:unit-score" with:
+      """
+      path: "src/a.ts"
+      surface: "code"
+      tier: 3
+      lockfile: false
+      companion: false
+      reversible: true
+      effect: "additive"
+      lockfile-alone: false
+      logic: 10
+      complexity: 0
+      hotspots: 0
+      concurrency-patterns: []
+      added-texts: []
+      coverage: 85
+      flag-gated: false
+      risk-map: false
+      map-valid: true
+      suite: "passed"
+      registry-values-only: false
+      canary: false
+      schema-check: "none"
+      runs-on-pull-request: false
+      loaded-by-tested-code: false
+      regression-test: true
+      script: true
+      thresholds: 
+        logic-o3-max: 50
+        logic-o4-max: 400
+        complexity-o3-max: 2
+        complexity-o4-max: 10
+        hotspot-o4: 1
+        hotspot-o5: 2
+        d2-min-coverage: 80
+        d3-min-coverage: 50
+      """
+    Then the output is "result":
+      """
+      s: 3
+      o: 3
+      d: 3
+      rpn: 27
+      rollout: false
+      reasons: 
+        - "S: tier 3"
+        - "O: additive, 10 logic lines"
+        - "D: coverage 85%"
+      """
+
+  Scenario: A docs file at a guarded tier
+    When I run "urn:urn-smith-tools:risk-scan:operation:unit-score" with:
+      """
+      path: "src/a.ts"
+      surface: "docs"
+      tier: 4
+      lockfile: false
+      companion: true
+      reversible: true
+      effect: "none"
+      lockfile-alone: false
+      logic: 10
+      complexity: 0
+      hotspots: 0
+      concurrency-patterns: []
+      added-texts: []
+      flag-gated: false
+      risk-map: false
+      map-valid: true
+      suite: "passed"
+      registry-values-only: false
+      canary: false
+      schema-check: "none"
+      runs-on-pull-request: false
+      loaded-by-tested-code: false
+      script: false
+      thresholds: 
+        logic-o3-max: 50
+        logic-o4-max: 400
+        complexity-o3-max: 2
+        complexity-o4-max: 10
+        hotspot-o4: 1
+        hotspot-o5: 2
+        d2-min-coverage: 80
+        d3-min-coverage: 50
+      """
+    Then the output is "result":
+      """
+      s: 4
+      o: 1
+      d: 1
+      rpn: 4
+      rollout: false
+      reasons: 
+        - "S: docs, tier 4 guarded at 4"
+        - "O: docs"
+        - "D: docs"
+      """
+
+  Scenario: A test file at tier 5 is guarded at 4
+    When I run "urn:urn-smith-tools:risk-scan:operation:unit-score" with:
+      """
+      path: "src/a.ts"
+      surface: "test"
+      tier: 5
+      lockfile: false
+      companion: true
+      reversible: true
+      effect: "none"
+      lockfile-alone: false
+      logic: 10
+      complexity: 0
+      hotspots: 0
+      concurrency-patterns: []
+      added-texts: []
+      coverage: 85
+      flag-gated: false
+      risk-map: false
+      map-valid: true
+      suite: "passed"
+      registry-values-only: false
+      canary: false
+      schema-check: "none"
+      runs-on-pull-request: false
+      loaded-by-tested-code: false
+      script: true
+      thresholds: 
+        logic-o3-max: 50
+        logic-o4-max: 400
+        complexity-o3-max: 2
+        complexity-o4-max: 10
+        hotspot-o4: 1
+        hotspot-o5: 2
+        d2-min-coverage: 80
+        d3-min-coverage: 50
+      """
+    Then the output is "result":
+      """
+      s: 4
+      o: 1
+      d: 2
+      rpn: 8
+      rollout: false
+      reasons: 
+        - "S: test, tier 5 guarded at 4"
+        - "O: test"
+        - "D: test, run by CI"
+      """
+
+  Scenario: A docs file at tier 3 stays at 1
+    When I run "urn:urn-smith-tools:risk-scan:operation:unit-score" with:
+      """
+      path: "src/a.ts"
+      surface: "docs"
+      tier: 3
+      lockfile: false
+      companion: true
+      reversible: true
+      effect: "none"
+      lockfile-alone: false
+      logic: 10
+      complexity: 0
+      hotspots: 0
+      concurrency-patterns: []
+      added-texts: []
+      flag-gated: false
+      risk-map: false
+      map-valid: true
+      suite: "passed"
+      registry-values-only: false
+      canary: false
+      schema-check: "none"
+      runs-on-pull-request: false
+      loaded-by-tested-code: false
+      script: false
+      thresholds: 
+        logic-o3-max: 50
+        logic-o4-max: 400
+        complexity-o3-max: 2
+        complexity-o4-max: 10
+        hotspot-o4: 1
+        hotspot-o5: 2
+        d2-min-coverage: 80
+        d3-min-coverage: 50
+      """
+    Then the output is "result":
+      """
+      s: 1
+      o: 1
+      d: 1
+      rpn: 1
+      rollout: false
+      reasons: 
+        - "S: docs"
+        - "O: docs"
+        - "D: docs"
+      """

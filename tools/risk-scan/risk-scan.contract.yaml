@@ -895,6 +895,7 @@ definitions:
       schema-check: urn:urn-smith-tools:risk-scan:definition:schema-check
       runs-on-pull-request: boolean
       loaded-by-tested-code: boolean
+      regression-test: boolean
       script: boolean
       thresholds: urn:urn-smith-tools:risk-scan:definition:thresholds
     rules:
@@ -2172,7 +2173,7 @@ operations:
     rules: none
     body: none
   unit-score:
-    description: The Severity from the Surface, tier and reversibility, the highest Occurrence signal, and the Detection from the strongest check of a file
+    description: The Severity from the Surface, tier and reversibility, the highest Occurrence signal, and the Detection from the strongest check of a file, with a guarded tier for docs and tests and full credit for a covered change that brings its own new test
     intent: Scores one changed file by the FMEA method of the risk map
     type-parameters: none
     input: urn:urn-smith-tools:risk-scan:definition:unit-facts
