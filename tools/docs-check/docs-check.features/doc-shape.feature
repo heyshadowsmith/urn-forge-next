@@ -32,10 +32,10 @@ Feature: doc-shape
               text: "- [`b/`](b/README.md) holds b."
         - kind: "heading"
           level: 2
-          title: "Tools"
+          title: "Dependencies"
           lines: 
             - number: 10
-              text: "## Tools"
+              text: "## Dependencies"
         - kind: "list"
           lines: 
             - number: 12
@@ -231,7 +231,7 @@ Feature: doc-shape
       - rule: "readme-shape"
         path: "tools/x/README.md"
         line: 5
-        message: "only \"## Contents\" and \"## Tools\" sections are allowed; move \"Contents\" to a page and link it"
+        message: "only \"## Contents\" and \"## Dependencies\" sections are allowed; move \"Contents\" to a page and link it"
       """
 
   Scenario: A section with another name fails
@@ -266,7 +266,7 @@ Feature: doc-shape
       - rule: "readme-shape"
         path: "tools/x/README.md"
         line: 5
-        message: "only \"## Contents\" and \"## Tools\" sections are allowed; move \"Usage\" to a page and link it"
+        message: "only \"## Contents\" and \"## Dependencies\" sections are allowed; move \"Usage\" to a page and link it"
       """
 
   Scenario: Text after the purpose and before a section fails
@@ -295,7 +295,7 @@ Feature: doc-shape
       - rule: "readme-shape"
         path: "tools/x/README.md"
         line: 5
-        message: "everything after the purpose sentence is a list under ## Contents or ## Tools"
+        message: "everything after the purpose sentence is a list under ## Contents or ## Dependencies"
       """
 
   Scenario: A list before any section fails
@@ -324,7 +324,7 @@ Feature: doc-shape
       - rule: "readme-shape"
         path: "tools/x/README.md"
         line: 5
-        message: "everything after the purpose sentence is a list under ## Contents or ## Tools"
+        message: "everything after the purpose sentence is a list under ## Contents or ## Dependencies"
       """
 
   Scenario: A paragraph in a section fails
@@ -345,10 +345,10 @@ Feature: doc-shape
               text: "This holds x."
         - kind: "heading"
           level: 2
-          title: "Tools"
+          title: "Dependencies"
           lines: 
             - number: 5
-              text: "## Tools"
+              text: "## Dependencies"
         - kind: "paragraph"
           lines: 
             - number: 7
@@ -359,7 +359,7 @@ Feature: doc-shape
       - rule: "readme-shape"
         path: "tools/x/README.md"
         line: 7
-        message: "everything after the purpose sentence is a list under ## Contents or ## Tools"
+        message: "everything after the purpose sentence is a list under ## Contents or ## Dependencies"
       """
 
   Scenario: A list item on two lines fails
@@ -380,10 +380,10 @@ Feature: doc-shape
               text: "This holds x."
         - kind: "heading"
           level: 2
-          title: "Tools"
+          title: "Dependencies"
           lines: 
             - number: 5
-              text: "## Tools"
+              text: "## Dependencies"
         - kind: "list"
           lines: 
             - number: 7
@@ -434,7 +434,7 @@ Feature: doc-shape
         message: "each Contents item starts with a link"
       """
 
-  Scenario: A Tools item needs no link
+  Scenario: A Dependencies item needs no link
     When I run "urn:urn-smith-tools:docs-check:operation:doc-shape" with:
       """
       path: "tools/x/README.md"
@@ -452,10 +452,10 @@ Feature: doc-shape
               text: "This holds x."
         - kind: "heading"
           level: 2
-          title: "Tools"
+          title: "Dependencies"
           lines: 
             - number: 5
-              text: "## Tools"
+              text: "## Dependencies"
         - kind: "list"
           lines: 
             - number: 7
@@ -560,10 +560,10 @@ Feature: doc-shape
               text: "This holds x."
         - kind: "heading"
           level: 2
-          title: "Tools"
+          title: "Dependencies"
           lines: 
             - number: 5
-              text: "## Tools"
+              text: "## Dependencies"
         - kind: "list"
           lines: 
             - number: 7

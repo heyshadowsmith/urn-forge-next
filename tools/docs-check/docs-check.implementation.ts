@@ -70,11 +70,11 @@ const readmeShape = (path: string, all: readonly Block[]): Problem[] => {
   for (const block of all.slice(2)) {
     const line = firstLine(block);
     if (String(block.kind) === "heading") {
-      if (block.level === undefined || whole(block.level) !== 2 || (block.title !== "Contents" && block.title !== "Tools")) {
-        return fail(line, `only "## Contents" and "## Tools" sections are allowed; move "${block.title ?? ""}" to a page and link it`);
+      if (block.level === undefined || whole(block.level) !== 2 || (block.title !== "Contents" && block.title !== "Dependencies")) {
+        return fail(line, `only "## Contents" and "## Dependencies" sections are allowed; move "${block.title ?? ""}" to a page and link it`);
       }
       section = block.title;
-    } else if (section === undefined || String(block.kind) !== "list") return fail(line, "everything after the purpose sentence is a list under ## Contents or ## Tools");
+    } else if (section === undefined || String(block.kind) !== "list") return fail(line, "everything after the purpose sentence is a list under ## Contents or ## Dependencies");
     else {
       const item = (text: string): boolean => /^[-*+]\s/.test(text);
       const bad = block.lines.find((line) => !item(line.text) || (section === "Contents" && !/^[-*+]\s+\[[^\]]+\]\([^)]+\)/.test(line.text)));
