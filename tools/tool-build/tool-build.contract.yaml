@@ -62,7 +62,7 @@ definitions:
             - stderr
   written-file:
     description: A file that the build writes, whether the tool folder has it, and whether its copy there is the same as what the build writes
-    intent: Gives build-drift the facts about one written file
+    intent: Gives build-differences the facts about one written file
     type: object
     type-parameters: none
     properties:
@@ -77,14 +77,14 @@ definitions:
             - same
   written-files:
     description: The files that the build writes, with their facts
-    intent: Lists each file that build-drift compares
+    intent: Lists each file that build-differences compares
     type: array
     type-parameters: none
     items: urn:urn-smith-tools:tool-build:definition:written-file
     rules: none
-  drift-facts:
+  difference-facts:
     description: A tool folder, the files that the build writes into it, and the names of the files it holds
-    intent: Gives build-drift what it compares
+    intent: Gives build-differences what it compares
     type: object
     type-parameters: none
     properties:
@@ -138,11 +138,11 @@ operations:
           when: always
     rules: none
     body: none
-  build-drift:
+  build-differences:
     description: Each written file that the tool folder lacks or holds with other text, and each generated file that the build no longer writes, in order
     intent: Names each file of a tool that differs from what the build writes
     type-parameters: none
-    input: urn:urn-smith-tools:tool-build:definition:drift-facts
+    input: urn:urn-smith-tools:tool-build:definition:difference-facts
     outputs:
       - result:
           value: urn:urn-smith-tools:tool-build:definition:values

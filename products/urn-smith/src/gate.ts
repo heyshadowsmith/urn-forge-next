@@ -27,7 +27,7 @@ const read = (path: string): string | undefined => {
   }
 };
 
-export const driftErrors = (directory: string = RUNTIME_DIRECTORY): string[] =>
+export const differenceErrors = (directory: string = RUNTIME_DIRECTORY): string[] =>
   Object.entries(OWN_CONTRACT_FILES).flatMap(([name, text]) => {
     const path = join(directory, name);
     return read(path) === text() ? [] : [`${path} differs from what the build writes`];

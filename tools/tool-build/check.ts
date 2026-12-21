@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import * as v from "valibot";
-import { BuildOutputSchema, buildDrift, buildFailure, DriftFactsSchema, FolderFilesSchema, rebaseErrors, ToolCandidatesSchema, toolFolders as pickTools, TypeErrorFactsSchema, typeRoots } from "./tool-build.generated.ts";
+import { BuildOutputSchema, buildDifferences, buildFailure, DifferenceFactsSchema, FolderFilesSchema, rebaseErrors, ToolCandidatesSchema, toolFolders as pickTools, TypeErrorFactsSchema, typeRoots } from "./tool-build.generated.ts";
 
 export const CLI = fileURLToPath(new URL("../../products/urn-smith/src/cli.ts", import.meta.url));
 const TOOLS = fileURLToPath(new URL("..", import.meta.url));
@@ -81,10 +81,10 @@ export const toolBuildErrors = (folders: string[], cli: string = CLI): string[] 
         const here = read(join(folder, file));
         return { file, present: here !== undefined, same: here === read(join(copy, file)) };
       });
-      const drift = buildDrift(v.parse(DriftFactsSchema, { folder, written, files: readdirSync(folder) }));
+      const differences = buildDifferences(v.parse(DifferenceFactsSchema, { folder, written, files: readdirSync(folder) }));
       const roots = typeRoots(v.parse(FolderFilesSchema, { path: copy, files: names }));
       const types = roots.length === 0 ? [] : rebaseErrors(v.parse(TypeErrorFactsSchema, { folder, copy, errors: typeErrors([...roots]) }));
-      return [...drift, ...types];
+      return [...differences, ...types];
     } finally {
       rmSync(fresh, { recursive: true, force: true });
       rmSync(copy, { recursive: true, force: true });
