@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { stringify } from "yaml";
-import type { ContractFile } from "../contract/header.ts";
+import type { ContractFile } from "../contract/check-set.ts";
 import { camel, partName, pascal } from "../emit/typescript/names.ts";
 import type * as Runtime from "../contracts/runtime.ts";
 import { type Checker, inputsOf, plainOf } from "../value-generator/value-generator.ts";

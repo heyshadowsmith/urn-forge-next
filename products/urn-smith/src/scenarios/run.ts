@@ -9,7 +9,7 @@ import { camel, partName, pascal } from "../emit/typescript/names.ts";
 import type * as Runtime from "../contracts/runtime.ts";
 import type { BodyModel, DomainModel, OperationModel, TypeModel } from "../model/model.ts";
 import { operationGaps } from "./coverage.ts";
-import { problemLines } from "../contract/header.ts";
+import { problemLines } from "../contract/check-set.ts";
 import { type ContractWithFeatures, partsOf } from "./folder.ts";
 import { changedSince } from "./changed.ts";
 import { mutantsOf, operationLines } from "./mutate.ts";

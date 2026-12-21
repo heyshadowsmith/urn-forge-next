@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import { type ContractFile, problemLines } from "../contract/header.ts";
+import { type ContractFile, problemLines } from "../contract/check-set.ts";
 import type { DomainModel } from "../model/model.ts";
 import { buildModels, coreModel } from "../model/normalize.ts";
 import { type Parts, type ReadFeature, readFeature } from "./read.ts";

@@ -1,14 +1,14 @@
-import { EMPTY, isRecord, LANGUAGE, type Problem } from "./check.ts";
+import { NONE, isRecord, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
 import { Decimal, valueOf } from "../contracts/runtime.ts";
-import { CORE, createTypes, entries, type Find, keys, kindsOf, type Type, typeIn, UNKNOWN, URN } from "./types.ts";
+import { CORE, createTypes, entries, type FindPart, keys, kindsOf, type Type, typeIn, UNKNOWN, URN } from "./types.ts";
 
 interface Facts {
   has: Set<string>;
   variants: Map<string, string>;
 }
 
-export type Resolve = (urn: string, sort: string, path: string) => { problems: Problem[]; part?: unknown };
-export type ResolveType = (parameters: string[], type: unknown, path: string) => Problem[];
+export type Resolve = (urn: string, sort: string, path: string) => { problems: ProblemWithoutSeverity[]; part?: unknown };
+export type ResolveType = (parameters: string[], type: unknown, path: string) => ProblemWithoutSeverity[];
 
 const BOOLEAN: Type = { k: "prim", name: "boolean" };
 const STRING: Type = { k: "prim", name: "string" };
@@ -28,10 +28,10 @@ const NO_FACTS: Facts = { has: new Set(), variants: new Map() };
 
 export type RecordTypes = (operation: string, types: Map<string, Type>) => void;
 
-export const checkBodies = (operations: Record<string, unknown>, find: Find, resolve: Resolve, resolveType: ResolveType, recordTypes?: RecordTypes): Problem[] => {
-  const problems: Problem[] = [];
+export const checkBodies = (operations: Record<string, unknown>, find: FindPart, resolve: Resolve, resolveType: ResolveType, recordTypes?: RecordTypes): ProblemWithoutSeverity[] => {
+  const problems: ProblemWithoutSeverity[] = [];
   const report = (path: string, rule: Parameters<typeof MESSAGES.get>[0]): void => {
-    problems.push({ path, rule: `${LANGUAGE}:rule:${rule}`, message: MESSAGES.get(rule) ?? "" });
+    problems.push({ path, rule: `${CONTRACT_CHECKING_URN}:rule:${rule}`, message: MESSAGES.get(rule) ?? "" });
   };
   const { reset, variable, prune, typeOf, members, required, unify, literal: mismatches } = createTypes(find);
 
@@ -178,7 +178,7 @@ export const checkBodies = (operations: Record<string, unknown>, find: Find, res
       }
       const properties = members(made, "properties");
       const declared = valueOf(args, "properties");
-      const given = declared === EMPTY ? {} : declared;
+      const given = declared === NONE ? {} : declared;
       for (const [key, node] of entries(given)) {
         const wanted = properties.get(key);
         if (wanted === undefined) report(`${at}/properties/${key}`, "call-arguments");
@@ -198,7 +198,7 @@ export const checkBodies = (operations: Record<string, unknown>, find: Find, res
         return UNKNOWN;
       }
       const declared = valueOf(args, "with");
-      const given = declared === EMPTY ? {} : declared;
+      const given = declared === NONE ? {} : declared;
       if (keys(given).join() !== keys(fn.takes).join()) report(`${at}/with`, "call-arguments");
       for (const [key, node] of entries(given)) argument(typeIn(fn.takes, key) ?? UNKNOWN, node, `${at}/with/${key}`, env, facts);
       return fn.gives;
@@ -212,7 +212,7 @@ export const checkBodies = (operations: Record<string, unknown>, find: Find, res
     const { problems: found, part } = resolve(urn, "operation", at);
     problems.push(...found);
     if (!isRecord(part)) return UNKNOWN;
-    const given = args === EMPTY ? {} : args;
+    const given = args === NONE ? {} : args;
     if (!isRecord(given)) {
       report(at, "body-form");
       return UNKNOWN;
@@ -315,10 +315,10 @@ export const checkBodies = (operations: Record<string, unknown>, find: Find, res
       }
     });
     const code = valueOf(operation, "body");
-    if (code !== EMPTY && code !== undefined) {
+    if (code !== NONE && code !== undefined) {
       const [[, result] = ["", undefined]] = outputs.length === 1 ? entries(outputs.at(0)) : [];
       const value = valueOf(result, "value");
-      const wanted = isRecord(result) && value !== EMPTY ? typeOf(value, scope) : UNKNOWN;
+      const wanted = isRecord(result) && value !== NONE ? typeOf(value, scope) : UNKNOWN;
       expect(wanted, body(code, `${path}/body`, env, NO_FACTS), `${path}/body`);
     }
     recordTypes?.(name, new Map([...seen].map(([at, type]) => [at, resolved(type)])));

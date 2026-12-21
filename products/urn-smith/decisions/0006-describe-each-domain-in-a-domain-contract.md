@@ -39,4 +39,4 @@ The capability domain contracts keep working until the domain contracts replace 
 
 ## Code
 
-- [`src/contract/header.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/header.ts)
+- [`src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/check-set.ts)

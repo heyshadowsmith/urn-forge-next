@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { RESERVED_DOMAINS, type ContractFile } from "../../contract/header.ts";
+import { RESERVED_DOMAINS, type ContractFile } from "../../contract/check-set.ts";
 import { GENERATED, lintErrors, typeErrors } from "../../gate.ts";
 import { buildContractSet } from "./build.ts";
 import * as rt from "../../contracts/runtime.ts";

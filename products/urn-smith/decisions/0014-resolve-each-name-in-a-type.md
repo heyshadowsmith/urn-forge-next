@@ -47,5 +47,5 @@ A type from another contract needs its definition URN listed in `uses`.
 
 ## Code
 
-- [`src/contract/header.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/header.ts)
+- [`src/contract/check-set.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/check-set.ts)
 - [`src/contract/type-names.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/aa3c957de042121dbf0dfe913495abddb9af57f5/products/urn-forge/src/contract/type-names.ts)

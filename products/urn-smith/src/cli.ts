@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { mkdirSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { checkContractFiles, type ContractFile, problemLines } from "./contract/header.ts";
+import { checkContractFiles, type ContractFile, problemLines } from "./contract/check-set.ts";
 import { readablePathRule } from "./contracts/contract-checking.generated.ts";
 import { buildContractSet } from "./emit/typescript/build.ts";
 import { coverageLines } from "./scenarios/coverage.ts";

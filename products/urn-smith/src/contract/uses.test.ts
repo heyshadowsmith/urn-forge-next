@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { checkContractFiles } from "./header.ts";
+import { checkContractFiles } from "./check-set.ts";
 
 const FIXTURES = new URL("../../fixtures/test-contract-set/", import.meta.url);
 const fixtures = readdirSync(FIXTURES)

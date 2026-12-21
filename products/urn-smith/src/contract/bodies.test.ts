@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { stringify } from "yaml";
-import { checkContractFile } from "./header.ts";
+import { checkContractFile } from "./check-set.ts";
 
 const RULE = "urn:urn-smith:contract-checking:rule";
 const OWN = "urn:acme:billing:definition";

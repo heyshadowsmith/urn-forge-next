@@ -1,6 +1,6 @@
 import { valueOf } from "../contracts/runtime.ts";
-import { EMPTY, isRecord, LANGUAGE, type Problem } from "./check.ts";
-import { createTypes, entries, type Find, keys, kindsOf, type Type, UNKNOWN } from "./types.ts";
+import { NONE, isRecord, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
+import { createTypes, entries, type FindPart, keys, kindsOf, type Type, UNKNOWN } from "./types.ts";
 
 const MESSAGES = new Map([
   ["rule-arguments", "Must give each parameter that the check of the rule needs, with a value of its type, and no other"],
@@ -14,13 +14,13 @@ interface Place {
   uses: unknown;
 }
 
-export const checkRuleArguments = (own: string, file: Record<string, unknown>, find: Find): Problem[] => {
-  const problems: Problem[] = [];
+export const checkRuleArguments = (own: string, file: Record<string, unknown>, find: FindPart): ProblemWithoutSeverity[] => {
+  const problems: ProblemWithoutSeverity[] = [];
   const reported = new Set<string>();
   const report = (path: string, rule: Parameters<typeof MESSAGES.get>[0]): void => {
     if (reported.has(`${path} ${rule}`)) return;
     reported.add(`${path} ${rule}`);
-    problems.push({ path, rule: `${LANGUAGE}:rule:${rule}`, message: MESSAGES.get(rule) ?? "" });
+    problems.push({ path, rule: `${CONTRACT_CHECKING_URN}:rule:${rule}`, message: MESSAGES.get(rule) ?? "" });
   };
   const types = createTypes(find);
   const { reset, variable, prune, typeOf, members, required, kindOf, unify, literal } = types;
@@ -54,7 +54,7 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
         report(at, "listed-place");
         continue;
       }
-      const args = given === EMPTY ? {} : given;
+      const args = given === NONE ? {} : given;
       if (!isRecord(args)) continue;
       const parameters = [...properties.keys()].filter((name) => !(name in place.reserved));
       for (const [name, value] of Object.entries(args)) {
@@ -90,7 +90,7 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
       for (const [outputName, fields] of entries(output)) {
         if (!isRecord(fields)) continue;
         const value = valueOf(fields, "value");
-        const output = value === EMPTY ? UNKNOWN : typeOf(value, scope);
+        const output = value === NONE ? UNKNOWN : typeOf(value, scope);
         checkPlace({ at: `${at}/outputs/${index}/${outputName}`, name: "output", reserved: { input, output }, uses: valueOf(fields, "rules") });
       }
     });
@@ -104,7 +104,7 @@ const RESERVED = new Map([
 ]);
 const PARAMETER = /\{([^{}]*)\}/gu;
 
-export const checkMessageParameters = (file: Record<string, unknown>, find: Find): Problem[] => {
+export const checkMessageParameters = (file: Record<string, unknown>, find: FindPart): ProblemWithoutSeverity[] => {
   const { typeOf, prune, members, variable } = createTypes(find);
   return entries(valueOf(file, "rules")).flatMap(([name, rule]) => {
     const declared = valueOf(rule, "check");
@@ -123,7 +123,7 @@ export const checkMessageParameters = (file: Record<string, unknown>, find: Find
       const named = typeof text === "string" ? [...text.matchAll(PARAMETER)].map(([, parameter = ""]) => parameter) : [];
       return named.every((parameter) => parameters.includes(parameter))
         ? []
-        : [{ path: `/rules/${name}/${field}`, rule: `${LANGUAGE}:rule:message-parameters`, message: "Must name in braces only parameters of the rule" }];
+        : [{ path: `/rules/${name}/${field}`, rule: `${CONTRACT_CHECKING_URN}:rule:message-parameters`, message: "Must name in braces only parameters of the rule" }];
     });
   });
 };

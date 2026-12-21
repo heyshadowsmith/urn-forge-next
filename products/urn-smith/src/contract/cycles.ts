@@ -1,6 +1,6 @@
 import { valueOf } from "../contracts/runtime.ts";
-import { isRecord, LANGUAGE, type Problem } from "./check.ts";
-import { entries, type Find, keys, URN } from "./types.ts";
+import { isRecord, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
+import { entries, type FindPart, keys, URN } from "./types.ts";
 
 const SECTIONS = new Map([
   ["definitions", "definition"],
@@ -40,7 +40,7 @@ const edges = (urn: string, part: Record<string, unknown>): string[] => {
   ];
 };
 
-export const checkCycles = (own: string, file: Record<string, unknown>, find: Find): Problem[] => {
+export const checkCycles = (own: string, file: Record<string, unknown>, find: FindPart): ProblemWithoutSeverity[] => {
   const reaches = (from: string, to: string, seen: Set<string>): boolean => {
     const part = find(from);
     if (part === undefined) return false;
@@ -87,7 +87,7 @@ export const checkCycles = (own: string, file: Record<string, unknown>, find: Fi
     return finite(kind, scope, inner, depth + 1);
   };
 
-  const problems: Problem[] = [];
+  const problems: ProblemWithoutSeverity[] = [];
   const cyclic = new Set<string>();
   for (const [section, sort] of SECTIONS) {
     for (const [name, part] of entries(valueOf(file, section))) {
@@ -95,14 +95,14 @@ export const checkCycles = (own: string, file: Record<string, unknown>, find: Fi
       const urn = `${own}:${sort}:${name}`;
       if (!reaches(urn, urn, new Set())) continue;
       cyclic.add(urn);
-      problems.push({ path: `/${section}/${name}`, rule: `${LANGUAGE}:rule:acyclic-parts`, message: `Must not reach the ${sort} itself through other parts` });
+      problems.push({ path: `/${section}/${name}`, rule: `${CONTRACT_CHECKING_URN}:rule:acyclic-parts`, message: `Must not reach the ${sort} itself through other parts` });
     }
   }
   for (const [name, part] of entries(valueOf(file, "definitions"))) {
     const urn = `${own}:definition:${name}`;
     if (!isRecord(part) || cyclic.has(urn)) continue;
     const args = new Map(keys(valueOf(part, "type-parameters")).map((parameter) => [parameter, true]));
-    if (!definitionFinite(urn, args, new Set(), 0)) problems.push({ path: `/definitions/${name}`, rule: `${LANGUAGE}:rule:finite-definition`, message: "Must have a finite value: a list, a map, an optional property or another variant must end each chain back to it" });
+    if (!definitionFinite(urn, args, new Set(), 0)) problems.push({ path: `/definitions/${name}`, rule: `${CONTRACT_CHECKING_URN}:rule:finite-definition`, message: "Must have a finite value: a list, a map, an optional property or another variant must end each chain back to it" });
   }
   return problems;
 };

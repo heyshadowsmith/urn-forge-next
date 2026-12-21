@@ -36,4 +36,4 @@ It replaces the flow-style examples and empty forms in records 0007, 0009 and 00
 ## Code
 
 - [`src/contract/read.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/read.ts)
-- [`src/contract/check.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/check.ts)
+- [`src/contract/problem.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/problem.ts)

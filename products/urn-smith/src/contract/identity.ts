@@ -1,6 +1,6 @@
 import { valueOf } from "../contracts/runtime.ts";
-import { isRecord, LANGUAGE, type Problem } from "./check.ts";
-import { createTypes, entries, type Find, type Type } from "./types.ts";
+import { isRecord, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
+import { createTypes, entries, type FindPart, type Type } from "./types.ts";
 
 const MESSAGES = new Map([
   ["identifier-property", "Must name a required property of the object that is a string or a decimal"],
@@ -11,10 +11,10 @@ const MESSAGES = new Map([
 
 const DEPTH = 16;
 
-export const checkIdentity = (own: string, file: Record<string, unknown>, find: Find, contractOf: (urn: string) => Record<string, unknown> | undefined): Problem[] => {
-  const problems: Problem[] = [];
+export const checkIdentity = (own: string, file: Record<string, unknown>, find: FindPart, findContract: (urn: string) => Record<string, unknown> | undefined): ProblemWithoutSeverity[] => {
+  const problems: ProblemWithoutSeverity[] = [];
   const report = (path: string, rule: Parameters<typeof MESSAGES.get>[0]): void => {
-    problems.push({ path, rule: `${LANGUAGE}:rule:${rule}`, message: MESSAGES.get(rule) ?? "" });
+    problems.push({ path, rule: `${CONTRACT_CHECKING_URN}:rule:${rule}`, message: MESSAGES.get(rule) ?? "" });
   };
   const { typeOf, prune, members, kindOf, requiredOf } = createTypes(find);
   const rigid = (parameters: unknown): Record<string, Type> => Object.fromEntries(entries(parameters).map(([name]) => [name, { k: "param", name, kinds: "any" } as Type]));
@@ -46,7 +46,7 @@ export const checkIdentity = (own: string, file: Record<string, unknown>, find: 
     }
     const identifies = valueOf(definition, "identifies");
     if (typeof identifies === "string") {
-      const target = identifies === own ? file : uses.includes(identifies) ? contractOf(identifies) : undefined;
+      const target = identifies === own ? file : uses.includes(identifies) ? findContract(identifies) : undefined;
       if ((identifies !== own && !uses.includes(identifies)) || (target !== undefined && !hasIdentifier(target))) report(`${at}/identifies`, "identified-contract");
     }
     if (valueOf(definition, "type") !== "union") continue;

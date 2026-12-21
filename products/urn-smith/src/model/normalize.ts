@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { checkBodies } from "../contract/bodies.ts";
-import { EMPTY, isRecord } from "../contract/check.ts";
+import { NONE, isRecord } from "../contract/problem.ts";
 import { Decimal } from "../contracts/runtime.ts";
-import { type CheckedSet, type ContractFile, checkContractSet, type Problem } from "../contract/header.ts";
+import { type CheckedSet, type ContractFile, checkContractSet, type Problem } from "../contract/check-set.ts";
 import type { Type } from "../contract/types.ts";
 import type { BodyModel, DefinitionModel, DomainModel, JsonType, Kind, MessageModel, OperationModel, OutputModel, PropertyModel, RuleModel, RuleUseModel, TypeModel, ValueModel, VariantModel } from "./model.ts";
 
@@ -15,7 +15,7 @@ const RESERVED: Record<string, string[]> = { operation: ["input"], output: ["inp
 const JSON_OF: Record<Kind, JsonType | undefined> = { boolean: "boolean", decimal: "number", string: "string", object: "object", map: "object", array: "array", union: undefined };
 
 type Part = Record<string, unknown>;
-type Find = (urn: string) => Part | undefined;
+type FindPart = (urn: string) => Part | undefined;
 
 const entries = (value: unknown): [string, unknown][] => (isRecord(value) ? Object.entries(value) : []);
 const text = (value: unknown): string => (typeof value === "string" ? value : "");
@@ -84,10 +84,10 @@ const message = (template: unknown): MessageModel =>
 const ruleUses = (rules: unknown): RuleUseModel[] =>
   (Array.isArray(rules) ? rules : []).map((use) => {
     const [[rule, given] = ["", undefined]] = entries(use);
-    return { rule, arguments: given === EMPTY ? {} : Object.fromEntries(entries(given).map(([name, value]) => [name, valueModel(value)])) };
+    return { rule, arguments: given === NONE ? {} : Object.fromEntries(entries(given).map(([name, value]) => [name, valueModel(value)])) };
   });
 
-const createKinds = (find: Find) => {
+const createKinds = (find: FindPart) => {
   const kindOfPart = (urn: string, seen: Set<string>): Kind | undefined => {
     if (seen.has(urn)) return undefined;
     seen.add(urn);
@@ -142,7 +142,7 @@ const definitionModel = (urn: string, part: Part, kindOf: (type: TypeModel) => K
 const typeParameters = (part: Part): Record<string, Kind[] | "any"> =>
   Object.fromEntries(entries(part["type-parameters"]).map(([name, kinds]) => [name, Array.isArray(kinds) ? (kinds as Kind[]) : "any"]));
 
-const ruleModel = (urn: string, part: Part, find: Find): RuleModel => {
+const ruleModel = (urn: string, part: Part, find: FindPart): RuleModel => {
   const appliesTo = Array.isArray(part["applies-to"]) ? part["applies-to"].map(String) : [];
   const reserved = new Set(appliesTo.flatMap((place) => RESERVED[place] ?? ["value"]));
   const check = text(part["check"]);
@@ -170,7 +170,7 @@ const ruleModel = (urn: string, part: Part, find: Find): RuleModel => {
 const createBodies = (types: Map<string, Type>) => {
   const typeAt = (at: string): TypeModel => engineModel(types.get(at) ?? { k: "unknown" });
   const mapOf = (given: unknown, at: (name: string) => string, each: (node: unknown, path: string) => BodyModel): Record<string, BodyModel> =>
-    Object.fromEntries(entries(given === EMPTY ? {} : given).map(([name, node]) => [name, each(node, at(name))]));
+    Object.fromEntries(entries(given === NONE ? {} : given).map(([name, node]) => [name, each(node, at(name))]));
   const argument = (node: unknown, at: string): BodyModel => {
     if (isRecord(node) && "each" in node && "gives" in node) {
       return { each: Object.fromEntries(entries(node["each"]).map(([name, bound]) => [name, text(bound)])), gives: body(node["gives"], `${at}/gives`), type: typeAt(at) };
@@ -204,7 +204,7 @@ const operationModel = (urn: string, name: string, part: Part, types: Map<string
       const value = field["value"];
       return {
         name: outputName,
-        ...(value === EMPTY ? {} : { value: typeModel(value) }),
+        ...(value === NONE ? {} : { value: typeModel(value) }),
         rules: ruleUses(field["rules"]),
         when: when === "always" || when === "otherwise" ? when : body(when, `/operations/${name}/outputs/${index}/${outputName}/when`),
       };
@@ -218,12 +218,12 @@ const operationModel = (urn: string, name: string, part: Part, types: Map<string
     input: typeModel(part["input"]),
     outputs,
     rules: ruleUses(part["rules"]),
-    body: part["body"] === EMPTY ? "none" : body(part["body"], `/operations/${name}/body`),
+    body: part["body"] === NONE ? "none" : body(part["body"], `/operations/${name}/body`),
     deprecated: part["deprecated"] === true,
   };
 };
 
-const modelOf = (contract: Part, find: Find): DomainModel => {
+const modelOf = (contract: Part, find: FindPart): DomainModel => {
   const header = isRecord(contract["contract"]) ? contract["contract"] : {};
   const urn = `urn:${text(header["namespace"])}:${text(header["domain"])}`;
   const kindOf = createKinds(find);
@@ -252,7 +252,7 @@ export interface Built {
 }
 
 const findIn =
-  (contracts: CheckedSet["contracts"]): Find =>
+  (contracts: CheckedSet["contracts"]): FindPart =>
   (urn) => {
     const [, namespace = "", domain = "", sort = "", name = ""] = urn.split(":");
     const section = contracts.get(`urn:${namespace}:${domain}`)?.contract[`${sort}s`];
