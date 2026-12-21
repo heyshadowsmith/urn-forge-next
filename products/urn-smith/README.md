@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/public/urn-smith-wordmark-reverse.svg">
+  <img alt="urn:smith" src="../docs/public/urn-smith-wordmark.svg" width="315" height="48">
+</picture>
+
 # URN Smith Product
 
 This directory contains the URN Smith product.

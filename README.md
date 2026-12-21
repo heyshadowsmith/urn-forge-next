@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="products/docs/public/urn-smith-wordmark-reverse.svg">
+  <img alt="urn:smith" src="products/docs/public/urn-smith-wordmark.svg" width="315" height="48">
+</picture>
+
 # URN Smith
 
 This repository contains the knowledge, the products and the tools that humans and AI agents use to make URN Smith.

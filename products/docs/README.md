@@ -6,8 +6,10 @@ This directory contains the docs that humans and AI agents use to understand the
 
 - [`index.md`](index.md) is the home page of the product docs site and links each page.
 - [`.vitepress/config.mts`](.vitepress/config.mts) configures the VitePress site.
+- [`.vitepress/theme/brand.css`](.vitepress/theme/brand.css) sets the URN Smith colors and fonts in the theme of the product docs.
 - [`.vitepress/theme/index.ts`](.vitepress/theme/index.ts) adds the global stylesheet to the default VitePress theme of the product docs.
 - [`.vitepress/theme/style.css`](.vitepress/theme/style.css) is the global stylesheet of the product docs, with Tailwind CSS and the ui-sdk styles.
+- [`public/`](public/README.md) holds the logos and the icon of the product docs site.
 - [`package.json`](package.json) holds the VitePress scripts of the product docs site.
 - [`vercel.json`](vercel.json) holds the Vercel build settings of the product docs site.
 
