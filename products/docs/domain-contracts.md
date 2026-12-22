@@ -106,7 +106,7 @@ contract:
 - Each is in lowercase words joined by hyphens, and each word starts with a letter.
 - No name of a domain, a property, a variant or an output is `constructor` or `prototype`, because each JavaScript object has these properties.
   The check refuses such a name under `urn:urn-smith:contract-checking:rule:free-key`.
-- `domain` is the `<domain>` part of the file name.
+- `domain` is the `<domain>` part of the file name, and is not a name that [Generated names](#generated-names) refuses.
 - `version` is `major.minor.patch`, with no suffix and no leading zero.
 - `description` says what the domain is, and `intent` says why it exists, each in one line of text that is not blank.
 - The header has no other field, so a `compatibility` field in the header names `urn:urn-smith:core:rule:known-key`.
@@ -236,8 +236,24 @@ The check refuses the operation `tally-output-name` under `urn:urn-smith:contrac
 The problem is at the operation `tally-output-name`, and its message names the operation `tally`.
 A type and a function can have the same name, because TypeScript keeps types and values apart.
 
-The check also refuses an operation named `then` under this rule.
-JavaScript reads a file with a function `then` as a promise, so `import()` cannot load the generated file.
+A generated file imports each contract in `uses` under the name of its domain.
+So an operation, a generic definition or a rule cannot give that name either.
+For example, a contract that uses the domain `money` cannot have an operation `money`.
+
+Under this rule, the check also refuses these names for a domain, an operation, a `let`, an `each` or a type parameter:
+
+- each reserved word of JavaScript, such as `class` or `delete`, and `arguments` and `eval`.
+- the type operators `infer`, `keyof`, `readonly` and `unique` of TypeScript.
+- `core`, `implementation`, `input`, `rt` and `v`, which generated files already use.
+- `then`, because JavaScript reads a file with a function `then` as a promise, so `import()` cannot load the generated file.
+
+Two of these names break another rule in some places:
+
+- a domain `core` breaks `free-domain-name`, as [A set of contracts](#a-set-of-contracts) tells.
+- a `let` or an `each` named `input` breaks `bound-name`, as [Problems in bodies](#problems-in-bodies) tells.
+
+A definition or a rule can have one of these names, except `function`.
+A property or an output can have each of them.
 
 ## The contract-checking contract
 
@@ -303,6 +319,7 @@ Each definition has `description`, `intent`, `type`, `type-parameters` and `rule
   The kinds are `boolean`, `decimal`, `string`, `object`, `array`, `map` and `union`.
 - `type-parameters` maps the name of each type parameter to `any` or to a list of kinds.
   It is `none` when the definition has no type parameter.
+  The check refuses some names of a type parameter, as [Generated names](#generated-names) tells.
 - `rules` is the list of the rules that each value keeps.
 
 Each kind has its structure, and no other kind has it:
@@ -456,7 +473,8 @@ In each other contract, the check refuses `none` in `applies-to` or `check` unde
 ## Operations
 
 The `operations` section maps the name of each operation to the operation.
-An operation name is a name that is not a kind and not a reserved word.
+Like a definition name, an operation name is a name that is not a kind and not a reserved word.
+The check also refuses the names that [Generated names](#generated-names) lists.
 
 ```yaml
 operations:
@@ -595,6 +613,7 @@ The check reports that a body breaks one of these rules when the body has the it
 - `body-form`: a node that is not a call, a path, a literal, a `let` or a function.
 - `call-arguments`: a name that the input does not have, or a required property that the call does not give.
 - `bound-name`: a path that starts at no bound name, or a `let` or a function that binds a name again.
+- `free-generated-name`: a `let` or a function that binds a name that [Generated names](#generated-names) refuses.
 - `known-property`: a name in a path that is not a property of the value that it reads.
 - `type-match`: a node whose type does not fit its place.
 - `guarded-read`: a read of an optional property or a variant with no guard.
