@@ -1,6 +1,8 @@
+import { OutOfTime, tick } from "./budget.ts";
+
 type Re = { alt: Re[] } | { seq: Re[] } | { rep: Re; min: number; max: number } | { set: (point: number) => boolean };
 
-const LIMIT = 64;
+export const LONG = 64;
 const PREFERRED = [..."abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((character) => character.codePointAt(0) ?? 0);
 const ESCAPED: Record<string, number> = { n: 10, r: 13, t: 9 };
 
@@ -139,10 +141,13 @@ const shortest = (values: string[]): string[] => {
       counts.set(length, count + 1);
       return count < PER_LENGTH;
     })
-    .slice(0, LIMIT);
+    .slice(0, LONG);
 };
 
-const join = (lefts: string[], rights: string[]): string[] => shortest(lefts.flatMap((left) => rights.map((right) => `${left}${right}`)));
+const join = (lefts: string[], rights: string[]): string[] => {
+  tick();
+  return shortest(lefts.flatMap((left) => rights.map((right) => `${left}${right}`)));
+};
 
 const matches = (re: Re, extra: number): string[] => {
   if ("set" in re) return picks(re.set);
@@ -164,13 +169,14 @@ const found = new Map<string, string[]>();
 const fresh = (source: string, extra: number): string[] => {
   try {
     return matches(new Reader(source).read(), extra);
-  } catch {
+  } catch (error) {
+    if (error instanceof OutOfTime) throw error;
     return [];
   }
 };
 
 export const matchesOf = (source: string, length: number): string[] => {
-  const extra = Math.max(3, length);
+  const extra = Math.min(LONG, Math.max(3, length));
   const key = `${String(extra)} ${source}`;
   const known = found.get(key);
   if (known !== undefined) return known;

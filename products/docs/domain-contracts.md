@@ -82,11 +82,12 @@ A contract writes `none` only in these places:
 - each of the `uses`, `definitions`, `rules` and `operations` sections.
 - the `type-parameters` of a definition or an operation.
 - the `rules` of a definition, an operation or an output.
-- the arguments of a rule use.
+- the arguments of a rule use, and each argument whose parameter is a list or a map.
+- a literal value of a list or a map in a body.
 - the `body` of an operation.
 - the `value` of an output that holds nothing.
 
-In each other place, `none` is a value of the wrong type, so an object with `properties: none` gives `urn:urn-smith:core:rule:value-fits-type`.
+In each other place, `none` is a value of the wrong type, so an object definition with `properties: none` gives `urn:urn-smith:core:rule:value-fits-type`.
 In one of these places, a word other than `none`, such as `uses: nothing`, breaks `urn:urn-smith:core:rule:one-of-choices`.
 
 The check refuses flow style, such as `{bound: 0}` or `[object]`, under `urn:urn-smith:contract-checking:rule:block-style`, and checks nothing else.
@@ -307,7 +308,7 @@ The rules of this contract are of two sorts:
 - A scenario rule checks one scenario of a feature file, and the contract holds its check as a body.
   The scenario rules are `scenario-shape`, `filled-input` and `filled-scenario`.
   The parse of the `feature` definition runs them on each scenario.
-- A folder rule, such as `implementation-returns` or `killed-mutant`, checks all the files of a domain folder.
+- A folder rule, such as `built-files-load`, `inputs-in-time` or `killed-mutant`, checks all the files of a domain folder.
   These files are the contract, the generated file, the implementation and the feature files.
   The input of its check is a map from each file name to the text of the file.
   This check has the body `none`, so [the implementation](domain-typescript.md#the-scenario-checking-files) runs it.

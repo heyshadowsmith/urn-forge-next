@@ -193,6 +193,7 @@ const SHAPES = {
   union: ["Must be one of its variants", "Use a value of one of its variants"],
   function: ["Must be a function", "Use a function"],
   key: ["Must not use the key constructor, prototype or __proto__", "Use another key"],
+  cycle: ["Must not contain itself", "Use a value that ends, as a JSON value does"],
 } as const;
 
 type Shape = keyof typeof SHAPES;
@@ -353,12 +354,36 @@ const issueOf = (issue: v.BaseIssue<unknown>): RuleIssue => {
   return { rule: "urn:urn-smith:core:rule:value-fits-type", path, message, fix };
 };
 
-export const parse = <S extends v.GenericSchema>(schema: S, input: unknown): Parsed<v.InferOutput<S>> => {
+const parsed = <S extends v.GenericSchema>(schema: S, input: unknown): Parsed<v.InferOutput<S>> => {
   const dataset = schema["~run"]({ value: input }, v.getGlobalConfig({ abortEarly: false, abortPipeEarly: false }));
   const all = dataset.issues ?? [];
   const warnings = all.filter(isWarning).map(issueOf);
   const issues = all.filter((issue) => !isWarning(issue)).map(issueOf);
   return issues.length === 0 ? { ok: true, value: dataset.value as v.InferOutput<S>, warnings } : { ok: false, issues, warnings };
+};
+
+export const cycleIn = (value: unknown, path: (string | number)[] = [], above = new Set<unknown>(), clear = new Set<unknown>()): (string | number)[] | undefined => {
+  if (typeof value !== "object" || value === null || clear.has(value)) return undefined;
+  if (above.has(value)) return path;
+  above.add(value);
+  for (const [key, item] of Array.isArray(value) ? value.entries() : Object.entries(value)) {
+    const found = cycleIn(item, [...path, key], above, clear);
+    if (found !== undefined) return found;
+  }
+  above.delete(value);
+  clear.add(value);
+  return undefined;
+};
+
+export const parse = <S extends v.GenericSchema>(schema: S, input: unknown): Parsed<v.InferOutput<S>> => {
+  try {
+    return parsed(schema, input);
+  } catch (error) {
+    const path = error instanceof Failure ? undefined : cycleIn(input);
+    if (path === undefined) throw error;
+    const [message, fix] = SHAPES.cycle;
+    return { ok: false, issues: [{ rule: "urn:urn-smith:core:rule:value-fits-type", path, message, fix }], warnings: [] };
+  }
 };
 
 export const parseOrFail = <T>(schema: v.GenericSchema<unknown, T>, value: unknown, operation: string): T => {

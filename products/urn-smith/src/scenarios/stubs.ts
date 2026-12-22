@@ -2,12 +2,15 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { stringify } from "yaml";
-import type { ContractFile } from "../contract/check-set.ts";
+import { type ContractFile, problemLines } from "../contract/check-set.ts";
+import { builtFilesLoadRule, inputsInTimeRule } from "../contracts/scenario-checking.generated.ts";
 import { camel, partName, pascal } from "../emit/typescript/names.ts";
 import type * as Runtime from "../contracts/runtime.ts";
 import { type Checker, inputsOf, plainOf } from "../value-generator/value-generator.ts";
 import type { BodyModel, DomainModel, OperationModel, TypeModel, ValueModel } from "../model/model.ts";
 import { buildModels, coreModel } from "../model/normalize.ts";
+import { INPUT_BUDGET, tick, within } from "../value-generator/budget.ts";
+import { causeLine, problem } from "./read.ts";
 import type { GeneratedModule } from "./sandbox.ts";
 
 type Schema = Parameters<typeof Runtime.parse>[0];
@@ -57,55 +60,69 @@ const yamlText = (value: ValueModel): string => {
 
 const docString = (text: string): string[] => ['      """', ...(text === "" ? [] : text.split("\n").map((line) => `      ${line}`)), '      """'];
 
-const stubOf = (loaded: LoadedModules | undefined, models: Map<string, DomainModel>, model: DomainModel, name: string, operation: OperationModel): string => {
+const inputsFor = (loaded: LoadedModules, models: Map<string, DomainModel>, model: DomainModel, name: string, operation: OperationModel, outputs: string[]): Map<string, ValueModel | undefined> => {
   const guards = operation.outputs.flatMap((output): BodyModel[] => (typeof output.when === "object" ? [output.when] : []));
-  const inputs = loaded === undefined ? [] : inputsOf(models, operation.input, guards, checkerOf(loaded));
-  const scenarios = operation.outputs
-    .filter((output) => output.value !== undefined)
-    .map((output) => {
-      const input = loaded === undefined ? undefined : inputs.find((value) => reaches(loaded, model, name, operation, output.name, value));
-      return [
-        "",
-        `  Scenario: ${name} gives ${output.name}`,
-        `    When I run "${operation.urn}" with:`,
-        ...docString(input === undefined ? "" : yamlText(input)),
-        `    Then the output is "${output.name}":`,
-        ...docString(""),
-      ];
+  const inputs = inputsOf(models, operation.input, guards, checkerOf(loaded));
+  const reached = (output: string): ValueModel | undefined =>
+    inputs.find((value) => {
+      tick();
+      return reaches(loaded, model, name, operation, output, value);
     });
+  return new Map(outputs.map((output) => [output, reached(output)]));
+};
+
+const stubOf = (name: string, operation: OperationModel, outputs: string[], inputs: Map<string, ValueModel | undefined>): string => {
+  const scenarios = outputs.map((output) => {
+    const input = inputs.get(output);
+    return [
+      "",
+      `  Scenario: ${name} gives ${output}`,
+      `    When I run "${operation.urn}" with:`,
+      ...docString(input === undefined ? "" : yamlText(input)),
+      `    Then the output is "${output}":`,
+      ...docString(""),
+    ];
+  });
   return [`Feature: ${name}`, `  ${operation.description}`, `  ${operation.intent}`, ...scenarios.flat(), ""].join("\n");
 };
 
-const load = async (set: DomainModel[], out: string): Promise<LoadedModules | undefined> => {
+const warning = (place: string, rule: typeof builtFilesLoadRule): string[] => problemLines(place, { ...problem(0, rule), severity: "warning" });
+
+const load = async (set: DomainModel[], out: string): Promise<LoadedModules | { lines: string[] }> => {
+  let path = join(out, "runtime.ts");
   try {
-    const rt = (await import(pathToFileURL(join(out, "runtime.ts")).href)) as typeof Runtime;
+    const rt = (await import(pathToFileURL(path).href)) as typeof Runtime;
     const loaded: LoadedModules = { rt, modules: new Map() };
     for (const model of set) {
-      const file = join(out, `${model.contract.domain}.generated.ts`);
-      if (existsSync(file)) loaded.modules.set(model.contract.domain, (await import(pathToFileURL(file).href)) as GeneratedModule);
+      path = join(out, `${model.contract.domain}.generated.ts`);
+      if (existsSync(path)) loaded.modules.set(model.contract.domain, (await import(pathToFileURL(path).href)) as GeneratedModule);
     }
     return loaded;
-  } catch {
-    return undefined;
+  } catch (error) {
+    return { lines: [...warning(path, builtFilesLoadRule), causeLine(error)] };
   }
 };
 
-export const writeScenarioStubs = async (files: ContractFile[], out: string): Promise<string[]> => {
+export const writeScenarioStubs = async (files: ContractFile[], out: string, budget = INPUT_BUDGET): Promise<{ written: string[]; lines: string[] }> => {
   const built = Object.entries(buildModels(files).models ?? {});
   const set = [...built.map(([, model]) => model), coreModel()];
-  const loaded = await load(set, out);
   const models = new Map(set.map((model) => [model.contract.urn, model]));
-  const written: string[] = [];
-  for (const [file, model] of built) {
-    const folder = join(out, `${basename(file, ".contract.yaml")}.features`);
-    for (const [name, operation] of Object.entries(model.operations)) {
-      if (!operation.outputs.some((output) => output.value !== undefined) || isCheck(set, operation)) continue;
+  const missing = built.flatMap(([file, model]) =>
+    Object.entries(model.operations).flatMap(([name, operation]) => {
+      const outputs = operation.outputs.filter((output) => output.value !== undefined).map((output) => output.name);
+      const folder = join(out, `${basename(file, ".contract.yaml")}.features`);
       const path = join(folder, `${name}.feature`);
-      if (existsSync(path)) continue;
-      mkdirSync(folder, { recursive: true });
-      writeFileSync(path, stubOf(loaded, models, model, name, operation), { flag: "wx" });
-      written.push(path);
-    }
+      return outputs.length === 0 || isCheck(set, operation) || existsSync(path) ? [] : [{ file, model, name, operation, outputs, folder, path }];
+    }),
+  );
+  if (missing.length === 0) return { written: [], lines: [] };
+  const loaded = await load(set, out);
+  const lines = "lines" in loaded ? loaded.lines : [];
+  for (const { file, model, name, operation, outputs, folder, path } of missing) {
+    const inputs = "lines" in loaded ? undefined : within(budget, () => inputsFor(loaded, models, model, name, operation, outputs));
+    if (inputs === undefined && !("lines" in loaded)) lines.push(...warning(`${file}#/operations/${name}`, inputsInTimeRule));
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(path, stubOf(name, operation, outputs, inputs?.made ?? new Map()), { flag: "wx" });
   }
-  return written;
+  return { written: missing.map(({ path }) => path), lines };
 };

@@ -2,9 +2,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { availableParallelism } from "node:os";
 import { Worker } from "node:worker_threads";
-import { parseDocument, stringify, visit } from "yaml";
+import { type Document, parseDocument, stringify, visit } from "yaml";
+import { INPUT_BUDGET, within } from "../value-generator/budget.ts";
 import { type Checker, plainOf, propertyInputsOf, seeded } from "../value-generator/value-generator.ts";
-import { scenarioMatchesCompiledBodyRule, builtFilesPresentRule, implementationPresentRule, plainNumberRule, generatedInputsPassRule, pureImplementationRule, implementationReturnsRule, outputKeepsRulesRule, stepValueFitsTypeRule, passingScenarioRule, killedMutantRule } from "../contracts/scenario-checking.generated.ts";
+import { scenarioMatchesCompiledBodyRule, builtFilesPresentRule, builtFilesLoadRule, inputsInTimeRule, implementationPresentRule, plainNumberRule, generatedInputsPassRule, pureImplementationRule, implementationReturnsRule, outputKeepsRulesRule, stepValueFitsTypeRule, passingScenarioRule, killedMutantRule } from "../contracts/scenario-checking.generated.ts";
 import { camel, partName, pascal } from "../emit/typescript/names.ts";
 import type * as Runtime from "../contracts/runtime.ts";
 import type { BodyModel, DomainModel, OperationModel, TypeModel } from "../model/model.ts";
@@ -14,9 +15,9 @@ import { type ContractWithFeatures, partsOf } from "./folder.ts";
 import { changedSince } from "./changed.ts";
 import { mutantsOf, operationLines } from "./mutate.ts";
 import { impurePlaces } from "./purity.ts";
-import { problem, readFeature } from "./read.ts";
+import { causeLine, problem, readFeature } from "./read.ts";
 import { type GeneratedModule, type Sandbox, sandboxFor } from "./sandbox.ts";
-import type { Rule } from "../contracts/runtime.ts";
+import { cycleIn, type Rule } from "../contracts/runtime.ts";
 
 type Schema = Parameters<typeof Runtime.parse>[0];
 
@@ -48,11 +49,24 @@ const runIn = (folder: string, overrides?: Map<string, string>): Run => {
 
 type NumberRead = { ok: true; value: unknown } | { ok: false; rule?: typeof plainNumberRule };
 
+const plainJs = (document: Document): NumberRead => {
+  try {
+    return { ok: true, value: document.toJS() as unknown };
+  } catch {
+    return { ok: false };
+  }
+};
+
 const yamlOf = (run: Run, text: string): NumberRead => {
   const document = parseDocument(text);
   if (document.errors.length > 0) return { ok: false };
   let plain = true;
+  let ends = true;
   visit(document, {
+    Alias(_key, node, path) {
+      const target = node.resolve(document);
+      if (target !== undefined && path.includes(target)) ends = false;
+    },
     Scalar(_key, node) {
       if (typeof node.value !== "number") return;
       const exact = run.rt.Decimal.read(node.source ?? "");
@@ -60,7 +74,8 @@ const yamlOf = (run: Run, text: string): NumberRead => {
       else node.value = exact;
     },
   });
-  return plain ? { ok: true, value: document.toJS() as unknown } : { ok: false, rule: plainNumberRule };
+  if (!plain) return { ok: false, rule: plainNumberRule };
+  return ends ? plainJs(document) : { ok: false };
 };
 
 const unread = (read: NumberRead): typeof plainNumberRule => (!read.ok && read.rule !== undefined ? read.rule : stepValueFitsTypeRule);
@@ -104,6 +119,7 @@ const decimals = (run: Run, value: unknown): unknown => {
 
 const checked = async (run: Run, type: TypeModel, value: unknown): Promise<{ ok: true; value: unknown } | { ok: false; rules: string[] }> => {
   const schema = await schemaOf(run, type);
+  if (schema === undefined && cycleIn(value) !== undefined) return { ok: false, rules: ["urn:urn-smith:core:rule:value-fits-type"] };
   if (schema === undefined) return { ok: true, value: run.sandbox.enter(decimals(run, value)) };
   const parsed = run.rt.parse(schema, run.sandbox.enter(value));
   return parsed.ok ? { ok: true, value: parsed.value } : { ok: false, rules: parsed.issues.map((issue) => issue.rule) };
@@ -181,7 +197,7 @@ const syncChecker = (run: Run): Checker => (type, value) => {
   return parsed.ok ? [] : parsed.issues.map(({ rule, path }) => ({ rule, path }));
 };
 
-const propertyLines = async (run: Run, domain: ContractWithFeatures, troubled: Set<string>): Promise<{ lines: string[]; missing: boolean; failed: string[] }> => {
+const propertyLines = async (run: Run, domain: ContractWithFeatures, troubled: Set<string>, budget: number): Promise<{ lines: string[]; missing: boolean; failed: string[] }> => {
   const { model } = domain;
   for (const used of [model, ...Object.keys(model.uses).flatMap((urn) => domain.byUrn.get(urn) ?? [])]) await moduleOf(run, used.contract.domain).catch(() => undefined);
   const module = await moduleOf(run, model.contract.domain);
@@ -193,7 +209,12 @@ const propertyLines = async (run: Run, domain: ContractWithFeatures, troubled: S
     const call = callOf(run, model.contract.domain, name);
     const pick = module[`${camel(name)}OutputName`];
     const random = seeded(`${model.contract.urn}@${model.contract.version}#${name}`);
-    for (const input of propertyInputsOf(domain.byUrn, operation.input, syncChecker(run), random, PROPERTY_INPUTS)) {
+    const inputs = within(budget, () => propertyInputsOf(domain.byUrn, operation.input, syncChecker(run), random, PROPERTY_INPUTS));
+    if (inputs === undefined) {
+      lines.push(...problemLines(`${domain.contract}#/operations/${name}`, problem(0, inputsInTimeRule)));
+      continue;
+    }
+    for (const input of inputs.made) {
       const given = await checked(run, operation.input, plainOf(input, (decimal) => run.rt.Decimal.of(decimal)));
       if (!given.ok) continue;
       if (typeof pick === "function") {
@@ -496,7 +517,39 @@ const mutationLines = async (domain: ContractWithFeatures, troubled: Set<string>
   return lines;
 };
 
-const runDomain = async (domain: ContractWithFeatures, callImplementation: boolean, base: string): Promise<string[]> => {
+const throws = (load: () => unknown): { error: unknown } | undefined => {
+  try {
+    load();
+    return undefined;
+  } catch (error) {
+    return { error };
+  }
+};
+
+const usedFirst = (domain: ContractWithFeatures, model: DomainModel, seen = new Set<DomainModel>()): DomainModel[] => {
+  if (seen.has(model)) return [];
+  seen.add(model);
+  return [...Object.keys(model.uses).flatMap((urn) => usedFirst(domain, domain.byUrn.get(urn) ?? model, seen)), model];
+};
+
+const loadProblem = (folder: string, domain: ContractWithFeatures): string[] => {
+  const used = usedFirst(domain, domain.model).map((model) => model.contract.domain).filter((name) => name !== "core");
+  const implementations = used.map((name) => join(folder, `${name}.implementation.ts`));
+  const alone = sandboxFor(folder, new Map(implementations.map((path) => [path, "export const implementation = {};"])));
+  for (const path of [join(folder, "runtime.ts"), ...used.map((name) => join(folder, `${name}.generated.ts`))]) {
+    const broken = throws(() => alone.load(path));
+    if (broken !== undefined) return [...problemLines(path, problem(0, builtFilesLoadRule)), causeLine(broken.error)];
+  }
+  const sandbox = sandboxFor(folder);
+  for (const [index, name] of used.entries()) {
+    const broken = throws(() => domainIn(sandbox, folder, name));
+    const path = implementations[index] ?? "";
+    if (broken !== undefined) return [...problemLines(path, problem(0, existsSync(path) ? implementationReturnsRule : implementationPresentRule)), causeLine(broken.error)];
+  }
+  return [];
+};
+
+const runDomain = async (domain: ContractWithFeatures, callImplementation: boolean, base: string, budget: number): Promise<string[]> => {
   const folder = dirname(domain.contract);
   const implementation = join(folder, `${domain.model.contract.domain}.implementation.ts`);
   const gen = join(folder, `${domain.model.contract.domain}.generated.ts`);
@@ -507,13 +560,13 @@ const runDomain = async (domain: ContractWithFeatures, callImplementation: boole
     run = runIn(folder);
     await moduleOf(run, domain.model.contract.domain);
   } catch {
-    return callImplementation ? [...impure, ...problemLines(implementation, problem(0, existsSync(implementation) ? implementationReturnsRule : implementationPresentRule))] : [];
+    return [...impure, ...loadProblem(folder, domain)];
   }
   const outcome = await scenarioOutcome(run, domain, callImplementation);
   const { troubled, missing } = outcome;
   if (!callImplementation) return outcome.lines;
   const lines = [...impure, ...outcome.lines];
-  const found = await propertyLines(run, domain, troubled);
+  const found = await propertyLines(run, domain, troubled, budget);
   lines.push(...found.lines);
   for (const urn of found.failed) troubled.add(urn);
   if (missing || found.missing) lines.push(...problemLines(implementation, problem(0, implementationPresentRule)));
@@ -521,8 +574,8 @@ const runDomain = async (domain: ContractWithFeatures, callImplementation: boole
   return lines;
 };
 
-export const scenarioRunLines = async (domains: ContractWithFeatures[], callImplementation: boolean, base = "HEAD"): Promise<string[]> => {
+export const scenarioRunLines = async (domains: ContractWithFeatures[], callImplementation: boolean, base = "HEAD", budget = INPUT_BUDGET): Promise<string[]> => {
   const lines: string[] = [];
-  for (const found of await Promise.all(domains.map((domain) => runDomain(domain, callImplementation, base)))) lines.push(...found);
+  for (const found of await Promise.all(domains.map((domain) => runDomain(domain, callImplementation, base, budget)))) lines.push(...found);
   return lines;
 };

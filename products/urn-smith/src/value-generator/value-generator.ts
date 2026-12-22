@@ -1,5 +1,6 @@
 import { partName } from "../emit/typescript/names.ts";
-import { matchesOf, regexOf } from "./regex.ts";
+import { tick } from "./budget.ts";
+import { LONG, matchesOf, regexOf } from "./regex.ts";
 import type { BodyModel, DefinitionModel, DomainModel, RuleUseModel, TypeModel, ValueModel } from "../model/model.ts";
 
 export interface Edge {
@@ -48,6 +49,7 @@ interface Ctx {
 }
 
 const remembered = <T>(ctx: Ctx, key: string, make: () => T): T => {
+  tick();
   if (ctx.memo.has(key)) return ctx.memo.get(key) as T;
   const made = make();
   ctx.memo.set(key, made);
@@ -230,7 +232,22 @@ const refusesAt = (ctx: Ctx, node: Node, value: ValueModel, rule: string, path: 
   return issues.every((issue) => issue.rule === rule) ? "only" : "also";
 };
 
-const unique = (values: ValueModel[]): ValueModel[] => values.filter((value, index) => values.findIndex((other) => sameValue(other, value)) === index);
+const identityOf = (value: ValueModel): string => {
+  if ("decimal" in value) return text(dec(value.decimal));
+  if ("list" in value) return `[${value.list.map(identityOf).join(",")}]`;
+  if ("map" in value) return `{${Object.keys(value.map).sort().map((name) => `${JSON.stringify(name)}:${identityOf(value.map[name] as ValueModel)}`).join(",")}}`;
+  return "string" in value ? JSON.stringify(value.string) : String(value.boolean);
+};
+
+const unique = (values: ValueModel[]): ValueModel[] => {
+  const seen = new Set<string>();
+  return values.filter((value) => {
+    const key = identityOf(value);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
 
 interface Bound {
   rule: string;
@@ -405,8 +422,13 @@ const stringValues = (node: Node, count: number): string[] | undefined => {
   return found.length >= count ? found.slice(0, count) : undefined;
 };
 
+const runsOf = (node: Node, length: number): string[] => {
+  const [source] = length > LONG ? stringsOf(node, "matches-pattern", "pattern") : [];
+  return source === undefined ? [] : [...new Set(matchesOf(source, length).flatMap((value) => [...value]))].map((character) => character.repeat(length));
+};
+
 const ofLength = (node: Node, length: number, holds: (value: string) => boolean): string | undefined =>
-  [...stringCandidates(node, length), "a".repeat(length)].find((value) => codePoints(value) === length && holds(value));
+  [...stringCandidates(node, length), "a".repeat(length), ...runsOf(node, length)].find((value) => codePoints(value) === length && holds(value));
 
 const nearMiss = (node: Node, sample: string, source: string): string | undefined => {
   const regex = regexFor(source);

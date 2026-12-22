@@ -43,6 +43,19 @@ export const builtFilesPresentRule: rt.Rule = {
 };
 
 /**
+ * Each file that build writes for a domain with features loads
+ *
+ * @intent Refuses to skip the scenarios in silence when their files are broken
+ * @see urn:urn-smith:scenario-checking:rule:built-files-load
+ */
+export const builtFilesLoadRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:built-files-load",
+  severity: "error",
+  message: ["Must load, so that the scenarios can run"],
+  fix: ["Correct the cause below, then run urn-smith build again"],
+};
+
+/**
  * The folder of a domain with features holds its implementation, and the implementation writes each operation that a scenario runs
  *
  * @intent Refuses to grade an implementation that is not there or not written yet
@@ -92,6 +105,19 @@ export const generatedInputsPassRule: rt.Rule = {
   severity: "error",
   message: ["Must give an output that passes its rules, and not throw, for each generated input"],
   fix: ["Add a scenario for the input below, then fix the implementation"],
+};
+
+/**
+ * The generator makes the inputs of each operation within its time budget
+ *
+ * @intent Shows an operation whose inputs take too long, in place of a command that stalls
+ * @see urn:urn-smith:scenario-checking:rule:inputs-in-time
+ */
+export const inputsInTimeRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:inputs-in-time",
+  severity: "error",
+  message: ["Must have an input type whose values can be made within the time budget"],
+  fix: ["Make the counts or the pattern of the input type smaller"],
 };
 
 /**
@@ -620,6 +646,13 @@ export interface ScenarioCheckingImplementation {
    */
   builtFilesPresentCheck(input: FolderCheckInputFields): boolean;
   /**
+   * True when no file of the folder breaks the rule built-files-load
+   *
+   * @intent Checks the rule built-files-load
+   * @see urn:urn-smith:scenario-checking:operation:built-files-load-check
+   */
+  builtFilesLoadCheck(input: FolderCheckInputFields): boolean;
+  /**
    * True when no file of the folder breaks the rule implementation-present
    *
    * @intent Checks the rule implementation-present
@@ -647,6 +680,13 @@ export interface ScenarioCheckingImplementation {
    * @see urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check
    */
   generatedInputsPassCheck(input: FolderCheckInputFields): boolean;
+  /**
+   * True when no file of the folder breaks the rule inputs-in-time
+   *
+   * @intent Checks the rule inputs-in-time
+   * @see urn:urn-smith:scenario-checking:operation:inputs-in-time-check
+   */
+  inputsInTimeCheck(input: FolderCheckInputFields): boolean;
   /**
    * True when no file of the folder breaks the rule pure-implementation
    *
@@ -729,6 +769,16 @@ export function builtFilesPresentCheck(input: FolderCheckInputFields): boolean {
 }
 
 /**
+ * True when no file of the folder breaks the rule built-files-load
+ *
+ * @intent Checks the rule built-files-load
+ * @see urn:urn-smith:scenario-checking:operation:built-files-load-check
+ */
+export function builtFilesLoadCheck(input: FolderCheckInputFields): boolean {
+  return implementation.builtFilesLoadCheck(input);
+}
+
+/**
  * True when no file of the folder breaks the rule implementation-present
  *
  * @intent Checks the rule implementation-present
@@ -766,6 +816,16 @@ export function plainNumberCheck(input: FolderCheckInputFields): boolean {
  */
 export function generatedInputsPassCheck(input: FolderCheckInputFields): boolean {
   return implementation.generatedInputsPassCheck(input);
+}
+
+/**
+ * True when no file of the folder breaks the rule inputs-in-time
+ *
+ * @intent Checks the rule inputs-in-time
+ * @see urn:urn-smith:scenario-checking:operation:inputs-in-time-check
+ */
+export function inputsInTimeCheck(input: FolderCheckInputFields): boolean {
+  return implementation.inputsInTimeCheck(input);
 }
 
 /**

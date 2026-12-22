@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { lazy } from "valibot";
 import { boolean, checkOrFail, Decimal, decimal, define, Failure, fill, fn, list, map, object, parse, parseOrFail, read, readJson, ruleCheck, string, unionByJsonType, valueOf, has, type Rule } from "./runtime.ts";
 
 const minimum: Rule = {
@@ -127,4 +128,20 @@ test("an error that is not a Failure in a check stops the parse, and does not br
     throw new TypeError("a bug in the check");
   };
   assert.throws(() => parse(decimal(ruleCheck(minimum, broken, { bound: Decimal.of("1") })), 2), TypeError);
+});
+
+test("a value that holds itself gives an issue at the place where it meets itself, in place of a stack overflow", () => {
+  const tree: Parameters<typeof parse>[0] = object({ name: string(), kids: list(lazy(() => tree)) });
+  const node: { name: string; kids: unknown[] } = { name: "a", kids: [] };
+  node.kids.push({ name: "b", kids: [node] });
+  assert.deepEqual(parse(tree, node), {
+    ok: false,
+    issues: [{ rule: "urn:urn-smith:core:rule:value-fits-type", path: ["kids", 0, "kids", 0], message: "Must not contain itself", fix: "Use a value that ends, as a JSON value does" }],
+    warnings: [],
+  });
+});
+
+test("a value that holds one part twice, with no cycle, parses", () => {
+  const leaf = { name: "a" };
+  assert.equal(parse(list(object({ name: string() })), [leaf, leaf]).ok, true);
 });

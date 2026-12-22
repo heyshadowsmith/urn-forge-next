@@ -227,6 +227,15 @@ rules:
     failure-message: Must have the files that build writes beside the contract
     fix: Run urn-smith build with --out set to the folder of the contract
     severity: error
+  built-files-load:
+    description: Each file that build writes for a domain with features loads
+    intent: Refuses to skip the scenarios in silence when their files are broken
+    applies-to:
+      - map
+    check: urn:urn-smith:scenario-checking:operation:built-files-load-check
+    failure-message: Must load, so that the scenarios can run
+    fix: Correct the cause below, then run urn-smith build again
+    severity: error
   implementation-present:
     description: The folder of a domain with features holds its implementation, and the implementation writes each operation that a scenario runs
     intent: Refuses to grade an implementation that is not there or not written yet
@@ -262,6 +271,15 @@ rules:
     check: urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check
     failure-message: Must give an output that passes its rules, and not throw, for each generated input
     fix: Add a scenario for the input below, then fix the implementation
+    severity: error
+  inputs-in-time:
+    description: The generator makes the inputs of each operation within its time budget
+    intent: Shows an operation whose inputs take too long, in place of a command that stalls
+    applies-to:
+      - map
+    check: urn:urn-smith:scenario-checking:operation:inputs-in-time-check
+    failure-message: Must have an input type whose values can be made within the time budget
+    fix: Make the counts or the pattern of the input type smaller
     severity: error
   pure-implementation:
     description: The implementation and each relative module that it imports use only the pure subset of TypeScript
@@ -390,6 +408,18 @@ operations:
           when: always
     rules: none
     body: none
+  built-files-load-check:
+    description: True when no file of the folder breaks the rule built-files-load
+    intent: Checks the rule built-files-load
+    type-parameters: none
+    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
   implementation-present-check:
     description: True when no file of the folder breaks the rule implementation-present
     intent: Checks the rule implementation-present
@@ -429,6 +459,18 @@ operations:
   generated-inputs-pass-check:
     description: True when no file of the folder breaks the rule generated-inputs-pass
     intent: Checks the rule generated-inputs-pass
+    type-parameters: none
+    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  inputs-in-time-check:
+    description: True when no file of the folder breaks the rule inputs-in-time
+    intent: Checks the rule inputs-in-time
     type-parameters: none
     input: urn:urn-smith:scenario-checking:definition:folder-check-input
     outputs:

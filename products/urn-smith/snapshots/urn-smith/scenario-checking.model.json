@@ -570,6 +570,29 @@
     }
   },
   "operations": {
+    "built-files-load-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule built-files-load",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule built-files-load",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:operation:built-files-load-check"
+    },
     "built-files-present-check": {
       "body": "none",
       "deprecated": false,
@@ -1166,6 +1189,29 @@
       "rules": [],
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:implementation-returns-check"
+    },
+    "inputs-in-time-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule inputs-in-time",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule inputs-in-time",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:operation:inputs-in-time-check"
     },
     "killed-mutant-check": {
       "body": "none",
@@ -1764,6 +1810,24 @@
     }
   },
   "rules": {
+    "built-files-load": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:scenario-checking:operation:built-files-load-check",
+      "deprecated": false,
+      "description": "Each file that build writes for a domain with features loads",
+      "failureMessage": [
+        "Must load, so that the scenarios can run"
+      ],
+      "fix": [
+        "Correct the cause below, then run urn-smith build again"
+      ],
+      "intent": "Refuses to skip the scenarios in silence when their files are broken",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:built-files-load"
+    },
     "built-files-present": {
       "appliesTo": [
         "map"
@@ -1907,6 +1971,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:implementation-returns"
+    },
+    "inputs-in-time": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:scenario-checking:operation:inputs-in-time-check",
+      "deprecated": false,
+      "description": "The generator makes the inputs of each operation within its time budget",
+      "failureMessage": [
+        "Must have an input type whose values can be made within the time budget"
+      ],
+      "fix": [
+        "Make the counts or the pattern of the input type smaller"
+      ],
+      "intent": "Shows an operation whose inputs take too long, in place of a command that stalls",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:inputs-in-time"
     },
     "killed-mutant": {
       "appliesTo": [

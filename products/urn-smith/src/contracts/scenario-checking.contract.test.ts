@@ -11,11 +11,13 @@ const VALUE_RULES = ["scenario-shape", "filled-input", "filled-scenario"];
 const RUN_RULES = [
   "scenario-matches-compiled-body",
   "built-files-present",
+  "built-files-load",
   "output-keeps-rules",
   "implementation-present",
   "implementation-returns",
   "plain-number",
   "generated-inputs-pass",
+  "inputs-in-time",
   "pure-implementation",
   "step-value-fits-type",
   "passing-scenario",

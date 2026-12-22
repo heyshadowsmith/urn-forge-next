@@ -82,3 +82,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0076-refuse-two-parts-that-give-one-generated-name.md`](0076-refuse-two-parts-that-give-one-generated-name.md) decides that the rule `free-generated-name` refuses two parts that give one name in the generated file, and an operation named `then`.
 - [`0077-refuse-the-names-that-generated-code-cannot-use.md`](0077-refuse-the-names-that-generated-code-cannot-use.md) decides that `check` refuses the names that generated code cannot use, such as `class` and `rt`.
 - [`0078-refuse-constructor-and-prototype-in-names-and-choices.md`](0078-refuse-constructor-and-prototype-in-names-and-choices.md) decides that `check` refuses `constructor`, `prototype` and `__proto__` in names and choices.
+- [`0079-refuse-a-built-file-that-does-not-load.md`](0079-refuse-a-built-file-that-does-not-load.md) decides that `check` and `test` report `built-files-load` when a file that `build` writes does not load.
