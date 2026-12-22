@@ -162,6 +162,15 @@ test("the list of generated names holds each export of a generated file and no o
   }
 });
 
+test("check refuses a type parameter whose generated type is a type of its file, at the type parameter", () => {
+  const generic = (name: string, extra: Record<string, unknown> = {}): ContractFile => lab({ crate: object({ item: name, ...extra }, { [name]: "any" }) });
+  assert.deepEqual(problems(generic("line", { other: LINE })), [taken("/definitions/crate/type-parameters/line", "Line", "the definition line also gives")]);
+  assert.deepEqual(problems(generic("crate")), [taken("/definitions/crate/type-parameters/crate", "Crate", "the definition crate also gives")]);
+  assert.deepEqual(problems(generic("line-fields")), [taken("/definitions/crate/type-parameters/line-fields", "LineFields", "the definition line also gives")]);
+  assert.deepEqual(problems(generic("tally-result")), [taken("/definitions/crate/type-parameters/tally-result", "TallyResult", "the operation tally also gives")]);
+  assert.deepEqual(problems(generic("part")), []);
+});
+
 test("a definition or a type parameter named record leaves the type of a map parameter as it is", () => {
   const holder = object({ entries: "entries" }, { entries: ["map"] });
   const files = [lab({ record: object({ x: "decimal" }), holder }), lab({ holder: object({ entries: "entries", other: "record" }, { entries: ["map"], record: "any" }) })];
