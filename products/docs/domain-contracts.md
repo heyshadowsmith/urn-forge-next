@@ -236,6 +236,11 @@ The check refuses the operation `tally-output-name` under `urn:urn-smith:contrac
 The problem is at the operation `tally-output-name`, and its message names the operation `tally`.
 A type and a function can have the same name, because TypeScript keeps types and values apart.
 
+A type parameter cannot give the name of a type in the file.
+For example, a contract with a definition `line` gives the type `Line`, so none of its type parameters can have the name `line`.
+This also applies to a [second name](domain-typescript.md#names) that is a type, such as `LineFields`.
+In TypeScript, the type parameter would hide the type.
+
 A generated file imports each contract in `uses` under the name of its domain.
 So an operation, a generic definition or a rule cannot give that name either.
 For example, a contract that uses the domain `money` cannot have an operation `money`.

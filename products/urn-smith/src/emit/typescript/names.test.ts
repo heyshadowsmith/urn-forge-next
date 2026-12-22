@@ -8,7 +8,7 @@ import { stringify } from "yaml";
 import { checkContractFiles, type ContractFile } from "../../contract/check-set.ts";
 import { namedParts as partsOfContract } from "../../contract/generated-names.ts";
 import { readYaml } from "../../contract/read.ts";
-import { GENERATED } from "../../gate.ts";
+import { GENERATED, typeErrors } from "../../gate.ts";
 import { buildModels, checkingModel, coreModel, scenarioModel } from "../../model/normalize.ts";
 import { buildContractSet } from "./build.ts";
 import { emitContract, namedParts } from "./emit.ts";
@@ -159,6 +159,32 @@ test("the list of generated names holds each export of a generated file and no o
     const set = [...(sets.find((each) => each.includes(model)) ?? [model]), ...(model === core ? [] : [core])];
     const written = [...emitContract(model, set).matchAll(/^export (type|interface|const|function) (\w+)/gmu)].map(([, kind = "", name = ""]) => `${kind === "type" || kind === "interface" ? "type" : "value"} ${name}`);
     assert.deepEqual(generatedNames(namedParts(model)).map(({ space, text }) => `${space} ${text}`).sort(), written.sort(), model.contract.urn);
+  }
+});
+
+test("check refuses a type parameter whose generated type is a type of its file, at the type parameter", () => {
+  const generic = (name: string, extra: Record<string, unknown> = {}): ContractFile => lab({ crate: object({ item: name, ...extra }, { [name]: "any" }) });
+  assert.deepEqual(problems(generic("line", { other: LINE })), [taken("/definitions/crate/type-parameters/line", "Line", "the definition line also gives")]);
+  assert.deepEqual(problems(generic("crate")), [taken("/definitions/crate/type-parameters/crate", "Crate", "the definition crate also gives")]);
+  assert.deepEqual(problems(generic("line-fields")), [taken("/definitions/crate/type-parameters/line-fields", "LineFields", "the definition line also gives")]);
+  assert.deepEqual(problems(generic("tally-result")), [taken("/definitions/crate/type-parameters/tally-result", "TallyResult", "the operation tally also gives")]);
+  assert.deepEqual(problems(generic("part")), []);
+});
+
+test("a definition or a type parameter named record leaves the type of a map parameter as it is", () => {
+  const holder = object({ entries: "entries" }, { entries: ["map"] });
+  const files = [lab({ record: object({ x: "decimal" }), holder }), lab({ holder: object({ entries: "entries", other: "record" }, { entries: ["map"], record: "any" }) })];
+  for (const file of files) {
+    assert.deepEqual(problems(file), []);
+    mkdirSync(GENERATED, { recursive: true });
+    const out = mkdtempSync(join(GENERATED, "names-"));
+    try {
+      buildContractSet([file], out);
+      rmSync(join(out, "lab.implementation.ts"), { force: true });
+      assert.deepEqual(typeErrors(out).filter((line) => !line.includes("lab.implementation.ts")), []);
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
   }
 });
 

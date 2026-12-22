@@ -87,6 +87,44 @@ Feature: free-generated-name-check
       false
       """
 
+  Scenario: A type parameter line and a definition line break free-generated-name
+    When I run "urn:urn-smith:contract-checking:operation:free-generated-name-check" with:
+      """
+      value:
+        lab.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: lab
+            version: 1.0.0
+            description: The lab of a customer
+            intent: Gives the scenario a contract to check
+          uses: none
+          definitions:
+            line:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type: object
+              type-parameters: none
+              properties:
+                label: string
+              rules: none
+            box:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type: object
+              type-parameters:
+                line: any
+              properties:
+                label: line
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
   Scenario: An operation named then breaks free-generated-name
     When I run "urn:urn-smith:contract-checking:operation:free-generated-name-check" with:
       """
