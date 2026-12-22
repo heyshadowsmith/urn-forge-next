@@ -22,6 +22,7 @@ An emitter must fill in each message of a rule with its arguments.
 
 The model of an operation holds its outputs in order, and the body as a tree of nodes, or `none`.
 The guard of each output is `always`, `otherwise` or a tree.
+[Decision 0081](0081-name-an-operation-in-each-guard.md) changes this: the guard of an output names an operation, and holds no body.
 Each node of a tree holds the type that the body check gave it, after the check binds each type variable.
 A type that a body does not set holds the kinds that it can take.
 

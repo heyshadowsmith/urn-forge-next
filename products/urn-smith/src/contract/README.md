@@ -4,8 +4,9 @@ This directory contains the code that reads a domain contract file.
 
 ## Contents
 
-- [`bodies.ts`](bodies.ts) checks the forms, calls, paths, bound names, types and guards of each body, and can give the type of each node.
+- [`bodies.ts`](bodies.ts) checks the forms, calls, paths, bound names, types and guarded reads of each body, and can give the type of each node.
 - [`check-set.ts`](check-set.ts) checks each file of a set of contracts, and gives each contract it read and the severity and printed lines of each problem.
+- [`conditions.ts`](conditions.ts) checks that each operation that a guard names takes the input of its own operation and gives one boolean.
 - [`cycles.ts`](cycles.ts) refuses each part that reaches itself, and each definition with no finite value.
 - [`generated-names.ts`](generated-names.ts) refuses each generated name that another part, the domain or the domain of a used contract gives, or that generated code cannot use.
 - [`identity.ts`](identity.ts) checks the identifier of each object, the contract that each definition identifies, and the variants of each union.

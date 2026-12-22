@@ -16,6 +16,7 @@ This directory contains the scenarios of each rule of `urn:urn-smith:contract-ch
 - [`body-form-check.feature`](body-form-check.feature) runs `body-form-check` on each body form, and on a non-URN call, a misplaced function, a let with no `in` and a decimal in words.
 - [`bound-name-check.feature`](bound-name-check.feature) runs `bound-name-check` on a path from input, and on a path from an unbound name, and a let or a function that binds input.
 - [`call-arguments-check.feature`](call-arguments-check.feature) runs `call-arguments-check` on complete calls, missing or extra arguments, unknown names in a function or make, and a has guard on a required property.
+- [`condition-fits-operation-check.feature`](condition-fits-operation-check.feature) runs `condition-fits-operation-check` on conditions with another input or a decimal output, and on one that keeps the rule.
 - [`contract-file-name-check.feature`](contract-file-name-check.feature) runs `contract-file-name-check` on files whose names do not end in .contract.yaml or have no domain, and on files that keep the rule.
 - [`deprecated-part-check.feature`](deprecated-part-check.feature) runs `deprecated-part-check` on a deprecated part of another contract, and on a part that is not deprecated or is in the same contract.
 - [`distinct-variants-check.feature`](distinct-variants-check.feature) runs `distinct-variants-check` on unions with no tag of two strings, two decimals or two objects, and on files that keep the rule.
@@ -42,5 +43,5 @@ This directory contains the scenarios of each rule of `urn:urn-smith:contract-ch
 - [`rule-arguments-check.feature`](rule-arguments-check.feature) runs `rule-arguments-check` on rule uses with a missing, an extra or a wrong-type argument, and on rule uses with correct arguments.
 - [`tagged-variants-check.feature`](tagged-variants-check.feature) runs `tagged-variants-check` on variants that have the tag as a property or are not objects, and on files that keep the rule.
 - [`type-arguments-match-check.feature`](type-arguments-match-check.feature) runs `type-arguments-match-check` on a missing, an extra or an incorrect type argument, on a function type with no `gives`, and on correct ones.
-- [`type-match-check.feature`](type-match-check.feature) runs `type-match-check` on values of the wrong type in calls, literal lists, guards and union reads, and on values that match their place.
+- [`type-match-check.feature`](type-match-check.feature) runs `type-match-check` on values of the wrong type in calls, literal lists and union reads, and on values that match their place.
 - [`unique-domain-check.feature`](unique-domain-check.feature) runs `unique-domain-check` on two contracts with one domain, and on two contracts with two domains.

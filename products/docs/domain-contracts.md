@@ -509,16 +509,23 @@ operations:
       - refused:
           value: none
           rules: none
-          when:
-            greater-than:
-              left:
-                path: input.amount
-              right:
-                path: input.owed
+          when: urn:acme:billing:operation:is-overpaid
       - paid:
           value: urn:acme:billing:definition:receipt
           rules: none
           when: otherwise
+    rules: none
+    body: none
+  is-overpaid:
+    description: True when the amount is more than what the customer owes
+    intent: Tells a caller why pay refuses a payment
+    type-parameters: none
+    input: urn:acme:billing:definition:payment
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
     rules: none
     body: none
 ```
@@ -534,11 +541,21 @@ Each operation has `description`, `intent`, `type-parameters`, `input`, `outputs
 The guards say which output the operation gives:
 
 - A single output has the guard `always`.
-- With two or more outputs, each output but the last has a body as its guard, and the last has `otherwise`.
+- With two or more outputs, the guard of each output but the last is the URN of an operation, and the last has `otherwise`.
   The operation gives the first output whose guard holds.
 
 These rules make exactly one output apply to each input.
 When the guards of an operation break these rules, the check reports the error `urn:urn-smith:contract-checking:rule:guards-in-order`.
+
+An operation that a guard names is a condition, such as `is-overpaid`.
+Its guard holds when the condition gives `true`.
+A condition takes the same input as the operation of the output, and its only output is a boolean.
+When the operation has type parameters, the condition must accept each type that they can have.
+A condition cannot be `apply`, `has`, `if`, `make` or `variant` of the core contract, because these operations work only in a body.
+The check refuses each other operation under `urn:urn-smith:contract-checking:rule:condition-fits-operation`.
+
+A guard cannot hold logic, and the check refuses a guard that holds a body under `urn:urn-smith:core:rule:value-fits-type`.
+Write the logic in the condition, and give each condition [a scenario for each answer](feature-files.md#coverage).
 
 An operation with a body has exactly one output, named `result`, with the guard `always`.
 
@@ -556,7 +573,7 @@ body:
 
 ## Bodies
 
-A body and each guard of an output are trees of nodes.
+A body is a tree of nodes.
 Each node is a map of one entry, in one of these forms:
 
 - a call: the URN of an operation, mapped to its arguments by the names of the properties of its input.
@@ -646,7 +663,7 @@ A call to a URN that does not name an operation breaks `known-part` or `right-se
 
 No part reaches itself through other parts:
 
-- an operation whose body or guards call it, through a chain of calls.
+- an operation that its body calls or its guards name, through a chain of operations.
 - a definition that narrows itself, through a chain of narrowings.
 - a rule that its own check needs, through the check, the operations that its body calls, and the rules of those operations and their outputs.
 

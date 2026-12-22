@@ -14,7 +14,7 @@ The `build` command writes this folder with the [scenario stubs](#scenario-stubs
 ## Scenario stubs
 
 When the `build` command succeeds, it writes a scenario stub into the out folder for each operation.
-It skips each operation that is the check of a rule.
+It skips each operation that is the check of a rule and that no guard names.
 The path of the scenario stub of an operation is `<name>.features/<operation>.feature`, where `<name>` is the name of the contract file before its `.contract` suffix.
 The build writes a scenario stub only when no file is at its path, so it never replaces a scenario stub that you edit.
 When the out folder is the folder of the contract, the scenario stubs go into its [features folder](#the-features-folder).
@@ -27,8 +27,14 @@ Each scenario has a `When I run` step and a `Then the output is` step:
   The `check` command reports that the step breaks `filled-scenario` until you write the expected value.
 - The Then step of an output with no value has no doc string, so you have nothing to write there.
 
-The When step holds an empty doc string when the guards select the output for no generated input.
-It also holds an empty doc string in these two conditions, and `build` prints a warning for each:
+The scenario stub of an operation that a [guard](domain-contracts.md#operations) names holds two scenarios, one that expects `true` and one that expects `false`.
+The Then step of each holds its answer, and the When step holds a generated input that gives this answer.
+
+The When step holds an empty doc string when no generated input gives the output or the answer.
+It also holds an empty doc string when the implementation computes a condition, because `build` does not run the implementation.
+The implementation computes a condition whose body is `none`, and a condition whose body calls an operation with the body `none`.
+When a body calls an operation of `urn:urn-smith:core`, `build` still makes the input.
+It also holds an empty doc string in these two cases, and `build` prints a warning for each:
 
 - The generated files or `runtime.ts` in the out folder do not load, for example when Node.js cannot find Valibot from that folder.
   The warning says that the file breaks `built-files-load`, and its fourth line starts with `  cause:` and gives the error.
@@ -38,7 +44,7 @@ It also holds an empty doc string in these two conditions, and `build` prints a 
 These warnings come after the build writes its files, so `build` exits with 0, also with `--strict`.
 A later build does not fill the empty doc string, because it never replaces a scenario stub.
 To get a generated input, correct the cause, delete the scenario stub and build again.
-In each of these conditions, `check` reports that the When step breaks `filled-input` until you write an input.
+In each of these cases, `check` reports that the When step breaks `filled-input` until you write an input.
 
 ## The parts of a feature file
 
@@ -139,6 +145,15 @@ For a scenario with a `When I run` step and a `Then the output is` step, they re
 The `<name>OutputName` function is in the generated file of an operation with two or more outputs or with its own rules, as [Operations](domain-typescript.md#operations) tells.
 For the other operations, the commands skip the last two checks.
 
+When the implementation computes a condition of the operation, `check` skips the last two checks, because it never runs the implementation.
+Only `test` then runs the `<name>OutputName` function.
+When a rule of the operation refuses the input, `test` reports that the When step breaks `step-value-fits-type`, as above.
+It reports these problems in place of the last one:
+
+- The `Scenario:` line breaks `passing-scenario` when the conditions pick a different output.
+- The `Scenario:` line breaks `implementation-returns` when a condition throws.
+- The implementation file breaks `implementation-present` when a condition is not written yet.
+
 For a scenario with a `When I check` step and a `Then the value is refused by` step, they check the value against the definition.
 The scenario passes when the definition refuses the value and the named rule is one of the rules that refuse it.
 They report these problems:
@@ -195,9 +210,11 @@ It has none of the [problems of a feature file](#the-problems-of-a-feature-file)
 The commands report these problems:
 
 - Each output that no filled scenario covers breaks `covered-output` at `<contract>#/operations/<name>/outputs/<index>`, when the body of the operation is `none`.
+- Each operation that a guard names breaks `covered-condition` at `<contract>#/operations/<name>`, unless one filled scenario expects `true` and another expects `false`.
+  The commands do not report the other two problems for such an operation.
 - Each operation with a compiled body and no filled scenario breaks `compiled-body-covered` at `<contract>#/operations/<name>`.
 
-They skip each operation that is the check of a rule, as `build` does when it writes the scenario stubs.
+They skip each operation that is the check of a rule and that no guard names, as `build` does when it writes the scenario stubs.
 A filled scenario covers its output also when it breaks the contract.
 For example, the guards can pick a different output for its input.
 For such a scenario, the commands report that the step breaks `step-value-fits-type`, but not that the output breaks `covered-output`.
@@ -244,8 +261,8 @@ The `test` command reports these problems:
 
 The `test` command also reports each file that [does not load](#files-that-do-not-load), as `check` does.
 
-The run gives an output that is different from the output of the Then step only when the generated file has no `<name>OutputName` function.
-Otherwise, the commands report that the Then step breaks `step-value-fits-type` before the run.
+When the generated file has an `<name>OutputName` function, the commands compare the output before the run, as [The values of a scenario](#the-values-of-a-scenario) tells.
+Thus, the run gives an output that is different from the output of the Then step only when the file has no such function.
 
 A scenario that expects an output with no value passes when the run gives that output.
 
@@ -363,6 +380,7 @@ For each operation, the property run makes at most 100 inputs in this order:
 3. Random values.
 
 It keeps each input that the input type accepts and for which the `<name>OutputName` function picks an output.
+It also keeps an input for which a condition that the implementation computes throws, so that input fails.
 The random values come from a seed of the contract URN, its version and the name of the operation.
 Thus, the same contract gives the same inputs on each run.
 

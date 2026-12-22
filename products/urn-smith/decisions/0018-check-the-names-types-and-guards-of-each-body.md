@@ -24,6 +24,7 @@ Every target must compute a body alike, so each body must have one meaning.
 ## Decision
 
 The check reads each body and each guard of an output as a tree of calls, paths, literals, lets and functions.
+[Decision 0081](0081-name-an-operation-in-each-guard.md) changes this: the guard of an output names an operation, and holds no body.
 Each call names an operation by its URN, and gives each required property of its input and no other name.
 Each path starts at `input` or at a name that an enclosing `let` or function binds, and each bound name is new.
 Each name after the first name of a path is a property of the value that it reads.
