@@ -161,6 +161,20 @@ Feature: header
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:free-key"
 
+  Scenario: A name that holds prototype is refused
+    When I check a "urn:urn-smith:contract-checking:definition:name" with:
+      """
+      prototype-lab
+      """
+    Then the value is refused by "urn:urn-smith:contract-checking:rule:free-key"
+
+  Scenario: A namespace that holds constructor is refused
+    When I check a "urn:urn-smith:contract-checking:definition:namespace" with:
+      """
+      constructors
+      """
+    Then the value is refused by "urn:urn-smith:contract-checking:rule:free-key"
+
   Scenario: A name that no built-in object property has passes
     When I run "urn:urn-smith:contract-checking:operation:free-key-check" with:
       """

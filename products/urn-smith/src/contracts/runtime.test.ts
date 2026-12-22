@@ -68,6 +68,15 @@ test("a map refuses the keys constructor, prototype and __proto__ at the key, in
   }
 });
 
+test("a map whose key type refuses the key constructor gives the rule of the key type", () => {
+  const key = string(ruleCheck({ ...minimum, message: ["Must be short"] }, ({ value }: { value: string }) => value.length < 3, {}));
+  const result = parse(map(key, string()), { constructor: "a" });
+  assert.deepEqual(result.ok ? [] : result.issues.map(({ path, message }) => [path, message]), [[["constructor"], "Must be short"]]);
+  const warned = string(ruleCheck({ ...minimum, severity: "warning" }, () => false, {}));
+  const kept = parse(map(warned, string()), { constructor: "a" });
+  assert.deepEqual(kept.ok ? [] : kept.issues.map(({ path, message }) => [path, message]), [[["constructor"], "Must not use the key constructor, prototype or __proto__"]]);
+});
+
 test("valueOf gives the own value of a key of a record, and undefined for each other key or value", () => {
   assert.equal(valueOf({ uses: "none" }, "uses"), "none");
   assert.equal(valueOf({ uses: "none" }, "rules"), undefined);

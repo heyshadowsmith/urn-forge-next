@@ -329,3 +329,10 @@ Feature: operation
         path: line
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:one-entry"
+
+  Scenario: An operation name that holds prototype is refused
+    When I check a "urn:urn-smith:contract-checking:definition:operation-name" with:
+      """
+      prototype-quote
+      """
+    Then the value is refused by "urn:urn-smith:contract-checking:rule:free-key"

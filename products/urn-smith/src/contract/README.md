@@ -12,5 +12,5 @@ This directory contains the code that reads a domain contract file.
 - [`problem.ts`](problem.ts) holds the shape of a problem without its severity, the URN of contract checking, the word `none` and a test for a map value.
 - [`read.ts`](read.ts) reads the YAML of a contract file, refuses flow style, and reads each number from its source text as a runtime `Decimal`.
 - [`references.ts`](references.ts) resolves each URN in its own contract or in a loaded one, and checks `uses` and type arguments.
-- [`rule-arguments.ts`](rule-arguments.ts) checks the place and the arguments of each rule use against the input of the check of its rule, and the parameters that its messages name.
+- [`rule-arguments.ts`](rule-arguments.ts) checks each rule use against its places, the input of its check and the words in its choices, and checks the parameters in messages.
 - [`types.ts`](types.ts) gives each body node and each rule argument a type, and checks that one type fits another by kind.

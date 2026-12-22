@@ -129,8 +129,9 @@ A value with an incorrect shape gives a core issue, not a rule issue:
 - `urn:urn-smith:core:rule:value-fits-type` is a value with an incorrect type, such as `Must be a string`.
 - `urn:urn-smith:core:rule:known-key` is a key that the definition of an object does not list, with the message `Must not be here`.
 
-A map refuses the keys `constructor`, `prototype` and `__proto__`, because JavaScript gives each object a property with each of these names.
-Each such key gives a `urn:urn-smith:core:rule:value-fits-type` issue at its path, with the message `Must not use the key constructor, prototype or __proto__`.
+A map refuses the keys `constructor`, `prototype` and `__proto__`, because JavaScript objects have properties with these names.
+When the type of the keys refuses such a key, the parse gives the issues of that type, at the path of the key.
+When that type accepts the key, the key gives a `urn:urn-smith:core:rule:value-fits-type` issue at its path, with the message `Must not use the key constructor, prototype or __proto__`.
 The parse refuses the map, and does not drop the key.
 
 The rules of a value run only when its parts have no errors.

@@ -1,4 +1,5 @@
-import { valueOf } from "../contracts/runtime.ts";
+import { freeKeyCheck, freeKeyRule } from "../contracts/contract-checking.generated.ts";
+import { fill, valueOf } from "../contracts/runtime.ts";
 import { NONE, isRecord, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
 import { createTypes, entries, type FindPart, keys, kindsOf, type InferredType, UNKNOWN } from "./types.ts";
 
@@ -6,6 +7,8 @@ const MESSAGES = new Map([
   ["rule-arguments", "Must give each parameter that the check of the rule needs, with a value of its type, and no other"],
   ["listed-place", "Must use the rule only at a place that its applies-to lists and that its check can read"],
 ] as const);
+
+const ONE_OF_CHOICES = "urn:urn-smith:core:rule:one-of-choices";
 
 interface Place {
   at: string;
@@ -56,6 +59,10 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
       }
       const args = given === NONE ? {} : given;
       if (!isRecord(args)) continue;
+      const choices = urn === ONE_OF_CHOICES ? valueOf(args, "choices") : undefined;
+      (Array.isArray(choices) ? choices : []).forEach((choice, position) => {
+        if (typeof choice === "string" && !freeKeyCheck({ value: choice })) problems.push({ path: `${at}/choices/${position}`, rule: freeKeyRule.urn, message: fill(freeKeyRule.message, {}) });
+      });
       const parameters = [...properties.keys()].filter((name) => !(name in place.reserved));
       for (const [name, value] of Object.entries(args)) {
         const wanted = properties.get(name);

@@ -15,7 +15,6 @@ type Models = Map<string, DomainModel>;
 type Path = (string | number)[];
 
 const RULE = "urn:urn-smith:core:rule:";
-const OBJECT_KEYS = ["constructor", "prototype", "__proto__"];
 const KNOWN = new Set(
   ["one-of-choices", "at-least-bound", "more-than-bound", "at-most-bound", "less-than-bound", "at-most-fraction-digits", "multiple-of-factor", "at-least-characters", "at-most-characters", "matches-pattern", "standard-format", "at-least-items", "at-most-items", "distinct-items", "at-least-entries", "at-most-entries", "required-properties"].map(
     (name) => `${RULE}${name}`,
@@ -621,7 +620,7 @@ const mapEdges = (ctx: Ctx, node: Node, keys: Typed, values: Typed, sample: Reco
   const rest = Object.fromEntries(Object.entries(sample).filter(([key]) => key !== first));
   const keyOf = (key: ValueModel): string => ("string" in key ? key.string : "");
   const keyEdges = edgesAt(ctx, keys, depth + 1).map((edge) => ({
-    rule: OBJECT_KEYS.includes(keyOf(edge.refused ?? edge.accepted)) ? `${RULE}value-fits-type` : edge.rule,
+    rule: edge.rule,
     path: [keyOf(edge.refused ?? edge.accepted), ...edge.path],
     accepted: { map: { ...rest, [keyOf(edge.accepted)]: sample[first] ?? value } },
     ...(edge.refused === undefined ? {} : { refused: { map: { ...rest, [keyOf(edge.refused)]: sample[first] ?? value } } }),

@@ -57,6 +57,7 @@ definitions:
           count: 32
       - urn:urn-smith:core:rule:matches-pattern:
           pattern: '[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
+      - urn:urn-smith:contract-checking:rule:free-key: none
   name:
     description: A name of lowercase words joined by hyphens
     intent: Names a domain, a property, a variant or an output the same way everywhere
@@ -79,6 +80,13 @@ definitions:
       - urn:urn-smith:core:rule:matches-pattern:
           pattern: '[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
       - urn:urn-smith:contract-checking:rule:not-reserved: none
+  operation-name:
+    description: The name of an operation, which an implementation can hold in a text
+    intent: Lets an implementation fail with the URN of its operation
+    type: urn:urn-smith:contract-checking:definition:part-name
+    type-parameters: none
+    rules:
+      - urn:urn-smith:contract-checking:rule:free-key: none
   version:
     description: A semantic version of three whole numbers, such as 1.2.0
     intent: Lets a contract pin the version of each contract it uses
@@ -406,7 +414,7 @@ definitions:
     intent: Holds each operation that the contract declares
     type: map
     type-parameters: none
-    keys: urn:urn-smith:contract-checking:definition:part-name
+    keys: urn:urn-smith:contract-checking:definition:operation-name
     values: urn:urn-smith:contract-checking:definition:operation
     rules: none
   operations-or-none:
@@ -630,12 +638,12 @@ definitions:
     values: string
     rules: none
   name-check-input:
-    description: A name to check
+    description: A name or a choice to check
     intent: Types the input of the check of free-key
     type: object
     type-parameters: none
     properties:
-      value: urn:urn-smith:contract-checking:definition:name
+      value: string
     rules:
       - urn:urn-smith:core:rule:required-properties:
           properties:
@@ -1004,13 +1012,13 @@ rules:
     fix: Rename the part
     severity: error
   free-key:
-    description: The name is not constructor or prototype
-    intent: Keeps a name from clashing with a property that every object has
+    description: The text does not hold constructor, prototype or __proto__
+    intent: Keeps a contract from naming what an implementation cannot use
     applies-to:
       - string
     check: urn:urn-smith:contract-checking:operation:free-key-check
-    failure-message: Must not be constructor or prototype
-    fix: Choose another name
+    failure-message: Must not hold constructor, prototype or __proto__
+    fix: Choose another word
     severity: error
   guarded-read:
     description: A body reads an optional property only after a has guard, and a variant only after a variant guard
@@ -2415,7 +2423,7 @@ operations:
     rules: none
     body: none
   free-key-check:
-    description: True when the name is not constructor or prototype
+    description: True when the text does not hold constructor, prototype or __proto__
     intent: Checks the rule free-key
     type-parameters: none
     input: urn:urn-smith:contract-checking:definition:name-check-input
@@ -2432,7 +2440,7 @@ operations:
             text:
               path: input.value
             regex:
-              string: constructor|prototype
+              string: '(.|\n|\r)*(constructor|prototype|__proto__)(.|\n|\r)*'
   guarded-read-check:
     description: True when no file of the set breaks the rule guarded-read
     intent: Checks the rule guarded-read across the whole set
