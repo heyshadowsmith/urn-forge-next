@@ -1,9 +1,9 @@
-Feature: squash-trailers
-  The Effect, Risk-Score and Risk-Band trailers of the squash commit, with the strongest Effect of the pull request
+Feature: merge-trailers
+  The Effect, Risk-Score and Risk-Band trailers of the merge commit, with the strongest Effect of the pull request
   Carries the scan into the history of main
 
   Scenario: The strongest Effect and the score
-    When I run "urn:urn-smith-tools:risk-scan:operation:squash-trailers" with:
+    When I run "urn:urn-smith-tools:risk-scan:operation:merge-trailers" with:
       """
       effects: 
         - "none"
@@ -17,7 +17,7 @@ Feature: squash-trailers
       """
 
   Scenario: No Effect is none
-    When I run "urn:urn-smith-tools:risk-scan:operation:squash-trailers" with:
+    When I run "urn:urn-smith-tools:risk-scan:operation:merge-trailers" with:
       """
       effects: []
       risk: 1
@@ -29,7 +29,7 @@ Feature: squash-trailers
       """
 
   Scenario: One Effect
-    When I run "urn:urn-smith-tools:risk-scan:operation:squash-trailers" with:
+    When I run "urn:urn-smith-tools:risk-scan:operation:merge-trailers" with:
       """
       effects: 
         - "remove"

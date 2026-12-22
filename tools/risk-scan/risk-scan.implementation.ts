@@ -758,7 +758,7 @@ export const implementation: RiskScanImplementation = {
     ];
     return `${lines.join("\n")}\n`;
   },
-  squashTrailers: ({ effects, risk, band }) => [`Effect: ${effects.at(-1) ?? "none"}`, `Risk-Score: ${risk.toString()}`, `Risk-Band: ${band}`].join("\n"),
+  mergeTrailers: ({ effects, risk, band }) => [`Effect: ${effects.at(-1) ?? "none"}`, `Risk-Score: ${risk.toString()}`, `Risk-Band: ${band}`].join("\n"),
   hotspotCount: ({ log, until, "lookback-days": days }) => {
     const end = whole(until);
     const start = end - whole(days) * 86400;
