@@ -8,7 +8,7 @@ This directory contains the contracts that the tests of the product use as input
 - [`edges/`](edges/README.md) holds the domain contract that the value generator tests build and check, with one definition per standard rule and a rule with a body.
 - [`emitter/`](emitter/README.md) holds the domain contracts and the implementation that the emitter tests read and the generated suite builds and checks.
 - [`failures/`](failures/README.md) holds a domain contract, its implementation and its features, which the tests of a failing run copy, build and test.
-- [`gated/`](gated/README.md) holds a domain contract, its implementation and its features, which the tests of the mutation gate copy, build and test.
-- [`refusals/`](refusals/README.md) holds a domain contract and its features, which the tests of the scenario run copy, build, check and test.
+- [`gated/`](gated/README.md) holds a domain contract, its implementation and its features, which the tests of the mutation gate and of the scenarios of rules copy, build and test.
+- [`refusals/`](refusals/README.md) holds a domain contract and its features, which the tests of the scenario run and of the scenarios of rules copy, build, check and test.
 - [`scenarios/`](scenarios/README.md) holds a domain contract, its implementation and its features, which the tests of the scenario check copy, build, check and test.
 - [`stubs/`](stubs/README.md) holds a domain contract, which the tests of the scenario stubs copy, build, check and test.

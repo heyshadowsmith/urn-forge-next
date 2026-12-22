@@ -225,6 +225,19 @@ export const coveredOutputRule: rt.Rule = {
 };
 
 /**
+ * Each rule of the contract has a filled scenario that it refuses, or one in which its check gives false
+ *
+ * @intent Makes each rule show a value or an input that breaks it
+ * @see urn:urn-smith:scenario-checking:rule:covered-rule
+ */
+export const coveredRuleRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:covered-rule",
+  severity: "error",
+  message: ["Must have a filled scenario that the rule refuses"],
+  fix: ["Add a scenario with a value or an input that the rule refuses, or one in which its check gives false"],
+};
+
+/**
  * The doc string of each When step is not empty
  *
  * @intent Makes the agent fill each input hole that the generator left
@@ -777,6 +790,13 @@ export interface ScenarioCheckingImplementation {
    */
   coveredOutputCheck(input: FolderCheckInputFields): boolean;
   /**
+   * True when no file of the folder breaks the rule covered-rule
+   *
+   * @intent Checks the rule covered-rule
+   * @see urn:urn-smith:scenario-checking:operation:covered-rule-check
+   */
+  coveredRuleCheck(input: FolderCheckInputFields): boolean;
+  /**
    * True when no file of the folder breaks the rule known-step
    *
    * @intent Checks the rule known-step
@@ -953,6 +973,16 @@ export function coveredConditionCheck(input: FolderCheckInputFields): boolean {
  */
 export function coveredOutputCheck(input: FolderCheckInputFields): boolean {
   return implementation.coveredOutputCheck(input);
+}
+
+/**
+ * True when no file of the folder breaks the rule covered-rule
+ *
+ * @intent Checks the rule covered-rule
+ * @see urn:urn-smith:scenario-checking:operation:covered-rule-check
+ */
+export function coveredRuleCheck(input: FolderCheckInputFields): boolean {
+  return implementation.coveredRuleCheck(input);
 }
 
 /**

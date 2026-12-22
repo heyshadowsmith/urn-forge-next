@@ -170,6 +170,7 @@ export interface RuleIssue {
   path: (string | number)[];
   message: string;
   fix: string;
+  unwritten?: string;
 }
 
 export type Parsed<T> = { ok: true; value: T; warnings: RuleIssue[] } | { ok: false; issues: RuleIssue[]; warnings: RuleIssue[] };
@@ -206,6 +207,7 @@ interface Reported {
   severity: "error" | "warning";
   message: string;
   fix: string;
+  unwritten?: string;
 }
 
 const reported = new Map<string, Reported>();
@@ -214,12 +216,24 @@ const isWarning = (issue: v.BaseIssue<unknown>): boolean => reported.get(issue.e
 
 const REQUIRED = "urn:urn-smith:core:rule:required-properties";
 
-const holdsFor = (check: (input: never) => boolean, input: Record<string, unknown>): boolean => {
+export const NOT_WRITTEN = "is not written yet";
+
+export const unwrittenIn = (error: unknown): string | undefined => {
+  if (!(error instanceof Failure)) return undefined;
+  return error.reason === NOT_WRITTEN ? error.operation : error.issues.find((issue) => issue.unwritten !== undefined)?.unwritten;
+};
+
+const refusalOf = (check: (input: never) => boolean, input: Record<string, unknown>, token: string): string | undefined => {
   try {
-    return check(input as never);
+    return check(input as never) ? undefined : token;
   } catch (error) {
     if (!(error instanceof Failure)) throw error;
-    return false;
+    const unwritten = unwrittenIn(error);
+    const rule = reported.get(token);
+    if (unwritten === undefined || rule === undefined) return token;
+    const own = `${token}:${unwritten}`;
+    reported.set(own, { urn: rule.urn, severity: rule.severity, message: `Cannot be checked, because ${unwritten} ${NOT_WRITTEN}`, fix: `Write ${unwritten} in the implementation`, unwritten });
+    return own;
   }
 };
 
@@ -233,8 +247,9 @@ const requiredPropertiesCheck = <T>(rule: Rule, check: (input: never) => boolean
     const value = dataset.value;
     if (typeof value !== "object" || value === null || Array.isArray(value) || value instanceof Decimal) return;
     for (const [name, token] of tokens) {
-      if (holdsFor(check, { properties: [name], value })) continue;
-      addIssue({ expected: token, message: reported.get(token)?.message ?? "", path: [{ type: "object", origin: "value", input: value as Record<string, unknown>, key: name, value: undefined }] });
+      const refusal = refusalOf(check, { properties: [name], value }, token);
+      if (refusal === undefined) continue;
+      addIssue({ expected: refusal, message: reported.get(refusal)?.message ?? "", path: [{ type: "object", origin: "value", input: value as Record<string, unknown>, key: name, value: undefined }] });
     }
   });
 };
@@ -245,7 +260,8 @@ export const ruleCheck = <T>(rule: Rule, check: (input: never) => boolean, value
   reported.set(token, { urn: rule.urn, severity: rule.severity, message: fill(rule.message, values), fix: fill(rule.fix, values) });
   return v.rawCheck(({ dataset, addIssue }) => {
     if (dataset.issues?.some((issue) => !isWarning(issue))) return;
-    if (!holdsFor(check, { ...values, [place]: dataset.value })) addIssue({ expected: token, message: reported.get(token)?.message ?? "" });
+    const refusal = refusalOf(check, { ...values, [place]: dataset.value }, token);
+    if (refusal !== undefined) addIssue({ expected: refusal, message: reported.get(refusal)?.message ?? "" });
   });
 };
 
@@ -348,7 +364,7 @@ export const define = <T>(urn: string, base: v.GenericSchema, ...checks: v.Gener
 const issueOf = (issue: v.BaseIssue<unknown>): RuleIssue => {
   const path = (issue.path ?? []).map((item) => item.key as string | number);
   const rule = reported.get(issue.expected ?? "");
-  if (rule !== undefined) return { rule: rule.urn, path, message: rule.message, fix: rule.fix };
+  if (rule !== undefined) return { rule: rule.urn, path, message: rule.message, fix: rule.fix, ...(rule.unwritten === undefined ? {} : { unwritten: rule.unwritten }) };
   if (issue.expected === "never") return { rule: "urn:urn-smith:core:rule:known-key", path, message: "Must not be here", fix: "Remove the key" };
   const [message, fix] = SHAPES[issue.message.slice(SHAPE.length) as Shape] ?? SHAPES.union;
   return { rule: "urn:urn-smith:core:rule:value-fits-type", path, message, fix };

@@ -1,6 +1,6 @@
 # Parity Features
 
-This directory contains the feature files of `urn:acme:parity`, which the tests of the mutation gate copy and test.
+This directory contains the feature files of `urn:acme:parity`, which the tests of the mutation gate and of the scenarios of rules copy and test.
 
 ## Contents
 

@@ -22,5 +22,6 @@ export const implementation: ScenarioCheckingImplementation = {
   compiledBodyCoveredCheck: missing("urn:urn-smith:scenario-checking:operation:compiled-body-covered-check"),
   coveredConditionCheck: missing("urn:urn-smith:scenario-checking:operation:covered-condition-check"),
   coveredOutputCheck: missing("urn:urn-smith:scenario-checking:operation:covered-output-check"),
+  coveredRuleCheck: missing("urn:urn-smith:scenario-checking:operation:covered-rule-check"),
   knownStepCheck: missing("urn:urn-smith:scenario-checking:operation:known-step-check"),
 };

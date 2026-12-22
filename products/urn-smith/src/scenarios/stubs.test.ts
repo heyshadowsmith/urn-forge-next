@@ -27,9 +27,9 @@ const withTally = (check: (folder: string, features: string) => void): void => {
 
 const lines = (...text: string[]): string => `${text.join("\n")}\n`;
 
-test("build writes a stub for each output of each operation whose body is none, and one for each compiled body but the checks of rules", () => {
+test("build writes a stub for each output of each operation whose body is none, one for each compiled body, and one for each rule", () => {
   withTally((_folder, features) => {
-    assert.deepEqual(readdirSync(features).sort(), ["double.feature", "flip.feature", "is-negative.feature", "is-past-itself.feature", "is-zero.feature", "ping.feature", "sign.feature", "unreachable.feature"]);
+    assert.deepEqual(readdirSync(features).sort(), ["double.feature", "flip.feature", "is-negative.feature", "is-past-itself.feature", "is-zero.feature", "ping.feature", "sign.feature", "small-check.feature", "unreachable.feature"]);
   });
 });
 
@@ -121,10 +121,10 @@ test("a build into a folder that cannot load valibot still writes each stub, wit
       `  cause: Cannot find package 'valibot' imported from ${join(folder, "runtime.ts")}`,
     ]);
     const features = join(folder, "tally.features");
-    assert.deepEqual(readdirSync(features).sort(), ["double.feature", "flip.feature", "is-negative.feature", "is-past-itself.feature", "is-zero.feature", "ping.feature", "sign.feature", "unreachable.feature"]);
+    assert.deepEqual(readdirSync(features).sort(), ["double.feature", "flip.feature", "is-negative.feature", "is-past-itself.feature", "is-zero.feature", "ping.feature", "sign.feature", "small-check.feature", "unreachable.feature"]);
     for (const file of readdirSync(features)) {
       const text = readFileSync(join(features, file), "utf8");
-      assert.equal(text.match(/with:\n {6}"""\n {6}"""\n/gu)?.length, text.match(/When I run/gu)?.length, file);
+      assert.equal(text.match(/with:\n {6}"""\n {6}"""\n/gu)?.length, text.match(/When I (?:run|check)/gu)?.length, file);
     }
   } finally {
     rmSync(folder, { recursive: true, force: true });

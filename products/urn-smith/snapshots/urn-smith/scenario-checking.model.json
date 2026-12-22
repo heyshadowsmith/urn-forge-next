@@ -732,6 +732,29 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:covered-output-check"
     },
+    "covered-rule-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule covered-rule",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule covered-rule",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:operation:covered-rule-check"
+    },
     "filled-input-check": {
       "body": {
         "call": "urn:urn-smith:core:operation:if",
@@ -1969,6 +1992,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:covered-output"
+    },
+    "covered-rule": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:scenario-checking:operation:covered-rule-check",
+      "deprecated": false,
+      "description": "Each rule of the contract has a filled scenario that it refuses, or one in which its check gives false",
+      "failureMessage": [
+        "Must have a filled scenario that the rule refuses"
+      ],
+      "fix": [
+        "Add a scenario with a value or an input that the rule refuses, or one in which its check gives false"
+      ],
+      "intent": "Makes each rule show a value or an input that breaks it",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:covered-rule"
     },
     "filled-input": {
       "appliesTo": [

@@ -1,6 +1,6 @@
 # Feature files
 
-A feature file holds the scenarios of one operation, or one area of definition checks, and `test` runs them against the implementation.
+A feature file holds the scenarios of one operation, one rule or one area of definition checks, and `test` runs them against the implementation.
 
 ## The features folder
 
@@ -13,10 +13,13 @@ The `build` command writes this folder with the [scenario stubs](#scenario-stubs
 
 ## Scenario stubs
 
-When the `build` command succeeds, it writes a scenario stub into the out folder for each operation.
-It skips each operation that is the check of a rule and that no guard names.
+When the `build` command succeeds, it writes a scenario stub into the out folder for each operation and for each rule.
 The path of the scenario stub of an operation is `<name>.features/<operation>.feature`, where `<name>` is the name of the contract file before its `.contract` suffix.
 The build writes a scenario stub only when no file is at its path, so it never replaces a scenario stub that you edit.
+The scenario stub of a rule is at the path of its check, such as `total-check.feature`.
+The build writes it in place of a stub of the check, and skips it when a feature file in the folder already has a step that names the rule as the one that refuses.
+When two rules have the same check, the build writes the scenario stub of the first rule only.
+The build writes no scenario stub for a rule whose check is an operation of another contract.
 When the out folder is the folder of the contract, the scenario stubs go into its [features folder](#the-features-folder).
 
 A scenario stub holds one scenario for each output of the operation.
@@ -30,8 +33,19 @@ Each scenario has a `When I run` step and a `Then the output is` step:
 The scenario stub of an operation that a [guard](domain-contracts.md#operations) names holds two scenarios, one that expects `true` and one that expects `false`.
 The Then step of each holds its answer, and the When step holds a generated input that gives this answer.
 
-The When step holds an empty doc string when no generated input gives the output or the answer.
-It also holds an empty doc string when the implementation computes a condition, because `build` does not run the implementation.
+The scenario stub of a rule holds one scenario, with a generated value or input that the rule refuses:
+
+- When a rule has the severity `warning`, the scenario runs the check of the rule and expects `false`, because no parse refuses such a value.
+- When a definition of the contract without type parameters uses the rule, the scenario has a `When I check a` step and a `Then the value is refused by` step.
+- When only an operation uses the rule for its input, the scenario has a `When I run` step and a `Then the input is refused by` step.
+- In each other case, the scenario runs the check of the rule and expects `false`.
+
+When the check of the rule is not written yet, the When step holds an empty doc string.
+When a guard names the check of a rule, that check gets the scenario stub of a condition, and the rule gets no other.
+
+The When step holds an empty doc string when no generated input gives the output, the answer or the refusal.
+It also holds an empty doc string when the implementation computes a condition, or a check that the scenario stub runs.
+The `build` command runs the implementation only for the rules that a value or an input must keep.
 The implementation computes a condition whose body is `none`, and a condition whose body calls an operation with the body `none`.
 When a body calls an operation of `urn:urn-smith:core`, `build` still makes the input.
 It also holds an empty doc string in these two cases, and `build` prints a warning for each:
@@ -39,7 +53,7 @@ It also holds an empty doc string in these two cases, and `build` prints a warni
 - The generated files or `runtime.ts` in the out folder do not load, for example when Node.js cannot find Valibot from that folder.
   The warning says that the file breaks `built-files-load`, and its fourth line starts with `  cause:` and gives the error.
 - The build cannot make the inputs of the operation within the [time budget](#the-time-budget).
-  The warning says that `<contract>#/operations/<name>` breaks `inputs-in-time`.
+  The warning says that `<contract>#/operations/<name>` or `<contract>#/rules/<name>` breaks `inputs-in-time`.
 
 These warnings come after the build writes its files, so `build` exits with 0, also with `--strict`.
 A later build does not fill the empty doc string, because it never replaces a scenario stub.
@@ -145,6 +159,10 @@ For a scenario with a `When I run` step and a `Then the output is` step, they re
 The `<name>OutputName` function is in the generated file of an operation with two or more outputs or with its own rules, as [Operations](domain-typescript.md#operations) tells.
 For the other operations, the commands skip the last two checks.
 
+When a value needs the check of a rule that is not written yet, the commands do not say that the value breaks the rule.
+The `check` command skips such a scenario, and `test` reports `implementation-present`, as [An implementation](#an-implementation) tells.
+A rule with the severity `warning` refuses no value, so the commands do not skip a scenario because of its check.
+
 When the implementation computes a condition of the operation, `check` skips the last two checks, because it never runs the implementation.
 Only `test` then runs the `<name>OutputName` function.
 When a rule of the operation refuses the input, `test` reports that the When step breaks `step-value-fits-type`, as above.
@@ -205,16 +223,18 @@ The commands then skip the value checks and the runs of that domain, but they st
 
 After these checks, the commands examine each contract that has a features folder.
 They report each part of the contract that no filled scenario covers.
-A filled scenario has a `When I run` step and a `Then the output is` step.
+A filled scenario has an input or a value, and an expected value when its Then step needs one.
 It has none of the [problems of a feature file](#the-problems-of-a-feature-file).
 The commands report these problems:
 
 - Each output that no filled scenario covers breaks `covered-output` at `<contract>#/operations/<name>/outputs/<index>`, when the body of the operation is `none`.
 - Each operation that a guard names breaks `covered-condition` at `<contract>#/operations/<name>`, unless one filled scenario expects `true` and another expects `false`.
-  The commands do not report the other two problems for such an operation.
+  The commands do not report `covered-output` or `compiled-body-covered` for such an operation.
 - Each operation with a compiled body and no filled scenario breaks `compiled-body-covered` at `<contract>#/operations/<name>`.
+- Each rule with a check breaks `covered-rule` at `<contract>#/rules/<name>`, unless a filled scenario expects that the rule refuses a value or an input, or that the check of the rule gives `false`.
 
-They skip each operation that is the check of a rule and that no guard names, as `build` does when it writes the scenario stubs.
+The commands do not report `covered-output` or `compiled-body-covered` for the check of a rule, because `covered-rule` asks for its scenario.
+For a rule with the severity `warning`, write a scenario in which its check gives `false`, because such a rule refuses no value.
 A filled scenario covers its output also when it breaks the contract.
 For example, the guards can pick a different output for its input.
 For such a scenario, the commands report that the step breaks `step-value-fits-type`, but not that the output breaks `covered-output`.
@@ -250,6 +270,8 @@ Then a bug in the implementation of `discount-of` makes a scenario of `total` br
 The `test` command reports these problems:
 
 - The `<domain>.implementation.ts` path breaks `implementation-present`, one time, when the implementation throws a `Failure` with `is not written yet` for one or more scenarios or in the [property run](#the-property-run).
+  It also breaks `implementation-present` when a scenario or the property run needs the check of a rule that is not written yet.
+  `<domain>` is the domain of the operation that is not written yet, which can be a contract that this one uses.
 - The `<domain>.generated.ts` path breaks `built-files-present` when that file or `runtime.ts` is not in the folder of the contract.
 - The `Scenario:` line breaks `output-keeps-rules` when the run throws a `Failure` with issues of rules.
 - The `Scenario:` line breaks `implementation-returns` when the run throws a different error.
@@ -370,7 +392,7 @@ The `check` command never runs it, because it does not call the implementation.
 
 The property run grades each operation with the body `none` whose scenarios have no problem.
 It skips an operation when its feature file has a problem of the file, or when one of its scenarios has a problem.
-When the implementation throws a `Failure` with `is not written yet`, the property run stops for that operation.
+When the implementation throws a `Failure` with `is not written yet`, or a run needs the check of a rule that is not written yet, the property run stops for that operation.
 It continues with the other operations.
 
 For each operation, the property run makes at most 100 inputs in this order:
@@ -420,7 +442,7 @@ The `check` command never runs it.
 The mutation gate grades each operation that has the body `none` and has no problem.
 It skips an operation when its feature file has a problem of the file, or when one of its scenarios has a problem.
 It also skips an operation with a [coverage](#coverage) problem, or an operation that breaks `generated-inputs-pass`.
-It skips an operation when the implementation throws a `Failure` with `is not written yet` in the property run of that operation.
+It skips an operation when the property run stops because an operation is not written yet.
 
 The gate reads the `<domain>.implementation.ts` file with the TypeScript compiler, and makes one mutant for each of these changes:
 

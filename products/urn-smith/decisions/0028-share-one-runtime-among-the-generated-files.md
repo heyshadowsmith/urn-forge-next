@@ -28,6 +28,7 @@ The runtime holds an exact `Decimal`: a bigint of units and a scale, always in i
 `toJSON` gives the shortest text of a decimal, and `readJson` makes each JSON number a decimal from its source text.
 `parse` gives `{ ok: true, value, warnings }` or `{ ok: false, issues, warnings }`, and never throws for a bad value.
 Each issue holds the `rule`, the `path`, the `message` and the `fix`.
+[Decision 0082](0082-ask-for-a-scenario-that-each-rule-refuses.md) adds a field for a check that is not written yet.
 
 A broken rule with the severity `warning` goes in `warnings`, and the value stays.
 A value with an incorrect shape gives `urn:urn-forge:core:issue:type`.

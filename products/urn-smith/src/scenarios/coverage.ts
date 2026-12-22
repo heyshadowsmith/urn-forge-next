@@ -1,6 +1,6 @@
 import { parse } from "yaml";
 import { conditionsOf } from "../model/model.ts";
-import { compiledBodyCoveredRule, coveredConditionRule, coveredOutputRule } from "../contracts/scenario-checking.generated.ts";
+import { compiledBodyCoveredRule, coveredConditionRule, coveredOutputRule, coveredRuleRule } from "../contracts/scenario-checking.generated.ts";
 import { problemLines } from "../contract/check-set.ts";
 import { type ContractWithFeatures } from "./folder.ts";
 import { problem } from "./read.ts";
@@ -40,6 +40,9 @@ const coveredOf = (domain: ContractWithFeatures): Map<string, Set<string>> => {
   return covered;
 };
 
+const refusingIn = (domain: ContractWithFeatures): Set<string> =>
+  new Set(domain.features.flatMap(({ read }) => (read.feature?.scenarios ?? []).flatMap(({ then }) => (then.kind === "value-refused" || then.kind === "input-refused" ? [then.rule] : []))));
+
 export const operationGaps = (domain: ContractWithFeatures): Map<string, string[]> => {
   const covered = coveredOf(domain);
   const checks = checksOfRules(domain);
@@ -62,6 +65,11 @@ export const operationGaps = (domain: ContractWithFeatures): Map<string, string[
           : problemLines(place, problem(0, compiledBodyCoveredRule))
         : operation.outputs.flatMap((output, index) => (outputs.has(output.name) ? [] : problemLines(`${place}/outputs/${String(index)}`, problem(0, coveredOutputRule))));
     if (lines.length > 0) gaps.set(operation.urn, lines);
+  }
+  const refusing = refusingIn(domain);
+  for (const [name, rule] of Object.entries(domain.model.rules)) {
+    if (rule.check === "none" || refusing.has(rule.urn) || answers.get(rule.check)?.has(false) === true) continue;
+    gaps.set(rule.check, [...(gaps.get(rule.check) ?? []), ...problemLines(`${domain.contract}#/rules/${name}`, problem(0, coveredRuleRule))]);
   }
   return gaps;
 };

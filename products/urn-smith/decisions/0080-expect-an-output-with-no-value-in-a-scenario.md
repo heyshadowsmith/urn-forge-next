@@ -29,6 +29,7 @@ The rule `scenario-shape` refuses the step that does not fit the output in the c
 The `build` command writes a scenario for each output of an operation, with or without a value.
 The rule `covered-output` refuses each output that no scenario expects, when the body of the operation is `none`.
 The checks of rules stay outside both, as before.
+[Decision 0082](0082-ask-for-a-scenario-that-each-rule-refuses.md) changes this: each rule needs a scenario that it refuses.
 
 ## Consequences
 

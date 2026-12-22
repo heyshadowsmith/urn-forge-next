@@ -36,13 +36,15 @@ const files = (directory: string): Record<string, [string, number]> =>
       .map((file) => [file, [readFileSync(join(directory, file), "utf8"), statSync(join(directory, file)).mtimeMs]]),
   );
 
-test("build writes the files of the examples and a scenario stub for each operation but the checks of rules, and a second build changes no file", () => {
+test("build writes the files of the examples and a scenario stub for each operation and each rule, and a second build changes no file", () => {
   const out = mkdtempSync(join(tmpdir(), "urn-smith-"));
   try {
     const first = build(out, EXAMPLES);
     assert.equal(first.status, 0, first.stdout + first.stderr);
     const names = [...["account", "invoice", "shipment"].map((name) => `${name}-management.generated.ts`), "core.implementation.ts", "core.generated.ts", "case-folding.generated.ts", "runtime.ts", "tz-version.ts"];
     const stubs = [
+      "account-management.features/active-under-limit-check.feature",
+      "account-management.features/active-verified-check.feature",
       "account-management.features/verify-email.feature",
       "account-management.features/cannot-verify-email.feature",
       "account-management.features/suspend-account.feature",
@@ -52,6 +54,9 @@ test("build writes the files of the examples and a scenario stub for each operat
       "account-management.features/deactivate-account.feature",
       "account-management.features/cannot-deactivate-account.feature",
       "account-management.features/evaluate-password-strength.feature",
+      "invoice-management.features/billed-past-draft-check.feature",
+      "invoice-management.features/subtotal-of-lines-check.feature",
+      "invoice-management.features/taxed-past-draft-check.feature",
       "invoice-management.features/issue-invoice.feature",
       "invoice-management.features/cannot-issue-invoice.feature",
       "invoice-management.features/settle-invoice.feature",
@@ -60,6 +65,7 @@ test("build writes the files of the examples and a scenario stub for each operat
       "invoice-management.features/cannot-void-invoice.feature",
       "invoice-management.features/calculate-subtotal.feature",
       "invoice-management.features/calculate-total.feature",
+      "shipment-management.features/weighed-past-manifest-check.feature",
       "shipment-management.features/dispatch-shipment.feature",
       "shipment-management.features/cannot-dispatch-shipment.feature",
       "shipment-management.features/start-local-delivery.feature",

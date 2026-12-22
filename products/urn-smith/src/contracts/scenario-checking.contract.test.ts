@@ -25,6 +25,7 @@ const RUN_RULES = [
   "compiled-body-covered",
   "covered-condition",
   "covered-output",
+  "covered-rule",
   "known-step",
 ];
 
