@@ -196,18 +196,30 @@ operations:
       - ahead:
           value: urn:acme:grading:definition:count
           rules: none
-          when:
-            urn:urn-smith:core:operation:at-least:
-              left:
-                path: input.left
-              right:
-                path: input.right
+          when: urn:acme:grading:operation:is-ahead
       - behind:
           value: urn:acme:grading:definition:count
           rules: none
           when: otherwise
     rules: none
     body: none
+  is-ahead:
+    description: True when left is right or more
+    intent: Shows a condition whose false answer no scenario gives
+    type-parameters: none
+    input: urn:acme:grading:definition:two-counts
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-smith:core:operation:at-least:
+        left:
+          path: input.left
+        right:
+          path: input.right
   order:
     description: The smaller of left and right as first, or the larger as second when right is smaller
     intent: Shows a scenario whose input reaches another output than the one it expects
@@ -217,18 +229,30 @@ operations:
       - first:
           value: urn:acme:grading:definition:count
           rules: none
-          when:
-            urn:urn-smith:core:operation:at-most:
-              left:
-                path: input.left
-              right:
-                path: input.right
+          when: urn:acme:grading:operation:is-in-order
       - second:
           value: urn:acme:grading:definition:count
           rules: none
           when: otherwise
     rules: none
     body: none
+  is-in-order:
+    description: True when left is right or less
+    intent: Shows a condition with a scenario for each answer
+    type-parameters: none
+    input: urn:acme:grading:definition:two-counts
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-smith:core:operation:at-most:
+        left:
+          path: input.left
+        right:
+          path: input.right
   sum:
     description: left plus right
     intent: Shows a compiled body with no scenario

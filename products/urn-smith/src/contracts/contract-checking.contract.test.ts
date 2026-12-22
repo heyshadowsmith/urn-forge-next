@@ -16,6 +16,7 @@ const SET_RULES = [
   "body-form",
   "bound-name",
   "call-arguments",
+  "condition-fits-operation",
   "contract-file-name",
   "deprecated-part",
   "distinct-variants",

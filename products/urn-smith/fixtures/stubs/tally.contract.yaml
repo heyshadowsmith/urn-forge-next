@@ -91,27 +91,51 @@ operations:
       - negative:
           value: urn:acme:tally:definition:number
           rules: none
-          when:
-            urn:urn-smith:core:operation:less-than:
-              left:
-                path: input.n
-              right:
-                decimal: 0
+          when: urn:acme:tally:operation:is-negative
       - zero:
           value: none
           rules: none
-          when:
-            urn:urn-smith:core:operation:equals:
-              left:
-                path: input.n
-              right:
-                decimal: 0
+          when: urn:acme:tally:operation:is-zero
       - positive:
           value: urn:acme:tally:definition:number
           rules: none
           when: otherwise
     rules: none
     body: none
+  is-zero:
+    description: True when the number is 0
+    intent: Gives the fixture a condition that one number holds
+    type-parameters: none
+    input: urn:acme:tally:definition:number-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-smith:core:operation:equals:
+        left:
+          path: input.n
+        right:
+          decimal: 0
+  is-negative:
+    description: True when the number is less than 0
+    intent: Gives the fixture a condition that a small number holds
+    type-parameters: none
+    input: urn:acme:tally:definition:number-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-smith:core:operation:less-than:
+        left:
+          path: input.n
+        right:
+          decimal: 0
   unreachable:
     description: An output that no number reaches, and the rest
     intent: Gives the fixture a guard that no generated input holds
@@ -121,22 +145,34 @@ operations:
       - never:
           value: urn:acme:tally:definition:count
           rules: none
-          when:
-            urn:urn-smith:core:operation:equals:
-              left:
-                path: input.n
-              right:
-                urn:urn-smith:core:operation:add:
-                  left:
-                    path: input.n
-                  right:
-                    decimal: 1
+          when: urn:acme:tally:operation:is-past-itself
       - rest:
           value: none
           rules: none
           when: otherwise
     rules: none
     body: none
+  is-past-itself:
+    description: True when the number is 1 more than itself
+    intent: Gives the fixture a condition that no number holds
+    type-parameters: none
+    input: urn:acme:tally:definition:number-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-smith:core:operation:equals:
+        left:
+          path: input.n
+        right:
+          urn:urn-smith:core:operation:add:
+            left:
+              path: input.n
+            right:
+              decimal: 1
   ping:
     description: An answer with no value
     intent: Gives the fixture an operation that the contract decides, whose stub has no hole

@@ -138,10 +138,7 @@ operations:
       - typed:
           value: string
           rules: none
-          when:
-            urn:urn-smith-tools:pr-prep:operation:is-typed:
-              subject:
-                path: input.subject
+          when: urn:urn-smith-tools:pr-prep:operation:is-typed
       - untyped:
           value: none
           rules: none
@@ -306,10 +303,7 @@ operations:
       - named:
           value: string
           rules: none
-          when:
-            urn:urn-smith-tools:pr-prep:operation:has-head:
-              command:
-                path: input.command
+          when: urn:urn-smith-tools:pr-prep:operation:has-head
       - unnamed:
           value: none
           rules: none
@@ -342,10 +336,7 @@ operations:
       - named:
           value: string
           rules: none
-          when:
-            urn:urn-smith-tools:pr-prep:operation:has-base:
-              command:
-                path: input.command
+          when: urn:urn-smith-tools:pr-prep:operation:has-base
       - unnamed:
           value: none
           rules: none
@@ -378,10 +369,7 @@ operations:
       - named:
           value: string
           rules: none
-          when:
-            urn:urn-smith-tools:pr-prep:operation:has-repo:
-              command:
-                path: input.command
+          when: urn:urn-smith-tools:pr-prep:operation:has-repo
       - unnamed:
           value: none
           rules: none

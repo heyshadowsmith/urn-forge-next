@@ -76,8 +76,10 @@ export interface OutputModel {
   name: string;
   value?: TypeModel;
   rules: RuleUseModel[];
-  when: "always" | "otherwise" | BodyModel;
+  when: "always" | "otherwise" | { operation: string };
 }
+
+export const conditionsOf = (operation: OperationModel): string[] => operation.outputs.flatMap(({ when }) => (typeof when === "object" ? [when.operation] : []));
 
 export interface OperationModel {
   urn: string;

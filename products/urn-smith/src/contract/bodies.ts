@@ -309,14 +309,6 @@ export const checkBodies = (operations: Record<string, unknown>, find: FindPart,
     const env = new Map([["input", typeOf(valueOf(operation, "input"), scope)]]);
     const declared = valueOf(operation, "outputs");
     const outputs = Array.isArray(declared) ? declared : [];
-    outputs.forEach((output, index) => {
-      for (const [outputName, fields] of entries(output)) {
-        const when = valueOf(fields, "when");
-        if (when === "always" || when === "otherwise" || when === undefined) continue;
-        const at = `${path}/outputs/${index}/${outputName}/when`;
-        expect(BOOLEAN, body(when, at, env, NO_FACTS), at);
-      }
-    });
     const code = valueOf(operation, "body");
     if (code !== NONE && code !== undefined) {
       const [[, result] = ["", undefined]] = outputs.length === 1 ? entries(outputs.at(0)) : [];

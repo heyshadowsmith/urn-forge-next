@@ -1,6 +1,7 @@
 import { valueOf } from "../contracts/runtime.ts";
 import { checkBodies } from "./bodies.ts";
 import { NONE, isRecord, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
+import { checkConditions } from "./conditions.ts";
 import { checkCycles } from "./cycles.ts";
 import { checkIdentity } from "./identity.ts";
 import { checkMessageParameters, checkRuleArguments } from "./rule-arguments.ts";
@@ -153,6 +154,7 @@ export const checkReferences = (file: Record<string, unknown>, findContract: Fin
     ...checkCycles(own, file, find),
     ...checkMessageParameters(file, find),
     ...checkIdentity(own, file, find, (urn) => (urn === own ? file : findContract(urn))),
+    ...checkConditions(contract.parts.get("operations") ?? {}, find, (urn, section, path) => resolvePart(contract, urn, section, path)),
     ...checkBodies(
       contract.parts.get("operations") ?? {},
       find,

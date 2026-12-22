@@ -660,33 +660,26 @@
     },
     "guard": {
       "deprecated": false,
-      "description": "The guard of an output: a guard word, or a body that gives a boolean",
+      "description": "always, otherwise, or the URN of the operation that tells whether the output applies",
       "intent": "Chooses the output that an operation gives",
-      "kind": "union",
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:guard",
-      "variants": {
-        "body": {
-          "json": "object",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:body"
-          }
-        },
-        "word": {
-          "json": "string",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:guard-word"
-          }
+      "kind": "string",
+      "rules": [
+        {
+          "arguments": {
+            "pattern": {
+              "string": "always|otherwise|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*"
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:matches-pattern"
         }
-      }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:definition:guard"
     },
     "guard-input": {
       "deprecated": false,
       "description": "A guard",
-      "intent": "Types the input of guard-is-body",
+      "intent": "Types the input of guard-names-operation",
       "kind": "object",
       "properties": {
         "value": {
@@ -713,71 +706,6 @@
       ],
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:definition:guard-input"
-    },
-    "guard-word": {
-      "deprecated": false,
-      "description": "always or otherwise",
-      "intent": "Marks the only output, or the last one",
-      "kind": "string",
-      "rules": [
-        {
-          "arguments": {
-            "choices": {
-              "list": [
-                {
-                  "string": "always"
-                },
-                {
-                  "string": "otherwise"
-                }
-              ]
-            }
-          },
-          "rule": "urn:urn-smith:core:rule:one-of-choices"
-        }
-      ],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:guard-word"
-    },
-    "guard-word-input": {
-      "deprecated": false,
-      "description": "A guard and a guard word",
-      "intent": "Types the input of guard-is",
-      "kind": "object",
-      "properties": {
-        "guard": {
-          "required": true,
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:guard"
-          }
-        },
-        "word": {
-          "required": true,
-          "type": {
-            "kind": "string"
-          }
-        }
-      },
-      "rules": [
-        {
-          "arguments": {
-            "properties": {
-              "list": [
-                {
-                  "string": "guard"
-                },
-                {
-                  "string": "word"
-                }
-              ]
-            }
-          },
-          "rule": "urn:urn-smith:core:rule:required-properties"
-        }
-      ],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:guard-word-input"
     },
     "kind": {
       "deprecated": false,
@@ -2744,23 +2672,27 @@
                       }
                     },
                     "right": {
-                      "call": "urn:urn-smith:contract-checking:operation:guard-is",
+                      "call": "urn:urn-smith:core:operation:equals",
                       "type": {
                         "kind": "boolean"
                       },
+                      "typeArguments": {
+                        "t": {
+                          "kind": "string"
+                        }
+                      },
                       "with": {
-                        "guard": {
+                        "left": {
                           "path": [
                             "only",
                             "value",
                             "when"
                           ],
                           "type": {
-                            "arguments": {},
-                            "ref": "urn:urn-smith:contract-checking:definition:guard"
+                            "kind": "string"
                           }
                         },
-                        "word": {
+                        "right": {
                           "literal": {
                             "string": "always"
                           },
@@ -3529,6 +3461,29 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:call-arguments-check"
     },
+    "condition-fits-operation-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the set breaks the rule condition-fits-operation",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule condition-fits-operation across the whole set",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:condition-fits-operation-check"
+    },
     "contract-file-name-check": {
       "body": "none",
       "deprecated": false,
@@ -3745,7 +3700,7 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:free-key-check"
     },
-    "guard-is": {
+    "guard-names-operation": {
       "body": {
         "call": "urn:urn-smith:core:operation:and",
         "type": {
@@ -3753,7 +3708,7 @@
         },
         "with": {
           "left": {
-            "call": "urn:urn-smith:core:operation:equals",
+            "call": "urn:urn-smith:core:operation:not-equals",
             "type": {
               "kind": "boolean"
             },
@@ -3764,134 +3719,63 @@
             },
             "with": {
               "left": {
-                "call": "urn:urn-smith:core:operation:variant",
-                "type": {
-                  "kind": "string"
-                },
-                "with": {
-                  "value": {
-                    "path": [
-                      "input",
-                      "guard"
-                    ],
-                    "type": {
-                      "arguments": {},
-                      "ref": "urn:urn-smith:contract-checking:definition:guard"
-                    }
-                  }
-                }
-              },
-              "right": {
-                "literal": {
-                  "string": "word"
-                },
-                "type": {
-                  "kind": "string"
-                }
-              }
-            }
-          },
-          "right": {
-            "call": "urn:urn-smith:core:operation:equals",
-            "type": {
-              "kind": "boolean"
-            },
-            "typeArguments": {
-              "t": {
-                "kind": "string"
-              }
-            },
-            "with": {
-              "left": {
-                "path": [
-                  "input",
-                  "guard"
-                ],
-                "type": {
-                  "kind": "string"
-                }
-              },
-              "right": {
-                "path": [
-                  "input",
-                  "word"
-                ],
-                "type": {
-                  "kind": "string"
-                }
-              }
-            }
-          }
-        }
-      },
-      "deprecated": false,
-      "description": "True when the guard is the guard word",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:contract-checking:definition:guard-word-input"
-      },
-      "intent": "Tells always and otherwise from a body",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:operation:guard-is"
-    },
-    "guard-is-body": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:equals",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "string"
-          }
-        },
-        "with": {
-          "left": {
-            "call": "urn:urn-smith:core:operation:variant",
-            "type": {
-              "kind": "string"
-            },
-            "with": {
-              "value": {
                 "path": [
                   "input",
                   "value"
                 ],
                 "type": {
-                  "arguments": {},
-                  "ref": "urn:urn-smith:contract-checking:definition:guard"
+                  "kind": "string"
+                }
+              },
+              "right": {
+                "literal": {
+                  "string": "always"
+                },
+                "type": {
+                  "kind": "string"
                 }
               }
             }
           },
           "right": {
-            "literal": {
-              "string": "body"
-            },
+            "call": "urn:urn-smith:core:operation:not-equals",
             "type": {
-              "kind": "string"
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "string"
+              }
+            },
+            "with": {
+              "left": {
+                "path": [
+                  "input",
+                  "value"
+                ],
+                "type": {
+                  "kind": "string"
+                }
+              },
+              "right": {
+                "literal": {
+                  "string": "otherwise"
+                },
+                "type": {
+                  "kind": "string"
+                }
+              }
             }
           }
         }
       },
       "deprecated": false,
-      "description": "True when the guard is a body",
+      "description": "True when the guard is neither always nor otherwise",
       "input": {
         "arguments": {},
         "ref": "urn:urn-smith:contract-checking:definition:guard-input"
       },
-      "intent": "Tells a body from a guard word",
+      "intent": "Tells the URN of an operation from a guard word",
       "outputs": [
         {
           "name": "result",
@@ -3904,7 +3788,7 @@
       ],
       "rules": [],
       "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:operation:guard-is-body"
+      "urn": "urn:urn-smith:contract-checking:operation:guard-names-operation"
     },
     "guard-of": {
       "body": {
@@ -3915,14 +3799,12 @@
             "when"
           ],
           "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:guard"
+            "kind": "string"
           }
         },
         "let": "output",
         "type": {
-          "arguments": {},
-          "ref": "urn:urn-smith:contract-checking:definition:guard"
+          "kind": "string"
         },
         "value": {
           "call": "urn:urn-smith:core:operation:at",
@@ -4194,7 +4076,7 @@
                       }
                     },
                     "else": {
-                      "call": "urn:urn-smith:contract-checking:operation:guard-is-body",
+                      "call": "urn:urn-smith:contract-checking:operation:guard-names-operation",
                       "type": {
                         "kind": "boolean"
                       },
@@ -4202,8 +4084,7 @@
                         "value": {
                           "call": "urn:urn-smith:contract-checking:operation:guard-of",
                           "type": {
-                            "arguments": {},
-                            "ref": "urn:urn-smith:contract-checking:definition:guard"
+                            "kind": "string"
                           },
                           "with": {
                             "value": {
@@ -4252,16 +4133,20 @@
                       }
                     },
                     "then": {
-                      "call": "urn:urn-smith:contract-checking:operation:guard-is",
+                      "call": "urn:urn-smith:core:operation:equals",
                       "type": {
                         "kind": "boolean"
                       },
+                      "typeArguments": {
+                        "t": {
+                          "kind": "string"
+                        }
+                      },
                       "with": {
-                        "guard": {
+                        "left": {
                           "call": "urn:urn-smith:contract-checking:operation:guard-of",
                           "type": {
-                            "arguments": {},
-                            "ref": "urn:urn-smith:contract-checking:definition:guard"
+                            "kind": "string"
                           },
                           "with": {
                             "value": {
@@ -4307,7 +4192,7 @@
                             }
                           }
                         },
-                        "word": {
+                        "right": {
                           "literal": {
                             "string": "otherwise"
                           },
@@ -4367,16 +4252,20 @@
             }
           },
           "then": {
-            "call": "urn:urn-smith:contract-checking:operation:guard-is",
+            "call": "urn:urn-smith:core:operation:equals",
             "type": {
               "kind": "boolean"
             },
+            "typeArguments": {
+              "t": {
+                "kind": "string"
+              }
+            },
             "with": {
-              "guard": {
+              "left": {
                 "call": "urn:urn-smith:contract-checking:operation:guard-of",
                 "type": {
-                  "arguments": {},
-                  "ref": "urn:urn-smith:contract-checking:definition:guard"
+                  "kind": "string"
                 },
                 "with": {
                   "value": {
@@ -4422,7 +4311,7 @@
                   }
                 }
               },
-              "word": {
+              "right": {
                 "literal": {
                   "string": "always"
                 },
@@ -4435,7 +4324,7 @@
         }
       },
       "deprecated": false,
-      "description": "True when a single output has the guard always, or when each output but the last has a body and the last has otherwise",
+      "description": "True when a single output has the guard always, or when each output but the last names an operation and the last has otherwise",
       "input": {
         "arguments": {},
         "ref": "urn:urn-smith:contract-checking:definition:outputs-check-input"
@@ -7794,6 +7683,24 @@
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:call-arguments"
     },
+    "condition-fits-operation": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:condition-fits-operation-check",
+      "deprecated": false,
+      "description": "The operation that a guard names takes the same input as the operation of the output, and gives one boolean",
+      "failureMessage": [
+        "Must name an operation that takes the same input and gives one boolean"
+      ],
+      "fix": [
+        "Name an operation that takes the same input as the operation of this output, and whose only output is a boolean"
+      ],
+      "intent": "Keeps the logic that decides an output in an operation of its own, which scenarios can grade",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:condition-fits-operation"
+    },
     "contract-file-name": {
       "appliesTo": [
         "map"
@@ -7962,12 +7869,12 @@
       ],
       "check": "urn:urn-smith:contract-checking:operation:guards-in-order-check",
       "deprecated": false,
-      "description": "The guards of the outputs are in order: always for a single output, and otherwise a body for each output but the last, which has otherwise",
+      "description": "The guards of the outputs are in order: always for a single output, and otherwise the URN of an operation for each output but the last, which has otherwise",
       "failureMessage": [
-        "A single output has the guard always; with more, each has a body and only the last has otherwise"
+        "A single output has the guard always; with more, each names an operation and only the last has otherwise"
       ],
       "fix": [
-        "Give each output but the last a body as its guard, and the last one otherwise"
+        "Give each output but the last the URN of an operation as its guard, and the last one otherwise"
       ],
       "intent": "Makes exactly one output apply to each input",
       "parameters": {},

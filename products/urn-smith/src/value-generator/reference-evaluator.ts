@@ -1,7 +1,7 @@
 import { implementation } from "../contracts/core.implementation.ts";
 import { Decimal, Failure } from "../contracts/runtime.ts";
 import { partName } from "../emit/typescript/names.ts";
-import type { BodyModel, DefinitionModel, DomainModel, OperationModel, OutputModel, RuleUseModel, TypeModel, ValueModel } from "../model/model.ts";
+import { conditionsOf, type BodyModel, type DefinitionModel, type DomainModel, type OperationModel, type OutputModel, type RuleUseModel, type TypeModel, type ValueModel } from "../model/model.ts";
 
 export type Evaluated = { ok: true; value: unknown } | { ok: false; rules: string[]; operation?: string };
 
@@ -681,19 +681,17 @@ const callsOf = (node: BodyModel): string[] => {
   return [];
 };
 
-const bodiesOf = (operation: OperationModel): BodyModel[] => [...(operation.body === "none" ? [] : [operation.body]), ...operation.outputs.flatMap((output) => (typeof output.when === "object" ? [output.when] : []))];
+const calledBy = (operation: OperationModel): string[] => [...(operation.body === "none" ? [] : callsOf(operation.body)), ...conditionsOf(operation)];
 
 export const evaluable = (models: Models, operation: OperationModel, seen = new Set<string>()): boolean => {
   if (seen.has(operation.urn)) return true;
   seen.add(operation.urn);
-  return bodiesOf(operation).every((body) =>
-    callsOf(body).every((urn) => {
-      const called = operationOf(models, urn);
-      if (called === undefined) return false;
-      if (called.body === "none") return partName(urn).contract === CORE;
-      return evaluable(models, called, seen);
-    }),
-  );
+  return calledBy(operation).every((urn) => {
+    const called = operationOf(models, urn);
+    if (called === undefined) return false;
+    if (called.body === "none") return partName(urn).contract === CORE;
+    return evaluable(models, called, seen);
+  });
 };
 
 export const evaluateOperation = (models: Models, operation: OperationModel, input: ValueModel): Evaluated | undefined =>
@@ -705,7 +703,10 @@ export const evaluateGuard = (models: Models, operation: OperationModel, input: 
       const given = fromValue(input);
       ensureInput(models, operation, given);
       for (const output of operation.outputs) {
-        if (typeof output.when !== "object" || evaluate(models, rooted(given, operation.input), output.when) === true) return output.name;
+        if (typeof output.when !== "object") return output.name;
+        const condition = operationOf(models, output.when.operation);
+        if (condition === undefined) throw new NotEvaluable(output.when.operation);
+        if (callOperation(models, condition, given as Record<string, Val>) === true) return output.name;
       }
       return undefined;
     }),

@@ -163,7 +163,7 @@ export const ProblemsSchema: v.GenericSchema<unknown, Problems> = rt.define<Prob
 /**
  * One file name to read
  *
- * @intent Gives language-of and has-generated-file-name their input
+ * @intent Gives language-of its input
  * @see urn:urn-smith-tools:no-comments:definition:file-name-text
  */
 export type FileNameTextFields = {
@@ -173,7 +173,7 @@ export type FileNameTextFields = {
 /**
  * One file name to read
  *
- * @intent Gives language-of and has-generated-file-name their input
+ * @intent Gives language-of its input
  * @see urn:urn-smith-tools:no-comments:definition:file-name-text
  */
 export type FileNameText = FileNameTextFields & v.Brand<"urn:urn-smith-tools:no-comments:definition:file-name-text">;
@@ -181,7 +181,7 @@ export type FileNameText = FileNameTextFields & v.Brand<"urn:urn-smith-tools:no-
 /**
  * One file name to read
  *
- * @intent Gives language-of and has-generated-file-name their input
+ * @intent Gives language-of its input
  * @see urn:urn-smith-tools:no-comments:definition:file-name-text
  */
 export const FileNameTextSchema: v.GenericSchema<unknown, FileNameText> = rt.define<FileNameText>("urn:urn-smith-tools:no-comments:definition:file-name-text", rt.object({ "file-name": FileNameSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["file-name"] }));
@@ -216,7 +216,7 @@ export const SourceTextSchema: v.GenericSchema<unknown, SourceText> = rt.define<
 /**
  * The name and the text of one file to lint
  *
- * @intent Gives has-comments and lint their input
+ * @intent Gives lint and its conditions their input
  * @see urn:urn-smith-tools:no-comments:definition:file
  */
 export type FileFields = {
@@ -227,7 +227,7 @@ export type FileFields = {
 /**
  * The name and the text of one file to lint
  *
- * @intent Gives has-comments and lint their input
+ * @intent Gives lint and its conditions their input
  * @see urn:urn-smith-tools:no-comments:definition:file
  */
 export type File = FileFields & v.Brand<"urn:urn-smith-tools:no-comments:definition:file">;
@@ -235,7 +235,7 @@ export type File = FileFields & v.Brand<"urn:urn-smith-tools:no-comments:definit
 /**
  * The name and the text of one file to lint
  *
- * @intent Gives has-comments and lint their input
+ * @intent Gives lint and its conditions their input
  * @see urn:urn-smith-tools:no-comments:definition:file
  */
 export const FileSchema: v.GenericSchema<unknown, File> = rt.define<File>("urn:urn-smith-tools:no-comments:definition:file", rt.object({ "file-name": FileNameSchema, source: SourceSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["file-name", "source"] }));
@@ -275,7 +275,7 @@ export function languageOf(input: FileNameTextFields): Language {
  * @intent Uses the same marker as the build, so the linter skips exactly the files the build may write
  * @see urn:urn-smith-tools:no-comments:operation:has-generated-file-name
  */
-export function hasGeneratedFileName(input: FileNameTextFields): boolean {
+export function hasGeneratedFileName(input: FileFields): boolean {
   return core.matches({ text: input["file-name"], regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*/)?[^./]+(\\.[^./]+)*[._]generated(\\.[^./]+)+", "urn:urn-smith-tools:no-comments:operation:has-generated-file-name") });
 }
 
@@ -314,19 +314,19 @@ export type LintResult = { output: "skipped" } | { output: "flagged"; value: Pro
  * @see urn:urn-smith-tools:no-comments:operation:lint
  */
 export function lint(input: FileFields): LintResult {
-  if (hasGeneratedFileName({ "file-name": input["file-name"] })) return { output: "skipped" };
-  if (hasComments({ "file-name": input["file-name"], source: input.source })) return { output: "flagged", value: implementation.lint.flagged(input) };
+  if (hasGeneratedFileName(input)) return { output: "skipped" };
+  if (hasComments(input)) return { output: "flagged", value: implementation.lint.flagged(input) };
   return { output: "clean" };
 }
 
 /**
- * The name of the output of lint whose guard holds for the input, found without the core
+ * The name of the output of lint whose guard holds for the input
  *
  * @intent Lets a tool find the output that an input reaches
  * @see urn:urn-smith-tools:no-comments:operation:lint
  */
 export function lintOutputName(input: FileFields): "skipped" | "flagged" | "clean" {
-  if (hasGeneratedFileName({ "file-name": input["file-name"] })) return "skipped";
-  if (hasComments({ "file-name": input["file-name"], source: input.source })) return "flagged";
+  if (hasGeneratedFileName(input)) return "skipped";
+  if (hasComments(input)) return "flagged";
   return "clean";
 }

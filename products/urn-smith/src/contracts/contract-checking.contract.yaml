@@ -486,24 +486,13 @@ definitions:
             - rules
             - when
   guard:
-    description: 'The guard of an output: a guard word, or a body that gives a boolean'
+    description: always, otherwise, or the URN of the operation that tells whether the output applies
     intent: Chooses the output that an operation gives
-    type: union
-    type-parameters: none
-    variants:
-      word: urn:urn-smith:contract-checking:definition:guard-word
-      body: urn:urn-smith:contract-checking:definition:body
-    rules: none
-  guard-word:
-    description: always or otherwise
-    intent: Marks the only output, or the last one
     type: string
     type-parameters: none
     rules:
-      - urn:urn-smith:core:rule:one-of-choices:
-          choices:
-            - always
-            - otherwise
+      - urn:urn-smith:core:rule:matches-pattern:
+          pattern: always|otherwise|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*
   body-or-none:
     description: The body of an operation, or none when the implementation computes it
     intent: Lets an operation be compiled or written in the implementation
@@ -741,7 +730,7 @@ definitions:
             - value
   guard-input:
     description: A guard
-    intent: Types the input of guard-is-body
+    intent: Types the input of guard-names-operation
     type: object
     type-parameters: none
     properties:
@@ -750,19 +739,6 @@ definitions:
       - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
-  guard-word-input:
-    description: A guard and a guard word
-    intent: Types the input of guard-is
-    type: object
-    type-parameters: none
-    properties:
-      guard: urn:urn-smith:contract-checking:definition:guard
-      word: string
-    rules:
-      - urn:urn-smith:core:rule:required-properties:
-          properties:
-            - guard
-            - word
   rule-use-input:
     description: One rule use
     intent: Types the input of rule-name
@@ -948,6 +924,15 @@ rules:
     failure-message: Must give each required property of the input, and only properties of the input
     fix: Give each required property of the input, and remove the others
     severity: error
+  condition-fits-operation:
+    description: The operation that a guard names takes the same input as the operation of the output, and gives one boolean
+    intent: Keeps the logic that decides an output in an operation of its own, which scenarios can grade
+    applies-to:
+      - map
+    check: urn:urn-smith:contract-checking:operation:condition-fits-operation-check
+    failure-message: Must name an operation that takes the same input and gives one boolean
+    fix: Name an operation that takes the same input as the operation of this output, and whose only output is a boolean
+    severity: error
   contract-file-name:
     description: Each contract file is named after its domain, with the suffix .contract.yaml
     intent: Lets a reader find a contract by its name
@@ -1030,13 +1015,13 @@ rules:
     fix: Guard the read with has or with variant
     severity: error
   guards-in-order:
-    description: 'The guards of the outputs are in order: always for a single output, and otherwise a body for each output but the last, which has otherwise'
+    description: 'The guards of the outputs are in order: always for a single output, and otherwise the URN of an operation for each output but the last, which has otherwise'
     intent: Makes exactly one output apply to each input
     applies-to:
       - array
     check: urn:urn-smith:contract-checking:operation:guards-in-order-check
-    failure-message: A single output has the guard always; with more, each has a body and only the last has otherwise
-    fix: Give each output but the last a body as its guard, and the last one otherwise
+    failure-message: A single output has the guard always; with more, each names an operation and only the last has otherwise
+    fix: Give each output but the last the URN of an operation as its guard, and the last one otherwise
     severity: error
   identified-contract:
     description: Each definition with identifies names a contract in uses that has a definition with an identifier
@@ -1526,36 +1511,9 @@ operations:
               decimal: 0
         in:
           path: output.value.when
-  guard-is:
-    description: True when the guard is the guard word
-    intent: Tells always and otherwise from a body
-    type-parameters: none
-    input: urn:urn-smith:contract-checking:definition:guard-word-input
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
-    body:
-      urn:urn-smith:core:operation:and:
-        left:
-          urn:urn-smith:core:operation:equals:
-            left:
-              urn:urn-smith:core:operation:variant:
-                value:
-                  path: input.guard
-            right:
-              string: word
-        right:
-          urn:urn-smith:core:operation:equals:
-            left:
-              path: input.guard
-            right:
-              path: input.word
-  guard-is-body:
-    description: True when the guard is a body
-    intent: Tells a body from a guard word
+  guard-names-operation:
+    description: True when the guard is neither always nor otherwise
+    intent: Tells the URN of an operation from a guard word
     type-parameters: none
     input: urn:urn-smith:contract-checking:definition:guard-input
     outputs:
@@ -1565,15 +1523,21 @@ operations:
           when: always
     rules: none
     body:
-      urn:urn-smith:core:operation:equals:
+      urn:urn-smith:core:operation:and:
         left:
-          urn:urn-smith:core:operation:variant:
-            value:
+          urn:urn-smith:core:operation:not-equals:
+            left:
               path: input.value
+            right:
+              string: always
         right:
-          string: body
+          urn:urn-smith:core:operation:not-equals:
+            left:
+              path: input.value
+            right:
+              string: otherwise
   guards-in-order-check:
-    description: True when a single output has the guard always, or when each output but the last has a body and the last has otherwise
+    description: True when a single output has the guard always, or when each output but the last names an operation and the last has otherwise
     intent: Checks the rule guards-in-order
     type-parameters: none
     input: urn:urn-smith:contract-checking:definition:outputs-check-input
@@ -1594,8 +1558,8 @@ operations:
             right:
               decimal: 1
         then:
-          urn:urn-smith:contract-checking:operation:guard-is:
-            guard:
+          urn:urn-smith:core:operation:equals:
+            left:
               urn:urn-smith:contract-checking:operation:guard-of:
                 value:
                   urn:urn-smith:core:operation:at:
@@ -1603,7 +1567,7 @@ operations:
                       path: input.value
                     index:
                       decimal: 0
-            word:
+            right:
               string: always
         else:
           urn:urn-smith:core:operation:all:
@@ -1629,8 +1593,8 @@ operations:
                           right:
                             decimal: 1
                   then:
-                    urn:urn-smith:contract-checking:operation:guard-is:
-                      guard:
+                    urn:urn-smith:core:operation:equals:
+                      left:
                         urn:urn-smith:contract-checking:operation:guard-of:
                           value:
                             urn:urn-smith:core:operation:at:
@@ -1638,10 +1602,10 @@ operations:
                                 path: input.value
                               index:
                                 path: position
-                      word:
+                      right:
                         string: otherwise
                   else:
-                    urn:urn-smith:contract-checking:operation:guard-is-body:
+                    urn:urn-smith:contract-checking:operation:guard-names-operation:
                       value:
                         urn:urn-smith:contract-checking:operation:guard-of:
                           value:
@@ -1707,10 +1671,10 @@ operations:
                         right:
                           string: result
                     right:
-                      urn:urn-smith:contract-checking:operation:guard-is:
-                        guard:
+                      urn:urn-smith:core:operation:equals:
+                        left:
                           path: only.value.when
-                        word:
+                        right:
                           string: always
   rule-name:
     description: The URN of the rule that a rule use names
@@ -2329,6 +2293,18 @@ operations:
   call-arguments-check:
     description: True when no file of the set breaks the rule call-arguments
     intent: Checks the rule call-arguments across the whole set
+    type-parameters: none
+    input: urn:urn-smith:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  condition-fits-operation-check:
+    description: True when no file of the set breaks the rule condition-fits-operation
+    intent: Checks the rule condition-fits-operation across the whole set
     type-parameters: none
     input: urn:urn-smith:contract-checking:definition:set-check-input
     outputs:

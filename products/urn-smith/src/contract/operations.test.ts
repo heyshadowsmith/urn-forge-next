@@ -67,16 +67,17 @@ const found = (operations: string): string[] => checkContractFile("billing.contr
 
 const CONTRACT_CHECKING_URN = "urn:urn-smith:contract-checking";
 const ONE = ["- result:", "    value: urn:acme:payments:definition:receipt", "    rules: none", "    when: always"].join("\n");
-const COMPARE = (word: string): string[] => ["    when:", `      urn:urn-smith:core:operation:${word}:`, "        left:", "          path: input.amount", "        right:", "          path: input.owed"];
+const CONDITION = (name: string): string[] => [`    when: urn:acme:billing:operation:${name}`];
+const TRUTH = ["- result:", "    value: boolean", "    rules: none", "    when: always"].join("\n");
 const THREE = [
   "- refused:",
   "    value: none",
   "    rules: none",
-  ...COMPARE("greater-than"),
+  ...CONDITION("is-refused"),
   "- partial:",
   "    value: urn:acme:payments:definition:receipt",
   "    rules: none",
-  ...COMPARE("less-than"),
+  ...CONDITION("is-partial"),
   "- paid:",
   "    value: urn:acme:payments:definition:receipt",
   "    rules:",
@@ -85,7 +86,7 @@ const THREE = [
 ].join("\n");
 
 test("an operation with its input, outputs, rules and body or none has no problems", () => {
-  assert.deepEqual(problems(operation("pay", THREE)), []);
+  assert.deepEqual(problems([operation("pay", THREE), operation("is-refused", TRUTH), operation("is-partial", TRUTH)].join("\n")), []);
   const sum = ["urn:urn-smith:core:operation:sum:", "  list:", "    path: input.lines", "  of:", "    each:", "      item: line", "    gives:", "      path: line"].join("\n");
   assert.deepEqual(problems(operation("total", ONE, sum, "deprecated: true")), []);
   const list = ONE.replace("value: urn:acme:payments:definition:receipt", "value:\n      urn:acme:payments:definition:list-of:\n        t: decimal");
@@ -101,7 +102,7 @@ test("a literal in a body is a block list, and an empty one is none", () => {
 });
 
 test("outputs whose guards are out of order are refused at the outputs, with the message of guards-in-order", () => {
-  assert.deepEqual(found(operation("pay", ONE.replace("always", "otherwise"))), [`/operations/pay/outputs ${CONTRACT_CHECKING_URN}:rule:guards-in-order: A single output has the guard always; with more, each has a body and only the last has otherwise`]);
+  assert.deepEqual(found(operation("pay", ONE.replace("always", "otherwise"))), [`/operations/pay/outputs ${CONTRACT_CHECKING_URN}:rule:guards-in-order: A single output has the guard always; with more, each names an operation and only the last has otherwise`]);
 });
 
 test("a body with several outputs is refused at the operation, with the message of body-gives-result", () => {

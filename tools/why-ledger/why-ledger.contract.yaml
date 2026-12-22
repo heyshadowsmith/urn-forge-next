@@ -169,10 +169,7 @@ operations:
       - pushed:
           value: string
           rules: none
-          when:
-            urn:urn-smith-tools:why-ledger:operation:is-push:
-              command:
-                path: input.command
+          when: urn:urn-smith-tools:why-ledger:operation:is-push
       - not-a-push:
           value: none
           rules: none
@@ -205,10 +202,7 @@ operations:
       - titled:
           value: string
           rules: none
-          when:
-            urn:urn-smith-tools:why-ledger:operation:has-title:
-              command:
-                path: input.command
+          when: urn:urn-smith-tools:why-ledger:operation:has-title
       - untitled:
           value: none
           rules: none

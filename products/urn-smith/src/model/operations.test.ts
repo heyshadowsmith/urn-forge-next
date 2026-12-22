@@ -161,14 +161,23 @@ operations:
       - discounted:
           value: ${OWN}:definition:total-amount
           rules: none
-          when:
-            ${CORE}:operation:has:
-              value:
-                path: input.discount
+          when: ${OWN}:operation:has-discount
       - full:
           value: none
           rules: none
           when: otherwise
+    rules: none
+    body: none
+  has-discount:
+    description: True when the order has a discount
+    intent: Gives classify its condition
+    type-parameters: none
+    input: ${OWN}:definition:order
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
     rules: none
     body: none
 `,
@@ -206,7 +215,7 @@ test("a body is a tree whose every node has its type, and a generic call keeps t
   });
 });
 
-test("a let, a function and a guard keep their names and types", () => {
+test("a let, a function and a call keep their names and types", () => {
   const body = model?.operations["total"]?.body;
   if (body === undefined || body === "none" || !("let" in body)) throw new Error("total has no let");
   assert.equal(body.let, "subtotal");
@@ -254,7 +263,7 @@ test("an operation keeps its outputs in order, each with its rules and its guard
       name: "discounted",
       value: { ref: `${OWN}:definition:total-amount`, arguments: {} },
       rules: [],
-      when: { call: `${CORE}:operation:has`, with: { value: { path: ["input", "discount"], type: DECIMAL } }, type: { kind: "boolean" } },
+      when: { operation: `${OWN}:operation:has-discount` },
     },
     { name: "full", rules: [], when: "otherwise" },
   ]);

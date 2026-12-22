@@ -49,6 +49,7 @@ const filled = (folder: string): void => {
   }
   appendFileSync(join(features, "double.feature"), DOUBLE_TWO);
   rmSync(join(features, "unreachable.feature"));
+  rmSync(join(features, "is-past-itself.feature"));
   const contract = join(folder, "tally.contract.yaml");
   const text = readFileSync(contract, "utf8");
   writeFileSync(contract, text.slice(0, text.indexOf("  unreachable:\n")) + text.slice(text.indexOf("  ping:\n")));

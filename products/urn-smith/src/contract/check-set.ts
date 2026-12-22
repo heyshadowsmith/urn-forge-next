@@ -49,6 +49,11 @@ interface ContractRead {
 
 const problem = (path: string, rule: string, message: string): ProblemWithoutSeverity => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:${rule}`, message });
 
+const GUARD = /^\/operations\/[^/]+\/outputs\/\d+\/[^/]+\/when$/u;
+
+const explained = (found: ProblemWithoutSeverity): ProblemWithoutSeverity =>
+  GUARD.test(found.path) ? { ...found, message: "Must be always, otherwise or the URN of an operation", fix: "Move the logic to an operation that takes the same input and gives one boolean, and write the URN of that operation here" } : found;
+
 const identityOf = (value: unknown): { urn?: string; version: unknown; domain: unknown } => {
   const declared = valueOf(value, "contract");
   const header = isRecord(value) && isRecord(declared) ? declared : {};
@@ -62,7 +67,7 @@ const readContract = ({ name, text }: ContractFile): ContractRead => {
   const { value, problems: unread } = readYaml(text);
   if (unread.length > 0) return { problems: unread };
   const parsed = parse(DomainContractSchema, value);
-  const problems: ProblemWithoutSeverity[] = parsed.ok ? [] : parsed.issues.map(({ path, rule, message, fix }) => ({ path: path.map((key) => `/${String(key)}`).join(""), rule, message, fix }));
+  const problems: ProblemWithoutSeverity[] = parsed.ok ? [] : parsed.issues.map(({ path, rule, message, fix }) => explained({ path: path.map((key) => `/${String(key)}`).join(""), rule, message, fix }));
   const { urn, version, domain } = identityOf(value);
   const shaped = problems.length === 0;
   if (typeof domain === "string" && domain !== stem) problems.push(problem("/contract/domain", "domain-matches-file", `Must be ${stem}, the name of the file`));

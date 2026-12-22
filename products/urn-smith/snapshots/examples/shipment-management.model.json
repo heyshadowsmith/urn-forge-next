@@ -486,20 +486,231 @@
       "typeParameters": {},
       "urn": "urn:acme:shipment-management:operation:calculate-estimated-transit-days"
     },
-    "confirm-delivery": {
-      "body": "none",
+    "cannot-confirm-delivery": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:not-equals",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "string"
+          }
+        },
+        "with": {
+          "left": {
+            "path": [
+              "input",
+              "shipping-status"
+            ],
+            "type": {
+              "kind": "string"
+            }
+          },
+          "right": {
+            "literal": {
+              "string": "out-for-delivery"
+            },
+            "type": {
+              "kind": "string"
+            }
+          }
+        }
+      },
       "deprecated": false,
-      "description": "Records that the recipient has the shipment. The caller sets the status to delivered",
+      "description": "True when the shipment is not out for delivery",
       "input": {
         "arguments": {},
         "ref": "urn:acme:shipment-management:definition:shipment"
       },
-      "intent": "Ends the shipment once it reaches the recipient",
+      "intent": "Tells a caller why confirm-delivery refuses a shipment",
       "outputs": [
         {
-          "name": "refused",
+          "name": "result",
           "rules": [],
-          "when": {
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:shipment-management:operation:cannot-confirm-delivery"
+    },
+    "cannot-dispatch-shipment": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:or",
+        "type": {
+          "kind": "boolean"
+        },
+        "with": {
+          "left": {
+            "call": "urn:urn-smith:core:operation:not-equals",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "string"
+              }
+            },
+            "with": {
+              "left": {
+                "path": [
+                  "input",
+                  "shipping-status"
+                ],
+                "type": {
+                  "kind": "string"
+                }
+              },
+              "right": {
+                "literal": {
+                  "string": "manifested"
+                },
+                "type": {
+                  "kind": "string"
+                }
+              }
+            }
+          },
+          "right": {
+            "call": "urn:urn-smith:core:operation:not",
+            "type": {
+              "kind": "boolean"
+            },
+            "with": {
+              "value": {
+                "call": "urn:urn-smith:core:operation:and",
+                "type": {
+                  "kind": "boolean"
+                },
+                "with": {
+                  "left": {
+                    "call": "urn:urn-smith:core:operation:has",
+                    "type": {
+                      "kind": "boolean"
+                    },
+                    "with": {
+                      "value": {
+                        "path": [
+                          "input",
+                          "weight-kg"
+                        ],
+                        "type": {
+                          "kind": "decimal"
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "call": "urn:urn-smith:core:operation:and",
+                    "type": {
+                      "kind": "boolean"
+                    },
+                    "with": {
+                      "left": {
+                        "call": "urn:urn-smith:core:operation:has",
+                        "type": {
+                          "kind": "boolean"
+                        },
+                        "with": {
+                          "value": {
+                            "path": [
+                              "input",
+                              "origin-postal-code"
+                            ],
+                            "type": {
+                              "kind": "string"
+                            }
+                          }
+                        }
+                      },
+                      "right": {
+                        "call": "urn:urn-smith:core:operation:has",
+                        "type": {
+                          "kind": "boolean"
+                        },
+                        "with": {
+                          "value": {
+                            "path": [
+                              "input",
+                              "destination-postal-code"
+                            ],
+                            "type": {
+                              "kind": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the shipment is not manifested, has no weight or lacks one of its two postal codes",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:shipment-management:definition:shipment"
+      },
+      "intent": "Tells a caller why dispatch-shipment refuses a shipment",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:shipment-management:operation:cannot-dispatch-shipment"
+    },
+    "cannot-report-exception": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:and",
+        "type": {
+          "kind": "boolean"
+        },
+        "with": {
+          "left": {
+            "call": "urn:urn-smith:core:operation:not-equals",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "string"
+              }
+            },
+            "with": {
+              "left": {
+                "path": [
+                  "input",
+                  "shipping-status"
+                ],
+                "type": {
+                  "kind": "string"
+                }
+              },
+              "right": {
+                "literal": {
+                  "string": "in-transit"
+                },
+                "type": {
+                  "kind": "string"
+                }
+              }
+            }
+          },
+          "right": {
             "call": "urn:urn-smith:core:operation:not-equals",
             "type": {
               "kind": "boolean"
@@ -529,6 +740,149 @@
               }
             }
           }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the shipment is neither in transit nor out for delivery",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:shipment-management:definition:shipment"
+      },
+      "intent": "Tells a caller why report-exception refuses a shipment",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:shipment-management:operation:cannot-report-exception"
+    },
+    "cannot-resolve-exception": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:not-equals",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "string"
+          }
+        },
+        "with": {
+          "left": {
+            "path": [
+              "input",
+              "shipping-status"
+            ],
+            "type": {
+              "kind": "string"
+            }
+          },
+          "right": {
+            "literal": {
+              "string": "exception"
+            },
+            "type": {
+              "kind": "string"
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the status of the shipment is not exception",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:shipment-management:definition:shipment"
+      },
+      "intent": "Tells a caller why resolve-exception refuses a shipment",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:shipment-management:operation:cannot-resolve-exception"
+    },
+    "cannot-start-local-delivery": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:not-equals",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "string"
+          }
+        },
+        "with": {
+          "left": {
+            "path": [
+              "input",
+              "shipping-status"
+            ],
+            "type": {
+              "kind": "string"
+            }
+          },
+          "right": {
+            "literal": {
+              "string": "in-transit"
+            },
+            "type": {
+              "kind": "string"
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the shipment is not in transit",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:shipment-management:definition:shipment"
+      },
+      "intent": "Tells a caller why start-local-delivery refuses a shipment",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:shipment-management:operation:cannot-start-local-delivery"
+    },
+    "confirm-delivery": {
+      "body": "none",
+      "deprecated": false,
+      "description": "Records that the recipient has the shipment. The caller sets the status to delivered",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:shipment-management:definition:shipment"
+      },
+      "intent": "Ends the shipment once it reaches the recipient",
+      "outputs": [
+        {
+          "name": "refused",
+          "rules": [],
+          "when": {
+            "operation": "urn:acme:shipment-management:operation:cannot-confirm-delivery"
+          }
         },
         {
           "name": "done",
@@ -554,117 +908,7 @@
           "name": "refused",
           "rules": [],
           "when": {
-            "call": "urn:urn-smith:core:operation:or",
-            "type": {
-              "kind": "boolean"
-            },
-            "with": {
-              "left": {
-                "call": "urn:urn-smith:core:operation:not-equals",
-                "type": {
-                  "kind": "boolean"
-                },
-                "typeArguments": {
-                  "t": {
-                    "kind": "string"
-                  }
-                },
-                "with": {
-                  "left": {
-                    "path": [
-                      "input",
-                      "shipping-status"
-                    ],
-                    "type": {
-                      "kind": "string"
-                    }
-                  },
-                  "right": {
-                    "literal": {
-                      "string": "manifested"
-                    },
-                    "type": {
-                      "kind": "string"
-                    }
-                  }
-                }
-              },
-              "right": {
-                "call": "urn:urn-smith:core:operation:not",
-                "type": {
-                  "kind": "boolean"
-                },
-                "with": {
-                  "value": {
-                    "call": "urn:urn-smith:core:operation:and",
-                    "type": {
-                      "kind": "boolean"
-                    },
-                    "with": {
-                      "left": {
-                        "call": "urn:urn-smith:core:operation:has",
-                        "type": {
-                          "kind": "boolean"
-                        },
-                        "with": {
-                          "value": {
-                            "path": [
-                              "input",
-                              "weight-kg"
-                            ],
-                            "type": {
-                              "kind": "decimal"
-                            }
-                          }
-                        }
-                      },
-                      "right": {
-                        "call": "urn:urn-smith:core:operation:and",
-                        "type": {
-                          "kind": "boolean"
-                        },
-                        "with": {
-                          "left": {
-                            "call": "urn:urn-smith:core:operation:has",
-                            "type": {
-                              "kind": "boolean"
-                            },
-                            "with": {
-                              "value": {
-                                "path": [
-                                  "input",
-                                  "origin-postal-code"
-                                ],
-                                "type": {
-                                  "kind": "string"
-                                }
-                              }
-                            }
-                          },
-                          "right": {
-                            "call": "urn:urn-smith:core:operation:has",
-                            "type": {
-                              "kind": "boolean"
-                            },
-                            "with": {
-                              "value": {
-                                "path": [
-                                  "input",
-                                  "destination-postal-code"
-                                ],
-                                "type": {
-                                  "kind": "string"
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
+            "operation": "urn:acme:shipment-management:operation:cannot-dispatch-shipment"
           }
         },
         {
@@ -691,72 +935,7 @@
           "name": "refused",
           "rules": [],
           "when": {
-            "call": "urn:urn-smith:core:operation:and",
-            "type": {
-              "kind": "boolean"
-            },
-            "with": {
-              "left": {
-                "call": "urn:urn-smith:core:operation:not-equals",
-                "type": {
-                  "kind": "boolean"
-                },
-                "typeArguments": {
-                  "t": {
-                    "kind": "string"
-                  }
-                },
-                "with": {
-                  "left": {
-                    "path": [
-                      "input",
-                      "shipping-status"
-                    ],
-                    "type": {
-                      "kind": "string"
-                    }
-                  },
-                  "right": {
-                    "literal": {
-                      "string": "in-transit"
-                    },
-                    "type": {
-                      "kind": "string"
-                    }
-                  }
-                }
-              },
-              "right": {
-                "call": "urn:urn-smith:core:operation:not-equals",
-                "type": {
-                  "kind": "boolean"
-                },
-                "typeArguments": {
-                  "t": {
-                    "kind": "string"
-                  }
-                },
-                "with": {
-                  "left": {
-                    "path": [
-                      "input",
-                      "shipping-status"
-                    ],
-                    "type": {
-                      "kind": "string"
-                    }
-                  },
-                  "right": {
-                    "literal": {
-                      "string": "out-for-delivery"
-                    },
-                    "type": {
-                      "kind": "string"
-                    }
-                  }
-                }
-              }
-            }
+            "operation": "urn:acme:shipment-management:operation:cannot-report-exception"
           }
         },
         {
@@ -783,34 +962,7 @@
           "name": "refused",
           "rules": [],
           "when": {
-            "call": "urn:urn-smith:core:operation:not-equals",
-            "type": {
-              "kind": "boolean"
-            },
-            "typeArguments": {
-              "t": {
-                "kind": "string"
-              }
-            },
-            "with": {
-              "left": {
-                "path": [
-                  "input",
-                  "shipping-status"
-                ],
-                "type": {
-                  "kind": "string"
-                }
-              },
-              "right": {
-                "literal": {
-                  "string": "exception"
-                },
-                "type": {
-                  "kind": "string"
-                }
-              }
-            }
+            "operation": "urn:acme:shipment-management:operation:cannot-resolve-exception"
           }
         },
         {
@@ -837,34 +989,7 @@
           "name": "refused",
           "rules": [],
           "when": {
-            "call": "urn:urn-smith:core:operation:not-equals",
-            "type": {
-              "kind": "boolean"
-            },
-            "typeArguments": {
-              "t": {
-                "kind": "string"
-              }
-            },
-            "with": {
-              "left": {
-                "path": [
-                  "input",
-                  "shipping-status"
-                ],
-                "type": {
-                  "kind": "string"
-                }
-              },
-              "right": {
-                "literal": {
-                  "string": "in-transit"
-                },
-                "type": {
-                  "kind": "string"
-                }
-              }
-            }
+            "operation": "urn:acme:shipment-management:operation:cannot-start-local-delivery"
           }
         },
         {

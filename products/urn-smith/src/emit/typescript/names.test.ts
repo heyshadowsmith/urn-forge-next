@@ -48,7 +48,8 @@ const DEFINITIONS = {
 };
 const OPERATIONS = {
   "even-check": operation(own("definition", "check-input"), result("boolean"), { boolean: true }),
-  tally: operation(LINE, [{ empty: { value: "none", rules: "none", when: { [`${CORE}:operation:equals`]: { left: path("input.n"), right: { decimal: 0 } } } } }, { full: { value: "decimal", rules: "none", when: "otherwise" } }], "none"),
+  tally: operation(LINE, [{ empty: { value: "none", rules: "none", when: own("operation", "is-empty") } }, { full: { value: "decimal", rules: "none", when: "otherwise" } }], "none"),
+  "is-empty": operation(LINE, result("boolean"), { [`${CORE}:operation:equals`]: { left: path("input.n"), right: { decimal: 0 } } }),
   double: operation(LINE, result("decimal"), { [`${CORE}:operation:add`]: { left: path("input.n"), right: path("input.n") } }),
 };
 

@@ -347,36 +347,48 @@ operations:
       - refused:
           value: none
           rules: none
-          when:
-            urn:urn-smith:core:operation:or:
-              left:
-                urn:urn-smith:core:operation:not-equals:
-                  left:
-                    path: input.status
-                  right:
-                    string: draft
-              right:
-                urn:urn-smith:core:operation:or:
-                  left:
-                    urn:urn-smith:core:operation:equals:
-                      left:
-                        urn:urn-smith:core:operation:size:
-                          list:
-                            path: input.line-items
-                      right:
-                        decimal: 0
-                  right:
-                    urn:urn-smith:core:operation:not:
-                      value:
-                        urn:urn-smith:core:operation:has:
-                          value:
-                            path: input.tax-rate-percent
+          when: urn:acme:invoice-management:operation:cannot-issue-invoice
       - done:
           value: none
           rules: none
           when: otherwise
     rules: none
     body: none
+  cannot-issue-invoice:
+    description: True when the invoice is not a draft, has no line items or has no tax rate
+    intent: Tells a caller why issue-invoice refuses an invoice
+    type-parameters: none
+    input: urn:acme:invoice-management:definition:invoice
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-smith:core:operation:or:
+        left:
+          urn:urn-smith:core:operation:not-equals:
+            left:
+              path: input.status
+            right:
+              string: draft
+        right:
+          urn:urn-smith:core:operation:or:
+            left:
+              urn:urn-smith:core:operation:equals:
+                left:
+                  urn:urn-smith:core:operation:size:
+                    list:
+                      path: input.line-items
+                right:
+                  decimal: 0
+            right:
+              urn:urn-smith:core:operation:not:
+                value:
+                  urn:urn-smith:core:operation:has:
+                    value:
+                      path: input.tax-rate-percent
   settle-invoice:
     description: Marks an issued invoice as paid once the payment clears. The caller sets the status to paid
     intent: Closes the receivable once the money arrives
@@ -386,18 +398,30 @@ operations:
       - refused:
           value: none
           rules: none
-          when:
-            urn:urn-smith:core:operation:not-equals:
-              left:
-                path: input.status
-              right:
-                string: issued
+          when: urn:acme:invoice-management:operation:cannot-settle-invoice
       - done:
           value: none
           rules: none
           when: otherwise
     rules: none
     body: none
+  cannot-settle-invoice:
+    description: True when the invoice is not issued
+    intent: Tells a caller why settle-invoice refuses an invoice
+    type-parameters: none
+    input: urn:acme:invoice-management:definition:invoice
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-smith:core:operation:not-equals:
+        left:
+          path: input.status
+        right:
+          string: issued
   void-invoice:
     description: Cancels a draft or an issued invoice. The caller sets the status to voided
     intent: Cancels a billing error and keeps the record for the audit trail
@@ -407,23 +431,35 @@ operations:
       - refused:
           value: none
           rules: none
-          when:
-            urn:urn-smith:core:operation:and:
-              left:
-                urn:urn-smith:core:operation:not-equals:
-                  left:
-                    path: input.status
-                  right:
-                    string: draft
-              right:
-                urn:urn-smith:core:operation:not-equals:
-                  left:
-                    path: input.status
-                  right:
-                    string: issued
+          when: urn:acme:invoice-management:operation:cannot-void-invoice
       - done:
           value: none
           rules: none
           when: otherwise
     rules: none
     body: none
+  cannot-void-invoice:
+    description: True when the invoice is neither a draft nor issued
+    intent: Tells a caller why void-invoice refuses an invoice
+    type-parameters: none
+    input: urn:acme:invoice-management:definition:invoice
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-smith:core:operation:and:
+        left:
+          urn:urn-smith:core:operation:not-equals:
+            left:
+              path: input.status
+            right:
+              string: draft
+        right:
+          urn:urn-smith:core:operation:not-equals:
+            left:
+              path: input.status
+            right:
+              string: issued
