@@ -82,7 +82,7 @@ test("with bands enforced a rising verdict fails and clears approvals", () => {
   ]);
 });
 
-test("hygiene enforces only invalid and split, and auto enables auto-merge with a merge commit", () => {
+test("hygiene enforces only invalid and split, and auto enables auto-merge", () => {
   const same = { comments: [{ id: 5, body: `${MARKER}\nnew` }], labels: ["risk:blocked"] };
   assert.deepEqual(writes(adapter(reportOf({ rollout: "hygiene", verdict: "blocked" }), same)), [
     "-X POST repos/o/r/statuses/abc -f state=success -f context=risk-scan -f description=blocked, risk 18",
@@ -90,6 +90,5 @@ test("hygiene enforces only invalid and split, and auto enables auto-merge with 
   assert.ok(writes(adapter(reportOf({ rollout: "hygiene", verdict: "split" }), same)).some((c) => c.includes("state=failure")));
   const auto = writes(adapter(reportOf({ rollout: "auto", verdict: "auto", risk: 4, band: "auto" }), { labels: ["risk:auto"] }));
   assert.ok(auto.at(-1)!.startsWith("graphql -f query=mutation"));
-  assert.match(auto.at(-1)!, /mergeMethod: MERGE,/);
   assert.ok(auto.at(-1)!.endsWith("-f id=PR_1 -f body=Effect: modify\nRisk-Score: 4\nRisk-Band: auto"));
 });

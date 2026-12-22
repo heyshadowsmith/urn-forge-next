@@ -39,5 +39,5 @@ export const comment = (report: Report, shadow: boolean): string => {
   return riskScan.riskComment(v.parse(riskScan.CommentFactsSchema, facts));
 };
 
-export const mergeTrailers = (report: Report): string =>
-  riskScan.mergeTrailers(v.parse(riskScan.MergeFactsSchema, { effects: report.homogeneity.effects, risk: decimal(report.risk), band: report.band }));
+export const squashTrailers = (report: Report): string =>
+  riskScan.squashTrailers(v.parse(riskScan.SquashFactsSchema, { effects: report.homogeneity.effects, risk: decimal(report.risk), band: report.band }));

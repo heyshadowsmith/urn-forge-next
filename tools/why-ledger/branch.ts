@@ -47,16 +47,5 @@ export const checkBranch = (cwd: string, base: string, head: string, ledger: Ans
   return problems;
 };
 
-export const branchMessages = (cwd: string, base: string, head: string): string[] => {
-  try {
-    return execFileSync("git", ["log", "--no-merges", "--format=%B%x00", `${base}..${head}`], { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] })
-      .split("\0")
-      .map((message) => message.trim())
-      .filter(Boolean);
-  } catch {
-    return [];
-  }
-};
-
 export const describe = (problems: BranchProblem[]): string =>
   problems.map((problem) => `- ${problem.commit.slice(0, 7)} ${problem.rule}: ${problem.message}`).join("\n");

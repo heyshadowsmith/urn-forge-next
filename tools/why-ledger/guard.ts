@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import * as v from "valibot";
 import { createsPr, headBranch } from "../pr-prep/creates-pr.ts";
-import { branchMessages, checkBranch, describe } from "./branch.ts";
+import { checkBranch, describe } from "./branch.ts";
 import { checkTitle } from "./check.ts";
 import { CommandCheckSchema, CommandTextSchema, deletesBranch, hasTitle, isPush, pushedBranch, tamperingReason, title } from "./why-ledger.generated.ts";
 import { LEDGER_FILE, ledgerPath, readLedger } from "./ledger.ts";
@@ -60,10 +60,9 @@ const main = (): void => {
   if (createsPr(input.tool_name, command)) {
     const title = input.tool_input.title ?? read.title;
     if (title === undefined) deny('Pass the pull request title as -f title="..." so that it can be checked.');
-    const branch = headBranch(command) ?? input.tool_input.head ?? git("branch", "--show-current");
-    const problems = checkTitle(title, ledger(), branchMessages(cwd, "origin/main", branch === "" ? "HEAD" : `refs/heads/${branch}`));
+    const problems = checkTitle(title, ledger());
     if (problems.length > 0) deny(`${problems[0].message}. Ask the human for the title.`);
-    branchCheck(branch);
+    branchCheck(headBranch(command) ?? input.tool_input.head ?? git("branch", "--show-current"));
   }
 };
 

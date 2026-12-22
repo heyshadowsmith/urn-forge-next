@@ -1714,7 +1714,6 @@ export type UnitFactsFields = {
   "schema-check": SchemaCheck;
   "runs-on-pull-request": boolean;
   "loaded-by-tested-code": boolean;
-  "regression-test"?: boolean;
   script: boolean;
   thresholds: Thresholds;
 };
@@ -1733,7 +1732,7 @@ export type UnitFacts = UnitFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan
  * @intent Gives unit-score what it scores
  * @see urn:urn-smith-tools:risk-scan:definition:unit-facts
  */
-export const UnitFactsSchema: v.GenericSchema<unknown, UnitFacts> = rt.define<UnitFacts>("urn:urn-smith-tools:risk-scan:definition:unit-facts", rt.object({ path: rt.string(), surface: SurfaceSchema, tier: TierSchema, lockfile: rt.boolean(), companion: rt.boolean(), reversible: rt.boolean(), effect: EffectSchema, verification: VerificationSchema, "dependency-occurrence": ScoreSchema, "lockfile-alone": rt.boolean(), logic: CountSchema, complexity: rt.decimal(), hotspots: CountSchema, "concurrency-patterns": ValuesSchema, "added-texts": ValuesSchema, coverage: rt.decimal(), "flag-gated": rt.boolean(), "risk-map": rt.boolean(), "map-valid": rt.boolean(), suite: SuiteSchema, "registry-values-only": rt.boolean(), canary: rt.boolean(), "schema-check": SchemaCheckSchema, "runs-on-pull-request": rt.boolean(), "loaded-by-tested-code": rt.boolean(), "regression-test": rt.boolean(), script: rt.boolean(), thresholds: ThresholdsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path", "surface", "tier", "lockfile", "companion", "reversible", "effect", "lockfile-alone", "logic", "complexity", "hotspots", "concurrency-patterns", "added-texts", "flag-gated", "risk-map", "map-valid", "suite", "registry-values-only", "canary", "schema-check", "runs-on-pull-request", "loaded-by-tested-code", "script", "thresholds"] }));
+export const UnitFactsSchema: v.GenericSchema<unknown, UnitFacts> = rt.define<UnitFacts>("urn:urn-smith-tools:risk-scan:definition:unit-facts", rt.object({ path: rt.string(), surface: SurfaceSchema, tier: TierSchema, lockfile: rt.boolean(), companion: rt.boolean(), reversible: rt.boolean(), effect: EffectSchema, verification: VerificationSchema, "dependency-occurrence": ScoreSchema, "lockfile-alone": rt.boolean(), logic: CountSchema, complexity: rt.decimal(), hotspots: CountSchema, "concurrency-patterns": ValuesSchema, "added-texts": ValuesSchema, coverage: rt.decimal(), "flag-gated": rt.boolean(), "risk-map": rt.boolean(), "map-valid": rt.boolean(), suite: SuiteSchema, "registry-values-only": rt.boolean(), canary: rt.boolean(), "schema-check": SchemaCheckSchema, "runs-on-pull-request": rt.boolean(), "loaded-by-tested-code": rt.boolean(), script: rt.boolean(), thresholds: ThresholdsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path", "surface", "tier", "lockfile", "companion", "reversible", "effect", "lockfile-alone", "logic", "complexity", "hotspots", "concurrency-patterns", "added-texts", "flag-gated", "risk-map", "map-valid", "suite", "registry-values-only", "canary", "schema-check", "runs-on-pull-request", "loaded-by-tested-code", "script", "thresholds"] }));
 
 /**
  * The Severity, Occurrence and Detection of a changed file, their product, whether a flag or a canary controls its rollout, and the reason for each
@@ -3107,10 +3106,10 @@ export const CommentFactsSchema: v.GenericSchema<unknown, CommentFacts> = rt.def
 /**
  * The Effects, risk and band of a pull request
  *
- * @intent Gives merge-trailers what it writes
- * @see urn:urn-smith-tools:risk-scan:definition:merge-facts
+ * @intent Gives squash-trailers what it writes
+ * @see urn:urn-smith-tools:risk-scan:definition:squash-facts
  */
-export type MergeFactsFields = {
+export type SquashFactsFields = {
   effects: Effects;
   risk: Count;
   band: Band;
@@ -3119,18 +3118,18 @@ export type MergeFactsFields = {
 /**
  * The Effects, risk and band of a pull request
  *
- * @intent Gives merge-trailers what it writes
- * @see urn:urn-smith-tools:risk-scan:definition:merge-facts
+ * @intent Gives squash-trailers what it writes
+ * @see urn:urn-smith-tools:risk-scan:definition:squash-facts
  */
-export type MergeFacts = MergeFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:merge-facts">;
+export type SquashFacts = SquashFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:squash-facts">;
 
 /**
  * The Effects, risk and band of a pull request
  *
- * @intent Gives merge-trailers what it writes
- * @see urn:urn-smith-tools:risk-scan:definition:merge-facts
+ * @intent Gives squash-trailers what it writes
+ * @see urn:urn-smith-tools:risk-scan:definition:squash-facts
  */
-export const MergeFactsSchema: v.GenericSchema<unknown, MergeFacts> = rt.define<MergeFacts>("urn:urn-smith-tools:risk-scan:definition:merge-facts", rt.object({ effects: EffectsSchema, risk: CountSchema, band: BandSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["effects", "risk", "band"] }));
+export const SquashFactsSchema: v.GenericSchema<unknown, SquashFacts> = rt.define<SquashFacts>("urn:urn-smith-tools:risk-scan:definition:squash-facts", rt.object({ effects: EffectsSchema, risk: CountSchema, band: BandSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["effects", "risk", "band"] }));
 
 /**
  * The git log of a file, one record for each commit with its time, subject and Incident trailers, and the window of time that counts
@@ -3522,7 +3521,7 @@ export interface RiskScanImplementation {
    */
   onlyValuesChanged(input: RegistryPairFields): boolean;
   /**
-   * The Severity from the Surface, tier and reversibility, the highest Occurrence signal, and the Detection from the strongest check of a file, with a guarded tier for docs and tests and full credit for a covered change that brings its own new test
+   * The Severity from the Surface, tier and reversibility, the highest Occurrence signal, and the Detection from the strongest check of a file
    *
    * @intent Scores one changed file by the FMEA method of the risk map
    * @see urn:urn-smith-tools:risk-scan:operation:unit-score
@@ -3641,12 +3640,12 @@ export interface RiskScanImplementation {
    */
   riskComment(input: CommentFactsFields): string;
   /**
-   * The Effect, Risk-Score and Risk-Band trailers of the merge commit, with the strongest Effect of the pull request
+   * The Effect, Risk-Score and Risk-Band trailers of the squash commit, with the strongest Effect of the pull request
    *
    * @intent Carries the scan into the history of main
-   * @see urn:urn-smith-tools:risk-scan:operation:merge-trailers
+   * @see urn:urn-smith-tools:risk-scan:operation:squash-trailers
    */
-  mergeTrailers(input: MergeFactsFields): string;
+  squashTrailers(input: SquashFactsFields): string;
   /**
    * The number of commits in the window that fix, revert or carry an Incident trailer
    *
@@ -3938,7 +3937,7 @@ export function onlyValuesChanged(input: RegistryPairFields): boolean {
 }
 
 /**
- * The Severity from the Surface, tier and reversibility, the highest Occurrence signal, and the Detection from the strongest check of a file, with a guarded tier for docs and tests and full credit for a covered change that brings its own new test
+ * The Severity from the Surface, tier and reversibility, the highest Occurrence signal, and the Detection from the strongest check of a file
  *
  * @intent Scores one changed file by the FMEA method of the risk map
  * @see urn:urn-smith-tools:risk-scan:operation:unit-score
@@ -4108,13 +4107,13 @@ export function riskComment(input: CommentFactsFields): string {
 }
 
 /**
- * The Effect, Risk-Score and Risk-Band trailers of the merge commit, with the strongest Effect of the pull request
+ * The Effect, Risk-Score and Risk-Band trailers of the squash commit, with the strongest Effect of the pull request
  *
  * @intent Carries the scan into the history of main
- * @see urn:urn-smith-tools:risk-scan:operation:merge-trailers
+ * @see urn:urn-smith-tools:risk-scan:operation:squash-trailers
  */
-export function mergeTrailers(input: MergeFactsFields): string {
-  return implementation.mergeTrailers(input);
+export function squashTrailers(input: SquashFactsFields): string {
+  return implementation.squashTrailers(input);
 }
 
 /**
