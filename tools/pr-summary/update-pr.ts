@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { githubApi } from "../github-retry/gh.ts";
-import { type Summary, labelPlan, replaceBlock, stripAttribution } from "./summarize.ts";
+import { type Summary, labelPlan } from "./summarize.ts";
 
 const [repo, number, summaryPath] = process.argv.slice(2);
 const summary: Summary = JSON.parse(readFileSync(summaryPath, "utf8"));
@@ -8,11 +8,9 @@ const summary: Summary = JSON.parse(readFileSync(summaryPath, "utf8"));
 const callGithub = (...args: string[]): string => githubApi(args);
 
 const pr = JSON.parse(callGithub(`repos/${repo}/pulls/${number}`));
-const body: string = pr.body ?? "";
-const next = stripAttribution(replaceBlock(body, summary.markdown));
 
-if (next !== body) {
-  callGithub("-X", "PATCH", `repos/${repo}/pulls/${number}`, "-f", `body=${next}`);
+if (pr.body !== summary.markdown) {
+  callGithub("-X", "PATCH", `repos/${repo}/pulls/${number}`, "-f", `body=${summary.markdown}`);
 }
 
 const { remove, add } = labelPlan(

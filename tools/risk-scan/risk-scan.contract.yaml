@@ -1091,19 +1091,6 @@ definitions:
           properties:
             - verdict
             - exit-code
-  rollback-input:
-    description: The band of a pull request and its description
-    intent: Gives rollback-missing its inputs
-    type: object
-    type-parameters: none
-    properties:
-      band: urn:urn-smith-tools:risk-scan:definition:band
-      body: string
-    rules:
-      - urn:urn-smith:core:rule:required-properties:
-          properties:
-            - band
-            - body
   effects:
     description: The Effects that the commits of a file declare, in their order
     intent: Lists each Effect that a file takes from its commits
@@ -1706,7 +1693,6 @@ definitions:
       failures: urn:urn-smith-tools:risk-scan:definition:report-failures
       split: urn:urn-smith-tools:risk-scan:definition:report-split
       atomicity: urn:urn-smith-tools:risk-scan:definition:values
-      rollback-missing: boolean
       unmatched: urn:urn-smith-tools:risk-scan:definition:values
       units: urn:urn-smith-tools:risk-scan:definition:report-units
     rules:
@@ -1719,7 +1705,6 @@ definitions:
             - shadow
             - failures
             - atomicity
-            - rollback-missing
             - unmatched
             - units
   squash-facts:
@@ -1807,7 +1792,7 @@ definitions:
             - bands
             - auto
   status-facts:
-    description: The verdict, risk and rollout of a scan, whether its Rollback is missing, and the labels of its pull request
+    description: The verdict, risk and rollout of a scan, and the labels of its pull request
     intent: Gives pr-status what it decides
     type: object
     type-parameters: none
@@ -1815,7 +1800,6 @@ definitions:
       verdict: urn:urn-smith-tools:risk-scan:definition:verdict
       risk: urn:urn-smith-tools:risk-scan:definition:count
       rollout: urn:urn-smith-tools:risk-scan:definition:rollout
-      rollback-missing: boolean
       labels: urn:urn-smith-tools:risk-scan:definition:values
     rules:
       - urn:urn-smith:core:rule:required-properties:
@@ -1823,7 +1807,6 @@ definitions:
             - verdict
             - risk
             - rollout
-            - rollback-missing
             - labels
   status-state:
     description: The state of the commit status of the scan
@@ -2231,18 +2214,6 @@ operations:
           when: always
     rules: none
     body: none
-  rollback-missing:
-    description: True when the band is elevated and the description has no Rollback heading
-    intent: Makes each elevated pull request say how to undo it
-    type-parameters: none
-    input: urn:urn-smith-tools:risk-scan:definition:rollback-input
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
-    body: none
   unit-effect:
     description: The strongest Effect of the commits of a file, and none for a test, a docs file or a lockfile that comes with its manifest
     intent: Finds the Effect that the scan checks for each file
@@ -2364,7 +2335,7 @@ operations:
     rules: none
     body: none
   risk-comment:
-    description: The Markdown comment of a scan, with its verdict line, shadow note, failed checks, split plan, atomicity, missing Rollback, unmatched paths and the ten riskiest files
+    description: The Markdown comment of a scan, with its verdict line, shadow note, failed checks, split plan, atomicity, unmatched paths and the ten riskiest files
     intent: Tells the author of a pull request its risk and what to fix
     type-parameters: none
     input: urn:urn-smith-tools:risk-scan:definition:comment-facts

@@ -48,7 +48,6 @@ export const riskCallout = (report: Report | undefined, target: Target, bands?: 
           risk: decimal(report.risk),
           band: report.band,
           overrides: report.overrides,
-          "rollback-missing": report.rollback_missing,
           shadow: report.rollout === "shadow",
           "failed-rules": report.invalid.map((failure) => failure.rule),
           homogeneity: report.homogeneity.failed,
@@ -98,10 +97,6 @@ export const summarize = (
   const { markdown, labels } = summary.prSummary(v.parse(summary.SummaryFactsSchema, facts));
   return { markdown, labels: [...labels] };
 };
-
-export const stripAttribution = (body: string): string => summary.stripAttribution(v.parse(summary.BodyTextSchema, { body }));
-
-export const replaceBlock = (body: string, block: string): string => summary.replaceBlock(v.parse(summary.BlockFactsSchema, { body, block }));
 
 export const labelPlan = (current: string[], wanted: string[]): { remove: string[]; add: string[] } => {
   const { remove, add } = summary.labelPlan(v.parse(summary.LabelFactsSchema, { current, wanted }));

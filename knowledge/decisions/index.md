@@ -40,3 +40,4 @@ Each record tells why the repository works as it does.
 - [0036: Give each check one word for what it reports](0036-give-each-check-one-word-for-what-it-reports.md)
 - [0037: Allow one logo banner above a README title](0037-allow-one-logo-banner-above-a-readme-title.md)
 - [0038: Check a pull request once and squash it](0038-check-a-pull-request-once-and-squash-it.md)
+- [0039: Write only the summary in a pull request description](0039-write-only-the-summary-in-a-pull-request-description.md)

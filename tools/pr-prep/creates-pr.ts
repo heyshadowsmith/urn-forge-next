@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { baseBranch as baseOf, CommandTextSchema, createsPullRequest, headBranch as headOf, repo, ToolCallSchema } from "./pr-prep.generated.ts";
+import { baseBranch as baseOf, CommandTextSchema, createsPullRequest, hasDescription, headBranch as headOf, NewPullRequestSchema, repo, ToolCallSchema } from "./pr-prep.generated.ts";
 
 export interface PrRequest {
   "creates-pr": boolean;
@@ -24,6 +24,8 @@ const readRequest = (toolName: string, command: string): PrRequest => {
 const named = (value: string): string | undefined => (value === "" ? undefined : value);
 
 export const createsPr = (toolName: string, command: string): boolean => readRequest(toolName, command)["creates-pr"];
+
+export const describesPr = (command: string, body: string): boolean => hasDescription(v.parse(NewPullRequestSchema, { command, body }));
 
 export const headBranch = (command: string): string | undefined => named(readRequest("", command)["head-branch"]);
 

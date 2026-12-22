@@ -32,7 +32,6 @@ export const comment = (report: Report, shadow: boolean): string => {
         }
       : {}),
     atomicity: report.atomicity.failed,
-    "rollback-missing": report.rollback_missing,
     unmatched: report.unmatched,
     units: report.units.map((unit) => ({ path: unit.path, s: decimal(unit.S), o: decimal(unit.O), d: decimal(unit.D), rpn: decimal(unit.rpn), reasons: unit.reasons })),
   };

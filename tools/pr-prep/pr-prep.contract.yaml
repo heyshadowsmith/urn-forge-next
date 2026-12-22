@@ -2,7 +2,7 @@ contract:
   namespace: urn-smith-tools
   domain: pr-prep
   version: 1.0.0
-  description: Reads the type of a commit, picks the scripts that check a change, and tells if a tool call creates a pull request, with its head branch, its base branch and its repository
+  description: Reads the type of a commit, picks the scripts that check a change, and tells if a tool call creates a pull request, with its description, its head branch, its base branch and its repository
   intent: Runs only the scripts that a change needs, and lets the hooks stop a pull request that is not prepared and never stop a call that only reads pull requests
 uses:
   urn:urn-smith:core: 0.1.0
@@ -86,6 +86,19 @@ definitions:
           properties:
             - tool-name
             - command
+  new-pull-request:
+    description: The command of a call that creates a pull request, and the body that an MCP tool gets, or an empty text for each one that the call lacks
+    intent: Gives has-description its input
+    type: object
+    type-parameters: none
+    properties:
+      command: urn:urn-smith-tools:pr-prep:definition:command
+      body: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - command
+            - body
   command-text:
     description: One command to read
     intent: Gives each operation that reads a branch or a repository its input
@@ -228,6 +241,55 @@ operations:
                               path: input.command
                             regex:
                               string: "(.|\\n|\\r)*(-X|--method)[ \\t\\n\\r]*GET([^a-zA-Z0-9_](.|\\n|\\r)*)?"
+  has-description:
+    description: True when a call that creates a pull request also gives it a description
+    intent: Lets the gate refuse text that is not the pull request summary
+    type-parameters: none
+    input: urn:urn-smith-tools:pr-prep:definition:new-pull-request
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-smith:core:operation:or:
+        left:
+          urn:urn-smith:core:operation:matches:
+            text:
+              path: input.body
+            regex:
+              string: "(.|\\n|\\r)*[^ \\t\\n\\r](.|\\n|\\r)*"
+        right:
+          urn:urn-smith:core:operation:or:
+            left:
+              urn:urn-smith:core:operation:matches:
+                text:
+                  path: input.command
+                regex:
+                  string: "((.|\\n|\\r)*[ \\t\\n\\r])?(-[fF]|--field|--raw-field)[= \\t\\n\\r]*([\"']body=[^\"']|body=([\"'][ \\t\\n\\r]*)?[^ \\t\\n\\r\"'])(.|\\n|\\r)*"
+            right:
+              urn:urn-smith:core:operation:or:
+                left:
+                  urn:urn-smith:core:operation:matches:
+                    text:
+                      path: input.command
+                    regex:
+                      string: "((.|\\n|\\r)*[ \\t\\n\\r])?(--body[= \\t\\n\\r]+|-b[= \\t\\n\\r]*)([\"'][ \\t\\n\\r]*)?[^ \\t\\n\\r\"'](.|\\n|\\r)*"
+                right:
+                  urn:urn-smith:core:operation:or:
+                    left:
+                      urn:urn-smith:core:operation:matches:
+                        text:
+                          path: input.command
+                        regex:
+                          string: "((.|\\n|\\r)*[ \\t\\n\\r])?(--input|--body-file|--fill|--fill-first|--fill-verbose|--template|-T)([= \\t\\n\\r](.|\\n|\\r)*)?"
+                    right:
+                      urn:urn-smith:core:operation:matches:
+                        text:
+                          path: input.command
+                        regex:
+                          string: "((.|\\n|\\r)*[^a-zA-Z0-9_])?gh[ \\t\\n\\r]+pr[ \\t\\n\\r]+create[ \\t\\n\\r]((.|\\n|\\r)*[ \\t\\n\\r])?-[fF](.|\\n|\\r)*"
   has-head:
     description: True when the command holds a head field or a --head flag with a value
     intent: Tells a command that names its head branch from one that does not

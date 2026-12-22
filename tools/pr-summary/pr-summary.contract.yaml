@@ -112,7 +112,7 @@ definitions:
     items: urn:urn-smith-tools:pr-summary:definition:callout-unit
     rules: none
   risk-facts:
-    description: The verdict, risk and band of a pull request, its overrides, failed rules, split, atomicity and scored files, and whether it runs in shadow mode or lacks a Rollback
+    description: The verdict, risk and band of a pull request, its overrides, failed rules, split, atomicity and scored files, and whether it runs in shadow mode
     intent: Gives the callout what the risk scan found
     type: object
     type-parameters: none
@@ -121,7 +121,6 @@ definitions:
       risk: urn:urn-smith-tools:pr-summary:definition:count
       band: urn:urn-smith-tools:pr-summary:definition:band
       overrides: urn:urn-smith-tools:pr-summary:definition:values
-      rollback-missing: boolean
       shadow: boolean
       failed-rules: urn:urn-smith-tools:pr-summary:definition:values
       homogeneity: urn:urn-smith-tools:pr-summary:definition:values
@@ -135,7 +134,6 @@ definitions:
             - risk
             - band
             - overrides
-            - rollback-missing
             - shadow
             - failed-rules
             - homogeneity
@@ -313,30 +311,6 @@ definitions:
           properties:
             - markdown
             - labels
-  block-facts:
-    description: The description of a pull request and the summary block to put in it
-    intent: Gives replace-block what it joins
-    type: object
-    type-parameters: none
-    properties:
-      body: string
-      block: string
-    rules:
-      - urn:urn-smith:core:rule:required-properties:
-          properties:
-            - body
-            - block
-  body-text:
-    description: The description of a pull request
-    intent: Holds the text that strip-attribution cleans
-    type: object
-    type-parameters: none
-    properties:
-      body: string
-    rules:
-      - urn:urn-smith:core:rule:required-properties:
-          properties:
-            - body
   label-facts:
     description: The labels that a pull request has and the labels that its summary wants
     intent: Gives label-plan what it compares
@@ -418,30 +392,6 @@ operations:
     outputs:
       - result:
           value: urn:urn-smith-tools:pr-summary:definition:summary
-          rules: none
-          when: always
-    rules: none
-    body: none
-  replace-block:
-    description: The description of a pull request with its summary block replaced, or with the block put first when it has none
-    intent: Keeps the text that the author wrote around the summary
-    type-parameters: none
-    input: urn:urn-smith-tools:pr-summary:definition:block-facts
-    outputs:
-      - result:
-          value: string
-          rules: none
-          when: always
-    rules: none
-    body: none
-  strip-attribution:
-    description: The description of a pull request without the session link and the footer that Claude Code adds
-    intent: Keeps the description about the change, not the tool that made it
-    type-parameters: none
-    input: urn:urn-smith-tools:pr-summary:definition:body-text
-    outputs:
-      - result:
-          value: string
           rules: none
           when: always
     rules: none

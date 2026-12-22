@@ -1,5 +1,5 @@
 Feature: risk-comment
-  The Markdown comment of a scan, with its verdict line, shadow note, failed checks, split plan, atomicity, missing Rollback, unmatched paths and the ten riskiest files
+  The Markdown comment of a scan, with its verdict line, shadow note, failed checks, split plan, atomicity, unmatched paths and the ten riskiest files
   Tells the author of a pull request its risk and what to fix
 
   Scenario: A quiet report shows the verdict and the files
@@ -12,7 +12,6 @@ Feature: risk-comment
       shadow: false
       failures: []
       atomicity: []
-      rollback-missing: false
       unmatched: []
       units: 
         - path: "b.ts"
@@ -45,7 +44,6 @@ Feature: risk-comment
       shadow: false
       failures: []
       atomicity: []
-      rollback-missing: false
       unmatched: []
       units: []
       """
@@ -66,7 +64,6 @@ Feature: risk-comment
       shadow: false
       failures: []
       atomicity: []
-      rollback-missing: false
       unmatched: []
       units: []
       """
@@ -85,7 +82,6 @@ Feature: risk-comment
       shadow: true
       failures: []
       atomicity: []
-      rollback-missing: false
       unmatched: []
       units: []
       """
@@ -116,7 +112,6 @@ Feature: risk-comment
           message: "body"
           commit: "fedcba98"
       atomicity: []
-      rollback-missing: false
       unmatched: []
       units: []
       """
@@ -161,7 +156,6 @@ Feature: risk-comment
           commands: 
             - "git switch -c split-1 main"
       atomicity: []
-      rollback-missing: false
       unmatched: []
       units: []
       """
@@ -205,7 +199,6 @@ Feature: risk-comment
             - "git switch -c split/1-prepare base"
             - "git commit"
       atomicity: []
-      rollback-missing: false
       unmatched: []
       units: []
       """
@@ -226,32 +219,12 @@ Feature: risk-comment
       atomicity: 
         - "builds-alone"
         - "flag-flips-last"
-      rollback-missing: false
       unmatched: []
       units: []
       """
     Then the output is "result":
       """
       "<!-- risk-scan -->\n**Risk: `blocked`** \u00b7 score 18 \u00b7 band `review`\n\n**Atomicity failed:** `builds-alone`, `flag-flips-last`\n"
-      """
-
-  Scenario: A missing Rollback
-    When I run "urn:urn-smith-tools:risk-scan:operation:risk-comment" with:
-      """
-      verdict: "review"
-      risk: 18
-      band: "elevated"
-      overrides: []
-      shadow: false
-      failures: []
-      atomicity: []
-      rollback-missing: true
-      unmatched: []
-      units: []
-      """
-    Then the output is "result":
-      """
-      "<!-- risk-scan -->\n**Risk: `review`** \u00b7 score 18 \u00b7 band `elevated`\n\n**Missing:** an elevated PR needs a `## Rollback` section in its description.\n"
       """
 
   Scenario: Paths that the risk map lacks
@@ -264,7 +237,6 @@ Feature: risk-comment
       shadow: false
       failures: []
       atomicity: []
-      rollback-missing: false
       unmatched: 
         - "x.bin"
         - "y.dat"
@@ -285,7 +257,6 @@ Feature: risk-comment
       shadow: false
       failures: []
       atomicity: []
-      rollback-missing: false
       unmatched: []
       units: 
         - path: "c.ts"
@@ -332,7 +303,6 @@ Feature: risk-comment
       shadow: false
       failures: []
       atomicity: []
-      rollback-missing: false
       unmatched: []
       units: 
         - path: "f00.ts"
@@ -435,7 +405,6 @@ Feature: risk-comment
       shadow: false
       failures: []
       atomicity: []
-      rollback-missing: false
       unmatched: []
       units: 
         - path: "a.ts"
@@ -492,7 +461,6 @@ Feature: risk-comment
             - "git switch -c split-1 main"
       atomicity: 
         - "builds-alone"
-      rollback-missing: true
       unmatched: 
         - "z.bin"
       units: 
@@ -506,5 +474,5 @@ Feature: risk-comment
       """
     Then the output is "result":
       """
-      "<!-- risk-scan -->\n**Risk: `split`** \u00b7 score 18 \u00b7 band `review` \u00b7 overrides `S4_min_review`\n\n> [!NOTE]\n> Shadow mode: this verdict is reported but not enforced.\n\n**Failed checks**\n\n- `x`: y\n\n**Split required** (H1), strategy `cherry-pick`\n\n1. `prepare` \u00b7 Effect `none` \u00b7 risk 1 (`auto`) \u00b7 1 file\n2. `modify` \u00b7 Effect `modify` \u00b7 risk 18 (`review`) \u00b7 2 files\n\nCommits to split by hand: `abcdef0`\n\n```sh\ngit switch -c split-1 main\n```\n\n**Atomicity failed:** `builds-alone`\n\n**Missing:** an elevated PR needs a `## Rollback` section in its description.\n\n**Not in the risk map** (scored as `code`, tier 3): `z.bin`\n\n| Path | S | O | D | RPN | Why |\n|---|--:|--:|--:|--:|---|\n| `a.ts` | 2 | 3 | 3 | 18 | S: tier 2 |\n"
+      "<!-- risk-scan -->\n**Risk: `split`** \u00b7 score 18 \u00b7 band `review` \u00b7 overrides `S4_min_review`\n\n> [!NOTE]\n> Shadow mode: this verdict is reported but not enforced.\n\n**Failed checks**\n\n- `x`: y\n\n**Split required** (H1), strategy `cherry-pick`\n\n1. `prepare` \u00b7 Effect `none` \u00b7 risk 1 (`auto`) \u00b7 1 file\n2. `modify` \u00b7 Effect `modify` \u00b7 risk 18 (`review`) \u00b7 2 files\n\nCommits to split by hand: `abcdef0`\n\n```sh\ngit switch -c split-1 main\n```\n\n**Atomicity failed:** `builds-alone`\n\n**Not in the risk map** (scored as `code`, tier 3): `z.bin`\n\n| Path | S | O | D | RPN | Why |\n|---|--:|--:|--:|--:|---|\n| `a.ts` | 2 | 3 | 3 | 18 | S: tier 2 |\n"
       """

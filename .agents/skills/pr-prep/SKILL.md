@@ -160,7 +160,6 @@ Run `node tools/why-ledger/answers.ts` to list the latest picks.
   It writes the risk report to the location that the PR gate reads.
   If the verdict is `invalid`, fix the trailers.
   If it is `split`, follow the split plan and regroup.
-  If it is `elevated`, write a `## Rollback` section for that pull request that says how to undo it.
 - Run `node tools/docs-check/cli.ts --base <base> --head <head>` for each pull request.
   It must report no `drift` and no `decision-needed` problem.
   If it does, go back to step 2.
@@ -175,10 +174,11 @@ Run `node tools/why-ledger/answers.ts` to list the latest picks.
 - Show `git log --format='%s%n%n%b' <base>..HEAD` for each pull request.
 - Push and create the pull requests only when the user asks.
   Use the titles from step 4.
-  Keep the body empty, except for the `## Rollback` section of an `elevated` pull request.
+  Keep the body empty, because the PR gate refuses any text in it.
 - Write the description and the labels of each new pull request.
   Run `node tools/pr-summary/cli.ts <base> <head> <owner>/<repo> <number> <report> > summary.json`, where `<report>` is the path that `risk-scan.ts` printed.
   Then run `node tools/pr-summary/update-pr.ts <owner>/<repo> <number> summary.json`.
+  The summary replaces the whole description, so never add your own text to it.
   Do this again after each push.
 - Before you push, run `git fetch origin`.
   When `origin/main` has a decision record with the same number as a new record on the branch, give the new record the next free number.

@@ -20,6 +20,7 @@ When [`check-commits`](commit-check.md#coverage-for-the-risk-scan) wrote a cover
 It writes the report to `pr-prep-risk/<commit>.json` in the Git directory.
 The PR gate refuses a pull request whose head has no report.
 `pr-summary` reads the same report to write the description of the pull request.
+[Decision 0039](decisions/0039-write-only-the-summary-in-a-pull-request-description.md) tells why the description holds only that summary.
 
 To run the two steps by hand:
 
@@ -37,7 +38,7 @@ The scan writes `risk-scan-report.json` and prints the pull request comment.
 
 - `shadow` reports the verdict and blocks nothing.
 - `hygiene` blocks `invalid` and `split`.
-- `bands` also blocks `blocked`, fails `elevated` without a `## Rollback` section, and clears approvals when the verdict becomes higher.
+- `bands` also blocks `blocked` and clears approvals when the verdict becomes higher.
 - `auto` also turns on auto-merge for `auto`, with the risk trailers in the squash commit.
 
 Branch rulesets read the `risk:` labels and set the necessary approvals.

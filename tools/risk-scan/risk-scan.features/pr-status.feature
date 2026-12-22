@@ -8,7 +8,6 @@ Feature: pr-status
       verdict: "blocked"
       risk: 100
       rollout: "shadow"
-      rollback-missing: false
       labels: []
       """
     Then the output is "result":
@@ -21,13 +20,12 @@ Feature: pr-status
       automerge: false
       """
 
-  Scenario: Shadow mode marks an elevated verdict with no Rollback
+  Scenario: Shadow mode marks an elevated verdict
     When I run "urn:urn-smith-tools:risk-scan:operation:pr-status" with:
       """
       verdict: "elevated"
       risk: 40
       rollout: "shadow"
-      rollback-missing: true
       labels: 
         - "bug"
       """
@@ -36,37 +34,17 @@ Feature: pr-status
       label: "risk:elevated"
       stale: []
       state: "success"
-      description: "shadow: elevated, risk 40, needs ## Rollback"
+      description: "shadow: elevated, risk 40"
       dismiss: false
       automerge: false
       """
 
-  Scenario: An enforced elevated verdict with no Rollback fails
+  Scenario: An enforced elevated verdict passes
     When I run "urn:urn-smith-tools:risk-scan:operation:pr-status" with:
       """
       verdict: "elevated"
       risk: 40
       rollout: "bands"
-      rollback-missing: true
-      labels: []
-      """
-    Then the output is "result":
-      """
-      label: "risk:elevated"
-      stale: []
-      state: "failure"
-      description: "elevated, risk 40, needs ## Rollback"
-      dismiss: false
-      automerge: false
-      """
-
-  Scenario: An enforced elevated verdict with a Rollback passes
-    When I run "urn:urn-smith-tools:risk-scan:operation:pr-status" with:
-      """
-      verdict: "elevated"
-      risk: 40
-      rollout: "bands"
-      rollback-missing: false
       labels: []
       """
     Then the output is "result":
@@ -85,7 +63,6 @@ Feature: pr-status
       verdict: "invalid"
       risk: 0
       rollout: "hygiene"
-      rollback-missing: false
       labels: []
       """
     Then the output is "result":
@@ -104,7 +81,6 @@ Feature: pr-status
       verdict: "split"
       risk: 30
       rollout: "hygiene"
-      rollback-missing: false
       labels: []
       """
     Then the output is "result":
@@ -123,7 +99,6 @@ Feature: pr-status
       verdict: "blocked"
       risk: 100
       rollout: "hygiene"
-      rollback-missing: false
       labels: []
       """
     Then the output is "result":
@@ -136,13 +111,12 @@ Feature: pr-status
       automerge: false
       """
 
-  Scenario: Hygiene lets an elevated verdict with no Rollback pass
+  Scenario: Hygiene lets an elevated verdict pass
     When I run "urn:urn-smith-tools:risk-scan:operation:pr-status" with:
       """
       verdict: "elevated"
       risk: 40
       rollout: "hygiene"
-      rollback-missing: true
       labels: []
       """
     Then the output is "result":
@@ -150,7 +124,7 @@ Feature: pr-status
       label: "risk:elevated"
       stale: []
       state: "success"
-      description: "elevated, risk 40, needs ## Rollback"
+      description: "elevated, risk 40"
       dismiss: false
       automerge: false
       """
@@ -161,7 +135,6 @@ Feature: pr-status
       verdict: "blocked"
       risk: 100
       rollout: "bands"
-      rollback-missing: false
       labels: []
       """
     Then the output is "result":
@@ -180,7 +153,6 @@ Feature: pr-status
       verdict: "review"
       risk: 18
       rollout: "bands"
-      rollback-missing: false
       labels: []
       """
     Then the output is "result":
@@ -199,7 +171,6 @@ Feature: pr-status
       verdict: "review"
       risk: 18
       rollout: "bands"
-      rollback-missing: false
       labels: 
         - "risk:review"
         - "bug"
@@ -220,7 +191,6 @@ Feature: pr-status
       verdict: "review"
       risk: 18
       rollout: "bands"
-      rollback-missing: false
       labels: 
         - "risk:auto"
         - "risk:old"
@@ -247,7 +217,6 @@ Feature: pr-status
       verdict: "blocked"
       risk: 100
       rollout: "bands"
-      rollback-missing: false
       labels: 
         - "risk:review"
       """
@@ -269,7 +238,6 @@ Feature: pr-status
       verdict: "review"
       risk: 18
       rollout: "auto"
-      rollback-missing: false
       labels: 
         - "risk:blocked"
       """
@@ -291,7 +259,6 @@ Feature: pr-status
       verdict: "blocked"
       risk: 100
       rollout: "hygiene"
-      rollback-missing: false
       labels: 
         - "risk:review"
       """
@@ -313,7 +280,6 @@ Feature: pr-status
       verdict: "blocked"
       risk: 100
       rollout: "shadow"
-      rollback-missing: false
       labels: 
         - "risk:review"
       """
@@ -335,7 +301,6 @@ Feature: pr-status
       verdict: "review"
       risk: 18
       rollout: "bands"
-      rollback-missing: false
       labels: 
         - "risk:blocked"
         - "risk:auto"
@@ -359,7 +324,6 @@ Feature: pr-status
       verdict: "blocked"
       risk: 100
       rollout: "bands"
-      rollback-missing: false
       labels: 
         - "risk:unknown"
       """
@@ -380,7 +344,6 @@ Feature: pr-status
       verdict: "auto"
       risk: 2
       rollout: "auto"
-      rollback-missing: false
       labels: []
       """
     Then the output is "result":
@@ -399,7 +362,6 @@ Feature: pr-status
       verdict: "auto"
       risk: 2
       rollout: "bands"
-      rollback-missing: false
       labels: []
       """
     Then the output is "result":
@@ -418,7 +380,6 @@ Feature: pr-status
       verdict: "review"
       risk: 18
       rollout: "auto"
-      rollback-missing: false
       labels: []
       """
     Then the output is "result":
@@ -437,7 +398,6 @@ Feature: pr-status
       verdict: "review"
       risk: 99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
       rollout: "bands"
-      rollback-missing: false
       labels: []
       """
     Then the output is "result":

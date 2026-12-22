@@ -627,7 +627,6 @@ export const implementation: RiskScanImplementation = {
     const code = verdict === "invalid" ? 2 : verdict === "split" || verdict === "blocked" ? 1 : 0;
     return parseOrFail(VerdictResultSchema, { verdict, "exit-code": decimal(code) }, `${OPERATION}verdict-of`);
   },
-  rollbackMissing: ({ band, body }) => band === "elevated" && !/^##\s+Rollback\b/m.test(body),
   unitEffect: ({ surface, lockfile, effects }) => {
     const declared = strongest(effects);
     const companion = COMPANIONS.includes(surface) || lockfile;
@@ -738,7 +737,7 @@ export const implementation: RiskScanImplementation = {
     });
     return parseOrFail(SplitPlanSchema, { strategy, groups, manual, commands }, `${OPERATION}split-plan`);
   },
-  riskComment: ({ verdict, risk, band, overrides, shadow, failures, split, atomicity, "rollback-missing": rollbackMissing, unmatched, units }) => {
+  riskComment: ({ verdict, risk, band, overrides, shadow, failures, split, atomicity, unmatched, units }) => {
     const byPath = [...new Set(units.map(({ path }) => path))].sort().flatMap((path) => units.filter((unit) => unit.path === path));
     const top = byPath.sort((left, right) => right.rpn.compare(left.rpn)).slice(0, 10);
     const lines = [
@@ -748,7 +747,6 @@ export const implementation: RiskScanImplementation = {
       ...(failures.length > 0 ? ["", "**Failed checks**", "", ...failures.map(failureLine)] : []),
       ...(split === undefined ? [] : splitLines(split)),
       ...(atomicity.length > 0 ? ["", `**Atomicity failed:** ${ticked(atomicity)}`] : []),
-      ...(rollbackMissing ? ["", "**Missing:** an elevated PR needs a `## Rollback` section in its description."] : []),
       ...(unmatched.length > 0 ? ["", `**Not in the risk map** (scored as \`code\`, tier 3): ${ticked(unmatched)}`] : []),
       ...(top.length > 0 ? ["", "| Path | S | O | D | RPN | Why |", "|---|--:|--:|--:|--:|---|"] : []),
       ...top.map(({ path, s, o, d, rpn, reasons }) => `| \`${path}\` | ${s.toString()} | ${o.toString()} | ${d.toString()} | ${rpn.toString()} | ${reasons.map((reason) => reason.replace(/\|/g, "\\|")).join("; ")} |`),
@@ -771,16 +769,15 @@ export const implementation: RiskScanImplementation = {
     const both = structured && base !== undefined && head !== undefined;
     return parseOrFail(StructureResultSchema, { structured, equal: both && base === head, subset: both && keeps(JSON.parse(base), JSON.parse(head)) }, `${OPERATION}structure-compare`);
   },
-  prStatus: ({ verdict, risk, rollout, "rollback-missing": rollbackMissing, labels }) => {
+  prStatus: ({ verdict, risk, rollout, labels }) => {
     const label = `risk:${verdict}`;
     const stale = labels.filter((name) => name.startsWith("risk:") && name !== label);
     const known = stale.map((name) => name.slice(5)).filter((name) => VERDICTS.includes(name));
     const previous = known.at(0);
     const shadow = rollout === "shadow";
-    const needsRollback = rollbackMissing && verdict === "elevated";
-    const failing = ["invalid", "split", "blocked"].includes(verdict) || needsRollback;
+    const failing = ["invalid", "split", "blocked"].includes(verdict);
     const enforced = !shadow && (rollout !== "hygiene" || ["invalid", "split"].includes(verdict));
-    const description = `${shadow ? "shadow: " : ""}${verdict}, risk ${risk.toString()}${needsRollback ? ", needs ## Rollback" : ""}`.slice(0, 140);
+    const description = `${shadow ? "shadow: " : ""}${verdict}, risk ${risk.toString()}`.slice(0, 140);
     const weaker = VERDICTS.slice(VERDICTS.indexOf(verdict));
     const rose = known.slice(0, 1).some((name) => weaker.includes(name));
     return parseOrFail(

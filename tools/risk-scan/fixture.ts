@@ -161,7 +161,6 @@ export const reportOf = (overrides: Partial<Report> = {}): Report => ({
   invalid: [],
   homogeneity: { failed: [], effects: ["modify"] },
   atomicity: { failed: [] },
-  rollback_missing: false,
   split_plan: null,
   ...overrides,
 });

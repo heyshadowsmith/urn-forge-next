@@ -3,7 +3,7 @@ import { test } from "node:test";
 import config from "./config.json" with { type: "json" };
 import type { Band, Surface } from "../risk-scan/config.ts";
 import { reportOf, unitOf } from "../risk-scan/fixture.ts";
-import { type Commit, diffLink, labelPlan, parseNumstat, replaceBlock, riskCallout, stripAttribution, summarize } from "./summarize.ts";
+import { type Commit, diffLink, labelPlan, parseNumstat, riskCallout, summarize } from "./summarize.ts";
 
 const target = { repo: "owner/repo", number: 1 };
 
@@ -35,7 +35,7 @@ test("lockfile lines are shown apart and never picked as the place to start", ()
 
 test("the summary opens with the risk callout", () => {
   const { markdown } = summarize([commit("feat: a", [["a.ts", 1]])], config, target, surfaceOf, reportOf({ verdict: "review", risk: 18, units: [] }));
-  assert.ok(markdown.startsWith("<!-- pr-summary:start -->\n> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**"));
+  assert.ok(markdown.startsWith("> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**"));
 });
 
 test("the callout links each file to its diff and shows the bands of the risk map", () => {
@@ -47,8 +47,7 @@ test("the callout links each file to its diff and shows the bands of the risk ma
   assert.ok(callout.includes("> _Shadow mode: this verdict is not enforced yet._"));
 });
 
-test("the shell passes the description, the labels and the numstat output through the core", () => {
-  assert.equal(stripAttribution(replaceBlock("Hi\n\nhttps://claude.ai/code/session_1", "B")), "B\n\nHi");
+test("the shell passes the labels and the numstat output through the core", () => {
   assert.deepEqual(labelPlan(["type: fix", "bug"], ["type: feat"]), { remove: ["type: fix"], add: ["type: feat"] });
   assert.deepEqual(parseNumstat("3\t1\tsrc/a.ts\n-\t-\tlogo.png\n"), [
     { path: "src/a.ts", added: 3, deleted: 1 },

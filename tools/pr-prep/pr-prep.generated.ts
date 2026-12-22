@@ -195,6 +195,33 @@ export type ToolCall = ToolCallFields & v.Brand<"urn:urn-smith-tools:pr-prep:def
 export const ToolCallSchema: v.GenericSchema<unknown, ToolCall> = rt.define<ToolCall>("urn:urn-smith-tools:pr-prep:definition:tool-call", rt.object({ "tool-name": ToolNameSchema, command: CommandSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["tool-name", "command"] }));
 
 /**
+ * The command of a call that creates a pull request, and the body that an MCP tool gets, or an empty text for each one that the call lacks
+ *
+ * @intent Gives has-description its input
+ * @see urn:urn-smith-tools:pr-prep:definition:new-pull-request
+ */
+export type NewPullRequestFields = {
+  command: Command;
+  body: string;
+};
+
+/**
+ * The command of a call that creates a pull request, and the body that an MCP tool gets, or an empty text for each one that the call lacks
+ *
+ * @intent Gives has-description its input
+ * @see urn:urn-smith-tools:pr-prep:definition:new-pull-request
+ */
+export type NewPullRequest = NewPullRequestFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:new-pull-request">;
+
+/**
+ * The command of a call that creates a pull request, and the body that an MCP tool gets, or an empty text for each one that the call lacks
+ *
+ * @intent Gives has-description its input
+ * @see urn:urn-smith-tools:pr-prep:definition:new-pull-request
+ */
+export const NewPullRequestSchema: v.GenericSchema<unknown, NewPullRequest> = rt.define<NewPullRequest>("urn:urn-smith-tools:pr-prep:definition:new-pull-request", rt.object({ command: CommandSchema, body: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["command", "body"] }));
+
+/**
  * One command to read
  *
  * @intent Gives each operation that reads a branch or a repository its input
@@ -317,6 +344,16 @@ export function checksOfFiles(input: ChangedFilesFields): Scripts {
  */
 export function createsPullRequest(input: ToolCallFields): boolean {
   return (core.endsWith({ text: input["tool-name"], part: "create_pull_request" }) || (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?gh[ \\t\\n\\r]+pr[ \\t\\n\\r]+create([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:pr-prep:operation:creates-pull-request") }) || (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?gh[ \\t\\n\\r]+api([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:pr-prep:operation:creates-pull-request") }) && (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?repos/[^ \\t\\n\\r/]+/[^ \\t\\n\\r/]+/pulls([\"' \\t\\n\\r](.|\\n|\\r)*)?", "urn:urn-smith-tools:pr-prep:operation:creates-pull-request") }) && core.not({ value: core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*(-X|--method)[ \\t\\n\\r]*GET([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:pr-prep:operation:creates-pull-request") }) })))));
+}
+
+/**
+ * True when a call that creates a pull request also gives it a description
+ *
+ * @intent Lets the gate refuse text that is not the pull request summary
+ * @see urn:urn-smith-tools:pr-prep:operation:has-description
+ */
+export function hasDescription(input: NewPullRequestFields): boolean {
+  return (core.matches({ text: input.body, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*[^ \\t\\n\\r](.|\\n|\\r)*", "urn:urn-smith-tools:pr-prep:operation:has-description") }) || (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[ \\t\\n\\r])?(-[fF]|--field|--raw-field)[= \\t\\n\\r]*([\"']body=[^\"']|body=([\"'][ \\t\\n\\r]*)?[^ \\t\\n\\r\"'])(.|\\n|\\r)*", "urn:urn-smith-tools:pr-prep:operation:has-description") }) || (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[ \\t\\n\\r])?(--body[= \\t\\n\\r]+|-b[= \\t\\n\\r]*)([\"'][ \\t\\n\\r]*)?[^ \\t\\n\\r\"'](.|\\n|\\r)*", "urn:urn-smith-tools:pr-prep:operation:has-description") }) || (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[ \\t\\n\\r])?(--input|--body-file|--fill|--fill-first|--fill-verbose|--template|-T)([= \\t\\n\\r](.|\\n|\\r)*)?", "urn:urn-smith-tools:pr-prep:operation:has-description") }) || core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?gh[ \\t\\n\\r]+pr[ \\t\\n\\r]+create[ \\t\\n\\r]((.|\\n|\\r)*[ \\t\\n\\r])?-[fF](.|\\n|\\r)*", "urn:urn-smith-tools:pr-prep:operation:has-description") })))));
 }
 
 /**

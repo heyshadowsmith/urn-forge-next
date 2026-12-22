@@ -149,7 +149,7 @@ export type CalloutUnits = CalloutUnit[] & v.Brand<"urn:urn-smith-tools:pr-summa
 export const CalloutUnitsSchema: v.GenericSchema<unknown, CalloutUnits> = rt.define<CalloutUnits>("urn:urn-smith-tools:pr-summary:definition:callout-units", rt.list(CalloutUnitSchema));
 
 /**
- * The verdict, risk and band of a pull request, its overrides, failed rules, split, atomicity and scored files, and whether it runs in shadow mode or lacks a Rollback
+ * The verdict, risk and band of a pull request, its overrides, failed rules, split, atomicity and scored files, and whether it runs in shadow mode
  *
  * @intent Gives the callout what the risk scan found
  * @see urn:urn-smith-tools:pr-summary:definition:risk-facts
@@ -159,7 +159,6 @@ export type RiskFactsFields = {
   risk: Count;
   band: Band;
   overrides: Values;
-  "rollback-missing": boolean;
   shadow: boolean;
   "failed-rules": Values;
   homogeneity: Values;
@@ -169,7 +168,7 @@ export type RiskFactsFields = {
 };
 
 /**
- * The verdict, risk and band of a pull request, its overrides, failed rules, split, atomicity and scored files, and whether it runs in shadow mode or lacks a Rollback
+ * The verdict, risk and band of a pull request, its overrides, failed rules, split, atomicity and scored files, and whether it runs in shadow mode
  *
  * @intent Gives the callout what the risk scan found
  * @see urn:urn-smith-tools:pr-summary:definition:risk-facts
@@ -177,12 +176,12 @@ export type RiskFactsFields = {
 export type RiskFacts = RiskFactsFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:risk-facts">;
 
 /**
- * The verdict, risk and band of a pull request, its overrides, failed rules, split, atomicity and scored files, and whether it runs in shadow mode or lacks a Rollback
+ * The verdict, risk and band of a pull request, its overrides, failed rules, split, atomicity and scored files, and whether it runs in shadow mode
  *
  * @intent Gives the callout what the risk scan found
  * @see urn:urn-smith-tools:pr-summary:definition:risk-facts
  */
-export const RiskFactsSchema: v.GenericSchema<unknown, RiskFacts> = rt.define<RiskFacts>("urn:urn-smith-tools:pr-summary:definition:risk-facts", rt.object({ verdict: VerdictSchema, risk: CountSchema, band: BandSchema, overrides: ValuesSchema, "rollback-missing": rt.boolean(), shadow: rt.boolean(), "failed-rules": ValuesSchema, homogeneity: ValuesSchema, "split-groups": CountSchema, atomicity: ValuesSchema, units: CalloutUnitsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["verdict", "risk", "band", "overrides", "rollback-missing", "shadow", "failed-rules", "homogeneity", "atomicity", "units"] }));
+export const RiskFactsSchema: v.GenericSchema<unknown, RiskFacts> = rt.define<RiskFacts>("urn:urn-smith-tools:pr-summary:definition:risk-facts", rt.object({ verdict: VerdictSchema, risk: CountSchema, band: BandSchema, overrides: ValuesSchema, shadow: rt.boolean(), "failed-rules": ValuesSchema, homogeneity: ValuesSchema, "split-groups": CountSchema, atomicity: ValuesSchema, units: CalloutUnitsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["verdict", "risk", "band", "overrides", "shadow", "failed-rules", "homogeneity", "atomicity", "units"] }));
 
 /**
  * A changed path and the link to its diff in the pull request
@@ -494,59 +493,6 @@ export type Summary = SummaryFields & v.Brand<"urn:urn-smith-tools:pr-summary:de
 export const SummarySchema: v.GenericSchema<unknown, Summary> = rt.define<Summary>("urn:urn-smith-tools:pr-summary:definition:summary", rt.object({ markdown: rt.string(), labels: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["markdown", "labels"] }));
 
 /**
- * The description of a pull request and the summary block to put in it
- *
- * @intent Gives replace-block what it joins
- * @see urn:urn-smith-tools:pr-summary:definition:block-facts
- */
-export type BlockFactsFields = {
-  body: string;
-  block: string;
-};
-
-/**
- * The description of a pull request and the summary block to put in it
- *
- * @intent Gives replace-block what it joins
- * @see urn:urn-smith-tools:pr-summary:definition:block-facts
- */
-export type BlockFacts = BlockFactsFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:block-facts">;
-
-/**
- * The description of a pull request and the summary block to put in it
- *
- * @intent Gives replace-block what it joins
- * @see urn:urn-smith-tools:pr-summary:definition:block-facts
- */
-export const BlockFactsSchema: v.GenericSchema<unknown, BlockFacts> = rt.define<BlockFacts>("urn:urn-smith-tools:pr-summary:definition:block-facts", rt.object({ body: rt.string(), block: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["body", "block"] }));
-
-/**
- * The description of a pull request
- *
- * @intent Holds the text that strip-attribution cleans
- * @see urn:urn-smith-tools:pr-summary:definition:body-text
- */
-export type BodyTextFields = {
-  body: string;
-};
-
-/**
- * The description of a pull request
- *
- * @intent Holds the text that strip-attribution cleans
- * @see urn:urn-smith-tools:pr-summary:definition:body-text
- */
-export type BodyText = BodyTextFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:body-text">;
-
-/**
- * The description of a pull request
- *
- * @intent Holds the text that strip-attribution cleans
- * @see urn:urn-smith-tools:pr-summary:definition:body-text
- */
-export const BodyTextSchema: v.GenericSchema<unknown, BodyText> = rt.define<BodyText>("urn:urn-smith-tools:pr-summary:definition:body-text", rt.object({ body: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["body"] }));
-
-/**
  * The labels that a pull request has and the labels that its summary wants
  *
  * @intent Gives label-plan what it compares
@@ -686,20 +632,6 @@ export interface PrSummaryImplementation {
    */
   prSummary(input: SummaryFactsFields): Summary;
   /**
-   * The description of a pull request with its summary block replaced, or with the block put first when it has none
-   *
-   * @intent Keeps the text that the author wrote around the summary
-   * @see urn:urn-smith-tools:pr-summary:operation:replace-block
-   */
-  replaceBlock(input: BlockFactsFields): string;
-  /**
-   * The description of a pull request without the session link and the footer that Claude Code adds
-   *
-   * @intent Keeps the description about the change, not the tool that made it
-   * @see urn:urn-smith-tools:pr-summary:operation:strip-attribution
-   */
-  stripAttribution(input: BodyTextFields): string;
-  /**
    * The managed labels to take off a pull request and the labels to put on it
    *
    * @intent Changes only the labels that the summary owns
@@ -733,26 +665,6 @@ export function riskCallout(input: CalloutFactsFields): string {
  */
 export function prSummary(input: SummaryFactsFields): Summary {
   return implementation.prSummary(input);
-}
-
-/**
- * The description of a pull request with its summary block replaced, or with the block put first when it has none
- *
- * @intent Keeps the text that the author wrote around the summary
- * @see urn:urn-smith-tools:pr-summary:operation:replace-block
- */
-export function replaceBlock(input: BlockFactsFields): string {
-  return implementation.replaceBlock(input);
-}
-
-/**
- * The description of a pull request without the session link and the footer that Claude Code adds
- *
- * @intent Keeps the description about the change, not the tool that made it
- * @see urn:urn-smith-tools:pr-summary:operation:strip-attribution
- */
-export function stripAttribution(input: BodyTextFields): string {
-  return implementation.stripAttribution(input);
 }
 
 /**
