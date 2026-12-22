@@ -1,6 +1,6 @@
 # 0010: Require a reason and an Effect in every commit
 
-Status: accepted
+Status: amended by 0038
 
 Date: 2026-12-04
 

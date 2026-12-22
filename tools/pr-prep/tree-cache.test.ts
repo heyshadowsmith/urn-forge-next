@@ -3,7 +3,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { cacheKey, pool, readCache, writeCache } from "./tree-cache.ts";
+import { cacheKey, readCache, writeCache } from "./tree-cache.ts";
 
 test("the cache key changes with the tree, the Node.js major version and the scripts", () => {
   const key = cacheKey("abc", "v24.21.0", ["test", "lint:prose"]);
@@ -20,20 +20,6 @@ test("only a tree that passed every check is cached", () => {
   writeCache(dir, "good", [{ check: "test", ok: true, output: "long output" }]);
   assert.deepEqual(readCache(dir, "good"), [{ check: "test", ok: true, output: "" }]);
   assert.equal(readCache(dir, "missing"), undefined);
-});
-
-test("the pool keeps the order of its items and runs at most its limit at a time", async () => {
-  let running = 0;
-  let peak = 0;
-  const results = await pool([30, 10, 20, 5], 2, async (ms) => {
-    running++;
-    peak = Math.max(peak, running);
-    await new Promise((done) => setTimeout(done, ms));
-    running--;
-    return ms * 2;
-  });
-  assert.deepEqual(results, [60, 20, 40, 10]);
-  assert.equal(peak, 2);
 });
 
 test("the coverage of a tree lives in the cache folder under the tree ID", async () => {

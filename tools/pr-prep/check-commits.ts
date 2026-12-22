@@ -1,11 +1,9 @@
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { availableParallelism, tmpdir } from "node:os";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { checksOfCommit, markdownInCodeCommit } from "./commit-rules.ts";
-import { cacheKey, coverageFile, pool, readCache, withCoverage, writeCache, type Result } from "./tree-cache.ts";
-
-const SCRIPTS = ["test", "lint", "lint:markdown", "lint:prose", "build", "build:sites"];
+import { checksOfFiles } from "./commit-rules.ts";
+import { cacheKey, coverageFile, readCache, withCoverage, writeCache, type Result } from "./tree-cache.ts";
 
 const [base, head] = process.argv.slice(2);
 
@@ -23,18 +21,7 @@ const run = (cwd: string, check: string, command: string, args: string[], input?
     child.stdin.end(input ?? "");
   });
 
-const pathsOf = (sha: string): string[] => git("diff-tree", "--no-commit-id", "--name-only", "-r", sha).split("\n").filter(Boolean);
-
-const checkFiles = (sha: string): Result => {
-  const subject = git("log", "-1", "--format=%s", sha);
-  const paths = pathsOf(sha);
-  const markdown = markdownInCodeCommit(subject, paths);
-  return {
-    check: "files",
-    ok: markdown.length === 0,
-    output: `Only docs and instruction commits may change Markdown. Move these files to their own commit:\n${markdown.join("\n")}`,
-  };
-};
+const changedPaths = (from: string, to: string): string[] => git("diff", "--name-only", "--no-renames", from, to).split("\n").filter(Boolean);
 
 const checkMessage = (sha: string): Promise<Result> =>
   run(process.cwd(), "message", "npx", ["--no", "commitlint"], git("log", "-1", "--format=%B", sha));
@@ -76,72 +63,66 @@ const checkTree = async (sha: string, checks: string[], lcov: string | undefined
 };
 
 const cacheDir = process.env.PR_PREP_NO_CACHE ? undefined : join(resolve(git("rev-parse", "--git-common-dir")), "pr-prep-cache");
-const jobs = Number(process.env.PR_PREP_JOBS) || Math.max(1, Math.floor(availableParallelism() / 2));
 
-const commits = git("rev-list", "--reverse", `${base}..${head}`).split("\n").filter(Boolean);
-const trees = new Map<string, string>(commits.map((sha) => [sha, git("rev-parse", `${sha}^{tree}`)]));
-const checks = new Map<string, string[]>(commits.map((sha) => [sha, checksOfCommit(pathsOf(sha))]));
-const keyOf = (sha: string): string => cacheKey(trees.get(sha)!, process.version, checks.get(sha)!);
+const sha = git("rev-parse", "--verify", `${head}^{commit}`);
+const mergeBase = git("merge-base", base, sha);
+const commits = git("rev-list", "--reverse", `${mergeBase}..${sha}`).split("\n").filter(Boolean);
 
-const tested = commits.filter((sha) => checks.get(sha)!.includes("test")).at(-1);
-const headTree = commits.length > 0 ? trees.get(commits.at(-1)!)! : undefined;
-const headCoverage = cacheDir !== undefined && headTree !== undefined ? coverageFile(cacheDir, headTree) : undefined;
-const testScriptOf = (sha: string): string => {
-  try {
-    return (JSON.parse(git("show", `${sha}:package.json`)) as { scripts?: Record<string, string> }).scripts?.test ?? "";
-  } catch {
-    return "";
-  }
+const testScript = (JSON.parse(git("show", `${sha}:package.json`)) as { scripts?: Record<string, string> }).scripts?.test ?? "";
+const covered = withCoverage(testScript, "") !== undefined;
+const treeOf = (commit: string): string => git("rev-parse", `${commit}^{tree}`);
+
+const passed = (commit: string, checks: string[]): Result[] | undefined => {
+  if (cacheDir === undefined) return undefined;
+  const tree = treeOf(commit);
+  if (covered && checks.includes("test") && !existsSync(coverageFile(cacheDir, tree))) return undefined;
+  return readCache(cacheDir, cacheKey(tree, process.version, checks));
 };
-const covered = tested !== undefined && withCoverage(testScriptOf(tested), "") !== undefined;
-const coverageOf = (sha: string): string | undefined => (sha === tested && covered ? headCoverage : undefined);
 
-const cached = new Map<string, Result[]>();
-const pending: string[] = [];
-for (const sha of commits) {
-  const key = keyOf(sha);
-  const lcov = coverageOf(sha);
-  const hit = cacheDir === undefined || (lcov !== undefined && !existsSync(lcov)) ? undefined : readCache(cacheDir, key);
-  const same = pending.findIndex((other) => keyOf(other) === key);
-  if (hit !== undefined) cached.set(key, hit);
-  else if (same < 0) pending.push(sha);
-  else if (sha === tested) pending[same] = sha;
-}
+const allChecks = checksOfFiles(changedPaths(mergeBase, sha));
+const earlier = commits
+  .slice(0, -1)
+  .reverse()
+  .find((commit) => passed(commit, allChecks) !== undefined);
+const checks = earlier === undefined ? allChecks : checksOfFiles(changedPaths(earlier, sha));
+const lcov = cacheDir !== undefined && covered && allChecks.includes("test") ? coverageFile(cacheDir, treeOf(sha)) : undefined;
 
-const built = await pool(pending, jobs, async (sha) => {
-  const results = await checkTree(sha, checks.get(sha)!, coverageOf(sha));
-  if (cacheDir !== undefined) writeCache(cacheDir, keyOf(sha), results);
+const checkHead = async (): Promise<Result[]> => {
+  const results = await checkTree(sha, checks, checks.includes("test") ? lcov : undefined);
+  if (cacheDir === undefined) return results;
+  writeCache(cacheDir, cacheKey(treeOf(sha), process.version, checks), results);
+  if (earlier !== undefined && lcov !== undefined && !checks.includes("test")) copyFileSync(coverageFile(cacheDir, treeOf(earlier)), lcov);
   return results;
-});
-pending.forEach((sha, index) => cached.set(keyOf(sha), built[index]));
-const messages = await pool(commits, jobs, checkMessage);
+};
 
-const columns = ["files", "install", "message", ...SCRIPTS];
-const lines = [
-  `| Commit | ${columns.join(" | ")} |`,
-  `|---|${columns.map(() => ":-:").join("|")}|`,
+const cached = passed(sha, allChecks) ?? passed(sha, checks);
+const [tree, messages] = await Promise.all([cached ?? checkHead(), Promise.all(commits.map(checkMessage))]);
+
+const mark = (result: Result): string => (result.ok ? "✅" : "❌");
+const failureOf = (title: string, result: Result): string[] => (result.ok ? [] : [`### ${title}\n\n\`\`\`\n${result.output.trim().split("\n").slice(-30).join("\n")}\n\`\`\``]);
+
+const failures = [
+  ...tree.flatMap((result) => failureOf(result.check, result)),
+  ...messages.flatMap((result, index) => failureOf(`${commits[index]!.slice(0, 7)} message`, result)),
 ];
-const failures: string[] = [];
-let reused = 0;
-
-commits.forEach((sha, index) => {
-  const subject = git("log", "-1", "--format=%s", sha);
-  const tree = cached.get(keyOf(sha)) ?? [];
-  if (!pending.includes(sha)) reused++;
-  const results = [checkFiles(sha), ...(tree.length > 0 ? [messages[index]] : []), ...tree];
-  const cell = (check: string): string => {
-    const result = results.find((r) => r.check === check);
-    if (result === undefined) return "—";
-    return result.ok ? "✅" : "❌";
-  };
-  lines.push(`| \`${sha.slice(0, 7)}\` ${subject} | ${columns.map(cell).join(" | ")} |`);
-  for (const result of results.filter((r) => !r.ok)) {
-    failures.push(`### ${sha.slice(0, 7)} ${result.check}\n\n\`\`\`\n${result.output.trim().split("\n").slice(-30).join("\n")}\n\`\`\``);
-  }
-});
-
-const note = `${commits.length} commits, ${reused} with a tree that already passed, ${jobs} at a time.`;
-const report = [...lines, "", note, "", ...failures].join("\n");
+const reuse = [
+  ...(cached === undefined ? [] : ["This tree already passed."]),
+  ...(earlier === undefined ? [] : [`Commit ${earlier.slice(0, 7)} passed every script, so the head runs only what changed after it.`]),
+];
+const report = [
+  `The finished code, at \`${sha.slice(0, 7)}\`:`,
+  "",
+  "| Check | Result |",
+  "|---|:-:|",
+  ...tree.map((result) => `| ${result.check} | ${mark(result)} |`),
+  "",
+  "| Commit | Message |",
+  "|---|:-:|",
+  ...commits.map((commit, index) => `| \`${commit.slice(0, 7)}\` ${git("log", "-1", "--format=%s", commit)} | ${mark(messages[index]!)} |`),
+  "",
+  ...reuse,
+  ...failures,
+].join("\n");
 process.stdout.write(`${report}\n`);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${report}\n`);
 process.exit(failures.length > 0 ? 1 : 0);

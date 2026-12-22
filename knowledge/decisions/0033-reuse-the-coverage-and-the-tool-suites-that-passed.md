@@ -1,6 +1,6 @@
 # 0033: Reuse the coverage and the tool suites that passed
 
-Status: accepted
+Status: amended by 0038
 
 Date: 2026-12-19
 
