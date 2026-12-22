@@ -212,16 +212,16 @@ export const freeGeneratedNameRule: rt.Rule = {
 };
 
 /**
- * The name is not constructor or prototype
+ * The text does not hold constructor, prototype or __proto__
  *
- * @intent Keeps a name from clashing with a property that every object has
+ * @intent Keeps a contract from naming what an implementation cannot use
  * @see urn:urn-smith:contract-checking:rule:free-key
  */
 export const freeKeyRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:free-key",
   severity: "error",
-  message: ["Must not be constructor or prototype"],
-  fix: ["Choose another name"],
+  message: ["Must not hold constructor, prototype or __proto__"],
+  fix: ["Choose another word"],
 };
 
 /**
@@ -602,7 +602,7 @@ export type Namespace = string & v.Brand<"urn:urn-smith:contract-checking:defini
  * @intent Keeps the URNs of two owners apart
  * @see urn:urn-smith:contract-checking:definition:namespace
  */
-export const NamespaceSchema: v.GenericSchema<unknown, Namespace> = rt.define<Namespace>("urn:urn-smith:contract-checking:definition:namespace", rt.string(), rt.ruleCheck(core.atLeastCharactersRule, core.atLeastCharactersCheck, { count: rt.Decimal.of("2") }), rt.ruleCheck(core.atMostCharactersRule, core.atMostCharactersCheck, { count: rt.Decimal.of("32") }), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck, { pattern: "[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }));
+export const NamespaceSchema: v.GenericSchema<unknown, Namespace> = rt.define<Namespace>("urn:urn-smith:contract-checking:definition:namespace", rt.string(), rt.ruleCheck(core.atLeastCharactersRule, core.atLeastCharactersCheck, { count: rt.Decimal.of("2") }), rt.ruleCheck(core.atMostCharactersRule, core.atMostCharactersCheck, { count: rt.Decimal.of("32") }), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck, { pattern: "[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }), rt.ruleCheck(freeKeyRule, freeKeyCheck, {}));
 
 /**
  * A name of lowercase words joined by hyphens
@@ -1331,6 +1331,22 @@ export type RuleDeclarationsOrNone = (NoneWord | RuleDeclarations) & v.Brand<"ur
 export const RuleDeclarationsOrNoneSchema: v.GenericSchema<unknown, RuleDeclarationsOrNone> = rt.define<RuleDeclarationsOrNone>("urn:urn-smith:contract-checking:definition:rule-declarations-or-none", rt.unionByJsonType({ string: NoneWordSchema, object: RuleDeclarationsSchema }));
 
 /**
+ * The name of an operation, which an implementation can hold in a text
+ *
+ * @intent Lets an implementation fail with the URN of its operation
+ * @see urn:urn-smith:contract-checking:definition:operation-name
+ */
+export type OperationName = PartName & v.Brand<"urn:urn-smith:contract-checking:definition:operation-name">;
+
+/**
+ * The name of an operation, which an implementation can hold in a text
+ *
+ * @intent Lets an implementation fail with the URN of its operation
+ * @see urn:urn-smith:contract-checking:definition:operation-name
+ */
+export const OperationNameSchema: v.GenericSchema<unknown, OperationName> = rt.define<OperationName>("urn:urn-smith:contract-checking:definition:operation-name", PartNameSchema, rt.ruleCheck(freeKeyRule, freeKeyCheck, {}));
+
+/**
  * always or otherwise
  *
  * @intent Marks the only output, or the last one
@@ -1565,7 +1581,7 @@ export type Operations = { [key: string]: Operation } & v.Brand<"urn:urn-smith:c
  * @intent Holds each operation that the contract declares
  * @see urn:urn-smith:contract-checking:definition:operations
  */
-export const OperationsSchema: v.GenericSchema<unknown, Operations> = rt.define<Operations>("urn:urn-smith:contract-checking:definition:operations", rt.map(PartNameSchema, OperationSchema));
+export const OperationsSchema: v.GenericSchema<unknown, Operations> = rt.define<Operations>("urn:urn-smith:contract-checking:definition:operations", rt.map(OperationNameSchema, OperationSchema));
 
 /**
  * The operations of a contract, or none when there are none
@@ -1630,17 +1646,17 @@ export type ContractSet = { [key: string]: string } & v.Brand<"urn:urn-smith:con
 export const ContractSetSchema: v.GenericSchema<unknown, ContractSet> = rt.define<ContractSet>("urn:urn-smith:contract-checking:definition:contract-set", rt.map(rt.string(), rt.string()));
 
 /**
- * A name to check
+ * A name or a choice to check
  *
  * @intent Types the input of the check of free-key
  * @see urn:urn-smith:contract-checking:definition:name-check-input
  */
 export type NameCheckInputFields = {
-  value: Name;
+  value: string;
 };
 
 /**
- * A name to check
+ * A name or a choice to check
  *
  * @intent Types the input of the check of free-key
  * @see urn:urn-smith:contract-checking:definition:name-check-input
@@ -1648,12 +1664,12 @@ export type NameCheckInputFields = {
 export type NameCheckInput = NameCheckInputFields & v.Brand<"urn:urn-smith:contract-checking:definition:name-check-input">;
 
 /**
- * A name to check
+ * A name or a choice to check
  *
  * @intent Types the input of the check of free-key
  * @see urn:urn-smith:contract-checking:definition:name-check-input
  */
-export const NameCheckInputSchema: v.GenericSchema<unknown, NameCheckInput> = rt.define<NameCheckInput>("urn:urn-smith:contract-checking:definition:name-check-input", rt.object({ value: NameSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value"] }));
+export const NameCheckInputSchema: v.GenericSchema<unknown, NameCheckInput> = rt.define<NameCheckInput>("urn:urn-smith:contract-checking:definition:name-check-input", rt.object({ value: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value"] }));
 
 /**
  * A part name to check
@@ -2702,13 +2718,13 @@ export function freeGeneratedNameCheck(input: SetCheckInputFields): boolean {
 }
 
 /**
- * True when the name is not constructor or prototype
+ * True when the text does not hold constructor, prototype or __proto__
  *
  * @intent Checks the rule free-key
  * @see urn:urn-smith:contract-checking:operation:free-key-check
  */
 export function freeKeyCheck(input: NameCheckInputFields): boolean {
-  return core.not({ value: core.matches({ text: input.value, regex: rt.parseOrFail(core.RegexSchema, "constructor|prototype", "urn:urn-smith:contract-checking:operation:free-key-check") }) });
+  return core.not({ value: core.matches({ text: input.value, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*(constructor|prototype|__proto__)(.|\\n|\\r)*", "urn:urn-smith:contract-checking:operation:free-key-check") }) });
 }
 
 /**

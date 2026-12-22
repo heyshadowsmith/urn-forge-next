@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { stringify } from "yaml";
+import { checkContractFile } from "./check-set.ts";
+
+const FREE_KEY = "urn:urn-smith:contract-checking:rule:free-key: Must not hold constructor, prototype or __proto__";
+const about = { description: "A part of the lab", intent: "Gives the test a part" };
+
+const lab = (names: { namespace?: string; domain?: string; property?: string; variant?: string; output?: string; operation?: string; definition?: string }): string => {
+  const { namespace = "acme", domain = "lab", property = "label", variant = "one", output = "result", operation = "measure", definition = "box" } = names;
+  const own = `urn:${namespace}:${domain}:definition`;
+  return stringify({
+    contract: { namespace, domain, version: "1.0.0", description: "The lab of a customer", intent: "Gives the test a contract" },
+    uses: "none",
+    definitions: {
+      [definition]: { ...about, type: "object", "type-parameters": "none", properties: { [property]: "string" }, rules: "none" },
+      either: { ...about, type: "union", "type-parameters": "none", variants: { [variant]: "string", other: "boolean" }, rules: "none" },
+    },
+    rules: "none",
+    operations: {
+      [operation]: { ...about, "type-parameters": "none", input: `${own}:${definition}`, outputs: [{ [output]: { value: "string", rules: "none", when: "always" } }], rules: "none", body: { string: "x" } },
+    },
+  });
+};
+
+const found = (names: Parameters<typeof lab>[0]): string[] => checkContractFile(`${names.domain ?? "lab"}.contract.yaml`, lab(names)).map(({ path, rule, message }) => `${path} ${rule}: ${message}`);
+
+test("check gives free-key for each name that is or holds a name of every object", () => {
+  for (const name of ["constructor", "prototype", "prototype-lab"]) {
+    assert.deepEqual(found({ namespace: name }), [`/contract/namespace ${FREE_KEY}`]);
+    assert.deepEqual(found({ domain: name }), [`/contract/domain ${FREE_KEY}`]);
+    assert.deepEqual(found({ property: name }), [`/definitions/box/properties/${name} ${FREE_KEY}`]);
+    assert.deepEqual(found({ variant: name }), [`/definitions/either/variants/${name} ${FREE_KEY}`]);
+    assert.deepEqual(found({ output: name }), [`/operations/measure/outputs/0/${name} ${FREE_KEY}`]);
+    assert.deepEqual(found({ operation: name }), [`/operations/${name} ${FREE_KEY}`]);
+  }
+});
+
+test("a name that is near one of these names passes, and so does a definition that holds one", () => {
+  assert.deepEqual(found({ namespace: "proto", domain: "construct", property: "proto-type", operation: "construct" }), []);
+  assert.deepEqual(found({ definition: "prototype-box" }), []);
+});

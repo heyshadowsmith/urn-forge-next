@@ -473,7 +473,13 @@ const OBJECT_KEYS = ["constructor", "prototype", "__proto__"];
 const mapOf = (models: Models, keys: TypeModel, values: TypeModel, value: Val): Checked => {
   if (!isRecord(value)) return { value, issues: [{ rule: TYPE_ISSUE, warning: false, path: [] }] };
   const objectKeys = Object.keys(value).filter((key) => OBJECT_KEYS.includes(key));
-  if (objectKeys.length > 0) return { value, issues: objectKeys.map((key) => ({ rule: TYPE_ISSUE, warning: false, path: [key] })) };
+  if (objectKeys.length > 0) {
+    const refused = (key: string): Issue[] => {
+      const issues = validate(models, keys, key).issues.filter((issue) => !issue.warning);
+      return issues.length > 0 ? issues : [{ rule: TYPE_ISSUE, warning: false, path: [] }];
+    };
+    return { value, issues: objectKeys.flatMap((key) => under(key, refused(key))) };
+  }
   const issues: Issue[] = [];
   const out: { [key: string]: Val } = {};
   for (const [key, item] of Object.entries(value)) {
