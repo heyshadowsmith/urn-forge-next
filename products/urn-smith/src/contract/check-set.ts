@@ -118,7 +118,7 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
         else if (reaches(other, urn)) read.problems.push(problem(`/uses/${other}`, "acyclic-uses", `Must not use ${other}, which uses this contract in turn`));
       }
       const findContract = (other: string): Record<string, unknown> | undefined => (pins.get(other) === index.get(other)?.version ? index.get(other)?.contract : undefined);
-      if (read.file !== CORE) read.problems.push(...checkReferences(contract, findContract), ...checkGeneratedNames(contract));
+      if (read.file !== CORE) read.problems.push(...checkReferences(contract, findContract), ...(urn === CORE_READ.urn ? [] : checkGeneratedNames(contract)));
     }
     const graded = read.problems.map((found): Problem => ({ ...found, severity: WARNINGS.includes(found.rule) ? "warning" : "error", fix: found.fix ?? fixOf(found.rule) }));
     if (read.file !== CORE) result.set(read.name, [...(result.get(read.name) ?? []), ...graded]);

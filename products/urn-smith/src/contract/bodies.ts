@@ -1,3 +1,4 @@
+import { takenNameProblems } from "./generated-names.ts";
 import { NONE, isRecord, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
 import { Decimal, valueOf } from "../contracts/runtime.ts";
 import { CORE, createTypes, entries, type FindPart, keys, kindsOf, type InferredType, typeIn, UNKNOWN, URN } from "./types.ts";
@@ -131,6 +132,7 @@ export const checkBodies = (operations: Record<string, unknown>, find: FindPart,
         report(`${at}/each/${key}`, "bound-name");
         return;
       }
+      problems.push(...takenNameProblems(`${at}/each/${key}`, name));
       inner.set(name, typeIn(fn.takes, key) ?? UNKNOWN);
     }
     expect(fn.gives, body(valueOf(node, "gives"), `${at}/gives`, inner, facts), `${at}/gives`);
@@ -290,6 +292,7 @@ export const checkBodies = (operations: Record<string, unknown>, find: FindPart,
         report(`${at}/let/name`, "bound-name");
         return body(valueOf(value, "in"), `${at}/let/in`, env, facts);
       }
+      problems.push(...takenNameProblems(`${at}/let/name`, name));
       return body(valueOf(value, "in"), `${at}/let/in`, new Map([...env, [name, type]]), facts);
     }
     if (URN.test(head)) return call(head, value, `${at}/${head}`, env, facts);

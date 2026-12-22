@@ -995,12 +995,12 @@ rules:
     fix: Rename the domain
     severity: error
   free-generated-name:
-    description: No part gives a name in the generated file that another part also gives, and no operation gives the function then
+    description: Each name that a contract gives in the generated file is free, so no other part, no used domain and no word of the language has it
     intent: Keeps each generated file one that loads and type-checks
     applies-to:
       - map
     check: urn:urn-smith:contract-checking:operation:free-generated-name-check
-    failure-message: Must not give a generated name that another part also gives, or the function then
+    failure-message: Must not give a generated name that another part, a used domain, the language or the generated file already has
     fix: Rename the part
     severity: error
   free-key:

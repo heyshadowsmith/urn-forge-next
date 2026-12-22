@@ -10,6 +10,11 @@ export interface Context {
   declared: Set<string>;
 }
 
+export const localName = (context: Context, name: string): string => {
+  const text = camel(name);
+  return context.declared.has(text) || [...context.aliases.values()].includes(text) ? `${text}_` : text;
+};
+
 export const quote = (text: string): string => JSON.stringify(text);
 
 export const key = (name: string): string => (/^[A-Za-z_$][\w$]*$/.test(name) ? name : quote(name));
@@ -88,7 +93,7 @@ export const schemaText = (context: Context, type: TypeModel): string => {
     const text = `${schemaOf(context, type.ref)}${values.length === 0 ? "" : `(${values.map((value) => schemaText(context, value)).join(", ")})`}`;
     return context.pending.has(type.ref) ? `v.lazy(() => ${text})` : text;
   }
-  if ("parameter" in type) return camel(type.parameter);
+  if ("parameter" in type) return localName(context, type.parameter);
   if ("function" in type) return "rt.fn()";
   return "v.unknown()";
 };

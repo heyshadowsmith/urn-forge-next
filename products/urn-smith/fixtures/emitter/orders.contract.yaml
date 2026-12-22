@@ -649,8 +649,8 @@ operations:
           items:
             path: input.values
   renamed:
-    description: The value plus one, through names that TypeScript or the code already uses
-    intent: Gives lets whose names the emitter must change, a reserved word and a name of the runtime
+    description: The value plus one, through names that the file already declares
+    intent: Gives lets whose names the emitter must change, a function and the metadata of a rule
     type-parameters: none
     input: urn:acme:orders:definition:floor-input
     outputs:
@@ -661,22 +661,22 @@ operations:
     rules: none
     body:
       let:
-        name: new
+        name: width
         value:
           path: input.value
         in:
           let:
-            name: rt
+            name: in-order-rule
             value:
               urn:urn-smith:core:operation:add:
                 left:
-                  path: new
+                  path: width
                 right:
                   decimal: 1
             in:
               urn:urn-smith:core:operation:add:
                 left:
-                  path: rt
+                  path: in-order-rule
                 right:
                   decimal: 0
   in-order-check:
