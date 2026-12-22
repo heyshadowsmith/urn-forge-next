@@ -29,7 +29,7 @@ This directory contains the risk scan that scores each pull request, and the [ri
 - [`case-folding.generated.ts`](case-folding.generated.ts) is the copy of the case folding table that the risk-scan copy of `core.implementation.ts` loads.
 - [`tz-version.ts`](tz-version.ts) is the copy of the pinned tz database version that the risk-scan copy of `core.implementation.ts` loads.
 - [`registry.ts`](registry.ts) reads the YAML of the feature flag registry, and finds the flags that change through the risk-scan contract.
-- [`report.ts`](report.ts) writes the report, and writes the comment and the squash commit trailers through the risk-scan contract.
+- [`report.ts`](report.ts) writes the report, and writes the comment and the merge commit trailers through the risk-scan contract.
 - [`schema.json`](schema.json) is the JSON Schema of `risk-map.yml`.
 - [`split.ts`](split.ts) reads the text of each docs file, and plans a split through the `split-plan` operation of the risk-scan contract.
 - [`ts-analysis.ts`](ts-analysis.ts) uses the TypeScript compiler to find code lines, structure, complexity and exports.

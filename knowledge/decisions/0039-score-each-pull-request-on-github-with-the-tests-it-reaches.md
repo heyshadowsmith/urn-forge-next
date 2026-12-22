@@ -42,6 +42,7 @@ The first job gets the files of the head with no write access, and runs the pick
 Then it gives the coverage and the result to the second job.
 The second job, `Score the risk of the pull request`, runs the scan of the base on the commits of the head with that coverage and result.
 Then `tools/risk-scan/github.ts` posts the comment, the `risk:` label and the `risk-scan` status, and turns on auto-merge for `auto` when `rollout` is `auto`.
+Auto-merge makes a merge commit, so each commit of the pull request stays in the history of `main`.
 `tools/pr-prep/standing.ts` marks the `risk-scan` status as failed when a commit follows [decision 0038](0038-let-one-standing-reason-cover-a-fix-that-scores-auto.md) and the scan does not score the pull request `auto`.
 The `can-use-standing-reason` operation of the same contract makes that decision.
 

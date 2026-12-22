@@ -42,7 +42,8 @@ The scan writes `risk-scan-report.json` and prints the pull request comment.
 - `shadow` reports the verdict and blocks nothing.
 - `hygiene` blocks `invalid` and `split`.
 - `bands` also blocks `blocked`, fails `elevated` without a `## Rollback` section, and clears approvals when the verdict becomes higher.
-- `auto` also turns on auto-merge for `auto`, with the risk trailers in the squash commit.
+- `auto` also turns on auto-merge for `auto`, with a merge commit that keeps each commit of the pull request and holds the risk trailers.
+  In the repository settings, allow auto-merge and merge commits, and keep squash merging off.
 
 At each setting, the `risk-scan` status fails when a commit follows [decision 0038](decisions/0038-let-one-standing-reason-cover-a-fix-that-scores-auto.md) and the pull request does not score `auto`.
 

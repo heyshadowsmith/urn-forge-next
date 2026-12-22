@@ -47,7 +47,7 @@ This directory contains one feature file for each operation of `urn:urn-smith-to
 - [`atomicity.feature`](atomicity.feature) runs `atomicity` on each check in its order, and on a pull request that must split.
 - [`split-plan.feature`](split-plan.feature) runs `split-plan` on each rollout step, on the group of each test, docs file and lockfile, and on each split strategy.
 - [`risk-comment.feature`](risk-comment.feature) runs `risk-comment` on each section of the comment, on the order of the riskiest files, and on pipes in a reason.
-- [`squash-trailers.feature`](squash-trailers.feature) runs `squash-trailers` on the strongest Effect, on one Effect, and on no Effect.
+- [`merge-trailers.feature`](merge-trailers.feature) runs `merge-trailers` on the strongest Effect, on one Effect, and on no Effect.
 - [`hotspot-count.feature`](hotspot-count.feature) runs `hotspot-count` on each kind of commit that counts, on the edges of the window, and on records with no time.
 - [`contract-references.feature`](contract-references.feature) runs `contract-references` on relative and bare imports, with and without an extension, from each folder.
 - [`structure-compare.feature`](structure-compare.feature) runs `structure-compare` on each change of shape in JSON and YAML, and on files that the shell could not read.
