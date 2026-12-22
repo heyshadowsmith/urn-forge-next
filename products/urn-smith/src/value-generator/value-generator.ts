@@ -1,5 +1,6 @@
 import { partName } from "../emit/typescript/names.ts";
-import { matchesOf, regexOf } from "./regex.ts";
+import { tick } from "./budget.ts";
+import { LONG, matchesOf, regexOf } from "./regex.ts";
 import type { BodyModel, DefinitionModel, DomainModel, RuleUseModel, TypeModel, ValueModel } from "../model/model.ts";
 
 export interface Edge {
@@ -48,6 +49,7 @@ interface Ctx {
 }
 
 const remembered = <T>(ctx: Ctx, key: string, make: () => T): T => {
+  tick();
   if (ctx.memo.has(key)) return ctx.memo.get(key) as T;
   const made = make();
   ctx.memo.set(key, made);
@@ -420,8 +422,13 @@ const stringValues = (node: Node, count: number): string[] | undefined => {
   return found.length >= count ? found.slice(0, count) : undefined;
 };
 
+const runsOf = (node: Node, length: number): string[] => {
+  const [source] = length > LONG ? stringsOf(node, "matches-pattern", "pattern") : [];
+  return source === undefined ? [] : [...new Set(matchesOf(source, length).flatMap((value) => [...value]))].map((character) => character.repeat(length));
+};
+
 const ofLength = (node: Node, length: number, holds: (value: string) => boolean): string | undefined =>
-  [...stringCandidates(node, length), "a".repeat(length)].find((value) => codePoints(value) === length && holds(value));
+  [...stringCandidates(node, length), "a".repeat(length), ...runsOf(node, length)].find((value) => codePoints(value) === length && holds(value));
 
 const nearMiss = (node: Node, sample: string, source: string): string | undefined => {
   const regex = regexFor(source);

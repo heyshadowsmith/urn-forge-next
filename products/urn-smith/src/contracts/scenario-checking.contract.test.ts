@@ -16,6 +16,7 @@ const RUN_RULES = [
   "implementation-returns",
   "plain-number",
   "generated-inputs-pass",
+  "inputs-in-time",
   "pure-implementation",
   "step-value-fits-type",
   "passing-scenario",

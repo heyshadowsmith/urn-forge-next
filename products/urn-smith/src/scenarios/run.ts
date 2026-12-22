@@ -3,8 +3,9 @@ import { basename, dirname, join } from "node:path";
 import { availableParallelism } from "node:os";
 import { Worker } from "node:worker_threads";
 import { parseDocument, stringify, visit } from "yaml";
+import { INPUT_BUDGET, within } from "../value-generator/budget.ts";
 import { type Checker, plainOf, propertyInputsOf, seeded } from "../value-generator/value-generator.ts";
-import { scenarioMatchesCompiledBodyRule, builtFilesPresentRule, implementationPresentRule, plainNumberRule, generatedInputsPassRule, pureImplementationRule, implementationReturnsRule, outputKeepsRulesRule, stepValueFitsTypeRule, passingScenarioRule, killedMutantRule } from "../contracts/scenario-checking.generated.ts";
+import { scenarioMatchesCompiledBodyRule, builtFilesPresentRule, inputsInTimeRule, implementationPresentRule, plainNumberRule, generatedInputsPassRule, pureImplementationRule, implementationReturnsRule, outputKeepsRulesRule, stepValueFitsTypeRule, passingScenarioRule, killedMutantRule } from "../contracts/scenario-checking.generated.ts";
 import { camel, partName, pascal } from "../emit/typescript/names.ts";
 import type * as Runtime from "../contracts/runtime.ts";
 import type { BodyModel, DomainModel, OperationModel, TypeModel } from "../model/model.ts";
@@ -181,7 +182,7 @@ const syncChecker = (run: Run): Checker => (type, value) => {
   return parsed.ok ? [] : parsed.issues.map(({ rule, path }) => ({ rule, path }));
 };
 
-const propertyLines = async (run: Run, domain: ContractWithFeatures, troubled: Set<string>): Promise<{ lines: string[]; missing: boolean; failed: string[] }> => {
+const propertyLines = async (run: Run, domain: ContractWithFeatures, troubled: Set<string>, budget: number): Promise<{ lines: string[]; missing: boolean; failed: string[] }> => {
   const { model } = domain;
   for (const used of [model, ...Object.keys(model.uses).flatMap((urn) => domain.byUrn.get(urn) ?? [])]) await moduleOf(run, used.contract.domain).catch(() => undefined);
   const module = await moduleOf(run, model.contract.domain);
@@ -193,7 +194,12 @@ const propertyLines = async (run: Run, domain: ContractWithFeatures, troubled: S
     const call = callOf(run, model.contract.domain, name);
     const pick = module[`${camel(name)}OutputName`];
     const random = seeded(`${model.contract.urn}@${model.contract.version}#${name}`);
-    for (const input of propertyInputsOf(domain.byUrn, operation.input, syncChecker(run), random, PROPERTY_INPUTS)) {
+    const inputs = within(budget, () => propertyInputsOf(domain.byUrn, operation.input, syncChecker(run), random, PROPERTY_INPUTS));
+    if (inputs === undefined) {
+      lines.push(...problemLines(`${domain.contract}#/operations/${name}`, problem(0, inputsInTimeRule)));
+      continue;
+    }
+    for (const input of inputs.made) {
       const given = await checked(run, operation.input, plainOf(input, (decimal) => run.rt.Decimal.of(decimal)));
       if (!given.ok) continue;
       if (typeof pick === "function") {
@@ -496,7 +502,7 @@ const mutationLines = async (domain: ContractWithFeatures, troubled: Set<string>
   return lines;
 };
 
-const runDomain = async (domain: ContractWithFeatures, callImplementation: boolean, base: string): Promise<string[]> => {
+const runDomain = async (domain: ContractWithFeatures, callImplementation: boolean, base: string, budget: number): Promise<string[]> => {
   const folder = dirname(domain.contract);
   const implementation = join(folder, `${domain.model.contract.domain}.implementation.ts`);
   const gen = join(folder, `${domain.model.contract.domain}.generated.ts`);
@@ -513,7 +519,7 @@ const runDomain = async (domain: ContractWithFeatures, callImplementation: boole
   const { troubled, missing } = outcome;
   if (!callImplementation) return outcome.lines;
   const lines = [...impure, ...outcome.lines];
-  const found = await propertyLines(run, domain, troubled);
+  const found = await propertyLines(run, domain, troubled, budget);
   lines.push(...found.lines);
   for (const urn of found.failed) troubled.add(urn);
   if (missing || found.missing) lines.push(...problemLines(implementation, problem(0, implementationPresentRule)));
@@ -521,8 +527,8 @@ const runDomain = async (domain: ContractWithFeatures, callImplementation: boole
   return lines;
 };
 
-export const scenarioRunLines = async (domains: ContractWithFeatures[], callImplementation: boolean, base = "HEAD"): Promise<string[]> => {
+export const scenarioRunLines = async (domains: ContractWithFeatures[], callImplementation: boolean, base = "HEAD", budget = INPUT_BUDGET): Promise<string[]> => {
   const lines: string[] = [];
-  for (const found of await Promise.all(domains.map((domain) => runDomain(domain, callImplementation, base)))) lines.push(...found);
+  for (const found of await Promise.all(domains.map((domain) => runDomain(domain, callImplementation, base, budget)))) lines.push(...found);
   return lines;
 };

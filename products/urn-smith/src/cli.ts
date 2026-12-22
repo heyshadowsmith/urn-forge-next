@@ -90,7 +90,7 @@ for (const path of paths) {
   }
 }
 const result = unread.length > 0 ? { written: [], lines: unread, failed: true } : buildContractSet(loaded, out, strict);
-const stubs = result.failed ? [] : await writeScenarioStubs(loaded, out);
-for (const path of [...result.written, ...stubs]) print(`wrote ${path}`);
-for (const line of result.lines) print(line);
+const stubs = result.failed ? { written: [], lines: [] } : await writeScenarioStubs(loaded, out);
+for (const path of [...result.written, ...stubs.written]) print(`wrote ${path}`);
+for (const line of [...result.lines, ...stubs.lines]) print(line);
 process.exit(result.failed ? 1 : 0);

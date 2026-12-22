@@ -1,0 +1,154 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { readDomains } from "./folder.ts";
+import { scenarioRunLines } from "./run.ts";
+import { writeScenarioStubs } from "./stubs.ts";
+
+const cli = fileURLToPath(new URL("../cli.ts", import.meta.url));
+const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
+const RULE = "urn:urn-smith:scenario-checking:rule:";
+const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8", timeout: 60_000 });
+
+const TREE = "urn:acme:trouble:definition:tree";
+const operation = (name: string, input: string, value: string): string => `  ${name}:
+    description: An operation of the test
+    intent: Gives the test an implementation to grade
+    type-parameters: none
+    input: urn:acme:trouble:definition:${input}
+    outputs:
+      - result:
+          value: ${value}
+          rules: none
+          when: always
+    rules: none
+    body: none
+`;
+
+const CONTRACT = `contract:
+  namespace: acme
+  domain: trouble
+  version: 1.0.0
+  description: The trees and the texts of the test
+  intent: Gives the test values that a command can crash or stall on
+uses:
+  urn:urn-smith:core: 0.1.0
+definitions:
+  tree:
+    description: A name and the trees below it
+    intent: Gives the test a value that can hold itself
+    type: object
+    type-parameters: none
+    properties:
+      name: string
+      kids:
+        urn:urn-smith:core:definition:list-of:
+          t: urn:acme:trouble:definition:tree
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - name
+            - kids
+  letters:
+    description: A long text of letters
+    intent: Gives the test a text whose longest value takes long to search for
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:matches-pattern:
+          pattern: "[A-Za-z]*"
+      - urn:urn-smith:core:rule:at-most-characters:
+          count: 20000
+  stem:
+    description: A long text
+    intent: Types the input of size-of
+    type: object
+    type-parameters: none
+    properties:
+      letters: urn:acme:trouble:definition:letters
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - letters
+rules: none
+operations:
+${operation("grow", "tree", "urn:acme:trouble:definition:tree")}${operation("size-of", "stem", "string")}${operation("grove", "tree", `\n            urn:urn-smith:core:definition:list-of:\n              t: ${TREE}`)}`;
+
+const feature = (name: string, input: string, expected: string): string => `Feature: ${name}
+
+  Scenario: ${name} gives its result
+    When I run "urn:acme:trouble:operation:${name}" with:
+      """
+      ${input}
+      """
+    Then the output is "result":
+      """
+      ${expected}
+      """
+`;
+
+const implementation = (grow: string, grove: string): string => `import type { TroubleImplementation } from "./trouble.generated.ts";
+
+export const implementation: TroubleImplementation = {
+  grow: (input) => ${grow},
+  sizeOf: (input) => input.letters.slice(0, 1),
+  grove: (input) => ${grove},
+};
+`;
+
+interface Given {
+  grow?: string;
+  grove?: string;
+  input?: string;
+  expected?: string;
+}
+
+const LEAF = "{ name: a, kids: [] }";
+
+const withTrouble = async ({ grow = "input", grove = "[input]", input = LEAF, expected = LEAF }: Given, check: (folder: string, features: string) => void | Promise<void>): Promise<void> => {
+  mkdirSync(GENERATED, { recursive: true });
+  const folder = mkdtempSync(join(GENERATED, "trouble-"));
+  const features = join(folder, "trouble.features");
+  try {
+    mkdirSync(features);
+    writeFileSync(join(folder, "trouble.contract.yaml"), CONTRACT);
+    writeFileSync(join(folder, "trouble.implementation.ts"), implementation(grow, grove));
+    writeFileSync(join(features, "grow.feature"), feature("grow", input, expected));
+    writeFileSync(join(features, "size-of.feature"), feature("size-of", "letters: Ab", "A"));
+    writeFileSync(join(features, "grove.feature"), feature("grove", LEAF, `[${LEAF}]`));
+    const built = run("build", "--out", folder, folder);
+    assert.equal(built.status, 0, built.stdout + built.stderr);
+    await check(folder, features);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+};
+
+const problems = (output: string): string[] => output.split("\n").filter((line) => line.includes(": breaks "));
+
+test("a text with a pattern and a cap of 20000 characters stalls neither the stub that build writes nor the property run", async () => {
+  await withTrouble({}, (folder, features) => {
+    const tested = run("test", folder);
+    assert.deepEqual([tested.status, tested.stdout, tested.stderr], [0, "", ""]);
+    rmSync(join(features, "size-of.feature"));
+    const built = run("build", "--out", folder, folder);
+    assert.deepEqual([built.status, built.stdout.trim()], [0, `wrote ${join(features, "size-of.feature")}`]);
+    assert.match(readFileSync(join(features, "size-of.feature"), "utf8"), /letters: /u);
+  });
+});
+
+test("an operation whose inputs take longer than the time budget breaks inputs-in-time, in test and in build", async () => {
+  await withTrouble({}, async (folder, features) => {
+    const contract = join(folder, "trouble.contract.yaml");
+    const files = [{ name: contract, text: CONTRACT }];
+    assert.deepEqual(problems((await scenarioRunLines(readDomains(files), true, "HEAD", -1)).join("\n")), ["grow", "size-of", "grove"].map((name) => `${contract}#/operations/${name} error: breaks ${RULE}inputs-in-time`));
+    rmSync(join(features, "size-of.feature"));
+    const stubs = await writeScenarioStubs(files, folder, -1);
+    assert.deepEqual(stubs.written, [join(features, "size-of.feature")]);
+    assert.deepEqual(problems(stubs.lines.join("\n")), [`${contract}#/operations/size-of warning: breaks ${RULE}inputs-in-time`]);
+    assert.match(readFileSync(join(features, "size-of.feature"), "utf8"), /with:\n {6}"""\n {6}"""\n/u);
+  });
+});

@@ -95,6 +95,19 @@ export const generatedInputsPassRule: rt.Rule = {
 };
 
 /**
+ * The generator makes the inputs of each operation within its time budget
+ *
+ * @intent Shows an operation whose inputs take too long, in place of a command that stalls
+ * @see urn:urn-smith:scenario-checking:rule:inputs-in-time
+ */
+export const inputsInTimeRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:inputs-in-time",
+  severity: "error",
+  message: ["Must have an input type whose values can be made within the time budget"],
+  fix: ["Make the counts or the pattern of the input type smaller"],
+};
+
+/**
  * The implementation and each relative module that it imports use only the pure subset of TypeScript
  *
  * @intent Refuses an implementation that can read the clock, randomness, files or the network, reach Function, or keep state between calls
@@ -648,6 +661,13 @@ export interface ScenarioCheckingImplementation {
    */
   generatedInputsPassCheck(input: FolderCheckInputFields): boolean;
   /**
+   * True when no file of the folder breaks the rule inputs-in-time
+   *
+   * @intent Checks the rule inputs-in-time
+   * @see urn:urn-smith:scenario-checking:operation:inputs-in-time-check
+   */
+  inputsInTimeCheck(input: FolderCheckInputFields): boolean;
+  /**
    * True when no file of the folder breaks the rule pure-implementation
    *
    * @intent Checks the rule pure-implementation
@@ -766,6 +786,16 @@ export function plainNumberCheck(input: FolderCheckInputFields): boolean {
  */
 export function generatedInputsPassCheck(input: FolderCheckInputFields): boolean {
   return implementation.generatedInputsPassCheck(input);
+}
+
+/**
+ * True when no file of the folder breaks the rule inputs-in-time
+ *
+ * @intent Checks the rule inputs-in-time
+ * @see urn:urn-smith:scenario-checking:operation:inputs-in-time-check
+ */
+export function inputsInTimeCheck(input: FolderCheckInputFields): boolean {
+  return implementation.inputsInTimeCheck(input);
 }
 
 /**

@@ -211,6 +211,20 @@ const generated = (name: string, body: string): Map<string, DomainModel> => {
   assert.ok(own.models !== undefined, JSON.stringify(own.problems));
   return new Map([coreModel(), ...Object.values(own.models)].map((model) => [model.contract.urn, model]));
 };
+const patterned = (pattern: string, count: number): Record<string, [unknown, unknown]> =>
+  shown(edgesOf(generated("long", `    type: string\n    rules:\n      - ${CORE}matches-pattern:\n          pattern: "${pattern}"\n      - ${CORE}at-most-characters:\n          count: ${String(count)}\n`), { ref: "urn:acme:long:definition:value", arguments: {} }));
+
+test("a long cap on a text with a pattern gives its edges at once, from a character that the pattern accepts", () => {
+  const started = performance.now();
+  assert.deepEqual(patterned("[A-Za-z]*", 20000)["at-most-characters []"], ["a".repeat(20000), "a".repeat(20001)]);
+  assert.deepEqual(patterned("[0-9]*", 20000)["at-most-characters []"], ["0".repeat(20000), "0".repeat(20001)]);
+  assert.ok(performance.now() - started < 10_000);
+});
+
+test("a short cap on a text with a pattern keeps the edges that the search finds", () => {
+  assert.deepEqual(patterned("[A-Za-z]*", 3)["at-most-characters []"], ["aaa", "aaaa"]);
+  assert.deepEqual(patterned("[0-9]*", 3)["at-most-characters []"], ["000", "0000"]);
+});
 
 test("the inputs of an object with many properties do not take the square of their number", () => {
   const time = (count: number): number => {
