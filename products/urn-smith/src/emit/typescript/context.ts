@@ -76,7 +76,7 @@ export const typeText = (context: Context, type: TypeModel): string => {
 export const fieldsText = (context: Context, type: TypeModel): string =>
   "ref" in type && definitionOf(context, type.ref)?.properties !== undefined ? named(context, type, fieldsName) : typeText(context, type);
 
-const KIND_TYPES: Record<TypeKind, string> = { boolean: "boolean", decimal: "rt.Decimal", string: "string", object: "object", array: "unknown[]", map: "Record<string, unknown>", union: "unknown" };
+const KIND_TYPES: Record<TypeKind, string> = { boolean: "boolean", decimal: "rt.Decimal", string: "string", object: "object", array: "unknown[]", map: "{ [key: string]: unknown }", union: "unknown" };
 
 export const typeParameters = (parameters: Record<string, TypeKind[] | "any">): string => {
   const entries = Object.entries(parameters);
