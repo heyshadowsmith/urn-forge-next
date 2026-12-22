@@ -78,7 +78,7 @@ definitions:
     tag: kind
     rules: none
   output-step:
-    description: 'A Then step that expects an output: its line, the name of the output and its value'
+    description: 'A Then step that expects an output with a value: its line, the name of the output and its value'
     intent: Says which output an operation gives, and its value
     type: object
     type-parameters: none
@@ -86,6 +86,19 @@ definitions:
       line: urn:urn-smith:scenario-checking:definition:line-number
       output: urn:urn-smith:scenario-checking:definition:text
       expected: urn:urn-smith:scenario-checking:definition:doc-string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - line
+            - output
+  no-value-step:
+    description: 'A Then step that expects an output with no value: its line and the name of the output'
+    intent: Says which output an operation gives when the output holds no value
+    type: object
+    type-parameters: none
+    properties:
+      line: urn:urn-smith:scenario-checking:definition:line-number
+      output: urn:urn-smith:scenario-checking:definition:text
     rules:
       - urn:urn-smith:core:rule:required-properties:
           properties:
@@ -116,12 +129,13 @@ definitions:
           properties:
             - line
   then-step:
-    description: The Then step of a scenario, which expects an output, a refused input, a refused value or a failed run
+    description: The Then step of a scenario, which expects an output with or without a value, a refused input, a refused value or a failed run
     intent: Says what a scenario expects
     type: union
     type-parameters: none
     variants:
       output: urn:urn-smith:scenario-checking:definition:output-step
+      no-value-output: urn:urn-smith:scenario-checking:definition:no-value-step
       input-refused: urn:urn-smith:scenario-checking:definition:refused-step
       value-refused: urn:urn-smith:scenario-checking:definition:refused-step
       fails: urn:urn-smith:scenario-checking:definition:fails-step
@@ -297,7 +311,7 @@ rules:
       - map
     check: urn:urn-smith:scenario-checking:operation:step-value-fits-type-check
     failure-message: Must be a value of the type that the step needs
-    fix: Change the doc string to a value of that type
+    fix: Change the doc string to a value of that type, or name the output that the operation gives for the input
     severity: error
   passing-scenario:
     description: The implementation gives the output and the value that each scenario expects
@@ -314,8 +328,8 @@ rules:
     applies-to:
       - object
     check: urn:urn-smith:scenario-checking:operation:scenario-shape-check
-    failure-message: Must give a run its input, a check its value and an output its expected value, and follow a check only with a refused value
-    fix: Add the doc string, or change the Then step to one that fits the When step
+    failure-message: Must give a run its input, a check its value and an output its value if it has one, and follow a check only with a refused value
+    fix: Add the colon and the doc string, or remove both for an output with no value, or change the Then step to one that fits the When step
     severity: error
   killed-mutant:
     description: Each small change to the implementation makes a scenario fail
@@ -363,13 +377,13 @@ rules:
     fix: Write the value that the contract says the operation gives, as YAML in the doc string
     severity: error
   known-step:
-    description: Each step is one of the six steps, and names a part of the domain or of a contract it uses
+    description: Each step is one of the seven steps, and names a part of the domain or of a contract it uses
     intent: Refuses a step that the test cannot run
     applies-to:
       - map
     check: urn:urn-smith:scenario-checking:operation:known-step-check
-    failure-message: Must be one of the six steps and name a known part by its URN
-    fix: Write the step as one of the six steps, with the full URN of a known part
+    failure-message: Must be one of the seven steps and name a known part by its URN
+    fix: Write the step as one of the seven steps, with the full URN of a known part
     severity: error
 operations:
   scenario-matches-compiled-body-check:

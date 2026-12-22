@@ -209,9 +209,50 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:definition:line-number"
     },
+    "no-value-step": {
+      "deprecated": false,
+      "description": "A Then step that expects an output with no value: its line and the name of the output",
+      "intent": "Says which output an operation gives when the output holds no value",
+      "kind": "object",
+      "properties": {
+        "line": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:line-number"
+          }
+        },
+        "output": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:text"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "line"
+                },
+                {
+                  "string": "output"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:no-value-step"
+    },
     "output-step": {
       "deprecated": false,
-      "description": "A Then step that expects an output: its line, the name of the output and its value",
+      "description": "A Then step that expects an output with a value: its line, the name of the output and its value",
       "intent": "Says which output an operation gives, and its value",
       "kind": "object",
       "properties": {
@@ -510,7 +551,7 @@
     },
     "then-step": {
       "deprecated": false,
-      "description": "The Then step of a scenario, which expects an output, a refused input, a refused value or a failed run",
+      "description": "The Then step of a scenario, which expects an output with or without a value, a refused input, a refused value or a failed run",
       "intent": "Says what a scenario expects",
       "kind": "union",
       "rules": [],
@@ -528,6 +569,12 @@
           "type": {
             "arguments": {},
             "ref": "urn:urn-smith:scenario-checking:definition:refused-step"
+          }
+        },
+        "no-value-output": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:no-value-step"
           }
         },
         "output": {
@@ -2014,12 +2061,12 @@
       ],
       "check": "urn:urn-smith:scenario-checking:operation:known-step-check",
       "deprecated": false,
-      "description": "Each step is one of the six steps, and names a part of the domain or of a contract it uses",
+      "description": "Each step is one of the seven steps, and names a part of the domain or of a contract it uses",
       "failureMessage": [
-        "Must be one of the six steps and name a known part by its URN"
+        "Must be one of the seven steps and name a known part by its URN"
       ],
       "fix": [
-        "Write the step as one of the six steps, with the full URN of a known part"
+        "Write the step as one of the seven steps, with the full URN of a known part"
       ],
       "intent": "Refuses a step that the test cannot run",
       "parameters": {},
@@ -2124,10 +2171,10 @@
       "deprecated": false,
       "description": "Each step of a scenario has the doc string that its kind needs, and each When step has a Then step that fits it",
       "failureMessage": [
-        "Must give a run its input, a check its value and an output its expected value, and follow a check only with a refused value"
+        "Must give a run its input, a check its value and an output its value if it has one, and follow a check only with a refused value"
       ],
       "fix": [
-        "Add the doc string, or change the Then step to one that fits the When step"
+        "Add the colon and the doc string, or remove both for an output with no value, or change the Then step to one that fits the When step"
       ],
       "intent": "Refuses a scenario that cannot run or that expects what its When step cannot give",
       "parameters": {},
@@ -2145,7 +2192,7 @@
         "Must be a value of the type that the step needs"
       ],
       "fix": [
-        "Change the doc string to a value of that type"
+        "Change the doc string to a value of that type, or name the output that the operation gives for the input"
       ],
       "intent": "Refuses a scenario whose input or expected value the contract does not allow",
       "parameters": {},

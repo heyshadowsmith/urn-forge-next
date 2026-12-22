@@ -8,6 +8,7 @@ const RULE = "urn:urn-smith:scenario-checking:rule";
 const line = (n: number): Decimal => Decimal.of(String(n));
 const run = (input?: string) => ({ kind: "run", line: line(5), operation: "urn:acme:grading:operation:double", ...(input === undefined ? {} : { input }) });
 const output = (expected?: string) => ({ kind: "output", line: line(9), output: "result", ...(expected === undefined ? {} : { expected }) });
+const noValue = { kind: "no-value-output", line: line(9), output: "stopped" };
 const check = { kind: "check", line: line(5), definition: "urn:acme:grading:definition:count", value: "1.5" };
 const valueRefused = { kind: "value-refused", line: line(9), rule: "urn:urn-smith:core:rule:at-most-fraction-digits" };
 const inputRefused = { kind: "input-refused", line: line(9), rule: "urn:urn-smith:core:rule:at-least-bound" };
@@ -20,6 +21,7 @@ const rulesOf = (value: unknown): string[] => {
 
 test("a feature whose scenarios pair a When step with a Then step that fits it parses", () => {
   assert.deepEqual(rulesOf(feature(run("n: 2"), output("4"))), []);
+  assert.deepEqual(rulesOf(feature(run("n: 2"), noValue)), []);
   assert.deepEqual(rulesOf(feature(run("n: -1"), inputRefused)), []);
   assert.deepEqual(rulesOf(feature(check, valueRefused)), []);
 });
@@ -31,6 +33,7 @@ test("a step with no doc string where its kind needs one breaks scenario-shape a
 
 test("a check followed by anything but a refused value, or a run followed by one, breaks scenario-shape", () => {
   assert.deepEqual(rulesOf(feature(check, output("4"))), [`${RULE}:scenario-shape /scenarios/0`]);
+  assert.deepEqual(rulesOf(feature(check, noValue)), [`${RULE}:scenario-shape /scenarios/0`]);
   assert.deepEqual(rulesOf(feature(run("n: 2"), valueRefused)), [`${RULE}:scenario-shape /scenarios/0`]);
 });
 

@@ -4,10 +4,14 @@ import { type Parts, readFeature } from "./read.ts";
 
 const RULE = "urn:urn-smith:scenario-checking:rule:";
 const DOUBLE = "urn:acme:grading:operation:double";
+const HALT = "urn:acme:grading:operation:halt";
 const COUNT = "urn:acme:grading:definition:count";
 const MINIMUM = "urn:urn-smith:core:rule:at-least-bound";
 const SCALE = "urn:urn-smith:core:rule:at-most-fraction-digits";
-const PARTS: Parts = { operations: new Set([DOUBLE]), definitions: new Set([COUNT]), rules: new Set([MINIMUM, SCALE]) };
+const PARTS: Parts = { operations: new Map([
+    [DOUBLE, new Map([["result", true]])],
+    [HALT, new Map([["stopped", false], ["went", true]])],
+  ]), definitions: new Set([COUNT]), rules: new Set([MINIMUM, SCALE]) };
 
 const lines = (...text: string[]): string => `${text.join("\n")}\n`;
 const doc = (indent: string, ...body: string[]): string[] => [`${indent}"""`, ...body.map((line) => `${indent}${line}`), `${indent}"""`];
@@ -51,7 +55,7 @@ test("a doc string keeps the lines and the indents inside it", () => {
   assert.equal(read?.scenarios[0]?.when.kind === "run" ? read.scenarios[0].when.input : undefined, "left: 2\nright:\n  - 3");
 });
 
-test("a step that is not one of the six is refused at its line, and its scenario is not read", () => {
+test("a step that is not one of the seven is refused at its line, and its scenario is not read", () => {
   assert.deepEqual(found(feature("    When I triple 2", ...output())), ["5 known-step"]);
   assert.deepEqual(found(feature(...run(), "    And the output is 4")), ["9 known-step"]);
 });
@@ -98,8 +102,8 @@ test("each problem carries the message and the fix of its rule in the contract",
   assert.deepEqual(problem, {
     line: 5,
     rule: `${RULE}known-step`,
-    message: "Must be one of the six steps and name a known part by its URN",
-    fix: "Write the step as one of the six steps, with the full URN of a known part",
+    message: "Must be one of the seven steps and name a known part by its URN",
+    fix: "Write the step as one of the seven steps, with the full URN of a known part",
   });
 });
 
@@ -108,4 +112,43 @@ test("a scenario with a hole leaves each other scenario of the file read", () =>
   const { feature: read, problems } = readFeature(text, PARTS);
   assert.deepEqual(problems.map(({ line, rule }) => `${String(line)} ${rule.replace(RULE, "")}`), ["8 filled-scenario"]);
   assert.deepEqual(read?.scenarios.map(({ title }) => title), ["Two times 3 is 6"]);
+});
+
+const halt = (...then: string[]): string => feature(`    When I run "${HALT}" with:`, ...doc("      ", "n: 2"), ...then);
+
+test("a Then step with no colon and no doc string expects an output with no value", () => {
+  const { feature: read, problems } = readFeature(halt('    Then the output is "stopped"'), PARTS);
+  assert.deepEqual(problems, []);
+  assert.deepEqual(JSON.parse(JSON.stringify(read?.scenarios[0]?.then)), { kind: "no-value-output", line: "9", output: "stopped" });
+});
+
+test("a doc string or a colon for an output with no value breaks scenario-shape at the Then step", () => {
+  const step = '    Then the output is "stopped"';
+  assert.deepEqual(found(halt(`${step}:`, ...doc("      ", "any text at all"))), ["9 scenario-shape"]);
+  assert.deepEqual(found(halt(`${step}:`, '      """', '      """')), ["9 scenario-shape"]);
+  assert.deepEqual(found(halt(`${step}:`)), ["9 scenario-shape"]);
+  assert.deepEqual(found(halt(step, ...doc("      ", "any text at all"))), ["9 scenario-shape"]);
+});
+
+test("a Then step with no colon for an output with a value breaks scenario-shape, with or without a doc string", () => {
+  const step = '    Then the output is "went"';
+  assert.deepEqual(found(halt(step)), ["9 scenario-shape"]);
+  assert.deepEqual(found(halt(step, ...doc("      ", "4"))), ["9 scenario-shape"]);
+});
+
+test("a problem in the doc string of an output says how to write each kind of output", () => {
+  const [problem] = readFeature(halt('    Then the output is "stopped":'), PARTS).problems;
+  assert.deepEqual([problem?.message, problem?.fix], [
+    "Must give a run its input, a check its value and an output its value if it has one, and follow a check only with a refused value",
+    "Add the colon and the doc string, or remove both for an output with no value, or change the Then step to one that fits the When step",
+  ]);
+});
+
+test("a check of a value followed by an output with no value breaks scenario-shape at the Then step", () => {
+  assert.deepEqual(found(feature(`    When I check a "${COUNT}" with:`, ...doc("      ", "1.5"), '    Then the output is "stopped"')), ["9 scenario-shape"]);
+});
+
+test("an output that the operation does not have is left for the check of the values", () => {
+  assert.deepEqual(found(halt('    Then the output is "lost"')), []);
+  assert.deepEqual(found(halt('    Then the output is "lost":', ...doc("      ", "4"))), []);
 });

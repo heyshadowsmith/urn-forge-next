@@ -2,7 +2,7 @@ import { type Feature, type Scenario as ScenarioValue, ScenarioSchema, scenarioS
 import { Decimal, type MessagePart, parse, type Rule } from "../contracts/runtime.ts";
 
 export interface Parts {
-  operations: ReadonlySet<string>;
+  operations: ReadonlyMap<string, ReadonlyMap<string, boolean>>;
   definitions: ReadonlySet<string>;
   rules: ReadonlySet<string>;
 }
@@ -19,7 +19,7 @@ export interface ReadFeature {
   problems: FeatureProblem[];
 }
 
-type StepForm = "run" | "check" | "output" | "input-refused" | "value-refused" | "fails";
+type StepForm = "run" | "check" | "output" | "no-value-output" | "input-refused" | "value-refused" | "fails";
 
 interface Step {
   kind: StepForm;
@@ -38,6 +38,7 @@ const STEPS: { kind: StepForm; pattern: RegExp; part: keyof Parts | undefined; d
   { kind: "run", pattern: /^When I run "([^"]+)" with:$/u, part: "operations", doc: true },
   { kind: "check", pattern: /^When I check a "([^"]+)" with:$/u, part: "definitions", doc: true },
   { kind: "output", pattern: /^Then the output is "([^"]+)":$/u, part: undefined, doc: true },
+  { kind: "no-value-output", pattern: /^Then the output is "([^"]+)"$/u, part: undefined, doc: true },
   { kind: "input-refused", pattern: /^Then the input is refused by "([^"]+)"$/u, part: "rules", doc: false },
   { kind: "value-refused", pattern: /^Then the value is refused by "([^"]+)"$/u, part: "rules", doc: false },
   { kind: "fails", pattern: /^Then the run fails$/u, part: undefined, doc: false },
@@ -57,10 +58,16 @@ const valueOf = (feature: string, scenarios: Scenario[]): unknown => ({
     const docOf = (key: string, step: Step) => (step.doc === undefined ? {} : { [key]: step.doc });
     const whenValue = when.kind === "run" ? { kind: "run", line: Decimal.of(String(when.line)), operation: when.name, ...docOf("input", when) } : { kind: "check", line: Decimal.of(String(when.line)), definition: when.name, ...docOf("value", when) };
     const line = Decimal.of(String(then.line));
-    const thenValue = then.kind === "output" ? { kind: "output", line, output: then.name, ...docOf("expected", then) } : then.kind === "fails" ? { kind: "fails", line } : { kind: then.kind, line, rule: then.name };
+    const thenValue = then.kind === "output" ? { kind: "output", line, output: then.name, ...docOf("expected", then) } : then.kind === "no-value-output" ? { kind: then.kind, line, output: then.name } : then.kind === "fails" ? { kind: "fails", line } : { kind: then.kind, line, rule: then.name };
     return { title: scenario.title, line: Decimal.of(String(scenario.line)), when: whenValue, then: thenValue };
   }),
 });
+
+const misfits = (parts: Parts, when: Step | undefined, then: Step): boolean => {
+  const hasValue = when?.kind === "run" ? parts.operations.get(when.name)?.get(then.name) : undefined;
+  if (then.kind === "output") return hasValue === false;
+  return then.kind === "no-value-output" && (hasValue === true || then.doc !== undefined);
+};
 
 const placeOf = (scenario: Scenario, rule: string): number => {
   const [when, then] = scenario.steps as [Step, Step];
@@ -128,6 +135,10 @@ export const readFeature = (source: string, parts: Parts): ReadFeature => {
     const isWhen = WHEN.includes(kind);
     const order = current.steps.length;
     if ((isWhen && order !== 0) || (!isWhen && order !== 1)) {
+      fail(number, scenarioShapeRule);
+      continue;
+    }
+    if (misfits(parts, current.steps[0], found)) {
       fail(number, scenarioShapeRule);
       continue;
     }

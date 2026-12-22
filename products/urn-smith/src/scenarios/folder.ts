@@ -21,8 +21,9 @@ const featuresFolder = (contract: string): string => join(dirname(contract), `${
 
 export const partsOf = (model: DomainModel, byUrn: Map<string, DomainModel>): Parts => {
   const models = [model, ...Object.keys(model.uses).flatMap((urn) => byUrn.get(urn) ?? [])];
-  const urns = (section: "operations" | "definitions" | "rules"): Set<string> => new Set(models.flatMap((each) => Object.values(each[section]).map((part) => part.urn)));
-  return { operations: urns("operations"), definitions: urns("definitions"), rules: urns("rules") };
+  const urns = (section: "definitions" | "rules"): Set<string> => new Set(models.flatMap((each) => Object.values(each[section]).map((part) => part.urn)));
+  const operations = new Map(models.flatMap((each) => Object.values(each.operations).map((operation) => [operation.urn, new Map(operation.outputs.map((output) => [output.name, output.value !== undefined]))] as const)));
+  return { operations, definitions: urns("definitions"), rules: urns("rules") };
 };
 
 export const featuresIn = (folder: string, parts: Parts): FeatureFile[] =>

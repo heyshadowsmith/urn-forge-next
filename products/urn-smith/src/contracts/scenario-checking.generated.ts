@@ -143,7 +143,7 @@ export const stepValueFitsTypeRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:step-value-fits-type",
   severity: "error",
   message: ["Must be a value of the type that the step needs"],
-  fix: ["Change the doc string to a value of that type"],
+  fix: ["Change the doc string to a value of that type, or name the output that the operation gives for the input"],
 };
 
 /**
@@ -168,8 +168,8 @@ export const passingScenarioRule: rt.Rule = {
 export const scenarioShapeRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:scenario-shape",
   severity: "error",
-  message: ["Must give a run its input, a check its value and an output its expected value, and follow a check only with a refused value"],
-  fix: ["Add the doc string, or change the Then step to one that fits the When step"],
+  message: ["Must give a run its input, a check its value and an output its value if it has one, and follow a check only with a refused value"],
+  fix: ["Add the colon and the doc string, or remove both for an output with no value, or change the Then step to one that fits the When step"],
 };
 
 /**
@@ -238,7 +238,7 @@ export const filledScenarioRule: rt.Rule = {
 };
 
 /**
- * Each step is one of the six steps, and names a part of the domain or of a contract it uses
+ * Each step is one of the seven steps, and names a part of the domain or of a contract it uses
  *
  * @intent Refuses a step that the test cannot run
  * @see urn:urn-smith:scenario-checking:rule:known-step
@@ -246,8 +246,8 @@ export const filledScenarioRule: rt.Rule = {
 export const knownStepRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:known-step",
   severity: "error",
-  message: ["Must be one of the six steps and name a known part by its URN"],
-  fix: ["Write the step as one of the six steps, with the full URN of a known part"],
+  message: ["Must be one of the seven steps and name a known part by its URN"],
+  fix: ["Write the step as one of the seven steps, with the full URN of a known part"],
 };
 
 /**
@@ -387,7 +387,7 @@ export type WhenStep = (({ kind: "run" } & RunStep) | ({ kind: "check" } & Check
 export const WhenStepSchema: v.GenericSchema<unknown, WhenStep> = rt.define<WhenStep>("urn:urn-smith:scenario-checking:definition:when-step", rt.unionByTag("kind", { run: RunStepSchema, check: CheckStepSchema }));
 
 /**
- * A Then step that expects an output: its line, the name of the output and its value
+ * A Then step that expects an output with a value: its line, the name of the output and its value
  *
  * @intent Says which output an operation gives, and its value
  * @see urn:urn-smith:scenario-checking:definition:output-step
@@ -399,7 +399,7 @@ export type OutputStepFields = {
 };
 
 /**
- * A Then step that expects an output: its line, the name of the output and its value
+ * A Then step that expects an output with a value: its line, the name of the output and its value
  *
  * @intent Says which output an operation gives, and its value
  * @see urn:urn-smith:scenario-checking:definition:output-step
@@ -407,12 +407,39 @@ export type OutputStepFields = {
 export type OutputStep = OutputStepFields & v.Brand<"urn:urn-smith:scenario-checking:definition:output-step">;
 
 /**
- * A Then step that expects an output: its line, the name of the output and its value
+ * A Then step that expects an output with a value: its line, the name of the output and its value
  *
  * @intent Says which output an operation gives, and its value
  * @see urn:urn-smith:scenario-checking:definition:output-step
  */
 export const OutputStepSchema: v.GenericSchema<unknown, OutputStep> = rt.define<OutputStep>("urn:urn-smith:scenario-checking:definition:output-step", rt.object({ line: LineNumberSchema, output: TextSchema, expected: DocStringSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["line", "output"] }));
+
+/**
+ * A Then step that expects an output with no value: its line and the name of the output
+ *
+ * @intent Says which output an operation gives when the output holds no value
+ * @see urn:urn-smith:scenario-checking:definition:no-value-step
+ */
+export type NoValueStepFields = {
+  line: LineNumber;
+  output: Text;
+};
+
+/**
+ * A Then step that expects an output with no value: its line and the name of the output
+ *
+ * @intent Says which output an operation gives when the output holds no value
+ * @see urn:urn-smith:scenario-checking:definition:no-value-step
+ */
+export type NoValueStep = NoValueStepFields & v.Brand<"urn:urn-smith:scenario-checking:definition:no-value-step">;
+
+/**
+ * A Then step that expects an output with no value: its line and the name of the output
+ *
+ * @intent Says which output an operation gives when the output holds no value
+ * @see urn:urn-smith:scenario-checking:definition:no-value-step
+ */
+export const NoValueStepSchema: v.GenericSchema<unknown, NoValueStep> = rt.define<NoValueStep>("urn:urn-smith:scenario-checking:definition:no-value-step", rt.object({ line: LineNumberSchema, output: TextSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["line", "output"] }));
 
 /**
  * A Then step that expects a refusal: its line and the rule that refuses
@@ -468,20 +495,20 @@ export type FailsStep = FailsStepFields & v.Brand<"urn:urn-smith:scenario-checki
 export const FailsStepSchema: v.GenericSchema<unknown, FailsStep> = rt.define<FailsStep>("urn:urn-smith:scenario-checking:definition:fails-step", rt.object({ line: LineNumberSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["line"] }));
 
 /**
- * The Then step of a scenario, which expects an output, a refused input, a refused value or a failed run
+ * The Then step of a scenario, which expects an output with or without a value, a refused input, a refused value or a failed run
  *
  * @intent Says what a scenario expects
  * @see urn:urn-smith:scenario-checking:definition:then-step
  */
-export type ThenStep = (({ kind: "output" } & OutputStep) | ({ kind: "input-refused" } & RefusedStep) | ({ kind: "value-refused" } & RefusedStep) | ({ kind: "fails" } & FailsStep)) & v.Brand<"urn:urn-smith:scenario-checking:definition:then-step">;
+export type ThenStep = (({ kind: "output" } & OutputStep) | ({ kind: "no-value-output" } & NoValueStep) | ({ kind: "input-refused" } & RefusedStep) | ({ kind: "value-refused" } & RefusedStep) | ({ kind: "fails" } & FailsStep)) & v.Brand<"urn:urn-smith:scenario-checking:definition:then-step">;
 
 /**
- * The Then step of a scenario, which expects an output, a refused input, a refused value or a failed run
+ * The Then step of a scenario, which expects an output with or without a value, a refused input, a refused value or a failed run
  *
  * @intent Says what a scenario expects
  * @see urn:urn-smith:scenario-checking:definition:then-step
  */
-export const ThenStepSchema: v.GenericSchema<unknown, ThenStep> = rt.define<ThenStep>("urn:urn-smith:scenario-checking:definition:then-step", rt.unionByTag("kind", { output: OutputStepSchema, "input-refused": RefusedStepSchema, "value-refused": RefusedStepSchema, fails: FailsStepSchema }));
+export const ThenStepSchema: v.GenericSchema<unknown, ThenStep> = rt.define<ThenStep>("urn:urn-smith:scenario-checking:definition:then-step", rt.unionByTag("kind", { output: OutputStepSchema, "no-value-output": NoValueStepSchema, "input-refused": RefusedStepSchema, "value-refused": RefusedStepSchema, fails: FailsStepSchema }));
 
 /**
  * A scenario: its title, its line, its When step and its Then step

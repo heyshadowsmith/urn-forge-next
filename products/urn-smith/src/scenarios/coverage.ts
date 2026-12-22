@@ -9,7 +9,7 @@ const coveredOf = (domain: ContractWithFeatures): Map<string, Set<string>> => {
   const covered = new Map<string, Set<string>>();
   for (const { read } of domain.features) {
     for (const { when, then } of read.feature?.scenarios ?? []) {
-      if (when.kind !== "run" || then.kind !== "output") continue;
+      if (when.kind !== "run" || (then.kind !== "output" && then.kind !== "no-value-output")) continue;
       const outputs = covered.get(when.operation) ?? new Set<string>();
       outputs.add(then.output);
       covered.set(when.operation, outputs);
