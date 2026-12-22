@@ -90,6 +90,13 @@ export const CommandCheckSchema: v.GenericSchema<unknown, CommandCheck> = rt.def
 
 export interface WhyLedgerImplementation {
   /**
+   * True when the command holds the name of the ledger file anywhere
+   *
+   * @intent Finds the name at once in a command of any length, because the guard reads each command before it runs
+   * @see urn:urn-smith-tools:why-ledger:operation:names-ledger
+   */
+  namesLedger(input: CommandCheckFields): boolean;
+  /**
    * The destination of the second argument of git push that is not a flag, without refs/heads/ and a leading +, or an empty text when there is none
    *
    * @intent Finds the branch whose commits the guard checks
@@ -110,13 +117,23 @@ export interface WhyLedgerImplementation {
 }
 
 /**
+ * True when the command holds the name of the ledger file anywhere
+ *
+ * @intent Finds the name at once in a command of any length, because the guard reads each command before it runs
+ * @see urn:urn-smith-tools:why-ledger:operation:names-ledger
+ */
+export function namesLedger(input: CommandCheckFields): boolean {
+  return implementation.namesLedger(input);
+}
+
+/**
  * The reason of the first rule that the command breaks, or an empty text. The rules ban the name of the ledger file, --no-verify, a git commit with -n, core.hooksPath, HUSKY=0 and CLAUDECODE, in this order
  *
  * @intent Blocks every known way to skip the hooks or to write the ledger by hand
  * @see urn:urn-smith-tools:why-ledger:operation:tampering-reason
  */
 export function tamperingReason(input: CommandCheckFields): string {
-  return (core.containsText({ text: input.command, part: input["ledger-file"] }) ? "only the hook that records the human's answers may touch the why ledger" : (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*--no-verify([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-ledger:operation:tampering-reason") }) ? "commits and pushes must run their hooks" : (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?git([^a-zA-Z0-9_|;&]|[^a-zA-Z0-9_|;&][^|;&]*[^a-zA-Z0-9_|;&])commit([^a-zA-Z0-9_|;&][^|;&]*)?[ \\t\\n\\r]-[a-zA-Z]*n[a-zA-Z]*([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-ledger:operation:tampering-reason") }) ? "commits must run their hooks" : (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*core\\.hooksPath(.|\\n|\\r)*", "urn:urn-smith-tools:why-ledger:operation:tampering-reason") }) ? "commits must run the hooks of the repository" : (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?HUSKY=0([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-ledger:operation:tampering-reason") }) ? "commits must run their hooks" : (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?CLAUDECODE([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-ledger:operation:tampering-reason") }) ? "the why check depends on the environment of the session" : ""))))));
+  return (namesLedger({ command: input.command, "ledger-file": input["ledger-file"] }) ? "only the hook that records the human's answers may touch the why ledger" : (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*--no-verify([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-ledger:operation:tampering-reason") }) ? "commits and pushes must run their hooks" : (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?git([^a-zA-Z0-9_|;&]|[^a-zA-Z0-9_|;&][^|;&]*[^a-zA-Z0-9_|;&])commit([^a-zA-Z0-9_|;&][^|;&]*)?[ \\t\\n\\r]-[a-zA-Z]*n[a-zA-Z]*([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-ledger:operation:tampering-reason") }) ? "commits must run their hooks" : (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*core\\.hooksPath(.|\\n|\\r)*", "urn:urn-smith-tools:why-ledger:operation:tampering-reason") }) ? "commits must run the hooks of the repository" : (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?HUSKY=0([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-ledger:operation:tampering-reason") }) ? "commits must run their hooks" : (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?CLAUDECODE([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-ledger:operation:tampering-reason") }) ? "the why check depends on the environment of the session" : ""))))));
 }
 
 /**

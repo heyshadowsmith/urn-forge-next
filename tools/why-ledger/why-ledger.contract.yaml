@@ -47,6 +47,18 @@ definitions:
             - ledger-file
 rules: none
 operations:
+  names-ledger:
+    description: True when the command holds the name of the ledger file anywhere
+    intent: Finds the name at once in a command of any length, because the guard reads each command before it runs
+    type-parameters: none
+    input: urn:urn-smith-tools:why-ledger:definition:command-check
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
   tampering-reason:
     description: The reason of the first rule that the command breaks, or an empty text. The rules ban the name of the ledger file, --no-verify, a git commit with -n, core.hooksPath, HUSKY=0 and CLAUDECODE, in this order
     intent: Blocks every known way to skip the hooks or to write the ledger by hand
@@ -61,10 +73,10 @@ operations:
     body:
       urn:urn-smith:core:operation:if:
         condition:
-          urn:urn-smith:core:operation:contains-text:
-            text:
+          urn:urn-smith-tools:why-ledger:operation:names-ledger:
+            command:
               path: input.command
-            part:
+            ledger-file:
               path: input.ledger-file
         then:
           string: "only the hook that records the human's answers may touch the why ledger"

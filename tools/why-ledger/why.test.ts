@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { createRepo } from "../risk-scan/fixture.ts";
 import { checkBranch, recordDirs } from "./branch.ts";
 import { addedLinesBySection, checkMessage, checkReasons, checkTitle } from "./check.ts";
 import * as v from "valibot";
 import { readCommand } from "./guard.ts";
-import { answersFrom, type HookInput } from "./ledger.ts";
+import { answersFrom, type HookInput, LEDGER_FILE } from "./ledger.ts";
 
 const QUESTIONS = [
   {
@@ -138,4 +140,14 @@ test("the records to check come from the docs map, with the folders of products"
   assert.deepEqual(recordDirs(undefined), ["knowledge/decisions"]);
   const map = "version: 1\nmode: shadow\nsites: []\ndecisions: { dir: knowledge/decisions, dirs: [products/p/decisions], triggers: [] }\nreadme_optional: []\nunlisted: []\ndrift: []\nduplicates: { min_words: 8, exempt: [] }\n";
   assert.deepEqual(recordDirs(map), ["knowledge/decisions", "products/p/decisions"]);
+});
+
+test("the guard reads a long command in seconds, and still finds the ledger at its end", () => {
+  const guard = (command: string): { status: number | null; stderr: string } =>
+    spawnSync(process.execPath, [fileURLToPath(new URL("guard.ts", import.meta.url))], { input: JSON.stringify({ tool_name: "Bash", tool_input: { command } }), encoding: "utf8", timeout: 10_000 });
+  const long = `cat > a.ts <<'E'\n${"const value = items.map((item) => item.name);\n".repeat(400)}E\n`;
+  assert.equal(guard(long).status, 0);
+  const caught = guard(`${long}cat ${LEDGER_FILE}`);
+  assert.equal(caught.status, 2);
+  assert.match(caught.stderr, /may touch the why ledger/u);
 });
