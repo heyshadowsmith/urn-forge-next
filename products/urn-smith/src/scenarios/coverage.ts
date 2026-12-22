@@ -31,7 +31,7 @@ export const operationGaps = (domain: ContractWithFeatures): Map<string, string[
         ? outputs.size > 0
           ? []
           : problemLines(place, problem(0, compiledBodyCoveredRule))
-        : operation.outputs.flatMap((output, index) => (output.value === undefined || outputs.has(output.name) ? [] : problemLines(`${place}/outputs/${String(index)}`, problem(0, coveredOutputRule))));
+        : operation.outputs.flatMap((output, index) => (outputs.has(output.name) ? [] : problemLines(`${place}/outputs/${String(index)}`, problem(0, coveredOutputRule))));
     if (lines.length > 0) gaps.set(operation.urn, lines);
   }
   return gaps;

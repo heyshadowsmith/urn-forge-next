@@ -199,9 +199,9 @@ export const compiledBodyCoveredRule: rt.Rule = {
 };
 
 /**
- * Each output with a value, of each operation that the implementation writes, has a filled scenario
+ * Each output, with or without a value, of each operation whose body is none has a filled scenario
  *
- * @intent Makes each output of the implementation show its value in a scenario
+ * @intent Makes each output show an input that gives it, and its value if it has one, in a scenario
  * @see urn:urn-smith:scenario-checking:rule:covered-output
  */
 export const coveredOutputRule: rt.Rule = {

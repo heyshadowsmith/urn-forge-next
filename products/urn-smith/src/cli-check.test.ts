@@ -62,6 +62,7 @@ test("check reports each operation with no scenario as a gap once its domain has
     assert.deepEqual(gaps, [
       "/checks.contract.yaml#/operations/total-check/outputs/0 covered-output",
       "/limits.contract.yaml#/operations/within compiled-body-covered",
+      "/limits.contract.yaml#/operations/halt/outputs/0 covered-output",
       "/math.contract.yaml#/operations/add/outputs/0 covered-output",
     ]);
   } finally {

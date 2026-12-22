@@ -27,9 +27,9 @@ const withTally = (check: (folder: string, features: string) => void): void => {
 
 const lines = (...text: string[]): string => `${text.join("\n")}\n`;
 
-test("build writes a stub for each output with a value of each operation whose body is none, and one for each compiled body but the checks of rules", () => {
+test("build writes a stub for each output of each operation whose body is none, and one for each compiled body but the checks of rules", () => {
   withTally((_folder, features) => {
-    assert.deepEqual(readdirSync(features).sort(), ["double.feature", "flip.feature", "sign.feature", "unreachable.feature"]);
+    assert.deepEqual(readdirSync(features).sort(), ["double.feature", "flip.feature", "ping.feature", "sign.feature", "unreachable.feature"]);
   });
 });
 
@@ -55,7 +55,7 @@ test("a stub runs the operation with a generated input, and leaves its expected 
   });
 });
 
-test("a stub of each output with a value has an input that the output's guard holds for", () => {
+test("a stub of each output has an input that the output's guard holds for, and an output with no value has no hole", () => {
   withTally((_folder, features) => {
     assert.equal(
       readFileSync(join(features, "sign.feature"), "utf8"),
@@ -72,6 +72,13 @@ test("a stub of each output with a value has an input that the output's guard ho
         '    Then the output is "negative":',
         '      """',
         '      """',
+        "",
+        "  Scenario: sign gives zero",
+        '    When I run "urn:acme:tally:operation:sign" with:',
+        '      """',
+        "      n: 0",
+        '      """',
+        '    Then the output is "zero"',
         "",
         "  Scenario: sign gives positive",
         '    When I run "urn:acme:tally:operation:sign" with:',
@@ -97,7 +104,7 @@ test("a stub whose guard no generated input holds has a hole in its input too", 
     const unfilledScenario = checked.stdout.split("\n").filter((line) => line.includes(`${RULE}filled-scenario`));
     assert.deepEqual(
       unfilledScenario.map((line) => line.split(" ")[0]),
-      ["double.feature:10", "flip.feature:10", "sign.feature:10", "sign.feature:19"].map((place) => join(features, place)),
+      ["double.feature:10", "flip.feature:10", "sign.feature:10", "sign.feature:26"].map((place) => join(features, place)),
     );
   });
 });
@@ -114,7 +121,7 @@ test("a build into a folder that cannot load valibot still writes each stub, wit
       `  cause: Cannot find package 'valibot' imported from ${join(folder, "runtime.ts")}`,
     ]);
     const features = join(folder, "tally.features");
-    assert.deepEqual(readdirSync(features).sort(), ["double.feature", "flip.feature", "sign.feature", "unreachable.feature"]);
+    assert.deepEqual(readdirSync(features).sort(), ["double.feature", "flip.feature", "ping.feature", "sign.feature", "unreachable.feature"]);
     for (const file of readdirSync(features)) {
       const text = readFileSync(join(features, file), "utf8");
       assert.equal(text.match(/with:\n {6}"""\n {6}"""\n/gu)?.length, text.match(/When I run/gu)?.length, file);
@@ -175,6 +182,15 @@ const fillAll = (folder: string, features: string, double: string): void => {
   writeFileSync(join(folder, "tally.implementation.ts"), CORE);
 };
 
+const PING = `Feature: ping
+
+  Scenario: ping gives ok
+    When I run "urn:acme:tally:operation:ping" with:
+      """
+      n: 0
+      """
+    Then the output is "ok"`;
+
 const withoutUnreachable = (folder: string, features: string): void => {
   const contract = join(folder, "tally.contract.yaml");
   const text = readFileSync(contract, "utf8");
@@ -195,7 +211,10 @@ test("an output that no input reaches stays a gap, and an input that reaches ano
     fill(stub, ["0"]);
     assert.deepEqual(errorPlaces(run("test", folder).stdout), [`${stub}:10 error: breaks ${RULE}step-value-fits-type`]);
     rmSync(stub);
-    assert.deepEqual(errorPlaces(run("test", folder).stdout), [`${contract}#/operations/unreachable/outputs/0 error: breaks ${RULE}covered-output`]);
+    assert.deepEqual(
+      errorPlaces(run("test", folder).stdout),
+      ["0", "1"].map((index) => `${contract}#/operations/unreachable/outputs/${index} error: breaks ${RULE}covered-output`),
+    );
   });
 });
 
@@ -206,6 +225,30 @@ test("an agent that fills each stub and writes the implementation passes test", 
     const tested = run("test", folder);
     assert.equal(tested.stdout, "");
     assert.equal(tested.status, 0);
+  });
+});
+
+test("an output with no value needs a scenario that expects it, with no doc string and an input that its guard holds for", () => {
+  withTally((folder, features) => {
+    withoutUnreachable(folder, features);
+    fillAll(folder, features, "0");
+    const ping = join(features, "ping.feature");
+    const sign = join(features, "sign.feature");
+    const contract = join(folder, "tally.contract.yaml");
+    const filled = readFileSync(sign, "utf8");
+    const problems = (): string[] => {
+      const [checked, tested] = ["check", "test"].map((command) => errorPlaces(run(command, folder).stdout));
+      assert.deepEqual(checked, tested);
+      return checked ?? [];
+    };
+    assert.deepEqual(problems(), []);
+    writeFileSync(ping, `${PING}:\n      """\n      any text at all\n      """\n`);
+    assert.deepEqual(problems(), [`${ping}:8 error: breaks ${RULE}scenario-shape`, `${contract}#/operations/ping/outputs/0 error: breaks ${RULE}covered-output`]);
+    writeFileSync(ping, `${PING.replace('"ok"', '"lost"')}\n`);
+    assert.deepEqual(problems(), [`${ping}:8 error: breaks ${RULE}step-value-fits-type`, `${contract}#/operations/ping/outputs/0 error: breaks ${RULE}covered-output`]);
+    writeFileSync(ping, `${PING}\n`);
+    writeFileSync(sign, filled.replace("n: 0", "n: 5"));
+    assert.deepEqual(problems(), [`${sign}:20 error: breaks ${RULE}step-value-fits-type`]);
   });
 });
 

@@ -22,22 +22,20 @@ export const implementation: TallyImplementation = {
 };
 `;
 
-const scenario = (operation: string, input: string, output: string, expected: string): string => `
+const scenario = (operation: string, input: string, output: string, expected?: string): string => `
   Scenario: ${operation} of ${input}
     When I run "urn:acme:tally:operation:${operation}" with:
       """
       n: ${input}
       """
-    Then the output is "${output}":
-      """
-      ${expected}
-      """
+    Then the output is "${output}"${expected === undefined ? "" : `:\n      """\n      ${expected}\n      """`}
 `;
 
 const features = (double: string): Record<string, string> => ({
   "double.feature": `Feature: double\n${double}`,
   "flip.feature": `Feature: flip\n${scenario("flip", "3", "result", "-3")}`,
-  "sign.feature": `Feature: sign\n${scenario("sign", "-3", "negative", "3")}${scenario("sign", "5", "positive", "5")}`,
+  "ping.feature": `Feature: ping\n${scenario("ping", "3", "ok")}`,
+  "sign.feature": `Feature: sign\n${scenario("sign", "-3", "negative", "3")}${scenario("sign", "0", "zero")}${scenario("sign", "5", "positive", "5")}`,
 });
 
 const withTally = (helpers: string, double: string, doubleScenario: string, check: (folder: string) => void): void => {

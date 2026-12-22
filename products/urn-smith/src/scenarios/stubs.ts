@@ -60,7 +60,7 @@ const yamlText = (value: ValueModel): string => {
 
 const docString = (text: string): string[] => ['      """', ...(text === "" ? [] : text.split("\n").map((line) => `      ${line}`)), '      """'];
 
-const inputsFor = (loaded: LoadedModules, models: Map<string, DomainModel>, model: DomainModel, name: string, operation: OperationModel, outputs: string[]): Map<string, ValueModel | undefined> => {
+const inputsFor = (loaded: LoadedModules, models: Map<string, DomainModel>, model: DomainModel, name: string, operation: OperationModel): Map<string, ValueModel | undefined> => {
   const guards = operation.outputs.flatMap((output): BodyModel[] => (typeof output.when === "object" ? [output.when] : []));
   const inputs = inputsOf(models, operation.input, guards, checkerOf(loaded));
   const reached = (output: string): ValueModel | undefined =>
@@ -68,19 +68,18 @@ const inputsFor = (loaded: LoadedModules, models: Map<string, DomainModel>, mode
       tick();
       return reaches(loaded, model, name, operation, output, value);
     });
-  return new Map(outputs.map((output) => [output, reached(output)]));
+  return new Map(operation.outputs.map((output) => [output.name, reached(output.name)]));
 };
 
-const stubOf = (name: string, operation: OperationModel, outputs: string[], inputs: Map<string, ValueModel | undefined>): string => {
-  const scenarios = outputs.map((output) => {
+const stubOf = (name: string, operation: OperationModel, inputs: Map<string, ValueModel | undefined>): string => {
+  const scenarios = operation.outputs.map(({ name: output, value }) => {
     const input = inputs.get(output);
     return [
       "",
       `  Scenario: ${name} gives ${output}`,
       `    When I run "${operation.urn}" with:`,
       ...docString(input === undefined ? "" : yamlText(input)),
-      `    Then the output is "${output}":`,
-      ...docString(""),
+      ...(value === undefined ? [`    Then the output is "${output}"`] : [`    Then the output is "${output}":`, ...docString("")]),
     ];
   });
   return [`Feature: ${name}`, `  ${operation.description}`, `  ${operation.intent}`, ...scenarios.flat(), ""].join("\n");
@@ -109,20 +108,19 @@ export const writeScenarioStubs = async (files: ContractFile[], out: string, bud
   const models = new Map(set.map((model) => [model.contract.urn, model]));
   const missing = built.flatMap(([file, model]) =>
     Object.entries(model.operations).flatMap(([name, operation]) => {
-      const outputs = operation.outputs.filter((output) => output.value !== undefined).map((output) => output.name);
       const folder = join(out, `${basename(file, ".contract.yaml")}.features`);
       const path = join(folder, `${name}.feature`);
-      return outputs.length === 0 || isCheck(set, operation) || existsSync(path) ? [] : [{ file, model, name, operation, outputs, folder, path }];
+      return isCheck(set, operation) || existsSync(path) ? [] : [{ file, model, name, operation, folder, path }];
     }),
   );
   if (missing.length === 0) return { written: [], lines: [] };
   const loaded = await load(set, out);
   const lines = "lines" in loaded ? loaded.lines : [];
-  for (const { file, model, name, operation, outputs, folder, path } of missing) {
-    const inputs = "lines" in loaded ? undefined : within(budget, () => inputsFor(loaded, models, model, name, operation, outputs));
+  for (const { file, model, name, operation, folder, path } of missing) {
+    const inputs = "lines" in loaded ? undefined : within(budget, () => inputsFor(loaded, models, model, name, operation));
     if (inputs === undefined && !("lines" in loaded)) lines.push(...warning(`${file}#/operations/${name}`, inputsInTimeRule));
     mkdirSync(folder, { recursive: true });
-    writeFileSync(path, stubOf(name, operation, outputs, inputs?.made ?? new Map()), { flag: "wx" });
+    writeFileSync(path, stubOf(name, operation, inputs?.made ?? new Map()), { flag: "wx" });
   }
   return { written: missing.map(({ path }) => path), lines };
 };
