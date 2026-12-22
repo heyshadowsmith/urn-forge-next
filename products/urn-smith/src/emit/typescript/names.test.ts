@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import type { GenericSchema } from "valibot";
 import { stringify } from "yaml";
 import { checkContractFiles, type ContractFile } from "../../contract/check-set.ts";
 import { namedParts as partsOfContract } from "../../contract/generated-names.ts";
@@ -27,7 +28,7 @@ const object = (properties: Record<string, unknown>, parameters: unknown = "none
   rules: [{ [`${CORE}:rule:required-properties`]: { properties: Object.keys(properties) } }, ...rules],
 });
 const operation = (input: string, outputs: unknown, body: unknown): unknown => ({ ...about, "type-parameters": "none", input, outputs, rules: "none", body });
-const result = (value: string): unknown => [{ result: { value, rules: "none", when: "always" } }];
+const result = (value: unknown): unknown => [{ result: { value, rules: "none", when: "always" } }];
 const path = (text: string): unknown => ({ path: text });
 
 const LINE = own("definition", "line");
@@ -83,8 +84,51 @@ for (const [taken, file, at, name] of CLASHES) {
   });
 }
 
+const WORD = "is a word of JavaScript or TypeScript";
+const USED = "generated files already use";
+const taken = (at: string, name: string, why: string): string => `${at} ${RULE}: Must not give the generated name ${name}, which ${why}`;
+const bound = (name: string): unknown => operation(LINE, result("decimal"), { let: { name, value: path("input.n"), in: path(name) } });
+const each = (name: string): unknown =>
+  operation(own("definition", "many"), result({ [`${CORE}:definition:list-of`]: { t: "decimal" } }), { [`${CORE}:operation:transform`]: { list: path("input.items"), gives: { each: { item: name }, gives: path(name) } } });
+const LISTS = { many: object({ items: { [`${CORE}:definition:list-of`]: { t: "decimal" } } }) };
+
+for (const [name, why] of [["delete", WORD], ["eval", WORD], ["arguments", WORD], ["keyof", WORD], ["v", USED], ["rt", USED], ["core", USED], ["implementation", USED], ["input", USED]] as const) {
+  test(`check refuses the name ${name} for an operation, a let, an each and a type parameter`, () => {
+    assert.deepEqual(problems(lab({}, { [name]: number })), [taken(`/operations/${name}`, name, why)]);
+    assert.deepEqual(problems(lab({ crate: object({ item: name }, { [name]: "any" }) })), [taken(`/definitions/crate/type-parameters/${name}`, name, why)]);
+    if (name === "input") return;
+    assert.deepEqual(problems(lab({}, { bound: bound(name) })), [taken("/operations/bound/body/let/name", name, why)]);
+    assert.deepEqual(problems(lab(LISTS, { each: each(name) })), [taken(`/operations/each/body/${CORE}:operation:transform/gives/each/item`, name, why)]);
+  });
+}
+
+const domain = (name: string): ContractFile => {
+  const text = stringify({ contract: { namespace: "acme", domain: name, version: "1.0.0", ...about }, uses: "none", definitions: { amount: { ...about, type: "decimal", "type-parameters": "none", rules: "none" } }, rules: "none", operations: "none" });
+  return { name: `${name}.contract.yaml`, text };
+};
+
+test("check refuses each of those names for a domain, and the domain core once", () => {
+  for (const name of ["class", "infer", "eval"]) assert.deepEqual(problems(domain(name)), [taken("/contract/domain", name, WORD)]);
+  for (const name of ["v", "rt", "implementation", "input"]) assert.deepEqual(problems(domain(name)), [taken("/contract/domain", name, USED)]);
+  assert.deepEqual(problems(domain("core")).filter((line) => line.includes(RULE)), []);
+});
+
+test("check takes a definition with one of those names, because its generated names are other words", () => {
+  assert.deepEqual(problems(lab({ delete: object({ x: "decimal" }), input: object({ x: "decimal" }) })), []);
+});
+
+test("check refuses a part whose generated name is the domain of a contract that the file uses", () => {
+  const using = (extra: Record<string, unknown>): ContractFile => {
+    const file = lab({ priced: object({ amount: "urn:acme:money:definition:amount" }) }, extra);
+    return { ...file, text: file.text.replace("uses:\n", "uses:\n  urn:acme:money: 1.0.0\n") };
+  };
+  const found = (file: ContractFile): string[] => (checkContractFiles([domain("money"), file])[file.name] ?? []).map(({ path: at, rule, message }) => `${at} ${rule}: ${message}`);
+  assert.deepEqual(found(using({ money: number })), [taken("/operations/money", "money", "the domain of urn:acme:money also gives")]);
+  assert.deepEqual(found(using({ cash: number })), []);
+});
+
 test("check refuses an operation named then, and takes one named next-step", () => {
-  assert.deepEqual(problems(lab({}, { then: number })), [`/operations/then ${RULE}: Must not give the generated function then, because JavaScript reads a file with that function as a promise`]);
+  assert.deepEqual(problems(lab({}, { then: number })), [`/operations/then ${RULE}: Must not give the generated name then, because JavaScript reads a file with a function of that name as a promise`]);
   assert.deepEqual(problems(lab({}, { "next-step": number })), []);
 });
 
@@ -115,6 +159,22 @@ test("the list of generated names holds each export of a generated file and no o
     const set = [...(sets.find((each) => each.includes(model)) ?? [model]), ...(model === core ? [] : [core])];
     const written = [...emitContract(model, set).matchAll(/^export (type|interface|const|function) (\w+)/gmu)].map(([, kind = "", name = ""]) => `${kind === "type" || kind === "interface" ? "type" : "value"} ${name}`);
     assert.deepEqual(generatedNames(namedParts(model)).map(({ space, text }) => `${space} ${text}`).sort(), written.sort(), model.contract.urn);
+  }
+});
+
+test("a type parameter that equals a schema factory of its file does not hide it", async () => {
+  const crate = object({ item: "box-schema", other: { [own("definition", "box")]: { t: "decimal" } } }, { "box-schema": "any" });
+  const file = lab({ crate, crates: object({ crate: { [own("definition", "crate")]: { "box-schema": "decimal" } } }) });
+  assert.deepEqual(problems(file), []);
+  mkdirSync(GENERATED, { recursive: true });
+  const out = mkdtempSync(join(GENERATED, "names-"));
+  try {
+    assert.equal(buildContractSet([file], out).failed, false);
+    const { CratesSchema } = (await import(pathToFileURL(join(out, "lab.generated.ts")).href)) as { CratesSchema: GenericSchema };
+    const { parse } = (await import(pathToFileURL(join(out, "runtime.ts")).href)) as typeof import("../../contracts/runtime.ts");
+    assert.equal(parse(CratesSchema, { crate: { item: 3, other: { item: 4 } } }).ok, true);
+  } finally {
+    rmSync(out, { recursive: true, force: true });
   }
 });
 

@@ -1,5 +1,5 @@
 import type { BodyModel, OperationModel, OutputModel, PropertyModel, TypeModel } from "../../model/model.ts";
-import { type Context, definitionOf, doc, fieldsText, key, operationName, operationOf, quote, ruleCheckText, schemaText, typeParameters, typeText, valueText } from "./context.ts";
+import { type Context, definitionOf, doc, fieldsText, key, localName, operationName, operationOf, quote, ruleCheckText, schemaText, typeParameters, typeText, valueText } from "./context.ts";
 import { camel, escaped, functionName, outputNameFunction, pascal, resultName } from "./names.ts";
 
 const CORE = "urn:urn-smith:core:operation:";
@@ -23,13 +23,6 @@ interface Compiled {
   code: string;
   type: TypeModel;
 }
-
-const TAKEN = new Set(["v", "rt", "implementation", "input"]);
-
-const local = (scope: Scope, name: string): string => {
-  const text = functionName(name);
-  return TAKEN.has(text) || scope.context.declared.has(text) || [...scope.context.aliases.values()].includes(text) ? `${text}_` : text;
-};
 
 const bind = (scope: Scope, name: string, bound: Bound): Scope => ({ ...scope, names: new Map([...scope.names, [name, bound]]) });
 
@@ -102,7 +95,7 @@ const block = (scope: Scope, node: BodyModel): Block => {
   const statements: string[] = [];
   let [current, inner] = [node, scope];
   while ("let" in current) {
-    const name = local(inner, current.let);
+    const name = localName(inner.context, current.let);
     const value = expression(inner, current.value);
     statements.push(`const ${name} = ${value.code};`);
     inner = bind(inner, current.let, { code: name, type: value.type });
@@ -183,7 +176,7 @@ const lambda = (scope: Scope, node: { each: Record<string, string>; gives: BodyM
   const takes = "function" in node.type ? node.type.function.takes : {};
   let inner = scope;
   const names = Object.entries(node.each).flatMap(([take, name]) => {
-    const code = local(inner, name);
+    const code = localName(inner.context, name);
     inner = bind(inner, name, { code, type: takes[take] ?? { open: "any" } });
     if (!reads(node.gives, name)) return [];
     return [code === take ? take : `${key(take)}: ${code}`];

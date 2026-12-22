@@ -1,6 +1,6 @@
 import type { DefinitionModel, DomainModel, RuleModel, TypeModel } from "../../model/model.ts";
-import { type Context, doc, key, listOf, quote, ruleCheckText, schemaText, typeParameters, typeText } from "./context.ts";
-import { camel, fieldsName, partName, pascal, ruleName, schemaName } from "./names.ts";
+import { type Context, doc, key, listOf, localName, quote, ruleCheckText, schemaText, typeParameters, typeText } from "./context.ts";
+import { fieldsName, partName, pascal, ruleName, schemaName } from "./names.ts";
 
 const brand = (urn: string): string => `v.Brand<${quote(urn)}>`;
 
@@ -48,7 +48,7 @@ export const emitDefinition = (context: Context, name: string, definition: Defin
   const value =
     parameters.length === 0
       ? `export const ${schemaName(name, false)}: v.GenericSchema<unknown, ${Name}> = ${body};`
-      : `export const ${schemaName(name, true)} = ${declared}(${parameters.map((parameter) => `${new RegExp(`\\b${camel(parameter)}\\b`).test(schema) ? "" : "_"}${camel(parameter)}: v.GenericSchema<unknown, ${pascal(parameter)}>`).join(", ")}): v.GenericSchema<unknown, ${result}> =>\n  ${body};`;
+      : `export const ${schemaName(name, true)} = ${declared}(${parameters.map((parameter) => localName(context, parameter)).map((argument, index) => `${new RegExp(`\\b${argument}\\b`).test(schema) ? "" : "_"}${argument}: v.GenericSchema<unknown, ${pascal(parameters[index] ?? "")}>`).join(", ")}): v.GenericSchema<unknown, ${result}> =>\n  ${body};`;
   const types =
     definition.properties === undefined
       ? [`export type ${Name}${declared} = ${type} & ${brand(definition.urn)};`]

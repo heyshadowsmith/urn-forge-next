@@ -199,7 +199,7 @@ export const freeDomainNameRule: rt.Rule = {
 };
 
 /**
- * No part gives a name in the generated file that another part also gives, and no operation gives the function then
+ * Each name that a contract gives in the generated file is free, so no other part, no used domain and no word of the language has it
  *
  * @intent Keeps each generated file one that loads and type-checks
  * @see urn:urn-smith:contract-checking:rule:free-generated-name
@@ -207,7 +207,7 @@ export const freeDomainNameRule: rt.Rule = {
 export const freeGeneratedNameRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:free-generated-name",
   severity: "error",
-  message: ["Must not give a generated name that another part also gives, or the function then"],
+  message: ["Must not give a generated name that another part, a used domain, the language or the generated file already has"],
   fix: ["Rename the part"],
 };
 

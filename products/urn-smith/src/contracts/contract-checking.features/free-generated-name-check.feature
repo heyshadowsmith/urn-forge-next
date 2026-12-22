@@ -129,6 +129,48 @@ Feature: free-generated-name-check
       false
       """
 
+  Scenario: An operation named delete breaks free-generated-name
+    When I run "urn:urn-smith:contract-checking:operation:free-generated-name-check" with:
+      """
+      value:
+        lab.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: lab
+            version: 1.0.0
+            description: The lab of a customer
+            intent: Gives the scenario a contract to check
+          uses: none
+          definitions:
+            line:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type: object
+              type-parameters: none
+              properties:
+                label: string
+              rules: none
+          rules: none
+          operations:
+            delete:
+              description: Gives a text
+              intent: Gives the scenario a function
+              type-parameters: none
+              input: urn:acme:lab:definition:line
+              outputs:
+                - result:
+                    value: string
+                    rules: none
+                    when: always
+              rules: none
+              body:
+                string: x
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
   Scenario: Parts whose generated names all differ keep free-generated-name
     When I run "urn:urn-smith:contract-checking:operation:free-generated-name-check" with:
       """

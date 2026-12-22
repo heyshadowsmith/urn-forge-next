@@ -27,6 +27,17 @@ const RESERVED = new Set(
   "await break case catch class const continue debugger default delete do else enum export extends false finally for function if implements import in instanceof interface let new null package private protected public return static super switch this throw true try typeof var void while with yield".split(" "),
 );
 
+const WORDS = new Set([...RESERVED, "arguments", "eval", "infer", "keyof", "readonly", "unique"]);
+
+const USED = new Set(["core", "implementation", "input", "rt", "v"]);
+
+export const takenName = (name: string): string | undefined => {
+  const text = camel(name);
+  if (text === "then") return "Must not give the generated name then, because JavaScript reads a file with a function of that name as a promise";
+  if (WORDS.has(text)) return `Must not give the generated name ${text}, which is a word of JavaScript or TypeScript`;
+  return USED.has(text) ? `Must not give the generated name ${text}, which generated files already use` : undefined;
+};
+
 export const escaped = (name: string): string => (RESERVED.has(name) ? `${name}_` : name);
 
 export const fieldsName = (definition: string): string => `${pascal(definition)}Fields`;
@@ -35,7 +46,7 @@ export const schemaName = (definition: string, generic: boolean): string => `${(
 
 export const ruleName = (rule: string): string => `${camel(rule)}Rule`;
 
-export const functionName = (operation: string): string => escaped(camel(operation));
+export const functionName = (operation: string): string => camel(operation);
 
 export const resultName = (operation: string): string => `${pascal(operation)}Result`;
 
