@@ -39,7 +39,7 @@ node products/urn-smith/src/cli.ts build --strict --out generated examples
 ```
 
 Each example has a `<domain>.features` folder.
-This folder holds a feature file for each operation that is not the check of a rule.
+This folder holds a feature file for each operation and each rule.
 The Then steps of these scenarios hold the outputs that the descriptions of the operations give, with their values.
 The `check` and `test` commands run these scenarios only when the files that `build` writes are beside the contracts.
 [A pure compiled body](feature-files.md#a-pure-compiled-body) tells more.

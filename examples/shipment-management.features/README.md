@@ -1,6 +1,6 @@
 # Shipment Management Features
 
-This directory contains one feature file for each operation of `urn:acme:shipment-management` that is not the check of a rule.
+This directory contains one feature file for each operation of `urn:acme:shipment-management` that is not the check of a rule, and one for each rule.
 
 ## Contents
 
@@ -15,3 +15,4 @@ This directory contains one feature file for each operation of `urn:acme:shipmen
 - [`report-exception.feature`](report-exception.feature) runs `report-exception` on a shipment in transit and one out for delivery, and on a delivered shipment, which it refuses.
 - [`resolve-exception.feature`](resolve-exception.feature) runs `resolve-exception` on a shipment with an exception, and on a shipment in transit, which it refuses.
 - [`start-local-delivery.feature`](start-local-delivery.feature) runs `start-local-delivery` on a shipment in transit, and on a manifested shipment, which it refuses.
+- [`weighed-past-manifest-check.feature`](weighed-past-manifest-check.feature) checks that the rule `weighed-past-manifest` refuses a shipment in transit with no weight.

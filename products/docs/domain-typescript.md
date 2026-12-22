@@ -40,7 +40,7 @@ The command writes these files into the out folder:
 - the `<domain>.generated.ts` file of each contract of the set.
 - a copy of `runtime.ts`, `core.generated.ts`, `core.implementation.ts`, `case-folding.generated.ts` and `tz-version.ts`, so the folder type-checks and runs with no file from outside it.
 - a stub `<domain>.implementation.ts` file for each contract with an operation whose body is `none`, when the folder has no such file.
-- a [scenario stub](feature-files.md#scenario-stubs) for each operation that is not the check of a rule, when the folder has no such file.
+- a [scenario stub](feature-files.md#scenario-stubs) for each operation and each rule, when the folder has no such file.
 
 The command prints `wrote` and the path of each file that it writes.
 It also prints a warning when it cannot make the input of a [scenario stub](feature-files.md#scenario-stubs), and `--strict` does not change this.
@@ -121,6 +121,10 @@ Each issue and each warning is an object of four fields:
 ```ts
 { rule: "urn:urn-smith:core:rule:at-least-bound", path: ["amount"], message: "Must be at least 1.5", fix: "Use 1.5 or more" }
 ```
+
+When the check of a rule is not written yet, the value breaks the rule, because nothing can show that it keeps the rule.
+The `message` of the issue is then `Cannot be checked, because <operation> is not written yet`, and its `fix` tells you to write that operation.
+The issue has a fifth field, `unwritten`, with the URN of that operation.
 
 A rule with the severity `warning` never fails a parse.
 Its issue goes in `warnings`, and the value stays in the result.

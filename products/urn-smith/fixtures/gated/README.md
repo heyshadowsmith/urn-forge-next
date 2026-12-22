@@ -1,6 +1,6 @@
 # Gated Fixtures
 
-This directory contains the domain contract `urn:acme:parity` at version 1.0.0, which the tests of the mutation gate copy, build and test.
+This directory contains the domain contract `urn:acme:parity` at version 1.0.0, which the tests of the mutation gate and of the scenarios of rules copy, build and test.
 
 ## Contents
 

@@ -1,9 +1,11 @@
 # Account Management Features
 
-This directory contains one feature file for each operation of `urn:acme:account-management` that is not the check of a rule.
+This directory contains one feature file for each operation of `urn:acme:account-management` that is not the check of a rule, and one for each rule.
 
 ## Contents
 
+- [`active-under-limit-check.feature`](active-under-limit-check.feature) checks that the rule `active-under-limit` refuses an active account with 5 failed login attempts.
+- [`active-verified-check.feature`](active-verified-check.feature) checks that the rule `active-verified` refuses an active account whose email address is not verified.
 - [`cannot-deactivate-account.feature`](cannot-deactivate-account.feature) runs `cannot-deactivate-account` on the inputs of `deactivate-account`, and expects true for each one that `deactivate-account` refuses.
 - [`cannot-restore-account.feature`](cannot-restore-account.feature) runs `cannot-restore-account` on the inputs of `restore-account`, and expects true for each one that `restore-account` refuses.
 - [`cannot-suspend-account.feature`](cannot-suspend-account.feature) runs `cannot-suspend-account` on the inputs of `suspend-account`, and expects true for each one that `suspend-account` refuses.
