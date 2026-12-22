@@ -27,6 +27,7 @@ test("the usage names only build, check and test, so validate prints it and fail
 });
 
 const build = (out: string, ...paths: string[]) => spawnSync(process.execPath, [cli, "build", "--out", out, ...paths], { encoding: "utf8" });
+const wrote = (output: string): string[] => output.split("\n").filter((line) => line.startsWith("wrote ")).sort();
 const EXAMPLES = at("../../examples");
 const files = (directory: string): Record<string, [string, number]> =>
   Object.fromEntries(
@@ -48,7 +49,7 @@ test("build writes the files of the examples and a scenario stub for each compil
       "shipment-management.features/calculate-estimated-transit-days.feature",
     ];
     assert.deepEqual(Object.keys(files(out)).sort(), [...names, ...stubs].sort());
-    assert.deepEqual(first.stdout.trim().split("\n").sort(), [...names, ...stubs].map((name) => `wrote ${join(out, name)}`).sort());
+    assert.deepEqual(wrote(first.stdout), [...names, ...stubs].map((name) => `wrote ${join(out, name)}`).sort());
     const before = files(out);
     const second = build(out, EXAMPLES);
     assert.equal(second.status, 0, second.stderr);
@@ -76,7 +77,7 @@ test("build turns a folder of domain contracts into one set", () => {
     assert.equal(result.status, 0, result.stdout + result.stderr);
     const names = Object.keys(files(out)).sort();
     for (const name of ["math.generated.ts", "math.implementation.ts", "runtime.ts", "core.generated.ts", "core.implementation.ts", "case-folding.generated.ts"]) assert.ok(names.includes(name), name);
-    assert.deepEqual(result.stdout.trim().split("\n").sort(), names.map((name) => `wrote ${join(out, name)}`).sort());
+    assert.deepEqual(wrote(result.stdout), names.map((name) => `wrote ${join(out, name)}`).sort());
   } finally {
     rmSync(out, { recursive: true, force: true });
   }

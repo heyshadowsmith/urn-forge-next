@@ -570,6 +570,29 @@
     }
   },
   "operations": {
+    "built-files-load-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule built-files-load",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule built-files-load",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:operation:built-files-load-check"
+    },
     "built-files-present-check": {
       "body": "none",
       "deprecated": false,
@@ -1787,6 +1810,24 @@
     }
   },
   "rules": {
+    "built-files-load": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:scenario-checking:operation:built-files-load-check",
+      "deprecated": false,
+      "description": "Each file that build writes for a domain with features loads",
+      "failureMessage": [
+        "Must load, so that the scenarios can run"
+      ],
+      "fix": [
+        "Correct the cause below, then run urn-smith build again"
+      ],
+      "intent": "Refuses to skip the scenarios in silence when their files are broken",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:built-files-load"
+    },
     "built-files-present": {
       "appliesTo": [
         "map"

@@ -43,6 +43,19 @@ export const builtFilesPresentRule: rt.Rule = {
 };
 
 /**
+ * Each file that build writes for a domain with features loads
+ *
+ * @intent Refuses to skip the scenarios in silence when their files are broken
+ * @see urn:urn-smith:scenario-checking:rule:built-files-load
+ */
+export const builtFilesLoadRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:built-files-load",
+  severity: "error",
+  message: ["Must load, so that the scenarios can run"],
+  fix: ["Correct the cause below, then run urn-smith build again"],
+};
+
+/**
  * The folder of a domain with features holds its implementation, and the implementation writes each operation that a scenario runs
  *
  * @intent Refuses to grade an implementation that is not there or not written yet
@@ -633,6 +646,13 @@ export interface ScenarioCheckingImplementation {
    */
   builtFilesPresentCheck(input: FolderCheckInputFields): boolean;
   /**
+   * True when no file of the folder breaks the rule built-files-load
+   *
+   * @intent Checks the rule built-files-load
+   * @see urn:urn-smith:scenario-checking:operation:built-files-load-check
+   */
+  builtFilesLoadCheck(input: FolderCheckInputFields): boolean;
+  /**
    * True when no file of the folder breaks the rule implementation-present
    *
    * @intent Checks the rule implementation-present
@@ -746,6 +766,16 @@ export function outputKeepsRulesCheck(input: FolderCheckInputFields): boolean {
  */
 export function builtFilesPresentCheck(input: FolderCheckInputFields): boolean {
   return implementation.builtFilesPresentCheck(input);
+}
+
+/**
+ * True when no file of the folder breaks the rule built-files-load
+ *
+ * @intent Checks the rule built-files-load
+ * @see urn:urn-smith:scenario-checking:operation:built-files-load-check
+ */
+export function builtFilesLoadCheck(input: FolderCheckInputFields): boolean {
+  return implementation.builtFilesLoadCheck(input);
 }
 
 /**

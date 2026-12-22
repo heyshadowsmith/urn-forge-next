@@ -9,6 +9,7 @@ export const implementation: ScenarioCheckingImplementation = {
   scenarioMatchesCompiledBodyCheck: missing("urn:urn-smith:scenario-checking:operation:scenario-matches-compiled-body-check"),
   outputKeepsRulesCheck: missing("urn:urn-smith:scenario-checking:operation:output-keeps-rules-check"),
   builtFilesPresentCheck: missing("urn:urn-smith:scenario-checking:operation:built-files-present-check"),
+  builtFilesLoadCheck: missing("urn:urn-smith:scenario-checking:operation:built-files-load-check"),
   implementationPresentCheck: missing("urn:urn-smith:scenario-checking:operation:implementation-present-check"),
   implementationReturnsCheck: missing("urn:urn-smith:scenario-checking:operation:implementation-returns-check"),
   plainNumberCheck: missing("urn:urn-smith:scenario-checking:operation:plain-number-check"),

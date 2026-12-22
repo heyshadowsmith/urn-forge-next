@@ -152,3 +152,64 @@ test("an operation whose inputs take longer than the time budget breaks inputs-i
     assert.match(readFileSync(join(features, "size-of.feature"), "utf8"), /with:\n {6}"""\n {6}"""\n/u);
   });
 });
+
+test("a built file that does not load is refused by check and test at that file, with the cause", async () => {
+  await withTrouble({ expected: "{ name: b, kids: [] }" }, (folder) => {
+    const path = join(folder, "trouble.generated.ts");
+    writeFileSync(path, `${readFileSync(path, "utf8")}\nthrow new Error("a broken file");\n`);
+    for (const command of ["check", "test"]) {
+      const result = run(command, folder);
+      assert.equal(result.status, 1, command);
+      assert.deepEqual(result.stdout.split("\n").slice(0, 4), [
+        `${path} error: breaks ${RULE}built-files-load`,
+        "  Must load, so that the scenarios can run",
+        "  fix: Correct the cause below, then run urn-smith build again",
+        "  cause: a broken file",
+      ]);
+    }
+  });
+});
+
+test("an implementation that does not load is refused by check too, with the cause", async () => {
+  await withTrouble({}, (folder) => {
+    const path = join(folder, "trouble.implementation.ts");
+    writeFileSync(path, 'throw new Error("a broken file");\n');
+    const checked = run("check", folder);
+    assert.equal(checked.status, 1);
+    assert.deepEqual(problems(checked.stdout), [`${path} error: breaks ${RULE}implementation-returns`]);
+    assert.match(checked.stdout, /^ {2}cause: a broken file$/mu);
+    rmSync(path);
+    assert.deepEqual(problems(run("check", folder).stdout), [`${path} error: breaks ${RULE}implementation-present`]);
+  });
+});
+
+test("a broken file of a domain that is used through another domain is refused at that file", async () => {
+  await withTrouble({}, (folder) => {
+    const small = (domain: string, uses: string, type: string): string => `contract:
+  namespace: acme
+  domain: ${domain}
+  version: 1.0.0
+  description: A small domain of the test
+  intent: Gives the test a domain that another one uses
+uses:${uses}
+definitions:
+  value:
+    description: A value of the test
+    intent: Gives the test a type to use
+    type: ${type}
+    type-parameters: none
+    rules: none
+rules: none
+operations: none
+`;
+    writeFileSync(join(folder, "leaf.contract.yaml"), small("leaf", " none", "string"));
+    writeFileSync(join(folder, "middle.contract.yaml"), small("middle", "\n  urn:acme:leaf: 1.0.0", "urn:acme:leaf:definition:value"));
+    writeFileSync(join(folder, "trouble.contract.yaml"), CONTRACT.replace("definitions:\n", "  urn:acme:middle: 1.0.0\ndefinitions:\n").replace("      name: string", "      name: urn:acme:middle:definition:value"));
+    const built = run("build", "--out", folder, folder);
+    assert.equal(built.status, 0, built.stdout);
+    assert.deepEqual(problems(run("check", folder).stdout), []);
+    const path = join(folder, "leaf.generated.ts");
+    writeFileSync(path, 'throw new Error("a broken file");\n');
+    assert.deepEqual(problems(run("check", folder).stdout), [`${path} error: breaks ${RULE}built-files-load`]);
+  });
+});

@@ -48,6 +48,8 @@ const WHEN: StepForm[] = ["run", "check"];
 const text = (parts: MessagePart[]): string => parts.map((part) => (typeof part === "string" ? part : part.parameter)).join("");
 export const problem = (line: number, rule: Rule): FeatureProblem => ({ line, rule: rule.urn, message: text(rule.message), fix: text(rule.fix) });
 
+export const causeLine = (error: unknown): string => `  cause: ${String((error as { message?: unknown } | null | undefined)?.message ?? error).split("\n")[0] ?? ""}`;
+
 const valueOf = (feature: string, scenarios: Scenario[]): unknown => ({
   name: feature,
   scenarios: scenarios.map((scenario) => {

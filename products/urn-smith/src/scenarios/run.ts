@@ -5,7 +5,7 @@ import { Worker } from "node:worker_threads";
 import { parseDocument, stringify, visit } from "yaml";
 import { INPUT_BUDGET, within } from "../value-generator/budget.ts";
 import { type Checker, plainOf, propertyInputsOf, seeded } from "../value-generator/value-generator.ts";
-import { scenarioMatchesCompiledBodyRule, builtFilesPresentRule, inputsInTimeRule, implementationPresentRule, plainNumberRule, generatedInputsPassRule, pureImplementationRule, implementationReturnsRule, outputKeepsRulesRule, stepValueFitsTypeRule, passingScenarioRule, killedMutantRule } from "../contracts/scenario-checking.generated.ts";
+import { scenarioMatchesCompiledBodyRule, builtFilesPresentRule, builtFilesLoadRule, inputsInTimeRule, implementationPresentRule, plainNumberRule, generatedInputsPassRule, pureImplementationRule, implementationReturnsRule, outputKeepsRulesRule, stepValueFitsTypeRule, passingScenarioRule, killedMutantRule } from "../contracts/scenario-checking.generated.ts";
 import { camel, partName, pascal } from "../emit/typescript/names.ts";
 import type * as Runtime from "../contracts/runtime.ts";
 import type { BodyModel, DomainModel, OperationModel, TypeModel } from "../model/model.ts";
@@ -15,7 +15,7 @@ import { type ContractWithFeatures, partsOf } from "./folder.ts";
 import { changedSince } from "./changed.ts";
 import { mutantsOf, operationLines } from "./mutate.ts";
 import { impurePlaces } from "./purity.ts";
-import { problem, readFeature } from "./read.ts";
+import { causeLine, problem, readFeature } from "./read.ts";
 import { type GeneratedModule, type Sandbox, sandboxFor } from "./sandbox.ts";
 import type { Rule } from "../contracts/runtime.ts";
 
@@ -502,6 +502,38 @@ const mutationLines = async (domain: ContractWithFeatures, troubled: Set<string>
   return lines;
 };
 
+const throws = (load: () => unknown): { error: unknown } | undefined => {
+  try {
+    load();
+    return undefined;
+  } catch (error) {
+    return { error };
+  }
+};
+
+const usedFirst = (domain: ContractWithFeatures, model: DomainModel, seen = new Set<DomainModel>()): DomainModel[] => {
+  if (seen.has(model)) return [];
+  seen.add(model);
+  return [...Object.keys(model.uses).flatMap((urn) => usedFirst(domain, domain.byUrn.get(urn) ?? model, seen)), model];
+};
+
+const loadProblem = (folder: string, domain: ContractWithFeatures): string[] => {
+  const used = usedFirst(domain, domain.model).map((model) => model.contract.domain).filter((name) => name !== "core");
+  const implementations = used.map((name) => join(folder, `${name}.implementation.ts`));
+  const alone = sandboxFor(folder, new Map(implementations.map((path) => [path, "export const implementation = {};"])));
+  for (const path of [join(folder, "runtime.ts"), ...used.map((name) => join(folder, `${name}.generated.ts`))]) {
+    const broken = throws(() => alone.load(path));
+    if (broken !== undefined) return [...problemLines(path, problem(0, builtFilesLoadRule)), causeLine(broken.error)];
+  }
+  const sandbox = sandboxFor(folder);
+  for (const [index, name] of used.entries()) {
+    const broken = throws(() => domainIn(sandbox, folder, name));
+    const path = implementations[index] ?? "";
+    if (broken !== undefined) return [...problemLines(path, problem(0, existsSync(path) ? implementationReturnsRule : implementationPresentRule)), causeLine(broken.error)];
+  }
+  return [];
+};
+
 const runDomain = async (domain: ContractWithFeatures, callImplementation: boolean, base: string, budget: number): Promise<string[]> => {
   const folder = dirname(domain.contract);
   const implementation = join(folder, `${domain.model.contract.domain}.implementation.ts`);
@@ -513,7 +545,7 @@ const runDomain = async (domain: ContractWithFeatures, callImplementation: boole
     run = runIn(folder);
     await moduleOf(run, domain.model.contract.domain);
   } catch {
-    return callImplementation ? [...impure, ...problemLines(implementation, problem(0, existsSync(implementation) ? implementationReturnsRule : implementationPresentRule))] : [];
+    return [...impure, ...loadProblem(folder, domain)];
   }
   const outcome = await scenarioOutcome(run, domain, callImplementation);
   const { troubled, missing } = outcome;

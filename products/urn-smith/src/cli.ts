@@ -6,6 +6,7 @@ import { readablePathRule } from "./contracts/contract-checking.generated.ts";
 import { buildContractSet } from "./emit/typescript/build.ts";
 import { coverageLines } from "./scenarios/coverage.ts";
 import { featureProblemLines, readDomains } from "./scenarios/folder.ts";
+import { causeLine } from "./scenarios/read.ts";
 import { scenarioRunLines } from "./scenarios/run.ts";
 import { writeScenarioStubs } from "./scenarios/stubs.ts";
 import { paint, usesColor } from "./paint.ts";
@@ -25,7 +26,7 @@ const print = (line: string): void => {
 const text = (parts: typeof readablePathRule.fix): string => parts.map((part) => (typeof part === "string" ? part : part.parameter)).join("");
 const unreadable = (path: string, error: unknown): string[] => [
   ...problemLines(`${path}#`, { rule: readablePathRule.urn, message: text(readablePathRule.message), fix: text(readablePathRule.fix) }),
-  `  cause: ${error instanceof Error ? error.message : String(error)}`,
+  causeLine(error),
 ];
 
 const contractFiles = (path: string): string[] =>
