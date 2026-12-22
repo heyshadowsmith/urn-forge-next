@@ -43,6 +43,7 @@ The command writes these files into the out folder:
 - a [scenario stub](feature-files.md#scenario-stubs) for each operation that needs one, when the folder has no such file.
 
 The command prints `wrote` and the path of each file that it writes.
+It also prints a warning when it cannot make the input of a [scenario stub](feature-files.md#scenario-stubs), and `--strict` does not change this.
 It writes a file only when its text changes, so a second build of the same contracts writes nothing.
 It never replaces a `<domain>.implementation.ts` file that is in the out folder.
 On a terminal, `wrote` is green and the path is dim, as [Colors](domain-contracts.md#colors) tells.
@@ -128,6 +129,9 @@ A value with an incorrect shape gives a core issue, not a rule issue:
 
 - `urn:urn-smith:core:rule:value-fits-type` is a value with an incorrect type, such as `Must be a string`.
 - `urn:urn-smith:core:rule:known-key` is a key that the definition of an object does not list, with the message `Must not be here`.
+
+A value that contains itself has no end, so the parse cannot finish it.
+The parse then gives one `urn:urn-smith:core:rule:value-fits-type` issue, at the path where the value meets itself, with the message `Must not contain itself`.
 
 A map refuses the keys `constructor`, `prototype` and `__proto__`, because JavaScript objects have properties with these names.
 When the type of the keys refuses such a key, the parse gives the issues of that type, at the path of the key.

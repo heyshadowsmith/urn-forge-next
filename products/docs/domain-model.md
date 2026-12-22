@@ -51,6 +51,8 @@ It also holds these fields:
   The model has each of these fields only when the contract has it.
 
 Each rule use is an object with the URN of its `rule` and its `arguments`.
+An argument written `none` is `{"list": []}` when the type of its parameter is a list, and `{"map": {}}` when it is a map.
+For a parameter that is a text, `none` is the text `{"string": "none"}`.
 A narrowing keeps only its own rules.
 Thus, an emitter first checks a value against the definition that the narrowing narrows.
 The `required-properties` rule of an object stays in its `rules`, and also shows in the `required` of each property.

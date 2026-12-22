@@ -27,9 +27,17 @@ Each scenario has a `When I run` step and a `Then the output is` step:
 - The Then step holds an empty doc string, so `check` reports that it breaks `filled-scenario` until you write the expected value.
 
 The When step holds an empty doc string when the guards select the output for no generated input.
-It also holds an empty doc string when the files in the out folder cannot load.
-This occurs, for example, when Node.js cannot find Valibot from that folder.
-In these two conditions, `check` reports that the When step breaks `filled-input` until you write an input.
+It also holds an empty doc string in these two conditions, and `build` prints a warning for each:
+
+- The generated files or `runtime.ts` in the out folder do not load, for example when Node.js cannot find Valibot from that folder.
+  The warning says that the file breaks `built-files-load`, and its fourth line starts with `  cause:` and gives the error.
+- The build cannot make the inputs of the operation within the [time budget](#the-time-budget).
+  The warning says that `<contract>#/operations/<name>` breaks `inputs-in-time`.
+
+These warnings come after the build writes its files, so `build` exits with 0, also with `--strict`.
+A later build does not fill the empty doc string, because it never replaces a scenario stub.
+To get a generated input, correct the cause, delete the scenario stub and build again.
+In each of these conditions, `check` reports that the When step breaks `filled-input` until you write an input.
 
 ## The parts of a feature file
 
@@ -110,6 +118,10 @@ The decimals `1.50` and `1.5` have the same value.
 They refuse the other YAML numbers, such as `1e3`, because a JavaScript number can lose their digits.
 They report that the step of the doc string breaks `plain-number`.
 
+A doc string can use a YAML alias, such as `*line`, more than one time.
+But the step breaks `step-value-fits-type` when an alias is inside the value that it names, because that value has no end.
+The step also breaks `step-value-fits-type` when its aliases make more values than the YAML package permits.
+
 For a scenario with a `When I run` step and a `Then the output is` step, they report these problems:
 
 - The When step breaks `step-value-fits-type` when the input is not YAML or does not pass the input type of the operation.
@@ -144,7 +156,29 @@ Then they run the scenario, as [A run that fails](#a-run-that-fails) tells.
 
 To check a value, the commands load the `<Name>Schema` and `<name>OutputName` exports of the `<domain>.generated.ts` files and the `runtime.ts` file beside the contract.
 Thus, these checks work only when the files that `build` writes are beside the contract.
-When these files cannot load, `check` skips the checks.
+When the generated file of the domain or `runtime.ts` is not there, `check` skips the checks, and `test` reports that the generated file breaks `built-files-present`.
+When the files are there but do not load, the two commands report a problem, as [Files that do not load](#files-that-do-not-load) tells.
+
+## Files that do not load
+
+The `check` and `test` commands load the built files and the implementation of each domain that has a features folder.
+They also load the files of each contract that the domain uses, directly or through other contracts.
+When a file does not load, they report the first such file for each domain:
+
+- The path of `runtime.ts` or of a `<domain>.generated.ts` file breaks `built-files-load` when that file does not load.
+- The `<domain>.implementation.ts` path breaks `implementation-returns` when the implementation is there but does not load.
+- The `<domain>.implementation.ts` path breaks `implementation-present` when the generated file imports the implementation and it is not there.
+
+Each of these problems is an error, with a fourth line that gives the cause:
+
+```text
+billing.generated.ts error: breaks urn:urn-smith:scenario-checking:rule:built-files-load
+  Must load, so that the scenarios can run
+  fix: Correct the cause below, then run urn-smith build again
+  cause: a broken file
+```
+
+The commands then skip the value checks and the runs of that domain, but they still check its [coverage](#coverage).
 
 ## Coverage
 
@@ -194,14 +228,15 @@ The `test` command reports these problems:
 
 - The `<domain>.implementation.ts` path breaks `implementation-present`, one time, when the implementation throws a `Failure` with `is not written yet` for one or more scenarios or in the [property run](#the-property-run).
 - The `<domain>.generated.ts` path breaks `built-files-present` when that file or `runtime.ts` is not in the folder of the contract.
-- The `<domain>.implementation.ts` path breaks `implementation-present` when the generated file or `runtime.ts` cannot load and the implementation file is not there.
-- The `<domain>.implementation.ts` path breaks `implementation-returns` when the generated file or `runtime.ts` cannot load and the implementation file is there.
 - The `Scenario:` line breaks `output-keeps-rules` when the run throws a `Failure` with issues of rules.
 - The `Scenario:` line breaks `implementation-returns` when the run throws a different error.
 - The `Scenario:` line breaks `passing-scenario` when the run gives an output that is different from the output of the Then step.
 - The `Scenario:` line breaks `output-keeps-rules` when the value of the output does not pass the value type of the output.
+  A value that contains itself does not pass, as [Parse a value](domain-typescript.md#parse-a-value) tells.
 - The `Scenario:` line breaks `passing-scenario` when the value of the output is not the expected value.
 - Each line of the implementation, or of a module that it imports, that is not in the [pure subset](#a-pure-implementation) breaks `pure-implementation` at `<file>:<line>`.
+
+The `test` command also reports each file that [does not load](#files-that-do-not-load), as `check` does.
 
 The run gives an output that is different from the output of the Then step only when the generated file has no `<name>OutputName` function.
 Otherwise, the commands report that the Then step breaks `step-value-fits-type` before the run.
@@ -256,7 +291,7 @@ To read a key of a record, use `valueOf` from `runtime.ts`.
 When an operation must have the time or a random value, add it to the input of the operation.
 To use a value in a subsequent call, put it in the output of the operation.
 Then add it to the input of that call.
-The `check` command does not read the implementation, so it does not report that a line breaks `pure-implementation`.
+The `check` command does not compare the implementation with the pure subset, so it does not report that a line breaks `pure-implementation`.
 
 The `test` command also runs each implementation in a sandbox, so an implementation cannot get what the pure subset refuses.
 The sandbox holds only the globals of the pure subset.
@@ -325,6 +360,9 @@ It keeps each input that the input type accepts and for which the `<name>OutputN
 The random values come from a seed of the contract URN, its version and the name of the operation.
 Thus, the same contract gives the same inputs on each run.
 
+A text can have a pattern and a limit of more than 64 characters.
+Its edge values at that limit can then repeat one character that the pattern accepts.
+
 The property run calls the implementation with each input.
 An input passes when the implementation does not throw and gives an output that the operation declares.
 The value of that output must also pass its value type.
@@ -341,6 +379,14 @@ products/urn-smith/fixtures/scenarios/grading.contract.yaml#/operations/shrink e
   fix: Add a scenario for the input below, then fix the implementation
   input: { n: 0 }
 ```
+
+### The time budget
+
+The commands have a time budget of 10 seconds to make the inputs of each operation.
+When the property run spends the budget, `test` reports that `<contract>#/operations/<name>` breaks `inputs-in-time`.
+It does not call the implementation in the property run of that operation, and goes to the next operation.
+To correct the problem, make the counts or the pattern of the input type smaller.
+The `build` command has the same budget for each [scenario stub](#scenario-stubs), but it only prints a warning.
 
 ## The mutation gate
 
@@ -460,5 +506,7 @@ products/urn-smith/fixtures/scenarios/grading.features/triple.feature:5 error: b
 
 A problem at the `<domain>.implementation.ts` path has no line number.
 The exceptions are `killed-mutant`, which has the line of the change, and `pure-implementation`, which has the line that breaks the pure subset.
+A `built-files-load` or `built-files-present` problem also has no line number.
 A coverage problem has the path of the operation or the output in the contract, in place of the line number.
-Each command exits with 1 when a feature file, an implementation or the coverage has a problem.
+The `generated-inputs-pass` and `inputs-in-time` problems have the path of the operation in the contract.
+Each command exits with 1 when a feature file, a built file, an implementation, an operation or the coverage has a problem.
