@@ -34,7 +34,7 @@ if (existing === undefined) githubApi(["-X", "POST", `repos/${repo}/issues/${num
 else if (existing.body !== body) callGithub("-X", "PATCH", `repos/${repo}/issues/comments/${existing.id}`, "-f", `body=${body}`);
 
 const pr = readGithubJson<{ node_id: string; labels: { name: string }[] }>(`repos/${repo}/pulls/${number}`);
-const facts = { verdict: report.verdict, risk: Decimal.of(String(report.risk)), rollout: report.rollout, "rollback-missing": report.rollback_missing, labels: pr.labels.map((l) => l.name) };
+const facts = { verdict: report.verdict, risk: Decimal.of(String(report.risk)), rollout: report.rollout, labels: pr.labels.map((l) => l.name) };
 const status = riskScan.prStatus(v.parse(riskScan.StatusFactsSchema, facts));
 for (const name of status.stale) githubApi(["-X", "DELETE", `repos/${repo}/issues/${number}/labels/${encodeURIComponent(name)}`], { ok: /HTTP 404/ });
 if (!pr.labels.some((l) => l.name === status.label)) callGithub("-X", "POST", `repos/${repo}/issues/${number}/labels`, "-f", `labels[]=${status.label}`);

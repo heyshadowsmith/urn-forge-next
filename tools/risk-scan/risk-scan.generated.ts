@@ -2049,33 +2049,6 @@ export type VerdictResult = VerdictResultFields & v.Brand<"urn:urn-smith-tools:r
 export const VerdictResultSchema: v.GenericSchema<unknown, VerdictResult> = rt.define<VerdictResult>("urn:urn-smith-tools:risk-scan:definition:verdict-result", rt.object({ verdict: VerdictSchema, "exit-code": rt.decimal() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["verdict", "exit-code"] }));
 
 /**
- * The band of a pull request and its description
- *
- * @intent Gives rollback-missing its inputs
- * @see urn:urn-smith-tools:risk-scan:definition:rollback-input
- */
-export type RollbackInputFields = {
-  band: Band;
-  body: string;
-};
-
-/**
- * The band of a pull request and its description
- *
- * @intent Gives rollback-missing its inputs
- * @see urn:urn-smith-tools:risk-scan:definition:rollback-input
- */
-export type RollbackInput = RollbackInputFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:rollback-input">;
-
-/**
- * The band of a pull request and its description
- *
- * @intent Gives rollback-missing its inputs
- * @see urn:urn-smith-tools:risk-scan:definition:rollback-input
- */
-export const RollbackInputSchema: v.GenericSchema<unknown, RollbackInput> = rt.define<RollbackInput>("urn:urn-smith-tools:risk-scan:definition:rollback-input", rt.object({ band: BandSchema, body: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["band", "body"] }));
-
-/**
  * The Effects that the commits of a file declare, in their order
  *
  * @intent Lists each Effect that a file takes from its commits
@@ -3082,7 +3055,6 @@ export type CommentFactsFields = {
   failures: ReportFailures;
   split?: ReportSplit;
   atomicity: Values;
-  "rollback-missing": boolean;
   unmatched: Values;
   units: ReportUnits;
 };
@@ -3101,7 +3073,7 @@ export type CommentFacts = CommentFactsFields & v.Brand<"urn:urn-smith-tools:ris
  * @intent Gives risk-comment what it writes
  * @see urn:urn-smith-tools:risk-scan:definition:comment-facts
  */
-export const CommentFactsSchema: v.GenericSchema<unknown, CommentFacts> = rt.define<CommentFacts>("urn:urn-smith-tools:risk-scan:definition:comment-facts", rt.object({ verdict: VerdictSchema, risk: CountSchema, band: BandSchema, overrides: ValuesSchema, shadow: rt.boolean(), failures: ReportFailuresSchema, split: ReportSplitSchema, atomicity: ValuesSchema, "rollback-missing": rt.boolean(), unmatched: ValuesSchema, units: ReportUnitsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["verdict", "risk", "band", "overrides", "shadow", "failures", "atomicity", "rollback-missing", "unmatched", "units"] }));
+export const CommentFactsSchema: v.GenericSchema<unknown, CommentFacts> = rt.define<CommentFacts>("urn:urn-smith-tools:risk-scan:definition:comment-facts", rt.object({ verdict: VerdictSchema, risk: CountSchema, band: BandSchema, overrides: ValuesSchema, shadow: rt.boolean(), failures: ReportFailuresSchema, split: ReportSplitSchema, atomicity: ValuesSchema, unmatched: ValuesSchema, units: ReportUnitsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["verdict", "risk", "band", "overrides", "shadow", "failures", "atomicity", "unmatched", "units"] }));
 
 /**
  * The Effects, risk and band of a pull request
@@ -3260,7 +3232,7 @@ export type Rollout = string & v.Brand<"urn:urn-smith-tools:risk-scan:definition
 export const RolloutSchema: v.GenericSchema<unknown, Rollout> = rt.define<Rollout>("urn:urn-smith-tools:risk-scan:definition:rollout", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["shadow", "hygiene", "bands", "auto"] }));
 
 /**
- * The verdict, risk and rollout of a scan, whether its Rollback is missing, and the labels of its pull request
+ * The verdict, risk and rollout of a scan, and the labels of its pull request
  *
  * @intent Gives pr-status what it decides
  * @see urn:urn-smith-tools:risk-scan:definition:status-facts
@@ -3269,12 +3241,11 @@ export type StatusFactsFields = {
   verdict: Verdict;
   risk: Count;
   rollout: Rollout;
-  "rollback-missing": boolean;
   labels: Values;
 };
 
 /**
- * The verdict, risk and rollout of a scan, whether its Rollback is missing, and the labels of its pull request
+ * The verdict, risk and rollout of a scan, and the labels of its pull request
  *
  * @intent Gives pr-status what it decides
  * @see urn:urn-smith-tools:risk-scan:definition:status-facts
@@ -3282,12 +3253,12 @@ export type StatusFactsFields = {
 export type StatusFacts = StatusFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:status-facts">;
 
 /**
- * The verdict, risk and rollout of a scan, whether its Rollback is missing, and the labels of its pull request
+ * The verdict, risk and rollout of a scan, and the labels of its pull request
  *
  * @intent Gives pr-status what it decides
  * @see urn:urn-smith-tools:risk-scan:definition:status-facts
  */
-export const StatusFactsSchema: v.GenericSchema<unknown, StatusFacts> = rt.define<StatusFacts>("urn:urn-smith-tools:risk-scan:definition:status-facts", rt.object({ verdict: VerdictSchema, risk: CountSchema, rollout: RolloutSchema, "rollback-missing": rt.boolean(), labels: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["verdict", "risk", "rollout", "rollback-missing", "labels"] }));
+export const StatusFactsSchema: v.GenericSchema<unknown, StatusFacts> = rt.define<StatusFacts>("urn:urn-smith-tools:risk-scan:definition:status-facts", rt.object({ verdict: VerdictSchema, risk: CountSchema, rollout: RolloutSchema, labels: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["verdict", "risk", "rollout", "labels"] }));
 
 /**
  * The state of the commit status of the scan
@@ -3556,13 +3527,6 @@ export interface RiskScanImplementation {
    */
   verdictOf(input: VerdictInputFields): VerdictResult;
   /**
-   * True when the band is elevated and the description has no Rollback heading
-   *
-   * @intent Makes each elevated pull request say how to undo it
-   * @see urn:urn-smith-tools:risk-scan:operation:rollback-missing
-   */
-  rollbackMissing(input: RollbackInputFields): boolean;
-  /**
    * The strongest Effect of the commits of a file, and none for a test, a docs file or a lockfile that comes with its manifest
    *
    * @intent Finds the Effect that the scan checks for each file
@@ -3633,7 +3597,7 @@ export interface RiskScanImplementation {
    */
   splitPlan(input: SplitFactsFields): SplitPlan;
   /**
-   * The Markdown comment of a scan, with its verdict line, shadow note, failed checks, split plan, atomicity, missing Rollback, unmatched paths and the ten riskiest files
+   * The Markdown comment of a scan, with its verdict line, shadow note, failed checks, split plan, atomicity, unmatched paths and the ten riskiest files
    *
    * @intent Tells the author of a pull request its risk and what to fix
    * @see urn:urn-smith-tools:risk-scan:operation:risk-comment
@@ -3987,16 +3951,6 @@ export function verdictOf(input: VerdictInputFields): VerdictResult {
 }
 
 /**
- * True when the band is elevated and the description has no Rollback heading
- *
- * @intent Makes each elevated pull request say how to undo it
- * @see urn:urn-smith-tools:risk-scan:operation:rollback-missing
- */
-export function rollbackMissing(input: RollbackInputFields): boolean {
-  return implementation.rollbackMissing(input);
-}
-
-/**
  * The strongest Effect of the commits of a file, and none for a test, a docs file or a lockfile that comes with its manifest
  *
  * @intent Finds the Effect that the scan checks for each file
@@ -4097,7 +4051,7 @@ export function splitPlan(input: SplitFactsFields): SplitPlan {
 }
 
 /**
- * The Markdown comment of a scan, with its verdict line, shadow note, failed checks, split plan, atomicity, missing Rollback, unmatched paths and the ten riskiest files
+ * The Markdown comment of a scan, with its verdict line, shadow note, failed checks, split plan, atomicity, unmatched paths and the ten riskiest files
  *
  * @intent Tells the author of a pull request its risk and what to fix
  * @see urn:urn-smith-tools:risk-scan:operation:risk-comment

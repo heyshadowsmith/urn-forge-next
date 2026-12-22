@@ -2,12 +2,8 @@ import { type BandRanges, type CalloutUnit, type FileChange, type FileLinks, Lab
 import { parseOrFail, Decimal } from "./runtime.ts";
 
 const OPERATION = "urn:urn-smith-tools:pr-summary:operation:";
-const START = "<!-- pr-summary:start -->";
-const END = "<!-- pr-summary:end -->";
 const SURFACES = ["schema", "contract", "instruction", "config", "deps", "code", "build", "test", "docs"];
 const MANAGED = ["complexity: ", "type: ", "needs: "];
-const SESSION_LINK = /\n*^[ \t]*https:\/\/claude\.ai\/code\/session_\S+[ \t]*$/gm;
-const GENERATED_BY = /\n*^[ \t]*(?:-{3,}[ \t]*\n\s*)?(?:🤖[ \t]*)?_?Generated (?:by|with) \[Claude Code\]\(https:\/\/claude\.(?:ai|com)\/[^)]*\)_?[ \t]*$/gm;
 const NUMSTAT = /^([^\t\n]*)\t([^\t\n]*)\t(.*)$/gm;
 
 const MAX_RISK = 125;
@@ -251,13 +247,12 @@ const namesOf = (names: SurfaceNames): Map<string, string> => {
 export const implementation: PrSummaryImplementation = {
   riskCallout: ({ risk, repo, links, bands }) => {
     if (risk === undefined) return ["> [!CAUTION]", "> **Risk unknown: the risk scan did not run.** This PR has no verdict yet."].join("\n");
-    const { verdict, units, shadow, "rollback-missing": rollbackMissing } = risk;
+    const { verdict, units, shadow } = risk;
     const headline = HEADLINES.get(verdict) ?? (() => "");
     return [
       `> [!${CALLOUTS.get(verdict) ?? ""}]`,
       `> **${headline(risk.risk.toString())}**`,
       `> ${whereToLook(risk, links)}`,
-      ...(rollbackMissing ? ["> Add a `## Rollback` section to the description before merge."] : []),
       ...(shadow ? ["> _Shadow mode: this verdict is not enforced yet._"] : []),
       ...(units.length > 0 && verdict !== "invalid" ? whyThisScore(risk, links, bands, repo) : []),
     ].join("\n");
@@ -297,7 +292,6 @@ export const implementation: PrSummaryImplementation = {
       { name: "Empty Commits", items: rows.filter((row) => row.surface === undefined) },
     ].filter((group) => group.items.length > 0);
     const markdown = [
-      START,
       callout,
       ...(slices.length > 0
         ? ["", "```mermaid", `pie showData title ${plural(total, "line", "lines")} changed, by surface`, ...slices.map((slice) => `    "${slice.name}" : ${String(slice.count)}`), "```"]
@@ -308,23 +302,12 @@ export const implementation: PrSummaryImplementation = {
         "",
         ...group.items.flatMap((row) => [`- **${row.title}**\\`, `  ${row.reason === "" ? "⚠️ No reason given." : oneLine(row.reason)}\\`, `  ${factsOf(row)}`]),
       ]),
-      END,
     ].join("\n");
     const labels = [
       ...[...new Set(rows.map((row) => row.type))].sort().map((type) => `type: ${type}`),
       ...(rows.some((row) => row.reason === "") ? ["needs: commit reasons"] : []),
     ];
     return parseOrFail(SummarySchema, { markdown, labels }, `${OPERATION}pr-summary`);
-  },
-  replaceBlock: ({ body, block }) => {
-    const start = body.indexOf(START);
-    const end = body.indexOf(END);
-    if (start === -1 || end === -1) return `${block}\n\n${body}`.trimEnd();
-    return body.slice(0, start) + block + body.slice(end + END.length);
-  },
-  stripAttribution: ({ body }) => {
-    const next = body.replace(SESSION_LINK, "").replace(GENERATED_BY, "");
-    return next === body ? body : next.replace(/^\n+/, "").trimEnd();
   },
   labelPlan: ({ current, wanted }) => {
     const managed = current.filter((label) => MANAGED.some((prefix) => label.startsWith(prefix)));

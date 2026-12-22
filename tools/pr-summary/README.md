@@ -17,4 +17,4 @@ This directory contains the tool that writes the description and the labels of a
 - [`case-folding.generated.ts`](case-folding.generated.ts) is the copy of the case folding table that the pr-summary copy of `core.implementation.ts` loads.
 - [`tz-version.ts`](tz-version.ts) is the copy of the pinned tz database version that the pr-summary copy of `core.implementation.ts` loads.
 - [`title.commitlint.config.ts`](title.commitlint.config.ts) configures commitlint to check the pull request title with no body or trailer rules.
-- [`update-pr.ts`](update-pr.ts) puts the summary in the pull request description without the Claude Code footer, and changes the labels as the contract plans.
+- [`update-pr.ts`](update-pr.ts) replaces the whole pull request description with the summary, and changes the labels as the contract plans.

@@ -9,6 +9,7 @@ This directory contains one feature file for each operation of `urn:urn-smith-to
 - [`commit-type.feature`](commit-type.feature) runs `commit-type` on a subject with a type, on one with a scope and a `!`, and on one with no type.
 - [`creates-pull-request.feature`](creates-pull-request.feature) runs `creates-pull-request` on each command that makes a pull request, and on reads and other commands that do not.
 - [`has-base.feature`](has-base.feature) runs `has-base` on a base field, a `--base` flag, a `-B` flag and a command with no base.
+- [`has-description.feature`](has-description.feature) runs `has-description` on each way to give a new pull request a description, and on calls that leave it empty.
 - [`has-head.feature`](has-head.feature) runs `has-head` on a head field, a `--head` flag and a command with no head.
 - [`has-repo.feature`](has-repo.feature) runs `has-repo` on a command with a pulls path and on one without.
 - [`head-branch.feature`](head-branch.feature) runs `head-branch` on a head field, a `--head` flag and a command that names no head.

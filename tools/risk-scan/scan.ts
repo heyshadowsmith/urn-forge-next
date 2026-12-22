@@ -504,7 +504,6 @@ export const scan = (input: ScanInput): ScanResult => {
     });
   }
 
-  const rollbackMissing = riskScan.rollbackMissing(v.parse(riskScan.RollbackInputSchema, { band: scored.band, body: input.prBody ?? "" }));
   const decided = riskScan.verdictOf(v.parse(riskScan.VerdictInputSchema, { invalid: decimal(invalid.length), split: homogeneity.failed.length > 0, atomicity: atomicity.failed.length > 0, band: scored.band }));
   const verdict = decided.verdict as Verdict;
   const report: Report = {
@@ -521,7 +520,6 @@ export const scan = (input: ScanInput): ScanResult => {
     invalid,
     homogeneity,
     atomicity,
-    rollback_missing: rollbackMissing,
     split_plan: split,
   };
   return { report, map, exitCode: Number(decided["exit-code"].toString()) as 0 | 1 | 2 };

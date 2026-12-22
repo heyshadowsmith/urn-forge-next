@@ -66,7 +66,6 @@ export interface Report {
   invalid: Failure[];
   homogeneity: { failed: string[]; effects: Effect[]; top_band_share?: number };
   atomicity: { failed: string[] };
-  rollback_missing: boolean;
   split_plan: SplitPlan | null;
 }
 

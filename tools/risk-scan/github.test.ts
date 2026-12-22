@@ -65,9 +65,9 @@ test("in shadow mode the adapter comments and labels but never fails", () => {
   ]);
 });
 
-test("with bands enforced a rising verdict fails and clears approvals", () => {
+test("with bands enforced a rising verdict clears approvals", () => {
   const calls = writes(
-    adapter(reportOf({ rollout: "bands", verdict: "elevated", risk: 60, band: "elevated", rollback_missing: true }), {
+    adapter(reportOf({ rollout: "bands", verdict: "elevated", risk: 60, band: "elevated" }), {
       comments: [{ id: 5, body: `${MARKER}\nold` }],
       labels: ["risk:review"],
       reviews: [{ id: 9, state: "APPROVED" }, { id: 10, state: "COMMENTED" }],
@@ -77,7 +77,7 @@ test("with bands enforced a rising verdict fails and clears approvals", () => {
     `-X PATCH repos/o/r/issues/comments/5 -f body=${MARKER}\nnew`,
     "-X DELETE repos/o/r/issues/7/labels/risk%3Areview",
     "-X POST repos/o/r/issues/7/labels -f labels[]=risk:elevated",
-    "-X POST repos/o/r/statuses/abc -f state=failure -f context=risk-scan -f description=elevated, risk 60, needs ## Rollback",
+    "-X POST repos/o/r/statuses/abc -f state=success -f context=risk-scan -f description=elevated, risk 60",
     "-X PUT repos/o/r/pulls/7/reviews/9/dismissals -f message=The risk verdict rose from review to elevated, so approvals were cleared.",
   ]);
 });

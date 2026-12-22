@@ -21,7 +21,6 @@ Feature: risk-callout
         risk: 2
         band: "auto"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -43,7 +42,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -104,7 +102,6 @@ Feature: risk-callout
         risk: 60
         band: "elevated"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -139,7 +136,6 @@ Feature: risk-callout
         risk: 100
         band: "blocked"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -187,7 +183,6 @@ Feature: risk-callout
         risk: 48
         band: "elevated"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -222,7 +217,6 @@ Feature: risk-callout
         risk: 48
         band: "elevated"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -257,7 +251,6 @@ Feature: risk-callout
         risk: 0
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: 
           - "effect-none"
@@ -295,7 +288,6 @@ Feature: risk-callout
         risk: 0
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: 
           - "pr-title"
@@ -318,7 +310,6 @@ Feature: risk-callout
         risk: 30
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: 
@@ -359,7 +350,6 @@ Feature: risk-callout
         risk: 30
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: 
@@ -383,7 +373,6 @@ Feature: risk-callout
         risk: 30
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: 
@@ -407,7 +396,6 @@ Feature: risk-callout
         band: "elevated"
         overrides: 
           - "S5_min_elevated"
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -448,7 +436,6 @@ Feature: risk-callout
         risk: 90
         band: "blocked"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -484,7 +471,6 @@ Feature: risk-callout
         risk: 20
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -520,7 +506,6 @@ Feature: risk-callout
         band: "review"
         overrides: 
           - "S5_min_elevated"
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -557,7 +542,6 @@ Feature: risk-callout
         overrides: 
           - "S4_min_review"
           - "S5_min_elevated"
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -593,7 +577,6 @@ Feature: risk-callout
         band: "review"
         overrides: 
           - "S4_min_review"
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -620,7 +603,7 @@ Feature: risk-callout
       "> [!NOTE]\n> **Give this PR a normal review: moderate risk (20 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 12 logic lines and has 80% test coverage.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 4/5 \u00b7 product code | 1/5 \u00b7 changes 12 logic lines | 5/5 \u00b7 has 80% test coverage | 20 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
       """
 
-  Scenario: A missing Rollback and shadow mode
+  Scenario: Shadow mode
     When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
       """
       risk: 
@@ -628,7 +611,6 @@ Feature: risk-callout
         risk: 60
         band: "elevated"
         overrides: []
-        rollback-missing: true
         shadow: true
         failed-rules: []
         homogeneity: []
@@ -652,7 +634,7 @@ Feature: risk-callout
       """
     Then the output is "result":
       """
-      "> [!WARNING]\n> **Read this PR closely: elevated risk (60 of 125).**\n> Start at [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"): it changes 12 logic lines and has 80% test coverage.\n> Add a `## Rollback` section to the description before merge.\n> _Shadow mode: this verdict is not enforced yet._\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 5/5 \u00b7 product code | 4/5 \u00b7 changes 12 logic lines | 3/5 \u00b7 has 80% test coverage | 60 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
+      "> [!WARNING]\n> **Read this PR closely: elevated risk (60 of 125).**\n> Start at [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"): it changes 12 logic lines and has 80% test coverage.\n> _Shadow mode: this verdict is not enforced yet._\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 5/5 \u00b7 product code | 4/5 \u00b7 changes 12 logic lines | 3/5 \u00b7 has 80% test coverage | 60 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
       """
 
   Scenario: The fold shows the three riskiest files, then by path
@@ -663,7 +645,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -750,7 +731,6 @@ Feature: risk-callout
         risk: 45
         band: "elevated"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -785,7 +765,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -818,7 +797,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -852,7 +830,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -885,7 +862,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -918,7 +894,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -953,7 +928,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -988,7 +962,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1023,7 +996,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1058,7 +1030,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1093,7 +1064,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1128,7 +1098,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1163,7 +1132,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1198,7 +1166,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1233,7 +1200,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1268,7 +1234,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1303,7 +1268,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1338,7 +1302,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1373,7 +1336,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1408,7 +1370,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1443,7 +1404,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1478,7 +1438,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1513,7 +1472,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1548,7 +1506,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1583,7 +1540,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1618,7 +1574,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1653,7 +1608,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1688,7 +1642,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1723,7 +1676,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1758,7 +1710,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1793,7 +1744,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1828,7 +1778,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1863,7 +1812,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1898,7 +1846,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1933,7 +1880,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -1968,7 +1914,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -2003,7 +1948,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -2038,7 +1982,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -2073,7 +2016,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -2108,7 +2050,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -2143,7 +2084,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -2178,7 +2118,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -2213,7 +2152,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -2248,7 +2186,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -2283,7 +2220,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -2318,7 +2254,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -2353,7 +2288,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -2388,7 +2322,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -2423,7 +2356,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -2458,7 +2390,6 @@ Feature: risk-callout
         risk: 18
         band: "review"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -2493,7 +2424,6 @@ Feature: risk-callout
         risk: 4
         band: "auto"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -2541,7 +2471,6 @@ Feature: risk-callout
         risk: 50
         band: "elevated"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -2589,7 +2518,6 @@ Feature: risk-callout
         risk: 90
         band: "blocked"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -2637,7 +2565,6 @@ Feature: risk-callout
         risk: 1
         band: "auto"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -2672,7 +2599,6 @@ Feature: risk-callout
         risk: 41
         band: "elevated"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []
@@ -2707,7 +2633,6 @@ Feature: risk-callout
         risk: 81
         band: "blocked"
         overrides: []
-        rollback-missing: false
         shadow: false
         failed-rules: []
         homogeneity: []

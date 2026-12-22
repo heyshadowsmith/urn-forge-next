@@ -1,18 +1,22 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { baseBranch, createsPr, headBranch, repoOf } from "./creates-pr.ts";
+import { baseBranch, createsPr, describesPr, headBranch, repoOf } from "./creates-pr.ts";
 import { riskProblem, riskReportFile, type RiskVerdict } from "./risk-report.ts";
 import { stackProblem, type Stack } from "./stack.ts";
 
 interface HookInput {
   tool_name: string;
-  tool_input: { command?: string };
+  tool_input: { command?: string; body?: string };
 }
 
 const input: HookInput = JSON.parse(readFileSync(0, "utf8"));
 
 const command = input.tool_input.command ?? "";
 if (!createsPr(input.tool_name, command)) process.exit(0);
+if (describesPr(command, input.tool_input.body ?? "")) {
+  process.stderr.write("Leave the description of a new pull request empty, with no body, body file, input file or fill flag. Then run tools/pr-summary/update-pr.ts, which writes the whole description.\n");
+  process.exit(2);
+}
 
 const git = (...args: string[]): string =>
   execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
