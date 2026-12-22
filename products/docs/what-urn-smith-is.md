@@ -26,7 +26,7 @@ The `build` command writes these files from a set of domain contracts:
 - a branded Valibot schema and a type for each definition, which check the data before the implementation runs
 - the compiled code of each operation whose body the contract gives
 - the stub of the implementation, in which each operation that you must write throws an error until you replace it
-- a feature file for each operation, with scenarios whose Then steps you complete
+- a feature file for each operation, with scenarios in which you write each value that an output must have
 
 The `test` command grades the implementation with the scenarios, a property run and a mutation gate.
 

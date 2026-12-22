@@ -40,7 +40,7 @@ The command writes these files into the out folder:
 - the `<domain>.generated.ts` file of each contract of the set.
 - a copy of `runtime.ts`, `core.generated.ts`, `core.implementation.ts`, `case-folding.generated.ts` and `tz-version.ts`, so the folder type-checks and runs with no file from outside it.
 - a stub `<domain>.implementation.ts` file for each contract with an operation whose body is `none`, when the folder has no such file.
-- a [scenario stub](feature-files.md#scenario-stubs) for each operation that needs one, when the folder has no such file.
+- a [scenario stub](feature-files.md#scenario-stubs) for each operation that is not the check of a rule, when the folder has no such file.
 
 The command prints `wrote` and the path of each file that it writes.
 It also prints a warning when it cannot make the input of a [scenario stub](feature-files.md#scenario-stubs), and `--strict` does not change this.
