@@ -2,12 +2,12 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { DomainModel } from "../../model/model.ts";
 import { checkingModel, coreModel, scenarioModel } from "../../model/normalize.ts";
-import { type Context, escaped, quote } from "./context.ts";
+import { type Context, quote } from "./context.ts";
 import { emitDefinition, emitRule, inOrder } from "./definitions.ts";
-import { camel, partName } from "./names.ts";
+import { camel, escaped, functionName, generatedNames, implementationInterface, type NamedParts, partName } from "./names.ts";
 import { readYaml } from "../../contract/read.ts";
 import { Decimal } from "../../contracts/runtime.ts";
-import { emitOperation, implementationInterface, implementationMembers, SPECIAL } from "./operations.ts";
+import { emitOperation, implementationMembers, SPECIAL } from "./operations.ts";
 
 const aliasesOf = (model: DomainModel): Map<string, string> => new Map(Object.keys(model.uses).map((urn) => [urn, camel(partName(urn).domain)]));
 
@@ -15,9 +15,18 @@ export const fileName = (model: DomainModel): string => `${model.contract.domain
 
 export const implementationFileName = (domain: string): string => `${domain}.implementation.ts`;
 
+export const namedParts = (model: DomainModel): NamedParts => ({
+  domain: model.contract.domain,
+  definitions: Object.entries(model.definitions).map(([name, definition]) => ({ name, generic: Object.keys(definition.typeParameters).length > 0, object: definition.properties !== undefined })),
+  rules: Object.keys(model.rules),
+  operations: Object.entries(model.operations)
+    .filter(([, operation]) => !SPECIAL.has(operation.urn))
+    .map(([name, { outputs, rules, body }]) => ({ name, outputs: outputs.length, valued: outputs.some((output) => output.value !== undefined), ruled: rules.length > 0, compiled: body !== "none" })),
+});
+
 export const emitContract = (model: DomainModel, set: DomainModel[]): string => {
   const byUrn = new Map(set.map((other) => [other.contract.urn, other]));
-  const context: Context = { model, byUrn, aliases: aliasesOf(model), used: new Set(), pending: new Set() };
+  const context: Context = { model, byUrn, aliases: aliasesOf(model), used: new Set(), pending: new Set(), declared: new Set(generatedNames(namedParts(model)).flatMap(({ text, space }) => (space === "value" ? [text] : []))) };
   const definitions = inOrder(model);
   for (const [, definition] of definitions) context.pending.add(definition.urn);
   const rules = Object.entries(model.rules).flatMap(([name, rule]) => ["", ...emitRule(name, rule)]);
@@ -45,9 +54,9 @@ export const implementationStubText = (model: DomainModel): string | undefined =
     .flatMap(([name, operation]) => {
       const missing = `missing(${quote(operation.urn)})`;
       const valued = operation.outputs.filter((output) => output.value !== undefined);
-      if (operation.outputs.length === 1 && valued.length === 1) return [`  ${escaped(camel(name))}: ${missing},`];
+      if (operation.outputs.length === 1 && valued.length === 1) return [`  ${functionName(name)}: ${missing},`];
       if (valued.length === 0) return [];
-      return [`  ${escaped(camel(name))}: {`, ...valued.map((output) => `    ${escaped(camel(output.name))}: ${missing},`), "  },"];
+      return [`  ${functionName(name)}: {`, ...valued.map((output) => `    ${escaped(camel(output.name))}: ${missing},`), "  },"];
     });
   if (members.length === 0) return undefined;
   const name = implementationInterface(model.contract.domain);

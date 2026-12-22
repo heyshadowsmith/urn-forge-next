@@ -228,6 +228,17 @@ uses:
 When a given file of a set is also `urn:urn-smith:core`, the check refuses it under `urn:urn-smith:contract-checking:rule:one-file-per-contract`.
 So the core contract means the same thing in each set.
 
+## Generated names
+
+Two parts of one contract cannot give the same [name in the generated file](domain-typescript.md#names).
+For example, an operation `tally` with two outputs gives the function `tallyOutputName`, which an operation `tally-output-name` also gives.
+The check refuses the operation `tally-output-name` under `urn:urn-smith:contract-checking:rule:free-generated-name`.
+The problem is at the operation `tally-output-name`, and its message names the operation `tally`.
+A type and a function can have the same name, because TypeScript keeps types and values apart.
+
+The check also refuses an operation named `then` under this rule.
+JavaScript reads a file with a function `then` as a promise, so `import()` cannot load the generated file.
+
 ## The contract-checking contract
 
 URN Smith describes the contract language itself in a domain contract, `urn:urn-smith:contract-checking`, at version 0.1.0.

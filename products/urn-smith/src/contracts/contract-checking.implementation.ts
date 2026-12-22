@@ -24,6 +24,7 @@ export const implementation: ContractCheckingImplementation = {
   domainMatchesFileCheck: holds("domain-matches-file"),
   finiteDefinitionCheck: holds("finite-definition"),
   freeDomainNameCheck: holds("free-domain-name"),
+  freeGeneratedNameCheck: holds("free-generated-name"),
   guardedReadCheck: holds("guarded-read"),
   identifiedContractCheck: holds("identified-contract"),
   identifierPropertyCheck: holds("identifier-property"),

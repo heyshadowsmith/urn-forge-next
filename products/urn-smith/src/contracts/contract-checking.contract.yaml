@@ -994,6 +994,15 @@ rules:
     failure-message: Must not be the name of a file that build ships, such as case-folding
     fix: Rename the domain
     severity: error
+  free-generated-name:
+    description: No part gives a name in the generated file that another part also gives, and no operation gives the function then
+    intent: Keeps each generated file one that loads and type-checks
+    applies-to:
+      - map
+    check: urn:urn-smith:contract-checking:operation:free-generated-name-check
+    failure-message: Must not give a generated name that another part also gives, or the function then
+    fix: Rename the part
+    severity: error
   free-key:
     description: The name is not constructor or prototype
     intent: Keeps a name from clashing with a property that every object has
@@ -2384,6 +2393,18 @@ operations:
   free-domain-name-check:
     description: True when no file of the set breaks the rule free-domain-name
     intent: Checks the rule free-domain-name across the whole set
+    type-parameters: none
+    input: urn:urn-smith:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  free-generated-name-check:
+    description: True when no file of the set breaks the rule free-generated-name
+    intent: Checks the rule free-generated-name across the whole set
     type-parameters: none
     input: urn:urn-smith:contract-checking:definition:set-check-input
     outputs:

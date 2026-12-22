@@ -22,3 +22,62 @@ export const partName = (urn: string): PartName => {
   const [, namespace = "", domain = "", section = "", name = ""] = urn.split(":");
   return { contract: `urn:${namespace}:${domain}`, namespace, domain, section, name };
 };
+
+const RESERVED = new Set(
+  "await break case catch class const continue debugger default delete do else enum export extends false finally for function if implements import in instanceof interface let new null package private protected public return static super switch this throw true try typeof var void while with yield".split(" "),
+);
+
+export const escaped = (name: string): string => (RESERVED.has(name) ? `${name}_` : name);
+
+export const fieldsName = (definition: string): string => `${pascal(definition)}Fields`;
+
+export const schemaName = (definition: string, generic: boolean): string => `${(generic ? camel : pascal)(definition)}Schema`;
+
+export const ruleName = (rule: string): string => `${camel(rule)}Rule`;
+
+export const functionName = (operation: string): string => escaped(camel(operation));
+
+export const resultName = (operation: string): string => `${pascal(operation)}Result`;
+
+export const outputNameFunction = (operation: string): string => `${camel(operation)}OutputName`;
+
+export const implementationInterface = (domain: string): string => `${pascal(domain)}Implementation`;
+
+export interface NamedParts {
+  domain: string;
+  definitions: { name: string; generic: boolean; object: boolean }[];
+  rules: string[];
+  operations: { name: string; outputs: number; valued: boolean; ruled: boolean; compiled: boolean }[];
+}
+
+export interface GeneratedName {
+  text: string;
+  space: "type" | "value";
+  kind: "domain" | "definition" | "rule" | "operation";
+  part: string;
+  own: boolean;
+}
+
+export const generatedNames = (parts: NamedParts): GeneratedName[] => {
+  const written = parts.operations.some((operation) => !operation.compiled && operation.valued);
+  return [
+    ...(written ? [{ text: implementationInterface(parts.domain), space: "type", kind: "domain", part: parts.domain, own: false } as const] : []),
+    ...parts.definitions.flatMap(({ name, generic, object }): GeneratedName[] => {
+      const at = { kind: "definition", part: name } as const;
+      return [
+        { ...at, text: pascal(name), space: "type", own: true },
+        ...(object ? [{ ...at, text: fieldsName(name), space: "type", own: false } as const] : []),
+        { ...at, text: schemaName(name, generic), space: "value", own: false },
+      ];
+    }),
+    ...parts.rules.map((name): GeneratedName => ({ text: ruleName(name), space: "value", kind: "rule", part: name, own: false })),
+    ...parts.operations.flatMap(({ name, outputs, ruled, compiled }): GeneratedName[] => {
+      const at = { kind: "operation", part: name } as const;
+      return [
+        { ...at, text: functionName(name), space: "value", own: true },
+        ...(outputs > 1 && !compiled ? [{ ...at, text: resultName(name), space: "type", own: false } as const] : []),
+        ...(outputs > 1 || ruled ? [{ ...at, text: outputNameFunction(name), space: "value", own: false } as const] : []),
+      ];
+    }),
+  ];
+};

@@ -1,5 +1,5 @@
 import type { DefinitionModel, DomainModel, TypeKind, OperationModel, RuleModel, RuleUseModel, TypeModel, ValueModel } from "../../model/model.ts";
-import { camel, partName, pascal } from "./names.ts";
+import { camel, fieldsName, functionName, partName, pascal, ruleName, schemaName } from "./names.ts";
 
 export interface Context {
   model: DomainModel;
@@ -7,17 +7,12 @@ export interface Context {
   aliases: Map<string, string>;
   used: Set<string>;
   pending: Set<string>;
+  declared: Set<string>;
 }
-
-const RESERVED = new Set(
-  "await break case catch class const continue debugger default delete do else enum export extends false finally for function if implements import in instanceof interface let new null package private protected public return static super switch this throw true try typeof var void while with yield".split(" "),
-);
 
 export const quote = (text: string): string => JSON.stringify(text);
 
 export const key = (name: string): string => (/^[A-Za-z_$][\w$]*$/.test(name) ? name : quote(name));
-
-export const escaped = (name: string): string => (RESERVED.has(name) ? `${name}_` : name);
 
 const line = (text: string): string => text.replace(/\s+/g, " ").replaceAll("*/", "*\\/").trim();
 
@@ -51,21 +46,18 @@ const ordered = (context: Context, urn: string, values: Record<string, TypeModel
 
 const generic = (context: Context, urn: string): boolean => Object.keys(definitionOf(context, urn)?.typeParameters ?? {}).length > 0;
 
-const schemaName = (context: Context, urn: string): string => {
-  const { name } = partName(urn);
-  return `${prefix(context, urn)}${generic(context, urn) ? `${camel(name)}Schema` : `${pascal(name)}Schema`}`;
-};
+const schemaOf = (context: Context, urn: string): string => `${prefix(context, urn)}${schemaName(partName(urn).name, generic(context, urn))}`;
 
 export const listOf = (text: string): string => (/^[\w.]+$/.test(text) ? `${text}[]` : `(${text})[]`);
 
-const named = (context: Context, type: { ref: string; arguments: Record<string, TypeModel> }, suffix: string): string => {
+const named = (context: Context, type: { ref: string; arguments: Record<string, TypeModel> }, name: (part: string) => string): string => {
   const values = ordered(context, type.ref, type.arguments);
-  return `${prefix(context, type.ref)}${pascal(partName(type.ref).name)}${suffix}${values.length === 0 ? "" : `<${values.map((value) => typeText(context, value)).join(", ")}>`}`;
+  return `${prefix(context, type.ref)}${name(partName(type.ref).name)}${values.length === 0 ? "" : `<${values.map((value) => typeText(context, value)).join(", ")}>`}`;
 };
 
 export const typeText = (context: Context, type: TypeModel): string => {
   if ("kind" in type) return type.kind === "decimal" ? "rt.Decimal" : type.kind;
-  if ("ref" in type) return named(context, type, "");
+  if ("ref" in type) return named(context, type, pascal);
   if ("parameter" in type) return pascal(type.parameter);
   if ("function" in type) {
     const takes = Object.entries(type.function.takes).map(([name, value]) => `${key(name)}: ${typeText(context, value)}`);
@@ -77,7 +69,7 @@ export const typeText = (context: Context, type: TypeModel): string => {
 };
 
 export const fieldsText = (context: Context, type: TypeModel): string =>
-  "ref" in type && definitionOf(context, type.ref)?.properties !== undefined ? named(context, type, "Fields") : typeText(context, type);
+  "ref" in type && definitionOf(context, type.ref)?.properties !== undefined ? named(context, type, fieldsName) : typeText(context, type);
 
 const KIND_TYPES: Record<TypeKind, string> = { boolean: "boolean", decimal: "rt.Decimal", string: "string", object: "object", array: "unknown[]", map: "Record<string, unknown>", union: "unknown" };
 
@@ -93,7 +85,7 @@ export const schemaText = (context: Context, type: TypeModel): string => {
   if ("kind" in type) return PRIMITIVE_SCHEMAS[type.kind];
   if ("ref" in type) {
     const values = ordered(context, type.ref, type.arguments);
-    const text = `${schemaName(context, type.ref)}${values.length === 0 ? "" : `(${values.map((value) => schemaText(context, value)).join(", ")})`}`;
+    const text = `${schemaOf(context, type.ref)}${values.length === 0 ? "" : `(${values.map((value) => schemaText(context, value)).join(", ")})`}`;
     return context.pending.has(type.ref) ? `v.lazy(() => ${text})` : text;
   }
   if ("parameter" in type) return camel(type.parameter);
@@ -110,13 +102,13 @@ export const valueText = (value: ValueModel): string => {
   return entries.length === 0 ? "{}" : `{ ${entries.join(", ")} }`;
 };
 
-export const operationName = (context: Context, urn: string): string => `${prefix(context, urn)}${escaped(camel(partName(urn).name))}`;
+export const operationName = (context: Context, urn: string): string => `${prefix(context, urn)}${functionName(partName(urn).name)}`;
 
 export const ruleCheckText = (context: Context, use: RuleUseModel, place: "value" | "input" | "output" = "value"): string => {
   const rule = ruleOf(context, use.rule);
   const check = rule === undefined ? "undefined" : operationName(context, rule.check);
   const entries = Object.entries(use.arguments).map(([name, item]) => `${key(name)}: ${valueText(item)}`);
   const values = place === "output" ? [...entries, "input"] : entries;
-  const name = `${prefix(context, use.rule)}${camel(partName(use.rule).name)}Rule`;
+  const name = `${prefix(context, use.rule)}${ruleName(partName(use.rule).name)}`;
   return `rt.ruleCheck(${[name, check, values.length === 0 ? "{}" : `{ ${values.join(", ")} }`, ...(place === "value" ? [] : [quote(place)])].join(", ")})`;
 };

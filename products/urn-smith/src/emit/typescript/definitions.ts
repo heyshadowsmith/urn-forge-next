@@ -1,6 +1,6 @@
 import type { DefinitionModel, DomainModel, RuleModel, TypeModel } from "../../model/model.ts";
 import { type Context, doc, key, listOf, quote, ruleCheckText, schemaText, typeParameters, typeText } from "./context.ts";
-import { camel, partName, pascal } from "./names.ts";
+import { camel, fieldsName, partName, pascal, ruleName, schemaName } from "./names.ts";
 
 const brand = (urn: string): string => `v.Brand<${quote(urn)}>`;
 
@@ -47,12 +47,12 @@ export const emitDefinition = (context: Context, name: string, definition: Defin
   const body = `rt.define<${result}>(${[quote(definition.urn), schema, ...checks].join(", ")})`;
   const value =
     parameters.length === 0
-      ? `export const ${Name}Schema: v.GenericSchema<unknown, ${Name}> = ${body};`
-      : `export const ${camel(name)}Schema = ${declared}(${parameters.map((parameter) => `${new RegExp(`\\b${camel(parameter)}\\b`).test(schema) ? "" : "_"}${camel(parameter)}: v.GenericSchema<unknown, ${pascal(parameter)}>`).join(", ")}): v.GenericSchema<unknown, ${result}> =>\n  ${body};`;
+      ? `export const ${schemaName(name, false)}: v.GenericSchema<unknown, ${Name}> = ${body};`
+      : `export const ${schemaName(name, true)} = ${declared}(${parameters.map((parameter) => `${new RegExp(`\\b${camel(parameter)}\\b`).test(schema) ? "" : "_"}${camel(parameter)}: v.GenericSchema<unknown, ${pascal(parameter)}>`).join(", ")}): v.GenericSchema<unknown, ${result}> =>\n  ${body};`;
   const types =
     definition.properties === undefined
       ? [`export type ${Name}${declared} = ${type} & ${brand(definition.urn)};`]
-      : [`export type ${Name}Fields${declared} = ${type};`, "", ...doc(definition), `export type ${Name}${declared} = ${Name}Fields${generics} & ${brand(definition.urn)};`];
+      : [`export type ${fieldsName(name)}${declared} = ${type};`, "", ...doc(definition), `export type ${Name}${declared} = ${fieldsName(name)}${generics} & ${brand(definition.urn)};`];
   return [...doc(definition), ...types, "", ...doc(definition), value];
 };
 
@@ -93,7 +93,7 @@ const message = (parts: RuleModel["failureMessage"]): string => `[${parts.map((p
 
 export const emitRule = (name: string, rule: RuleModel): string[] => [
   ...doc(rule),
-  `export const ${camel(name)}Rule: rt.Rule = {`,
+  `export const ${ruleName(name)}: rt.Rule = {`,
   `  urn: ${quote(rule.urn)},`,
   `  severity: ${quote(rule.severity)},`,
   `  message: ${message(rule.failureMessage)},`,
