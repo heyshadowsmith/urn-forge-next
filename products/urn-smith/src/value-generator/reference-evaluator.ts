@@ -145,6 +145,8 @@ const root = (value: Dec, scale: number, mode: Mode): Dec => {
 
 const isRecord = (value: Val): value is { [key: string]: Val } => typeof value === "object" && value !== null && !Array.isArray(value) && !(value instanceof Dec);
 
+const own = <T>(record: { [key: string]: T }, key: string): T | undefined => (Object.hasOwn(record, key) ? record[key] : undefined);
+
 const jsonType = (value: Val): string | undefined => {
   if (value instanceof Dec) return "number";
   if (typeof value === "string" || typeof value === "boolean") return typeof value;
@@ -228,7 +230,7 @@ const descendants = (root: Val, children: string[], maps: string[]): Val[] => {
   const visit = (node: Val): void => {
     found.push(node);
     for (const name of children) {
-      const child = isRecord(node) ? node[name] : undefined;
+      const child = isRecord(node) ? own(node, name) : undefined;
       if (child === undefined) continue;
       if (Array.isArray(child)) child.forEach(visit);
       else if (maps.includes(name) && isRecord(child)) for (const key of Object.keys(child).sort(byPoints)) visit(child[key]);
@@ -434,7 +436,7 @@ const validate = (models: Models, type: TypeModel, value: Val): Checked => {
     const issues: Issue[] = [];
     const out: { [key: string]: Val } = {};
     for (const [key, item] of Object.entries(value)) {
-      const property = definition.properties[key];
+      const property = own(definition.properties, key);
       if (property === undefined) {
         issues.push({ rule: UNKNOWN_KEY, warning: false, path: [key] });
         continue;
@@ -450,8 +452,8 @@ const validate = (models: Models, type: TypeModel, value: Val): Checked => {
     const variants = Object.entries(definition.variants);
     const { tag } = definition;
     if (tag !== undefined) {
-      const name = isRecord(value) ? value[tag] : undefined;
-      const variant = typeof name === "string" ? definition.variants[name] : undefined;
+      const name = isRecord(value) ? own(value, tag) : undefined;
+      const variant = typeof name === "string" ? own(definition.variants, name) : undefined;
       if (!isRecord(value)) return typeIssue();
       if (variant === undefined) return typeIssue([tag]);
       const rest = Object.fromEntries(Object.entries(value).filter(([key]) => key !== tag));
@@ -518,7 +520,7 @@ const pathType = (models: Models, env: Env, node: { path: string[]; type: TypeMo
   const [first = "", ...rest] = node.path;
   let type = env.types.get(first) ?? node.type;
   for (const name of rest) {
-    const property = fieldsOf(models, type)?.[name];
+    const property = own(fieldsOf(models, type) ?? {}, name);
     if (property?.required !== true) return node.type;
     type = property.type;
   }
@@ -547,11 +549,11 @@ const seam = (models: Models, env: Env, node: BodyModel, value: Val, target: Typ
 
 const read = (value: Val, name: string): Val => {
   if (value === undefined) return refuse();
-  return isRecord(value) ? value[name] : undefined;
+  return isRecord(value) ? own(value, name) : undefined;
 };
 
 const objectOf = (models: Models, env: Env, given: Record<string, BodyModel>, properties: DefinitionModel["properties"]): { [key: string]: Val } =>
-  Object.fromEntries(Object.entries(given).map(([name, node]) => [name, compiled(models, env, node, properties?.[name]?.type)]));
+  Object.fromEntries(Object.entries(given).map(([name, node]) => [name, compiled(models, env, node, own(properties ?? {}, name)?.type)]));
 
 const compiled = (models: Models, env: Env, node: BodyModel, target?: TypeModel): Val => seam(models, env, node, evaluate(models, env, node, target), target);
 

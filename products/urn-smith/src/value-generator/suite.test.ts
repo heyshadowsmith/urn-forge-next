@@ -52,9 +52,10 @@ const shapesOf = (sample: ValueModel): (ValueModel | null)[] => {
   if (!("map" in sample)) return shapes;
   for (const [key, value] of Object.entries(sample.map)) {
     shapes.push({ map: { ...sample.map, [key]: otherKind(value) } });
-    if ("string" in value) shapes.push({ map: { ...sample.map, [key]: { string: "no-such-variant" } } });
+    if ("string" in value) shapes.push({ map: { ...sample.map, [key]: { string: "no-such-variant" } } }, { map: { ...sample.map, [key]: { string: "constructor" } } });
   }
-  shapes.push({ map: { ...sample.map, "no-such-key": { string: "x" } } });
+  for (const key of ["no-such-key", "toString", "constructor"]) shapes.push({ map: { ...sample.map, [key]: { string: "x" } } });
+  shapes.push({ map: Object.fromEntries([...Object.entries(sample.map), ["__proto__", { string: "x" }]]) });
   return shapes;
 };
 
