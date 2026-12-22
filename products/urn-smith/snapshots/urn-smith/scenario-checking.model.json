@@ -686,6 +686,29 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:compiled-body-covered-check"
     },
+    "covered-condition-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule covered-condition",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule covered-condition",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:operation:covered-condition-check"
+    },
     "covered-output-check": {
       "body": "none",
       "deprecated": false,
@@ -1910,6 +1933,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:compiled-body-covered"
+    },
+    "covered-condition": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:scenario-checking:operation:covered-condition-check",
+      "deprecated": false,
+      "description": "Each operation that a guard names has a filled scenario that gives true and one that gives false",
+      "failureMessage": [
+        "Must have a filled scenario that expects true and one that expects false"
+      ],
+      "fix": [
+        "Add a scenario for the missing answer to the feature file of the operation"
+      ],
+      "intent": "Makes each condition show an input on both sides of its answer",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:covered-condition"
     },
     "covered-output": {
       "appliesTo": [

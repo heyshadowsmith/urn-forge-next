@@ -211,13 +211,14 @@ test("an output that no input reaches stays a gap, and an input that reaches ano
     const condition = join(features, "is-past-itself.feature");
     const conditionStubText = readFileSync(condition, "utf8");
     writeFileSync(condition, conditionStubText.slice(0, conditionStubText.indexOf("  Scenario:")) + conditionStubText.slice(conditionStubText.lastIndexOf("  Scenario:")));
+    const uncovered = `${contract}#/operations/is-past-itself error: breaks ${RULE}covered-condition`;
     writeFileSync(stub, readFileSync(stub, "utf8").replace('with:\n      """\n', 'with:\n      """\n      n: 0\n'));
     fill(stub, ["0"]);
-    assert.deepEqual(errorPlaces(run("test", folder).stdout), [`${stub}:10 error: breaks ${RULE}step-value-fits-type`]);
+    assert.deepEqual(errorPlaces(run("test", folder).stdout), [`${stub}:10 error: breaks ${RULE}step-value-fits-type`, uncovered]);
     rmSync(stub);
     assert.deepEqual(
       errorPlaces(run("test", folder).stdout),
-      [...["0", "1"].map((index) => `${contract}#/operations/unreachable/outputs/${index} error: breaks ${RULE}covered-output`)],
+      [...["0", "1"].map((index) => `${contract}#/operations/unreachable/outputs/${index} error: breaks ${RULE}covered-output`), uncovered],
     );
   });
 });

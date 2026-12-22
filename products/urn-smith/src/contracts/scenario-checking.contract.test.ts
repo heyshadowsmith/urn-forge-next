@@ -23,6 +23,7 @@ const RUN_RULES = [
   "passing-scenario",
   "killed-mutant",
   "compiled-body-covered",
+  "covered-condition",
   "covered-output",
   "known-step",
 ];

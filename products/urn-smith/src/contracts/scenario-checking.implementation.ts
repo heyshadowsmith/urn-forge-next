@@ -20,6 +20,7 @@ export const implementation: ScenarioCheckingImplementation = {
   passingScenarioCheck: missing("urn:urn-smith:scenario-checking:operation:passing-scenario-check"),
   killedMutantCheck: missing("urn:urn-smith:scenario-checking:operation:killed-mutant-check"),
   compiledBodyCoveredCheck: missing("urn:urn-smith:scenario-checking:operation:compiled-body-covered-check"),
+  coveredConditionCheck: missing("urn:urn-smith:scenario-checking:operation:covered-condition-check"),
   coveredOutputCheck: missing("urn:urn-smith:scenario-checking:operation:covered-output-check"),
   knownStepCheck: missing("urn:urn-smith:scenario-checking:operation:known-step-check"),
 };

@@ -95,6 +95,11 @@ test("an output of an operation of the implementation that no scenario covers is
   reportsBoth(contractAt("/operations/difference/outputs/1"), "covered-output");
 });
 
+test("a condition with no scenario for one of its two answers is a gap", () => {
+  reportsBoth(contractAt("/operations/is-ahead"), "covered-condition");
+  assert.doesNotMatch(checked.stdout, /operations\/is-in-order\b/u, checked.stdout);
+});
+
 test("a compiled body with no scenario is a gap", () => {
   reportsBoth(contractAt("/operations/sum"), "compiled-body-covered");
 });

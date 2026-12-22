@@ -349,6 +349,15 @@ rules:
     failure-message: Must have a filled scenario for the operation
     fix: Add a scenario to the feature file of the operation
     severity: error
+  covered-condition:
+    description: Each operation that a guard names has a filled scenario that gives true and one that gives false
+    intent: Makes each condition show an input on both sides of its answer
+    applies-to:
+      - map
+    check: urn:urn-smith:scenario-checking:operation:covered-condition-check
+    failure-message: Must have a filled scenario that expects true and one that expects false
+    fix: Add a scenario for the missing answer to the feature file of the operation
+    severity: error
   covered-output:
     description: Each output, with or without a value, of each operation whose body is none has a filled scenario
     intent: Makes each output show an input that gives it, and its value if it has one, in a scenario
@@ -634,6 +643,18 @@ operations:
   compiled-body-covered-check:
     description: True when no file of the folder breaks the rule compiled-body-covered
     intent: Checks the rule compiled-body-covered
+    type-parameters: none
+    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  covered-condition-check:
+    description: True when no file of the folder breaks the rule covered-condition
+    intent: Checks the rule covered-condition
     type-parameters: none
     input: urn:urn-smith:scenario-checking:definition:folder-check-input
     outputs:
