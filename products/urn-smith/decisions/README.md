@@ -79,3 +79,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0073-spell-out-the-core-rule-names.md`](0073-spell-out-the-core-rule-names.md) decides that each core rule has its name in full, such as `at-least-bound`, `matches-pattern` and `known-key`.
 - [`0074-name-the-model-and-its-snapshot-comparison.md`](0074-name-the-model-and-its-snapshot-comparison.md) decides that the types of the model end in `Model`, and that `compare-snapshots.ts` compares each model with its snapshot.
 - [`0075-keep-the-root-build-on-the-product.md`](0075-keep-the-root-build-on-the-product.md) decides that the root `build` script checks only the product and the tools, and that `build:sites` builds the two sites.
+- [`0076-refuse-two-parts-that-give-one-generated-name.md`](0076-refuse-two-parts-that-give-one-generated-name.md) decides that the rule `free-generated-name` refuses two parts that give one name in the generated file, and an operation named `then`.
