@@ -8,7 +8,7 @@ import { partName, pascal } from "../emit/typescript/names.ts";
 import type * as Runtime from "../contracts/runtime.ts";
 import type { DomainModel } from "../model/model.ts";
 import { buildModels, checkingModel, coreModel, scenarioModel } from "../model/normalize.ts";
-import { type Checker, type Edge, edgesOf, plainOf, sampleOf } from "./value-generator.ts";
+import { type Checker, type Edge, edgesOf, inputsOf, plainOf, sampleOf } from "./value-generator.ts";
 
 const EDGES = fileURLToPath(new URL("../../fixtures/edges/edges.contract.yaml", import.meta.url));
 const EXAMPLES = fileURLToPath(new URL("../../../../examples/", import.meta.url));
@@ -203,6 +203,25 @@ test("a format gives a value of the format, and the same value with one part bro
 test("a pattern gives its shortest match, and the same match with its last character broken", () => {
   assert.deepEqual(edgesOfDefinition("slug"), { "matches-pattern []": ["a", "!"] });
   assert.deepEqual(edgesOfDefinition("zip"), { "matches-pattern []": ["00000", "0000!"] });
+});
+
+const generated = (name: string, body: string): Map<string, DomainModel> => {
+  const contract = `contract:\n  namespace: acme\n  domain: ${name}\n  version: 1.0.0\n  description: A contract of the test\n  intent: Gives the test a large value\nuses:\n  urn:urn-smith:core: 0.1.0\ndefinitions:\n  value:\n    description: A large value\n    intent: Gives the test a large value\n    type-parameters: none\n${body}rules: none\noperations: none\n`;
+  const own = buildModels([{ name: `${name}.contract.yaml`, text: contract }]);
+  assert.ok(own.models !== undefined, JSON.stringify(own.problems));
+  return new Map([coreModel(), ...Object.values(own.models)].map((model) => [model.contract.urn, model]));
+};
+
+test("the inputs of an object with many properties do not take the square of their number", () => {
+  const time = (count: number): number => {
+    const names = Array.from({ length: count }, (_, index) => `p${String(index)}`);
+    const wide = generated("wide", `    type: object\n    properties:\n${names.map((name) => `      ${name}: decimal\n`).join("")}    rules:\n      - ${CORE}required-properties:\n          properties:\n${names.map((name) => `            - ${name}\n`).join("")}`);
+    const started = performance.now();
+    const inputs = inputsOf(wide, { ref: "urn:acme:wide:definition:value", arguments: {} }, []);
+    assert.equal(new Set(inputs.map((input) => JSON.stringify(input))).size, inputs.length);
+    return performance.now() - started;
+  };
+  assert.ok(time(150) < 5000);
 });
 
 test("a rule with a body gives the values that the checker accepts and refuses, found by search", () => {
