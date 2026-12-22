@@ -154,18 +154,18 @@ export type PushedBranchResult = { output: "pushed"; value: string } | { output:
  * @see urn:urn-smith-tools:why-ledger:operation:pushed-branch
  */
 export function pushedBranch(input: CommandTextFields): PushedBranchResult {
-  if (isPush({ command: input.command })) return { output: "pushed", value: implementation.pushedBranch.pushed(input) };
+  if (isPush(input)) return { output: "pushed", value: implementation.pushedBranch.pushed(input) };
   return { output: "not-a-push" };
 }
 
 /**
- * The name of the output of pushed-branch whose guard holds for the input, found without the core
+ * The name of the output of pushed-branch whose guard holds for the input
  *
  * @intent Lets a tool find the output that an input reaches
  * @see urn:urn-smith-tools:why-ledger:operation:pushed-branch
  */
 export function pushedBranchOutputName(input: CommandTextFields): "pushed" | "not-a-push" {
-  if (isPush({ command: input.command })) return "pushed";
+  if (isPush(input)) return "pushed";
   return "not-a-push";
 }
 
@@ -194,17 +194,17 @@ export type TitleResult = { output: "titled"; value: string } | { output: "untit
  * @see urn:urn-smith-tools:why-ledger:operation:title
  */
 export function title(input: CommandTextFields): TitleResult {
-  if (hasTitle({ command: input.command })) return { output: "titled", value: implementation.title.titled(input) };
+  if (hasTitle(input)) return { output: "titled", value: implementation.title.titled(input) };
   return { output: "untitled" };
 }
 
 /**
- * The name of the output of title whose guard holds for the input, found without the core
+ * The name of the output of title whose guard holds for the input
  *
  * @intent Lets a tool find the output that an input reaches
  * @see urn:urn-smith-tools:why-ledger:operation:title
  */
 export function titleOutputName(input: CommandTextFields): "titled" | "untitled" {
-  if (hasTitle({ command: input.command })) return "titled";
+  if (hasTitle(input)) return "titled";
   return "untitled";
 }

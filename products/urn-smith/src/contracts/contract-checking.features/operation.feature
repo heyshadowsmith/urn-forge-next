@@ -35,11 +35,22 @@ Feature: operation
     Then the value is refused by "urn:urn-smith:core:rule:required-properties"
 
   Scenario: A guard word other than always or otherwise is refused
-    When I check a "urn:urn-smith:contract-checking:definition:guard-word" with:
+    When I check a "urn:urn-smith:contract-checking:definition:guard" with:
       """
       never
       """
-    Then the value is refused by "urn:urn-smith:core:rule:one-of-choices"
+    Then the value is refused by "urn:urn-smith:core:rule:matches-pattern"
+
+  Scenario: A guard that holds logic is refused
+    When I check a "urn:urn-smith:contract-checking:definition:guard" with:
+      """
+      urn:urn-smith:core:operation:less-than:
+        left:
+          path: input.amount
+        right:
+          path: input.owed
+      """
+    Then the value is refused by "urn:urn-smith:core:rule:value-fits-type"
 
   Scenario: One output with otherwise is refused
     When I check a "urn:urn-smith:contract-checking:definition:outputs" with:
@@ -57,21 +68,11 @@ Feature: operation
       - refused:
           value: none
           rules: none
-          when:
-            urn:urn-smith:core:operation:greater-than:
-              left:
-                path: input.amount
-              right:
-                path: input.owed
+          when: urn:acme:billing:operation:is-refused
       - partial:
           value: urn:acme:payments:definition:receipt
           rules: none
-          when:
-            urn:urn-smith:core:operation:less-than:
-              left:
-                path: input.amount
-              right:
-                path: input.owed
+          when: urn:acme:billing:operation:is-partial
       - paid:
           value: urn:acme:payments:definition:receipt
           rules:
@@ -91,21 +92,11 @@ Feature: operation
       - partial:
           value: urn:acme:payments:definition:receipt
           rules: none
-          when:
-            urn:urn-smith:core:operation:less-than:
-              left:
-                path: input.amount
-              right:
-                path: input.owed
+          when: urn:acme:billing:operation:is-partial
       - refused:
           value: none
           rules: none
-          when:
-            urn:urn-smith:core:operation:greater-than:
-              left:
-                path: input.amount
-              right:
-                path: input.owed
+          when: urn:acme:billing:operation:is-refused
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:guards-in-order"
 
@@ -120,21 +111,11 @@ Feature: operation
         - refused:
             value: none
             rules: none
-            when:
-              urn:urn-smith:core:operation:greater-than:
-                left:
-                  path: input.amount
-                right:
-                  path: input.owed
+            when: urn:acme:billing:operation:is-refused
         - partial:
             value: urn:acme:payments:definition:receipt
             rules: none
-            when:
-              urn:urn-smith:core:operation:less-than:
-                left:
-                  path: input.amount
-                right:
-                  path: input.owed
+            when: urn:acme:billing:operation:is-partial
         - paid:
             value: urn:acme:payments:definition:receipt
             rules:
@@ -224,21 +205,11 @@ Feature: operation
         - refused:
             value: none
             rules: none
-            when:
-              urn:urn-smith:core:operation:greater-than:
-                left:
-                  path: input.amount
-                right:
-                  path: input.owed
+            when: urn:acme:billing:operation:is-refused
         - partial:
             value: urn:acme:payments:definition:receipt
             rules: none
-            when:
-              urn:urn-smith:core:operation:less-than:
-                left:
-                  path: input.amount
-                right:
-                  path: input.owed
+            when: urn:acme:billing:operation:is-partial
         - paid:
             value: urn:acme:payments:definition:receipt
             rules:
@@ -284,21 +255,11 @@ Feature: operation
           - refused:
               value: none
               rules: none
-              when:
-                urn:urn-smith:core:operation:greater-than:
-                  left:
-                    path: input.amount
-                  right:
-                    path: input.owed
+              when: urn:acme:billing:operation:is-refused
           - partial:
               value: urn:acme:payments:definition:receipt
               rules: none
-              when:
-                urn:urn-smith:core:operation:less-than:
-                  left:
-                    path: input.amount
-                  right:
-                    path: input.owed
+              when: urn:acme:billing:operation:is-partial
           - paid:
               value: urn:acme:payments:definition:receipt
               rules:

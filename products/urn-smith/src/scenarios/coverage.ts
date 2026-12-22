@@ -1,9 +1,31 @@
-import { compiledBodyCoveredRule, coveredOutputRule } from "../contracts/scenario-checking.generated.ts";
+import { parse } from "yaml";
+import { conditionsOf } from "../model/model.ts";
+import { compiledBodyCoveredRule, coveredConditionRule, coveredOutputRule } from "../contracts/scenario-checking.generated.ts";
 import { problemLines } from "../contract/check-set.ts";
 import { type ContractWithFeatures } from "./folder.ts";
 import { problem } from "./read.ts";
 
 const checksOfRules = (domain: ContractWithFeatures): Set<string> => new Set([domain.model, ...domain.byUrn.values()].flatMap((model) => Object.values(model.rules).map((rule) => rule.check)));
+
+const conditionsIn = (domain: ContractWithFeatures): Set<string> => new Set([domain.model, ...domain.byUrn.values()].flatMap((model) => Object.values(model.operations).flatMap(conditionsOf)));
+
+const answerIn = (text: string | undefined): unknown => {
+  try {
+    return parse(text ?? "") as unknown;
+  } catch {
+    return undefined;
+  }
+};
+
+const answersOf = (domain: ContractWithFeatures): Map<string, Set<unknown>> => {
+  const answers = new Map<string, Set<unknown>>();
+  for (const { read } of domain.features) {
+    for (const { when, then } of read.feature?.scenarios ?? []) {
+      if (when.kind === "run" && then.kind === "output") answers.set(when.operation, new Set([...(answers.get(when.operation) ?? []), answerIn(then.expected)]));
+    }
+  }
+  return answers;
+};
 
 const coveredOf = (domain: ContractWithFeatures): Map<string, Set<string>> => {
   const covered = new Map<string, Set<string>>();
@@ -21,10 +43,17 @@ const coveredOf = (domain: ContractWithFeatures): Map<string, Set<string>> => {
 export const operationGaps = (domain: ContractWithFeatures): Map<string, string[]> => {
   const covered = coveredOf(domain);
   const checks = checksOfRules(domain);
+  const conditions = conditionsIn(domain);
+  const answers = answersOf(domain);
   const gaps = new Map<string, string[]>();
   for (const [name, operation] of Object.entries(domain.model.operations)) {
     const place = `${domain.contract}#/operations/${name}`;
     const outputs = covered.get(operation.urn) ?? new Set<string>();
+    if (conditions.has(operation.urn)) {
+      const given = answers.get(operation.urn);
+      if (given?.has(true) !== true || !given.has(false)) gaps.set(operation.urn, problemLines(place, problem(0, coveredConditionRule)));
+      continue;
+    }
     if (checks.has(operation.urn)) continue;
     const lines =
       operation.body !== "none"

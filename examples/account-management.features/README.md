@@ -4,6 +4,10 @@ This directory contains one feature file for each operation of `urn:acme:account
 
 ## Contents
 
+- [`cannot-deactivate-account.feature`](cannot-deactivate-account.feature) runs `cannot-deactivate-account` on the inputs of `deactivate-account`, and expects true for each one that `deactivate-account` refuses.
+- [`cannot-restore-account.feature`](cannot-restore-account.feature) runs `cannot-restore-account` on the inputs of `restore-account`, and expects true for each one that `restore-account` refuses.
+- [`cannot-suspend-account.feature`](cannot-suspend-account.feature) runs `cannot-suspend-account` on the inputs of `suspend-account`, and expects true for each one that `suspend-account` refuses.
+- [`cannot-verify-email.feature`](cannot-verify-email.feature) runs `cannot-verify-email` on the inputs of `verify-email`, and expects true for each one that `verify-email` refuses.
 - [`deactivate-account.feature`](deactivate-account.feature) runs `deactivate-account` on a suspended account, and on an account that is deactivated already, which it refuses.
 - [`evaluate-password-strength.feature`](evaluate-password-strength.feature) runs `evaluate-password-strength` on one lowercase letter, one code point of each class and a long password.
 - [`restore-account.feature`](restore-account.feature) runs `restore-account` on a suspended account, and on a deactivated account, which it refuses.

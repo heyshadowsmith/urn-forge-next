@@ -311,18 +311,18 @@ export type CommitTypeResult = { output: "typed"; value: string } | { output: "u
  * @see urn:urn-smith-tools:pr-prep:operation:commit-type
  */
 export function commitType(input: SubjectTextFields): CommitTypeResult {
-  if (isTyped({ subject: input.subject })) return { output: "typed", value: implementation.commitType.typed(input) };
+  if (isTyped(input)) return { output: "typed", value: implementation.commitType.typed(input) };
   return { output: "untyped" };
 }
 
 /**
- * The name of the output of commit-type whose guard holds for the input, found without the core
+ * The name of the output of commit-type whose guard holds for the input
  *
  * @intent Lets a tool find the output that an input reaches
  * @see urn:urn-smith-tools:pr-prep:operation:commit-type
  */
 export function commitTypeOutputName(input: SubjectTextFields): "typed" | "untyped" {
-  if (isTyped({ subject: input.subject })) return "typed";
+  if (isTyped(input)) return "typed";
   return "untyped";
 }
 
@@ -381,18 +381,18 @@ export type HeadBranchResult = { output: "named"; value: string } | { output: "u
  * @see urn:urn-smith-tools:pr-prep:operation:head-branch
  */
 export function headBranch(input: CommandTextFields): HeadBranchResult {
-  if (hasHead({ command: input.command })) return { output: "named", value: implementation.headBranch.named(input) };
+  if (hasHead(input)) return { output: "named", value: implementation.headBranch.named(input) };
   return { output: "unnamed" };
 }
 
 /**
- * The name of the output of head-branch whose guard holds for the input, found without the core
+ * The name of the output of head-branch whose guard holds for the input
  *
  * @intent Lets a tool find the output that an input reaches
  * @see urn:urn-smith-tools:pr-prep:operation:head-branch
  */
 export function headBranchOutputName(input: CommandTextFields): "named" | "unnamed" {
-  if (hasHead({ command: input.command })) return "named";
+  if (hasHead(input)) return "named";
   return "unnamed";
 }
 
@@ -421,18 +421,18 @@ export type BaseBranchResult = { output: "named"; value: string } | { output: "u
  * @see urn:urn-smith-tools:pr-prep:operation:base-branch
  */
 export function baseBranch(input: CommandTextFields): BaseBranchResult {
-  if (hasBase({ command: input.command })) return { output: "named", value: implementation.baseBranch.named(input) };
+  if (hasBase(input)) return { output: "named", value: implementation.baseBranch.named(input) };
   return { output: "unnamed" };
 }
 
 /**
- * The name of the output of base-branch whose guard holds for the input, found without the core
+ * The name of the output of base-branch whose guard holds for the input
  *
  * @intent Lets a tool find the output that an input reaches
  * @see urn:urn-smith-tools:pr-prep:operation:base-branch
  */
 export function baseBranchOutputName(input: CommandTextFields): "named" | "unnamed" {
-  if (hasBase({ command: input.command })) return "named";
+  if (hasBase(input)) return "named";
   return "unnamed";
 }
 
@@ -461,17 +461,17 @@ export type RepoResult = { output: "named"; value: string } | { output: "unnamed
  * @see urn:urn-smith-tools:pr-prep:operation:repo
  */
 export function repo(input: CommandTextFields): RepoResult {
-  if (hasRepo({ command: input.command })) return { output: "named", value: implementation.repo.named(input) };
+  if (hasRepo(input)) return { output: "named", value: implementation.repo.named(input) };
   return { output: "unnamed" };
 }
 
 /**
- * The name of the output of repo whose guard holds for the input, found without the core
+ * The name of the output of repo whose guard holds for the input
  *
  * @intent Lets a tool find the output that an input reaches
  * @see urn:urn-smith-tools:pr-prep:operation:repo
  */
 export function repoOutputName(input: CommandTextFields): "named" | "unnamed" {
-  if (hasRepo({ command: input.command })) return "named";
+  if (hasRepo(input)) return "named";
   return "unnamed";
 }

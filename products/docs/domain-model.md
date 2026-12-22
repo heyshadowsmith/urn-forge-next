@@ -94,7 +94,7 @@ It also holds these fields:
   An output with no value has no `value`.
 - `body` is the tree of the body, or `none` when the implementation that the agent writes computes the operation.
 
-The `when` of an output is `always`, `otherwise`, or the tree of its guard.
+The `when` of an output is `always`, `otherwise`, or an object with the URN of its condition, such as `{"operation": "urn:acme:billing:operation:is-overpaid"}`.
 
 ## Bodies
 

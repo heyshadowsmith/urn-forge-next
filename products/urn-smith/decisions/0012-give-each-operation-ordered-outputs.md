@@ -26,6 +26,7 @@ Each operation has `description`, `intent`, `type-parameters`, `input`, `outputs
 The `value` of an output that holds nothing is `none`.
 A single output has the guard `always`.
 With two or more, each output but the last has a body as its guard, and the last has `otherwise`.
+[Decision 0081](0081-name-an-operation-in-each-guard.md) changes this: the guard of an output names an operation, and holds no body.
 The operation gives the first output whose guard holds.
 
 `body` is `none` when the core of the agent computes the operation, or a body that URN Forge compiles.

@@ -196,38 +196,50 @@ operations:
       - refused:
           value: none
           rules: none
-          when:
-            urn:urn-smith:core:operation:or:
-              left:
-                urn:urn-smith:core:operation:not-equals:
-                  left:
-                    path: input.shipping-status
-                  right:
-                    string: manifested
-              right:
-                urn:urn-smith:core:operation:not:
-                  value:
-                    urn:urn-smith:core:operation:and:
-                      left:
-                        urn:urn-smith:core:operation:has:
-                          value:
-                            path: input.weight-kg
-                      right:
-                        urn:urn-smith:core:operation:and:
-                          left:
-                            urn:urn-smith:core:operation:has:
-                              value:
-                                path: input.origin-postal-code
-                          right:
-                            urn:urn-smith:core:operation:has:
-                              value:
-                                path: input.destination-postal-code
+          when: urn:acme:shipment-management:operation:cannot-dispatch-shipment
       - done:
           value: none
           rules: none
           when: otherwise
     rules: none
     body: none
+  cannot-dispatch-shipment:
+    description: True when the shipment is not manifested, has no weight or lacks one of its two postal codes
+    intent: Tells a caller why dispatch-shipment refuses a shipment
+    type-parameters: none
+    input: urn:acme:shipment-management:definition:shipment
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-smith:core:operation:or:
+        left:
+          urn:urn-smith:core:operation:not-equals:
+            left:
+              path: input.shipping-status
+            right:
+              string: manifested
+        right:
+          urn:urn-smith:core:operation:not:
+            value:
+              urn:urn-smith:core:operation:and:
+                left:
+                  urn:urn-smith:core:operation:has:
+                    value:
+                      path: input.weight-kg
+                right:
+                  urn:urn-smith:core:operation:and:
+                    left:
+                      urn:urn-smith:core:operation:has:
+                        value:
+                          path: input.origin-postal-code
+                    right:
+                      urn:urn-smith:core:operation:has:
+                        value:
+                          path: input.destination-postal-code
   start-local-delivery:
     description: Gives a shipment in transit to the local courier. The caller sets the status to out-for-delivery
     intent: Marks the hand-off to the courier of the last mile
@@ -237,18 +249,30 @@ operations:
       - refused:
           value: none
           rules: none
-          when:
-            urn:urn-smith:core:operation:not-equals:
-              left:
-                path: input.shipping-status
-              right:
-                string: in-transit
+          when: urn:acme:shipment-management:operation:cannot-start-local-delivery
       - done:
           value: none
           rules: none
           when: otherwise
     rules: none
     body: none
+  cannot-start-local-delivery:
+    description: True when the shipment is not in transit
+    intent: Tells a caller why start-local-delivery refuses a shipment
+    type-parameters: none
+    input: urn:acme:shipment-management:definition:shipment
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-smith:core:operation:not-equals:
+        left:
+          path: input.shipping-status
+        right:
+          string: in-transit
   confirm-delivery:
     description: Records that the recipient has the shipment. The caller sets the status to delivered
     intent: Ends the shipment once it reaches the recipient
@@ -258,18 +282,30 @@ operations:
       - refused:
           value: none
           rules: none
-          when:
-            urn:urn-smith:core:operation:not-equals:
-              left:
-                path: input.shipping-status
-              right:
-                string: out-for-delivery
+          when: urn:acme:shipment-management:operation:cannot-confirm-delivery
       - done:
           value: none
           rules: none
           when: otherwise
     rules: none
     body: none
+  cannot-confirm-delivery:
+    description: True when the shipment is not out for delivery
+    intent: Tells a caller why confirm-delivery refuses a shipment
+    type-parameters: none
+    input: urn:acme:shipment-management:definition:shipment
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-smith:core:operation:not-equals:
+        left:
+          path: input.shipping-status
+        right:
+          string: out-for-delivery
   report-exception:
     description: Flags a problem with a shipment in transit or out for delivery, such as a failed attempt or damage. The caller sets the status to exception
     intent: Stops the normal steps until someone resolves the problem
@@ -279,26 +315,38 @@ operations:
       - refused:
           value: none
           rules: none
-          when:
-            urn:urn-smith:core:operation:and:
-              left:
-                urn:urn-smith:core:operation:not-equals:
-                  left:
-                    path: input.shipping-status
-                  right:
-                    string: in-transit
-              right:
-                urn:urn-smith:core:operation:not-equals:
-                  left:
-                    path: input.shipping-status
-                  right:
-                    string: out-for-delivery
+          when: urn:acme:shipment-management:operation:cannot-report-exception
       - done:
           value: none
           rules: none
           when: otherwise
     rules: none
     body: none
+  cannot-report-exception:
+    description: True when the shipment is neither in transit nor out for delivery
+    intent: Tells a caller why report-exception refuses a shipment
+    type-parameters: none
+    input: urn:acme:shipment-management:definition:shipment
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-smith:core:operation:and:
+        left:
+          urn:urn-smith:core:operation:not-equals:
+            left:
+              path: input.shipping-status
+            right:
+              string: in-transit
+        right:
+          urn:urn-smith:core:operation:not-equals:
+            left:
+              path: input.shipping-status
+            right:
+              string: out-for-delivery
   resolve-exception:
     description: Returns a shipment to transit once its problem is resolved. The caller sets the status to in-transit
     intent: Lets a shipment with a problem that someone can fix go back to the normal steps
@@ -308,15 +356,27 @@ operations:
       - refused:
           value: none
           rules: none
-          when:
-            urn:urn-smith:core:operation:not-equals:
-              left:
-                path: input.shipping-status
-              right:
-                string: exception
+          when: urn:acme:shipment-management:operation:cannot-resolve-exception
       - done:
           value: none
           rules: none
           when: otherwise
     rules: none
     body: none
+  cannot-resolve-exception:
+    description: True when the status of the shipment is not exception
+    intent: Tells a caller why resolve-exception refuses a shipment
+    type-parameters: none
+    input: urn:acme:shipment-management:definition:shipment
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-smith:core:operation:not-equals:
+        left:
+          path: input.shipping-status
+        right:
+          string: exception

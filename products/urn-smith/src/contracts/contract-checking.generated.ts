@@ -121,6 +121,19 @@ export const callArgumentsRule: rt.Rule = {
 };
 
 /**
+ * The operation that a guard names takes the same input as the operation of the output, and gives one boolean
+ *
+ * @intent Keeps the logic that decides an output in an operation of its own, which scenarios can grade
+ * @see urn:urn-smith:contract-checking:rule:condition-fits-operation
+ */
+export const conditionFitsOperationRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:condition-fits-operation",
+  severity: "error",
+  message: ["Must name an operation that takes the same input and gives one boolean"],
+  fix: ["Name an operation that takes the same input as the operation of this output, and whose only output is a boolean"],
+};
+
+/**
  * Each contract file is named after its domain, with the suffix .contract.yaml
  *
  * @intent Lets a reader find a contract by its name
@@ -238,7 +251,7 @@ export const guardedReadRule: rt.Rule = {
 };
 
 /**
- * The guards of the outputs are in order: always for a single output, and otherwise a body for each output but the last, which has otherwise
+ * The guards of the outputs are in order: always for a single output, and otherwise the URN of an operation for each output but the last, which has otherwise
  *
  * @intent Makes exactly one output apply to each input
  * @see urn:urn-smith:contract-checking:rule:guards-in-order
@@ -246,8 +259,8 @@ export const guardedReadRule: rt.Rule = {
 export const guardsInOrderRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:guards-in-order",
   severity: "error",
-  message: ["A single output has the guard always; with more, each has a body and only the last has otherwise"],
-  fix: ["Give each output but the last a body as its guard, and the last one otherwise"],
+  message: ["A single output has the guard always; with more, each names an operation and only the last has otherwise"],
+  fix: ["Give each output but the last the URN of an operation as its guard, and the last one otherwise"],
 };
 
 /**
@@ -1347,20 +1360,80 @@ export type OperationName = PartName & v.Brand<"urn:urn-smith:contract-checking:
 export const OperationNameSchema: v.GenericSchema<unknown, OperationName> = rt.define<OperationName>("urn:urn-smith:contract-checking:definition:operation-name", PartNameSchema, rt.ruleCheck(freeKeyRule, freeKeyCheck, {}));
 
 /**
- * always or otherwise
+ * always, otherwise, or the URN of the operation that tells whether the output applies
  *
- * @intent Marks the only output, or the last one
- * @see urn:urn-smith:contract-checking:definition:guard-word
+ * @intent Chooses the output that an operation gives
+ * @see urn:urn-smith:contract-checking:definition:guard
  */
-export type GuardWord = string & v.Brand<"urn:urn-smith:contract-checking:definition:guard-word">;
+export type Guard = string & v.Brand<"urn:urn-smith:contract-checking:definition:guard">;
 
 /**
- * always or otherwise
+ * always, otherwise, or the URN of the operation that tells whether the output applies
  *
- * @intent Marks the only output, or the last one
- * @see urn:urn-smith:contract-checking:definition:guard-word
+ * @intent Chooses the output that an operation gives
+ * @see urn:urn-smith:contract-checking:definition:guard
  */
-export const GuardWordSchema: v.GenericSchema<unknown, GuardWord> = rt.define<GuardWord>("urn:urn-smith:contract-checking:definition:guard-word", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["always", "otherwise"] }));
+export const GuardSchema: v.GenericSchema<unknown, Guard> = rt.define<Guard>("urn:urn-smith:contract-checking:definition:guard", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck, { pattern: "always|otherwise|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }));
+
+/**
+ * An output: the type of its value, its rules and the guard that chooses it
+ *
+ * @intent Declares one result of an operation
+ * @see urn:urn-smith:contract-checking:definition:output
+ */
+export type OutputFields = {
+  value: TypeExpression;
+  rules: RuleUsesOrNone;
+  when: Guard;
+};
+
+/**
+ * An output: the type of its value, its rules and the guard that chooses it
+ *
+ * @intent Declares one result of an operation
+ * @see urn:urn-smith:contract-checking:definition:output
+ */
+export type Output = OutputFields & v.Brand<"urn:urn-smith:contract-checking:definition:output">;
+
+/**
+ * An output: the type of its value, its rules and the guard that chooses it
+ *
+ * @intent Declares one result of an operation
+ * @see urn:urn-smith:contract-checking:definition:output
+ */
+export const OutputSchema: v.GenericSchema<unknown, Output> = rt.define<Output>("urn:urn-smith:contract-checking:definition:output", rt.object({ value: TypeExpressionSchema, rules: RuleUsesOrNoneSchema, when: GuardSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value", "rules", "when"] }));
+
+/**
+ * One output, by its name
+ *
+ * @intent Names an output of an operation
+ * @see urn:urn-smith:contract-checking:definition:output-entry
+ */
+export type OutputEntry = { [key: string]: Output } & v.Brand<"urn:urn-smith:contract-checking:definition:output-entry">;
+
+/**
+ * One output, by its name
+ *
+ * @intent Names an output of an operation
+ * @see urn:urn-smith:contract-checking:definition:output-entry
+ */
+export const OutputEntrySchema: v.GenericSchema<unknown, OutputEntry> = rt.define<OutputEntry>("urn:urn-smith:contract-checking:definition:output-entry", rt.map(NameSchema, OutputSchema), rt.ruleCheck(oneEntryRule, oneEntryCheck, {}));
+
+/**
+ * The outputs of an operation, in order, each with its guard
+ *
+ * @intent Lets an operation give one of several results
+ * @see urn:urn-smith:contract-checking:definition:outputs
+ */
+export type Outputs = OutputEntry[] & v.Brand<"urn:urn-smith:contract-checking:definition:outputs">;
+
+/**
+ * The outputs of an operation, in order, each with its guard
+ *
+ * @intent Lets an operation give one of several results
+ * @see urn:urn-smith:contract-checking:definition:outputs
+ */
+export const OutputsSchema: v.GenericSchema<unknown, Outputs> = rt.define<Outputs>("urn:urn-smith:contract-checking:definition:outputs", rt.list(OutputEntrySchema), rt.ruleCheck(core.atLeastItemsRule, core.atLeastItemsCheck, { count: rt.Decimal.of("1") }), rt.ruleCheck(guardsInOrderRule, guardsInOrderCheck, {}));
 
 /**
  * A word of the body language, or the URN of an operation
@@ -1441,82 +1514,6 @@ export type Body = { [key: string]: Tree } & v.Brand<"urn:urn-smith:contract-che
  * @see urn:urn-smith:contract-checking:definition:body
  */
 export const BodySchema: v.GenericSchema<unknown, Body> = rt.define<Body>("urn:urn-smith:contract-checking:definition:body", rt.map(BodyKeySchema, TreeSchema), rt.ruleCheck(oneEntryRule, oneEntryCheck, {}));
-
-/**
- * The guard of an output: a guard word, or a body that gives a boolean
- *
- * @intent Chooses the output that an operation gives
- * @see urn:urn-smith:contract-checking:definition:guard
- */
-export type Guard = (GuardWord | Body) & v.Brand<"urn:urn-smith:contract-checking:definition:guard">;
-
-/**
- * The guard of an output: a guard word, or a body that gives a boolean
- *
- * @intent Chooses the output that an operation gives
- * @see urn:urn-smith:contract-checking:definition:guard
- */
-export const GuardSchema: v.GenericSchema<unknown, Guard> = rt.define<Guard>("urn:urn-smith:contract-checking:definition:guard", rt.unionByJsonType({ string: GuardWordSchema, object: BodySchema }));
-
-/**
- * An output: the type of its value, its rules and the guard that chooses it
- *
- * @intent Declares one result of an operation
- * @see urn:urn-smith:contract-checking:definition:output
- */
-export type OutputFields = {
-  value: TypeExpression;
-  rules: RuleUsesOrNone;
-  when: Guard;
-};
-
-/**
- * An output: the type of its value, its rules and the guard that chooses it
- *
- * @intent Declares one result of an operation
- * @see urn:urn-smith:contract-checking:definition:output
- */
-export type Output = OutputFields & v.Brand<"urn:urn-smith:contract-checking:definition:output">;
-
-/**
- * An output: the type of its value, its rules and the guard that chooses it
- *
- * @intent Declares one result of an operation
- * @see urn:urn-smith:contract-checking:definition:output
- */
-export const OutputSchema: v.GenericSchema<unknown, Output> = rt.define<Output>("urn:urn-smith:contract-checking:definition:output", rt.object({ value: TypeExpressionSchema, rules: RuleUsesOrNoneSchema, when: GuardSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value", "rules", "when"] }));
-
-/**
- * One output, by its name
- *
- * @intent Names an output of an operation
- * @see urn:urn-smith:contract-checking:definition:output-entry
- */
-export type OutputEntry = { [key: string]: Output } & v.Brand<"urn:urn-smith:contract-checking:definition:output-entry">;
-
-/**
- * One output, by its name
- *
- * @intent Names an output of an operation
- * @see urn:urn-smith:contract-checking:definition:output-entry
- */
-export const OutputEntrySchema: v.GenericSchema<unknown, OutputEntry> = rt.define<OutputEntry>("urn:urn-smith:contract-checking:definition:output-entry", rt.map(NameSchema, OutputSchema), rt.ruleCheck(oneEntryRule, oneEntryCheck, {}));
-
-/**
- * The outputs of an operation, in order, each with its guard
- *
- * @intent Lets an operation give one of several results
- * @see urn:urn-smith:contract-checking:definition:outputs
- */
-export type Outputs = OutputEntry[] & v.Brand<"urn:urn-smith:contract-checking:definition:outputs">;
-
-/**
- * The outputs of an operation, in order, each with its guard
- *
- * @intent Lets an operation give one of several results
- * @see urn:urn-smith:contract-checking:definition:outputs
- */
-export const OutputsSchema: v.GenericSchema<unknown, Outputs> = rt.define<Outputs>("urn:urn-smith:contract-checking:definition:outputs", rt.list(OutputEntrySchema), rt.ruleCheck(core.atLeastItemsRule, core.atLeastItemsCheck, { count: rt.Decimal.of("1") }), rt.ruleCheck(guardsInOrderRule, guardsInOrderCheck, {}));
 
 /**
  * The body of an operation, or none when the implementation computes it
@@ -1883,7 +1880,7 @@ export const OutputEntryInputSchema: v.GenericSchema<unknown, OutputEntryInput> 
 /**
  * A guard
  *
- * @intent Types the input of guard-is-body
+ * @intent Types the input of guard-names-operation
  * @see urn:urn-smith:contract-checking:definition:guard-input
  */
 export type GuardInputFields = {
@@ -1893,7 +1890,7 @@ export type GuardInputFields = {
 /**
  * A guard
  *
- * @intent Types the input of guard-is-body
+ * @intent Types the input of guard-names-operation
  * @see urn:urn-smith:contract-checking:definition:guard-input
  */
 export type GuardInput = GuardInputFields & v.Brand<"urn:urn-smith:contract-checking:definition:guard-input">;
@@ -1901,37 +1898,10 @@ export type GuardInput = GuardInputFields & v.Brand<"urn:urn-smith:contract-chec
 /**
  * A guard
  *
- * @intent Types the input of guard-is-body
+ * @intent Types the input of guard-names-operation
  * @see urn:urn-smith:contract-checking:definition:guard-input
  */
 export const GuardInputSchema: v.GenericSchema<unknown, GuardInput> = rt.define<GuardInput>("urn:urn-smith:contract-checking:definition:guard-input", rt.object({ value: GuardSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value"] }));
-
-/**
- * A guard and a guard word
- *
- * @intent Types the input of guard-is
- * @see urn:urn-smith:contract-checking:definition:guard-word-input
- */
-export type GuardWordInputFields = {
-  guard: Guard;
-  word: string;
-};
-
-/**
- * A guard and a guard word
- *
- * @intent Types the input of guard-is
- * @see urn:urn-smith:contract-checking:definition:guard-word-input
- */
-export type GuardWordInput = GuardWordInputFields & v.Brand<"urn:urn-smith:contract-checking:definition:guard-word-input">;
-
-/**
- * A guard and a guard word
- *
- * @intent Types the input of guard-is
- * @see urn:urn-smith:contract-checking:definition:guard-word-input
- */
-export const GuardWordInputSchema: v.GenericSchema<unknown, GuardWordInput> = rt.define<GuardWordInput>("urn:urn-smith:contract-checking:definition:guard-word-input", rt.object({ guard: GuardSchema, word: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["guard", "word"] }));
 
 /**
  * One rule use
@@ -2178,6 +2148,13 @@ export interface ContractCheckingImplementation {
    * @see urn:urn-smith:contract-checking:operation:call-arguments-check
    */
   callArgumentsCheck(input: SetCheckInputFields): boolean;
+  /**
+   * True when no file of the set breaks the rule condition-fits-operation
+   *
+   * @intent Checks the rule condition-fits-operation across the whole set
+   * @see urn:urn-smith:contract-checking:operation:condition-fits-operation-check
+   */
+  conditionFitsOperationCheck(input: SetCheckInputFields): boolean;
   /**
    * True when no file of the set breaks the rule contract-file-name
    *
@@ -2434,33 +2411,23 @@ export function guardOf(input: OutputEntryInputFields): Guard {
 }
 
 /**
- * True when the guard is the guard word
+ * True when the guard is neither always nor otherwise
  *
- * @intent Tells always and otherwise from a body
- * @see urn:urn-smith:contract-checking:operation:guard-is
+ * @intent Tells the URN of an operation from a guard word
+ * @see urn:urn-smith:contract-checking:operation:guard-names-operation
  */
-export function guardIs(input: GuardWordInputFields): boolean {
-  return (core.equals<string>({ left: rt.variantOf(input.guard, { string: "word", object: "body" }), right: "word" }) && core.equals<string>({ left: (input.guard as string), right: input.word }));
+export function guardNamesOperation(input: GuardInputFields): boolean {
+  return (core.notEquals<string>({ left: input.value, right: "always" }) && core.notEquals<string>({ left: input.value, right: "otherwise" }));
 }
 
 /**
- * True when the guard is a body
- *
- * @intent Tells a body from a guard word
- * @see urn:urn-smith:contract-checking:operation:guard-is-body
- */
-export function guardIsBody(input: GuardInputFields): boolean {
-  return core.equals<string>({ left: rt.variantOf(input.value, { string: "word", object: "body" }), right: "body" });
-}
-
-/**
- * True when a single output has the guard always, or when each output but the last has a body and the last has otherwise
+ * True when a single output has the guard always, or when each output but the last names an operation and the last has otherwise
  *
  * @intent Checks the rule guards-in-order
  * @see urn:urn-smith:contract-checking:operation:guards-in-order-check
  */
 export function guardsInOrderCheck(input: OutputsCheckInputFields): boolean {
-  return (core.equals<rt.Decimal>({ left: core.size<{ [key: string]: Output }>({ list: (input.value as never) }), right: rt.Decimal.of("1") }) ? guardIs({ guard: guardOf({ value: rt.parseOrFail(OutputEntrySchema, core.at<{ [key: string]: Output }>({ list: (input.value as never), index: rt.Decimal.of("0") }), "urn:urn-smith:contract-checking:operation:guards-in-order-check") }), word: "always" }) : core.all<rt.Decimal>({ list: core.indices<{ [key: string]: Output }>({ list: (input.value as never) }), holds: ({ item: position }) => (core.equals<rt.Decimal>({ left: position, right: core.subtract({ left: core.size<{ [key: string]: Output }>({ list: (input.value as never) }), right: rt.Decimal.of("1") }) }) ? guardIs({ guard: guardOf({ value: rt.parseOrFail(OutputEntrySchema, core.at<{ [key: string]: Output }>({ list: (input.value as never), index: position }), "urn:urn-smith:contract-checking:operation:guards-in-order-check") }), word: "otherwise" }) : guardIsBody({ value: guardOf({ value: rt.parseOrFail(OutputEntrySchema, core.at<{ [key: string]: Output }>({ list: (input.value as never), index: position }), "urn:urn-smith:contract-checking:operation:guards-in-order-check") }) })) }));
+  return (core.equals<rt.Decimal>({ left: core.size<{ [key: string]: Output }>({ list: (input.value as never) }), right: rt.Decimal.of("1") }) ? core.equals<string>({ left: guardOf({ value: rt.parseOrFail(OutputEntrySchema, core.at<{ [key: string]: Output }>({ list: (input.value as never), index: rt.Decimal.of("0") }), "urn:urn-smith:contract-checking:operation:guards-in-order-check") }), right: "always" }) : core.all<rt.Decimal>({ list: core.indices<{ [key: string]: Output }>({ list: (input.value as never) }), holds: ({ item: position }) => (core.equals<rt.Decimal>({ left: position, right: core.subtract({ left: core.size<{ [key: string]: Output }>({ list: (input.value as never) }), right: rt.Decimal.of("1") }) }) ? core.equals<string>({ left: guardOf({ value: rt.parseOrFail(OutputEntrySchema, core.at<{ [key: string]: Output }>({ list: (input.value as never), index: position }), "urn:urn-smith:contract-checking:operation:guards-in-order-check") }), right: "otherwise" }) : guardNamesOperation({ value: guardOf({ value: rt.parseOrFail(OutputEntrySchema, core.at<{ [key: string]: Output }>({ list: (input.value as never), index: position }), "urn:urn-smith:contract-checking:operation:guards-in-order-check") }) })) }));
 }
 
 /**
@@ -2470,7 +2437,7 @@ export function guardsInOrderCheck(input: OutputsCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:body-gives-result-check
  */
 export function bodyGivesResultCheck(input: OperationCheckInputFields): boolean {
-  return (core.not({ value: core.equals<string>({ left: rt.variantOf(input.value.body, { string: "none", object: "body" }), right: "body" }) }) || (core.equals<rt.Decimal>({ left: core.size<{ [key: string]: Output }>({ list: (input.value.outputs as never) }), right: rt.Decimal.of("1") }) && (() => { const only = core.at<core.Entry<Output>>({ list: core.entries<Output>({ map: (core.at<{ [key: string]: Output }>({ list: (input.value.outputs as never), index: rt.Decimal.of("0") }) as never) }), index: rt.Decimal.of("0") }); return (core.equals<string>({ left: only.key, right: "result" }) && guardIs({ guard: only.value.when, word: "always" })); })()));
+  return (core.not({ value: core.equals<string>({ left: rt.variantOf(input.value.body, { string: "none", object: "body" }), right: "body" }) }) || (core.equals<rt.Decimal>({ left: core.size<{ [key: string]: Output }>({ list: (input.value.outputs as never) }), right: rt.Decimal.of("1") }) && (() => { const only = core.at<core.Entry<Output>>({ list: core.entries<Output>({ map: (core.at<{ [key: string]: Output }>({ list: (input.value.outputs as never), index: rt.Decimal.of("0") }) as never) }), index: rt.Decimal.of("0") }); return (core.equals<string>({ left: only.key, right: "result" }) && core.equals<string>({ left: only.value.when, right: "always" })); })()));
 }
 
 /**
@@ -2645,6 +2612,16 @@ export function boundNameCheck(input: SetCheckInputFields): boolean {
  */
 export function callArgumentsCheck(input: SetCheckInputFields): boolean {
   return implementation.callArgumentsCheck(input);
+}
+
+/**
+ * True when no file of the set breaks the rule condition-fits-operation
+ *
+ * @intent Checks the rule condition-fits-operation across the whole set
+ * @see urn:urn-smith:contract-checking:operation:condition-fits-operation-check
+ */
+export function conditionFitsOperationCheck(input: SetCheckInputFields): boolean {
+  return implementation.conditionFitsOperationCheck(input);
 }
 
 /**

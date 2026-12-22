@@ -187,12 +187,12 @@ An operation with two or more outputs gives a result type, `<Name>Result`, with 
 export type ClassifyResult = { output: "discounted"; value: TotalAmount } | { output: "full" };
 ```
 
-The function tries the guards in order, and gives the first output whose guard holds.
+The function calls the condition of each guard in order, such as `hasDiscount(input)`, and gives the first output whose condition gives `true`.
 An output with no value gives only its name.
 
 For an operation with two or more outputs or with its own rules, the file also holds a function `<name>OutputName`, such as `classifyOutputName(input)`.
 It checks the rules of the operation, and then gives the name of the output whose guard holds.
-It never calls the implementation, so it works before you write the implementation.
+It calls the implementation only when the implementation computes a condition of the operation, as [Scenario stubs](feature-files.md#scenario-stubs) tells.
 
 ## The implementation
 
@@ -216,10 +216,11 @@ Your code must use only the [pure subset](feature-files.md#a-pure-implementation
 
 The generated file imports `implementation` from `<domain>.implementation.ts`.
 The generated function checks the rules of the input, calls your code, and checks the rules of the output.
-For an operation with two or more outputs, the generated code runs the guards.
+For an operation with two or more outputs, the generated code calls the conditions.
 Your code then has one function for each output with a value, such as `classify.discounted(input)`.
 
-An operation whose body is `none` and whose outputs hold no value needs no implementation.
+An operation whose body is `none` and whose outputs hold no value needs no implementation of its own.
+When it has two or more outputs, its conditions select its answer, and a condition can need an implementation.
 It has no member in the interface and no member in the stub of the implementation.
 With one output, its function checks the rules of its input and returns nothing.
 Its parameter is `_input` when the function never reads the input.

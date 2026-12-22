@@ -243,7 +243,7 @@ export const emitOperation = (context: Context, name: string, operation: Operati
     for (const output of operation.outputs) {
       const value = output.value === undefined ? "" : `, value: ${finished(scope, output, `implementation.${functionName(name)}.${escaped(camel(output.name))}(input)`)}`;
       const result = `return { output: ${quote(output.name)}${value} };`;
-      lines.push(typeof output.when === "object" ? `  if (${compile(scope, output.when)}) ${result}` : `  ${result}`);
+      lines.push(typeof output.when === "object" ? `  if (${operationName(context, output.when.operation)}(input)) ${result}` : `  ${result}`);
     }
   }
   const used = checks.length > 0 || lines.length > 0 ? header : header.replace("(input: ", "(_input: ");
@@ -255,8 +255,8 @@ const picker = (scope: Scope, name: string, operation: OperationModel, checks: s
   const names = operation.outputs.map((output) => quote(output.name));
   const guarded = operation.outputs.some((output) => typeof output.when === "object");
   const header = `export function ${outputNameFunction(name)}${typeParameters(operation.typeParameters)}(${guarded || checks.length > 0 ? "" : "_"}input: ${fieldsText(scope.context, operation.input)}): ${names.join(" | ")} {`;
-  const lines = operation.outputs.map((output) => (typeof output.when === "object" ? `  if (${compile(scope, output.when)}) return ${quote(output.name)};` : `  return ${quote(output.name)};`));
-  return ["", "/**", ` * The name of the output of ${name} whose guard holds for the input, found without the core`, " *", " * @intent Lets a tool find the output that an input reaches", ` * @see ${operation.urn}`, " */", header, ...checks, ...lines, "}"];
+  const lines = operation.outputs.map((output) => (typeof output.when === "object" ? `  if (${operationName(scope.context, output.when.operation)}(input)) return ${quote(output.name)};` : `  return ${quote(output.name)};`));
+  return ["", "/**", ` * The name of the output of ${name} whose guard holds for the input`, " *", " * @intent Lets a tool find the output that an input reaches", ` * @see ${operation.urn}`, " */", header, ...checks, ...lines, "}"];
 };
 
 export const implementationMembers = (context: Context, operations: [string, OperationModel][]): string[] =>

@@ -771,13 +771,25 @@ operations:
       - discounted:
           value: urn:acme:orders:definition:total-amount
           rules: none
-          when:
-            urn:urn-smith:core:operation:has:
-              value:
-                path: input.discount
+          when: urn:acme:orders:operation:has-discount
       - full:
           value: none
           rules: none
           when: otherwise
     rules: none
     body: none
+  has-discount:
+    description: True when the order has a discount
+    intent: Gives a condition that reads an optional property
+    type-parameters: none
+    input: urn:acme:orders:definition:order
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-smith:core:operation:has:
+        value:
+          path: input.discount

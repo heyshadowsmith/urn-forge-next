@@ -10,6 +10,8 @@ This directory contains one feature file for each operation of `urn:acme:grading
 - [`difference.feature`](difference.feature) covers the `ahead` output, and no scenario covers the `behind` output.
 - [`double.feature`](double.feature) uses each step except `Then the run fails`, and each of its scenarios passes.
 - [`increment.feature`](increment.feature) wants 4 for 3, but the implementation gives 5.
+- [`is-ahead.feature`](is-ahead.feature) expects only true, so the condition has no scenario for false.
+- [`is-in-order.feature`](is-in-order.feature) expects true and false, so the condition has a scenario for each answer.
 - [`largest.feature`](largest.feature) has a scenario with an empty output value.
 - [`next.feature`](next.feature) has one scenario, and this scenario is too weak to catch a change to the implementation.
 - [`order.feature`](order.feature) wants `second` for an input for which the guards pick `first`, so the scenario breaks the contract.

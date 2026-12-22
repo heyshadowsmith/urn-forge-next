@@ -826,129 +826,115 @@
       "typeParameters": {},
       "urn": "urn:acme:invoice-management:operation:calculate-total"
     },
-    "issue-invoice": {
-      "body": "none",
-      "deprecated": false,
-      "description": "Makes a draft with line items and a tax rate an issued invoice. The caller sets the status to issued",
-      "input": {
-        "arguments": {},
-        "ref": "urn:acme:invoice-management:definition:invoice"
-      },
-      "intent": "Turns an editable draft into a binding receivable",
-      "outputs": [
-        {
-          "name": "refused",
-          "rules": [],
-          "when": {
+    "cannot-issue-invoice": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:or",
+        "type": {
+          "kind": "boolean"
+        },
+        "with": {
+          "left": {
+            "call": "urn:urn-smith:core:operation:not-equals",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "string"
+              }
+            },
+            "with": {
+              "left": {
+                "path": [
+                  "input",
+                  "status"
+                ],
+                "type": {
+                  "kind": "string"
+                }
+              },
+              "right": {
+                "literal": {
+                  "string": "draft"
+                },
+                "type": {
+                  "kind": "string"
+                }
+              }
+            }
+          },
+          "right": {
             "call": "urn:urn-smith:core:operation:or",
             "type": {
               "kind": "boolean"
             },
             "with": {
               "left": {
-                "call": "urn:urn-smith:core:operation:not-equals",
+                "call": "urn:urn-smith:core:operation:equals",
                 "type": {
                   "kind": "boolean"
                 },
                 "typeArguments": {
                   "t": {
-                    "kind": "string"
+                    "kind": "decimal"
                   }
                 },
                 "with": {
                   "left": {
-                    "path": [
-                      "input",
-                      "status"
-                    ],
+                    "call": "urn:urn-smith:core:operation:size",
                     "type": {
-                      "kind": "string"
+                      "kind": "decimal"
+                    },
+                    "typeArguments": {
+                      "t": {
+                        "arguments": {},
+                        "ref": "urn:acme:invoice-management:definition:line-item"
+                      }
+                    },
+                    "with": {
+                      "list": {
+                        "path": [
+                          "input",
+                          "line-items"
+                        ],
+                        "type": {
+                          "list": {
+                            "arguments": {},
+                            "ref": "urn:acme:invoice-management:definition:line-item"
+                          }
+                        }
+                      }
                     }
                   },
                   "right": {
                     "literal": {
-                      "string": "draft"
+                      "decimal": "0"
                     },
                     "type": {
-                      "kind": "string"
+                      "kind": "decimal"
                     }
                   }
                 }
               },
               "right": {
-                "call": "urn:urn-smith:core:operation:or",
+                "call": "urn:urn-smith:core:operation:not",
                 "type": {
                   "kind": "boolean"
                 },
                 "with": {
-                  "left": {
-                    "call": "urn:urn-smith:core:operation:equals",
-                    "type": {
-                      "kind": "boolean"
-                    },
-                    "typeArguments": {
-                      "t": {
-                        "kind": "decimal"
-                      }
-                    },
-                    "with": {
-                      "left": {
-                        "call": "urn:urn-smith:core:operation:size",
-                        "type": {
-                          "kind": "decimal"
-                        },
-                        "typeArguments": {
-                          "t": {
-                            "arguments": {},
-                            "ref": "urn:acme:invoice-management:definition:line-item"
-                          }
-                        },
-                        "with": {
-                          "list": {
-                            "path": [
-                              "input",
-                              "line-items"
-                            ],
-                            "type": {
-                              "list": {
-                                "arguments": {},
-                                "ref": "urn:acme:invoice-management:definition:line-item"
-                              }
-                            }
-                          }
-                        }
-                      },
-                      "right": {
-                        "literal": {
-                          "decimal": "0"
-                        },
-                        "type": {
-                          "kind": "decimal"
-                        }
-                      }
-                    }
-                  },
-                  "right": {
-                    "call": "urn:urn-smith:core:operation:not",
+                  "value": {
+                    "call": "urn:urn-smith:core:operation:has",
                     "type": {
                       "kind": "boolean"
                     },
                     "with": {
                       "value": {
-                        "call": "urn:urn-smith:core:operation:has",
+                        "path": [
+                          "input",
+                          "tax-rate-percent"
+                        ],
                         "type": {
-                          "kind": "boolean"
-                        },
-                        "with": {
-                          "value": {
-                            "path": [
-                              "input",
-                              "tax-rate-percent"
-                            ],
-                            "type": {
-                              "kind": "decimal"
-                            }
-                          }
+                          "kind": "decimal"
                         }
                       }
                     }
@@ -957,31 +943,119 @@
               }
             }
           }
-        },
-        {
-          "name": "done",
-          "rules": [],
-          "when": "otherwise"
         }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:acme:invoice-management:operation:issue-invoice"
-    },
-    "settle-invoice": {
-      "body": "none",
+      },
       "deprecated": false,
-      "description": "Marks an issued invoice as paid once the payment clears. The caller sets the status to paid",
+      "description": "True when the invoice is not a draft, has no line items or has no tax rate",
       "input": {
         "arguments": {},
         "ref": "urn:acme:invoice-management:definition:invoice"
       },
-      "intent": "Closes the receivable once the money arrives",
+      "intent": "Tells a caller why issue-invoice refuses an invoice",
       "outputs": [
         {
-          "name": "refused",
+          "name": "result",
           "rules": [],
-          "when": {
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:invoice-management:operation:cannot-issue-invoice"
+    },
+    "cannot-settle-invoice": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:not-equals",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "string"
+          }
+        },
+        "with": {
+          "left": {
+            "path": [
+              "input",
+              "status"
+            ],
+            "type": {
+              "kind": "string"
+            }
+          },
+          "right": {
+            "literal": {
+              "string": "issued"
+            },
+            "type": {
+              "kind": "string"
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the invoice is not issued",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:invoice-management:definition:invoice"
+      },
+      "intent": "Tells a caller why settle-invoice refuses an invoice",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:invoice-management:operation:cannot-settle-invoice"
+    },
+    "cannot-void-invoice": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:and",
+        "type": {
+          "kind": "boolean"
+        },
+        "with": {
+          "left": {
+            "call": "urn:urn-smith:core:operation:not-equals",
+            "type": {
+              "kind": "boolean"
+            },
+            "typeArguments": {
+              "t": {
+                "kind": "string"
+              }
+            },
+            "with": {
+              "left": {
+                "path": [
+                  "input",
+                  "status"
+                ],
+                "type": {
+                  "kind": "string"
+                }
+              },
+              "right": {
+                "literal": {
+                  "string": "draft"
+                },
+                "type": {
+                  "kind": "string"
+                }
+              }
+            }
+          },
+          "right": {
             "call": "urn:urn-smith:core:operation:not-equals",
             "type": {
               "kind": "boolean"
@@ -1010,6 +1084,72 @@
                 }
               }
             }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the invoice is neither a draft nor issued",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:invoice-management:definition:invoice"
+      },
+      "intent": "Tells a caller why void-invoice refuses an invoice",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:invoice-management:operation:cannot-void-invoice"
+    },
+    "issue-invoice": {
+      "body": "none",
+      "deprecated": false,
+      "description": "Makes a draft with line items and a tax rate an issued invoice. The caller sets the status to issued",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:invoice-management:definition:invoice"
+      },
+      "intent": "Turns an editable draft into a binding receivable",
+      "outputs": [
+        {
+          "name": "refused",
+          "rules": [],
+          "when": {
+            "operation": "urn:acme:invoice-management:operation:cannot-issue-invoice"
+          }
+        },
+        {
+          "name": "done",
+          "rules": [],
+          "when": "otherwise"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:invoice-management:operation:issue-invoice"
+    },
+    "settle-invoice": {
+      "body": "none",
+      "deprecated": false,
+      "description": "Marks an issued invoice as paid once the payment clears. The caller sets the status to paid",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:invoice-management:definition:invoice"
+      },
+      "intent": "Closes the receivable once the money arrives",
+      "outputs": [
+        {
+          "name": "refused",
+          "rules": [],
+          "when": {
+            "operation": "urn:acme:invoice-management:operation:cannot-settle-invoice"
           }
         },
         {
@@ -1220,72 +1360,7 @@
           "name": "refused",
           "rules": [],
           "when": {
-            "call": "urn:urn-smith:core:operation:and",
-            "type": {
-              "kind": "boolean"
-            },
-            "with": {
-              "left": {
-                "call": "urn:urn-smith:core:operation:not-equals",
-                "type": {
-                  "kind": "boolean"
-                },
-                "typeArguments": {
-                  "t": {
-                    "kind": "string"
-                  }
-                },
-                "with": {
-                  "left": {
-                    "path": [
-                      "input",
-                      "status"
-                    ],
-                    "type": {
-                      "kind": "string"
-                    }
-                  },
-                  "right": {
-                    "literal": {
-                      "string": "draft"
-                    },
-                    "type": {
-                      "kind": "string"
-                    }
-                  }
-                }
-              },
-              "right": {
-                "call": "urn:urn-smith:core:operation:not-equals",
-                "type": {
-                  "kind": "boolean"
-                },
-                "typeArguments": {
-                  "t": {
-                    "kind": "string"
-                  }
-                },
-                "with": {
-                  "left": {
-                    "path": [
-                      "input",
-                      "status"
-                    ],
-                    "type": {
-                      "kind": "string"
-                    }
-                  },
-                  "right": {
-                    "literal": {
-                      "string": "issued"
-                    },
-                    "type": {
-                      "kind": "string"
-                    }
-                  }
-                }
-              }
-            }
+            "operation": "urn:acme:invoice-management:operation:cannot-void-invoice"
           }
         },
         {

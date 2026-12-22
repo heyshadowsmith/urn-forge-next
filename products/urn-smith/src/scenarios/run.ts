@@ -8,7 +8,7 @@ import { type Checker, plainOf, propertyInputsOf, seeded } from "../value-genera
 import { scenarioMatchesCompiledBodyRule, builtFilesPresentRule, builtFilesLoadRule, inputsInTimeRule, implementationPresentRule, plainNumberRule, generatedInputsPassRule, pureImplementationRule, implementationReturnsRule, outputKeepsRulesRule, stepValueFitsTypeRule, passingScenarioRule, killedMutantRule } from "../contracts/scenario-checking.generated.ts";
 import { camel, partName, pascal } from "../emit/typescript/names.ts";
 import type * as Runtime from "../contracts/runtime.ts";
-import type { BodyModel, DomainModel, OperationModel, TypeModel } from "../model/model.ts";
+import { type BodyModel, conditionsOf, type DomainModel, type OperationModel, type TypeModel } from "../model/model.ts";
 import { operationGaps } from "./coverage.ts";
 import { problemLines } from "../contract/check-set.ts";
 import { type ContractWithFeatures, partsOf } from "./folder.ts";
@@ -186,6 +186,13 @@ const pure = (domain: ContractWithFeatures, operation: OperationModel, seen: Set
   });
 };
 
+const decided = (domain: ContractWithFeatures, operation: OperationModel): boolean =>
+  conditionsOf(operation).every((urn) => {
+    if (partName(urn).contract === CORE) return true;
+    const condition = operationOf(domain, urn);
+    return condition !== undefined && pure(domain, condition, new Set());
+  });
+
 const PROPERTY_INPUTS = 100;
 
 const syncChecker = (run: Run): Checker => (type, value) => {
@@ -220,8 +227,8 @@ const propertyLines = async (run: Run, domain: ContractWithFeatures, troubled: S
       if (typeof pick === "function") {
         try {
           (pick as (value: unknown) => unknown)(given.value);
-        } catch {
-          continue;
+        } catch (error) {
+          if (decided(domain, operation) || (error instanceof run.rt.Failure && error.operation === operation.urn)) continue;
         }
       }
       let passed: boolean;
@@ -344,16 +351,23 @@ const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImple
       }
       const { domain: owner, name } = partName(when.operation);
       const pick = (await moduleOf(run, owner))[`${camel(name)}OutputName`];
+      const fixed = decided(domain, operation);
+      if (!fixed && !callImplementation) continue;
       if (typeof pick === "function") {
         let picked: unknown;
         try {
           picked = (pick as (input: unknown) => unknown)(given.value);
-        } catch {
-          report(at(when.line), stepValueFitsTypeRule);
+        } catch (error) {
+          if (!fixed && error instanceof run.rt.Failure && error.reason === NOT_WRITTEN) {
+            missing = true;
+            troubled.add(when.operation);
+          } else if (fixed || (error instanceof run.rt.Failure && error.operation === operation.urn)) report(at(when.line), stepValueFitsTypeRule);
+          else report(at(scenario.line), implementationReturnsRule);
           continue;
         }
         if (picked !== then.output) {
-          report(at(then.line), stepValueFitsTypeRule);
+          if (fixed) report(at(then.line), stepValueFitsTypeRule);
+          else report(at(scenario.line), passingScenarioRule);
           continue;
         }
       }

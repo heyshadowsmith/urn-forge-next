@@ -223,7 +223,7 @@ const createBodies = (types: Map<string, InferredType>) => {
 
 const operationModel = (urn: string, name: string, part: Part, types: Map<string, InferredType>, ruleUses: RuleUses): OperationModel => {
   const body = createBodies(types);
-  const outputs = (Array.isArray(part["outputs"]) ? part["outputs"] : []).flatMap((output, index) =>
+  const outputs = (Array.isArray(part["outputs"]) ? part["outputs"] : []).flatMap((output) =>
     entries(output).map(([outputName, fields]): OutputModel => {
       const field = isRecord(fields) ? fields : {};
       const when = field["when"];
@@ -232,7 +232,7 @@ const operationModel = (urn: string, name: string, part: Part, types: Map<string
         name: outputName,
         ...(value === NONE ? {} : { value: typeModel(value) }),
         rules: ruleUses(field["rules"]),
-        when: when === "always" || when === "otherwise" ? when : body(when, `/operations/${name}/outputs/${index}/${outputName}/when`),
+        when: when === "always" || when === "otherwise" ? when : { operation: text(when) },
       };
     }),
   );

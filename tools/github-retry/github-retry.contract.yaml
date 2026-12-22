@@ -198,18 +198,30 @@ operations:
       - refused:
           value: none
           rules: none
-          when:
-            urn:urn-smith:core:operation:at-least:
-              left:
-                path: input.attempt
-              right:
-                path: input.attempts
+          when: urn:urn-smith-tools:github-retry:operation:is-last-call
       - retrying:
           value: none
           rules: none
           when: otherwise
     rules: none
     body: none
+  is-last-call:
+    description: True when the tool has made every call it may
+    intent: Tells retry when to stop calling
+    type-parameters: none
+    input: urn:urn-smith-tools:github-retry:definition:failure
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-smith:core:operation:at-least:
+        left:
+          path: input.attempt
+        right:
+          path: input.attempts
   stop:
     description: Ends the request with the error
     intent: Shows the error at once when another call cannot help

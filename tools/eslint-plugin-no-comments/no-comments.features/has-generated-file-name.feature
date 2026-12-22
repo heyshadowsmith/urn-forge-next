@@ -6,6 +6,7 @@ Feature: has-generated-file-name
     When I run "urn:urn-smith-tools:no-comments:operation:has-generated-file-name" with:
       """
       file-name: "invoice.generated.ts"
+      source: "const a = 1;"
       """
     Then the output is "result":
       """
@@ -16,6 +17,7 @@ Feature: has-generated-file-name
     When I run "urn:urn-smith-tools:no-comments:operation:has-generated-file-name" with:
       """
       file-name: "src/invoice.core.generated.ts"
+      source: "const a = 1;"
       """
     Then the output is "result":
       """
@@ -26,6 +28,7 @@ Feature: has-generated-file-name
     When I run "urn:urn-smith-tools:no-comments:operation:has-generated-file-name" with:
       """
       file-name: "invoice_generated.go"
+      source: "const a = 1;"
       """
     Then the output is "result":
       """
@@ -36,6 +39,7 @@ Feature: has-generated-file-name
     When I run "urn:urn-smith-tools:no-comments:operation:has-generated-file-name" with:
       """
       file-name: "invoice.ts"
+      source: "const a = 1;"
       """
     Then the output is "result":
       """
@@ -46,6 +50,7 @@ Feature: has-generated-file-name
     When I run "urn:urn-smith-tools:no-comments:operation:has-generated-file-name" with:
       """
       file-name: "invoice.gen.ts"
+      source: "const a = 1;"
       """
     Then the output is "result":
       """
@@ -56,6 +61,7 @@ Feature: has-generated-file-name
     When I run "urn:urn-smith-tools:no-comments:operation:has-generated-file-name" with:
       """
       file-name: "generated/invoice.ts"
+      source: "const a = 1;"
       """
     Then the output is "result":
       """
@@ -66,6 +72,7 @@ Feature: has-generated-file-name
     When I run "urn:urn-smith-tools:no-comments:operation:has-generated-file-name" with:
       """
       file-name: "a.generated/b.ts"
+      source: "const a = 1;"
       """
     Then the output is "result":
       """
@@ -76,6 +83,7 @@ Feature: has-generated-file-name
     When I run "urn:urn-smith-tools:no-comments:operation:has-generated-file-name" with:
       """
       file-name: ".generated.ts"
+      source: "const a = 1;"
       """
     Then the output is "result":
       """
@@ -86,6 +94,7 @@ Feature: has-generated-file-name
     When I run "urn:urn-smith-tools:no-comments:operation:has-generated-file-name" with:
       """
       file-name: "_generated.ts"
+      source: "const a = 1;"
       """
     Then the output is "result":
       """

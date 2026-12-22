@@ -3,8 +3,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { lintErrors, typeErrors } from "../gate.ts";
-import { camel } from "../emit/typescript/names.ts";
-import type { BodyModel, DefinitionModel, OperationModel, TypeModel, ValueModel } from "../model/model.ts";
+import { camel, partName } from "../emit/typescript/names.ts";
+import { type BodyModel, conditionsOf, type DefinitionModel, type OperationModel, type TypeModel, type ValueModel } from "../model/model.ts";
 import { built, contractsIn, implementationsOf, loaded, type LoadedSet, removeBuilt, ROOT, same, scopeOf, SETS } from "./agreement.ts";
 import { evaluable, evaluateGuard, evaluateOperation, evaluateValue, refusalsOf, refusalsWithFunctions, type Evaluated } from "./reference-evaluator.ts";
 import { edgesOf, inputsOf, sampleOf } from "./value-generator.ts";
@@ -95,7 +95,11 @@ const functionCases = (loaded: LoadedSet, definition: DefinitionModel, report: (
 };
 
 const operationCases = (loaded: LoadedSet, domain: string, name: string, operation: OperationModel, implementations: Set<string>, report: (line: string) => void): number => {
-  const guards = operation.outputs.flatMap((output): BodyModel[] => (typeof output.when === "object" ? [output.when] : []));
+  const guards = conditionsOf(operation).flatMap((urn): BodyModel[] => {
+    const condition = partName(urn);
+    const body = loaded.byUrn.get(condition.contract)?.operations[condition.name]?.body;
+    return body === undefined || body === "none" ? [] : [body];
+  });
   const module = loaded.moduleOf(domain);
   const picker = module[`${camel(name)}OutputName`];
   const picks = operation.outputs.length > 1 || operation.rules.length > 0;
@@ -114,7 +118,7 @@ const operationCases = (loaded: LoadedSet, domain: string, name: string, operati
       const run = module[camel(name)] as (value: unknown) => unknown;
       cases += compare(operation.urn, input, loaded.emitted(() => run(loaded.given(input))), evaluateOperation(loaded.byUrn, operation, input));
     }
-    if (operation.body === "none" && guards.length > 0 && implementations.has(domain)) {
+    if (operation.body === "none" && conditionsOf(operation).length > 0 && implementations.has(domain)) {
       const run = module[camel(name)] as (value: unknown) => { output: string };
       cases += compare(`${operation.urn}#implementation`, input, loaded.emitted(() => run(loaded.given(input)).output), evaluateGuard(loaded.byUrn, operation, input));
     }

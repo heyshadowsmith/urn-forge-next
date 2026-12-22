@@ -199,6 +199,19 @@ export const compiledBodyCoveredRule: rt.Rule = {
 };
 
 /**
+ * Each operation that a guard names has a filled scenario that gives true and one that gives false
+ *
+ * @intent Makes each condition show an input on both sides of its answer
+ * @see urn:urn-smith:scenario-checking:rule:covered-condition
+ */
+export const coveredConditionRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:covered-condition",
+  severity: "error",
+  message: ["Must have a filled scenario that expects true and one that expects false"],
+  fix: ["Add a scenario for the missing answer to the feature file of the operation"],
+};
+
+/**
  * Each output, with or without a value, of each operation whose body is none has a filled scenario
  *
  * @intent Makes each output show an input that gives it, and its value if it has one, in a scenario
@@ -750,6 +763,13 @@ export interface ScenarioCheckingImplementation {
    */
   compiledBodyCoveredCheck(input: FolderCheckInputFields): boolean;
   /**
+   * True when no file of the folder breaks the rule covered-condition
+   *
+   * @intent Checks the rule covered-condition
+   * @see urn:urn-smith:scenario-checking:operation:covered-condition-check
+   */
+  coveredConditionCheck(input: FolderCheckInputFields): boolean;
+  /**
    * True when no file of the folder breaks the rule covered-output
    *
    * @intent Checks the rule covered-output
@@ -913,6 +933,16 @@ export function killedMutantCheck(input: FolderCheckInputFields): boolean {
  */
 export function compiledBodyCoveredCheck(input: FolderCheckInputFields): boolean {
   return implementation.compiledBodyCoveredCheck(input);
+}
+
+/**
+ * True when no file of the folder breaks the rule covered-condition
+ *
+ * @intent Checks the rule covered-condition
+ * @see urn:urn-smith:scenario-checking:operation:covered-condition-check
+ */
+export function coveredConditionCheck(input: FolderCheckInputFields): boolean {
+  return implementation.coveredConditionCheck(input);
 }
 
 /**

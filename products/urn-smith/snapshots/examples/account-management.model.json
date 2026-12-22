@@ -424,21 +424,171 @@
       "typeParameters": {},
       "urn": "urn:acme:account-management:operation:active-verified-check"
     },
-    "deactivate-account": {
-      "body": "none",
+    "cannot-deactivate-account": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:equals",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "string"
+          }
+        },
+        "with": {
+          "left": {
+            "path": [
+              "input",
+              "account-status"
+            ],
+            "type": {
+              "kind": "string"
+            }
+          },
+          "right": {
+            "literal": {
+              "string": "deactivated"
+            },
+            "type": {
+              "kind": "string"
+            }
+          }
+        }
+      },
       "deprecated": false,
-      "description": "Closes an account for good. The caller sets the status to deactivated",
+      "description": "True when the account is already deactivated",
       "input": {
         "arguments": {},
         "ref": "urn:acme:account-management:definition:account"
       },
-      "intent": "Honors a request to close an account, which never becomes active again",
+      "intent": "Tells a caller why deactivate-account refuses an account",
       "outputs": [
         {
-          "name": "refused",
+          "name": "result",
           "rules": [],
-          "when": {
-            "call": "urn:urn-smith:core:operation:equals",
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:account-management:operation:cannot-deactivate-account"
+    },
+    "cannot-restore-account": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:not-equals",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "string"
+          }
+        },
+        "with": {
+          "left": {
+            "path": [
+              "input",
+              "account-status"
+            ],
+            "type": {
+              "kind": "string"
+            }
+          },
+          "right": {
+            "literal": {
+              "string": "suspended"
+            },
+            "type": {
+              "kind": "string"
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the account is not suspended",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:account-management:definition:account"
+      },
+      "intent": "Tells a caller why restore-account refuses an account",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:account-management:operation:cannot-restore-account"
+    },
+    "cannot-suspend-account": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:not-equals",
+        "type": {
+          "kind": "boolean"
+        },
+        "typeArguments": {
+          "t": {
+            "kind": "string"
+          }
+        },
+        "with": {
+          "left": {
+            "path": [
+              "input",
+              "account-status"
+            ],
+            "type": {
+              "kind": "string"
+            }
+          },
+          "right": {
+            "literal": {
+              "string": "active"
+            },
+            "type": {
+              "kind": "string"
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the account is not active",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:account-management:definition:account"
+      },
+      "intent": "Tells a caller why suspend-account refuses an account",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:account-management:operation:cannot-suspend-account"
+    },
+    "cannot-verify-email": {
+      "body": {
+        "call": "urn:urn-smith:core:operation:or",
+        "type": {
+          "kind": "boolean"
+        },
+        "with": {
+          "left": {
+            "call": "urn:urn-smith:core:operation:not-equals",
             "type": {
               "kind": "boolean"
             },
@@ -459,13 +609,77 @@
               },
               "right": {
                 "literal": {
-                  "string": "deactivated"
+                  "string": "pending-verification"
                 },
                 "type": {
                   "kind": "string"
                 }
               }
             }
+          },
+          "right": {
+            "call": "urn:urn-smith:core:operation:not",
+            "type": {
+              "kind": "boolean"
+            },
+            "with": {
+              "value": {
+                "call": "urn:urn-smith:core:operation:has",
+                "type": {
+                  "kind": "boolean"
+                },
+                "with": {
+                  "value": {
+                    "path": [
+                      "input",
+                      "email"
+                    ],
+                    "type": {
+                      "kind": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "deprecated": false,
+      "description": "True when the account is not pending verification, or has no email address",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:account-management:definition:account"
+      },
+      "intent": "Tells a caller why verify-email refuses an account",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:acme:account-management:operation:cannot-verify-email"
+    },
+    "deactivate-account": {
+      "body": "none",
+      "deprecated": false,
+      "description": "Closes an account for good. The caller sets the status to deactivated",
+      "input": {
+        "arguments": {},
+        "ref": "urn:acme:account-management:definition:account"
+      },
+      "intent": "Honors a request to close an account, which never becomes active again",
+      "outputs": [
+        {
+          "name": "refused",
+          "rules": [],
+          "when": {
+            "operation": "urn:acme:account-management:operation:cannot-deactivate-account"
           }
         },
         {
@@ -855,34 +1069,7 @@
           "name": "refused",
           "rules": [],
           "when": {
-            "call": "urn:urn-smith:core:operation:not-equals",
-            "type": {
-              "kind": "boolean"
-            },
-            "typeArguments": {
-              "t": {
-                "kind": "string"
-              }
-            },
-            "with": {
-              "left": {
-                "path": [
-                  "input",
-                  "account-status"
-                ],
-                "type": {
-                  "kind": "string"
-                }
-              },
-              "right": {
-                "literal": {
-                  "string": "suspended"
-                },
-                "type": {
-                  "kind": "string"
-                }
-              }
-            }
+            "operation": "urn:acme:account-management:operation:cannot-restore-account"
           }
         },
         {
@@ -909,34 +1096,7 @@
           "name": "refused",
           "rules": [],
           "when": {
-            "call": "urn:urn-smith:core:operation:not-equals",
-            "type": {
-              "kind": "boolean"
-            },
-            "typeArguments": {
-              "t": {
-                "kind": "string"
-              }
-            },
-            "with": {
-              "left": {
-                "path": [
-                  "input",
-                  "account-status"
-                ],
-                "type": {
-                  "kind": "string"
-                }
-              },
-              "right": {
-                "literal": {
-                  "string": "active"
-                },
-                "type": {
-                  "kind": "string"
-                }
-              }
-            }
+            "operation": "urn:acme:account-management:operation:cannot-suspend-account"
           }
         },
         {
@@ -963,67 +1123,7 @@
           "name": "refused",
           "rules": [],
           "when": {
-            "call": "urn:urn-smith:core:operation:or",
-            "type": {
-              "kind": "boolean"
-            },
-            "with": {
-              "left": {
-                "call": "urn:urn-smith:core:operation:not-equals",
-                "type": {
-                  "kind": "boolean"
-                },
-                "typeArguments": {
-                  "t": {
-                    "kind": "string"
-                  }
-                },
-                "with": {
-                  "left": {
-                    "path": [
-                      "input",
-                      "account-status"
-                    ],
-                    "type": {
-                      "kind": "string"
-                    }
-                  },
-                  "right": {
-                    "literal": {
-                      "string": "pending-verification"
-                    },
-                    "type": {
-                      "kind": "string"
-                    }
-                  }
-                }
-              },
-              "right": {
-                "call": "urn:urn-smith:core:operation:not",
-                "type": {
-                  "kind": "boolean"
-                },
-                "with": {
-                  "value": {
-                    "call": "urn:urn-smith:core:operation:has",
-                    "type": {
-                      "kind": "boolean"
-                    },
-                    "with": {
-                      "value": {
-                        "path": [
-                          "input",
-                          "email"
-                        ],
-                        "type": {
-                          "kind": "string"
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
+            "operation": "urn:acme:account-management:operation:cannot-verify-email"
           }
         },
         {

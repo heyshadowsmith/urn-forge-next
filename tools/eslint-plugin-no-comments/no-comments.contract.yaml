@@ -95,7 +95,7 @@ definitions:
     rules: none
   file-name-text:
     description: One file name to read
-    intent: Gives language-of and has-generated-file-name their input
+    intent: Gives language-of its input
     type: object
     type-parameters: none
     properties:
@@ -119,7 +119,7 @@ definitions:
             - language
   file:
     description: The name and the text of one file to lint
-    intent: Gives has-comments and lint their input
+    intent: Gives lint and its conditions their input
     type: object
     type-parameters: none
     properties:
@@ -167,7 +167,7 @@ operations:
     description: True when the last part of the file name has .generated. or _generated. after at least one other character
     intent: Uses the same marker as the build, so the linter skips exactly the files the build may write
     type-parameters: none
-    input: urn:urn-smith-tools:no-comments:definition:file-name-text
+    input: urn:urn-smith-tools:no-comments:definition:file
     outputs:
       - result:
           value: boolean
@@ -226,19 +226,11 @@ operations:
       - skipped:
           value: none
           rules: none
-          when:
-            urn:urn-smith-tools:no-comments:operation:has-generated-file-name:
-              file-name:
-                path: input.file-name
+          when: urn:urn-smith-tools:no-comments:operation:has-generated-file-name
       - flagged:
           value: urn:urn-smith-tools:no-comments:definition:problems
           rules: none
-          when:
-            urn:urn-smith-tools:no-comments:operation:has-comments:
-              file-name:
-                path: input.file-name
-              source:
-                path: input.source
+          when: urn:urn-smith-tools:no-comments:operation:has-comments
       - clean:
           value: none
           rules: none

@@ -34,6 +34,8 @@ const scenario = (operation: string, input: string, output: string, expected?: s
 const features = (double: string): Record<string, string> => ({
   "double.feature": `Feature: double\n${double}`,
   "flip.feature": `Feature: flip\n${scenario("flip", "3", "result", "-3")}`,
+  "is-negative.feature": `Feature: is-negative\n${scenario("is-negative", "-3", "result", "true")}${scenario("is-negative", "0", "result", "false")}`,
+  "is-zero.feature": `Feature: is-zero\n${scenario("is-zero", "0", "result", "true")}${scenario("is-zero", "5", "result", "false")}`,
   "ping.feature": `Feature: ping\n${scenario("ping", "3", "ok")}`,
   "sign.feature": `Feature: sign\n${scenario("sign", "-3", "negative", "3")}${scenario("sign", "0", "zero")}${scenario("sign", "5", "positive", "5")}`,
 });

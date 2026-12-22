@@ -36,7 +36,7 @@ test("the check of each set rule has a scenario of a set that breaks the rule an
   const scenarios = checkerDomain().features.flatMap(({ read }) => read.feature?.scenarios ?? []);
   const results = (operation: string): Set<string> => new Set(scenarios.flatMap(({ when, then }) => (when.kind === "run" && when.operation === operation && then.kind === "output" ? [(then.expected ?? "").trim()] : [])));
   const set = Object.values(model.rules).filter((rule) => model.operations[rule.check.slice(rule.check.lastIndexOf(":") + 1)]?.body === "none");
-  assert.equal(set.length, 33);
+  assert.equal(set.length, 34);
   for (const rule of set) assert.deepEqual([...results(rule.check)].sort(), ["false", "true"], rule.check);
 });
 

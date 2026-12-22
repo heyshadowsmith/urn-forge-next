@@ -18,6 +18,7 @@ export const implementation: ContractCheckingImplementation = {
   bodyFormCheck: holds("body-form"),
   boundNameCheck: holds("bound-name"),
   callArgumentsCheck: holds("call-arguments"),
+  conditionFitsOperationCheck: holds("condition-fits-operation"),
   contractFileNameCheck: holds("contract-file-name"),
   deprecatedPartCheck: holds("deprecated-part"),
   distinctVariantsCheck: holds("distinct-variants"),

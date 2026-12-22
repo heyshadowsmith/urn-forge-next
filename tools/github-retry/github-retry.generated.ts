@@ -241,19 +241,29 @@ export type RetryResult = { output: "refused" } | { output: "retrying" };
  * @see urn:urn-smith-tools:github-retry:operation:retry
  */
 export function retry(input: FailureFields): RetryResult {
-  if (core.atLeast<rt.Decimal>({ left: input.attempt, right: input.attempts })) return { output: "refused" };
+  if (isLastCall(input)) return { output: "refused" };
   return { output: "retrying" };
 }
 
 /**
- * The name of the output of retry whose guard holds for the input, found without the core
+ * The name of the output of retry whose guard holds for the input
  *
  * @intent Lets a tool find the output that an input reaches
  * @see urn:urn-smith-tools:github-retry:operation:retry
  */
 export function retryOutputName(input: FailureFields): "refused" | "retrying" {
-  if (core.atLeast<rt.Decimal>({ left: input.attempt, right: input.attempts })) return "refused";
+  if (isLastCall(input)) return "refused";
   return "retrying";
+}
+
+/**
+ * True when the tool has made every call it may
+ *
+ * @intent Tells retry when to stop calling
+ * @see urn:urn-smith-tools:github-retry:operation:is-last-call
+ */
+export function isLastCall(input: FailureFields): boolean {
+  return core.atLeast<rt.Decimal>({ left: input.attempt, right: input.attempts });
 }
 
 /**
