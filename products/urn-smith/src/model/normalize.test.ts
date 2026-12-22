@@ -50,6 +50,8 @@ const BILLING = file("billing", ["urn:acme:money: 1.2.0", "urn:urn-smith:core: 0
   ...definition("amount-or-text", ["type: union", "type-parameters: none", "variants:", "  amount: decimal", "  text: string", "  lines: urn:acme:billing:definition:lines", "rules: none"]),
   ...definition("tagged", ["type: union", "type-parameters: none", "variants:", "  line: urn:acme:billing:definition:line", "  other: urn:acme:billing:definition:line", "tag: kind", "rules: none"]),
   ...definition("status", ["type: string", "type-parameters: none", "rules:", "  - urn:urn-smith:core:rule:one-of-choices:", "      choices:", "        - draft", "        - paid"]),
+  ...definition("kit", ["type: object", "type-parameters: none", "properties:", "  part: string", "rules:", "  - urn:urn-smith:core:rule:required-properties:", "      properties: none"]),
+  ...definition("absent", ["type: string", "type-parameters: none", "rules:", "  - urn:urn-smith:core:rule:matches-pattern:", "      pattern: none"]),
   ...definition("legacy", ["type: urn:acme:money:definition:old-amount", "type-parameters: none", "rules: none"]),
 ]);
 
@@ -117,6 +119,68 @@ test("a union with no tag gives each variant its JSON type, and a tagged union g
 
 test("every value names its kind, as a literal of a body does", () => {
   assert.deepEqual(billing?.definitions["status"]?.rules, [{ rule: "urn:urn-smith:core:rule:one-of-choices", arguments: { choices: { list: [{ string: "draft" }, { string: "paid" }] } } }]);
+});
+
+test("a rule argument written none is an empty list for a parameter that is a list, and the text none for a text", () => {
+  assert.deepEqual(billing?.definitions["kit"]?.rules, [{ rule: "urn:urn-smith:core:rule:required-properties", arguments: { properties: { list: [] } } }]);
+  assert.equal(billing?.definitions["kit"]?.properties?.["part"]?.required, false);
+  assert.deepEqual(billing?.definitions["absent"]?.rules, [{ rule: "urn:urn-smith:core:rule:matches-pattern", arguments: { pattern: { string: "none" } } }]);
+});
+
+test("a rule argument written none is an empty list or map inside another argument, and when the input of the check narrows another", () => {
+  const own = (sort: string, name: string): string => `urn:acme:words:${sort}:${name}`;
+  const listOf = (item: string): string => `\n          urn:urn-smith:core:definition:list-of:\n            t: ${item}`;
+  const words = {
+    name: "words.contract.yaml",
+    text: `contract:
+  namespace: acme
+  domain: words
+  version: 1.0.0
+  description: The words of the test
+  intent: Gives the test a rule with nested arguments
+uses:
+  urn:urn-smith:core: 0.1.0
+definitions:
+${[
+      ...definition("row", [`type:${listOf("string")}`, "type-parameters: none", "rules: none"]),
+      ...definition("index", ["type: map", "type-parameters: none", "keys: string", `values: ${own("definition", "row")}`, "rules: none"]),
+      ...definition("base", ["type: object", "type-parameters: none", "properties:", "  value: string", `  rows:${listOf(own("definition", "row"))}`, `  index: ${own("definition", "index")}`, "rules:", "  - urn:urn-smith:core:rule:required-properties:", "      properties:", "        - value", "        - rows", "        - index"]),
+      ...definition("narrow", [`type: ${own("definition", "base")}`, "type-parameters: none", "rules: none"]),
+      ...definition("word", ["type: string", "type-parameters: none", "rules:", `  - ${own("rule", "listed")}:`, "      rows:", "        - none", "        - - none", "      index:", "        a: none"]),
+      ...definition("bare", ["type: string", "type-parameters: none", "rules:", `  - ${own("rule", "listed")}:`, "      rows: none", "      index: none"]),
+    ]
+      .map((line) => `  ${line}`)
+      .join("\n")}
+rules:
+  listed:
+    description: A rule of the test
+    intent: Takes lists and maps
+    applies-to:
+      - string
+    check: ${own("operation", "listed-check")}
+    failure-message: Must be listed
+    fix: List the word
+    severity: error
+operations:
+  listed-check:
+    description: The check of the test
+    intent: Checks the rule listed
+    type-parameters: none
+    input: ${own("definition", "narrow")}
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+`,
+  };
+  const found = buildModels([words]);
+  const model = found.models?.["words.contract.yaml"];
+  assert.ok(model !== undefined, JSON.stringify(found.problems));
+  assert.deepEqual(model.definitions["word"]?.rules[0]?.arguments, { rows: { list: [{ list: [] }, { list: [{ string: "none" }] }] }, index: { map: { a: { list: [] } } } });
+  assert.deepEqual(model.definitions["bare"]?.rules[0]?.arguments, { rows: { list: [] }, index: { map: {} } });
 });
 
 test("a definition keeps the contract it identifies and whether it is deprecated", () => {
