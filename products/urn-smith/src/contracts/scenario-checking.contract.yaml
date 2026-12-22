@@ -367,6 +367,15 @@ rules:
     failure-message: Must have a filled scenario that expects the output
     fix: Add a scenario that expects the output to the feature file of the operation
     severity: error
+  covered-rule:
+    description: Each rule of the contract has a filled scenario that it refuses, or one in which its check gives false
+    intent: Makes each rule show a value or an input that breaks it
+    applies-to:
+      - map
+    check: urn:urn-smith:scenario-checking:operation:covered-rule-check
+    failure-message: Must have a filled scenario that the rule refuses
+    fix: Add a scenario with a value or an input that the rule refuses, or one in which its check gives false
+    severity: error
   filled-input:
     description: The doc string of each When step is not empty
     intent: Makes the agent fill each input hole that the generator left
@@ -667,6 +676,18 @@ operations:
   covered-output-check:
     description: True when no file of the folder breaks the rule covered-output
     intent: Checks the rule covered-output
+    type-parameters: none
+    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  covered-rule-check:
+    description: True when no file of the folder breaks the rule covered-rule
+    intent: Checks the rule covered-rule
     type-parameters: none
     input: urn:urn-smith:scenario-checking:definition:folder-check-input
     outputs:

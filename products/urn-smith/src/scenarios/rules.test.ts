@@ -33,6 +33,75 @@ const problems = (command: string, folder: string): string[] => errorPlaces(run(
 const scenario = (...steps: string[]): string => `\n  Scenario: A case of the test\n${steps.join("\n")}\n`;
 const doc = (text: string): string => `      """\n      ${text}\n      """`;
 
+test("a rule that no scenario breaks is refused at the rule, by check and by test", () => {
+  withFixture("gated", (folder) => {
+    build(folder);
+    const uncovered = `${join(folder, "parity.contract.yaml")}#/rules/even error: breaks ${RULE}covered-rule`;
+    assert.deepEqual(problems("check", folder), []);
+    rmSync(join(folder, "parity.features", "even-number.feature"));
+    assert.deepEqual(problems("check", folder), [uncovered]);
+    assert.deepEqual(problems("test", folder), [uncovered]);
+  });
+});
+
+test("a scenario in which the check of the rule gives false covers the rule", () => {
+  withFixture("gated", (folder) => {
+    build(folder);
+    writeFileSync(
+      join(folder, "parity.features", "even-number.feature"),
+      `Feature: even-number\n${scenario('    When I run "urn:acme:parity:operation:even-check" with:', doc("value: 3"), '    Then the output is "result":', doc("false"))}`,
+    );
+    assert.deepEqual(problems("test", folder), []);
+  });
+});
+
+test("the stub of a rule has a value of its definition that the rule refuses", () => {
+  withFixture("stubs", (folder) => {
+    build(folder);
+    assert.equal(
+      readFileSync(join(folder, "tally.features", "small-check.feature"), "utf8"),
+      [
+        "Feature: small-check",
+        "  The count is 99 or less",
+        "  Gives the fixture a rule whose check has a compiled body, and whose stub has no hole",
+        "",
+        "  Scenario: small refuses a value",
+        '    When I check a "urn:acme:tally:definition:count" with:',
+        '      """',
+        "      100",
+        '      """',
+        '    Then the value is refused by "urn:acme:tally:rule:small"',
+        "",
+      ].join("\n"),
+    );
+  });
+});
+
+test("the stub of a rule on an operation has an input that the rule refuses, and build writes no stub for a rule that has its scenario", () => {
+  withFixture("refusals", (folder) => {
+    build(folder);
+    const features = join(folder, "spans.features");
+    assert.throws(() => readFileSync(join(features, "ordered-check.feature")), { code: "ENOENT" });
+    rmSync(join(features, "length.feature"));
+    build(folder);
+    const stub = readFileSync(join(features, "ordered-check.feature"), "utf8");
+    assert.match(stub, /When I run "urn:acme:spans:operation:length" with:\n {6}"""\n {6}\S/u);
+    assert.match(stub, /Then the input is refused by "urn:acme:spans:rule:ordered"\n$/u);
+    assert.deepEqual(problems("check", folder).filter((line) => line.includes("ordered")), []);
+  });
+});
+
+test("the stub of a rule whose check is not written yet leaves the value as a hole", () => {
+  withFixture("gated", (folder) => {
+    rmSync(join(folder, "parity.features"), { recursive: true });
+    rmSync(join(folder, "parity.implementation.ts"));
+    build(folder);
+    const stub = join(folder, "parity.features", "even-check.feature");
+    assert.match(readFileSync(stub, "utf8"), /When I check a "urn:acme:parity:definition:even-number" with:\n {6}"""\n {6}"""\n {4}Then the value is refused by "urn:acme:parity:rule:even"\n$/u);
+    assert.deepEqual(problems("check", folder), [`${stub}:6 error: breaks ${RULE}filled-input`, `${join(folder, "parity.contract.yaml")}#/rules/even error: breaks ${RULE}covered-rule`]);
+  });
+});
+
 test("a check of a rule that is not written yet is named by test, and not taken for a value that breaks the rule", () => {
   withFixture("gated", (folder) => {
     const implementation = join(folder, "parity.implementation.ts");
@@ -109,6 +178,16 @@ const warnOnly = (contract: string): void => {
   assert.notEqual(warned, text);
   writeFileSync(contract, warned);
 };
+
+test("the stub of a rule that only warns runs its check, because no parse refuses such a value", () => {
+  withFixture("stubs", (folder) => {
+    warnOnly(join(folder, "tally.contract.yaml"));
+    build(folder);
+    const stub = readFileSync(join(folder, "tally.features", "small-check.feature"), "utf8");
+    assert.match(stub, /When I run "urn:acme:tally:operation:small-check" with:\n {6}"""\n {6}value: 100\n {6}"""\n {4}Then the output is "result":\n {6}"""\n {6}false\n/u);
+    assert.deepEqual(problems("check", folder).filter((line) => line.includes("small")), []);
+  });
+});
 
 test("test names a check of a used contract that is not written yet when its rule only warns", () => {
   withFixture("gated", (folder) => {

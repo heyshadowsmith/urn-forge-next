@@ -62,7 +62,7 @@ definitions:
 rules:
   small:
     description: The count is 99 or less
-    intent: Gives the fixture a rule whose check has a compiled body, which gets no stub
+    intent: Gives the fixture a rule whose check has a compiled body, and whose stub has no hole
     applies-to:
       - decimal
     check: urn:acme:tally:operation:small-check

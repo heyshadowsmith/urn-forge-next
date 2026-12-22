@@ -36,6 +36,7 @@ const features = (double: string): Record<string, string> => ({
   "flip.feature": `Feature: flip\n${scenario("flip", "3", "result", "-3")}`,
   "is-negative.feature": `Feature: is-negative\n${scenario("is-negative", "-3", "result", "true")}${scenario("is-negative", "0", "result", "false")}`,
   "is-zero.feature": `Feature: is-zero\n${scenario("is-zero", "0", "result", "true")}${scenario("is-zero", "5", "result", "false")}`,
+  "small-check.feature": 'Feature: small-check\n\n  Scenario: A count over 99\n    When I check a "urn:acme:tally:definition:count" with:\n      """\n      100\n      """\n    Then the value is refused by "urn:acme:tally:rule:small"\n',
   "ping.feature": `Feature: ping\n${scenario("ping", "3", "ok")}`,
   "sign.feature": `Feature: sign\n${scenario("sign", "-3", "negative", "3")}${scenario("sign", "0", "zero")}${scenario("sign", "5", "positive", "5")}`,
 });

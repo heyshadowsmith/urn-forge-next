@@ -48,7 +48,7 @@ test("check passes a folder of contracts that pass, and prints nothing", () => {
   assert.equal(result.status, 0, result.stderr);
 });
 
-test("check reports each operation with no scenario as a gap once its domain has a features folder, but the checks of rules", () => {
+test("check reports each operation and each rule with no scenario as a gap once its domain has a features folder", () => {
   const domain = mkdtempSync(join(tmpdir(), "urn-smith-domain-"));
   try {
     cpSync(at("fixtures/test-contract-set"), domain, { recursive: true });
@@ -61,9 +61,11 @@ test("check reports each operation with no scenario as a gap once its domain has
       .map((line) => line.replace(domain, "").replace(/ error: breaks urn:urn-smith:scenario-checking:rule:(\S+)$/u, " $1"));
     assert.deepEqual(gaps, [
       "/checks.contract.yaml#/operations/total-check/outputs/0 covered-output",
+      "/checks.contract.yaml#/rules/total covered-rule",
       "/limits.contract.yaml#/operations/within compiled-body-covered",
       "/limits.contract.yaml#/operations/halt/outputs/0 covered-output",
       "/math.contract.yaml#/operations/add/outputs/0 covered-output",
+      "/payments.contract.yaml#/rules/has-id covered-rule",
     ]);
   } finally {
     rmSync(domain, { recursive: true, force: true });
