@@ -56,6 +56,21 @@ Each name in a generated file comes from the name of its part, with no prefix of
 - A rule `at-least-bound` gives the rule metadata `atLeastBoundRule`, in the file of the contract that holds the rule.
 
 A name that is a reserved word of JavaScript, such as `default`, gets a trailing `_`, as in `default_`.
+In the generated code, a `let` or `each` name also gets a trailing `_` when it is one of these names:
+
+- a function, a schema factory or the metadata of a rule of the same file.
+- the namespace of a contract in `uses`, such as `money`.
+- `v`, `rt`, `implementation` or `input`.
+
+Some parts give a second name:
+
+- An object `line` also gives the type `LineFields`.
+- A generic definition `box` also gives the schema factory `boxSchema`.
+- An operation `tally` with two or more outputs or with its own rules also gives the function `tallyOutputName`.
+- An operation `classify` with two or more outputs also gives the type `ClassifyResult`.
+- A domain `billing` with an implementation also gives the interface `BillingImplementation`.
+
+[The check refuses](domain-contracts.md#generated-names) a definition or an operation whose own name is one of these names, or the name of the metadata of a rule.
 
 Each part has a doc comment with its description, its intent after `@intent`, and its URN after `@see`.
 A deprecated part also has `@deprecated`.
