@@ -227,7 +227,7 @@ test("a runtime that reads null as an object fails the generated suite", async (
 });
 
 test("a runtime whose rules hold when their check fails while it runs fails the generated suite", async () => {
-  const failures = await brokenRuntime("products/urn-smith/fixtures/edges", "if (!(error instanceof Failure)) throw error;\n    return false;", "if (!(error instanceof Failure)) throw error;\n    return true;");
+  const failures = await brokenRuntime("products/urn-smith/fixtures/edges", "if (unwritten === undefined || rule === undefined) return token;", "if (unwritten === undefined || rule === undefined) return undefined;");
   assert.ok(
     failures.some((line) => line.includes("urn:acme:edges:rule:divides-twelve")),
     failures.slice(0, 5).join("\n"),

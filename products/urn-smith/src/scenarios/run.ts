@@ -17,11 +17,9 @@ import { mutantsOf, operationLines } from "./mutate.ts";
 import { impurePlaces } from "./purity.ts";
 import { causeLine, problem, readFeature } from "./read.ts";
 import { type GeneratedModule, type Sandbox, sandboxFor } from "./sandbox.ts";
-import { cycleIn, type Rule } from "../contracts/runtime.ts";
+import { cycleIn, NOT_WRITTEN, type Rule } from "../contracts/runtime.ts";
 
 type Schema = Parameters<typeof Runtime.parse>[0];
-
-const NOT_WRITTEN = "is not written yet";
 
 const same = (left: unknown, right: unknown): boolean => {
   if (typeof (left as { equals?: unknown } | null)?.equals === "function") return typeof (right as { equals?: unknown } | null)?.equals === "function" && (left as Runtime.Decimal).equals(right as Runtime.Decimal);
@@ -40,11 +38,12 @@ interface Run {
   modules: Map<string, GeneratedModule>;
   folder: string;
   sandbox: Sandbox;
+  unwritten: Set<string>;
 }
 
 const runIn = (folder: string, overrides?: Map<string, string>): Run => {
   const sandbox = sandboxFor(folder, overrides);
-  return { rt: sandbox.load(join(folder, "runtime.ts")) as unknown as typeof Runtime, modules: new Map(), folder, sandbox };
+  return { rt: sandbox.load(join(folder, "runtime.ts")) as unknown as typeof Runtime, modules: new Map(), folder, sandbox, unwritten: new Set() };
 };
 
 type NumberRead = { ok: true; value: unknown } | { ok: false; rule?: typeof plainNumberRule };
@@ -117,12 +116,26 @@ const decimals = (run: Run, value: unknown): unknown => {
   return value;
 };
 
-const checked = async (run: Run, type: TypeModel, value: unknown): Promise<{ ok: true; value: unknown } | { ok: false; rules: string[] }> => {
+const noteUnwritten = (run: Run, issues: Runtime.RuleIssue[]): boolean => {
+  const found = issues.flatMap(({ unwritten }) => unwritten ?? []);
+  for (const operation of found) run.unwritten.add(operation);
+  return found.length > 0;
+};
+
+const isUnwritten = (run: Run, error: unknown): boolean => {
+  if (!(error instanceof run.rt.Failure)) return false;
+  if (error.reason !== NOT_WRITTEN) return noteUnwritten(run, error.issues);
+  run.unwritten.add(error.operation);
+  return true;
+};
+
+const checked = async (run: Run, type: TypeModel, value: unknown): Promise<{ ok: true; value: unknown } | { ok: false; rules: string[]; unwritten?: boolean }> => {
   const schema = await schemaOf(run, type);
   if (schema === undefined && cycleIn(value) !== undefined) return { ok: false, rules: ["urn:urn-smith:core:rule:value-fits-type"] };
   if (schema === undefined) return { ok: true, value: run.sandbox.enter(decimals(run, value)) };
   const parsed = run.rt.parse(schema, run.sandbox.enter(value));
-  return parsed.ok ? { ok: true, value: parsed.value } : { ok: false, rules: parsed.issues.map((issue) => issue.rule) };
+  noteUnwritten(run, parsed.warnings);
+  return parsed.ok ? { ok: true, value: parsed.value } : { ok: false, rules: parsed.issues.map((issue) => issue.rule), unwritten: noteUnwritten(run, parsed.issues) };
 };
 
 const failedAs = (run: Run, error: unknown, operation: string): boolean => error instanceof run.rt.Failure && error.operation === operation && error.issues.length === 0 && error.reason !== NOT_WRITTEN;
@@ -201,16 +214,17 @@ const syncChecker = (run: Run): Checker => (type, value) => {
   const schema = run.modules.get(domain)?.[`${pascal(name)}Schema`];
   if (typeof schema !== "object" || schema === null) return undefined;
   const parsed = run.rt.parse(schema as Schema, run.sandbox.enter(plainOf(value, (decimal) => run.rt.Decimal.of(decimal))));
-  return parsed.ok ? [] : parsed.issues.map(({ rule, path }) => ({ rule, path }));
+  if (parsed.ok) return [];
+  noteUnwritten(run, parsed.issues);
+  return parsed.issues.map(({ rule, path }) => ({ rule, path }));
 };
 
-const propertyLines = async (run: Run, domain: ContractWithFeatures, troubled: Set<string>, budget: number): Promise<{ lines: string[]; missing: boolean; failed: string[] }> => {
+const propertyLines = async (run: Run, domain: ContractWithFeatures, troubled: Set<string>, budget: number): Promise<{ lines: string[]; failed: string[] }> => {
   const { model } = domain;
   for (const used of [model, ...Object.keys(model.uses).flatMap((urn) => domain.byUrn.get(urn) ?? [])]) await moduleOf(run, used.contract.domain).catch(() => undefined);
   const module = await moduleOf(run, model.contract.domain);
   const lines: string[] = [];
   const failed: string[] = [];
-  let missing = false;
   for (const [name, operation] of Object.entries(model.operations)) {
     if (operation.body !== "none" || troubled.has(operation.urn)) continue;
     const call = callOf(run, model.contract.domain, name);
@@ -239,8 +253,7 @@ const propertyLines = async (run: Run, domain: ContractWithFeatures, troubled: S
         const declared = operation.outputs.find((output) => output.name === actual.output);
         passed = declared !== undefined && (declared.value === undefined || (await checked(run, declared.value, actual.value)).ok);
       } catch (error) {
-        if (error instanceof run.rt.Failure && error.reason === NOT_WRITTEN) {
-          missing = true;
+        if (isUnwritten(run, error)) {
           failed.push(operation.urn);
           break;
         }
@@ -252,23 +265,25 @@ const propertyLines = async (run: Run, domain: ContractWithFeatures, troubled: S
       break;
     }
   }
-  return { lines, missing, failed };
+  return { lines, failed };
 };
 
 interface Outcome {
   lines: string[];
   troubled: Set<string>;
-  missing: boolean;
 }
 
 const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImplementation: boolean, scope?: Set<string>): Promise<Outcome> => {
   const lines: string[] = [];
-  let missing = false;
   const troubled = new Set<string>();
   let current: string | undefined;
   const report = (place: string, rule: Rule): void => {
     lines.push(...problemLines(place, problem(0, rule)));
     if (current !== undefined) troubled.add(current);
+  };
+  const waits = (found: { ok: boolean; unwritten?: boolean }): boolean => {
+    if (found.unwritten === true && current !== undefined) troubled.add(current);
+    return found.unwritten === true;
   };
   for (const { path, read } of domain.features) {
     if (read.problems.length > 0) troubled.add(`${domain.model.contract.urn}:operation:${basename(path, ".feature")}`);
@@ -285,6 +300,7 @@ const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImple
           continue;
         }
         const result = await checked(run, { ref: when.definition, arguments: {} }, value.value);
+        if (waits(result)) continue;
         if (then.kind !== "value-refused" || result.ok || !result.rules.includes(then.rule)) report(at(then.line), stepValueFitsTypeRule);
         continue;
       }
@@ -296,6 +312,7 @@ const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImple
           continue;
         }
         const result = await checked(run, operation.input, value.value);
+        if (waits(result)) continue;
         if (!result.ok) {
           if (!result.rules.includes(then.rule)) report(at(then.line), stepValueFitsTypeRule);
           continue;
@@ -307,13 +324,15 @@ const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImple
           call(result.value);
           report(at(then.line), stepValueFitsTypeRule);
         } catch (error) {
-          if (!refusedBy(run, error).includes(then.rule)) report(at(then.line), stepValueFitsTypeRule);
+          if (isUnwritten(run, error)) troubled.add(when.operation);
+          else if (!refusedBy(run, error).includes(then.rule)) report(at(then.line), stepValueFitsTypeRule);
         }
         continue;
       }
       if (then.kind === "fails") {
         const input = yamlOf(run, when.input ?? "");
         const given = operation === undefined || !input.ok ? { ok: false as const } : await checked(run, operation.input, input.value);
+        if (waits(given)) continue;
         if (!given.ok || operation === undefined) {
           report(at(when.line), unread(input));
           continue;
@@ -326,11 +345,9 @@ const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImple
           call(given.value);
           report(at(scenario.line), compiled ? scenarioMatchesCompiledBodyRule : passingScenarioRule);
         } catch (error) {
-          if (compiled) {
+          if (isUnwritten(run, error)) troubled.add(when.operation);
+          else if (compiled) {
             if (!(error instanceof run.rt.Failure) || error.issues.length > 0) report(at(scenario.line), scenarioMatchesCompiledBodyRule);
-          } else if (error instanceof run.rt.Failure && error.reason === NOT_WRITTEN) {
-            missing = true;
-            troubled.add(when.operation);
           } else if (!failedAs(run, error, when.operation)) report(at(scenario.line), error instanceof run.rt.Failure && error.issues.length > 0 ? outputKeepsRulesRule : implementationReturnsRule);
         }
         continue;
@@ -339,12 +356,14 @@ const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImple
       const declared = operation?.outputs.find((output) => output.name === then.output);
       const input = yamlOf(run, when.input ?? "");
       const given = operation === undefined || !input.ok ? { ok: false as const } : await checked(run, operation.input, input.value);
+      if (waits(given)) continue;
       if (!given.ok || operation === undefined) {
         report(at(when.line), unread(input));
         continue;
       }
       const expectedText = yamlOf(run, then.kind === "output" ? (then.expected ?? "") : "");
       const expected = declared === undefined || !expectedText.ok ? { ok: false as const } : declared.value === undefined ? { ok: true as const, value: undefined } : await checked(run, declared.value, expectedText.value);
+      if (waits(expected)) continue;
       if (!expected.ok || declared === undefined) {
         report(at(then.line), unread(expectedText));
         continue;
@@ -358,10 +377,8 @@ const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImple
         try {
           picked = (pick as (input: unknown) => unknown)(given.value);
         } catch (error) {
-          if (!fixed && error instanceof run.rt.Failure && error.reason === NOT_WRITTEN) {
-            missing = true;
-            troubled.add(when.operation);
-          } else if (fixed || (error instanceof run.rt.Failure && error.operation === operation.urn)) report(at(when.line), stepValueFitsTypeRule);
+          if (isUnwritten(run, error)) troubled.add(when.operation);
+          else if (fixed || (error instanceof run.rt.Failure && error.operation === operation.urn)) report(at(when.line), stepValueFitsTypeRule);
           else report(at(scenario.line), implementationReturnsRule);
           continue;
         }
@@ -376,11 +393,13 @@ const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImple
         let gave: unknown;
         try {
           gave = call(given.value);
-        } catch {
-          report(at(scenario.line), scenarioMatchesCompiledBodyRule);
+        } catch (error) {
+          if (isUnwritten(run, error)) troubled.add(when.operation);
+          else report(at(scenario.line), scenarioMatchesCompiledBodyRule);
           continue;
         }
         const value = declared.value === undefined ? { ok: true as const, value: undefined } : await checked(run, declared.value, gave);
+        if (waits(value)) continue;
         if (!value.ok || !same(value.value, expected.value)) report(at(scenario.line), scenarioMatchesCompiledBodyRule);
         continue;
       }
@@ -389,10 +408,8 @@ const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImple
       try {
         result = call(given.value);
       } catch (error) {
-        if (error instanceof run.rt.Failure && error.reason === NOT_WRITTEN) {
-          missing = true;
-          troubled.add(when.operation);
-        } else report(at(scenario.line), error instanceof run.rt.Failure && error.issues.length > 0 ? outputKeepsRulesRule : implementationReturnsRule);
+        if (isUnwritten(run, error)) troubled.add(when.operation);
+        else report(at(scenario.line), error instanceof run.rt.Failure && error.issues.length > 0 ? outputKeepsRulesRule : implementationReturnsRule);
         continue;
       }
       const [only] = operation.outputs;
@@ -403,11 +420,12 @@ const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImple
       }
       if (declared.value === undefined) continue;
       const gave = await checked(run, declared.value, actual.value);
+      if (waits(gave)) continue;
       if (!gave.ok) report(at(scenario.line), outputKeepsRulesRule);
       else if (!same(gave.value, expected.value)) report(at(scenario.line), passingScenarioRule);
     }
   }
-  return { lines, troubled, missing };
+  return { lines, troubled };
 };
 
 export interface MutantSetup {
@@ -445,13 +463,13 @@ export const mutantRunner = async (setup: MutantSetup): Promise<(job: MutantJob)
   return async ({ scope, source }) => {
     if (source === undefined) {
       const outcome = await scenarioOutcome(run, domain, true, new Set(scope));
-      return outcome.lines.length > 0 || outcome.missing;
+      return outcome.lines.length > 0 || run.unwritten.size > 0;
     }
     try {
       const changed = runIn(folder, new Map([[setup.implementation, source]]));
       await moduleOf(changed, model.contract.domain);
       const outcome = await scenarioOutcome(changed, domain, true, new Set(scope));
-      return outcome.lines.length > 0 || outcome.missing;
+      return outcome.lines.length > 0 || changed.unwritten.size > 0;
     } catch {
       return true;
     }
@@ -563,7 +581,7 @@ const loadProblem = (folder: string, domain: ContractWithFeatures): string[] => 
   return [];
 };
 
-const runDomain = async (domain: ContractWithFeatures, callImplementation: boolean, base: string, budget: number): Promise<string[]> => {
+const runDomain = async (domain: ContractWithFeatures, callImplementation: boolean, base: string, budget: number, reported: Set<string>): Promise<string[]> => {
   const folder = dirname(domain.contract);
   const implementation = join(folder, `${domain.model.contract.domain}.implementation.ts`);
   const gen = join(folder, `${domain.model.contract.domain}.generated.ts`);
@@ -577,19 +595,24 @@ const runDomain = async (domain: ContractWithFeatures, callImplementation: boole
     return [...impure, ...loadProblem(folder, domain)];
   }
   const outcome = await scenarioOutcome(run, domain, callImplementation);
-  const { troubled, missing } = outcome;
+  const { troubled } = outcome;
   if (!callImplementation) return outcome.lines;
   const lines = [...impure, ...outcome.lines];
   const found = await propertyLines(run, domain, troubled, budget);
   lines.push(...found.lines);
   for (const urn of found.failed) troubled.add(urn);
-  if (missing || found.missing) lines.push(...problemLines(implementation, problem(0, implementationPresentRule)));
+  for (const path of new Set([...run.unwritten].map((urn) => join(folder, `${partName(urn).domain}.implementation.ts`)))) {
+    if (reported.has(path)) continue;
+    reported.add(path);
+    lines.push(...problemLines(path, problem(0, implementationPresentRule)));
+  }
   lines.push(...(await mutationLines(domain, troubled, implementation, base)));
   return lines;
 };
 
 export const scenarioRunLines = async (domains: ContractWithFeatures[], callImplementation: boolean, base = "HEAD", budget = INPUT_BUDGET): Promise<string[]> => {
   const lines: string[] = [];
-  for (const found of await Promise.all(domains.map((domain) => runDomain(domain, callImplementation, base, budget)))) lines.push(...found);
+  const reported = new Set<string>();
+  for (const found of await Promise.all(domains.map((domain) => runDomain(domain, callImplementation, base, budget, reported)))) lines.push(...found);
   return lines;
 };

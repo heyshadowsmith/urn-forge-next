@@ -100,6 +100,17 @@ test("read and has step only through own keys, so an inherited name such as cons
   assert.equal(read({ a: undefined }, ["a", "b"]), undefined);
 });
 
+test("a rule whose check is not written yet refuses a value with a message of its own, and names the check", () => {
+  const operation = "urn:acme:billing:operation:minimum-check";
+  const missing = (): never => {
+    throw new Failure(operation, "is not written yet");
+  };
+  const issue = { rule: minimum.urn, path: [], message: `Cannot be checked, because ${operation} is not written yet`, fix: `Write ${operation} in the implementation`, unwritten: operation };
+  assert.deepEqual(parse(decimal(ruleCheck(minimum, missing, { bound: Decimal.of("1") })), 2), { ok: false, issues: [issue], warnings: [] });
+  const warned = parse(decimal(ruleCheck({ ...minimum, severity: "warning" }, missing, { bound: Decimal.of("1") })), 2);
+  assert.deepEqual([warned.ok, warned.warnings], [true, [issue]]);
+});
+
 test("checkOrFail returns a value that keeps each check, and throws a Failure that names the operation", () => {
   const atLeastOne = ruleCheck(minimum, atLeast, { bound: Decimal.of("1") });
   assert.ok(checkOrFail(Decimal.of("2"), "urn:acme:billing:operation:total", atLeastOne).equals(Decimal.of("2")));
