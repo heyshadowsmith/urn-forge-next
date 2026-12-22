@@ -42,3 +42,42 @@ export const resultName = (operation: string): string => `${pascal(operation)}Re
 export const outputNameFunction = (operation: string): string => `${camel(operation)}OutputName`;
 
 export const implementationInterface = (domain: string): string => `${pascal(domain)}Implementation`;
+
+export interface NamedParts {
+  domain: string;
+  definitions: { name: string; generic: boolean; object: boolean }[];
+  rules: string[];
+  operations: { name: string; outputs: number; valued: boolean; ruled: boolean; compiled: boolean }[];
+}
+
+export interface GeneratedName {
+  text: string;
+  space: "type" | "value";
+  kind: "domain" | "definition" | "rule" | "operation";
+  part: string;
+  own: boolean;
+}
+
+export const generatedNames = (parts: NamedParts): GeneratedName[] => {
+  const written = parts.operations.some((operation) => !operation.compiled && operation.valued);
+  return [
+    ...(written ? [{ text: implementationInterface(parts.domain), space: "type", kind: "domain", part: parts.domain, own: false } as const] : []),
+    ...parts.definitions.flatMap(({ name, generic, object }): GeneratedName[] => {
+      const at = { kind: "definition", part: name } as const;
+      return [
+        { ...at, text: pascal(name), space: "type", own: true },
+        ...(object ? [{ ...at, text: fieldsName(name), space: "type", own: false } as const] : []),
+        { ...at, text: schemaName(name, generic), space: "value", own: false },
+      ];
+    }),
+    ...parts.rules.map((name): GeneratedName => ({ text: ruleName(name), space: "value", kind: "rule", part: name, own: false })),
+    ...parts.operations.flatMap(({ name, outputs, ruled, compiled }): GeneratedName[] => {
+      const at = { kind: "operation", part: name } as const;
+      return [
+        { ...at, text: functionName(name), space: "value", own: true },
+        ...(outputs > 1 && !compiled ? [{ ...at, text: resultName(name), space: "type", own: false } as const] : []),
+        ...(outputs > 1 || ruled ? [{ ...at, text: outputNameFunction(name), space: "value", own: false } as const] : []),
+      ];
+    }),
+  ];
+};

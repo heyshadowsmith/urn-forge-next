@@ -28,7 +28,7 @@ const TAKEN = new Set(["v", "rt", "implementation", "input"]);
 
 const local = (scope: Scope, name: string): string => {
   const text = functionName(name);
-  return TAKEN.has(text) || [...scope.context.aliases.values()].includes(text) ? `${text}_` : text;
+  return TAKEN.has(text) || scope.context.declared.has(text) || [...scope.context.aliases.values()].includes(text) ? `${text}_` : text;
 };
 
 const bind = (scope: Scope, name: string, bound: Bound): Scope => ({ ...scope, names: new Map([...scope.names, [name, bound]]) });

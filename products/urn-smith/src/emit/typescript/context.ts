@@ -7,6 +7,7 @@ export interface Context {
   aliases: Map<string, string>;
   used: Set<string>;
   pending: Set<string>;
+  declared: Set<string>;
 }
 
 export const quote = (text: string): string => JSON.stringify(text);
