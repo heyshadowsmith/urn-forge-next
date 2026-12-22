@@ -1,9 +1,7 @@
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { selectBetween, type Selection } from "./affected-tests.ts";
 import { checksOfCommit, markdownInCodeCommit } from "./commit-rules.ts";
 import { cacheKey, coverageFile, pool, readCache, withCoverage, writeCache, type Result } from "./tree-cache.ts";
 
@@ -49,27 +47,16 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
   });
 }
 
-const quoted = (path: string): string => `'${path.replaceAll("'", "'\\''")}'`;
-
-const testScript = (script: string, selection: Selection): string | undefined => {
-  if (selection.all) return script;
-  if (selection.tests.length === 0) return undefined;
-  return `node --test ${selection.tests.map(quoted).join(" ")}`;
-};
-
-const runScript = async (dir: string, name: string, full: string, lcov: string | undefined, selection: Selection): Promise<Result> => {
-  const picked = name === "test" ? testScript(full, selection) : full;
-  if (picked === undefined) return { check: name, ok: true, output: selection.reason };
-  const script = picked;
+const runScript = async (dir: string, name: string, script: string, lcov: string | undefined): Promise<Result> => {
   const covered = name === "test" && lcov !== undefined ? withCoverage(script, lcov) : undefined;
-  if (covered === undefined || lcov === undefined) return script === full ? run(dir, name, "npm", ["run", name]) : run(dir, name, "sh", ["-c", script]);
+  if (covered === undefined || lcov === undefined) return run(dir, name, "npm", ["run", name]);
   mkdirSync(dirname(lcov), { recursive: true });
   const result = await run(dir, name, "sh", ["-c", covered]);
   if (!result.ok) rmSync(lcov, { force: true });
   return result;
 };
 
-const checkTree = async (sha: string, checks: string[], lcov: string | undefined, selection: Selection): Promise<Result[]> => {
+const checkTree = async (sha: string, checks: string[], lcov: string | undefined): Promise<Result[]> => {
   const dir = mkdtempSync(join(tmpdir(), "pr-prep-"));
   git("worktree", "add", "--detach", "--quiet", dir, sha);
   active.add(dir);
@@ -80,7 +67,7 @@ const checkTree = async (sha: string, checks: string[], lcov: string | undefined
     if (!install.ok) return [install];
     const scripts: Record<string, string> = JSON.parse(readFileSync(manifest, "utf8")).scripts ?? {};
     const results = [install];
-    for (const name of checks.filter((script) => script in scripts)) results.push(await runScript(dir, name, scripts[name] ?? "", lcov, selection));
+    for (const name of checks.filter((script) => script in scripts)) results.push(await runScript(dir, name, scripts[name] ?? "", lcov));
     return results;
   } finally {
     git("worktree", "remove", "--force", dir);
@@ -94,12 +81,7 @@ const jobs = Number(process.env.PR_PREP_JOBS) || Math.max(1, Math.floor(availabl
 const commits = git("rev-list", "--reverse", `${base}..${head}`).split("\n").filter(Boolean);
 const trees = new Map<string, string>(commits.map((sha) => [sha, git("rev-parse", `${sha}^{tree}`)]));
 const checks = new Map<string, string[]>(commits.map((sha) => [sha, checksOfCommit(pathsOf(sha))]));
-const selections = new Map<string, Selection>(commits.map((sha) => [sha, selectBetween(`${sha}^`, sha)]));
-const selectionTag = (sha: string): string => {
-  const selection = selections.get(sha)!;
-  return selection.all ? "tests:all" : `tests:${createHash("sha256").update(selection.tests.join("\n")).digest("hex").slice(0, 12)}`;
-};
-const keyOf = (sha: string): string => cacheKey(trees.get(sha)!, process.version, [...checks.get(sha)!, selectionTag(sha)]);
+const keyOf = (sha: string): string => cacheKey(trees.get(sha)!, process.version, checks.get(sha)!);
 
 const tested = commits.filter((sha) => checks.get(sha)!.includes("test")).at(-1);
 const headTree = commits.length > 0 ? trees.get(commits.at(-1)!)! : undefined;
@@ -127,7 +109,7 @@ for (const sha of commits) {
 }
 
 const built = await pool(pending, jobs, async (sha) => {
-  const results = await checkTree(sha, checks.get(sha)!, coverageOf(sha), selections.get(sha)!);
+  const results = await checkTree(sha, checks.get(sha)!, coverageOf(sha));
   if (cacheDir !== undefined) writeCache(cacheDir, keyOf(sha), results);
   return results;
 });

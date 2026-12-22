@@ -26,14 +26,6 @@ test("the risk tool and its map are Tier 5 config, and its tests are tests", () 
   assert.equal(c.surface("risk-map.yml").surface, "config");
 });
 
-test("the files that pick the tests, check the standing reason and run the scan on GitHub are tier 5 config", () => {
-  for (const path of ["tools/pr-prep/affected-tests.ts", "tools/pr-prep/standing.ts", "tools/pr-prep/risk-report.ts", "tools/pr-prep/pr-prep.contract.yaml", "tools/pr-prep/pr-prep.generated.ts", ".github/workflows/risk.yml"]) {
-    assert.deepEqual(c.surface(path), { surface: "config", matched: true }, path);
-    assert.equal(c.tier(path).tier, 5, path);
-  }
-  assert.equal(c.surface("tools/pr-prep/affected-tests.test.ts").surface, "test");
-});
-
 test("agent instructions and the files AGENTS.md imports are instructions", () => {
   assert.equal(c.surface(".claude/skills/pr-prep/SKILL.md").surface, "instruction");
   assert.equal(c.surface("AGENTS.md").surface, "instruction");
@@ -83,19 +75,4 @@ test("generated files are code at tier 1, and the agent's core file keeps the de
 test("the license files are docs, at the root and in the product", () => {
   assert.equal(c.surface("LICENSE").surface, "docs");
   assert.equal(c.surface("products/urn-smith/LICENSE").surface, "docs");
-});
-
-test("the contracts of the language, their scenarios, the docs and the decision records are tier 4, and the product code keeps tier 3", () => {
-  for (const path of [
-    "products/urn-smith/src/contracts/core.contract.yaml",
-    "products/urn-smith/src/contracts/contract-checking.contract.yaml",
-    "products/urn-smith/src/contracts/scenario-checking.contract.yaml",
-    "products/urn-smith/src/contracts/core.features/README.md",
-    "products/docs/domain-contracts.md",
-    "products/urn-smith/decisions/0059-read-each-number-of-a-scenario-exactly.md",
-    "knowledge/decisions/0019-every-why-is-an-answer-the-human-picked.md",
-  ]) assert.equal(c.tier(path).tier, 4, path);
-  assert.equal(c.tier("products/urn-smith/src/contracts/core.implementation.ts").tier, 3);
-  assert.equal(c.tier("products/urn-smith/src/contracts/core.generated.ts").tier, 1);
-  assert.equal(c.tier("knowledge/risk-scan.md").tier, 1);
 });

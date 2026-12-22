@@ -895,7 +895,6 @@ definitions:
       schema-check: urn:urn-smith-tools:risk-scan:definition:schema-check
       runs-on-pull-request: boolean
       loaded-by-tested-code: boolean
-      regression-test: boolean
       script: boolean
       thresholds: urn:urn-smith-tools:risk-scan:definition:thresholds
     rules:
@@ -1723,9 +1722,9 @@ definitions:
             - rollback-missing
             - unmatched
             - units
-  merge-facts:
+  squash-facts:
     description: The Effects, risk and band of a pull request
-    intent: Gives merge-trailers what it writes
+    intent: Gives squash-trailers what it writes
     type: object
     type-parameters: none
     properties:
@@ -2173,7 +2172,7 @@ operations:
     rules: none
     body: none
   unit-score:
-    description: The Severity from the Surface, tier and reversibility, the highest Occurrence signal, and the Detection from the strongest check of a file, with a guarded tier for docs and tests and full credit for a covered change that brings its own new test
+    description: The Severity from the Surface, tier and reversibility, the highest Occurrence signal, and the Detection from the strongest check of a file
     intent: Scores one changed file by the FMEA method of the risk map
     type-parameters: none
     input: urn:urn-smith-tools:risk-scan:definition:unit-facts
@@ -2376,11 +2375,11 @@ operations:
           when: always
     rules: none
     body: none
-  merge-trailers:
-    description: The Effect, Risk-Score and Risk-Band trailers of the merge commit, with the strongest Effect of the pull request
+  squash-trailers:
+    description: The Effect, Risk-Score and Risk-Band trailers of the squash commit, with the strongest Effect of the pull request
     intent: Carries the scan into the history of main
     type-parameters: none
-    input: urn:urn-smith-tools:risk-scan:definition:merge-facts
+    input: urn:urn-smith-tools:risk-scan:definition:squash-facts
     outputs:
       - result:
           value: string

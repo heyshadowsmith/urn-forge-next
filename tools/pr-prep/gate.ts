@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { baseBranch, createsPr, headBranch, repoOf } from "./creates-pr.ts";
+import { riskProblem, riskReportFile, type RiskVerdict } from "./risk-report.ts";
 import { stackProblem, type Stack } from "./stack.ts";
 
 interface HookInput {
@@ -33,6 +34,13 @@ if (prepared !== head) {
       ? `Branch ${branch} has not been prepared. Run the pr-prep skill, then create the pull request.\n`
       : `Branch ${branch} has commits after it was prepared. Run the pr-prep skill again, then create the pull request.\n`,
   );
+  process.exit(2);
+}
+
+const report = riskReportFile(git("rev-parse", "--absolute-git-dir"), head);
+const risk = riskProblem(branch, head, existsSync(report) ? (JSON.parse(readFileSync(report, "utf8")) as RiskVerdict) : undefined);
+if (risk !== undefined) {
+  process.stderr.write(risk);
   process.exit(2);
 }
 

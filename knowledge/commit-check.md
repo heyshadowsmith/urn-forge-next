@@ -26,8 +26,6 @@ For each commit, the check runs these steps:
    A commit that changes only Markdown files runs `lint:markdown`, `lint:prose` and `build:sites`.
    This list includes the `build:sites` script, because the two VitePress sites build from Markdown.
    All other commits run `test`, `lint`, `lint:markdown`, `lint:prose`, `build` and `build:sites`.
-   `test` runs only the test files that the commit reaches, as [decision 0039](decisions/0039-score-each-pull-request-on-github-with-the-tests-it-reaches.md) tells.
-   When the rules of that decision cannot tell which test files those are, `test` runs the whole suite.
    The root `build` script runs the `build` script of the `urn-smith` workspace, which runs [the product build](product-build.md).
    The product build compares each model with its snapshot, builds the test contract set, and type-checks and lints the output.
    Then the root `build` script runs [the tool build check](tool-build.md).
@@ -36,7 +34,7 @@ For each commit, the check runs these steps:
 ## Coverage for the risk scan
 
 For the last commit of the branch that runs `test`, the check runs the tests with coverage.
-The check adds the coverage flags directly after `node --test` in the test command of that commit, so the coverage run uses the same test files.
+The check adds the coverage flags directly after `node --test` in the `test` script of that commit, so the tests and their files stay the same.
 A `test` script that does not start with `node --test` runs without coverage.
 The check writes the coverage to `pr-prep-cache/<tree>.lcov.info` in the Git directory, where `<tree>` is the tree of the head commit.
 When the tests fail, the check removes the file.
@@ -47,7 +45,7 @@ When the tests fail, the check removes the file.
 Two features speed up the check:
 
 - The check keeps the result of each tree that passed every step, in `pr-prep-cache` in the Git directory.
-  A commit can have the same tree, the same Node.js major version, the same scripts and the same picked tests as a tree that passed.
+  A commit can have the same tree, the same Node.js major version and the same scripts as a tree that passed.
   Then the check uses the old result and does not make a worktree.
   A new commit message does not change the tree, so a rebuilt stack reuses most results.
   The check uses the result of the commit that writes the coverage only when the cache also holds the coverage file of its tree.
