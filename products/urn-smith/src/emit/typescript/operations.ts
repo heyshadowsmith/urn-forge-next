@@ -1,6 +1,6 @@
 import type { BodyModel, OperationModel, OutputModel, PropertyModel, TypeModel } from "../../model/model.ts";
-import { type Context, definitionOf, doc, escaped, fieldsText, key, operationName, operationOf, quote, ruleCheckText, schemaText, typeParameters, typeText, valueText } from "./context.ts";
-import { camel, pascal } from "./names.ts";
+import { type Context, definitionOf, doc, fieldsText, key, operationName, operationOf, quote, ruleCheckText, schemaText, typeParameters, typeText, valueText } from "./context.ts";
+import { camel, escaped, functionName, outputNameFunction, pascal, resultName } from "./names.ts";
 
 const CORE = "urn:urn-smith:core:operation:";
 
@@ -27,7 +27,7 @@ interface Compiled {
 const TAKEN = new Set(["v", "rt", "implementation", "input"]);
 
 const local = (scope: Scope, name: string): string => {
-  const text = escaped(camel(name));
+  const text = functionName(name);
   return TAKEN.has(text) || [...scope.context.aliases.values()].includes(text) ? `${text}_` : text;
 };
 
@@ -220,21 +220,21 @@ const finished = (scope: Scope, output: OutputModel, code: string): string =>
 
 const valued = (operation: OperationModel): OutputModel[] => operation.outputs.filter((output) => output.value !== undefined);
 
-const resultName = (name: string, operation: OperationModel): string => {
+const resultType = (name: string, operation: OperationModel): string => {
   const parameters = Object.keys(operation.typeParameters);
-  return `${pascal(name)}Result${parameters.length === 0 ? "" : `<${parameters.map(pascal).join(", ")}>`}`;
+  return `${resultName(name)}${parameters.length === 0 ? "" : `<${parameters.map(pascal).join(", ")}>`}`;
 };
 
 const outputType = (context: Context, name: string, operation: OperationModel): string => {
   const [only] = operation.outputs;
   if (operation.outputs.length === 1 && only !== undefined) return only.value === undefined ? "void" : typeText(context, only.value);
-  return resultName(name, operation);
+  return resultType(name, operation);
 };
 
 export const emitOperation = (context: Context, name: string, operation: OperationModel): string[] => {
   const scope: Scope = { context, operation: operation.urn, names: new Map([["input", { code: "input", type: operation.input }]]) };
   const declared = typeParameters(operation.typeParameters);
-  const header = `export function ${escaped(camel(name))}${declared}(input: ${fieldsText(context, operation.input)}): ${outputType(context, name, operation)} {`;
+  const header = `export function ${functionName(name)}${declared}(input: ${fieldsText(context, operation.input)}): ${outputType(context, name, operation)} {`;
   const checks = operation.rules.length === 0 ? [] : [`  rt.checkOrFail(${["input", quote(operation.urn), ...operation.rules.map((use) => ruleCheckText(context, use, "input"))].join(", ")});`];
   const lines: string[] = [];
   const results: string[] = [];
@@ -243,12 +243,12 @@ export const emitOperation = (context: Context, name: string, operation: Operati
     const body = block(scope, operation.body);
     lines.push(...body.statements.map((statement) => `  ${statement}`), `  return ${finished(scope, first, compile(body.scope, body.last, first.value))};`);
   } else if (operation.outputs.length === 1 && first !== undefined) {
-    if (first.value !== undefined) lines.push(`  return ${finished(scope, first, `implementation.${escaped(camel(name))}(input)`)};`);
+    if (first.value !== undefined) lines.push(`  return ${finished(scope, first, `implementation.${functionName(name)}(input)`)};`);
   } else {
     const members = operation.outputs.map((output) => (output.value === undefined ? `{ output: ${quote(output.name)} }` : `{ output: ${quote(output.name)}; value: ${typeText(context, output.value)} }`));
-    results.push(...doc(operation), `export type ${resultName(name, operation).replace(/<.*>$/, declared)} = ${members.join(" | ")};`, "");
+    results.push(...doc(operation), `export type ${resultName(name)}${declared} = ${members.join(" | ")};`, "");
     for (const output of operation.outputs) {
-      const value = output.value === undefined ? "" : `, value: ${finished(scope, output, `implementation.${escaped(camel(name))}.${escaped(camel(output.name))}(input)`)}`;
+      const value = output.value === undefined ? "" : `, value: ${finished(scope, output, `implementation.${functionName(name)}.${escaped(camel(output.name))}(input)`)}`;
       const result = `return { output: ${quote(output.name)}${value} };`;
       lines.push(typeof output.when === "object" ? `  if (${compile(scope, output.when)}) ${result}` : `  ${result}`);
     }
@@ -261,7 +261,7 @@ const picker = (scope: Scope, name: string, operation: OperationModel, checks: s
   if (operation.outputs.length < 2 && checks.length === 0) return [];
   const names = operation.outputs.map((output) => quote(output.name));
   const guarded = operation.outputs.some((output) => typeof output.when === "object");
-  const header = `export function ${escaped(`${camel(name)}OutputName`)}${typeParameters(operation.typeParameters)}(${guarded || checks.length > 0 ? "" : "_"}input: ${fieldsText(scope.context, operation.input)}): ${names.join(" | ")} {`;
+  const header = `export function ${outputNameFunction(name)}${typeParameters(operation.typeParameters)}(${guarded || checks.length > 0 ? "" : "_"}input: ${fieldsText(scope.context, operation.input)}): ${names.join(" | ")} {`;
   const lines = operation.outputs.map((output) => (typeof output.when === "object" ? `  if (${compile(scope, output.when)}) return ${quote(output.name)};` : `  return ${quote(output.name)};`));
   return ["", "/**", ` * The name of the output of ${name} whose guard holds for the input, found without the core`, " *", " * @intent Lets a tool find the output that an input reaches", ` * @see ${operation.urn}`, " */", header, ...checks, ...lines, "}"];
 };
@@ -272,14 +272,12 @@ export const implementationMembers = (context: Context, operations: [string, Ope
     const input = fieldsText(context, operation.input);
     const outputs = valued(operation);
     const [only] = operation.outputs;
-    if (operation.outputs.length === 1 && only?.value !== undefined) return [...doc(operation, "  "), `  ${escaped(camel(name))}${declared}(input: ${input}): ${typeText(context, only.value)};`];
+    if (operation.outputs.length === 1 && only?.value !== undefined) return [...doc(operation, "  "), `  ${functionName(name)}${declared}(input: ${input}): ${typeText(context, only.value)};`];
     if (outputs.length === 0) return [];
     return [
       ...doc(operation, "  "),
-      `  ${escaped(camel(name))}: {`,
+      `  ${functionName(name)}: {`,
       ...outputs.map((output) => `    ${escaped(camel(output.name))}${declared}(input: ${input}): ${output.value === undefined ? "void" : typeText(context, output.value)};`),
       "  };",
     ];
   });
-
-export const implementationInterface = (domain: string): string => `${pascal(domain)}Implementation`;

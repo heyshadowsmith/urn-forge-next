@@ -2,12 +2,12 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { DomainModel } from "../../model/model.ts";
 import { checkingModel, coreModel, scenarioModel } from "../../model/normalize.ts";
-import { type Context, escaped, quote } from "./context.ts";
+import { type Context, quote } from "./context.ts";
 import { emitDefinition, emitRule, inOrder } from "./definitions.ts";
-import { camel, partName } from "./names.ts";
+import { camel, escaped, functionName, implementationInterface, partName } from "./names.ts";
 import { readYaml } from "../../contract/read.ts";
 import { Decimal } from "../../contracts/runtime.ts";
-import { emitOperation, implementationInterface, implementationMembers, SPECIAL } from "./operations.ts";
+import { emitOperation, implementationMembers, SPECIAL } from "./operations.ts";
 
 const aliasesOf = (model: DomainModel): Map<string, string> => new Map(Object.keys(model.uses).map((urn) => [urn, camel(partName(urn).domain)]));
 
@@ -45,9 +45,9 @@ export const implementationStubText = (model: DomainModel): string | undefined =
     .flatMap(([name, operation]) => {
       const missing = `missing(${quote(operation.urn)})`;
       const valued = operation.outputs.filter((output) => output.value !== undefined);
-      if (operation.outputs.length === 1 && valued.length === 1) return [`  ${escaped(camel(name))}: ${missing},`];
+      if (operation.outputs.length === 1 && valued.length === 1) return [`  ${functionName(name)}: ${missing},`];
       if (valued.length === 0) return [];
-      return [`  ${escaped(camel(name))}: {`, ...valued.map((output) => `    ${escaped(camel(output.name))}: ${missing},`), "  },"];
+      return [`  ${functionName(name)}: {`, ...valued.map((output) => `    ${escaped(camel(output.name))}: ${missing},`), "  },"];
     });
   if (members.length === 0) return undefined;
   const name = implementationInterface(model.contract.domain);
