@@ -17,7 +17,7 @@ import { mutantsOf, operationLines } from "./mutate.ts";
 import { impurePlaces } from "./purity.ts";
 import { causeLine, problem, readFeature } from "./read.ts";
 import { type GeneratedModule, type Sandbox, sandboxFor } from "./sandbox.ts";
-import type { Rule } from "../contracts/runtime.ts";
+import { cycleIn, type Rule } from "../contracts/runtime.ts";
 
 type Schema = Parameters<typeof Runtime.parse>[0];
 
@@ -119,6 +119,7 @@ const decimals = (run: Run, value: unknown): unknown => {
 
 const checked = async (run: Run, type: TypeModel, value: unknown): Promise<{ ok: true; value: unknown } | { ok: false; rules: string[] }> => {
   const schema = await schemaOf(run, type);
+  if (schema === undefined && cycleIn(value) !== undefined) return { ok: false, rules: ["urn:urn-smith:core:rule:value-fits-type"] };
   if (schema === undefined) return { ok: true, value: run.sandbox.enter(decimals(run, value)) };
   const parsed = run.rt.parse(schema, run.sandbox.enter(value));
   return parsed.ok ? { ok: true, value: parsed.value } : { ok: false, rules: parsed.issues.map((issue) => issue.rule) };
