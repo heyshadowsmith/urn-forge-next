@@ -26,6 +26,14 @@ test("the risk tool and its map are Tier 5 config, and its tests are tests", () 
   assert.equal(c.surface("risk-map.yml").surface, "config");
 });
 
+test("the files that pick the tests, check the standing reason and run the scan on GitHub are tier 5 config", () => {
+  for (const path of ["tools/pr-prep/affected-tests.ts", "tools/pr-prep/standing.ts", "tools/pr-prep/risk-report.ts", "tools/pr-prep/pr-prep.contract.yaml", "tools/pr-prep/pr-prep.generated.ts", ".github/workflows/risk.yml"]) {
+    assert.deepEqual(c.surface(path), { surface: "config", matched: true }, path);
+    assert.equal(c.tier(path).tier, 5, path);
+  }
+  assert.equal(c.surface("tools/pr-prep/affected-tests.test.ts").surface, "test");
+});
+
 test("agent instructions and the files AGENTS.md imports are instructions", () => {
   assert.equal(c.surface(".claude/skills/pr-prep/SKILL.md").surface, "instruction");
   assert.equal(c.surface("AGENTS.md").surface, "instruction");

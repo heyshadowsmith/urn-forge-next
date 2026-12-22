@@ -40,3 +40,4 @@ Each record tells why the repository works as it does.
 - [0036: Give each check one word for what it reports](0036-give-each-check-one-word-for-what-it-reports.md)
 - [0037: Allow one logo banner above a README title](0037-allow-one-logo-banner-above-a-readme-title.md)
 - [0038: Let one standing reason cover a fix that scores auto](0038-let-one-standing-reason-cover-a-fix-that-scores-auto.md)
+- [0039: Score each pull request on GitHub with the tests it reaches](0039-score-each-pull-request-on-github-with-the-tests-it-reaches.md)

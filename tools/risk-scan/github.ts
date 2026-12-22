@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { githubApi, githubJson } from "../github-retry/gh.ts";
 import * as v from "valibot";
 import * as riskScan from "./risk-scan.generated.ts";
-import { MARKER, squashTrailers } from "./report.ts";
+import { MARKER, mergeTrailers } from "./report.ts";
 import { Decimal } from "./runtime.ts";
 import type { Report } from "./types.ts";
 
@@ -51,10 +51,10 @@ if (status.automerge) {
   callGithub(
     "graphql",
     "-f",
-    "query=mutation($id: ID!, $body: String!) { enablePullRequestAutoMerge(input: { pullRequestId: $id, mergeMethod: SQUASH, commitBody: $body }) { clientMutationId } }",
+    "query=mutation($id: ID!, $body: String!) { enablePullRequestAutoMerge(input: { pullRequestId: $id, mergeMethod: MERGE, commitBody: $body }) { clientMutationId } }",
     "-f",
     `id=${pr.node_id}`,
     "-f",
-    `body=${squashTrailers(report)}`,
+    `body=${mergeTrailers(report)}`,
   );
 }

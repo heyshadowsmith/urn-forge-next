@@ -1,13 +1,13 @@
 ---
 name: pr-prep
-description: Prepares a branch for pull requests. Completes the docs with the knowledge-manager agent, splits the work into atomic Conventional Commits with Effect trailers, groups the commits into stacked pull requests that pass the risk scan, asks the human why each commit and each pull request matters, and writes the answers as commit bodies and pull request titles. Use when the work is ready for a pull request, when the PR gate blocks a pull request, or when the user runs /pr-prep.
+description: Prepares a branch for pull requests. Completes the docs with the knowledge-manager agent, splits the work into atomic Conventional Commits with Effect trailers, groups the commits into stacked pull requests that the risk scan can score, asks the human why each commit and each pull request matters, and writes the answers as commit bodies and pull request titles. Use when the work is ready for a pull request, when the PR gate blocks a pull request, or when the user runs /pr-prep.
 ---
 
 # PR Prep
 
 Turn the work on a branch into atomic commits, and the commits into pull requests that are safe to merge one at a time.
-The risk scan scores each pull request on this machine, and the trailers on the commits are its input.
-`pr-summary` writes the pull request description from the commits and the risk report, so the commits are the description.
+The `Risk` workflow scores each pull request on GitHub with the tests that its change reaches, and the trailers on the commits are its input.
+Then `pr-summary` writes the pull request description from the commits and the risk report, so the commits are the description.
 The `Docs` workflow checks each pull request with `docs-check`.
 
 ## Rules
@@ -155,10 +155,10 @@ For each commit:
 ## 9. Verify
 
 - Run `node tools/pr-prep/check-commits.ts <base> <head>` for each pull request.
+  It runs only the tests that each commit reaches.
   Every cell must pass.
-- Run `node tools/pr-prep/risk-scan.ts <base> <head>` for each pull request.
-  It runs the risk scan with the coverage file that `check-commits.ts` wrote, or with a new coverage run.
-  It writes the risk report to the location that the PR gate reads.
+- The `Risk` workflow scores each pull request after the push.
+  To see the verdict before the push, run `node tools/pr-prep/risk-scan.ts <base> <head>`.
   If the verdict is `invalid`, fix the trailers.
   If it is `split`, follow the split plan and regroup.
   If it is `elevated`, write a `## Rollback` section for that pull request that says how to undo it.
@@ -177,10 +177,7 @@ For each commit:
 - Push and create the pull requests only when the user asks.
   Use the titles from step 6.
   Keep the body empty, except for the `## Rollback` section of an `elevated` pull request.
-- Write the description and the labels of each new pull request.
-  Run `node tools/pr-summary/cli.ts <base> <head> <owner>/<repo> <number> <report> > summary.json`, where `<report>` is the path that `risk-scan.ts` printed.
-  Then run `node tools/pr-summary/update-pr.ts <owner>/<repo> <number> summary.json`.
-  Do this again after each push.
+- The `Risk` workflow writes the description and the labels of each pull request after each push.
 - Before you push, run `git fetch origin`.
   When `origin/main` has a decision record with the same number as a new record on the branch, give the new record the next free number.
   Change its file name, its H1, its index line, and each commit message that names it.

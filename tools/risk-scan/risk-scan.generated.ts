@@ -3107,10 +3107,10 @@ export const CommentFactsSchema: v.GenericSchema<unknown, CommentFacts> = rt.def
 /**
  * The Effects, risk and band of a pull request
  *
- * @intent Gives squash-trailers what it writes
- * @see urn:urn-smith-tools:risk-scan:definition:squash-facts
+ * @intent Gives merge-trailers what it writes
+ * @see urn:urn-smith-tools:risk-scan:definition:merge-facts
  */
-export type SquashFactsFields = {
+export type MergeFactsFields = {
   effects: Effects;
   risk: Count;
   band: Band;
@@ -3119,18 +3119,18 @@ export type SquashFactsFields = {
 /**
  * The Effects, risk and band of a pull request
  *
- * @intent Gives squash-trailers what it writes
- * @see urn:urn-smith-tools:risk-scan:definition:squash-facts
+ * @intent Gives merge-trailers what it writes
+ * @see urn:urn-smith-tools:risk-scan:definition:merge-facts
  */
-export type SquashFacts = SquashFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:squash-facts">;
+export type MergeFacts = MergeFactsFields & v.Brand<"urn:urn-smith-tools:risk-scan:definition:merge-facts">;
 
 /**
  * The Effects, risk and band of a pull request
  *
- * @intent Gives squash-trailers what it writes
- * @see urn:urn-smith-tools:risk-scan:definition:squash-facts
+ * @intent Gives merge-trailers what it writes
+ * @see urn:urn-smith-tools:risk-scan:definition:merge-facts
  */
-export const SquashFactsSchema: v.GenericSchema<unknown, SquashFacts> = rt.define<SquashFacts>("urn:urn-smith-tools:risk-scan:definition:squash-facts", rt.object({ effects: EffectsSchema, risk: CountSchema, band: BandSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["effects", "risk", "band"] }));
+export const MergeFactsSchema: v.GenericSchema<unknown, MergeFacts> = rt.define<MergeFacts>("urn:urn-smith-tools:risk-scan:definition:merge-facts", rt.object({ effects: EffectsSchema, risk: CountSchema, band: BandSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["effects", "risk", "band"] }));
 
 /**
  * The git log of a file, one record for each commit with its time, subject and Incident trailers, and the window of time that counts
@@ -3641,12 +3641,12 @@ export interface RiskScanImplementation {
    */
   riskComment(input: CommentFactsFields): string;
   /**
-   * The Effect, Risk-Score and Risk-Band trailers of the squash commit, with the strongest Effect of the pull request
+   * The Effect, Risk-Score and Risk-Band trailers of the merge commit, with the strongest Effect of the pull request
    *
    * @intent Carries the scan into the history of main
-   * @see urn:urn-smith-tools:risk-scan:operation:squash-trailers
+   * @see urn:urn-smith-tools:risk-scan:operation:merge-trailers
    */
-  squashTrailers(input: SquashFactsFields): string;
+  mergeTrailers(input: MergeFactsFields): string;
   /**
    * The number of commits in the window that fix, revert or carry an Incident trailer
    *
@@ -4108,13 +4108,13 @@ export function riskComment(input: CommentFactsFields): string {
 }
 
 /**
- * The Effect, Risk-Score and Risk-Band trailers of the squash commit, with the strongest Effect of the pull request
+ * The Effect, Risk-Score and Risk-Band trailers of the merge commit, with the strongest Effect of the pull request
  *
  * @intent Carries the scan into the history of main
- * @see urn:urn-smith-tools:risk-scan:operation:squash-trailers
+ * @see urn:urn-smith-tools:risk-scan:operation:merge-trailers
  */
-export function squashTrailers(input: SquashFactsFields): string {
-  return implementation.squashTrailers(input);
+export function mergeTrailers(input: MergeFactsFields): string {
+  return implementation.mergeTrailers(input);
 }
 
 /**

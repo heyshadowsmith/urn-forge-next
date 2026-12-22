@@ -17,7 +17,8 @@ Subagents cannot ask the human, so they cannot add an entry.
 - Each line of a commit body is the text of a picked option, word for word.
   A commit that follows a decision record can also hold the line `Follows decision NNNN.`, with its `Decision: NNNN` trailer.
 - A pull request title is the text of a picked option.
-- A pull request whose commits all follow [decision 0038](decisions/0038-let-one-standing-reason-cover-a-fix-that-scores-auto.md) can take the header of one of its commits as its title, and the PR gate opens it only when the risk scan scores it `auto`.
+- A pull request whose commits all follow [decision 0038](decisions/0038-let-one-standing-reason-cover-a-fix-that-scores-auto.md) can take the header of one of its commits as its title.
+  The `Risk` workflow fails its `risk-scan` status when [the risk scan](risk-scan.md#rollout) does not score it `auto`.
 - Each new reason in `## Options considered` and each new line in `## Consequences` of a decision record is the text of a picked option.
   A record that moves to another folder keeps its old lines, so only the lines that the move adds count as new.
 

@@ -9,7 +9,13 @@ The [`risk-scan` README](https://github.com/heyshadowsmith/urn-forge-next/blob/m
 
 ## Run it
 
-Before each pull request, the `pr-prep` skill runs the scan on this machine, and no CI workflow runs it:
+The `Risk` workflow scores each pull request on GitHub, as [decision 0039](decisions/0039-score-each-pull-request-on-github-with-the-tests-it-reaches.md) tells.
+It runs the test files that the change reaches, with coverage.
+Then it runs the scan of the base on the commits of the head, and posts the comment, the `risk:` label and the `risk-scan` status.
+With `rollout: auto`, it turns on auto-merge for a pull request that scores `auto`.
+Then `pr-summary` writes the description of the pull request from the same report.
+
+To score a branch on this machine before the push:
 
 ```sh
 node tools/pr-prep/risk-scan.ts origin/main HEAD
@@ -18,8 +24,6 @@ node tools/pr-prep/risk-scan.ts origin/main HEAD
 The command runs the tests with coverage, then the scan.
 When [`check-commits`](commit-check.md#coverage-for-the-risk-scan) wrote a coverage file for the tree of the head commit, the command reads that file and does not run the tests.
 It writes the report to `pr-prep-risk/<commit>.json` in the Git directory.
-The PR gate refuses a pull request whose head has no report.
-`pr-summary` reads the same report to write the description of the pull request.
 
 To run the two steps by hand:
 
@@ -38,7 +42,10 @@ The scan writes `risk-scan-report.json` and prints the pull request comment.
 - `shadow` reports the verdict and blocks nothing.
 - `hygiene` blocks `invalid` and `split`.
 - `bands` also blocks `blocked`, fails `elevated` without a `## Rollback` section, and clears approvals when the verdict becomes higher.
-- `auto` also turns on auto-merge for `auto`, with the risk trailers in the squash commit.
+- `auto` also turns on auto-merge for `auto`, with a merge commit that keeps each commit of the pull request and holds the risk trailers.
+  In the repository settings, allow auto-merge and merge commits, and keep squash merging off.
+
+At each setting, the `risk-scan` status fails when a commit follows [decision 0038](decisions/0038-let-one-standing-reason-cover-a-fix-that-scores-auto.md) and the pull request does not score `auto`.
 
 Branch rulesets read the `risk:` labels and set the necessary approvals.
 Before you use `bands`, set these rulesets in the repository settings.
