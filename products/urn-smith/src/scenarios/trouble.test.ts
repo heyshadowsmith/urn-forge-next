@@ -213,3 +213,22 @@ operations: none
     assert.deepEqual(problems(run("check", folder).stdout), [`${path} error: breaks ${RULE}built-files-load`]);
   });
 });
+
+test("a doc string whose alias holds itself, or whose aliases grow without end, breaks step-value-fits-type at its step", async () => {
+  const bomb = `[&a [x, x, x, x, x, x, x, x, x], &b [*a, *a, *a, *a, *a, *a, *a, *a, *a], &c [*b, *b, *b, *b, *b, *b, *b, *b, *b], [*c, *c, *c, *c, *c, *c, *c, *c, *c]]`;
+  for (const kids of ["&kids [*kids]", "&kids [{ name: b, kids: [{ name: c, kids: *kids }] }]", bomb]) {
+    await withTrouble({ input: `{ name: a, kids: ${kids} }` }, (folder, features) => {
+      const checked = run("check", folder);
+      assert.deepEqual([checked.status, checked.stderr], [1, ""], kids);
+      assert.deepEqual(problems(checked.stdout), [`${join(features, "grow.feature")}:4 error: breaks ${RULE}step-value-fits-type`], kids);
+    });
+  }
+});
+
+test("a doc string that uses an alias twice, with no cycle, is read as its values", async () => {
+  const tree = "{ name: &n a, kids: [{ name: *n, kids: [] }, { name: *n, kids: [] }] }";
+  await withTrouble({ input: tree, expected: tree }, (folder) => {
+    const checked = run("check", folder);
+    assert.deepEqual([checked.status, checked.stdout], [0, ""]);
+  });
+});

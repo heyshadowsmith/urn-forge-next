@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { availableParallelism } from "node:os";
 import { Worker } from "node:worker_threads";
-import { parseDocument, stringify, visit } from "yaml";
+import { type Document, parseDocument, stringify, visit } from "yaml";
 import { INPUT_BUDGET, within } from "../value-generator/budget.ts";
 import { type Checker, plainOf, propertyInputsOf, seeded } from "../value-generator/value-generator.ts";
 import { scenarioMatchesCompiledBodyRule, builtFilesPresentRule, builtFilesLoadRule, inputsInTimeRule, implementationPresentRule, plainNumberRule, generatedInputsPassRule, pureImplementationRule, implementationReturnsRule, outputKeepsRulesRule, stepValueFitsTypeRule, passingScenarioRule, killedMutantRule } from "../contracts/scenario-checking.generated.ts";
@@ -49,11 +49,24 @@ const runIn = (folder: string, overrides?: Map<string, string>): Run => {
 
 type NumberRead = { ok: true; value: unknown } | { ok: false; rule?: typeof plainNumberRule };
 
+const plainJs = (document: Document): NumberRead => {
+  try {
+    return { ok: true, value: document.toJS() as unknown };
+  } catch {
+    return { ok: false };
+  }
+};
+
 const yamlOf = (run: Run, text: string): NumberRead => {
   const document = parseDocument(text);
   if (document.errors.length > 0) return { ok: false };
   let plain = true;
+  let ends = true;
   visit(document, {
+    Alias(_key, node, path) {
+      const target = node.resolve(document);
+      if (target !== undefined && path.includes(target)) ends = false;
+    },
     Scalar(_key, node) {
       if (typeof node.value !== "number") return;
       const exact = run.rt.Decimal.read(node.source ?? "");
@@ -61,7 +74,8 @@ const yamlOf = (run: Run, text: string): NumberRead => {
       else node.value = exact;
     },
   });
-  return plain ? { ok: true, value: document.toJS() as unknown } : { ok: false, rule: plainNumberRule };
+  if (!plain) return { ok: false, rule: plainNumberRule };
+  return ends ? plainJs(document) : { ok: false };
 };
 
 const unread = (read: NumberRead): typeof plainNumberRule => (!read.ok && read.rule !== undefined ? read.rule : stepValueFitsTypeRule);
