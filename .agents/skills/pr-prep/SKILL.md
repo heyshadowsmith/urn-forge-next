@@ -1,18 +1,22 @@
 ---
 name: pr-prep
-description: Prepares a branch for pull requests. Completes the docs with the knowledge-manager agent, splits the work into atomic Conventional Commits with Effect trailers, groups the commits into stacked pull requests that pass the risk scan, asks the human why each commit and each pull request matters, and writes the answers as commit bodies and pull request titles. Use when the work is ready for a pull request, when the PR gate blocks a pull request, or when the user runs /pr-prep.
+description: Prepares a branch for pull requests. Completes the docs with the knowledge-manager agent, splits the work into pull requests that pass the risk scan, makes one Conventional Commit with an Effect trailer for each pull request, asks the human why each pull request matters, and writes the answers as the title and the commit body. Use when the work is ready for a pull request, when the PR gate blocks a pull request, or when the user runs /pr-prep.
 ---
 
 # PR Prep
 
-Turn the work on a branch into atomic commits, and the commits into pull requests that are safe to merge one at a time.
+Turn the work on a branch into pull requests that are safe to merge one at a time, with one commit for each.
+GitHub squash-merges each pull request, so it becomes one commit on `main`, as decision 0038 explains.
 The risk scan scores each pull request on this machine, and the trailers on the commits are its input.
-`pr-summary` writes the pull request description from the commits and the risk report, so the commits are the description.
+`pr-summary` writes the pull request description from the commit and the risk report, so the commit is the description.
 The `Docs` workflow checks each pull request with `docs-check`.
 
 ## Rules
 
-- Each commit has one purpose, one Conventional Commits type, no scope and a body that says why it matters.
+- Each pull request has one purpose and one commit, which holds its code, its tests and its Markdown.
+  Add another commit only after the branch is pushed, for a fix or for the link of a decision record.
+- Each commit has one Conventional Commits type, no scope and a body that says why it matters.
+  The subject of the first commit is the title of the pull request.
 - Each commit ends with exactly one `Effect:` trailer: `none`, `additive`, `modify` or `remove`.
   Pick the strongest Effect the diff has, because CI fails a weaker claim and accepts a stronger one.
   The type limits the Effect: `docs`, `test`, `build`, `ci`, `style` and `refactor` take `none`, `feat` takes `additive` or `modify`, `fix` takes `modify`, and `instruction` takes `modify` or `remove`.
@@ -22,15 +26,15 @@ The `Docs` workflow checks each pull request with `docs-check`.
 - Add `Decision: NNNN` when a commit follows the lasting rule in an existing decision record.
   Its body then names the record, and does not repeat the reason.
   Use no other trailers.
-- Markdown goes only in `docs` and `instruction` commits.
-  Commits of every other type may not change Markdown.
-- `instruction` is for Markdown that steers agents.
+- `instruction` is the type of a pull request that changes only Markdown that steers agents.
   `node tools/pr-prep/list-instructions.ts <ref>` lists those files: `AGENTS.md`, `.agents/**/*.md`, and every file that `AGENTS.md` imports.
-- `docs` is for all other Markdown.
-- Each commit stands alone: `node tools/pr-prep/check-commits.ts <base> <head>` passes for it.
-- Each commit brings what it needs: its dependencies, its `package.json` scripts, its `lint-staged` entries and its CI steps.
-- A check turns on in the same commit as its config, never before.
-- Each pull request holds one Effect, not counting tests and docs, so the risk scan does not ask for a split.
+- `docs` is the type of a pull request that changes only other Markdown.
+  When it changes both kinds, use `instruction`, because it has the stronger Effect.
+- The finished code passes: `node tools/pr-prep/check-commits.ts <base> <head>` runs the checks that the change needs on it once.
+- Each pull request brings what it needs: its dependencies, its `package.json` scripts, its `lint-staged` entries and its CI steps.
+- A check turns on in the same pull request as its config, never before.
+- Each pull request states one Effect, the strongest of its changes.
+  A revert undoes the whole pull request.
 - The human answers only why.
 - Never ask the human what changed, because the diff shows that.
 
@@ -70,92 +74,87 @@ Decision 0016 explains why.
 6. Write the approval in the body of the commit that adds or updates the copy, with the name, the source and the commit.
 7. Put an update in its own pull request, so that the diff of the copy is the whole review.
 
-## 3. Plan the commits
+## 3. Plan the pull requests
 
 Read the full diff against the base.
-Group the changes into commits:
+Group the changes into pull requests:
 
-- Order the commits so that each one builds on the commits before it.
-- Put a dependency in the commit that first needs it.
+- Keep changes to the same code in one pull request, because each pull request costs a full check and a review.
+- Split changes that serve different purposes, when a reviewer cannot approve them together.
+- Each pull request must leave `main` working when it merges.
+- Put a dependency in the pull request that first needs it.
 - Take dependency versions from the existing lockfile.
   Copy it, change `package.json`, and run `npm install --package-lock-only --ignore-scripts`.
-- Put the Markdown for a change in a `docs` or `instruction` commit right after it.
-- Split a file across commits only when its parts serve different purposes.
 - Generated files go with the change that caused them.
-
-## 4. Plan the pull requests
-
-- Keep one pull request when there are fewer than 250 lines to read.
-- Otherwise, put commits that a reviewer can approve together into one pull request.
-- Each pull request must leave `main` working when it merges.
-- Put commits with different Effects in different pull requests.
-  Put them in the order that the risk scan gives a split: `none` first, then `additive`, then `modify`, then `remove`.
-- Stack the pull requests in one line, and point each one at the branch below it.
+- When there are two or more pull requests, stack them in one line, and point each one at the branch below it.
   They all change `package-lock.json`, so pull requests side by side would conflict.
-  Step 10 links them into a GitHub stack.
+  Step 8 links them into a GitHub stack.
 - Name each branch after its topic.
 
-Show the plan as a table with these columns: pull request, commit type and subject, files, lines.
-Ask the user to approve or change it before going on.
+Show the plan as a table with these columns: pull request, type and subject, Effect, files, lines.
+With two or more pull requests, ask the user to approve or change it before going on.
 
-## 5. Ask why each commit matters
+## 4. Ask why each pull request matters
 
 Only the human gives a why.
 Never write a reason that the human did not pick, and never assume that the human picks the recommended option.
 The `why-from-human` check and the guard hook fail each commit and each pull request whose why the human did not pick, as decision 0019 explains.
 
-For each commit, draft two or three short reasons from the diff.
-Each reason says what the change makes possible or prevents, not how it works.
-Ask with `AskUserQuestion`, up to four commits per call, with `multiSelect: true`.
-Put each reason in the description of its option, as one sentence of at most 100 characters.
-The description becomes a line of the commit body word for word.
+For each pull request, ask two questions in one `AskUserQuestion` call.
+
+The first question asks for its reasons, with `multiSelect: true`:
+
+- Draft two to four short reasons from the diff.
+- Each reason says what the change makes possible or prevents, not how it works.
+- Put each reason in the description of its option, as one sentence of at most 100 characters.
+  The description becomes a line of the commit body word for word, and the squash merge puts it on `main`.
+
+The second question asks for its title:
+
+- Draft two or three titles.
+- Each one is a Conventional Commits header with no scope, at most 72 characters, whose subject states the why.
+  For example: `feat: keep code self-explanatory by banning comments`.
+- Put the title in the description of the option.
+  The title that the human picks becomes the subject of the commit and the title of the pull request, word for word.
+- Pass it to the pull request as `-f title="..."`, so that the guard can check it.
+
 You can mark one option as recommended.
-Ask for plan approval in the same call as the first reasons.
-Reuse an answer the user already gave for a commit with the same purpose.
+Ask for plan approval in the same call when step 3 needs it.
+Reuse an answer that the user already gave for the same purpose.
+
+A decision record follows the same rule.
+Each reason in `## Options considered` and each line in `## Consequences` is the description of an option that the human picked.
 
 When the human types an answer instead of a pick, it does not count yet.
 Clean it up with the writing rules of the repository: short sentences, the active voice, and one sentence for each reason.
 Then ask again, with the cleaned sentences as the options.
 Only the options that the human picks count.
 
-## 6. Ask why each pull request matters
-
-After the commit reasons, ask one last question for each pull request: why does it matter?
-Draft two or three answers from its commits.
-Each answer is a Conventional Commits title with no scope, at most 72 characters, whose subject states the why.
-For example: `feat: keep code self-explanatory by banning comments`.
-Put the title in the description of the option.
-The title that the human picks becomes the pull request title word for word.
-Pass it to the pull request as `-f title="..."`, so that the guard can check it.
-
-A decision record follows the same rule.
-Each reason in `## Options considered` and each line in `## Consequences` is the description of an option that the human picked.
-
-## 7. Write the commit bodies
+## 5. Write the commit message
 
 Run `node tools/why-ledger/answers.ts` to list the latest picks.
-For each commit:
 
-- Write the description of each picked option as one line of the body, word for word.
+- The subject is the picked title.
+- Write the description of each picked reason as one line of the body, word for word.
 - Write nothing else in the body.
 - A commit that follows a decision record can start its body with the line `Follows decision NNNN.` and carry its `Decision: NNNN` trailer.
   That line names the record that holds the reason, so it needs no answer.
 - No footers other than the trailers in the rules above.
 
-## 8. Build the commits
+## 6. Build the commit
 
 1. `git reset --soft <base>`, then `git reset` to unstage everything.
-2. For each commit in order, write or stage exactly the files of that commit.
+2. Stage exactly the files of the pull request.
    Stage part of a file by writing its hunks to a patch and running `git apply --cached <patch>`.
 3. Commit with `git commit -F <message-file>`.
    Never pass `--no-verify`.
 4. If a hook fails, change the plan and try again.
    Do not change code to make a hook pass without asking the user.
 
-## 9. Verify
+## 7. Verify
 
 - Run `node tools/pr-prep/check-commits.ts <base> <head>` for each pull request.
-  Every cell must pass.
+  Every check must pass.
 - Run `node tools/pr-prep/risk-scan.ts <base> <head>` for each pull request.
   It runs the risk scan with the coverage file that `check-commits.ts` wrote, or with a new coverage run.
   It writes the risk report to the location that the PR gate reads.
@@ -169,13 +168,13 @@ For each commit:
   The diff must be empty, or hold only changes the user approved.
 - If a check fails and you cannot fix the plan, run `git reset --hard pr-prep-backup-<sha>` and tell the user what went wrong.
 
-## 10. Hand off
+## 8. Hand off
 
 - Mark each branch as prepared: `git update-ref refs/pr-prep/<branch> <branch>`.
   The hook in `.claude/settings.json` blocks pull request creation until this ref equals the branch head.
 - Show `git log --format='%s%n%n%b' <base>..HEAD` for each pull request.
 - Push and create the pull requests only when the user asks.
-  Use the titles from step 6.
+  Use the titles from step 4.
   Keep the body empty, except for the `## Rollback` section of an `elevated` pull request.
 - Write the description and the labels of each new pull request.
   Run `node tools/pr-summary/cli.ts <base> <head> <owner>/<repo> <number> <report> > summary.json`, where `<report>` is the path that `risk-scan.ts` printed.
@@ -183,7 +182,7 @@ For each commit:
   Do this again after each push.
 - Before you push, run `git fetch origin`.
   When `origin/main` has a decision record with the same number as a new record on the branch, give the new record the next free number.
-  Change its file name, its H1, its index line, and each commit message that names it.
+  Change its file name, its H1, its index line, and the commit message when it names the record.
 - When there are two or more pull requests, link them into a GitHub stack: `gh stack link <bottom> ... <top>`.
   List the pull request numbers from the bottom of the stack to the top.
   The command needs the `github/gh-stack` extension of the GitHub CLI.
@@ -198,4 +197,7 @@ For each commit:
   Then push the branch.
   Do not amend or force-push.
 - When a check in CI fails, fix it in a new commit, because a pushed branch is never rewritten.
+- The human merges with **Squash and merge**, and keeps the message that GitHub fills in.
+  It holds the picked title and reasons.
+- After the merge, start the next branch from `origin/main`, because the squashed commit replaces the commits of the branch.
 - Delete the backup branch only after the user confirms the result.

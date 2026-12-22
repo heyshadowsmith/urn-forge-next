@@ -4,11 +4,11 @@ This directory contains the checks that prepare a branch before it becomes a pul
 
 ## Contents
 
-- [`check-commits.ts`](check-commits.ts) checks each commit of a branch in its own worktree, and writes the coverage of the last commit that runs the tests.
-- [`tree-cache.ts`](tree-cache.ts) keeps the results and the coverage of each tree, and runs the worktrees a few at a time.
-- [`commit-rules.ts`](commit-rules.ts) finds the type and the scripts of a commit with the pr-prep contract, and sorts its Markdown files unless it is `docs` or `instruction`.
+- [`check-commits.ts`](check-commits.ts) checks the finished code of a branch in its own worktree and the message of each commit, and writes the coverage of the tests.
+- [`tree-cache.ts`](tree-cache.ts) keeps the results and the coverage of each tree that passed.
+- [`commit-rules.ts`](commit-rules.ts) finds the type of a commit and the scripts of a change with the pr-prep contract.
 - [`creates-pr.ts`](creates-pr.ts) tells if a command makes a pull request, and finds its head branch, its base branch and its repository, through the pr-prep contract.
-- [`pr-prep.contract.yaml`](pr-prep.contract.yaml) is the domain contract `urn:urn-smith-tools:pr-prep`, which reads commit subjects, changed paths and the commands that can make a pull request, and picks commit scripts.
+- [`pr-prep.contract.yaml`](pr-prep.contract.yaml) is the domain contract `urn:urn-smith-tools:pr-prep`, which reads commit subjects, changed paths and the commands that can make a pull request, and picks the scripts of a change.
 - [`pr-prep.features/`](pr-prep.features/README.md) holds the scenarios that `urn-smith test tools/pr-prep` runs against each operation of the pr-prep contract.
 - [`pr-prep.generated.ts`](pr-prep.generated.ts) holds the boundary parsers and the compiled operations that URN Smith writes for the pr-prep contract.
 - [`pr-prep.implementation.ts`](pr-prep.implementation.ts) holds the implementation of `commit-type`, `head-branch`, `base-branch` and `repo`, the four operations of the pr-prep contract with no body.

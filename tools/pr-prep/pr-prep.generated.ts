@@ -22,7 +22,7 @@ export const SubjectSchema: v.GenericSchema<unknown, Subject> = rt.define<Subjec
 /**
  * The path of one file, from the root of the repository
  *
- * @intent Names one file that a commit changes
+ * @intent Names one file of a change
  * @see urn:urn-smith-tools:pr-prep:definition:path
  */
 export type Path = string & v.Brand<"urn:urn-smith-tools:pr-prep:definition:path">;
@@ -30,13 +30,13 @@ export type Path = string & v.Brand<"urn:urn-smith-tools:pr-prep:definition:path
 /**
  * The path of one file, from the root of the repository
  *
- * @intent Names one file that a commit changes
+ * @intent Names one file of a change
  * @see urn:urn-smith-tools:pr-prep:definition:path
  */
 export const PathSchema: v.GenericSchema<unknown, Path> = rt.define<Path>("urn:urn-smith-tools:pr-prep:definition:path", rt.string());
 
 /**
- * The paths of the files that a commit changes
+ * The paths of the files that a change touches
  *
  * @intent Holds the files to check
  * @see urn:urn-smith-tools:pr-prep:definition:paths
@@ -44,7 +44,7 @@ export const PathSchema: v.GenericSchema<unknown, Path> = rt.define<Path>("urn:u
 export type Paths = Path[] & v.Brand<"urn:urn-smith-tools:pr-prep:definition:paths">;
 
 /**
- * The paths of the files that a commit changes
+ * The paths of the files that a change touches
  *
  * @intent Holds the files to check
  * @see urn:urn-smith-tools:pr-prep:definition:paths
@@ -110,36 +110,9 @@ export type SubjectText = SubjectTextFields & v.Brand<"urn:urn-smith-tools:pr-pr
 export const SubjectTextSchema: v.GenericSchema<unknown, SubjectText> = rt.define<SubjectText>("urn:urn-smith-tools:pr-prep:definition:subject-text", rt.object({ subject: SubjectSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["subject"] }));
 
 /**
- * The subject of a commit and the paths of the files that it changes
+ * The paths of the files that a change touches
  *
- * @intent Gives markdown-in-code-commit its input
- * @see urn:urn-smith-tools:pr-prep:definition:commit-files
- */
-export type CommitFilesFields = {
-  subject: Subject;
-  paths: Paths;
-};
-
-/**
- * The subject of a commit and the paths of the files that it changes
- *
- * @intent Gives markdown-in-code-commit its input
- * @see urn:urn-smith-tools:pr-prep:definition:commit-files
- */
-export type CommitFiles = CommitFilesFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:commit-files">;
-
-/**
- * The subject of a commit and the paths of the files that it changes
- *
- * @intent Gives markdown-in-code-commit its input
- * @see urn:urn-smith-tools:pr-prep:definition:commit-files
- */
-export const CommitFilesSchema: v.GenericSchema<unknown, CommitFiles> = rt.define<CommitFiles>("urn:urn-smith-tools:pr-prep:definition:commit-files", rt.object({ subject: SubjectSchema, paths: PathsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["subject", "paths"] }));
-
-/**
- * The paths of the files that a commit changes
- *
- * @intent Gives checks-of-commit its input
+ * @intent Gives checks-of-files its input
  * @see urn:urn-smith-tools:pr-prep:definition:changed-files
  */
 export type ChangedFilesFields = {
@@ -147,17 +120,17 @@ export type ChangedFilesFields = {
 };
 
 /**
- * The paths of the files that a commit changes
+ * The paths of the files that a change touches
  *
- * @intent Gives checks-of-commit its input
+ * @intent Gives checks-of-files its input
  * @see urn:urn-smith-tools:pr-prep:definition:changed-files
  */
 export type ChangedFiles = ChangedFilesFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:changed-files">;
 
 /**
- * The paths of the files that a commit changes
+ * The paths of the files that a change touches
  *
- * @intent Gives checks-of-commit its input
+ * @intent Gives checks-of-files its input
  * @see urn:urn-smith-tools:pr-prep:definition:changed-files
  */
 export const ChangedFilesSchema: v.GenericSchema<unknown, ChangedFiles> = rt.define<ChangedFiles>("urn:urn-smith-tools:pr-prep:definition:changed-files", rt.object({ paths: PathsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["paths"] }));
@@ -165,7 +138,7 @@ export const ChangedFilesSchema: v.GenericSchema<unknown, ChangedFiles> = rt.def
 /**
  * The name of one script in package.json
  *
- * @intent Names one check that check-commits runs for a commit
+ * @intent Names one check that check-commits runs
  * @see urn:urn-smith-tools:pr-prep:definition:script
  */
 export type Script = string & v.Brand<"urn:urn-smith-tools:pr-prep:definition:script">;
@@ -173,7 +146,7 @@ export type Script = string & v.Brand<"urn:urn-smith-tools:pr-prep:definition:sc
 /**
  * The name of one script in package.json
  *
- * @intent Names one check that check-commits runs for a commit
+ * @intent Names one check that check-commits runs
  * @see urn:urn-smith-tools:pr-prep:definition:script
  */
 export const ScriptSchema: v.GenericSchema<unknown, Script> = rt.define<Script>("urn:urn-smith-tools:pr-prep:definition:script", rt.string());
@@ -181,7 +154,7 @@ export const ScriptSchema: v.GenericSchema<unknown, Script> = rt.define<Script>(
 /**
  * The names of the scripts in package.json that check-commits runs, in their order
  *
- * @intent Holds the checks of one commit
+ * @intent Holds the checks of one change
  * @see urn:urn-smith-tools:pr-prep:definition:scripts
  */
 export type Scripts = Script[] & v.Brand<"urn:urn-smith-tools:pr-prep:definition:scripts">;
@@ -189,7 +162,7 @@ export type Scripts = Script[] & v.Brand<"urn:urn-smith-tools:pr-prep:definition
 /**
  * The names of the scripts in package.json that check-commits runs, in their order
  *
- * @intent Holds the checks of one commit
+ * @intent Holds the checks of one change
  * @see urn:urn-smith-tools:pr-prep:definition:scripts
  */
 export const ScriptsSchema: v.GenericSchema<unknown, Scripts> = rt.define<Scripts>("urn:urn-smith-tools:pr-prep:definition:scripts", rt.list(ScriptSchema));
@@ -327,23 +300,13 @@ export function commitTypeOutputName(input: SubjectTextFields): "typed" | "untyp
 }
 
 /**
- * No paths for a docs or instruction commit, and otherwise the paths that end with .md in any case, in their order
+ * The package.json scripts that check-commits runs for a change: lint:markdown, lint:prose and build:sites when each path ends with .md in any case, and otherwise test, lint, lint:markdown, lint:prose, build and build:sites
  *
- * @intent Finds the Markdown that belongs in its own commit
- * @see urn:urn-smith-tools:pr-prep:operation:markdown-in-code-commit
+ * @intent Runs the test suite only for a change that can alter what the tests check
+ * @see urn:urn-smith-tools:pr-prep:operation:checks-of-files
  */
-export function markdownInCodeCommit(input: CommitFilesFields): Paths {
-  return rt.parseOrFail(PathsSchema, core.filter<string>({ list: (input.paths as never), holds: ({ item: file }) => (core.not({ value: core.matches({ text: input.subject, regex: rt.parseOrFail(core.RegexSchema, "(docs|instruction)(\\([^)]*\\))?!?:(.|\\n|\\r)*", "urn:urn-smith-tools:pr-prep:operation:markdown-in-code-commit") }) }) && core.endsWith({ text: core.caseFold({ text: file }), part: ".md" })) }), "urn:urn-smith-tools:pr-prep:operation:markdown-in-code-commit");
-}
-
-/**
- * The package.json scripts that check-commits runs for a commit: lint:markdown, lint:prose and build:sites when each path ends with .md in any case, and otherwise test, lint, lint:markdown, lint:prose, build and build:sites
- *
- * @intent Runs the test suite only for a commit that can change what the tests check
- * @see urn:urn-smith-tools:pr-prep:operation:checks-of-commit
- */
-export function checksOfCommit(input: ChangedFilesFields): Scripts {
-  return (core.all<string>({ list: (input.paths as never), holds: ({ item: file }) => core.endsWith({ text: core.caseFold({ text: file }), part: ".md" }) }) ? rt.parseOrFail(ScriptsSchema, ["lint:markdown", "lint:prose", "build:sites"], "urn:urn-smith-tools:pr-prep:operation:checks-of-commit") : rt.parseOrFail(ScriptsSchema, ["test", "lint", "lint:markdown", "lint:prose", "build", "build:sites"], "urn:urn-smith-tools:pr-prep:operation:checks-of-commit"));
+export function checksOfFiles(input: ChangedFilesFields): Scripts {
+  return (core.all<string>({ list: (input.paths as never), holds: ({ item: file }) => core.endsWith({ text: core.caseFold({ text: file }), part: ".md" }) }) ? rt.parseOrFail(ScriptsSchema, ["lint:markdown", "lint:prose", "build:sites"], "urn:urn-smith-tools:pr-prep:operation:checks-of-files") : rt.parseOrFail(ScriptsSchema, ["test", "lint", "lint:markdown", "lint:prose", "build", "build:sites"], "urn:urn-smith-tools:pr-prep:operation:checks-of-files"));
 }
 
 /**

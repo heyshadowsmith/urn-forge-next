@@ -2,8 +2,8 @@ contract:
   namespace: urn-smith-tools
   domain: pr-prep
   version: 1.0.0
-  description: Reads the type of a commit and the Markdown it may not change, and tells if a tool call creates a pull request, with its head branch, its base branch and its repository
-  intent: Keeps the Markdown of a change in its own commit, and lets the hooks stop a pull request that is not prepared and never stop a call that only reads pull requests
+  description: Reads the type of a commit, picks the scripts that check a change, and tells if a tool call creates a pull request, with its head branch, its base branch and its repository
+  intent: Runs only the scripts that a change needs, and lets the hooks stop a pull request that is not prepared and never stop a call that only reads pull requests
 uses:
   urn:urn-smith:core: 0.1.0
 definitions:
@@ -15,12 +15,12 @@ definitions:
     rules: none
   path:
     description: The path of one file, from the root of the repository
-    intent: Names one file that a commit changes
+    intent: Names one file of a change
     type: string
     type-parameters: none
     rules: none
   paths:
-    description: The paths of the files that a commit changes
+    description: The paths of the files that a change touches
     intent: Holds the files to check
     type: array
     type-parameters: none
@@ -49,22 +49,9 @@ definitions:
       - urn:urn-smith:core:rule:required-properties:
           properties:
             - subject
-  commit-files:
-    description: The subject of a commit and the paths of the files that it changes
-    intent: Gives markdown-in-code-commit its input
-    type: object
-    type-parameters: none
-    properties:
-      subject: urn:urn-smith-tools:pr-prep:definition:subject
-      paths: urn:urn-smith-tools:pr-prep:definition:paths
-    rules:
-      - urn:urn-smith:core:rule:required-properties:
-          properties:
-            - subject
-            - paths
   changed-files:
-    description: The paths of the files that a commit changes
-    intent: Gives checks-of-commit its input
+    description: The paths of the files that a change touches
+    intent: Gives checks-of-files its input
     type: object
     type-parameters: none
     properties:
@@ -75,13 +62,13 @@ definitions:
             - paths
   script:
     description: The name of one script in package.json
-    intent: Names one check that check-commits runs for a commit
+    intent: Names one check that check-commits runs
     type: string
     type-parameters: none
     rules: none
   scripts:
     description: The names of the scripts in package.json that check-commits runs, in their order
-    intent: Holds the checks of one commit
+    intent: Holds the checks of one change
     type: array
     type-parameters: none
     items: urn:urn-smith-tools:pr-prep:definition:script
@@ -145,45 +132,9 @@ operations:
           when: otherwise
     rules: none
     body: none
-  markdown-in-code-commit:
-    description: No paths for a docs or instruction commit, and otherwise the paths that end with .md in any case, in their order
-    intent: Finds the Markdown that belongs in its own commit
-    type-parameters: none
-    input: urn:urn-smith-tools:pr-prep:definition:commit-files
-    outputs:
-      - result:
-          value: urn:urn-smith-tools:pr-prep:definition:paths
-          rules: none
-          when: always
-    rules: none
-    body:
-      urn:urn-smith:core:operation:filter:
-        list:
-          path: input.paths
-        holds:
-          each:
-            item: file
-          gives:
-            urn:urn-smith:core:operation:and:
-              left:
-                urn:urn-smith:core:operation:not:
-                  value:
-                    urn:urn-smith:core:operation:matches:
-                      text:
-                        path: input.subject
-                      regex:
-                        string: "(docs|instruction)(\\([^)]*\\))?!?:(.|\\n|\\r)*"
-              right:
-                urn:urn-smith:core:operation:ends-with:
-                  text:
-                    urn:urn-smith:core:operation:case-fold:
-                      text:
-                        path: file
-                  part:
-                    string: .md
-  checks-of-commit:
-    description: 'The package.json scripts that check-commits runs for a commit: lint:markdown, lint:prose and build:sites when each path ends with .md in any case, and otherwise test, lint, lint:markdown, lint:prose, build and build:sites'
-    intent: Runs the test suite only for a commit that can change what the tests check
+  checks-of-files:
+    description: 'The package.json scripts that check-commits runs for a change: lint:markdown, lint:prose and build:sites when each path ends with .md in any case, and otherwise test, lint, lint:markdown, lint:prose, build and build:sites'
+    intent: Runs the test suite only for a change that can alter what the tests check
     type-parameters: none
     input: urn:urn-smith-tools:pr-prep:definition:changed-files
     outputs:

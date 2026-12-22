@@ -8,7 +8,7 @@ This directory contains the tools that humans and AI agents write for the URN Sm
 - [`doctor/`](doctor/README.md) checks that the tools and settings that the repository needs are available.
 - [`eslint-plugin-no-comments/`](eslint-plugin-no-comments/README.md) is an ESLint plugin that bans comments.
 - [`github-retry/`](github-retry/README.md) sends the GitHub API calls of the pull request scripts, and tries a call again when it fails for a short time.
-- [`pr-prep/`](pr-prep/README.md) checks each commit on its own, lists the instruction files, and blocks a pull request until someone prepares its branch.
+- [`pr-prep/`](pr-prep/README.md) checks the finished code of a branch, lists the instruction files, and blocks a pull request until someone prepares its branch.
 - [`pr-summary/`](pr-summary/README.md) makes the pull request description and labels from the commits.
 - [`risk-scan/`](risk-scan/README.md) scores the risk of each pull request, checks the commit message trailers, and says when to split a pull request.
 - [`tool-build/`](tool-build/README.md) checks that the files of each tool are the same as the files that the public command of URN Smith writes.

@@ -1,6 +1,6 @@
 # 0005: Keep Markdown in docs and instruction commits
 
-Status: accepted
+Status: amended by 0038
 
 Date: 2026-12-04
 
