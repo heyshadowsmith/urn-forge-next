@@ -104,8 +104,7 @@ contract:
 
 - `namespace` has 2 to 32 characters, and `domain` has at most 63.
 - Each is in lowercase words joined by hyphens, and each word starts with a letter.
-- No name of a domain, a property, a variant or an output is `constructor` or `prototype`, because each JavaScript object has these properties.
-  The check refuses such a name under `urn:urn-smith:contract-checking:rule:free-key`.
+- `namespace` and `domain` do not hold `constructor` or `prototype`, as [Words of JavaScript objects](#words-of-javascript-objects) tells.
 - `domain` is the `<domain>` part of the file name, and is not a name that [Generated names](#generated-names) refuses.
 - `version` is `major.minor.patch`, with no suffix and no leading zero.
 - `description` says what the domain is, and `intent` says why it exists, each in one line of text that is not blank.
@@ -259,6 +258,23 @@ Two of these names break another rule in some places:
 
 A definition or a rule can have one of these names, except `function`.
 A property or an output can have each of them.
+
+## Words of JavaScript objects
+
+Each JavaScript object has the properties `constructor` and `__proto__`, and a function can also have `prototype`.
+[The pure subset](feature-files.md#a-pure-implementation) refuses each text in an implementation that holds one of these words.
+The check refuses these words, and each longer text that holds one, such as `prototype-lab`, in these places:
+
+- the name of a namespace, a domain or an operation, because an implementation fails with the URN of its operation.
+- the name of a property, a variant or an output, and the `tag` of a union.
+- a choice of `one-of-choices`, because an implementation can give each choice.
+
+Each problem is under `urn:urn-smith:contract-checking:rule:free-key`, except for a name that holds `__proto__`.
+Such a name breaks `urn:urn-smith:core:rule:matches-pattern`, because a name has no `_`.
+
+A definition and a rule can have a longer name that holds `constructor` or `prototype`, such as `prototype-box`.
+But a definition or a rule with the exact name `constructor` or `prototype` breaks `urn:urn-smith:core:rule:value-fits-type`.
+[Each map](domain-typescript.md#parse-a-value) refuses these keys.
 
 ## The contract-checking contract
 
