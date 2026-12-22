@@ -19,7 +19,7 @@ This directory contains the risk scan that scores each pull request, and the [ri
 - [`instructions.ts`](instructions.ts) reads the files that steer agents, and follows their `@` imports through the risk-scan contract.
 - [`logic-lines.ts`](logic-lines.ts) finds the code lines of a script with the TypeScript compiler, and the changed lines that hold logic through the risk-scan contract.
 - [`message.ts`](message.ts) reads a commit message and checks its trailers through the operations of the risk-scan contract.
-- [`risk-scan.contract.yaml`](risk-scan.contract.yaml) is the domain contract `urn:urn-smith-tools:risk-scan`, which checks commits and Effects, sorts paths, reads changes, scores risk with credit for a fix that adds its own test, plans splits, and writes the comment and status.
+- [`risk-scan.contract.yaml`](risk-scan.contract.yaml) is the domain contract `urn:urn-smith-tools:risk-scan`, which checks commits and Effects, sorts paths, reads changes, scores risk, plans splits, and writes the comment and status.
 - [`risk-scan.features/`](risk-scan.features/README.md) holds the scenarios of each operation of the risk-scan contract, which `urn-smith test tools/risk-scan` runs against the implementation.
 - [`risk-scan.generated.ts`](risk-scan.generated.ts) holds the boundary parsers and the operations that URN Smith builds from the risk-scan contract.
 - [`risk-scan.implementation.ts`](risk-scan.implementation.ts) holds the implementation of the operations of the risk-scan contract.
@@ -29,7 +29,7 @@ This directory contains the risk scan that scores each pull request, and the [ri
 - [`case-folding.generated.ts`](case-folding.generated.ts) is the copy of the case folding table that the risk-scan copy of `core.implementation.ts` loads.
 - [`tz-version.ts`](tz-version.ts) is the copy of the pinned tz database version that the risk-scan copy of `core.implementation.ts` loads.
 - [`registry.ts`](registry.ts) reads the YAML of the feature flag registry, and finds the flags that change through the risk-scan contract.
-- [`report.ts`](report.ts) writes the report, and writes the comment and the merge commit trailers through the risk-scan contract.
+- [`report.ts`](report.ts) writes the report, and writes the comment and the squash commit trailers through the risk-scan contract.
 - [`schema.json`](schema.json) is the JSON Schema of `risk-map.yml`.
 - [`split.ts`](split.ts) reads the text of each docs file, and plans a split through the `split-plan` operation of the risk-scan contract.
 - [`ts-analysis.ts`](ts-analysis.ts) uses the TypeScript compiler to find code lines, structure, complexity and exports.

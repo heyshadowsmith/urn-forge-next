@@ -30,7 +30,7 @@ This directory contains one feature file for each operation of `urn:urn-smith-to
 - [`flag-flips.feature`](flag-flips.feature) runs `flag-flips` on flags that turn on, stay on, turn off, and on new flags.
 - [`removed-flags.feature`](removed-flags.feature) runs `removed-flags` on flags that the head removes or keeps.
 - [`only-values-changed.feature`](only-values-changed.feature) runs `only-values-changed` on the same flags, and on new, removed and renamed flags.
-- [`unit-score.feature`](unit-score.feature) runs `unit-score` on each Surface and its Severity, docs and tests at a guarded tier, each signal of Occurrence and its limits, and each rule of Detection in its order, with a fix that adds its own test.
+- [`unit-score.feature`](unit-score.feature) runs `unit-score` on each Surface and its Severity, each signal of Occurrence and its limits, and each rule of Detection in its order.
 - [`coverage-value.feature`](coverage-value.feature) runs `coverage-value` on measured files, files of only types, files that a report lacks, and files that are not executable.
 - [`band-of.feature`](band-of.feature) runs `band-of` on the edges of each band, on scores that no band holds, and on bands that overlap.
 - [`score-group.feature`](score-group.feature) runs `score-group` on the highest score, each override, and a group with no file.
@@ -47,7 +47,7 @@ This directory contains one feature file for each operation of `urn:urn-smith-to
 - [`atomicity.feature`](atomicity.feature) runs `atomicity` on each check in its order, and on a pull request that must split.
 - [`split-plan.feature`](split-plan.feature) runs `split-plan` on each rollout step, on the group of each test, docs file and lockfile, and on each split strategy.
 - [`risk-comment.feature`](risk-comment.feature) runs `risk-comment` on each section of the comment, on the order of the riskiest files, and on pipes in a reason.
-- [`merge-trailers.feature`](merge-trailers.feature) runs `merge-trailers` on the strongest Effect, on one Effect, and on no Effect.
+- [`squash-trailers.feature`](squash-trailers.feature) runs `squash-trailers` on the strongest Effect, on one Effect, and on no Effect.
 - [`hotspot-count.feature`](hotspot-count.feature) runs `hotspot-count` on each kind of commit that counts, on the edges of the window, and on records with no time.
 - [`contract-references.feature`](contract-references.feature) runs `contract-references` on relative and bare imports, with and without an extension, from each folder.
 - [`structure-compare.feature`](structure-compare.feature) runs `structure-compare` on each change of shape in JSON and YAML, and on files that the shell could not read.
