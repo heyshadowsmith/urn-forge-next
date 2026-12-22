@@ -11,3 +11,10 @@ Feature: repo
       """
       "o/r"
       """
+
+  Scenario: A command with no pulls path
+    When I run "urn:urn-smith-tools:pr-prep:operation:repo" with:
+      """
+      command: "gh pr create --fill"
+      """
+    Then the output is "unnamed"

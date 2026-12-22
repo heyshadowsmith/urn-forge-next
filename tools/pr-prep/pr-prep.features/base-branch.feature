@@ -31,3 +31,10 @@ Feature: base-branch
       """
       "main"
       """
+
+  Scenario: A command with no base
+    When I run "urn:urn-smith-tools:pr-prep:operation:base-branch" with:
+      """
+      command: "gh pr create --fill"
+      """
+    Then the output is "unnamed"

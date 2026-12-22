@@ -21,3 +21,10 @@ Feature: head-branch
       """
       "claude/b"
       """
+
+  Scenario: A command with no head
+    When I run "urn:urn-smith-tools:pr-prep:operation:head-branch" with:
+      """
+      command: "gh pr create --fill"
+      """
+    Then the output is "unnamed"

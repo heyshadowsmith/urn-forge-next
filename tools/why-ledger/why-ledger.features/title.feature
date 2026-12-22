@@ -41,3 +41,10 @@ Feature: title
       """
       "fix"
       """
+
+  Scenario: A command with no title
+    When I run "urn:urn-smith-tools:why-ledger:operation:title" with:
+      """
+      command: "gh api repos/o/r/pulls -f head=b"
+      """
+    Then the output is "untitled"
