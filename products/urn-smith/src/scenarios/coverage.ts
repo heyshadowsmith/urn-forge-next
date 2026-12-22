@@ -9,7 +9,7 @@ const coveredOf = (domain: ContractWithFeatures): Map<string, Set<string>> => {
   const covered = new Map<string, Set<string>>();
   for (const { read } of domain.features) {
     for (const { when, then } of read.feature?.scenarios ?? []) {
-      if (when.kind !== "run" || then.kind !== "output") continue;
+      if (when.kind !== "run" || (then.kind !== "output" && then.kind !== "no-value-output")) continue;
       const outputs = covered.get(when.operation) ?? new Set<string>();
       outputs.add(then.output);
       covered.set(when.operation, outputs);
@@ -31,7 +31,7 @@ export const operationGaps = (domain: ContractWithFeatures): Map<string, string[
         ? outputs.size > 0
           ? []
           : problemLines(place, problem(0, compiledBodyCoveredRule))
-        : operation.outputs.flatMap((output, index) => (output.value === undefined || outputs.has(output.name) ? [] : problemLines(`${place}/outputs/${String(index)}`, problem(0, coveredOutputRule))));
+        : operation.outputs.flatMap((output, index) => (outputs.has(output.name) ? [] : problemLines(`${place}/outputs/${String(index)}`, problem(0, coveredOutputRule))));
     if (lines.length > 0) gaps.set(operation.urn, lines);
   }
   return gaps;

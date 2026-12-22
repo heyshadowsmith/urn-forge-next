@@ -41,3 +41,10 @@ Feature: pushed-branch
       """
       ""
       """
+
+  Scenario: A command that is not a push
+    When I run "urn:urn-smith-tools:why-ledger:operation:pushed-branch" with:
+      """
+      command: "git pull origin claude/x"
+      """
+    Then the output is "not-a-push"

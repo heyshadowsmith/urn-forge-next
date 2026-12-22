@@ -21,3 +21,10 @@ Feature: commit-type
       """
       "fix"
       """
+
+  Scenario: A subject with no type
+    When I run "urn:urn-smith-tools:pr-prep:operation:commit-type" with:
+      """
+      subject: "Merge branch main"
+      """
+    Then the output is "untyped"

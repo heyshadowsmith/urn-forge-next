@@ -36,6 +36,7 @@ A feature file uses only these five steps, and names each operation, definition 
 - `Then the value is refused by "<rule>"`
 
 [Decision 0047](0047-expect-a-run-to-fail.md) adds a sixth step, `Then the run fails`, and lets the property run accept a failure in the name of the operation.
+[Decision 0080](0080-expect-an-output-with-no-value-in-a-scenario.md) adds a seventh step for an output with no value, and extends the stubs and the coverage to such an output.
 
 A value is a YAML doc string.
 The doc string `none` gives the value `none`.

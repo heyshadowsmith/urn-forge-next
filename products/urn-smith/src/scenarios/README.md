@@ -11,6 +11,6 @@ This directory contains the code that writes the scenario stubs of a domain, and
 - [`purity.ts`](purity.ts) parses an implementation and its relative imports with the TypeScript compiler, and gives each line that breaks the pure subset to `test` as `pure-implementation`.
 - [`sandbox.ts`](sandbox.ts) runs each implementation with its runtime and generated files in a `node:vm` sandbox of pure globals, and loads the implementation again for each call.
 - [`read.ts`](read.ts) reads one feature file into the `feature` value of the scenario-checking contract, and finds each problem in it.
-- [`stubs.ts`](stubs.ts) writes a missing scenario stub for each operation that has an output with a value and is not the check of a rule.
+- [`stubs.ts`](stubs.ts) writes a missing scenario stub for each operation that is not the check of a rule.
 - [`run.ts`](run.ts) checks the values of each scenario against the contract, and the `test` command also runs the scenarios, the property run and the mutation gate.
 - [`mutant-worker.ts`](mutant-worker.ts) is the worker thread that runs each mutant of the mutation gate, so that `run.ts` can stop a mutant at its time limit.

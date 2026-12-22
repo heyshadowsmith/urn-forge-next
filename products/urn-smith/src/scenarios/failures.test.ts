@@ -90,7 +90,7 @@ test("a scenario of a check that expects the run to fail has the wrong shape", (
       const line = readFileSync(path, "utf8").split("\n").lastIndexOf("    Then the run fails") + 1;
       const result = run("check", folder);
       assert.equal(result.status, 1);
-      assert.equal(result.stdout.split("\n").slice(0, 2).join("\n"), `${path}:${String(line)} error: breaks ${RULE}scenario-shape\n  Must give a run its input, a check its value and an output its expected value, and follow a check only with a refused value`);
+      assert.equal(result.stdout.split("\n").slice(0, 2).join("\n"), `${path}:${String(line)} error: breaks ${RULE}scenario-shape\n  Must give a run its input, a check its value and an output its value if it has one, and follow a check only with a refused value`);
     },
   );
 });

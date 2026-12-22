@@ -13,18 +13,19 @@ The `build` command writes this folder with the [scenario stubs](#scenario-stubs
 
 ## Scenario stubs
 
-When the `build` command succeeds, it writes a scenario stub into the out folder for each operation that has an output with a value.
+When the `build` command succeeds, it writes a scenario stub into the out folder for each operation.
 It skips each operation that is the check of a rule.
 The path of the scenario stub of an operation is `<name>.features/<operation>.feature`, where `<name>` is the name of the contract file before its `.contract` suffix.
 The build writes a scenario stub only when no file is at its path, so it never replaces a scenario stub that you edit.
 When the out folder is the folder of the contract, the scenario stubs go into its [features folder](#the-features-folder).
 
-A scenario stub holds one scenario for each output with a value.
-An output with no value has no scenario, because the contract alone sets that output.
+A scenario stub holds one scenario for each output of the operation.
 Each scenario has a `When I run` step and a `Then the output is` step:
 
 - The When step holds a generated input as YAML, for which the guards of the operation select the output.
-- The Then step holds an empty doc string, so `check` reports that it breaks `filled-scenario` until you write the expected value.
+- The Then step of an output with a value holds an empty doc string.
+  The `check` command reports that the step breaks `filled-scenario` until you write the expected value.
+- The Then step of an output with no value has no doc string, so you have nothing to write there.
 
 The When step holds an empty doc string when the guards select the output for no generated input.
 It also holds an empty doc string in these two conditions, and `build` prints a warning for each:
@@ -51,14 +52,17 @@ A feature file holds these lines:
 
 The commands ignore empty lines and the indent of each line.
 
-The six steps are these:
+The seven steps are these:
 
 - `When I run "<operation URN>" with:`, with the input as a doc string.
 - `When I check a "<definition URN>" with:`, with the value as a doc string.
-- `Then the output is "<output>":`, with the expected value as a doc string.
+- `Then the output is "<output>":`, with the expected value as a doc string, for an output with a value.
+- `Then the output is "<output>"`, with no colon and no doc string, for an output with no value.
 - `Then the input is refused by "<rule URN>"`, with no doc string.
 - `Then the value is refused by "<rule URN>"`, with no doc string.
 - `Then the run fails`, with no URN and no doc string.
+
+Thus, `Then the output is "refused"` expects an output whose `value` is `none` in the contract.
 
 Each URN names an operation, a definition or a rule of the domain, or of a contract in its `uses`.
 
@@ -87,10 +91,12 @@ Feature: double
 
 The commands report each of these problems at a line of the feature file:
 
-- A line in a scenario breaks `known-step` when that line is not one of the six steps.
+- A line in a scenario breaks `known-step` when that line is not one of the seven steps.
 - A step breaks `known-step` when its URN does not name a part of the correct section for that step.
 - The first line that is not empty breaks `known-step` when that line is not a `Feature:` line.
 - A second When step, a Then step before a When step, and a second Then step break `scenario-shape`.
+- A `Then the output is` step with a colon breaks `scenario-shape` when the contract gives the output no value.
+- A `Then the output is` step with no colon breaks `scenario-shape` when it has a doc string, or when the contract gives the output a value.
 - The `Scenario:` line of a scenario that has fewer than two steps breaks `scenario-shape`.
 - Line 1 of a feature file without a scenario breaks `scenario-shape`.
 - The opening line of a doc string that has no closing `"""` line breaks `scenario-shape`.
@@ -100,7 +106,7 @@ After a doc string without a closing line, they ignore the other lines of the fi
 Then the parse of the `feature` definition runs the scenario rules of the [scenario-checking contract](domain-contracts.md#the-scenario-checking-contract) on each of the other scenarios:
 
 - The When step breaks `scenario-shape` when that step has no doc string, or else the Then step breaks it.
-  A `When I check` step must have a `Then the value is refused by` step, and a `When I run` step must have one of the other three Then steps.
+  A `When I check` step must have a `Then the value is refused by` step, and a `When I run` step must have one of the other four Then steps.
 - The When step breaks `filled-input` when its doc string is empty.
 - The Then step breaks `filled-scenario` when its doc string is empty.
 
@@ -188,7 +194,7 @@ A filled scenario has a `When I run` step and a `Then the output is` step.
 It has none of the [problems of a feature file](#the-problems-of-a-feature-file).
 The commands report these problems:
 
-- Each output with a value that no filled scenario covers breaks `covered-output` at `<contract>#/operations/<name>/outputs/<index>`, when the body of the operation is `none`.
+- Each output that no filled scenario covers breaks `covered-output` at `<contract>#/operations/<name>/outputs/<index>`, when the body of the operation is `none`.
 - Each operation with a compiled body and no filled scenario breaks `compiled-body-covered` at `<contract>#/operations/<name>`.
 
 They skip each operation that is the check of a rule, as `build` does when it writes the scenario stubs.
@@ -241,7 +247,7 @@ The `test` command also reports each file that [does not load](#files-that-do-no
 The run gives an output that is different from the output of the Then step only when the generated file has no `<name>OutputName` function.
 Otherwise, the commands report that the Then step breaks `step-value-fits-type` before the run.
 
-An output with no value passes when the run gives that output.
+A scenario that expects an output with no value passes when the run gives that output.
 
 ### A pure implementation
 
@@ -500,8 +506,8 @@ The second line gives the message, and the third line gives the fix:
 
 ```text
 products/urn-smith/fixtures/scenarios/grading.features/triple.feature:5 error: breaks urn:urn-smith:scenario-checking:rule:known-step
-  Must be one of the six steps and name a known part by its URN
-  fix: Write the step as one of the six steps, with the full URN of a known part
+  Must be one of the seven steps and name a known part by its URN
+  fix: Write the step as one of the seven steps, with the full URN of a known part
 ```
 
 A problem at the `<domain>.implementation.ts` path has no line number.

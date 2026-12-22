@@ -8,4 +8,4 @@ This directory contains one feature file for each operation of `urn:urn-smith-to
 - [`has-comments.feature`](has-comments.feature) runs `has-comments` on a YAML file with a comment and on one without.
 - [`has-generated-file-name.feature`](has-generated-file-name.feature) runs `has-generated-file-name` on generated, plain and old file names, and on names and folders that only look generated.
 - [`language-of.feature`](language-of.feature) runs `language-of` on TypeScript, module, workflow and contract names, and on a TypeScript name with a YAML extension inside it.
-- [`lint.feature`](lint.feature) runs `lint` on a file with a comment, which it flags.
+- [`lint.feature`](lint.feature) runs `lint` on a file with a comment, which it flags, a generated file, which it skips, and a file with no comment.

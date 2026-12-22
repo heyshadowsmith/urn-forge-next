@@ -6,7 +6,7 @@ This directory contains the helper that the pull request scripts use to call the
 
 - [`gh.ts`](gh.ts) runs `gh api`, and repeats a call that fails with a server error, a network error or an empty response.
 - [`github-retry.contract.yaml`](github-retry.contract.yaml) is the domain contract `urn:urn-smith-tools:github-retry`, which decides if a failed call runs again, and how long to wait.
-- [`github-retry.features/`](github-retry.features/README.md) holds the scenarios that `urn-smith test tools/github-retry` checks against the compiled bodies of three operations of the github-retry contract.
+- [`github-retry.features/`](github-retry.features/README.md) holds the scenarios that `urn-smith test tools/github-retry` runs on each operation of the github-retry contract that is not the check of a rule.
 - [`github-retry.generated.ts`](github-retry.generated.ts) holds the boundary parsers and the compiled operations that URN Smith builds from the github-retry contract.
 - [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that `github-retry.generated.ts` imports.
 - [`core.generated.ts`](core.generated.ts) is the copy of the URN Smith core contract that `github-retry.generated.ts` imports.

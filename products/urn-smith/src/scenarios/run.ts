@@ -328,7 +328,7 @@ const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImple
         }
         continue;
       }
-      if (then.kind !== "output") continue;
+      if (then.kind !== "output" && then.kind !== "no-value-output") continue;
       const declared = operation?.outputs.find((output) => output.name === then.output);
       const input = yamlOf(run, when.input ?? "");
       const given = operation === undefined || !input.ok ? { ok: false as const } : await checked(run, operation.input, input.value);
@@ -336,7 +336,7 @@ const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImple
         report(at(when.line), unread(input));
         continue;
       }
-      const expectedText = yamlOf(run, then.expected ?? "");
+      const expectedText = yamlOf(run, then.kind === "output" ? (then.expected ?? "") : "");
       const expected = declared === undefined || !expectedText.ok ? { ok: false as const } : declared.value === undefined ? { ok: true as const, value: undefined } : await checked(run, declared.value, expectedText.value);
       if (!expected.ok || declared === undefined) {
         report(at(then.line), unread(expectedText));

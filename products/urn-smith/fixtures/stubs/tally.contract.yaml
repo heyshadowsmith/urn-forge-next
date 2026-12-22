@@ -139,7 +139,7 @@ operations:
     body: none
   ping:
     description: An answer with no value
-    intent: Gives the fixture an operation that the contract decides, which gets no stub
+    intent: Gives the fixture an operation that the contract decides, whose stub has no hole
     type-parameters: none
     input: urn:acme:tally:definition:count-input
     outputs:

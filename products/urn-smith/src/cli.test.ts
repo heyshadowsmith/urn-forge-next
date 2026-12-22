@@ -36,16 +36,28 @@ const files = (directory: string): Record<string, [string, number]> =>
       .map((file) => [file, [readFileSync(join(directory, file), "utf8"), statSync(join(directory, file)).mtimeMs]]),
   );
 
-test("build writes the files of the examples and a scenario stub for each compiled body, and a second build changes no file", () => {
+test("build writes the files of the examples and a scenario stub for each operation but the checks of rules, and a second build changes no file", () => {
   const out = mkdtempSync(join(tmpdir(), "urn-smith-"));
   try {
     const first = build(out, EXAMPLES);
     assert.equal(first.status, 0, first.stdout + first.stderr);
     const names = [...["account", "invoice", "shipment"].map((name) => `${name}-management.generated.ts`), "core.implementation.ts", "core.generated.ts", "case-folding.generated.ts", "runtime.ts", "tz-version.ts"];
     const stubs = [
+      "account-management.features/verify-email.feature",
+      "account-management.features/suspend-account.feature",
+      "account-management.features/restore-account.feature",
+      "account-management.features/deactivate-account.feature",
       "account-management.features/evaluate-password-strength.feature",
+      "invoice-management.features/issue-invoice.feature",
+      "invoice-management.features/settle-invoice.feature",
+      "invoice-management.features/void-invoice.feature",
       "invoice-management.features/calculate-subtotal.feature",
       "invoice-management.features/calculate-total.feature",
+      "shipment-management.features/dispatch-shipment.feature",
+      "shipment-management.features/start-local-delivery.feature",
+      "shipment-management.features/confirm-delivery.feature",
+      "shipment-management.features/report-exception.feature",
+      "shipment-management.features/resolve-exception.feature",
       "shipment-management.features/calculate-estimated-transit-days.feature",
     ];
     assert.deepEqual(Object.keys(files(out)).sort(), [...names, ...stubs].sort());
