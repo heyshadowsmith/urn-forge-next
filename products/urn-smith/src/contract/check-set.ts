@@ -3,6 +3,7 @@ import { CORE_CONTRACT } from "../contracts/core-contract.generated.ts";
 import { DomainContractSchema } from "../contracts/contract-checking.generated.ts";
 import * as standard from "../contracts/core.generated.ts";
 import { parse, type Rule, valueOf } from "../contracts/runtime.ts";
+import { checkGeneratedNames } from "./generated-names.ts";
 import { isRecord, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
 import { readYaml } from "./read.ts";
 import { checkReferences } from "./references.ts";
@@ -117,7 +118,7 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
         else if (reaches(other, urn)) read.problems.push(problem(`/uses/${other}`, "acyclic-uses", `Must not use ${other}, which uses this contract in turn`));
       }
       const findContract = (other: string): Record<string, unknown> | undefined => (pins.get(other) === index.get(other)?.version ? index.get(other)?.contract : undefined);
-      if (read.file !== CORE) read.problems.push(...checkReferences(contract, findContract));
+      if (read.file !== CORE) read.problems.push(...checkReferences(contract, findContract), ...checkGeneratedNames(contract));
     }
     const graded = read.problems.map((found): Problem => ({ ...found, severity: WARNINGS.includes(found.rule) ? "warning" : "error", fix: found.fix ?? fixOf(found.rule) }));
     if (read.file !== CORE) result.set(read.name, [...(result.get(read.name) ?? []), ...graded]);

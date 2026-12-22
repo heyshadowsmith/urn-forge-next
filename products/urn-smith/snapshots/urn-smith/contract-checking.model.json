@@ -3646,6 +3646,29 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:free-domain-name-check"
     },
+    "free-generated-name-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the set breaks the rule free-generated-name",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule free-generated-name across the whole set",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:free-generated-name-check"
+    },
     "free-key-check": {
       "body": {
         "call": "urn:urn-smith:core:operation:not",
@@ -7857,6 +7880,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:free-domain-name"
+    },
+    "free-generated-name": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:free-generated-name-check",
+      "deprecated": false,
+      "description": "No part gives a name in the generated file that another part also gives, and no operation gives the function then",
+      "failureMessage": [
+        "Must not give a generated name that another part also gives, or the function then"
+      ],
+      "fix": [
+        "Rename the part"
+      ],
+      "intent": "Keeps each generated file one that loads and type-checks",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:free-generated-name"
     },
     "free-key": {
       "appliesTo": [

@@ -199,6 +199,19 @@ export const freeDomainNameRule: rt.Rule = {
 };
 
 /**
+ * No part gives a name in the generated file that another part also gives, and no operation gives the function then
+ *
+ * @intent Keeps each generated file one that loads and type-checks
+ * @see urn:urn-smith:contract-checking:rule:free-generated-name
+ */
+export const freeGeneratedNameRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:free-generated-name",
+  severity: "error",
+  message: ["Must not give a generated name that another part also gives, or the function then"],
+  fix: ["Rename the part"],
+};
+
+/**
  * The name is not constructor or prototype
  *
  * @intent Keeps a name from clashing with a property that every object has
@@ -2192,6 +2205,13 @@ export interface ContractCheckingImplementation {
    */
   freeDomainNameCheck(input: SetCheckInputFields): boolean;
   /**
+   * True when no file of the set breaks the rule free-generated-name
+   *
+   * @intent Checks the rule free-generated-name across the whole set
+   * @see urn:urn-smith:contract-checking:operation:free-generated-name-check
+   */
+  freeGeneratedNameCheck(input: SetCheckInputFields): boolean;
+  /**
    * True when no file of the set breaks the rule guarded-read
    *
    * @intent Checks the rule guarded-read across the whole set
@@ -2669,6 +2689,16 @@ export function finiteDefinitionCheck(input: SetCheckInputFields): boolean {
  */
 export function freeDomainNameCheck(input: SetCheckInputFields): boolean {
   return implementation.freeDomainNameCheck(input);
+}
+
+/**
+ * True when no file of the set breaks the rule free-generated-name
+ *
+ * @intent Checks the rule free-generated-name across the whole set
+ * @see urn:urn-smith:contract-checking:operation:free-generated-name-check
+ */
+export function freeGeneratedNameCheck(input: SetCheckInputFields): boolean {
+  return implementation.freeGeneratedNameCheck(input);
 }
 
 /**
