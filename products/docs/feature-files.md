@@ -27,12 +27,27 @@ Each scenario has a `When I run` step and a `Then the output is` step:
 
 - The When step holds a generated input as YAML.
   When the operation has two or more outputs, it holds an empty doc string, because only the implementation knows which input gives each output.
+  Each decimal in it has its exact digits and no exponent.
+  In the input of an operation with type parameters, each parameter has the first kind that it allows and that the build can make, and `any` gives a decimal.
 - The Then step of an output with a value holds an empty doc string.
   The `check` command reports that the step breaks `filled-scenario` until you write the expected value.
 - The Then step of an output with no value has no doc string, so you have nothing to write there.
 
 The scenario stub of an operation that a [guard](domain-contracts.md#operations) names holds two scenarios, one that expects `true` and one that expects `false`.
 The Then step of each holds its answer, and the When step holds an empty doc string.
+
+When the build knows a valid input but not its output, the scenario stub gives that input in one line before its first scenario:
+
+```text
+Example input: { shape: { kind: "circle", radius: 0 } }
+```
+
+To use the example, copy it into a When step and change it until the operation gives the output of that scenario.
+The commands ignore this line, as they ignore all free text.
+
+When the input must keep a rule whose check is not written yet, the build cannot find a valid input.
+The When step then holds an empty doc string, and the scenario stub gives an example that can break that rule.
+A line for each such rule follows the example.
 
 The scenario stub of a rule holds one scenario, with a generated value or input that the rule refuses:
 

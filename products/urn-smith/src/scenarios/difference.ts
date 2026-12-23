@@ -19,7 +19,7 @@ export const differenceAt = (left: unknown, right: unknown): Key[] | undefined =
 
 export const pathText = (path: readonly Key[]): string => path.map((key) => `/${String(key)}`).join("");
 
-const written = (value: unknown): string => {
+export const written = (value: unknown): string => {
   if (typeof value === "string") return JSON.stringify(value);
   if (!isObject(value) || isDecimal(value)) return String(value);
   if (Array.isArray(value)) return `[${value.map(written).join(", ")}]`;

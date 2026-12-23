@@ -2,7 +2,7 @@ import { partName } from "../emit/typescript/names.ts";
 import { tick } from "./budget.ts";
 import { LONG, matchesOf } from "./regex.ts";
 import { regexOf } from "./second-pattern.ts";
-import type { DefinitionModel, DomainModel, RuleUseModel, TypeModel, ValueModel } from "../model/model.ts";
+import type { DefinitionModel, DomainModel, RuleUseModel, TypeKind, TypeModel, ValueModel } from "../model/model.ts";
 
 export interface Edge {
   rule: string;
@@ -213,10 +213,18 @@ const inChoices = (node: Node, value: ValueModel): boolean => choicesOf(node).ev
 
 const ownRules = (node: Node): RuleUseModel[] => node.rules.filter((use) => !KNOWN.has(use.rule));
 
+const closed = ({ type, env }: Typed): TypeModel => {
+  if ("parameter" in type) {
+    const given = env[type.parameter];
+    return given === undefined ? type : closed(given);
+  }
+  return "ref" in type ? { ref: type.ref, arguments: Object.fromEntries(Object.entries(type.arguments).map(([name, argument]) => [name, closed({ type: argument, env })])) } : type;
+};
+
 const issuesOf = (ctx: Ctx, node: Node, value: ValueModel): { rule: string; path: Path }[] | undefined =>
-  remembered(ctx, `issues ${JSON.stringify(node.source.type)} ${JSON.stringify(value)}`, () => {
+  remembered(ctx, `issues ${JSON.stringify(closed(node.source))} ${JSON.stringify(value)}`, () => {
     try {
-      return ctx.checker?.(node.source.type, value);
+      return ctx.checker?.(closed(node.source), value);
     } catch {
       return undefined;
     }
@@ -784,6 +792,25 @@ const publicSample = (models: Models, type: TypeModel, checker?: Checker): Value
 export { publicSample as sampleOf };
 
 export const edgesOf = (models: Models, type: TypeModel, checker?: Checker): Edge[] => edgesAt({ models, checker, memo: new Map() }, { type, env: {} }, 0);
+
+const LIST = "urn:urn-smith:core:definition:list-of";
+const MAP = "urn:urn-smith:core:definition:map-of";
+
+const SAMPLED: Partial<Record<TypeKind, TypeModel>> = {
+  decimal: { kind: "decimal" },
+  string: { kind: "string" },
+  boolean: { kind: "boolean" },
+  array: { ref: LIST, arguments: { t: { kind: "decimal" } } },
+  map: { ref: MAP, arguments: { t: { kind: "decimal" } } },
+};
+
+export const filledType = (type: TypeModel, parameters: Record<string, TypeKind[] | "any">): TypeModel => {
+  const given = Object.entries(parameters).flatMap(([name, kinds]): [string, Typed][] => {
+    const [sampled] = kinds === "any" ? [SAMPLED.decimal] : kinds.flatMap((kind) => SAMPLED[kind] ?? []);
+    return sampled === undefined ? [] : [[name, { type: sampled, env: {} }]];
+  });
+  return closed({ type, env: Object.fromEntries(given) });
+};
 
 export const inputsOf = (models: Models, type: TypeModel, checker?: Checker): ValueModel[] => {
   const ctx: Ctx = { models, checker, memo: new Map() };
