@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { availableParallelism } from "node:os";
 import { Worker } from "node:worker_threads";
-import { type Document, parseDocument, stringify, visit } from "yaml";
+import { type Document, parseDocument, visit } from "yaml";
 import { INPUT_BUDGET, within } from "../value-generator/budget.ts";
 import { type Checker, plainOf, propertyInputsOf, seeded } from "../value-generator/value-generator.ts";
 import { builtFilesPresentRule, builtFilesLoadRule, inputsInTimeRule, implementationPresentRule, plainNumberRule, generatedInputsPassRule, pureImplementationRule, implementationReturnsRule, outputKeepsRulesRule, sameOutputRule, stepValueFitsTypeRule, passingScenarioRule, killedMutantRule, neededWaiverRule, wellFormedWaiverRule } from "../contracts/scenario-checking.generated.ts";
@@ -14,7 +14,7 @@ import { problemLines } from "../contract/check-set.ts";
 import { type ContractWithFeatures, partsOf } from "./folder.ts";
 import { changedLines, changedSince } from "./changed.ts";
 import { changeOf, type Mutant, mutantsOf } from "./mutate.ts";
-import { differenceAt, gaveLines, pathText, shown } from "./difference.ts";
+import { differenceAt, gaveLines, pathText, shown, written } from "./difference.ts";
 import { nearestTo, turnsOf } from "./nearest.ts";
 import { readByGate } from "./purity.ts";
 import { causeLine, problem, readFeature } from "./read.ts";
@@ -283,7 +283,7 @@ const propertyLines = async (run: Run, domain: ContractWithFeatures, troubled: S
       }
       if (passed) continue;
       failed.push(operation.urn);
-      lines.push(...problemLines(`${domain.contract}#/operations/${name}`, problem(0, broken)), `  input: ${stringify(plainOf(input, Number), { collectionStyle: "flow" }).trim()}`);
+      lines.push(...problemLines(`${domain.contract}#/operations/${name}`, problem(0, broken)), `  input: ${written(plainOf(input, (decimal) => run.rt.Decimal.of(decimal)))}`);
       break;
     }
   }
