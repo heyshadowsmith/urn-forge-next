@@ -14,6 +14,7 @@ const RUN_RULES = [
   "output-keeps-rules",
   "implementation-present",
   "implementation-returns",
+  "same-output",
   "plain-number",
   "generated-inputs-pass",
   "inputs-in-time",

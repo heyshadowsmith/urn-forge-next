@@ -1988,7 +1988,7 @@ export interface DocsCheckImplementation {
  * @see urn:urn-smith-tools:docs-check:operation:parse-doc
  */
 export function parseDoc(input: MarkdownTextFields): Doc {
-  input = rt.parseOrFail(MarkdownTextSchema, input, "urn:urn-smith-tools:docs-check:operation:parse-doc");
+  input = rt.frozen(rt.parseOrFail(MarkdownTextSchema, input, "urn:urn-smith-tools:docs-check:operation:parse-doc"));
   return rt.parseOrFail(DocSchema, implementation.parseDoc(input), "urn:urn-smith-tools:docs-check:operation:parse-doc");
 }
 
@@ -1999,7 +1999,7 @@ export function parseDoc(input: MarkdownTextFields): Doc {
  * @see urn:urn-smith-tools:docs-check:operation:doc-blocks
  */
 export function docBlocks(input: DocFields): Blocks {
-  input = rt.parseOrFail(DocSchema, input, "urn:urn-smith-tools:docs-check:operation:doc-blocks");
+  input = rt.frozen(rt.parseOrFail(DocSchema, input, "urn:urn-smith-tools:docs-check:operation:doc-blocks"));
   return rt.parseOrFail(BlocksSchema, implementation.docBlocks(input), "urn:urn-smith-tools:docs-check:operation:doc-blocks");
 }
 
@@ -2010,7 +2010,7 @@ export function docBlocks(input: DocFields): Blocks {
  * @see urn:urn-smith-tools:docs-check:operation:plain-text
  */
 export function plainText(input: MarkdownTextFields): string {
-  input = rt.parseOrFail(MarkdownTextSchema, input, "urn:urn-smith-tools:docs-check:operation:plain-text");
+  input = rt.frozen(rt.parseOrFail(MarkdownTextSchema, input, "urn:urn-smith-tools:docs-check:operation:plain-text"));
   return rt.parseOrFail(rt.string(), implementation.plainText(input), "urn:urn-smith-tools:docs-check:operation:plain-text");
 }
 
@@ -2021,7 +2021,7 @@ export function plainText(input: MarkdownTextFields): string {
  * @see urn:urn-smith-tools:docs-check:operation:docs-comment
  */
 export function docsComment(input: CommentFactsFields): string {
-  input = rt.parseOrFail(CommentFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:docs-comment");
+  input = rt.frozen(rt.parseOrFail(CommentFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:docs-comment"));
   return rt.parseOrFail(rt.string(), implementation.docsComment(input), "urn:urn-smith-tools:docs-check:operation:docs-comment");
 }
 
@@ -2032,7 +2032,7 @@ export function docsComment(input: CommentFactsFields): string {
  * @see urn:urn-smith-tools:docs-check:operation:sort-failures
  */
 export function sortFailures(input: FailureSetFields): Failures {
-  input = rt.parseOrFail(FailureSetSchema, input, "urn:urn-smith-tools:docs-check:operation:sort-failures");
+  input = rt.frozen(rt.parseOrFail(FailureSetSchema, input, "urn:urn-smith-tools:docs-check:operation:sort-failures"));
   return rt.parseOrFail(FailuresSchema, implementation.sortFailures(input), "urn:urn-smith-tools:docs-check:operation:sort-failures");
 }
 
@@ -2043,7 +2043,7 @@ export function sortFailures(input: FailureSetFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:doc-shape
  */
 export function docShape(input: ShapeFactsFields): Failures {
-  input = rt.parseOrFail(ShapeFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:doc-shape");
+  input = rt.frozen(rt.parseOrFail(ShapeFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:doc-shape"));
   return rt.parseOrFail(FailuresSchema, implementation.docShape(input), "urn:urn-smith-tools:docs-check:operation:doc-shape");
 }
 
@@ -2054,7 +2054,7 @@ export function docShape(input: ShapeFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:decision-shape
  */
 export function decisionShape(input: DecisionFactsFields): Failures {
-  input = rt.parseOrFail(DecisionFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:decision-shape");
+  input = rt.frozen(rt.parseOrFail(DecisionFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:decision-shape"));
   return rt.parseOrFail(FailuresSchema, implementation.decisionShape(input), "urn:urn-smith-tools:docs-check:operation:decision-shape");
 }
 
@@ -2065,7 +2065,7 @@ export function decisionShape(input: DecisionFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:agents-imports
  */
 export function agentsImports(input: ImportFactsFields): Failures {
-  input = rt.parseOrFail(ImportFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:agents-imports");
+  input = rt.frozen(rt.parseOrFail(ImportFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:agents-imports"));
   return rt.parseOrFail(FailuresSchema, implementation.agentsImports(input), "urn:urn-smith-tools:docs-check:operation:agents-imports");
 }
 
@@ -2076,7 +2076,7 @@ export function agentsImports(input: ImportFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:duplicates
  */
 export function duplicates(input: DuplicateFactsFields): Failures {
-  input = rt.parseOrFail(DuplicateFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:duplicates");
+  input = rt.frozen(rt.parseOrFail(DuplicateFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:duplicates"));
   return rt.parseOrFail(FailuresSchema, implementation.duplicates(input), "urn:urn-smith-tools:docs-check:operation:duplicates");
 }
 
@@ -2087,7 +2087,7 @@ export function duplicates(input: DuplicateFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:scripts-exist
  */
 export function scriptsExist(input: ScriptFactsFields): Failures {
-  input = rt.parseOrFail(ScriptFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:scripts-exist");
+  input = rt.frozen(rt.parseOrFail(ScriptFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:scripts-exist"));
   return rt.parseOrFail(FailuresSchema, implementation.scriptsExist(input), "urn:urn-smith-tools:docs-check:operation:scripts-exist");
 }
 
@@ -2098,7 +2098,7 @@ export function scriptsExist(input: ScriptFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:pr-problems
  */
 export function prProblems(input: PrFactsFields): Failures {
-  input = rt.parseOrFail(PrFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:pr-problems");
+  input = rt.frozen(rt.parseOrFail(PrFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:pr-problems"));
   return rt.parseOrFail(FailuresSchema, implementation.prProblems(input), "urn:urn-smith-tools:docs-check:operation:pr-problems");
 }
 
@@ -2109,7 +2109,7 @@ export function prProblems(input: PrFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:dropped-files
  */
 export function droppedFiles(input: DroppedFactsFields): Failures {
-  input = rt.parseOrFail(DroppedFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:dropped-files");
+  input = rt.frozen(rt.parseOrFail(DroppedFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:dropped-files"));
   return rt.parseOrFail(FailuresSchema, implementation.droppedFiles(input), "urn:urn-smith-tools:docs-check:operation:dropped-files");
 }
 
@@ -2120,7 +2120,7 @@ export function droppedFiles(input: DroppedFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:readme-required
  */
 export function readmeRequired(input: FolderFactsFields): Failures {
-  input = rt.parseOrFail(FolderFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:readme-required");
+  input = rt.frozen(rt.parseOrFail(FolderFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:readme-required"));
   return rt.parseOrFail(FailuresSchema, implementation.readmeRequired(input), "urn:urn-smith-tools:docs-check:operation:readme-required");
 }
 
@@ -2131,7 +2131,7 @@ export function readmeRequired(input: FolderFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:readme-children
  */
 export function readmeChildren(input: ChildrenFactsFields): Failures {
-  input = rt.parseOrFail(ChildrenFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:readme-children");
+  input = rt.frozen(rt.parseOrFail(ChildrenFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:readme-children"));
   return rt.parseOrFail(FailuresSchema, implementation.readmeChildren(input), "urn:urn-smith-tools:docs-check:operation:readme-children");
 }
 
@@ -2142,7 +2142,7 @@ export function readmeChildren(input: ChildrenFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:index-pages
  */
 export function indexPages(input: IndexFactsFields): Failures {
-  input = rt.parseOrFail(IndexFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:index-pages");
+  input = rt.frozen(rt.parseOrFail(IndexFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:index-pages"));
   return rt.parseOrFail(FailuresSchema, implementation.indexPages(input), "urn:urn-smith-tools:docs-check:operation:index-pages");
 }
 
@@ -2153,7 +2153,7 @@ export function indexPages(input: IndexFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:record-numbers
  */
 export function recordNumbers(input: RecordFactsFields): Failures {
-  input = rt.parseOrFail(RecordFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:record-numbers");
+  input = rt.frozen(rt.parseOrFail(RecordFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:record-numbers"));
   return rt.parseOrFail(FailuresSchema, implementation.recordNumbers(input), "urn:urn-smith-tools:docs-check:operation:record-numbers");
 }
 
@@ -2164,7 +2164,7 @@ export function recordNumbers(input: RecordFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:path-patterns
  */
 export function pathPatterns(input: RefListFields): PathPatterns {
-  input = rt.parseOrFail(RefListSchema, input, "urn:urn-smith-tools:docs-check:operation:path-patterns");
+  input = rt.frozen(rt.parseOrFail(RefListSchema, input, "urn:urn-smith-tools:docs-check:operation:path-patterns"));
   return rt.parseOrFail(PathPatternsSchema, implementation.pathPatterns(input), "urn:urn-smith-tools:docs-check:operation:path-patterns");
 }
 
@@ -2175,7 +2175,7 @@ export function pathPatterns(input: RefListFields): PathPatterns {
  * @see urn:urn-smith-tools:docs-check:operation:resolve-refs
  */
 export function resolveRefs(input: ResolveFactsFields): ResolvedRefs {
-  input = rt.parseOrFail(ResolveFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:resolve-refs");
+  input = rt.frozen(rt.parseOrFail(ResolveFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:resolve-refs"));
   return rt.parseOrFail(ResolvedRefsSchema, implementation.resolveRefs(input), "urn:urn-smith-tools:docs-check:operation:resolve-refs");
 }
 
@@ -2186,7 +2186,7 @@ export function resolveRefs(input: ResolveFactsFields): ResolvedRefs {
  * @see urn:urn-smith-tools:docs-check:operation:link-problems
  */
 export function linkProblems(input: LinkProblemFactsFields): Failures {
-  input = rt.parseOrFail(LinkProblemFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:link-problems");
+  input = rt.frozen(rt.parseOrFail(LinkProblemFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:link-problems"));
   return rt.parseOrFail(FailuresSchema, implementation.linkProblems(input), "urn:urn-smith-tools:docs-check:operation:link-problems");
 }
 
@@ -2197,6 +2197,6 @@ export function linkProblems(input: LinkProblemFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:pr-status
  */
 export function prStatus(input: StatusFactsFields): PrStatus {
-  input = rt.parseOrFail(StatusFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:pr-status");
+  input = rt.frozen(rt.parseOrFail(StatusFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:pr-status"));
   return rt.parseOrFail(PrStatusSchema, implementation.prStatus(input), "urn:urn-smith-tools:docs-check:operation:pr-status");
 }

@@ -38,7 +38,8 @@ export const emitOperation = (context: Context, name: string, operation: Operati
   const inputType = fieldsText(context, operation.input);
   const result = outputType(context, name, operation);
   const input = edgeOf(context, operation, operation.input, `${call}$input`, inputType);
-  const parsed = `rt.parseOrFail(${input.schema}, input, ${quote(operation.urn)})${input.cast}`;
+  const parse = `rt.parseOrFail(${input.schema}, input, ${quote(operation.urn)})`;
+  const parsed = `rt.frozen(${parse})${input.cast}`;
   const schemas = [...input.lines];
   const finished = (output: OutputModel, value: TypeModel, code: string): string => {
     const edge = edgeOf(context, operation, value, `${call}$output$${camel(output.name)}`, typeText(context, value));
@@ -65,18 +66,18 @@ export const emitOperation = (context: Context, name: string, operation: Operati
   const header = (suffix: string): string => `export function ${call}${suffix}${declared}(input: ${inputType}): ${result} {`;
   const functions = hasParsedForm(context, operation.urn)
     ? [...doc(operation), header(""), `  return ${call}$(${parsed});`, "}", "", "/**", PARSED_NOTE, " *", ` * @see ${operation.urn}`, " */", header("$"), ...body, "}"]
-    : [...doc(operation), header(""), body.length === 0 ? `  ${parsed};` : `  input = ${parsed};`, ...body, "}"];
-  return [...results, ...schemas, ...functions, ...picker(context, name, operation, { parsed, checks, inputType })];
+    : [...doc(operation), header(""), body.length === 0 ? `  ${parse};` : `  input = ${parsed};`, ...body, "}"];
+  return [...results, ...schemas, ...functions, ...picker(context, name, operation, { parse, parsed, checks, inputType })];
 };
 
-const picker = (context: Context, name: string, operation: OperationModel, { parsed, checks, inputType }: { parsed: string; checks: string[]; inputType: string }): string[] => {
+const picker = (context: Context, name: string, operation: OperationModel, { parse, parsed, checks, inputType }: { parse: string; parsed: string; checks: string[]; inputType: string }): string[] => {
   if (operation.outputs.length < 2 && checks.length === 0) return [];
   const names = operation.outputs.map((output) => quote(output.name));
   const guarded = operation.outputs.some((output) => typeof output.when === "object");
   const header = `export function ${outputNameFunction(name)}${typeParameters(operation.typeParameters)}(input: ${inputType}): ${names.join(" | ")} {`;
   const lines = operation.outputs.map((output) => (typeof output.when === "object" ? `  if (${parsedName(context, output.when.operation)}(input)) return ${quote(output.name)};` : `  return ${quote(output.name)};`));
-  const parse = guarded || checks.length > 0 ? `  input = ${parsed};` : `  ${parsed};`;
-  return ["", "/**", ` * The name of the output of ${name} whose guard holds for the input`, " *", " * @intent Lets a tool find the output that an input reaches", ` * @see ${operation.urn}`, " */", header, parse, ...checks, ...lines, "}"];
+  const first = guarded || checks.length > 0 ? `  input = ${parsed};` : `  ${parse};`;
+  return ["", "/**", ` * The name of the output of ${name} whose guard holds for the input`, " *", " * @intent Lets a tool find the output that an input reaches", ` * @see ${operation.urn}`, " */", header, first, ...checks, ...lines, "}"];
 };
 
 export const implementationMembers = (context: Context, operations: [string, OperationModel][]): string[] =>

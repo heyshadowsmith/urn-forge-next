@@ -656,7 +656,7 @@ export interface PrSummaryImplementation {
  * @see urn:urn-smith-tools:pr-summary:operation:risk-callout
  */
 export function riskCallout(input: CalloutFactsFields): string {
-  input = rt.parseOrFail(CalloutFactsSchema, input, "urn:urn-smith-tools:pr-summary:operation:risk-callout");
+  input = rt.frozen(rt.parseOrFail(CalloutFactsSchema, input, "urn:urn-smith-tools:pr-summary:operation:risk-callout"));
   return rt.parseOrFail(rt.string(), implementation.riskCallout(input), "urn:urn-smith-tools:pr-summary:operation:risk-callout");
 }
 
@@ -667,7 +667,7 @@ export function riskCallout(input: CalloutFactsFields): string {
  * @see urn:urn-smith-tools:pr-summary:operation:pr-summary
  */
 export function prSummary(input: SummaryFactsFields): Summary {
-  input = rt.parseOrFail(SummaryFactsSchema, input, "urn:urn-smith-tools:pr-summary:operation:pr-summary");
+  input = rt.frozen(rt.parseOrFail(SummaryFactsSchema, input, "urn:urn-smith-tools:pr-summary:operation:pr-summary"));
   return rt.parseOrFail(SummarySchema, implementation.prSummary(input), "urn:urn-smith-tools:pr-summary:operation:pr-summary");
 }
 
@@ -678,7 +678,7 @@ export function prSummary(input: SummaryFactsFields): Summary {
  * @see urn:urn-smith-tools:pr-summary:operation:label-plan
  */
 export function labelPlan(input: LabelFactsFields): LabelPlan {
-  input = rt.parseOrFail(LabelFactsSchema, input, "urn:urn-smith-tools:pr-summary:operation:label-plan");
+  input = rt.frozen(rt.parseOrFail(LabelFactsSchema, input, "urn:urn-smith-tools:pr-summary:operation:label-plan"));
   return rt.parseOrFail(LabelPlanSchema, implementation.labelPlan(input), "urn:urn-smith-tools:pr-summary:operation:label-plan");
 }
 
@@ -689,6 +689,6 @@ export function labelPlan(input: LabelFactsFields): LabelPlan {
  * @see urn:urn-smith-tools:pr-summary:operation:parse-numstat
  */
 export function parseNumstat(input: NumstatTextFields): NumstatEntries {
-  input = rt.parseOrFail(NumstatTextSchema, input, "urn:urn-smith-tools:pr-summary:operation:parse-numstat");
+  input = rt.frozen(rt.parseOrFail(NumstatTextSchema, input, "urn:urn-smith-tools:pr-summary:operation:parse-numstat"));
   return rt.parseOrFail(NumstatEntriesSchema, implementation.parseNumstat(input), "urn:urn-smith-tools:pr-summary:operation:parse-numstat");
 }

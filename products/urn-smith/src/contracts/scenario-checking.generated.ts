@@ -69,6 +69,19 @@ export const implementationReturnsRule: rt.Rule = {
 };
 
 /**
+ * The implementation gives the same output for the same input, also when it is called again
+ *
+ * @intent Refuses an implementation that keeps a value from one call to the next
+ * @see urn:urn-smith:scenario-checking:rule:same-output
+ */
+export const sameOutputRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:same-output",
+  severity: "error",
+  message: ["Must give the same output each time for the same input"],
+  fix: ["Keep no value between calls, and put a value that the next call needs in the output"],
+};
+
+/**
  * Each number in a doc string of a feature file is a plain decimal, so that test reads it exactly
  *
  * @intent Refuses a number that test would read as a binary float, which can lose digits
@@ -713,6 +726,13 @@ export interface ScenarioCheckingImplementation {
    */
   implementationReturnsCheck(input: FolderCheckInputFields): boolean;
   /**
+   * True when no file of the folder breaks the rule same-output
+   *
+   * @intent Checks the rule same-output
+   * @see urn:urn-smith:scenario-checking:operation:same-output-check
+   */
+  sameOutputCheck(input: FolderCheckInputFields): boolean;
+  /**
    * True when no file of the folder breaks the rule plain-number
    *
    * @intent Checks the rule plain-number
@@ -833,7 +853,7 @@ export interface ScenarioCheckingImplementation {
  * @see urn:urn-smith:scenario-checking:operation:output-keeps-rules-check
  */
 export function outputKeepsRulesCheck(input: FolderCheckInputFields): boolean {
-  return outputKeepsRulesCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:output-keeps-rules-check"));
+  return outputKeepsRulesCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:output-keeps-rules-check")));
 }
 
 /**
@@ -852,7 +872,7 @@ export function outputKeepsRulesCheck$(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:built-files-present-check
  */
 export function builtFilesPresentCheck(input: FolderCheckInputFields): boolean {
-  return builtFilesPresentCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:built-files-present-check"));
+  return builtFilesPresentCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:built-files-present-check")));
 }
 
 /**
@@ -871,7 +891,7 @@ export function builtFilesPresentCheck$(input: FolderCheckInputFields): boolean 
  * @see urn:urn-smith:scenario-checking:operation:built-files-load-check
  */
 export function builtFilesLoadCheck(input: FolderCheckInputFields): boolean {
-  return builtFilesLoadCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:built-files-load-check"));
+  return builtFilesLoadCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:built-files-load-check")));
 }
 
 /**
@@ -890,7 +910,7 @@ export function builtFilesLoadCheck$(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:implementation-present-check
  */
 export function implementationPresentCheck(input: FolderCheckInputFields): boolean {
-  return implementationPresentCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:implementation-present-check"));
+  return implementationPresentCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:implementation-present-check")));
 }
 
 /**
@@ -909,7 +929,7 @@ export function implementationPresentCheck$(input: FolderCheckInputFields): bool
  * @see urn:urn-smith:scenario-checking:operation:implementation-returns-check
  */
 export function implementationReturnsCheck(input: FolderCheckInputFields): boolean {
-  return implementationReturnsCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:implementation-returns-check"));
+  return implementationReturnsCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:implementation-returns-check")));
 }
 
 /**
@@ -922,13 +942,32 @@ export function implementationReturnsCheck$(input: FolderCheckInputFields): bool
 }
 
 /**
+ * True when no file of the folder breaks the rule same-output
+ *
+ * @intent Checks the rule same-output
+ * @see urn:urn-smith:scenario-checking:operation:same-output-check
+ */
+export function sameOutputCheck(input: FolderCheckInputFields): boolean {
+  return sameOutputCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:same-output-check")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:same-output-check
+ */
+export function sameOutputCheck$(input: FolderCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.sameOutputCheck(input), "urn:urn-smith:scenario-checking:operation:same-output-check");
+}
+
+/**
  * True when no file of the folder breaks the rule plain-number
  *
  * @intent Checks the rule plain-number
  * @see urn:urn-smith:scenario-checking:operation:plain-number-check
  */
 export function plainNumberCheck(input: FolderCheckInputFields): boolean {
-  return plainNumberCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:plain-number-check"));
+  return plainNumberCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:plain-number-check")));
 }
 
 /**
@@ -947,7 +986,7 @@ export function plainNumberCheck$(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check
  */
 export function generatedInputsPassCheck(input: FolderCheckInputFields): boolean {
-  return generatedInputsPassCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check"));
+  return generatedInputsPassCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check")));
 }
 
 /**
@@ -966,7 +1005,7 @@ export function generatedInputsPassCheck$(input: FolderCheckInputFields): boolea
  * @see urn:urn-smith:scenario-checking:operation:inputs-in-time-check
  */
 export function inputsInTimeCheck(input: FolderCheckInputFields): boolean {
-  return inputsInTimeCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:inputs-in-time-check"));
+  return inputsInTimeCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:inputs-in-time-check")));
 }
 
 /**
@@ -985,7 +1024,7 @@ export function inputsInTimeCheck$(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:pure-implementation-check
  */
 export function pureImplementationCheck(input: FolderCheckInputFields): boolean {
-  return pureImplementationCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:pure-implementation-check"));
+  return pureImplementationCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:pure-implementation-check")));
 }
 
 /**
@@ -1004,7 +1043,7 @@ export function pureImplementationCheck$(input: FolderCheckInputFields): boolean
  * @see urn:urn-smith:scenario-checking:operation:step-value-fits-type-check
  */
 export function stepValueFitsTypeCheck(input: FolderCheckInputFields): boolean {
-  return stepValueFitsTypeCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:step-value-fits-type-check"));
+  return stepValueFitsTypeCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:step-value-fits-type-check")));
 }
 
 /**
@@ -1023,7 +1062,7 @@ export function stepValueFitsTypeCheck$(input: FolderCheckInputFields): boolean 
  * @see urn:urn-smith:scenario-checking:operation:passing-scenario-check
  */
 export function passingScenarioCheck(input: FolderCheckInputFields): boolean {
-  return passingScenarioCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:passing-scenario-check"));
+  return passingScenarioCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:passing-scenario-check")));
 }
 
 /**
@@ -1042,7 +1081,7 @@ export function passingScenarioCheck$(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:scenario-shape-check
  */
 export function scenarioShapeCheck(input: ScenarioCheckInputFields): boolean {
-  return scenarioShapeCheck$(rt.parseOrFail(ScenarioCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:scenario-shape-check"));
+  return scenarioShapeCheck$(rt.frozen(rt.parseOrFail(ScenarioCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:scenario-shape-check")));
 }
 
 /**
@@ -1061,7 +1100,7 @@ export function scenarioShapeCheck$(input: ScenarioCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:killed-mutant-check
  */
 export function killedMutantCheck(input: FolderCheckInputFields): boolean {
-  return killedMutantCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:killed-mutant-check"));
+  return killedMutantCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:killed-mutant-check")));
 }
 
 /**
@@ -1080,7 +1119,7 @@ export function killedMutantCheck$(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:well-formed-waiver-check
  */
 export function wellFormedWaiverCheck(input: FolderCheckInputFields): boolean {
-  return wellFormedWaiverCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:well-formed-waiver-check"));
+  return wellFormedWaiverCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:well-formed-waiver-check")));
 }
 
 /**
@@ -1099,7 +1138,7 @@ export function wellFormedWaiverCheck$(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:needed-waiver-check
  */
 export function neededWaiverCheck(input: FolderCheckInputFields): boolean {
-  return neededWaiverCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:needed-waiver-check"));
+  return neededWaiverCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:needed-waiver-check")));
 }
 
 /**
@@ -1118,7 +1157,7 @@ export function neededWaiverCheck$(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:covered-condition-check
  */
 export function coveredConditionCheck(input: FolderCheckInputFields): boolean {
-  return coveredConditionCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-condition-check"));
+  return coveredConditionCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-condition-check")));
 }
 
 /**
@@ -1137,7 +1176,7 @@ export function coveredConditionCheck$(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:covered-output-check
  */
 export function coveredOutputCheck(input: FolderCheckInputFields): boolean {
-  return coveredOutputCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-output-check"));
+  return coveredOutputCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-output-check")));
 }
 
 /**
@@ -1156,7 +1195,7 @@ export function coveredOutputCheck$(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:covered-rule-check
  */
 export function coveredRuleCheck(input: FolderCheckInputFields): boolean {
-  return coveredRuleCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-rule-check"));
+  return coveredRuleCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-rule-check")));
 }
 
 /**
@@ -1175,7 +1214,7 @@ export function coveredRuleCheck$(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:filled-input-check
  */
 export function filledInputCheck(input: ScenarioCheckInputFields): boolean {
-  return filledInputCheck$(rt.parseOrFail(ScenarioCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:filled-input-check"));
+  return filledInputCheck$(rt.frozen(rt.parseOrFail(ScenarioCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:filled-input-check")));
 }
 
 /**
@@ -1194,7 +1233,7 @@ export function filledInputCheck$(input: ScenarioCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:filled-scenario-check
  */
 export function filledScenarioCheck(input: ScenarioCheckInputFields): boolean {
-  return filledScenarioCheck$(rt.parseOrFail(ScenarioCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:filled-scenario-check"));
+  return filledScenarioCheck$(rt.frozen(rt.parseOrFail(ScenarioCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:filled-scenario-check")));
 }
 
 /**
@@ -1213,7 +1252,7 @@ export function filledScenarioCheck$(input: ScenarioCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:known-step-check
  */
 export function knownStepCheck(input: FolderCheckInputFields): boolean {
-  return knownStepCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:known-step-check"));
+  return knownStepCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:known-step-check")));
 }
 
 /**

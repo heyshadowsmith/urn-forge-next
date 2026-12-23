@@ -16,6 +16,7 @@ export const implementation: ScenarioCheckingImplementation = {
   builtFilesLoadCheck: missing("urn:urn-smith:scenario-checking:operation:built-files-load-check"),
   implementationPresentCheck: missing("urn:urn-smith:scenario-checking:operation:implementation-present-check"),
   implementationReturnsCheck: missing("urn:urn-smith:scenario-checking:operation:implementation-returns-check"),
+  sameOutputCheck: missing("urn:urn-smith:scenario-checking:operation:same-output-check"),
   plainNumberCheck: missing("urn:urn-smith:scenario-checking:operation:plain-number-check"),
   generatedInputsPassCheck: missing("urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check"),
   inputsInTimeCheck: missing("urn:urn-smith:scenario-checking:operation:inputs-in-time-check"),

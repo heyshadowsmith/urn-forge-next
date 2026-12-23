@@ -194,7 +194,7 @@ test("an implementation that uses only the pure subset gives no pure-implementat
   assert.doesNotMatch(checked.stdout, /pure-implementation/u, checked.stdout);
 });
 
-test("an implementation that hides a value from one call for the next gets a fresh implementation for each call from test", () => {
+test("an implementation that hides a value from one call for the next breaks same-output at each scenario of that operation", () => {
   const kept = mkdtempSync(join(GENERATED, "kept-"));
   try {
     cpSync(at("fixtures/scenarios"), kept, { recursive: true });
@@ -213,7 +213,9 @@ test("an implementation that hides a value from one call for the next gets a fre
     assert.equal(built.status, 0, built.stdout);
     const result = run("test", kept);
     assert.doesNotMatch(result.stdout, /pure-implementation/u, result.stdout);
-    unreported(result.stdout, "double");
+    const reported = result.stdout.split("\n").filter((line) => line.includes("same-output"));
+    assert.ok(reported.length > 0, result.stdout);
+    for (const line of reported) assert.match(line, /double\.feature:\d+ error: breaks /u);
   } finally {
     rmSync(kept, { recursive: true, force: true });
   }

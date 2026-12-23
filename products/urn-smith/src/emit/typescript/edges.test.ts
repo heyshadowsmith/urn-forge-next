@@ -139,6 +139,26 @@ operations:
           rules: none
           when: otherwise
     rules: none
+  add-item:
+    description: The list of an object
+    intent: Gives the test an implementation that can change its input
+    type-parameters:
+      t: any
+      k:
+        - decimal
+        - string
+    input:
+      urn:acme:lamp:definition:items:
+        t: t
+        k: k
+    outputs:
+      - all:
+          value:
+            urn:urn-smith:core:definition:list-of:
+              t: t
+          rules: none
+          when: always
+    rules: none
   key-of:
     description: The key of a list
     intent: Gives the test a generic operation
@@ -167,6 +187,11 @@ export const implementation: LampImplementation = {
   isWorn: (input) => input.hours.compare(Decimal.of("10")) >= 0,
   hoursLeft: (input) => (input.status === "on" ? (JSON.parse("0.5") as Decimal) : Decimal.of("-1")) as never,
   replace: { fresh: (input) => ({ ...input, hours: Decimal.of("0") }) as never },
+  addItem: (input) => {
+    if (input.key === "push") (input.list as unknown[]).push(1);
+    if (input.key === "deep") Object.assign(input.list[0] as object, { a: 1 });
+    return input.list;
+  },
   keyOf: (input) => input.key,
 };
 `;
@@ -233,4 +258,15 @@ test("a generic function reads each value of a type parameter as JSON of the kin
   assert.deepEqual(run("keyOf", { list: [1], key: 2 }), rt.Decimal.of("2"));
   assert.deepEqual(refusal("keyOf", { list: [], key: true }), { operation: "urn:acme:lamp:operation:key-of", issues: ["/key value-fits-type"] });
   assert.deepEqual(refusal("keyOf", { list: [new Date(0)], key: "a" }), { operation: "urn:acme:lamp:operation:key-of", issues: ["/list/0 value-fits-type"] });
+});
+
+test("an implementation cannot change its input, and the caller keeps an input and an output that it can change", () => {
+  const input = { list: [{ a: 2 }], key: "none" };
+  assert.throws(() => run("addItem", { ...input, key: "push" }), { name: "TypeError" });
+  assert.throws(() => run("addItem", { ...input, key: "deep" }), { name: "TypeError" });
+  const all = run("addItem", input) as unknown[];
+  all.push(1);
+  input.list.push({ a: 3 });
+  assert.deepEqual(input, { list: [{ a: 2 }, { a: 3 }], key: "none" });
+  assert.deepEqual(all, [{ a: rt.Decimal.of("2") }, 1]);
 });
