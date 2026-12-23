@@ -1,7 +1,8 @@
-import { implementation } from "../contracts/core.implementation.ts";
 import { Failure } from "../contracts/runtime.ts";
 import { partName } from "../emit/typescript/names.ts";
 import type { DefinitionModel, DomainModel, OperationModel, RuleUseModel, TypeModel, ValueModel } from "../model/model.ts";
+import { regexOf } from "./regex.ts";
+import { hasFormat } from "./second-formats.ts";
 
 export type Evaluated = { ok: true; value: unknown } | { ok: false; rules: string[]; operation?: string };
 
@@ -127,6 +128,14 @@ const textOf = (value: Val): string => (typeof value === "string" ? value : refu
 const listOf = (value: Val): Val[] => (Array.isArray(value) ? value : refuse());
 const sizeOf = (value: Val): number => (isRecord(value) ? Object.values(value).filter((item) => item !== undefined).length : refuse());
 
+const patternOf = (source: string): RegExp => {
+  const found = regexOf(source);
+  if (found !== undefined) return found;
+  const refused = new Refused([]);
+  refused.operation = `${OPERATION}matches-pattern-check`;
+  throw refused;
+};
+
 const checkOf = (name: string, input: Record<string, Val>): boolean => {
   const at = (key: string): Val => input[key];
   switch (name) {
@@ -152,9 +161,9 @@ const checkOf = (name: string, input: Record<string, Val>): boolean => {
     case "at-most-characters-check":
       return points(textOf(at("value"))).length <= wholeOf(at("count"));
     case "matches-pattern-check":
-      return implementation.matchesPatternCheck({ value: textOf(at("value")), pattern: textOf(at("pattern")) } as never);
+      return patternOf(textOf(at("pattern"))).test(textOf(at("value")));
     case "standard-format-check":
-      return implementation.standardFormatCheck({ value: textOf(at("value")), format: textOf(at("format")) } as never);
+      return hasFormat(textOf(at("format")), textOf(at("value")));
     case "at-least-items-check":
       return listOf(at("value")).length >= wholeOf(at("count"));
     case "at-most-items-check":

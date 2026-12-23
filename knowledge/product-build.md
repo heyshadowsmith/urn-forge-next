@@ -67,3 +67,11 @@ node products/urn-smith/src/contracts/case-folding-table.ts
 ```
 
 The command downloads the case folding data of that version from the Unicode website, and writes `case-folding.generated.ts` again.
+
+## The time zone source
+
+The tests check the zone operations of the core against `tzdata.zi` in `products/urn-smith/src/value-generator/`.
+This file is the source text of the pinned tz database, without a change.
+When you change `TZ_VERSION`, replace the file with the `tzdata.zi` of the same version.
+The Python package [tzdata](https://pypi.org/project/tzdata/) contains it, next to the compiled zones.
+A test fails when the two versions are different.

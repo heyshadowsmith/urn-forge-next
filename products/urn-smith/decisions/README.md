@@ -92,3 +92,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0086-freeze-what-an-implementation-must-not-change.md`](0086-freeze-what-an-implementation-must-not-change.md) decides that a generated function freezes the input of the implementation, and that `test` freezes its top-level values and makes each call two times.
 - [`0087-keep-map-keys-and-strings-to-valid-text.md`](0087-keep-map-keys-and-strings-to-valid-text.md) decides that the keys of a map are strings, and that a string holds no half of a surrogate pair.
 - [`0088-tag-each-union-with-kind.md`](0088-tag-each-union-with-kind.md) decides that each union has the tag `kind`, and that only the contract-checking contract has a union with no tag.
+- [`0089-check-each-core-operation-a-second-way.md`](0089-check-each-core-operation-a-second-way.md) decides that published data or a second version checks each core operation that the reference evaluator shared with the core.

@@ -318,7 +318,8 @@ With a different version, each zone operation throws a `Failure`.
 A zone is an IANA name, such as `Europe/Paris`, or a fixed offset, such as `+02:00`.
 
 - `date` gives the first instant of the day in the zone.
-  This instant is not always midnight.
+  This instant is not always midnight, because some zones skip midnight on the day that the clocks change.
+  When midnight occurs two times, `date` gives the first one.
 - `parts` gives the date, the clock time, the weekday and the day of the year of an instant in the zone.
 - `from-parts` ignores the weekday and the day of the year.
   It fails on a local time that the zone skips, or that occurs two times in the zone.
