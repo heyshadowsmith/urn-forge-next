@@ -1947,7 +1947,7 @@ export interface ContractCheckingImplementation {
  * @see urn:urn-smith:contract-checking:operation:not-reserved-check
  */
 export function notReservedCheck(input: PartNameCheckInputFields): boolean {
-  return notReservedCheck$(rt.parseOrFail(PartNameCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:not-reserved-check"));
+  return notReservedCheck$(rt.frozen(rt.parseOrFail(PartNameCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:not-reserved-check")));
 }
 
 /**
@@ -1968,7 +1968,7 @@ const oneEntryCheck$input = mapCheckInputSchema(rt.json());
  * @see urn:urn-smith:contract-checking:operation:one-entry-check
  */
 export function oneEntryCheck<T>(input: MapCheckInputFields<T>): boolean {
-  return oneEntryCheck$(rt.parseOrFail(oneEntryCheck$input, input, "urn:urn-smith:contract-checking:operation:one-entry-check") as unknown as MapCheckInputFields<T>);
+  return oneEntryCheck$(rt.frozen(rt.parseOrFail(oneEntryCheck$input, input, "urn:urn-smith:contract-checking:operation:one-entry-check")) as unknown as MapCheckInputFields<T>);
 }
 
 /**
@@ -1987,7 +1987,7 @@ export function oneEntryCheck$<T>(input: MapCheckInputFields<T>): boolean {
  * @see urn:urn-smith:contract-checking:operation:structure-of-an-object-check
  */
 export function structureOfAnObjectCheck(input: DefinitionCheckInputFields): boolean {
-  return structureOfAnObjectCheck$(rt.parseOrFail(DefinitionCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:structure-of-an-object-check"));
+  return structureOfAnObjectCheck$(rt.frozen(rt.parseOrFail(DefinitionCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:structure-of-an-object-check")));
 }
 
 /**
@@ -2006,7 +2006,7 @@ export function structureOfAnObjectCheck$(input: DefinitionCheckInputFields): bo
  * @see urn:urn-smith:contract-checking:operation:structure-of-an-array-check
  */
 export function structureOfAnArrayCheck(input: DefinitionCheckInputFields): boolean {
-  return structureOfAnArrayCheck$(rt.parseOrFail(DefinitionCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:structure-of-an-array-check"));
+  return structureOfAnArrayCheck$(rt.frozen(rt.parseOrFail(DefinitionCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:structure-of-an-array-check")));
 }
 
 /**
@@ -2025,7 +2025,7 @@ export function structureOfAnArrayCheck$(input: DefinitionCheckInputFields): boo
  * @see urn:urn-smith:contract-checking:operation:structure-of-a-map-check
  */
 export function structureOfAMapCheck(input: DefinitionCheckInputFields): boolean {
-  return structureOfAMapCheck$(rt.parseOrFail(DefinitionCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:structure-of-a-map-check"));
+  return structureOfAMapCheck$(rt.frozen(rt.parseOrFail(DefinitionCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:structure-of-a-map-check")));
 }
 
 /**
@@ -2044,7 +2044,7 @@ export function structureOfAMapCheck$(input: DefinitionCheckInputFields): boolea
  * @see urn:urn-smith:contract-checking:operation:structure-of-a-union-check
  */
 export function structureOfAUnionCheck(input: DefinitionCheckInputFields): boolean {
-  return structureOfAUnionCheck$(rt.parseOrFail(DefinitionCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:structure-of-a-union-check"));
+  return structureOfAUnionCheck$(rt.frozen(rt.parseOrFail(DefinitionCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:structure-of-a-union-check")));
 }
 
 /**
@@ -2063,7 +2063,7 @@ export function structureOfAUnionCheck$(input: DefinitionCheckInputFields): bool
  * @see urn:urn-smith:contract-checking:operation:guards-in-order-check
  */
 export function guardsInOrderCheck(input: OutputsCheckInputFields): boolean {
-  return guardsInOrderCheck$(rt.parseOrFail(OutputsCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:guards-in-order-check"));
+  return guardsInOrderCheck$(rt.frozen(rt.parseOrFail(OutputsCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:guards-in-order-check")));
 }
 
 /**
@@ -2082,7 +2082,7 @@ export function guardsInOrderCheck$(input: OutputsCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:one-bound-per-side-check
  */
 export function oneBoundPerSideCheck(input: RuleUsesCheckInputFields): boolean {
-  return oneBoundPerSideCheck$(rt.parseOrFail(RuleUsesCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:one-bound-per-side-check"));
+  return oneBoundPerSideCheck$(rt.frozen(rt.parseOrFail(RuleUsesCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:one-bound-per-side-check")));
 }
 
 /**
@@ -2101,7 +2101,7 @@ export function oneBoundPerSideCheck$(input: RuleUsesCheckInputFields): boolean 
  * @see urn:urn-smith:contract-checking:operation:bounds-in-order-check
  */
 export function boundsInOrderCheck(input: RuleUsesCheckInputFields): boolean {
-  return boundsInOrderCheck$(rt.parseOrFail(RuleUsesCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:bounds-in-order-check"));
+  return boundsInOrderCheck$(rt.frozen(rt.parseOrFail(RuleUsesCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:bounds-in-order-check")));
 }
 
 /**
@@ -2120,7 +2120,7 @@ export function boundsInOrderCheck$(input: RuleUsesCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:readable-path-check
  */
 export function readablePathCheck(input: ReadResultFields): boolean {
-  return readablePathCheck$(rt.parseOrFail(ReadResultSchema, input, "urn:urn-smith:contract-checking:operation:readable-path-check"));
+  return readablePathCheck$(rt.frozen(rt.parseOrFail(ReadResultSchema, input, "urn:urn-smith:contract-checking:operation:readable-path-check")));
 }
 
 /**
@@ -2139,7 +2139,7 @@ export function readablePathCheck$(input: ReadResultFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:acyclic-parts-check
  */
 export function acyclicPartsCheck(input: SetCheckInputFields): boolean {
-  return acyclicPartsCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:acyclic-parts-check"));
+  return acyclicPartsCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:acyclic-parts-check")));
 }
 
 /**
@@ -2158,7 +2158,7 @@ export function acyclicPartsCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:acyclic-uses-check
  */
 export function acyclicUsesCheck(input: SetCheckInputFields): boolean {
-  return acyclicUsesCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:acyclic-uses-check"));
+  return acyclicUsesCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:acyclic-uses-check")));
 }
 
 /**
@@ -2177,7 +2177,7 @@ export function acyclicUsesCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:listed-place-check
  */
 export function listedPlaceCheck(input: SetCheckInputFields): boolean {
-  return listedPlaceCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:listed-place-check"));
+  return listedPlaceCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:listed-place-check")));
 }
 
 /**
@@ -2196,7 +2196,7 @@ export function listedPlaceCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:block-style-check
  */
 export function blockStyleCheck(input: SetCheckInputFields): boolean {
-  return blockStyleCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:block-style-check"));
+  return blockStyleCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:block-style-check")));
 }
 
 /**
@@ -2215,7 +2215,7 @@ export function blockStyleCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:condition-fits-operation-check
  */
 export function conditionFitsOperationCheck(input: SetCheckInputFields): boolean {
-  return conditionFitsOperationCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:condition-fits-operation-check"));
+  return conditionFitsOperationCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:condition-fits-operation-check")));
 }
 
 /**
@@ -2234,7 +2234,7 @@ export function conditionFitsOperationCheck$(input: SetCheckInputFields): boolea
  * @see urn:urn-smith:contract-checking:operation:contract-file-name-check
  */
 export function contractFileNameCheck(input: SetCheckInputFields): boolean {
-  return contractFileNameCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:contract-file-name-check"));
+  return contractFileNameCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:contract-file-name-check")));
 }
 
 /**
@@ -2253,7 +2253,7 @@ export function contractFileNameCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:deprecated-part-check
  */
 export function deprecatedPartCheck(input: SetCheckInputFields): boolean {
-  return deprecatedPartCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:deprecated-part-check"));
+  return deprecatedPartCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:deprecated-part-check")));
 }
 
 /**
@@ -2272,7 +2272,7 @@ export function deprecatedPartCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:distinct-variants-check
  */
 export function distinctVariantsCheck(input: SetCheckInputFields): boolean {
-  return distinctVariantsCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:distinct-variants-check"));
+  return distinctVariantsCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:distinct-variants-check")));
 }
 
 /**
@@ -2291,7 +2291,7 @@ export function distinctVariantsCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:domain-matches-file-check
  */
 export function domainMatchesFileCheck(input: SetCheckInputFields): boolean {
-  return domainMatchesFileCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:domain-matches-file-check"));
+  return domainMatchesFileCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:domain-matches-file-check")));
 }
 
 /**
@@ -2310,7 +2310,7 @@ export function domainMatchesFileCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:finite-definition-check
  */
 export function finiteDefinitionCheck(input: SetCheckInputFields): boolean {
-  return finiteDefinitionCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:finite-definition-check"));
+  return finiteDefinitionCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:finite-definition-check")));
 }
 
 /**
@@ -2329,7 +2329,7 @@ export function finiteDefinitionCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:free-domain-name-check
  */
 export function freeDomainNameCheck(input: SetCheckInputFields): boolean {
-  return freeDomainNameCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:free-domain-name-check"));
+  return freeDomainNameCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:free-domain-name-check")));
 }
 
 /**
@@ -2348,7 +2348,7 @@ export function freeDomainNameCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:free-generated-name-check
  */
 export function freeGeneratedNameCheck(input: SetCheckInputFields): boolean {
-  return freeGeneratedNameCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:free-generated-name-check"));
+  return freeGeneratedNameCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:free-generated-name-check")));
 }
 
 /**
@@ -2367,7 +2367,7 @@ export function freeGeneratedNameCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:free-key-check
  */
 export function freeKeyCheck(input: NameCheckInputFields): boolean {
-  return freeKeyCheck$(rt.parseOrFail(NameCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:free-key-check"));
+  return freeKeyCheck$(rt.frozen(rt.parseOrFail(NameCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:free-key-check")));
 }
 
 /**
@@ -2386,7 +2386,7 @@ export function freeKeyCheck$(input: NameCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:identified-contract-check
  */
 export function identifiedContractCheck(input: SetCheckInputFields): boolean {
-  return identifiedContractCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:identified-contract-check"));
+  return identifiedContractCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:identified-contract-check")));
 }
 
 /**
@@ -2405,7 +2405,7 @@ export function identifiedContractCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:identifier-property-check
  */
 export function identifierPropertyCheck(input: SetCheckInputFields): boolean {
-  return identifierPropertyCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:identifier-property-check"));
+  return identifierPropertyCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:identifier-property-check")));
 }
 
 /**
@@ -2424,7 +2424,7 @@ export function identifierPropertyCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:known-part-check
  */
 export function knownPartCheck(input: SetCheckInputFields): boolean {
-  return knownPartCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:known-part-check"));
+  return knownPartCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:known-part-check")));
 }
 
 /**
@@ -2443,7 +2443,7 @@ export function knownPartCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:listed-contract-check
  */
 export function listedContractCheck(input: SetCheckInputFields): boolean {
-  return listedContractCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:listed-contract-check"));
+  return listedContractCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:listed-contract-check")));
 }
 
 /**
@@ -2462,7 +2462,7 @@ export function listedContractCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:loaded-contract-check
  */
 export function loadedContractCheck(input: SetCheckInputFields): boolean {
-  return loadedContractCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:loaded-contract-check"));
+  return loadedContractCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:loaded-contract-check")));
 }
 
 /**
@@ -2481,7 +2481,7 @@ export function loadedContractCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:message-parameters-check
  */
 export function messageParametersCheck(input: SetCheckInputFields): boolean {
-  return messageParametersCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:message-parameters-check"));
+  return messageParametersCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:message-parameters-check")));
 }
 
 /**
@@ -2500,7 +2500,7 @@ export function messageParametersCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:named-contract-check
  */
 export function namedContractCheck(input: SetCheckInputFields): boolean {
-  return namedContractCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:named-contract-check"));
+  return namedContractCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:named-contract-check")));
 }
 
 /**
@@ -2519,7 +2519,7 @@ export function namedContractCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:one-file-per-contract-check
  */
 export function oneFilePerContractCheck(input: SetCheckInputFields): boolean {
-  return oneFilePerContractCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:one-file-per-contract-check"));
+  return oneFilePerContractCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:one-file-per-contract-check")));
 }
 
 /**
@@ -2538,7 +2538,7 @@ export function oneFilePerContractCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:parse-rule-in-core-check
  */
 export function parseRuleInCoreCheck(input: SetCheckInputFields): boolean {
-  return parseRuleInCoreCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:parse-rule-in-core-check"));
+  return parseRuleInCoreCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:parse-rule-in-core-check")));
 }
 
 /**
@@ -2557,7 +2557,7 @@ export function parseRuleInCoreCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:pinned-version-check
  */
 export function pinnedVersionCheck(input: SetCheckInputFields): boolean {
-  return pinnedVersionCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:pinned-version-check"));
+  return pinnedVersionCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:pinned-version-check")));
 }
 
 /**
@@ -2576,7 +2576,7 @@ export function pinnedVersionCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:plain-decimal-check
  */
 export function plainDecimalCheck(input: SetCheckInputFields): boolean {
-  return plainDecimalCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:plain-decimal-check"));
+  return plainDecimalCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:plain-decimal-check")));
 }
 
 /**
@@ -2595,7 +2595,7 @@ export function plainDecimalCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:right-section-check
  */
 export function rightSectionCheck(input: SetCheckInputFields): boolean {
-  return rightSectionCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:right-section-check"));
+  return rightSectionCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:right-section-check")));
 }
 
 /**
@@ -2614,7 +2614,7 @@ export function rightSectionCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:rule-arguments-check
  */
 export function ruleArgumentsCheck(input: SetCheckInputFields): boolean {
-  return ruleArgumentsCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:rule-arguments-check"));
+  return ruleArgumentsCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:rule-arguments-check")));
 }
 
 /**
@@ -2633,7 +2633,7 @@ export function ruleArgumentsCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:tagged-variants-check
  */
 export function taggedVariantsCheck(input: SetCheckInputFields): boolean {
-  return taggedVariantsCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:tagged-variants-check"));
+  return taggedVariantsCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:tagged-variants-check")));
 }
 
 /**
@@ -2652,7 +2652,7 @@ export function taggedVariantsCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:type-arguments-match-check
  */
 export function typeArgumentsMatchCheck(input: SetCheckInputFields): boolean {
-  return typeArgumentsMatchCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:type-arguments-match-check"));
+  return typeArgumentsMatchCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:type-arguments-match-check")));
 }
 
 /**
@@ -2671,7 +2671,7 @@ export function typeArgumentsMatchCheck$(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:unique-domain-check
  */
 export function uniqueDomainCheck(input: SetCheckInputFields): boolean {
-  return uniqueDomainCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:unique-domain-check"));
+  return uniqueDomainCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:unique-domain-check")));
 }
 
 /**

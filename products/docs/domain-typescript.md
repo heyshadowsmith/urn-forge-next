@@ -188,6 +188,9 @@ A function also refuses an object with a key that its input does not list, altho
 A function throws a `Failure` with the URN of its operation when a value does not parse or breaks a rule, as [Failures](#failures) tells.
 
 The implementation gets the parsed input, which is a copy of the object that the caller gave.
+The function freezes this copy, so an implementation that changes its input throws a `TypeError`, in `test` and in your app.
+To change a list or an object of the input, make a copy of it first, such as `[...input.lines]`.
+The object of the caller and the output of the function are not frozen.
 A value of a type parameter parses as a JSON value of one of the types that the parameter lists.
 
 The generated code parses each value one time.
@@ -227,6 +230,7 @@ In the stub of the implementation, each member throws a `Failure` with the URN o
 Replace each member with your code.
 The build never writes the file again.
 Your code must use only the [pure subset](feature-files.md#a-pure-implementation), or `test` reports that your code breaks `pure-implementation`.
+It must also keep [no state between calls](feature-files.md#no-state-between-calls).
 
 The generated file imports `implementation` from `<domain>.implementation.ts`.
 The generated function parses the input, calls your code, and parses what your code gives back.

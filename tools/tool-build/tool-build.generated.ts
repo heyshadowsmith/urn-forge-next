@@ -261,7 +261,7 @@ export interface ToolBuildImplementation {
  * @see urn:urn-smith-tools:tool-build:operation:tool-folders
  */
 export function toolFolders(input: ToolCandidatesFields): Values {
-  input = rt.parseOrFail(ToolCandidatesSchema, input, "urn:urn-smith-tools:tool-build:operation:tool-folders");
+  input = rt.frozen(rt.parseOrFail(ToolCandidatesSchema, input, "urn:urn-smith-tools:tool-build:operation:tool-folders"));
   return rt.parseOrFail(ValuesSchema, implementation.toolFolders(input), "urn:urn-smith-tools:tool-build:operation:tool-folders");
 }
 
@@ -272,7 +272,7 @@ export function toolFolders(input: ToolCandidatesFields): Values {
  * @see urn:urn-smith-tools:tool-build:operation:build-failure
  */
 export function buildFailure(input: BuildOutputFields): Values {
-  input = rt.parseOrFail(BuildOutputSchema, input, "urn:urn-smith-tools:tool-build:operation:build-failure");
+  input = rt.frozen(rt.parseOrFail(BuildOutputSchema, input, "urn:urn-smith-tools:tool-build:operation:build-failure"));
   return rt.parseOrFail(ValuesSchema, implementation.buildFailure(input), "urn:urn-smith-tools:tool-build:operation:build-failure");
 }
 
@@ -283,7 +283,7 @@ export function buildFailure(input: BuildOutputFields): Values {
  * @see urn:urn-smith-tools:tool-build:operation:build-differences
  */
 export function buildDifferences(input: DifferenceFactsFields): Values {
-  input = rt.parseOrFail(DifferenceFactsSchema, input, "urn:urn-smith-tools:tool-build:operation:build-differences");
+  input = rt.frozen(rt.parseOrFail(DifferenceFactsSchema, input, "urn:urn-smith-tools:tool-build:operation:build-differences"));
   return rt.parseOrFail(ValuesSchema, implementation.buildDifferences(input), "urn:urn-smith-tools:tool-build:operation:build-differences");
 }
 
@@ -294,7 +294,7 @@ export function buildDifferences(input: DifferenceFactsFields): Values {
  * @see urn:urn-smith-tools:tool-build:operation:type-roots
  */
 export function typeRoots(input: FolderFilesFields): Values {
-  input = rt.parseOrFail(FolderFilesSchema, input, "urn:urn-smith-tools:tool-build:operation:type-roots");
+  input = rt.frozen(rt.parseOrFail(FolderFilesSchema, input, "urn:urn-smith-tools:tool-build:operation:type-roots"));
   return rt.parseOrFail(ValuesSchema, implementation.typeRoots(input), "urn:urn-smith-tools:tool-build:operation:type-roots");
 }
 
@@ -305,6 +305,6 @@ export function typeRoots(input: FolderFilesFields): Values {
  * @see urn:urn-smith-tools:tool-build:operation:rebase-errors
  */
 export function rebaseErrors(input: TypeErrorFactsFields): Values {
-  input = rt.parseOrFail(TypeErrorFactsSchema, input, "urn:urn-smith-tools:tool-build:operation:rebase-errors");
+  input = rt.frozen(rt.parseOrFail(TypeErrorFactsSchema, input, "urn:urn-smith-tools:tool-build:operation:rebase-errors"));
   return rt.parseOrFail(ValuesSchema, implementation.rebaseErrors(input), "urn:urn-smith-tools:tool-build:operation:rebase-errors");
 }

@@ -107,6 +107,24 @@ test("each fresh sandbox loads an implementation again, so a value that it keeps
   assert.deepEqual([kept(), kept()], [1, 2]);
 });
 
+test("the top-level values of an implementation are frozen when it loads, exported or not", () => {
+  const folder = folderWith({
+    "probe.implementation.ts": [
+      'import { shared } from "./helper.ts";',
+      "const kept = { deep: { list: [1] } };",
+      "const [first] = [{ n: 1 }];",
+      "function named(): void {}",
+      "class Box { static n = 1; }",
+      "kept.deep.list.push(2);",
+      "export const probe = { kept: () => { kept.deep.list.push(3); }, first: () => { first!.n = 2; }, named: () => { Object.assign(named, { n: 1 }); }, box: () => { Box.n = 2; }, shared: () => { shared.n = 2; }, read: () => kept.deep.list.length }; // no line end",
+    ].join("\n"),
+    "helper.ts": "export const shared = { n: 1 };\n",
+  });
+  const probe = sandboxFor(folder).load(join(folder, "probe.implementation.ts")).probe as Record<string, () => unknown>;
+  for (const name of ["kept", "first", "named", "box", "shared"]) assert.throws(() => probe[name]?.(), { name: "TypeError" }, name);
+  assert.equal(probe["read"]?.(), 2);
+});
+
 test("a fresh sandbox shares the runtime, and the runtime is frozen", () => {
   const folder = folderWith({ "probe.implementation.ts": 'import { Decimal } from "./runtime.ts";\nexport const swap = (): unknown => { (Decimal as { of: unknown }).of = 1; return Decimal; };\n' });
   const sandbox = sandboxFor(folder);

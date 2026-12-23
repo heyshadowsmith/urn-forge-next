@@ -1266,7 +1266,7 @@ export interface CoreImplementation {
  * @see urn:urn-smith:core:operation:case-fold
  */
 export function caseFold(input: TextInputFields): string {
-  input = rt.parseOrFail(TextInputSchema, input, "urn:urn-smith:core:operation:case-fold");
+  input = rt.frozen(rt.parseOrFail(TextInputSchema, input, "urn:urn-smith:core:operation:case-fold"));
   return rt.parseOrFail(rt.string(), implementation.caseFold(input), "urn:urn-smith:core:operation:case-fold");
 }
 
@@ -1277,7 +1277,7 @@ export function caseFold(input: TextInputFields): string {
  * @see urn:urn-smith:core:operation:sha256
  */
 export function sha256(input: TextInputFields): string {
-  input = rt.parseOrFail(TextInputSchema, input, "urn:urn-smith:core:operation:sha256");
+  input = rt.frozen(rt.parseOrFail(TextInputSchema, input, "urn:urn-smith:core:operation:sha256"));
   return rt.parseOrFail(rt.string(), implementation.sha256(input), "urn:urn-smith:core:operation:sha256");
 }
 
@@ -1288,7 +1288,7 @@ export function sha256(input: TextInputFields): string {
  * @see urn:urn-smith:core:operation:timestamp-of
  */
 export function timestampOf(input: TextInputFields): Timestamp {
-  input = rt.parseOrFail(TextInputSchema, input, "urn:urn-smith:core:operation:timestamp-of");
+  input = rt.frozen(rt.parseOrFail(TextInputSchema, input, "urn:urn-smith:core:operation:timestamp-of"));
   return rt.parseOrFail(TimestampSchema, implementation.timestampOf(input), "urn:urn-smith:core:operation:timestamp-of");
 }
 
@@ -1299,7 +1299,7 @@ export function timestampOf(input: TextInputFields): Timestamp {
  * @see urn:urn-smith:core:operation:duration-of
  */
 export function durationOf(input: TextInputFields): Duration {
-  input = rt.parseOrFail(TextInputSchema, input, "urn:urn-smith:core:operation:duration-of");
+  input = rt.frozen(rt.parseOrFail(TextInputSchema, input, "urn:urn-smith:core:operation:duration-of"));
   return rt.parseOrFail(DurationSchema, implementation.durationOf(input), "urn:urn-smith:core:operation:duration-of");
 }
 
@@ -1310,7 +1310,7 @@ export function durationOf(input: TextInputFields): Duration {
  * @see urn:urn-smith:core:operation:date
  */
 export function date(input: DateInputFields): Timestamp {
-  input = rt.parseOrFail(DateInputSchema, input, "urn:urn-smith:core:operation:date");
+  input = rt.frozen(rt.parseOrFail(DateInputSchema, input, "urn:urn-smith:core:operation:date"));
   return rt.parseOrFail(TimestampSchema, implementation.date(input), "urn:urn-smith:core:operation:date");
 }
 
@@ -1321,7 +1321,7 @@ export function date(input: DateInputFields): Timestamp {
  * @see urn:urn-smith:core:operation:parts
  */
 export function parts(input: ZonedTimeFields): TimeParts {
-  input = rt.parseOrFail(ZonedTimeSchema, input, "urn:urn-smith:core:operation:parts");
+  input = rt.frozen(rt.parseOrFail(ZonedTimeSchema, input, "urn:urn-smith:core:operation:parts"));
   return rt.parseOrFail(TimePartsSchema, implementation.parts(input), "urn:urn-smith:core:operation:parts");
 }
 
@@ -1332,7 +1332,7 @@ export function parts(input: ZonedTimeFields): TimeParts {
  * @see urn:urn-smith:core:operation:from-parts
  */
 export function fromParts(input: FromPartsInputFields): Timestamp {
-  input = rt.parseOrFail(FromPartsInputSchema, input, "urn:urn-smith:core:operation:from-parts");
+  input = rt.frozen(rt.parseOrFail(FromPartsInputSchema, input, "urn:urn-smith:core:operation:from-parts"));
   return rt.parseOrFail(TimestampSchema, implementation.fromParts(input), "urn:urn-smith:core:operation:from-parts");
 }
 
@@ -1343,7 +1343,7 @@ export function fromParts(input: FromPartsInputFields): Timestamp {
  * @see urn:urn-smith:core:operation:format-time
  */
 export function formatTime(input: ZonedTimeFields): string {
-  input = rt.parseOrFail(ZonedTimeSchema, input, "urn:urn-smith:core:operation:format-time");
+  input = rt.frozen(rt.parseOrFail(ZonedTimeSchema, input, "urn:urn-smith:core:operation:format-time"));
   return rt.parseOrFail(rt.string(), implementation.formatTime(input), "urn:urn-smith:core:operation:format-time");
 }
 
@@ -1356,7 +1356,7 @@ const oneOfChoicesCheck$input = enumInputSchema((rt.json("boolean", "decimal", "
  * @see urn:urn-smith:core:operation:one-of-choices-check
  */
 export function oneOfChoicesCheck<T extends boolean | rt.Decimal | string>(input: EnumInputFields<T>): boolean {
-  return oneOfChoicesCheck$(rt.parseOrFail(oneOfChoicesCheck$input, input, "urn:urn-smith:core:operation:one-of-choices-check") as unknown as EnumInputFields<T>);
+  return oneOfChoicesCheck$(rt.frozen(rt.parseOrFail(oneOfChoicesCheck$input, input, "urn:urn-smith:core:operation:one-of-choices-check")) as unknown as EnumInputFields<T>);
 }
 
 /**
@@ -1375,7 +1375,7 @@ export function oneOfChoicesCheck$<T extends boolean | rt.Decimal | string>(inpu
  * @see urn:urn-smith:core:operation:at-least-bound-check
  */
 export function atLeastBoundCheck(input: BoundInputFields): boolean {
-  return atLeastBoundCheck$(rt.parseOrFail(BoundInputSchema, input, "urn:urn-smith:core:operation:at-least-bound-check"));
+  return atLeastBoundCheck$(rt.frozen(rt.parseOrFail(BoundInputSchema, input, "urn:urn-smith:core:operation:at-least-bound-check")));
 }
 
 /**
@@ -1394,7 +1394,7 @@ export function atLeastBoundCheck$(input: BoundInputFields): boolean {
  * @see urn:urn-smith:core:operation:more-than-bound-check
  */
 export function moreThanBoundCheck(input: BoundInputFields): boolean {
-  return moreThanBoundCheck$(rt.parseOrFail(BoundInputSchema, input, "urn:urn-smith:core:operation:more-than-bound-check"));
+  return moreThanBoundCheck$(rt.frozen(rt.parseOrFail(BoundInputSchema, input, "urn:urn-smith:core:operation:more-than-bound-check")));
 }
 
 /**
@@ -1413,7 +1413,7 @@ export function moreThanBoundCheck$(input: BoundInputFields): boolean {
  * @see urn:urn-smith:core:operation:at-most-bound-check
  */
 export function atMostBoundCheck(input: BoundInputFields): boolean {
-  return atMostBoundCheck$(rt.parseOrFail(BoundInputSchema, input, "urn:urn-smith:core:operation:at-most-bound-check"));
+  return atMostBoundCheck$(rt.frozen(rt.parseOrFail(BoundInputSchema, input, "urn:urn-smith:core:operation:at-most-bound-check")));
 }
 
 /**
@@ -1432,7 +1432,7 @@ export function atMostBoundCheck$(input: BoundInputFields): boolean {
  * @see urn:urn-smith:core:operation:less-than-bound-check
  */
 export function lessThanBoundCheck(input: BoundInputFields): boolean {
-  return lessThanBoundCheck$(rt.parseOrFail(BoundInputSchema, input, "urn:urn-smith:core:operation:less-than-bound-check"));
+  return lessThanBoundCheck$(rt.frozen(rt.parseOrFail(BoundInputSchema, input, "urn:urn-smith:core:operation:less-than-bound-check")));
 }
 
 /**
@@ -1451,7 +1451,7 @@ export function lessThanBoundCheck$(input: BoundInputFields): boolean {
  * @see urn:urn-smith:core:operation:at-most-fraction-digits-check
  */
 export function atMostFractionDigitsCheck(input: ScaleInputFields): boolean {
-  return atMostFractionDigitsCheck$(rt.parseOrFail(ScaleInputSchema, input, "urn:urn-smith:core:operation:at-most-fraction-digits-check"));
+  return atMostFractionDigitsCheck$(rt.frozen(rt.parseOrFail(ScaleInputSchema, input, "urn:urn-smith:core:operation:at-most-fraction-digits-check")));
 }
 
 /**
@@ -1470,7 +1470,7 @@ export function atMostFractionDigitsCheck$(input: ScaleInputFields): boolean {
  * @see urn:urn-smith:core:operation:multiple-of-factor-check
  */
 export function multipleOfFactorCheck(input: MultipleInputFields): boolean {
-  return multipleOfFactorCheck$(rt.parseOrFail(MultipleInputSchema, input, "urn:urn-smith:core:operation:multiple-of-factor-check"));
+  return multipleOfFactorCheck$(rt.frozen(rt.parseOrFail(MultipleInputSchema, input, "urn:urn-smith:core:operation:multiple-of-factor-check")));
 }
 
 /**
@@ -1489,7 +1489,7 @@ export function multipleOfFactorCheck$(input: MultipleInputFields): boolean {
  * @see urn:urn-smith:core:operation:at-least-characters-check
  */
 export function atLeastCharactersCheck(input: LengthInputFields): boolean {
-  return atLeastCharactersCheck$(rt.parseOrFail(LengthInputSchema, input, "urn:urn-smith:core:operation:at-least-characters-check"));
+  return atLeastCharactersCheck$(rt.frozen(rt.parseOrFail(LengthInputSchema, input, "urn:urn-smith:core:operation:at-least-characters-check")));
 }
 
 /**
@@ -1508,7 +1508,7 @@ export function atLeastCharactersCheck$(input: LengthInputFields): boolean {
  * @see urn:urn-smith:core:operation:at-most-characters-check
  */
 export function atMostCharactersCheck(input: LengthInputFields): boolean {
-  return atMostCharactersCheck$(rt.parseOrFail(LengthInputSchema, input, "urn:urn-smith:core:operation:at-most-characters-check"));
+  return atMostCharactersCheck$(rt.frozen(rt.parseOrFail(LengthInputSchema, input, "urn:urn-smith:core:operation:at-most-characters-check")));
 }
 
 /**
@@ -1527,7 +1527,7 @@ export function atMostCharactersCheck$(input: LengthInputFields): boolean {
  * @see urn:urn-smith:core:operation:matches-pattern-check
  */
 export function matchesPatternCheck(input: PatternInputFields): boolean {
-  return matchesPatternCheck$(rt.parseOrFail(PatternInputSchema, input, "urn:urn-smith:core:operation:matches-pattern-check"));
+  return matchesPatternCheck$(rt.frozen(rt.parseOrFail(PatternInputSchema, input, "urn:urn-smith:core:operation:matches-pattern-check")));
 }
 
 /**
@@ -1546,7 +1546,7 @@ export function matchesPatternCheck$(input: PatternInputFields): boolean {
  * @see urn:urn-smith:core:operation:standard-format-check
  */
 export function standardFormatCheck(input: FormatInputFields): boolean {
-  return standardFormatCheck$(rt.parseOrFail(FormatInputSchema, input, "urn:urn-smith:core:operation:standard-format-check"));
+  return standardFormatCheck$(rt.frozen(rt.parseOrFail(FormatInputSchema, input, "urn:urn-smith:core:operation:standard-format-check")));
 }
 
 /**
@@ -1567,7 +1567,7 @@ const atLeastItemsCheck$input = itemsInputSchema(rt.json());
  * @see urn:urn-smith:core:operation:at-least-items-check
  */
 export function atLeastItemsCheck<T>(input: ItemsInputFields<T>): boolean {
-  return atLeastItemsCheck$(rt.parseOrFail(atLeastItemsCheck$input, input, "urn:urn-smith:core:operation:at-least-items-check") as unknown as ItemsInputFields<T>);
+  return atLeastItemsCheck$(rt.frozen(rt.parseOrFail(atLeastItemsCheck$input, input, "urn:urn-smith:core:operation:at-least-items-check")) as unknown as ItemsInputFields<T>);
 }
 
 /**
@@ -1588,7 +1588,7 @@ const atMostItemsCheck$input = itemsInputSchema(rt.json());
  * @see urn:urn-smith:core:operation:at-most-items-check
  */
 export function atMostItemsCheck<T>(input: ItemsInputFields<T>): boolean {
-  return atMostItemsCheck$(rt.parseOrFail(atMostItemsCheck$input, input, "urn:urn-smith:core:operation:at-most-items-check") as unknown as ItemsInputFields<T>);
+  return atMostItemsCheck$(rt.frozen(rt.parseOrFail(atMostItemsCheck$input, input, "urn:urn-smith:core:operation:at-most-items-check")) as unknown as ItemsInputFields<T>);
 }
 
 /**
@@ -1609,7 +1609,7 @@ const distinctItemsCheck$input = uniqueInputSchema(rt.json());
  * @see urn:urn-smith:core:operation:distinct-items-check
  */
 export function distinctItemsCheck<T>(input: UniqueInputFields<T>): boolean {
-  return distinctItemsCheck$(rt.parseOrFail(distinctItemsCheck$input, input, "urn:urn-smith:core:operation:distinct-items-check") as unknown as UniqueInputFields<T>);
+  return distinctItemsCheck$(rt.frozen(rt.parseOrFail(distinctItemsCheck$input, input, "urn:urn-smith:core:operation:distinct-items-check")) as unknown as UniqueInputFields<T>);
 }
 
 /**
@@ -1630,7 +1630,7 @@ const atLeastEntriesCheck$input = entriesInputSchema(rt.json());
  * @see urn:urn-smith:core:operation:at-least-entries-check
  */
 export function atLeastEntriesCheck<T>(input: EntriesInputFields<T>): boolean {
-  return atLeastEntriesCheck$(rt.parseOrFail(atLeastEntriesCheck$input, input, "urn:urn-smith:core:operation:at-least-entries-check") as unknown as EntriesInputFields<T>);
+  return atLeastEntriesCheck$(rt.frozen(rt.parseOrFail(atLeastEntriesCheck$input, input, "urn:urn-smith:core:operation:at-least-entries-check")) as unknown as EntriesInputFields<T>);
 }
 
 /**
@@ -1651,7 +1651,7 @@ const atMostEntriesCheck$input = entriesInputSchema(rt.json());
  * @see urn:urn-smith:core:operation:at-most-entries-check
  */
 export function atMostEntriesCheck<T>(input: EntriesInputFields<T>): boolean {
-  return atMostEntriesCheck$(rt.parseOrFail(atMostEntriesCheck$input, input, "urn:urn-smith:core:operation:at-most-entries-check") as unknown as EntriesInputFields<T>);
+  return atMostEntriesCheck$(rt.frozen(rt.parseOrFail(atMostEntriesCheck$input, input, "urn:urn-smith:core:operation:at-most-entries-check")) as unknown as EntriesInputFields<T>);
 }
 
 /**
@@ -1672,7 +1672,7 @@ const requiredPropertiesCheck$input = requiredInputSchema((rt.json("object") as 
  * @see urn:urn-smith:core:operation:required-properties-check
  */
 export function requiredPropertiesCheck<T extends object>(input: RequiredInputFields<T>): boolean {
-  return requiredPropertiesCheck$(rt.parseOrFail(requiredPropertiesCheck$input, input, "urn:urn-smith:core:operation:required-properties-check") as unknown as RequiredInputFields<T>);
+  return requiredPropertiesCheck$(rt.frozen(rt.parseOrFail(requiredPropertiesCheck$input, input, "urn:urn-smith:core:operation:required-properties-check")) as unknown as RequiredInputFields<T>);
 }
 
 /**

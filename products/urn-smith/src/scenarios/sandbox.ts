@@ -21,6 +21,8 @@ interface Helpers {
   pure: Record<string, unknown>;
   harden: (value: unknown) => unknown;
   hardenModule: (exports: GeneratedModule | undefined) => void;
+  hardenAll: (values: () => unknown[]) => void;
+  hardenNone: () => void;
   owned: (value: unknown) => boolean;
   array: (...items: unknown[]) => unknown[];
   object: (entries: [string, unknown][]) => GeneratedModule;
@@ -51,16 +53,16 @@ const SETUP = `(() => {
   const { ownKeys } = Reflect;
   const { freeze, getPrototypeOf, getOwnPropertyDescriptor, getOwnPropertyNames, defineProperty, fromEntries, hasOwn, keys } = Object;
   const seen = new WeakSet();
-  const harden = (value) => {
-    if ((typeof value !== "object" && typeof value !== "function") || value === null || seen.has(value)) return value;
+  const harden = (value, spared = () => false) => {
+    if ((typeof value !== "object" && typeof value !== "function") || value === null || seen.has(value) || spared(value)) return value;
     seen.add(value);
     freeze(value);
-    harden(getPrototypeOf(value));
+    harden(getPrototypeOf(value), spared);
     for (const key of ownKeys(value)) {
       const found = getOwnPropertyDescriptor(value, key);
-      harden(found.value);
-      harden(found.get);
-      harden(found.set);
+      harden(found.value, spared);
+      harden(found.get, spared);
+      harden(found.set, spared);
     }
     return value;
   };
@@ -116,6 +118,10 @@ const SETUP = `(() => {
       harden(exports);
       for (const key of keys(exports)) harden(exports[key]);
     },
+    hardenAll: (values) => {
+      for (const value of values()) harden(value, (each) => each instanceof RegExp);
+    },
+    hardenNone: () => {},
     owned: (value) => value instanceof Object,
     array: (...items) => items,
     object: (entries) => fromEntries(entries),
@@ -185,10 +191,16 @@ const inPackage = (path: string): boolean => PACKAGE_ROOTS.some((root) => path.s
 const IMPORT = "__sandboxImport";
 const EXPORT = "__sandboxExport";
 const STAR = "__sandboxStar";
+const HARDEN = "__sandboxHarden";
 
 const bindingNames = (name: ts.BindingName): string[] => {
   if (ts.isIdentifier(name)) return [name.text];
   return name.elements.flatMap((element) => (ts.isOmittedExpression(element) ? [] : bindingNames(element.name)));
+};
+
+const declaredBy = (statement: ts.Statement): string[] => {
+  if (ts.isVariableStatement(statement)) return statement.declarationList.declarations.flatMap((declaration) => bindingNames(declaration.name));
+  return (ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement)) && statement.name !== undefined ? [statement.name.text] : [];
 };
 
 const exportedOf = (statement: ts.Statement): boolean => ts.canHaveModifiers(statement) && (ts.getModifiers(statement)?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword) ?? false);
@@ -324,7 +336,7 @@ const rewritten = (path: string, text: string): string => {
     }
     const isDefault = ts.getModifiers(statement as ts.HasModifiers)?.some((modifier) => modifier.kind === ts.SyntaxKind.DefaultKeyword) ?? false;
     if (ts.isVariableStatement(statement)) {
-      for (const declaration of statement.declarationList.declarations) for (const name of bindingNames(declaration.name)) exported.push([name, name]);
+      for (const name of declaredBy(statement)) exported.push([name, name]);
     } else if ((ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement)) && statement.name !== undefined) {
       exported.push([isDefault ? "default" : statement.name.text, statement.name.text]);
     } else {
@@ -337,7 +349,8 @@ const rewritten = (path: string, text: string): string => {
   let body = plain;
   for (const edit of edits.sort((left, right) => right.start - left.start)) body = body.slice(0, edit.start) + edit.text + body.slice(edit.end);
   const header = exported.map(([name, local]) => `${EXPORT}(${JSON.stringify(name)}, () => ${local});`).join(" ");
-  return `${header}${body}`;
+  const declared = [...file.statements.flatMap(declaredBy), ...exported.filter(([name]) => name === "default").map(([, local]) => local)];
+  return `${header}${body}\n${HARDEN}(() => [${[...new Set(declared)].join(", ")}]);`;
 };
 
 const trustedIn = (folder: string, path: string): boolean => path.endsWith(".generated.ts") || SHIPPED.some((name) => resolve(folder, name) === path);
@@ -424,10 +437,10 @@ const loadFile = (state: Realm, layer: Layer, cache: Map<string, GeneratedModule
       }
     };
     const globals = [...state.pure, ...(trusted ? state.trusted : [])];
-    const names = [EXPORT, IMPORT, STAR, ...globals];
+    const names = [EXPORT, IMPORT, STAR, HARDEN, ...globals];
     const wrapper = `(function (${names.join(", ")}) {"use strict";${scriptOf(path, text)}\n})`;
     const run = compiled(state, path, wrapper, override !== undefined).runInContext(state.context) as (...values: unknown[]) => void;
-    run(helpers.exporter(exports), helpers.importer(lookup), helpers.star(exports), ...state.pure.map((name) => helpers.pure[name]), ...(trusted ? state.trusted.map((name) => helpers.kept[name]) : []));
+    run(helpers.exporter(exports), helpers.importer(lookup), helpers.star(exports), trusted ? helpers.hardenNone : helpers.hardenAll, ...state.pure.map((name) => helpers.pure[name]), ...(trusted ? state.trusted.map((name) => helpers.kept[name]) : []));
     return exports;
   } catch (error) {
     home.delete(path);

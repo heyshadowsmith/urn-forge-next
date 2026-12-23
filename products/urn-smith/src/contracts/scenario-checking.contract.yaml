@@ -259,6 +259,15 @@ rules:
     failure-message: Must give an output, not throw
     fix: Write the operation in the implementation, or fix the error that it throws
     severity: error
+  same-output:
+    description: The implementation gives the same output for the same input, also when it is called again
+    intent: Refuses an implementation that keeps a value from one call to the next
+    applies-to:
+      - map
+    check: urn:urn-smith:scenario-checking:operation:same-output-check
+    failure-message: Must give the same output each time for the same input
+    fix: Keep no value between calls, and put a value that the next call needs in the output
+    severity: error
   plain-number:
     description: Each number in a doc string of a feature file is a plain decimal, so that test reads it exactly
     intent: Refuses a number that test would read as a binary float, which can lose digits
@@ -451,6 +460,17 @@ operations:
   implementation-returns-check:
     description: True when no file of the folder breaks the rule implementation-returns
     intent: Checks the rule implementation-returns
+    type-parameters: none
+    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  same-output-check:
+    description: True when no file of the folder breaks the rule same-output
+    intent: Checks the rule same-output
     type-parameters: none
     input: urn:urn-smith:scenario-checking:definition:folder-check-input
     outputs:

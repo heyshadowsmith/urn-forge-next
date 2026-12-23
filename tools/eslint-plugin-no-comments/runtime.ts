@@ -434,6 +434,13 @@ export const parseOrFail = <T>(schema: v.GenericSchema<unknown, T>, value: unkno
   return result.value;
 };
 
+export const frozen = <T>(value: T): T => {
+  if (typeof value !== "object" || value === null || Object.isFrozen(value)) return value;
+  Object.freeze(value);
+  for (const item of Object.values(value)) frozen(item);
+  return value;
+};
+
 export const checkOrFail = <T>(value: T, operation: string, ...checks: v.GenericValidation[]): T => {
   parseOrFail(checked(v.unknown(), ...(checks as unknown as Check<unknown>[])), value, operation);
   return value;

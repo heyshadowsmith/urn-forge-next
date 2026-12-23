@@ -168,6 +168,7 @@ It also reports these problems:
 
 - The `Scenario:` line breaks `passing-scenario` when the conditions pick a different output.
 - The `Scenario:` line breaks `implementation-returns` when a condition throws.
+  The problem has a fourth line with the cause.
 - The implementation file breaks `implementation-present` when a condition is not written yet.
 
 For a scenario with a `When I check` step and a `Then the value is refused by` step, they check the value against the definition.
@@ -255,6 +256,8 @@ The `test` command reports these problems:
 - The `<domain>.generated.ts` path breaks `built-files-present` when that file or `runtime.ts` is not in the folder of the contract.
 - The `Scenario:` line breaks `output-keeps-rules` when the run throws a `Failure` with issues of rules.
 - The `Scenario:` line breaks `implementation-returns` when the run throws a different error.
+  The problem has a fourth line that starts with `  cause:` and gives the error.
+- The `Scenario:` line breaks `same-output` when a second call with the same input gives a different output, as [No state between calls](#no-state-between-calls) tells.
 - The `Scenario:` line breaks `passing-scenario` when the run gives an output that is different from the output of the Then step.
 - The `Scenario:` line breaks `output-keeps-rules` when the value of the output does not pass the value type of the output.
   A value that contains itself does not pass, as [Parse a value](domain-typescript.md#parse-a-value) tells.
@@ -300,7 +303,7 @@ The pure subset refuses these things:
   - A `for ... of` or `for ... in` that writes the value.
   - A call of `push`, `pop`, `shift`, `unshift`, `splice`, `sort`, `reverse`, `fill`, `copyWithin`, `set`, `add`, `delete` or `clear` on the value.
 
-  But the top level of a file can change its values, and a function can change its own values and its input.
+  But the top level of a file can change its values, and a function can change its own values.
 
 The pure subset never refuses a type, an interface or an `import type`.
 For each line that breaks the subset, `test` reports that the line breaks `pure-implementation`.
@@ -329,8 +332,27 @@ Only a trusted file gets the other globals, and only a trusted file can import `
 Each other file can import only a relative file.
 The `test` command copies each value that it gives an implementation into the sandbox.
 
-Each call of an operation loads the implementation again, with each file that it imports.
-Thus, a value that the implementation keeps in one call is gone in the next call.
+### No state between calls
+
+An operation must give the same output each time for the same input.
+But an implementation can keep a value from one call for the next, in a way that the pure subset does not find.
+The `test` command finds such state in two ways:
+
+- The sandbox freezes each top-level value of the implementation, and of each file that it imports, after the file loads.
+  A write to such a value then throws, also through an alias or `Object.assign`.
+  Thus, the `Scenario:` line breaks `implementation-returns`, and the cause names the property.
+  The sandbox does not freeze a regular expression, because `replace` writes its `lastIndex`.
+- The `test` command makes each call two times with the same input, against one load of the implementation.
+  When the two calls do not give the same output or the same error, the `Scenario:` line breaks `same-output`.
+  This finds state that a freeze does not stop, such as a `Map`, a variable in a closure or the `lastIndex` of a regular expression.
+
+The property run also makes each call two times.
+There, `<contract>#/operations/<name>` breaks `same-output`, and the problem has a fourth line with the input.
+
+The two calls cannot find state that shows only after more calls or with different inputs.
+
+Each scenario and each generated input loads the implementation again, with each file that it imports.
+Thus, a value that the implementation keeps for one of them is gone for the next one.
 But `runtime.ts`, `core.generated.ts`, `core.implementation.ts`, `tz-version.ts`, `case-folding.generated.ts` and `yaml.ts` load one time for each run, and the sandbox freezes them.
 When an implementation uses what the sandbox does not hold, the implementation throws, as [An implementation](#an-implementation) tells.
 
@@ -360,6 +382,7 @@ The `test` command reports these problems:
 - The `Scenario:` line breaks `passing-scenario` when the run gives an output.
 - The `Scenario:` line breaks `output-keeps-rules` when the run throws a `Failure` with issues of rules.
 - The `Scenario:` line breaks `implementation-returns` when the run throws a different error, such as a `Failure` that names a different operation.
+- The `Scenario:` line breaks `same-output` when a second call gives an output or a different error.
 
 ## The property run
 
@@ -390,6 +413,7 @@ An input passes when the implementation does not throw and gives an output that 
 The value of that output must also pass its value type.
 An input also passes when the run fails in the name of its operation, as [A run that fails](#a-run-that-fails) tells.
 A `Failure` in the name of a different operation fails the input.
+An input whose second call gives a different output breaks `same-output`, as [No state between calls](#no-state-between-calls) tells.
 
 At the first input that fails, the `test` command reports that `<contract>#/operations/<name>` breaks `generated-inputs-pass`.
 Then it goes to the next operation.
@@ -590,5 +614,5 @@ A problem at the `<domain>.implementation.ts` path has no line number.
 The exceptions are `killed-mutant`, which has the line of the change, and `pure-implementation`, which has the line that breaks the pure subset.
 A `built-files-load` or `built-files-present` problem also has no line number.
 A coverage problem has the path of the operation or the output in the contract, in place of the line number.
-The `generated-inputs-pass` and `inputs-in-time` problems have the path of the operation in the contract.
+A `generated-inputs-pass`, `inputs-in-time` or `same-output` problem of the property run has the path of the operation in the contract.
 Each command exits with 1 when a feature file, a built file, an implementation, a waiver, an operation or the coverage has a problem.

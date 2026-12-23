@@ -5,7 +5,7 @@ import { Worker } from "node:worker_threads";
 import { type Document, parseDocument, stringify, visit } from "yaml";
 import { INPUT_BUDGET, within } from "../value-generator/budget.ts";
 import { type Checker, plainOf, propertyInputsOf, seeded } from "../value-generator/value-generator.ts";
-import { builtFilesPresentRule, builtFilesLoadRule, inputsInTimeRule, implementationPresentRule, plainNumberRule, generatedInputsPassRule, pureImplementationRule, implementationReturnsRule, outputKeepsRulesRule, stepValueFitsTypeRule, passingScenarioRule, killedMutantRule, neededWaiverRule, wellFormedWaiverRule } from "../contracts/scenario-checking.generated.ts";
+import { builtFilesPresentRule, builtFilesLoadRule, inputsInTimeRule, implementationPresentRule, plainNumberRule, generatedInputsPassRule, pureImplementationRule, implementationReturnsRule, outputKeepsRulesRule, sameOutputRule, stepValueFitsTypeRule, passingScenarioRule, killedMutantRule, neededWaiverRule, wellFormedWaiverRule } from "../contracts/scenario-checking.generated.ts";
 import { camel, partName, pascal } from "../emit/typescript/names.ts";
 import type * as Runtime from "../contracts/runtime.ts";
 import { conditionsOf, type DomainModel, type OperationModel, type TypeModel } from "../model/model.ts";
@@ -95,9 +95,32 @@ const domainIn = (sandbox: Sandbox, folder: string, domain: string): GeneratedMo
   return sandbox.load(join(folder, `${domain}.generated.ts`));
 };
 
+class OutputChanged extends Error {}
+
+type Answer = { value: unknown } | { error: unknown };
+
+const answerOf = (call: () => unknown): Answer => {
+  try {
+    return { value: call() };
+  } catch (error) {
+    return { error };
+  }
+};
+
+const messageOf = (error: unknown): string => String((error as { message?: unknown } | null | undefined)?.message ?? error);
+
+const sameAnswer = (first: Answer, second: Answer): boolean => {
+  if ("error" in first) return "error" in second && messageOf(first.error) === messageOf(second.error);
+  return "value" in second && same(first.value, second.value);
+};
+
 const callOf = (run: Run, domain: string, name: string) => (input: unknown): unknown => {
   const call = domainIn(run.sandbox.fresh(), run.folder, domain)[camel(name)] as (input: unknown) => unknown;
-  return call(run.sandbox.enter(input));
+  const entered = run.sandbox.enter(input);
+  const first = answerOf(() => call(entered));
+  if (!sameAnswer(first, answerOf(() => call(entered)))) throw new OutputChanged();
+  if ("error" in first) throw first.error;
+  return first.value;
 };
 
 const schemaOf = async (run: Run, type: TypeModel): Promise<Schema | undefined> => {
@@ -141,6 +164,11 @@ const checked = async (run: Run, type: TypeModel, value: unknown): Promise<{ ok:
 };
 
 const failedAs = (run: Run, error: unknown, operation: string): boolean => error instanceof run.rt.Failure && error.operation === operation && error.issues.length === 0 && error.reason !== NOT_WRITTEN;
+
+const brokenBy = (run: Run, error: unknown): Rule => {
+  if (error instanceof OutputChanged) return sameOutputRule;
+  return error instanceof run.rt.Failure && error.issues.length > 0 ? outputKeepsRulesRule : implementationReturnsRule;
+};
 
 const refusedBy = (run: Run, error: unknown): string[] => (error instanceof run.rt.Failure ? error.issues.map((issue) => issue.rule) : []);
 
@@ -214,6 +242,7 @@ const propertyLines = async (run: Run, domain: ContractWithFeatures, troubled: S
         }
       }
       let passed: boolean;
+      let broken: Rule = generatedInputsPassRule;
       try {
         const result = call(given.value);
         const [only] = operation.outputs;
@@ -226,10 +255,11 @@ const propertyLines = async (run: Run, domain: ContractWithFeatures, troubled: S
           break;
         }
         passed = failedAs(run, error, operation.urn);
+        if (error instanceof OutputChanged) broken = sameOutputRule;
       }
       if (passed) continue;
       failed.push(operation.urn);
-      lines.push(...problemLines(`${domain.contract}#/operations/${name}`, problem(0, generatedInputsPassRule)), `  input: ${stringify(plainOf(input, Number), { collectionStyle: "flow" }).trim()}`);
+      lines.push(...problemLines(`${domain.contract}#/operations/${name}`, problem(0, broken)), `  input: ${stringify(plainOf(input, Number), { collectionStyle: "flow" }).trim()}`);
       break;
     }
   }
@@ -248,6 +278,11 @@ const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImple
   const report = (place: string, rule: Rule): void => {
     lines.push(...problemLines(place, problem(0, rule)));
     if (current !== undefined) troubled.add(current);
+  };
+  const reportThrown = (place: string, error: unknown): void => {
+    const rule = brokenBy(run, error);
+    report(place, rule);
+    if (rule === implementationReturnsRule) lines.push(causeLine(error));
   };
   const waits = (found: { ok: boolean; unwritten?: boolean }): boolean => {
     if (found.unwritten === true && current !== undefined) troubled.add(current);
@@ -294,6 +329,7 @@ const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImple
           report(at(then.line), stepValueFitsTypeRule);
         } catch (error) {
           if (isUnwritten(run, error)) troubled.add(when.operation);
+          else if (error instanceof OutputChanged) report(at(scenario.line), sameOutputRule);
           else if (!refusedBy(run, error).includes(then.rule)) report(at(then.line), stepValueFitsTypeRule);
         }
         continue;
@@ -314,7 +350,7 @@ const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImple
           report(at(scenario.line), passingScenarioRule);
         } catch (error) {
           if (isUnwritten(run, error)) troubled.add(when.operation);
-          else if (!failedAs(run, error, when.operation)) report(at(scenario.line), error instanceof run.rt.Failure && error.issues.length > 0 ? outputKeepsRulesRule : implementationReturnsRule);
+          else if (!failedAs(run, error, when.operation)) reportThrown(at(scenario.line), error);
         }
         continue;
       }
@@ -345,7 +381,7 @@ const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImple
         } catch (error) {
           if (isUnwritten(run, error)) troubled.add(when.operation);
           else if (fixed || (error instanceof run.rt.Failure && error.operation === operation.urn)) report(at(when.line), stepValueFitsTypeRule);
-          else report(at(scenario.line), implementationReturnsRule);
+          else reportThrown(at(scenario.line), error);
           continue;
         }
         if (picked !== then.output) {
@@ -360,7 +396,7 @@ const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImple
         result = call(given.value);
       } catch (error) {
         if (isUnwritten(run, error)) troubled.add(when.operation);
-        else report(at(scenario.line), error instanceof run.rt.Failure && error.issues.length > 0 ? outputKeepsRulesRule : implementationReturnsRule);
+        else reportThrown(at(scenario.line), error);
         continue;
       }
       const [only] = operation.outputs;

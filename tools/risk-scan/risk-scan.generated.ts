@@ -4684,7 +4684,7 @@ export interface RiskScanImplementation {
  * @see urn:urn-smith-tools:risk-scan:operation:parse-message
  */
 export function parseMessage(input: MessageTextFields): Message {
-  input = rt.parseOrFail(MessageTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:parse-message");
+  input = rt.frozen(rt.parseOrFail(MessageTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:parse-message"));
   return rt.parseOrFail(MessageSchema, implementation.parseMessage(input), "urn:urn-smith-tools:risk-scan:operation:parse-message");
 }
 
@@ -4695,7 +4695,7 @@ export function parseMessage(input: MessageTextFields): Message {
  * @see urn:urn-smith-tools:risk-scan:operation:trailer-values
  */
 export function trailerValues(input: TrailerKeyFields): Values {
-  input = rt.parseOrFail(TrailerKeySchema, input, "urn:urn-smith-tools:risk-scan:operation:trailer-values");
+  input = rt.frozen(rt.parseOrFail(TrailerKeySchema, input, "urn:urn-smith-tools:risk-scan:operation:trailer-values"));
   return rt.parseOrFail(ValuesSchema, implementation.trailerValues(input), "urn:urn-smith-tools:risk-scan:operation:trailer-values");
 }
 
@@ -4706,7 +4706,7 @@ export function trailerValues(input: TrailerKeyFields): Values {
  * @see urn:urn-smith-tools:risk-scan:operation:has-declared-effect
  */
 export function hasDeclaredEffect(input: ReadMessageFields): boolean {
-  input = rt.parseOrFail(ReadMessageSchema, input, "urn:urn-smith-tools:risk-scan:operation:has-declared-effect");
+  input = rt.frozen(rt.parseOrFail(ReadMessageSchema, input, "urn:urn-smith-tools:risk-scan:operation:has-declared-effect"));
   return rt.parseOrFail(rt.boolean(), implementation.hasDeclaredEffect(input), "urn:urn-smith-tools:risk-scan:operation:has-declared-effect");
 }
 
@@ -4717,7 +4717,7 @@ export function hasDeclaredEffect(input: ReadMessageFields): boolean {
  * @see urn:urn-smith-tools:risk-scan:operation:declared-effect
  */
 export function declaredEffect(input: ReadMessageFields): string {
-  input = rt.parseOrFail(ReadMessageSchema, input, "urn:urn-smith-tools:risk-scan:operation:declared-effect");
+  input = rt.frozen(rt.parseOrFail(ReadMessageSchema, input, "urn:urn-smith-tools:risk-scan:operation:declared-effect"));
   return rt.parseOrFail(rt.string(), implementation.declaredEffect(input), "urn:urn-smith-tools:risk-scan:operation:declared-effect");
 }
 
@@ -4728,7 +4728,7 @@ export function declaredEffect(input: ReadMessageFields): string {
  * @see urn:urn-smith-tools:risk-scan:operation:lint-trailers
  */
 export function lintTrailers(input: MessageTextFields): Problems {
-  input = rt.parseOrFail(MessageTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:lint-trailers");
+  input = rt.frozen(rt.parseOrFail(MessageTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:lint-trailers"));
   return rt.parseOrFail(ProblemsSchema, implementation.lintTrailers(input), "urn:urn-smith-tools:risk-scan:operation:lint-trailers");
 }
 
@@ -4739,7 +4739,7 @@ export function lintTrailers(input: MessageTextFields): Problems {
  * @see urn:urn-smith-tools:risk-scan:operation:lint-footer
  */
 export function lintFooter(input: MessageTextFields): Problems {
-  input = rt.parseOrFail(MessageTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:lint-footer");
+  input = rt.frozen(rt.parseOrFail(MessageTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:lint-footer"));
   return rt.parseOrFail(ProblemsSchema, implementation.lintFooter(input), "urn:urn-smith-tools:risk-scan:operation:lint-footer");
 }
 
@@ -4750,7 +4750,7 @@ export function lintFooter(input: MessageTextFields): Problems {
  * @see urn:urn-smith-tools:risk-scan:operation:lint-body
  */
 export function lintBody(input: MessageTextFields): Problems {
-  input = rt.parseOrFail(MessageTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:lint-body");
+  input = rt.frozen(rt.parseOrFail(MessageTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:lint-body"));
   return rt.parseOrFail(ProblemsSchema, implementation.lintBody(input), "urn:urn-smith-tools:risk-scan:operation:lint-body");
 }
 
@@ -4761,7 +4761,7 @@ export function lintBody(input: MessageTextFields): Problems {
  * @see urn:urn-smith-tools:risk-scan:operation:glob-rule
  */
 export function globRule(input: PatternTextFields): GlobRule {
-  input = rt.parseOrFail(PatternTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:glob-rule");
+  input = rt.frozen(rt.parseOrFail(PatternTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:glob-rule"));
   return rt.parseOrFail(GlobRuleSchema, implementation.globRule(input), "urn:urn-smith-tools:risk-scan:operation:glob-rule");
 }
 
@@ -4772,7 +4772,7 @@ export function globRule(input: PatternTextFields): GlobRule {
  * @see urn:urn-smith-tools:risk-scan:operation:globs-match
  */
 export function globsMatch(input: HitsInputFields): boolean {
-  input = rt.parseOrFail(HitsInputSchema, input, "urn:urn-smith-tools:risk-scan:operation:globs-match");
+  input = rt.frozen(rt.parseOrFail(HitsInputSchema, input, "urn:urn-smith-tools:risk-scan:operation:globs-match"));
   return rt.parseOrFail(rt.boolean(), implementation.globsMatch(input), "urn:urn-smith-tools:risk-scan:operation:globs-match");
 }
 
@@ -4783,7 +4783,7 @@ export function globsMatch(input: HitsInputFields): boolean {
  * @see urn:urn-smith-tools:risk-scan:operation:pick-surface
  */
 export function pickSurface(input: SurfaceHitsFields): SurfacePick {
-  input = rt.parseOrFail(SurfaceHitsSchema, input, "urn:urn-smith-tools:risk-scan:operation:pick-surface");
+  input = rt.frozen(rt.parseOrFail(SurfaceHitsSchema, input, "urn:urn-smith-tools:risk-scan:operation:pick-surface"));
   return rt.parseOrFail(SurfacePickSchema, implementation.pickSurface(input), "urn:urn-smith-tools:risk-scan:operation:pick-surface");
 }
 
@@ -4794,7 +4794,7 @@ export function pickSurface(input: SurfaceHitsFields): SurfacePick {
  * @see urn:urn-smith-tools:risk-scan:operation:pick-tier
  */
 export function pickTier(input: TierFactsFields): TierPick {
-  input = rt.parseOrFail(TierFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:pick-tier");
+  input = rt.frozen(rt.parseOrFail(TierFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:pick-tier"));
   return rt.parseOrFail(TierPickSchema, implementation.pickTier(input), "urn:urn-smith-tools:risk-scan:operation:pick-tier");
 }
 
@@ -4805,7 +4805,7 @@ export function pickTier(input: TierFactsFields): TierPick {
  * @see urn:urn-smith-tools:risk-scan:operation:import-step
  */
 export function importStep(input: ImportStateFields): ImportNext {
-  input = rt.parseOrFail(ImportStateSchema, input, "urn:urn-smith-tools:risk-scan:operation:import-step");
+  input = rt.frozen(rt.parseOrFail(ImportStateSchema, input, "urn:urn-smith-tools:risk-scan:operation:import-step"));
   return rt.parseOrFail(ImportNextSchema, implementation.importStep(input), "urn:urn-smith-tools:risk-scan:operation:import-step");
 }
 
@@ -4816,7 +4816,7 @@ export function importStep(input: ImportStateFields): ImportNext {
  * @see urn:urn-smith-tools:risk-scan:operation:destructive-schema
  */
 export function destructiveSchema(input: SqlLinesFields): Values {
-  input = rt.parseOrFail(SqlLinesSchema, input, "urn:urn-smith-tools:risk-scan:operation:destructive-schema");
+  input = rt.frozen(rt.parseOrFail(SqlLinesSchema, input, "urn:urn-smith-tools:risk-scan:operation:destructive-schema"));
   return rt.parseOrFail(ValuesSchema, implementation.destructiveSchema(input), "urn:urn-smith-tools:risk-scan:operation:destructive-schema");
 }
 
@@ -4827,7 +4827,7 @@ export function destructiveSchema(input: SqlLinesFields): Values {
  * @see urn:urn-smith-tools:risk-scan:operation:additive-schema
  */
 export function additiveSchema(input: SqlTextFields): boolean {
-  input = rt.parseOrFail(SqlTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:additive-schema");
+  input = rt.frozen(rt.parseOrFail(SqlTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:additive-schema"));
   return rt.parseOrFail(rt.boolean(), implementation.additiveSchema(input), "urn:urn-smith-tools:risk-scan:operation:additive-schema");
 }
 
@@ -4838,7 +4838,7 @@ export function additiveSchema(input: SqlTextFields): boolean {
  * @see urn:urn-smith-tools:risk-scan:operation:parse-hunks
  */
 export function parseHunks(input: PatchTextFields): Hunks {
-  input = rt.parseOrFail(PatchTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:parse-hunks");
+  input = rt.frozen(rt.parseOrFail(PatchTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:parse-hunks"));
   return rt.parseOrFail(HunksSchema, implementation.parseHunks(input), "urn:urn-smith-tools:risk-scan:operation:parse-hunks");
 }
 
@@ -4849,7 +4849,7 @@ export function parseHunks(input: PatchTextFields): Hunks {
  * @see urn:urn-smith-tools:risk-scan:operation:parse-name-status
  */
 export function parseNameStatus(input: NameStatusFields): ChangeEntries {
-  input = rt.parseOrFail(NameStatusSchema, input, "urn:urn-smith-tools:risk-scan:operation:parse-name-status");
+  input = rt.frozen(rt.parseOrFail(NameStatusSchema, input, "urn:urn-smith-tools:risk-scan:operation:parse-name-status"));
   return rt.parseOrFail(ChangeEntriesSchema, implementation.parseNameStatus(input), "urn:urn-smith-tools:risk-scan:operation:parse-name-status");
 }
 
@@ -4860,7 +4860,7 @@ export function parseNameStatus(input: NameStatusFields): ChangeEntries {
  * @see urn:urn-smith-tools:risk-scan:operation:parse-lcov
  */
 export function parseLcov(input: LcovTextFields): Coverage {
-  input = rt.parseOrFail(LcovTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:parse-lcov");
+  input = rt.frozen(rt.parseOrFail(LcovTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:parse-lcov"));
   return rt.parseOrFail(CoverageSchema, implementation.parseLcov(input), "urn:urn-smith-tools:risk-scan:operation:parse-lcov");
 }
 
@@ -4871,7 +4871,7 @@ export function parseLcov(input: LcovTextFields): Coverage {
  * @see urn:urn-smith-tools:risk-scan:operation:diff-coverage
  */
 export function diffCoverage(input: CoverageQueryFields): CoverageResult {
-  input = rt.parseOrFail(CoverageQuerySchema, input, "urn:urn-smith-tools:risk-scan:operation:diff-coverage");
+  input = rt.frozen(rt.parseOrFail(CoverageQuerySchema, input, "urn:urn-smith-tools:risk-scan:operation:diff-coverage"));
   return rt.parseOrFail(CoverageResultSchema, implementation.diffCoverage(input), "urn:urn-smith-tools:risk-scan:operation:diff-coverage");
 }
 
@@ -4882,7 +4882,7 @@ export function diffCoverage(input: CoverageQueryFields): CoverageResult {
  * @see urn:urn-smith-tools:risk-scan:operation:manifest-of
  */
 export function manifestOf(input: PathTextFields): string {
-  input = rt.parseOrFail(PathTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:manifest-of");
+  input = rt.frozen(rt.parseOrFail(PathTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:manifest-of"));
   return rt.parseOrFail(rt.string(), implementation.manifestOf(input), "urn:urn-smith-tools:risk-scan:operation:manifest-of");
 }
 
@@ -4893,7 +4893,7 @@ export function manifestOf(input: PathTextFields): string {
  * @see urn:urn-smith-tools:risk-scan:operation:dependency-diff
  */
 export function dependencyDiff(input: ManifestTextsFields): DependencyDiff {
-  input = rt.parseOrFail(ManifestTextsSchema, input, "urn:urn-smith-tools:risk-scan:operation:dependency-diff");
+  input = rt.frozen(rt.parseOrFail(ManifestTextsSchema, input, "urn:urn-smith-tools:risk-scan:operation:dependency-diff"));
   return rt.parseOrFail(DependencyDiffSchema, implementation.dependencyDiff(input), "urn:urn-smith-tools:risk-scan:operation:dependency-diff");
 }
 
@@ -4904,7 +4904,7 @@ export function dependencyDiff(input: ManifestTextsFields): DependencyDiff {
  * @see urn:urn-smith-tools:risk-scan:operation:dependency-occurrence
  */
 export function dependencyOccurrence(input: DependencyChangesFields): OccurrenceResult {
-  input = rt.parseOrFail(DependencyChangesSchema, input, "urn:urn-smith-tools:risk-scan:operation:dependency-occurrence");
+  input = rt.frozen(rt.parseOrFail(DependencyChangesSchema, input, "urn:urn-smith-tools:risk-scan:operation:dependency-occurrence"));
   return rt.parseOrFail(OccurrenceResultSchema, implementation.dependencyOccurrence(input), "urn:urn-smith-tools:risk-scan:operation:dependency-occurrence");
 }
 
@@ -4915,7 +4915,7 @@ export function dependencyOccurrence(input: DependencyChangesFields): Occurrence
  * @see urn:urn-smith-tools:risk-scan:operation:logic-lines
  */
 export function logicLines(input: LogicInputFields): LogicResult {
-  input = rt.parseOrFail(LogicInputSchema, input, "urn:urn-smith-tools:risk-scan:operation:logic-lines");
+  input = rt.frozen(rt.parseOrFail(LogicInputSchema, input, "urn:urn-smith-tools:risk-scan:operation:logic-lines"));
   return rt.parseOrFail(LogicResultSchema, implementation.logicLines(input), "urn:urn-smith-tools:risk-scan:operation:logic-lines");
 }
 
@@ -4926,7 +4926,7 @@ export function logicLines(input: LogicInputFields): LogicResult {
  * @see urn:urn-smith-tools:risk-scan:operation:read-registry
  */
 export function readRegistry(input: RegistryTextFields): Registry {
-  input = rt.parseOrFail(RegistryTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:read-registry");
+  input = rt.frozen(rt.parseOrFail(RegistryTextSchema, input, "urn:urn-smith-tools:risk-scan:operation:read-registry"));
   return rt.parseOrFail(RegistrySchema, implementation.readRegistry(input), "urn:urn-smith-tools:risk-scan:operation:read-registry");
 }
 
@@ -4937,7 +4937,7 @@ export function readRegistry(input: RegistryTextFields): Registry {
  * @see urn:urn-smith-tools:risk-scan:operation:flag-flips
  */
 export function flagFlips(input: RegistryPairFields): Values {
-  input = rt.parseOrFail(RegistryPairSchema, input, "urn:urn-smith-tools:risk-scan:operation:flag-flips");
+  input = rt.frozen(rt.parseOrFail(RegistryPairSchema, input, "urn:urn-smith-tools:risk-scan:operation:flag-flips"));
   return rt.parseOrFail(ValuesSchema, implementation.flagFlips(input), "urn:urn-smith-tools:risk-scan:operation:flag-flips");
 }
 
@@ -4948,7 +4948,7 @@ export function flagFlips(input: RegistryPairFields): Values {
  * @see urn:urn-smith-tools:risk-scan:operation:removed-flags
  */
 export function removedFlags(input: RegistryPairFields): Values {
-  input = rt.parseOrFail(RegistryPairSchema, input, "urn:urn-smith-tools:risk-scan:operation:removed-flags");
+  input = rt.frozen(rt.parseOrFail(RegistryPairSchema, input, "urn:urn-smith-tools:risk-scan:operation:removed-flags"));
   return rt.parseOrFail(ValuesSchema, implementation.removedFlags(input), "urn:urn-smith-tools:risk-scan:operation:removed-flags");
 }
 
@@ -4959,7 +4959,7 @@ export function removedFlags(input: RegistryPairFields): Values {
  * @see urn:urn-smith-tools:risk-scan:operation:only-values-changed
  */
 export function onlyValuesChanged(input: RegistryPairFields): boolean {
-  input = rt.parseOrFail(RegistryPairSchema, input, "urn:urn-smith-tools:risk-scan:operation:only-values-changed");
+  input = rt.frozen(rt.parseOrFail(RegistryPairSchema, input, "urn:urn-smith-tools:risk-scan:operation:only-values-changed"));
   return rt.parseOrFail(rt.boolean(), implementation.onlyValuesChanged(input), "urn:urn-smith-tools:risk-scan:operation:only-values-changed");
 }
 
@@ -4970,7 +4970,7 @@ export function onlyValuesChanged(input: RegistryPairFields): boolean {
  * @see urn:urn-smith-tools:risk-scan:operation:unit-score
  */
 export function unitScore(input: UnitFactsFields): UnitScore {
-  input = rt.parseOrFail(UnitFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:unit-score");
+  input = rt.frozen(rt.parseOrFail(UnitFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:unit-score"));
   return rt.parseOrFail(UnitScoreSchema, implementation.unitScore(input), "urn:urn-smith-tools:risk-scan:operation:unit-score");
 }
 
@@ -4981,7 +4981,7 @@ export function unitScore(input: UnitFactsFields): UnitScore {
  * @see urn:urn-smith-tools:risk-scan:operation:coverage-value
  */
 export function coverageValue(input: CoverageFactsFields): CoverageValue {
-  input = rt.parseOrFail(CoverageFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:coverage-value");
+  input = rt.frozen(rt.parseOrFail(CoverageFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:coverage-value"));
   return rt.parseOrFail(CoverageValueSchema, implementation.coverageValue(input), "urn:urn-smith-tools:risk-scan:operation:coverage-value");
 }
 
@@ -4992,7 +4992,7 @@ export function coverageValue(input: CoverageFactsFields): CoverageValue {
  * @see urn:urn-smith-tools:risk-scan:operation:band-of
  */
 export function bandOf(input: BandQueryFields): Band {
-  input = rt.parseOrFail(BandQuerySchema, input, "urn:urn-smith-tools:risk-scan:operation:band-of");
+  input = rt.frozen(rt.parseOrFail(BandQuerySchema, input, "urn:urn-smith-tools:risk-scan:operation:band-of"));
   return rt.parseOrFail(BandSchema, implementation.bandOf(input), "urn:urn-smith-tools:risk-scan:operation:band-of");
 }
 
@@ -5003,7 +5003,7 @@ export function bandOf(input: BandQueryFields): Band {
  * @see urn:urn-smith-tools:risk-scan:operation:score-group
  */
 export function scoreGroup(input: GroupInputFields): GroupScore {
-  input = rt.parseOrFail(GroupInputSchema, input, "urn:urn-smith-tools:risk-scan:operation:score-group");
+  input = rt.frozen(rt.parseOrFail(GroupInputSchema, input, "urn:urn-smith-tools:risk-scan:operation:score-group"));
   return rt.parseOrFail(GroupScoreSchema, implementation.scoreGroup(input), "urn:urn-smith-tools:risk-scan:operation:score-group");
 }
 
@@ -5014,7 +5014,7 @@ export function scoreGroup(input: GroupInputFields): GroupScore {
  * @see urn:urn-smith-tools:risk-scan:operation:verdict-of
  */
 export function verdictOf(input: VerdictInputFields): VerdictResult {
-  input = rt.parseOrFail(VerdictInputSchema, input, "urn:urn-smith-tools:risk-scan:operation:verdict-of");
+  input = rt.frozen(rt.parseOrFail(VerdictInputSchema, input, "urn:urn-smith-tools:risk-scan:operation:verdict-of"));
   return rt.parseOrFail(VerdictResultSchema, implementation.verdictOf(input), "urn:urn-smith-tools:risk-scan:operation:verdict-of");
 }
 
@@ -5025,7 +5025,7 @@ export function verdictOf(input: VerdictInputFields): VerdictResult {
  * @see urn:urn-smith-tools:risk-scan:operation:unit-effect
  */
 export function unitEffect(input: EffectFactsFields): UnitEffect {
-  input = rt.parseOrFail(EffectFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:unit-effect");
+  input = rt.frozen(rt.parseOrFail(EffectFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:unit-effect"));
   return rt.parseOrFail(UnitEffectSchema, implementation.unitEffect(input), "urn:urn-smith-tools:risk-scan:operation:unit-effect");
 }
 
@@ -5036,7 +5036,7 @@ export function unitEffect(input: EffectFactsFields): UnitEffect {
  * @see urn:urn-smith-tools:risk-scan:operation:commit-checks
  */
 export function commitChecks(input: CommitFactsFields): CheckFailures {
-  input = rt.parseOrFail(CommitFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:commit-checks");
+  input = rt.frozen(rt.parseOrFail(CommitFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:commit-checks"));
   return rt.parseOrFail(CheckFailuresSchema, implementation.commitChecks(input), "urn:urn-smith-tools:risk-scan:operation:commit-checks");
 }
 
@@ -5047,7 +5047,7 @@ export function commitChecks(input: CommitFactsFields): CheckFailures {
  * @see urn:urn-smith-tools:risk-scan:operation:additive-problems
  */
 export function additiveProblems(input: AdditiveFactsFields): Values {
-  input = rt.parseOrFail(AdditiveFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:additive-problems");
+  input = rt.frozen(rt.parseOrFail(AdditiveFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:additive-problems"));
   return rt.parseOrFail(ValuesSchema, implementation.additiveProblems(input), "urn:urn-smith-tools:risk-scan:operation:additive-problems");
 }
 
@@ -5058,7 +5058,7 @@ export function additiveProblems(input: AdditiveFactsFields): Values {
  * @see urn:urn-smith-tools:risk-scan:operation:effect-check
  */
 export function effectCheck(input: VerifyFactsFields): VerifyResult {
-  input = rt.parseOrFail(VerifyFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:effect-check");
+  input = rt.frozen(rt.parseOrFail(VerifyFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:effect-check"));
   return rt.parseOrFail(VerifyResultSchema, implementation.effectCheck(input), "urn:urn-smith-tools:risk-scan:operation:effect-check");
 }
 
@@ -5069,7 +5069,7 @@ export function effectCheck(input: VerifyFactsFields): VerifyResult {
  * @see urn:urn-smith-tools:risk-scan:operation:call-site
  */
 export function callSite(input: CallSiteFactsFields): CheckFailures {
-  input = rt.parseOrFail(CallSiteFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:call-site");
+  input = rt.frozen(rt.parseOrFail(CallSiteFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:call-site"));
   return rt.parseOrFail(CheckFailuresSchema, implementation.callSite(input), "urn:urn-smith-tools:risk-scan:operation:call-site");
 }
 
@@ -5080,7 +5080,7 @@ export function callSite(input: CallSiteFactsFields): CheckFailures {
  * @see urn:urn-smith-tools:risk-scan:operation:reversible-check
  */
 export function reversibleCheck(input: ReversibleFactsFields): ReversibleResult {
-  input = rt.parseOrFail(ReversibleFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:reversible-check");
+  input = rt.frozen(rt.parseOrFail(ReversibleFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:reversible-check"));
   return rt.parseOrFail(ReversibleResultSchema, implementation.reversibleCheck(input), "urn:urn-smith-tools:risk-scan:operation:reversible-check");
 }
 
@@ -5091,7 +5091,7 @@ export function reversibleCheck(input: ReversibleFactsFields): ReversibleResult 
  * @see urn:urn-smith-tools:risk-scan:operation:homogeneity
  */
 export function homogeneity(input: MixFactsFields): MixResult {
-  input = rt.parseOrFail(MixFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:homogeneity");
+  input = rt.frozen(rt.parseOrFail(MixFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:homogeneity"));
   return rt.parseOrFail(MixResultSchema, implementation.homogeneity(input), "urn:urn-smith-tools:risk-scan:operation:homogeneity");
 }
 
@@ -5102,7 +5102,7 @@ export function homogeneity(input: MixFactsFields): MixResult {
  * @see urn:urn-smith-tools:risk-scan:operation:dropped-names
  */
 export function droppedNames(input: SchemaLinesFields): Values {
-  input = rt.parseOrFail(SchemaLinesSchema, input, "urn:urn-smith-tools:risk-scan:operation:dropped-names");
+  input = rt.frozen(rt.parseOrFail(SchemaLinesSchema, input, "urn:urn-smith-tools:risk-scan:operation:dropped-names"));
   return rt.parseOrFail(ValuesSchema, implementation.droppedNames(input), "urn:urn-smith-tools:risk-scan:operation:dropped-names");
 }
 
@@ -5113,7 +5113,7 @@ export function droppedNames(input: SchemaLinesFields): Values {
  * @see urn:urn-smith-tools:risk-scan:operation:atomicity
  */
 export function atomicity(input: AtomicityFactsFields): Values {
-  input = rt.parseOrFail(AtomicityFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:atomicity");
+  input = rt.frozen(rt.parseOrFail(AtomicityFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:atomicity"));
   return rt.parseOrFail(ValuesSchema, implementation.atomicity(input), "urn:urn-smith-tools:risk-scan:operation:atomicity");
 }
 
@@ -5124,7 +5124,7 @@ export function atomicity(input: AtomicityFactsFields): Values {
  * @see urn:urn-smith-tools:risk-scan:operation:split-plan
  */
 export function splitPlan(input: SplitFactsFields): SplitPlan {
-  input = rt.parseOrFail(SplitFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:split-plan");
+  input = rt.frozen(rt.parseOrFail(SplitFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:split-plan"));
   return rt.parseOrFail(SplitPlanSchema, implementation.splitPlan(input), "urn:urn-smith-tools:risk-scan:operation:split-plan");
 }
 
@@ -5135,7 +5135,7 @@ export function splitPlan(input: SplitFactsFields): SplitPlan {
  * @see urn:urn-smith-tools:risk-scan:operation:risk-comment
  */
 export function riskComment(input: CommentFactsFields): string {
-  input = rt.parseOrFail(CommentFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:risk-comment");
+  input = rt.frozen(rt.parseOrFail(CommentFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:risk-comment"));
   return rt.parseOrFail(rt.string(), implementation.riskComment(input), "urn:urn-smith-tools:risk-scan:operation:risk-comment");
 }
 
@@ -5146,7 +5146,7 @@ export function riskComment(input: CommentFactsFields): string {
  * @see urn:urn-smith-tools:risk-scan:operation:squash-trailers
  */
 export function squashTrailers(input: SquashFactsFields): string {
-  input = rt.parseOrFail(SquashFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:squash-trailers");
+  input = rt.frozen(rt.parseOrFail(SquashFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:squash-trailers"));
   return rt.parseOrFail(rt.string(), implementation.squashTrailers(input), "urn:urn-smith-tools:risk-scan:operation:squash-trailers");
 }
 
@@ -5157,7 +5157,7 @@ export function squashTrailers(input: SquashFactsFields): string {
  * @see urn:urn-smith-tools:risk-scan:operation:hotspot-count
  */
 export function hotspotCount(input: HotspotFactsFields): Count {
-  input = rt.parseOrFail(HotspotFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:hotspot-count");
+  input = rt.frozen(rt.parseOrFail(HotspotFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:hotspot-count"));
   return rt.parseOrFail(CountSchema, implementation.hotspotCount(input), "urn:urn-smith-tools:risk-scan:operation:hotspot-count");
 }
 
@@ -5168,7 +5168,7 @@ export function hotspotCount(input: HotspotFactsFields): Count {
  * @see urn:urn-smith-tools:risk-scan:operation:contract-references
  */
 export function contractReferences(input: ReferenceFactsFields): Values {
-  input = rt.parseOrFail(ReferenceFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:contract-references");
+  input = rt.frozen(rt.parseOrFail(ReferenceFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:contract-references"));
   return rt.parseOrFail(ValuesSchema, implementation.contractReferences(input), "urn:urn-smith-tools:risk-scan:operation:contract-references");
 }
 
@@ -5179,7 +5179,7 @@ export function contractReferences(input: ReferenceFactsFields): Values {
  * @see urn:urn-smith-tools:risk-scan:operation:structure-compare
  */
 export function structureCompare(input: StructureFactsFields): StructureResult {
-  input = rt.parseOrFail(StructureFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:structure-compare");
+  input = rt.frozen(rt.parseOrFail(StructureFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:structure-compare"));
   return rt.parseOrFail(StructureResultSchema, implementation.structureCompare(input), "urn:urn-smith-tools:risk-scan:operation:structure-compare");
 }
 
@@ -5190,7 +5190,7 @@ export function structureCompare(input: StructureFactsFields): StructureResult {
  * @see urn:urn-smith-tools:risk-scan:operation:pr-status
  */
 export function prStatus(input: StatusFactsFields): PrStatus {
-  input = rt.parseOrFail(StatusFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:pr-status");
+  input = rt.frozen(rt.parseOrFail(StatusFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:pr-status"));
   return rt.parseOrFail(PrStatusSchema, implementation.prStatus(input), "urn:urn-smith-tools:risk-scan:operation:pr-status");
 }
 
@@ -5201,7 +5201,7 @@ export function prStatus(input: StatusFactsFields): PrStatus {
  * @see urn:urn-smith-tools:risk-scan:operation:allowed-effects
  */
 export function allowedEffects(input: CommitKindFields): Effects {
-  input = rt.parseOrFail(CommitKindSchema, input, "urn:urn-smith-tools:risk-scan:operation:allowed-effects");
+  input = rt.frozen(rt.parseOrFail(CommitKindSchema, input, "urn:urn-smith-tools:risk-scan:operation:allowed-effects"));
   return rt.parseOrFail(EffectsSchema, implementation.allowedEffects(input), "urn:urn-smith-tools:risk-scan:operation:allowed-effects");
 }
 
@@ -5212,7 +5212,7 @@ export function allowedEffects(input: CommitKindFields): Effects {
  * @see urn:urn-smith-tools:risk-scan:operation:decision-problems
  */
 export function decisionProblems(input: DecisionFactsFields): Problems {
-  input = rt.parseOrFail(DecisionFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:decision-problems");
+  input = rt.frozen(rt.parseOrFail(DecisionFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:decision-problems"));
   return rt.parseOrFail(ProblemsSchema, implementation.decisionProblems(input), "urn:urn-smith-tools:risk-scan:operation:decision-problems");
 }
 
@@ -5223,7 +5223,7 @@ export function decisionProblems(input: DecisionFactsFields): Problems {
  * @see urn:urn-smith-tools:risk-scan:operation:settings-source
  */
 export function settingsSource(input: SettingsCopiesFields): SettingsSource {
-  input = rt.parseOrFail(SettingsCopiesSchema, input, "urn:urn-smith-tools:risk-scan:operation:settings-source");
+  input = rt.frozen(rt.parseOrFail(SettingsCopiesSchema, input, "urn:urn-smith-tools:risk-scan:operation:settings-source"));
   return rt.parseOrFail(SettingsSourceSchema, implementation.settingsSource(input), "urn:urn-smith-tools:risk-scan:operation:settings-source");
 }
 
@@ -5234,7 +5234,7 @@ export function settingsSource(input: SettingsCopiesFields): SettingsSource {
  * @see urn:urn-smith-tools:risk-scan:operation:rename-conflicts
  */
 export function renameConflicts(input: RenameListFields): Values {
-  input = rt.parseOrFail(RenameListSchema, input, "urn:urn-smith-tools:risk-scan:operation:rename-conflicts");
+  input = rt.frozen(rt.parseOrFail(RenameListSchema, input, "urn:urn-smith-tools:risk-scan:operation:rename-conflicts"));
   return rt.parseOrFail(ValuesSchema, implementation.renameConflicts(input), "urn:urn-smith-tools:risk-scan:operation:rename-conflicts");
 }
 
@@ -5245,7 +5245,7 @@ export function renameConflicts(input: RenameListFields): Values {
  * @see urn:urn-smith-tools:risk-scan:operation:mechanical-change
  */
 export function mechanicalChange(input: MechanicalFactsFields): boolean {
-  input = rt.parseOrFail(MechanicalFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:mechanical-change");
+  input = rt.frozen(rt.parseOrFail(MechanicalFactsSchema, input, "urn:urn-smith-tools:risk-scan:operation:mechanical-change"));
   return rt.parseOrFail(rt.boolean(), implementation.mechanicalChange(input), "urn:urn-smith-tools:risk-scan:operation:mechanical-change");
 }
 
@@ -5256,7 +5256,7 @@ export function mechanicalChange(input: MechanicalFactsFields): boolean {
  * @see urn:urn-smith-tools:risk-scan:operation:unreadable-patterns
  */
 export function unreadablePatterns(input: PatternListFields): Values {
-  input = rt.parseOrFail(PatternListSchema, input, "urn:urn-smith-tools:risk-scan:operation:unreadable-patterns");
+  input = rt.frozen(rt.parseOrFail(PatternListSchema, input, "urn:urn-smith-tools:risk-scan:operation:unreadable-patterns"));
   return rt.parseOrFail(ValuesSchema, implementation.unreadablePatterns(input), "urn:urn-smith-tools:risk-scan:operation:unreadable-patterns");
 }
 
@@ -5267,6 +5267,6 @@ export function unreadablePatterns(input: PatternListFields): Values {
  * @see urn:urn-smith-tools:risk-scan:operation:reason-words
  */
 export function reasonWords(input: ReasonQueryFields): string {
-  input = rt.parseOrFail(ReasonQuerySchema, input, "urn:urn-smith-tools:risk-scan:operation:reason-words");
+  input = rt.frozen(rt.parseOrFail(ReasonQuerySchema, input, "urn:urn-smith-tools:risk-scan:operation:reason-words"));
   return rt.parseOrFail(rt.string(), implementation.reasonWords(input), "urn:urn-smith-tools:risk-scan:operation:reason-words");
 }

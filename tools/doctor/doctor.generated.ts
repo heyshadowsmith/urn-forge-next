@@ -382,7 +382,7 @@ export interface DoctorImplementation {
  * @see urn:urn-smith-tools:doctor:operation:has-major
  */
 export function hasMajor(input: VersionTextFields): boolean {
-  input = rt.parseOrFail(VersionTextSchema, input, "urn:urn-smith-tools:doctor:operation:has-major");
+  input = rt.frozen(rt.parseOrFail(VersionTextSchema, input, "urn:urn-smith-tools:doctor:operation:has-major"));
   return rt.parseOrFail(rt.boolean(), implementation.hasMajor(input), "urn:urn-smith-tools:doctor:operation:has-major");
 }
 
@@ -393,7 +393,7 @@ export function hasMajor(input: VersionTextFields): boolean {
  * @see urn:urn-smith-tools:doctor:operation:major-of
  */
 export function majorOf(input: VersionTextFields): Major {
-  input = rt.parseOrFail(VersionTextSchema, input, "urn:urn-smith-tools:doctor:operation:major-of");
+  input = rt.frozen(rt.parseOrFail(VersionTextSchema, input, "urn:urn-smith-tools:doctor:operation:major-of"));
   return rt.parseOrFail(MajorSchema, implementation.majorOf(input), "urn:urn-smith-tools:doctor:operation:major-of");
 }
 
@@ -404,7 +404,7 @@ export function majorOf(input: VersionTextFields): Major {
  * @see urn:urn-smith-tools:doctor:operation:vale-version-of
  */
 export function valeVersionOf(input: ValeTextFields): string {
-  input = rt.parseOrFail(ValeTextSchema, input, "urn:urn-smith-tools:doctor:operation:vale-version-of");
+  input = rt.frozen(rt.parseOrFail(ValeTextSchema, input, "urn:urn-smith-tools:doctor:operation:vale-version-of"));
   return rt.parseOrFail(rt.string(), implementation.valeVersionOf(input), "urn:urn-smith-tools:doctor:operation:vale-version-of");
 }
 
@@ -415,7 +415,7 @@ export function valeVersionOf(input: ValeTextFields): string {
  * @see urn:urn-smith-tools:doctor:operation:node-ok
  */
 export function nodeOk(input: NodeCheckFields): boolean {
-  input = rt.parseOrFail(NodeCheckSchema, input, "urn:urn-smith-tools:doctor:operation:node-ok");
+  input = rt.frozen(rt.parseOrFail(NodeCheckSchema, input, "urn:urn-smith-tools:doctor:operation:node-ok"));
   return rt.parseOrFail(rt.boolean(), implementation.nodeOk(input), "urn:urn-smith-tools:doctor:operation:node-ok");
 }
 
@@ -426,7 +426,7 @@ export function nodeOk(input: NodeCheckFields): boolean {
  * @see urn:urn-smith-tools:doctor:operation:vale-ok
  */
 export function valeOk(input: ValeCheckFields): boolean {
-  input = rt.parseOrFail(ValeCheckSchema, input, "urn:urn-smith-tools:doctor:operation:vale-ok");
+  input = rt.frozen(rt.parseOrFail(ValeCheckSchema, input, "urn:urn-smith-tools:doctor:operation:vale-ok"));
   return rt.parseOrFail(rt.boolean(), implementation.valeOk(input), "urn:urn-smith-tools:doctor:operation:vale-ok");
 }
 
@@ -437,7 +437,7 @@ export function valeOk(input: ValeCheckFields): boolean {
  * @see urn:urn-smith-tools:doctor:operation:check-github
  */
 export function checkGithub(input: GithubFactsFields): CheckResult {
-  input = rt.parseOrFail(GithubFactsSchema, input, "urn:urn-smith-tools:doctor:operation:check-github");
+  input = rt.frozen(rt.parseOrFail(GithubFactsSchema, input, "urn:urn-smith-tools:doctor:operation:check-github"));
   return rt.parseOrFail(CheckResultSchema, implementation.checkGithub(input), "urn:urn-smith-tools:doctor:operation:check-github");
 }
 
@@ -448,7 +448,7 @@ export function checkGithub(input: GithubFactsFields): CheckResult {
  * @see urn:urn-smith-tools:doctor:operation:check-vercel
  */
 export function checkVercel(input: VercelFactsFields): CheckResult {
-  input = rt.parseOrFail(VercelFactsSchema, input, "urn:urn-smith-tools:doctor:operation:check-vercel");
+  input = rt.frozen(rt.parseOrFail(VercelFactsSchema, input, "urn:urn-smith-tools:doctor:operation:check-vercel"));
   return rt.parseOrFail(CheckResultSchema, implementation.checkVercel(input), "urn:urn-smith-tools:doctor:operation:check-vercel");
 }
 
@@ -459,6 +459,6 @@ export function checkVercel(input: VercelFactsFields): CheckResult {
  * @see urn:urn-smith-tools:doctor:operation:fails
  */
 export function fails(input: ResultsTextFields): boolean {
-  input = rt.parseOrFail(ResultsTextSchema, input, "urn:urn-smith-tools:doctor:operation:fails");
+  input = rt.frozen(rt.parseOrFail(ResultsTextSchema, input, "urn:urn-smith-tools:doctor:operation:fails"));
   return rt.parseOrFail(rt.boolean(), implementation.fails(input), "urn:urn-smith-tools:doctor:operation:fails");
 }

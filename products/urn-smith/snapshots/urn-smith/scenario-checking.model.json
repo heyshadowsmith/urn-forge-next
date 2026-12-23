@@ -1013,6 +1013,28 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:pure-implementation-check"
     },
+    "same-output-check": {
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule same-output",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule same-output",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:operation:same-output-check"
+    },
     "scenario-shape-check": {
       "deprecated": false,
       "description": "True when each step has the doc string that its kind needs, and the Then step fits the When step",
@@ -1404,6 +1426,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:pure-implementation"
+    },
+    "same-output": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:scenario-checking:operation:same-output-check",
+      "deprecated": false,
+      "description": "The implementation gives the same output for the same input, also when it is called again",
+      "failureMessage": [
+        "Must give the same output each time for the same input"
+      ],
+      "fix": [
+        "Keep no value between calls, and put a value that the next call needs in the output"
+      ],
+      "intent": "Refuses an implementation that keeps a value from one call to the next",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:same-output"
     },
     "scenario-shape": {
       "appliesTo": [

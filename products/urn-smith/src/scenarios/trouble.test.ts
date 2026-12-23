@@ -233,7 +233,7 @@ test("a doc string that uses an alias twice, with no cycle, is read as its value
 });
 
 test("an implementation that gives a value that holds itself breaks output-keeps-rules at its scenario, and test goes on", async () => {
-  await withTrouble({ grow: "{\n    input.kids.push(input as never);\n    return input as never;\n  }" }, (folder, features) => {
+  await withTrouble({ grow: "{\n    const kids: unknown[] = [];\n    const tree = { ...input, kids };\n    kids.push(tree);\n    return tree as never;\n  }" }, (folder, features) => {
     writeFileSync(join(features, "size-of.feature"), feature("size-of", "letters: Ab", "B"));
     const tested = run("test", folder);
     assert.deepEqual([tested.status, tested.stderr], [1, ""]);
@@ -245,7 +245,7 @@ test("an implementation that gives a value that holds itself breaks output-keeps
 });
 
 test("an output of a generic type that holds itself breaks output-keeps-rules at its scenario too", async () => {
-  await withTrouble({ grove: "{\n    input.kids.push(input as never);\n    return [input] as never;\n  }" }, (folder, features) => {
+  await withTrouble({ grove: "{\n    const kids: unknown[] = [];\n    const tree = { ...input, kids };\n    kids.push(tree);\n    return [tree] as never;\n  }" }, (folder, features) => {
     const tested = run("test", folder);
     assert.deepEqual([tested.status, tested.stderr], [1, ""]);
     assert.deepEqual(problems(tested.stdout), [`${join(features, "grove.feature")}:3 error: breaks ${RULE}output-keeps-rules`]);

@@ -494,7 +494,7 @@ export interface PrPrepImplementation {
  * @see urn:urn-smith-tools:pr-prep:operation:is-typed
  */
 export function isTyped(input: SubjectTextFields): boolean {
-  return isTyped$(rt.parseOrFail(SubjectTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:is-typed"));
+  return isTyped$(rt.frozen(rt.parseOrFail(SubjectTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:is-typed")));
 }
 
 /**
@@ -521,7 +521,7 @@ export type CommitTypeResult = { output: "typed"; value: string } | { output: "u
  * @see urn:urn-smith-tools:pr-prep:operation:commit-type
  */
 export function commitType(input: SubjectTextFields): CommitTypeResult {
-  input = rt.parseOrFail(SubjectTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:commit-type");
+  input = rt.frozen(rt.parseOrFail(SubjectTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:commit-type"));
   if (isTyped$(input)) return { output: "typed", value: rt.parseOrFail(rt.string(), implementation.commitType.typed(input), "urn:urn-smith-tools:pr-prep:operation:commit-type") };
   return { output: "untyped" };
 }
@@ -533,7 +533,7 @@ export function commitType(input: SubjectTextFields): CommitTypeResult {
  * @see urn:urn-smith-tools:pr-prep:operation:commit-type
  */
 export function commitTypeOutputName(input: SubjectTextFields): "typed" | "untyped" {
-  input = rt.parseOrFail(SubjectTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:commit-type");
+  input = rt.frozen(rt.parseOrFail(SubjectTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:commit-type"));
   if (isTyped$(input)) return "typed";
   return "untyped";
 }
@@ -545,7 +545,7 @@ export function commitTypeOutputName(input: SubjectTextFields): "typed" | "untyp
  * @see urn:urn-smith-tools:pr-prep:operation:checks-of-files
  */
 export function checksOfFiles(input: ChangedFilesFields): Scripts {
-  input = rt.parseOrFail(ChangedFilesSchema, input, "urn:urn-smith-tools:pr-prep:operation:checks-of-files");
+  input = rt.frozen(rt.parseOrFail(ChangedFilesSchema, input, "urn:urn-smith-tools:pr-prep:operation:checks-of-files"));
   return rt.parseOrFail(ScriptsSchema, implementation.checksOfFiles(input), "urn:urn-smith-tools:pr-prep:operation:checks-of-files");
 }
 
@@ -556,7 +556,7 @@ export function checksOfFiles(input: ChangedFilesFields): Scripts {
  * @see urn:urn-smith-tools:pr-prep:operation:creates-pull-request
  */
 export function createsPullRequest(input: ToolCallFields): boolean {
-  input = rt.parseOrFail(ToolCallSchema, input, "urn:urn-smith-tools:pr-prep:operation:creates-pull-request");
+  input = rt.frozen(rt.parseOrFail(ToolCallSchema, input, "urn:urn-smith-tools:pr-prep:operation:creates-pull-request"));
   return rt.parseOrFail(rt.boolean(), implementation.createsPullRequest(input), "urn:urn-smith-tools:pr-prep:operation:creates-pull-request");
 }
 
@@ -567,7 +567,7 @@ export function createsPullRequest(input: ToolCallFields): boolean {
  * @see urn:urn-smith-tools:pr-prep:operation:has-description
  */
 export function hasDescription(input: NewPullRequestFields): boolean {
-  input = rt.parseOrFail(NewPullRequestSchema, input, "urn:urn-smith-tools:pr-prep:operation:has-description");
+  input = rt.frozen(rt.parseOrFail(NewPullRequestSchema, input, "urn:urn-smith-tools:pr-prep:operation:has-description"));
   return rt.parseOrFail(rt.boolean(), implementation.hasDescription(input), "urn:urn-smith-tools:pr-prep:operation:has-description");
 }
 
@@ -578,7 +578,7 @@ export function hasDescription(input: NewPullRequestFields): boolean {
  * @see urn:urn-smith-tools:pr-prep:operation:has-head
  */
 export function hasHead(input: CommandTextFields): boolean {
-  return hasHead$(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:has-head"));
+  return hasHead$(rt.frozen(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:has-head")));
 }
 
 /**
@@ -605,7 +605,7 @@ export type HeadBranchResult = { output: "named"; value: string } | { output: "u
  * @see urn:urn-smith-tools:pr-prep:operation:head-branch
  */
 export function headBranch(input: CommandTextFields): HeadBranchResult {
-  input = rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:head-branch");
+  input = rt.frozen(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:head-branch"));
   if (hasHead$(input)) return { output: "named", value: rt.parseOrFail(rt.string(), implementation.headBranch.named(input), "urn:urn-smith-tools:pr-prep:operation:head-branch") };
   return { output: "unnamed" };
 }
@@ -617,7 +617,7 @@ export function headBranch(input: CommandTextFields): HeadBranchResult {
  * @see urn:urn-smith-tools:pr-prep:operation:head-branch
  */
 export function headBranchOutputName(input: CommandTextFields): "named" | "unnamed" {
-  input = rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:head-branch");
+  input = rt.frozen(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:head-branch"));
   if (hasHead$(input)) return "named";
   return "unnamed";
 }
@@ -629,7 +629,7 @@ export function headBranchOutputName(input: CommandTextFields): "named" | "unnam
  * @see urn:urn-smith-tools:pr-prep:operation:has-base
  */
 export function hasBase(input: CommandTextFields): boolean {
-  return hasBase$(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:has-base"));
+  return hasBase$(rt.frozen(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:has-base")));
 }
 
 /**
@@ -656,7 +656,7 @@ export type BaseBranchResult = { output: "named"; value: string } | { output: "u
  * @see urn:urn-smith-tools:pr-prep:operation:base-branch
  */
 export function baseBranch(input: CommandTextFields): BaseBranchResult {
-  input = rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:base-branch");
+  input = rt.frozen(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:base-branch"));
   if (hasBase$(input)) return { output: "named", value: rt.parseOrFail(rt.string(), implementation.baseBranch.named(input), "urn:urn-smith-tools:pr-prep:operation:base-branch") };
   return { output: "unnamed" };
 }
@@ -668,7 +668,7 @@ export function baseBranch(input: CommandTextFields): BaseBranchResult {
  * @see urn:urn-smith-tools:pr-prep:operation:base-branch
  */
 export function baseBranchOutputName(input: CommandTextFields): "named" | "unnamed" {
-  input = rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:base-branch");
+  input = rt.frozen(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:base-branch"));
   if (hasBase$(input)) return "named";
   return "unnamed";
 }
@@ -680,7 +680,7 @@ export function baseBranchOutputName(input: CommandTextFields): "named" | "unnam
  * @see urn:urn-smith-tools:pr-prep:operation:has-repo
  */
 export function hasRepo(input: CommandTextFields): boolean {
-  return hasRepo$(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:has-repo"));
+  return hasRepo$(rt.frozen(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:has-repo")));
 }
 
 /**
@@ -707,7 +707,7 @@ export type RepoResult = { output: "named"; value: string } | { output: "unnamed
  * @see urn:urn-smith-tools:pr-prep:operation:repo
  */
 export function repo(input: CommandTextFields): RepoResult {
-  input = rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:repo");
+  input = rt.frozen(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:repo"));
   if (hasRepo$(input)) return { output: "named", value: rt.parseOrFail(rt.string(), implementation.repo.named(input), "urn:urn-smith-tools:pr-prep:operation:repo") };
   return { output: "unnamed" };
 }
@@ -719,7 +719,7 @@ export function repo(input: CommandTextFields): RepoResult {
  * @see urn:urn-smith-tools:pr-prep:operation:repo
  */
 export function repoOutputName(input: CommandTextFields): "named" | "unnamed" {
-  input = rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:repo");
+  input = rt.frozen(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:repo"));
   if (hasRepo$(input)) return "named";
   return "unnamed";
 }
@@ -731,7 +731,7 @@ export function repoOutputName(input: CommandTextFields): "named" | "unnamed" {
  * @see urn:urn-smith-tools:pr-prep:operation:is-blocked
  */
 export function isBlocked(input: PullRequestFactsFields): boolean {
-  return isBlocked$(rt.parseOrFail(PullRequestFactsSchema, input, "urn:urn-smith-tools:pr-prep:operation:is-blocked"));
+  return isBlocked$(rt.frozen(rt.parseOrFail(PullRequestFactsSchema, input, "urn:urn-smith-tools:pr-prep:operation:is-blocked")));
 }
 
 /**
@@ -758,7 +758,7 @@ export type OpenPullRequestResult = { output: "refused"; value: string } | { out
  * @see urn:urn-smith-tools:pr-prep:operation:open-pull-request
  */
 export function openPullRequest(input: PullRequestFactsFields): OpenPullRequestResult {
-  input = rt.parseOrFail(PullRequestFactsSchema, input, "urn:urn-smith-tools:pr-prep:operation:open-pull-request");
+  input = rt.frozen(rt.parseOrFail(PullRequestFactsSchema, input, "urn:urn-smith-tools:pr-prep:operation:open-pull-request"));
   if (isBlocked$(input)) return { output: "refused", value: rt.parseOrFail(rt.string(), implementation.openPullRequest.refused(input), "urn:urn-smith-tools:pr-prep:operation:open-pull-request") };
   return { output: "allowed" };
 }
@@ -770,7 +770,7 @@ export function openPullRequest(input: PullRequestFactsFields): OpenPullRequestR
  * @see urn:urn-smith-tools:pr-prep:operation:open-pull-request
  */
 export function openPullRequestOutputName(input: PullRequestFactsFields): "refused" | "allowed" {
-  input = rt.parseOrFail(PullRequestFactsSchema, input, "urn:urn-smith-tools:pr-prep:operation:open-pull-request");
+  input = rt.frozen(rt.parseOrFail(PullRequestFactsSchema, input, "urn:urn-smith-tools:pr-prep:operation:open-pull-request"));
   if (isBlocked$(input)) return "refused";
   return "allowed";
 }

@@ -287,7 +287,7 @@ export interface NoCommentsImplementation {
  * @see urn:urn-smith-tools:no-comments:operation:language-of
  */
 export function languageOf(input: FileNameTextFields): Language {
-  input = rt.parseOrFail(FileNameTextSchema, input, "urn:urn-smith-tools:no-comments:operation:language-of");
+  input = rt.frozen(rt.parseOrFail(FileNameTextSchema, input, "urn:urn-smith-tools:no-comments:operation:language-of"));
   return rt.parseOrFail(LanguageSchema, implementation.languageOf(input), "urn:urn-smith-tools:no-comments:operation:language-of");
 }
 
@@ -298,7 +298,7 @@ export function languageOf(input: FileNameTextFields): Language {
  * @see urn:urn-smith-tools:no-comments:operation:has-generated-file-name
  */
 export function hasGeneratedFileName(input: FileFields): boolean {
-  return hasGeneratedFileName$(rt.parseOrFail(FileSchema, input, "urn:urn-smith-tools:no-comments:operation:has-generated-file-name"));
+  return hasGeneratedFileName$(rt.frozen(rt.parseOrFail(FileSchema, input, "urn:urn-smith-tools:no-comments:operation:has-generated-file-name")));
 }
 
 /**
@@ -317,7 +317,7 @@ export function hasGeneratedFileName$(input: FileFields): boolean {
  * @see urn:urn-smith-tools:no-comments:operation:find-comments
  */
 export function findComments(input: SourceTextFields): Problems {
-  input = rt.parseOrFail(SourceTextSchema, input, "urn:urn-smith-tools:no-comments:operation:find-comments");
+  input = rt.frozen(rt.parseOrFail(SourceTextSchema, input, "urn:urn-smith-tools:no-comments:operation:find-comments"));
   return rt.parseOrFail(ProblemsSchema, implementation.findComments(input), "urn:urn-smith-tools:no-comments:operation:find-comments");
 }
 
@@ -328,7 +328,7 @@ export function findComments(input: SourceTextFields): Problems {
  * @see urn:urn-smith-tools:no-comments:operation:has-comments
  */
 export function hasComments(input: FileFields): boolean {
-  return hasComments$(rt.parseOrFail(FileSchema, input, "urn:urn-smith-tools:no-comments:operation:has-comments"));
+  return hasComments$(rt.frozen(rt.parseOrFail(FileSchema, input, "urn:urn-smith-tools:no-comments:operation:has-comments")));
 }
 
 /**
@@ -355,7 +355,7 @@ export type LintResult = { output: "skipped" } | { output: "flagged"; value: Pro
  * @see urn:urn-smith-tools:no-comments:operation:lint
  */
 export function lint(input: FileFields): LintResult {
-  input = rt.parseOrFail(FileSchema, input, "urn:urn-smith-tools:no-comments:operation:lint");
+  input = rt.frozen(rt.parseOrFail(FileSchema, input, "urn:urn-smith-tools:no-comments:operation:lint"));
   if (hasGeneratedFileName$(input)) return { output: "skipped" };
   if (hasComments$(input)) return { output: "flagged", value: rt.parseOrFail(ProblemsSchema, implementation.lint.flagged(input), "urn:urn-smith-tools:no-comments:operation:lint") };
   return { output: "clean" };
@@ -368,7 +368,7 @@ export function lint(input: FileFields): LintResult {
  * @see urn:urn-smith-tools:no-comments:operation:lint
  */
 export function lintOutputName(input: FileFields): "skipped" | "flagged" | "clean" {
-  input = rt.parseOrFail(FileSchema, input, "urn:urn-smith-tools:no-comments:operation:lint");
+  input = rt.frozen(rt.parseOrFail(FileSchema, input, "urn:urn-smith-tools:no-comments:operation:lint"));
   if (hasGeneratedFileName$(input)) return "skipped";
   if (hasComments$(input)) return "flagged";
   return "clean";

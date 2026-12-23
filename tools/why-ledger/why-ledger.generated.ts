@@ -449,7 +449,7 @@ export interface WhyLedgerImplementation {
  * @see urn:urn-smith-tools:why-ledger:operation:names-ledger
  */
 export function namesLedger(input: CommandCheckFields): boolean {
-  input = rt.parseOrFail(CommandCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:names-ledger");
+  input = rt.frozen(rt.parseOrFail(CommandCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:names-ledger"));
   return rt.parseOrFail(rt.boolean(), implementation.namesLedger(input), "urn:urn-smith-tools:why-ledger:operation:names-ledger");
 }
 
@@ -460,7 +460,7 @@ export function namesLedger(input: CommandCheckFields): boolean {
  * @see urn:urn-smith-tools:why-ledger:operation:tampering-reason
  */
 export function tamperingReason(input: CommandCheckFields): string {
-  input = rt.parseOrFail(CommandCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:tampering-reason");
+  input = rt.frozen(rt.parseOrFail(CommandCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:tampering-reason"));
   return rt.parseOrFail(rt.string(), implementation.tamperingReason(input), "urn:urn-smith-tools:why-ledger:operation:tampering-reason");
 }
 
@@ -471,7 +471,7 @@ export function tamperingReason(input: CommandCheckFields): string {
  * @see urn:urn-smith-tools:why-ledger:operation:is-push
  */
 export function isPush(input: CommandTextFields): boolean {
-  return isPush$(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:is-push"));
+  return isPush$(rt.frozen(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:is-push")));
 }
 
 /**
@@ -490,7 +490,7 @@ export function isPush$(input: CommandTextFields): boolean {
  * @see urn:urn-smith-tools:why-ledger:operation:deletes-branch
  */
 export function deletesBranch(input: CommandTextFields): boolean {
-  input = rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:deletes-branch");
+  input = rt.frozen(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:deletes-branch"));
   return rt.parseOrFail(rt.boolean(), implementation.deletesBranch(input), "urn:urn-smith-tools:why-ledger:operation:deletes-branch");
 }
 
@@ -509,7 +509,7 @@ export type PushedBranchResult = { output: "pushed"; value: string } | { output:
  * @see urn:urn-smith-tools:why-ledger:operation:pushed-branch
  */
 export function pushedBranch(input: CommandTextFields): PushedBranchResult {
-  input = rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:pushed-branch");
+  input = rt.frozen(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:pushed-branch"));
   if (isPush$(input)) return { output: "pushed", value: rt.parseOrFail(rt.string(), implementation.pushedBranch.pushed(input), "urn:urn-smith-tools:why-ledger:operation:pushed-branch") };
   return { output: "not-a-push" };
 }
@@ -521,7 +521,7 @@ export function pushedBranch(input: CommandTextFields): PushedBranchResult {
  * @see urn:urn-smith-tools:why-ledger:operation:pushed-branch
  */
 export function pushedBranchOutputName(input: CommandTextFields): "pushed" | "not-a-push" {
-  input = rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:pushed-branch");
+  input = rt.frozen(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:pushed-branch"));
   if (isPush$(input)) return "pushed";
   return "not-a-push";
 }
@@ -533,7 +533,7 @@ export function pushedBranchOutputName(input: CommandTextFields): "pushed" | "no
  * @see urn:urn-smith-tools:why-ledger:operation:has-title
  */
 export function hasTitle(input: CommandTextFields): boolean {
-  return hasTitle$(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:has-title"));
+  return hasTitle$(rt.frozen(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:has-title")));
 }
 
 /**
@@ -560,7 +560,7 @@ export type TitleResult = { output: "titled"; value: string } | { output: "untit
  * @see urn:urn-smith-tools:why-ledger:operation:title
  */
 export function title(input: CommandTextFields): TitleResult {
-  input = rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:title");
+  input = rt.frozen(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:title"));
   if (hasTitle$(input)) return { output: "titled", value: rt.parseOrFail(rt.string(), implementation.title.titled(input), "urn:urn-smith-tools:why-ledger:operation:title") };
   return { output: "untitled" };
 }
@@ -572,7 +572,7 @@ export function title(input: CommandTextFields): TitleResult {
  * @see urn:urn-smith-tools:why-ledger:operation:title
  */
 export function titleOutputName(input: CommandTextFields): "titled" | "untitled" {
-  input = rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:title");
+  input = rt.frozen(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:title"));
   if (hasTitle$(input)) return "titled";
   return "untitled";
 }
@@ -584,7 +584,7 @@ export function titleOutputName(input: CommandTextFields): "titled" | "untitled"
  * @see urn:urn-smith-tools:why-ledger:operation:message-problems
  */
 export function messageProblems(input: MessageCheckFields): Problems {
-  input = rt.parseOrFail(MessageCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:message-problems");
+  input = rt.frozen(rt.parseOrFail(MessageCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:message-problems"));
   return rt.parseOrFail(ProblemsSchema, implementation.messageProblems(input), "urn:urn-smith-tools:why-ledger:operation:message-problems");
 }
 
@@ -595,7 +595,7 @@ export function messageProblems(input: MessageCheckFields): Problems {
  * @see urn:urn-smith-tools:why-ledger:operation:title-problems
  */
 export function titleProblems(input: TitleCheckFields): Problems {
-  input = rt.parseOrFail(TitleCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:title-problems");
+  input = rt.frozen(rt.parseOrFail(TitleCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:title-problems"));
   return rt.parseOrFail(ProblemsSchema, implementation.titleProblems(input), "urn:urn-smith-tools:why-ledger:operation:title-problems");
 }
 
@@ -606,6 +606,6 @@ export function titleProblems(input: TitleCheckFields): Problems {
  * @see urn:urn-smith-tools:why-ledger:operation:reason-problems
  */
 export function reasonProblems(input: ReasonCheckFields): Problems {
-  input = rt.parseOrFail(ReasonCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:reason-problems");
+  input = rt.frozen(rt.parseOrFail(ReasonCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:reason-problems"));
   return rt.parseOrFail(ProblemsSchema, implementation.reasonProblems(input), "urn:urn-smith-tools:why-ledger:operation:reason-problems");
 }

@@ -232,7 +232,7 @@ export interface GithubRetryImplementation {
  * @see urn:urn-smith-tools:github-retry:operation:within-limit-check
  */
 export function withinLimitCheck(input: WithinLimitInputFields): boolean {
-  return withinLimitCheck$(rt.parseOrFail(WithinLimitInputSchema, input, "urn:urn-smith-tools:github-retry:operation:within-limit-check"));
+  return withinLimitCheck$(rt.frozen(rt.parseOrFail(WithinLimitInputSchema, input, "urn:urn-smith-tools:github-retry:operation:within-limit-check")));
 }
 
 /**
@@ -251,7 +251,7 @@ export function withinLimitCheck$(input: WithinLimitInputFields): boolean {
  * @see urn:urn-smith-tools:github-retry:operation:is-transient
  */
 export function isTransient(input: ErrorOutputFields): boolean {
-  input = rt.parseOrFail(ErrorOutputSchema, input, "urn:urn-smith-tools:github-retry:operation:is-transient");
+  input = rt.frozen(rt.parseOrFail(ErrorOutputSchema, input, "urn:urn-smith-tools:github-retry:operation:is-transient"));
   return rt.parseOrFail(rt.boolean(), implementation.isTransient(input), "urn:urn-smith-tools:github-retry:operation:is-transient");
 }
 
@@ -262,7 +262,7 @@ export function isTransient(input: ErrorOutputFields): boolean {
  * @see urn:urn-smith-tools:github-retry:operation:should-retry
  */
 export function shouldRetry(input: FailureFields): boolean {
-  input = rt.parseOrFail(FailureSchema, input, "urn:urn-smith-tools:github-retry:operation:should-retry");
+  input = rt.frozen(rt.parseOrFail(FailureSchema, input, "urn:urn-smith-tools:github-retry:operation:should-retry"));
   return rt.parseOrFail(rt.boolean(), implementation.shouldRetry(input), "urn:urn-smith-tools:github-retry:operation:should-retry");
 }
 
@@ -273,7 +273,7 @@ export function shouldRetry(input: FailureFields): boolean {
  * @see urn:urn-smith-tools:github-retry:operation:backoff-ms
  */
 export function backoffMs(input: WaitFields): rt.Decimal {
-  input = rt.parseOrFail(WaitSchema, input, "urn:urn-smith-tools:github-retry:operation:backoff-ms");
+  input = rt.frozen(rt.parseOrFail(WaitSchema, input, "urn:urn-smith-tools:github-retry:operation:backoff-ms"));
   return rt.parseOrFail(rt.decimal(), implementation.backoffMs(input), "urn:urn-smith-tools:github-retry:operation:backoff-ms");
 }
 
@@ -292,7 +292,7 @@ export type RetryResult = { output: "refused" } | { output: "retrying" };
  * @see urn:urn-smith-tools:github-retry:operation:retry
  */
 export function retry(input: FailureFields): RetryResult {
-  input = rt.parseOrFail(FailureSchema, input, "urn:urn-smith-tools:github-retry:operation:retry");
+  input = rt.frozen(rt.parseOrFail(FailureSchema, input, "urn:urn-smith-tools:github-retry:operation:retry"));
   if (isLastCall$(input)) return { output: "refused" };
   return { output: "retrying" };
 }
@@ -304,7 +304,7 @@ export function retry(input: FailureFields): RetryResult {
  * @see urn:urn-smith-tools:github-retry:operation:retry
  */
 export function retryOutputName(input: FailureFields): "refused" | "retrying" {
-  input = rt.parseOrFail(FailureSchema, input, "urn:urn-smith-tools:github-retry:operation:retry");
+  input = rt.frozen(rt.parseOrFail(FailureSchema, input, "urn:urn-smith-tools:github-retry:operation:retry"));
   if (isLastCall$(input)) return "refused";
   return "retrying";
 }
@@ -316,7 +316,7 @@ export function retryOutputName(input: FailureFields): "refused" | "retrying" {
  * @see urn:urn-smith-tools:github-retry:operation:is-last-call
  */
 export function isLastCall(input: FailureFields): boolean {
-  return isLastCall$(rt.parseOrFail(FailureSchema, input, "urn:urn-smith-tools:github-retry:operation:is-last-call"));
+  return isLastCall$(rt.frozen(rt.parseOrFail(FailureSchema, input, "urn:urn-smith-tools:github-retry:operation:is-last-call")));
 }
 
 /**
