@@ -1,6 +1,6 @@
 # 0049: Name the maps of descendants in its input
 
-Status: amended by 0064
+Status: superseded by 0084
 
 Date: 2026-12-13
 

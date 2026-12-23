@@ -49,10 +49,20 @@ interface ContractRead {
 
 const problem = (path: string, rule: string, message: string): ProblemWithoutSeverity => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:${rule}`, message });
 
-const GUARD = /^\/operations\/[^/]+\/outputs\/\d+\/[^/]+\/when$/u;
+const EXPLAINED: { path: RegExp; message: string; fix: string }[] = [
+  {
+    path: /^\/operations\/[^/]+\/outputs\/\d+\/[^/]+\/when$/u,
+    message: "Must be always, otherwise or the URN of an operation",
+    fix: "Move the logic to an operation that takes the same input and gives one boolean, and write the URN of that operation here",
+  },
+  {
+    path: /^\/operations\/[^/]+\/body$/u,
+    message: "Must not have a body, because a contract holds no implementation",
+    fix: "Remove body, and write the logic of the operation in the implementation",
+  },
+];
 
-const explained = (found: ProblemWithoutSeverity): ProblemWithoutSeverity =>
-  GUARD.test(found.path) ? { ...found, message: "Must be always, otherwise or the URN of an operation", fix: "Move the logic to an operation that takes the same input and gives one boolean, and write the URN of that operation here" } : found;
+const explained = (found: ProblemWithoutSeverity): ProblemWithoutSeverity => ({ ...found, ...EXPLAINED.find(({ path }) => path.test(found.path)), path: found.path });
 
 const identityOf = (value: unknown): { urn?: string; version: unknown; domain: unknown } => {
   const declared = valueOf(value, "contract");

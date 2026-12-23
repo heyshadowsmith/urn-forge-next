@@ -4,14 +4,14 @@ This directory contains the own contracts of URN Smith, with their feature files
 
 ## Contents
 
-- [`core.contract.yaml`](core.contract.yaml) is the core contract that URN Smith ships in each set, with the operations of bodies, the standard rules and their definitions.
+- [`core.contract.yaml`](core.contract.yaml) is the core contract that URN Smith ships in each set, with the standard rules, their checks, and the operations that an implementation cannot write in the pure subset.
 - [`contract-checking.contract.yaml`](contract-checking.contract.yaml) is the contract-checking contract, `urn:urn-smith:contract-checking`, with each definition of a domain contract file and each rule of the check.
 - [`scenario-checking.contract.yaml`](scenario-checking.contract.yaml) is the scenario-checking contract, `urn:urn-smith:scenario-checking`, with each definition of a parsed feature file and each rule that a scenario or an implementation can break.
-- [`core.features/`](core.features/README.md) holds the scenarios of each primitive in `core.implementation.ts` with no function in its input.
+- [`core.features/`](core.features/README.md) holds the scenarios of each operation in `core.implementation.ts`.
 - [`contract-checking.features/`](contract-checking.features/README.md) holds the scenarios of each rule of the contract-checking contract.
 - [`core.generated.ts`](core.generated.ts) is the file that the emitter writes from the core contract.
 - [`core-contract.generated.ts`](core-contract.generated.ts) holds the core contract as a value, with each number as a `Decimal`, so that the check parses no YAML when it loads.
-- [`core.implementation.ts`](core.implementation.ts) holds the implementation of the primitives of the core contract, such as `sha256`, `case-fold` and the zone operations, and of the check of each standard rule.
+- [`core.implementation.ts`](core.implementation.ts) holds the implementation of the operations of the core contract, such as `sha256`, `case-fold` and the zone operations, and the check of each standard rule.
 - [`contract-checking.generated.ts`](contract-checking.generated.ts) is the file that the emitter writes from the contract-checking contract, whose parse checks the shape of each contract file.
 - [`contract-checking.implementation.ts`](contract-checking.implementation.ts) holds the check of each rule of the contract-checking contract: a rule of one value reads that value, and a set rule fails only on a problem of that rule.
 - [`scenario-checking.generated.ts`](scenario-checking.generated.ts) is the file that the emitter writes from the scenario-checking contract, whose parse checks each scenario of a feature file.

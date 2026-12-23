@@ -1,6 +1,6 @@
 # 0035: Emit the type arguments that the check inferred
 
-Status: accepted
+Status: superseded by 0084
 
 Date: 2026-12-10
 

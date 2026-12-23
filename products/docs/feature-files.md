@@ -25,13 +25,14 @@ When the out folder is the folder of the contract, the scenario stubs go into it
 A scenario stub holds one scenario for each output of the operation.
 Each scenario has a `When I run` step and a `Then the output is` step:
 
-- The When step holds a generated input as YAML, for which the guards of the operation select the output.
+- The When step holds a generated input as YAML.
+  When the operation has two or more outputs, it holds an empty doc string, because only the implementation knows which input gives each output.
 - The Then step of an output with a value holds an empty doc string.
   The `check` command reports that the step breaks `filled-scenario` until you write the expected value.
 - The Then step of an output with no value has no doc string, so you have nothing to write there.
 
 The scenario stub of an operation that a [guard](domain-contracts.md#operations) names holds two scenarios, one that expects `true` and one that expects `false`.
-The Then step of each holds its answer, and the When step holds a generated input that gives this answer.
+The Then step of each holds its answer, and the When step holds an empty doc string.
 
 The scenario stub of a rule holds one scenario, with a generated value or input that the rule refuses:
 
@@ -43,12 +44,10 @@ The scenario stub of a rule holds one scenario, with a generated value or input 
 When the check of the rule is not written yet, the When step holds an empty doc string.
 When a guard names the check of a rule, that check gets the scenario stub of a condition, and the rule gets no other.
 
-The When step holds an empty doc string when no generated input gives the output, the answer or the refusal.
-It also holds an empty doc string when the implementation computes a condition, or a check that the scenario stub runs.
+The When step also holds an empty doc string when no generated value or input breaks the rule.
+It holds one too when the scenario stub runs the check of the rule.
 The `build` command runs the implementation only for the rules that a value or an input must keep.
-The implementation computes a condition whose body is `none`, and a condition whose body calls an operation with the body `none`.
-When a body calls an operation of `urn:urn-smith:core`, `build` still makes the input.
-It also holds an empty doc string in these two cases, and `build` prints a warning for each:
+The When step also holds an empty doc string in these two cases, and `build` prints a warning for each:
 
 - The generated files or `runtime.ts` in the out folder do not load, for example when Node.js cannot find Valibot from that folder.
   The warning says that the file breaks `built-files-load`, and its fourth line starts with `  cause:` and gives the error.
@@ -154,19 +153,18 @@ For a scenario with a `When I run` step and a `Then the output is` step, they re
 - The Then step breaks `step-value-fits-type` when the operation has no output of that name.
 - The Then step breaks `step-value-fits-type` when the expected value is not YAML or does not pass the value type of the output.
 - The When step breaks `step-value-fits-type` when the `<name>OutputName` function of the operation refuses the input.
-- The Then step breaks `step-value-fits-type` when the `<name>OutputName` function picks an output for the input that is not the output of the Then step.
 
 The `<name>OutputName` function is in the generated file of an operation with two or more outputs or with its own rules, as [Operations](domain-typescript.md#operations) tells.
-For the other operations, the commands skip the last two checks.
+For the other operations, the commands skip the last check.
 
 When a value needs the check of a rule that is not written yet, the commands do not say that the value breaks the rule.
 The `check` command skips such a scenario, and `test` reports `implementation-present`, as [An implementation](#an-implementation) tells.
 A rule with the severity `warning` refuses no value, so the commands do not skip a scenario because of its check.
 
-When the implementation computes a condition of the operation, `check` skips the last two checks, because it never runs the implementation.
+When a guard of the operation names a condition, `check` skips the last check, because it never runs the implementation.
 Only `test` then runs the `<name>OutputName` function.
 When a rule of the operation refuses the input, `test` reports that the When step breaks `step-value-fits-type`, as above.
-It reports these problems in place of the last one:
+It also reports these problems:
 
 - The `Scenario:` line breaks `passing-scenario` when the conditions pick a different output.
 - The `Scenario:` line breaks `implementation-returns` when a condition throws.
@@ -191,7 +189,7 @@ They report these problems:
 For a scenario with a `When I run` step and a `Then the run fails` step, they check the input against the input type of the operation.
 They report that the When step breaks `step-value-fits-type` when the input is not YAML or does not pass the input type.
 They do not call the `<name>OutputName` function for such a scenario.
-Then they run the scenario, as [A run that fails](#a-run-that-fails) tells.
+Then `test` runs the scenario, as [A run that fails](#a-run-that-fails) tells.
 
 To check a value, the commands load the `<Name>Schema` and `<name>OutputName` exports of the `<domain>.generated.ts` files and the `runtime.ts` file beside the contract.
 Thus, these checks work only when the files that `build` writes are beside the contract.
@@ -227,46 +225,28 @@ A filled scenario has an input or a value, and an expected value when its Then s
 It has none of the [problems of a feature file](#the-problems-of-a-feature-file).
 The commands report these problems:
 
-- Each output that no filled scenario covers breaks `covered-output` at `<contract>#/operations/<name>/outputs/<index>`, when the body of the operation is `none`.
+- Each output that no filled scenario covers breaks `covered-output` at `<contract>#/operations/<name>/outputs/<index>`.
 - Each operation that a guard names breaks `covered-condition` at `<contract>#/operations/<name>`, unless one filled scenario expects `true` and another expects `false`.
-  The commands do not report `covered-output` or `compiled-body-covered` for such an operation.
-- Each operation with a compiled body and no filled scenario breaks `compiled-body-covered` at `<contract>#/operations/<name>`.
+  The commands do not report `covered-output` for such an operation.
 - Each rule with a check breaks `covered-rule` at `<contract>#/rules/<name>`, unless a filled scenario expects that the rule refuses a value or an input, or that the check of the rule gives `false`.
 
-The commands do not report `covered-output` or `compiled-body-covered` for the check of a rule, because `covered-rule` asks for its scenario.
+The commands do not report `covered-output` for the check of a rule, because `covered-rule` asks for its scenario.
 For a rule with the severity `warning`, write a scenario in which its check gives `false`, because such a rule refuses no value.
 A filled scenario covers its output also when it breaks the contract.
-For example, the guards can pick a different output for its input.
-For such a scenario, the commands report that the step breaks `step-value-fits-type`, but not that the output breaks `covered-output`.
+For example, the conditions can pick a different output for its input.
+For such a scenario, `test` reports that the scenario breaks `passing-scenario`, but not that the output breaks `covered-output`.
 The coverage check does not use the implementation, so `check` reports these problems too.
 
 ## The run of a scenario
 
-After these checks, the commands run each scenario with a `When I run` step and a `Then the output is` step.
-They give the checked input of the scenario to the generated function of its operation.
-
-### A pure compiled body
-
-A compiled body is pure when it calls no operation with the body `none`, directly or through other compiled bodies.
-When a body calls an operation of `urn:urn-smith:core`, the body stays pure.
-The generated function of an operation with a pure body does not use an implementation.
-The `check` and `test` commands run the scenarios of such an operation only when the files that `build` writes load beside the contract.
-They report that the `Scenario:` line breaks `scenario-matches-compiled-body` when one of these things occurs:
-
-- The body throws.
-- The output has a value, and the value that the body gives does not pass the value type of the output.
-- The output has a value, and the value that the body gives is not equal to the value of the Then step.
-
-The fix of `scenario-matches-compiled-body` tells you to stop and ask the person who owns the contract if the body or the scenario is incorrect.
+After these checks, the `test` command runs each scenario with a `When I run` step and a `Then the output is` step.
+It gives the checked input of the scenario to the generated function of its operation, which calls the implementation.
+The `check` command never runs these scenarios, because it does not call the operations of the implementation.
 
 ### An implementation
 
-The `test` command runs each of the other scenarios.
-For these scenarios, the generated function of the operation calls the implementation.
-A compiled body that calls an operation with the body `none` also uses the implementation.
-Thus, `test` grades this body as an implementation, and `check` does not run its scenarios.
-For example, the compiled body of `total` calls `discount-of`, whose body is `none`.
-Then a bug in the implementation of `discount-of` makes a scenario of `total` break `passing-scenario`.
+An operation can use a condition, or a rule whose check is another operation.
+Then a bug in the implementation of the condition or the check can make a scenario of that operation break `passing-scenario`.
 The `test` command reports these problems:
 
 - The `<domain>.implementation.ts` path breaks `implementation-present`, one time, when the implementation throws a `Failure` with `is not written yet` for one or more scenarios or in the [property run](#the-property-run).
@@ -371,12 +351,8 @@ The `check` command does not call the operation, so it reports no problem for su
 A run fails in the name of its operation when the implementation throws a `Failure` with no rule issue.
 That `Failure` must name the operation of the When step.
 An implementation throws such a `Failure` when the operation fails on purpose for an input, as [Failures](domain-typescript.md#failures) tells.
-The commands run each scenario with a `Then the run fails` step as they run a scenario with a `Then the output is` step.
+Only the `test` command runs a scenario with a `Then the run fails` step.
 
-For an operation with a pure compiled body, the scenario passes when the body throws a `Failure` with no rule issue.
-The commands report that the `Scenario:` line breaks `scenario-matches-compiled-body` when the body gives an output or throws a different error.
-
-For the other operations, only the `test` command runs the scenario.
 The scenario passes when the run fails in the name of its operation.
 The `test` command reports these problems:
 
@@ -390,7 +366,7 @@ The `test` command reports these problems:
 After the scenarios of a domain, the `test` command runs the property run of the domain.
 The `check` command never runs it, because it does not call the implementation.
 
-The property run grades each operation with the body `none` whose scenarios have no problem.
+The property run grades each operation whose scenarios have no problem.
 It skips an operation when its feature file has a problem of the file, or when one of its scenarios has a problem.
 When the implementation throws a `Failure` with `is not written yet`, or a run needs the check of a rule that is not written yet, the property run stops for that operation.
 It continues with the other operations.
@@ -402,7 +378,7 @@ For each operation, the property run makes at most 100 inputs in this order:
 3. Random values.
 
 It keeps each input that the input type accepts and for which the `<name>OutputName` function picks an output.
-It also keeps an input for which a condition that the implementation computes throws, so that input fails.
+It also keeps an input for which a condition throws, so that input fails.
 The random values come from a seed of the contract URN, its version and the name of the operation.
 Thus, the same contract gives the same inputs on each run.
 
@@ -439,7 +415,7 @@ The `build` command has the same budget for each [scenario stub](#scenario-stubs
 After the property run of a domain, the `test` command runs the mutation gate of the domain.
 The `check` command never runs it.
 
-The mutation gate grades each operation that has the body `none` and has no problem.
+The mutation gate grades each operation that has no problem.
 It skips an operation when its feature file has a problem of the file, or when one of its scenarios has a problem.
 It also skips an operation with a [coverage](#coverage) problem, or an operation that breaks `generated-inputs-pass`.
 It skips an operation when the property run stops because an operation is not written yet.

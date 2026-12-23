@@ -62,6 +62,7 @@ for (const tool of readdirSync(TOOLS, { withFileTypes: true }).filter((entry) =>
   for (const file of readdirSync(join(TOOLS, tool.name)).filter((name) => name.endsWith(".implementation.ts") && name !== "core.implementation.ts")) cpSync(join(TOOLS, tool.name, file), join(out, file));
 }
 for (const file of readdirSync(EXAMPLES).filter((name) => name.endsWith(".implementation.ts"))) cpSync(join(EXAMPLES, file), join(out, file));
+cpSync(EDGES.replace(".contract.yaml", ".implementation.ts"), join(out, "edges.implementation.ts"));
 assert.equal(buildContractSet(files, out).failed, false);
 
 const SHIPPED_URNS = new Set(["urn:urn-smith:contract-checking", "urn:urn-smith:scenario-checking"]);
@@ -235,14 +236,14 @@ test("the inputs of an object with many properties do not take the square of the
     const names = Array.from({ length: count }, (_, index) => `p${String(index)}`);
     const wide = generated("wide", `    type: object\n    properties:\n${names.map((name) => `      ${name}: decimal\n`).join("")}    rules:\n      - ${CORE}required-properties:\n          properties:\n${names.map((name) => `            - ${name}\n`).join("")}`);
     const started = performance.now();
-    const inputs = inputsOf(wide, { ref: "urn:acme:wide:definition:value", arguments: {} }, []);
+    const inputs = inputsOf(wide, { ref: "urn:acme:wide:definition:value", arguments: {} });
     assert.equal(new Set(inputs.map((input) => JSON.stringify(input))).size, inputs.length);
     return performance.now() - started;
   };
   assert.ok(time(150) < 5000);
 });
 
-test("a rule with a body gives the values that the checker accepts and refuses, found by search", () => {
+test("a rule of a contract gives the values that the checker accepts and refuses, found by search", () => {
   const edges = edgesOfDefinition("range");
   assert.deepEqual(edges["urn:acme:edges:rule:ordered []"], [
     { low: "0", high: "0" },
@@ -254,7 +255,7 @@ test("a rule with a body gives the values that the checker accepts and refuses, 
   ]);
 });
 
-test("a decimal with a rule with a body gives the edge of that rule, and of its other rules", () => {
+test("a decimal with a rule of its contract gives the edge of that rule, and of its other rules", () => {
   assert.deepEqual(edgesOfDefinition("digit"), {
     "at-least-bound []": ["0", "-1"],
     "at-most-fraction-digits []": ["1", "0.1"],
@@ -262,14 +263,14 @@ test("a decimal with a rule with a body gives the edge of that rule, and of its 
   });
 });
 
-test("a rule whose check fails while it runs on 0 still gives its edge by search", () => {
+test("a rule whose check fails while it runs on 0 gives 0 as a refused value", () => {
   assert.deepEqual(edgesOfDefinition("parts-of-twelve"), {
     "at-most-fraction-digits []": ["1", "0.1"],
-    "urn:acme:edges:rule:divides-twelve []": ["12", "11"],
+    "urn:acme:edges:rule:divides-twelve []": ["1", "0"],
   });
 });
 
-test("a rule with a body gives no values without a checker", () => {
+test("a rule of a contract gives no values without a checker", () => {
   const range = { ref: `${ACME}range`, arguments: {} };
   assert.equal(sampleOf(models, range), undefined);
   assert.deepEqual(edgesOf(models, range), []);
@@ -296,7 +297,7 @@ const subjects = (): Subject[] => {
 
 test("the built schema of each definition of the core, the tools, the examples and the fixture agrees with each edge", () => {
   const seen = new Set<string>();
-  const bodies = new Set<string>();
+  const own = new Set<string>();
   let checked = 0;
   for (const { model, name, schema, rt } of subjects()) {
     const type = { ref: `${model.contract.urn}:definition:${name}`, arguments: {} };
@@ -312,12 +313,12 @@ test("the built schema of each definition of the core, the tools, the examples a
       const issues = refused.ok ? [] : refused.issues.map((issue) => `${issue.rule} ${JSON.stringify(issue.path)}`);
       assert.ok(issues.includes(`${edge.rule} ${JSON.stringify(edge.path)}`), `${where} does not refuse ${JSON.stringify(plain(edge.refused))} there: ${JSON.stringify(issues)}`);
       seen.add(edge.rule.replace(CORE, ""));
-      if (!edge.rule.startsWith(CORE)) bodies.add(edge.rule);
+      if (!edge.rule.startsWith(CORE)) own.add(edge.rule);
       checked += 1;
     }
   }
   assert.deepEqual([...seen].filter((rule) => STANDARD.includes(rule)).sort(), [...STANDARD].sort());
-  assert.deepEqual([...bodies].sort(), [
+  assert.deepEqual([...own].sort(), [
     "urn:acme:account-management:rule:active-under-limit",
     "urn:acme:account-management:rule:active-verified",
     "urn:acme:edges:rule:divides-twelve",
@@ -327,7 +328,6 @@ test("the built schema of each definition of the core, the tools, the examples a
     "urn:acme:invoice-management:rule:subtotal-of-lines",
     "urn:acme:shipment-management:rule:weighed-past-manifest",
     "urn:urn-smith-tools:github-retry:rule:within-limit",
-    "urn:urn-smith:contract-checking:rule:body-gives-result",
     "urn:urn-smith:contract-checking:rule:guards-in-order",
     "urn:urn-smith:contract-checking:rule:one-entry",
     "urn:urn-smith:scenario-checking:rule:scenario-shape",

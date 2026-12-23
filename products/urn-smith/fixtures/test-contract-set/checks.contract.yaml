@@ -34,7 +34,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   total-check:
     description: An operation of the fixture
     intent: Gives the tests an operation to name
@@ -46,4 +45,3 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none

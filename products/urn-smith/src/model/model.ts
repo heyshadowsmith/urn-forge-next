@@ -5,11 +5,7 @@ export type JsonType = "boolean" | "number" | "string" | "object" | "array";
 export type TypeModel =
   | { kind: "boolean" | "decimal" | "string" }
   | { ref: string; arguments: Record<string, TypeModel> }
-  | { parameter: string }
-  | { function: { takes: Record<string, TypeModel>; gives: TypeModel } }
-  | { list: TypeModel }
-  | { map: TypeModel }
-  | { open: TypeKind[] | "any" };
+  | { parameter: string };
 
 export type ValueModel = { decimal: string } | { string: string } | { boolean: boolean } | { list: ValueModel[] } | { map: Record<string, ValueModel> };
 
@@ -47,16 +43,6 @@ export interface DefinitionModel {
   deprecated: boolean;
 }
 
-export type BodyModel =
-  | { path: string[]; type: TypeModel }
-  | { literal: ValueModel; type: TypeModel }
-  | { value: ValueModel; definition: TypeModel; type: TypeModel }
-  | { let: string; value: BodyModel; in: BodyModel; type: TypeModel }
-  | { call: string; with: Record<string, BodyModel>; typeArguments?: Record<string, TypeModel>; type: TypeModel }
-  | { make: TypeModel; properties: Record<string, BodyModel>; type: TypeModel }
-  | { apply: BodyModel; with: Record<string, BodyModel>; type: TypeModel }
-  | { each: Record<string, string>; gives: BodyModel; type: TypeModel };
-
 export type MessageModel = (string | { parameter: string })[];
 
 export interface RuleModel {
@@ -89,7 +75,6 @@ export interface OperationModel {
   input: TypeModel;
   outputs: OutputModel[];
   rules: RuleUseModel[];
-  body: BodyModel | "none";
   deprecated: boolean;
 }
 

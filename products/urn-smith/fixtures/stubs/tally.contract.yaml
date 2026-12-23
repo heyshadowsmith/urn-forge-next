@@ -62,7 +62,7 @@ definitions:
 rules:
   small:
     description: The count is 99 or less
-    intent: Gives the fixture a rule whose check has a compiled body, and whose stub has no hole
+    intent: Gives the fixture a rule of its own, whose stub has no hole
     applies-to:
       - decimal
     check: urn:acme:tally:operation:small-check
@@ -72,7 +72,7 @@ rules:
 operations:
   double:
     description: Two times the count
-    intent: Gives the fixture an operation with one output and no body
+    intent: Gives the fixture an operation with one output
     type-parameters: none
     input: urn:acme:tally:definition:count-input
     outputs:
@@ -81,7 +81,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   sign:
     description: The size of the number, as negative or positive, or zero for 0
     intent: Gives the fixture an operation whose outputs a guard picks, and an output with no value
@@ -101,7 +100,6 @@ operations:
           rules: none
           when: otherwise
     rules: none
-    body: none
   is-zero:
     description: True when the number is 0
     intent: Gives the fixture a condition that one number holds
@@ -113,12 +111,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:equals:
-        left:
-          path: input.n
-        right:
-          decimal: 0
   is-negative:
     description: True when the number is less than 0
     intent: Gives the fixture a condition that a small number holds
@@ -130,12 +122,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:less-than:
-        left:
-          path: input.n
-        right:
-          decimal: 0
   unreachable:
     description: An output that no number reaches, and the rest
     intent: Gives the fixture a guard that no generated input holds
@@ -151,7 +137,6 @@ operations:
           rules: none
           when: otherwise
     rules: none
-    body: none
   is-past-itself:
     description: True when the number is 1 more than itself
     intent: Gives the fixture a condition that no number holds
@@ -163,16 +148,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:equals:
-        left:
-          path: input.n
-        right:
-          urn:urn-smith:core:operation:add:
-            left:
-              path: input.n
-            right:
-              decimal: 1
   ping:
     description: An answer with no value
     intent: Gives the fixture an operation that the contract decides, whose stub has no hole
@@ -184,22 +159,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
-  flip:
-    description: The count with its sign changed
-    intent: Gives the fixture an operation with a compiled body
-    type-parameters: none
-    input: urn:acme:tally:definition:count-input
-    outputs:
-      - result:
-          value: urn:acme:tally:definition:number
-          rules: none
-          when: always
-    rules: none
-    body:
-      urn:urn-smith:core:operation:negate:
-        value:
-          path: input.n
   small-check:
     description: True when the count is 99 or less
     intent: Checks the rule small
@@ -211,9 +170,3 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:at-most:
-        left:
-          path: input.value
-        right:
-          decimal: 99

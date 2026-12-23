@@ -33,7 +33,7 @@ Each contract with a model snapshot has its golden snapshot in [`products/urn-sm
 
 The contract of a tool has no snapshot in the product.
 
-Each snapshot locks all five sections of its model, so a change to a part or a body shows in a pull request.
+Each snapshot locks all five sections of its model, so a change to a part shows in a pull request.
 The `build` script fails when a section of a model is different from its snapshot, or when a model has no snapshot.
 [Decision 0027](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0027-lock-the-models-with-golden-snapshots.md) tells why the models have snapshots.
 

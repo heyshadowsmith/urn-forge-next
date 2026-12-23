@@ -180,7 +180,6 @@ Feature: listed-contract-check
                     rules: none
                     when: always
               rules: none
-              body: none
             total-check:
               description: An operation of the fixture
               intent: Gives the tests an operation to name
@@ -192,14 +191,13 @@ Feature: listed-contract-check
                     rules: none
                     when: always
               rules: none
-              body: none
       """
     Then the output is "result":
       """
       false
       """
 
-  Scenario: A call in a body to a contract that uses lists keeps listed-contract
+  Scenario: A condition of a contract that uses lists keeps listed-contract
     When I run "urn:urn-smith:contract-checking:operation:listed-contract-check" with:
       """
       value:
@@ -216,35 +214,33 @@ Feature: listed-contract-check
           rules: none
           operations:
             total:
-              description: Pays an invoice
-              intent: Settles what a customer owes
+              description: The total of the scenario
+              intent: Gives the scenario an operation
               type-parameters: none
-              input: decimal
+              input: urn:acme:math:definition:pair
               outputs:
-                - result:
+                - large:
                     value: decimal
                     rules: none
-                    when: always
+                    when: urn:acme:math:operation:is-large
+                - small:
+                    value: none
+                    rules: none
+                    when: otherwise
               rules: none
-              body:
-                urn:acme:math:operation:add:
-                  left:
-                    decimal: 1
-                  right:
-                    decimal: 2
         math.contract.yaml: |
           contract:
             namespace: acme
             domain: math
             version: 1.0.0
-            description: The arithmetic that bodies call
-            intent: Computes each sum once
+            description: The conditions that other contracts name
+            intent: Answers each question once
           uses:
             urn:urn-smith:core: 0.1.0
           definitions:
             pair:
               description: A value of the fixture
-              intent: Gives the add operation its input
+              intent: Gives the condition its input
               type: object
               type-parameters: none
               properties:
@@ -257,18 +253,17 @@ Feature: listed-contract-check
                       - right
           rules: none
           operations:
-            add:
+            is-large:
               description: An operation of the fixture
               intent: Gives the tests an operation to name
               type-parameters: none
               input: urn:acme:math:definition:pair
               outputs:
                 - result:
-                    value: decimal
+                    value: boolean
                     rules: none
                     when: always
               rules: none
-              body: none
       """
     Then the output is "result":
       """

@@ -117,7 +117,7 @@ test("a union with no tag gives each variant its JSON type, and a tagged union g
   assert.equal(billing?.definitions["tagged"]?.tag, "kind");
 });
 
-test("every value names its kind, as a literal of a body does", () => {
+test("every value names its kind", () => {
   assert.deepEqual(billing?.definitions["status"]?.rules, [{ rule: "urn:urn-smith:core:rule:one-of-choices", arguments: { choices: { list: [{ string: "draft" }, { string: "paid" }] } } }]);
 });
 
@@ -173,7 +173,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
 `,
   };
   const found = buildModels([words]);

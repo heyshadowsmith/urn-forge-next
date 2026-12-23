@@ -67,7 +67,7 @@ Feature: acyclic-parts-check
       true
       """
 
-  Scenario: An operation that calls itself breaks acyclic-parts
+  Scenario: An operation that is its own condition breaks acyclic-parts
     When I run "urn:urn-smith:contract-checking:operation:acyclic-parts-check" with:
       """
       value:
@@ -95,27 +95,27 @@ Feature: acyclic-parts-check
           rules: none
           operations:
             a:
-              description: The a of the test
-              intent: Gives the test a part
+              description: The a of the scenario
+              intent: Gives the scenario an operation
               type-parameters: none
               input: urn:acme:billing:definition:arg
               outputs:
-                - result:
-                    value: decimal
+                - yes:
+                    value: boolean
                     rules: none
-                    when: always
+                    when: urn:acme:billing:operation:a
+                - no:
+                    value: boolean
+                    rules: none
+                    when: otherwise
               rules: none
-              body:
-                urn:acme:billing:operation:a:
-                  value:
-                    decimal: 1
       """
     Then the output is "result":
       """
       false
       """
 
-  Scenario: Two operations that call each other breaks acyclic-parts
+  Scenario: Two operations that are the condition of each other breaks acyclic-parts
     When I run "urn:urn-smith:contract-checking:operation:acyclic-parts-check" with:
       """
       value:
@@ -143,35 +143,35 @@ Feature: acyclic-parts-check
           rules: none
           operations:
             a:
-              description: The a of the test
-              intent: Gives the test a part
+              description: The a of the scenario
+              intent: Gives the scenario an operation
               type-parameters: none
               input: urn:acme:billing:definition:arg
               outputs:
-                - result:
-                    value: decimal
+                - yes:
+                    value: boolean
                     rules: none
-                    when: always
+                    when: urn:acme:billing:operation:b
+                - no:
+                    value: boolean
+                    rules: none
+                    when: otherwise
               rules: none
-              body:
-                urn:acme:billing:operation:b:
-                  value:
-                    decimal: 1
             b:
-              description: The b of the test
-              intent: Gives the test a part
+              description: The b of the scenario
+              intent: Gives the scenario an operation
               type-parameters: none
               input: urn:acme:billing:definition:arg
               outputs:
-                - result:
-                    value: decimal
+                - yes:
+                    value: boolean
                     rules: none
-                    when: always
+                    when: urn:acme:billing:operation:a
+                - no:
+                    value: boolean
+                    rules: none
+                    when: otherwise
               rules: none
-              body:
-                urn:acme:billing:operation:a:
-                  value:
-                    decimal: 1
       """
     Then the output is "result":
       """
@@ -214,15 +214,13 @@ Feature: acyclic-parts-check
                     when: always
               rules:
                 - urn:acme:billing:rule:r: none
-              body:
-                decimal: 1
       """
     Then the output is "result":
       """
       false
       """
 
-  Scenario: An operation that calls another keeps acyclic-parts
+  Scenario: An operation with a condition keeps acyclic-parts
     When I run "urn:urn-smith:contract-checking:operation:acyclic-parts-check" with:
       """
       value:
@@ -250,33 +248,31 @@ Feature: acyclic-parts-check
           rules: none
           operations:
             a:
-              description: The a of the test
-              intent: Gives the test a part
+              description: The a of the scenario
+              intent: Gives the scenario an operation
               type-parameters: none
               input: urn:acme:billing:definition:arg
               outputs:
-                - result:
+                - yes:
                     value: decimal
                     rules: none
-                    when: always
+                    when: urn:acme:billing:operation:b
+                - no:
+                    value: none
+                    rules: none
+                    when: otherwise
               rules: none
-              body:
-                urn:acme:billing:operation:b:
-                  value:
-                    decimal: 1
             b:
-              description: The b of the test
-              intent: Gives the test a part
+              description: The b of the scenario
+              intent: Gives the scenario an operation
               type-parameters: none
               input: urn:acme:billing:definition:arg
               outputs:
                 - result:
-                    value: decimal
+                    value: boolean
                     rules: none
                     when: always
               rules: none
-              body:
-                decimal: 1
       """
     Then the output is "result":
       """
@@ -318,8 +314,6 @@ Feature: acyclic-parts-check
                     rules: none
                     when: always
               rules: none
-              body:
-                decimal: 1
       """
     Then the output is "result":
       """

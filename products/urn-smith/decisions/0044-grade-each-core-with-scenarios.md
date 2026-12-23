@@ -1,6 +1,6 @@
 # 0044: Grade each core with scenarios
 
-Status: amended by 0083
+Status: amended by 0084
 
 Date: 2026-12-12
 
@@ -64,6 +64,7 @@ When the generator finds no input, the input is a hole too.
 
 For coverage, each output with a value, in each operation whose body is `none`, must have a filled scenario.
 Each operation with a compiled body must also have a filled scenario.
+[Decision 0084](0084-keep-implementation-out-of-contracts.md) changes this: no operation has a compiled body, so the rules `body-disagrees` and `uncovered-body` are gone.
 Coverage applies only to a domain that has a features folder.
 The generator also makes the scenarios whose expected value the contract decides.
 Such a scenario gives a value that a rule refuses, the output that a guard picks, or the value of a compiled body.

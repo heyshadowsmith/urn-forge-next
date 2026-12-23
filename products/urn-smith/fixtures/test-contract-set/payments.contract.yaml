@@ -49,4 +49,3 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none

@@ -1,6 +1,6 @@
 # 0039: Stop and and or as soon as the left side decides
 
-Status: amended by 0072
+Status: superseded by 0084
 
 Date: 2026-12-11
 

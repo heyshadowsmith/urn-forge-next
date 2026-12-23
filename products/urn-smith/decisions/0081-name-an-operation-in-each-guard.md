@@ -1,6 +1,6 @@
 # 0081: Name an operation in each guard
 
-Status: accepted
+Status: amended by 0084
 
 Date: 2026-12-22
 
@@ -30,6 +30,7 @@ The rule `covered-condition` asks for a scenario that expects true and one that 
 The `build` command writes a stub with the two scenarios.
 
 An operation that a guard names can have a body while the contract language has bodies.
+[Decision 0084](0084-keep-implementation-out-of-contracts.md) changes this: the implementation computes each operation that a guard names.
 When the implementation computes it, only `test` runs it, and `build` and `check` do not.
 
 ## Consequences

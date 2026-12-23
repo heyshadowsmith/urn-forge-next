@@ -1004,7 +1004,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   doc-blocks:
     description: The headings, lists, paragraphs, tables and other blocks of the prose of a Markdown file
     intent: Lets the shape rules read a file block by block
@@ -1016,7 +1015,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   plain-text:
     description: A line of Markdown without its markup, case and punctuation
     intent: Lets docs-check find the same fact written in two places
@@ -1028,7 +1026,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   docs-comment:
     description: The comment that docs-check writes on a pull request, with its verdict and its problems grouped by rule
     intent: Tells the author which docs to fix and how
@@ -1040,7 +1037,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   sort-failures:
     description: The problems in the order of their rule, then their path, then their line
     intent: Lists the problems in the same order on every run
@@ -1052,7 +1048,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   doc-shape:
     description: The problem in the shape of a README, an index or a page, or none
     intent: Keeps each README, index and page in the shape of its layer
@@ -1064,7 +1059,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   decision-shape:
     description: The problems in the status, date, pull request link, sections, options and code links of a decision record
     intent: Keeps each decision record complete and its links true
@@ -1076,7 +1070,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   agents-imports:
     description: The lines of a top file that are not imports of files that exist, and a missing import of the root README
     intent: Keeps AGENTS.md a list of the READMEs that agents load
@@ -1088,7 +1081,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   duplicates:
     description: The lines that repeat a sentence of an earlier file, once for each sentence and file
     intent: Keeps each fact of the docs in one place
@@ -1100,7 +1092,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   scripts-exist:
     description: The npm scripts that a Markdown file runs and that no package.json defines
     intent: Keeps each command in the docs runnable
@@ -1112,7 +1103,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   pr-problems:
     description: The drift and decision problems of a pull request, from its commits, its changed docs and the rules of the docs map
     intent: Keeps the docs and the decision records in step with each change
@@ -1124,7 +1114,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   dropped-files:
     description: The files that a copy from another project dropped and that are back in the repository
     intent: Keeps dropped files out of each copy after an update
@@ -1136,7 +1125,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   readme-required:
     description: The folders that hold files other than Markdown and have no README
     intent: Gives each folder of code a README that explains it
@@ -1148,7 +1136,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   readme-children:
     description: The READMEs that do not link each file and each folder with a README under them
     intent: Keeps each file and folder findable from the README above it
@@ -1160,7 +1147,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   index-pages:
     description: The folders of a docs site with no index, or with an index that does not link each page
     intent: Keeps each page of a docs site findable from an index
@@ -1172,7 +1158,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   record-numbers:
     description: The decision records that break the numbering from 0001 with no gaps, or that are not named NNNN-kebab-title.md
     intent: Keeps each decision record easy to find by its number
@@ -1184,7 +1169,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   path-patterns:
     description: The code spans that may name a path, with the path each one names and the globs to match
     intent: Lets the shell match only what the core asks for
@@ -1196,7 +1180,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   resolve-refs:
     description: Where each link of the docs leads, and which path each code span names
     intent: Resolves each reference of the docs in one place
@@ -1208,7 +1191,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   link-problems:
     description: The links and code spans of a doc that name a path that does not exist, and the links of a site page that leave the site
     intent: Keeps each link and path of the docs working
@@ -1220,7 +1202,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   pr-status:
     description: The label docs:ok or docs:problems with its color, each other docs label as stale, and a status that fails only when the mode is enforce and there is a problem, and that counts the problems
     intent: Applies the result of docs-check to the pull request, and to the exit code of its command
@@ -1232,4 +1213,3 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none

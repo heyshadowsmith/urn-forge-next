@@ -618,7 +618,6 @@
   },
   "operations": {
     "built-files-load-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the folder breaks the rule built-files-load",
       "input": {
@@ -641,7 +640,6 @@
       "urn": "urn:urn-smith:scenario-checking:operation:built-files-load-check"
     },
     "built-files-present-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the folder breaks the rule built-files-present",
       "input": {
@@ -663,31 +661,7 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:built-files-present-check"
     },
-    "compiled-body-covered-check": {
-      "body": "none",
-      "deprecated": false,
-      "description": "True when no file of the folder breaks the rule compiled-body-covered",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
-      },
-      "intent": "Checks the rule compiled-body-covered",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:compiled-body-covered-check"
-    },
     "covered-condition-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the folder breaks the rule covered-condition",
       "input": {
@@ -710,7 +684,6 @@
       "urn": "urn:urn-smith:scenario-checking:operation:covered-condition-check"
     },
     "covered-output-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the folder breaks the rule covered-output",
       "input": {
@@ -733,7 +706,6 @@
       "urn": "urn:urn-smith:scenario-checking:operation:covered-output-check"
     },
     "covered-rule-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the folder breaks the rule covered-rule",
       "input": {
@@ -756,7 +728,6 @@
       "urn": "urn:urn-smith:scenario-checking:operation:covered-rule-check"
     },
     "filled-input-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when the doc string of the When step is not empty",
       "input": {
@@ -779,7 +750,6 @@
       "urn": "urn:urn-smith:scenario-checking:operation:filled-input-check"
     },
     "filled-scenario-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when the doc string of an output step is not empty",
       "input": {
@@ -802,7 +772,6 @@
       "urn": "urn:urn-smith:scenario-checking:operation:filled-scenario-check"
     },
     "generated-inputs-pass-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the folder breaks the rule generated-inputs-pass",
       "input": {
@@ -825,7 +794,6 @@
       "urn": "urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check"
     },
     "implementation-present-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the folder breaks the rule implementation-present",
       "input": {
@@ -848,7 +816,6 @@
       "urn": "urn:urn-smith:scenario-checking:operation:implementation-present-check"
     },
     "implementation-returns-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the folder breaks the rule implementation-returns",
       "input": {
@@ -871,7 +838,6 @@
       "urn": "urn:urn-smith:scenario-checking:operation:implementation-returns-check"
     },
     "inputs-in-time-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the folder breaks the rule inputs-in-time",
       "input": {
@@ -894,7 +860,6 @@
       "urn": "urn:urn-smith:scenario-checking:operation:inputs-in-time-check"
     },
     "killed-mutant-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the folder breaks the rule killed-mutant",
       "input": {
@@ -917,7 +882,6 @@
       "urn": "urn:urn-smith:scenario-checking:operation:killed-mutant-check"
     },
     "known-step-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the folder breaks the rule known-step",
       "input": {
@@ -940,7 +904,6 @@
       "urn": "urn:urn-smith:scenario-checking:operation:known-step-check"
     },
     "needed-waiver-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the folder breaks the rule needed-waiver",
       "input": {
@@ -963,7 +926,6 @@
       "urn": "urn:urn-smith:scenario-checking:operation:needed-waiver-check"
     },
     "output-keeps-rules-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the folder breaks the rule output-keeps-rules",
       "input": {
@@ -986,7 +948,6 @@
       "urn": "urn:urn-smith:scenario-checking:operation:output-keeps-rules-check"
     },
     "passing-scenario-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the folder breaks the rule passing-scenario",
       "input": {
@@ -1009,7 +970,6 @@
       "urn": "urn:urn-smith:scenario-checking:operation:passing-scenario-check"
     },
     "plain-number-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the folder breaks the rule plain-number",
       "input": {
@@ -1032,7 +992,6 @@
       "urn": "urn:urn-smith:scenario-checking:operation:plain-number-check"
     },
     "pure-implementation-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the folder breaks the rule pure-implementation",
       "input": {
@@ -1054,31 +1013,7 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:pure-implementation-check"
     },
-    "scenario-matches-compiled-body-check": {
-      "body": "none",
-      "deprecated": false,
-      "description": "True when no file of the folder breaks the rule scenario-matches-compiled-body",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
-      },
-      "intent": "Checks the rule scenario-matches-compiled-body",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:operation:scenario-matches-compiled-body-check"
-    },
     "scenario-shape-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when each step has the doc string that its kind needs, and the Then step fits the When step",
       "input": {
@@ -1101,7 +1036,6 @@
       "urn": "urn:urn-smith:scenario-checking:operation:scenario-shape-check"
     },
     "step-value-fits-type-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the folder breaks the rule step-value-fits-type",
       "input": {
@@ -1124,7 +1058,6 @@
       "urn": "urn:urn-smith:scenario-checking:operation:step-value-fits-type-check"
     },
     "well-formed-waiver-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the folder breaks the rule well-formed-waiver",
       "input": {
@@ -1184,24 +1117,6 @@
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:built-files-present"
     },
-    "compiled-body-covered": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:scenario-checking:operation:compiled-body-covered-check",
-      "deprecated": false,
-      "description": "Each operation with a compiled body has a filled scenario",
-      "failureMessage": [
-        "Must have a filled scenario for the operation"
-      ],
-      "fix": [
-        "Add a scenario to the feature file of the operation"
-      ],
-      "intent": "Makes each compiled body show its value in a scenario",
-      "parameters": {},
-      "severity": "error",
-      "urn": "urn:urn-smith:scenario-checking:rule:compiled-body-covered"
-    },
     "covered-condition": {
       "appliesTo": [
         "map"
@@ -1226,7 +1141,7 @@
       ],
       "check": "urn:urn-smith:scenario-checking:operation:covered-output-check",
       "deprecated": false,
-      "description": "Each output, with or without a value, of each operation whose body is none has a filled scenario",
+      "description": "Each output, with or without a value, of each operation has a filled scenario",
       "failureMessage": [
         "Must have a filled scenario that expects the output"
       ],
@@ -1489,24 +1404,6 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:pure-implementation"
-    },
-    "scenario-matches-compiled-body": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:scenario-checking:operation:scenario-matches-compiled-body-check",
-      "deprecated": false,
-      "description": "A scenario of an operation with a compiled body expects the value that the body gives",
-      "failureMessage": [
-        "Must expect the value that the compiled body gives"
-      ],
-      "fix": [
-        "Stop, and ask the person who owns the contract whether the body or the scenario is wrong"
-      ],
-      "intent": "Shows a scenario that disagrees with the contract itself",
-      "parameters": {},
-      "severity": "error",
-      "urn": "urn:urn-smith:scenario-checking:rule:scenario-matches-compiled-body"
     },
     "scenario-shape": {
       "appliesTo": [

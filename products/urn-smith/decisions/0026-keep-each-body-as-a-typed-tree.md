@@ -1,6 +1,6 @@
 # 0026: Keep each body as a typed tree
 
-Status: accepted
+Status: amended by 0084
 
 Date: 2026-12-10
 
@@ -25,6 +25,7 @@ The guard of each output is `always`, `otherwise` or a tree.
 [Decision 0081](0081-name-an-operation-in-each-guard.md) changes this: the guard of an output names an operation, and holds no body.
 Each node of a tree holds the type that the body check gave it, after the check binds each type variable.
 A type that a body does not set holds the kinds that it can take.
+[Decision 0084](0084-keep-implementation-out-of-contracts.md) changes this: the model of an operation holds no body, and the model of a rule stays as this record says.
 
 The model of a rule holds its parameters: the properties of the input of its check, except the names that its places reserve.
 Its failure message and its fix are lists of text and parameter names.
@@ -38,4 +39,3 @@ A type that a body leaves open shows as open, with the kinds it may take.
 ## Code
 
 - [`src/model/normalize.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/model/normalize.ts)
-- [`src/contract/bodies.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/bodies.ts)

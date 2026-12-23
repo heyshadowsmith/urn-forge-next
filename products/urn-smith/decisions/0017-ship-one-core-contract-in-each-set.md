@@ -1,6 +1,6 @@
 # 0017: Ship one core contract in each set
 
-Status: accepted
+Status: amended by 0084
 
 Date: 2026-12-08
 
@@ -25,6 +25,7 @@ This settles the consequence of [0016](0016-check-contracts-as-one-given-set.md)
 
 URN Forge ships one core contract, `urn:urn-forge:core`, at version 0.1.0, in the same directory as the check that loads it.
 It holds the operations that each body is built from, the standard rules, and the definitions that they use.
+[Decision 0084](0084-keep-implementation-out-of-contracts.md) changes this: the core contract holds the standard rules, their checks and the operations that the pure subset cannot state.
 Each standard rule is `urn:urn-forge:core:rule:<name>`, and an operation of the core contract checks it.
 A body names each operation that it calls by its URN.
 

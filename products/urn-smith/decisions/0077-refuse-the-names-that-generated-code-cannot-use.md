@@ -1,6 +1,6 @@
 # 0077: Refuse the names that generated code cannot use
 
-Status: accepted
+Status: amended by 0084
 
 Date: 2026-12-22
 
@@ -31,6 +31,7 @@ The refused names are:
 
 The rule `free-domain-name` already refuses the domain `core`.
 The rule `bound-name` already refuses a `let` or an `each` named `input`.
+[Decision 0084](0084-keep-implementation-out-of-contracts.md) changes this: a contract has no `let` and no `each`, so the rule `bound-name` is gone.
 
 The rule `free-generated-name` also refuses a part whose generated name is the domain of a contract in `uses`.
 The rule does not apply to the core contract, because its operation `if` is part of the language.
@@ -47,4 +48,3 @@ A definition can still have one of these names, because its type starts with a c
 
 - [`products/urn-smith/src/emit/typescript/names.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/emit/typescript/names.ts)
 - [`products/urn-smith/src/contract/generated-names.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/generated-names.ts)
-- [`products/urn-smith/src/contract/bodies.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/contract/bodies.ts)

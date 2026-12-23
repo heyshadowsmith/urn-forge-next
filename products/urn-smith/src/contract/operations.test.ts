@@ -46,7 +46,7 @@ const contract = (operations: string): string =>
 
 const field = (key: string, value: string): string[] => (value.startsWith("- ") || value.includes(":") ? [`${key}:`, ...value.split("\n").map((line) => `  ${line}`)] : [`${key}: ${value}`]);
 
-const operation = (name: string, outputs: string, body = "none", extra = ""): string =>
+const operation = (name: string, outputs: string, extra = ""): string =>
   [
     `${name}:`,
     ...[
@@ -56,7 +56,6 @@ const operation = (name: string, outputs: string, body = "none", extra = ""): st
       "input: urn:acme:billing:definition:invoice",
       ...field("outputs", outputs),
       "rules: none",
-      ...field("body", body),
       ...(extra === "" ? [] : extra.split("\n")),
     ].map((line) => `  ${line}`),
   ].join("\n");
@@ -85,26 +84,39 @@ const THREE = [
   "    when: otherwise",
 ].join("\n");
 
-test("an operation with its input, outputs, rules and body or none has no problems", () => {
+test("an operation with its input, outputs and rules has no problems", () => {
   assert.deepEqual(problems([operation("pay", THREE), operation("is-refused", TRUTH), operation("is-partial", TRUTH)].join("\n")), []);
-  const sum = ["urn:urn-smith:core:operation:sum:", "  list:", "    path: input.lines", "  of:", "    each:", "      item: line", "    gives:", "      path: line"].join("\n");
-  assert.deepEqual(problems(operation("total", ONE, sum, "deprecated: true")), []);
+  assert.deepEqual(problems(operation("total", ONE, "deprecated: true")), []);
   const list = ONE.replace("value: urn:acme:payments:definition:receipt", "value:\n      urn:acme:payments:definition:list-of:\n        t: decimal");
-  const literal = ["value:", "  definition:", "    urn:urn-smith:core:definition:list-of:", "      t: decimal", "  is:", "    - 1", "    - 2.5", "    - -3"].join("\n");
-  assert.deepEqual(problems(operation("pick", list, literal)), []);
-});
-
-test("a literal in a body is a block list, and an empty one is none", () => {
-  const literal = (is: string): string => ["value:", "  definition:", "    urn:urn-smith:core:definition:list-of:", "      t: decimal", `  is: ${is}`].join("\n");
-  const list = ONE.replace("value: urn:acme:payments:definition:receipt", "value:\n      urn:acme:payments:definition:list-of:\n        t: decimal");
-  assert.deepEqual(problems(operation("pick", list, literal("none"))), []);
-  assert.deepEqual(problems(operation("pick", list, literal("[1, 2]"))), [`/operations/pick/body/value/is ${CONTRACT_CHECKING_URN}:rule:block-style`]);
+  assert.deepEqual(problems(operation("pick", list)), []);
 });
 
 test("outputs whose guards are out of order are refused at the outputs, with the message of guards-in-order", () => {
   assert.deepEqual(found(operation("pay", ONE.replace("always", "otherwise"))), [`/operations/pay/outputs ${CONTRACT_CHECKING_URN}:rule:guards-in-order: A single output has the guard always; with more, each names an operation and only the last has otherwise`]);
 });
 
-test("a body with several outputs is refused at the operation, with the message of body-gives-result", () => {
-  assert.deepEqual(found(operation("pay", THREE, "path: input.amount")), [`/operations/pay ${CONTRACT_CHECKING_URN}:rule:body-gives-result: An operation with a body must have exactly one output, named result, with the guard always`]);
+test("an operation with a body is refused at its body, with a fix that points to the implementation", () => {
+  const NO_BODY = "Must not have a body, because a contract holds no implementation";
+  const FIX = "Remove body, and write the logic of the operation in the implementation";
+  for (const body of ["body: none", "body:\n  path: input.amount"]) {
+    const [problem, ...others] = checkContractFile("billing.contract.yaml", contract(operation("pay", ONE, body)));
+    assert.deepEqual(others, []);
+    assert.deepEqual([problem?.path, problem?.rule, problem?.message, problem?.fix], ["/operations/pay/body", "urn:urn-smith:core:rule:known-key", NO_BODY, FIX]);
+  }
+});
+
+test("a body key that belongs to no operation is refused as each other unknown key is", () => {
+  const extra = checkContractFile("billing.contract.yaml", contract(operation("pay", ONE)).replace("      amount: decimal\n", "      amount: decimal\n").replace("rules: none\noperations:", "    body: none\nrules: none\noperations:"));
+  assert.deepEqual(extra.map(({ path, rule, message }) => `${path} ${rule}: ${message}`), ["/definitions/invoice/body urn:urn-smith:core:rule:known-key: Must not be here"]);
+});
+
+test("a function type is refused as an unknown part at each place that takes a type", () => {
+  const unknown = (operations: string): string[] => problems(operations).filter((line) => !line.startsWith("/uses/"));
+  const taken = "function:\n  takes: none\n  gives: decimal";
+  const value = ONE.replace("value: urn:acme:payments:definition:receipt", `value:\n      ${taken.replaceAll("\n", "\n      ")}`);
+  assert.deepEqual(unknown(operation("pick", value)), ["/operations/pick/outputs/0/result/value/function urn:urn-smith:contract-checking:rule:known-part"]);
+  const argument = ONE.replace("value: urn:acme:payments:definition:receipt", `value:\n      urn:acme:payments:definition:list-of:\n        t:\n          ${taken.replaceAll("\n", "\n          ")}`);
+  assert.deepEqual(unknown(operation("pick", argument)), ["/operations/pick/outputs/0/result/value/urn:acme:payments:definition:list-of/t/function urn:urn-smith:contract-checking:rule:known-part"]);
+  const input = operation("pick", ONE).replace("input: urn:acme:billing:definition:invoice", `input:\n    ${taken.replaceAll("\n", "\n    ")}`);
+  assert.deepEqual(unknown(input), ["/operations/pick/input/function urn:urn-smith:contract-checking:rule:known-part"]);
 });

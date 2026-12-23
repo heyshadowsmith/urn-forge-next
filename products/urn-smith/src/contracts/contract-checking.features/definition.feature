@@ -36,13 +36,6 @@ Feature: definition
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:not-reserved"
 
-  Scenario: The name function is reserved
-    When I check a "urn:urn-smith:contract-checking:definition:part-name" with:
-      """
-      function
-      """
-    Then the value is refused by "urn:urn-smith:contract-checking:rule:not-reserved"
-
   Scenario: The name any is reserved
     When I check a "urn:urn-smith:contract-checking:definition:part-name" with:
       """

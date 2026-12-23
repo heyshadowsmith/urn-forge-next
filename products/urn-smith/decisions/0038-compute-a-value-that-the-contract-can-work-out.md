@@ -1,6 +1,6 @@
 # 0038: Compute a value that the contract can work out
 
-Status: amended by 0064
+Status: amended by 0084
 
 Date: 2026-12-11
 
@@ -46,6 +46,7 @@ The operations `major-of` and `vale-version-of` have `body: none`.
 Their implementation is in `doctor.implementation.ts`.
 Decision 0036 allows this when the core cannot state a body.
 Later moves can show which text operations are necessary in the core.
+[Decision 0084](0084-keep-implementation-out-of-contracts.md) changes this: the implementation holds the only copy of the logic, and the contract holds the operation.
 After these moves, the core can get these operations.
 
 ## Consequences

@@ -2480,7 +2480,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   trailer-values:
     description: The values of the trailers whose key is the given key in any case, in their order
     intent: Finds what a message says under one trailer, as git reads trailer keys
@@ -2492,7 +2491,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   has-declared-effect:
     description: True when the message has exactly one Effect trailer, and its value is one of the four Effects
     intent: Tells a clear claim of an Effect from a missing, repeated or unknown one
@@ -2504,7 +2502,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   declared-effect:
     description: The Effect of the one Effect trailer, or an empty text when the message has none, more than one or an unknown value
     intent: Gives the risk scan the Effect that a commit claims, only when the claim is clear
@@ -2516,7 +2513,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   lint-trailers:
     description: The problems of the Effect, Flag, Reversible, Docs and Decision trailers of a message
     intent: Keeps each commit to one Effect that allowed-effects gives for its type, and each trailer to its form
@@ -2528,7 +2524,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   lint-footer:
     description: A problem for each trailer whose key is not one of the trailers that the tools read
     intent: Keeps trailers to the keys that the risk scan and the other tools know
@@ -2540,7 +2535,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   lint-body:
     description: A problem when the body of a message is empty
     intent: Makes each commit say why the change matters
@@ -2552,7 +2546,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   glob-rule:
     description: The negation of a pattern, and its glob, with no slash at the end, no slash at the start, and **/ before a pattern with no slash
     intent: Reads a pattern as .gitignore does, rooted when it starts with a slash and matched at any depth when it has no slash
@@ -2564,7 +2557,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   globs-match:
     description: True when the last pattern that hits the path is not a negation
     intent: Lets a later negation, such as !*.test.ts, take a path back out of a list
@@ -2576,7 +2568,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   pick-surface:
     description: The first Surface in the order schema, contract, instruction, config, deps, code, build, test and docs that matches the path, or the fallback
     intent: Gives each path one Surface, the earliest that its globs name
@@ -2588,7 +2579,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   pick-tier:
     description: The highest tier whose globs match the path, or the fallback
     intent: Gives each path the tier of the most important part that names it
@@ -2600,7 +2590,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   import-step:
     description: Adds each file of the head that a line of the form @path in the texts names, relative to the folder of its file, to the files found
     intent: Treats each file that an instruction file imports as an instruction too
@@ -2612,7 +2601,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   destructive-schema:
     description: Each added line, trimmed, that drops, renames, updates or deletes, changes a column type, or adds NOT NULL with no DEFAULT
     intent: Finds the schema changes that lose data or break the code that reads them
@@ -2624,7 +2612,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   additive-schema:
     description: True when each statement of the file, after comments, creates a table, adds a column that is not NOT NULL with no DEFAULT, or creates an index concurrently
     intent: Lets a schema change that only adds count as additive
@@ -2636,7 +2623,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   parse-hunks:
     description: The added and deleted lines of a patch, numbered from the start of each hunk
     intent: Reads which lines of a file a change touches
@@ -2648,7 +2634,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   parse-name-status:
     description: Each changed file of the fields, with R for a rename and its two paths, and M for each code that is not A, D or R
     intent: Reads which files a change touches, and how
@@ -2660,7 +2645,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   parse-lcov:
     description: The coverage of each file of an LCOV report, with paths relative to the root, and the most hits of each line
     intent: Reads which lines the tests ran
@@ -2672,7 +2656,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   diff-coverage:
     description: The share of the added lines that the report knows that tests ran, rounded down, or 100 when it knows none of them
     intent: Gives Detection credit for added code that a test runs
@@ -2684,7 +2667,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   manifest-of:
     description: The manifest next to a lockfile, such as package.json for package-lock.json, or an empty text for another file
     intent: Scores a lockfile change through the dependencies of its manifest
@@ -2696,7 +2678,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   dependency-diff:
     description: The direct dependencies of a package.json that a change adds, removes and moves to another range, each sorted by name
     intent: Finds the dependency changes that need review
@@ -2708,7 +2689,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   dependency-occurrence:
     description: 5 for more than five changes, 4 for more than one, an added dependency or a major bump, 3 otherwise, and no score for none
     intent: Scores how often a dependency change goes wrong
@@ -2720,7 +2700,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   logic-lines:
     description: The added and deleted lines that hold code or text that is not a comment, minus the pairs that differ only in white space
     intent: Scores a change by the logic that it adds or removes
@@ -2732,7 +2711,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   read-registry:
     description: Each flag of the registry, on when its value, or the default of an object value, is true, on or the text true
     intent: Reads which flags are on by default
@@ -2744,7 +2722,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   flag-flips:
     description: The flags that are off at the base and on at the head, sorted
     intent: Finds the changes that turn a flag on for everyone
@@ -2756,7 +2733,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   removed-flags:
     description: The flags of the base that the head does not have, sorted
     intent: Finds the flags that a change removes
@@ -2768,7 +2744,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   only-values-changed:
     description: True when the base and the head have the same flags, in any order
     intent: Tells a change of flag values from a change of which flags exist
@@ -2780,7 +2755,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   unit-score:
     description: The Severity from the Surface, tier and reversibility, the highest Occurrence signal, and the Detection from the strongest check of a file
     intent: Scores one changed file by the FMEA method of the risk map
@@ -2792,7 +2766,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   coverage-value:
     description: The measured coverage, or 100 for a file of only types, or 0 for an executable file that a given report lacks, or no value
     intent: Tells a file with no coverage signal from a file that no test runs
@@ -2804,7 +2777,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   band-of:
     description: The band whose range holds the score, or blocked when no range holds it
     intent: Maps a risk score to the band that sets the review
@@ -2816,7 +2788,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   score-group:
     description: The highest risk score of the files, with review for a Severity of 4, elevated for 5, and blocked for a Severity of 4 or more with a Detection of 5
     intent: Scores a whole pull request by its riskiest file, with floors for severe changes
@@ -2828,7 +2799,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   verdict-of:
     description: Invalid when a check failed, then split, then blocked when atomicity failed, and otherwise the band
     intent: Decides what happens to a pull request, from the worst problem down
@@ -2840,7 +2810,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   unit-effect:
     description: The strongest Effect of the commits of a file, and none for a test, a docs file or a lockfile that comes with its manifest
     intent: Finds the Effect that the scan checks for each file
@@ -2852,7 +2821,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   commit-checks:
     description: The failures of a commit that claims an Effect on only test or docs files, a chore that changes more than dependencies, or a Flag that the registry does not turn off
     intent: Keeps each commit to an Effect and a Flag that its files allow
@@ -2864,7 +2832,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   additive-problems:
     description: The reasons that a file of Effect additive may change existing behavior, in the order of the checks
     intent: Proves that an additive change only adds
@@ -2876,7 +2843,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   effect-check:
     description: How the scan proves the Effect of a file, and the failures of an Effect none or additive that no check proves, or of a removal under a weaker Effect
     intent: Checks that each file does no more than its Effect says
@@ -2888,7 +2854,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   call-site:
     description: The failure of the first added line that calls a new module or a new name outside a flag check
     intent: Keeps new code unreachable until its flag turns on
@@ -2900,7 +2865,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   reversible-check:
     description: False when a detector or a Reversible trailer marks the file irreversible, with a failure for Reversible yes on a file that a detector marks
     intent: Finds each change that a deploy cannot undo
@@ -2912,7 +2876,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   homogeneity:
     description: H1 for more than one Effect, H2 for a top band diluted by other lines, H3 for schema with other files, and H4 for code that names a contract that changes
     intent: Finds a pull request that must split into safer parts
@@ -2924,7 +2887,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   dropped-names:
     description: The tables and columns that DROP TABLE and DROP COLUMN lines drop, in their order
     intent: Names what a migration drops so the shell can find code that still reads it
@@ -2936,7 +2898,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   atomicity:
     description: The atomicity checks that a pull request fails, once each in their order, and none for a pull request that must split
     intent: Keeps each pull request safe to merge and deploy on its own
@@ -2948,7 +2909,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   split-plan:
     description: Groups the files by rollout step, band and Effect, places each test, docs file and lockfile with the code it names, and writes the git commands of each group
     intent: Shows how to split a pull request into parts that are each safe to merge
@@ -2960,7 +2920,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   risk-comment:
     description: The Markdown comment of a scan, with its verdict line, shadow note, failed checks, split plan, atomicity, unmatched paths and the ten riskiest files
     intent: Tells the author of a pull request its risk and what to fix
@@ -2972,7 +2931,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   squash-trailers:
     description: The Effect, Risk-Score and Risk-Band trailers of the squash commit, with the strongest Effect of the pull request
     intent: Carries the scan into the history of main
@@ -2984,7 +2942,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   hotspot-count:
     description: The number of commits in the window that fix, revert or carry an Incident trailer
     intent: Finds how often a file broke before
@@ -2996,7 +2953,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   contract-references:
     description: The contract files that the text of a file imports, by a relative or a bare specifier, with or without its extension
     intent: Finds which files use a contract
@@ -3008,7 +2964,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   structure-compare:
     description: Whether a JSON or YAML file holds the same data at its base and head, and whether its head keeps every value of its base
     intent: Tells a change of values from a change of shape
@@ -3020,7 +2975,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   pr-status:
     description: The label, commit status, approvals and automatic merge that a scan sets on its pull request, by its rollout
     intent: Applies the verdict to the pull request
@@ -3032,7 +2986,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   allowed-effects:
     description: 'The Effects that a commit can declare: none for style, refactor, docs, test, build and ci; none, modify and remove for chore; additive and modify for feat; modify for fix; none and modify for perf; modify and remove for instruction; each Effect for revert; modify and remove for each other breaking change; and no Effect for any other type. A chore can declare modify or remove only when it changes dependencies alone, which commit-checks checks'
     intent: Ties what a commit says about behavior to its type
@@ -3044,7 +2997,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   decision-problems:
     description: A problem for each Decision trailer with a four-digit number that no record has, or one problem when docs-map.yml names no folder of records
     intent: Keeps each Decision trailer pointed at a record that a reader can open
@@ -3056,7 +3008,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   settings-source:
     description: The copy of the base when the base has one, then the copy of the head
     intent: Keeps a pull request from loosening the rules that check it
@@ -3068,7 +3019,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   rename-conflicts:
     description: Each old name that got another new name than before, or whose new name was already the new name of another
     intent: Finds a rename that is not the same in every file
@@ -3080,7 +3030,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   mechanical-change:
     description: Yes for a modified or renamed file with a text in both versions, when the texts are the same, when a script has the same structure and none of its renames is a conflict, or when another file has the same structure
     intent: Proves that a change has no effect on behavior, whatever its commit declares
@@ -3092,7 +3041,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   unreadable-patterns:
     description: The patterns that are not regular expressions, in their order
     intent: Refuses a pattern that would match nothing with no word about it
@@ -3104,7 +3052,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   reason-words:
     description: The reason in plain words, as the end of a sentence that starts with the file
     intent: Tells a reviewer who does not know the scan why a file has its score
@@ -3116,4 +3063,3 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none

@@ -4,19 +4,6 @@ import * as core from "./core.generated.ts";
 import { implementation } from "./scenario-checking.implementation.ts";
 
 /**
- * A scenario of an operation with a compiled body expects the value that the body gives
- *
- * @intent Shows a scenario that disagrees with the contract itself
- * @see urn:urn-smith:scenario-checking:rule:scenario-matches-compiled-body
- */
-export const scenarioMatchesCompiledBodyRule: rt.Rule = {
-  urn: "urn:urn-smith:scenario-checking:rule:scenario-matches-compiled-body",
-  severity: "error",
-  message: ["Must expect the value that the compiled body gives"],
-  fix: ["Stop, and ask the person who owns the contract whether the body or the scenario is wrong"],
-};
-
-/**
  * The implementation gives an output that passes the rules of the output
  *
  * @intent Refuses an implementation that breaks the promise of its contract
@@ -212,19 +199,6 @@ export const neededWaiverRule: rt.Rule = {
 };
 
 /**
- * Each operation with a compiled body has a filled scenario
- *
- * @intent Makes each compiled body show its value in a scenario
- * @see urn:urn-smith:scenario-checking:rule:compiled-body-covered
- */
-export const compiledBodyCoveredRule: rt.Rule = {
-  urn: "urn:urn-smith:scenario-checking:rule:compiled-body-covered",
-  severity: "error",
-  message: ["Must have a filled scenario for the operation"],
-  fix: ["Add a scenario to the feature file of the operation"],
-};
-
-/**
  * Each operation that a guard names has a filled scenario that gives true and one that gives false
  *
  * @intent Makes each condition show an input on both sides of its answer
@@ -238,7 +212,7 @@ export const coveredConditionRule: rt.Rule = {
 };
 
 /**
- * Each output, with or without a value, of each operation whose body is none has a filled scenario
+ * Each output, with or without a value, of each operation has a filled scenario
  *
  * @intent Makes each output show an input that gives it, and its value if it has one, in a scenario
  * @see urn:urn-smith:scenario-checking:rule:covered-output
@@ -704,13 +678,6 @@ export const FolderCheckInputSchema: v.GenericSchema<unknown, FolderCheckInput> 
 
 export interface ScenarioCheckingImplementation {
   /**
-   * True when no file of the folder breaks the rule scenario-matches-compiled-body
-   *
-   * @intent Checks the rule scenario-matches-compiled-body
-   * @see urn:urn-smith:scenario-checking:operation:scenario-matches-compiled-body-check
-   */
-  scenarioMatchesCompiledBodyCheck(input: FolderCheckInputFields): boolean;
-  /**
    * True when no file of the folder breaks the rule output-keeps-rules
    *
    * @intent Checks the rule output-keeps-rules
@@ -816,13 +783,6 @@ export interface ScenarioCheckingImplementation {
    */
   neededWaiverCheck(input: FolderCheckInputFields): boolean;
   /**
-   * True when no file of the folder breaks the rule compiled-body-covered
-   *
-   * @intent Checks the rule compiled-body-covered
-   * @see urn:urn-smith:scenario-checking:operation:compiled-body-covered-check
-   */
-  compiledBodyCoveredCheck(input: FolderCheckInputFields): boolean;
-  /**
    * True when no file of the folder breaks the rule covered-condition
    *
    * @intent Checks the rule covered-condition
@@ -864,16 +824,6 @@ export interface ScenarioCheckingImplementation {
    * @see urn:urn-smith:scenario-checking:operation:known-step-check
    */
   knownStepCheck(input: FolderCheckInputFields): boolean;
-}
-
-/**
- * True when no file of the folder breaks the rule scenario-matches-compiled-body
- *
- * @intent Checks the rule scenario-matches-compiled-body
- * @see urn:urn-smith:scenario-checking:operation:scenario-matches-compiled-body-check
- */
-export function scenarioMatchesCompiledBodyCheck(input: FolderCheckInputFields): boolean {
-  return implementation.scenarioMatchesCompiledBodyCheck(input);
 }
 
 /**
@@ -1024,16 +974,6 @@ export function wellFormedWaiverCheck(input: FolderCheckInputFields): boolean {
  */
 export function neededWaiverCheck(input: FolderCheckInputFields): boolean {
   return implementation.neededWaiverCheck(input);
-}
-
-/**
- * True when no file of the folder breaks the rule compiled-body-covered
- *
- * @intent Checks the rule compiled-body-covered
- * @see urn:urn-smith:scenario-checking:operation:compiled-body-covered-check
- */
-export function compiledBodyCoveredCheck(input: FolderCheckInputFields): boolean {
-  return implementation.compiledBodyCoveredCheck(input);
 }
 
 /**

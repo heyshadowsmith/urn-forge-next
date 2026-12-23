@@ -36,7 +36,7 @@ rules: none
 operations:
   within:
     description: An operation of the fixture
-    intent: Calls a generic operation with two named decimals
+    intent: Gives the tests an operation on two named decimals
     type-parameters: none
     input: urn:acme:limits:definition:span
     outputs:
@@ -45,12 +45,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:at-most:
-        left:
-          path: input.used
-        right:
-          path: input.most
   halt:
     description: An operation of the fixture
     intent: Gives the tests an operation whose one output holds no value
@@ -62,4 +56,3 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none

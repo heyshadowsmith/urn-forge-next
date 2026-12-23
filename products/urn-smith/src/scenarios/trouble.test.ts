@@ -25,7 +25,6 @@ const operation = (name: string, input: string, value: string): string => `  ${n
           rules: none
           when: always
     rules: none
-    body: none
 `;
 
 const CONTRACT = `contract:

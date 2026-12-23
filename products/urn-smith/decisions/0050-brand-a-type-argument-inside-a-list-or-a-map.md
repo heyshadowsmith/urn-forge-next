@@ -1,6 +1,6 @@
 # 0050: Brand a type argument inside a list or a map
 
-Status: accepted
+Status: superseded by 0084
 
 Date: 2026-12-15
 

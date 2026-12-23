@@ -59,7 +59,6 @@ export const emitDefinition = (context: Context, name: string, definition: Defin
 const references = (type: TypeModel | undefined): string[] => {
   if (type === undefined) return [];
   if ("ref" in type) return [type.ref, ...Object.values(type.arguments).flatMap(references)];
-  if ("function" in type) return [...Object.values(type.function.takes).flatMap(references), ...references(type.function.gives)];
   return [];
 };
 

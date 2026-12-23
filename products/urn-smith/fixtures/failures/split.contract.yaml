@@ -26,6 +26,20 @@ definitions:
       - urn:urn-smith:core:rule:required-properties:
           properties:
             - n
+  pair:
+    description: A left and a right value
+    intent: Gives the fixture a generic definition
+    type: object
+    type-parameters:
+      t: any
+    properties:
+      left: t
+      right: t
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - left
+            - right
 rules: none
 operations:
   halve:
@@ -39,13 +53,12 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   total:
     description: The sum of left and right
     intent: Gives the fixture an operation whose input has no schema of its own, so its scenarios give plain numbers
     type-parameters: none
     input:
-      urn:urn-smith:core:definition:pair:
+      urn:acme:split:definition:pair:
         t: decimal
     outputs:
       - result:
@@ -53,20 +66,18 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   swap:
     description: The pair with left and right swapped
     intent: Gives the fixture an operation whose output has no schema of its own, so its scenarios compare decimals inside a pair
     type-parameters: none
     input:
-      urn:urn-smith:core:definition:pair:
+      urn:acme:split:definition:pair:
         t: decimal
     outputs:
       - result:
           value:
-            urn:urn-smith:core:definition:pair:
+            urn:acme:split:definition:pair:
               t: decimal
           rules: none
           when: always
     rules: none
-    body: none

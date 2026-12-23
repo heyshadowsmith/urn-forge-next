@@ -3,7 +3,7 @@ contract:
   domain: edges
   version: 1.0.0
   description: The values at the edge of each standard rule
-  intent: Gives the tests of the value generator a definition for each standard rule, and a rule with a body
+  intent: Gives the tests of the value generator a definition for each standard rule, and rules of its own
 uses:
   urn:urn-smith:core: 0.1.0
 definitions:
@@ -302,7 +302,7 @@ definitions:
 rules:
   ordered:
     description: The low number is the high number or less
-    intent: Gives the tests of the value generator a rule with a body
+    intent: Gives the tests of the value generator a rule of its own on an object
     applies-to:
       - object
     check: urn:acme:edges:operation:ordered-check
@@ -311,7 +311,7 @@ rules:
     severity: error
   one-digit:
     description: The number is 9 or less
-    intent: Gives the tests of the value generator a rule with a body on a decimal
+    intent: Gives the tests of the value generator a rule of its own on a decimal
     applies-to:
       - decimal
     check: urn:acme:edges:operation:one-digit-check
@@ -339,16 +339,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:equals:
-        left:
-          urn:urn-smith:core:operation:remainder:
-            left:
-              decimal: 12
-            right:
-              path: input.value
-        right:
-          decimal: 0
   one-digit-check:
     description: True when the number is 9 or less
     intent: Checks the rule one-digit
@@ -360,12 +350,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:at-most:
-        left:
-          path: input.value
-        right:
-          decimal: 9
   ordered-check:
     description: True when the low number is the high number or less
     intent: Checks the rule ordered
@@ -377,9 +361,3 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:at-most:
-        left:
-          path: input.value.low
-        right:
-          path: input.value.high

@@ -1,7 +1,7 @@
 import { partName } from "../emit/typescript/names.ts";
 import { tick } from "./budget.ts";
 import { LONG, matchesOf, regexOf } from "./regex.ts";
-import type { BodyModel, DefinitionModel, DomainModel, RuleUseModel, TypeModel, ValueModel } from "../model/model.ts";
+import type { DefinitionModel, DomainModel, RuleUseModel, TypeModel, ValueModel } from "../model/model.ts";
 
 export interface Edge {
   rule: string;
@@ -22,7 +22,6 @@ const KNOWN = new Set(
   ),
 );
 const DEPTH = 8;
-const MATCHES = "urn:urn-smith:core:operation:matches";
 
 interface Typed {
   type: TypeModel;
@@ -56,11 +55,11 @@ const remembered = <T>(ctx: Ctx, key: string, make: () => T): T => {
   return made;
 };
 
-type Patch = [string[], ValueModel | undefined][];
+type Patch = [string, ValueModel | undefined][];
 
 const POOL = 8;
 const SEARCH = 1500;
-const TRIPLE = 4;
+const FAR = [10n, 100n, 1000n, 1_000_000n];
 
 interface Dec {
   units: bigint;
@@ -211,7 +210,7 @@ const sameValue = (left: ValueModel, right: ValueModel): boolean => {
 
 const inChoices = (node: Node, value: ValueModel): boolean => choicesOf(node).every((choices) => choices.some((choice) => sameValue(choice, value)));
 
-const bodyRules = (node: Node): RuleUseModel[] => node.rules.filter((use) => !KNOWN.has(use.rule));
+const ownRules = (node: Node): RuleUseModel[] => node.rules.filter((use) => !KNOWN.has(use.rule));
 
 const issuesOf = (ctx: Ctx, node: Node, value: ValueModel): { rule: string; path: Path }[] | undefined =>
   remembered(ctx, `issues ${JSON.stringify(node.source.type)} ${JSON.stringify(value)}`, () => {
@@ -498,7 +497,7 @@ const valuesOf = (ctx: Ctx, typed: Typed, count: number, distinct: boolean, dept
   const node = resolve(ctx, typed);
   if (node === undefined) return undefined;
   const { shape } = node;
-  if (bodyRules(node).length > 0 && distinct && count > 1) {
+  if (ownRules(node).length > 0 && distinct && count > 1) {
     const sample = sampleNode(ctx, node, depth);
     if (sample === undefined) return undefined;
     const found = unique([sample, ...candidatesOf(ctx, node, sample, depth)]).filter((value) => accepts(ctx, node, value));
@@ -531,7 +530,7 @@ const sampleNode = (ctx: Ctx, node: Node, depth: number): ValueModel | undefined
 
 const sampleFresh = (ctx: Ctx, node: Node, depth: number): ValueModel | undefined => {
   const raw = rawSample(ctx, node, depth);
-  if (raw === undefined || bodyRules(node).length === 0) return raw;
+  if (raw === undefined || ownRules(node).length === 0) return raw;
   if (accepts(ctx, node, raw)) return raw;
   return candidatesOf(ctx, node, raw, depth).find((value) => accepts(ctx, node, value));
 };
@@ -688,9 +687,9 @@ const repaired = (ctx: Ctx, node: Node, edge: Edge, depth: number): Edge | undef
   return undefined;
 };
 
-const bodyEdges = (ctx: Ctx, node: Node, sample: ValueModel, depth: number): Edge[] => {
+const ownRuleEdges = (ctx: Ctx, node: Node, sample: ValueModel, depth: number): Edge[] => {
   const candidates = candidatesOf(ctx, node, sample, depth);
-  return bodyRules(node).map((use) => {
+  return ownRules(node).map((use) => {
     const refused = candidates.find((value) => refusesAt(ctx, node, value, use.rule, []) === "only") ?? candidates.find((value) => refusesAt(ctx, node, value, use.rule, []) !== undefined);
     return { rule: use.rule, path: [], accepted: sample, ...(refused === undefined ? {} : { refused }) };
   });
@@ -704,8 +703,8 @@ const edgesFresh = (ctx: Ctx, typed: Typed, depth: number): Edge[] => {
   const sample = sampleNode(ctx, node, depth);
   if (sample === undefined) return [];
   const edges = shapeEdges(ctx, node, sample, depth);
-  if (bodyRules(node).length === 0) return edges;
-  return [...bodyEdges(ctx, node, sample, depth), ...edges.flatMap((edge) => repaired(ctx, node, edge, depth) ?? [])];
+  if (ownRules(node).length === 0) return edges;
+  return [...ownRuleEdges(ctx, node, sample, depth), ...edges.flatMap((edge) => repaired(ctx, node, edge, depth) ?? [])];
 };
 
 const poolOf = (ctx: Ctx, typed: Typed, depth: number): ValueModel[] => (depth > DEPTH ? [] : remembered(ctx, `pool ${JSON.stringify(typed)}`, () => poolFresh(ctx, typed, depth)));
@@ -718,55 +717,11 @@ const poolFresh = (ctx: Ctx, typed: Typed, depth: number): ValueModel[] => {
   return unique([...(sample === undefined ? [] : [sample]), ...edges, ...leafValues(node), ...(valuesOf(ctx, typed, 3, true, depth) ?? [])]).slice(0, POOL);
 };
 
-const setAt = (value: ValueModel, path: string[], next: ValueModel | undefined): ValueModel | undefined => {
-  const [name, ...rest] = path;
-  if (name === undefined) return next;
-  if (!("map" in value)) return undefined;
-  const result: Record<string, ValueModel> = { ...value.map };
-  const inner = rest.length === 0 ? next : result[name] === undefined ? undefined : setAt(result[name], rest, next);
-  if (rest.length > 0 && inner === undefined) return undefined;
-  if (inner === undefined) Reflect.deleteProperty(result, name);
-  else result[name] = inner;
-  return { map: result };
+const patched = (value: ValueModel, patch: Patch): ValueModel => {
+  if (!("map" in value)) return value;
+  const entries = Object.entries({ ...value.map, ...Object.fromEntries(patch) });
+  return { map: Object.fromEntries(entries.flatMap(([name, next]) => (next === undefined ? [] : [[name, next] as const]))) };
 };
-
-const patched = (value: ValueModel, patch: Patch): ValueModel => patch.reduce<ValueModel>((at, [path, next]) => setAt(at, path, next) ?? at, value);
-
-interface Hints {
-  paths: string[][];
-  literals: ValueModel[];
-}
-
-const walk = (body: BodyModel, hints: Hints, root: string[] = ["input", "value"]): void => {
-  if ("path" in body) {
-    if (root.every((part, index) => body.path[index] === part)) hints.paths.push(body.path.slice(root.length));
-  } else if ("literal" in body) hints.literals.push(body.literal, ...("list" in body.literal ? body.literal.list : []));
-  else if ("let" in body) {
-    walk(body.value, hints, root);
-    walk(body.in, hints, root);
-  } else if ("definition" in body) hints.literals.push(body.value);
-  else if ("call" in body) {
-    const regex = body.with["regex"];
-    if (body.call === MATCHES && regex !== undefined && "literal" in regex && "string" in regex.literal) hints.literals.push(...matchesOf(regex.literal.string, 1).map((match) => ({ string: match })));
-    Object.values(body.with).forEach((part) => walk(part, hints, root));
-  }
-  else if ("make" in body) Object.values(body.properties).forEach((part) => walk(part, hints, root));
-  else if ("apply" in body) [body.apply, ...Object.values(body.with)].forEach((part) => walk(part, hints, root));
-  else walk(body.gives, hints, root);
-};
-
-const hintsOf = (ctx: Ctx, node: Node): Hints =>
-  remembered(ctx, `hints ${bodyRules(node).map((use) => use.rule).join(" ")}`, () => {
-    const hints: Hints = { paths: [], literals: [] };
-    for (const use of bodyRules(node)) {
-      const rulePart = partName(use.rule);
-      const check = ctx.models.get(rulePart.contract)?.rules[rulePart.name]?.check;
-      const checkPart = check === undefined ? undefined : partName(check);
-      const body = checkPart === undefined ? undefined : ctx.models.get(checkPart.contract)?.operations[checkPart.name]?.body;
-      if (body !== undefined && body !== "none") walk(body, hints);
-    }
-    return { paths: hints.paths, literals: unique(hints.literals).slice(0, POOL) };
-  });
 
 const leafValues = (node: Node): ValueModel[] => {
   const { shape } = node;
@@ -776,72 +731,51 @@ const leafValues = (node: Node): ValueModel[] => {
   return booleanValues(node).map((value) => ({ boolean: value }));
 };
 
-const near = (value: ValueModel): ValueModel[] => {
-  if (!("decimal" in value)) return [value];
-  const at = dec(value.decimal);
-  const step = unit(digitsOf(at));
-  return [value, { decimal: text(minus(at, step)) }, { decimal: text(add(at, step)) }];
+const farValues = (node: Node): ValueModel[] => {
+  const { shape } = node;
+  if (!("kind" in shape) || shape.kind !== "decimal") return [];
+  return FAR.flatMap((units) => [units, -units]).flatMap((units) => (decimalHolds(node, { units, scale: 0 }) ? [{ decimal: String(units) }] : []));
 };
 
 const candidatesOf = (ctx: Ctx, node: Node, sample: ValueModel, depth: number): ValueModel[] => {
   const { shape } = node;
   if ("map" in sample && "properties" in shape) return patchesOf(ctx, node, sample.map, depth).map((patch) => patched(sample, patch));
   if ("items" in shape) {
-    const pool = unique([...hintsOf(ctx, node).literals.filter((value) => !("list" in value)), ...poolOf(ctx, shape.items, depth + 1)]);
+    const pool = poolOf(ctx, shape.items, depth + 1);
     const lists = [[], ...pool.map((item) => [item]), ...pool.flatMap((left) => pool.map((right) => [left, right]))];
     return lists.map((list) => ({ list })).slice(0, SEARCH);
   }
   if ("keys" in shape) {
-    const keys = unique([...hintsOf(ctx, node).literals.filter((value) => "string" in value), ...poolOf(ctx, shape.keys, depth + 1)]).flatMap((key) => ("string" in key ? [key.string] : []));
+    const keys = poolOf(ctx, shape.keys, depth + 1).flatMap((key) => ("string" in key ? [key.string] : []));
     const values = poolOf(ctx, shape.values, depth + 1);
     const maps = [{}, ...keys.flatMap((key) => values.map((value) => ({ [key]: value }))), ...keys.flatMap((left) => keys.filter((right) => right !== left).map((right) => ({ [left]: values[0] as ValueModel, [right]: values[0] as ValueModel })))];
     return values.length === 0 ? [] : maps.map((map) => ({ map })).slice(0, SEARCH);
   }
-  if ("kind" in shape) return unique([...hintsOf(ctx, node).literals.flatMap(near), ...leafValues(node)]);
-  return [];
+  return [...leafValues(node), ...farValues(node)];
 };
 
-const patchesOf = (ctx: Ctx, node: Node, map: Record<string, ValueModel>, depth: number, skip?: string, extra?: Hints): Patch[] => {
+const patchesOf = (ctx: Ctx, node: Node, map: Record<string, ValueModel>, depth: number, skip?: string): Patch[] => {
   const { shape } = node;
   if (!("properties" in shape)) return [];
-  const own = hintsOf(ctx, node);
-  const paths = [...(extra?.paths ?? []), ...own.paths];
-  const literals = unique([...(extra?.literals ?? []), ...own.literals]);
-  const focus = new Set(paths.flatMap((path) => path.slice(0, 1)));
-  const properties = [...shape.properties].filter(([name]) => name !== skip).sort(([left], [right]) => Number(focus.has(right)) - Number(focus.has(left)));
+  const properties = shape.properties.filter(([name]) => name !== skip);
   const choices = properties.map(([name, child, required]): [string, (ValueModel | undefined)[]] => {
     const current = map[name];
-    const pool = unique([...(focus.has(name) ? literals : []), ...poolOf(ctx, child, depth + 1)]).filter((value) => current === undefined || !sameValue(value, current));
+    const pool = poolOf(ctx, child, depth + 1).filter((value) => current === undefined || !sameValue(value, current));
     return [name, [...pool, ...(required || current === undefined ? [] : [undefined])]];
   });
-  const deep = paths.filter((path) => path.length > 1 && path[0] !== skip).flatMap((path) => literals.map((literal): Patch => [[path, literal]]));
-  const singlesOf = (part: [string, (ValueModel | undefined)[]][]): Patch[] => part.flatMap(([name, values]) => values.map((value): Patch => [[[name], value]]));
+  const singlesOf = (part: [string, (ValueModel | undefined)[]][]): Patch[] => part.flatMap(([name, values]) => values.map((value): Patch => [[name, value]]));
   const pairsOf = (part: [string, (ValueModel | undefined)[]][]): Patch[] => {
     const pairs: Patch[] = [];
     for (let left = 0; left < part.length && pairs.length < SEARCH; left += 1) {
       for (let right = left + 1; right < part.length && pairs.length < SEARCH; right += 1) {
         const [leftName, leftValues] = part[left] as [string, (ValueModel | undefined)[]];
         const [rightName, rightValues] = part[right] as [string, (ValueModel | undefined)[]];
-        for (const leftValue of leftValues) for (const rightValue of rightValues) pairs.push([[[leftName], leftValue], [[rightName], rightValue]]);
+        for (const leftValue of leftValues) for (const rightValue of rightValues) pairs.push([[leftName, leftValue], [rightName, rightValue]]);
       }
     }
     return pairs.slice(0, SEARCH);
   };
-  const triplesOf = (part: [string, (ValueModel | undefined)[]][]): Patch[] => {
-    const short = part.map(([name, values]): [string, (ValueModel | undefined)[]] => [name, [...values.filter((value) => value !== undefined).slice(0, TRIPLE), ...values.filter((value) => value === undefined)]]);
-    const triples: Patch[] = [];
-    for (let first = 0; first < short.length; first += 1) {
-      for (let second = first + 1; second < short.length; second += 1) {
-        for (let third = second + 1; third < short.length && triples.length < SEARCH; third += 1) {
-          const [[a, aValues], [b, bValues], [c, cValues]] = [short[first], short[second], short[third]] as [string, (ValueModel | undefined)[]][];
-          for (const aValue of aValues) for (const bValue of bValues) for (const cValue of cValues) triples.push([[[a], aValue], [[b], bValue], [[c], cValue]]);
-        }
-      }
-    }
-    return triples.slice(0, SEARCH);
-  };
-  const focused = choices.filter(([name]) => focus.has(name));
-  return [...deep, ...singlesOf(focused), ...pairsOf(focused), ...triplesOf(focused), ...singlesOf(choices), ...pairsOf(choices)];
+  return [...singlesOf(choices), ...pairsOf(choices)];
 };
 
 const publicSample = (models: Models, type: TypeModel, checker?: Checker): ValueModel | undefined => sampleOf({ models, checker, memo: new Map() }, type, {}, 0);
@@ -850,15 +784,12 @@ export { publicSample as sampleOf };
 
 export const edgesOf = (models: Models, type: TypeModel, checker?: Checker): Edge[] => edgesAt({ models, checker, memo: new Map() }, { type, env: {} }, 0);
 
-export const inputsOf = (models: Models, type: TypeModel, guards: BodyModel[], checker?: Checker): ValueModel[] => {
+export const inputsOf = (models: Models, type: TypeModel, checker?: Checker): ValueModel[] => {
   const ctx: Ctx = { models, checker, memo: new Map() };
   const node = resolve(ctx, { type, env: {} });
   const sample = node === undefined ? undefined : sampleNode(ctx, node, 0);
   if (node === undefined || sample === undefined) return [];
-  const found: Hints = { paths: [], literals: [] };
-  for (const guard of guards) walk(guard, found, ["input"]);
-  const extra: Hints = { paths: found.paths, literals: unique(found.literals.flatMap(near)) };
-  const tried = "map" in sample ? patchesOf(ctx, node, sample.map, 0, undefined, extra).map((patch) => patched(sample, patch)) : candidatesOf(ctx, node, sample, 0);
+  const tried = "map" in sample ? patchesOf(ctx, node, sample.map, 0).map((patch) => patched(sample, patch)) : candidatesOf(ctx, node, sample, 0);
   return unique([sample, ...tried]);
 };
 

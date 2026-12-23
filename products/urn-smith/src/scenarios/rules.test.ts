@@ -63,7 +63,7 @@ test("the stub of a rule has a value of its definition that the rule refuses", (
       [
         "Feature: small-check",
         "  The count is 99 or less",
-        "  Gives the fixture a rule whose check has a compiled body, and whose stub has no hole",
+        "  Gives the fixture a rule of its own, whose stub has no hole",
         "",
         "  Scenario: small refuses a value",
         '    When I check a "urn:acme:tally:definition:count" with:',
@@ -79,8 +79,9 @@ test("the stub of a rule has a value of its definition that the rule refuses", (
 
 test("the stub of a rule on an operation has an input that the rule refuses, and build writes no stub for a rule that has its scenario", () => {
   withFixture("refusals", (folder) => {
-    build(folder);
     const features = join(folder, "spans.features");
+    rmSync(join(features, "ordered-check.feature"));
+    build(folder);
     assert.throws(() => readFileSync(join(features, "ordered-check.feature")), { code: "ENOENT" });
     rmSync(join(features, "length.feature"));
     build(folder);
@@ -146,7 +147,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
 `;
 
 const writeHalves = (folder: string): void => {
@@ -179,13 +179,13 @@ const warnOnly = (contract: string): void => {
   writeFileSync(contract, warned);
 };
 
-test("the stub of a rule that only warns runs its check, because no parse refuses such a value", () => {
+test("the stub of a rule that only warns runs its check with its input as a hole, because no parse refuses such a value", () => {
   withFixture("stubs", (folder) => {
     warnOnly(join(folder, "tally.contract.yaml"));
     build(folder);
     const stub = readFileSync(join(folder, "tally.features", "small-check.feature"), "utf8");
-    assert.match(stub, /When I run "urn:acme:tally:operation:small-check" with:\n {6}"""\n {6}value: 100\n {6}"""\n {4}Then the output is "result":\n {6}"""\n {6}false\n/u);
-    assert.deepEqual(problems("check", folder).filter((line) => line.includes("small")), []);
+    assert.match(stub, /When I run "urn:acme:tally:operation:small-check" with:\n {6}"""\n {6}"""\n {4}Then the output is "result":\n {6}"""\n {6}false\n/u);
+    assert.deepEqual(problems("check", folder).filter((line) => line.includes("small")), [`${join(folder, "tally.features", "small-check.feature")}:6 error: breaks ${RULE}filled-input`, `${join(folder, "tally.contract.yaml")}#/rules/small error: breaks ${RULE}covered-rule`]);
   });
 });
 

@@ -127,7 +127,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   active-verified-check:
     description: True when the account is not active, or its email address is verified
     intent: Checks the rule active-verified
@@ -139,7 +138,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   verify-email:
     description: Makes a pending account active once the holder proves they own the email address. The caller sets the status to active and email-verified to true
     intent: Grants a session only to an address that someone can reach
@@ -155,7 +153,6 @@ operations:
           rules: none
           when: otherwise
     rules: none
-    body: none
   cannot-verify-email:
     description: True when the account is not pending verification, or has no email address
     intent: Tells a caller why verify-email refuses an account
@@ -167,7 +164,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   suspend-account:
     description: Locks an active account at any count of failed logins. The caller sets the status to suspended
     intent: Revokes access on an administrative decision, a security signal or the fifth failed login
@@ -183,7 +179,6 @@ operations:
           rules: none
           when: otherwise
     rules: none
-    body: none
   cannot-suspend-account:
     description: True when the account is not active
     intent: Tells a caller why suspend-account refuses an account
@@ -195,7 +190,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   restore-account:
     description: Makes a suspended account active again after a review. The caller sets the status to active and failed-login-attempts to 0
     intent: Gives a locked account a controlled way back, which keeps the rule active-under-limit
@@ -211,7 +205,6 @@ operations:
           rules: none
           when: otherwise
     rules: none
-    body: none
   cannot-restore-account:
     description: True when the account is not suspended
     intent: Tells a caller why restore-account refuses an account
@@ -223,7 +216,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   deactivate-account:
     description: Closes an account for good. The caller sets the status to deactivated
     intent: Honors a request to close an account, which never becomes active again
@@ -239,7 +231,6 @@ operations:
           rules: none
           when: otherwise
     rules: none
-    body: none
   cannot-deactivate-account:
     description: True when the account is already deactivated
     intent: Tells a caller why deactivate-account refuses an account
@@ -251,7 +242,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   evaluate-password-strength:
     description: Gives 4 points for each code point, and 10 for each class that the password holds (a-z, A-Z, 0-9 and any other code point), up to 100
     intent: Scores a password the same way in every service, and never stores or logs the password
@@ -263,4 +253,3 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none

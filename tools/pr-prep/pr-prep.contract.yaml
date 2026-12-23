@@ -196,7 +196,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   commit-type:
     description: The word at the start of a typed subject
     intent: Reads the type the same way for the commit rules and the pull request summary
@@ -212,7 +211,6 @@ operations:
           rules: none
           when: otherwise
     rules: none
-    body: none
   checks-of-files:
     description: 'The package.json scripts that check-commits runs for a change: lint:markdown, lint:prose and build:sites when each path ends with .md in any case, and otherwise test, lint, lint:markdown, lint:prose, build and build:sites'
     intent: Runs the test suite only for a change that can alter what the tests check
@@ -224,7 +222,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   creates-pull-request:
     description: True for a tool whose name ends with create_pull_request, for gh pr create, and for a gh api call to the pulls list of a repository that is not a GET
     intent: Catches every way an agent can create a pull request, and lets every read through
@@ -236,7 +233,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   has-description:
     description: True when a call that creates a pull request also gives it a description
     intent: Lets the gate refuse text that is not the pull request summary
@@ -248,7 +244,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   has-head:
     description: True when the command holds a head field or a --head flag with a value
     intent: Tells a command that names its head branch from one that does not
@@ -260,7 +255,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   head-branch:
     description: The value of the head field or the --head flag
     intent: Finds the branch that must be prepared, even when it is not the branch checked out
@@ -276,7 +270,6 @@ operations:
           rules: none
           when: otherwise
     rules: none
-    body: none
   has-base:
     description: True when the command holds a base field, a --base flag or a -B flag with a value
     intent: Tells a command that names its base branch from one that does not
@@ -288,7 +281,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   base-branch:
     description: The value of the base field, the --base flag or the -B flag
     intent: Finds the branch that the pull request stacks on
@@ -304,7 +296,6 @@ operations:
           rules: none
           when: otherwise
     rules: none
-    body: none
   has-repo:
     description: True when the command holds a repos/owner/name/pulls path
     intent: Tells a command that names its repository from one that does not
@@ -316,7 +307,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   repo:
     description: The owner and name from the repos/owner/name/pulls path of the command
     intent: Finds the repository of the pull request without asking git
@@ -332,7 +322,6 @@ operations:
           rules: none
           when: otherwise
     rules: none
-    body: none
   is-blocked:
     description: True when the branch is not prepared, has commits after it was prepared, or has no risk report or an invalid one, and when the base is not main and the stacks are not known, no open pull request has the base as its head, or that pull request is not the top of its open stack
     intent: Stops a pull request that skipped its checks, or that could merge into a branch that is not main
@@ -344,7 +333,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   open-pull-request:
     description: Allows the pull request, or refuses it with the first reason, in the order of is-blocked, and what to do
     intent: Gives the gate one answer, and tells the agent how to go on
@@ -360,4 +348,3 @@ operations:
           rules: none
           when: otherwise
     rules: none
-    body: none

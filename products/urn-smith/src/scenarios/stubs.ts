@@ -7,9 +7,8 @@ import { builtFilesLoadRule, inputsInTimeRule } from "../contracts/scenario-chec
 import { camel, partName, pascal } from "../emit/typescript/names.ts";
 import type * as Runtime from "../contracts/runtime.ts";
 import { type Checker, edgesOf, inputsOf, plainOf } from "../value-generator/value-generator.ts";
-import { type BodyModel, conditionsOf, type DomainModel, type OperationModel, type RuleModel, type TypeModel, type ValueModel } from "../model/model.ts";
+import { conditionsOf, type DomainModel, type OperationModel, type RuleModel, type TypeModel, type ValueModel } from "../model/model.ts";
 import { buildModels, coreModel } from "../model/normalize.ts";
-import { evaluable } from "../value-generator/reference-evaluator.ts";
 import { INPUT_BUDGET, tick, within } from "../value-generator/budget.ts";
 import { causeLine, problem } from "./read.ts";
 import type { GeneratedModule } from "./sandbox.ts";
@@ -45,14 +44,14 @@ const isCondition = (models: DomainModel[], operation: OperationModel): boolean 
 
 const ANSWERS = ["true", "false"];
 
-const reaches = (loaded: LoadedModules, model: DomainModel, name: string, operation: OperationModel, answer: string, condition: boolean, value: ValueModel): boolean => {
+const reaches = (loaded: LoadedModules, model: DomainModel, name: string, operation: OperationModel, output: string, value: ValueModel): boolean => {
   const schema = schemaOf(loaded, operation.input);
   const parsed = schema === undefined ? undefined : loaded.rt.parse(schema, plain(loaded, value));
   if (parsed?.ok === false) return false;
-  const pick = loaded.modules.get(model.contract.domain)?.[condition ? camel(name) : `${camel(name)}OutputName`];
-  if (typeof pick !== "function") return operation.outputs.length === 1;
+  const pick = loaded.modules.get(model.contract.domain)?.[`${camel(name)}OutputName`];
+  if (typeof pick !== "function") return true;
   try {
-    return String((pick as (input: unknown) => unknown)(parsed === undefined ? plain(loaded, value) : parsed.value)) === answer;
+    return (pick as (input: unknown) => unknown)(parsed === undefined ? plain(loaded, value) : parsed.value) === output;
   } catch {
     return false;
   }
@@ -65,22 +64,15 @@ const yamlText = (value: ValueModel): string => {
 
 const docString = (text: string): string[] => ['      """', ...(text === "" ? [] : text.split("\n").map((line) => `      ${line}`)), '      """'];
 
-const bodyOf = (models: Map<string, DomainModel>, urn: string): BodyModel[] => {
-  const { contract, name } = partName(urn);
-  const body = models.get(contract)?.operations[name]?.body;
-  return body === undefined || body === "none" ? [] : [body];
-};
-
 const inputsFor = (loaded: LoadedModules, models: Map<string, DomainModel>, model: DomainModel, name: string, operation: OperationModel, condition: boolean): Map<string, ValueModel | undefined> => {
-  const deciders = condition ? [operation.urn] : conditionsOf(operation);
-  if (deciders.length > 0 && !(evaluable(models, operation) && (!condition || operation.body !== "none"))) return new Map();
-  const inputs = inputsOf(models, operation.input, deciders.flatMap((urn) => bodyOf(models, urn)), checkerOf(loaded));
-  const reached = (answer: string): ValueModel | undefined =>
+  if (condition || conditionsOf(operation).length > 0) return new Map();
+  const inputs = inputsOf(models, operation.input, checkerOf(loaded));
+  const reached = (output: string): ValueModel | undefined =>
     inputs.find((value) => {
       tick();
-      return reaches(loaded, model, name, operation, answer, condition, value);
+      return reaches(loaded, model, name, operation, output, value);
     });
-  return new Map((condition ? ANSWERS : operation.outputs.map((output) => output.name)).map((answer) => [answer, reached(answer)]));
+  return new Map(operation.outputs.map((output) => [output.name, reached(output.name)]));
 };
 
 const stubOf = (name: string, operation: OperationModel, condition: boolean, inputs: Map<string, ValueModel | undefined>): string => {
@@ -108,7 +100,7 @@ const refusedInput = (loaded: LoadedModules, models: Map<string, DomainModel>, m
   const pick = loaded.modules.get(model.contract.domain)?.[`${camel(name)}OutputName`];
   if (typeof pick !== "function") return undefined;
   const schema = schemaOf(loaded, operation.input);
-  return inputsOf(models, operation.input, bodyOf(models, rule.check), checkerOf(loaded)).find((value) => {
+  return inputsOf(models, operation.input, checkerOf(loaded)).find((value) => {
     tick();
     const parsed = schema === undefined ? undefined : loaded.rt.parse(schema, plain(loaded, value));
     if (parsed?.ok === false) return false;
@@ -121,7 +113,7 @@ const refusedInput = (loaded: LoadedModules, models: Map<string, DomainModel>, m
   });
 };
 
-const ruleStubOf = (loaded: LoadedModules | undefined, models: Map<string, DomainModel>, model: DomainModel, name: string, operation: OperationModel, rule: RuleModel): RuleStub => {
+const ruleStubOf = (loaded: LoadedModules | undefined, models: Map<string, DomainModel>, model: DomainModel, operation: OperationModel, rule: RuleModel): RuleStub => {
   const uses = (part: { rules: { rule: string }[] }): boolean => rule.severity === "error" && part.rules.some((use) => use.rule === rule.urn);
   const definition = Object.values(model.definitions).find((each) => Object.keys(each.typeParameters).length === 0 && uses(each));
   if (definition !== undefined) {
@@ -132,8 +124,7 @@ const ruleStubOf = (loaded: LoadedModules | undefined, models: Map<string, Domai
   if (used !== undefined) {
     return { when: `run "${used[1].urn}"`, input: loaded === undefined ? undefined : refusedInput(loaded, models, model, used[0], used[1], rule), then: [`    Then the input is refused by "${rule.urn}"`] };
   }
-  const input = loaded === undefined ? undefined : inputsFor(loaded, models, model, name, operation, true).get("false");
-  return { when: `run "${operation.urn}"`, input, then: [`    Then the output is "${operation.outputs[0]?.name ?? "result"}":`, ...docString("false")] };
+  return { when: `run "${operation.urn}"`, input: undefined, then: [`    Then the output is "${operation.outputs[0]?.name ?? "result"}":`, ...docString("false")] };
 };
 
 const ruleStubText = (name: string, ruleName: string, rule: RuleModel, stub: RuleStub): string =>
@@ -193,10 +184,10 @@ export const writeScenarioStubs = async (files: ContractFile[], out: string, bud
   }
   for (const { file, model, name, ruleName, rule, operation, folder, path } of rules) {
     if (existsSync(path)) continue;
-    const found = "lines" in loaded ? undefined : within(budget, () => ruleStubOf(loaded, models, model, name, operation, rule));
+    const found = "lines" in loaded ? undefined : within(budget, () => ruleStubOf(loaded, models, model, operation, rule));
     if (found === undefined && !("lines" in loaded)) lines.push(...warning(`${file}#/rules/${ruleName}`, inputsInTimeRule));
     mkdirSync(folder, { recursive: true });
-    writeFileSync(path, ruleStubText(name, ruleName, rule, found?.made ?? ruleStubOf(undefined, models, model, name, operation, rule)), { flag: "wx" });
+    writeFileSync(path, ruleStubText(name, ruleName, rule, found?.made ?? ruleStubOf(undefined, models, model, operation, rule)), { flag: "wx" });
     written.push(path);
   }
   return { written, lines };

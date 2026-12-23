@@ -1,31 +1,27 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { camel } from "../emit/typescript/names.ts";
 import type { OperationModel, ValueModel } from "../model/model.ts";
 import { coreModel } from "../model/normalize.ts";
-import { built, contractsIn, loaded, modelsOf, removeBuilt, ROOT, same, scopeOf, SETS } from "./agreement.ts";
-import { evaluable, evaluateGuard, evaluateOperation, type Evaluated, refusalsOf } from "./reference-evaluator.ts";
+import { built, contractsIn, implementationsOf, loaded, modelsOf, removeBuilt, ROOT, same, scopeOf, SETS } from "./agreement.ts";
+import { evaluateCheck, evaluateGuard, type Evaluated, refusalsOf } from "./reference-evaluator.ts";
 import { propertyInputsOf, seeded } from "./value-generator.ts";
 
-const INPUTS = 25;
+const INPUTS = 60;
 
 after(removeBuilt);
 
 interface Agreement {
-  bodies: number;
+  parts: number;
   compared: number;
   disagreements: string[];
 }
 
-const WITH_FUNCTIONS = ["reduce", "reaches"];
-const INLINE = ["if", "has", "variant", "make", "apply"];
-
 const agreement = async (out: string, scope: "all" | "own" | "core"): Promise<Agreement> => {
-  const { byUrn, checker, emitted, given, inScope, moduleOf } = await loaded(out);
-  let bodies = 0;
+  const { ask, byUrn, checker, emitted, given, inScope, moduleOf } = await loaded(out);
+  let parts = 0;
   let compared = 0;
   const disagreements: string[] = [];
   const compare = (urn: string, input: ValueModel, answer: Evaluated, evaluated: Evaluated | undefined): void => {
@@ -36,24 +32,22 @@ const agreement = async (out: string, scope: "all" | "own" | "core"): Promise<Ag
   for (const model of inScope(scope)) {
     const module = moduleOf(model.contract.domain);
     for (const [name, operation] of Object.entries(model.operations) as [string, OperationModel][]) {
-      const inCore = operation.body === "none" && model.contract.urn === "urn:urn-smith:core" && ![...WITH_FUNCTIONS, ...INLINE].includes(name);
-      const answered = operation.body !== "none" || inCore;
+      const inCore = model.contract.urn === "urn:urn-smith:core";
       const guarded = operation.outputs.some((output) => typeof output.when === "object");
-      if (!answered && !guarded) continue;
-      if (answered) bodies += 1;
-      if (!evaluable(byUrn, operation)) continue;
+      if (!inCore && !guarded) continue;
+      parts += 1;
       for (const input of propertyInputsOf(byUrn, operation.input, checker, seeded(operation.urn), INPUTS)) {
-        if (answered) {
-          compare(operation.urn, input, emitted(() => (module[camel(name)] as (value: unknown) => unknown)(given(input))), evaluateOperation(byUrn, operation, input));
+        if (inCore) {
+          compare(operation.urn, input, emitted(() => (module[camel(name)] as (value: unknown) => unknown)(given(input))), evaluateCheck(byUrn, operation, input));
         }
         if (guarded) {
           const picker = module[`${camel(name)}OutputName`] as (value: unknown) => unknown;
-          compare(`${operation.urn}#guard`, input, emitted(() => picker(given(input))), evaluateGuard(byUrn, operation, input));
+          compare(`${operation.urn}#guard`, input, emitted(() => picker(given(input))), evaluateGuard(byUrn, operation, input, ask));
         }
       }
     }
   }
-  return { bodies, compared, disagreements };
+  return { parts, compared, disagreements };
 };
 
 const results = new Map<string, Promise<Agreement>>();
@@ -67,14 +61,14 @@ const ofSet = (name: string, contracts: string[]): Promise<Agreement> => {
 };
 
 for (const [name, contracts] of SETS) {
-  test(`the reference evaluator gives the answer of the emitted code for each body and each operation of the core in ${name}`, async () => {
-    const { bodies, compared, disagreements } = await ofSet(name, contracts);
+  test(`the reference evaluator gives the answer of the emitted code for each check of the core and each condition in ${name}`, async () => {
+    const { parts, compared, disagreements } = await ofSet(name, contracts);
     assert.deepEqual(disagreements, []);
-    assert.ok(bodies === 0 || compared > 0, "no body was compared");
+    assert.ok(parts === 0 || implementationsOf(contracts).length === 0 || compared > 0, "no answer was compared");
   });
 }
 
-test("the bodies of the examples, the core and each contract of URN Smith are compared on many inputs", async () => {
+test("the checks of the core and the conditions of each contract are compared on many inputs", async () => {
   let total = 0;
   for (const [name, contracts] of SETS) total += (await ofSet(name, contracts)).compared;
   assert.ok(total >= 1500, `only ${String(total)} answers were compared`);
@@ -84,7 +78,7 @@ test("a broken check of the rule minimum in the emitted code disagrees with the 
   const out = built(contractsIn(join(ROOT, "examples")));
   const path = join(out, "core.generated.ts");
   const text = readFileSync(path, "utf8");
-  const broken = text.replace(/(export function atLeastBoundCheck\(input: [^)]*\): boolean \{\n {2}return )(.*);/u, "$1atLeast({ left: input.bound, right: input.value });");
+  const broken = text.replace(/(export function atLeastBoundCheck\(input: [^)]*\): boolean \{\n {2}return )(.*);/u, "$1input.bound.compare(input.value) >= 0;");
   assert.notEqual(broken, text, "the check of the rule minimum is not where the test expects it");
   writeFileSync(path, broken);
   const { disagreements } = await agreement(out, "core");
@@ -106,71 +100,10 @@ test("the reference evaluator checks each object of the core, and skips none", (
   }
 });
 
-const CALLS_THE_IMPLEMENTATION = `contract:
-  namespace: acme
-  domain: doubling
-  version: 1.0.0
-  description: Doubles a number
-  intent: Holds a body that calls an operation with no body
-uses:
-  urn:urn-smith:core: 0.1.0
-definitions:
-  number:
-    description: One number
-    intent: Holds the number to double
-    type: object
-    type-parameters: none
-    properties:
-      value: decimal
-    rules:
-      - urn:urn-smith:core:rule:required-properties:
-          properties:
-            - value
-rules: none
-operations:
-  double:
-    description: The number times 2
-    intent: Leaves the work to the implementation
-    type-parameters: none
-    input: urn:acme:doubling:definition:number
-    outputs:
-      - result:
-          value: decimal
-          rules: none
-          when: always
-    rules: none
-    body: none
-  is-doubled:
-    description: True when the number is its own double
-    intent: Calls the implementation from a body
-    type-parameters: none
-    input: urn:acme:doubling:definition:number
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
-    body:
-      urn:urn-smith:core:operation:equals:
-        left:
-          path: input.value
-        right:
-          urn:acme:doubling:operation:double:
-            value:
-              path: input.value
-`;
-
-test("a body that calls an operation of the implementation is not evaluable", () => {
-  const folder = mkdtempSync(join(tmpdir(), "urn-smith-doubling-"));
-  try {
-    const contract = join(folder, "doubling.contract.yaml");
-    writeFileSync(contract, CALLS_THE_IMPLEMENTATION);
-    const { models, byUrn } = modelsOf(built([contract]));
-    const isDoubled = models.find((model) => model.contract.domain === "doubling")?.operations["is-doubled"];
-    assert.ok(isDoubled !== undefined && isDoubled.body !== "none");
-    assert.equal(evaluable(byUrn, isDoubled), false);
-  } finally {
-    rmSync(folder, { recursive: true, force: true });
-  }
+test("the reference evaluator gives no answer for a rule of a contract when nothing answers its check", () => {
+  const { byUrn } = modelsOf(built(contractsIn(join(ROOT, "products/urn-smith/fixtures/edges"))));
+  const type = { ref: "urn:acme:edges:definition:range", arguments: {} };
+  const value: ValueModel = { map: { low: { decimal: "2" }, high: { decimal: "1" } } };
+  assert.equal(refusalsOf(byUrn, type, value), undefined);
+  assert.deepEqual(refusalsOf(byUrn, type, value, () => false), [{ rule: "urn:acme:edges:rule:ordered", path: [] }]);
 });

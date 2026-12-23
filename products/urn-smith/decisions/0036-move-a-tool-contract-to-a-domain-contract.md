@@ -1,6 +1,6 @@
 # 0036: Move a tool contract to a domain contract
 
-Status: amended by 0073
+Status: amended by 0084
 
 Date: 2026-12-10
 
@@ -36,6 +36,7 @@ Its URN is `urn:urn-forge:<tool>`, like the core and the language contract, and 
 Each derivation becomes an operation.
 When the core contract can state the body of the operation, the operation has a compiled body.
 Otherwise, it has `body: none` and hand code.
+[Decision 0084](0084-keep-implementation-out-of-contracts.md) changes this: the implementation computes each operation.
 
 An invariant on the values becomes a rule.
 Each transition becomes an operation whose outputs say refused or done.

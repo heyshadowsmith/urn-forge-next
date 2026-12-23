@@ -1,6 +1,6 @@
 # 0030: Compile each body, and leave the rest to hand code
 
-Status: amended by 0069
+Status: superseded by 0084
 
 Date: 2026-12-10
 

@@ -172,7 +172,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   major-of:
     description: The digits at the start of the version, after any spaces and an optional v, or 0 when it has none
     intent: Compares Node.js versions by their major number only, as engines.node pins it
@@ -184,7 +183,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   vale-version-of:
     description: The first run of three dot-separated numbers in the output, or an empty text when it has none
     intent: Reads the installed Vale version however the release labels it
@@ -196,7 +194,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   node-ok:
     description: True when the version that runs has a major number, and it is the major number of the range
     intent: Lets Node.js pass only with the pinned major version
@@ -208,7 +205,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   vale-ok:
     description: True when the Vale version in the output is the pinned version
     intent: Lets Vale pass only at the pinned version, so a Vale with other rules never passes the prose check
@@ -220,7 +216,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   check-github:
     description: A result that passes in CI or when the GitHub CLI is signed in, and that is never required
     intent: Warns about a GitHub CLI that cannot open pull requests, and never fails the doctor for it
@@ -232,7 +227,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   check-vercel:
     description: A required result that passes when the vercel.json file of the site sets framework, installCommand, outputDirectory and ignoreCommand, and that names each one that it does not set
     intent: Finds a site that Vercel would build with the wrong settings
@@ -244,7 +238,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   fails:
     description: True when a required check did not pass
     intent: Lets a warning through, and stops on a missing tool or setting
@@ -256,4 +249,3 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none

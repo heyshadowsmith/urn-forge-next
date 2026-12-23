@@ -1,6 +1,6 @@
 # 0020: Refuse cycles and definitions with no finite value
 
-Status: accepted
+Status: amended by 0084
 
 Date: 2026-12-08
 
@@ -23,6 +23,7 @@ A definition with no finite value can have no value at all.
 The check builds a graph of the parts of the set and refuses each cycle in it.
 A definition has an edge to the definition that it narrows.
 An operation has an edge to each operation that its body and its guards call.
+[Decision 0084](0084-keep-implementation-out-of-contracts.md) changes this: an operation has an edge only to each operation that its guards name.
 An operation also has an edge to each rule that the contract uses on the operation or on its outputs.
 A rule has an edge to its check.
 

@@ -63,12 +63,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:at-least:
-        left:
-          path: input.input.end
-        right:
-          path: input.input.start
   length:
     description: The end minus the start
     intent: Gives the scenario tests a refusal that only the rule of an operation makes
@@ -81,11 +75,3 @@ operations:
           when: always
     rules:
       - urn:acme:spans:rule:ordered: none
-    body:
-      urn:urn-smith:core:operation:add:
-        left:
-          path: input.end
-        right:
-          urn:urn-smith:core:operation:negate:
-            value:
-              path: input.start

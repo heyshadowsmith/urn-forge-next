@@ -128,71 +128,6 @@
         }
       }
     },
-    "body": {
-      "deprecated": false,
-      "description": "A body: one call, path, literal, let or function",
-      "intent": "Computes a value from the input",
-      "keys": {
-        "arguments": {},
-        "ref": "urn:urn-smith:contract-checking:definition:body-key"
-      },
-      "kind": "map",
-      "rules": [
-        {
-          "arguments": {},
-          "rule": "urn:urn-smith:contract-checking:rule:one-entry"
-        }
-      ],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:body",
-      "values": {
-        "arguments": {},
-        "ref": "urn:urn-smith:contract-checking:definition:tree"
-      }
-    },
-    "body-key": {
-      "deprecated": false,
-      "description": "A word of the body language, or the URN of an operation",
-      "intent": "Names what a node of a body does",
-      "kind": "string",
-      "rules": [
-        {
-          "arguments": {
-            "pattern": {
-              "string": "[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*"
-            }
-          },
-          "rule": "urn:urn-smith:core:rule:matches-pattern"
-        }
-      ],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:body-key"
-    },
-    "body-or-none": {
-      "deprecated": false,
-      "description": "The body of an operation, or none when the implementation computes it",
-      "intent": "Lets an operation be compiled or written in the implementation",
-      "kind": "union",
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:body-or-none",
-      "variants": {
-        "body": {
-          "json": "object",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:body"
-          }
-        },
-        "none": {
-          "json": "string",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:none-word"
-          }
-        }
-      }
-    },
     "check-or-none": {
       "deprecated": false,
       "description": "The URN of the operation that checks a rule, or none for a rule that the parse enforces",
@@ -886,17 +821,10 @@
     },
     "operation": {
       "deprecated": false,
-      "description": "An operation: its input, its outputs, its rules and its body, or none when the implementation computes it",
+      "description": "An operation: its input, its outputs and its rules",
       "intent": "Declares one computation of the domain",
       "kind": "object",
       "properties": {
-        "body": {
-          "required": true,
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:body-or-none"
-          }
-        },
         "deprecated": {
           "required": false,
           "type": {
@@ -969,53 +897,15 @@
                 },
                 {
                   "string": "rules"
-                },
-                {
-                  "string": "body"
                 }
               ]
             }
           },
           "rule": "urn:urn-smith:core:rule:required-properties"
-        },
-        {
-          "arguments": {},
-          "rule": "urn:urn-smith:contract-checking:rule:body-gives-result"
         }
       ],
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:definition:operation"
-    },
-    "operation-check-input": {
-      "deprecated": false,
-      "description": "An operation to check",
-      "intent": "Types the input of the check of body-gives-result",
-      "kind": "object",
-      "properties": {
-        "value": {
-          "required": true,
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:operation"
-          }
-        }
-      },
-      "rules": [
-        {
-          "arguments": {
-            "properties": {
-              "list": [
-                {
-                  "string": "value"
-                }
-              ]
-            }
-          },
-          "rule": "urn:urn-smith:core:rule:required-properties"
-        }
-      ],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:operation-check-input"
     },
     "operation-name": {
       "deprecated": false,
@@ -1762,79 +1652,6 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:definition:text"
     },
-    "tree": {
-      "deprecated": false,
-      "description": "A node of a body: a map, a text, a number, a boolean or a list",
-      "intent": "Holds what each node of a body gives to the node above it",
-      "kind": "union",
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:tree",
-      "variants": {
-        "flag": {
-          "json": "boolean",
-          "type": {
-            "kind": "boolean"
-          }
-        },
-        "list": {
-          "json": "array",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:tree-list"
-          }
-        },
-        "node": {
-          "json": "object",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:tree-map"
-          }
-        },
-        "number": {
-          "json": "number",
-          "type": {
-            "kind": "decimal"
-          }
-        },
-        "text": {
-          "json": "string",
-          "type": {
-            "kind": "string"
-          }
-        }
-      }
-    },
-    "tree-list": {
-      "deprecated": false,
-      "description": "A node of a body as a list",
-      "intent": "Holds the items of a literal list",
-      "items": {
-        "arguments": {},
-        "ref": "urn:urn-smith:contract-checking:definition:tree"
-      },
-      "kind": "array",
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:tree-list"
-    },
-    "tree-map": {
-      "deprecated": false,
-      "description": "A node of a body as a map",
-      "intent": "Holds the arguments of a call or the parts of a let",
-      "keys": {
-        "arguments": {},
-        "ref": "urn:urn-smith:contract-checking:definition:body-key"
-      },
-      "kind": "map",
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:tree-map",
-      "values": {
-        "arguments": {},
-        "ref": "urn:urn-smith:contract-checking:definition:tree"
-      }
-    },
     "type-application": {
       "deprecated": false,
       "description": "A definition with type parameters, applied to its type arguments",
@@ -2073,7 +1890,6 @@
   },
   "operations": {
     "acyclic-parts-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule acyclic-parts",
       "input": {
@@ -2096,7 +1912,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:acyclic-parts-check"
     },
     "acyclic-uses-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule acyclic-uses",
       "input": {
@@ -2119,7 +1934,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:acyclic-uses-check"
     },
     "block-style-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule block-style",
       "input": {
@@ -2141,77 +1955,7 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:block-style-check"
     },
-    "body-form-check": {
-      "body": "none",
-      "deprecated": false,
-      "description": "True when no file of the set breaks the rule body-form",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
-      },
-      "intent": "Checks the rule body-form across the whole set",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:operation:body-form-check"
-    },
-    "body-gives-result-check": {
-      "body": "none",
-      "deprecated": false,
-      "description": "True when the operation has no body, or has exactly one output, named result, with the guard always",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:contract-checking:definition:operation-check-input"
-      },
-      "intent": "Checks the rule body-gives-result",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:operation:body-gives-result-check"
-    },
-    "bound-name-check": {
-      "body": "none",
-      "deprecated": false,
-      "description": "True when no file of the set breaks the rule bound-name",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
-      },
-      "intent": "Checks the rule bound-name across the whole set",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:operation:bound-name-check"
-    },
     "bounds-in-order-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when each lower bound of each measure is at most its upper bound, and below it when either is exclusive",
       "input": {
@@ -2233,31 +1977,7 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:bounds-in-order-check"
     },
-    "call-arguments-check": {
-      "body": "none",
-      "deprecated": false,
-      "description": "True when no file of the set breaks the rule call-arguments",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
-      },
-      "intent": "Checks the rule call-arguments across the whole set",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:operation:call-arguments-check"
-    },
     "condition-fits-operation-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule condition-fits-operation",
       "input": {
@@ -2280,7 +2000,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:condition-fits-operation-check"
     },
     "contract-file-name-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule contract-file-name",
       "input": {
@@ -2303,7 +2022,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:contract-file-name-check"
     },
     "deprecated-part-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule deprecated-part",
       "input": {
@@ -2326,7 +2044,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:deprecated-part-check"
     },
     "distinct-variants-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule distinct-variants",
       "input": {
@@ -2349,7 +2066,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:distinct-variants-check"
     },
     "domain-matches-file-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule domain-matches-file",
       "input": {
@@ -2372,7 +2088,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:domain-matches-file-check"
     },
     "finite-definition-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule finite-definition",
       "input": {
@@ -2395,7 +2110,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:finite-definition-check"
     },
     "free-domain-name-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule free-domain-name",
       "input": {
@@ -2418,7 +2132,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:free-domain-name-check"
     },
     "free-generated-name-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule free-generated-name",
       "input": {
@@ -2441,7 +2154,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:free-generated-name-check"
     },
     "free-key-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when the text does not hold constructor, prototype or __proto__",
       "input": {
@@ -2463,31 +2175,7 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:free-key-check"
     },
-    "guarded-read-check": {
-      "body": "none",
-      "deprecated": false,
-      "description": "True when no file of the set breaks the rule guarded-read",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
-      },
-      "intent": "Checks the rule guarded-read across the whole set",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:operation:guarded-read-check"
-    },
     "guards-in-order-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when a single output has the guard always, or when each output but the last names an operation and the last has otherwise",
       "input": {
@@ -2510,7 +2198,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:guards-in-order-check"
     },
     "identified-contract-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule identified-contract",
       "input": {
@@ -2533,7 +2220,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:identified-contract-check"
     },
     "identifier-property-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule identifier-property",
       "input": {
@@ -2556,7 +2242,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:identifier-property-check"
     },
     "known-part-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule known-part",
       "input": {
@@ -2578,31 +2263,7 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:known-part-check"
     },
-    "known-property-check": {
-      "body": "none",
-      "deprecated": false,
-      "description": "True when no file of the set breaks the rule known-property",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
-      },
-      "intent": "Checks the rule known-property across the whole set",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:operation:known-property-check"
-    },
     "listed-contract-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule listed-contract",
       "input": {
@@ -2625,7 +2286,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:listed-contract-check"
     },
     "listed-place-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule listed-place",
       "input": {
@@ -2648,7 +2308,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:listed-place-check"
     },
     "loaded-contract-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule loaded-contract",
       "input": {
@@ -2671,7 +2330,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:loaded-contract-check"
     },
     "message-parameters-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule message-parameters",
       "input": {
@@ -2694,7 +2352,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:message-parameters-check"
     },
     "named-contract-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule named-contract",
       "input": {
@@ -2717,7 +2374,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:named-contract-check"
     },
     "not-reserved-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when the part name is not a kind or a reserved word",
       "input": {
@@ -2740,7 +2396,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:not-reserved-check"
     },
     "one-bound-per-side-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when the rule uses have at most one lower and one upper bound of each measure",
       "input": {
@@ -2763,7 +2418,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:one-bound-per-side-check"
     },
     "one-entry-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when the map has exactly one entry",
       "input": {
@@ -2792,7 +2446,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:one-entry-check"
     },
     "one-file-per-contract-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule one-file-per-contract",
       "input": {
@@ -2815,7 +2468,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:one-file-per-contract-check"
     },
     "parse-rule-in-core-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule parse-rule-in-core",
       "input": {
@@ -2838,7 +2490,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:parse-rule-in-core-check"
     },
     "pinned-version-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule pinned-version",
       "input": {
@@ -2861,7 +2512,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:pinned-version-check"
     },
     "plain-decimal-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule plain-decimal",
       "input": {
@@ -2884,7 +2534,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:plain-decimal-check"
     },
     "readable-path-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when the read of the path gave no error",
       "input": {
@@ -2907,7 +2556,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:readable-path-check"
     },
     "right-section-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule right-section",
       "input": {
@@ -2930,7 +2578,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:right-section-check"
     },
     "rule-arguments-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule rule-arguments",
       "input": {
@@ -2953,7 +2600,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:rule-arguments-check"
     },
     "structure-of-a-map-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when a definition of the kind map has keys and values, and no other definition has keys or values",
       "input": {
@@ -2976,7 +2622,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:structure-of-a-map-check"
     },
     "structure-of-a-union-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when a definition of the kind union has variants, and no other definition has variants or tag",
       "input": {
@@ -2999,7 +2644,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:structure-of-a-union-check"
     },
     "structure-of-an-array-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when a definition of the kind array has items, and no other definition has items",
       "input": {
@@ -3022,7 +2666,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:structure-of-an-array-check"
     },
     "structure-of-an-object-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when a definition of the kind object has properties, and no other definition has properties or identifier",
       "input": {
@@ -3045,7 +2688,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:structure-of-an-object-check"
     },
     "tagged-variants-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule tagged-variants",
       "input": {
@@ -3068,7 +2710,6 @@
       "urn": "urn:urn-smith:contract-checking:operation:tagged-variants-check"
     },
     "type-arguments-match-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule type-arguments-match",
       "input": {
@@ -3090,31 +2731,7 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:type-arguments-match-check"
     },
-    "type-match-check": {
-      "body": "none",
-      "deprecated": false,
-      "description": "True when no file of the set breaks the rule type-match",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
-      },
-      "intent": "Checks the rule type-match across the whole set",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:operation:type-match-check"
-    },
     "unique-domain-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when no file of the set breaks the rule unique-domain",
       "input": {
@@ -3192,60 +2809,6 @@
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:block-style"
     },
-    "body-form": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:contract-checking:operation:body-form-check",
-      "deprecated": false,
-      "description": "Each node of a body is a call, a path, a literal, a let or a function, each a map of one entry",
-      "failureMessage": [
-        "Must be a call, a path, a literal, a let or a function, each a map of one entry"
-      ],
-      "fix": [
-        "Write the node as a call, a path, a literal, a let or a function"
-      ],
-      "intent": "Gives each node of a body one meaning",
-      "parameters": {},
-      "severity": "error",
-      "urn": "urn:urn-smith:contract-checking:rule:body-form"
-    },
-    "body-gives-result": {
-      "appliesTo": [
-        "object"
-      ],
-      "check": "urn:urn-smith:contract-checking:operation:body-gives-result-check",
-      "deprecated": false,
-      "description": "An operation with a body has exactly one output, named result, with the guard always",
-      "failureMessage": [
-        "An operation with a body must have exactly one output, named result, with the guard always"
-      ],
-      "fix": [
-        "Give the operation one output named result with the guard always, or leave its body none and write it in the implementation"
-      ],
-      "intent": "Lets a compiled body fill the one output of its operation",
-      "parameters": {},
-      "severity": "error",
-      "urn": "urn:urn-smith:contract-checking:rule:body-gives-result"
-    },
-    "bound-name": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:contract-checking:operation:bound-name-check",
-      "deprecated": false,
-      "description": "Each path starts at input or at a name that an enclosing let or function binds, and each bound name is new",
-      "failureMessage": [
-        "Must start at input or at a name that an enclosing let or function binds, and bind only new names"
-      ],
-      "fix": [
-        "Start the path at input or at a bound name, and give each bound name a new name"
-      ],
-      "intent": "Makes each name of a body mean one value",
-      "parameters": {},
-      "severity": "error",
-      "urn": "urn:urn-smith:contract-checking:rule:bound-name"
-    },
     "bounds-in-order": {
       "appliesTo": [
         "array"
@@ -3263,24 +2826,6 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:bounds-in-order"
-    },
-    "call-arguments": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:contract-checking:operation:call-arguments-check",
-      "deprecated": false,
-      "description": "Each call gives each required property of the input of its operation, and only properties of that input",
-      "failureMessage": [
-        "Must give each required property of the input, and only properties of the input"
-      ],
-      "fix": [
-        "Give each required property of the input, and remove the others"
-      ],
-      "intent": "Calls each operation with the input it declares",
-      "parameters": {},
-      "severity": "error",
-      "urn": "urn:urn-smith:contract-checking:rule:call-arguments"
     },
     "condition-fits-operation": {
       "appliesTo": [
@@ -3444,24 +2989,6 @@
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:free-key"
     },
-    "guarded-read": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:contract-checking:operation:guarded-read-check",
-      "deprecated": false,
-      "description": "A body reads an optional property only after a has guard, and a variant only after a variant guard",
-      "failureMessage": [
-        "Must read an optional property only after a has guard, and a variant only after a variant guard"
-      ],
-      "fix": [
-        "Guard the read with has or with variant"
-      ],
-      "intent": "Keeps a body from reading a value that may not be there",
-      "parameters": {},
-      "severity": "error",
-      "urn": "urn:urn-smith:contract-checking:rule:guarded-read"
-    },
     "guards-in-order": {
       "appliesTo": [
         "array"
@@ -3533,24 +3060,6 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:known-part"
-    },
-    "known-property": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:contract-checking:operation:known-property-check",
-      "deprecated": false,
-      "description": "Each name of a path after its root is a property of the value that it reads",
-      "failureMessage": [
-        "Must name a property of the value that the path reads"
-      ],
-      "fix": [
-        "Name a property of the value"
-      ],
-      "intent": "Refuses a path that reads nothing",
-      "parameters": {},
-      "severity": "error",
-      "urn": "urn:urn-smith:contract-checking:rule:known-property"
     },
     "listed-contract": {
       "appliesTo": [
@@ -3650,7 +3159,7 @@
       "deprecated": false,
       "description": "The part name is not a kind or a reserved word",
       "failureMessage": [
-        "Must not be a kind or one of none, always, otherwise, function and any"
+        "Must not be a kind or one of none, always, otherwise and any"
       ],
       "fix": [
         "Choose another name for the part"
@@ -3942,24 +3451,6 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:type-arguments-match"
-    },
-    "type-match": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:contract-checking:operation:type-match-check",
-      "deprecated": false,
-      "description": "Each value of a body has the type that its place needs",
-      "failureMessage": [
-        "Must have the type that this place needs"
-      ],
-      "fix": [
-        "Give a value of the type that the place needs"
-      ],
-      "intent": "Keeps a body from giving a value of the wrong type",
-      "parameters": {},
-      "severity": "error",
-      "urn": "urn:urn-smith:contract-checking:rule:type-match"
     },
     "unique-domain": {
       "appliesTo": [

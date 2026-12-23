@@ -23,11 +23,11 @@ test("the snapshot comparison takes no folder of other contracts, so it locks on
   assert.equal(snapshotModels.length, 0);
 });
 
-test("a changed body in a scratch copy of the core model fails the snapshot comparison at operations", () => {
+test("a changed operation in a scratch copy of the core model fails the snapshot comparison at operations", () => {
   const core = coreModel();
   const snapshot = modelSnapshotOf(core);
   const changed = structuredClone(core);
-  changed.operations["sum"]!.description = "Changed.";
+  changed.operations["sha256"]!.description = "Changed.";
   assert.deepEqual(changedSnapshotSections([{ name: "urn-smith/core", current: modelSnapshotOf(changed), snapshot }]), ["urn-smith/core: the section operations differs from its snapshot"]);
   changed.contract.version = "0.2.0";
   assert.deepEqual(changedSnapshotSections([{ name: "urn-smith/core", current: modelSnapshotOf(changed), snapshot }]), [

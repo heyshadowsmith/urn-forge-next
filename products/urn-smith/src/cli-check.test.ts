@@ -62,7 +62,7 @@ test("check reports each operation and each rule with no scenario as a gap once 
     assert.deepEqual(gaps, [
       "/checks.contract.yaml#/operations/total-check/outputs/0 covered-output",
       "/checks.contract.yaml#/rules/total covered-rule",
-      "/limits.contract.yaml#/operations/within compiled-body-covered",
+      "/limits.contract.yaml#/operations/within/outputs/0 covered-output",
       "/limits.contract.yaml#/operations/halt/outputs/0 covered-output",
       "/math.contract.yaml#/operations/add/outputs/0 covered-output",
       "/payments.contract.yaml#/rules/has-id covered-rule",

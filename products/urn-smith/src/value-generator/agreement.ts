@@ -2,11 +2,11 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type * as Runtime from "../contracts/runtime.ts";
-import { partName, pascal } from "../emit/typescript/names.ts";
+import { camel, partName, pascal } from "../emit/typescript/names.ts";
 import type { DomainModel, TypeModel, ValueModel } from "../model/model.ts";
 import { buildModels, coreModel } from "../model/normalize.ts";
 import { buildContractSet } from "../emit/typescript/build.ts";
-import type { Evaluated } from "./reference-evaluator.ts";
+import type { Ask, Evaluated } from "./reference-evaluator.ts";
 import { type Checker, plainOf } from "./value-generator.ts";
 import type { GeneratedModule } from "../scenarios/sandbox.ts";
 
@@ -33,10 +33,10 @@ export const removeBuilt = (): void => {
   for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true });
 };
 
-const FIXTURES = join(ROOT, "products/urn-smith/fixtures");
+const FOLDERS = ["products/urn-smith/fixtures", "examples", "tools"].map((folder) => join(ROOT, folder));
 
 export const implementationsOf = (contracts: string[]): string[] =>
-  contracts.filter((contract) => contract.startsWith(FIXTURES)).map((contract) => contract.replace(/\.contract\.yaml$/, ".implementation.ts")).filter((hand) => existsSync(hand));
+  contracts.filter((contract) => FOLDERS.some((folder) => contract.startsWith(folder))).map((contract) => contract.replace(/\.contract\.yaml$/, ".implementation.ts")).filter((hand) => existsSync(hand));
 
 export const built = (contracts: string[]): string => {
   mkdirSync(GENERATED, { recursive: true });
@@ -81,10 +81,10 @@ export interface LoadedSet {
   rt: typeof Runtime;
   moduleOf: (domain: string) => GeneratedModule;
   checker: Checker;
+  ask: Ask;
   given: (value: ValueModel | null) => unknown;
   emitted: (run: () => unknown) => Evaluated;
   parsed: (type: TypeModel, value: ValueModel | null) => { ok: true; value: Evaluated } | { ok: false; issues: { rule: string; path: (string | number)[] }[] } | undefined;
-  parsedWithFunctions: (type: TypeModel, entries: Record<string, ValueModel | "function">) => { ok: true; value: Evaluated } | { ok: false; issues: { rule: string; path: (string | number)[] }[] } | undefined;
   inScope: (scope: "all" | "own" | "core") => DomainModel[];
 }
 
@@ -98,20 +98,26 @@ export const loaded = async (out: string): Promise<LoadedSet> => {
   }
   const moduleOf = (domain: string): GeneratedModule => modules.get(domain) ?? {};
   const given = (value: ValueModel | null): unknown => (value === null ? null : plainOf(value, (text) => rt.Decimal.of(text)));
-  const parsedPlain = (type: TypeModel, value: unknown): ReturnType<LoadedSet["parsed"]> => {
+  const parsed: LoadedSet["parsed"] = (type, value) => {
     if (!("ref" in type) || Object.keys(type.arguments).length > 0) return undefined;
     const { domain, name } = partName(type.ref);
     const schema = moduleOf(domain)[`${pascal(name)}Schema`];
     if (typeof schema !== "object" || schema === null) return undefined;
-    const result = rt.parse(schema as Parameters<typeof rt.parse>[0], value);
+    const result = rt.parse(schema as Parameters<typeof rt.parse>[0], given(value));
     return result.ok ? { ok: true, value: { ok: true, value: plain(result.value, rt) } } : { ok: false, issues: result.issues.map(({ rule, path }) => ({ rule, path })) };
   };
-  const parsed: LoadedSet["parsed"] = (type, value) => parsedPlain(type, given(value));
-  const parsedWithFunctions: LoadedSet["parsedWithFunctions"] = (type, entries) =>
-    parsedPlain(type, Object.fromEntries(Object.entries(entries).map(([key, entry]) => [key, entry === "function" ? () => undefined : given(entry)])));
   const checker: Checker = (type, value) => {
     const result = parsed(type, value);
     return result === undefined ? undefined : result.ok ? [] : result.issues;
+  };
+  const ask: Ask = (urn, input) => {
+    const { domain, name } = partName(urn);
+    try {
+      return (moduleOf(domain)[camel(name)] as (value: unknown) => boolean)(given(input));
+    } catch (error) {
+      if (error instanceof rt.Failure && error.reason === rt.NOT_WRITTEN) return undefined;
+      throw error;
+    }
   };
   const emitted = (run: () => unknown): Evaluated => {
     try {
@@ -122,5 +128,5 @@ export const loaded = async (out: string): Promise<LoadedSet> => {
     }
   };
   const inScope = (scope: "all" | "own" | "core"): DomainModel[] => (scope === "core" ? [coreModel()] : scope === "own" ? models : [coreModel(), ...models]);
-  return { byUrn, models, rt, moduleOf, checker, given, emitted, parsed, parsedWithFunctions, inScope };
+  return { byUrn, models, rt, moduleOf, checker, ask, given, emitted, parsed, inScope };
 };

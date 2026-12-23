@@ -1,6 +1,6 @@
 # 0018: Check the names, types and guards of each body
 
-Status: accepted
+Status: superseded by 0084
 
 Date: 2026-12-08
 

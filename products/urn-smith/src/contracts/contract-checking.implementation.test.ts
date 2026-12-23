@@ -10,5 +10,5 @@ const set = (name: string) => ({ value: { [name]: TEXT } as ContractSet });
 test("the check of a set rule holds unless today's check finds a problem of that rule", () => {
   assert.equal(implementation.domainMatchesFileCheck(set("invoice-management.contract.yaml")), true);
   assert.equal(implementation.domainMatchesFileCheck(set("billing.contract.yaml")), false);
-  assert.equal(implementation.typeMatchCheck(set("billing.contract.yaml")), true);
+  assert.equal(implementation.knownPartCheck(set("billing.contract.yaml")), true);
 });

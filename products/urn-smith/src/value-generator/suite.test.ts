@@ -3,10 +3,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { lintErrors, typeErrors } from "../gate.ts";
-import { camel, partName } from "../emit/typescript/names.ts";
-import { type BodyModel, conditionsOf, type DefinitionModel, type OperationModel, type TypeModel, type ValueModel } from "../model/model.ts";
+import { camel } from "../emit/typescript/names.ts";
+import { conditionsOf, type OperationModel, type TypeModel, type ValueModel } from "../model/model.ts";
 import { built, contractsIn, implementationsOf, loaded, type LoadedSet, removeBuilt, ROOT, same, scopeOf, SETS } from "./agreement.ts";
-import { evaluable, evaluateGuard, evaluateOperation, evaluateValue, refusalsOf, refusalsWithFunctions, type Evaluated } from "./reference-evaluator.ts";
+import { evaluateGuard, evaluateValue, refusalsOf, type Evaluated } from "./reference-evaluator.ts";
 import { edgesOf, inputsOf, sampleOf } from "./value-generator.ts";
 
 after(removeBuilt);
@@ -26,7 +26,7 @@ const ruleCases = (loaded: LoadedSet, urn: string, type: TypeModel, report: (lin
     cases += 1;
     const accepted = loaded.parsed(type, edge.accepted);
     if (accepted?.ok === false) report(`${where}: the emitted code refuses ${shown(edge.accepted)} with ${shown(accepted.issues)}`);
-    const evaluatedAccepted = evaluateValue(loaded.byUrn, type, edge.accepted);
+    const evaluatedAccepted = evaluateValue(loaded.byUrn, type, edge.accepted, loaded.ask);
     if (evaluatedAccepted?.ok === false) report(`${where}: the reference evaluator refuses ${shown(edge.accepted)} with ${shown(evaluatedAccepted.rules)}`);
     if (edge.refused === undefined) continue;
     cases += 1;
@@ -35,7 +35,7 @@ const ruleCases = (loaded: LoadedSet, urn: string, type: TypeModel, report: (lin
     if (refused?.ok === true || (refused !== undefined && !refused.issues.some((issue) => issue.rule === edge.rule && pathOf(issue.path) === pathOf(edge.path)))) {
       report(`${where}: the emitted code does not refuse ${shown(edge.refused)} by the rule at its path`);
     }
-    const evaluatedRefused = evaluateValue(loaded.byUrn, type, edge.refused);
+    const evaluatedRefused = evaluateValue(loaded.byUrn, type, edge.refused, loaded.ask);
     if (evaluatedRefused !== undefined && (evaluatedRefused.ok || !evaluatedRefused.rules.includes(edge.rule))) {
       report(`${where}: the reference evaluator does not refuse ${shown(edge.refused)} by the rule`);
     }
@@ -67,7 +67,7 @@ const shapeCases = (loaded: LoadedSet, urn: string, type: TypeModel, report: (li
   let cases = 0;
   for (const value of shapesOf(sample)) {
     const emitted = loaded.parsed(type, value);
-    const evaluated = refusalsOf(loaded.byUrn, type, value);
+    const evaluated = refusalsOf(loaded.byUrn, type, value, loaded.ask);
     if (emitted === undefined || evaluated === undefined) continue;
     cases += 1;
     const [left, right] = [emitted.ok ? [] : listed(emitted.issues), listed(evaluated)];
@@ -76,55 +76,27 @@ const shapeCases = (loaded: LoadedSet, urn: string, type: TypeModel, report: (li
   return cases;
 };
 
-const functionCases = (loaded: LoadedSet, definition: DefinitionModel, report: (line: string) => void): number => {
-  const type: TypeModel = { ref: definition.urn, arguments: {} };
-  const functions = Object.entries(definition.properties ?? {}).flatMap(([name, property]) => ("function" in property.type ? [name] : []));
-  let cases = 0;
-  for (const name of functions) {
-    for (const kind of KINDS) {
-      const entries = Object.fromEntries(functions.map((other): [string, ValueModel | "function"] => [other, other === name ? kind : "function"]));
-      const emitted = loaded.parsedWithFunctions(type, entries);
-      const evaluated = refusalsWithFunctions(loaded.byUrn, type, entries);
-      if (emitted === undefined || evaluated === undefined) continue;
-      cases += 1;
-      const [left, right] = [emitted.ok ? [] : listed(emitted.issues), listed(evaluated)];
-      if (shown(left) !== shown(right)) report(`${definition.urn} ${name} as ${kindOf(kind)}: the emitted code gives ${shown(left)}, the reference evaluator ${shown(right)}`);
-    }
-  }
-  return cases;
-};
-
 const operationCases = (loaded: LoadedSet, domain: string, name: string, operation: OperationModel, implementations: Set<string>, report: (line: string) => void): number => {
-  const guards = conditionsOf(operation).flatMap((urn): BodyModel[] => {
-    const condition = partName(urn);
-    const body = loaded.byUrn.get(condition.contract)?.operations[condition.name]?.body;
-    return body === undefined || body === "none" ? [] : [body];
-  });
   const module = loaded.moduleOf(domain);
   const picker = module[`${camel(name)}OutputName`];
   const picks = operation.outputs.length > 1 || operation.rules.length > 0;
   if ((typeof picker === "function") !== picks) report(`${operation.urn}: the emitted code ${picks ? "has no" : "has a"} function that picks its output`);
-  if ((operation.body === "none" && !picks) || !evaluable(loaded.byUrn, operation)) return 0;
+  if (typeof picker !== "function") return 0;
+  const pick = picker as (value: unknown) => unknown;
   const compare = (urn: string, input: ValueModel, answer: Evaluated, evaluated: Evaluated | undefined): number => {
     if (evaluated === undefined) return 0;
     if (!same(answer, evaluated)) report(`${urn} ${shown(input)}: emitted ${shown(answer)}, evaluated ${shown(evaluated)}`);
     return 1;
   };
   const edges = edgesOf(loaded.byUrn, operation.input, loaded.checker).map((edge) => edge.accepted);
-  const inputs = [...inputsOf(loaded.byUrn, operation.input, guards, loaded.checker), ...edges];
+  const inputs = [...inputsOf(loaded.byUrn, operation.input, loaded.checker), ...edges];
   let cases = 0;
   for (const input of inputs) {
-    if (operation.body !== "none") {
-      const run = module[camel(name)] as (value: unknown) => unknown;
-      cases += compare(operation.urn, input, loaded.emitted(() => run(loaded.given(input))), evaluateOperation(loaded.byUrn, operation, input));
-    }
-    if (operation.body === "none" && conditionsOf(operation).length > 0 && implementations.has(domain)) {
+    const evaluated = evaluateGuard(loaded.byUrn, operation, input, loaded.ask);
+    cases += compare(`${operation.urn}#guard`, input, loaded.emitted(() => pick(loaded.given(input))), evaluated);
+    if (conditionsOf(operation).length > 0 && implementations.has(domain)) {
       const run = module[camel(name)] as (value: unknown) => { output: string };
-      cases += compare(`${operation.urn}#implementation`, input, loaded.emitted(() => run(loaded.given(input)).output), evaluateGuard(loaded.byUrn, operation, input));
-    }
-    if (typeof picker === "function") {
-      const pick = picker as (value: unknown) => unknown;
-      cases += compare(`${operation.urn}#guard`, input, loaded.emitted(() => pick(loaded.given(input))), evaluateGuard(loaded.byUrn, operation, input));
+      cases += compare(`${operation.urn}#implementation`, input, loaded.emitted(() => run(loaded.given(input)).output), evaluated);
     }
   }
   return cases;
@@ -144,7 +116,6 @@ const generatedSuite = async (out: string, scope: "all" | "own" | "core", implem
       parts += 1;
       cases += ruleCases(found, definition.urn, { ref: definition.urn, arguments: {} }, report);
       cases += shapeCases(found, definition.urn, { ref: definition.urn, arguments: {} }, report);
-      cases += functionCases(found, definition, report);
     }
     for (const [name, operation] of Object.entries(model.operations)) {
       parts += 1;
@@ -184,7 +155,7 @@ test("a minimum check that accepts its bound minus one fails the generated suite
   const out = built(contractsIn(join(ROOT, "examples")));
   const path = join(out, "core.generated.ts");
   const text = readFileSync(path, "utf8");
-  const broken = text.replace(/(export function atLeastBoundCheck\(input: [^)]*\): boolean \{\n {2}return )(.*);/u, '$1atLeast({ left: input.value.add(rt.Decimal.of("1")), right: input.bound });');
+  const broken = text.replace(/(export function atLeastBoundCheck\(input: [^)]*\): boolean \{\n {2}return )(.*);/u, '$1input.value.add(rt.Decimal.of("1")).compare(input.bound) >= 0;');
   assert.notEqual(broken, text, "the check of the rule minimum is not where the test expects it");
   writeFileSync(path, broken);
   const { failures } = await generatedSuite(out, "all");

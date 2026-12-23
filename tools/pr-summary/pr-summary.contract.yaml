@@ -387,7 +387,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   pr-summary:
     description: The summary block of a pull request, with the risk callout, a pie of its lines by Surface and one section for each Surface of its commits, and its labels
     intent: Lets a reviewer read the commits of a pull request by what they change
@@ -399,7 +398,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   label-plan:
     description: The managed labels to take off a pull request and the labels to put on it
     intent: Changes only the labels that the summary owns
@@ -411,7 +409,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   parse-numstat:
     description: The path and the added and deleted lines of each file in numstat output, with 0 for a binary file
     intent: Reads the size of each file of a commit
@@ -423,4 +420,3 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none

@@ -11,7 +11,7 @@ It imports each other contract that it uses as one namespace, named by its domai
 [The check](domain-contracts.md#a-set-of-contracts) makes sure that no two contracts of a set share a domain.
 Thus no two files or namespaces share a name.
 
-A contract with an operation whose body is `none` also needs a file that you write, `<domain>.implementation.ts`.
+A contract with an operation that gives a value also needs a file that you write, `<domain>.implementation.ts`.
 [The implementation](#the-implementation) tells what it holds.
 
 The `build` command writes these files, as [Build the files](#build-the-files) describes.
@@ -39,7 +39,7 @@ The command writes these files into the out folder:
 
 - the `<domain>.generated.ts` file of each contract of the set.
 - a copy of `runtime.ts`, `core.generated.ts`, `core.implementation.ts`, `case-folding.generated.ts` and `tz-version.ts`, so the folder type-checks and runs with no file from outside it.
-- a stub `<domain>.implementation.ts` file for each contract with an operation whose body is `none`, when the folder has no such file.
+- a stub `<domain>.implementation.ts` file for each contract with an operation that gives a value, when the folder has no such file.
 - a [scenario stub](feature-files.md#scenario-stubs) for each operation and each rule, when the folder has no such file.
 
 The command prints `wrote` and the path of each file that it writes.
@@ -166,24 +166,9 @@ It gives `undefined` for any other key, such as `constructor` or `toString`, and
 
 ## Operations
 
-An operation with a body becomes a function with the input of the operation as its parameter, such as `total(input: OrderFields): rt.Decimal`.
-Each function checks the rules of its input at each call, and the rules of its output before it returns.
-It checks them with `rt.checkOrFail`, as [Failures](#failures) tells.
-
-The body of the operation compiles to TypeScript:
-
-- Each `let` becomes a `const` line, or a function that the code calls immediately when the `let` is in an expression.
-- A read of an optional property or of a variant, after its guard, becomes a cast read.
-- The code parses each value that moves into a different definition, with the rules of that definition, through `rt.parseOrFail`.
-- The core operations `if`, `make`, `apply`, `has` and `variant` become inline code, not calls.
-- The core operations `and` and `or` become `&&` and `||`, so the right side runs only when the left side does not give the result.
-- A call to a generic operation names the type arguments that the check inferred, such as `core.atMost<rt.Decimal>(...)` or `core.reduce<Line, rt.Decimal>(...)`.
-- When a property of the input has the type parameter as its type, a type argument for an object definition is its `<Name>Fields` type.
-  This type fits a plain value.
-- When a type parameter is only in a list, a map or another definition of the input, it takes the branded type.
-  The branded type fits the values that the list or the map holds.
-- A type parameter that only the output of the operation names, as in `fail`, takes the branded type instead, such as `core.fail<Circle>(...)`.
-- After a variant guard, a path that ends at the union value becomes a cast to the type of the variant, such as `(shape as Circle)`.
+Each operation becomes a function with the input of the operation as its parameter, such as `total(input: OrderFields): rt.Decimal`.
+Each function checks the rules of its input, calls [the implementation](#the-implementation), and checks the rules of its output before it returns.
+It checks the rules with `rt.checkOrFail`, as [Failures](#failures) tells.
 
 An operation with two or more outputs gives a result type, `<Name>Result`, with one member for each output:
 
@@ -196,11 +181,11 @@ An output with no value gives only its name.
 
 For an operation with two or more outputs or with its own rules, the file also holds a function `<name>OutputName`, such as `classifyOutputName(input)`.
 It checks the rules of the operation, and then gives the name of the output whose guard holds.
-It calls the implementation only when the implementation computes a condition of the operation, as [Scenario stubs](feature-files.md#scenario-stubs) tells.
+It calls the implementation only for the conditions of the operation.
 
 ## The implementation
 
-An operation whose body is `none` and that has an output with a value needs an implementation.
+An operation that has an output with a value needs an implementation.
 It is a member of the interface `<Domain>Implementation` in the generated file, such as `OrdersImplementation`.
 You write `<domain>.implementation.ts`, which exports the code of each member as `implementation`:
 
@@ -223,8 +208,8 @@ The generated function checks the rules of the input, calls your code, and check
 For an operation with two or more outputs, the generated code calls the conditions.
 Your code then has one function for each output with a value, such as `classify.discounted(input)`.
 
-An operation whose body is `none` and whose outputs hold no value needs no implementation of its own.
-When it has two or more outputs, its conditions select its answer, and a condition can need an implementation.
+An operation whose outputs hold no value needs no implementation of its own.
+When it has two or more outputs, its conditions select its answer, and each condition needs an implementation.
 It has no member in the interface and no member in the stub of the implementation.
 With one output, its function checks the rules of its input and returns nothing.
 Its parameter is `_input` when the function never reads the input.
@@ -233,7 +218,7 @@ Its parameter is `_input` when the function never reads the input.
 
 A run that fails throws an `rt.Failure`.
 A run fails when a rule of its input or its output breaks, or when a value does not parse into its definition.
-It also fails when a core primitive cannot give an answer, such as a division by 0.
+It also fails when a core operation cannot give an answer, such as `date` for a zone that does not exist.
 A `Failure` holds three fields:
 
 - `operation` is the URN of the operation that failed.
@@ -254,24 +239,20 @@ A scenario expects such a failure with the step `Then the run fails`, as [A run 
 ## The core files
 
 The core contract has two TypeScript files, which [the build](#build-the-files) copies into each out folder.
-The emitter writes `core.generated.ts`, and `core.implementation.ts` holds the implementation of the core primitives.
+The emitter writes `core.generated.ts`, and `core.implementation.ts` holds the implementation of the core operations.
 
-The core primitives work as follows:
+The core operations work as follows:
 
-- Text operations work one code point at a time, and order strings by code point.
-- `matches` reads an I-Regexp, in which a dot never matches a line break.
-- `has-format` checks `date`, `date-time`, `time`, `uuid`, `email` and `uri` by the grammar of the RFC of each format.
+- `at-least-characters-check` and `at-most-characters-check` count code points.
+- `matches-pattern-check` reads an I-Regexp, in which a dot never matches a line break.
+- `standard-format-check` checks `date`, `date-time`, `time`, `uuid`, `email` and `uri` by the grammar of the RFC of each format.
 - `sha256` uses `node:crypto`, so the files work only with Node.js.
-- `descendants` walks the root and its children in pre-order.
-  It walks the values of each map child that `maps` names, in the code point order of their keys.
-  It walks any other child as one value or a list of values.
-  When a body has no `maps`, the emitter names each map property of the type of the root.
 
 ## The contract-checking files
 
 The [contract-checking contract](domain-contracts.md#the-contract-checking-contract) has two TypeScript files in URN Smith.
 The emitter writes `contract-checking.generated.ts`, and the check parses each contract file with its `DomainContractSchema`.
-`contract-checking.implementation.ts` holds the implementation of each set rule.
+`contract-checking.implementation.ts` holds the implementation of each check.
 The check of a set rule holds unless the check of the whole set finds a problem of that rule.
 The contract-checking contract belongs to URN Smith itself, so the `build` command never copies these two files into an out folder.
 
@@ -279,14 +260,13 @@ The contract-checking contract belongs to URN Smith itself, so the `build` comma
 
 The [scenario-checking contract](domain-contracts.md#the-scenario-checking-contract) has two TypeScript files in URN Smith.
 The emitter writes `scenario-checking.generated.ts`, whose `FeatureSchema` checks a parsed feature file and runs each scenario rule on each scenario.
-`scenario-checking.implementation.ts` holds the implementation of each folder rule.
-So far, this file is the stub of the implementation that the build writes.
-Because of this, the check of each folder rule fails with `is not written yet`.
+`scenario-checking.implementation.ts` holds the implementation of each check.
+So far, this file has only the checks of the scenario rules, so the check of each folder rule fails with `is not written yet`.
 The scenario-checking contract belongs to URN Smith itself, so the `build` command never copies these two files into an out folder.
 
 ## Pinned data
 
-Two primitives use data that changes with time, so URN Smith pins the version of the data.
+Some core operations use data that changes with time, so URN Smith pins the version of the data.
 
 `case-fold` maps each code point by simple case folding from Unicode 17.0.0.
 The table is in `case-folding.generated.ts`, which [the build](#build-the-files) copies into each out folder.

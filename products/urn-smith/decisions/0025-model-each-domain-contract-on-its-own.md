@@ -1,6 +1,6 @@
 # 0025: Model each domain contract on its own
 
-Status: amended by 0073
+Status: amended by 0084
 
 Date: 2026-12-10
 
@@ -32,6 +32,7 @@ The `required` rule also stays in the rules of the object.
 Each variant of a union with no tag holds its JSON type.
 
 Each value names its kind, such as `{"decimal": "0.25"}` or `{"string": "draft"}`, as a literal of a body does.
+[Decision 0084](0084-keep-implementation-out-of-contracts.md) changes this: a contract has no body, and the values of the model keep this form.
 The string of a decimal holds all of its digits.
 
 ## Consequences

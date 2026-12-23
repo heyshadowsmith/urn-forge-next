@@ -4,7 +4,6 @@ This directory contains one feature file for each operation of `urn:acme:grading
 
 ## Contents
 
-- [`bonus.feature`](bonus.feature) wants 11 for 1, but the compiled body adds 1, so the body disagrees with the scenario.
 - [`cube.feature`](cube.feature) wants 8 for 2, but the implementation throws.
 - [`decrement.feature`](decrement.feature) wants 0 for 0, but the implementation gives -1, which breaks the `at-least-bound` rule of `count`.
 - [`difference.feature`](difference.feature) covers the `ahead` output, and no scenario covers the `behind` output.
