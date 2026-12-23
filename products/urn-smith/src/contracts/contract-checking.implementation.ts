@@ -66,6 +66,7 @@ export const implementation: ContractCheckingImplementation = {
   contractFileNameCheck: holds("contract-file-name"),
   deprecatedPartCheck: holds("deprecated-part"),
   distinctVariantsCheck: holds("distinct-variants"),
+  stringKeysCheck: holds("string-keys"),
   domainMatchesFileCheck: holds("domain-matches-file"),
   finiteDefinitionCheck: holds("finite-definition"),
   freeDomainNameCheck: holds("free-domain-name"),

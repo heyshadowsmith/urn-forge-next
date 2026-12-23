@@ -2599,6 +2599,28 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:rule-arguments-check"
     },
+    "string-keys-check": {
+      "deprecated": false,
+      "description": "True when no file of the set breaks the rule string-keys",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule string-keys across the whole set",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:string-keys-check"
+    },
     "structure-of-a-map-check": {
       "deprecated": false,
       "description": "True when a definition of the kind map has keys and values, and no other definition has keys or values",
@@ -3343,6 +3365,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:rule-arguments"
+    },
+    "string-keys": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:string-keys-check",
+      "deprecated": false,
+      "description": "The keys of each map are string, or a definition that narrows string",
+      "failureMessage": [
+        "Must be string, or a definition that narrows string"
+      ],
+      "fix": [
+        "Use string or a definition of a string, and write each other key as text"
+      ],
+      "intent": "Keeps each entry of a map, because the keys of a JSON object are texts",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:string-keys"
     },
     "structure-of-a-map": {
       "appliesTo": [

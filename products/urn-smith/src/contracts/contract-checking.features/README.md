@@ -36,6 +36,7 @@ This directory contains the scenarios of each rule of `urn:urn-smith:contract-ch
 - [`readable-path-check.feature`](readable-path-check.feature) runs `readable-path-check` on a read that has an error and on a read that has no error.
 - [`right-section-check.feature`](right-section-check.feature) runs `right-section-check` on types, rule uses, checks and conditions that name a part of the wrong section, and on correct ones.
 - [`rule-arguments-check.feature`](rule-arguments-check.feature) runs `rule-arguments-check` on rule uses with a missing, an extra or a wrong-type argument, and on rule uses with correct arguments.
+- [`string-keys-check.feature`](string-keys-check.feature) runs `string-keys-check` on maps whose keys are a decimal or a string, or a definition of one.
 - [`tagged-variants-check.feature`](tagged-variants-check.feature) runs `tagged-variants-check` on variants that have the tag as a property or are not objects, and on files that keep the rule.
 - [`type-arguments-match-check.feature`](type-arguments-match-check.feature) runs `type-arguments-match-check` on a missing, an extra or an incorrect type argument, and on correct ones.
 - [`unique-domain-check.feature`](unique-domain-check.feature) runs `unique-domain-check` on two contracts with one domain, and on two contracts with two domains.

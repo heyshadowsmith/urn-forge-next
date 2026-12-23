@@ -71,7 +71,7 @@ test("a map refuses the keys constructor, prototype and __proto__ at the key, in
 test("a map whose key type refuses the key constructor gives the rule of the key type", () => {
   const key = string(ruleCheck({ ...minimum, message: ["Must be short"] }, ({ value }: { value: string }) => value.length < 3, {}));
   const result = parse(map(key, string()), { constructor: "a" });
-  assert.deepEqual(result.ok ? [] : result.issues.map(({ path, message }) => [path, message]), [[["constructor"], "Must be short"]]);
+  assert.deepEqual(result.ok ? [] : result.issues.map(({ path, message }) => [path, message]), [[["constructor"], 'Key "constructor": Must be short']]);
   const warned = string(ruleCheck({ ...minimum, severity: "warning" }, () => false, {}));
   const kept = parse(map(warned, string()), { constructor: "a" });
   assert.deepEqual(kept.ok ? [] : kept.issues.map(({ path, message }) => [path, message]), [[["constructor"], "Must not use the key constructor, prototype or __proto__"]]);
@@ -176,4 +176,34 @@ test("json reads any JSON value with exact decimals, or only the kinds that it i
   assert.deepEqual(parse(json("decimal", "string"), 4), { ok: true, value: Decimal.of("4"), warnings: [] });
   assert.deepEqual(issuesOf(json("decimal", "string"), true), ["/ Must be one of its variants"]);
   assert.deepEqual(issuesOf(json("array"), {}), ["/ Must be one of its variants"]);
+});
+
+test("an issue of a map key names the key, and an issue of its value does not", () => {
+  const short = string(ruleCheck({ ...minimum, message: ["Must be short"] }, ({ value }: { value: string }) => value.length < 3, {}));
+  const found = (value: unknown): unknown => {
+    const result = parse(object({ codes: map(short, boolean()) }), { codes: value });
+    return result.ok ? [] : result.issues.map(({ path, message }) => [path, message]);
+  };
+  assert.deepEqual(found({ long: true }), [[["codes", "long"], 'Key "long": Must be short']]);
+  assert.deepEqual(found({ ab: "x" }), [[["codes", "ab"], "Must be true or false"]]);
+  assert.deepEqual(found({ long: "x" }), [[["codes", "long"], 'Key "long": Must be short'], [["codes", "long"], "Must be true or false"]]);
+});
+
+test("a warning about a map key names the key too", () => {
+  const warned = string(ruleCheck({ ...minimum, severity: "warning", message: ["Should be short"] }, () => false, {}));
+  assert.deepEqual(parse(map(warned, string()), { a: "b" }).warnings.map(({ message }) => message), ['Key "a": Should be short']);
+});
+
+test("a string refuses half of a surrogate pair, in a value, a key and a value of any type", () => {
+  const refused = "Must be valid text, with no half of a surrogate pair";
+  const found = (schema: Parameters<typeof parse>[0], value: unknown): unknown => {
+    const result = parse(schema, value);
+    return result.ok ? "" : result.issues[0]?.message;
+  };
+  for (const text of ["a\ud800", "\udc00", "\ude00\ud83d", readJson('"\\ud83d"')]) {
+    assert.equal(found(string(), text), refused);
+    assert.equal(found(json(), [text]), refused);
+    assert.match(String(found(map(string(), string()), { [text as string]: "a" })), /^Key ".*": Must be valid text/u);
+  }
+  for (const text of ["", "a", "\u{1f600}", "\ufffd"]) assert.equal(found(string(), text), "");
 });

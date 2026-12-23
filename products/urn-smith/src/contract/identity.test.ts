@@ -68,3 +68,25 @@ test("a variant with the JSON type of another, in a union with no tag, is refuse
     `/definitions/shape/variants/square ${RULE}:distinct-variants: Must have a JSON type that no other variant has, or the union needs a tag`,
   ]);
 });
+
+const map = (keys: unknown, fields: Record<string, unknown> = {}): string[] => definition("table", { type: "map", keys, values: "string", ...fields });
+const NOT_TEXT = `/definitions/table/keys ${RULE}:string-keys: Must be string, or a definition that narrows string`;
+const NUMBER = definition("number", { type: "decimal" });
+const PAIR = definition("pair", { type: "object", properties: { x: "decimal" } });
+const TEXT_OR_FLAG = definition("text-or-flag", { type: "union", variants: { text: "string", flag: "boolean" } });
+
+test("a map whose keys are not strings is refused at its keys, with the message of string-keys", () => {
+  for (const keys of ["decimal", "boolean", `${OWN}:number`, `${OWN}:pair`, `${OWN}:text-or-flag`, { "urn:urn-smith:core:definition:list-of": { t: "string" } }]) {
+    assert.deepEqual(found([...object("number"), ...map(keys), ...NUMBER, ...PAIR, ...TEXT_OR_FLAG]), [NOT_TEXT], JSON.stringify(keys));
+  }
+  assert.deepEqual(found([...object("number"), ...map("k", { "type-parameters": { k: ["string"] } })]), [NOT_TEXT]);
+});
+
+test("a map whose keys are string, or a definition that narrows string, gives no problem", () => {
+  const code = [...definition("code", { type: "string" }), ...definition("short-code", { type: `${OWN}:code` })];
+  for (const keys of ["string", `${OWN}:code`, `${OWN}:short-code`]) assert.deepEqual(found([...object("number"), ...map(keys), ...code]), [], keys);
+});
+
+test("a map whose keys name no part gives only the problem of that name", () => {
+  assert.deepEqual(found([...object("number"), ...map(`${OWN}:missing`)]).map((problem) => problem.split(": ")[0]), [`/definitions/table/keys ${RULE}:known-part`]);
+});

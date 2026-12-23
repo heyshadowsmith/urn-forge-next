@@ -745,6 +745,15 @@ rules:
     failure-message: Must have a JSON type that no other variant has, or the union needs a tag
     fix: Give the union a tag, or change the variant
     severity: error
+  string-keys:
+    description: The keys of each map are string, or a definition that narrows string
+    intent: Keeps each entry of a map, because the keys of a JSON object are texts
+    applies-to:
+      - map
+    check: urn:urn-smith:contract-checking:operation:string-keys-check
+    failure-message: Must be string, or a definition that narrows string
+    fix: Use string or a definition of a string, and write each other key as text
+    severity: error
   domain-matches-file:
     description: The domain of each contract is the name of its file
     intent: Keeps the name of a file and the URN of its contract the same
@@ -1209,6 +1218,17 @@ operations:
   distinct-variants-check:
     description: True when no file of the set breaks the rule distinct-variants
     intent: Checks the rule distinct-variants across the whole set
+    type-parameters: none
+    input: urn:urn-smith:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  string-keys-check:
+    description: True when no file of the set breaks the rule string-keys
+    intent: Checks the rule string-keys across the whole set
     type-parameters: none
     input: urn:urn-smith:contract-checking:definition:set-check-input
     outputs:
