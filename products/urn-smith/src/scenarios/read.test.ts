@@ -102,8 +102,8 @@ test("each problem carries the message and the fix of its rule in the contract",
   assert.deepEqual(problem, {
     line: 5,
     rule: `${RULE}known-step`,
-    message: "Must be one of the seven steps and name a known part by its URN",
-    fix: "Write the step as one of the seven steps, with the full URN of a known part",
+    message: "Must be one of the eight steps and name a known part by its URN",
+    fix: "Write the step as one of the eight steps, with the full URN of a known part",
   });
 });
 

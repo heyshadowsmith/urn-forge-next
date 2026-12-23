@@ -374,6 +374,7 @@ const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImple
         } catch (error) {
           if (isUnwritten(run, error)) troubled.add(when.operation);
           else if (!failedAs(run, error, when.operation)) reportThrown(at(scenario.line), error);
+          else if (then.reason !== undefined && then.reason !== (error as Runtime.Failure).reason) report(at(scenario.line), passingScenarioRule, [`  gave: the reason ${shown((error as Runtime.Failure).reason)}`]);
         }
         continue;
       }

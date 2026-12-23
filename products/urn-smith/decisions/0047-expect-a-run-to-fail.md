@@ -38,6 +38,7 @@ A run fails when the core throws a `Failure` that names the operation of the Whe
 | A compiled body | Passes a scenario that expects the run to fail when the body throws a `Failure` with no rule issue. An output gives `body-disagrees`. |
 
 [Decision 0084](0084-keep-implementation-out-of-contracts.md) removes the row of the compiled body.
+[Decision 0093](0093-name-the-reason-of-a-refusal.md) adds a step that also names the reason of the failure.
 
 When the input of an operation has no schema of its own, the scenario run reads each YAML number in it as a decimal.
 

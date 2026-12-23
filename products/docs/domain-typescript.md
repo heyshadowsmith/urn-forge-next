@@ -295,7 +295,7 @@ The generated code calls the two functions.
 Your implementation can import `parseOrFail` from `runtime.ts` to make a value of a definition, such as `parseOrFail(pairSchema(decimal()), value, operation)`.
 
 When an operation fails on purpose for an input, your implementation can throw a `Failure` with the URN of that operation and a reason.
-A scenario expects such a failure with the step `Then the run fails`, as [A run that fails](feature-files.md#a-run-that-fails) tells.
+A scenario expects such a failure with the step `Then the run fails`, or `Then the run fails with the reason "<reason>"`, as [A run that fails](feature-files.md#a-run-that-fails) tells.
 
 When your implementation calls a different operation and that operation refuses, you do not need to catch its `Failure`.
 Let it through, so that the `Failure` keeps the name of the operation that refused:

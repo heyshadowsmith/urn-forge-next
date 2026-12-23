@@ -71,7 +71,7 @@ A feature file holds these lines:
 
 The commands ignore empty lines and the indent of each line.
 
-The seven steps are these:
+The eight steps are these:
 
 - `When I run "<operation URN>" with:`, with the input as a doc string.
 - `When I check a "<definition URN>" with:`, with the value as a doc string.
@@ -80,6 +80,7 @@ The seven steps are these:
 - `Then the input is refused by "<rule URN>"`, with no doc string.
 - `Then the value is refused by "<rule URN>"`, with no doc string.
 - `Then the run fails`, with no URN and no doc string.
+- `Then the run fails with the reason "<reason>"`, with no doc string.
 
 Thus, `Then the output is "refused"` expects an output whose `value` is `none` in the contract.
 
@@ -110,7 +111,7 @@ Feature: double
 
 The commands report each of these problems at a line of the feature file:
 
-- A line in a scenario breaks `known-step` when that line is not one of the seven steps.
+- A line in a scenario breaks `known-step` when that line is not one of the eight steps.
 - A step breaks `known-step` when its URN does not name a part of the correct section for that step.
 - The first line that is not empty breaks `known-step` when that line is not a `Feature:` line.
 - A second When step, a Then step before a When step, and a second Then step break `scenario-shape`.
@@ -125,7 +126,7 @@ After a doc string without a closing line, they ignore the other lines of the fi
 Then the parse of the `feature` definition runs the scenario rules of the [scenario-checking contract](domain-contracts.md#the-scenario-checking-contract) on each of the other scenarios:
 
 - The When step breaks `scenario-shape` when that step has no doc string, or else the Then step breaks it.
-  A `When I check` step must have a `Then the value is refused by` step, and a `When I run` step must have one of the other four Then steps.
+  A `When I check` step must have a `Then the value is refused by` step, and a `When I run` step must have one of the other five Then steps.
 - The When step breaks `filled-input` when its doc string is empty.
 - The Then step breaks `filled-scenario` when its doc string is empty.
 
@@ -406,6 +407,16 @@ That `Failure` must name the operation of the When step, or an operation that re
 An implementation throws such a `Failure` when the operation fails on purpose for an input, as [Failures](domain-typescript.md#failures) tells.
 Only the `test` command runs a scenario with a `Then the run fails` step.
 
+An operation can refuse for more than one reason.
+To say which refusal a scenario expects, name the reason:
+
+```text
+Then the run fails with the reason "The lamp is already on"
+```
+
+The scenario then passes only when the `Failure` has exactly this reason, the second argument of `new Failure`.
+`Then the run fails` passes for each reason.
+
 An implementation can let through the refusal of an operation that it calls.
 The `test` command accepts such a `Failure` when all of these are true:
 
@@ -421,6 +432,7 @@ The `test` command reports these problems:
 
 - The `<domain>.implementation.ts` path breaks `implementation-present`, one time, when the implementation throws a `Failure` with `is not written yet`.
 - The `Scenario:` line breaks `passing-scenario` when the run gives an output.
+- The `Scenario:` line breaks `passing-scenario` when the run fails for a different reason, and the fourth line gives that reason.
 - The `Scenario:` line breaks `output-keeps-rules` when the run throws a `Failure` with issues of rules.
 - The `Scenario:` line breaks `implementation-returns` when the run throws a different error, such as a `Failure` that names an operation that did not refuse.
 - The `Scenario:` line breaks `same-output` when a second call gives an output or a different error.
@@ -647,8 +659,8 @@ The second line gives the message, and the third line gives the fix:
 
 ```text
 products/urn-smith/fixtures/scenarios/grading.features/triple.feature:5 error: breaks urn:urn-smith:scenario-checking:rule:known-step
-  Must be one of the seven steps and name a known part by its URN
-  fix: Write the step as one of the seven steps, with the full URN of a known part
+  Must be one of the eight steps and name a known part by its URN
+  fix: Write the step as one of the eight steps, with the full URN of a known part
 ```
 
 A problem at the `<domain>.implementation.ts` path has no line number.

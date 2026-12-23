@@ -277,7 +277,7 @@ export const filledScenarioRule: rt.Rule = {
 };
 
 /**
- * Each step is one of the seven steps, and names a part of the domain or of a contract it uses
+ * Each step is one of the eight steps, and names a part of the domain or of a contract it uses
  *
  * @intent Refuses a step that the test cannot run
  * @see urn:urn-smith:scenario-checking:rule:known-step
@@ -285,14 +285,14 @@ export const filledScenarioRule: rt.Rule = {
 export const knownStepRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:known-step",
   severity: "error",
-  message: ["Must be one of the seven steps and name a known part by its URN"],
-  fix: ["Write the step as one of the seven steps, with the full URN of a known part"],
+  message: ["Must be one of the eight steps and name a known part by its URN"],
+  fix: ["Write the step as one of the eight steps, with the full URN of a known part"],
 };
 
 /**
  * One line of text that is not blank
  *
- * @intent Holds the name of a feature, the title of a scenario or the name of an output
+ * @intent Holds the name of a feature, the title of a scenario, the name of an output or the reason of a refusal
  * @see urn:urn-smith:scenario-checking:definition:text
  */
 export type Text = string & v.Brand<"urn:urn-smith:scenario-checking:definition:text">;
@@ -300,7 +300,7 @@ export type Text = string & v.Brand<"urn:urn-smith:scenario-checking:definition:
 /**
  * One line of text that is not blank
  *
- * @intent Holds the name of a feature, the title of a scenario or the name of an output
+ * @intent Holds the name of a feature, the title of a scenario, the name of an output or the reason of a refusal
  * @see urn:urn-smith:scenario-checking:definition:text
  */
 export const TextSchema: v.GenericSchema<unknown, Text> = rt.define<Text>("urn:urn-smith:scenario-checking:definition:text", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck$, { pattern: "[^\\n\\r]*[^ \\t\\n\\r][^\\n\\r]*" }));
@@ -508,17 +508,18 @@ export type RefusedStep = RefusedStepFields & v.Brand<"urn:urn-smith:scenario-ch
 export const RefusedStepSchema: v.GenericSchema<unknown, RefusedStep> = rt.define<RefusedStep>("urn:urn-smith:scenario-checking:definition:refused-step", rt.object({ line: LineNumberSchema, rule: PartUrnSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["line", "rule"] }));
 
 /**
- * A Then step that expects the run to fail: its line
+ * A Then step that expects the run to fail: its line, and the reason when the step names one
  *
  * @intent Says that the operation fails for the input, as its description says it does
  * @see urn:urn-smith:scenario-checking:definition:fails-step
  */
 export type FailsStepFields = {
   line: LineNumber;
+  reason?: Text;
 };
 
 /**
- * A Then step that expects the run to fail: its line
+ * A Then step that expects the run to fail: its line, and the reason when the step names one
  *
  * @intent Says that the operation fails for the input, as its description says it does
  * @see urn:urn-smith:scenario-checking:definition:fails-step
@@ -526,12 +527,12 @@ export type FailsStepFields = {
 export type FailsStep = FailsStepFields & v.Brand<"urn:urn-smith:scenario-checking:definition:fails-step">;
 
 /**
- * A Then step that expects the run to fail: its line
+ * A Then step that expects the run to fail: its line, and the reason when the step names one
  *
  * @intent Says that the operation fails for the input, as its description says it does
  * @see urn:urn-smith:scenario-checking:definition:fails-step
  */
-export const FailsStepSchema: v.GenericSchema<unknown, FailsStep> = rt.define<FailsStep>("urn:urn-smith:scenario-checking:definition:fails-step", rt.object({ line: LineNumberSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["line"] }));
+export const FailsStepSchema: v.GenericSchema<unknown, FailsStep> = rt.define<FailsStep>("urn:urn-smith:scenario-checking:definition:fails-step", rt.object({ line: LineNumberSchema, reason: TextSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["line"] }));
 
 /**
  * The Then step of a scenario, which expects an output with or without a value, a refused input, a refused value or a failed run

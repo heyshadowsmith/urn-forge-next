@@ -24,6 +24,8 @@ test("a feature whose scenarios pair a When step with a Then step that fits it p
   assert.deepEqual(rulesOf(feature(run("n: 2"), noValue)), []);
   assert.deepEqual(rulesOf(feature(run("n: -1"), inputRefused)), []);
   assert.deepEqual(rulesOf(feature(check, valueRefused)), []);
+  assert.deepEqual(rulesOf(feature(run("n: 1"), { kind: "fails", line: line(9) })), []);
+  assert.deepEqual(rulesOf(feature(run("n: 1"), { kind: "fails", line: line(9), reason: "the amount is odd" })), []);
 });
 
 test("a step with no doc string where its kind needs one breaks scenario-shape at its scenario", () => {
