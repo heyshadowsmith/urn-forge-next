@@ -1,6 +1,6 @@
 import { gitAt, lines } from "../risk-scan/git.ts";
 import { declaredEffect, parseMessage, trailerValues } from "../risk-scan/message.ts";
-import { ConfigError, parseDocsMap, type DocsMap } from "./config.ts";
+import { ConfigError, parseDocsMap } from "./config.ts";
 import { checkPr, type PrChange, type PrCommit } from "./pr.ts";
 import { checkTree, indexTree, sortFailures, type Failure } from "./tree.ts";
 
@@ -8,7 +8,7 @@ export const OUTPUTS = ["risk-scan-report.json", "docs-report.json", "coverage/"
 
 export interface Report {
   schema_version: 1;
-  mode: DocsMap["mode"];
+  mode: string;
   base: string | null;
   head: string;
   failures: Failure[];

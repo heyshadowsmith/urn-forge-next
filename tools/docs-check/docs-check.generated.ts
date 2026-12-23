@@ -1520,6 +1520,324 @@ export type LinkProblemFacts = LinkProblemFactsFields & v.Brand<"urn:urn-smith-t
  */
 export const LinkProblemFactsSchema: v.GenericSchema<unknown, LinkProblemFacts> = rt.define<LinkProblemFacts>("urn:urn-smith-tools:docs-check:definition:link-problem-facts", rt.object({ path: rt.string(), "in-site": rt.boolean(), readme: rt.boolean(), "repo-url": rt.string(), links: CodeLinksSchema, paths: PathChecksSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path", "in-site", "readme", "links", "paths"] }));
 
+/**
+ * The version of the format of docs-map.yml
+ *
+ * @intent Refuses a file of a format that docs-check does not know
+ * @see urn:urn-smith-tools:docs-check:definition:map-version
+ */
+export type MapVersion = rt.Decimal & v.Brand<"urn:urn-smith-tools:docs-check:definition:map-version">;
+
+/**
+ * The version of the format of docs-map.yml
+ *
+ * @intent Refuses a file of a format that docs-check does not know
+ * @see urn:urn-smith-tools:docs-check:definition:map-version
+ */
+export const MapVersionSchema: v.GenericSchema<unknown, MapVersion> = rt.define<MapVersion>("urn:urn-smith-tools:docs-check:definition:map-version", rt.decimal(), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck, { bound: rt.Decimal.of("1") }), rt.ruleCheck(core.atMostBoundRule, core.atMostBoundCheck, { bound: rt.Decimal.of("1") }));
+
+/**
+ * The https address of the repository on GitHub, with no slash at its end
+ *
+ * @intent Lets docs-check tell a link to its own repository
+ * @see urn:urn-smith-tools:docs-check:definition:repo-url
+ */
+export type RepoUrl = string & v.Brand<"urn:urn-smith-tools:docs-check:definition:repo-url">;
+
+/**
+ * The https address of the repository on GitHub, with no slash at its end
+ *
+ * @intent Lets docs-check tell a link to its own repository
+ * @see urn:urn-smith-tools:docs-check:definition:repo-url
+ */
+export const RepoUrlSchema: v.GenericSchema<unknown, RepoUrl> = rt.define<RepoUrl>("urn:urn-smith-tools:docs-check:definition:repo-url", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck, { pattern: "https://[^\\s]+[^/]" }));
+
+/**
+ * A path from the root of the repository, with a slash at its start and no wildcard
+ *
+ * @intent Names one file that must not come back in a copy
+ * @see urn:urn-smith-tools:docs-check:definition:dropped-path
+ */
+export type DroppedPath = string & v.Brand<"urn:urn-smith-tools:docs-check:definition:dropped-path">;
+
+/**
+ * A path from the root of the repository, with a slash at its start and no wildcard
+ *
+ * @intent Names one file that must not come back in a copy
+ * @see urn:urn-smith-tools:docs-check:definition:dropped-path
+ */
+export const DroppedPathSchema: v.GenericSchema<unknown, DroppedPath> = rt.define<DroppedPath>("urn:urn-smith-tools:docs-check:definition:dropped-path", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck, { pattern: "/[^*?\\[]+" }));
+
+/**
+ * The files that were dropped from the copies of other projects
+ *
+ * @intent Keeps a dropped file out of each update of its copy
+ * @see urn:urn-smith-tools:docs-check:definition:dropped-paths
+ */
+export type DroppedPaths = DroppedPath[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:dropped-paths">;
+
+/**
+ * The files that were dropped from the copies of other projects
+ *
+ * @intent Keeps a dropped file out of each update of its copy
+ * @see urn:urn-smith-tools:docs-check:definition:dropped-paths
+ */
+export const DroppedPathsSchema: v.GenericSchema<unknown, DroppedPaths> = rt.define<DroppedPaths>("urn:urn-smith-tools:docs-check:definition:dropped-paths", rt.list(DroppedPathSchema));
+
+/**
+ * The fewest words of a sentence that docs-check compares
+ *
+ * @intent Lets short sentences repeat
+ * @see urn:urn-smith-tools:docs-check:definition:word-count
+ */
+export type WordCount = rt.Decimal & v.Brand<"urn:urn-smith-tools:docs-check:definition:word-count">;
+
+/**
+ * The fewest words of a sentence that docs-check compares
+ *
+ * @intent Lets short sentences repeat
+ * @see urn:urn-smith-tools:docs-check:definition:word-count
+ */
+export const WordCountSchema: v.GenericSchema<unknown, WordCount> = rt.define<WordCount>("urn:urn-smith-tools:docs-check:definition:word-count", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck, { bound: rt.Decimal.of("1") }));
+
+/**
+ * The folder of the decision records of the repository, the folders of the records of its products, and the patterns of the files whose change needs a record
+ *
+ * @intent Tells docs-check where records live and when to ask for one
+ * @see urn:urn-smith-tools:docs-check:definition:decision-settings
+ */
+export type DecisionSettingsFields = {
+  dir: string;
+  dirs?: Values;
+  triggers: Values;
+};
+
+/**
+ * The folder of the decision records of the repository, the folders of the records of its products, and the patterns of the files whose change needs a record
+ *
+ * @intent Tells docs-check where records live and when to ask for one
+ * @see urn:urn-smith-tools:docs-check:definition:decision-settings
+ */
+export type DecisionSettings = DecisionSettingsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:decision-settings">;
+
+/**
+ * The folder of the decision records of the repository, the folders of the records of its products, and the patterns of the files whose change needs a record
+ *
+ * @intent Tells docs-check where records live and when to ask for one
+ * @see urn:urn-smith-tools:docs-check:definition:decision-settings
+ */
+export const DecisionSettingsSchema: v.GenericSchema<unknown, DecisionSettings> = rt.define<DecisionSettings>("urn:urn-smith-tools:docs-check:definition:decision-settings", rt.object({ dir: rt.string(), dirs: ValuesSchema, triggers: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["dir", "triggers"] }));
+
+/**
+ * The patterns of the files of one drift rule, and the patterns of the docs that must change with them when any doc that links them is not enough
+ *
+ * @intent Ties a set of files to its docs
+ * @see urn:urn-smith-tools:docs-check:definition:drift-setting
+ */
+export type DriftSettingFields = {
+  paths: Values;
+  docs?: Values;
+};
+
+/**
+ * The patterns of the files of one drift rule, and the patterns of the docs that must change with them when any doc that links them is not enough
+ *
+ * @intent Ties a set of files to its docs
+ * @see urn:urn-smith-tools:docs-check:definition:drift-setting
+ */
+export type DriftSetting = DriftSettingFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:drift-setting">;
+
+/**
+ * The patterns of the files of one drift rule, and the patterns of the docs that must change with them when any doc that links them is not enough
+ *
+ * @intent Ties a set of files to its docs
+ * @see urn:urn-smith-tools:docs-check:definition:drift-setting
+ */
+export const DriftSettingSchema: v.GenericSchema<unknown, DriftSetting> = rt.define<DriftSetting>("urn:urn-smith-tools:docs-check:definition:drift-setting", rt.object({ paths: ValuesSchema, docs: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["paths"] }));
+
+/**
+ * The drift rules of the repository
+ *
+ * @intent Holds each set of files that must change together with its docs
+ * @see urn:urn-smith-tools:docs-check:definition:drift-settings
+ */
+export type DriftSettings = DriftSetting[] & v.Brand<"urn:urn-smith-tools:docs-check:definition:drift-settings">;
+
+/**
+ * The drift rules of the repository
+ *
+ * @intent Holds each set of files that must change together with its docs
+ * @see urn:urn-smith-tools:docs-check:definition:drift-settings
+ */
+export const DriftSettingsSchema: v.GenericSchema<unknown, DriftSettings> = rt.define<DriftSettings>("urn:urn-smith-tools:docs-check:definition:drift-settings", rt.list(DriftSettingSchema));
+
+/**
+ * The fewest words of a sentence that docs-check compares, and the patterns of the docs that it leaves out
+ *
+ * @intent Sets when a repeated sentence is a problem
+ * @see urn:urn-smith-tools:docs-check:definition:duplicate-settings
+ */
+export type DuplicateSettingsFields = {
+  "min-words": WordCount;
+  exempt: Values;
+};
+
+/**
+ * The fewest words of a sentence that docs-check compares, and the patterns of the docs that it leaves out
+ *
+ * @intent Sets when a repeated sentence is a problem
+ * @see urn:urn-smith-tools:docs-check:definition:duplicate-settings
+ */
+export type DuplicateSettings = DuplicateSettingsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:duplicate-settings">;
+
+/**
+ * The fewest words of a sentence that docs-check compares, and the patterns of the docs that it leaves out
+ *
+ * @intent Sets when a repeated sentence is a problem
+ * @see urn:urn-smith-tools:docs-check:definition:duplicate-settings
+ */
+export const DuplicateSettingsSchema: v.GenericSchema<unknown, DuplicateSettings> = rt.define<DuplicateSettings>("urn:urn-smith-tools:docs-check:definition:duplicate-settings", rt.object({ "min-words": WordCountSchema, exempt: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["min-words", "exempt"] }));
+
+/**
+ * The settings of docs-map.yml, with a hyphen for each underscore in a name
+ *
+ * @intent Refuses a file that docs-check cannot read, and names each problem in it
+ * @see urn:urn-smith-tools:docs-check:definition:docs-map
+ */
+export type DocsMapFields = {
+  version: MapVersion;
+  mode: Mode;
+  "repo-url"?: RepoUrl;
+  sites: Values;
+  decisions: DecisionSettings;
+  "readme-optional": Values;
+  unlisted: Values;
+  vendored?: Values;
+  "vendored-dropped"?: DroppedPaths;
+  drift: DriftSettings;
+  duplicates: DuplicateSettings;
+};
+
+/**
+ * The settings of docs-map.yml, with a hyphen for each underscore in a name
+ *
+ * @intent Refuses a file that docs-check cannot read, and names each problem in it
+ * @see urn:urn-smith-tools:docs-check:definition:docs-map
+ */
+export type DocsMap = DocsMapFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:docs-map">;
+
+/**
+ * The settings of docs-map.yml, with a hyphen for each underscore in a name
+ *
+ * @intent Refuses a file that docs-check cannot read, and names each problem in it
+ * @see urn:urn-smith-tools:docs-check:definition:docs-map
+ */
+export const DocsMapSchema: v.GenericSchema<unknown, DocsMap> = rt.define<DocsMap>("urn:urn-smith-tools:docs-check:definition:docs-map", rt.object({ version: MapVersionSchema, mode: ModeSchema, "repo-url": RepoUrlSchema, sites: ValuesSchema, decisions: DecisionSettingsSchema, "readme-optional": ValuesSchema, unlisted: ValuesSchema, vendored: ValuesSchema, "vendored-dropped": DroppedPathsSchema, drift: DriftSettingsSchema, duplicates: DuplicateSettingsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["version", "mode", "sites", "decisions", "readme-optional", "unlisted", "drift", "duplicates"] }));
+
+/**
+ * The file that docs-check writes for the next step, with its mode, the commits that it compared, or only the head when there was no base, and the problems that it found, with a hyphen for each underscore in a name
+ *
+ * @intent Lets the next step read only a report that docs-check wrote
+ * @see urn:urn-smith-tools:docs-check:definition:report
+ */
+export type ReportFields = {
+  "schema-version": MapVersion;
+  mode: Mode;
+  base?: string;
+  head: string;
+  failures: Failures;
+};
+
+/**
+ * The file that docs-check writes for the next step, with its mode, the commits that it compared, or only the head when there was no base, and the problems that it found, with a hyphen for each underscore in a name
+ *
+ * @intent Lets the next step read only a report that docs-check wrote
+ * @see urn:urn-smith-tools:docs-check:definition:report
+ */
+export type Report = ReportFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:report">;
+
+/**
+ * The file that docs-check writes for the next step, with its mode, the commits that it compared, or only the head when there was no base, and the problems that it found, with a hyphen for each underscore in a name
+ *
+ * @intent Lets the next step read only a report that docs-check wrote
+ * @see urn:urn-smith-tools:docs-check:definition:report
+ */
+export const ReportSchema: v.GenericSchema<unknown, Report> = rt.define<Report>("urn:urn-smith-tools:docs-check:definition:report", rt.object({ "schema-version": MapVersionSchema, mode: ModeSchema, base: rt.string(), head: rt.string(), failures: FailuresSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["schema-version", "mode", "head", "failures"] }));
+
+/**
+ * The mode of docs-check, how many problems it found, and the labels of the pull request
+ *
+ * @intent Gives pr-status what it decides
+ * @see urn:urn-smith-tools:docs-check:definition:status-facts
+ */
+export type StatusFactsFields = {
+  mode: Mode;
+  problems: Count;
+  labels: Values;
+};
+
+/**
+ * The mode of docs-check, how many problems it found, and the labels of the pull request
+ *
+ * @intent Gives pr-status what it decides
+ * @see urn:urn-smith-tools:docs-check:definition:status-facts
+ */
+export type StatusFacts = StatusFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:status-facts">;
+
+/**
+ * The mode of docs-check, how many problems it found, and the labels of the pull request
+ *
+ * @intent Gives pr-status what it decides
+ * @see urn:urn-smith-tools:docs-check:definition:status-facts
+ */
+export const StatusFactsSchema: v.GenericSchema<unknown, StatusFacts> = rt.define<StatusFacts>("urn:urn-smith-tools:docs-check:definition:status-facts", rt.object({ mode: ModeSchema, problems: CountSchema, labels: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["mode", "problems", "labels"] }));
+
+/**
+ * The state of the commit status of docs-check
+ *
+ * @intent Names the two states that docs-check sets
+ * @see urn:urn-smith-tools:docs-check:definition:status-state
+ */
+export type StatusState = string & v.Brand<"urn:urn-smith-tools:docs-check:definition:status-state">;
+
+/**
+ * The state of the commit status of docs-check
+ *
+ * @intent Names the two states that docs-check sets
+ * @see urn:urn-smith-tools:docs-check:definition:status-state
+ */
+export const StatusStateSchema: v.GenericSchema<unknown, StatusState> = rt.define<StatusState>("urn:urn-smith-tools:docs-check:definition:status-state", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["success", "failure"] }));
+
+/**
+ * The docs label of a pull request with its color, its stale docs labels, and the state and description of its commit status
+ *
+ * @intent Tells the shell what to change on the pull request
+ * @see urn:urn-smith-tools:docs-check:definition:pr-status
+ */
+export type PrStatusFields = {
+  label: string;
+  color: string;
+  stale: Values;
+  state: StatusState;
+  description: string;
+};
+
+/**
+ * The docs label of a pull request with its color, its stale docs labels, and the state and description of its commit status
+ *
+ * @intent Tells the shell what to change on the pull request
+ * @see urn:urn-smith-tools:docs-check:definition:pr-status
+ */
+export type PrStatus = PrStatusFields & v.Brand<"urn:urn-smith-tools:docs-check:definition:pr-status">;
+
+/**
+ * The docs label of a pull request with its color, its stale docs labels, and the state and description of its commit status
+ *
+ * @intent Tells the shell what to change on the pull request
+ * @see urn:urn-smith-tools:docs-check:definition:pr-status
+ */
+export const PrStatusSchema: v.GenericSchema<unknown, PrStatus> = rt.define<PrStatus>("urn:urn-smith-tools:docs-check:definition:pr-status", rt.object({ label: rt.string(), color: rt.string(), stale: ValuesSchema, state: StatusStateSchema, description: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["label", "color", "stale", "state", "description"] }));
+
 export interface DocsCheckImplementation {
   /**
    * A Markdown file split into prose and fenced lines, without its frontmatter, with the links and code spans of its prose
@@ -1654,6 +1972,13 @@ export interface DocsCheckImplementation {
    * @see urn:urn-smith-tools:docs-check:operation:link-problems
    */
   linkProblems(input: LinkProblemFactsFields): Failures;
+  /**
+   * The label docs:ok or docs:problems with its color, each other docs label as stale, and a status that fails only when the mode is enforce and there is a problem, and that counts the problems
+   *
+   * @intent Applies the result of docs-check to the pull request, and to the exit code of its command
+   * @see urn:urn-smith-tools:docs-check:operation:pr-status
+   */
+  prStatus(input: StatusFactsFields): PrStatus;
 }
 
 /**
@@ -1844,4 +2169,14 @@ export function resolveRefs(input: ResolveFactsFields): ResolvedRefs {
  */
 export function linkProblems(input: LinkProblemFactsFields): Failures {
   return implementation.linkProblems(input);
+}
+
+/**
+ * The label docs:ok or docs:problems with its color, each other docs label as stale, and a status that fails only when the mode is enforce and there is a problem, and that counts the problems
+ *
+ * @intent Applies the result of docs-check to the pull request, and to the exit code of its command
+ * @see urn:urn-smith-tools:docs-check:operation:pr-status
+ */
+export function prStatus(input: StatusFactsFields): PrStatus {
+  return implementation.prStatus(input);
 }

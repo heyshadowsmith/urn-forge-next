@@ -5,15 +5,15 @@ This directory contains the check that every fact in the repository is documente
 ## Contents
 
 - [`cli.ts`](cli.ts) runs the check and writes `docs-report.json` and the pull request comment.
-- [`config.ts`](config.ts) reads and validates `docs-map.yml`.
+- [`config.ts`](config.ts) reads `docs-map.yml`, and checks it against the definition in the docs-check contract.
+- [`keys.ts`](keys.ts) turns the names of a settings file or a report into the names of the contract, and back.
 - [`github.ts`](github.ts) posts the comment, the `docs:` label and the `docs-check` status on a pull request.
 - [`markdown.ts`](markdown.ts) reads the headings, lists, links and inline code of a Markdown file through the docs-check contract.
 - [`pr.ts`](pr.ts) gives the commits and the changed docs of a pull request to the docs-check contract, which finds drift and missing decision records.
-- [`report.ts`](report.ts) writes the report, and writes the comment through the docs-check contract.
+- [`report.ts`](report.ts) writes the report and reads it back, and gets the comment and the status through the docs-check contract.
 - [`run.ts`](run.ts) reads the Git tree and the commits, and runs every rule.
-- [`schema.json`](schema.json) is the JSON Schema of `docs-map.yml`.
 - [`tree.ts`](tree.ts) gives the files, the links and the code spans of each doc to the docs-check contract, which checks coverage, shape, facts and references.
-- [`docs-check.contract.yaml`](docs-check.contract.yaml) is the domain contract `urn:urn-smith-tools:docs-check`, which checks each doc for shape and facts and each change for docs, and writes the problem comment.
+- [`docs-check.contract.yaml`](docs-check.contract.yaml) is the domain contract `urn:urn-smith-tools:docs-check`, which defines `docs-map.yml` and the report, checks each doc for shape and facts and each change for docs, and gives the comment and the status.
 - [`docs-check.features/`](docs-check.features/README.md) holds the scenarios of each operation of the docs-check contract, which `urn-smith test tools/docs-check` runs against the implementation.
 - [`docs-check.generated.ts`](docs-check.generated.ts) holds the boundary parsers and the operations that URN Smith builds from the docs-check contract.
 - [`docs-check.implementation.ts`](docs-check.implementation.ts) holds the implementation of the operations of the docs-check contract.

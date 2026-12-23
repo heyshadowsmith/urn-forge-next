@@ -1,4 +1,4 @@
-import { type Block, BlocksSchema, type DocLine, DocSchema, type DocsCheckImplementation, FailuresSchema, PathPatternsSchema, ResolvedRefsSchema } from "./docs-check.generated.ts";
+import { type Block, BlocksSchema, type DocLine, DocSchema, type DocsCheckImplementation, FailuresSchema, PathPatternsSchema, PrStatusSchema, ResolvedRefsSchema } from "./docs-check.generated.ts";
 import { parseOrFail, Decimal } from "./runtime.ts";
 
 const OPERATION = "urn:urn-smith-tools:docs-check:operation:";
@@ -54,19 +54,19 @@ const plain = (text: string): string =>
     .trim();
 
 const firstLine = (block: Block | undefined): Decimal | undefined => block?.lines.at(0)?.number;
-const isH1 = (block: Block | undefined): boolean => block !== undefined && String(block.kind) === "heading" && block.level !== undefined && whole(block.level) === 1;
+const levelOf = (block: Block | undefined): string | undefined => block?.level?.toString();
+const isH1 = (block: Block | undefined): boolean => levelOf(block) === "1";
 const oneLineParagraph = (block: Block | undefined): boolean => block !== undefined && String(block.kind) === "paragraph" && block.lines.length === 1;
 const opening = (all: readonly Block[]): { line: Decimal | undefined; h1: boolean; purpose: boolean } => {
   const [title, purpose] = all;
   return { line: firstLine(purpose) ?? firstLine(title), h1: isH1(title), purpose: oneLineParagraph(purpose) };
 };
 
-const isBanner = (block: Block | undefined): boolean =>
-  block !== undefined && String(block.kind) === "other" && block.lines.every((line) => /^\s*<\/?(picture|source|img)\b/.test(line.text));
+const isBanner = (block: Block): boolean => block.lines.every((line) => /^\s*<\/?(picture|source|img)\b/.test(line.text));
 
 const readmeShape = (path: string, blocks: readonly Block[]): Problem[] => {
   const fail = (line: Decimal | undefined, message: string): Problem[] => [problem("readme-shape", path, line, message)];
-  const all = isBanner(blocks.at(0)) ? blocks.slice(1) : blocks;
+  const all = blocks.slice(blocks.slice(0, 1).filter(isBanner).length);
   const start = opening(all);
   if (!start.h1) return fail(firstLine(all.at(0)), "a README starts with one H1");
   if (!start.purpose) return fail(start.line, "the H1 is followed by exactly one purpose sentence");
@@ -74,7 +74,7 @@ const readmeShape = (path: string, blocks: readonly Block[]): Problem[] => {
   for (const block of all.slice(2)) {
     const line = firstLine(block);
     if (String(block.kind) === "heading") {
-      if (block.level === undefined || whole(block.level) !== 2 || (block.title !== "Contents" && block.title !== "Dependencies")) {
+      if (levelOf(block) !== "2" || (block.title !== "Contents" && block.title !== "Dependencies")) {
         return fail(line, `only "## Contents" and "## Dependencies" sections are allowed; move "${block.title ?? ""}" to a page and link it`);
       }
       section = block.title;
@@ -103,11 +103,7 @@ const pageSummary = (path: string, all: readonly Block[]): Problem[] => {
   return start.purpose ? [] : [problem("page-summary", path, start.line, "the H1 is followed by a one-sentence summary")];
 };
 
-const SHAPES = new Map([
-  ["readme", readmeShape],
-  ["index", indexShape],
-  ["page", pageSummary],
-]);
+const shapeProblems = (layer: string) => (layer === "readme" ? readmeShape : layer === "index" ? indexShape : pageSummary);
 
 const RECORD = /^\d{4}-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
 const dirOf = (path: string): string => path.split("/").slice(0, -1).join("/");
@@ -205,9 +201,9 @@ export const implementation: DocsCheckImplementation = {
       MARKER,
       verdict,
       ...(String(mode) === "shadow" ? ["", "> [!NOTE]", "> Shadow mode: these problems are reported but not enforced."] : []),
-      ...rules.flatMap((rule) => [
+      ...rules.flatMap((rule) => [...TITLES].filter(([name]) => name === rule)).flatMap(([rule, title]) => [
         "",
-        `**${TITLES.get(rule) ?? ""}** (\`${rule}\`)`,
+        `**${title}** (\`${rule}\`)`,
         "",
         ...failures
           .filter((failure) => String(failure.rule) === rule)
@@ -226,44 +222,43 @@ export const implementation: DocsCheckImplementation = {
       "sort-failures",
     );
   },
-  docShape: ({ path, layer, blocks }) => failed((SHAPES.get(String(layer)) ?? pageSummary)(path, blocks), "doc-shape"),
+  docShape: ({ path, layer, blocks }) => failed(shapeProblems(String(layer))(path, blocks), "doc-shape"),
   decisionShape: ({ path, prose, blocks, links, numbers, "repo-url": repoUrl, "in-site": inSite }) => {
     const fail = (line: Decimal | undefined, message: string): Problem => problem("decision-shape", path, line, message);
     if (!isH1(blocks.at(0))) return failed([fail(firstLine(blocks.at(0)), "a decision record starts with one H1")], "decision-shape");
-    const field = (name: string): { line: Decimal | undefined; value: string | undefined } => {
-      const found = prose.find((line) => line.text.startsWith(`${name}: `));
-      return { line: found?.number, value: found?.text.slice(name.length + 2) };
+    const field = (name: string): { line: Decimal | undefined; value: string } => {
+      const [found] = prose.filter((line) => line.text.startsWith(`${name}: `)).map((line) => ({ line: line.number, value: line.text.slice(name.length + 2) }));
+      return found ?? { line: undefined, value: "" };
     };
     const problems: Problem[] = [];
     const status = field("Status");
-    const [, kind, replacement] = /^(superseded|amended) by (\d{4})$/.exec(status.value ?? "") ?? [];
-    if (status.value !== "accepted" && (replacement === undefined || !numbers.includes(replacement))) {
+    const [, kind, replacement = ""] = /^(superseded|amended) by (\d{4})$/.exec(status.value) ?? [];
+    if (status.value !== "accepted" && !numbers.includes(replacement)) {
       problems.push(fail(status.line, 'needs a "Status: accepted", "Status: superseded by NNNN" or "Status: amended by NNNN" line naming an existing record'));
     }
     const date = field("Date");
-    if (!realDate(date.value ?? "")) problems.push(fail(date.line, 'needs a "Date: YYYY-MM-DD" line with the day of the decision'));
+    if (!realDate(date.value)) problems.push(fail(date.line, 'needs a "Date: YYYY-MM-DD" line with the day of the decision'));
     const pr = field("PR");
-    const [, shown, repo, number] = /^\[#(\d+)\]\((\S+)\/pull\/(\d+)\)$/.exec(pr.value ?? "") ?? [];
+    const [, shown, repo, number] = /^\[#(\d+)\]\((\S+)\/pull\/(\d+)\)$/.exec(pr.value) ?? [];
     if (pr.value === "pending") {
       problems.push(fail(pr.line, 'says "PR: pending"; once the pull request is open, replace it with a link such as "PR: [#12](…/pull/12)"'));
     } else if (shown === undefined || shown !== number || (repoUrl !== undefined && repo !== repoUrl)) {
       problems.push(fail(pr.line, `needs a "PR: [#N](${repoUrl ?? "<repo_url>"}/pull/N)" line linking the pull request that made the decision`));
     }
-    const headings = blocks.filter((block) => String(block.kind) === "heading" && block.level !== undefined && whole(block.level) === 2);
-    if (headings.map((block) => block.title).join("|") !== DECISION_SECTIONS.join("|")) {
+    const sections = blocks.filter((block) => levelOf(block) === "2");
+    if (sections.map(({ title }) => title).join("|") !== DECISION_SECTIONS.join("|")) {
       problems.push(fail(undefined, `has exactly the sections ${DECISION_SECTIONS.map((section) => `## ${section}`).join(", ")}, in that order`));
       return failed(problems, "decision-shape");
     }
-    const section = (title: string): number => blocks.findIndex((block) => headings.includes(block) && block.title === title);
-    const lineOf = (index: number): Decimal | undefined => firstLine(blocks.at(index));
-    const options = section("Options considered");
-    if (!blocks.slice(options, section("Decision")).some((block) => String(block.kind) === "list")) {
-      problems.push(fail(lineOf(options), "## Options considered lists each option that lost, with why it lost"));
+    const inSection = (title: string): Block[] => blocks.filter((_, index) => sections.filter((section) => blocks.indexOf(section) <= index).at(-1)?.title === title);
+    const options = inSection("Options considered");
+    const code = inSection("Code");
+    if (!options.some((block) => String(block.kind) === "list")) {
+      problems.push(fail(firstLine(options.at(0)), "## Options considered lists each option that lost, with why it lost"));
     }
-    const code = section("Code");
-    const codeLines = new Set(blocks.slice(code).flatMap((block) => block.lines.map((line) => line.number.toString())));
+    const codeLines = new Set(code.flatMap((block) => block.lines.map((line) => line.number.toString())));
     const codeLinks = links.filter((link) => codeLines.has(link.line.toString()));
-    if (codeLinks.length === 0) problems.push(fail(lineOf(code), "## Code links each file or folder that carries out the decision"));
+    if (codeLinks.length === 0) problems.push(fail(firstLine(code.at(0)), "## Code links each file or folder that carries out the decision"));
     if (status.value === "accepted" || kind === "amended") {
       for (const link of codeLinks) {
         const { target, line, resolved, exists, "on-github": onGitHub, "same-site": sameSite } = link;
@@ -310,16 +305,15 @@ export const implementation: DocsCheckImplementation = {
   scriptsExist: ({ path, lines, scripts }) =>
     failed(
       lines.flatMap((line) =>
-        [...line.text.matchAll(/\bnpm (?:run(?:-script)? ([\w:.-]+)|(test)\b)/g)].flatMap(([, run, test]) => {
-          const name = run ?? test ?? "";
-          return scripts.includes(name) ? [] : [problem("scripts-exist", path, line.number, `runs the npm script \`${name}\`, which no package.json defines`)];
-        }),
+        [...line.text.matchAll(/\bnpm (?:run(?:-script)? ([\w:.-]+)|test\b)/g)].flatMap(([, name = "test"]) =>
+          scripts.includes(name) ? [] : [problem("scripts-exist", path, line.number, `runs the npm script \`${name}\`, which no package.json defines`)],
+        ),
       ),
       "scripts-exist",
     ),
   prProblems: ({ commits, drift, linked, records, "decisions-dir": decisionsDir, triggered, recorded }) => {
     const behaves = commits.filter((commit) => commit.effect !== "none");
-    const pathsOf = (list: readonly { sha: string; paths: readonly string[] }[], sha: string): readonly string[] => list.find((entry) => entry.sha === sha)?.paths ?? [];
+    const pathsOf = (list: readonly { sha: string; paths: readonly string[] }[], sha: string): readonly string[] => list.filter((entry) => entry.sha === sha).flatMap(({ paths }) => paths);
     const covered = (path: string): boolean => {
       const dirs = path.split("/").slice(0, -1);
       const wanted = [path, ...dirs.map((part, index) => [...dirs.slice(0, index), part].join("/"))];
@@ -374,11 +368,12 @@ export const implementation: DocsCheckImplementation = {
   readmeChildren: ({ files, entries, folders, sites, links }) => {
     const hasReadme = (dir: string): boolean => files.includes(joinPath(dir, "README.md"));
     const ownerOf = (dir: string): string | undefined => (hasReadme(dir) ? joinPath(dir, "README.md") : dir === "" ? undefined : ownerOf(dirOf(dir)));
-    const linked = (readme: string): readonly string[] => links.find((entry) => entry.doc === readme)?.targets ?? [];
+    const linked = (readme: string): readonly string[] => links.filter((entry) => entry.doc === readme).flatMap(({ targets }) => targets);
     const fileNeeds = entries.flatMap(({ path, root }) => {
       const owner = ownerOf(dirOf(path));
-      const listed = owner === undefined || linked(owner).includes(path) || (root !== undefined && linked(owner).includes(root));
-      return listed ? [] : [{ readme: owner, path: root === undefined ? path : `${root}/` }];
+      const named = root === undefined ? path : `${root}/`;
+      const listed = owner === undefined || linked(owner).includes(path) || linked(owner).includes(named.replace(/\/$/, ""));
+      return listed ? [] : [{ readme: owner, path: named }];
     });
     const folderNeeds = folders.flatMap((dir) => {
       const owner = ownerOf(dirOf(dir));
@@ -395,9 +390,7 @@ export const implementation: DocsCheckImplementation = {
     return failed(
       readmes.map((readme) => {
         const paths = [...new Set(needs.filter((need) => need.readme === readme).map(({ path }) => path))];
-        const shown = paths.map((path) => {
-          return `\`${relativePath(dirOf(readme), path) || path}${path.endsWith("/") ? "/" : ""}\``;
-        });
+        const shown = paths.map((path) => `\`${relativePath(dirOf(readme), path)}${path.endsWith("/") ? "/" : ""}\``);
         return problem("readme-lists-children", readme, undefined, `## Contents does not link ${shown.join(", ")}`);
       }),
       "readme-children",
@@ -441,9 +434,9 @@ export const implementation: DocsCheckImplementation = {
   resolveRefs: ({ files, dirs, sites, "repo-url": repoUrl, links, paths }) => {
     const known = new Set([...files, ...dirs, ""]);
     const nearest = [...sites].sort((a, b) => b.length - a.length);
-    const siteOf = (path: string): string | undefined => nearest.find((site) => site === "" || path === site || path.startsWith(`${site}/`));
+    const siteOf = (path: string): string | undefined => nearest.find((site) => path.startsWith(site === "" ? "" : `${site}/`));
     const onGitHub = (raw: string): string | undefined => {
-      if (repoUrl === undefined || !raw.startsWith(`${repoUrl}/`)) return undefined;
+      if (repoUrl === undefined || raw.slice(0, repoUrl.length + 1) !== `${repoUrl}/`) return undefined;
       const [, rest] = /^(?:blob|tree)\/[^/]+\/?(.*)$/.exec(raw.slice(repoUrl.length + 1).replace(/[#?].*$/, "")) ?? [];
       return rest?.replace(/\/$/, "");
     };
@@ -455,7 +448,7 @@ export const implementation: DocsCheckImplementation = {
       const root = siteOf(doc);
       const base = target.startsWith("/") ? (root ?? "") : dirOf(doc);
       const joined = normalize(joinPath(base, target.replace(/^\//, "")));
-      if (joined.startsWith("..") || root === undefined) return joined;
+      if (root === undefined) return joined;
       return [joined, `${joined}.md`, joinPath(joined, "index.md")].find((path) => known.has(path)) ?? joined;
     };
     const resolvePath = (doc: string, raw: string, output: boolean, globFound: boolean): { checked: boolean; found: boolean; resolved?: string } => {
@@ -492,5 +485,22 @@ export const implementation: DocsCheckImplementation = {
     });
     const pathProblems = paths.filter(({ checked, found }) => checked && !found).map(({ target, line }) => problem("paths-exist", path, line, `names \`${target}\`, which does not exist`));
     return failed([...linkProblems, ...pathProblems], "link-problems");
+  },
+  prStatus: ({ mode, problems, labels }) => {
+    const found = whole(problems);
+    const shadow = String(mode) === "shadow";
+    const label = found === 0 ? "docs:ok" : "docs:problems";
+    const counted = found === 0 ? "no problems" : `${String(found)} problem${found === 1 ? "" : "s"}`;
+    return parseOrFail(
+      PrStatusSchema,
+      {
+        label,
+        color: found === 0 ? "0e8a16" : "d93f0b",
+        stale: labels.filter((name) => name.startsWith("docs:") && name !== label),
+        state: shadow || found === 0 ? "success" : "failure",
+        description: `${shadow ? "shadow: " : ""}${counted}`,
+      },
+      `${OPERATION}pr-status`,
+    );
   },
 };

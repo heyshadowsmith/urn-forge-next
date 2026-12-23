@@ -930,3 +930,64 @@ Feature: doc-shape
         path: "site/a.md"
         message: "a page starts with one H1"
       """
+
+  Scenario: A logo picture with other HTML in its block is not a banner
+    When I run "urn:urn-smith-tools:docs-check:operation:doc-shape" with:
+      """
+      path: "README.md"
+      layer: "readme"
+      blocks:
+        - kind: "other"
+          lines:
+            - number: 1
+              text: "<picture>"
+            - number: 2
+              text: "<div>Hi</div>"
+        - kind: "heading"
+          level: 1
+          title: "X"
+          lines:
+            - number: 4
+              text: "# X"
+        - kind: "paragraph"
+          lines:
+            - number: 6
+              text: "This holds x."
+      """
+    Then the output is "result":
+      """
+      - rule: "readme-shape"
+        path: "README.md"
+        line: 1
+        message: "a README starts with one H1"
+      """
+
+  Scenario: A section heading with no title fails
+    When I run "urn:urn-smith-tools:docs-check:operation:doc-shape" with:
+      """
+      path: "README.md"
+      layer: "readme"
+      blocks:
+        - kind: "heading"
+          level: 1
+          title: "X"
+          lines:
+            - number: 1
+              text: "# X"
+        - kind: "paragraph"
+          lines:
+            - number: 3
+              text: "This holds x."
+        - kind: "heading"
+          level: 2
+          lines:
+            - number: 5
+              text: "##"
+      """
+    Then the output is "result":
+      """
+      - rule: "readme-shape"
+        path: "README.md"
+        line: 5
+        message: "only \"## Contents\" and \"## Dependencies\" sections are allowed; move \"\" to a page and link it"
+      """

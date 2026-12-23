@@ -36,5 +36,5 @@ The product numbers its decisions from 0001, apart from the rules of the reposit
 - [`tools/docs-check/tree.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/tree.ts)
 - [`tools/docs-check/pr.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/pr.ts)
 - [`tools/docs-check/config.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/config.ts)
-- [`tools/docs-check/schema.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/schema.json)
+- [`tools/docs-check/docs-check.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/docs-check.contract.yaml)
 - [`tools/why-ledger/branch.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/why-ledger/branch.ts)
