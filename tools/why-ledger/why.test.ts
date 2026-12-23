@@ -77,6 +77,12 @@ test("a commit that follows a decision may say only that, or that plus answers",
   assert.equal(checkMessage(commit("Follows decision 0015.", ["Decision: 0014"]), LEDGER).length, 1);
 });
 
+test("a ledger line that is not an answer is skipped, and the check still runs", () => {
+  const odd = [null, 5, {}, { kind: "option" }, { kind: "other", text: "An agent wrote this." }, ...LEDGER] as typeof LEDGER;
+  assert.deepEqual(checkMessage(commit("A comment is created only once."), odd), []);
+  assert.equal(checkMessage(commit("An agent wrote this."), odd).length, 1);
+});
+
 test("a pull request title must be the text of a picked option", () => {
   assert.deepEqual(checkTitle("fix: keep a brief glitch from turning a check red", LEDGER), []);
   assert.equal(checkTitle("fix: a title an agent wrote", LEDGER).length, 1);

@@ -2,7 +2,7 @@ contract:
   namespace: urn-smith-tools
   domain: pr-prep
   version: 1.0.0
-  description: Reads the type of a commit, picks the scripts that check a change, and tells if a tool call creates a pull request, with its description, its head branch, its base branch and its repository
+  description: Reads the type of a commit, picks the scripts that check a change, tells if a tool call creates a pull request, with its description, its head branch, its base branch and its repository, and decides if that pull request can open
   intent: Runs only the scripts that a change needs, and lets the hooks stop a pull request that is not prepared and never stop a call that only reads pull requests
 uses:
   urn:urn-smith:core: 0.1.0
@@ -110,6 +110,79 @@ definitions:
       - urn:urn-smith:core:rule:required-properties:
           properties:
             - command
+  pull-number:
+    description: The number of a pull request or a stack on GitHub
+    intent: Names one pull request or one stack
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
+          digits: 0
+      - urn:urn-smith:core:rule:at-least-bound:
+          bound: 1
+  stack-pull:
+    description: One pull request of a stack, with its state
+    intent: Tells which pull request is the top of a stack, and if it is open
+    type: object
+    type-parameters: none
+    properties:
+      number: urn:urn-smith-tools:pr-prep:definition:pull-number
+      state: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - number
+            - state
+  stack-pulls:
+    description: The pull requests of a stack, from the bottom to the top
+    intent: Holds the order in which the stack merges
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:pr-prep:definition:stack-pull
+    rules: none
+  stack:
+    description: One GitHub stack, with its pull requests and whether it is open
+    intent: Tells if a new pull request can join the stack
+    type: object
+    type-parameters: none
+    properties:
+      number: urn:urn-smith-tools:pr-prep:definition:pull-number
+      open: boolean
+      pulls: urn:urn-smith-tools:pr-prep:definition:stack-pulls
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - number
+            - open
+            - pulls
+  stacks:
+    description: The stacks of the repository
+    intent: Holds the stacks that a new pull request can join
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:pr-prep:definition:stack
+    rules: none
+  pull-request-facts:
+    description: The branch and the head commit of a new pull request, the commit that was prepared and the verdict of the risk report of the head commit when they exist, its base branch, the open pull request with that branch as its head when one exists, the stacks, and the error when GitHub did not give them
+    intent: Holds what decides if a pull request can open
+    type: object
+    type-parameters: none
+    properties:
+      branch: string
+      head-commit: string
+      prepared-commit: string
+      verdict: string
+      base: string
+      base-pull: urn:urn-smith-tools:pr-prep:definition:pull-number
+      stacks: urn:urn-smith-tools:pr-prep:definition:stacks
+      stacks-error: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - branch
+            - head-commit
+            - base
+            - stacks
 rules: none
 operations:
   is-typed:
@@ -255,6 +328,34 @@ operations:
           rules: none
           when: urn:urn-smith-tools:pr-prep:operation:has-repo
       - unnamed:
+          value: none
+          rules: none
+          when: otherwise
+    rules: none
+    body: none
+  is-blocked:
+    description: True when the branch is not prepared, has commits after it was prepared, or has no risk report or an invalid one, and when the base is not main and the stacks are not known, no open pull request has the base as its head, or that pull request is not the top of its open stack
+    intent: Stops a pull request that skipped its checks, or that could merge into a branch that is not main
+    type-parameters: none
+    input: urn:urn-smith-tools:pr-prep:definition:pull-request-facts
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  open-pull-request:
+    description: Allows the pull request, or refuses it with the first reason, in the order of is-blocked, and what to do
+    intent: Gives the gate one answer, and tells the agent how to go on
+    type-parameters: none
+    input: urn:urn-smith-tools:pr-prep:definition:pull-request-facts
+    outputs:
+      - refused:
+          value: string
+          rules: none
+          when: urn:urn-smith-tools:pr-prep:operation:is-blocked
+      - allowed:
           value: none
           rules: none
           when: otherwise

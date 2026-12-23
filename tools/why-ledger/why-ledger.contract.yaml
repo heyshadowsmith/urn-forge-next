@@ -2,7 +2,7 @@ contract:
   namespace: urn-smith-tools
   domain: why-ledger
   version: 1.0.0
-  description: Reads a shell command for a way around the hooks or the why ledger, a push and its branch, and the title of a new pull request
+  description: Reads a shell command for a way around the hooks or the why ledger, a push and its branch, and the title of a new pull request, and finds each reason and title that the human did not pick
   intent: Lets the why ledger stop every attempt to skip the checks, and check each push and pull request against the answers of the human
 uses:
   urn:urn-smith:core: 0.1.0
@@ -45,6 +45,145 @@ definitions:
           properties:
             - command
             - ledger-file
+  answer-kind:
+    description: How the human gave an answer, by picking an option or by typing text
+    intent: Separates the answers that count from the ones that do not
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - option
+            - typed
+  answer:
+    description: One answer of the human, with its kind and its text
+    intent: Holds what a check compares with the text of an agent
+    type: object
+    type-parameters: none
+    properties:
+      kind: urn:urn-smith-tools:why-ledger:definition:answer-kind
+      text: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - kind
+            - text
+  answers:
+    description: The answers that the ledger holds
+    intent: Gives each check every answer of the human
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:why-ledger:definition:answer
+    rules: none
+  rule:
+    description: A rule that stops a commit or a pull request
+    intent: Names each problem that a check of the text of an agent finds
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - why-from-human
+            - why-title-from-human
+            - why-reason-from-human
+  problem:
+    description: One text that the human did not pick, with the rule that it breaks and a message
+    intent: Tells the agent which text to ask the human about
+    type: object
+    type-parameters: none
+    properties:
+      rule: urn:urn-smith-tools:why-ledger:definition:rule
+      message: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - rule
+            - message
+  problems:
+    description: The problems of one text, in its order
+    intent: Lists each line that the human did not pick
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:why-ledger:definition:problem
+    rules: none
+  decision:
+    description: The number of a decision record that a commit follows
+    intent: Lets a commit point to the reasons of a decision that the human already gave
+    type: string
+    type-parameters: none
+    rules: none
+  decisions:
+    description: The numbers of the decision records in the trailers of a commit
+    intent: Holds each decision that a commit can point to
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:why-ledger:definition:decision
+    rules: none
+  message-check:
+    description: The first line, the body and the decisions of a commit message, and the answers of the human
+    intent: Gives message-problems its input
+    type: object
+    type-parameters: none
+    properties:
+      header: string
+      body: string
+      decisions: urn:urn-smith-tools:why-ledger:definition:decisions
+      answers: urn:urn-smith-tools:why-ledger:definition:answers
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - header
+            - body
+            - decisions
+            - answers
+  title-check:
+    description: The title of a pull request, and the answers of the human
+    intent: Gives title-problems its input
+    type: object
+    type-parameters: none
+    properties:
+      title: string
+      answers: urn:urn-smith-tools:why-ledger:definition:answers
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - title
+            - answers
+  record-line:
+    description: One new line of a decision record, and the heading of its section, or an empty text before the first section
+    intent: Tells a reason from the other lines of a record
+    type: object
+    type-parameters: none
+    properties:
+      section: string
+      text: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - section
+            - text
+  record-lines:
+    description: The new lines of a decision record, in its order
+    intent: Holds the lines that can give a new reason
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:why-ledger:definition:record-line
+    rules: none
+  reason-check:
+    description: The path and the new lines of a decision record, and the answers of the human
+    intent: Gives reason-problems its input
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      lines: urn:urn-smith-tools:why-ledger:definition:record-lines
+      answers: urn:urn-smith-tools:why-ledger:definition:answers
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - path
+            - lines
+            - answers
 rules: none
 operations:
   names-ledger:
@@ -137,5 +276,41 @@ operations:
           value: none
           rules: none
           when: otherwise
+    rules: none
+    body: none
+  message-problems:
+    description: A why-from-human problem for each line of the body that is not the text of an option that the human picked, or for a body with no text. A line can also be Follows decision and the number of one of the decisions, with a period. A merge commit has none. White space counts as one space, and typed text never counts
+    intent: Keeps every reason of a commit in the words that the human picked
+    type-parameters: none
+    input: urn:urn-smith-tools:why-ledger:definition:message-check
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:why-ledger:definition:problems
+          rules: none
+          when: always
+    rules: none
+    body: none
+  title-problems:
+    description: A why-title-from-human problem when the title is not the text of an option that the human picked. White space counts as one space, and typed text never counts
+    intent: Keeps the title of a pull request in the words that the human picked
+    type-parameters: none
+    input: urn:urn-smith-tools:why-ledger:definition:title-check
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:why-ledger:definition:problems
+          rules: none
+          when: always
+    rules: none
+    body: none
+  reason-problems:
+    description: A why-reason-from-human problem for each line of the sections Options considered and Consequences that is not the text of an option that the human picked. In Options considered, the reason is the text after the name of the option. A period at the end makes no difference. White space counts as one space, and typed text never counts
+    intent: Keeps the reasons of a decision record in the words that the human picked
+    type-parameters: none
+    input: urn:urn-smith-tools:why-ledger:definition:reason-check
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:why-ledger:definition:problems
+          rules: none
+          when: always
     rules: none
     body: none

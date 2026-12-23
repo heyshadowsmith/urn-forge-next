@@ -5,8 +5,8 @@ This directory contains the check that finds a missing tool or setting that the 
 ## Contents
 
 - [`cli.ts`](cli.ts) runs the check, prints the result and exits with 1 when a required tool or setting fails the check.
-- [`doctor.ts`](doctor.ts) checks Node.js, Vale, the GitHub CLI and the `vercel.json` file of each docs site, and compares versions through the operations of the doctor contract.
-- [`doctor.contract.yaml`](doctor.contract.yaml) is the domain contract `urn:urn-smith-tools:doctor`, which reads the pinned and installed versions of Node.js and Vale and compares them.
+- [`doctor.ts`](doctor.ts) checks Node.js, Vale, the GitHub CLI and the `vercel.json` file of each docs site, and gets each decision from the operations of the doctor contract.
+- [`doctor.contract.yaml`](doctor.contract.yaml) is the domain contract `urn:urn-smith-tools:doctor`, which compares the pinned and installed versions of Node.js and Vale, checks the GitHub sign-in and the Vercel settings, and decides if the doctor fails.
 - [`doctor.features/`](doctor.features/README.md) holds the scenarios of each operation of the doctor contract, which `urn-smith test tools/doctor` runs against the implementation.
 - [`doctor.generated.ts`](doctor.generated.ts) holds the boundary parsers and the compiled operations that URN Smith builds from the doctor contract.
 - [`doctor.implementation.ts`](doctor.implementation.ts) holds the implementation of each operation of the doctor contract.

@@ -157,6 +157,165 @@ export type ValeCheck = ValeCheckFields & v.Brand<"urn:urn-smith-tools:doctor:de
  */
 export const ValeCheckSchema: v.GenericSchema<unknown, ValeCheck> = rt.define<ValeCheck>("urn:urn-smith-tools:doctor:definition:vale-check", rt.object({ "vale-wanted": VersionSchema, "vale-output": ValeOutputSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["vale-wanted", "vale-output"] }));
 
+/**
+ * The result of one check, with the name of the tool or file, whether it passed, whether the repository needs it, what the check found, and the fix when there is one
+ *
+ * @intent Tells a person or an agent what to install or to correct
+ * @see urn:urn-smith-tools:doctor:definition:check-result
+ */
+export type CheckResultFields = {
+  name: string;
+  ok: boolean;
+  required: boolean;
+  detail: string;
+  fix?: string;
+};
+
+/**
+ * The result of one check, with the name of the tool or file, whether it passed, whether the repository needs it, what the check found, and the fix when there is one
+ *
+ * @intent Tells a person or an agent what to install or to correct
+ * @see urn:urn-smith-tools:doctor:definition:check-result
+ */
+export type CheckResult = CheckResultFields & v.Brand<"urn:urn-smith-tools:doctor:definition:check-result">;
+
+/**
+ * The result of one check, with the name of the tool or file, whether it passed, whether the repository needs it, what the check found, and the fix when there is one
+ *
+ * @intent Tells a person or an agent what to install or to correct
+ * @see urn:urn-smith-tools:doctor:definition:check-result
+ */
+export const CheckResultSchema: v.GenericSchema<unknown, CheckResult> = rt.define<CheckResult>("urn:urn-smith-tools:doctor:definition:check-result", rt.object({ name: rt.string(), ok: rt.boolean(), required: rt.boolean(), detail: rt.string(), fix: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["name", "ok", "required", "detail"] }));
+
+/**
+ * The results of all checks, in the order of the checks
+ *
+ * @intent Holds what decides if the doctor fails
+ * @see urn:urn-smith-tools:doctor:definition:check-results
+ */
+export type CheckResults = CheckResult[] & v.Brand<"urn:urn-smith-tools:doctor:definition:check-results">;
+
+/**
+ * The results of all checks, in the order of the checks
+ *
+ * @intent Holds what decides if the doctor fails
+ * @see urn:urn-smith-tools:doctor:definition:check-results
+ */
+export const CheckResultsSchema: v.GenericSchema<unknown, CheckResults> = rt.define<CheckResults>("urn:urn-smith-tools:doctor:definition:check-results", rt.list(CheckResultSchema));
+
+/**
+ * Whether the doctor runs in CI, and whether the GitHub CLI is signed in
+ *
+ * @intent Holds what the check of the GitHub CLI reads
+ * @see urn:urn-smith-tools:doctor:definition:github-facts
+ */
+export type GithubFactsFields = {
+  "in-ci": boolean;
+  "signed-in": boolean;
+};
+
+/**
+ * Whether the doctor runs in CI, and whether the GitHub CLI is signed in
+ *
+ * @intent Holds what the check of the GitHub CLI reads
+ * @see urn:urn-smith-tools:doctor:definition:github-facts
+ */
+export type GithubFacts = GithubFactsFields & v.Brand<"urn:urn-smith-tools:doctor:definition:github-facts">;
+
+/**
+ * Whether the doctor runs in CI, and whether the GitHub CLI is signed in
+ *
+ * @intent Holds what the check of the GitHub CLI reads
+ * @see urn:urn-smith-tools:doctor:definition:github-facts
+ */
+export const GithubFactsSchema: v.GenericSchema<unknown, GithubFacts> = rt.define<GithubFacts>("urn:urn-smith-tools:doctor:definition:github-facts", rt.object({ "in-ci": rt.boolean(), "signed-in": rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["in-ci", "signed-in"] }));
+
+/**
+ * Whether a settings file is not there, is not valid JSON, or was read
+ *
+ * @intent Separates the three ways that the check of a settings file goes
+ * @see urn:urn-smith-tools:doctor:definition:file-state
+ */
+export type FileState = string & v.Brand<"urn:urn-smith-tools:doctor:definition:file-state">;
+
+/**
+ * Whether a settings file is not there, is not valid JSON, or was read
+ *
+ * @intent Separates the three ways that the check of a settings file goes
+ * @see urn:urn-smith-tools:doctor:definition:file-state
+ */
+export const FileStateSchema: v.GenericSchema<unknown, FileState> = rt.define<FileState>("urn:urn-smith-tools:doctor:definition:file-state", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["missing", "broken", "read"] }));
+
+/**
+ * The names of the settings of a file whose value is a text
+ *
+ * @intent Lets a check find the settings that are not there
+ * @see urn:urn-smith-tools:doctor:definition:setting-names
+ */
+export type SettingNames = string[] & v.Brand<"urn:urn-smith-tools:doctor:definition:setting-names">;
+
+/**
+ * The names of the settings of a file whose value is a text
+ *
+ * @intent Lets a check find the settings that are not there
+ * @see urn:urn-smith-tools:doctor:definition:setting-names
+ */
+export const SettingNamesSchema: v.GenericSchema<unknown, SettingNames> = rt.define<SettingNames>("urn:urn-smith-tools:doctor:definition:setting-names", rt.list(rt.string()));
+
+/**
+ * The folder of a docs site, the state of its vercel.json file, and the settings that the file sets
+ *
+ * @intent Holds what the check of the Vercel settings reads
+ * @see urn:urn-smith-tools:doctor:definition:vercel-facts
+ */
+export type VercelFactsFields = {
+  site: string;
+  state: FileState;
+  settings: SettingNames;
+};
+
+/**
+ * The folder of a docs site, the state of its vercel.json file, and the settings that the file sets
+ *
+ * @intent Holds what the check of the Vercel settings reads
+ * @see urn:urn-smith-tools:doctor:definition:vercel-facts
+ */
+export type VercelFacts = VercelFactsFields & v.Brand<"urn:urn-smith-tools:doctor:definition:vercel-facts">;
+
+/**
+ * The folder of a docs site, the state of its vercel.json file, and the settings that the file sets
+ *
+ * @intent Holds what the check of the Vercel settings reads
+ * @see urn:urn-smith-tools:doctor:definition:vercel-facts
+ */
+export const VercelFactsSchema: v.GenericSchema<unknown, VercelFacts> = rt.define<VercelFacts>("urn:urn-smith-tools:doctor:definition:vercel-facts", rt.object({ site: rt.string(), state: FileStateSchema, settings: SettingNamesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["site", "state", "settings"] }));
+
+/**
+ * The results of all checks
+ *
+ * @intent Gives fails its one input
+ * @see urn:urn-smith-tools:doctor:definition:results-text
+ */
+export type ResultsTextFields = {
+  results: CheckResults;
+};
+
+/**
+ * The results of all checks
+ *
+ * @intent Gives fails its one input
+ * @see urn:urn-smith-tools:doctor:definition:results-text
+ */
+export type ResultsText = ResultsTextFields & v.Brand<"urn:urn-smith-tools:doctor:definition:results-text">;
+
+/**
+ * The results of all checks
+ *
+ * @intent Gives fails its one input
+ * @see urn:urn-smith-tools:doctor:definition:results-text
+ */
+export const ResultsTextSchema: v.GenericSchema<unknown, ResultsText> = rt.define<ResultsText>("urn:urn-smith-tools:doctor:definition:results-text", rt.object({ results: CheckResultsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["results"] }));
+
 export interface DoctorImplementation {
   /**
    * True when the version, after any spaces at its start, starts with digits after an optional v
@@ -193,6 +352,27 @@ export interface DoctorImplementation {
    * @see urn:urn-smith-tools:doctor:operation:vale-ok
    */
   valeOk(input: ValeCheckFields): boolean;
+  /**
+   * A result that passes in CI or when the GitHub CLI is signed in, and that is never required
+   *
+   * @intent Warns about a GitHub CLI that cannot open pull requests, and never fails the doctor for it
+   * @see urn:urn-smith-tools:doctor:operation:check-github
+   */
+  checkGithub(input: GithubFactsFields): CheckResult;
+  /**
+   * A required result that passes when the vercel.json file of the site sets framework, installCommand, outputDirectory and ignoreCommand, and that names each one that it does not set
+   *
+   * @intent Finds a site that Vercel would build with the wrong settings
+   * @see urn:urn-smith-tools:doctor:operation:check-vercel
+   */
+  checkVercel(input: VercelFactsFields): CheckResult;
+  /**
+   * True when a required check did not pass
+   *
+   * @intent Lets a warning through, and stops on a missing tool or setting
+   * @see urn:urn-smith-tools:doctor:operation:fails
+   */
+  fails(input: ResultsTextFields): boolean;
 }
 
 /**
@@ -243,4 +423,34 @@ export function nodeOk(input: NodeCheckFields): boolean {
  */
 export function valeOk(input: ValeCheckFields): boolean {
   return implementation.valeOk(input);
+}
+
+/**
+ * A result that passes in CI or when the GitHub CLI is signed in, and that is never required
+ *
+ * @intent Warns about a GitHub CLI that cannot open pull requests, and never fails the doctor for it
+ * @see urn:urn-smith-tools:doctor:operation:check-github
+ */
+export function checkGithub(input: GithubFactsFields): CheckResult {
+  return implementation.checkGithub(input);
+}
+
+/**
+ * A required result that passes when the vercel.json file of the site sets framework, installCommand, outputDirectory and ignoreCommand, and that names each one that it does not set
+ *
+ * @intent Finds a site that Vercel would build with the wrong settings
+ * @see urn:urn-smith-tools:doctor:operation:check-vercel
+ */
+export function checkVercel(input: VercelFactsFields): CheckResult {
+  return implementation.checkVercel(input);
+}
+
+/**
+ * True when a required check did not pass
+ *
+ * @intent Lets a warning through, and stops on a missing tool or setting
+ * @see urn:urn-smith-tools:doctor:operation:fails
+ */
+export function fails(input: ResultsTextFields): boolean {
+  return implementation.fails(input);
 }

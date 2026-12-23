@@ -2,7 +2,7 @@ contract:
   namespace: urn-smith-tools
   domain: doctor
   version: 1.0.0
-  description: Reads the versions of Node.js and Vale that the repository pins and that the machine runs, and decides whether they match
+  description: Reads the versions of Node.js and Vale that the repository pins and that the machine runs, and decides whether they match, whether the GitHub CLI and each vercel.json file are ready, and whether the doctor fails
   intent: Tells a person or an agent at the start of a session which tool to install before the checks fail in a confusing way
 uses:
   urn:urn-smith:core: 0.1.0
@@ -77,6 +77,88 @@ definitions:
           properties:
             - vale-wanted
             - vale-output
+  check-result:
+    description: The result of one check, with the name of the tool or file, whether it passed, whether the repository needs it, what the check found, and the fix when there is one
+    intent: Tells a person or an agent what to install or to correct
+    type: object
+    type-parameters: none
+    properties:
+      name: string
+      ok: boolean
+      required: boolean
+      detail: string
+      fix: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - name
+            - ok
+            - required
+            - detail
+  check-results:
+    description: The results of all checks, in the order of the checks
+    intent: Holds what decides if the doctor fails
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:doctor:definition:check-result
+    rules: none
+  github-facts:
+    description: Whether the doctor runs in CI, and whether the GitHub CLI is signed in
+    intent: Holds what the check of the GitHub CLI reads
+    type: object
+    type-parameters: none
+    properties:
+      in-ci: boolean
+      signed-in: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - in-ci
+            - signed-in
+  file-state:
+    description: Whether a settings file is not there, is not valid JSON, or was read
+    intent: Separates the three ways that the check of a settings file goes
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - missing
+            - broken
+            - read
+  setting-names:
+    description: The names of the settings of a file whose value is a text
+    intent: Lets a check find the settings that are not there
+    type: array
+    type-parameters: none
+    items: string
+    rules: none
+  vercel-facts:
+    description: The folder of a docs site, the state of its vercel.json file, and the settings that the file sets
+    intent: Holds what the check of the Vercel settings reads
+    type: object
+    type-parameters: none
+    properties:
+      site: string
+      state: urn:urn-smith-tools:doctor:definition:file-state
+      settings: urn:urn-smith-tools:doctor:definition:setting-names
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - site
+            - state
+            - settings
+  results-text:
+    description: The results of all checks
+    intent: Gives fails its one input
+    type: object
+    type-parameters: none
+    properties:
+      results: urn:urn-smith-tools:doctor:definition:check-results
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - results
 rules: none
 operations:
   has-major:
@@ -132,6 +214,42 @@ operations:
     intent: Lets Vale pass only at the pinned version, so a Vale with other rules never passes the prose check
     type-parameters: none
     input: urn:urn-smith-tools:doctor:definition:vale-check
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  check-github:
+    description: A result that passes in CI or when the GitHub CLI is signed in, and that is never required
+    intent: Warns about a GitHub CLI that cannot open pull requests, and never fails the doctor for it
+    type-parameters: none
+    input: urn:urn-smith-tools:doctor:definition:github-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:doctor:definition:check-result
+          rules: none
+          when: always
+    rules: none
+    body: none
+  check-vercel:
+    description: A required result that passes when the vercel.json file of the site sets framework, installCommand, outputDirectory and ignoreCommand, and that names each one that it does not set
+    intent: Finds a site that Vercel would build with the wrong settings
+    type-parameters: none
+    input: urn:urn-smith-tools:doctor:definition:vercel-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:doctor:definition:check-result
+          rules: none
+          when: always
+    rules: none
+    body: none
+  fails:
+    description: True when a required check did not pass
+    intent: Lets a warning through, and stops on a missing tool or setting
+    type-parameters: none
+    input: urn:urn-smith-tools:doctor:definition:results-text
     outputs:
       - result:
           value: boolean

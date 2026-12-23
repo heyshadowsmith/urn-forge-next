@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
+import { createRepo } from "../risk-scan/fixture.ts";
+import { riskReportFile } from "./risk-report.ts";
 
 const GATE = new URL("./gate.ts", import.meta.url).pathname;
 
@@ -27,4 +31,50 @@ test("a new pull request with an empty description goes on to the next check", (
 
 test("a call that creates no pull request passes with a body", () => {
   assert.equal(gate("Bash", { command: "gh api repos/o/r/issues/1/comments -f body=Hi" }).status, 0);
+});
+
+test("the gate reads the prepared commit, the risk report and the stacks of a real repository", (t) => {
+  const repo = createRepo();
+  t.after(() => repo.remove());
+  const git = (...args: string[]): void => {
+    assert.equal(spawnSync("git", args, { cwd: repo.dir }).status, 0);
+  };
+  const first = repo.commit({ "a.txt": "a\n" }, "first");
+  const head = repo.commit({ "a.txt": "b\n" }, "second");
+  const bin = join(repo.dir, ".git", "bin");
+  mkdirSync(bin);
+  const answerGithub = (script: string): void => writeFileSync(join(bin, "gh"), `#!/bin/sh\n${script}\n`, { mode: 0o755 });
+  const run = (base: string): { status: number | null; stderr: string } =>
+    spawnSync(process.execPath, [GATE], {
+      cwd: repo.dir,
+      encoding: "utf8",
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+      input: JSON.stringify({ tool_name: "Bash", tool_input: { command: `gh api repos/o/r/pulls -f title=x -f head=main -f base=${base}` } }),
+    });
+  const refused = (base: string, reason: RegExp): void => {
+    const { status, stderr } = run(base);
+    assert.equal(status, 2);
+    assert.match(stderr, reason);
+  };
+
+  refused("main", /has not been prepared/);
+  git("update-ref", "refs/pr-prep/main", first);
+  refused("main", /has commits after it was prepared/);
+  git("update-ref", "refs/pr-prep/main", head);
+  refused("main", /has no risk report/);
+  const report = riskReportFile(join(repo.dir, ".git"), head);
+  mkdirSync(join(repo.dir, ".git", "pr-prep-risk"));
+  writeFileSync(report, JSON.stringify({ verdict: "invalid" }));
+  refused("main", /is invalid/);
+  writeFileSync(report, JSON.stringify({ verdict: "review" }));
+  assert.equal(run("main").status, 0);
+
+  answerGithub("exit 1");
+  refused("claude/a", /could not read the stacks of the repository/);
+  const stacks = JSON.stringify([{ number: 48, open: true, pull_requests: [{ number: 46, state: "open" }, { number: 47, state: "open" }] }]);
+  const answerPull = (number: number): void => answerGithub(`case "$2" in *stacks*) echo '${stacks}';; *) echo '[{"number":${String(number)}}]';; esac`);
+  answerPull(46);
+  refused("claude/a", /#46 is not the top of stack #48/);
+  answerPull(47);
+  assert.equal(run("claude/b").status, 0);
 });
