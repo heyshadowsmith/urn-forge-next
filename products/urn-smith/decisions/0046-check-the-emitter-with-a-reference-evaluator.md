@@ -1,6 +1,6 @@
 # 0046: Check the emitter with a reference evaluator
 
-Status: amended by 0084
+Status: amended by 0089
 
 Date: 2026-12-13
 
@@ -29,7 +29,7 @@ The reference evaluator reads the model of each body and calculates its answer, 
 | --- | --- |
 | Decimals | It keeps each decimal as an integer and a scale of its own. Its own code does the arithmetic and the six rounding modes, and compares the decimals. |
 | Simple primitives | It writes each comparison, arithmetic, text, list and map primitive of the core again. |
-| Hard primitives | It calls the core for regex matches, formats, `fold`, `sha256` and the time primitives. |
+| Hard primitives | It calls the core for regex matches, formats, `fold`, `sha256` and the time primitives. [Decision 0089](0089-check-each-core-operation-a-second-way.md) changes this. |
 | Values | It checks each value against its definition, with the shape, the unknown keys and the rules, as the runtime does. |
 | Hand code | It skips each body that reaches an operation with no body outside the core. |
 

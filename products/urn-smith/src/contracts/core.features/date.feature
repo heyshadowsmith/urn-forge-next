@@ -88,3 +88,23 @@ Feature: date
       {"text": "2024-01-01", "zone": "+0530"}
       """
     Then the run fails
+
+  Scenario: A day whose midnight happens twice starts at the first one
+    When I run "urn:urn-smith:core:operation:date" with:
+      """
+      {"text": "2005-10-30", "zone": "America/St_Johns"}
+      """
+    Then the output is "result":
+      """
+      {"seconds": 1130639400}
+      """
+
+  Scenario: A day whose midnight is skipped starts when the clocks change
+    When I run "urn:urn-smith:core:operation:date" with:
+      """
+      {"text": "1919-03-31", "zone": "America/Toronto"}
+      """
+    Then the output is "result":
+      """
+      {"seconds": -1601753400}
+      """

@@ -182,10 +182,11 @@ const instantsAt = (offsetAt: (seconds: number) => number, local: number): numbe
 const firstAtOrAfter = (offsetAt: (seconds: number) => number, local: number): number => {
   const offsets = nearOffsets(offsetAt, local);
   let [low, high] = [local - Math.max(...offsets), local - Math.min(...offsets)];
-  while (low < high) {
+  const early = (instant: number): boolean => instant + offsetAt(instant) < local;
+  while (early(low)) {
     const middle = Math.floor((low + high) / 2);
-    if (middle + offsetAt(middle) >= local) high = middle;
-    else low = middle + SECOND;
+    if (early(middle)) low = middle + SECOND;
+    else high = middle;
   }
   return low;
 };

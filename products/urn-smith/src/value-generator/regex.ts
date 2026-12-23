@@ -72,7 +72,7 @@ class Reader {
     const point = this.next();
     if (point === "(") {
       const inner = this.alternation();
-      this.next();
+      if (this.next() !== ")") throw new Error("Unclosed group");
       return inner;
     }
     if (point === "[") return { set: this.characterClass() };
@@ -122,6 +122,25 @@ class Reader {
     return (point) => members.some((member) => member(point)) !== negated;
   }
 }
+
+const ends = (re: Re, text: number[], starts: Set<number>): Set<number> => {
+  if ("set" in re) return new Set([...starts].filter((index) => index < text.length && re.set(text[index] ?? 0)).map((index) => index + 1));
+  if ("alt" in re) return new Set(re.alt.flatMap((branch) => [...ends(branch, text, starts)]));
+  if ("seq" in re) return re.seq.reduce((found, part) => ends(part, text, found), starts);
+  let reached = starts;
+  for (let count = 0; count < re.min && reached.size > 0; count += 1) reached = ends(re.rep, text, reached);
+  const all = new Set(reached);
+  for (let count = re.min; count < re.max && reached.size > 0; count += 1) {
+    reached = new Set([...ends(re.rep, text, reached)].filter((index) => !all.has(index)));
+    for (const index of reached) all.add(index);
+  }
+  return all;
+};
+
+export const accepts = (source: string, text: string): boolean => {
+  const points = [...text].map((character) => character.codePointAt(0) ?? 0);
+  return ends(new Reader(source).read(), points, new Set([0])).has(points.length);
+};
 
 const picks = (holds: (point: number) => boolean): string[] => {
   const found: number[] = PREFERRED.filter(holds).slice(0, 3);
