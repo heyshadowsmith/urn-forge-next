@@ -101,6 +101,25 @@ test("a change to a helper outside the operations must be caught by a scenario o
   });
 });
 
+test("a change to a helper is caught when only a scenario of an operation that does not name the helper sees it", () => {
+  withTally("", "(input) => input.n.add(input.n) as never", scenario("double", "2", "result", "4"), (folder) => {
+    const contract = join(folder, "tally.contract.yaml");
+    const text = readFileSync(contract, "utf8");
+    writeFileSync(contract, text.replace(/( {2}is-negative:\n(?: {4}.*\n)*? {4}body:)\n(?: {6}.*\n)+/u, "$1 none\n"));
+    const built = run("build", "--out", folder, folder);
+    assert.equal(built.status, 0, built.stdout);
+    const under = 'import { Decimal } from "./runtime.ts";\nconst under = (n: Decimal): boolean => n.compare(Decimal.of("0")) < 0;\n';
+    writeFileSync(join(folder, "tally.implementation.ts"), core(under, "(input) => input.n.add(input.n) as never").replace("  sign: {", "  isNegative: (input) => under(input.n),\n  sign: {"));
+    writeFileSync(join(folder, "tally.features", "is-negative.feature"), `Feature: is-negative\n${scenario("is-negative", "-3", "result", "true")}${scenario("is-negative", "5", "result", "false")}`);
+    const sign = (...inputs: string[]): void => writeFileSync(join(folder, "tally.features", "sign.feature"), `Feature: sign\n${inputs.join("")}`);
+    const others = [scenario("sign", "-1", "negative", "1"), scenario("sign", "5", "positive", "5")];
+    sign(...others, scenario("sign", "0", "zero"));
+    assert.equal(run("test", folder).stdout, "");
+    sign(...others);
+    assert.match(run("test", folder).stdout, /change: `<` to `<=`/u);
+  });
+});
+
 test("the mutation gate writes no file in the folder of the implementation", () => {
   withTally("", "(input) => input.n.add(input.n) as never", scenario("double", "0", "result", "0"), (folder) => {
     const before = readdirSync(folder, { recursive: true }).sort();
