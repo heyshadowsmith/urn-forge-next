@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { camel } from "../emit/typescript/names.ts";
@@ -33,7 +34,7 @@ const agreement = async (out: string, scope: "all" | "own" | "core"): Promise<Ag
     for (const [name, operation] of Object.entries(model.operations) as [string, OperationModel][]) {
       const guarded = operation.outputs.some((output) => typeof output.when === "object");
       if (operation.body === "none" && !guarded) continue;
-      bodies += 1;
+      if (operation.body !== "none") bodies += 1;
       if (!evaluable(byUrn, operation)) continue;
       for (const input of propertyInputsOf(byUrn, operation.input, checker, seeded(operation.urn), INPUTS)) {
         if (operation.body !== "none") {
@@ -87,11 +88,71 @@ test("a broken check of the rule minimum in the emitted code disagrees with the 
   );
 });
 
+const CALLS_THE_IMPLEMENTATION = `contract:
+  namespace: acme
+  domain: doubling
+  version: 1.0.0
+  description: Doubles a number
+  intent: Holds a body that calls an operation with no body
+uses:
+  urn:urn-smith:core: 0.1.0
+definitions:
+  number:
+    description: One number
+    intent: Holds the number to double
+    type: object
+    type-parameters: none
+    properties:
+      value: decimal
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - value
+rules: none
+operations:
+  double:
+    description: The number times 2
+    intent: Leaves the work to the implementation
+    type-parameters: none
+    input: urn:acme:doubling:definition:number
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+    body: none
+  is-doubled:
+    description: True when the number is its own double
+    intent: Calls the implementation from a body
+    type-parameters: none
+    input: urn:acme:doubling:definition:number
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body:
+      urn:urn-smith:core:operation:equals:
+        left:
+          path: input.value
+        right:
+          urn:acme:doubling:operation:double:
+            value:
+              path: input.value
+`;
+
 test("a body that calls an operation of the implementation is not evaluable", () => {
-  const out = built(contractsIn(join(ROOT, "tools/doctor")));
-  const { models, byUrn } = modelsOf(out);
-  const doctor = models.find((model) => model.contract.domain === "doctor");
-  const nodeOk = doctor?.operations["node-ok"];
-  assert.ok(nodeOk !== undefined && nodeOk.body !== "none");
-  assert.equal(evaluable(byUrn, nodeOk), false);
+  const folder = mkdtempSync(join(tmpdir(), "urn-smith-doubling-"));
+  try {
+    const contract = join(folder, "doubling.contract.yaml");
+    writeFileSync(contract, CALLS_THE_IMPLEMENTATION);
+    const { models, byUrn } = modelsOf(built([contract]));
+    const isDoubled = models.find((model) => model.contract.domain === "doubling")?.operations["is-doubled"];
+    assert.ok(isDoubled !== undefined && isDoubled.body !== "none");
+    assert.equal(evaluable(byUrn, isDoubled), false);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
 });

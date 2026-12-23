@@ -70,68 +70,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:if:
-        condition:
-          urn:urn-smith-tools:why-ledger:operation:names-ledger:
-            command:
-              path: input.command
-            ledger-file:
-              path: input.ledger-file
-        then:
-          string: "only the hook that records the human's answers may touch the why ledger"
-        else:
-          urn:urn-smith:core:operation:if:
-            condition:
-              urn:urn-smith:core:operation:matches:
-                text:
-                  path: input.command
-                regex:
-                  string: '(.|\n|\r)*--no-verify([^a-zA-Z0-9_](.|\n|\r)*)?'
-            then:
-              string: 'commits and pushes must run their hooks'
-            else:
-              urn:urn-smith:core:operation:if:
-                condition:
-                  urn:urn-smith:core:operation:matches:
-                    text:
-                      path: input.command
-                    regex:
-                      string: '((.|\n|\r)*[^a-zA-Z0-9_])?git([^a-zA-Z0-9_|;&]|[^a-zA-Z0-9_|;&][^|;&]*[^a-zA-Z0-9_|;&])commit([^a-zA-Z0-9_|;&][^|;&]*)?[ \t\n\r]-[a-zA-Z]*n[a-zA-Z]*([^a-zA-Z0-9_](.|\n|\r)*)?'
-                then:
-                  string: 'commits must run their hooks'
-                else:
-                  urn:urn-smith:core:operation:if:
-                    condition:
-                      urn:urn-smith:core:operation:matches:
-                        text:
-                          path: input.command
-                        regex:
-                          string: '(.|\n|\r)*core\.hooksPath(.|\n|\r)*'
-                    then:
-                      string: 'commits must run the hooks of the repository'
-                    else:
-                      urn:urn-smith:core:operation:if:
-                        condition:
-                          urn:urn-smith:core:operation:matches:
-                            text:
-                              path: input.command
-                            regex:
-                              string: '((.|\n|\r)*[^a-zA-Z0-9_])?HUSKY=0([^a-zA-Z0-9_](.|\n|\r)*)?'
-                        then:
-                          string: 'commits must run their hooks'
-                        else:
-                          urn:urn-smith:core:operation:if:
-                            condition:
-                              urn:urn-smith:core:operation:matches:
-                                text:
-                                  path: input.command
-                                regex:
-                                  string: '((.|\n|\r)*[^a-zA-Z0-9_])?CLAUDECODE([^a-zA-Z0-9_](.|\n|\r)*)?'
-                            then:
-                              string: 'the why check depends on the environment of the session'
-                            else:
-                              string: ''
+    body: none
   is-push:
     description: True when a line of the command runs git push
     intent: Finds each command that sends commits
@@ -143,12 +82,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:matches:
-        text:
-          path: input.command
-        regex:
-          string: '((.|\n|\r)*[^a-zA-Z0-9_])?git[ \t\n\r]+push([^a-zA-Z0-9_](.|\n|\r)*)?'
+    body: none
   deletes-branch:
     description: True when the command runs git push and holds --delete or a -d flag
     intent: Finds the pushes that send no commits
@@ -160,18 +94,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:and:
-        left:
-          urn:urn-smith-tools:why-ledger:operation:is-push:
-            command:
-              path: input.command
-        right:
-          urn:urn-smith:core:operation:matches:
-            text:
-              path: input.command
-            regex:
-              string: '(.|\n|\r)*(--delete|[ \t\n\r]-d)([^a-zA-Z0-9_](.|\n|\r)*)?'
+    body: none
   pushed-branch:
     description: The destination of the second argument of git push that is not a flag, without refs/heads/ and a leading +, or an empty text when there is none
     intent: Finds the branch whose commits the guard checks
@@ -199,12 +122,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:matches:
-        text:
-          path: input.command
-        regex:
-          string: '(.|\n|\r)*(-[fF][ \t\n\r]+title=|--title[= \t\n\r]+)[^ \t\n\r](.|\n|\r)*'
+    body: none
   title:
     description: The title of the -f title= field or the --title flag, without its quotes and with each escaped double quote unescaped
     intent: Lets the guard check the title of a pull request against the answers of the human

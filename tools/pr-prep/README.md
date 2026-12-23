@@ -11,7 +11,7 @@ This directory contains the checks that prepare a branch before it becomes a pul
 - [`pr-prep.contract.yaml`](pr-prep.contract.yaml) is the domain contract `urn:urn-smith-tools:pr-prep`, which reads commit subjects, changed paths and the commands that can make a pull request, and picks the scripts of a change.
 - [`pr-prep.features/`](pr-prep.features/README.md) holds the scenarios that `urn-smith test tools/pr-prep` runs against each operation of the pr-prep contract.
 - [`pr-prep.generated.ts`](pr-prep.generated.ts) holds the boundary parsers and the compiled operations that URN Smith writes for the pr-prep contract.
-- [`pr-prep.implementation.ts`](pr-prep.implementation.ts) holds the implementation of `commit-type`, `head-branch`, `base-branch` and `repo`, the four operations of the pr-prep contract with no body.
+- [`pr-prep.implementation.ts`](pr-prep.implementation.ts) holds the implementation of each operation of the pr-prep contract, and the patterns that read a command.
 - [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that the pr-prep boundary imports.
 - [`core.generated.ts`](core.generated.ts) is the copy of the URN Smith core contract that the pr-prep boundary imports.
 - [`core.implementation.ts`](core.implementation.ts) is the copy of the implementation of the core primitives of URN Smith, which the local `core.generated.ts` loads.

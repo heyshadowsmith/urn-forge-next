@@ -242,12 +242,33 @@ export const FileSchema: v.GenericSchema<unknown, File> = rt.define<File>("urn:u
 
 export interface NoCommentsImplementation {
   /**
+   * yaml when the file name ends with .yml or .yaml, and typescript otherwise
+   *
+   * @intent Picks the parser that reads the file the way its tools read it
+   * @see urn:urn-smith-tools:no-comments:operation:language-of
+   */
+  languageOf(input: FileNameTextFields): Language;
+  /**
+   * True when the last part of the file name has .generated. or _generated. after at least one other character
+   *
+   * @intent Uses the same marker as the build, so the linter skips exactly the files the build may write
+   * @see urn:urn-smith-tools:no-comments:operation:has-generated-file-name
+   */
+  hasGeneratedFileName(input: FileFields): boolean;
+  /**
    * The line and column, each counted from 1, and the start and end offsets of each comment of the source in its language, except a shebang, in the order of the source
    *
    * @intent Finds every comment that the agent must remove, and never mistakes a string, a regular expression or a block scalar for one
    * @see urn:urn-smith-tools:no-comments:operation:find-comments
    */
   findComments(input: SourceTextFields): Problems;
+  /**
+   * True when the file has at least one comment in the language of its name
+   *
+   * @intent Tells a file that the linter flags from a clean one
+   * @see urn:urn-smith-tools:no-comments:operation:has-comments
+   */
+  hasComments(input: FileFields): boolean;
   /**
    * Skips a generated file, flags a file with comments with each comment, and passes a file with none
    *
@@ -266,7 +287,7 @@ export interface NoCommentsImplementation {
  * @see urn:urn-smith-tools:no-comments:operation:language-of
  */
 export function languageOf(input: FileNameTextFields): Language {
-  return ((core.endsWith({ text: input["file-name"], part: ".yml" }) || core.endsWith({ text: input["file-name"], part: ".yaml" })) ? rt.parseOrFail(LanguageSchema, "yaml", "urn:urn-smith-tools:no-comments:operation:language-of") : rt.parseOrFail(LanguageSchema, "typescript", "urn:urn-smith-tools:no-comments:operation:language-of"));
+  return implementation.languageOf(input);
 }
 
 /**
@@ -276,7 +297,7 @@ export function languageOf(input: FileNameTextFields): Language {
  * @see urn:urn-smith-tools:no-comments:operation:has-generated-file-name
  */
 export function hasGeneratedFileName(input: FileFields): boolean {
-  return core.matches({ text: input["file-name"], regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*/)?[^./]+(\\.[^./]+)*[._]generated(\\.[^./]+)+", "urn:urn-smith-tools:no-comments:operation:has-generated-file-name") });
+  return implementation.hasGeneratedFileName(input);
 }
 
 /**
@@ -296,7 +317,7 @@ export function findComments(input: SourceTextFields): Problems {
  * @see urn:urn-smith-tools:no-comments:operation:has-comments
  */
 export function hasComments(input: FileFields): boolean {
-  return core.greaterThan<rt.Decimal>({ left: core.size<Problem>({ list: (findComments({ source: input.source, language: languageOf({ "file-name": input["file-name"] }) }) as never) }), right: rt.Decimal.of("0") });
+  return implementation.hasComments(input);
 }
 
 /**

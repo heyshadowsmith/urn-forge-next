@@ -44,3 +44,14 @@ Feature: node-ok
       """
       false
       """
+
+  Scenario: No readable version on both sides
+    When I run "urn:urn-smith-tools:doctor:operation:node-ok" with:
+      """
+      node-range: "lts"
+      node-version: "unknown"
+      """
+    Then the output is "result":
+      """
+      false
+      """

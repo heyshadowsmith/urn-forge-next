@@ -1,6 +1,6 @@
 # GitHub Retry Features
 
-This directory contains one feature file for each operation of `urn:urn-smith-tools:github-retry` that is not the check of a rule, with the scenarios that `urn-smith test tools/github-retry` runs.
+This directory contains one feature file for each operation of `urn:urn-smith-tools:github-retry`, with the scenarios that `urn-smith test tools/github-retry` runs.
 
 ## Contents
 
@@ -10,3 +10,4 @@ This directory contains one feature file for each operation of `urn:urn-smith-to
 - [`retry.feature`](retry.feature) runs `retry` on a failed call below the limit, and on a failed call at the limit, which it refuses.
 - [`should-retry.feature`](should-retry.feature) runs `should-retry` below and at the limit, on a client error and a limit of one, and checks `within-limit` above the limit.
 - [`stop.feature`](stop.feature) runs `stop` on a client error.
+- [`within-limit-check.feature`](within-limit-check.feature) runs the check of the rule `within-limit` on the last call that the tool may make.

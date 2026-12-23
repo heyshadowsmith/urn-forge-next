@@ -97,6 +97,27 @@ export interface WhyLedgerImplementation {
    */
   namesLedger(input: CommandCheckFields): boolean;
   /**
+   * The reason of the first rule that the command breaks, or an empty text. The rules ban the name of the ledger file, --no-verify, a git commit with -n, core.hooksPath, HUSKY=0 and CLAUDECODE, in this order
+   *
+   * @intent Blocks every known way to skip the hooks or to write the ledger by hand
+   * @see urn:urn-smith-tools:why-ledger:operation:tampering-reason
+   */
+  tamperingReason(input: CommandCheckFields): string;
+  /**
+   * True when a line of the command runs git push
+   *
+   * @intent Finds each command that sends commits
+   * @see urn:urn-smith-tools:why-ledger:operation:is-push
+   */
+  isPush(input: CommandTextFields): boolean;
+  /**
+   * True when the command runs git push and holds --delete or a -d flag
+   *
+   * @intent Finds the pushes that send no commits
+   * @see urn:urn-smith-tools:why-ledger:operation:deletes-branch
+   */
+  deletesBranch(input: CommandTextFields): boolean;
+  /**
    * The destination of the second argument of git push that is not a flag, without refs/heads/ and a leading +, or an empty text when there is none
    *
    * @intent Finds the branch whose commits the guard checks
@@ -105,6 +126,13 @@ export interface WhyLedgerImplementation {
   pushedBranch: {
     pushed(input: CommandTextFields): string;
   };
+  /**
+   * True when the command holds a -f title= field or a --title flag with a value
+   *
+   * @intent Finds each command that opens a pull request with a title
+   * @see urn:urn-smith-tools:why-ledger:operation:has-title
+   */
+  hasTitle(input: CommandTextFields): boolean;
   /**
    * The title of the -f title= field or the --title flag, without its quotes and with each escaped double quote unescaped
    *
@@ -133,7 +161,7 @@ export function namesLedger(input: CommandCheckFields): boolean {
  * @see urn:urn-smith-tools:why-ledger:operation:tampering-reason
  */
 export function tamperingReason(input: CommandCheckFields): string {
-  return (namesLedger({ command: input.command, "ledger-file": input["ledger-file"] }) ? "only the hook that records the human's answers may touch the why ledger" : (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*--no-verify([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-ledger:operation:tampering-reason") }) ? "commits and pushes must run their hooks" : (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?git([^a-zA-Z0-9_|;&]|[^a-zA-Z0-9_|;&][^|;&]*[^a-zA-Z0-9_|;&])commit([^a-zA-Z0-9_|;&][^|;&]*)?[ \\t\\n\\r]-[a-zA-Z]*n[a-zA-Z]*([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-ledger:operation:tampering-reason") }) ? "commits must run their hooks" : (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*core\\.hooksPath(.|\\n|\\r)*", "urn:urn-smith-tools:why-ledger:operation:tampering-reason") }) ? "commits must run the hooks of the repository" : (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?HUSKY=0([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-ledger:operation:tampering-reason") }) ? "commits must run their hooks" : (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?CLAUDECODE([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-ledger:operation:tampering-reason") }) ? "the why check depends on the environment of the session" : ""))))));
+  return implementation.tamperingReason(input);
 }
 
 /**
@@ -143,7 +171,7 @@ export function tamperingReason(input: CommandCheckFields): string {
  * @see urn:urn-smith-tools:why-ledger:operation:is-push
  */
 export function isPush(input: CommandTextFields): boolean {
-  return core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?git[ \\t\\n\\r]+push([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-ledger:operation:is-push") });
+  return implementation.isPush(input);
 }
 
 /**
@@ -153,7 +181,7 @@ export function isPush(input: CommandTextFields): boolean {
  * @see urn:urn-smith-tools:why-ledger:operation:deletes-branch
  */
 export function deletesBranch(input: CommandTextFields): boolean {
-  return (isPush({ command: input.command }) && core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*(--delete|[ \\t\\n\\r]-d)([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:why-ledger:operation:deletes-branch") }));
+  return implementation.deletesBranch(input);
 }
 
 /**
@@ -193,7 +221,7 @@ export function pushedBranchOutputName(input: CommandTextFields): "pushed" | "no
  * @see urn:urn-smith-tools:why-ledger:operation:has-title
  */
 export function hasTitle(input: CommandTextFields): boolean {
-  return core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*(-[fF][ \\t\\n\\r]+title=|--title[= \\t\\n\\r]+)[^ \\t\\n\\r](.|\\n|\\r)*", "urn:urn-smith-tools:why-ledger:operation:has-title") });
+  return implementation.hasTitle(input);
 }
 
 /**

@@ -144,3 +144,14 @@ Feature: creates-pull-request
       """
       false
       """
+
+  Scenario: An echo of the path of the pulls list
+    When I run "urn:urn-smith-tools:pr-prep:operation:creates-pull-request" with:
+      """
+      tool-name: "Bash"
+      command: "echo repos/o/r/pulls"
+      """
+    Then the output is "result":
+      """
+      false
+      """
