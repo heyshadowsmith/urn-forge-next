@@ -1,6 +1,6 @@
 # 0062: Keep no state in a core between calls
 
-Status: amended by 0064, 0086
+Status: amended by 0086
 
 Date: 2026-12-17
 
