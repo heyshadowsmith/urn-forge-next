@@ -17,7 +17,7 @@ export type Count = rt.Decimal & v.Brand<"urn:urn-smith-tools:docs-check:definit
  * @intent Holds a whole number that docs-check reads or reports
  * @see urn:urn-smith-tools:docs-check:definition:count
  */
-export const CountSchema: v.GenericSchema<unknown, Count> = rt.define<Count>("urn:urn-smith-tools:docs-check:definition:count", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck, { bound: rt.Decimal.of("0") }));
+export const CountSchema: v.GenericSchema<unknown, Count> = rt.define<Count>("urn:urn-smith-tools:docs-check:definition:count", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck$, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck$, { bound: rt.Decimal.of("0") }));
 
 /**
  * The text of one Markdown file
@@ -43,7 +43,7 @@ export type MarkdownText = MarkdownTextFields & v.Brand<"urn:urn-smith-tools:doc
  * @intent Holds the text that docs-check reads
  * @see urn:urn-smith-tools:docs-check:definition:markdown-text
  */
-export const MarkdownTextSchema: v.GenericSchema<unknown, MarkdownText> = rt.define<MarkdownText>("urn:urn-smith-tools:docs-check:definition:markdown-text", rt.object({ text: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["text"] }));
+export const MarkdownTextSchema: v.GenericSchema<unknown, MarkdownText> = rt.define<MarkdownText>("urn:urn-smith-tools:docs-check:definition:markdown-text", rt.object({ text: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["text"] }));
 
 /**
  * One line of a Markdown file and its number, counted from 1
@@ -70,7 +70,7 @@ export type DocLine = DocLineFields & v.Brand<"urn:urn-smith-tools:docs-check:de
  * @intent Lets docs-check point at the line of a problem
  * @see urn:urn-smith-tools:docs-check:definition:doc-line
  */
-export const DocLineSchema: v.GenericSchema<unknown, DocLine> = rt.define<DocLine>("urn:urn-smith-tools:docs-check:definition:doc-line", rt.object({ number: CountSchema, text: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["number", "text"] }));
+export const DocLineSchema: v.GenericSchema<unknown, DocLine> = rt.define<DocLine>("urn:urn-smith-tools:docs-check:definition:doc-line", rt.object({ number: CountSchema, text: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["number", "text"] }));
 
 /**
  * Lines of a Markdown file, in their order
@@ -113,7 +113,7 @@ export type Reference = ReferenceFields & v.Brand<"urn:urn-smith-tools:docs-chec
  * @intent Lets docs-check check that a path or a link resolves
  * @see urn:urn-smith-tools:docs-check:definition:reference
  */
-export const ReferenceSchema: v.GenericSchema<unknown, Reference> = rt.define<Reference>("urn:urn-smith-tools:docs-check:definition:reference", rt.object({ target: rt.string(), line: CountSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["target", "line"] }));
+export const ReferenceSchema: v.GenericSchema<unknown, Reference> = rt.define<Reference>("urn:urn-smith-tools:docs-check:definition:reference", rt.object({ target: rt.string(), line: CountSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["target", "line"] }));
 
 /**
  * Link targets or code spans, in the order they appear
@@ -159,7 +159,7 @@ export type Doc = DocFields & v.Brand<"urn:urn-smith-tools:docs-check:definition
  * @intent Gives the docs rules the parts of a file they read
  * @see urn:urn-smith-tools:docs-check:definition:doc
  */
-export const DocSchema: v.GenericSchema<unknown, Doc> = rt.define<Doc>("urn:urn-smith-tools:docs-check:definition:doc", rt.object({ frontmatter: rt.boolean(), prose: DocLinesSchema, fenced: DocLinesSchema, links: ReferencesSchema, code: ReferencesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["frontmatter", "prose", "fenced", "links", "code"] }));
+export const DocSchema: v.GenericSchema<unknown, Doc> = rt.define<Doc>("urn:urn-smith-tools:docs-check:definition:doc", rt.object({ frontmatter: rt.boolean(), prose: DocLinesSchema, fenced: DocLinesSchema, links: ReferencesSchema, code: ReferencesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["frontmatter", "prose", "fenced", "links", "code"] }));
 
 /**
  * The kind of a block of prose
@@ -175,7 +175,7 @@ export type BlockKind = string & v.Brand<"urn:urn-smith-tools:docs-check:definit
  * @intent Names the five kinds of block that the shape rules read
  * @see urn:urn-smith-tools:docs-check:definition:block-kind
  */
-export const BlockKindSchema: v.GenericSchema<unknown, BlockKind> = rt.define<BlockKind>("urn:urn-smith-tools:docs-check:definition:block-kind", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["heading", "list", "paragraph", "table", "other"] }));
+export const BlockKindSchema: v.GenericSchema<unknown, BlockKind> = rt.define<BlockKind>("urn:urn-smith-tools:docs-check:definition:block-kind", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["heading", "list", "paragraph", "table", "other"] }));
 
 /**
  * A heading, list, paragraph, table or other block of prose, with its lines, and the level and title of a heading
@@ -204,7 +204,7 @@ export type Block = BlockFields & v.Brand<"urn:urn-smith-tools:docs-check:defini
  * @intent Gives the shape rules one block of a file
  * @see urn:urn-smith-tools:docs-check:definition:block
  */
-export const BlockSchema: v.GenericSchema<unknown, Block> = rt.define<Block>("urn:urn-smith-tools:docs-check:definition:block", rt.object({ kind: BlockKindSchema, level: CountSchema, title: rt.string(), lines: DocLinesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["kind", "lines"] }));
+export const BlockSchema: v.GenericSchema<unknown, Block> = rt.define<Block>("urn:urn-smith-tools:docs-check:definition:block", rt.object({ kind: BlockKindSchema, level: CountSchema, title: rt.string(), lines: DocLinesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["kind", "lines"] }));
 
 /**
  * The blocks of the prose of a file, in their order
@@ -236,7 +236,7 @@ export type Rule = string & v.Brand<"urn:urn-smith-tools:docs-check:definition:r
  * @intent Names the fifteen rules that docs-check reports
  * @see urn:urn-smith-tools:docs-check:definition:rule
  */
-export const RuleSchema: v.GenericSchema<unknown, Rule> = rt.define<Rule>("urn:urn-smith-tools:docs-check:definition:rule", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["readme-required", "readme-lists-children", "index-lists-pages", "agents-imports-only", "readme-shape", "index-shape", "page-summary", "decision-shape", "vendored-dropped", "no-duplicates", "links-resolve", "paths-exist", "scripts-exist", "drift", "decision-needed"] }));
+export const RuleSchema: v.GenericSchema<unknown, Rule> = rt.define<Rule>("urn:urn-smith-tools:docs-check:definition:rule", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["readme-required", "readme-lists-children", "index-lists-pages", "agents-imports-only", "readme-shape", "index-shape", "page-summary", "decision-shape", "vendored-dropped", "no-duplicates", "links-resolve", "paths-exist", "scripts-exist", "drift", "decision-needed"] }));
 
 /**
  * Whether docs-check only reports its problems or also fails the pull request
@@ -252,7 +252,7 @@ export type Mode = string & v.Brand<"urn:urn-smith-tools:docs-check:definition:m
  * @intent Names the two modes of docs-check
  * @see urn:urn-smith-tools:docs-check:definition:mode
  */
-export const ModeSchema: v.GenericSchema<unknown, Mode> = rt.define<Mode>("urn:urn-smith-tools:docs-check:definition:mode", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["shadow", "enforce"] }));
+export const ModeSchema: v.GenericSchema<unknown, Mode> = rt.define<Mode>("urn:urn-smith-tools:docs-check:definition:mode", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["shadow", "enforce"] }));
 
 /**
  * A problem that a rule found, with its path, its line when it has one, and a message
@@ -281,7 +281,7 @@ export type Failure = FailureFields & v.Brand<"urn:urn-smith-tools:docs-check:de
  * @intent Tells the author what to fix and where
  * @see urn:urn-smith-tools:docs-check:definition:failure
  */
-export const FailureSchema: v.GenericSchema<unknown, Failure> = rt.define<Failure>("urn:urn-smith-tools:docs-check:definition:failure", rt.object({ rule: RuleSchema, path: rt.string(), line: CountSchema, message: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["rule", "path", "message"] }));
+export const FailureSchema: v.GenericSchema<unknown, Failure> = rt.define<Failure>("urn:urn-smith-tools:docs-check:definition:failure", rt.object({ rule: RuleSchema, path: rt.string(), line: CountSchema, message: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["rule", "path", "message"] }));
 
 /**
  * The problems that docs-check found, in their order
@@ -324,7 +324,7 @@ export type CommentFacts = CommentFactsFields & v.Brand<"urn:urn-smith-tools:doc
  * @intent Gives docs-comment what it writes
  * @see urn:urn-smith-tools:docs-check:definition:comment-facts
  */
-export const CommentFactsSchema: v.GenericSchema<unknown, CommentFacts> = rt.define<CommentFacts>("urn:urn-smith-tools:docs-check:definition:comment-facts", rt.object({ mode: ModeSchema, failures: FailuresSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["mode", "failures"] }));
+export const CommentFactsSchema: v.GenericSchema<unknown, CommentFacts> = rt.define<CommentFacts>("urn:urn-smith-tools:docs-check:definition:comment-facts", rt.object({ mode: ModeSchema, failures: FailuresSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["mode", "failures"] }));
 
 /**
  * Texts in their order, such as paths, record numbers or npm script names
@@ -366,7 +366,7 @@ export type FailureSet = FailureSetFields & v.Brand<"urn:urn-smith-tools:docs-ch
  * @intent Gives sort-failures what it orders
  * @see urn:urn-smith-tools:docs-check:definition:failure-set
  */
-export const FailureSetSchema: v.GenericSchema<unknown, FailureSet> = rt.define<FailureSet>("urn:urn-smith-tools:docs-check:definition:failure-set", rt.object({ failures: FailuresSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["failures"] }));
+export const FailureSetSchema: v.GenericSchema<unknown, FailureSet> = rt.define<FailureSet>("urn:urn-smith-tools:docs-check:definition:failure-set", rt.object({ failures: FailuresSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["failures"] }));
 
 /**
  * The layer of a Markdown file whose shape docs-check checks
@@ -382,7 +382,7 @@ export type Layer = string & v.Brand<"urn:urn-smith-tools:docs-check:definition:
  * @intent Names the three layers with a fixed shape
  * @see urn:urn-smith-tools:docs-check:definition:layer
  */
-export const LayerSchema: v.GenericSchema<unknown, Layer> = rt.define<Layer>("urn:urn-smith-tools:docs-check:definition:layer", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["readme", "index", "page"] }));
+export const LayerSchema: v.GenericSchema<unknown, Layer> = rt.define<Layer>("urn:urn-smith-tools:docs-check:definition:layer", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["readme", "index", "page"] }));
 
 /**
  * The path, the layer and the blocks of a README, an index or a page
@@ -410,7 +410,7 @@ export type ShapeFacts = ShapeFactsFields & v.Brand<"urn:urn-smith-tools:docs-ch
  * @intent Gives doc-shape the file it checks
  * @see urn:urn-smith-tools:docs-check:definition:shape-facts
  */
-export const ShapeFactsSchema: v.GenericSchema<unknown, ShapeFacts> = rt.define<ShapeFacts>("urn:urn-smith-tools:docs-check:definition:shape-facts", rt.object({ path: rt.string(), layer: LayerSchema, blocks: BlocksSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path", "layer", "blocks"] }));
+export const ShapeFactsSchema: v.GenericSchema<unknown, ShapeFacts> = rt.define<ShapeFacts>("urn:urn-smith-tools:docs-check:definition:shape-facts", rt.object({ path: rt.string(), layer: LayerSchema, blocks: BlocksSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "layer", "blocks"] }));
 
 /**
  * A link of a decision record, where it resolves to, whether that path exists, whether it points at GitHub, and whether it stays in the docs site of the record
@@ -441,7 +441,7 @@ export type CodeLink = CodeLinkFields & v.Brand<"urn:urn-smith-tools:docs-check:
  * @intent Gives decision-shape what it knows about one link
  * @see urn:urn-smith-tools:docs-check:definition:code-link
  */
-export const CodeLinkSchema: v.GenericSchema<unknown, CodeLink> = rt.define<CodeLink>("urn:urn-smith-tools:docs-check:definition:code-link", rt.object({ target: rt.string(), line: CountSchema, resolved: rt.string(), exists: rt.boolean(), "on-github": rt.boolean(), "same-site": rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["target", "line", "exists", "on-github", "same-site"] }));
+export const CodeLinkSchema: v.GenericSchema<unknown, CodeLink> = rt.define<CodeLink>("urn:urn-smith-tools:docs-check:definition:code-link", rt.object({ target: rt.string(), line: CountSchema, resolved: rt.string(), exists: rt.boolean(), "on-github": rt.boolean(), "same-site": rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["target", "line", "exists", "on-github", "same-site"] }));
 
 /**
  * The links of a decision record, in their order
@@ -489,7 +489,7 @@ export type DecisionFacts = DecisionFactsFields & v.Brand<"urn:urn-smith-tools:d
  * @intent Gives decision-shape the record it checks
  * @see urn:urn-smith-tools:docs-check:definition:decision-facts
  */
-export const DecisionFactsSchema: v.GenericSchema<unknown, DecisionFacts> = rt.define<DecisionFacts>("urn:urn-smith-tools:docs-check:definition:decision-facts", rt.object({ path: rt.string(), prose: DocLinesSchema, blocks: BlocksSchema, links: CodeLinksSchema, numbers: ValuesSchema, "repo-url": rt.string(), "in-site": rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path", "prose", "blocks", "links", "numbers", "in-site"] }));
+export const DecisionFactsSchema: v.GenericSchema<unknown, DecisionFacts> = rt.define<DecisionFacts>("urn:urn-smith-tools:docs-check:definition:decision-facts", rt.object({ path: rt.string(), prose: DocLinesSchema, blocks: BlocksSchema, links: CodeLinksSchema, numbers: ValuesSchema, "repo-url": rt.string(), "in-site": rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "prose", "blocks", "links", "numbers", "in-site"] }));
 
 /**
  * The path and the text of a top file such as AGENTS.md, and every file of the repository
@@ -517,7 +517,7 @@ export type ImportFacts = ImportFactsFields & v.Brand<"urn:urn-smith-tools:docs-
  * @intent Gives agents-imports the file it checks
  * @see urn:urn-smith-tools:docs-check:definition:import-facts
  */
-export const ImportFactsSchema: v.GenericSchema<unknown, ImportFacts> = rt.define<ImportFacts>("urn:urn-smith-tools:docs-check:definition:import-facts", rt.object({ path: rt.string(), text: rt.string(), files: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path", "text", "files"] }));
+export const ImportFactsSchema: v.GenericSchema<unknown, ImportFacts> = rt.define<ImportFacts>("urn:urn-smith-tools:docs-check:definition:import-facts", rt.object({ path: rt.string(), text: rt.string(), files: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "text", "files"] }));
 
 /**
  * A Markdown file that docs-check compares with the others, and the lines of its prose
@@ -544,7 +544,7 @@ export type DuplicateDoc = DuplicateDocFields & v.Brand<"urn:urn-smith-tools:doc
  * @intent Gives duplicates the lines of one file
  * @see urn:urn-smith-tools:docs-check:definition:duplicate-doc
  */
-export const DuplicateDocSchema: v.GenericSchema<unknown, DuplicateDoc> = rt.define<DuplicateDoc>("urn:urn-smith-tools:docs-check:definition:duplicate-doc", rt.object({ path: rt.string(), lines: DocLinesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path", "lines"] }));
+export const DuplicateDocSchema: v.GenericSchema<unknown, DuplicateDoc> = rt.define<DuplicateDoc>("urn:urn-smith-tools:docs-check:definition:duplicate-doc", rt.object({ path: rt.string(), lines: DocLinesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "lines"] }));
 
 /**
  * The Markdown files that docs-check compares, in order of their paths
@@ -587,7 +587,7 @@ export type DuplicateFacts = DuplicateFactsFields & v.Brand<"urn:urn-smith-tools
  * @intent Gives duplicates what it compares
  * @see urn:urn-smith-tools:docs-check:definition:duplicate-facts
  */
-export const DuplicateFactsSchema: v.GenericSchema<unknown, DuplicateFacts> = rt.define<DuplicateFacts>("urn:urn-smith-tools:docs-check:definition:duplicate-facts", rt.object({ docs: DuplicateDocsSchema, "min-words": CountSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["docs", "min-words"] }));
+export const DuplicateFactsSchema: v.GenericSchema<unknown, DuplicateFacts> = rt.define<DuplicateFacts>("urn:urn-smith-tools:docs-check:definition:duplicate-facts", rt.object({ docs: DuplicateDocsSchema, "min-words": CountSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["docs", "min-words"] }));
 
 /**
  * The path and the lines of a Markdown file, and the npm scripts that the package.json files define
@@ -615,7 +615,7 @@ export type ScriptFacts = ScriptFactsFields & v.Brand<"urn:urn-smith-tools:docs-
  * @intent Gives scripts-exist what it checks
  * @see urn:urn-smith-tools:docs-check:definition:script-facts
  */
-export const ScriptFactsSchema: v.GenericSchema<unknown, ScriptFacts> = rt.define<ScriptFacts>("urn:urn-smith-tools:docs-check:definition:script-facts", rt.object({ path: rt.string(), lines: DocLinesSchema, scripts: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path", "lines", "scripts"] }));
+export const ScriptFactsSchema: v.GenericSchema<unknown, ScriptFacts> = rt.define<ScriptFacts>("urn:urn-smith-tools:docs-check:definition:script-facts", rt.object({ path: rt.string(), lines: DocLinesSchema, scripts: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "lines", "scripts"] }));
 
 /**
  * A commit of a pull request, with its sha, its Effect when it has one, whether it says its docs are unchanged, and the records it follows
@@ -644,7 +644,7 @@ export type PrCommit = PrCommitFields & v.Brand<"urn:urn-smith-tools:docs-check:
  * @intent Gives pr-problems what the trailers of one commit say
  * @see urn:urn-smith-tools:docs-check:definition:pr-commit
  */
-export const PrCommitSchema: v.GenericSchema<unknown, PrCommit> = rt.define<PrCommit>("urn:urn-smith-tools:docs-check:definition:pr-commit", rt.object({ sha: rt.string(), effect: rt.string(), "docs-unchanged": rt.boolean(), decisions: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["sha", "docs-unchanged", "decisions"] }));
+export const PrCommitSchema: v.GenericSchema<unknown, PrCommit> = rt.define<PrCommit>("urn:urn-smith-tools:docs-check:definition:pr-commit", rt.object({ sha: rt.string(), effect: rt.string(), "docs-unchanged": rt.boolean(), decisions: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["sha", "docs-unchanged", "decisions"] }));
 
 /**
  * The commits of a pull request, oldest first
@@ -687,7 +687,7 @@ export type CommitPaths = CommitPathsFields & v.Brand<"urn:urn-smith-tools:docs-
  * @intent Gives pr-problems the matching paths of one commit
  * @see urn:urn-smith-tools:docs-check:definition:commit-paths
  */
-export const CommitPathsSchema: v.GenericSchema<unknown, CommitPaths> = rt.define<CommitPaths>("urn:urn-smith-tools:docs-check:definition:commit-paths", rt.object({ sha: rt.string(), paths: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["sha", "paths"] }));
+export const CommitPathsSchema: v.GenericSchema<unknown, CommitPaths> = rt.define<CommitPaths>("urn:urn-smith-tools:docs-check:definition:commit-paths", rt.object({ sha: rt.string(), paths: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["sha", "paths"] }));
 
 /**
  * The matching paths of each commit, oldest first
@@ -731,7 +731,7 @@ export type DriftRule = DriftRuleFields & v.Brand<"urn:urn-smith-tools:docs-chec
  * @intent Gives pr-problems one rule that ties code to its docs
  * @see urn:urn-smith-tools:docs-check:definition:drift-rule
  */
-export const DriftRuleSchema: v.GenericSchema<unknown, DriftRule> = rt.define<DriftRule>("urn:urn-smith-tools:docs-check:definition:drift-rule", rt.object({ docs: ValuesSchema, "docs-changed": rt.boolean(), matches: CommitPathsListSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["docs-changed", "matches"] }));
+export const DriftRuleSchema: v.GenericSchema<unknown, DriftRule> = rt.define<DriftRule>("urn:urn-smith-tools:docs-check:definition:drift-rule", rt.object({ docs: ValuesSchema, "docs-changed": rt.boolean(), matches: CommitPathsListSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["docs-changed", "matches"] }));
 
 /**
  * The drift rules of the docs map, in their order
@@ -779,7 +779,7 @@ export type PrFacts = PrFactsFields & v.Brand<"urn:urn-smith-tools:docs-check:de
  * @intent Gives pr-problems what it checks
  * @see urn:urn-smith-tools:docs-check:definition:pr-facts
  */
-export const PrFactsSchema: v.GenericSchema<unknown, PrFacts> = rt.define<PrFacts>("urn:urn-smith-tools:docs-check:definition:pr-facts", rt.object({ commits: PrCommitsSchema, drift: DriftRulesSchema, linked: ValuesSchema, records: ValuesSchema, "decisions-dir": rt.string(), triggered: CommitPathsListSchema, recorded: rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["commits", "drift", "linked", "records", "decisions-dir", "triggered", "recorded"] }));
+export const PrFactsSchema: v.GenericSchema<unknown, PrFacts> = rt.define<PrFacts>("urn:urn-smith-tools:docs-check:definition:pr-facts", rt.object({ commits: PrCommitsSchema, drift: DriftRulesSchema, linked: ValuesSchema, records: ValuesSchema, "decisions-dir": rt.string(), triggered: CommitPathsListSchema, recorded: rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["commits", "drift", "linked", "records", "decisions-dir", "triggered", "recorded"] }));
 
 /**
  * The files that the docs map drops from copies from other projects, and every file in the repository
@@ -806,7 +806,7 @@ export type DroppedFacts = DroppedFactsFields & v.Brand<"urn:urn-smith-tools:doc
  * @intent Gives dropped-files what it checks
  * @see urn:urn-smith-tools:docs-check:definition:dropped-facts
  */
-export const DroppedFactsSchema: v.GenericSchema<unknown, DroppedFacts> = rt.define<DroppedFacts>("urn:urn-smith-tools:docs-check:definition:dropped-facts", rt.object({ dropped: ValuesSchema, files: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["dropped", "files"] }));
+export const DroppedFactsSchema: v.GenericSchema<unknown, DroppedFacts> = rt.define<DroppedFacts>("urn:urn-smith-tools:docs-check:definition:dropped-facts", rt.object({ dropped: ValuesSchema, files: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["dropped", "files"] }));
 
 /**
  * A folder that needs no exemption, with whether it holds files other than Markdown and whether it has a README
@@ -834,7 +834,7 @@ export type ReadmeFolder = ReadmeFolderFields & v.Brand<"urn:urn-smith-tools:doc
  * @intent Gives readme-required one folder
  * @see urn:urn-smith-tools:docs-check:definition:readme-folder
  */
-export const ReadmeFolderSchema: v.GenericSchema<unknown, ReadmeFolder> = rt.define<ReadmeFolder>("urn:urn-smith-tools:docs-check:definition:readme-folder", rt.object({ dir: rt.string(), "other-files": rt.boolean(), readme: rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["dir", "other-files", "readme"] }));
+export const ReadmeFolderSchema: v.GenericSchema<unknown, ReadmeFolder> = rt.define<ReadmeFolder>("urn:urn-smith-tools:docs-check:definition:readme-folder", rt.object({ dir: rt.string(), "other-files": rt.boolean(), readme: rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["dir", "other-files", "readme"] }));
 
 /**
  * The folders that readme-required checks, sorted
@@ -876,7 +876,7 @@ export type FolderFacts = FolderFactsFields & v.Brand<"urn:urn-smith-tools:docs-
  * @intent Gives readme-required what it checks
  * @see urn:urn-smith-tools:docs-check:definition:folder-facts
  */
-export const FolderFactsSchema: v.GenericSchema<unknown, FolderFacts> = rt.define<FolderFacts>("urn:urn-smith-tools:docs-check:definition:folder-facts", rt.object({ folders: ReadmeFoldersSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["folders"] }));
+export const FolderFactsSchema: v.GenericSchema<unknown, FolderFacts> = rt.define<FolderFacts>("urn:urn-smith-tools:docs-check:definition:folder-facts", rt.object({ folders: ReadmeFoldersSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["folders"] }));
 
 /**
  * A doc and the paths that its links resolve to
@@ -903,7 +903,7 @@ export type DocTargets = DocTargetsFields & v.Brand<"urn:urn-smith-tools:docs-ch
  * @intent Gives a check what one doc links
  * @see urn:urn-smith-tools:docs-check:definition:doc-targets
  */
-export const DocTargetsSchema: v.GenericSchema<unknown, DocTargets> = rt.define<DocTargets>("urn:urn-smith-tools:docs-check:definition:doc-targets", rt.object({ doc: rt.string(), targets: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["doc", "targets"] }));
+export const DocTargetsSchema: v.GenericSchema<unknown, DocTargets> = rt.define<DocTargets>("urn:urn-smith-tools:docs-check:definition:doc-targets", rt.object({ doc: rt.string(), targets: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["doc", "targets"] }));
 
 /**
  * The docs and the paths that their links resolve to
@@ -946,7 +946,7 @@ export type ListedFile = ListedFileFields & v.Brand<"urn:urn-smith-tools:docs-ch
  * @intent Gives readme-children one file to find in a README
  * @see urn:urn-smith-tools:docs-check:definition:listed-file
  */
-export const ListedFileSchema: v.GenericSchema<unknown, ListedFile> = rt.define<ListedFile>("urn:urn-smith-tools:docs-check:definition:listed-file", rt.object({ path: rt.string(), root: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path"] }));
+export const ListedFileSchema: v.GenericSchema<unknown, ListedFile> = rt.define<ListedFile>("urn:urn-smith-tools:docs-check:definition:listed-file", rt.object({ path: rt.string(), root: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path"] }));
 
 /**
  * The files that a README must list, sorted
@@ -992,7 +992,7 @@ export type ChildrenFacts = ChildrenFactsFields & v.Brand<"urn:urn-smith-tools:d
  * @intent Gives readme-children what it checks
  * @see urn:urn-smith-tools:docs-check:definition:children-facts
  */
-export const ChildrenFactsSchema: v.GenericSchema<unknown, ChildrenFacts> = rt.define<ChildrenFacts>("urn:urn-smith-tools:docs-check:definition:children-facts", rt.object({ files: ValuesSchema, entries: ListedFilesSchema, folders: ValuesSchema, sites: ValuesSchema, links: DocTargetsListSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["files", "entries", "folders", "sites", "links"] }));
+export const ChildrenFactsSchema: v.GenericSchema<unknown, ChildrenFacts> = rt.define<ChildrenFacts>("urn:urn-smith-tools:docs-check:definition:children-facts", rt.object({ files: ValuesSchema, entries: ListedFilesSchema, folders: ValuesSchema, sites: ValuesSchema, links: DocTargetsListSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["files", "entries", "folders", "sites", "links"] }));
 
 /**
  * A folder of a docs site, with its site, its pages, its child folders with an index, whether it has an index, and what that index links
@@ -1023,7 +1023,7 @@ export type SiteFolder = SiteFolderFields & v.Brand<"urn:urn-smith-tools:docs-ch
  * @intent Gives index-pages one folder of a site
  * @see urn:urn-smith-tools:docs-check:definition:site-folder
  */
-export const SiteFolderSchema: v.GenericSchema<unknown, SiteFolder> = rt.define<SiteFolder>("urn:urn-smith-tools:docs-check:definition:site-folder", rt.object({ dir: rt.string(), site: rt.string(), pages: ValuesSchema, children: ValuesSchema, "has-index": rt.boolean(), targets: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["dir", "site", "pages", "children", "has-index", "targets"] }));
+export const SiteFolderSchema: v.GenericSchema<unknown, SiteFolder> = rt.define<SiteFolder>("urn:urn-smith-tools:docs-check:definition:site-folder", rt.object({ dir: rt.string(), site: rt.string(), pages: ValuesSchema, children: ValuesSchema, "has-index": rt.boolean(), targets: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["dir", "site", "pages", "children", "has-index", "targets"] }));
 
 /**
  * The folders of the docs sites, sorted within each site
@@ -1065,7 +1065,7 @@ export type IndexFacts = IndexFactsFields & v.Brand<"urn:urn-smith-tools:docs-ch
  * @intent Gives index-pages what it checks
  * @see urn:urn-smith-tools:docs-check:definition:index-facts
  */
-export const IndexFactsSchema: v.GenericSchema<unknown, IndexFacts> = rt.define<IndexFacts>("urn:urn-smith-tools:docs-check:definition:index-facts", rt.object({ folders: SiteFoldersSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["folders"] }));
+export const IndexFactsSchema: v.GenericSchema<unknown, IndexFacts> = rt.define<IndexFacts>("urn:urn-smith-tools:docs-check:definition:index-facts", rt.object({ folders: SiteFoldersSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["folders"] }));
 
 /**
  * A folder of decision records, with the names of its Markdown files, sorted
@@ -1092,7 +1092,7 @@ export type RecordFolder = RecordFolderFields & v.Brand<"urn:urn-smith-tools:doc
  * @intent Gives record-numbers one folder of records
  * @see urn:urn-smith-tools:docs-check:definition:record-folder
  */
-export const RecordFolderSchema: v.GenericSchema<unknown, RecordFolder> = rt.define<RecordFolder>("urn:urn-smith-tools:docs-check:definition:record-folder", rt.object({ dir: rt.string(), names: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["dir", "names"] }));
+export const RecordFolderSchema: v.GenericSchema<unknown, RecordFolder> = rt.define<RecordFolder>("urn:urn-smith-tools:docs-check:definition:record-folder", rt.object({ dir: rt.string(), names: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["dir", "names"] }));
 
 /**
  * The folders of decision records
@@ -1134,7 +1134,7 @@ export type RecordFacts = RecordFactsFields & v.Brand<"urn:urn-smith-tools:docs-
  * @intent Gives record-numbers what it checks
  * @see urn:urn-smith-tools:docs-check:definition:record-facts
  */
-export const RecordFactsSchema: v.GenericSchema<unknown, RecordFacts> = rt.define<RecordFacts>("urn:urn-smith-tools:docs-check:definition:record-facts", rt.object({ folders: RecordFoldersSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["folders"] }));
+export const RecordFactsSchema: v.GenericSchema<unknown, RecordFacts> = rt.define<RecordFacts>("urn:urn-smith-tools:docs-check:definition:record-facts", rt.object({ folders: RecordFoldersSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["folders"] }));
 
 /**
  * A link target or a code span of a doc
@@ -1161,7 +1161,7 @@ export type DocRef = DocRefFields & v.Brand<"urn:urn-smith-tools:docs-check:defi
  * @intent Names one reference that resolve-refs resolves
  * @see urn:urn-smith-tools:docs-check:definition:doc-ref
  */
-export const DocRefSchema: v.GenericSchema<unknown, DocRef> = rt.define<DocRef>("urn:urn-smith-tools:docs-check:definition:doc-ref", rt.object({ doc: rt.string(), target: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["doc", "target"] }));
+export const DocRefSchema: v.GenericSchema<unknown, DocRef> = rt.define<DocRef>("urn:urn-smith-tools:docs-check:definition:doc-ref", rt.object({ doc: rt.string(), target: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["doc", "target"] }));
 
 /**
  * The references of the docs, in their order
@@ -1203,7 +1203,7 @@ export type RefList = RefListFields & v.Brand<"urn:urn-smith-tools:docs-check:de
  * @intent Gives path-patterns what it reads
  * @see urn:urn-smith-tools:docs-check:definition:ref-list
  */
-export const RefListSchema: v.GenericSchema<unknown, RefList> = rt.define<RefList>("urn:urn-smith-tools:docs-check:definition:ref-list", rt.object({ refs: DocRefsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["refs"] }));
+export const RefListSchema: v.GenericSchema<unknown, RefList> = rt.define<RefList>("urn:urn-smith-tools:docs-check:definition:ref-list", rt.object({ refs: DocRefsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["refs"] }));
 
 /**
  * A code span that may name a path, with the path it names and the globs to match it against when it is a glob
@@ -1232,7 +1232,7 @@ export type PathPattern = PathPatternFields & v.Brand<"urn:urn-smith-tools:docs-
  * @intent Tells the shell what to match for one code span
  * @see urn:urn-smith-tools:docs-check:definition:path-pattern
  */
-export const PathPatternSchema: v.GenericSchema<unknown, PathPattern> = rt.define<PathPattern>("urn:urn-smith-tools:docs-check:definition:path-pattern", rt.object({ doc: rt.string(), target: rt.string(), trimmed: rt.string(), globs: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["doc", "target", "trimmed", "globs"] }));
+export const PathPatternSchema: v.GenericSchema<unknown, PathPattern> = rt.define<PathPattern>("urn:urn-smith-tools:docs-check:definition:path-pattern", rt.object({ doc: rt.string(), target: rt.string(), trimmed: rt.string(), globs: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["doc", "target", "trimmed", "globs"] }));
 
 /**
  * The code spans that may name a path, in their order
@@ -1277,7 +1277,7 @@ export type PathFact = PathFactFields & v.Brand<"urn:urn-smith-tools:docs-check:
  * @intent Gives resolve-refs what the shell matched for one code span
  * @see urn:urn-smith-tools:docs-check:definition:path-fact
  */
-export const PathFactSchema: v.GenericSchema<unknown, PathFact> = rt.define<PathFact>("urn:urn-smith-tools:docs-check:definition:path-fact", rt.object({ doc: rt.string(), target: rt.string(), output: rt.boolean(), "glob-found": rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["doc", "target", "output", "glob-found"] }));
+export const PathFactSchema: v.GenericSchema<unknown, PathFact> = rt.define<PathFact>("urn:urn-smith-tools:docs-check:definition:path-fact", rt.object({ doc: rt.string(), target: rt.string(), output: rt.boolean(), "glob-found": rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["doc", "target", "output", "glob-found"] }));
 
 /**
  * The code spans of the docs, with what the shell matched
@@ -1324,7 +1324,7 @@ export type ResolveFacts = ResolveFactsFields & v.Brand<"urn:urn-smith-tools:doc
  * @intent Gives resolve-refs what it reads
  * @see urn:urn-smith-tools:docs-check:definition:resolve-facts
  */
-export const ResolveFactsSchema: v.GenericSchema<unknown, ResolveFacts> = rt.define<ResolveFacts>("urn:urn-smith-tools:docs-check:definition:resolve-facts", rt.object({ files: ValuesSchema, dirs: ValuesSchema, sites: ValuesSchema, "repo-url": rt.string(), links: DocRefsSchema, paths: PathFactsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["files", "dirs", "sites", "links", "paths"] }));
+export const ResolveFactsSchema: v.GenericSchema<unknown, ResolveFacts> = rt.define<ResolveFacts>("urn:urn-smith-tools:docs-check:definition:resolve-facts", rt.object({ files: ValuesSchema, dirs: ValuesSchema, sites: ValuesSchema, "repo-url": rt.string(), links: DocRefsSchema, paths: PathFactsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["files", "dirs", "sites", "links", "paths"] }));
 
 /**
  * A link of a doc, the path it resolves to when it names one, and whether it points at the repository on GitHub
@@ -1353,7 +1353,7 @@ export type ResolvedLink = ResolvedLinkFields & v.Brand<"urn:urn-smith-tools:doc
  * @intent Tells a check where one link leads
  * @see urn:urn-smith-tools:docs-check:definition:resolved-link
  */
-export const ResolvedLinkSchema: v.GenericSchema<unknown, ResolvedLink> = rt.define<ResolvedLink>("urn:urn-smith-tools:docs-check:definition:resolved-link", rt.object({ doc: rt.string(), target: rt.string(), resolved: rt.string(), "on-github": rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["doc", "target", "on-github"] }));
+export const ResolvedLinkSchema: v.GenericSchema<unknown, ResolvedLink> = rt.define<ResolvedLink>("urn:urn-smith-tools:docs-check:definition:resolved-link", rt.object({ doc: rt.string(), target: rt.string(), resolved: rt.string(), "on-github": rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["doc", "target", "on-github"] }));
 
 /**
  * The links of the docs, in their order
@@ -1399,7 +1399,7 @@ export type ResolvedPath = ResolvedPathFields & v.Brand<"urn:urn-smith-tools:doc
  * @intent Tells a check what one code span names
  * @see urn:urn-smith-tools:docs-check:definition:resolved-path
  */
-export const ResolvedPathSchema: v.GenericSchema<unknown, ResolvedPath> = rt.define<ResolvedPath>("urn:urn-smith-tools:docs-check:definition:resolved-path", rt.object({ doc: rt.string(), target: rt.string(), checked: rt.boolean(), found: rt.boolean(), resolved: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["doc", "target", "checked", "found"] }));
+export const ResolvedPathSchema: v.GenericSchema<unknown, ResolvedPath> = rt.define<ResolvedPath>("urn:urn-smith-tools:docs-check:definition:resolved-path", rt.object({ doc: rt.string(), target: rt.string(), checked: rt.boolean(), found: rt.boolean(), resolved: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["doc", "target", "checked", "found"] }));
 
 /**
  * The code spans of the docs, in their order
@@ -1442,7 +1442,7 @@ export type ResolvedRefs = ResolvedRefsFields & v.Brand<"urn:urn-smith-tools:doc
  * @intent Holds the result of resolve-refs
  * @see urn:urn-smith-tools:docs-check:definition:resolved-refs
  */
-export const ResolvedRefsSchema: v.GenericSchema<unknown, ResolvedRefs> = rt.define<ResolvedRefs>("urn:urn-smith-tools:docs-check:definition:resolved-refs", rt.object({ links: ResolvedLinksSchema, paths: ResolvedPathsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["links", "paths"] }));
+export const ResolvedRefsSchema: v.GenericSchema<unknown, ResolvedRefs> = rt.define<ResolvedRefs>("urn:urn-smith-tools:docs-check:definition:resolved-refs", rt.object({ links: ResolvedLinksSchema, paths: ResolvedPathsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["links", "paths"] }));
 
 /**
  * A code span of a doc, its line, whether it names a path, and whether that path exists
@@ -1471,7 +1471,7 @@ export type PathCheck = PathCheckFields & v.Brand<"urn:urn-smith-tools:docs-chec
  * @intent Gives link-problems one code span
  * @see urn:urn-smith-tools:docs-check:definition:path-check
  */
-export const PathCheckSchema: v.GenericSchema<unknown, PathCheck> = rt.define<PathCheck>("urn:urn-smith-tools:docs-check:definition:path-check", rt.object({ target: rt.string(), line: CountSchema, checked: rt.boolean(), found: rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["target", "line", "checked", "found"] }));
+export const PathCheckSchema: v.GenericSchema<unknown, PathCheck> = rt.define<PathCheck>("urn:urn-smith-tools:docs-check:definition:path-check", rt.object({ target: rt.string(), line: CountSchema, checked: rt.boolean(), found: rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["target", "line", "checked", "found"] }));
 
 /**
  * The code spans of a doc, in their order
@@ -1518,7 +1518,7 @@ export type LinkProblemFacts = LinkProblemFactsFields & v.Brand<"urn:urn-smith-t
  * @intent Gives link-problems what it checks
  * @see urn:urn-smith-tools:docs-check:definition:link-problem-facts
  */
-export const LinkProblemFactsSchema: v.GenericSchema<unknown, LinkProblemFacts> = rt.define<LinkProblemFacts>("urn:urn-smith-tools:docs-check:definition:link-problem-facts", rt.object({ path: rt.string(), "in-site": rt.boolean(), readme: rt.boolean(), "repo-url": rt.string(), links: CodeLinksSchema, paths: PathChecksSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path", "in-site", "readme", "links", "paths"] }));
+export const LinkProblemFactsSchema: v.GenericSchema<unknown, LinkProblemFacts> = rt.define<LinkProblemFacts>("urn:urn-smith-tools:docs-check:definition:link-problem-facts", rt.object({ path: rt.string(), "in-site": rt.boolean(), readme: rt.boolean(), "repo-url": rt.string(), links: CodeLinksSchema, paths: PathChecksSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "in-site", "readme", "links", "paths"] }));
 
 /**
  * The version of the format of docs-map.yml
@@ -1534,7 +1534,7 @@ export type MapVersion = rt.Decimal & v.Brand<"urn:urn-smith-tools:docs-check:de
  * @intent Refuses a file of a format that docs-check does not know
  * @see urn:urn-smith-tools:docs-check:definition:map-version
  */
-export const MapVersionSchema: v.GenericSchema<unknown, MapVersion> = rt.define<MapVersion>("urn:urn-smith-tools:docs-check:definition:map-version", rt.decimal(), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck, { bound: rt.Decimal.of("1") }), rt.ruleCheck(core.atMostBoundRule, core.atMostBoundCheck, { bound: rt.Decimal.of("1") }));
+export const MapVersionSchema: v.GenericSchema<unknown, MapVersion> = rt.define<MapVersion>("urn:urn-smith-tools:docs-check:definition:map-version", rt.decimal(), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck$, { bound: rt.Decimal.of("1") }), rt.ruleCheck(core.atMostBoundRule, core.atMostBoundCheck$, { bound: rt.Decimal.of("1") }));
 
 /**
  * The https address of the repository on GitHub, with no slash at its end
@@ -1550,7 +1550,7 @@ export type RepoUrl = string & v.Brand<"urn:urn-smith-tools:docs-check:definitio
  * @intent Lets docs-check tell a link to its own repository
  * @see urn:urn-smith-tools:docs-check:definition:repo-url
  */
-export const RepoUrlSchema: v.GenericSchema<unknown, RepoUrl> = rt.define<RepoUrl>("urn:urn-smith-tools:docs-check:definition:repo-url", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck, { pattern: "https://[^\\s]+[^/]" }));
+export const RepoUrlSchema: v.GenericSchema<unknown, RepoUrl> = rt.define<RepoUrl>("urn:urn-smith-tools:docs-check:definition:repo-url", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck$, { pattern: "https://[^\\s]+[^/]" }));
 
 /**
  * A path from the root of the repository, with a slash at its start and no wildcard
@@ -1566,7 +1566,7 @@ export type DroppedPath = string & v.Brand<"urn:urn-smith-tools:docs-check:defin
  * @intent Names one file that must not come back in a copy
  * @see urn:urn-smith-tools:docs-check:definition:dropped-path
  */
-export const DroppedPathSchema: v.GenericSchema<unknown, DroppedPath> = rt.define<DroppedPath>("urn:urn-smith-tools:docs-check:definition:dropped-path", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck, { pattern: "/[^*?\\[]+" }));
+export const DroppedPathSchema: v.GenericSchema<unknown, DroppedPath> = rt.define<DroppedPath>("urn:urn-smith-tools:docs-check:definition:dropped-path", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck$, { pattern: "/[^*?\\[]+" }));
 
 /**
  * The files that were dropped from the copies of other projects
@@ -1598,7 +1598,7 @@ export type WordCount = rt.Decimal & v.Brand<"urn:urn-smith-tools:docs-check:def
  * @intent Lets short sentences repeat
  * @see urn:urn-smith-tools:docs-check:definition:word-count
  */
-export const WordCountSchema: v.GenericSchema<unknown, WordCount> = rt.define<WordCount>("urn:urn-smith-tools:docs-check:definition:word-count", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck, { bound: rt.Decimal.of("1") }));
+export const WordCountSchema: v.GenericSchema<unknown, WordCount> = rt.define<WordCount>("urn:urn-smith-tools:docs-check:definition:word-count", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck$, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck$, { bound: rt.Decimal.of("1") }));
 
 /**
  * The folder of the decision records of the repository, the folders of the records of its products, and the patterns of the files whose change needs a record
@@ -1626,7 +1626,7 @@ export type DecisionSettings = DecisionSettingsFields & v.Brand<"urn:urn-smith-t
  * @intent Tells docs-check where records live and when to ask for one
  * @see urn:urn-smith-tools:docs-check:definition:decision-settings
  */
-export const DecisionSettingsSchema: v.GenericSchema<unknown, DecisionSettings> = rt.define<DecisionSettings>("urn:urn-smith-tools:docs-check:definition:decision-settings", rt.object({ dir: rt.string(), dirs: ValuesSchema, triggers: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["dir", "triggers"] }));
+export const DecisionSettingsSchema: v.GenericSchema<unknown, DecisionSettings> = rt.define<DecisionSettings>("urn:urn-smith-tools:docs-check:definition:decision-settings", rt.object({ dir: rt.string(), dirs: ValuesSchema, triggers: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["dir", "triggers"] }));
 
 /**
  * The patterns of the files of one drift rule, and the patterns of the docs that must change with them when any doc that links them is not enough
@@ -1653,7 +1653,7 @@ export type DriftSetting = DriftSettingFields & v.Brand<"urn:urn-smith-tools:doc
  * @intent Ties a set of files to its docs
  * @see urn:urn-smith-tools:docs-check:definition:drift-setting
  */
-export const DriftSettingSchema: v.GenericSchema<unknown, DriftSetting> = rt.define<DriftSetting>("urn:urn-smith-tools:docs-check:definition:drift-setting", rt.object({ paths: ValuesSchema, docs: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["paths"] }));
+export const DriftSettingSchema: v.GenericSchema<unknown, DriftSetting> = rt.define<DriftSetting>("urn:urn-smith-tools:docs-check:definition:drift-setting", rt.object({ paths: ValuesSchema, docs: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["paths"] }));
 
 /**
  * The drift rules of the repository
@@ -1696,7 +1696,7 @@ export type DuplicateSettings = DuplicateSettingsFields & v.Brand<"urn:urn-smith
  * @intent Sets when a repeated sentence is a problem
  * @see urn:urn-smith-tools:docs-check:definition:duplicate-settings
  */
-export const DuplicateSettingsSchema: v.GenericSchema<unknown, DuplicateSettings> = rt.define<DuplicateSettings>("urn:urn-smith-tools:docs-check:definition:duplicate-settings", rt.object({ "min-words": WordCountSchema, exempt: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["min-words", "exempt"] }));
+export const DuplicateSettingsSchema: v.GenericSchema<unknown, DuplicateSettings> = rt.define<DuplicateSettings>("urn:urn-smith-tools:docs-check:definition:duplicate-settings", rt.object({ "min-words": WordCountSchema, exempt: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["min-words", "exempt"] }));
 
 /**
  * The settings of docs-map.yml, with a hyphen for each underscore in a name
@@ -1732,7 +1732,7 @@ export type DocsMap = DocsMapFields & v.Brand<"urn:urn-smith-tools:docs-check:de
  * @intent Refuses a file that docs-check cannot read, and names each problem in it
  * @see urn:urn-smith-tools:docs-check:definition:docs-map
  */
-export const DocsMapSchema: v.GenericSchema<unknown, DocsMap> = rt.define<DocsMap>("urn:urn-smith-tools:docs-check:definition:docs-map", rt.object({ version: MapVersionSchema, mode: ModeSchema, "repo-url": RepoUrlSchema, sites: ValuesSchema, decisions: DecisionSettingsSchema, "readme-optional": ValuesSchema, unlisted: ValuesSchema, vendored: ValuesSchema, "vendored-dropped": DroppedPathsSchema, drift: DriftSettingsSchema, duplicates: DuplicateSettingsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["version", "mode", "sites", "decisions", "readme-optional", "unlisted", "drift", "duplicates"] }));
+export const DocsMapSchema: v.GenericSchema<unknown, DocsMap> = rt.define<DocsMap>("urn:urn-smith-tools:docs-check:definition:docs-map", rt.object({ version: MapVersionSchema, mode: ModeSchema, "repo-url": RepoUrlSchema, sites: ValuesSchema, decisions: DecisionSettingsSchema, "readme-optional": ValuesSchema, unlisted: ValuesSchema, vendored: ValuesSchema, "vendored-dropped": DroppedPathsSchema, drift: DriftSettingsSchema, duplicates: DuplicateSettingsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["version", "mode", "sites", "decisions", "readme-optional", "unlisted", "drift", "duplicates"] }));
 
 /**
  * The file that docs-check writes for the next step, with its mode, the commits that it compared, or only the head when there was no base, and the problems that it found, with a hyphen for each underscore in a name
@@ -1762,7 +1762,7 @@ export type Report = ReportFields & v.Brand<"urn:urn-smith-tools:docs-check:defi
  * @intent Lets the next step read only a report that docs-check wrote
  * @see urn:urn-smith-tools:docs-check:definition:report
  */
-export const ReportSchema: v.GenericSchema<unknown, Report> = rt.define<Report>("urn:urn-smith-tools:docs-check:definition:report", rt.object({ "schema-version": MapVersionSchema, mode: ModeSchema, base: rt.string(), head: rt.string(), failures: FailuresSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["schema-version", "mode", "head", "failures"] }));
+export const ReportSchema: v.GenericSchema<unknown, Report> = rt.define<Report>("urn:urn-smith-tools:docs-check:definition:report", rt.object({ "schema-version": MapVersionSchema, mode: ModeSchema, base: rt.string(), head: rt.string(), failures: FailuresSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["schema-version", "mode", "head", "failures"] }));
 
 /**
  * The mode of docs-check, how many problems it found, and the labels of the pull request
@@ -1790,7 +1790,7 @@ export type StatusFacts = StatusFactsFields & v.Brand<"urn:urn-smith-tools:docs-
  * @intent Gives pr-status what it decides
  * @see urn:urn-smith-tools:docs-check:definition:status-facts
  */
-export const StatusFactsSchema: v.GenericSchema<unknown, StatusFacts> = rt.define<StatusFacts>("urn:urn-smith-tools:docs-check:definition:status-facts", rt.object({ mode: ModeSchema, problems: CountSchema, labels: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["mode", "problems", "labels"] }));
+export const StatusFactsSchema: v.GenericSchema<unknown, StatusFacts> = rt.define<StatusFacts>("urn:urn-smith-tools:docs-check:definition:status-facts", rt.object({ mode: ModeSchema, problems: CountSchema, labels: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["mode", "problems", "labels"] }));
 
 /**
  * The state of the commit status of docs-check
@@ -1806,7 +1806,7 @@ export type StatusState = string & v.Brand<"urn:urn-smith-tools:docs-check:defin
  * @intent Names the two states that docs-check sets
  * @see urn:urn-smith-tools:docs-check:definition:status-state
  */
-export const StatusStateSchema: v.GenericSchema<unknown, StatusState> = rt.define<StatusState>("urn:urn-smith-tools:docs-check:definition:status-state", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["success", "failure"] }));
+export const StatusStateSchema: v.GenericSchema<unknown, StatusState> = rt.define<StatusState>("urn:urn-smith-tools:docs-check:definition:status-state", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["success", "failure"] }));
 
 /**
  * The docs label of a pull request with its color, its stale docs labels, and the state and description of its commit status
@@ -1836,7 +1836,7 @@ export type PrStatus = PrStatusFields & v.Brand<"urn:urn-smith-tools:docs-check:
  * @intent Tells the shell what to change on the pull request
  * @see urn:urn-smith-tools:docs-check:definition:pr-status
  */
-export const PrStatusSchema: v.GenericSchema<unknown, PrStatus> = rt.define<PrStatus>("urn:urn-smith-tools:docs-check:definition:pr-status", rt.object({ label: rt.string(), color: rt.string(), stale: ValuesSchema, state: StatusStateSchema, description: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["label", "color", "stale", "state", "description"] }));
+export const PrStatusSchema: v.GenericSchema<unknown, PrStatus> = rt.define<PrStatus>("urn:urn-smith-tools:docs-check:definition:pr-status", rt.object({ label: rt.string(), color: rt.string(), stale: ValuesSchema, state: StatusStateSchema, description: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["label", "color", "stale", "state", "description"] }));
 
 export interface DocsCheckImplementation {
   /**
@@ -1988,7 +1988,8 @@ export interface DocsCheckImplementation {
  * @see urn:urn-smith-tools:docs-check:operation:parse-doc
  */
 export function parseDoc(input: MarkdownTextFields): Doc {
-  return implementation.parseDoc(input);
+  input = rt.parseOrFail(MarkdownTextSchema, input, "urn:urn-smith-tools:docs-check:operation:parse-doc");
+  return rt.parseOrFail(DocSchema, implementation.parseDoc(input), "urn:urn-smith-tools:docs-check:operation:parse-doc");
 }
 
 /**
@@ -1998,7 +1999,8 @@ export function parseDoc(input: MarkdownTextFields): Doc {
  * @see urn:urn-smith-tools:docs-check:operation:doc-blocks
  */
 export function docBlocks(input: DocFields): Blocks {
-  return implementation.docBlocks(input);
+  input = rt.parseOrFail(DocSchema, input, "urn:urn-smith-tools:docs-check:operation:doc-blocks");
+  return rt.parseOrFail(BlocksSchema, implementation.docBlocks(input), "urn:urn-smith-tools:docs-check:operation:doc-blocks");
 }
 
 /**
@@ -2008,7 +2010,8 @@ export function docBlocks(input: DocFields): Blocks {
  * @see urn:urn-smith-tools:docs-check:operation:plain-text
  */
 export function plainText(input: MarkdownTextFields): string {
-  return implementation.plainText(input);
+  input = rt.parseOrFail(MarkdownTextSchema, input, "urn:urn-smith-tools:docs-check:operation:plain-text");
+  return rt.parseOrFail(rt.string(), implementation.plainText(input), "urn:urn-smith-tools:docs-check:operation:plain-text");
 }
 
 /**
@@ -2018,7 +2021,8 @@ export function plainText(input: MarkdownTextFields): string {
  * @see urn:urn-smith-tools:docs-check:operation:docs-comment
  */
 export function docsComment(input: CommentFactsFields): string {
-  return implementation.docsComment(input);
+  input = rt.parseOrFail(CommentFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:docs-comment");
+  return rt.parseOrFail(rt.string(), implementation.docsComment(input), "urn:urn-smith-tools:docs-check:operation:docs-comment");
 }
 
 /**
@@ -2028,7 +2032,8 @@ export function docsComment(input: CommentFactsFields): string {
  * @see urn:urn-smith-tools:docs-check:operation:sort-failures
  */
 export function sortFailures(input: FailureSetFields): Failures {
-  return implementation.sortFailures(input);
+  input = rt.parseOrFail(FailureSetSchema, input, "urn:urn-smith-tools:docs-check:operation:sort-failures");
+  return rt.parseOrFail(FailuresSchema, implementation.sortFailures(input), "urn:urn-smith-tools:docs-check:operation:sort-failures");
 }
 
 /**
@@ -2038,7 +2043,8 @@ export function sortFailures(input: FailureSetFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:doc-shape
  */
 export function docShape(input: ShapeFactsFields): Failures {
-  return implementation.docShape(input);
+  input = rt.parseOrFail(ShapeFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:doc-shape");
+  return rt.parseOrFail(FailuresSchema, implementation.docShape(input), "urn:urn-smith-tools:docs-check:operation:doc-shape");
 }
 
 /**
@@ -2048,7 +2054,8 @@ export function docShape(input: ShapeFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:decision-shape
  */
 export function decisionShape(input: DecisionFactsFields): Failures {
-  return implementation.decisionShape(input);
+  input = rt.parseOrFail(DecisionFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:decision-shape");
+  return rt.parseOrFail(FailuresSchema, implementation.decisionShape(input), "urn:urn-smith-tools:docs-check:operation:decision-shape");
 }
 
 /**
@@ -2058,7 +2065,8 @@ export function decisionShape(input: DecisionFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:agents-imports
  */
 export function agentsImports(input: ImportFactsFields): Failures {
-  return implementation.agentsImports(input);
+  input = rt.parseOrFail(ImportFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:agents-imports");
+  return rt.parseOrFail(FailuresSchema, implementation.agentsImports(input), "urn:urn-smith-tools:docs-check:operation:agents-imports");
 }
 
 /**
@@ -2068,7 +2076,8 @@ export function agentsImports(input: ImportFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:duplicates
  */
 export function duplicates(input: DuplicateFactsFields): Failures {
-  return implementation.duplicates(input);
+  input = rt.parseOrFail(DuplicateFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:duplicates");
+  return rt.parseOrFail(FailuresSchema, implementation.duplicates(input), "urn:urn-smith-tools:docs-check:operation:duplicates");
 }
 
 /**
@@ -2078,7 +2087,8 @@ export function duplicates(input: DuplicateFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:scripts-exist
  */
 export function scriptsExist(input: ScriptFactsFields): Failures {
-  return implementation.scriptsExist(input);
+  input = rt.parseOrFail(ScriptFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:scripts-exist");
+  return rt.parseOrFail(FailuresSchema, implementation.scriptsExist(input), "urn:urn-smith-tools:docs-check:operation:scripts-exist");
 }
 
 /**
@@ -2088,7 +2098,8 @@ export function scriptsExist(input: ScriptFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:pr-problems
  */
 export function prProblems(input: PrFactsFields): Failures {
-  return implementation.prProblems(input);
+  input = rt.parseOrFail(PrFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:pr-problems");
+  return rt.parseOrFail(FailuresSchema, implementation.prProblems(input), "urn:urn-smith-tools:docs-check:operation:pr-problems");
 }
 
 /**
@@ -2098,7 +2109,8 @@ export function prProblems(input: PrFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:dropped-files
  */
 export function droppedFiles(input: DroppedFactsFields): Failures {
-  return implementation.droppedFiles(input);
+  input = rt.parseOrFail(DroppedFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:dropped-files");
+  return rt.parseOrFail(FailuresSchema, implementation.droppedFiles(input), "urn:urn-smith-tools:docs-check:operation:dropped-files");
 }
 
 /**
@@ -2108,7 +2120,8 @@ export function droppedFiles(input: DroppedFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:readme-required
  */
 export function readmeRequired(input: FolderFactsFields): Failures {
-  return implementation.readmeRequired(input);
+  input = rt.parseOrFail(FolderFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:readme-required");
+  return rt.parseOrFail(FailuresSchema, implementation.readmeRequired(input), "urn:urn-smith-tools:docs-check:operation:readme-required");
 }
 
 /**
@@ -2118,7 +2131,8 @@ export function readmeRequired(input: FolderFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:readme-children
  */
 export function readmeChildren(input: ChildrenFactsFields): Failures {
-  return implementation.readmeChildren(input);
+  input = rt.parseOrFail(ChildrenFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:readme-children");
+  return rt.parseOrFail(FailuresSchema, implementation.readmeChildren(input), "urn:urn-smith-tools:docs-check:operation:readme-children");
 }
 
 /**
@@ -2128,7 +2142,8 @@ export function readmeChildren(input: ChildrenFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:index-pages
  */
 export function indexPages(input: IndexFactsFields): Failures {
-  return implementation.indexPages(input);
+  input = rt.parseOrFail(IndexFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:index-pages");
+  return rt.parseOrFail(FailuresSchema, implementation.indexPages(input), "urn:urn-smith-tools:docs-check:operation:index-pages");
 }
 
 /**
@@ -2138,7 +2153,8 @@ export function indexPages(input: IndexFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:record-numbers
  */
 export function recordNumbers(input: RecordFactsFields): Failures {
-  return implementation.recordNumbers(input);
+  input = rt.parseOrFail(RecordFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:record-numbers");
+  return rt.parseOrFail(FailuresSchema, implementation.recordNumbers(input), "urn:urn-smith-tools:docs-check:operation:record-numbers");
 }
 
 /**
@@ -2148,7 +2164,8 @@ export function recordNumbers(input: RecordFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:path-patterns
  */
 export function pathPatterns(input: RefListFields): PathPatterns {
-  return implementation.pathPatterns(input);
+  input = rt.parseOrFail(RefListSchema, input, "urn:urn-smith-tools:docs-check:operation:path-patterns");
+  return rt.parseOrFail(PathPatternsSchema, implementation.pathPatterns(input), "urn:urn-smith-tools:docs-check:operation:path-patterns");
 }
 
 /**
@@ -2158,7 +2175,8 @@ export function pathPatterns(input: RefListFields): PathPatterns {
  * @see urn:urn-smith-tools:docs-check:operation:resolve-refs
  */
 export function resolveRefs(input: ResolveFactsFields): ResolvedRefs {
-  return implementation.resolveRefs(input);
+  input = rt.parseOrFail(ResolveFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:resolve-refs");
+  return rt.parseOrFail(ResolvedRefsSchema, implementation.resolveRefs(input), "urn:urn-smith-tools:docs-check:operation:resolve-refs");
 }
 
 /**
@@ -2168,7 +2186,8 @@ export function resolveRefs(input: ResolveFactsFields): ResolvedRefs {
  * @see urn:urn-smith-tools:docs-check:operation:link-problems
  */
 export function linkProblems(input: LinkProblemFactsFields): Failures {
-  return implementation.linkProblems(input);
+  input = rt.parseOrFail(LinkProblemFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:link-problems");
+  return rt.parseOrFail(FailuresSchema, implementation.linkProblems(input), "urn:urn-smith-tools:docs-check:operation:link-problems");
 }
 
 /**
@@ -2178,5 +2197,6 @@ export function linkProblems(input: LinkProblemFactsFields): Failures {
  * @see urn:urn-smith-tools:docs-check:operation:pr-status
  */
 export function prStatus(input: StatusFactsFields): PrStatus {
-  return implementation.prStatus(input);
+  input = rt.parseOrFail(StatusFactsSchema, input, "urn:urn-smith-tools:docs-check:operation:pr-status");
+  return rt.parseOrFail(PrStatusSchema, implementation.prStatus(input), "urn:urn-smith-tools:docs-check:operation:pr-status");
 }

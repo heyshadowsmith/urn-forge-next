@@ -149,7 +149,7 @@ test("the list of generated names holds each export of a generated file and no o
   const core = coreModel();
   for (const model of [...sets.flat(), core, checkingModel(), scenarioModel()]) {
     const set = [...(sets.find((each) => each.includes(model)) ?? [model]), ...(model === core ? [] : [core])];
-    const written = [...emitContract(model, set).matchAll(/^export (type|interface|const|function) (\w+)/gmu)].map(([, kind = "", name = ""]) => `${kind === "type" || kind === "interface" ? "type" : "value"} ${name}`);
+    const written = [...emitContract(model, set).matchAll(/^export (type|interface|const|function) (\w+)(?![\w$])/gmu)].map(([, kind = "", name = ""]) => `${kind === "type" || kind === "interface" ? "type" : "value"} ${name}`);
     assert.deepEqual(generatedNames(namedParts(model)).map(({ space, text }) => `${space} ${text}`).sort(), written.sort(), model.contract.urn);
   }
 });

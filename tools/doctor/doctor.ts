@@ -43,7 +43,7 @@ export const checkVale = (manifest: Manifest, probe: Probe): Result => {
   const result = probe.run("vale", ["--version"]);
   if (result.status !== 0) return { name: "Vale", ok: false, required: true, detail: "vale is not installed", fix: `Run: ${install}` };
   const check = v.parse(ValeCheckSchema, { "vale-wanted": wanted, "vale-output": result.stdout });
-  const actual = valeVersionOf(check);
+  const actual = valeVersionOf({ "vale-output": check["vale-output"] });
   const ok = valeOk(check);
   return {
     name: "Vale",

@@ -524,7 +524,7 @@ export type Namespace = string & v.Brand<"urn:urn-smith:contract-checking:defini
  * @intent Keeps the URNs of two owners apart
  * @see urn:urn-smith:contract-checking:definition:namespace
  */
-export const NamespaceSchema: v.GenericSchema<unknown, Namespace> = rt.define<Namespace>("urn:urn-smith:contract-checking:definition:namespace", rt.string(), rt.ruleCheck(core.atLeastCharactersRule, core.atLeastCharactersCheck, { count: rt.Decimal.of("2") }), rt.ruleCheck(core.atMostCharactersRule, core.atMostCharactersCheck, { count: rt.Decimal.of("32") }), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck, { pattern: "[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }), rt.ruleCheck(freeKeyRule, freeKeyCheck, {}));
+export const NamespaceSchema: v.GenericSchema<unknown, Namespace> = rt.define<Namespace>("urn:urn-smith:contract-checking:definition:namespace", rt.string(), rt.ruleCheck(core.atLeastCharactersRule, core.atLeastCharactersCheck$, { count: rt.Decimal.of("2") }), rt.ruleCheck(core.atMostCharactersRule, core.atMostCharactersCheck$, { count: rt.Decimal.of("32") }), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck$, { pattern: "[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }), rt.ruleCheck(freeKeyRule, freeKeyCheck$, {}));
 
 /**
  * A name of lowercase words joined by hyphens
@@ -540,7 +540,7 @@ export type Name = string & v.Brand<"urn:urn-smith:contract-checking:definition:
  * @intent Names a domain, a property, a variant or an output the same way everywhere
  * @see urn:urn-smith:contract-checking:definition:name
  */
-export const NameSchema: v.GenericSchema<unknown, Name> = rt.define<Name>("urn:urn-smith:contract-checking:definition:name", rt.string(), rt.ruleCheck(core.atMostCharactersRule, core.atMostCharactersCheck, { count: rt.Decimal.of("63") }), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck, { pattern: "[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }), rt.ruleCheck(freeKeyRule, freeKeyCheck, {}));
+export const NameSchema: v.GenericSchema<unknown, Name> = rt.define<Name>("urn:urn-smith:contract-checking:definition:name", rt.string(), rt.ruleCheck(core.atMostCharactersRule, core.atMostCharactersCheck$, { count: rt.Decimal.of("63") }), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck$, { pattern: "[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }), rt.ruleCheck(freeKeyRule, freeKeyCheck$, {}));
 
 /**
  * A semantic version of three whole numbers, such as 1.2.0
@@ -556,7 +556,7 @@ export type Version = string & v.Brand<"urn:urn-smith:contract-checking:definiti
  * @intent Lets a contract pin the version of each contract it uses
  * @see urn:urn-smith:contract-checking:definition:version
  */
-export const VersionSchema: v.GenericSchema<unknown, Version> = rt.define<Version>("urn:urn-smith:contract-checking:definition:version", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck, { pattern: "(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)" }));
+export const VersionSchema: v.GenericSchema<unknown, Version> = rt.define<Version>("urn:urn-smith:contract-checking:definition:version", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck$, { pattern: "(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)" }));
 
 /**
  * One line of text that is not blank
@@ -572,7 +572,7 @@ export type Text = string & v.Brand<"urn:urn-smith:contract-checking:definition:
  * @intent Holds a description, an intent, a message or a fix
  * @see urn:urn-smith:contract-checking:definition:text
  */
-export const TextSchema: v.GenericSchema<unknown, Text> = rt.define<Text>("urn:urn-smith:contract-checking:definition:text", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck, { pattern: "[^\\n\\r]*[^ \\t\\n\\r][^\\n\\r]*" }));
+export const TextSchema: v.GenericSchema<unknown, Text> = rt.define<Text>("urn:urn-smith:contract-checking:definition:text", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck$, { pattern: "[^\\n\\r]*[^ \\t\\n\\r][^\\n\\r]*" }));
 
 /**
  * The header of a contract: its name, its version and what it is for
@@ -602,7 +602,7 @@ export type ContractHeader = ContractHeaderFields & v.Brand<"urn:urn-smith:contr
  * @intent Names the contract and says why it exists
  * @see urn:urn-smith:contract-checking:definition:contract-header
  */
-export const ContractHeaderSchema: v.GenericSchema<unknown, ContractHeader> = rt.define<ContractHeader>("urn:urn-smith:contract-checking:definition:contract-header", rt.object({ namespace: NamespaceSchema, domain: NameSchema, version: VersionSchema, description: TextSchema, intent: TextSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["namespace", "domain", "version", "description", "intent"] }));
+export const ContractHeaderSchema: v.GenericSchema<unknown, ContractHeader> = rt.define<ContractHeader>("urn:urn-smith:contract-checking:definition:contract-header", rt.object({ namespace: NamespaceSchema, domain: NameSchema, version: VersionSchema, description: TextSchema, intent: TextSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["namespace", "domain", "version", "description", "intent"] }));
 
 /**
  * The word none
@@ -618,7 +618,7 @@ export type NoneWord = string & v.Brand<"urn:urn-smith:contract-checking:definit
  * @intent Says that a part has nothing in a place
  * @see urn:urn-smith:contract-checking:definition:none-word
  */
-export const NoneWordSchema: v.GenericSchema<unknown, NoneWord> = rt.define<NoneWord>("urn:urn-smith:contract-checking:definition:none-word", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["none"] }));
+export const NoneWordSchema: v.GenericSchema<unknown, NoneWord> = rt.define<NoneWord>("urn:urn-smith:contract-checking:definition:none-word", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["none"] }));
 
 /**
  * The URN of a contract, such as urn:acme:billing
@@ -634,7 +634,7 @@ export type ContractUrn = string & v.Brand<"urn:urn-smith:contract-checking:defi
  * @intent Names a contract in uses or in identifies
  * @see urn:urn-smith:contract-checking:definition:contract-urn
  */
-export const ContractUrnSchema: v.GenericSchema<unknown, ContractUrn> = rt.define<ContractUrn>("urn:urn-smith:contract-checking:definition:contract-urn", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck, { pattern: "urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }));
+export const ContractUrnSchema: v.GenericSchema<unknown, ContractUrn> = rt.define<ContractUrn>("urn:urn-smith:contract-checking:definition:contract-urn", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck$, { pattern: "urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }));
 
 /**
  * The version of each contract that this contract uses, by its URN
@@ -682,7 +682,7 @@ export type PartName = string & v.Brand<"urn:urn-smith:contract-checking:definit
  * @intent Names a part so that its URN never reads as a kind or a word of the language
  * @see urn:urn-smith:contract-checking:definition:part-name
  */
-export const PartNameSchema: v.GenericSchema<unknown, PartName> = rt.define<PartName>("urn:urn-smith:contract-checking:definition:part-name", rt.string(), rt.ruleCheck(core.atMostCharactersRule, core.atMostCharactersCheck, { count: rt.Decimal.of("63") }), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck, { pattern: "[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }), rt.ruleCheck(notReservedRule, notReservedCheck, {}));
+export const PartNameSchema: v.GenericSchema<unknown, PartName> = rt.define<PartName>("urn:urn-smith:contract-checking:definition:part-name", rt.string(), rt.ruleCheck(core.atMostCharactersRule, core.atMostCharactersCheck$, { count: rt.Decimal.of("63") }), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck$, { pattern: "[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }), rt.ruleCheck(notReservedRule, notReservedCheck$, {}));
 
 /**
  * A kind, a type parameter, or the URN of a definition
@@ -698,7 +698,7 @@ export type TypeName = string & v.Brand<"urn:urn-smith:contract-checking:definit
  * @intent Names a type in a type expression
  * @see urn:urn-smith:contract-checking:definition:type-name
  */
-export const TypeNameSchema: v.GenericSchema<unknown, TypeName> = rt.define<TypeName>("urn:urn-smith:contract-checking:definition:type-name", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck, { pattern: "[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }));
+export const TypeNameSchema: v.GenericSchema<unknown, TypeName> = rt.define<TypeName>("urn:urn-smith:contract-checking:definition:type-name", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck$, { pattern: "[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }));
 
 /**
  * A type argument: a name, or a definition applied to its own type arguments
@@ -746,7 +746,7 @@ export type TypeApplication = { [key: string]: TypeArguments } & v.Brand<"urn:ur
  * @intent Names a type such as a list of decimals
  * @see urn:urn-smith:contract-checking:definition:type-application
  */
-export const TypeApplicationSchema: v.GenericSchema<unknown, TypeApplication> = rt.define<TypeApplication>("urn:urn-smith:contract-checking:definition:type-application", rt.map(TypeNameSchema, TypeArgumentsSchema), rt.ruleCheck(oneEntryRule, oneEntryCheck, {}));
+export const TypeApplicationSchema: v.GenericSchema<unknown, TypeApplication> = rt.define<TypeApplication>("urn:urn-smith:contract-checking:definition:type-application", rt.map(TypeNameSchema, TypeArgumentsSchema), rt.ruleCheck(oneEntryRule, oneEntryCheck$, {}));
 
 /**
  * A type: a name, or a definition applied to its type arguments
@@ -778,7 +778,7 @@ export type AnyKind = string & v.Brand<"urn:urn-smith:contract-checking:definiti
  * @intent Lets a type parameter take a value of any kind
  * @see urn:urn-smith:contract-checking:definition:any-kind
  */
-export const AnyKindSchema: v.GenericSchema<unknown, AnyKind> = rt.define<AnyKind>("urn:urn-smith:contract-checking:definition:any-kind", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["any"] }));
+export const AnyKindSchema: v.GenericSchema<unknown, AnyKind> = rt.define<AnyKind>("urn:urn-smith:contract-checking:definition:any-kind", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["any"] }));
 
 /**
  * One of the seven kinds of value
@@ -794,7 +794,7 @@ export type Kind = string & v.Brand<"urn:urn-smith:contract-checking:definition:
  * @intent Names the kind of a definition or of a place
  * @see urn:urn-smith:contract-checking:definition:kind
  */
-export const KindSchema: v.GenericSchema<unknown, Kind> = rt.define<Kind>("urn:urn-smith:contract-checking:definition:kind", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["boolean", "decimal", "string", "object", "array", "map", "union"] }));
+export const KindSchema: v.GenericSchema<unknown, Kind> = rt.define<Kind>("urn:urn-smith:contract-checking:definition:kind", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["boolean", "decimal", "string", "object", "array", "map", "union"] }));
 
 /**
  * A list of kinds, each at most once
@@ -810,7 +810,7 @@ export type Kinds = Kind[] & v.Brand<"urn:urn-smith:contract-checking:definition
  * @intent Lists the kinds that a type parameter allows
  * @see urn:urn-smith:contract-checking:definition:kinds
  */
-export const KindsSchema: v.GenericSchema<unknown, Kinds> = rt.define<Kinds>("urn:urn-smith:contract-checking:definition:kinds", rt.list(KindSchema), rt.ruleCheck(core.atLeastItemsRule, core.atLeastItemsCheck, { count: rt.Decimal.of("1") }), rt.ruleCheck(core.distinctItemsRule, core.distinctItemsCheck, {}));
+export const KindsSchema: v.GenericSchema<unknown, Kinds> = rt.define<Kinds>("urn:urn-smith:contract-checking:definition:kinds", rt.list(KindSchema), rt.ruleCheck(core.atLeastItemsRule, core.atLeastItemsCheck$, { count: rt.Decimal.of("1") }), rt.ruleCheck(core.distinctItemsRule, core.distinctItemsCheck$, {}));
 
 /**
  * The kinds that a type parameter allows: any, or a list of kinds
@@ -874,7 +874,7 @@ export type Properties = { [key: string]: TypeExpression } & v.Brand<"urn:urn-sm
  * @intent Declares what an object holds
  * @see urn:urn-smith:contract-checking:definition:properties
  */
-export const PropertiesSchema: v.GenericSchema<unknown, Properties> = rt.define<Properties>("urn:urn-smith:contract-checking:definition:properties", rt.map(NameSchema, TypeExpressionSchema), rt.ruleCheck(core.atLeastEntriesRule, core.atLeastEntriesCheck, { count: rt.Decimal.of("1") }));
+export const PropertiesSchema: v.GenericSchema<unknown, Properties> = rt.define<Properties>("urn:urn-smith:contract-checking:definition:properties", rt.map(NameSchema, TypeExpressionSchema), rt.ruleCheck(core.atLeastEntriesRule, core.atLeastEntriesCheck$, { count: rt.Decimal.of("1") }));
 
 /**
  * The type of each variant of a union, by its name
@@ -890,7 +890,7 @@ export type Variants = { [key: string]: TypeExpression } & v.Brand<"urn:urn-smit
  * @intent Declares the values that a union may hold
  * @see urn:urn-smith:contract-checking:definition:variants
  */
-export const VariantsSchema: v.GenericSchema<unknown, Variants> = rt.define<Variants>("urn:urn-smith:contract-checking:definition:variants", rt.map(NameSchema, TypeExpressionSchema), rt.ruleCheck(core.atLeastEntriesRule, core.atLeastEntriesCheck, { count: rt.Decimal.of("2") }));
+export const VariantsSchema: v.GenericSchema<unknown, Variants> = rt.define<Variants>("urn:urn-smith:contract-checking:definition:variants", rt.map(NameSchema, TypeExpressionSchema), rt.ruleCheck(core.atLeastEntriesRule, core.atLeastEntriesCheck$, { count: rt.Decimal.of("2") }));
 
 /**
  * The URN of a definition, a rule or an operation
@@ -906,7 +906,7 @@ export type PartUrn = string & v.Brand<"urn:urn-smith:contract-checking:definiti
  * @intent Names a part of this contract or of a contract it uses
  * @see urn:urn-smith:contract-checking:definition:part-urn
  */
-export const PartUrnSchema: v.GenericSchema<unknown, PartUrn> = rt.define<PartUrn>("urn:urn-smith:contract-checking:definition:part-urn", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck, { pattern: "urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }));
+export const PartUrnSchema: v.GenericSchema<unknown, PartUrn> = rt.define<PartUrn>("urn:urn-smith:contract-checking:definition:part-urn", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck$, { pattern: "urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }));
 
 /**
  * An argument as a list
@@ -986,7 +986,7 @@ export type RuleUse = { [key: string]: ArgumentsOrNone } & v.Brand<"urn:urn-smit
  * @intent Applies a rule with the values that its check needs
  * @see urn:urn-smith:contract-checking:definition:rule-use
  */
-export const RuleUseSchema: v.GenericSchema<unknown, RuleUse> = rt.define<RuleUse>("urn:urn-smith:contract-checking:definition:rule-use", rt.map(PartUrnSchema, ArgumentsOrNoneSchema), rt.ruleCheck(oneEntryRule, oneEntryCheck, {}));
+export const RuleUseSchema: v.GenericSchema<unknown, RuleUse> = rt.define<RuleUse>("urn:urn-smith:contract-checking:definition:rule-use", rt.map(PartUrnSchema, ArgumentsOrNoneSchema), rt.ruleCheck(oneEntryRule, oneEntryCheck$, {}));
 
 /**
  * The rules that a place uses, each with its arguments
@@ -1002,7 +1002,7 @@ export type RuleUses = RuleUse[] & v.Brand<"urn:urn-smith:contract-checking:defi
  * @intent Constrains a definition, an operation or an output
  * @see urn:urn-smith:contract-checking:definition:rule-uses
  */
-export const RuleUsesSchema: v.GenericSchema<unknown, RuleUses> = rt.define<RuleUses>("urn:urn-smith:contract-checking:definition:rule-uses", rt.list(RuleUseSchema), rt.ruleCheck(oneBoundPerSideRule, oneBoundPerSideCheck, {}), rt.ruleCheck(boundsInOrderRule, boundsInOrderCheck, {}));
+export const RuleUsesSchema: v.GenericSchema<unknown, RuleUses> = rt.define<RuleUses>("urn:urn-smith:contract-checking:definition:rule-uses", rt.list(RuleUseSchema), rt.ruleCheck(oneBoundPerSideRule, oneBoundPerSideCheck$, {}), rt.ruleCheck(boundsInOrderRule, boundsInOrderCheck$, {}));
 
 /**
  * The rules that a place uses, or none when there are none
@@ -1073,7 +1073,7 @@ export type Definition = DefinitionFields & v.Brand<"urn:urn-smith:contract-chec
  * @intent Declares one type of the domain with its rules
  * @see urn:urn-smith:contract-checking:definition:definition
  */
-export const DefinitionSchema: v.GenericSchema<unknown, Definition> = rt.define<Definition>("urn:urn-smith:contract-checking:definition:definition", rt.object({ description: TextSchema, intent: TextSchema, type: TypeExpressionSchema, "type-parameters": TypeParametersOrNoneSchema, properties: PropertiesSchema, items: TypeExpressionSchema, keys: TypeExpressionSchema, values: TypeExpressionSchema, variants: VariantsSchema, tag: NameSchema, identifier: NameSchema, identifies: ContractUrnSchema, rules: RuleUsesOrNoneSchema, deprecated: DeprecatedSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["description", "intent", "type", "type-parameters", "rules"] }), rt.ruleCheck(structureOfAnObjectRule, structureOfAnObjectCheck, {}), rt.ruleCheck(structureOfAnArrayRule, structureOfAnArrayCheck, {}), rt.ruleCheck(structureOfAMapRule, structureOfAMapCheck, {}), rt.ruleCheck(structureOfAUnionRule, structureOfAUnionCheck, {}));
+export const DefinitionSchema: v.GenericSchema<unknown, Definition> = rt.define<Definition>("urn:urn-smith:contract-checking:definition:definition", rt.object({ description: TextSchema, intent: TextSchema, type: TypeExpressionSchema, "type-parameters": TypeParametersOrNoneSchema, properties: PropertiesSchema, items: TypeExpressionSchema, keys: TypeExpressionSchema, values: TypeExpressionSchema, variants: VariantsSchema, tag: NameSchema, identifier: NameSchema, identifies: ContractUrnSchema, rules: RuleUsesOrNoneSchema, deprecated: DeprecatedSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["description", "intent", "type", "type-parameters", "rules"] }), rt.ruleCheck(structureOfAnObjectRule, structureOfAnObjectCheck$, {}), rt.ruleCheck(structureOfAnArrayRule, structureOfAnArrayCheck$, {}), rt.ruleCheck(structureOfAMapRule, structureOfAMapCheck$, {}), rt.ruleCheck(structureOfAUnionRule, structureOfAUnionCheck$, {}));
 
 /**
  * The definitions of a contract by name
@@ -1121,7 +1121,7 @@ export type Place = string & v.Brand<"urn:urn-smith:contract-checking:definition
  * @intent Names a place where a rule may be used
  * @see urn:urn-smith:contract-checking:definition:place
  */
-export const PlaceSchema: v.GenericSchema<unknown, Place> = rt.define<Place>("urn:urn-smith:contract-checking:definition:place", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["boolean", "decimal", "string", "object", "array", "map", "union", "operation", "output"] }));
+export const PlaceSchema: v.GenericSchema<unknown, Place> = rt.define<Place>("urn:urn-smith:contract-checking:definition:place", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["boolean", "decimal", "string", "object", "array", "map", "union", "operation", "output"] }));
 
 /**
  * A list of places, each at most once
@@ -1137,7 +1137,7 @@ export type Places = Place[] & v.Brand<"urn:urn-smith:contract-checking:definiti
  * @intent Lists where a rule may be used
  * @see urn:urn-smith:contract-checking:definition:places
  */
-export const PlacesSchema: v.GenericSchema<unknown, Places> = rt.define<Places>("urn:urn-smith:contract-checking:definition:places", rt.list(PlaceSchema), rt.ruleCheck(core.atLeastItemsRule, core.atLeastItemsCheck, { count: rt.Decimal.of("1") }), rt.ruleCheck(core.distinctItemsRule, core.distinctItemsCheck, {}));
+export const PlacesSchema: v.GenericSchema<unknown, Places> = rt.define<Places>("urn:urn-smith:contract-checking:definition:places", rt.list(PlaceSchema), rt.ruleCheck(core.atLeastItemsRule, core.atLeastItemsCheck$, { count: rt.Decimal.of("1") }), rt.ruleCheck(core.distinctItemsRule, core.distinctItemsCheck$, {}));
 
 /**
  * The places where a rule may be used, or none for a rule that the parse enforces
@@ -1169,7 +1169,7 @@ export type CheckOrNone = string & v.Brand<"urn:urn-smith:contract-checking:defi
  * @intent Lets the core write none for a rule that no operation checks
  * @see urn:urn-smith:contract-checking:definition:check-or-none
  */
-export const CheckOrNoneSchema: v.GenericSchema<unknown, CheckOrNone> = rt.define<CheckOrNone>("urn:urn-smith:contract-checking:definition:check-or-none", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck, { pattern: "none|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }));
+export const CheckOrNoneSchema: v.GenericSchema<unknown, CheckOrNone> = rt.define<CheckOrNone>("urn:urn-smith:contract-checking:definition:check-or-none", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck$, { pattern: "none|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }));
 
 /**
  * Whether a broken rule is an error or a warning
@@ -1185,7 +1185,7 @@ export type Severity = string & v.Brand<"urn:urn-smith:contract-checking:definit
  * @intent Says whether a broken rule refuses the value
  * @see urn:urn-smith:contract-checking:definition:severity
  */
-export const SeveritySchema: v.GenericSchema<unknown, Severity> = rt.define<Severity>("urn:urn-smith:contract-checking:definition:severity", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["error", "warning"] }));
+export const SeveritySchema: v.GenericSchema<unknown, Severity> = rt.define<Severity>("urn:urn-smith:contract-checking:definition:severity", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["error", "warning"] }));
 
 /**
  * A rule: where it applies, the operation that checks it, its message, its fix and its severity
@@ -1218,7 +1218,7 @@ export type RuleDeclaration = RuleDeclarationFields & v.Brand<"urn:urn-smith:con
  * @intent Declares one constraint of the domain, with one meaning in every target
  * @see urn:urn-smith:contract-checking:definition:rule-declaration
  */
-export const RuleDeclarationSchema: v.GenericSchema<unknown, RuleDeclaration> = rt.define<RuleDeclaration>("urn:urn-smith:contract-checking:definition:rule-declaration", rt.object({ description: TextSchema, intent: TextSchema, "applies-to": PlacesOrNoneSchema, check: CheckOrNoneSchema, "failure-message": TextSchema, fix: TextSchema, severity: SeveritySchema, deprecated: DeprecatedSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["description", "intent", "applies-to", "check", "failure-message", "fix", "severity"] }));
+export const RuleDeclarationSchema: v.GenericSchema<unknown, RuleDeclaration> = rt.define<RuleDeclaration>("urn:urn-smith:contract-checking:definition:rule-declaration", rt.object({ description: TextSchema, intent: TextSchema, "applies-to": PlacesOrNoneSchema, check: CheckOrNoneSchema, "failure-message": TextSchema, fix: TextSchema, severity: SeveritySchema, deprecated: DeprecatedSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["description", "intent", "applies-to", "check", "failure-message", "fix", "severity"] }));
 
 /**
  * The rules of a contract by name
@@ -1266,7 +1266,7 @@ export type OperationName = PartName & v.Brand<"urn:urn-smith:contract-checking:
  * @intent Lets an implementation fail with the URN of its operation
  * @see urn:urn-smith:contract-checking:definition:operation-name
  */
-export const OperationNameSchema: v.GenericSchema<unknown, OperationName> = rt.define<OperationName>("urn:urn-smith:contract-checking:definition:operation-name", PartNameSchema, rt.ruleCheck(freeKeyRule, freeKeyCheck, {}));
+export const OperationNameSchema: v.GenericSchema<unknown, OperationName> = rt.define<OperationName>("urn:urn-smith:contract-checking:definition:operation-name", PartNameSchema, rt.ruleCheck(freeKeyRule, freeKeyCheck$, {}));
 
 /**
  * always, otherwise, or the URN of the operation that tells whether the output applies
@@ -1282,7 +1282,7 @@ export type Guard = string & v.Brand<"urn:urn-smith:contract-checking:definition
  * @intent Chooses the output that an operation gives
  * @see urn:urn-smith:contract-checking:definition:guard
  */
-export const GuardSchema: v.GenericSchema<unknown, Guard> = rt.define<Guard>("urn:urn-smith:contract-checking:definition:guard", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck, { pattern: "always|otherwise|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }));
+export const GuardSchema: v.GenericSchema<unknown, Guard> = rt.define<Guard>("urn:urn-smith:contract-checking:definition:guard", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck$, { pattern: "always|otherwise|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }));
 
 /**
  * An output: the type of its value, its rules and the guard that chooses it
@@ -1310,7 +1310,7 @@ export type Output = OutputFields & v.Brand<"urn:urn-smith:contract-checking:def
  * @intent Declares one result of an operation
  * @see urn:urn-smith:contract-checking:definition:output
  */
-export const OutputSchema: v.GenericSchema<unknown, Output> = rt.define<Output>("urn:urn-smith:contract-checking:definition:output", rt.object({ value: TypeExpressionSchema, rules: RuleUsesOrNoneSchema, when: GuardSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value", "rules", "when"] }));
+export const OutputSchema: v.GenericSchema<unknown, Output> = rt.define<Output>("urn:urn-smith:contract-checking:definition:output", rt.object({ value: TypeExpressionSchema, rules: RuleUsesOrNoneSchema, when: GuardSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value", "rules", "when"] }));
 
 /**
  * One output, by its name
@@ -1326,7 +1326,7 @@ export type OutputEntry = { [key: string]: Output } & v.Brand<"urn:urn-smith:con
  * @intent Names an output of an operation
  * @see urn:urn-smith:contract-checking:definition:output-entry
  */
-export const OutputEntrySchema: v.GenericSchema<unknown, OutputEntry> = rt.define<OutputEntry>("urn:urn-smith:contract-checking:definition:output-entry", rt.map(NameSchema, OutputSchema), rt.ruleCheck(oneEntryRule, oneEntryCheck, {}));
+export const OutputEntrySchema: v.GenericSchema<unknown, OutputEntry> = rt.define<OutputEntry>("urn:urn-smith:contract-checking:definition:output-entry", rt.map(NameSchema, OutputSchema), rt.ruleCheck(oneEntryRule, oneEntryCheck$, {}));
 
 /**
  * The outputs of an operation, in order, each with its guard
@@ -1342,7 +1342,7 @@ export type Outputs = OutputEntry[] & v.Brand<"urn:urn-smith:contract-checking:d
  * @intent Lets an operation give one of several results
  * @see urn:urn-smith:contract-checking:definition:outputs
  */
-export const OutputsSchema: v.GenericSchema<unknown, Outputs> = rt.define<Outputs>("urn:urn-smith:contract-checking:definition:outputs", rt.list(OutputEntrySchema), rt.ruleCheck(core.atLeastItemsRule, core.atLeastItemsCheck, { count: rt.Decimal.of("1") }), rt.ruleCheck(guardsInOrderRule, guardsInOrderCheck, {}));
+export const OutputsSchema: v.GenericSchema<unknown, Outputs> = rt.define<Outputs>("urn:urn-smith:contract-checking:definition:outputs", rt.list(OutputEntrySchema), rt.ruleCheck(core.atLeastItemsRule, core.atLeastItemsCheck$, { count: rt.Decimal.of("1") }), rt.ruleCheck(guardsInOrderRule, guardsInOrderCheck$, {}));
 
 /**
  * An operation: its input, its outputs and its rules
@@ -1374,7 +1374,7 @@ export type Operation = OperationFields & v.Brand<"urn:urn-smith:contract-checki
  * @intent Declares one computation of the domain
  * @see urn:urn-smith:contract-checking:definition:operation
  */
-export const OperationSchema: v.GenericSchema<unknown, Operation> = rt.define<Operation>("urn:urn-smith:contract-checking:definition:operation", rt.object({ description: TextSchema, intent: TextSchema, "type-parameters": TypeParametersOrNoneSchema, input: TypeExpressionSchema, outputs: OutputsSchema, rules: RuleUsesOrNoneSchema, deprecated: DeprecatedSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["description", "intent", "type-parameters", "input", "outputs", "rules"] }));
+export const OperationSchema: v.GenericSchema<unknown, Operation> = rt.define<Operation>("urn:urn-smith:contract-checking:definition:operation", rt.object({ description: TextSchema, intent: TextSchema, "type-parameters": TypeParametersOrNoneSchema, input: TypeExpressionSchema, outputs: OutputsSchema, rules: RuleUsesOrNoneSchema, deprecated: DeprecatedSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["description", "intent", "type-parameters", "input", "outputs", "rules"] }));
 
 /**
  * The operations of a contract by name
@@ -1436,7 +1436,7 @@ export type DomainContract = DomainContractFields & v.Brand<"urn:urn-smith:contr
  * @intent Gives one file the whole description of one domain
  * @see urn:urn-smith:contract-checking:definition:domain-contract
  */
-export const DomainContractSchema: v.GenericSchema<unknown, DomainContract> = rt.define<DomainContract>("urn:urn-smith:contract-checking:definition:domain-contract", rt.object({ contract: ContractHeaderSchema, uses: UsesOrNoneSchema, definitions: DefinitionsOrNoneSchema, rules: RuleDeclarationsOrNoneSchema, operations: OperationsOrNoneSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["contract", "uses", "definitions", "rules", "operations"] }));
+export const DomainContractSchema: v.GenericSchema<unknown, DomainContract> = rt.define<DomainContract>("urn:urn-smith:contract-checking:definition:domain-contract", rt.object({ contract: ContractHeaderSchema, uses: UsesOrNoneSchema, definitions: DefinitionsOrNoneSchema, rules: RuleDeclarationsOrNoneSchema, operations: OperationsOrNoneSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["contract", "uses", "definitions", "rules", "operations"] }));
 
 /**
  * The text of each contract file of a set, by its file name
@@ -1478,7 +1478,7 @@ export type NameCheckInput = NameCheckInputFields & v.Brand<"urn:urn-smith:contr
  * @intent Types the input of the check of free-key
  * @see urn:urn-smith:contract-checking:definition:name-check-input
  */
-export const NameCheckInputSchema: v.GenericSchema<unknown, NameCheckInput> = rt.define<NameCheckInput>("urn:urn-smith:contract-checking:definition:name-check-input", rt.object({ value: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value"] }));
+export const NameCheckInputSchema: v.GenericSchema<unknown, NameCheckInput> = rt.define<NameCheckInput>("urn:urn-smith:contract-checking:definition:name-check-input", rt.object({ value: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }));
 
 /**
  * A part name to check
@@ -1504,7 +1504,7 @@ export type PartNameCheckInput = PartNameCheckInputFields & v.Brand<"urn:urn-smi
  * @intent Types the input of the check of not-reserved
  * @see urn:urn-smith:contract-checking:definition:part-name-check-input
  */
-export const PartNameCheckInputSchema: v.GenericSchema<unknown, PartNameCheckInput> = rt.define<PartNameCheckInput>("urn:urn-smith:contract-checking:definition:part-name-check-input", rt.object({ value: PartNameSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value"] }));
+export const PartNameCheckInputSchema: v.GenericSchema<unknown, PartNameCheckInput> = rt.define<PartNameCheckInput>("urn:urn-smith:contract-checking:definition:part-name-check-input", rt.object({ value: PartNameSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }));
 
 /**
  * A map to check
@@ -1531,7 +1531,7 @@ export interface MapCheckInput<T> extends MapCheckInputFields<T>, v.Brand<"urn:u
  * @see urn:urn-smith:contract-checking:definition:map-check-input
  */
 export const mapCheckInputSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, MapCheckInput<T>> =>
-  rt.define<MapCheckInput<T>>("urn:urn-smith:contract-checking:definition:map-check-input", rt.object({ value: core.mapOfSchema(t) }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value"] }));
+  rt.define<MapCheckInput<T>>("urn:urn-smith:contract-checking:definition:map-check-input", rt.object({ value: core.mapOfSchema(t) }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }));
 
 /**
  * A definition to check
@@ -1557,7 +1557,7 @@ export type DefinitionCheckInput = DefinitionCheckInputFields & v.Brand<"urn:urn
  * @intent Types the input of the checks of the four structure rules
  * @see urn:urn-smith:contract-checking:definition:definition-check-input
  */
-export const DefinitionCheckInputSchema: v.GenericSchema<unknown, DefinitionCheckInput> = rt.define<DefinitionCheckInput>("urn:urn-smith:contract-checking:definition:definition-check-input", rt.object({ value: DefinitionSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value"] }));
+export const DefinitionCheckInputSchema: v.GenericSchema<unknown, DefinitionCheckInput> = rt.define<DefinitionCheckInput>("urn:urn-smith:contract-checking:definition:definition-check-input", rt.object({ value: DefinitionSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }));
 
 /**
  * The outputs of an operation to check
@@ -1583,7 +1583,7 @@ export type OutputsCheckInput = OutputsCheckInputFields & v.Brand<"urn:urn-smith
  * @intent Types the input of the check of guards-in-order
  * @see urn:urn-smith:contract-checking:definition:outputs-check-input
  */
-export const OutputsCheckInputSchema: v.GenericSchema<unknown, OutputsCheckInput> = rt.define<OutputsCheckInput>("urn:urn-smith:contract-checking:definition:outputs-check-input", rt.object({ value: OutputsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value"] }));
+export const OutputsCheckInputSchema: v.GenericSchema<unknown, OutputsCheckInput> = rt.define<OutputsCheckInput>("urn:urn-smith:contract-checking:definition:outputs-check-input", rt.object({ value: OutputsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }));
 
 /**
  * The rule uses of a place to check
@@ -1609,7 +1609,7 @@ export type RuleUsesCheckInput = RuleUsesCheckInputFields & v.Brand<"urn:urn-smi
  * @intent Types the input of the checks of the two bound rules
  * @see urn:urn-smith:contract-checking:definition:rule-uses-check-input
  */
-export const RuleUsesCheckInputSchema: v.GenericSchema<unknown, RuleUsesCheckInput> = rt.define<RuleUsesCheckInput>("urn:urn-smith:contract-checking:definition:rule-uses-check-input", rt.object({ value: RuleUsesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value"] }));
+export const RuleUsesCheckInputSchema: v.GenericSchema<unknown, RuleUsesCheckInput> = rt.define<RuleUsesCheckInput>("urn:urn-smith:contract-checking:definition:rule-uses-check-input", rt.object({ value: RuleUsesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }));
 
 /**
  * A set of contract files to check
@@ -1635,7 +1635,7 @@ export type SetCheckInput = SetCheckInputFields & v.Brand<"urn:urn-smith:contrac
  * @intent Types the input of the check of each rule that reads the whole set
  * @see urn:urn-smith:contract-checking:definition:set-check-input
  */
-export const SetCheckInputSchema: v.GenericSchema<unknown, SetCheckInput> = rt.define<SetCheckInput>("urn:urn-smith:contract-checking:definition:set-check-input", rt.object({ value: ContractSetSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value"] }));
+export const SetCheckInputSchema: v.GenericSchema<unknown, SetCheckInput> = rt.define<SetCheckInput>("urn:urn-smith:contract-checking:definition:set-check-input", rt.object({ value: ContractSetSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }));
 
 /**
  * A path that the command reads, and the error of the read, empty when the read worked
@@ -1662,7 +1662,7 @@ export type ReadResult = ReadResultFields & v.Brand<"urn:urn-smith:contract-chec
  * @intent Types the input of readable-path-check
  * @see urn:urn-smith:contract-checking:definition:read-result
  */
-export const ReadResultSchema: v.GenericSchema<unknown, ReadResult> = rt.define<ReadResult>("urn:urn-smith:contract-checking:definition:read-result", rt.object({ path: rt.string(), error: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path", "error"] }));
+export const ReadResultSchema: v.GenericSchema<unknown, ReadResult> = rt.define<ReadResult>("urn:urn-smith:contract-checking:definition:read-result", rt.object({ path: rt.string(), error: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "error"] }));
 
 export interface ContractCheckingImplementation {
   /**
@@ -1947,8 +1947,19 @@ export interface ContractCheckingImplementation {
  * @see urn:urn-smith:contract-checking:operation:not-reserved-check
  */
 export function notReservedCheck(input: PartNameCheckInputFields): boolean {
-  return implementation.notReservedCheck(input);
+  return notReservedCheck$(rt.parseOrFail(PartNameCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:not-reserved-check"));
 }
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:not-reserved-check
+ */
+export function notReservedCheck$(input: PartNameCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.notReservedCheck(input), "urn:urn-smith:contract-checking:operation:not-reserved-check");
+}
+
+const oneEntryCheck$input = mapCheckInputSchema(rt.json());
 
 /**
  * True when the map has exactly one entry
@@ -1957,7 +1968,16 @@ export function notReservedCheck(input: PartNameCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:one-entry-check
  */
 export function oneEntryCheck<T>(input: MapCheckInputFields<T>): boolean {
-  return implementation.oneEntryCheck(input);
+  return oneEntryCheck$(rt.parseOrFail(oneEntryCheck$input, input, "urn:urn-smith:contract-checking:operation:one-entry-check") as unknown as MapCheckInputFields<T>);
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:one-entry-check
+ */
+export function oneEntryCheck$<T>(input: MapCheckInputFields<T>): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.oneEntryCheck(input), "urn:urn-smith:contract-checking:operation:one-entry-check");
 }
 
 /**
@@ -1967,7 +1987,16 @@ export function oneEntryCheck<T>(input: MapCheckInputFields<T>): boolean {
  * @see urn:urn-smith:contract-checking:operation:structure-of-an-object-check
  */
 export function structureOfAnObjectCheck(input: DefinitionCheckInputFields): boolean {
-  return implementation.structureOfAnObjectCheck(input);
+  return structureOfAnObjectCheck$(rt.parseOrFail(DefinitionCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:structure-of-an-object-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:structure-of-an-object-check
+ */
+export function structureOfAnObjectCheck$(input: DefinitionCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.structureOfAnObjectCheck(input), "urn:urn-smith:contract-checking:operation:structure-of-an-object-check");
 }
 
 /**
@@ -1977,7 +2006,16 @@ export function structureOfAnObjectCheck(input: DefinitionCheckInputFields): boo
  * @see urn:urn-smith:contract-checking:operation:structure-of-an-array-check
  */
 export function structureOfAnArrayCheck(input: DefinitionCheckInputFields): boolean {
-  return implementation.structureOfAnArrayCheck(input);
+  return structureOfAnArrayCheck$(rt.parseOrFail(DefinitionCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:structure-of-an-array-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:structure-of-an-array-check
+ */
+export function structureOfAnArrayCheck$(input: DefinitionCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.structureOfAnArrayCheck(input), "urn:urn-smith:contract-checking:operation:structure-of-an-array-check");
 }
 
 /**
@@ -1987,7 +2025,16 @@ export function structureOfAnArrayCheck(input: DefinitionCheckInputFields): bool
  * @see urn:urn-smith:contract-checking:operation:structure-of-a-map-check
  */
 export function structureOfAMapCheck(input: DefinitionCheckInputFields): boolean {
-  return implementation.structureOfAMapCheck(input);
+  return structureOfAMapCheck$(rt.parseOrFail(DefinitionCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:structure-of-a-map-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:structure-of-a-map-check
+ */
+export function structureOfAMapCheck$(input: DefinitionCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.structureOfAMapCheck(input), "urn:urn-smith:contract-checking:operation:structure-of-a-map-check");
 }
 
 /**
@@ -1997,7 +2044,16 @@ export function structureOfAMapCheck(input: DefinitionCheckInputFields): boolean
  * @see urn:urn-smith:contract-checking:operation:structure-of-a-union-check
  */
 export function structureOfAUnionCheck(input: DefinitionCheckInputFields): boolean {
-  return implementation.structureOfAUnionCheck(input);
+  return structureOfAUnionCheck$(rt.parseOrFail(DefinitionCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:structure-of-a-union-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:structure-of-a-union-check
+ */
+export function structureOfAUnionCheck$(input: DefinitionCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.structureOfAUnionCheck(input), "urn:urn-smith:contract-checking:operation:structure-of-a-union-check");
 }
 
 /**
@@ -2007,7 +2063,16 @@ export function structureOfAUnionCheck(input: DefinitionCheckInputFields): boole
  * @see urn:urn-smith:contract-checking:operation:guards-in-order-check
  */
 export function guardsInOrderCheck(input: OutputsCheckInputFields): boolean {
-  return implementation.guardsInOrderCheck(input);
+  return guardsInOrderCheck$(rt.parseOrFail(OutputsCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:guards-in-order-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:guards-in-order-check
+ */
+export function guardsInOrderCheck$(input: OutputsCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.guardsInOrderCheck(input), "urn:urn-smith:contract-checking:operation:guards-in-order-check");
 }
 
 /**
@@ -2017,7 +2082,16 @@ export function guardsInOrderCheck(input: OutputsCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:one-bound-per-side-check
  */
 export function oneBoundPerSideCheck(input: RuleUsesCheckInputFields): boolean {
-  return implementation.oneBoundPerSideCheck(input);
+  return oneBoundPerSideCheck$(rt.parseOrFail(RuleUsesCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:one-bound-per-side-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:one-bound-per-side-check
+ */
+export function oneBoundPerSideCheck$(input: RuleUsesCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.oneBoundPerSideCheck(input), "urn:urn-smith:contract-checking:operation:one-bound-per-side-check");
 }
 
 /**
@@ -2027,7 +2101,16 @@ export function oneBoundPerSideCheck(input: RuleUsesCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:bounds-in-order-check
  */
 export function boundsInOrderCheck(input: RuleUsesCheckInputFields): boolean {
-  return implementation.boundsInOrderCheck(input);
+  return boundsInOrderCheck$(rt.parseOrFail(RuleUsesCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:bounds-in-order-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:bounds-in-order-check
+ */
+export function boundsInOrderCheck$(input: RuleUsesCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.boundsInOrderCheck(input), "urn:urn-smith:contract-checking:operation:bounds-in-order-check");
 }
 
 /**
@@ -2037,7 +2120,16 @@ export function boundsInOrderCheck(input: RuleUsesCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:readable-path-check
  */
 export function readablePathCheck(input: ReadResultFields): boolean {
-  return implementation.readablePathCheck(input);
+  return readablePathCheck$(rt.parseOrFail(ReadResultSchema, input, "urn:urn-smith:contract-checking:operation:readable-path-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:readable-path-check
+ */
+export function readablePathCheck$(input: ReadResultFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.readablePathCheck(input), "urn:urn-smith:contract-checking:operation:readable-path-check");
 }
 
 /**
@@ -2047,7 +2139,16 @@ export function readablePathCheck(input: ReadResultFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:acyclic-parts-check
  */
 export function acyclicPartsCheck(input: SetCheckInputFields): boolean {
-  return implementation.acyclicPartsCheck(input);
+  return acyclicPartsCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:acyclic-parts-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:acyclic-parts-check
+ */
+export function acyclicPartsCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.acyclicPartsCheck(input), "urn:urn-smith:contract-checking:operation:acyclic-parts-check");
 }
 
 /**
@@ -2057,7 +2158,16 @@ export function acyclicPartsCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:acyclic-uses-check
  */
 export function acyclicUsesCheck(input: SetCheckInputFields): boolean {
-  return implementation.acyclicUsesCheck(input);
+  return acyclicUsesCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:acyclic-uses-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:acyclic-uses-check
+ */
+export function acyclicUsesCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.acyclicUsesCheck(input), "urn:urn-smith:contract-checking:operation:acyclic-uses-check");
 }
 
 /**
@@ -2067,7 +2177,16 @@ export function acyclicUsesCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:listed-place-check
  */
 export function listedPlaceCheck(input: SetCheckInputFields): boolean {
-  return implementation.listedPlaceCheck(input);
+  return listedPlaceCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:listed-place-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:listed-place-check
+ */
+export function listedPlaceCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.listedPlaceCheck(input), "urn:urn-smith:contract-checking:operation:listed-place-check");
 }
 
 /**
@@ -2077,7 +2196,16 @@ export function listedPlaceCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:block-style-check
  */
 export function blockStyleCheck(input: SetCheckInputFields): boolean {
-  return implementation.blockStyleCheck(input);
+  return blockStyleCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:block-style-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:block-style-check
+ */
+export function blockStyleCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.blockStyleCheck(input), "urn:urn-smith:contract-checking:operation:block-style-check");
 }
 
 /**
@@ -2087,7 +2215,16 @@ export function blockStyleCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:condition-fits-operation-check
  */
 export function conditionFitsOperationCheck(input: SetCheckInputFields): boolean {
-  return implementation.conditionFitsOperationCheck(input);
+  return conditionFitsOperationCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:condition-fits-operation-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:condition-fits-operation-check
+ */
+export function conditionFitsOperationCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.conditionFitsOperationCheck(input), "urn:urn-smith:contract-checking:operation:condition-fits-operation-check");
 }
 
 /**
@@ -2097,7 +2234,16 @@ export function conditionFitsOperationCheck(input: SetCheckInputFields): boolean
  * @see urn:urn-smith:contract-checking:operation:contract-file-name-check
  */
 export function contractFileNameCheck(input: SetCheckInputFields): boolean {
-  return implementation.contractFileNameCheck(input);
+  return contractFileNameCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:contract-file-name-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:contract-file-name-check
+ */
+export function contractFileNameCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.contractFileNameCheck(input), "urn:urn-smith:contract-checking:operation:contract-file-name-check");
 }
 
 /**
@@ -2107,7 +2253,16 @@ export function contractFileNameCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:deprecated-part-check
  */
 export function deprecatedPartCheck(input: SetCheckInputFields): boolean {
-  return implementation.deprecatedPartCheck(input);
+  return deprecatedPartCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:deprecated-part-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:deprecated-part-check
+ */
+export function deprecatedPartCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.deprecatedPartCheck(input), "urn:urn-smith:contract-checking:operation:deprecated-part-check");
 }
 
 /**
@@ -2117,7 +2272,16 @@ export function deprecatedPartCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:distinct-variants-check
  */
 export function distinctVariantsCheck(input: SetCheckInputFields): boolean {
-  return implementation.distinctVariantsCheck(input);
+  return distinctVariantsCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:distinct-variants-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:distinct-variants-check
+ */
+export function distinctVariantsCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.distinctVariantsCheck(input), "urn:urn-smith:contract-checking:operation:distinct-variants-check");
 }
 
 /**
@@ -2127,7 +2291,16 @@ export function distinctVariantsCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:domain-matches-file-check
  */
 export function domainMatchesFileCheck(input: SetCheckInputFields): boolean {
-  return implementation.domainMatchesFileCheck(input);
+  return domainMatchesFileCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:domain-matches-file-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:domain-matches-file-check
+ */
+export function domainMatchesFileCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.domainMatchesFileCheck(input), "urn:urn-smith:contract-checking:operation:domain-matches-file-check");
 }
 
 /**
@@ -2137,7 +2310,16 @@ export function domainMatchesFileCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:finite-definition-check
  */
 export function finiteDefinitionCheck(input: SetCheckInputFields): boolean {
-  return implementation.finiteDefinitionCheck(input);
+  return finiteDefinitionCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:finite-definition-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:finite-definition-check
+ */
+export function finiteDefinitionCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.finiteDefinitionCheck(input), "urn:urn-smith:contract-checking:operation:finite-definition-check");
 }
 
 /**
@@ -2147,7 +2329,16 @@ export function finiteDefinitionCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:free-domain-name-check
  */
 export function freeDomainNameCheck(input: SetCheckInputFields): boolean {
-  return implementation.freeDomainNameCheck(input);
+  return freeDomainNameCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:free-domain-name-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:free-domain-name-check
+ */
+export function freeDomainNameCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.freeDomainNameCheck(input), "urn:urn-smith:contract-checking:operation:free-domain-name-check");
 }
 
 /**
@@ -2157,7 +2348,16 @@ export function freeDomainNameCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:free-generated-name-check
  */
 export function freeGeneratedNameCheck(input: SetCheckInputFields): boolean {
-  return implementation.freeGeneratedNameCheck(input);
+  return freeGeneratedNameCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:free-generated-name-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:free-generated-name-check
+ */
+export function freeGeneratedNameCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.freeGeneratedNameCheck(input), "urn:urn-smith:contract-checking:operation:free-generated-name-check");
 }
 
 /**
@@ -2167,7 +2367,16 @@ export function freeGeneratedNameCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:free-key-check
  */
 export function freeKeyCheck(input: NameCheckInputFields): boolean {
-  return implementation.freeKeyCheck(input);
+  return freeKeyCheck$(rt.parseOrFail(NameCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:free-key-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:free-key-check
+ */
+export function freeKeyCheck$(input: NameCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.freeKeyCheck(input), "urn:urn-smith:contract-checking:operation:free-key-check");
 }
 
 /**
@@ -2177,7 +2386,16 @@ export function freeKeyCheck(input: NameCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:identified-contract-check
  */
 export function identifiedContractCheck(input: SetCheckInputFields): boolean {
-  return implementation.identifiedContractCheck(input);
+  return identifiedContractCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:identified-contract-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:identified-contract-check
+ */
+export function identifiedContractCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.identifiedContractCheck(input), "urn:urn-smith:contract-checking:operation:identified-contract-check");
 }
 
 /**
@@ -2187,7 +2405,16 @@ export function identifiedContractCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:identifier-property-check
  */
 export function identifierPropertyCheck(input: SetCheckInputFields): boolean {
-  return implementation.identifierPropertyCheck(input);
+  return identifierPropertyCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:identifier-property-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:identifier-property-check
+ */
+export function identifierPropertyCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.identifierPropertyCheck(input), "urn:urn-smith:contract-checking:operation:identifier-property-check");
 }
 
 /**
@@ -2197,7 +2424,16 @@ export function identifierPropertyCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:known-part-check
  */
 export function knownPartCheck(input: SetCheckInputFields): boolean {
-  return implementation.knownPartCheck(input);
+  return knownPartCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:known-part-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:known-part-check
+ */
+export function knownPartCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.knownPartCheck(input), "urn:urn-smith:contract-checking:operation:known-part-check");
 }
 
 /**
@@ -2207,7 +2443,16 @@ export function knownPartCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:listed-contract-check
  */
 export function listedContractCheck(input: SetCheckInputFields): boolean {
-  return implementation.listedContractCheck(input);
+  return listedContractCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:listed-contract-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:listed-contract-check
+ */
+export function listedContractCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.listedContractCheck(input), "urn:urn-smith:contract-checking:operation:listed-contract-check");
 }
 
 /**
@@ -2217,7 +2462,16 @@ export function listedContractCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:loaded-contract-check
  */
 export function loadedContractCheck(input: SetCheckInputFields): boolean {
-  return implementation.loadedContractCheck(input);
+  return loadedContractCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:loaded-contract-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:loaded-contract-check
+ */
+export function loadedContractCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.loadedContractCheck(input), "urn:urn-smith:contract-checking:operation:loaded-contract-check");
 }
 
 /**
@@ -2227,7 +2481,16 @@ export function loadedContractCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:message-parameters-check
  */
 export function messageParametersCheck(input: SetCheckInputFields): boolean {
-  return implementation.messageParametersCheck(input);
+  return messageParametersCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:message-parameters-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:message-parameters-check
+ */
+export function messageParametersCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.messageParametersCheck(input), "urn:urn-smith:contract-checking:operation:message-parameters-check");
 }
 
 /**
@@ -2237,7 +2500,16 @@ export function messageParametersCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:named-contract-check
  */
 export function namedContractCheck(input: SetCheckInputFields): boolean {
-  return implementation.namedContractCheck(input);
+  return namedContractCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:named-contract-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:named-contract-check
+ */
+export function namedContractCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.namedContractCheck(input), "urn:urn-smith:contract-checking:operation:named-contract-check");
 }
 
 /**
@@ -2247,7 +2519,16 @@ export function namedContractCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:one-file-per-contract-check
  */
 export function oneFilePerContractCheck(input: SetCheckInputFields): boolean {
-  return implementation.oneFilePerContractCheck(input);
+  return oneFilePerContractCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:one-file-per-contract-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:one-file-per-contract-check
+ */
+export function oneFilePerContractCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.oneFilePerContractCheck(input), "urn:urn-smith:contract-checking:operation:one-file-per-contract-check");
 }
 
 /**
@@ -2257,7 +2538,16 @@ export function oneFilePerContractCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:parse-rule-in-core-check
  */
 export function parseRuleInCoreCheck(input: SetCheckInputFields): boolean {
-  return implementation.parseRuleInCoreCheck(input);
+  return parseRuleInCoreCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:parse-rule-in-core-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:parse-rule-in-core-check
+ */
+export function parseRuleInCoreCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.parseRuleInCoreCheck(input), "urn:urn-smith:contract-checking:operation:parse-rule-in-core-check");
 }
 
 /**
@@ -2267,7 +2557,16 @@ export function parseRuleInCoreCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:pinned-version-check
  */
 export function pinnedVersionCheck(input: SetCheckInputFields): boolean {
-  return implementation.pinnedVersionCheck(input);
+  return pinnedVersionCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:pinned-version-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:pinned-version-check
+ */
+export function pinnedVersionCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.pinnedVersionCheck(input), "urn:urn-smith:contract-checking:operation:pinned-version-check");
 }
 
 /**
@@ -2277,7 +2576,16 @@ export function pinnedVersionCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:plain-decimal-check
  */
 export function plainDecimalCheck(input: SetCheckInputFields): boolean {
-  return implementation.plainDecimalCheck(input);
+  return plainDecimalCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:plain-decimal-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:plain-decimal-check
+ */
+export function plainDecimalCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.plainDecimalCheck(input), "urn:urn-smith:contract-checking:operation:plain-decimal-check");
 }
 
 /**
@@ -2287,7 +2595,16 @@ export function plainDecimalCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:right-section-check
  */
 export function rightSectionCheck(input: SetCheckInputFields): boolean {
-  return implementation.rightSectionCheck(input);
+  return rightSectionCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:right-section-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:right-section-check
+ */
+export function rightSectionCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.rightSectionCheck(input), "urn:urn-smith:contract-checking:operation:right-section-check");
 }
 
 /**
@@ -2297,7 +2614,16 @@ export function rightSectionCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:rule-arguments-check
  */
 export function ruleArgumentsCheck(input: SetCheckInputFields): boolean {
-  return implementation.ruleArgumentsCheck(input);
+  return ruleArgumentsCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:rule-arguments-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:rule-arguments-check
+ */
+export function ruleArgumentsCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.ruleArgumentsCheck(input), "urn:urn-smith:contract-checking:operation:rule-arguments-check");
 }
 
 /**
@@ -2307,7 +2633,16 @@ export function ruleArgumentsCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:tagged-variants-check
  */
 export function taggedVariantsCheck(input: SetCheckInputFields): boolean {
-  return implementation.taggedVariantsCheck(input);
+  return taggedVariantsCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:tagged-variants-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:tagged-variants-check
+ */
+export function taggedVariantsCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.taggedVariantsCheck(input), "urn:urn-smith:contract-checking:operation:tagged-variants-check");
 }
 
 /**
@@ -2317,7 +2652,16 @@ export function taggedVariantsCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:type-arguments-match-check
  */
 export function typeArgumentsMatchCheck(input: SetCheckInputFields): boolean {
-  return implementation.typeArgumentsMatchCheck(input);
+  return typeArgumentsMatchCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:type-arguments-match-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:type-arguments-match-check
+ */
+export function typeArgumentsMatchCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.typeArgumentsMatchCheck(input), "urn:urn-smith:contract-checking:operation:type-arguments-match-check");
 }
 
 /**
@@ -2327,5 +2671,14 @@ export function typeArgumentsMatchCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:unique-domain-check
  */
 export function uniqueDomainCheck(input: SetCheckInputFields): boolean {
-  return implementation.uniqueDomainCheck(input);
+  return uniqueDomainCheck$(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:unique-domain-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:unique-domain-check
+ */
+export function uniqueDomainCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.uniqueDomainCheck(input), "urn:urn-smith:contract-checking:operation:unique-domain-check");
 }

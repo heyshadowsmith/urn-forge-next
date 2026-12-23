@@ -49,7 +49,7 @@ export type Language = string & v.Brand<"urn:urn-smith-tools:no-comments:definit
  * @intent Bans comments in YAML files as well as in code
  * @see urn:urn-smith-tools:no-comments:definition:language
  */
-export const LanguageSchema: v.GenericSchema<unknown, Language> = rt.define<Language>("urn:urn-smith-tools:no-comments:definition:language", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["typescript", "yaml"] }));
+export const LanguageSchema: v.GenericSchema<unknown, Language> = rt.define<Language>("urn:urn-smith-tools:no-comments:definition:language", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["typescript", "yaml"] }));
 
 /**
  * The line where a comment starts, counted from 1
@@ -65,7 +65,7 @@ export type Line = rt.Decimal & v.Brand<"urn:urn-smith-tools:no-comments:definit
  * @intent Points the reader at the comment to remove
  * @see urn:urn-smith-tools:no-comments:definition:line
  */
-export const LineSchema: v.GenericSchema<unknown, Line> = rt.define<Line>("urn:urn-smith-tools:no-comments:definition:line", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck, { bound: rt.Decimal.of("1") }));
+export const LineSchema: v.GenericSchema<unknown, Line> = rt.define<Line>("urn:urn-smith-tools:no-comments:definition:line", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck$, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck$, { bound: rt.Decimal.of("1") }));
 
 /**
  * The column where a comment starts, counted from 1
@@ -81,7 +81,7 @@ export type Column = rt.Decimal & v.Brand<"urn:urn-smith-tools:no-comments:defin
  * @intent Points the reader at the exact place on the line
  * @see urn:urn-smith-tools:no-comments:definition:column
  */
-export const ColumnSchema: v.GenericSchema<unknown, Column> = rt.define<Column>("urn:urn-smith-tools:no-comments:definition:column", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck, { bound: rt.Decimal.of("1") }));
+export const ColumnSchema: v.GenericSchema<unknown, Column> = rt.define<Column>("urn:urn-smith-tools:no-comments:definition:column", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck$, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck$, { bound: rt.Decimal.of("1") }));
 
 /**
  * The offset in the source of the first character of a comment, counted from 0
@@ -97,7 +97,7 @@ export type Start = rt.Decimal & v.Brand<"urn:urn-smith-tools:no-comments:defini
  * @intent Lets a fix remove exactly the text of the comment
  * @see urn:urn-smith-tools:no-comments:definition:start
  */
-export const StartSchema: v.GenericSchema<unknown, Start> = rt.define<Start>("urn:urn-smith-tools:no-comments:definition:start", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck, { bound: rt.Decimal.of("0") }));
+export const StartSchema: v.GenericSchema<unknown, Start> = rt.define<Start>("urn:urn-smith-tools:no-comments:definition:start", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck$, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck$, { bound: rt.Decimal.of("0") }));
 
 /**
  * The offset in the source just after the last character of a comment
@@ -113,7 +113,7 @@ export type End = rt.Decimal & v.Brand<"urn:urn-smith-tools:no-comments:definiti
  * @intent Lets a fix remove exactly the text of the comment, and nothing after it
  * @see urn:urn-smith-tools:no-comments:definition:end
  */
-export const EndSchema: v.GenericSchema<unknown, End> = rt.define<End>("urn:urn-smith-tools:no-comments:definition:end", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck, { bound: rt.Decimal.of("1") }));
+export const EndSchema: v.GenericSchema<unknown, End> = rt.define<End>("urn:urn-smith-tools:no-comments:definition:end", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck$, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck$, { bound: rt.Decimal.of("1") }));
 
 /**
  * One comment in a file
@@ -142,7 +142,7 @@ export type Problem = ProblemFields & v.Brand<"urn:urn-smith-tools:no-comments:d
  * @intent Holds one comment that the agent must remove
  * @see urn:urn-smith-tools:no-comments:definition:problem
  */
-export const ProblemSchema: v.GenericSchema<unknown, Problem> = rt.define<Problem>("urn:urn-smith-tools:no-comments:definition:problem", rt.object({ line: LineSchema, column: ColumnSchema, start: StartSchema, end: EndSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["line", "column", "start", "end"] }));
+export const ProblemSchema: v.GenericSchema<unknown, Problem> = rt.define<Problem>("urn:urn-smith-tools:no-comments:definition:problem", rt.object({ line: LineSchema, column: ColumnSchema, start: StartSchema, end: EndSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["line", "column", "start", "end"] }));
 
 /**
  * The comments of a file, in the order of the file
@@ -184,7 +184,7 @@ export type FileNameText = FileNameTextFields & v.Brand<"urn:urn-smith-tools:no-
  * @intent Gives language-of its input
  * @see urn:urn-smith-tools:no-comments:definition:file-name-text
  */
-export const FileNameTextSchema: v.GenericSchema<unknown, FileNameText> = rt.define<FileNameText>("urn:urn-smith-tools:no-comments:definition:file-name-text", rt.object({ "file-name": FileNameSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["file-name"] }));
+export const FileNameTextSchema: v.GenericSchema<unknown, FileNameText> = rt.define<FileNameText>("urn:urn-smith-tools:no-comments:definition:file-name-text", rt.object({ "file-name": FileNameSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["file-name"] }));
 
 /**
  * The text of a file and its language
@@ -211,7 +211,7 @@ export type SourceText = SourceTextFields & v.Brand<"urn:urn-smith-tools:no-comm
  * @intent Gives find-comments the text and the parser to use
  * @see urn:urn-smith-tools:no-comments:definition:source-text
  */
-export const SourceTextSchema: v.GenericSchema<unknown, SourceText> = rt.define<SourceText>("urn:urn-smith-tools:no-comments:definition:source-text", rt.object({ source: SourceSchema, language: LanguageSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["source", "language"] }));
+export const SourceTextSchema: v.GenericSchema<unknown, SourceText> = rt.define<SourceText>("urn:urn-smith-tools:no-comments:definition:source-text", rt.object({ source: SourceSchema, language: LanguageSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["source", "language"] }));
 
 /**
  * The name and the text of one file to lint
@@ -238,7 +238,7 @@ export type File = FileFields & v.Brand<"urn:urn-smith-tools:no-comments:definit
  * @intent Gives lint and its conditions their input
  * @see urn:urn-smith-tools:no-comments:definition:file
  */
-export const FileSchema: v.GenericSchema<unknown, File> = rt.define<File>("urn:urn-smith-tools:no-comments:definition:file", rt.object({ "file-name": FileNameSchema, source: SourceSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["file-name", "source"] }));
+export const FileSchema: v.GenericSchema<unknown, File> = rt.define<File>("urn:urn-smith-tools:no-comments:definition:file", rt.object({ "file-name": FileNameSchema, source: SourceSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["file-name", "source"] }));
 
 export interface NoCommentsImplementation {
   /**
@@ -287,7 +287,8 @@ export interface NoCommentsImplementation {
  * @see urn:urn-smith-tools:no-comments:operation:language-of
  */
 export function languageOf(input: FileNameTextFields): Language {
-  return implementation.languageOf(input);
+  input = rt.parseOrFail(FileNameTextSchema, input, "urn:urn-smith-tools:no-comments:operation:language-of");
+  return rt.parseOrFail(LanguageSchema, implementation.languageOf(input), "urn:urn-smith-tools:no-comments:operation:language-of");
 }
 
 /**
@@ -297,7 +298,16 @@ export function languageOf(input: FileNameTextFields): Language {
  * @see urn:urn-smith-tools:no-comments:operation:has-generated-file-name
  */
 export function hasGeneratedFileName(input: FileFields): boolean {
-  return implementation.hasGeneratedFileName(input);
+  return hasGeneratedFileName$(rt.parseOrFail(FileSchema, input, "urn:urn-smith-tools:no-comments:operation:has-generated-file-name"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith-tools:no-comments:operation:has-generated-file-name
+ */
+export function hasGeneratedFileName$(input: FileFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.hasGeneratedFileName(input), "urn:urn-smith-tools:no-comments:operation:has-generated-file-name");
 }
 
 /**
@@ -307,7 +317,8 @@ export function hasGeneratedFileName(input: FileFields): boolean {
  * @see urn:urn-smith-tools:no-comments:operation:find-comments
  */
 export function findComments(input: SourceTextFields): Problems {
-  return implementation.findComments(input);
+  input = rt.parseOrFail(SourceTextSchema, input, "urn:urn-smith-tools:no-comments:operation:find-comments");
+  return rt.parseOrFail(ProblemsSchema, implementation.findComments(input), "urn:urn-smith-tools:no-comments:operation:find-comments");
 }
 
 /**
@@ -317,7 +328,16 @@ export function findComments(input: SourceTextFields): Problems {
  * @see urn:urn-smith-tools:no-comments:operation:has-comments
  */
 export function hasComments(input: FileFields): boolean {
-  return implementation.hasComments(input);
+  return hasComments$(rt.parseOrFail(FileSchema, input, "urn:urn-smith-tools:no-comments:operation:has-comments"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith-tools:no-comments:operation:has-comments
+ */
+export function hasComments$(input: FileFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.hasComments(input), "urn:urn-smith-tools:no-comments:operation:has-comments");
 }
 
 /**
@@ -335,8 +355,9 @@ export type LintResult = { output: "skipped" } | { output: "flagged"; value: Pro
  * @see urn:urn-smith-tools:no-comments:operation:lint
  */
 export function lint(input: FileFields): LintResult {
-  if (hasGeneratedFileName(input)) return { output: "skipped" };
-  if (hasComments(input)) return { output: "flagged", value: implementation.lint.flagged(input) };
+  input = rt.parseOrFail(FileSchema, input, "urn:urn-smith-tools:no-comments:operation:lint");
+  if (hasGeneratedFileName$(input)) return { output: "skipped" };
+  if (hasComments$(input)) return { output: "flagged", value: rt.parseOrFail(ProblemsSchema, implementation.lint.flagged(input), "urn:urn-smith-tools:no-comments:operation:lint") };
   return { output: "clean" };
 }
 
@@ -347,7 +368,8 @@ export function lint(input: FileFields): LintResult {
  * @see urn:urn-smith-tools:no-comments:operation:lint
  */
 export function lintOutputName(input: FileFields): "skipped" | "flagged" | "clean" {
-  if (hasGeneratedFileName(input)) return "skipped";
-  if (hasComments(input)) return "flagged";
+  input = rt.parseOrFail(FileSchema, input, "urn:urn-smith-tools:no-comments:operation:lint");
+  if (hasGeneratedFileName$(input)) return "skipped";
+  if (hasComments$(input)) return "flagged";
   return "clean";
 }

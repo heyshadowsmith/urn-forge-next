@@ -290,7 +290,7 @@ export type Text = string & v.Brand<"urn:urn-smith:scenario-checking:definition:
  * @intent Holds the name of a feature, the title of a scenario or the name of an output
  * @see urn:urn-smith:scenario-checking:definition:text
  */
-export const TextSchema: v.GenericSchema<unknown, Text> = rt.define<Text>("urn:urn-smith:scenario-checking:definition:text", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck, { pattern: "[^\\n\\r]*[^ \\t\\n\\r][^\\n\\r]*" }));
+export const TextSchema: v.GenericSchema<unknown, Text> = rt.define<Text>("urn:urn-smith:scenario-checking:definition:text", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck$, { pattern: "[^\\n\\r]*[^ \\t\\n\\r][^\\n\\r]*" }));
 
 /**
  * The URN of an operation, a definition or a rule, such as urn:acme:grading:operation:double
@@ -306,7 +306,7 @@ export type PartUrn = string & v.Brand<"urn:urn-smith:scenario-checking:definiti
  * @intent Names each part that a step uses by its full URN
  * @see urn:urn-smith:scenario-checking:definition:part-urn
  */
-export const PartUrnSchema: v.GenericSchema<unknown, PartUrn> = rt.define<PartUrn>("urn:urn-smith:scenario-checking:definition:part-urn", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck, { pattern: "urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }));
+export const PartUrnSchema: v.GenericSchema<unknown, PartUrn> = rt.define<PartUrn>("urn:urn-smith:scenario-checking:definition:part-urn", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck$, { pattern: "urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }));
 
 /**
  * The number of a line of a feature file, from 1
@@ -322,7 +322,7 @@ export type LineNumber = rt.Decimal & v.Brand<"urn:urn-smith:scenario-checking:d
  * @intent Gives each problem of a step or a scenario its place
  * @see urn:urn-smith:scenario-checking:definition:line-number
  */
-export const LineNumberSchema: v.GenericSchema<unknown, LineNumber> = rt.define<LineNumber>("urn:urn-smith:scenario-checking:definition:line-number", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck, { bound: rt.Decimal.of("1") }));
+export const LineNumberSchema: v.GenericSchema<unknown, LineNumber> = rt.define<LineNumber>("urn:urn-smith:scenario-checking:definition:line-number", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck$, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck$, { bound: rt.Decimal.of("1") }));
 
 /**
  * The YAML text between the two lines of three quotes after a step, which is empty when it is a hole
@@ -366,7 +366,7 @@ export type RunStep = RunStepFields & v.Brand<"urn:urn-smith:scenario-checking:d
  * @intent Gives an operation one input to run on
  * @see urn:urn-smith:scenario-checking:definition:run-step
  */
-export const RunStepSchema: v.GenericSchema<unknown, RunStep> = rt.define<RunStep>("urn:urn-smith:scenario-checking:definition:run-step", rt.object({ line: LineNumberSchema, operation: PartUrnSchema, input: DocStringSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["line", "operation"] }));
+export const RunStepSchema: v.GenericSchema<unknown, RunStep> = rt.define<RunStep>("urn:urn-smith:scenario-checking:definition:run-step", rt.object({ line: LineNumberSchema, operation: PartUrnSchema, input: DocStringSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["line", "operation"] }));
 
 /**
  * A When step that checks a value: its line, the definition and the value
@@ -394,7 +394,7 @@ export type CheckStep = CheckStepFields & v.Brand<"urn:urn-smith:scenario-checki
  * @intent Gives a definition one value to check
  * @see urn:urn-smith:scenario-checking:definition:check-step
  */
-export const CheckStepSchema: v.GenericSchema<unknown, CheckStep> = rt.define<CheckStep>("urn:urn-smith:scenario-checking:definition:check-step", rt.object({ line: LineNumberSchema, definition: PartUrnSchema, value: DocStringSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["line", "definition"] }));
+export const CheckStepSchema: v.GenericSchema<unknown, CheckStep> = rt.define<CheckStep>("urn:urn-smith:scenario-checking:definition:check-step", rt.object({ line: LineNumberSchema, definition: PartUrnSchema, value: DocStringSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["line", "definition"] }));
 
 /**
  * The When step of a scenario, which runs an operation or checks a value
@@ -438,7 +438,7 @@ export type OutputStep = OutputStepFields & v.Brand<"urn:urn-smith:scenario-chec
  * @intent Says which output an operation gives, and its value
  * @see urn:urn-smith:scenario-checking:definition:output-step
  */
-export const OutputStepSchema: v.GenericSchema<unknown, OutputStep> = rt.define<OutputStep>("urn:urn-smith:scenario-checking:definition:output-step", rt.object({ line: LineNumberSchema, output: TextSchema, expected: DocStringSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["line", "output"] }));
+export const OutputStepSchema: v.GenericSchema<unknown, OutputStep> = rt.define<OutputStep>("urn:urn-smith:scenario-checking:definition:output-step", rt.object({ line: LineNumberSchema, output: TextSchema, expected: DocStringSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["line", "output"] }));
 
 /**
  * A Then step that expects an output with no value: its line and the name of the output
@@ -465,7 +465,7 @@ export type NoValueStep = NoValueStepFields & v.Brand<"urn:urn-smith:scenario-ch
  * @intent Says which output an operation gives when the output holds no value
  * @see urn:urn-smith:scenario-checking:definition:no-value-step
  */
-export const NoValueStepSchema: v.GenericSchema<unknown, NoValueStep> = rt.define<NoValueStep>("urn:urn-smith:scenario-checking:definition:no-value-step", rt.object({ line: LineNumberSchema, output: TextSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["line", "output"] }));
+export const NoValueStepSchema: v.GenericSchema<unknown, NoValueStep> = rt.define<NoValueStep>("urn:urn-smith:scenario-checking:definition:no-value-step", rt.object({ line: LineNumberSchema, output: TextSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["line", "output"] }));
 
 /**
  * A Then step that expects a refusal: its line and the rule that refuses
@@ -492,7 +492,7 @@ export type RefusedStep = RefusedStepFields & v.Brand<"urn:urn-smith:scenario-ch
  * @intent Says which rule refuses the input or the value
  * @see urn:urn-smith:scenario-checking:definition:refused-step
  */
-export const RefusedStepSchema: v.GenericSchema<unknown, RefusedStep> = rt.define<RefusedStep>("urn:urn-smith:scenario-checking:definition:refused-step", rt.object({ line: LineNumberSchema, rule: PartUrnSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["line", "rule"] }));
+export const RefusedStepSchema: v.GenericSchema<unknown, RefusedStep> = rt.define<RefusedStep>("urn:urn-smith:scenario-checking:definition:refused-step", rt.object({ line: LineNumberSchema, rule: PartUrnSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["line", "rule"] }));
 
 /**
  * A Then step that expects the run to fail: its line
@@ -518,7 +518,7 @@ export type FailsStep = FailsStepFields & v.Brand<"urn:urn-smith:scenario-checki
  * @intent Says that the operation fails for the input, as its description says it does
  * @see urn:urn-smith:scenario-checking:definition:fails-step
  */
-export const FailsStepSchema: v.GenericSchema<unknown, FailsStep> = rt.define<FailsStep>("urn:urn-smith:scenario-checking:definition:fails-step", rt.object({ line: LineNumberSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["line"] }));
+export const FailsStepSchema: v.GenericSchema<unknown, FailsStep> = rt.define<FailsStep>("urn:urn-smith:scenario-checking:definition:fails-step", rt.object({ line: LineNumberSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["line"] }));
 
 /**
  * The Then step of a scenario, which expects an output with or without a value, a refused input, a refused value or a failed run
@@ -563,7 +563,7 @@ export type Scenario = ScenarioFields & v.Brand<"urn:urn-smith:scenario-checking
  * @intent Gives an operation or a definition one case that can fail on a wrong implementation
  * @see urn:urn-smith:scenario-checking:definition:scenario
  */
-export const ScenarioSchema: v.GenericSchema<unknown, Scenario> = rt.define<Scenario>("urn:urn-smith:scenario-checking:definition:scenario", rt.object({ title: TextSchema, line: LineNumberSchema, when: WhenStepSchema, then: ThenStepSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["title", "line", "when", "then"] }), rt.ruleCheck(scenarioShapeRule, scenarioShapeCheck, {}), rt.ruleCheck(filledInputRule, filledInputCheck, {}), rt.ruleCheck(filledScenarioRule, filledScenarioCheck, {}));
+export const ScenarioSchema: v.GenericSchema<unknown, Scenario> = rt.define<Scenario>("urn:urn-smith:scenario-checking:definition:scenario", rt.object({ title: TextSchema, line: LineNumberSchema, when: WhenStepSchema, then: ThenStepSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["title", "line", "when", "then"] }), rt.ruleCheck(scenarioShapeRule, scenarioShapeCheck$, {}), rt.ruleCheck(filledInputRule, filledInputCheck$, {}), rt.ruleCheck(filledScenarioRule, filledScenarioCheck$, {}));
 
 /**
  * The scenarios of a feature file, in the order of the file
@@ -579,7 +579,7 @@ export type Scenarios = Scenario[] & v.Brand<"urn:urn-smith:scenario-checking:de
  * @intent Holds each case of one operation
  * @see urn:urn-smith:scenario-checking:definition:scenarios
  */
-export const ScenariosSchema: v.GenericSchema<unknown, Scenarios> = rt.define<Scenarios>("urn:urn-smith:scenario-checking:definition:scenarios", rt.list(ScenarioSchema), rt.ruleCheck(core.atLeastItemsRule, core.atLeastItemsCheck, { count: rt.Decimal.of("1") }));
+export const ScenariosSchema: v.GenericSchema<unknown, Scenarios> = rt.define<Scenarios>("urn:urn-smith:scenario-checking:definition:scenarios", rt.list(ScenarioSchema), rt.ruleCheck(core.atLeastItemsRule, core.atLeastItemsCheck$, { count: rt.Decimal.of("1") }));
 
 /**
  * A feature file: the name of its operation and its scenarios
@@ -606,7 +606,7 @@ export type Feature = FeatureFields & v.Brand<"urn:urn-smith:scenario-checking:d
  * @intent Holds the cases of one operation in one file
  * @see urn:urn-smith:scenario-checking:definition:feature
  */
-export const FeatureSchema: v.GenericSchema<unknown, Feature> = rt.define<Feature>("urn:urn-smith:scenario-checking:definition:feature", rt.object({ name: TextSchema, scenarios: ScenariosSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["name", "scenarios"] }));
+export const FeatureSchema: v.GenericSchema<unknown, Feature> = rt.define<Feature>("urn:urn-smith:scenario-checking:definition:feature", rt.object({ name: TextSchema, scenarios: ScenariosSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["name", "scenarios"] }));
 
 /**
  * The text of each file of a domain folder, by its file name
@@ -648,7 +648,7 @@ export type ScenarioCheckInput = ScenarioCheckInputFields & v.Brand<"urn:urn-smi
  * @intent Types the input of the checks of the rules that a scenario shows
  * @see urn:urn-smith:scenario-checking:definition:scenario-check-input
  */
-export const ScenarioCheckInputSchema: v.GenericSchema<unknown, ScenarioCheckInput> = rt.define<ScenarioCheckInput>("urn:urn-smith:scenario-checking:definition:scenario-check-input", rt.object({ value: ScenarioSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value"] }));
+export const ScenarioCheckInputSchema: v.GenericSchema<unknown, ScenarioCheckInput> = rt.define<ScenarioCheckInput>("urn:urn-smith:scenario-checking:definition:scenario-check-input", rt.object({ value: ScenarioSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }));
 
 /**
  * A domain folder to check
@@ -674,7 +674,7 @@ export type FolderCheckInput = FolderCheckInputFields & v.Brand<"urn:urn-smith:s
  * @intent Types the input of the check of each rule that needs the implementation or the whole folder
  * @see urn:urn-smith:scenario-checking:definition:folder-check-input
  */
-export const FolderCheckInputSchema: v.GenericSchema<unknown, FolderCheckInput> = rt.define<FolderCheckInput>("urn:urn-smith:scenario-checking:definition:folder-check-input", rt.object({ value: DomainFolderSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value"] }));
+export const FolderCheckInputSchema: v.GenericSchema<unknown, FolderCheckInput> = rt.define<FolderCheckInput>("urn:urn-smith:scenario-checking:definition:folder-check-input", rt.object({ value: DomainFolderSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }));
 
 export interface ScenarioCheckingImplementation {
   /**
@@ -833,7 +833,16 @@ export interface ScenarioCheckingImplementation {
  * @see urn:urn-smith:scenario-checking:operation:output-keeps-rules-check
  */
 export function outputKeepsRulesCheck(input: FolderCheckInputFields): boolean {
-  return implementation.outputKeepsRulesCheck(input);
+  return outputKeepsRulesCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:output-keeps-rules-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:output-keeps-rules-check
+ */
+export function outputKeepsRulesCheck$(input: FolderCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.outputKeepsRulesCheck(input), "urn:urn-smith:scenario-checking:operation:output-keeps-rules-check");
 }
 
 /**
@@ -843,7 +852,16 @@ export function outputKeepsRulesCheck(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:built-files-present-check
  */
 export function builtFilesPresentCheck(input: FolderCheckInputFields): boolean {
-  return implementation.builtFilesPresentCheck(input);
+  return builtFilesPresentCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:built-files-present-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:built-files-present-check
+ */
+export function builtFilesPresentCheck$(input: FolderCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.builtFilesPresentCheck(input), "urn:urn-smith:scenario-checking:operation:built-files-present-check");
 }
 
 /**
@@ -853,7 +871,16 @@ export function builtFilesPresentCheck(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:built-files-load-check
  */
 export function builtFilesLoadCheck(input: FolderCheckInputFields): boolean {
-  return implementation.builtFilesLoadCheck(input);
+  return builtFilesLoadCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:built-files-load-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:built-files-load-check
+ */
+export function builtFilesLoadCheck$(input: FolderCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.builtFilesLoadCheck(input), "urn:urn-smith:scenario-checking:operation:built-files-load-check");
 }
 
 /**
@@ -863,7 +890,16 @@ export function builtFilesLoadCheck(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:implementation-present-check
  */
 export function implementationPresentCheck(input: FolderCheckInputFields): boolean {
-  return implementation.implementationPresentCheck(input);
+  return implementationPresentCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:implementation-present-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:implementation-present-check
+ */
+export function implementationPresentCheck$(input: FolderCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.implementationPresentCheck(input), "urn:urn-smith:scenario-checking:operation:implementation-present-check");
 }
 
 /**
@@ -873,7 +909,16 @@ export function implementationPresentCheck(input: FolderCheckInputFields): boole
  * @see urn:urn-smith:scenario-checking:operation:implementation-returns-check
  */
 export function implementationReturnsCheck(input: FolderCheckInputFields): boolean {
-  return implementation.implementationReturnsCheck(input);
+  return implementationReturnsCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:implementation-returns-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:implementation-returns-check
+ */
+export function implementationReturnsCheck$(input: FolderCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.implementationReturnsCheck(input), "urn:urn-smith:scenario-checking:operation:implementation-returns-check");
 }
 
 /**
@@ -883,7 +928,16 @@ export function implementationReturnsCheck(input: FolderCheckInputFields): boole
  * @see urn:urn-smith:scenario-checking:operation:plain-number-check
  */
 export function plainNumberCheck(input: FolderCheckInputFields): boolean {
-  return implementation.plainNumberCheck(input);
+  return plainNumberCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:plain-number-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:plain-number-check
+ */
+export function plainNumberCheck$(input: FolderCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.plainNumberCheck(input), "urn:urn-smith:scenario-checking:operation:plain-number-check");
 }
 
 /**
@@ -893,7 +947,16 @@ export function plainNumberCheck(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check
  */
 export function generatedInputsPassCheck(input: FolderCheckInputFields): boolean {
-  return implementation.generatedInputsPassCheck(input);
+  return generatedInputsPassCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check
+ */
+export function generatedInputsPassCheck$(input: FolderCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.generatedInputsPassCheck(input), "urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check");
 }
 
 /**
@@ -903,7 +966,16 @@ export function generatedInputsPassCheck(input: FolderCheckInputFields): boolean
  * @see urn:urn-smith:scenario-checking:operation:inputs-in-time-check
  */
 export function inputsInTimeCheck(input: FolderCheckInputFields): boolean {
-  return implementation.inputsInTimeCheck(input);
+  return inputsInTimeCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:inputs-in-time-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:inputs-in-time-check
+ */
+export function inputsInTimeCheck$(input: FolderCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.inputsInTimeCheck(input), "urn:urn-smith:scenario-checking:operation:inputs-in-time-check");
 }
 
 /**
@@ -913,7 +985,16 @@ export function inputsInTimeCheck(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:pure-implementation-check
  */
 export function pureImplementationCheck(input: FolderCheckInputFields): boolean {
-  return implementation.pureImplementationCheck(input);
+  return pureImplementationCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:pure-implementation-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:pure-implementation-check
+ */
+export function pureImplementationCheck$(input: FolderCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.pureImplementationCheck(input), "urn:urn-smith:scenario-checking:operation:pure-implementation-check");
 }
 
 /**
@@ -923,7 +1004,16 @@ export function pureImplementationCheck(input: FolderCheckInputFields): boolean 
  * @see urn:urn-smith:scenario-checking:operation:step-value-fits-type-check
  */
 export function stepValueFitsTypeCheck(input: FolderCheckInputFields): boolean {
-  return implementation.stepValueFitsTypeCheck(input);
+  return stepValueFitsTypeCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:step-value-fits-type-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:step-value-fits-type-check
+ */
+export function stepValueFitsTypeCheck$(input: FolderCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.stepValueFitsTypeCheck(input), "urn:urn-smith:scenario-checking:operation:step-value-fits-type-check");
 }
 
 /**
@@ -933,7 +1023,16 @@ export function stepValueFitsTypeCheck(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:passing-scenario-check
  */
 export function passingScenarioCheck(input: FolderCheckInputFields): boolean {
-  return implementation.passingScenarioCheck(input);
+  return passingScenarioCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:passing-scenario-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:passing-scenario-check
+ */
+export function passingScenarioCheck$(input: FolderCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.passingScenarioCheck(input), "urn:urn-smith:scenario-checking:operation:passing-scenario-check");
 }
 
 /**
@@ -943,7 +1042,16 @@ export function passingScenarioCheck(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:scenario-shape-check
  */
 export function scenarioShapeCheck(input: ScenarioCheckInputFields): boolean {
-  return implementation.scenarioShapeCheck(input);
+  return scenarioShapeCheck$(rt.parseOrFail(ScenarioCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:scenario-shape-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:scenario-shape-check
+ */
+export function scenarioShapeCheck$(input: ScenarioCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.scenarioShapeCheck(input), "urn:urn-smith:scenario-checking:operation:scenario-shape-check");
 }
 
 /**
@@ -953,7 +1061,16 @@ export function scenarioShapeCheck(input: ScenarioCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:killed-mutant-check
  */
 export function killedMutantCheck(input: FolderCheckInputFields): boolean {
-  return implementation.killedMutantCheck(input);
+  return killedMutantCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:killed-mutant-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:killed-mutant-check
+ */
+export function killedMutantCheck$(input: FolderCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.killedMutantCheck(input), "urn:urn-smith:scenario-checking:operation:killed-mutant-check");
 }
 
 /**
@@ -963,7 +1080,16 @@ export function killedMutantCheck(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:well-formed-waiver-check
  */
 export function wellFormedWaiverCheck(input: FolderCheckInputFields): boolean {
-  return implementation.wellFormedWaiverCheck(input);
+  return wellFormedWaiverCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:well-formed-waiver-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:well-formed-waiver-check
+ */
+export function wellFormedWaiverCheck$(input: FolderCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.wellFormedWaiverCheck(input), "urn:urn-smith:scenario-checking:operation:well-formed-waiver-check");
 }
 
 /**
@@ -973,7 +1099,16 @@ export function wellFormedWaiverCheck(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:needed-waiver-check
  */
 export function neededWaiverCheck(input: FolderCheckInputFields): boolean {
-  return implementation.neededWaiverCheck(input);
+  return neededWaiverCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:needed-waiver-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:needed-waiver-check
+ */
+export function neededWaiverCheck$(input: FolderCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.neededWaiverCheck(input), "urn:urn-smith:scenario-checking:operation:needed-waiver-check");
 }
 
 /**
@@ -983,7 +1118,16 @@ export function neededWaiverCheck(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:covered-condition-check
  */
 export function coveredConditionCheck(input: FolderCheckInputFields): boolean {
-  return implementation.coveredConditionCheck(input);
+  return coveredConditionCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-condition-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:covered-condition-check
+ */
+export function coveredConditionCheck$(input: FolderCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.coveredConditionCheck(input), "urn:urn-smith:scenario-checking:operation:covered-condition-check");
 }
 
 /**
@@ -993,7 +1137,16 @@ export function coveredConditionCheck(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:covered-output-check
  */
 export function coveredOutputCheck(input: FolderCheckInputFields): boolean {
-  return implementation.coveredOutputCheck(input);
+  return coveredOutputCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-output-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:covered-output-check
+ */
+export function coveredOutputCheck$(input: FolderCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.coveredOutputCheck(input), "urn:urn-smith:scenario-checking:operation:covered-output-check");
 }
 
 /**
@@ -1003,7 +1156,16 @@ export function coveredOutputCheck(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:covered-rule-check
  */
 export function coveredRuleCheck(input: FolderCheckInputFields): boolean {
-  return implementation.coveredRuleCheck(input);
+  return coveredRuleCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-rule-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:covered-rule-check
+ */
+export function coveredRuleCheck$(input: FolderCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.coveredRuleCheck(input), "urn:urn-smith:scenario-checking:operation:covered-rule-check");
 }
 
 /**
@@ -1013,7 +1175,16 @@ export function coveredRuleCheck(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:filled-input-check
  */
 export function filledInputCheck(input: ScenarioCheckInputFields): boolean {
-  return implementation.filledInputCheck(input);
+  return filledInputCheck$(rt.parseOrFail(ScenarioCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:filled-input-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:filled-input-check
+ */
+export function filledInputCheck$(input: ScenarioCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.filledInputCheck(input), "urn:urn-smith:scenario-checking:operation:filled-input-check");
 }
 
 /**
@@ -1023,7 +1194,16 @@ export function filledInputCheck(input: ScenarioCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:filled-scenario-check
  */
 export function filledScenarioCheck(input: ScenarioCheckInputFields): boolean {
-  return implementation.filledScenarioCheck(input);
+  return filledScenarioCheck$(rt.parseOrFail(ScenarioCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:filled-scenario-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:filled-scenario-check
+ */
+export function filledScenarioCheck$(input: ScenarioCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.filledScenarioCheck(input), "urn:urn-smith:scenario-checking:operation:filled-scenario-check");
 }
 
 /**
@@ -1033,5 +1213,14 @@ export function filledScenarioCheck(input: ScenarioCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:known-step-check
  */
 export function knownStepCheck(input: FolderCheckInputFields): boolean {
-  return implementation.knownStepCheck(input);
+  return knownStepCheck$(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:known-step-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:known-step-check
+ */
+export function knownStepCheck$(input: FolderCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.knownStepCheck(input), "urn:urn-smith:scenario-checking:operation:known-step-check");
 }

@@ -33,7 +33,7 @@ export type Major = rt.Decimal & v.Brand<"urn:urn-smith-tools:doctor:definition:
  * @intent Compares Node.js versions by their major number only
  * @see urn:urn-smith-tools:doctor:definition:major
  */
-export const MajorSchema: v.GenericSchema<unknown, Major> = rt.define<Major>("urn:urn-smith-tools:doctor:definition:major", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck, { bound: rt.Decimal.of("0") }));
+export const MajorSchema: v.GenericSchema<unknown, Major> = rt.define<Major>("urn:urn-smith-tools:doctor:definition:major", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck$, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck$, { bound: rt.Decimal.of("0") }));
 
 /**
  * What vale --version prints
@@ -75,7 +75,7 @@ export type VersionText = VersionTextFields & v.Brand<"urn:urn-smith-tools:docto
  * @intent Gives has-major and major-of their one input
  * @see urn:urn-smith-tools:doctor:definition:version-text
  */
-export const VersionTextSchema: v.GenericSchema<unknown, VersionText> = rt.define<VersionText>("urn:urn-smith-tools:doctor:definition:version-text", rt.object({ version: VersionSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["version"] }));
+export const VersionTextSchema: v.GenericSchema<unknown, VersionText> = rt.define<VersionText>("urn:urn-smith-tools:doctor:definition:version-text", rt.object({ version: VersionSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["version"] }));
 
 /**
  * The output of vale --version
@@ -101,7 +101,7 @@ export type ValeText = ValeTextFields & v.Brand<"urn:urn-smith-tools:doctor:defi
  * @intent Gives vale-version-of its one input
  * @see urn:urn-smith-tools:doctor:definition:vale-text
  */
-export const ValeTextSchema: v.GenericSchema<unknown, ValeText> = rt.define<ValeText>("urn:urn-smith-tools:doctor:definition:vale-text", rt.object({ "vale-output": ValeOutputSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["vale-output"] }));
+export const ValeTextSchema: v.GenericSchema<unknown, ValeText> = rt.define<ValeText>("urn:urn-smith-tools:doctor:definition:vale-text", rt.object({ "vale-output": ValeOutputSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["vale-output"] }));
 
 /**
  * The Node.js range that package.json pins and the version that runs
@@ -128,7 +128,7 @@ export type NodeCheck = NodeCheckFields & v.Brand<"urn:urn-smith-tools:doctor:de
  * @intent Holds what the decision about Node.js reads
  * @see urn:urn-smith-tools:doctor:definition:node-check
  */
-export const NodeCheckSchema: v.GenericSchema<unknown, NodeCheck> = rt.define<NodeCheck>("urn:urn-smith-tools:doctor:definition:node-check", rt.object({ "node-range": VersionSchema, "node-version": VersionSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["node-range", "node-version"] }));
+export const NodeCheckSchema: v.GenericSchema<unknown, NodeCheck> = rt.define<NodeCheck>("urn:urn-smith-tools:doctor:definition:node-check", rt.object({ "node-range": VersionSchema, "node-version": VersionSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["node-range", "node-version"] }));
 
 /**
  * The Vale version that package.json pins and what vale --version prints
@@ -155,7 +155,7 @@ export type ValeCheck = ValeCheckFields & v.Brand<"urn:urn-smith-tools:doctor:de
  * @intent Holds what the decision about Vale reads
  * @see urn:urn-smith-tools:doctor:definition:vale-check
  */
-export const ValeCheckSchema: v.GenericSchema<unknown, ValeCheck> = rt.define<ValeCheck>("urn:urn-smith-tools:doctor:definition:vale-check", rt.object({ "vale-wanted": VersionSchema, "vale-output": ValeOutputSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["vale-wanted", "vale-output"] }));
+export const ValeCheckSchema: v.GenericSchema<unknown, ValeCheck> = rt.define<ValeCheck>("urn:urn-smith-tools:doctor:definition:vale-check", rt.object({ "vale-wanted": VersionSchema, "vale-output": ValeOutputSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["vale-wanted", "vale-output"] }));
 
 /**
  * The result of one check, with the name of the tool or file, whether it passed, whether the repository needs it, what the check found, and the fix when there is one
@@ -185,7 +185,7 @@ export type CheckResult = CheckResultFields & v.Brand<"urn:urn-smith-tools:docto
  * @intent Tells a person or an agent what to install or to correct
  * @see urn:urn-smith-tools:doctor:definition:check-result
  */
-export const CheckResultSchema: v.GenericSchema<unknown, CheckResult> = rt.define<CheckResult>("urn:urn-smith-tools:doctor:definition:check-result", rt.object({ name: rt.string(), ok: rt.boolean(), required: rt.boolean(), detail: rt.string(), fix: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["name", "ok", "required", "detail"] }));
+export const CheckResultSchema: v.GenericSchema<unknown, CheckResult> = rt.define<CheckResult>("urn:urn-smith-tools:doctor:definition:check-result", rt.object({ name: rt.string(), ok: rt.boolean(), required: rt.boolean(), detail: rt.string(), fix: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["name", "ok", "required", "detail"] }));
 
 /**
  * The results of all checks, in the order of the checks
@@ -228,7 +228,7 @@ export type GithubFacts = GithubFactsFields & v.Brand<"urn:urn-smith-tools:docto
  * @intent Holds what the check of the GitHub CLI reads
  * @see urn:urn-smith-tools:doctor:definition:github-facts
  */
-export const GithubFactsSchema: v.GenericSchema<unknown, GithubFacts> = rt.define<GithubFacts>("urn:urn-smith-tools:doctor:definition:github-facts", rt.object({ "in-ci": rt.boolean(), "signed-in": rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["in-ci", "signed-in"] }));
+export const GithubFactsSchema: v.GenericSchema<unknown, GithubFacts> = rt.define<GithubFacts>("urn:urn-smith-tools:doctor:definition:github-facts", rt.object({ "in-ci": rt.boolean(), "signed-in": rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["in-ci", "signed-in"] }));
 
 /**
  * Whether a settings file is not there, is not valid JSON, or was read
@@ -244,7 +244,7 @@ export type FileState = string & v.Brand<"urn:urn-smith-tools:doctor:definition:
  * @intent Separates the three ways that the check of a settings file goes
  * @see urn:urn-smith-tools:doctor:definition:file-state
  */
-export const FileStateSchema: v.GenericSchema<unknown, FileState> = rt.define<FileState>("urn:urn-smith-tools:doctor:definition:file-state", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["missing", "broken", "read"] }));
+export const FileStateSchema: v.GenericSchema<unknown, FileState> = rt.define<FileState>("urn:urn-smith-tools:doctor:definition:file-state", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["missing", "broken", "read"] }));
 
 /**
  * The names of the settings of a file whose value is a text
@@ -288,7 +288,7 @@ export type VercelFacts = VercelFactsFields & v.Brand<"urn:urn-smith-tools:docto
  * @intent Holds what the check of the Vercel settings reads
  * @see urn:urn-smith-tools:doctor:definition:vercel-facts
  */
-export const VercelFactsSchema: v.GenericSchema<unknown, VercelFacts> = rt.define<VercelFacts>("urn:urn-smith-tools:doctor:definition:vercel-facts", rt.object({ site: rt.string(), state: FileStateSchema, settings: SettingNamesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["site", "state", "settings"] }));
+export const VercelFactsSchema: v.GenericSchema<unknown, VercelFacts> = rt.define<VercelFacts>("urn:urn-smith-tools:doctor:definition:vercel-facts", rt.object({ site: rt.string(), state: FileStateSchema, settings: SettingNamesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["site", "state", "settings"] }));
 
 /**
  * The results of all checks
@@ -314,7 +314,7 @@ export type ResultsText = ResultsTextFields & v.Brand<"urn:urn-smith-tools:docto
  * @intent Gives fails its one input
  * @see urn:urn-smith-tools:doctor:definition:results-text
  */
-export const ResultsTextSchema: v.GenericSchema<unknown, ResultsText> = rt.define<ResultsText>("urn:urn-smith-tools:doctor:definition:results-text", rt.object({ results: CheckResultsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["results"] }));
+export const ResultsTextSchema: v.GenericSchema<unknown, ResultsText> = rt.define<ResultsText>("urn:urn-smith-tools:doctor:definition:results-text", rt.object({ results: CheckResultsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["results"] }));
 
 export interface DoctorImplementation {
   /**
@@ -382,7 +382,8 @@ export interface DoctorImplementation {
  * @see urn:urn-smith-tools:doctor:operation:has-major
  */
 export function hasMajor(input: VersionTextFields): boolean {
-  return implementation.hasMajor(input);
+  input = rt.parseOrFail(VersionTextSchema, input, "urn:urn-smith-tools:doctor:operation:has-major");
+  return rt.parseOrFail(rt.boolean(), implementation.hasMajor(input), "urn:urn-smith-tools:doctor:operation:has-major");
 }
 
 /**
@@ -392,7 +393,8 @@ export function hasMajor(input: VersionTextFields): boolean {
  * @see urn:urn-smith-tools:doctor:operation:major-of
  */
 export function majorOf(input: VersionTextFields): Major {
-  return implementation.majorOf(input);
+  input = rt.parseOrFail(VersionTextSchema, input, "urn:urn-smith-tools:doctor:operation:major-of");
+  return rt.parseOrFail(MajorSchema, implementation.majorOf(input), "urn:urn-smith-tools:doctor:operation:major-of");
 }
 
 /**
@@ -402,7 +404,8 @@ export function majorOf(input: VersionTextFields): Major {
  * @see urn:urn-smith-tools:doctor:operation:vale-version-of
  */
 export function valeVersionOf(input: ValeTextFields): string {
-  return implementation.valeVersionOf(input);
+  input = rt.parseOrFail(ValeTextSchema, input, "urn:urn-smith-tools:doctor:operation:vale-version-of");
+  return rt.parseOrFail(rt.string(), implementation.valeVersionOf(input), "urn:urn-smith-tools:doctor:operation:vale-version-of");
 }
 
 /**
@@ -412,7 +415,8 @@ export function valeVersionOf(input: ValeTextFields): string {
  * @see urn:urn-smith-tools:doctor:operation:node-ok
  */
 export function nodeOk(input: NodeCheckFields): boolean {
-  return implementation.nodeOk(input);
+  input = rt.parseOrFail(NodeCheckSchema, input, "urn:urn-smith-tools:doctor:operation:node-ok");
+  return rt.parseOrFail(rt.boolean(), implementation.nodeOk(input), "urn:urn-smith-tools:doctor:operation:node-ok");
 }
 
 /**
@@ -422,7 +426,8 @@ export function nodeOk(input: NodeCheckFields): boolean {
  * @see urn:urn-smith-tools:doctor:operation:vale-ok
  */
 export function valeOk(input: ValeCheckFields): boolean {
-  return implementation.valeOk(input);
+  input = rt.parseOrFail(ValeCheckSchema, input, "urn:urn-smith-tools:doctor:operation:vale-ok");
+  return rt.parseOrFail(rt.boolean(), implementation.valeOk(input), "urn:urn-smith-tools:doctor:operation:vale-ok");
 }
 
 /**
@@ -432,7 +437,8 @@ export function valeOk(input: ValeCheckFields): boolean {
  * @see urn:urn-smith-tools:doctor:operation:check-github
  */
 export function checkGithub(input: GithubFactsFields): CheckResult {
-  return implementation.checkGithub(input);
+  input = rt.parseOrFail(GithubFactsSchema, input, "urn:urn-smith-tools:doctor:operation:check-github");
+  return rt.parseOrFail(CheckResultSchema, implementation.checkGithub(input), "urn:urn-smith-tools:doctor:operation:check-github");
 }
 
 /**
@@ -442,7 +448,8 @@ export function checkGithub(input: GithubFactsFields): CheckResult {
  * @see urn:urn-smith-tools:doctor:operation:check-vercel
  */
 export function checkVercel(input: VercelFactsFields): CheckResult {
-  return implementation.checkVercel(input);
+  input = rt.parseOrFail(VercelFactsSchema, input, "urn:urn-smith-tools:doctor:operation:check-vercel");
+  return rt.parseOrFail(CheckResultSchema, implementation.checkVercel(input), "urn:urn-smith-tools:doctor:operation:check-vercel");
 }
 
 /**
@@ -452,5 +459,6 @@ export function checkVercel(input: VercelFactsFields): CheckResult {
  * @see urn:urn-smith-tools:doctor:operation:fails
  */
 export function fails(input: ResultsTextFields): boolean {
-  return implementation.fails(input);
+  input = rt.parseOrFail(ResultsTextSchema, input, "urn:urn-smith-tools:doctor:operation:fails");
+  return rt.parseOrFail(rt.boolean(), implementation.fails(input), "urn:urn-smith-tools:doctor:operation:fails");
 }

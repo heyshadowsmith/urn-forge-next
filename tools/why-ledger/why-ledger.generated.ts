@@ -33,7 +33,7 @@ export type LedgerFile = string & v.Brand<"urn:urn-smith-tools:why-ledger:defini
  * @intent Lets the guard find each command that touches the ledger, with the name that the ledger code uses
  * @see urn:urn-smith-tools:why-ledger:definition:ledger-file
  */
-export const LedgerFileSchema: v.GenericSchema<unknown, LedgerFile> = rt.define<LedgerFile>("urn:urn-smith-tools:why-ledger:definition:ledger-file", rt.string(), rt.ruleCheck(core.atLeastCharactersRule, core.atLeastCharactersCheck, { count: rt.Decimal.of("1") }));
+export const LedgerFileSchema: v.GenericSchema<unknown, LedgerFile> = rt.define<LedgerFile>("urn:urn-smith-tools:why-ledger:definition:ledger-file", rt.string(), rt.ruleCheck(core.atLeastCharactersRule, core.atLeastCharactersCheck$, { count: rt.Decimal.of("1") }));
 
 /**
  * One command to read
@@ -59,7 +59,7 @@ export type CommandText = CommandTextFields & v.Brand<"urn:urn-smith-tools:why-l
  * @intent Gives each operation of the guard its one input
  * @see urn:urn-smith-tools:why-ledger:definition:command-text
  */
-export const CommandTextSchema: v.GenericSchema<unknown, CommandText> = rt.define<CommandText>("urn:urn-smith-tools:why-ledger:definition:command-text", rt.object({ command: CommandSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["command"] }));
+export const CommandTextSchema: v.GenericSchema<unknown, CommandText> = rt.define<CommandText>("urn:urn-smith-tools:why-ledger:definition:command-text", rt.object({ command: CommandSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["command"] }));
 
 /**
  * One command to check, and the name of the ledger file
@@ -86,7 +86,7 @@ export type CommandCheck = CommandCheckFields & v.Brand<"urn:urn-smith-tools:why
  * @intent Gives tampering-reason the name to look for, so the contract holds no copy of it
  * @see urn:urn-smith-tools:why-ledger:definition:command-check
  */
-export const CommandCheckSchema: v.GenericSchema<unknown, CommandCheck> = rt.define<CommandCheck>("urn:urn-smith-tools:why-ledger:definition:command-check", rt.object({ command: CommandSchema, "ledger-file": LedgerFileSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["command", "ledger-file"] }));
+export const CommandCheckSchema: v.GenericSchema<unknown, CommandCheck> = rt.define<CommandCheck>("urn:urn-smith-tools:why-ledger:definition:command-check", rt.object({ command: CommandSchema, "ledger-file": LedgerFileSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["command", "ledger-file"] }));
 
 /**
  * How the human gave an answer, by picking an option or by typing text
@@ -102,7 +102,7 @@ export type AnswerKind = string & v.Brand<"urn:urn-smith-tools:why-ledger:defini
  * @intent Separates the answers that count from the ones that do not
  * @see urn:urn-smith-tools:why-ledger:definition:answer-kind
  */
-export const AnswerKindSchema: v.GenericSchema<unknown, AnswerKind> = rt.define<AnswerKind>("urn:urn-smith-tools:why-ledger:definition:answer-kind", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["option", "typed"] }));
+export const AnswerKindSchema: v.GenericSchema<unknown, AnswerKind> = rt.define<AnswerKind>("urn:urn-smith-tools:why-ledger:definition:answer-kind", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["option", "typed"] }));
 
 /**
  * One answer of the human, with its kind and its text
@@ -129,7 +129,7 @@ export type Answer = AnswerFields & v.Brand<"urn:urn-smith-tools:why-ledger:defi
  * @intent Holds what a check compares with the text of an agent
  * @see urn:urn-smith-tools:why-ledger:definition:answer
  */
-export const AnswerSchema: v.GenericSchema<unknown, Answer> = rt.define<Answer>("urn:urn-smith-tools:why-ledger:definition:answer", rt.object({ kind: AnswerKindSchema, text: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["kind", "text"] }));
+export const AnswerSchema: v.GenericSchema<unknown, Answer> = rt.define<Answer>("urn:urn-smith-tools:why-ledger:definition:answer", rt.object({ kind: AnswerKindSchema, text: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["kind", "text"] }));
 
 /**
  * The answers that the ledger holds
@@ -161,7 +161,7 @@ export type Rule = string & v.Brand<"urn:urn-smith-tools:why-ledger:definition:r
  * @intent Names each problem that a check of the text of an agent finds
  * @see urn:urn-smith-tools:why-ledger:definition:rule
  */
-export const RuleSchema: v.GenericSchema<unknown, Rule> = rt.define<Rule>("urn:urn-smith-tools:why-ledger:definition:rule", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["why-from-human", "why-title-from-human", "why-reason-from-human"] }));
+export const RuleSchema: v.GenericSchema<unknown, Rule> = rt.define<Rule>("urn:urn-smith-tools:why-ledger:definition:rule", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["why-from-human", "why-title-from-human", "why-reason-from-human"] }));
 
 /**
  * One text that the human did not pick, with the rule that it breaks and a message
@@ -188,7 +188,7 @@ export type Problem = ProblemFields & v.Brand<"urn:urn-smith-tools:why-ledger:de
  * @intent Tells the agent which text to ask the human about
  * @see urn:urn-smith-tools:why-ledger:definition:problem
  */
-export const ProblemSchema: v.GenericSchema<unknown, Problem> = rt.define<Problem>("urn:urn-smith-tools:why-ledger:definition:problem", rt.object({ rule: RuleSchema, message: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["rule", "message"] }));
+export const ProblemSchema: v.GenericSchema<unknown, Problem> = rt.define<Problem>("urn:urn-smith-tools:why-ledger:definition:problem", rt.object({ rule: RuleSchema, message: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["rule", "message"] }));
 
 /**
  * The problems of one text, in its order
@@ -265,7 +265,7 @@ export type MessageCheck = MessageCheckFields & v.Brand<"urn:urn-smith-tools:why
  * @intent Gives message-problems its input
  * @see urn:urn-smith-tools:why-ledger:definition:message-check
  */
-export const MessageCheckSchema: v.GenericSchema<unknown, MessageCheck> = rt.define<MessageCheck>("urn:urn-smith-tools:why-ledger:definition:message-check", rt.object({ header: rt.string(), body: rt.string(), decisions: DecisionsSchema, answers: AnswersSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["header", "body", "decisions", "answers"] }));
+export const MessageCheckSchema: v.GenericSchema<unknown, MessageCheck> = rt.define<MessageCheck>("urn:urn-smith-tools:why-ledger:definition:message-check", rt.object({ header: rt.string(), body: rt.string(), decisions: DecisionsSchema, answers: AnswersSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["header", "body", "decisions", "answers"] }));
 
 /**
  * The title of a pull request, and the answers of the human
@@ -292,7 +292,7 @@ export type TitleCheck = TitleCheckFields & v.Brand<"urn:urn-smith-tools:why-led
  * @intent Gives title-problems its input
  * @see urn:urn-smith-tools:why-ledger:definition:title-check
  */
-export const TitleCheckSchema: v.GenericSchema<unknown, TitleCheck> = rt.define<TitleCheck>("urn:urn-smith-tools:why-ledger:definition:title-check", rt.object({ title: rt.string(), answers: AnswersSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["title", "answers"] }));
+export const TitleCheckSchema: v.GenericSchema<unknown, TitleCheck> = rt.define<TitleCheck>("urn:urn-smith-tools:why-ledger:definition:title-check", rt.object({ title: rt.string(), answers: AnswersSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["title", "answers"] }));
 
 /**
  * One new line of a decision record, and the heading of its section, or an empty text before the first section
@@ -319,7 +319,7 @@ export type RecordLine = RecordLineFields & v.Brand<"urn:urn-smith-tools:why-led
  * @intent Tells a reason from the other lines of a record
  * @see urn:urn-smith-tools:why-ledger:definition:record-line
  */
-export const RecordLineSchema: v.GenericSchema<unknown, RecordLine> = rt.define<RecordLine>("urn:urn-smith-tools:why-ledger:definition:record-line", rt.object({ section: rt.string(), text: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["section", "text"] }));
+export const RecordLineSchema: v.GenericSchema<unknown, RecordLine> = rt.define<RecordLine>("urn:urn-smith-tools:why-ledger:definition:record-line", rt.object({ section: rt.string(), text: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["section", "text"] }));
 
 /**
  * The new lines of a decision record, in its order
@@ -363,7 +363,7 @@ export type ReasonCheck = ReasonCheckFields & v.Brand<"urn:urn-smith-tools:why-l
  * @intent Gives reason-problems its input
  * @see urn:urn-smith-tools:why-ledger:definition:reason-check
  */
-export const ReasonCheckSchema: v.GenericSchema<unknown, ReasonCheck> = rt.define<ReasonCheck>("urn:urn-smith-tools:why-ledger:definition:reason-check", rt.object({ path: rt.string(), lines: RecordLinesSchema, answers: AnswersSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path", "lines", "answers"] }));
+export const ReasonCheckSchema: v.GenericSchema<unknown, ReasonCheck> = rt.define<ReasonCheck>("urn:urn-smith-tools:why-ledger:definition:reason-check", rt.object({ path: rt.string(), lines: RecordLinesSchema, answers: AnswersSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "lines", "answers"] }));
 
 export interface WhyLedgerImplementation {
   /**
@@ -449,7 +449,8 @@ export interface WhyLedgerImplementation {
  * @see urn:urn-smith-tools:why-ledger:operation:names-ledger
  */
 export function namesLedger(input: CommandCheckFields): boolean {
-  return implementation.namesLedger(input);
+  input = rt.parseOrFail(CommandCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:names-ledger");
+  return rt.parseOrFail(rt.boolean(), implementation.namesLedger(input), "urn:urn-smith-tools:why-ledger:operation:names-ledger");
 }
 
 /**
@@ -459,7 +460,8 @@ export function namesLedger(input: CommandCheckFields): boolean {
  * @see urn:urn-smith-tools:why-ledger:operation:tampering-reason
  */
 export function tamperingReason(input: CommandCheckFields): string {
-  return implementation.tamperingReason(input);
+  input = rt.parseOrFail(CommandCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:tampering-reason");
+  return rt.parseOrFail(rt.string(), implementation.tamperingReason(input), "urn:urn-smith-tools:why-ledger:operation:tampering-reason");
 }
 
 /**
@@ -469,7 +471,16 @@ export function tamperingReason(input: CommandCheckFields): string {
  * @see urn:urn-smith-tools:why-ledger:operation:is-push
  */
 export function isPush(input: CommandTextFields): boolean {
-  return implementation.isPush(input);
+  return isPush$(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:is-push"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith-tools:why-ledger:operation:is-push
+ */
+export function isPush$(input: CommandTextFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.isPush(input), "urn:urn-smith-tools:why-ledger:operation:is-push");
 }
 
 /**
@@ -479,7 +490,8 @@ export function isPush(input: CommandTextFields): boolean {
  * @see urn:urn-smith-tools:why-ledger:operation:deletes-branch
  */
 export function deletesBranch(input: CommandTextFields): boolean {
-  return implementation.deletesBranch(input);
+  input = rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:deletes-branch");
+  return rt.parseOrFail(rt.boolean(), implementation.deletesBranch(input), "urn:urn-smith-tools:why-ledger:operation:deletes-branch");
 }
 
 /**
@@ -497,7 +509,8 @@ export type PushedBranchResult = { output: "pushed"; value: string } | { output:
  * @see urn:urn-smith-tools:why-ledger:operation:pushed-branch
  */
 export function pushedBranch(input: CommandTextFields): PushedBranchResult {
-  if (isPush(input)) return { output: "pushed", value: implementation.pushedBranch.pushed(input) };
+  input = rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:pushed-branch");
+  if (isPush$(input)) return { output: "pushed", value: rt.parseOrFail(rt.string(), implementation.pushedBranch.pushed(input), "urn:urn-smith-tools:why-ledger:operation:pushed-branch") };
   return { output: "not-a-push" };
 }
 
@@ -508,7 +521,8 @@ export function pushedBranch(input: CommandTextFields): PushedBranchResult {
  * @see urn:urn-smith-tools:why-ledger:operation:pushed-branch
  */
 export function pushedBranchOutputName(input: CommandTextFields): "pushed" | "not-a-push" {
-  if (isPush(input)) return "pushed";
+  input = rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:pushed-branch");
+  if (isPush$(input)) return "pushed";
   return "not-a-push";
 }
 
@@ -519,7 +533,16 @@ export function pushedBranchOutputName(input: CommandTextFields): "pushed" | "no
  * @see urn:urn-smith-tools:why-ledger:operation:has-title
  */
 export function hasTitle(input: CommandTextFields): boolean {
-  return implementation.hasTitle(input);
+  return hasTitle$(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:has-title"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith-tools:why-ledger:operation:has-title
+ */
+export function hasTitle$(input: CommandTextFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.hasTitle(input), "urn:urn-smith-tools:why-ledger:operation:has-title");
 }
 
 /**
@@ -537,7 +560,8 @@ export type TitleResult = { output: "titled"; value: string } | { output: "untit
  * @see urn:urn-smith-tools:why-ledger:operation:title
  */
 export function title(input: CommandTextFields): TitleResult {
-  if (hasTitle(input)) return { output: "titled", value: implementation.title.titled(input) };
+  input = rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:title");
+  if (hasTitle$(input)) return { output: "titled", value: rt.parseOrFail(rt.string(), implementation.title.titled(input), "urn:urn-smith-tools:why-ledger:operation:title") };
   return { output: "untitled" };
 }
 
@@ -548,7 +572,8 @@ export function title(input: CommandTextFields): TitleResult {
  * @see urn:urn-smith-tools:why-ledger:operation:title
  */
 export function titleOutputName(input: CommandTextFields): "titled" | "untitled" {
-  if (hasTitle(input)) return "titled";
+  input = rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:why-ledger:operation:title");
+  if (hasTitle$(input)) return "titled";
   return "untitled";
 }
 
@@ -559,7 +584,8 @@ export function titleOutputName(input: CommandTextFields): "titled" | "untitled"
  * @see urn:urn-smith-tools:why-ledger:operation:message-problems
  */
 export function messageProblems(input: MessageCheckFields): Problems {
-  return implementation.messageProblems(input);
+  input = rt.parseOrFail(MessageCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:message-problems");
+  return rt.parseOrFail(ProblemsSchema, implementation.messageProblems(input), "urn:urn-smith-tools:why-ledger:operation:message-problems");
 }
 
 /**
@@ -569,7 +595,8 @@ export function messageProblems(input: MessageCheckFields): Problems {
  * @see urn:urn-smith-tools:why-ledger:operation:title-problems
  */
 export function titleProblems(input: TitleCheckFields): Problems {
-  return implementation.titleProblems(input);
+  input = rt.parseOrFail(TitleCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:title-problems");
+  return rt.parseOrFail(ProblemsSchema, implementation.titleProblems(input), "urn:urn-smith-tools:why-ledger:operation:title-problems");
 }
 
 /**
@@ -579,5 +606,6 @@ export function titleProblems(input: TitleCheckFields): Problems {
  * @see urn:urn-smith-tools:why-ledger:operation:reason-problems
  */
 export function reasonProblems(input: ReasonCheckFields): Problems {
-  return implementation.reasonProblems(input);
+  input = rt.parseOrFail(ReasonCheckSchema, input, "urn:urn-smith-tools:why-ledger:operation:reason-problems");
+  return rt.parseOrFail(ProblemsSchema, implementation.reasonProblems(input), "urn:urn-smith-tools:why-ledger:operation:reason-problems");
 }

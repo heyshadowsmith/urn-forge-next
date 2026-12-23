@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { lazy } from "valibot";
-import { boolean, checkOrFail, Decimal, decimal, define, Failure, fill, list, map, object, parse, parseOrFail, readJson, ruleCheck, string, unionByJsonType, valueOf, type Rule } from "./runtime.ts";
+import { boolean, checkOrFail, Decimal, decimal, define, Failure, fill, json, list, map, object, parse, parseOrFail, readJson, ruleCheck, string, unionByJsonType, valueOf, type Rule } from "./runtime.ts";
 
 const minimum: Rule = {
   urn: "urn:urn-smith:core:rule:at-least-bound",
@@ -144,4 +144,36 @@ test("a value that holds itself gives an issue at the place where it meets itsel
 test("a value that holds one part twice, with no cycle, parses", () => {
   const leaf = { name: "a" };
   assert.equal(parse(list(object({ name: string() })), [leaf, leaf]).ok, true);
+});
+
+const issuesOf = (schema: Parameters<typeof parse>[0], value: unknown): string[] => {
+  const result = parse(schema, value);
+  return result.ok ? [] : result.issues.map(({ path, message }) => `/${path.join("/")} ${message}`);
+};
+
+test("an object that JSON cannot hold, such as a Map, a Set, a Date or a class instance, is not an object, a map or a variant", () => {
+  class Lamp {
+    hours = "1";
+  }
+  for (const value of [new Map([["a", "1"]]), new Set(["a"]), new Date(0), new Lamp()]) {
+    assert.deepEqual(issuesOf(map(string(), string()), value), ["/ Must be a map"]);
+    assert.deepEqual(issuesOf(object({ hours: string() }), value), ["/ Must be an object"]);
+    assert.deepEqual(issuesOf(unionByJsonType({ object: map(string(), string()) }), value), ["/ Must be one of its variants"]);
+  }
+  assert.deepEqual(issuesOf(map(string(), string()), Object.assign(Object.create(null) as object, { a: "1" })), []);
+});
+
+test("a property or a key whose value is undefined counts as missing, as in JSON", () => {
+  assert.deepEqual(parse(object({ id: string(), note: string() }), { id: "1", note: undefined }), { ok: true, value: { id: "1" }, warnings: [] });
+  assert.deepEqual(parse(object({ id: string() }), { id: "1", other: undefined }), { ok: true, value: { id: "1" }, warnings: [] });
+  assert.deepEqual(parse(map(string(), string()), { a: "1", b: undefined }), { ok: true, value: { a: "1" }, warnings: [] });
+  assert.deepEqual(issuesOf(list(string()), ["a", undefined]), ["/1 Must be a string"]);
+});
+
+test("json reads any JSON value with exact decimals, or only the kinds that it is given", () => {
+  assert.deepEqual(parse(json(), { a: [1, "x", true, { b: 2.5 }] }), { ok: true, value: { a: [Decimal.of("1"), "x", true, { b: Decimal.of("2.5") }] }, warnings: [] });
+  assert.deepEqual(issuesOf(json(), { a: [new Date(0), null] }), ["/a/0 Must be one of its variants", "/a/1 Must be one of its variants"]);
+  assert.deepEqual(parse(json("decimal", "string"), 4), { ok: true, value: Decimal.of("4"), warnings: [] });
+  assert.deepEqual(issuesOf(json("decimal", "string"), true), ["/ Must be one of its variants"]);
+  assert.deepEqual(issuesOf(json("array"), {}), ["/ Must be one of its variants"]);
 });

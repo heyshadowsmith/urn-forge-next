@@ -313,7 +313,7 @@ export type FormatName = string & v.Brand<"urn:urn-smith:core:definition:format-
  * @intent Names a format by its standard, not by a hand-written pattern
  * @see urn:urn-smith:core:definition:format-name
  */
-export const FormatNameSchema: v.GenericSchema<unknown, FormatName> = rt.define<FormatName>("urn:urn-smith:core:definition:format-name", rt.string(), rt.ruleCheck(oneOfChoicesRule, oneOfChoicesCheck, { choices: ["date", "date-time", "time", "uuid", "email", "uri"] }));
+export const FormatNameSchema: v.GenericSchema<unknown, FormatName> = rt.define<FormatName>("urn:urn-smith:core:definition:format-name", rt.string(), rt.ruleCheck(oneOfChoicesRule, oneOfChoicesCheck$, { choices: ["date", "date-time", "time", "uuid", "email", "uri"] }));
 
 /**
  * One text
@@ -339,7 +339,7 @@ export type TextInput = TextInputFields & v.Brand<"urn:urn-smith:core:definition
  * @intent Types the input of each operation that takes one string
  * @see urn:urn-smith:core:definition:text-input
  */
-export const TextInputSchema: v.GenericSchema<unknown, TextInput> = rt.define<TextInput>("urn:urn-smith:core:definition:text-input", rt.object({ text: rt.string() }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck, { properties: ["text"] }));
+export const TextInputSchema: v.GenericSchema<unknown, TextInput> = rt.define<TextInput>("urn:urn-smith:core:definition:text-input", rt.object({ text: rt.string() }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["text"] }));
 
 /**
  * The seconds of a timestamp, to the nanosecond
@@ -355,7 +355,7 @@ export type TimestampSeconds = rt.Decimal & v.Brand<"urn:urn-smith:core:definiti
  * @intent Keeps a timestamp between 0001-01-01T00:00:00Z and 9999-12-31T23:59:59.999999999Z
  * @see urn:urn-smith:core:definition:timestamp-seconds
  */
-export const TimestampSecondsSchema: v.GenericSchema<unknown, TimestampSeconds> = rt.define<TimestampSeconds>("urn:urn-smith:core:definition:timestamp-seconds", rt.decimal(), rt.ruleCheck(atMostFractionDigitsRule, atMostFractionDigitsCheck, { digits: rt.Decimal.of("9") }), rt.ruleCheck(atLeastBoundRule, atLeastBoundCheck, { bound: rt.Decimal.of("-62135596800") }), rt.ruleCheck(atMostBoundRule, atMostBoundCheck, { bound: rt.Decimal.of("253402300799.999999999") }));
+export const TimestampSecondsSchema: v.GenericSchema<unknown, TimestampSeconds> = rt.define<TimestampSeconds>("urn:urn-smith:core:definition:timestamp-seconds", rt.decimal(), rt.ruleCheck(atMostFractionDigitsRule, atMostFractionDigitsCheck$, { digits: rt.Decimal.of("9") }), rt.ruleCheck(atLeastBoundRule, atLeastBoundCheck$, { bound: rt.Decimal.of("-62135596800") }), rt.ruleCheck(atMostBoundRule, atMostBoundCheck$, { bound: rt.Decimal.of("253402300799.999999999") }));
 
 /**
  * An instant, as exact seconds since 1970-01-01T00:00:00Z, from year 1 to year 9999
@@ -381,7 +381,7 @@ export type Timestamp = TimestampFields & v.Brand<"urn:urn-smith:core:definition
  * @intent Compares and adds instants exactly, whatever offset their text had
  * @see urn:urn-smith:core:definition:timestamp
  */
-export const TimestampSchema: v.GenericSchema<unknown, Timestamp> = rt.define<Timestamp>("urn:urn-smith:core:definition:timestamp", rt.object({ seconds: TimestampSecondsSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck, { properties: ["seconds"] }));
+export const TimestampSchema: v.GenericSchema<unknown, Timestamp> = rt.define<Timestamp>("urn:urn-smith:core:definition:timestamp", rt.object({ seconds: TimestampSecondsSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["seconds"] }));
 
 /**
  * The seconds of a duration, to the nanosecond
@@ -397,7 +397,7 @@ export type DurationSeconds = rt.Decimal & v.Brand<"urn:urn-smith:core:definitio
  * @intent Keeps a duration within CEL's range
  * @see urn:urn-smith:core:definition:duration-seconds
  */
-export const DurationSecondsSchema: v.GenericSchema<unknown, DurationSeconds> = rt.define<DurationSeconds>("urn:urn-smith:core:definition:duration-seconds", rt.decimal(), rt.ruleCheck(atMostFractionDigitsRule, atMostFractionDigitsCheck, { digits: rt.Decimal.of("9") }), rt.ruleCheck(atLeastBoundRule, atLeastBoundCheck, { bound: rt.Decimal.of("-315576000000") }), rt.ruleCheck(atMostBoundRule, atMostBoundCheck, { bound: rt.Decimal.of("315576000000") }));
+export const DurationSecondsSchema: v.GenericSchema<unknown, DurationSeconds> = rt.define<DurationSeconds>("urn:urn-smith:core:definition:duration-seconds", rt.decimal(), rt.ruleCheck(atMostFractionDigitsRule, atMostFractionDigitsCheck$, { digits: rt.Decimal.of("9") }), rt.ruleCheck(atLeastBoundRule, atLeastBoundCheck$, { bound: rt.Decimal.of("-315576000000") }), rt.ruleCheck(atMostBoundRule, atMostBoundCheck$, { bound: rt.Decimal.of("315576000000") }));
 
 /**
  * A length of time, as exact seconds, at most about 10000 years either way
@@ -423,7 +423,7 @@ export type Duration = DurationFields & v.Brand<"urn:urn-smith:core:definition:d
  * @intent Adds to and subtracts from timestamps exactly
  * @see urn:urn-smith:core:definition:duration
  */
-export const DurationSchema: v.GenericSchema<unknown, Duration> = rt.define<Duration>("urn:urn-smith:core:definition:duration", rt.object({ seconds: DurationSecondsSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck, { properties: ["seconds"] }));
+export const DurationSchema: v.GenericSchema<unknown, Duration> = rt.define<Duration>("urn:urn-smith:core:definition:duration", rt.object({ seconds: DurationSecondsSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["seconds"] }));
 
 /**
  * An IANA time zone name, such as Europe/Paris, or a fixed offset, such as +02:00
@@ -466,7 +466,7 @@ export type DateInput = DateInputFields & v.Brand<"urn:urn-smith:core:definition
  * @intent Types the input of date
  * @see urn:urn-smith:core:definition:date-input
  */
-export const DateInputSchema: v.GenericSchema<unknown, DateInput> = rt.define<DateInput>("urn:urn-smith:core:definition:date-input", rt.object({ text: rt.string(), zone: ZoneSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck, { properties: ["text", "zone"] }));
+export const DateInputSchema: v.GenericSchema<unknown, DateInput> = rt.define<DateInput>("urn:urn-smith:core:definition:date-input", rt.object({ text: rt.string(), zone: ZoneSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["text", "zone"] }));
 
 /**
  * A timestamp and the zone to read it in
@@ -493,7 +493,7 @@ export type ZonedTime = ZonedTimeFields & v.Brand<"urn:urn-smith:core:definition
  * @intent Types the input of parts and format-time
  * @see urn:urn-smith:core:definition:zoned-time
  */
-export const ZonedTimeSchema: v.GenericSchema<unknown, ZonedTime> = rt.define<ZonedTime>("urn:urn-smith:core:definition:zoned-time", rt.object({ at: TimestampSchema, zone: ZoneSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck, { properties: ["at", "zone"] }));
+export const ZonedTimeSchema: v.GenericSchema<unknown, ZonedTime> = rt.define<ZonedTime>("urn:urn-smith:core:definition:zoned-time", rt.object({ at: TimestampSchema, zone: ZoneSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["at", "zone"] }));
 
 /**
  * A year from 1 to 9999
@@ -509,7 +509,7 @@ export type Year = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:year">;
  * @intent Bounds the year of a time
  * @see urn:urn-smith:core:definition:year
  */
-export const YearSchema: v.GenericSchema<unknown, Year> = rt.define<Year>("urn:urn-smith:core:definition:year", rt.decimal(), rt.ruleCheck(atMostFractionDigitsRule, atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(atLeastBoundRule, atLeastBoundCheck, { bound: rt.Decimal.of("1") }), rt.ruleCheck(atMostBoundRule, atMostBoundCheck, { bound: rt.Decimal.of("9999") }));
+export const YearSchema: v.GenericSchema<unknown, Year> = rt.define<Year>("urn:urn-smith:core:definition:year", rt.decimal(), rt.ruleCheck(atMostFractionDigitsRule, atMostFractionDigitsCheck$, { digits: rt.Decimal.of("0") }), rt.ruleCheck(atLeastBoundRule, atLeastBoundCheck$, { bound: rt.Decimal.of("1") }), rt.ruleCheck(atMostBoundRule, atMostBoundCheck$, { bound: rt.Decimal.of("9999") }));
 
 /**
  * A month from 1 for January to 12 for December
@@ -525,7 +525,7 @@ export type Month = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:month">;
  * @intent Numbers months from 1, as people do
  * @see urn:urn-smith:core:definition:month
  */
-export const MonthSchema: v.GenericSchema<unknown, Month> = rt.define<Month>("urn:urn-smith:core:definition:month", rt.decimal(), rt.ruleCheck(atMostFractionDigitsRule, atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(atLeastBoundRule, atLeastBoundCheck, { bound: rt.Decimal.of("1") }), rt.ruleCheck(atMostBoundRule, atMostBoundCheck, { bound: rt.Decimal.of("12") }));
+export const MonthSchema: v.GenericSchema<unknown, Month> = rt.define<Month>("urn:urn-smith:core:definition:month", rt.decimal(), rt.ruleCheck(atMostFractionDigitsRule, atMostFractionDigitsCheck$, { digits: rt.Decimal.of("0") }), rt.ruleCheck(atLeastBoundRule, atLeastBoundCheck$, { bound: rt.Decimal.of("1") }), rt.ruleCheck(atMostBoundRule, atMostBoundCheck$, { bound: rt.Decimal.of("12") }));
 
 /**
  * A day of the month from 1 to 31
@@ -541,7 +541,7 @@ export type Day = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:day">;
  * @intent Bounds the day of a time
  * @see urn:urn-smith:core:definition:day
  */
-export const DaySchema: v.GenericSchema<unknown, Day> = rt.define<Day>("urn:urn-smith:core:definition:day", rt.decimal(), rt.ruleCheck(atMostFractionDigitsRule, atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(atLeastBoundRule, atLeastBoundCheck, { bound: rt.Decimal.of("1") }), rt.ruleCheck(atMostBoundRule, atMostBoundCheck, { bound: rt.Decimal.of("31") }));
+export const DaySchema: v.GenericSchema<unknown, Day> = rt.define<Day>("urn:urn-smith:core:definition:day", rt.decimal(), rt.ruleCheck(atMostFractionDigitsRule, atMostFractionDigitsCheck$, { digits: rt.Decimal.of("0") }), rt.ruleCheck(atLeastBoundRule, atLeastBoundCheck$, { bound: rt.Decimal.of("1") }), rt.ruleCheck(atMostBoundRule, atMostBoundCheck$, { bound: rt.Decimal.of("31") }));
 
 /**
  * An hour from 0 to 23
@@ -557,7 +557,7 @@ export type Hour = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:hour">;
  * @intent Bounds the hour of a time
  * @see urn:urn-smith:core:definition:hour
  */
-export const HourSchema: v.GenericSchema<unknown, Hour> = rt.define<Hour>("urn:urn-smith:core:definition:hour", rt.decimal(), rt.ruleCheck(atMostFractionDigitsRule, atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(atLeastBoundRule, atLeastBoundCheck, { bound: rt.Decimal.of("0") }), rt.ruleCheck(atMostBoundRule, atMostBoundCheck, { bound: rt.Decimal.of("23") }));
+export const HourSchema: v.GenericSchema<unknown, Hour> = rt.define<Hour>("urn:urn-smith:core:definition:hour", rt.decimal(), rt.ruleCheck(atMostFractionDigitsRule, atMostFractionDigitsCheck$, { digits: rt.Decimal.of("0") }), rt.ruleCheck(atLeastBoundRule, atLeastBoundCheck$, { bound: rt.Decimal.of("0") }), rt.ruleCheck(atMostBoundRule, atMostBoundCheck$, { bound: rt.Decimal.of("23") }));
 
 /**
  * A minute from 0 to 59
@@ -573,7 +573,7 @@ export type Minute = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:minute"
  * @intent Bounds the minute of a time
  * @see urn:urn-smith:core:definition:minute
  */
-export const MinuteSchema: v.GenericSchema<unknown, Minute> = rt.define<Minute>("urn:urn-smith:core:definition:minute", rt.decimal(), rt.ruleCheck(atMostFractionDigitsRule, atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(atLeastBoundRule, atLeastBoundCheck, { bound: rt.Decimal.of("0") }), rt.ruleCheck(atMostBoundRule, atMostBoundCheck, { bound: rt.Decimal.of("59") }));
+export const MinuteSchema: v.GenericSchema<unknown, Minute> = rt.define<Minute>("urn:urn-smith:core:definition:minute", rt.decimal(), rt.ruleCheck(atMostFractionDigitsRule, atMostFractionDigitsCheck$, { digits: rt.Decimal.of("0") }), rt.ruleCheck(atLeastBoundRule, atLeastBoundCheck$, { bound: rt.Decimal.of("0") }), rt.ruleCheck(atMostBoundRule, atMostBoundCheck$, { bound: rt.Decimal.of("59") }));
 
 /**
  * A second from 0 to less than 60, to the nanosecond
@@ -589,7 +589,7 @@ export type Second = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:second"
  * @intent Bounds the second of a time, with no leap second
  * @see urn:urn-smith:core:definition:second
  */
-export const SecondSchema: v.GenericSchema<unknown, Second> = rt.define<Second>("urn:urn-smith:core:definition:second", rt.decimal(), rt.ruleCheck(atMostFractionDigitsRule, atMostFractionDigitsCheck, { digits: rt.Decimal.of("9") }), rt.ruleCheck(atLeastBoundRule, atLeastBoundCheck, { bound: rt.Decimal.of("0") }), rt.ruleCheck(atMostBoundRule, atMostBoundCheck, { bound: rt.Decimal.of("59.999999999") }));
+export const SecondSchema: v.GenericSchema<unknown, Second> = rt.define<Second>("urn:urn-smith:core:definition:second", rt.decimal(), rt.ruleCheck(atMostFractionDigitsRule, atMostFractionDigitsCheck$, { digits: rt.Decimal.of("9") }), rt.ruleCheck(atLeastBoundRule, atLeastBoundCheck$, { bound: rt.Decimal.of("0") }), rt.ruleCheck(atMostBoundRule, atMostBoundCheck$, { bound: rt.Decimal.of("59.999999999") }));
 
 /**
  * A day of the week from 1 for Monday to 7 for Sunday
@@ -605,7 +605,7 @@ export type Weekday = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:weekda
  * @intent Numbers weekdays as ISO 8601 does
  * @see urn:urn-smith:core:definition:weekday
  */
-export const WeekdaySchema: v.GenericSchema<unknown, Weekday> = rt.define<Weekday>("urn:urn-smith:core:definition:weekday", rt.decimal(), rt.ruleCheck(atMostFractionDigitsRule, atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(atLeastBoundRule, atLeastBoundCheck, { bound: rt.Decimal.of("1") }), rt.ruleCheck(atMostBoundRule, atMostBoundCheck, { bound: rt.Decimal.of("7") }));
+export const WeekdaySchema: v.GenericSchema<unknown, Weekday> = rt.define<Weekday>("urn:urn-smith:core:definition:weekday", rt.decimal(), rt.ruleCheck(atMostFractionDigitsRule, atMostFractionDigitsCheck$, { digits: rt.Decimal.of("0") }), rt.ruleCheck(atLeastBoundRule, atLeastBoundCheck$, { bound: rt.Decimal.of("1") }), rt.ruleCheck(atMostBoundRule, atMostBoundCheck$, { bound: rt.Decimal.of("7") }));
 
 /**
  * A day of the year from 1 to 366
@@ -621,7 +621,7 @@ export type DayOfYear = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:day-
  * @intent Bounds the day of the year of a time
  * @see urn:urn-smith:core:definition:day-of-year
  */
-export const DayOfYearSchema: v.GenericSchema<unknown, DayOfYear> = rt.define<DayOfYear>("urn:urn-smith:core:definition:day-of-year", rt.decimal(), rt.ruleCheck(atMostFractionDigitsRule, atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(atLeastBoundRule, atLeastBoundCheck, { bound: rt.Decimal.of("1") }), rt.ruleCheck(atMostBoundRule, atMostBoundCheck, { bound: rt.Decimal.of("366") }));
+export const DayOfYearSchema: v.GenericSchema<unknown, DayOfYear> = rt.define<DayOfYear>("urn:urn-smith:core:definition:day-of-year", rt.decimal(), rt.ruleCheck(atMostFractionDigitsRule, atMostFractionDigitsCheck$, { digits: rt.Decimal.of("0") }), rt.ruleCheck(atLeastBoundRule, atLeastBoundCheck$, { bound: rt.Decimal.of("1") }), rt.ruleCheck(atMostBoundRule, atMostBoundCheck$, { bound: rt.Decimal.of("366") }));
 
 /**
  * The calendar date and clock time of an instant in a zone
@@ -654,7 +654,7 @@ export type TimeParts = TimePartsFields & v.Brand<"urn:urn-smith:core:definition
  * @intent Reads and builds calendar dates without a library of each target
  * @see urn:urn-smith:core:definition:time-parts
  */
-export const TimePartsSchema: v.GenericSchema<unknown, TimeParts> = rt.define<TimeParts>("urn:urn-smith:core:definition:time-parts", rt.object({ year: YearSchema, month: MonthSchema, day: DaySchema, hour: HourSchema, minute: MinuteSchema, second: SecondSchema, weekday: WeekdaySchema, "day-of-year": DayOfYearSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck, { properties: ["year", "month", "day", "hour", "minute", "second", "weekday", "day-of-year"] }));
+export const TimePartsSchema: v.GenericSchema<unknown, TimeParts> = rt.define<TimeParts>("urn:urn-smith:core:definition:time-parts", rt.object({ year: YearSchema, month: MonthSchema, day: DaySchema, hour: HourSchema, minute: MinuteSchema, second: SecondSchema, weekday: WeekdaySchema, "day-of-year": DayOfYearSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["year", "month", "day", "hour", "minute", "second", "weekday", "day-of-year"] }));
 
 /**
  * The calendar date and clock time of an instant, and the zone they are in
@@ -681,7 +681,7 @@ export type FromPartsInput = FromPartsInputFields & v.Brand<"urn:urn-smith:core:
  * @intent Types the input of from-parts
  * @see urn:urn-smith:core:definition:from-parts-input
  */
-export const FromPartsInputSchema: v.GenericSchema<unknown, FromPartsInput> = rt.define<FromPartsInput>("urn:urn-smith:core:definition:from-parts-input", rt.object({ parts: TimePartsSchema, zone: ZoneSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck, { properties: ["parts", "zone"] }));
+export const FromPartsInputSchema: v.GenericSchema<unknown, FromPartsInput> = rt.define<FromPartsInput>("urn:urn-smith:core:definition:from-parts-input", rt.object({ parts: TimePartsSchema, zone: ZoneSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["parts", "zone"] }));
 
 /**
  * A number that a value is compared with
@@ -713,7 +713,7 @@ export type Count = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:count">;
  * @intent Types the count of each size rule
  * @see urn:urn-smith:core:definition:count
  */
-export const CountSchema: v.GenericSchema<unknown, Count> = rt.define<Count>("urn:urn-smith:core:definition:count", rt.decimal(), rt.ruleCheck(atMostFractionDigitsRule, atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(atLeastBoundRule, atLeastBoundCheck, { bound: rt.Decimal.of("0") }));
+export const CountSchema: v.GenericSchema<unknown, Count> = rt.define<Count>("urn:urn-smith:core:definition:count", rt.decimal(), rt.ruleCheck(atMostFractionDigitsRule, atMostFractionDigitsCheck$, { digits: rt.Decimal.of("0") }), rt.ruleCheck(atLeastBoundRule, atLeastBoundCheck$, { bound: rt.Decimal.of("0") }));
 
 /**
  * A number of digits after the point, 0 or more
@@ -729,7 +729,7 @@ export type Digits = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:digits"
  * @intent Types the digits of scale
  * @see urn:urn-smith:core:definition:digits
  */
-export const DigitsSchema: v.GenericSchema<unknown, Digits> = rt.define<Digits>("urn:urn-smith:core:definition:digits", rt.decimal(), rt.ruleCheck(atMostFractionDigitsRule, atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(atLeastBoundRule, atLeastBoundCheck, { bound: rt.Decimal.of("0") }));
+export const DigitsSchema: v.GenericSchema<unknown, Digits> = rt.define<Digits>("urn:urn-smith:core:definition:digits", rt.decimal(), rt.ruleCheck(atMostFractionDigitsRule, atMostFractionDigitsCheck$, { digits: rt.Decimal.of("0") }), rt.ruleCheck(atLeastBoundRule, atLeastBoundCheck$, { bound: rt.Decimal.of("0") }));
 
 /**
  * A number that a value is a multiple of, more than 0
@@ -745,7 +745,7 @@ export type Factor = rt.Decimal & v.Brand<"urn:urn-smith:core:definition:factor"
  * @intent Types the factor of multiple-of
  * @see urn:urn-smith:core:definition:factor
  */
-export const FactorSchema: v.GenericSchema<unknown, Factor> = rt.define<Factor>("urn:urn-smith:core:definition:factor", rt.decimal(), rt.ruleCheck(moreThanBoundRule, moreThanBoundCheck, { bound: rt.Decimal.of("0") }));
+export const FactorSchema: v.GenericSchema<unknown, Factor> = rt.define<Factor>("urn:urn-smith:core:definition:factor", rt.decimal(), rt.ruleCheck(moreThanBoundRule, moreThanBoundCheck$, { bound: rt.Decimal.of("0") }));
 
 /**
  * The values that are allowed, each once
@@ -762,7 +762,7 @@ export interface Choices<T extends boolean | rt.Decimal | string> extends Array<
  * @see urn:urn-smith:core:definition:choices
  */
 export const choicesSchema = <T extends boolean | rt.Decimal | string>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, Choices<T>> =>
-  rt.define<Choices<T>>("urn:urn-smith:core:definition:choices", rt.list(t), rt.ruleCheck(atLeastItemsRule, atLeastItemsCheck, { count: rt.Decimal.of("1") }), rt.ruleCheck(distinctItemsRule, distinctItemsCheck, {}));
+  rt.define<Choices<T>>("urn:urn-smith:core:definition:choices", rt.list(t), rt.ruleCheck(atLeastItemsRule, atLeastItemsCheck$, { count: rt.Decimal.of("1") }), rt.ruleCheck(distinctItemsRule, distinctItemsCheck$, {}));
 
 /**
  * The names of properties of an object, each once
@@ -778,7 +778,7 @@ export type PropertyNames = string[] & v.Brand<"urn:urn-smith:core:definition:pr
  * @intent Types the properties of required
  * @see urn:urn-smith:core:definition:property-names
  */
-export const PropertyNamesSchema: v.GenericSchema<unknown, PropertyNames> = rt.define<PropertyNames>("urn:urn-smith:core:definition:property-names", rt.list(rt.string()), rt.ruleCheck(atLeastItemsRule, atLeastItemsCheck, { count: rt.Decimal.of("1") }), rt.ruleCheck(distinctItemsRule, distinctItemsCheck, {}));
+export const PropertyNamesSchema: v.GenericSchema<unknown, PropertyNames> = rt.define<PropertyNames>("urn:urn-smith:core:definition:property-names", rt.list(rt.string()), rt.ruleCheck(atLeastItemsRule, atLeastItemsCheck$, { count: rt.Decimal.of("1") }), rt.ruleCheck(distinctItemsRule, distinctItemsCheck$, {}));
 
 /**
  * A value and the choices it must be one of
@@ -806,7 +806,7 @@ export interface EnumInput<T extends boolean | rt.Decimal | string> extends Enum
  * @see urn:urn-smith:core:definition:enum-input
  */
 export const enumInputSchema = <T extends boolean | rt.Decimal | string>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, EnumInput<T>> =>
-  rt.define<EnumInput<T>>("urn:urn-smith:core:definition:enum-input", rt.object({ value: t, choices: choicesSchema(t) }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck, { properties: ["value", "choices"] }));
+  rt.define<EnumInput<T>>("urn:urn-smith:core:definition:enum-input", rt.object({ value: t, choices: choicesSchema(t) }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["value", "choices"] }));
 
 /**
  * A decimal and the bound it is compared with
@@ -833,7 +833,7 @@ export type BoundInput = BoundInputFields & v.Brand<"urn:urn-smith:core:definiti
  * @intent Types the input of the checks of the four bound rules
  * @see urn:urn-smith:core:definition:bound-input
  */
-export const BoundInputSchema: v.GenericSchema<unknown, BoundInput> = rt.define<BoundInput>("urn:urn-smith:core:definition:bound-input", rt.object({ value: rt.decimal(), bound: BoundSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck, { properties: ["value", "bound"] }));
+export const BoundInputSchema: v.GenericSchema<unknown, BoundInput> = rt.define<BoundInput>("urn:urn-smith:core:definition:bound-input", rt.object({ value: rt.decimal(), bound: BoundSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["value", "bound"] }));
 
 /**
  * A decimal and the most digits it may have after the point
@@ -860,7 +860,7 @@ export type ScaleInput = ScaleInputFields & v.Brand<"urn:urn-smith:core:definiti
  * @intent Types the input of the check of at-most-fraction-digits
  * @see urn:urn-smith:core:definition:scale-input
  */
-export const ScaleInputSchema: v.GenericSchema<unknown, ScaleInput> = rt.define<ScaleInput>("urn:urn-smith:core:definition:scale-input", rt.object({ value: rt.decimal(), digits: DigitsSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck, { properties: ["value", "digits"] }));
+export const ScaleInputSchema: v.GenericSchema<unknown, ScaleInput> = rt.define<ScaleInput>("urn:urn-smith:core:definition:scale-input", rt.object({ value: rt.decimal(), digits: DigitsSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["value", "digits"] }));
 
 /**
  * A decimal and the factor it must be a multiple of
@@ -887,7 +887,7 @@ export type MultipleInput = MultipleInputFields & v.Brand<"urn:urn-smith:core:de
  * @intent Types the input of the check of multiple-of-factor
  * @see urn:urn-smith:core:definition:multiple-input
  */
-export const MultipleInputSchema: v.GenericSchema<unknown, MultipleInput> = rt.define<MultipleInput>("urn:urn-smith:core:definition:multiple-input", rt.object({ value: rt.decimal(), factor: FactorSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck, { properties: ["value", "factor"] }));
+export const MultipleInputSchema: v.GenericSchema<unknown, MultipleInput> = rt.define<MultipleInput>("urn:urn-smith:core:definition:multiple-input", rt.object({ value: rt.decimal(), factor: FactorSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["value", "factor"] }));
 
 /**
  * A text and a count of code points
@@ -914,7 +914,7 @@ export type LengthInput = LengthInputFields & v.Brand<"urn:urn-smith:core:defini
  * @intent Types the input of the checks of at-least-characters and at-most-characters
  * @see urn:urn-smith:core:definition:length-input
  */
-export const LengthInputSchema: v.GenericSchema<unknown, LengthInput> = rt.define<LengthInput>("urn:urn-smith:core:definition:length-input", rt.object({ value: rt.string(), count: CountSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck, { properties: ["value", "count"] }));
+export const LengthInputSchema: v.GenericSchema<unknown, LengthInput> = rt.define<LengthInput>("urn:urn-smith:core:definition:length-input", rt.object({ value: rt.string(), count: CountSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["value", "count"] }));
 
 /**
  * A text and the regular expression that the whole text must match
@@ -941,7 +941,7 @@ export type PatternInput = PatternInputFields & v.Brand<"urn:urn-smith:core:defi
  * @intent Types the input of the check of matches-pattern
  * @see urn:urn-smith:core:definition:pattern-input
  */
-export const PatternInputSchema: v.GenericSchema<unknown, PatternInput> = rt.define<PatternInput>("urn:urn-smith:core:definition:pattern-input", rt.object({ value: rt.string(), pattern: RegexSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck, { properties: ["value", "pattern"] }));
+export const PatternInputSchema: v.GenericSchema<unknown, PatternInput> = rt.define<PatternInput>("urn:urn-smith:core:definition:pattern-input", rt.object({ value: rt.string(), pattern: RegexSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["value", "pattern"] }));
 
 /**
  * A text and the format it must have
@@ -968,7 +968,7 @@ export type FormatInput = FormatInputFields & v.Brand<"urn:urn-smith:core:defini
  * @intent Types the input of the check of standard-format
  * @see urn:urn-smith:core:definition:format-input
  */
-export const FormatInputSchema: v.GenericSchema<unknown, FormatInput> = rt.define<FormatInput>("urn:urn-smith:core:definition:format-input", rt.object({ value: rt.string(), format: FormatNameSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck, { properties: ["value", "format"] }));
+export const FormatInputSchema: v.GenericSchema<unknown, FormatInput> = rt.define<FormatInput>("urn:urn-smith:core:definition:format-input", rt.object({ value: rt.string(), format: FormatNameSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["value", "format"] }));
 
 /**
  * A list and a count of items
@@ -996,7 +996,7 @@ export interface ItemsInput<T> extends ItemsInputFields<T>, v.Brand<"urn:urn-smi
  * @see urn:urn-smith:core:definition:items-input
  */
 export const itemsInputSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, ItemsInput<T>> =>
-  rt.define<ItemsInput<T>>("urn:urn-smith:core:definition:items-input", rt.object({ value: listOfSchema(t), count: CountSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck, { properties: ["value", "count"] }));
+  rt.define<ItemsInput<T>>("urn:urn-smith:core:definition:items-input", rt.object({ value: listOfSchema(t), count: CountSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["value", "count"] }));
 
 /**
  * A list whose items must differ
@@ -1023,7 +1023,7 @@ export interface UniqueInput<T> extends UniqueInputFields<T>, v.Brand<"urn:urn-s
  * @see urn:urn-smith:core:definition:unique-input
  */
 export const uniqueInputSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, UniqueInput<T>> =>
-  rt.define<UniqueInput<T>>("urn:urn-smith:core:definition:unique-input", rt.object({ value: listOfSchema(t) }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck, { properties: ["value"] }));
+  rt.define<UniqueInput<T>>("urn:urn-smith:core:definition:unique-input", rt.object({ value: listOfSchema(t) }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["value"] }));
 
 /**
  * A map and a count of entries
@@ -1051,7 +1051,7 @@ export interface EntriesInput<T> extends EntriesInputFields<T>, v.Brand<"urn:urn
  * @see urn:urn-smith:core:definition:entries-input
  */
 export const entriesInputSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, EntriesInput<T>> =>
-  rt.define<EntriesInput<T>>("urn:urn-smith:core:definition:entries-input", rt.object({ value: mapOfSchema(t), count: CountSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck, { properties: ["value", "count"] }));
+  rt.define<EntriesInput<T>>("urn:urn-smith:core:definition:entries-input", rt.object({ value: mapOfSchema(t), count: CountSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["value", "count"] }));
 
 /**
  * An object and the names of the properties it must have
@@ -1079,7 +1079,7 @@ export interface RequiredInput<T extends object> extends RequiredInputFields<T>,
  * @see urn:urn-smith:core:definition:required-input
  */
 export const requiredInputSchema = <T extends object>(t: v.GenericSchema<unknown, T>): v.GenericSchema<unknown, RequiredInput<T>> =>
-  rt.define<RequiredInput<T>>("urn:urn-smith:core:definition:required-input", rt.object({ value: t, properties: PropertyNamesSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck, { properties: ["value", "properties"] }));
+  rt.define<RequiredInput<T>>("urn:urn-smith:core:definition:required-input", rt.object({ value: t, properties: PropertyNamesSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["value", "properties"] }));
 
 export interface CoreImplementation {
   /**
@@ -1266,7 +1266,8 @@ export interface CoreImplementation {
  * @see urn:urn-smith:core:operation:case-fold
  */
 export function caseFold(input: TextInputFields): string {
-  return implementation.caseFold(input);
+  input = rt.parseOrFail(TextInputSchema, input, "urn:urn-smith:core:operation:case-fold");
+  return rt.parseOrFail(rt.string(), implementation.caseFold(input), "urn:urn-smith:core:operation:case-fold");
 }
 
 /**
@@ -1276,7 +1277,8 @@ export function caseFold(input: TextInputFields): string {
  * @see urn:urn-smith:core:operation:sha256
  */
 export function sha256(input: TextInputFields): string {
-  return implementation.sha256(input);
+  input = rt.parseOrFail(TextInputSchema, input, "urn:urn-smith:core:operation:sha256");
+  return rt.parseOrFail(rt.string(), implementation.sha256(input), "urn:urn-smith:core:operation:sha256");
 }
 
 /**
@@ -1286,7 +1288,8 @@ export function sha256(input: TextInputFields): string {
  * @see urn:urn-smith:core:operation:timestamp-of
  */
 export function timestampOf(input: TextInputFields): Timestamp {
-  return implementation.timestampOf(input);
+  input = rt.parseOrFail(TextInputSchema, input, "urn:urn-smith:core:operation:timestamp-of");
+  return rt.parseOrFail(TimestampSchema, implementation.timestampOf(input), "urn:urn-smith:core:operation:timestamp-of");
 }
 
 /**
@@ -1296,7 +1299,8 @@ export function timestampOf(input: TextInputFields): Timestamp {
  * @see urn:urn-smith:core:operation:duration-of
  */
 export function durationOf(input: TextInputFields): Duration {
-  return implementation.durationOf(input);
+  input = rt.parseOrFail(TextInputSchema, input, "urn:urn-smith:core:operation:duration-of");
+  return rt.parseOrFail(DurationSchema, implementation.durationOf(input), "urn:urn-smith:core:operation:duration-of");
 }
 
 /**
@@ -1306,7 +1310,8 @@ export function durationOf(input: TextInputFields): Duration {
  * @see urn:urn-smith:core:operation:date
  */
 export function date(input: DateInputFields): Timestamp {
-  return implementation.date(input);
+  input = rt.parseOrFail(DateInputSchema, input, "urn:urn-smith:core:operation:date");
+  return rt.parseOrFail(TimestampSchema, implementation.date(input), "urn:urn-smith:core:operation:date");
 }
 
 /**
@@ -1316,7 +1321,8 @@ export function date(input: DateInputFields): Timestamp {
  * @see urn:urn-smith:core:operation:parts
  */
 export function parts(input: ZonedTimeFields): TimeParts {
-  return implementation.parts(input);
+  input = rt.parseOrFail(ZonedTimeSchema, input, "urn:urn-smith:core:operation:parts");
+  return rt.parseOrFail(TimePartsSchema, implementation.parts(input), "urn:urn-smith:core:operation:parts");
 }
 
 /**
@@ -1326,7 +1332,8 @@ export function parts(input: ZonedTimeFields): TimeParts {
  * @see urn:urn-smith:core:operation:from-parts
  */
 export function fromParts(input: FromPartsInputFields): Timestamp {
-  return implementation.fromParts(input);
+  input = rt.parseOrFail(FromPartsInputSchema, input, "urn:urn-smith:core:operation:from-parts");
+  return rt.parseOrFail(TimestampSchema, implementation.fromParts(input), "urn:urn-smith:core:operation:from-parts");
 }
 
 /**
@@ -1336,8 +1343,11 @@ export function fromParts(input: FromPartsInputFields): Timestamp {
  * @see urn:urn-smith:core:operation:format-time
  */
 export function formatTime(input: ZonedTimeFields): string {
-  return implementation.formatTime(input);
+  input = rt.parseOrFail(ZonedTimeSchema, input, "urn:urn-smith:core:operation:format-time");
+  return rt.parseOrFail(rt.string(), implementation.formatTime(input), "urn:urn-smith:core:operation:format-time");
 }
+
+const oneOfChoicesCheck$input = enumInputSchema((rt.json("boolean", "decimal", "string") as v.GenericSchema<unknown, boolean | rt.Decimal | string>));
 
 /**
  * True when the value is one of the choices
@@ -1346,7 +1356,16 @@ export function formatTime(input: ZonedTimeFields): string {
  * @see urn:urn-smith:core:operation:one-of-choices-check
  */
 export function oneOfChoicesCheck<T extends boolean | rt.Decimal | string>(input: EnumInputFields<T>): boolean {
-  return implementation.oneOfChoicesCheck(input);
+  return oneOfChoicesCheck$(rt.parseOrFail(oneOfChoicesCheck$input, input, "urn:urn-smith:core:operation:one-of-choices-check") as unknown as EnumInputFields<T>);
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:core:operation:one-of-choices-check
+ */
+export function oneOfChoicesCheck$<T extends boolean | rt.Decimal | string>(input: EnumInputFields<T>): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.oneOfChoicesCheck(input), "urn:urn-smith:core:operation:one-of-choices-check");
 }
 
 /**
@@ -1356,7 +1375,16 @@ export function oneOfChoicesCheck<T extends boolean | rt.Decimal | string>(input
  * @see urn:urn-smith:core:operation:at-least-bound-check
  */
 export function atLeastBoundCheck(input: BoundInputFields): boolean {
-  return implementation.atLeastBoundCheck(input);
+  return atLeastBoundCheck$(rt.parseOrFail(BoundInputSchema, input, "urn:urn-smith:core:operation:at-least-bound-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:core:operation:at-least-bound-check
+ */
+export function atLeastBoundCheck$(input: BoundInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.atLeastBoundCheck(input), "urn:urn-smith:core:operation:at-least-bound-check");
 }
 
 /**
@@ -1366,7 +1394,16 @@ export function atLeastBoundCheck(input: BoundInputFields): boolean {
  * @see urn:urn-smith:core:operation:more-than-bound-check
  */
 export function moreThanBoundCheck(input: BoundInputFields): boolean {
-  return implementation.moreThanBoundCheck(input);
+  return moreThanBoundCheck$(rt.parseOrFail(BoundInputSchema, input, "urn:urn-smith:core:operation:more-than-bound-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:core:operation:more-than-bound-check
+ */
+export function moreThanBoundCheck$(input: BoundInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.moreThanBoundCheck(input), "urn:urn-smith:core:operation:more-than-bound-check");
 }
 
 /**
@@ -1376,7 +1413,16 @@ export function moreThanBoundCheck(input: BoundInputFields): boolean {
  * @see urn:urn-smith:core:operation:at-most-bound-check
  */
 export function atMostBoundCheck(input: BoundInputFields): boolean {
-  return implementation.atMostBoundCheck(input);
+  return atMostBoundCheck$(rt.parseOrFail(BoundInputSchema, input, "urn:urn-smith:core:operation:at-most-bound-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:core:operation:at-most-bound-check
+ */
+export function atMostBoundCheck$(input: BoundInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.atMostBoundCheck(input), "urn:urn-smith:core:operation:at-most-bound-check");
 }
 
 /**
@@ -1386,7 +1432,16 @@ export function atMostBoundCheck(input: BoundInputFields): boolean {
  * @see urn:urn-smith:core:operation:less-than-bound-check
  */
 export function lessThanBoundCheck(input: BoundInputFields): boolean {
-  return implementation.lessThanBoundCheck(input);
+  return lessThanBoundCheck$(rt.parseOrFail(BoundInputSchema, input, "urn:urn-smith:core:operation:less-than-bound-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:core:operation:less-than-bound-check
+ */
+export function lessThanBoundCheck$(input: BoundInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.lessThanBoundCheck(input), "urn:urn-smith:core:operation:less-than-bound-check");
 }
 
 /**
@@ -1396,7 +1451,16 @@ export function lessThanBoundCheck(input: BoundInputFields): boolean {
  * @see urn:urn-smith:core:operation:at-most-fraction-digits-check
  */
 export function atMostFractionDigitsCheck(input: ScaleInputFields): boolean {
-  return implementation.atMostFractionDigitsCheck(input);
+  return atMostFractionDigitsCheck$(rt.parseOrFail(ScaleInputSchema, input, "urn:urn-smith:core:operation:at-most-fraction-digits-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:core:operation:at-most-fraction-digits-check
+ */
+export function atMostFractionDigitsCheck$(input: ScaleInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.atMostFractionDigitsCheck(input), "urn:urn-smith:core:operation:at-most-fraction-digits-check");
 }
 
 /**
@@ -1406,7 +1470,16 @@ export function atMostFractionDigitsCheck(input: ScaleInputFields): boolean {
  * @see urn:urn-smith:core:operation:multiple-of-factor-check
  */
 export function multipleOfFactorCheck(input: MultipleInputFields): boolean {
-  return implementation.multipleOfFactorCheck(input);
+  return multipleOfFactorCheck$(rt.parseOrFail(MultipleInputSchema, input, "urn:urn-smith:core:operation:multiple-of-factor-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:core:operation:multiple-of-factor-check
+ */
+export function multipleOfFactorCheck$(input: MultipleInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.multipleOfFactorCheck(input), "urn:urn-smith:core:operation:multiple-of-factor-check");
 }
 
 /**
@@ -1416,7 +1489,16 @@ export function multipleOfFactorCheck(input: MultipleInputFields): boolean {
  * @see urn:urn-smith:core:operation:at-least-characters-check
  */
 export function atLeastCharactersCheck(input: LengthInputFields): boolean {
-  return implementation.atLeastCharactersCheck(input);
+  return atLeastCharactersCheck$(rt.parseOrFail(LengthInputSchema, input, "urn:urn-smith:core:operation:at-least-characters-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:core:operation:at-least-characters-check
+ */
+export function atLeastCharactersCheck$(input: LengthInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.atLeastCharactersCheck(input), "urn:urn-smith:core:operation:at-least-characters-check");
 }
 
 /**
@@ -1426,7 +1508,16 @@ export function atLeastCharactersCheck(input: LengthInputFields): boolean {
  * @see urn:urn-smith:core:operation:at-most-characters-check
  */
 export function atMostCharactersCheck(input: LengthInputFields): boolean {
-  return implementation.atMostCharactersCheck(input);
+  return atMostCharactersCheck$(rt.parseOrFail(LengthInputSchema, input, "urn:urn-smith:core:operation:at-most-characters-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:core:operation:at-most-characters-check
+ */
+export function atMostCharactersCheck$(input: LengthInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.atMostCharactersCheck(input), "urn:urn-smith:core:operation:at-most-characters-check");
 }
 
 /**
@@ -1436,7 +1527,16 @@ export function atMostCharactersCheck(input: LengthInputFields): boolean {
  * @see urn:urn-smith:core:operation:matches-pattern-check
  */
 export function matchesPatternCheck(input: PatternInputFields): boolean {
-  return implementation.matchesPatternCheck(input);
+  return matchesPatternCheck$(rt.parseOrFail(PatternInputSchema, input, "urn:urn-smith:core:operation:matches-pattern-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:core:operation:matches-pattern-check
+ */
+export function matchesPatternCheck$(input: PatternInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.matchesPatternCheck(input), "urn:urn-smith:core:operation:matches-pattern-check");
 }
 
 /**
@@ -1446,8 +1546,19 @@ export function matchesPatternCheck(input: PatternInputFields): boolean {
  * @see urn:urn-smith:core:operation:standard-format-check
  */
 export function standardFormatCheck(input: FormatInputFields): boolean {
-  return implementation.standardFormatCheck(input);
+  return standardFormatCheck$(rt.parseOrFail(FormatInputSchema, input, "urn:urn-smith:core:operation:standard-format-check"));
 }
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:core:operation:standard-format-check
+ */
+export function standardFormatCheck$(input: FormatInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.standardFormatCheck(input), "urn:urn-smith:core:operation:standard-format-check");
+}
+
+const atLeastItemsCheck$input = itemsInputSchema(rt.json());
 
 /**
  * True when the list has the count of items or more
@@ -1456,8 +1567,19 @@ export function standardFormatCheck(input: FormatInputFields): boolean {
  * @see urn:urn-smith:core:operation:at-least-items-check
  */
 export function atLeastItemsCheck<T>(input: ItemsInputFields<T>): boolean {
-  return implementation.atLeastItemsCheck(input);
+  return atLeastItemsCheck$(rt.parseOrFail(atLeastItemsCheck$input, input, "urn:urn-smith:core:operation:at-least-items-check") as unknown as ItemsInputFields<T>);
 }
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:core:operation:at-least-items-check
+ */
+export function atLeastItemsCheck$<T>(input: ItemsInputFields<T>): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.atLeastItemsCheck(input), "urn:urn-smith:core:operation:at-least-items-check");
+}
+
+const atMostItemsCheck$input = itemsInputSchema(rt.json());
 
 /**
  * True when the list has the count of items or fewer
@@ -1466,8 +1588,19 @@ export function atLeastItemsCheck<T>(input: ItemsInputFields<T>): boolean {
  * @see urn:urn-smith:core:operation:at-most-items-check
  */
 export function atMostItemsCheck<T>(input: ItemsInputFields<T>): boolean {
-  return implementation.atMostItemsCheck(input);
+  return atMostItemsCheck$(rt.parseOrFail(atMostItemsCheck$input, input, "urn:urn-smith:core:operation:at-most-items-check") as unknown as ItemsInputFields<T>);
 }
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:core:operation:at-most-items-check
+ */
+export function atMostItemsCheck$<T>(input: ItemsInputFields<T>): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.atMostItemsCheck(input), "urn:urn-smith:core:operation:at-most-items-check");
+}
+
+const distinctItemsCheck$input = uniqueInputSchema(rt.json());
 
 /**
  * True when no item of the list occurs two times
@@ -1476,8 +1609,19 @@ export function atMostItemsCheck<T>(input: ItemsInputFields<T>): boolean {
  * @see urn:urn-smith:core:operation:distinct-items-check
  */
 export function distinctItemsCheck<T>(input: UniqueInputFields<T>): boolean {
-  return implementation.distinctItemsCheck(input);
+  return distinctItemsCheck$(rt.parseOrFail(distinctItemsCheck$input, input, "urn:urn-smith:core:operation:distinct-items-check") as unknown as UniqueInputFields<T>);
 }
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:core:operation:distinct-items-check
+ */
+export function distinctItemsCheck$<T>(input: UniqueInputFields<T>): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.distinctItemsCheck(input), "urn:urn-smith:core:operation:distinct-items-check");
+}
+
+const atLeastEntriesCheck$input = entriesInputSchema(rt.json());
 
 /**
  * True when the map has the count of entries or more
@@ -1486,8 +1630,19 @@ export function distinctItemsCheck<T>(input: UniqueInputFields<T>): boolean {
  * @see urn:urn-smith:core:operation:at-least-entries-check
  */
 export function atLeastEntriesCheck<T>(input: EntriesInputFields<T>): boolean {
-  return implementation.atLeastEntriesCheck(input);
+  return atLeastEntriesCheck$(rt.parseOrFail(atLeastEntriesCheck$input, input, "urn:urn-smith:core:operation:at-least-entries-check") as unknown as EntriesInputFields<T>);
 }
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:core:operation:at-least-entries-check
+ */
+export function atLeastEntriesCheck$<T>(input: EntriesInputFields<T>): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.atLeastEntriesCheck(input), "urn:urn-smith:core:operation:at-least-entries-check");
+}
+
+const atMostEntriesCheck$input = entriesInputSchema(rt.json());
 
 /**
  * True when the map has the count of entries or fewer
@@ -1496,8 +1651,19 @@ export function atLeastEntriesCheck<T>(input: EntriesInputFields<T>): boolean {
  * @see urn:urn-smith:core:operation:at-most-entries-check
  */
 export function atMostEntriesCheck<T>(input: EntriesInputFields<T>): boolean {
-  return implementation.atMostEntriesCheck(input);
+  return atMostEntriesCheck$(rt.parseOrFail(atMostEntriesCheck$input, input, "urn:urn-smith:core:operation:at-most-entries-check") as unknown as EntriesInputFields<T>);
 }
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:core:operation:at-most-entries-check
+ */
+export function atMostEntriesCheck$<T>(input: EntriesInputFields<T>): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.atMostEntriesCheck(input), "urn:urn-smith:core:operation:at-most-entries-check");
+}
+
+const requiredPropertiesCheck$input = requiredInputSchema((rt.json("object") as v.GenericSchema<unknown, object>));
 
 /**
  * True when the object has each of the properties
@@ -1506,5 +1672,14 @@ export function atMostEntriesCheck<T>(input: EntriesInputFields<T>): boolean {
  * @see urn:urn-smith:core:operation:required-properties-check
  */
 export function requiredPropertiesCheck<T extends object>(input: RequiredInputFields<T>): boolean {
-  return implementation.requiredPropertiesCheck(input);
+  return requiredPropertiesCheck$(rt.parseOrFail(requiredPropertiesCheck$input, input, "urn:urn-smith:core:operation:required-properties-check") as unknown as RequiredInputFields<T>);
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:core:operation:required-properties-check
+ */
+export function requiredPropertiesCheck$<T extends object>(input: RequiredInputFields<T>): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.requiredPropertiesCheck(input), "urn:urn-smith:core:operation:required-properties-check");
 }
