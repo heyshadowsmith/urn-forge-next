@@ -14,6 +14,7 @@ import { problemLines } from "../contract/check-set.ts";
 import { type ContractWithFeatures, partsOf } from "./folder.ts";
 import { changedLines, changedSince } from "./changed.ts";
 import { changeOf, type Mutant, mutantsOf } from "./mutate.ts";
+import { nearestTo, turnsOf } from "./nearest.ts";
 import { readByGate } from "./purity.ts";
 import { causeLine, problem, readFeature } from "./read.ts";
 import { readWaivers, type Waiver, waives } from "./waivers.ts";
@@ -437,7 +438,7 @@ export interface MutantSetup {
   paths: string[];
 }
 
-export type MutantJob = { scope: string[]; changed?: { path: string; source: string } };
+export type MutantJob = { turns: string[][]; changed?: { path: string; source: string } };
 
 const CLEAN_FACTOR = 3;
 const LEAST_LIMIT = 2000;
@@ -461,16 +462,19 @@ export const mutantRunner = async (setup: MutantSetup): Promise<(job: MutantJob)
   const folder = dirname(setup.contract);
   const run = runIn(folder);
   await moduleOf(run, model.contract.domain);
-  return async ({ scope, changed }) => {
+  return async ({ turns, changed }) => {
     if (changed === undefined) {
-      const outcome = await scenarioOutcome(run, domain, true, new Set(scope));
+      const outcome = await scenarioOutcome(run, domain, true, new Set(turns.flat()));
       return outcome.lines.length > 0 || run.unwritten.size > 0;
     }
     try {
       const mutated = runIn(folder, new Map([[changed.path, changed.source]]));
       await moduleOf(mutated, model.contract.domain);
-      const outcome = await scenarioOutcome(mutated, domain, true, new Set(scope), true);
-      return outcome.lines.length > 0 || mutated.unwritten.size > 0;
+      for (const turn of turns) {
+        const outcome = await scenarioOutcome(mutated, domain, true, new Set(turn), true);
+        if (outcome.lines.length > 0) return true;
+      }
+      return mutated.unwritten.size > 0;
     } catch {
       return true;
     }
@@ -526,6 +530,7 @@ const mutationLines = async (domain: ContractWithFeatures, troubled: Set<string>
   const spawn = (): Worker => new Worker(WORKER, { workerData: setup });
   const changed = changedSince(domain, implementation, base);
   const touched = new Map(files.map((path) => [path, path === resolve(implementation) ? changed.helperLines : changedLines(path, base)]));
+  const nearest = nearestTo(readFileSync(implementation, "utf8"));
   const jobs = mutants.flatMap(({ path, own, mutant }) => {
     const owned = own && mutant.operation;
     const operation = owned ? graded.get(mutant.function) : undefined;
@@ -533,7 +538,8 @@ const mutationLines = async (domain: ContractWithFeatures, troubled: Set<string>
     const isChanged = operation === undefined ? touched.get(path)?.has(mutant.line) === true : changed.operations.has(operation);
     if (!isChanged && !waived.has(mutant)) return [];
     const scope = operation === undefined ? [...graded.values()] : [operation];
-    return [{ path, shown: own ? implementation : join(dirname(implementation), relative(dirname(resolve(implementation)), path)), mutant, scope, key: scope.join(" ") }];
+    const turns = turnsOf(scope, own && !owned ? nearest(mutant.line).flatMap((name) => graded.get(name) ?? []) : []);
+    return [{ path, shown: own ? implementation : join(dirname(implementation), relative(dirname(resolve(implementation)), path)), mutant, turns, scope, key: scope.join(" ") }];
   });
   if (jobs.length === 0) return { lines, notes: [] };
   const workers = Array.from({ length: Math.min(POOL, jobs.length) }, spawn);
@@ -543,15 +549,15 @@ const mutationLines = async (domain: ContractWithFeatures, troubled: Set<string>
     for (const { scope, key } of jobs) {
       if (clean.has(key)) continue;
       const started = performance.now();
-      await asked(workers[0]!, { scope }, undefined);
+      await asked(workers[0]!, { turns: [scope] }, undefined);
       clean.set(key, performance.now() - started);
     }
     let next = 0;
     await Promise.all(
       workers.map(async (_, slot) => {
         for (let index = next++; index < jobs.length; index = next++) {
-          const { path, mutant, scope, key } = jobs[index]!;
-          const answer = await asked(workers[slot]!, { scope, changed: { path, source: mutant.source } }, mutantLimit(clean.get(key) ?? 0));
+          const { path, mutant, turns, key } = jobs[index]!;
+          const answer = await asked(workers[slot]!, { turns, changed: { path, source: mutant.source } }, mutantLimit(clean.get(key) ?? 0));
           if (answer === undefined || workerSpent(answer.heap)) {
             await workers[slot]!.terminate();
             workers[slot] = spawn();

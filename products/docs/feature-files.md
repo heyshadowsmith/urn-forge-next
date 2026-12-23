@@ -504,6 +504,7 @@ The gate runs some scenarios against each mutant:
   When the gate does not grade that operation, it skips the mutant.
 - For a mutant in no operation, the gate runs the scenarios of each graded operation.
   Such a mutant is in a helper function or in an imported file.
+  For a mutant in a helper function, it starts with the operations that use the function, and then runs all the others.
 
 The gate catches a mutant when one of these scenarios has a problem, or when the mutated implementation does not load.
 It stops at the first scenario that has a problem.
