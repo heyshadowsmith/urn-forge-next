@@ -82,7 +82,7 @@
     },
     "fails-step": {
       "deprecated": false,
-      "description": "A Then step that expects the run to fail: its line",
+      "description": "A Then step that expects the run to fail: its line, and the reason when the step names one",
       "intent": "Says that the operation fails for the input, as its description says it does",
       "kind": "object",
       "properties": {
@@ -91,6 +91,13 @@
           "type": {
             "arguments": {},
             "ref": "urn:urn-smith:scenario-checking:definition:line-number"
+          }
+        },
+        "reason": {
+          "required": false,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:text"
           }
         }
       },
@@ -534,7 +541,7 @@
     "text": {
       "deprecated": false,
       "description": "One line of text that is not blank",
-      "intent": "Holds the name of a feature, the title of a scenario or the name of an output",
+      "intent": "Holds the name of a feature, the title of a scenario, the name of an output or the reason of a refusal",
       "kind": "string",
       "rules": [
         {
@@ -1325,12 +1332,12 @@
       ],
       "check": "urn:urn-smith:scenario-checking:operation:known-step-check",
       "deprecated": false,
-      "description": "Each step is one of the seven steps, and names a part of the domain or of a contract it uses",
+      "description": "Each step is one of the eight steps, and names a part of the domain or of a contract it uses",
       "failureMessage": [
-        "Must be one of the seven steps and name a known part by its URN"
+        "Must be one of the eight steps and name a known part by its URN"
       ],
       "fix": [
-        "Write the step as one of the seven steps, with the full URN of a known part"
+        "Write the step as one of the eight steps, with the full URN of a known part"
       ],
       "intent": "Refuses a step that the test cannot run",
       "parameters": {},

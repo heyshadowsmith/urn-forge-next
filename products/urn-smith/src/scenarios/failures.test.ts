@@ -60,6 +60,56 @@ test("an implementation that gives an output where the scenario expects the run 
   });
 });
 
+const reasoned = (reason: string) => (folder: string): void => {
+  const path = join(folder, "split.features", "halve.feature");
+  writeFileSync(path, readFileSync(path, "utf8").replace("    Then the run fails", `    Then the run fails with the reason "${reason}"`));
+};
+
+test("a scenario that names the reason of a refusal passes only for exactly that reason", () => {
+  withSplit(reasoned("the amount is odd"), (folder) => {
+    assert.doesNotMatch(run("test", folder).stdout, /halve\.feature/u);
+  });
+  for (const reason of ["the amount is", "The amount is odd", "the amount is odd "]) {
+    withSplit(reasoned(reason), (folder) => {
+      const result = run("test", folder);
+      assert.equal(result.status, 1);
+      const at = result.stdout.indexOf(oddScenario(folder));
+      assert.equal(result.stdout.slice(at).split("\n").slice(0, 4).join("\n"), [`${oddScenario(folder)} error: breaks ${RULE}passing-scenario`, "  Must give the output and the value that the scenario expects", "  fix: Change the implementation so that it gives what the scenario expects", '  gave: the reason "the amount is odd"'].join("\n"));
+      assert.doesNotMatch(run("check", folder).stdout, /halve\.feature/u);
+    });
+  }
+});
+
+test("a reason can hold quotes", () => {
+  const throwing = halve(`    if (input.n.compare(Decimal.of("7")) === 0) throw new Failure("urn:acme:split:operation:halve", 'the amount "7" is odd');\n    return input.n.divide(Decimal.of("2"), 0, "down") as never;`);
+  withSplit(
+    (folder) => {
+      throwing(folder);
+      reasoned('the amount "7" is odd')(folder);
+    },
+    (folder) => {
+      assert.doesNotMatch(run("test", folder).stdout, /halve\.feature/u);
+    },
+  );
+});
+
+test("a different wording of a failed run breaks known-step, and its fix gives the two correct steps", () => {
+  for (const step of ['Then the run fails with "the amount is odd"', 'Then the run fails because "the amount is odd"', 'Then the run fails with the reason ""', "Then the run fails with the reason odd"]) {
+    withSplit(
+      (folder) => {
+        const path = join(folder, "split.features", "halve.feature");
+        writeFileSync(path, readFileSync(path, "utf8").replace("Then the run fails", step));
+      },
+      (folder) => {
+        const lines = run("check", folder).stdout.split("\n");
+        const at = lines.findIndex((line) => line.includes("halve.feature"));
+        assert.match(lines[at] ?? "", /breaks urn:urn-smith:scenario-checking:rule:known-step$/u);
+        assert.equal(lines[at + 2], '  fix: Write Then the run fails, or Then the run fails with the reason "<reason>"');
+      },
+    );
+  }
+});
+
 test("an implementation that fails in the name of another operation throws, so the scenario reports implementation-returns", () => {
   withSplit(halve('    throw new Failure("urn:acme:split:operation:total", "the amount is odd");'), (folder) => {
     const result = run("test", folder);

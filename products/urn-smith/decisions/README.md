@@ -96,3 +96,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0090-limit-the-depth-and-the-size-of-a-value.md`](0090-limit-the-depth-and-the-size-of-a-value.md) decides that a value has at most 500 levels, a JSON number an exponent of at most 10000, and a power at most 10000 digits.
 - [`0091-match-patterns-as-i-regexp.md`](0091-match-patterns-as-i-regexp.md) decides that each pattern is an I-Regexp of at most 2000 steps, and that the core matches it with its own matcher in linear time.
 - [`0092-report-each-broken-rule-and-let-a-refusal-through.md`](0092-report-each-broken-rule-and-let-a-refusal-through.md) decides that a parse gives each broken rule, and that a run can fail with the refusal of an operation that it calls.
+- [`0093-name-the-reason-of-a-refusal.md`](0093-name-the-reason-of-a-refusal.md) decides that the step `Then the run fails with the reason "<reason>"` expects a refusal with exactly that reason.

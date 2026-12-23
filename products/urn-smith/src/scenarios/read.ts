@@ -41,8 +41,10 @@ const STEPS: { kind: StepForm; pattern: RegExp; part: keyof Parts | undefined; d
   { kind: "no-value-output", pattern: /^Then the output is "([^"]+)"$/u, part: undefined, doc: true },
   { kind: "input-refused", pattern: /^Then the input is refused by "([^"]+)"$/u, part: "rules", doc: false },
   { kind: "value-refused", pattern: /^Then the value is refused by "([^"]+)"$/u, part: "rules", doc: false },
-  { kind: "fails", pattern: /^Then the run fails$/u, part: undefined, doc: false },
+  { kind: "fails", pattern: /^Then the run fails(?: with the reason "(.*\S.*)")?$/u, part: undefined, doc: false },
 ];
+
+const FAILS_FIX = 'Write Then the run fails, or Then the run fails with the reason "<reason>"';
 
 const WHEN: StepForm[] = ["run", "check"];
 
@@ -58,7 +60,7 @@ const valueOf = (feature: string, scenarios: Scenario[]): unknown => ({
     const docOf = (key: string, step: Step) => (step.doc === undefined ? {} : { [key]: step.doc });
     const whenValue = when.kind === "run" ? { kind: "run", line: Decimal.of(String(when.line)), operation: when.name, ...docOf("input", when) } : { kind: "check", line: Decimal.of(String(when.line)), definition: when.name, ...docOf("value", when) };
     const line = Decimal.of(String(then.line));
-    const thenValue = then.kind === "output" ? { kind: "output", line, output: then.name, ...docOf("expected", then) } : then.kind === "no-value-output" ? { kind: then.kind, line, output: then.name } : then.kind === "fails" ? { kind: "fails", line } : { kind: then.kind, line, rule: then.name };
+    const thenValue = then.kind === "output" ? { kind: "output", line, output: then.name, ...docOf("expected", then) } : then.kind === "no-value-output" ? { kind: then.kind, line, output: then.name } : then.kind === "fails" ? { kind: "fails", line, ...(then.name === "" ? {} : { reason: then.name }) } : { kind: then.kind, line, rule: then.name };
     return { title: scenario.title, line: Decimal.of(String(scenario.line)), when: whenValue, then: thenValue };
   }),
 });
@@ -85,8 +87,8 @@ export const readFeature = (source: string, parts: Parts): ReadFeature => {
   let feature: string | undefined;
   let current: Scenario | undefined;
   let index = 0;
-  const fail = (line: number, rule: Rule): void => {
-    problems.push(problem(line, rule));
+  const fail = (line: number, rule: Rule, fix?: string): void => {
+    problems.push({ ...problem(line, rule), ...(fix === undefined ? {} : { fix }) });
     if (current !== undefined) broken.add(current);
   };
   while (index < lines.length) {
@@ -110,7 +112,7 @@ export const readFeature = (source: string, parts: Parts): ReadFeature => {
     const step = STEPS.map((candidate) => ({ candidate, match: candidate.pattern.exec(line) })).find(({ match }) => match !== null);
     const name = step?.match?.[1] ?? (step === undefined ? undefined : "");
     if (step === undefined || name === undefined) {
-      fail(number, knownStepRule);
+      fail(number, knownStepRule, line.startsWith("Then the run fails") ? FAILS_FIX : undefined);
       continue;
     }
     const { kind, part, doc } = step.candidate;

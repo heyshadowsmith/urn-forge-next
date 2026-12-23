@@ -9,7 +9,7 @@ uses:
 definitions:
   text:
     description: One line of text that is not blank
-    intent: Holds the name of a feature, the title of a scenario or the name of an output
+    intent: Holds the name of a feature, the title of a scenario, the name of an output or the reason of a refusal
     type: string
     type-parameters: none
     rules:
@@ -117,12 +117,13 @@ definitions:
             - line
             - rule
   fails-step:
-    description: 'A Then step that expects the run to fail: its line'
+    description: 'A Then step that expects the run to fail: its line, and the reason when the step names one'
     intent: Says that the operation fails for the input, as its description says it does
     type: object
     type-parameters: none
     properties:
       line: urn:urn-smith:scenario-checking:definition:line-number
+      reason: urn:urn-smith:scenario-checking:definition:text
     rules:
       - urn:urn-smith:core:rule:required-properties:
           properties:
@@ -402,13 +403,13 @@ rules:
     fix: Write the value that the contract says the operation gives, as YAML in the doc string
     severity: error
   known-step:
-    description: Each step is one of the seven steps, and names a part of the domain or of a contract it uses
+    description: Each step is one of the eight steps, and names a part of the domain or of a contract it uses
     intent: Refuses a step that the test cannot run
     applies-to:
       - map
     check: urn:urn-smith:scenario-checking:operation:known-step-check
-    failure-message: Must be one of the seven steps and name a known part by its URN
-    fix: Write the step as one of the seven steps, with the full URN of a known part
+    failure-message: Must be one of the eight steps and name a known part by its URN
+    fix: Write the step as one of the eight steps, with the full URN of a known part
     severity: error
 operations:
   output-keeps-rules-check:
