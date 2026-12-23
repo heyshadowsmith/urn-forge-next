@@ -33,7 +33,7 @@ const handWritten = (): string[] =>
     .sort();
 
 test("the core has a feature file for each primitive of its implementation that takes no function", () => {
-  assert.equal(handWritten().length, 30);
+  assert.equal(handWritten().length, 46);
   assert.deepEqual(
     readdirSync(FEATURES)
       .filter((file) => file.endsWith(".feature"))
@@ -47,12 +47,11 @@ test("the core passes its scenarios, the property run and the mutation gate", as
   assert.deepEqual(await scenarioRunLines([coreDomain()], true, BRANCH_BASE), []);
 });
 
-test("the coverage of the core lacks only the inline forms, the primitives that take a function, fail, which gives no output, and the compiled bodies that check no rule", () => {
+test("the coverage of the core lacks only the inline forms, the primitives that take a function, fail, which gives no output, and the compiled bodies", () => {
   const model = coreModel();
   const gaps = new Set(coverageLines([coreDomain()]).flatMap((line) => /#\/operations\/([a-z0-9-]+)/u.exec(line)?.[1] ?? []));
-  const checks = new Set(Object.values(model.rules).map((rule) => rule.check));
   const compiled = Object.entries(model.operations)
-    .filter(([, operation]) => operation.body !== "none" && !checks.has(operation.urn))
+    .filter(([, operation]) => operation.body !== "none")
     .map(([name]) => name);
   assert.deepEqual([...gaps].sort(), [...INLINE, ...FUNCTIONS, "fail", ...compiled].sort());
 });

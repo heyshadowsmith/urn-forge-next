@@ -1,11 +1,16 @@
-import type { ScenarioCheckingImplementation } from "./scenario-checking.generated.ts";
+import type { ScenarioCheckingImplementation, WhenStep } from "./scenario-checking.generated.ts";
 import { Failure } from "./runtime.ts";
 
 const missing = (operation: string) => (): never => {
   throw new Failure(operation, "is not written yet");
 };
 
+const givenOf = (when: WhenStep): string | undefined => (when.kind === "run" ? when.input : when.value);
+
 export const implementation: ScenarioCheckingImplementation = {
+  scenarioShapeCheck: ({ value: { when, then } }) => givenOf(when) !== undefined && (then.kind !== "output" || then.expected !== undefined) && (when.kind === "check") === (then.kind === "value-refused"),
+  filledInputCheck: ({ value: { when } }) => givenOf(when) !== "",
+  filledScenarioCheck: ({ value: { then } }) => then.kind !== "output" || then.expected !== "",
   scenarioMatchesCompiledBodyCheck: missing("urn:urn-smith:scenario-checking:operation:scenario-matches-compiled-body-check"),
   outputKeepsRulesCheck: missing("urn:urn-smith:scenario-checking:operation:output-keeps-rules-check"),
   builtFilesPresentCheck: missing("urn:urn-smith:scenario-checking:operation:built-files-present-check"),

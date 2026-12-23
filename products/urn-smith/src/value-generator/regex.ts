@@ -134,14 +134,15 @@ const PER_LENGTH = 4;
 const shortest = (values: string[]): string[] => {
   const counts = new Map<number, number>();
   return [...new Set(values)]
-    .sort((left, right) => [...left].length - [...right].length)
-    .filter((value) => {
-      const length = [...value].length;
+    .map((value) => ({ value, length: [...value].length }))
+    .sort((left, right) => left.length - right.length)
+    .filter(({ length }) => {
       const count = counts.get(length) ?? 0;
       counts.set(length, count + 1);
       return count < PER_LENGTH;
     })
-    .slice(0, LONG);
+    .slice(0, LONG)
+    .map(({ value }) => value);
 };
 
 const join = (lefts: string[], rights: string[]): string[] => {

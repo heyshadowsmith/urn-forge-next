@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { type CoreImplementation, DurationSchema, type Entry, type Link, type ListOf, type Timestamp, TimePartsSchema, TimestampSchema } from "./core.generated.ts";
 import { CASE_FOLDS } from "./case-folding.generated.ts";
-import { parseOrFail, Decimal, Failure, type Mode } from "./runtime.ts";
+import { parseOrFail, Decimal, Failure, jsonType, type Mode, valueOf } from "./runtime.ts";
 import { requireTzVersion } from "./tz-version.ts";
 
 export { TZ_VERSION } from "./tz-version.ts";
@@ -12,7 +12,7 @@ const fail = (name: string, reason: string): never => {
   throw new Failure(`${OPERATION}${name}`, reason);
 };
 
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value) && !(value instanceof Decimal);
+const isRecord = (value: unknown): value is Record<string, unknown> => jsonType(value) === "object";
 
 const same = (left: unknown, right: unknown): boolean => {
   if (left instanceof Decimal && right instanceof Decimal) return left.equals(right);
@@ -32,16 +32,18 @@ const byCodePoint = (left: string, right: string): number => {
 };
 
 const order = (left: Decimal | string, right: Decimal | string): number =>
-  left instanceof Decimal && right instanceof Decimal ? left.compare(right) : byCodePoint(String(left), String(right));
+  left instanceof Decimal ? left.compare(right as Decimal) : byCodePoint(left, right as string);
 
 const whole = (value: Decimal): number => Number(value.units);
 
-const iRegexp = (source: string): RegExp => {
+const entryCount = (map: object): number => Object.values(map).filter((value) => value !== undefined).length;
+
+const iRegexp = (name: string, source: string): RegExp => {
   const text = source.replace(/\\.|\[(?:\\.|[^\]\\])*\]|\./gsu, (token) => (token === "." ? "[^\\n\\r]" : token));
   try {
     return new RegExp(`^(?:${text})$`, "u");
   } catch {
-    return fail("matches", `${source} is not an I-Regexp`);
+    return fail(name, `${source} is not an I-Regexp`);
   }
 };
 
@@ -160,6 +162,7 @@ const offsetsOf = (name: string, zone: string): ((seconds: number) => number) =>
 };
 
 const ONE = Decimal.of("1");
+const TEN = Decimal.of("10");
 
 const split = (seconds: Decimal): [number, Decimal] => {
   const floor = seconds.divide(ONE, 0, "floor");
@@ -213,7 +216,7 @@ export const implementation: CoreImplementation = {
     const points = codePoints(input.text);
     return points.length === 1 ? Decimal.of(String(points[0])) : fail("code-point", "the text is not one code point");
   },
-  matches: (input) => iRegexp(input.regex).test(input.text),
+  matches: (input) => iRegexp("matches", input.regex).test(input.text),
   hasFormat: (input) => FORMATS[input.format]!(input.text),
   caseFold: (input) => Array.from(input.text, (character) => CASE_FOLD.get(character.codePointAt(0)!) ?? character).join(""),
   toDecimal: (input) => Decimal.of(input.text),
@@ -319,5 +322,24 @@ export const implementation: CoreImplementation = {
     const fraction = time.fraction.toString().replace(/^0/, "");
     return `${String(time.year).padStart(4, "0")}-${two(time.month)}-${two(time.day)}T${two(time.hour)}:${two(time.minute)}:${two(time.second)}${fraction}${offset}`;
   },
-  requiredPropertiesCheck: (input) => input.properties.every((name) => isRecord(input.value) && (input.value as Record<string, unknown>)[name] !== undefined),
+  oneOfChoicesCheck: (input) => input.choices.some((choice) => same(choice, input.value)),
+  atLeastBoundCheck: (input) => input.value.compare(input.bound) >= 0,
+  moreThanBoundCheck: (input) => input.value.compare(input.bound) > 0,
+  atMostBoundCheck: (input) => input.value.compare(input.bound) <= 0,
+  lessThanBoundCheck: (input) => input.value.compare(input.bound) < 0,
+  atMostFractionDigitsCheck: (input) => input.value.scaleOf() <= whole(input.digits),
+  multipleOfFactorCheck: ({ value, factor }) => {
+    const shift = TEN.pow(Math.max(value.scaleOf(), factor.scaleOf()));
+    return value.multiply(shift).units % factor.multiply(shift).units === 0n;
+  },
+  atLeastCharactersCheck: (input) => codePoints(input.value).length >= whole(input.count),
+  atMostCharactersCheck: (input) => codePoints(input.value).length <= whole(input.count),
+  matchesPatternCheck: (input) => iRegexp("matches-pattern-check", input.pattern).test(input.value),
+  standardFormatCheck: (input) => FORMATS[input.format]!(input.value),
+  atLeastItemsCheck: (input) => input.value.length >= whole(input.count),
+  atMostItemsCheck: (input) => input.value.length <= whole(input.count),
+  distinctItemsCheck: (input) => input.value.every((item, index) => input.value.findIndex((other) => same(other, item)) === index),
+  atLeastEntriesCheck: (input) => entryCount(input.value) >= whole(input.count),
+  atMostEntriesCheck: (input) => entryCount(input.value) <= whole(input.count),
+  requiredPropertiesCheck: (input) => input.properties.every((name) => valueOf(input.value, name) !== undefined),
 };

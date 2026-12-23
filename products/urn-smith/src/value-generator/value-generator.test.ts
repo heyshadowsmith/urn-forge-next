@@ -328,12 +328,8 @@ test("the built schema of each definition of the core, the tools, the examples a
     "urn:acme:shipment-management:rule:weighed-past-manifest",
     "urn:urn-smith-tools:github-retry:rule:within-limit",
     "urn:urn-smith:contract-checking:rule:body-gives-result",
-    "urn:urn-smith:contract-checking:rule:free-key",
     "urn:urn-smith:contract-checking:rule:guards-in-order",
-    "urn:urn-smith:contract-checking:rule:not-reserved",
     "urn:urn-smith:contract-checking:rule:one-entry",
-    "urn:urn-smith:scenario-checking:rule:filled-input",
-    "urn:urn-smith:scenario-checking:rule:filled-scenario",
     "urn:urn-smith:scenario-checking:rule:scenario-shape",
   ]);
   assert.ok(checked > 100, `only ${String(checked)} edges were checked`);

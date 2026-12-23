@@ -120,7 +120,7 @@ export class Decimal {
   
   sqrt(scale: number, mode: Mode): Decimal {
     if (this.units < 0n) throw new Failure("urn:urn-smith:core:operation:square-root", "the value is negative");
-    const work = Math.max(scale, Math.ceil(this.scale / 2));
+    const work = Math.max(scale + 1, Math.ceil(this.scale / 2));
     const square = this.units * 10n ** BigInt(2 * work - this.scale);
     const root = isqrt(square);
     return new Decimal(roundUnits(root, 10n ** BigInt(work - scale), root * root !== square, false, mode), scale);
@@ -279,7 +279,7 @@ const shape = (name: Shape): string => `${SHAPE}${name}`;
 
 type JsonType = "boolean" | "number" | "string" | "object" | "array";
 
-const jsonType = (value: unknown): JsonType | undefined => {
+export const jsonType = (value: unknown): JsonType | undefined => {
   if (value instanceof Decimal || typeof value === "number") return "number";
   if (typeof value === "string" || typeof value === "boolean") return typeof value as JsonType;
   if (Array.isArray(value)) return "array";

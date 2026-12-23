@@ -61,3 +61,10 @@ Feature: timestamp-of
       {"text": "noon"}
       """
     Then the run fails
+
+  Scenario: A date with a time that does not exist
+    When I run "urn:urn-smith:core:operation:timestamp-of" with:
+      """
+      {"text": "2024-02-29T25:00:00Z"}
+      """
+    Then the run fails

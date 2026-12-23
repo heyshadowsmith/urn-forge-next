@@ -327,7 +327,44 @@ const primitive = (name: string, input: Record<string, Val>, maps: string[]): Va
     }
     case "fail":
       return fail();
-    case "required-check": {
+    case "one-of-choices-check":
+      return listOf(at("choices")).some((choice) => same(choice, at("value")));
+    case "at-least-bound-check":
+      return order(at("value"), at("bound")) >= 0;
+    case "more-than-bound-check":
+      return order(at("bound"), at("value")) < 0;
+    case "at-most-bound-check":
+      return order(at("value"), at("bound")) <= 0;
+    case "less-than-bound-check":
+      return order(at("bound"), at("value")) > 0;
+    case "at-most-fraction-digits-check":
+      return decimalOf(at("value")).scale <= wholeOf(at("digits"));
+    case "multiple-of-factor-check": {
+      const [value, factor] = [decimalOf(at("value")), decimalOf(at("factor"))];
+      const scale = Math.max(value.scale, factor.scale);
+      return (value.units * 10n ** BigInt(scale - value.scale)) % (factor.units * 10n ** BigInt(scale - factor.scale)) === 0n;
+    }
+    case "at-least-characters-check":
+      return points(textOf(at("value"))).length >= wholeOf(at("count"));
+    case "at-most-characters-check":
+      return points(textOf(at("value"))).length <= wholeOf(at("count"));
+    case "matches-pattern-check":
+      return shared("matches", { text: at("value"), regex: at("pattern") });
+    case "standard-format-check":
+      return shared("hasFormat", { text: at("value"), format: at("format") });
+    case "at-least-items-check":
+      return listOf(at("value")).length >= wholeOf(at("count"));
+    case "at-most-items-check":
+      return listOf(at("value")).length <= wholeOf(at("count"));
+    case "distinct-items-check": {
+      const list = listOf(at("value"));
+      return !list.some((item, index) => list.slice(index + 1).some((other) => same(item, other)));
+    }
+    case "at-least-entries-check":
+      return listOf(primitive("entries", { map: at("value") }, [])).length >= wholeOf(at("count"));
+    case "at-most-entries-check":
+      return listOf(primitive("entries", { map: at("value") }, [])).length <= wholeOf(at("count"));
+    case "required-properties-check": {
       const value = at("value");
       return listOf(at("properties")).every((property) => isRecord(value) && value[textOf(property)] !== undefined);
     }

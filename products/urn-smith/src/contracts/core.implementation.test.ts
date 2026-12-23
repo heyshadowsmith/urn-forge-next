@@ -64,6 +64,9 @@ test("the decimal primitives are exact, and the compiled ones build on them", ()
   assert.equal(core.remainder({ left: d("-7"), right: d("2") }).toString(), "-1");
   assert.equal(core.power({ base: d("1.1"), exponent: d("2") as core.Exponent }).toString(), "1.21");
   assert.equal(core.squareRoot({ value: d("2"), scale: d("3") as core.ResultScale, mode: "down" as core.RoundingMode }).toString(), "1.414");
+  for (const [value, scale, root] of [["3", "0", "2"], ["7", "2", "2.65"], ["2", "2", "1.41"], ["0.7", "1", "0.8"]] as const) {
+    for (const mode of ["half-up", "half-even"]) assert.equal(core.squareRoot({ value: d(value), scale: d(scale) as core.ResultScale, mode: mode as core.RoundingMode }).toString(), root, `${value} ${mode}`);
+  }
   assert.equal(core.scaleOf({ value: d("1.250") }).toString(), "2");
   assert.equal(core.toDecimal({ text: "-12.50" }).toString(), "-12.5");
   assert.equal(failure(() => core.toDecimal({ text: "1e3" })), "urn:urn-smith:core:operation:to-decimal");
