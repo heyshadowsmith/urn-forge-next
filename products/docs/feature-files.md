@@ -147,6 +147,19 @@ A doc string can use a YAML alias, such as `*line`, more than one time.
 But the step breaks `step-value-fits-type` when an alias is inside the value that it names, because that value has no end.
 The step also breaks `step-value-fits-type` when its aliases make more values than the YAML package permits.
 
+Each problem of `step-value-fits-type` and `plain-number` has a fourth line that starts with `  cause:`.
+For a value that does not pass its type, this line gives the path and the message of the first problem of the parse:
+
+```text
+lamps.features/f.feature:4 error: breaks urn:urn-smith:scenario-checking:rule:step-value-fits-type
+  Must be a value of the type that the step needs
+  fix: Change the doc string to a value of that type, or name the output that the operation gives for the input
+  cause: /note: Must be a string
+```
+
+The commands check a value of a generic type, such as a `list-of` decimal, with the types of its arguments.
+Thus, `- "5"` is a correct expected value for a list of decimals, and `- hello` is not.
+
 For a scenario with a `When I run` step and a `Then the output is` step, they report these problems:
 
 - The When step breaks `step-value-fits-type` when the input is not YAML or does not pass the input type of the operation.
@@ -156,6 +169,11 @@ For a scenario with a `When I run` step and a `Then the output is` step, they re
 
 The `<name>OutputName` function is in the generated file of an operation with two or more outputs or with its own rules, as [Operations](domain-typescript.md#operations) tells.
 For the other operations, the commands skip the last check.
+
+A value that breaks a rule with the severity `error` cannot be the input of the check of that rule.
+Thus, no scenario can show that this check gives `false`.
+Write a scenario with a `When I check` step and a `Then the value is refused by` step for that value.
+When a scenario gives such a value to the check, the fix line of the problem names these two steps, with the definition and the rule.
 
 When a value needs the check of a rule that is not written yet, the commands do not say that the value breaks the rule.
 The `check` command skips such a scenario, and `test` reports `implementation-present`, as [An implementation](#an-implementation) tells.
@@ -261,6 +279,7 @@ The `test` command reports these problems:
 - The `Scenario:` line breaks `passing-scenario` when the run gives an output that is different from the output of the Then step.
 - The `Scenario:` line breaks `output-keeps-rules` when the value of the output does not pass the value type of the output.
   A value that contains itself does not pass, as [Parse a value](domain-typescript.md#parse-a-value) tells.
+  The problem has a fourth line with the path and the message of the first broken rule.
 - The `Scenario:` line breaks `passing-scenario` when the value of the output is not the expected value.
 - Each line of the implementation, or of a module that it imports, that is not in the [pure subset](#a-pure-implementation) breaks `pure-implementation` at `<file>:<line>`.
 
@@ -270,6 +289,18 @@ When the generated file has an `<name>OutputName` function, the commands compare
 Thus, the run gives an output that is different from the output of the Then step only when the file has no such function.
 
 A scenario that expects an output with no value passes when the run gives that output.
+
+A problem of `passing-scenario` has a fourth line that starts with `  gave:`.
+It gives the value of the run as flow YAML, up to 500 characters, or the name of the output when that is the difference.
+When the difference is inside the value, a fifth line gives the path of the first difference and the two values there:
+
+```text
+lamps.features/lamp.feature:3 error: breaks urn:urn-smith:scenario-checking:rule:passing-scenario
+  Must give the output and the value that the scenario expects
+  fix: Change the implementation so that it gives what the scenario expects
+  gave: { on: true, hours: 41 }
+  at /hours: gave 41, expected 42
+```
 
 ### A pure implementation
 
