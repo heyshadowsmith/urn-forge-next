@@ -327,6 +327,7 @@ test("the built schema of each definition of the core, the tools, the examples a
     "urn:acme:edges:rule:ordered",
     "urn:acme:invoice-management:rule:billed-past-draft",
     "urn:acme:invoice-management:rule:subtotal-of-lines",
+    "urn:acme:invoice-management:rule:taxed-past-draft",
     "urn:acme:shipment-management:rule:weighed-past-manifest",
     "urn:urn-smith-tools:github-retry:rule:within-limit",
     "urn:urn-smith:contract-checking:rule:guards-in-order",

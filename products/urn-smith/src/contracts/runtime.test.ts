@@ -123,6 +123,44 @@ test("parseOrFail parses a value into a definition, and throws a Failure that ho
   );
 });
 
+const rule = (name: string, severity: Rule["severity"] = "error"): Rule => ({ ...minimum, urn: `urn:acme:billing:rule:${name}`, severity, message: [name] });
+const breaks = (name: string, severity?: Rule["severity"]) => ruleCheck(rule(name, severity), () => false, {}) as never;
+const throwing = (name: string, error: Error) =>
+  ruleCheck(
+    rule(name),
+    () => {
+      throw error;
+    },
+    {},
+  ) as never;
+const required = ruleCheck({ ...minimum, urn: "urn:urn-smith:core:rule:required-properties", message: ["Must have ", { parameter: "properties" }] }, ({ properties, value }: { properties: string[]; value: object }) => properties.every((name) => Object.hasOwn(value, name)), { properties: ["id"] }) as never;
+
+test("a parse gives each rule of a definition that the value breaks, in the order of the rules", () => {
+  assert.deepEqual(issuesOf(string(breaks("one"), breaks("two"), ruleCheck(rule("kept"), () => true, {}), breaks("three")), "a"), ["/ one", "/ two", "/ three"]);
+  const { ok, warnings } = parse(string(breaks("one"), breaks("soft", "warning")), "a");
+  assert.deepEqual([ok, warnings.map(({ message }) => message)], [false, ["soft"]]);
+  assert.throws(
+    () => checkOrFail(Decimal.of("0"), "urn:acme:billing:operation:total", breaks("one"), breaks("two")),
+    (error: unknown) => error instanceof Failure && error.reason === "one" && error.issues.length === 2,
+  );
+});
+
+test("the rules of a definition wait for the definition that it narrows, for each part and for each required property", () => {
+  const narrow = define<string>("urn:acme:billing:definition:narrow", define("urn:acme:billing:definition:wide", string(), breaks("wide")), breaks("narrow"));
+  assert.deepEqual(issuesOf(narrow, "a"), ["/ wide"]);
+  const holder = (...checks: never[]) => define<object>("urn:acme:billing:definition:holder", object({ id: string() }), ...checks);
+  assert.deepEqual(issuesOf(holder(required, breaks("later")), {}), ["/id Must have id"]);
+  assert.deepEqual(issuesOf(holder(breaks("one"), required), {}), ["/ one", "/id Must have id"]);
+  assert.deepEqual(issuesOf(holder(breaks("later"), required), { id: 1 }), ["/id Must be a string"]);
+});
+
+test("a check that throws a Failure breaks its rule too, and one with a different error counts only when no other rule broke", () => {
+  const failure = new Failure("urn:acme:billing:operation:check", "no");
+  assert.deepEqual(issuesOf(string(breaks("one"), throwing("two", failure)), "a"), ["/ one", "/ two"]);
+  assert.deepEqual(issuesOf(string(breaks("one"), throwing("two", new TypeError("a bug")), breaks("three")), "a"), ["/ one", "/ three"]);
+  assert.throws(() => parse(string(breaks("soft", "warning"), throwing("two", new TypeError("a bug"))), "a"), TypeError);
+});
+
 test("an error that is not a Failure in a check stops the parse, and does not break the rule", () => {
   const broken = (): boolean => {
     throw new TypeError("a bug in the check");

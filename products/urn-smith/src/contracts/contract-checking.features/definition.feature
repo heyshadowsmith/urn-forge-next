@@ -362,6 +362,21 @@ Feature: definition
       true
       """
 
+  Scenario: A string with no keys and no values passes
+    When I run "urn:urn-smith:contract-checking:operation:structure-of-a-map-check" with:
+      """
+      value:
+        description: A value
+        intent: Names a value
+        type-parameters: none
+        rules: none
+        type: string
+      """
+    Then the output is "result":
+      """
+      true
+      """
+
   Scenario: A union with no tag and with variants passes
     When I run "urn:urn-smith:contract-checking:operation:structure-of-a-union-check" with:
       """

@@ -23,6 +23,7 @@ interface Helpers {
   hardenModule: (exports: GeneratedModule | undefined) => void;
   hardenAll: (values: () => unknown[]) => void;
   hardenNone: () => void;
+  watch: (implementation: unknown, note: (error: unknown, member: string) => void) => void;
   owned: (value: unknown) => boolean;
   array: (...items: unknown[]) => unknown[];
   object: (entries: [string, unknown][]) => GeneratedModule;
@@ -50,7 +51,8 @@ const SETUP = `(() => {
   "use strict";
   const keep = new Set(${JSON.stringify([...PURE_GLOBALS, "undefined", "NaN", "Infinity"])});
   const global = globalThis;
-  const { ownKeys } = Reflect;
+  const { ownKeys, apply } = Reflect;
+  const { Proxy } = global;
   const { freeze, getPrototypeOf, getOwnPropertyDescriptor, getOwnPropertyNames, defineProperty, fromEntries, hasOwn, keys } = Object;
   const seen = new WeakSet();
   const harden = (value, spared = () => false) => {
@@ -122,6 +124,29 @@ const SETUP = `(() => {
       for (const value of values()) harden(value, (each) => each instanceof RegExp);
     },
     hardenNone: () => {},
+    watch: (implementation, note) => {
+      const watched = (member, held) => new Proxy(held, {
+        apply: (target, self, values) => {
+          try {
+            return apply(target, self, values);
+          } catch (error) {
+            note(error, member);
+            throw error;
+          }
+        },
+      });
+      const each = (holder, visit) => {
+        if (typeof holder !== "object" || holder === null) return;
+        for (const key of keys(holder)) {
+          const found = getOwnPropertyDescriptor(holder, key);
+          if (found.writable) visit(key, found.value, (value) => { holder[key] = value; });
+        }
+      };
+      each(implementation, (member, held, put) => {
+        if (typeof held === "function") put(watched(member, held));
+        else each(held, (_output, inner, place) => { if (typeof inner === "function") place(watched(member, inner)); });
+      });
+    },
     owned: (value) => value instanceof Object,
     array: (...items) => items,
     object: (entries) => fromEntries(entries),
@@ -370,6 +395,18 @@ const hash = (algorithm: string, text: string, form: string): string | undefined
   }
 };
 
+const refusals = new WeakMap<object, Set<string>>();
+
+export const refusedBy = (error: object, domain: string, member: string): boolean => refusals.get(error)?.has(`${domain}.${member}`) ?? false;
+
+const IMPLEMENTATION = ".implementation.ts";
+
+const noteIn = (path: string) => (error: unknown, member: string): void => {
+  if (typeof error !== "object" || error === null) return;
+  const noted = refusals.get(error) ?? new Set<string>();
+  refusals.set(error, noted.add(`${basename(path, IMPLEMENTATION)}.${member}`));
+};
+
 interface Layer {
   folder: string;
   overrides: Map<string, string>;
@@ -436,11 +473,15 @@ const loadFile = (state: Realm, layer: Layer, cache: Map<string, GeneratedModule
         return messageOf(error);
       }
     };
+    const settle: Helpers["hardenAll"] = (values) => {
+      if (path.endsWith(IMPLEMENTATION)) helpers.watch(exports["implementation"], noteIn(path));
+      helpers.hardenAll(values);
+    };
     const globals = [...state.pure, ...(trusted ? state.trusted : [])];
     const names = [EXPORT, IMPORT, STAR, HARDEN, ...globals];
     const wrapper = `(function (${names.join(", ")}) {"use strict";${scriptOf(path, text)}\n})`;
     const run = compiled(state, path, wrapper, override !== undefined).runInContext(state.context) as (...values: unknown[]) => void;
-    run(helpers.exporter(exports), helpers.importer(lookup), helpers.star(exports), trusted ? helpers.hardenNone : helpers.hardenAll, ...state.pure.map((name) => helpers.pure[name]), ...(trusted ? state.trusted.map((name) => helpers.kept[name]) : []));
+    run(helpers.exporter(exports), helpers.importer(lookup), helpers.star(exports), trusted ? helpers.hardenNone : settle, ...state.pure.map((name) => helpers.pure[name]), ...(trusted ? state.trusted.map((name) => helpers.kept[name]) : []));
     return exports;
   } catch (error) {
     home.delete(path);

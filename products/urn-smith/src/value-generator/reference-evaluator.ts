@@ -246,6 +246,7 @@ const argumentsOf = (use: RuleUseModel): Record<string, Val> => Object.fromEntri
 
 const withRules = (evaluator: Evaluator, checked: Checked, uses: RuleUseModel[], place = "value"): Checked => {
   const issues = [...checked.issues];
+  let whole = !blocking(issues);
   for (const use of uses) {
     if (use.rule === REQUIRED && place === "value") {
       if (!isRecord(checked.value)) continue;
@@ -253,10 +254,11 @@ const withRules = (evaluator: Evaluator, checked: Checked, uses: RuleUseModel[],
       for (const property of properties) {
         const result = ruleHolds(evaluator, use, { properties: [property], value: checked.value });
         if (!result.holds) issues.push({ rule: result.rule, warning: result.warning, path: [String(property)] });
+        if (!result.holds && !result.warning) whole = false;
       }
       continue;
     }
-    if (blocking(issues)) continue;
+    if (!whole) continue;
     const result = ruleHolds(evaluator, use, { ...argumentsOf(use), [place]: checked.value });
     if (!result.holds) issues.push({ rule: result.rule, warning: result.warning, path: [] });
   }

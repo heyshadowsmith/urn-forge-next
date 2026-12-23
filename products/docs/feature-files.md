@@ -402,9 +402,19 @@ The `check` command does not call the operation, so it reports no problem for su
 ### A run that fails
 
 A run fails in the name of its operation when the implementation throws a `Failure` with no rule issue.
-That `Failure` must name the operation of the When step.
+That `Failure` must name the operation of the When step, or an operation that refused while the implementation ran.
 An implementation throws such a `Failure` when the operation fails on purpose for an input, as [Failures](domain-typescript.md#failures) tells.
 Only the `test` command runs a scenario with a `Then the run fails` step.
+
+An implementation can let through the refusal of an operation that it calls.
+The `test` command accepts such a `Failure` when all of these are true:
+
+- The `Failure` has no rule issue.
+- It came out of the implementation of the operation that it names.
+- The implementation called that operation as a generated function, such as `locks.open(input)`, or as a member, such as `implementation.open(input)`.
+
+A `Failure` of a core operation, such as a division by 0, does not count, because it is more often an error than a refusal on purpose.
+When the operation must refuse for such an input, test the input first and throw a `Failure` in its own name.
 
 The scenario passes when the run fails in the name of its operation.
 The `test` command reports these problems:
@@ -412,7 +422,7 @@ The `test` command reports these problems:
 - The `<domain>.implementation.ts` path breaks `implementation-present`, one time, when the implementation throws a `Failure` with `is not written yet`.
 - The `Scenario:` line breaks `passing-scenario` when the run gives an output.
 - The `Scenario:` line breaks `output-keeps-rules` when the run throws a `Failure` with issues of rules.
-- The `Scenario:` line breaks `implementation-returns` when the run throws a different error, such as a `Failure` that names a different operation.
+- The `Scenario:` line breaks `implementation-returns` when the run throws a different error, such as a `Failure` that names an operation that did not refuse.
 - The `Scenario:` line breaks `same-output` when a second call gives an output or a different error.
 
 ## The property run
@@ -443,7 +453,7 @@ The property run calls the implementation with each input.
 An input passes when the implementation does not throw and gives an output that the operation declares.
 The value of that output must also pass its value type.
 An input also passes when the run fails in the name of its operation, as [A run that fails](#a-run-that-fails) tells.
-A `Failure` in the name of a different operation fails the input.
+A `Failure` in the name of an operation that did not refuse fails the input.
 An input whose second call gives a different output breaks `same-output`, as [No state between calls](#no-state-between-calls) tells.
 
 At the first input that fails, the `test` command reports that `<contract>#/operations/<name>` breaks `generated-inputs-pass`.
