@@ -90,6 +90,9 @@ In one of these places, a word other than `none`, such as `uses: nothing`, break
 
 The check refuses flow style, such as `{bound: 0}` or `[object]`, under `urn:urn-smith:contract-checking:rule:block-style`, and checks nothing else.
 
+Each key is text, and a number as a key is read as its text.
+The check refuses a map or a list as a key under `urn:urn-smith:core:rule:value-fits-type`, and checks nothing else.
+
 ## Header
 
 ```yaml

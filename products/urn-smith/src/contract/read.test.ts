@@ -37,7 +37,11 @@ test("a map or a list in flow style is refused at its path", () => {
     readYaml("a: {}\nb: []\nc:\n  - {d: 1}\n  - [2]\n").problems.map((problem) => `${problem.path} ${problem.rule}`),
     [`/a ${BLOCK}`, `/b ${BLOCK}`, `/c/0 ${BLOCK}`, `/c/1 ${BLOCK}`],
   );
-  assert.equal(readYaml("a: {}\n").value, undefined);
+});
+
+test("a map or a list as a key is refused at its path, and a number as a key is its text", () => {
+  assert.deepEqual(readYaml("a:\n  ? - 1\n  : b\n"), { value: undefined, problems: [{ path: "/a/[1]", rule: "urn:urn-smith:core:rule:value-fits-type", message: "Must be a string", fix: "Use a string" }] });
+  assert.deepEqual(readYaml("1: a\n2: b\n"), { value: { "1": "a", "2": "b" }, problems: [] });
 });
 
 test("a map or a list in block style is read", () => {

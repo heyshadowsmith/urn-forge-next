@@ -9,5 +9,18 @@ test("readYaml keeps the source text of each number, and lists the path of each 
 });
 
 test("readYaml reads text with no flow collection and no number as plain values", () => {
-  assert.deepEqual(readYaml("name: billing\nuses: none\n"), { value: { name: "billing", uses: "none" }, flows: [] });
+  assert.deepEqual(readYaml("name: billing\nuses: none\n"), { value: { name: "billing", uses: "none" }, flows: [], keys: [] });
+});
+
+test("readYaml reads a number as a key as its text, so no two keys become one", () => {
+  assert.deepEqual(readYaml("1: a\n2: b\n1.50: c\n"), { value: { "1": "a", "2": "b", "1.50": "c" }, flows: [], keys: [] });
+});
+
+test("readYaml lists the path of each key that is a map or a list, and gives no value", () => {
+  assert.deepEqual(readYaml("a:\n  ? - 1\n    - b\n  : c\n"), { value: undefined, flows: [], keys: ['/a/[1,"b"]'] });
+  assert.deepEqual(readYaml("a:\n  ? b: 1\n  : c\n").keys, ['/a/{"b":1}']);
+  assert.deepEqual(readYaml("? {a: 1}\n: 2\n").keys, ['/{"a":1}']);
+  assert.deepEqual(readYaml("a: &x\n  - b\n? *x\n: 2\n").keys, ["/*x"]);
+  assert.deepEqual(readYaml("? ? 1\n  : 2\n: 3\n").keys, ['/{"1":2}']);
+  assert.deepEqual(readYaml("a: &x b\n*x : c\n").keys, []);
 });

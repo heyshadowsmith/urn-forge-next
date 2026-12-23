@@ -1,10 +1,14 @@
-import { isPair, isScalar, isSeq, parseDocument, visit } from "yaml";
+import { isAlias, isCollection, isPair, isScalar, isSeq, parseDocument, visit } from "yaml";
 
 export class YamlNumber {
   readonly source: string;
 
   constructor(source: string) {
     this.source = source;
+  }
+
+  toString(): string {
+    return this.source;
   }
 }
 
@@ -23,13 +27,18 @@ const pathOf = (path: readonly unknown[], node: unknown): string => {
     .join("");
 };
 
-export const readYaml = (text: string): { value: unknown; flows: string[] } => {
+export const readYaml = (text: string): { value: unknown; flows: string[]; keys: string[] } => {
   const document = parseDocument(text, { schema: "core" });
   const flows: string[] = [];
+  const keys: string[] = [];
   const flow = (path: readonly unknown[], node: { flow?: boolean }): void => {
     if (node.flow === true) flows.push(pathOf(path, node));
   };
   visit(document, {
+    Pair(_key, node, path) {
+      const { key } = node;
+      if (isCollection(isAlias(key) ? key.resolve(document) : key)) keys.push(`${pathOf(path, node)}/${String(key)}`);
+    },
     Map(_key, node, path) {
       flow(path, node);
     },
@@ -40,5 +49,5 @@ export const readYaml = (text: string): { value: unknown; flows: string[] } => {
       if (typeof node.value === "number" || typeof node.value === "bigint") node.value = new YamlNumber(node.source ?? "");
     },
   });
-  return { value: document.toJS(), flows };
+  return { value: keys.length === 0 ? document.toJS() : undefined, flows, keys };
 };

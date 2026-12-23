@@ -1,0 +1,68 @@
+contract:
+  namespace: acme
+  domain: documents
+  version: 1.0.0
+  description: Documents whose values hold more values of the same type
+  intent: Gives the build a type that reaches itself through a list, a map and a generic object
+uses:
+  urn:urn-smith:core: 0.1.0
+definitions:
+  json:
+    description: Any JSON value
+    intent: Reaches itself through a list and a map that have no name of their own
+    type: union
+    type-parameters: none
+    variants:
+      number: decimal
+      text: string
+      flag: boolean
+      list:
+        urn:urn-smith:core:definition:list-of:
+          t: urn:acme:documents:definition:json
+      table:
+        urn:urn-smith:core:definition:map-of:
+          t: urn:acme:documents:definition:json
+    rules: none
+  outline:
+    description: A list of at most three outlines
+    intent: Narrows a list of itself
+    type:
+      urn:urn-smith:core:definition:list-of:
+        t: urn:acme:documents:definition:outline
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:at-most-items:
+          count: 3
+  frame:
+    description: A value of t in a frame
+    intent: Gives picture a generic object to reach itself through
+    type: object
+    type-parameters:
+      t: any
+    properties:
+      inner: t
+    rules: none
+  shelf:
+    description: A list of values of t
+    intent: Gives picture a generic list of this contract to reach itself through
+    type: array
+    type-parameters:
+      t: any
+    items: t
+    rules: none
+  picture:
+    description: A name, a picture in a frame or a list of pictures
+    intent: Reaches itself through a generic object and a generic list of this contract
+    type: union
+    type-parameters: none
+    variants:
+      name: string
+      framed:
+        urn:acme:documents:definition:frame:
+          t: urn:acme:documents:definition:picture
+      many:
+        urn:acme:documents:definition:shelf:
+          t: urn:acme:documents:definition:picture
+    rules: none
+rules: none
+operations: none

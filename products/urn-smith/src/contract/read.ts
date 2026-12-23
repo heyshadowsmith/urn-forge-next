@@ -20,7 +20,9 @@ const decimals = (value: unknown, path: string, problems: ProblemWithoutSeverity
 
 export const readYaml = (text: string): { value: unknown; problems: ProblemWithoutSeverity[] } => {
   const tree = readTree(text);
-  const problems: ProblemWithoutSeverity[] = tree.flows.map((path) => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:block-style`, message: "Must be written in block style, one entry on each line, and none when empty" }));
-  const value = decimals(tree.value, "", problems);
-  return { value: problems.length === 0 ? value : undefined, problems };
+  const problems: ProblemWithoutSeverity[] = [
+    ...tree.flows.map((path) => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:block-style`, message: "Must be written in block style, one entry on each line, and none when empty" })),
+    ...tree.keys.map((path) => ({ path, rule: "urn:urn-smith:core:rule:value-fits-type", message: "Must be a string", fix: "Use a string" })),
+  ];
+  return { value: decimals(tree.value, "", problems), problems };
 };
