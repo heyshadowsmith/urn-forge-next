@@ -70,8 +70,8 @@ test("sha256 gives the published NIST digest of a million letters a", () => {
   assert.equal(implementation.sha256({ text: "a".repeat(1_000_000) }), MILLION);
 });
 
-const BREAKS: [string, string, string][] = [
-  ["matchesPatternCheck", '"[^\\\\n\\\\r]"', '"[^\\\\n]"'],
+const BREAKS: [string, string, string, string?][] = [
+  ["matchesPatternCheck", 'point !== 10 && point !== 13', 'point !== 10', "i-regexp.ts"],
   ["standardFormatCheck", "(0[1-9]|1[0-2])", "(0[1-9]|1[0-3])"],
   ["timestampOf", 'found[6] === "60"', 'found[6] === "61"'],
   ["durationOf", 'us: "0.000001"', 'us: "0.00001"'],
@@ -85,19 +85,21 @@ const BREAKS: [string, string, string][] = [
 
 const folder = built(contractsIn(join(ROOT, "examples")));
 
-const broken = async (name: string, from: string, to: string): Promise<CoreUnderTest> => {
-  const text = readFileSync(join(folder, "core.implementation.ts"), "utf8");
-  assert.equal(text.split(from).length, 2, `${from} is not once in the implementation of the core`);
+const broken = async (name: string, from: string, to: string, file = "core.implementation.ts"): Promise<CoreUnderTest> => {
+  const text = readFileSync(join(folder, file), "utf8");
+  assert.equal(text.split(from).length, 2, `${from} is not once in ${file}`);
   const path = join(folder, `core-${name}.implementation.ts`);
-  writeFileSync(path, text.replace(from, () => to));
+  const changed = file === "core.implementation.ts" ? path : join(folder, `changed-${file}`);
+  if (changed !== path) writeFileSync(path, readFileSync(join(folder, "core.implementation.ts"), "utf8").replace(`"./${file}"`, `"./changed-${file}"`));
+  writeFileSync(changed, text.replace(from, () => to));
   const module = (await import(pathToFileURL(path).href)) as { implementation: typeof implementation };
   const runtime = (await import(pathToFileURL(join(folder, "runtime.ts")).href)) as typeof Runtime;
   return { implementation: module.implementation, decimal: (given) => runtime.Decimal.of(given), isFailure: (error) => error instanceof runtime.Failure };
 };
 
-for (const [name, from, to] of BREAKS) {
+for (const [name, from, to, file] of BREAKS) {
   test(`a wrong answer of ${name} in the core is found`, async () => {
-    const loaded = await broken(name, from, to);
+    const loaded = await broken(name, from, to, file);
     if (name === "caseFold") assert.notDeepEqual(foldProblems((text) => loaded.implementation.caseFold({ text })), []);
     else if (name === "sha256") assert.notEqual(loaded.implementation.sha256({ text: "a".repeat(1_000_000) }), MILLION);
     else assert.notDeepEqual(disagreements(name as Checked, loaded, COUNTS[name as Checked]), []);
@@ -106,5 +108,6 @@ for (const [name, from, to] of BREAKS) {
 
 test("the reference evaluator runs none of the code that it checks", () => {
   const text = readFileSync(fileURLToPath(new URL("reference-evaluator.ts", import.meta.url)), "utf8");
-  assert.doesNotMatch(text, /core\.implementation/);
+  assert.doesNotMatch(text, /core\.implementation|i-regexp/);
+  assert.doesNotMatch(readFileSync(fileURLToPath(new URL("second-pattern.ts", import.meta.url)), "utf8"), /import/);
 });

@@ -1,7 +1,7 @@
 import type { implementation } from "../contracts/core.implementation.ts";
 import type { Decimal } from "../contracts/runtime.ts";
-import { accepts } from "./regex.ts";
 import { hasFormat, lastDay } from "./second-formats.ts";
+import { regexOf } from "./second-pattern.ts";
 import * as time from "./second-time.ts";
 import { civilOf } from "./tz-source.ts";
 import { type Random, seeded } from "./value-generator.ts";
@@ -44,7 +44,8 @@ const formatQuestion = (random: Random): Question => {
   return { shown: `${format} ${JSON.stringify(text)}`, core: (core) => core.standardFormatCheck({ value: text, format: format as never }), second: () => hasFormat(format, text) };
 };
 
-const ATOMS = ["a", "b", "B", ".", "\\.", "[ab]", "[^a]", "[a-c]", "\\p{Lu}", "\\P{L}", "[\\n.]", "\\n", "😀"];
+const ATOMS = ["a", "b", "B", ".", "\\.", "[ab]", "[^a]", "[a-c]", "\\p{Lu}", "\\P{L}", "[\\n.]", "\\n", "\\-", "[-a]", "[a^]", "^", "$", "😀"];
+const SYNTAX = [..."()[]{}*+?|\\^$-,.0a", "{2}", "\\s", "\\p{L", "[^", "(?=", "{3,1}"];
 
 const patternOf = (random: Random, depth: number): string => {
   const piece = (): string => {
@@ -56,9 +57,10 @@ const patternOf = (random: Random, depth: number): string => {
 };
 
 const patternQuestion = (random: Random): Question => {
-  const pattern = patternOf(random, 2);
-  const value = Array.from({ length: between(random, 0, 5) }, () => pick(random, ["a", "a", "b", "B", "c", ".", "\n", "\r", "😀"])).join("");
-  return { shown: `${pattern} ${JSON.stringify(value)}`, core: (core) => core.matchesPatternCheck({ value, pattern: pattern as never }), second: () => accepts(pattern, value) };
+  const whole = patternOf(random, 2);
+  const pattern = random() < 0.4 ? changed(random, whole, SYNTAX) : whole;
+  const value = Array.from({ length: between(random, 0, 5) }, () => pick(random, ["a", "a", "b", "B", "c", ".", "\n", "\r", "^", "$", "-", "😀"])).join("");
+  return { shown: `${pattern} ${JSON.stringify(value)}`, core: (core) => core.matchesPatternCheck({ value, pattern: pattern as never }), second: () => regexOf(pattern)?.test(value) };
 };
 
 const ZONES = time.TZ.names().filter((name) => name !== "Factory");

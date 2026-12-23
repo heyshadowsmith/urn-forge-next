@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { type CoreImplementation, DurationSchema, type Timestamp, TimePartsSchema, TimestampSchema } from "./core.generated.ts";
 import { CASE_FOLDS } from "./case-folding.generated.ts";
+import { matchesPattern } from "./i-regexp.ts";
 import { parseOrFail, Decimal, Failure, jsonType, valueOf } from "./runtime.ts";
 import { requireTzVersion } from "./tz-version.ts";
 
@@ -29,15 +30,6 @@ const characterCount = (text: string): number => Array.from(text).length;
 const whole = (value: Decimal): number => Number(value.units);
 
 const entryCount = (map: object): number => Object.values(map).filter((value) => value !== undefined).length;
-
-const iRegexp = (name: string, source: string): RegExp => {
-  const text = source.replace(/\\.|\[(?:\\.|[^\]\\])*\]|\./gsu, (token) => (token === "." ? "[^\\n\\r]" : token));
-  try {
-    return new RegExp(`^(?:${text})$`, "u");
-  } catch {
-    return fail(name, `${source} is not an I-Regexp`);
-  }
-};
 
 const SECOND = 1;
 const MINUTE = 60;
@@ -254,7 +246,7 @@ export const implementation: CoreImplementation = {
   },
   atLeastCharactersCheck: (input) => characterCount(input.value) >= whole(input.count),
   atMostCharactersCheck: (input) => characterCount(input.value) <= whole(input.count),
-  matchesPatternCheck: (input) => iRegexp("matches-pattern-check", input.pattern).test(input.value),
+  matchesPatternCheck: (input) => matchesPattern(input.pattern, input.value) ?? fail("matches-pattern-check", `${input.pattern} is not an I-Regexp`),
   standardFormatCheck: (input) => FORMATS[input.format]!(input.value),
   atLeastItemsCheck: (input) => input.value.length >= whole(input.count),
   atMostItemsCheck: (input) => input.value.length <= whole(input.count),

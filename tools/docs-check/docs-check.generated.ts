@@ -1550,7 +1550,7 @@ export type RepoUrl = string & v.Brand<"urn:urn-smith-tools:docs-check:definitio
  * @intent Lets docs-check tell a link to its own repository
  * @see urn:urn-smith-tools:docs-check:definition:repo-url
  */
-export const RepoUrlSchema: v.GenericSchema<unknown, RepoUrl> = rt.define<RepoUrl>("urn:urn-smith-tools:docs-check:definition:repo-url", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck$, { pattern: "https://[^\\s]+[^/]" }));
+export const RepoUrlSchema: v.GenericSchema<unknown, RepoUrl> = rt.define<RepoUrl>("urn:urn-smith-tools:docs-check:definition:repo-url", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck$, { pattern: "https://[^\\p{Z}\\p{Cc}]+[^/]" }));
 
 /**
  * A path from the root of the repository, with a slash at its start and no wildcard

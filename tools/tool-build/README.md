@@ -14,4 +14,5 @@ This directory contains the [tool build check](../../knowledge/tool-build.md), w
 - [`core.generated.ts`](core.generated.ts) is the copy of the URN Smith core contract that `tool-build.generated.ts` imports.
 - [`core.implementation.ts`](core.implementation.ts) is the copy of the implementation of the URN Smith core that the tool-build copy of `core.generated.ts` imports.
 - [`case-folding.generated.ts`](case-folding.generated.ts) is the copy of the case folding table that the tool-build copy of `core.implementation.ts` loads.
+- [`i-regexp.ts`](i-regexp.ts) is the copy of the pattern matcher that the tool-build copy of `core.implementation.ts` loads.
 - [`tz-version.ts`](tz-version.ts) is the copy of the pinned tz database version that the tool-build copy of `core.implementation.ts` loads.

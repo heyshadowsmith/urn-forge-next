@@ -829,7 +829,7 @@ definitions:
     type-parameters: none
     rules:
       - urn:urn-smith:core:rule:matches-pattern:
-          pattern: 'https://[^\s]+[^/]'
+          pattern: 'https://[^\p{Z}\p{Cc}]+[^/]'
   dropped-path:
     description: A path from the root of the repository, with a slash at its start and no wildcard
     intent: Names one file that must not come back in a copy

@@ -2184,6 +2184,28 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:guards-in-order-check"
     },
+    "i-regexp-pattern-check": {
+      "deprecated": false,
+      "description": "True when no file of the set breaks the rule i-regexp-pattern",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule i-regexp-pattern across the whole set",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:i-regexp-pattern-check"
+    },
     "identified-contract-check": {
       "deprecated": false,
       "description": "True when no file of the set breaks the rule identified-contract",
@@ -3019,6 +3041,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:guards-in-order"
+    },
+    "i-regexp-pattern": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:i-regexp-pattern-check",
+      "deprecated": false,
+      "description": "Each pattern of a rule use is an I-Regexp (RFC 9485) with at most 2000 steps",
+      "failureMessage": [
+        "Must be an I-Regexp (RFC 9485) with at most 2000 steps"
+      ],
+      "fix": [
+        "Write the pattern with only characters, classes such as [a-z], groups, | and repeats such as *, + and ?"
+      ],
+      "intent": "Keeps each pattern the same in every language, and its match fast",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:i-regexp-pattern"
     },
     "identified-contract": {
       "appliesTo": [

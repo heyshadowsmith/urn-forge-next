@@ -27,6 +27,7 @@ This directory contains the risk scan that scores each pull request, and the [ri
 - [`core.generated.ts`](core.generated.ts) is the copy of the URN Smith core contract that `risk-scan.generated.ts` imports.
 - [`core.implementation.ts`](core.implementation.ts) is the copy of the implementation of the URN Smith core that the risk-scan copy of `core.generated.ts` loads.
 - [`case-folding.generated.ts`](case-folding.generated.ts) is the copy of the case folding table that the risk-scan copy of `core.implementation.ts` loads.
+- [`i-regexp.ts`](i-regexp.ts) is the copy of the pattern matcher that the risk-scan copy of `core.implementation.ts` loads.
 - [`tz-version.ts`](tz-version.ts) is the copy of the pinned tz database version that the risk-scan copy of `core.implementation.ts` loads.
 - [`registry.ts`](registry.ts) reads the YAML of the feature flag registry, and finds the flags that change through the risk-scan contract.
 - [`report.ts`](report.ts) writes the report and reads it back, and writes the comment and the squash commit trailers, through the risk-scan contract.

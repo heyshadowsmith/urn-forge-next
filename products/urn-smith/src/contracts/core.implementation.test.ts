@@ -46,7 +46,7 @@ test("the core's generated file, implementation file, case folding table and run
   mkdirSync(SCRATCH, { recursive: true });
   const directory = mkdtempSync(join(SCRATCH, "core-"));
   try {
-    for (const name of ["core.generated.ts", "core.implementation.ts", "case-folding.generated.ts", "runtime.ts", "tz-version.ts"]) copyFileSync(join(HERE, name), join(directory, name));
+    for (const name of ["core.generated.ts", "core.implementation.ts", "case-folding.generated.ts", "i-regexp.ts", "runtime.ts", "tz-version.ts"]) copyFileSync(join(HERE, name), join(directory, name));
     assert.deepEqual(typeErrors(directory), []);
   } finally {
     rmSync(directory, { recursive: true, force: true });

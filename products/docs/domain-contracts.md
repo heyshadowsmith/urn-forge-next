@@ -469,6 +469,33 @@ On a definition, the place is the kind of the definition, after each narrowing.
 The reserved inputs of the check must also take the values of the place.
 The check refuses another place under `urn:urn-smith:contract-checking:rule:listed-place`.
 
+### Patterns
+
+A pattern is an I-Regexp ([RFC 9485](https://www.rfc-editor.org/rfc/rfc9485)), a small form of regular expression that has the same meaning in each language.
+It always matches the whole text, so it has no anchors.
+The characters `^` and `$` are plain characters, except for a `^` at the start of a class.
+A dot matches each character that is not a line break.
+
+These parts of a JavaScript regular expression are not in the standard:
+
+| JavaScript | I-Regexp |
+| --- | --- |
+| `^[a-z]+$` | `[a-z]+` |
+| `\d` | `[0-9]` |
+| `\w` | `[A-Za-z0-9_]` |
+| `\s` | `[ \t\n\r]`, or `[\p{Z}\t\n\r]` for each Unicode space |
+| `\$` and `\/` | `$` and `/` |
+| `(?:ab)` | `(ab)` |
+| `a+?` and `(?=a)` | none |
+
+A pattern has at most 2000 steps.
+Each character and each class is a step, and a repeat adds its steps one time for each count.
+For example, `[a-z]{2000}` has 2000 steps, and so does `[a-z]{0,1000}`, because an optional part is one step more.
+To limit the length of a long text, use `at-most-characters`.
+
+The check refuses other patterns under `urn:urn-smith:contract-checking:rule:i-regexp-pattern`.
+This is true for each parameter of a rule whose type is `urn:urn-smith:core:definition:regex`.
+
 ## Rules
 
 The `rules` section maps the name of each rule to the rule.

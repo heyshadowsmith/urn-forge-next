@@ -94,3 +94,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0088-tag-each-union-with-kind.md`](0088-tag-each-union-with-kind.md) decides that each union has the tag `kind`, and that only the contract-checking contract has a union with no tag.
 - [`0089-check-each-core-operation-a-second-way.md`](0089-check-each-core-operation-a-second-way.md) decides that published data or a second version checks each core operation that the reference evaluator shared with the core.
 - [`0090-limit-the-depth-and-the-size-of-a-value.md`](0090-limit-the-depth-and-the-size-of-a-value.md) decides that a value has at most 500 levels, a JSON number an exponent of at most 10000, and a power at most 10000 digits.
+- [`0091-match-patterns-as-i-regexp.md`](0091-match-patterns-as-i-regexp.md) decides that each pattern is an I-Regexp of at most 2000 steps, and that the core matches it with its own matcher in linear time.

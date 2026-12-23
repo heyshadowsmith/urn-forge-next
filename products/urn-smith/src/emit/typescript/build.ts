@@ -11,7 +11,7 @@ export interface BuildResult {
   written: string[];
 }
 
-const COPIED_FILES = ["core.implementation.ts", "core.generated.ts", "case-folding.generated.ts", "runtime.ts", "tz-version.ts"];
+const COPIED_FILES = ["core.implementation.ts", "core.generated.ts", "case-folding.generated.ts", "i-regexp.ts", "runtime.ts", "tz-version.ts"];
 
 const copy = (file: string, out: string): boolean => {
   const [from, to] = [join(RUNTIME_DIRECTORY, file), join(out, file)];

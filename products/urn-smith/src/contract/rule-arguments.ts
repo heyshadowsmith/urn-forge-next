@@ -1,13 +1,16 @@
 import { freeKeyCheck, freeKeyRule } from "../contracts/contract-checking.generated.ts";
 import { define, parse, ruleCheck, string, valueOf } from "../contracts/runtime.ts";
+import { readPattern } from "../contracts/i-regexp.ts";
 import { NONE, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
 import { createTypes, entries, type FindPart, keys, matches, requiredOf, type Scope, scopeOf } from "./types.ts";
 
 const MESSAGES = new Map([
   ["rule-arguments", "Must give each parameter that the check of the rule needs, with a value of its type, and no other"],
   ["listed-place", "Must use the rule only at a place that its applies-to lists and that its check can read"],
+  ["i-regexp-pattern", "Must be an I-Regexp (RFC 9485) with at most 2000 steps"],
 ] as const);
 
+const REGEX = "urn:urn-smith:core:definition:regex";
 const ONE_OF_CHOICES = "urn:urn-smith:core:rule:one-of-choices";
 const FreeTextSchema = define<string>(freeKeyRule.urn, string(), ruleCheck(freeKeyRule, freeKeyCheck, {}));
 
@@ -36,6 +39,7 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
     const misplaced = fits && kinds.every((kind) => places.includes(kind)) ? [] : [problem(at, "listed-place")];
     if (!fits) return misplaced;
     const parameters = new Map([...properties].filter(([name]) => !reserved.has(name)));
+    const declaredTypes = valueOf(find(input.name), "properties");
     const missing = requiredOf(find(input.name)).some((name) => parameters.has(name) && !keys(given).includes(name));
     return [
       ...misplaced,
@@ -46,6 +50,7 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
         const wanted = parameters.get(name);
         return (wanted === undefined ? [`${at}/${name}`] : mismatches(wanted, value, `${at}/${name}`, bound)).map((path) => problem(path, "rule-arguments"));
       }),
+      ...entries(given).flatMap(([name, value]) => (valueOf(declaredTypes, name) === REGEX && readPattern(String(value)) === undefined ? [problem(`${at}/${name}`, "i-regexp-pattern")] : [])),
       ...(missing ? [problem(at, "rule-arguments")] : []),
     ];
   };

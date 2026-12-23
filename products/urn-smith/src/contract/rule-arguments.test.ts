@@ -45,6 +45,43 @@ test("check refuses a choice that holds a name of every object, at the choice", 
   assert.deepEqual(found(choices("proto", "Prototype")), []);
 });
 
+test("a pattern that is not an I-Regexp is refused at the pattern, with the message of i-regexp-pattern", () => {
+  const pattern = (text: string): string[] => found(contract(definition("code", "string", [{ [`${CORE}:matches-pattern`]: { pattern: text } }])));
+  const refused = `/definitions/code/rules/0/${CORE}:matches-pattern/pattern ${RULE}:i-regexp-pattern: Must be an I-Regexp (RFC 9485) with at most 2000 steps`;
+  for (const text of ["(", "(?=a)a", "a*?", "(?<n>a)", "\\s", "a{2001}"]) assert.deepEqual(pattern(text), [refused], text);
+  for (const text of ["^a$", "[a-z]+", ""]) assert.deepEqual(pattern(text), [], text);
+});
+
+test("a pattern that a rule of the contract itself takes is held to I-Regexp", () => {
+  const rules = [
+    "  matches-form:",
+    "    description: The text has the form",
+    "    intent: States the form of a text",
+    "    applies-to:",
+    "      - string",
+    "    check: urn:acme:billing:operation:matches-form-check",
+    "    failure-message: Must match {form}",
+    "    fix: Write a text of the form {form}",
+    "    severity: error",
+  ];
+  const operations = [
+    "  matches-form-check:",
+    "    description: True when the text has the form",
+    "    intent: Checks the rule matches-form",
+    "    type-parameters: none",
+    "    input: urn:acme:billing:definition:form-check-input",
+    "    outputs:",
+    "      - result:",
+    "          value: boolean",
+    "          rules: none",
+    "          when: always",
+    "    rules: none",
+  ];
+  const uses = (form: string): string => contract([...definition("form-check-input", "object", [], { properties: { value: "string", form: "urn:urn-smith:core:definition:regex" } }), ...definition("code", "string", [{ "urn:acme:billing:rule:matches-form": { form } }])], rules, operations);
+  assert.deepEqual(found(uses("[a-z]+")), []);
+  assert.deepEqual(found(uses("(")).map((line) => line.split(": ")[0]), [`/definitions/code/rules/0/urn:acme:billing:rule:matches-form/form ${RULE}:i-regexp-pattern`]);
+});
+
 const amount = (...rules: unknown[]): string => contract(definition("amount", "decimal", rules));
 const AT = "/definitions/amount/rules/0";
 
