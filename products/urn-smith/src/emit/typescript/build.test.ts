@@ -6,7 +6,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { RESERVED_DOMAINS, type ContractFile } from "../../contract/check-set.ts";
 import { GENERATED, lintErrors, typeErrors } from "../../gate.ts";
 import { buildContractSet } from "./build.ts";
-import * as rt from "../../contracts/runtime.ts";
 
 const FIXTURES = fileURLToPath(new URL("../../../fixtures/test-contract-set/", import.meta.url));
 
@@ -64,7 +63,7 @@ test("build writes each contract of a set, the runtime and the core, and a stub 
     assert.deepEqual(await lintErrors(out), []);
     assert.deepEqual(buildContractSet(fixtures(), out).written, []);
     const limits = (await import(pathToFileURL(join(out, "limits.generated.ts")).href)) as { halt: (input: unknown) => unknown };
-    assert.equal(limits.halt({ used: rt.Decimal.of("2"), most: rt.Decimal.of("3") }), undefined);
+    assert.equal(limits.halt({ used: 2, most: 3 }), undefined);
     const { implementation } = (await import(pathToFileURL(join(out, "math.implementation.ts")).href)) as { implementation: { add: () => unknown } };
     assert.throws(() => implementation.add(), { name: "Failure", operation: "urn:acme:math:operation:add", reason: "is not written yet" });
   } finally {

@@ -107,7 +107,7 @@ export type SubjectText = SubjectTextFields & v.Brand<"urn:urn-smith-tools:pr-pr
  * @intent Gives is-typed and commit-type their input
  * @see urn:urn-smith-tools:pr-prep:definition:subject-text
  */
-export const SubjectTextSchema: v.GenericSchema<unknown, SubjectText> = rt.define<SubjectText>("urn:urn-smith-tools:pr-prep:definition:subject-text", rt.object({ subject: SubjectSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["subject"] }));
+export const SubjectTextSchema: v.GenericSchema<unknown, SubjectText> = rt.define<SubjectText>("urn:urn-smith-tools:pr-prep:definition:subject-text", rt.object({ subject: SubjectSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["subject"] }));
 
 /**
  * The paths of the files that a change touches
@@ -133,7 +133,7 @@ export type ChangedFiles = ChangedFilesFields & v.Brand<"urn:urn-smith-tools:pr-
  * @intent Gives checks-of-files its input
  * @see urn:urn-smith-tools:pr-prep:definition:changed-files
  */
-export const ChangedFilesSchema: v.GenericSchema<unknown, ChangedFiles> = rt.define<ChangedFiles>("urn:urn-smith-tools:pr-prep:definition:changed-files", rt.object({ paths: PathsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["paths"] }));
+export const ChangedFilesSchema: v.GenericSchema<unknown, ChangedFiles> = rt.define<ChangedFiles>("urn:urn-smith-tools:pr-prep:definition:changed-files", rt.object({ paths: PathsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["paths"] }));
 
 /**
  * The name of one script in package.json
@@ -192,7 +192,7 @@ export type ToolCall = ToolCallFields & v.Brand<"urn:urn-smith-tools:pr-prep:def
  * @intent Gives creates-pull-request its input
  * @see urn:urn-smith-tools:pr-prep:definition:tool-call
  */
-export const ToolCallSchema: v.GenericSchema<unknown, ToolCall> = rt.define<ToolCall>("urn:urn-smith-tools:pr-prep:definition:tool-call", rt.object({ "tool-name": ToolNameSchema, command: CommandSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["tool-name", "command"] }));
+export const ToolCallSchema: v.GenericSchema<unknown, ToolCall> = rt.define<ToolCall>("urn:urn-smith-tools:pr-prep:definition:tool-call", rt.object({ "tool-name": ToolNameSchema, command: CommandSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["tool-name", "command"] }));
 
 /**
  * The command of a call that creates a pull request, and the body that an MCP tool gets, or an empty text for each one that the call lacks
@@ -219,7 +219,7 @@ export type NewPullRequest = NewPullRequestFields & v.Brand<"urn:urn-smith-tools
  * @intent Gives has-description its input
  * @see urn:urn-smith-tools:pr-prep:definition:new-pull-request
  */
-export const NewPullRequestSchema: v.GenericSchema<unknown, NewPullRequest> = rt.define<NewPullRequest>("urn:urn-smith-tools:pr-prep:definition:new-pull-request", rt.object({ command: CommandSchema, body: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["command", "body"] }));
+export const NewPullRequestSchema: v.GenericSchema<unknown, NewPullRequest> = rt.define<NewPullRequest>("urn:urn-smith-tools:pr-prep:definition:new-pull-request", rt.object({ command: CommandSchema, body: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["command", "body"] }));
 
 /**
  * One command to read
@@ -245,7 +245,7 @@ export type CommandText = CommandTextFields & v.Brand<"urn:urn-smith-tools:pr-pr
  * @intent Gives each operation that reads a branch or a repository its input
  * @see urn:urn-smith-tools:pr-prep:definition:command-text
  */
-export const CommandTextSchema: v.GenericSchema<unknown, CommandText> = rt.define<CommandText>("urn:urn-smith-tools:pr-prep:definition:command-text", rt.object({ command: CommandSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["command"] }));
+export const CommandTextSchema: v.GenericSchema<unknown, CommandText> = rt.define<CommandText>("urn:urn-smith-tools:pr-prep:definition:command-text", rt.object({ command: CommandSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["command"] }));
 
 /**
  * The number of a pull request or a stack on GitHub
@@ -261,7 +261,7 @@ export type PullNumber = rt.Decimal & v.Brand<"urn:urn-smith-tools:pr-prep:defin
  * @intent Names one pull request or one stack
  * @see urn:urn-smith-tools:pr-prep:definition:pull-number
  */
-export const PullNumberSchema: v.GenericSchema<unknown, PullNumber> = rt.define<PullNumber>("urn:urn-smith-tools:pr-prep:definition:pull-number", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck, { bound: rt.Decimal.of("1") }));
+export const PullNumberSchema: v.GenericSchema<unknown, PullNumber> = rt.define<PullNumber>("urn:urn-smith-tools:pr-prep:definition:pull-number", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck$, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck$, { bound: rt.Decimal.of("1") }));
 
 /**
  * One pull request of a stack, with its state
@@ -288,7 +288,7 @@ export type StackPull = StackPullFields & v.Brand<"urn:urn-smith-tools:pr-prep:d
  * @intent Tells which pull request is the top of a stack, and if it is open
  * @see urn:urn-smith-tools:pr-prep:definition:stack-pull
  */
-export const StackPullSchema: v.GenericSchema<unknown, StackPull> = rt.define<StackPull>("urn:urn-smith-tools:pr-prep:definition:stack-pull", rt.object({ number: PullNumberSchema, state: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["number", "state"] }));
+export const StackPullSchema: v.GenericSchema<unknown, StackPull> = rt.define<StackPull>("urn:urn-smith-tools:pr-prep:definition:stack-pull", rt.object({ number: PullNumberSchema, state: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["number", "state"] }));
 
 /**
  * The pull requests of a stack, from the bottom to the top
@@ -332,7 +332,7 @@ export type Stack = StackFields & v.Brand<"urn:urn-smith-tools:pr-prep:definitio
  * @intent Tells if a new pull request can join the stack
  * @see urn:urn-smith-tools:pr-prep:definition:stack
  */
-export const StackSchema: v.GenericSchema<unknown, Stack> = rt.define<Stack>("urn:urn-smith-tools:pr-prep:definition:stack", rt.object({ number: PullNumberSchema, open: rt.boolean(), pulls: StackPullsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["number", "open", "pulls"] }));
+export const StackSchema: v.GenericSchema<unknown, Stack> = rt.define<Stack>("urn:urn-smith-tools:pr-prep:definition:stack", rt.object({ number: PullNumberSchema, open: rt.boolean(), pulls: StackPullsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["number", "open", "pulls"] }));
 
 /**
  * The stacks of the repository
@@ -381,7 +381,7 @@ export type PullRequestFacts = PullRequestFactsFields & v.Brand<"urn:urn-smith-t
  * @intent Holds what decides if a pull request can open
  * @see urn:urn-smith-tools:pr-prep:definition:pull-request-facts
  */
-export const PullRequestFactsSchema: v.GenericSchema<unknown, PullRequestFacts> = rt.define<PullRequestFacts>("urn:urn-smith-tools:pr-prep:definition:pull-request-facts", rt.object({ branch: rt.string(), "head-commit": rt.string(), "prepared-commit": rt.string(), verdict: rt.string(), base: rt.string(), "base-pull": PullNumberSchema, stacks: StacksSchema, "stacks-error": rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["branch", "head-commit", "base", "stacks"] }));
+export const PullRequestFactsSchema: v.GenericSchema<unknown, PullRequestFacts> = rt.define<PullRequestFacts>("urn:urn-smith-tools:pr-prep:definition:pull-request-facts", rt.object({ branch: rt.string(), "head-commit": rt.string(), "prepared-commit": rt.string(), verdict: rt.string(), base: rt.string(), "base-pull": PullNumberSchema, stacks: StacksSchema, "stacks-error": rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["branch", "head-commit", "base", "stacks"] }));
 
 export interface PrPrepImplementation {
   /**
@@ -494,7 +494,16 @@ export interface PrPrepImplementation {
  * @see urn:urn-smith-tools:pr-prep:operation:is-typed
  */
 export function isTyped(input: SubjectTextFields): boolean {
-  return implementation.isTyped(input);
+  return isTyped$(rt.parseOrFail(SubjectTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:is-typed"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith-tools:pr-prep:operation:is-typed
+ */
+export function isTyped$(input: SubjectTextFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.isTyped(input), "urn:urn-smith-tools:pr-prep:operation:is-typed");
 }
 
 /**
@@ -512,7 +521,8 @@ export type CommitTypeResult = { output: "typed"; value: string } | { output: "u
  * @see urn:urn-smith-tools:pr-prep:operation:commit-type
  */
 export function commitType(input: SubjectTextFields): CommitTypeResult {
-  if (isTyped(input)) return { output: "typed", value: implementation.commitType.typed(input) };
+  input = rt.parseOrFail(SubjectTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:commit-type");
+  if (isTyped$(input)) return { output: "typed", value: rt.parseOrFail(rt.string(), implementation.commitType.typed(input), "urn:urn-smith-tools:pr-prep:operation:commit-type") };
   return { output: "untyped" };
 }
 
@@ -523,7 +533,8 @@ export function commitType(input: SubjectTextFields): CommitTypeResult {
  * @see urn:urn-smith-tools:pr-prep:operation:commit-type
  */
 export function commitTypeOutputName(input: SubjectTextFields): "typed" | "untyped" {
-  if (isTyped(input)) return "typed";
+  input = rt.parseOrFail(SubjectTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:commit-type");
+  if (isTyped$(input)) return "typed";
   return "untyped";
 }
 
@@ -534,7 +545,8 @@ export function commitTypeOutputName(input: SubjectTextFields): "typed" | "untyp
  * @see urn:urn-smith-tools:pr-prep:operation:checks-of-files
  */
 export function checksOfFiles(input: ChangedFilesFields): Scripts {
-  return implementation.checksOfFiles(input);
+  input = rt.parseOrFail(ChangedFilesSchema, input, "urn:urn-smith-tools:pr-prep:operation:checks-of-files");
+  return rt.parseOrFail(ScriptsSchema, implementation.checksOfFiles(input), "urn:urn-smith-tools:pr-prep:operation:checks-of-files");
 }
 
 /**
@@ -544,7 +556,8 @@ export function checksOfFiles(input: ChangedFilesFields): Scripts {
  * @see urn:urn-smith-tools:pr-prep:operation:creates-pull-request
  */
 export function createsPullRequest(input: ToolCallFields): boolean {
-  return implementation.createsPullRequest(input);
+  input = rt.parseOrFail(ToolCallSchema, input, "urn:urn-smith-tools:pr-prep:operation:creates-pull-request");
+  return rt.parseOrFail(rt.boolean(), implementation.createsPullRequest(input), "urn:urn-smith-tools:pr-prep:operation:creates-pull-request");
 }
 
 /**
@@ -554,7 +567,8 @@ export function createsPullRequest(input: ToolCallFields): boolean {
  * @see urn:urn-smith-tools:pr-prep:operation:has-description
  */
 export function hasDescription(input: NewPullRequestFields): boolean {
-  return implementation.hasDescription(input);
+  input = rt.parseOrFail(NewPullRequestSchema, input, "urn:urn-smith-tools:pr-prep:operation:has-description");
+  return rt.parseOrFail(rt.boolean(), implementation.hasDescription(input), "urn:urn-smith-tools:pr-prep:operation:has-description");
 }
 
 /**
@@ -564,7 +578,16 @@ export function hasDescription(input: NewPullRequestFields): boolean {
  * @see urn:urn-smith-tools:pr-prep:operation:has-head
  */
 export function hasHead(input: CommandTextFields): boolean {
-  return implementation.hasHead(input);
+  return hasHead$(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:has-head"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith-tools:pr-prep:operation:has-head
+ */
+export function hasHead$(input: CommandTextFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.hasHead(input), "urn:urn-smith-tools:pr-prep:operation:has-head");
 }
 
 /**
@@ -582,7 +605,8 @@ export type HeadBranchResult = { output: "named"; value: string } | { output: "u
  * @see urn:urn-smith-tools:pr-prep:operation:head-branch
  */
 export function headBranch(input: CommandTextFields): HeadBranchResult {
-  if (hasHead(input)) return { output: "named", value: implementation.headBranch.named(input) };
+  input = rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:head-branch");
+  if (hasHead$(input)) return { output: "named", value: rt.parseOrFail(rt.string(), implementation.headBranch.named(input), "urn:urn-smith-tools:pr-prep:operation:head-branch") };
   return { output: "unnamed" };
 }
 
@@ -593,7 +617,8 @@ export function headBranch(input: CommandTextFields): HeadBranchResult {
  * @see urn:urn-smith-tools:pr-prep:operation:head-branch
  */
 export function headBranchOutputName(input: CommandTextFields): "named" | "unnamed" {
-  if (hasHead(input)) return "named";
+  input = rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:head-branch");
+  if (hasHead$(input)) return "named";
   return "unnamed";
 }
 
@@ -604,7 +629,16 @@ export function headBranchOutputName(input: CommandTextFields): "named" | "unnam
  * @see urn:urn-smith-tools:pr-prep:operation:has-base
  */
 export function hasBase(input: CommandTextFields): boolean {
-  return implementation.hasBase(input);
+  return hasBase$(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:has-base"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith-tools:pr-prep:operation:has-base
+ */
+export function hasBase$(input: CommandTextFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.hasBase(input), "urn:urn-smith-tools:pr-prep:operation:has-base");
 }
 
 /**
@@ -622,7 +656,8 @@ export type BaseBranchResult = { output: "named"; value: string } | { output: "u
  * @see urn:urn-smith-tools:pr-prep:operation:base-branch
  */
 export function baseBranch(input: CommandTextFields): BaseBranchResult {
-  if (hasBase(input)) return { output: "named", value: implementation.baseBranch.named(input) };
+  input = rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:base-branch");
+  if (hasBase$(input)) return { output: "named", value: rt.parseOrFail(rt.string(), implementation.baseBranch.named(input), "urn:urn-smith-tools:pr-prep:operation:base-branch") };
   return { output: "unnamed" };
 }
 
@@ -633,7 +668,8 @@ export function baseBranch(input: CommandTextFields): BaseBranchResult {
  * @see urn:urn-smith-tools:pr-prep:operation:base-branch
  */
 export function baseBranchOutputName(input: CommandTextFields): "named" | "unnamed" {
-  if (hasBase(input)) return "named";
+  input = rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:base-branch");
+  if (hasBase$(input)) return "named";
   return "unnamed";
 }
 
@@ -644,7 +680,16 @@ export function baseBranchOutputName(input: CommandTextFields): "named" | "unnam
  * @see urn:urn-smith-tools:pr-prep:operation:has-repo
  */
 export function hasRepo(input: CommandTextFields): boolean {
-  return implementation.hasRepo(input);
+  return hasRepo$(rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:has-repo"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith-tools:pr-prep:operation:has-repo
+ */
+export function hasRepo$(input: CommandTextFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.hasRepo(input), "urn:urn-smith-tools:pr-prep:operation:has-repo");
 }
 
 /**
@@ -662,7 +707,8 @@ export type RepoResult = { output: "named"; value: string } | { output: "unnamed
  * @see urn:urn-smith-tools:pr-prep:operation:repo
  */
 export function repo(input: CommandTextFields): RepoResult {
-  if (hasRepo(input)) return { output: "named", value: implementation.repo.named(input) };
+  input = rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:repo");
+  if (hasRepo$(input)) return { output: "named", value: rt.parseOrFail(rt.string(), implementation.repo.named(input), "urn:urn-smith-tools:pr-prep:operation:repo") };
   return { output: "unnamed" };
 }
 
@@ -673,7 +719,8 @@ export function repo(input: CommandTextFields): RepoResult {
  * @see urn:urn-smith-tools:pr-prep:operation:repo
  */
 export function repoOutputName(input: CommandTextFields): "named" | "unnamed" {
-  if (hasRepo(input)) return "named";
+  input = rt.parseOrFail(CommandTextSchema, input, "urn:urn-smith-tools:pr-prep:operation:repo");
+  if (hasRepo$(input)) return "named";
   return "unnamed";
 }
 
@@ -684,7 +731,16 @@ export function repoOutputName(input: CommandTextFields): "named" | "unnamed" {
  * @see urn:urn-smith-tools:pr-prep:operation:is-blocked
  */
 export function isBlocked(input: PullRequestFactsFields): boolean {
-  return implementation.isBlocked(input);
+  return isBlocked$(rt.parseOrFail(PullRequestFactsSchema, input, "urn:urn-smith-tools:pr-prep:operation:is-blocked"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith-tools:pr-prep:operation:is-blocked
+ */
+export function isBlocked$(input: PullRequestFactsFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.isBlocked(input), "urn:urn-smith-tools:pr-prep:operation:is-blocked");
 }
 
 /**
@@ -702,7 +758,8 @@ export type OpenPullRequestResult = { output: "refused"; value: string } | { out
  * @see urn:urn-smith-tools:pr-prep:operation:open-pull-request
  */
 export function openPullRequest(input: PullRequestFactsFields): OpenPullRequestResult {
-  if (isBlocked(input)) return { output: "refused", value: implementation.openPullRequest.refused(input) };
+  input = rt.parseOrFail(PullRequestFactsSchema, input, "urn:urn-smith-tools:pr-prep:operation:open-pull-request");
+  if (isBlocked$(input)) return { output: "refused", value: rt.parseOrFail(rt.string(), implementation.openPullRequest.refused(input), "urn:urn-smith-tools:pr-prep:operation:open-pull-request") };
   return { output: "allowed" };
 }
 
@@ -713,6 +770,7 @@ export function openPullRequest(input: PullRequestFactsFields): OpenPullRequestR
  * @see urn:urn-smith-tools:pr-prep:operation:open-pull-request
  */
 export function openPullRequestOutputName(input: PullRequestFactsFields): "refused" | "allowed" {
-  if (isBlocked(input)) return "refused";
+  input = rt.parseOrFail(PullRequestFactsSchema, input, "urn:urn-smith-tools:pr-prep:operation:open-pull-request");
+  if (isBlocked$(input)) return "refused";
   return "allowed";
 }

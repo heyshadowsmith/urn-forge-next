@@ -33,7 +33,7 @@ export type Surface = string & v.Brand<"urn:urn-smith-tools:pr-summary:definitio
  * @intent Names the nine Surfaces of the risk map, in the order in which they win
  * @see urn:urn-smith-tools:pr-summary:definition:surface
  */
-export const SurfaceSchema: v.GenericSchema<unknown, Surface> = rt.define<Surface>("urn:urn-smith-tools:pr-summary:definition:surface", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["schema", "contract", "instruction", "config", "deps", "code", "build", "test", "docs"] }));
+export const SurfaceSchema: v.GenericSchema<unknown, Surface> = rt.define<Surface>("urn:urn-smith-tools:pr-summary:definition:surface", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["schema", "contract", "instruction", "config", "deps", "code", "build", "test", "docs"] }));
 
 /**
  * The band of a risk score, from the safest to the most risky
@@ -49,7 +49,7 @@ export type Band = string & v.Brand<"urn:urn-smith-tools:pr-summary:definition:b
  * @intent Names the four bands that a pull request falls in
  * @see urn:urn-smith-tools:pr-summary:definition:band
  */
-export const BandSchema: v.GenericSchema<unknown, Band> = rt.define<Band>("urn:urn-smith-tools:pr-summary:definition:band", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["auto", "review", "elevated", "blocked"] }));
+export const BandSchema: v.GenericSchema<unknown, Band> = rt.define<Band>("urn:urn-smith-tools:pr-summary:definition:band", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["auto", "review", "elevated", "blocked"] }));
 
 /**
  * What the risk scan decides about a pull request
@@ -65,7 +65,7 @@ export type Verdict = string & v.Brand<"urn:urn-smith-tools:pr-summary:definitio
  * @intent Names the six verdicts, from a broken claim to a safe change
  * @see urn:urn-smith-tools:pr-summary:definition:verdict
  */
-export const VerdictSchema: v.GenericSchema<unknown, Verdict> = rt.define<Verdict>("urn:urn-smith-tools:pr-summary:definition:verdict", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck, { choices: ["invalid", "split", "blocked", "elevated", "review", "auto"] }));
+export const VerdictSchema: v.GenericSchema<unknown, Verdict> = rt.define<Verdict>("urn:urn-smith-tools:pr-summary:definition:verdict", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["invalid", "split", "blocked", "elevated", "review", "auto"] }));
 
 /**
  * One of Severity, Occurrence and Detection, from 1 to 5
@@ -81,7 +81,7 @@ export type Score = rt.Decimal & v.Brand<"urn:urn-smith-tools:pr-summary:definit
  * @intent Holds one factor of the risk score of a file
  * @see urn:urn-smith-tools:pr-summary:definition:score
  */
-export const ScoreSchema: v.GenericSchema<unknown, Score> = rt.define<Score>("urn:urn-smith-tools:pr-summary:definition:score", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck, { bound: rt.Decimal.of("1") }), rt.ruleCheck(core.atMostBoundRule, core.atMostBoundCheck, { bound: rt.Decimal.of("5") }));
+export const ScoreSchema: v.GenericSchema<unknown, Score> = rt.define<Score>("urn:urn-smith-tools:pr-summary:definition:score", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck$, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck$, { bound: rt.Decimal.of("1") }), rt.ruleCheck(core.atMostBoundRule, core.atMostBoundCheck$, { bound: rt.Decimal.of("5") }));
 
 /**
  * A count of lines, groups or points of risk
@@ -97,7 +97,7 @@ export type Count = rt.Decimal & v.Brand<"urn:urn-smith-tools:pr-summary:definit
  * @intent Holds a whole number that the summary shows
  * @see urn:urn-smith-tools:pr-summary:definition:count
  */
-export const CountSchema: v.GenericSchema<unknown, Count> = rt.define<Count>("urn:urn-smith-tools:pr-summary:definition:count", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck, { bound: rt.Decimal.of("0") }));
+export const CountSchema: v.GenericSchema<unknown, Count> = rt.define<Count>("urn:urn-smith-tools:pr-summary:definition:count", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck$, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck$, { bound: rt.Decimal.of("0") }));
 
 /**
  * One scored file of the risk report, with its Surface, its scores, whether its change can be undone, whether it is a lockfile that is scored with its manifest, and the plain words that the risk scan gives for its chance of a bug and the chance that we miss it
@@ -132,7 +132,7 @@ export type CalloutUnit = CalloutUnitFields & v.Brand<"urn:urn-smith-tools:pr-su
  * @intent Gives the callout what it says about one file
  * @see urn:urn-smith-tools:pr-summary:definition:callout-unit
  */
-export const CalloutUnitSchema: v.GenericSchema<unknown, CalloutUnit> = rt.define<CalloutUnit>("urn:urn-smith-tools:pr-summary:definition:callout-unit", rt.object({ path: rt.string(), surface: SurfaceSchema, s: ScoreSchema, o: ScoreSchema, d: ScoreSchema, rpn: CountSchema, reversible: rt.boolean(), lockfile: rt.boolean(), "chance-of-a-bug": rt.string(), "chance-we-miss-it": rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path", "surface", "s", "o", "d", "rpn", "reversible", "lockfile", "chance-of-a-bug", "chance-we-miss-it"] }));
+export const CalloutUnitSchema: v.GenericSchema<unknown, CalloutUnit> = rt.define<CalloutUnit>("urn:urn-smith-tools:pr-summary:definition:callout-unit", rt.object({ path: rt.string(), surface: SurfaceSchema, s: ScoreSchema, o: ScoreSchema, d: ScoreSchema, rpn: CountSchema, reversible: rt.boolean(), lockfile: rt.boolean(), "chance-of-a-bug": rt.string(), "chance-we-miss-it": rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "surface", "s", "o", "d", "rpn", "reversible", "lockfile", "chance-of-a-bug", "chance-we-miss-it"] }));
 
 /**
  * The scored files of the risk report
@@ -183,7 +183,7 @@ export type RiskFacts = RiskFactsFields & v.Brand<"urn:urn-smith-tools:pr-summar
  * @intent Gives the callout what the risk scan found
  * @see urn:urn-smith-tools:pr-summary:definition:risk-facts
  */
-export const RiskFactsSchema: v.GenericSchema<unknown, RiskFacts> = rt.define<RiskFacts>("urn:urn-smith-tools:pr-summary:definition:risk-facts", rt.object({ verdict: VerdictSchema, risk: CountSchema, band: BandSchema, overrides: ValuesSchema, shadow: rt.boolean(), "failed-rules": ValuesSchema, homogeneity: ValuesSchema, "split-groups": CountSchema, atomicity: ValuesSchema, units: CalloutUnitsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["verdict", "risk", "band", "overrides", "shadow", "failed-rules", "homogeneity", "atomicity", "units"] }));
+export const RiskFactsSchema: v.GenericSchema<unknown, RiskFacts> = rt.define<RiskFacts>("urn:urn-smith-tools:pr-summary:definition:risk-facts", rt.object({ verdict: VerdictSchema, risk: CountSchema, band: BandSchema, overrides: ValuesSchema, shadow: rt.boolean(), "failed-rules": ValuesSchema, homogeneity: ValuesSchema, "split-groups": CountSchema, atomicity: ValuesSchema, units: CalloutUnitsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["verdict", "risk", "band", "overrides", "shadow", "failed-rules", "homogeneity", "atomicity", "units"] }));
 
 /**
  * A changed path and the link to its diff in the pull request
@@ -210,7 +210,7 @@ export type FileLink = FileLinkFields & v.Brand<"urn:urn-smith-tools:pr-summary:
  * @intent Lets the summary link a file to its diff
  * @see urn:urn-smith-tools:pr-summary:definition:file-link
  */
-export const FileLinkSchema: v.GenericSchema<unknown, FileLink> = rt.define<FileLink>("urn:urn-smith-tools:pr-summary:definition:file-link", rt.object({ path: rt.string(), url: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path", "url"] }));
+export const FileLinkSchema: v.GenericSchema<unknown, FileLink> = rt.define<FileLink>("urn:urn-smith-tools:pr-summary:definition:file-link", rt.object({ path: rt.string(), url: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "url"] }));
 
 /**
  * The links to the diff of each changed path
@@ -253,7 +253,7 @@ export type BandRange = BandRangeFields & v.Brand<"urn:urn-smith-tools:pr-summar
  * @intent Holds the edges of one band
  * @see urn:urn-smith-tools:pr-summary:definition:band-range
  */
-export const BandRangeSchema: v.GenericSchema<unknown, BandRange> = rt.define<BandRange>("urn:urn-smith-tools:pr-summary:definition:band-range", rt.object({ low: CountSchema, high: CountSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["low", "high"] }));
+export const BandRangeSchema: v.GenericSchema<unknown, BandRange> = rt.define<BandRange>("urn:urn-smith-tools:pr-summary:definition:band-range", rt.object({ low: CountSchema, high: CountSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["low", "high"] }));
 
 /**
  * The range of each band of the risk map
@@ -282,7 +282,7 @@ export type BandRanges = BandRangesFields & v.Brand<"urn:urn-smith-tools:pr-summ
  * @intent Gives the callout the legend of the bands
  * @see urn:urn-smith-tools:pr-summary:definition:band-ranges
  */
-export const BandRangesSchema: v.GenericSchema<unknown, BandRanges> = rt.define<BandRanges>("urn:urn-smith-tools:pr-summary:definition:band-ranges", rt.object({ auto: BandRangeSchema, review: BandRangeSchema, elevated: BandRangeSchema, blocked: BandRangeSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["auto", "review", "elevated", "blocked"] }));
+export const BandRangesSchema: v.GenericSchema<unknown, BandRanges> = rt.define<BandRanges>("urn:urn-smith-tools:pr-summary:definition:band-ranges", rt.object({ auto: BandRangeSchema, review: BandRangeSchema, elevated: BandRangeSchema, blocked: BandRangeSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["auto", "review", "elevated", "blocked"] }));
 
 /**
  * The risk report of a pull request when the scan ran, its repository, the links to its files and the bands of the risk map
@@ -311,7 +311,7 @@ export type CalloutFacts = CalloutFactsFields & v.Brand<"urn:urn-smith-tools:pr-
  * @intent Gives risk-callout what it writes
  * @see urn:urn-smith-tools:pr-summary:definition:callout-facts
  */
-export const CalloutFactsSchema: v.GenericSchema<unknown, CalloutFacts> = rt.define<CalloutFacts>("urn:urn-smith-tools:pr-summary:definition:callout-facts", rt.object({ risk: RiskFactsSchema, repo: rt.string(), links: FileLinksSchema, bands: BandRangesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["repo", "links"] }));
+export const CalloutFactsSchema: v.GenericSchema<unknown, CalloutFacts> = rt.define<CalloutFacts>("urn:urn-smith-tools:pr-summary:definition:callout-facts", rt.object({ risk: RiskFactsSchema, repo: rt.string(), links: FileLinksSchema, bands: BandRangesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["repo", "links"] }));
 
 /**
  * One file that a commit changes, its added and deleted lines, its Surface, and whether it is a lockfile
@@ -341,7 +341,7 @@ export type FileChange = FileChangeFields & v.Brand<"urn:urn-smith-tools:pr-summ
  * @intent Gives the summary the size and kind of one changed file
  * @see urn:urn-smith-tools:pr-summary:definition:file-change
  */
-export const FileChangeSchema: v.GenericSchema<unknown, FileChange> = rt.define<FileChange>("urn:urn-smith-tools:pr-summary:definition:file-change", rt.object({ path: rt.string(), added: CountSchema, deleted: CountSchema, surface: SurfaceSchema, lockfile: rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path", "added", "deleted", "surface", "lockfile"] }));
+export const FileChangeSchema: v.GenericSchema<unknown, FileChange> = rt.define<FileChange>("urn:urn-smith-tools:pr-summary:definition:file-change", rt.object({ path: rt.string(), added: CountSchema, deleted: CountSchema, surface: SurfaceSchema, lockfile: rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "added", "deleted", "surface", "lockfile"] }));
 
 /**
  * The files that one commit changes
@@ -386,7 +386,7 @@ export type SummaryCommit = SummaryCommitFields & v.Brand<"urn:urn-smith-tools:p
  * @intent Gives the summary one item of its list
  * @see urn:urn-smith-tools:pr-summary:definition:summary-commit
  */
-export const SummaryCommitSchema: v.GenericSchema<unknown, SummaryCommit> = rt.define<SummaryCommit>("urn:urn-smith-tools:pr-summary:definition:summary-commit", rt.object({ subject: rt.string(), type: rt.string(), reason: rt.string(), files: FileChangesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["subject", "type", "reason", "files"] }));
+export const SummaryCommitSchema: v.GenericSchema<unknown, SummaryCommit> = rt.define<SummaryCommit>("urn:urn-smith-tools:pr-summary:definition:summary-commit", rt.object({ subject: rt.string(), type: rt.string(), reason: rt.string(), files: FileChangesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["subject", "type", "reason", "files"] }));
 
 /**
  * The commits of a pull request, oldest first
@@ -436,7 +436,7 @@ export type SurfaceNames = SurfaceNamesFields & v.Brand<"urn:urn-smith-tools:pr-
  * @intent Names each section of the summary
  * @see urn:urn-smith-tools:pr-summary:definition:surface-names
  */
-export const SurfaceNamesSchema: v.GenericSchema<unknown, SurfaceNames> = rt.define<SurfaceNames>("urn:urn-smith-tools:pr-summary:definition:surface-names", rt.object({ schema: rt.string(), contract: rt.string(), instruction: rt.string(), config: rt.string(), deps: rt.string(), code: rt.string(), build: rt.string(), test: rt.string(), docs: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["schema", "contract", "instruction", "config", "deps", "code", "build", "test", "docs"] }));
+export const SurfaceNamesSchema: v.GenericSchema<unknown, SurfaceNames> = rt.define<SurfaceNames>("urn:urn-smith-tools:pr-summary:definition:surface-names", rt.object({ schema: rt.string(), contract: rt.string(), instruction: rt.string(), config: rt.string(), deps: rt.string(), code: rt.string(), build: rt.string(), test: rt.string(), docs: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["schema", "contract", "instruction", "config", "deps", "code", "build", "test", "docs"] }));
 
 /**
  * The risk callout, the commits, the section names and the links to the files of a pull request
@@ -465,7 +465,7 @@ export type SummaryFacts = SummaryFactsFields & v.Brand<"urn:urn-smith-tools:pr-
  * @intent Gives pr-summary what it writes
  * @see urn:urn-smith-tools:pr-summary:definition:summary-facts
  */
-export const SummaryFactsSchema: v.GenericSchema<unknown, SummaryFacts> = rt.define<SummaryFacts>("urn:urn-smith-tools:pr-summary:definition:summary-facts", rt.object({ callout: rt.string(), commits: SummaryCommitsSchema, names: SurfaceNamesSchema, links: FileLinksSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["callout", "commits", "names", "links"] }));
+export const SummaryFactsSchema: v.GenericSchema<unknown, SummaryFacts> = rt.define<SummaryFacts>("urn:urn-smith-tools:pr-summary:definition:summary-facts", rt.object({ callout: rt.string(), commits: SummaryCommitsSchema, names: SurfaceNamesSchema, links: FileLinksSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["callout", "commits", "names", "links"] }));
 
 /**
  * The Markdown block of a pull request description, and the labels of its commit types and of a missing reason
@@ -492,7 +492,7 @@ export type Summary = SummaryFields & v.Brand<"urn:urn-smith-tools:pr-summary:de
  * @intent Holds what the summary writes on a pull request
  * @see urn:urn-smith-tools:pr-summary:definition:summary
  */
-export const SummarySchema: v.GenericSchema<unknown, Summary> = rt.define<Summary>("urn:urn-smith-tools:pr-summary:definition:summary", rt.object({ markdown: rt.string(), labels: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["markdown", "labels"] }));
+export const SummarySchema: v.GenericSchema<unknown, Summary> = rt.define<Summary>("urn:urn-smith-tools:pr-summary:definition:summary", rt.object({ markdown: rt.string(), labels: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["markdown", "labels"] }));
 
 /**
  * The labels that a pull request has and the labels that its summary wants
@@ -519,7 +519,7 @@ export type LabelFacts = LabelFactsFields & v.Brand<"urn:urn-smith-tools:pr-summ
  * @intent Gives label-plan what it compares
  * @see urn:urn-smith-tools:pr-summary:definition:label-facts
  */
-export const LabelFactsSchema: v.GenericSchema<unknown, LabelFacts> = rt.define<LabelFacts>("urn:urn-smith-tools:pr-summary:definition:label-facts", rt.object({ current: ValuesSchema, wanted: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["current", "wanted"] }));
+export const LabelFactsSchema: v.GenericSchema<unknown, LabelFacts> = rt.define<LabelFacts>("urn:urn-smith-tools:pr-summary:definition:label-facts", rt.object({ current: ValuesSchema, wanted: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["current", "wanted"] }));
 
 /**
  * The labels to take off a pull request and the labels to put on it
@@ -546,7 +546,7 @@ export type LabelPlan = LabelPlanFields & v.Brand<"urn:urn-smith-tools:pr-summar
  * @intent Tells the shell which labels to change
  * @see urn:urn-smith-tools:pr-summary:definition:label-plan
  */
-export const LabelPlanSchema: v.GenericSchema<unknown, LabelPlan> = rt.define<LabelPlan>("urn:urn-smith-tools:pr-summary:definition:label-plan", rt.object({ remove: ValuesSchema, add: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["remove", "add"] }));
+export const LabelPlanSchema: v.GenericSchema<unknown, LabelPlan> = rt.define<LabelPlan>("urn:urn-smith-tools:pr-summary:definition:label-plan", rt.object({ remove: ValuesSchema, add: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["remove", "add"] }));
 
 /**
  * The output of git show with numstat for one commit
@@ -572,7 +572,7 @@ export type NumstatText = NumstatTextFields & v.Brand<"urn:urn-smith-tools:pr-su
  * @intent Holds the text that parse-numstat reads
  * @see urn:urn-smith-tools:pr-summary:definition:numstat-text
  */
-export const NumstatTextSchema: v.GenericSchema<unknown, NumstatText> = rt.define<NumstatText>("urn:urn-smith-tools:pr-summary:definition:numstat-text", rt.object({ text: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["text"] }));
+export const NumstatTextSchema: v.GenericSchema<unknown, NumstatText> = rt.define<NumstatText>("urn:urn-smith-tools:pr-summary:definition:numstat-text", rt.object({ text: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["text"] }));
 
 /**
  * One line of numstat output, with its path and its added and deleted lines
@@ -600,7 +600,7 @@ export type NumstatEntry = NumstatEntryFields & v.Brand<"urn:urn-smith-tools:pr-
  * @intent Holds the size of one changed file
  * @see urn:urn-smith-tools:pr-summary:definition:numstat-entry
  */
-export const NumstatEntrySchema: v.GenericSchema<unknown, NumstatEntry> = rt.define<NumstatEntry>("urn:urn-smith-tools:pr-summary:definition:numstat-entry", rt.object({ path: rt.string(), added: CountSchema, deleted: CountSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path", "added", "deleted"] }));
+export const NumstatEntrySchema: v.GenericSchema<unknown, NumstatEntry> = rt.define<NumstatEntry>("urn:urn-smith-tools:pr-summary:definition:numstat-entry", rt.object({ path: rt.string(), added: CountSchema, deleted: CountSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "added", "deleted"] }));
 
 /**
  * The lines of numstat output, in their order
@@ -656,7 +656,8 @@ export interface PrSummaryImplementation {
  * @see urn:urn-smith-tools:pr-summary:operation:risk-callout
  */
 export function riskCallout(input: CalloutFactsFields): string {
-  return implementation.riskCallout(input);
+  input = rt.parseOrFail(CalloutFactsSchema, input, "urn:urn-smith-tools:pr-summary:operation:risk-callout");
+  return rt.parseOrFail(rt.string(), implementation.riskCallout(input), "urn:urn-smith-tools:pr-summary:operation:risk-callout");
 }
 
 /**
@@ -666,7 +667,8 @@ export function riskCallout(input: CalloutFactsFields): string {
  * @see urn:urn-smith-tools:pr-summary:operation:pr-summary
  */
 export function prSummary(input: SummaryFactsFields): Summary {
-  return implementation.prSummary(input);
+  input = rt.parseOrFail(SummaryFactsSchema, input, "urn:urn-smith-tools:pr-summary:operation:pr-summary");
+  return rt.parseOrFail(SummarySchema, implementation.prSummary(input), "urn:urn-smith-tools:pr-summary:operation:pr-summary");
 }
 
 /**
@@ -676,7 +678,8 @@ export function prSummary(input: SummaryFactsFields): Summary {
  * @see urn:urn-smith-tools:pr-summary:operation:label-plan
  */
 export function labelPlan(input: LabelFactsFields): LabelPlan {
-  return implementation.labelPlan(input);
+  input = rt.parseOrFail(LabelFactsSchema, input, "urn:urn-smith-tools:pr-summary:operation:label-plan");
+  return rt.parseOrFail(LabelPlanSchema, implementation.labelPlan(input), "urn:urn-smith-tools:pr-summary:operation:label-plan");
 }
 
 /**
@@ -686,5 +689,6 @@ export function labelPlan(input: LabelFactsFields): LabelPlan {
  * @see urn:urn-smith-tools:pr-summary:operation:parse-numstat
  */
 export function parseNumstat(input: NumstatTextFields): NumstatEntries {
-  return implementation.parseNumstat(input);
+  input = rt.parseOrFail(NumstatTextSchema, input, "urn:urn-smith-tools:pr-summary:operation:parse-numstat");
+  return rt.parseOrFail(NumstatEntriesSchema, implementation.parseNumstat(input), "urn:urn-smith-tools:pr-summary:operation:parse-numstat");
 }

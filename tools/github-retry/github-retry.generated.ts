@@ -46,7 +46,7 @@ export type Attempt = rt.Decimal & v.Brand<"urn:urn-smith-tools:github-retry:def
  * @intent Sets the wait before the next call and stops the calls at the limit
  * @see urn:urn-smith-tools:github-retry:definition:attempt
  */
-export const AttemptSchema: v.GenericSchema<unknown, Attempt> = rt.define<Attempt>("urn:urn-smith-tools:github-retry:definition:attempt", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck, { bound: rt.Decimal.of("1") }));
+export const AttemptSchema: v.GenericSchema<unknown, Attempt> = rt.define<Attempt>("urn:urn-smith-tools:github-retry:definition:attempt", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck$, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck$, { bound: rt.Decimal.of("1") }));
 
 /**
  * The most calls that the tool may make
@@ -62,7 +62,7 @@ export type Attempts = rt.Decimal & v.Brand<"urn:urn-smith-tools:github-retry:de
  * @intent Bounds the time that a tool can spend on one request
  * @see urn:urn-smith-tools:github-retry:definition:attempts
  */
-export const AttemptsSchema: v.GenericSchema<unknown, Attempts> = rt.define<Attempts>("urn:urn-smith-tools:github-retry:definition:attempts", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck, { bound: rt.Decimal.of("1") }));
+export const AttemptsSchema: v.GenericSchema<unknown, Attempts> = rt.define<Attempts>("urn:urn-smith-tools:github-retry:definition:attempts", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck$, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck$, { bound: rt.Decimal.of("1") }));
 
 /**
  * The wait in milliseconds after the first failed call
@@ -78,7 +78,7 @@ export type DelayMs = rt.Decimal & v.Brand<"urn:urn-smith-tools:github-retry:def
  * @intent Sets the base of the wait, which doubles after each failed call
  * @see urn:urn-smith-tools:github-retry:definition:delay-ms
  */
-export const DelayMsSchema: v.GenericSchema<unknown, DelayMs> = rt.define<DelayMs>("urn:urn-smith-tools:github-retry:definition:delay-ms", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck, { bound: rt.Decimal.of("0") }));
+export const DelayMsSchema: v.GenericSchema<unknown, DelayMs> = rt.define<DelayMs>("urn:urn-smith-tools:github-retry:definition:delay-ms", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck$, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck$, { bound: rt.Decimal.of("0") }));
 
 /**
  * The error output of a failed call
@@ -104,7 +104,7 @@ export type ErrorOutput = ErrorOutputFields & v.Brand<"urn:urn-smith-tools:githu
  * @intent Gives is-transient its one input
  * @see urn:urn-smith-tools:github-retry:definition:error-output
  */
-export const ErrorOutputSchema: v.GenericSchema<unknown, ErrorOutput> = rt.define<ErrorOutput>("urn:urn-smith-tools:github-retry:definition:error-output", rt.object({ stderr: StderrSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["stderr"] }));
+export const ErrorOutputSchema: v.GenericSchema<unknown, ErrorOutput> = rt.define<ErrorOutput>("urn:urn-smith-tools:github-retry:definition:error-output", rt.object({ stderr: StderrSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["stderr"] }));
 
 /**
  * A failed call, its number and the limit
@@ -132,7 +132,7 @@ export type Failure = FailureFields & v.Brand<"urn:urn-smith-tools:github-retry:
  * @intent Holds what a decision about a failed call reads
  * @see urn:urn-smith-tools:github-retry:definition:failure
  */
-export const FailureSchema: v.GenericSchema<unknown, Failure> = rt.define<Failure>("urn:urn-smith-tools:github-retry:definition:failure", rt.object({ stderr: StderrSchema, attempt: AttemptSchema, attempts: AttemptsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["stderr", "attempt", "attempts"] }), rt.ruleCheck(withinLimitRule, withinLimitCheck, {}));
+export const FailureSchema: v.GenericSchema<unknown, Failure> = rt.define<Failure>("urn:urn-smith-tools:github-retry:definition:failure", rt.object({ stderr: StderrSchema, attempt: AttemptSchema, attempts: AttemptsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["stderr", "attempt", "attempts"] }), rt.ruleCheck(withinLimitRule, withinLimitCheck$, {}));
 
 /**
  * The base wait and the number of the call that failed
@@ -159,7 +159,7 @@ export type Wait = WaitFields & v.Brand<"urn:urn-smith-tools:github-retry:defini
  * @intent Gives backoff-ms its inputs
  * @see urn:urn-smith-tools:github-retry:definition:wait
  */
-export const WaitSchema: v.GenericSchema<unknown, Wait> = rt.define<Wait>("urn:urn-smith-tools:github-retry:definition:wait", rt.object({ "delay-ms": DelayMsSchema, attempt: AttemptSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["delay-ms", "attempt"] }));
+export const WaitSchema: v.GenericSchema<unknown, Wait> = rt.define<Wait>("urn:urn-smith-tools:github-retry:definition:wait", rt.object({ "delay-ms": DelayMsSchema, attempt: AttemptSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["delay-ms", "attempt"] }));
 
 /**
  * A failed call to check against the limit
@@ -185,7 +185,7 @@ export type WithinLimitInput = WithinLimitInputFields & v.Brand<"urn:urn-smith-t
  * @intent Types the input of the within-limit check
  * @see urn:urn-smith-tools:github-retry:definition:within-limit-input
  */
-export const WithinLimitInputSchema: v.GenericSchema<unknown, WithinLimitInput> = rt.define<WithinLimitInput>("urn:urn-smith-tools:github-retry:definition:within-limit-input", rt.object({ value: FailureSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value"] }));
+export const WithinLimitInputSchema: v.GenericSchema<unknown, WithinLimitInput> = rt.define<WithinLimitInput>("urn:urn-smith-tools:github-retry:definition:within-limit-input", rt.object({ value: FailureSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }));
 
 export interface GithubRetryImplementation {
   /**
@@ -232,7 +232,16 @@ export interface GithubRetryImplementation {
  * @see urn:urn-smith-tools:github-retry:operation:within-limit-check
  */
 export function withinLimitCheck(input: WithinLimitInputFields): boolean {
-  return implementation.withinLimitCheck(input);
+  return withinLimitCheck$(rt.parseOrFail(WithinLimitInputSchema, input, "urn:urn-smith-tools:github-retry:operation:within-limit-check"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith-tools:github-retry:operation:within-limit-check
+ */
+export function withinLimitCheck$(input: WithinLimitInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.withinLimitCheck(input), "urn:urn-smith-tools:github-retry:operation:within-limit-check");
 }
 
 /**
@@ -242,7 +251,8 @@ export function withinLimitCheck(input: WithinLimitInputFields): boolean {
  * @see urn:urn-smith-tools:github-retry:operation:is-transient
  */
 export function isTransient(input: ErrorOutputFields): boolean {
-  return implementation.isTransient(input);
+  input = rt.parseOrFail(ErrorOutputSchema, input, "urn:urn-smith-tools:github-retry:operation:is-transient");
+  return rt.parseOrFail(rt.boolean(), implementation.isTransient(input), "urn:urn-smith-tools:github-retry:operation:is-transient");
 }
 
 /**
@@ -252,7 +262,8 @@ export function isTransient(input: ErrorOutputFields): boolean {
  * @see urn:urn-smith-tools:github-retry:operation:should-retry
  */
 export function shouldRetry(input: FailureFields): boolean {
-  return implementation.shouldRetry(input);
+  input = rt.parseOrFail(FailureSchema, input, "urn:urn-smith-tools:github-retry:operation:should-retry");
+  return rt.parseOrFail(rt.boolean(), implementation.shouldRetry(input), "urn:urn-smith-tools:github-retry:operation:should-retry");
 }
 
 /**
@@ -262,7 +273,8 @@ export function shouldRetry(input: FailureFields): boolean {
  * @see urn:urn-smith-tools:github-retry:operation:backoff-ms
  */
 export function backoffMs(input: WaitFields): rt.Decimal {
-  return implementation.backoffMs(input);
+  input = rt.parseOrFail(WaitSchema, input, "urn:urn-smith-tools:github-retry:operation:backoff-ms");
+  return rt.parseOrFail(rt.decimal(), implementation.backoffMs(input), "urn:urn-smith-tools:github-retry:operation:backoff-ms");
 }
 
 /**
@@ -280,7 +292,8 @@ export type RetryResult = { output: "refused" } | { output: "retrying" };
  * @see urn:urn-smith-tools:github-retry:operation:retry
  */
 export function retry(input: FailureFields): RetryResult {
-  if (isLastCall(input)) return { output: "refused" };
+  input = rt.parseOrFail(FailureSchema, input, "urn:urn-smith-tools:github-retry:operation:retry");
+  if (isLastCall$(input)) return { output: "refused" };
   return { output: "retrying" };
 }
 
@@ -291,7 +304,8 @@ export function retry(input: FailureFields): RetryResult {
  * @see urn:urn-smith-tools:github-retry:operation:retry
  */
 export function retryOutputName(input: FailureFields): "refused" | "retrying" {
-  if (isLastCall(input)) return "refused";
+  input = rt.parseOrFail(FailureSchema, input, "urn:urn-smith-tools:github-retry:operation:retry");
+  if (isLastCall$(input)) return "refused";
   return "retrying";
 }
 
@@ -302,7 +316,16 @@ export function retryOutputName(input: FailureFields): "refused" | "retrying" {
  * @see urn:urn-smith-tools:github-retry:operation:is-last-call
  */
 export function isLastCall(input: FailureFields): boolean {
-  return implementation.isLastCall(input);
+  return isLastCall$(rt.parseOrFail(FailureSchema, input, "urn:urn-smith-tools:github-retry:operation:is-last-call"));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith-tools:github-retry:operation:is-last-call
+ */
+export function isLastCall$(input: FailureFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.isLastCall(input), "urn:urn-smith-tools:github-retry:operation:is-last-call");
 }
 
 /**
@@ -311,5 +334,6 @@ export function isLastCall(input: FailureFields): boolean {
  * @intent Shows the error at once when another call cannot help
  * @see urn:urn-smith-tools:github-retry:operation:stop
  */
-export function stop(_input: FailureFields): void {
+export function stop(input: FailureFields): void {
+  rt.parseOrFail(FailureSchema, input, "urn:urn-smith-tools:github-retry:operation:stop");
 }

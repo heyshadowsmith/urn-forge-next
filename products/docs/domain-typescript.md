@@ -143,6 +143,11 @@ A value with an incorrect shape gives a core issue, not a rule issue:
 - `urn:urn-smith:core:rule:value-fits-type` is a value with an incorrect type, such as `Must be a string`.
 - `urn:urn-smith:core:rule:known-key` is a key that the definition of an object does not list, with the message `Must not be here`.
 
+An object or a map must be a plain object, as `JSON.parse` makes it.
+The parse refuses a `Map`, a `Set`, a `Date` and an instance of a class, because JSON cannot hold them.
+
+A property or a key whose value is `undefined` counts as missing, as in `JSON.stringify`, and the parsed value does not have it.
+
 A value that contains itself has no end, so the parse cannot finish it.
 The parse then gives one `urn:urn-smith:core:rule:value-fits-type` issue, at the path where the value meets itself, with the message `Must not contain itself`.
 
@@ -176,8 +181,19 @@ It gives `undefined` for any other key, such as `constructor` or `toString`, and
 ## Operations
 
 Each operation becomes a function with the input of the operation as its parameter, such as `total(input: OrderFields): rt.Decimal`.
-Each function checks the rules of its input, calls [the implementation](#the-implementation), and checks the rules of its output before it returns.
-It checks the rules with `rt.checkOrFail`, as [Failures](#failures) tells.
+Each function parses its input, checks the rules of the operation, and calls [the implementation](#the-implementation).
+It then parses the value that the implementation gives back, and checks the rules of the output before it returns.
+Thus, a plain object from JavaScript or JSON is safe as an input, and a JavaScript number becomes a decimal.
+A function also refuses an object with a key that its input does not list, although TypeScript accepts such an object from a variable.
+A function throws a `Failure` with the URN of its operation when a value does not parse or breaks a rule, as [Failures](#failures) tells.
+
+The implementation gets the parsed input, which is a copy of the object that the caller gave.
+A value of a type parameter parses as a JSON value of one of the types that the parameter lists.
+
+The generated code parses each value one time.
+An operation that checks a rule or is a condition thus has a second function with a trailing `$`, such as `isWorn$`.
+That function takes a parsed input and does not parse it again.
+Only generated code calls a function with a trailing `$`.
 
 An operation with two or more outputs gives a result type, `<Name>Result`, with one member for each output:
 
@@ -189,7 +205,7 @@ The function calls the condition of each guard in order, such as `hasDiscount(in
 An output with no value gives only its name.
 
 For an operation with two or more outputs or with its own rules, the file also holds a function `<name>OutputName`, such as `classifyOutputName(input)`.
-It checks the rules of the operation, and then gives the name of the output whose guard holds.
+It parses the input, checks the rules of the operation, and then gives the name of the output whose guard holds.
 It calls the implementation only for the conditions of the operation.
 
 ## The implementation
@@ -213,15 +229,14 @@ The build never writes the file again.
 Your code must use only the [pure subset](feature-files.md#a-pure-implementation), or `test` reports that your code breaks `pure-implementation`.
 
 The generated file imports `implementation` from `<domain>.implementation.ts`.
-The generated function checks the rules of the input, calls your code, and checks the rules of the output.
+The generated function parses the input, calls your code, and parses what your code gives back.
 For an operation with two or more outputs, the generated code calls the conditions.
 Your code then has one function for each output with a value, such as `classify.discounted(input)`.
 
 An operation whose outputs hold no value needs no implementation of its own.
 When it has two or more outputs, its conditions select its answer, and each condition needs an implementation.
 It has no member in the interface and no member in the stub of the implementation.
-With one output, its function checks the rules of its input and returns nothing.
-Its parameter is `_input` when the function never reads the input.
+With one output, its function parses its input, checks the rules of the operation and returns nothing.
 
 ## Failures
 

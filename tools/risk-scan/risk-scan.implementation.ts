@@ -36,7 +36,7 @@ const read = (raw: string): Message => {
   const trailers = trailing ? found : [];
   const body = (trailing ? rest.slice(0, -1) : rest).join("\n\n");
   const [, type, scope, bang] = HEADER.exec(header) ?? [];
-  return parseOrFail(MessageSchema, { header, ...(type === undefined ? {} : { type }), ...(scope === undefined ? {} : { scope }), breaking: bang === "!", body, trailers }, `${OPERATION}parse-message`);
+  return parseOrFail(MessageSchema, { header, type, scope, breaking: bang === "!", body, trailers }, `${OPERATION}parse-message`);
 };
 
 const valuesOf = (message: Message, key: string): string[] =>
@@ -763,7 +763,7 @@ export const implementation: RiskScanImplementation = {
     const [verification, checked, failures] = proof(facts);
     const signals = RUNTIME.includes(surface) && effect !== "remove" ? removalSignals(facts) : [];
     const under = signals.map((signal) => failure("verify", "effect-under-declared", `declared ${effect}, but found ${signal}`));
-    return result({ effect, ...(verification === undefined ? {} : { verification }), "additive-checked": checked, failures: [...failures, ...under] });
+    return result({ effect, verification, "additive-checked": checked, failures: [...failures, ...under] });
   },
   callSite: ({ path, status, companion, verified, added, guarded, "new-modules": modules, "new-names": newNames }) => {
     if (companion || status !== "M") return failed([], "call-site");
@@ -882,7 +882,7 @@ export const implementation: RiskScanImplementation = {
         stale,
         state: enforced && failing ? "failure" : "success",
         description,
-        ...(previous === undefined ? {} : { previous }),
+        previous,
         dismiss: (rollout === "bands" || rollout === "auto") && rose,
         automerge: rollout === "auto" && verdict === "auto",
       },

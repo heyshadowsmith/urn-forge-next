@@ -1,4 +1,4 @@
-import type { DefinitionModel, DomainModel, TypeKind, RuleModel, RuleUseModel, TypeModel, ValueModel } from "../../model/model.ts";
+import { conditionsOf, type DefinitionModel, type DomainModel, type TypeKind, type RuleModel, type RuleUseModel, type TypeModel, type ValueModel } from "../../model/model.ts";
 import { camel, fieldsName, functionName, partName, pascal, ruleName, schemaName } from "./names.ts";
 
 export interface Context {
@@ -74,14 +74,20 @@ export const typeParameters = (parameters: Record<string, TypeKind[] | "any">): 
 
 const PRIMITIVE_SCHEMAS = { boolean: "rt.boolean()", decimal: "rt.decimal()", string: "rt.string()" };
 
-export const schemaText = (context: Context, type: TypeModel): string => {
+export const schemaText = (context: Context, type: TypeModel, parameterText = (name: string): string => localName(context, name)): string => {
   if ("kind" in type) return PRIMITIVE_SCHEMAS[type.kind];
   if ("ref" in type) {
     const values = ordered(context, type.ref, type.arguments);
-    const text = `${schemaOf(context, type.ref)}${values.length === 0 ? "" : `(${values.map((value) => schemaText(context, value)).join(", ")})`}`;
+    const text = `${schemaOf(context, type.ref)}${values.length === 0 ? "" : `(${values.map((value) => schemaText(context, value, parameterText)).join(", ")})`}`;
     return context.pending.has(type.ref) ? `v.lazy(() => ${text})` : text;
   }
-  return localName(context, type.parameter);
+  return parameterText(type.parameter);
+};
+
+export const jsonText = (kinds: TypeKind[] | "any" | undefined): string => {
+  if (kinds === undefined || kinds === "any" || kinds.includes("union")) return "rt.json()";
+  const names = [...new Set(kinds.map((kind) => (kind === "map" ? "object" : kind)))];
+  return `(rt.json(${names.map(quote).join(", ")}) as v.GenericSchema<unknown, ${kinds.map((kind) => KIND_TYPES[kind]).join(" | ")}>)`;
 };
 
 export const valueText = (value: ValueModel): string => {
@@ -95,9 +101,18 @@ export const valueText = (value: ValueModel): string => {
 
 export const operationName = (context: Context, urn: string): string => `${prefix(context, urn)}${functionName(partName(urn).name)}`;
 
+export const hasParsedForm = (context: Context, urn: string): boolean => {
+  const { contract } = partName(urn);
+  const model = contract === context.model.contract.urn ? context.model : context.byUrn.get(contract);
+  if (model === undefined) return false;
+  return Object.values(model.rules).some((rule) => rule.check === urn) || Object.values(model.operations).some((operation) => conditionsOf(operation).includes(urn));
+};
+
+export const parsedName = (context: Context, urn: string): string => `${operationName(context, urn)}${hasParsedForm(context, urn) ? "$" : ""}`;
+
 export const ruleCheckText = (context: Context, use: RuleUseModel, place: "value" | "input" | "output" = "value"): string => {
   const rule = ruleOf(context, use.rule);
-  const check = rule === undefined ? "undefined" : operationName(context, rule.check);
+  const check = rule === undefined ? "undefined" : parsedName(context, rule.check);
   const entries = Object.entries(use.arguments).map(([name, item]) => `${key(name)}: ${valueText(item)}`);
   const values = place === "output" ? [...entries, "input"] : entries;
   const name = `${prefix(context, use.rule)}${ruleName(partName(use.rule).name)}`;

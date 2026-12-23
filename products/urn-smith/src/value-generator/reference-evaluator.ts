@@ -370,7 +370,7 @@ export const evaluateGuard = (models: Models, operation: OperationModel, input: 
   outcome(() =>
     within(operation.urn, () => {
       const evaluator = { models, ask };
-      const given = fromValue(input);
+      const given = checked(evaluator, operation.input, fromValue(input));
       const { issues } = withRules(evaluator, { value: given, issues: [] }, operation.rules, "input");
       if (blocking(issues)) refuse(...errorsIn(issues));
       return operation.outputs.find(({ when }) => typeof when !== "object" || answerOf(evaluator, when.operation, given as Record<string, Val>))?.name;

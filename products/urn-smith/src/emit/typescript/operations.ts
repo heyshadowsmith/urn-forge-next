@@ -1,9 +1,6 @@
-import type { OperationModel, OutputModel } from "../../model/model.ts";
-import { type Context, doc, fieldsText, operationName, quote, ruleCheckText, typeParameters, typeText } from "./context.ts";
+import type { OperationModel, OutputModel, TypeModel } from "../../model/model.ts";
+import { type Context, doc, fieldsText, hasParsedForm, jsonText, parsedName, quote, ruleCheckText, schemaText, typeParameters, typeText } from "./context.ts";
 import { camel, escaped, functionName, outputNameFunction, pascal, resultName } from "./names.ts";
-
-const finished = (context: Context, operation: string, output: OutputModel, code: string): string =>
-  output.rules.length === 0 ? code : `rt.checkOrFail(${[code, quote(operation), ...output.rules.map((use) => ruleCheckText(context, use, "output"))].join(", ")})`;
 
 const valued = (operation: OperationModel): OutputModel[] => operation.outputs.filter((output) => output.value !== undefined);
 
@@ -18,35 +15,68 @@ const outputType = (context: Context, name: string, operation: OperationModel): 
   return resultType(name, operation);
 };
 
+interface Edge {
+  schema: string;
+  cast: string;
+  lines: string[];
+}
+
+const edgeOf = (context: Context, operation: OperationModel, type: TypeModel, name: string, text: string): Edge => {
+  const schema = schemaText(context, type, (parameter) => jsonText(operation.typeParameters[parameter]));
+  if ("kind" in type || ("ref" in type && Object.keys(type.arguments).length === 0)) return { schema, cast: "", lines: [] };
+  return { schema: name, cast: ` as unknown as ${text}`, lines: [`const ${name} = ${schema};`, ""] };
+};
+
+const checkLines = (context: Context, operation: OperationModel): string[] =>
+  operation.rules.length === 0 ? [] : [`  rt.checkOrFail(${["input", quote(operation.urn), ...operation.rules.map((use) => ruleCheckText(context, use, "input"))].join(", ")});`];
+
+const PARSED_NOTE = " * The same operation for an input that is already parsed, which only the generated code calls";
+
 export const emitOperation = (context: Context, name: string, operation: OperationModel): string[] => {
+  const call = functionName(name);
   const declared = typeParameters(operation.typeParameters);
-  const header = `export function ${functionName(name)}${declared}(input: ${fieldsText(context, operation.input)}): ${outputType(context, name, operation)} {`;
-  const checks = operation.rules.length === 0 ? [] : [`  rt.checkOrFail(${["input", quote(operation.urn), ...operation.rules.map((use) => ruleCheckText(context, use, "input"))].join(", ")});`];
+  const inputType = fieldsText(context, operation.input);
+  const result = outputType(context, name, operation);
+  const input = edgeOf(context, operation, operation.input, `${call}$input`, inputType);
+  const parsed = `rt.parseOrFail(${input.schema}, input, ${quote(operation.urn)})${input.cast}`;
+  const schemas = [...input.lines];
+  const finished = (output: OutputModel, value: TypeModel, code: string): string => {
+    const edge = edgeOf(context, operation, value, `${call}$output$${camel(output.name)}`, typeText(context, value));
+    schemas.push(...edge.lines);
+    const given = `rt.parseOrFail(${edge.schema}, ${code}, ${quote(operation.urn)})${edge.cast}`;
+    return output.rules.length === 0 ? given : `rt.checkOrFail(${[given, quote(operation.urn), ...output.rules.map((use) => ruleCheckText(context, use, "output"))].join(", ")})`;
+  };
   const lines: string[] = [];
   const results: string[] = [];
   const [first] = operation.outputs;
   if (operation.outputs.length === 1 && first !== undefined) {
-    if (first.value !== undefined) lines.push(`  return ${finished(context, operation.urn, first, `implementation.${functionName(name)}(input)`)};`);
+    if (first.value !== undefined) lines.push(`  return ${finished(first, first.value, `implementation.${call}(input)`)};`);
   } else {
     const members = operation.outputs.map((output) => (output.value === undefined ? `{ output: ${quote(output.name)} }` : `{ output: ${quote(output.name)}; value: ${typeText(context, output.value)} }`));
     results.push(...doc(operation), `export type ${resultName(name)}${declared} = ${members.join(" | ")};`, "");
     for (const output of operation.outputs) {
-      const value = output.value === undefined ? "" : `, value: ${finished(context, operation.urn, output, `implementation.${functionName(name)}.${escaped(camel(output.name))}(input)`)}`;
-      const result = `return { output: ${quote(output.name)}${value} };`;
-      lines.push(typeof output.when === "object" ? `  if (${operationName(context, output.when.operation)}(input)) ${result}` : `  ${result}`);
+      const value = output.value === undefined ? "" : `, value: ${finished(output, output.value, `implementation.${call}.${escaped(camel(output.name))}(input)`)}`;
+      const answer = `return { output: ${quote(output.name)}${value} };`;
+      lines.push(typeof output.when === "object" ? `  if (${parsedName(context, output.when.operation)}(input)) ${answer}` : `  ${answer}`);
     }
   }
-  const used = checks.length > 0 || lines.length > 0 ? header : header.replace("(input: ", "(_input: ");
-  return [...results, ...doc(operation), used, ...checks, ...lines, "}", ...picker(context, name, operation, checks)];
+  const checks = checkLines(context, operation);
+  const body = [...checks, ...lines];
+  const header = (suffix: string): string => `export function ${call}${suffix}${declared}(input: ${inputType}): ${result} {`;
+  const functions = hasParsedForm(context, operation.urn)
+    ? [...doc(operation), header(""), `  return ${call}$(${parsed});`, "}", "", "/**", PARSED_NOTE, " *", ` * @see ${operation.urn}`, " */", header("$"), ...body, "}"]
+    : [...doc(operation), header(""), body.length === 0 ? `  ${parsed};` : `  input = ${parsed};`, ...body, "}"];
+  return [...results, ...schemas, ...functions, ...picker(context, name, operation, { parsed, checks, inputType })];
 };
 
-const picker = (context: Context, name: string, operation: OperationModel, checks: string[]): string[] => {
+const picker = (context: Context, name: string, operation: OperationModel, { parsed, checks, inputType }: { parsed: string; checks: string[]; inputType: string }): string[] => {
   if (operation.outputs.length < 2 && checks.length === 0) return [];
   const names = operation.outputs.map((output) => quote(output.name));
   const guarded = operation.outputs.some((output) => typeof output.when === "object");
-  const header = `export function ${outputNameFunction(name)}${typeParameters(operation.typeParameters)}(${guarded || checks.length > 0 ? "" : "_"}input: ${fieldsText(context, operation.input)}): ${names.join(" | ")} {`;
-  const lines = operation.outputs.map((output) => (typeof output.when === "object" ? `  if (${operationName(context, output.when.operation)}(input)) return ${quote(output.name)};` : `  return ${quote(output.name)};`));
-  return ["", "/**", ` * The name of the output of ${name} whose guard holds for the input`, " *", " * @intent Lets a tool find the output that an input reaches", ` * @see ${operation.urn}`, " */", header, ...checks, ...lines, "}"];
+  const header = `export function ${outputNameFunction(name)}${typeParameters(operation.typeParameters)}(input: ${inputType}): ${names.join(" | ")} {`;
+  const lines = operation.outputs.map((output) => (typeof output.when === "object" ? `  if (${parsedName(context, output.when.operation)}(input)) return ${quote(output.name)};` : `  return ${quote(output.name)};`));
+  const parse = guarded || checks.length > 0 ? `  input = ${parsed};` : `  ${parsed};`;
+  return ["", "/**", ` * The name of the output of ${name} whose guard holds for the input`, " *", " * @intent Lets a tool find the output that an input reaches", ` * @see ${operation.urn}`, " */", header, parse, ...checks, ...lines, "}"];
 };
 
 export const implementationMembers = (context: Context, operations: [string, OperationModel][]): string[] =>

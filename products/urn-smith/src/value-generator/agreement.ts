@@ -113,7 +113,8 @@ export const loaded = async (out: string): Promise<LoadedSet> => {
   const ask: Ask = (urn, input) => {
     const { domain, name } = partName(urn);
     try {
-      return (moduleOf(domain)[camel(name)] as (value: unknown) => boolean)(given(input));
+      const module = moduleOf(domain);
+      return ((module[`${camel(name)}$`] ?? module[camel(name)]) as (value: unknown) => boolean)(given(input));
     } catch (error) {
       if (error instanceof rt.Failure && error.reason === rt.NOT_WRITTEN) return undefined;
       throw error;

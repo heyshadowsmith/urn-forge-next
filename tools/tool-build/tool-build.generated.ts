@@ -44,7 +44,7 @@ export type FolderFiles = FolderFilesFields & v.Brand<"urn:urn-smith-tools:tool-
  * @intent Gives the tool build the files of one folder
  * @see urn:urn-smith-tools:tool-build:definition:folder-files
  */
-export const FolderFilesSchema: v.GenericSchema<unknown, FolderFiles> = rt.define<FolderFiles>("urn:urn-smith-tools:tool-build:definition:folder-files", rt.object({ path: rt.string(), files: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path", "files"] }));
+export const FolderFilesSchema: v.GenericSchema<unknown, FolderFiles> = rt.define<FolderFiles>("urn:urn-smith-tools:tool-build:definition:folder-files", rt.object({ path: rt.string(), files: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["path", "files"] }));
 
 /**
  * Folders and the names of their files
@@ -86,7 +86,7 @@ export type ToolCandidates = ToolCandidatesFields & v.Brand<"urn:urn-smith-tools
  * @intent Gives tool-folders the folders it picks from
  * @see urn:urn-smith-tools:tool-build:definition:tool-candidates
  */
-export const ToolCandidatesSchema: v.GenericSchema<unknown, ToolCandidates> = rt.define<ToolCandidates>("urn:urn-smith-tools:tool-build:definition:tool-candidates", rt.object({ folders: FolderListSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["folders"] }));
+export const ToolCandidatesSchema: v.GenericSchema<unknown, ToolCandidates> = rt.define<ToolCandidates>("urn:urn-smith-tools:tool-build:definition:tool-candidates", rt.object({ folders: FolderListSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["folders"] }));
 
 /**
  * A tool folder and what the build command printed to stdout and stderr when it failed
@@ -114,7 +114,7 @@ export type BuildOutput = BuildOutputFields & v.Brand<"urn:urn-smith-tools:tool-
  * @intent Gives build-failure the output it reports
  * @see urn:urn-smith-tools:tool-build:definition:build-output
  */
-export const BuildOutputSchema: v.GenericSchema<unknown, BuildOutput> = rt.define<BuildOutput>("urn:urn-smith-tools:tool-build:definition:build-output", rt.object({ folder: rt.string(), stdout: rt.string(), stderr: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["folder", "stdout", "stderr"] }));
+export const BuildOutputSchema: v.GenericSchema<unknown, BuildOutput> = rt.define<BuildOutput>("urn:urn-smith-tools:tool-build:definition:build-output", rt.object({ folder: rt.string(), stdout: rt.string(), stderr: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["folder", "stdout", "stderr"] }));
 
 /**
  * A file that the build writes, whether the tool folder has it, and whether its copy there is the same as what the build writes
@@ -142,7 +142,7 @@ export type WrittenFile = WrittenFileFields & v.Brand<"urn:urn-smith-tools:tool-
  * @intent Gives build-differences the facts about one written file
  * @see urn:urn-smith-tools:tool-build:definition:written-file
  */
-export const WrittenFileSchema: v.GenericSchema<unknown, WrittenFile> = rt.define<WrittenFile>("urn:urn-smith-tools:tool-build:definition:written-file", rt.object({ file: rt.string(), present: rt.boolean(), same: rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["file", "present", "same"] }));
+export const WrittenFileSchema: v.GenericSchema<unknown, WrittenFile> = rt.define<WrittenFile>("urn:urn-smith-tools:tool-build:definition:written-file", rt.object({ file: rt.string(), present: rt.boolean(), same: rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["file", "present", "same"] }));
 
 /**
  * The files that the build writes, with their facts
@@ -186,7 +186,7 @@ export type DifferenceFacts = DifferenceFactsFields & v.Brand<"urn:urn-smith-too
  * @intent Gives build-differences what it compares
  * @see urn:urn-smith-tools:tool-build:definition:difference-facts
  */
-export const DifferenceFactsSchema: v.GenericSchema<unknown, DifferenceFacts> = rt.define<DifferenceFacts>("urn:urn-smith-tools:tool-build:definition:difference-facts", rt.object({ folder: rt.string(), written: WrittenFilesSchema, files: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["folder", "written", "files"] }));
+export const DifferenceFactsSchema: v.GenericSchema<unknown, DifferenceFacts> = rt.define<DifferenceFacts>("urn:urn-smith-tools:tool-build:definition:difference-facts", rt.object({ folder: rt.string(), written: WrittenFilesSchema, files: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["folder", "written", "files"] }));
 
 /**
  * A tool folder, the scratch copy that the type check ran in, and the type errors it found
@@ -214,7 +214,7 @@ export type TypeErrorFacts = TypeErrorFactsFields & v.Brand<"urn:urn-smith-tools
  * @intent Gives rebase-errors the errors whose paths it moves
  * @see urn:urn-smith-tools:tool-build:definition:type-error-facts
  */
-export const TypeErrorFactsSchema: v.GenericSchema<unknown, TypeErrorFacts> = rt.define<TypeErrorFacts>("urn:urn-smith-tools:tool-build:definition:type-error-facts", rt.object({ folder: rt.string(), copy: rt.string(), errors: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["folder", "copy", "errors"] }));
+export const TypeErrorFactsSchema: v.GenericSchema<unknown, TypeErrorFacts> = rt.define<TypeErrorFacts>("urn:urn-smith-tools:tool-build:definition:type-error-facts", rt.object({ folder: rt.string(), copy: rt.string(), errors: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["folder", "copy", "errors"] }));
 
 export interface ToolBuildImplementation {
   /**
@@ -261,7 +261,8 @@ export interface ToolBuildImplementation {
  * @see urn:urn-smith-tools:tool-build:operation:tool-folders
  */
 export function toolFolders(input: ToolCandidatesFields): Values {
-  return implementation.toolFolders(input);
+  input = rt.parseOrFail(ToolCandidatesSchema, input, "urn:urn-smith-tools:tool-build:operation:tool-folders");
+  return rt.parseOrFail(ValuesSchema, implementation.toolFolders(input), "urn:urn-smith-tools:tool-build:operation:tool-folders");
 }
 
 /**
@@ -271,7 +272,8 @@ export function toolFolders(input: ToolCandidatesFields): Values {
  * @see urn:urn-smith-tools:tool-build:operation:build-failure
  */
 export function buildFailure(input: BuildOutputFields): Values {
-  return implementation.buildFailure(input);
+  input = rt.parseOrFail(BuildOutputSchema, input, "urn:urn-smith-tools:tool-build:operation:build-failure");
+  return rt.parseOrFail(ValuesSchema, implementation.buildFailure(input), "urn:urn-smith-tools:tool-build:operation:build-failure");
 }
 
 /**
@@ -281,7 +283,8 @@ export function buildFailure(input: BuildOutputFields): Values {
  * @see urn:urn-smith-tools:tool-build:operation:build-differences
  */
 export function buildDifferences(input: DifferenceFactsFields): Values {
-  return implementation.buildDifferences(input);
+  input = rt.parseOrFail(DifferenceFactsSchema, input, "urn:urn-smith-tools:tool-build:operation:build-differences");
+  return rt.parseOrFail(ValuesSchema, implementation.buildDifferences(input), "urn:urn-smith-tools:tool-build:operation:build-differences");
 }
 
 /**
@@ -291,7 +294,8 @@ export function buildDifferences(input: DifferenceFactsFields): Values {
  * @see urn:urn-smith-tools:tool-build:operation:type-roots
  */
 export function typeRoots(input: FolderFilesFields): Values {
-  return implementation.typeRoots(input);
+  input = rt.parseOrFail(FolderFilesSchema, input, "urn:urn-smith-tools:tool-build:operation:type-roots");
+  return rt.parseOrFail(ValuesSchema, implementation.typeRoots(input), "urn:urn-smith-tools:tool-build:operation:type-roots");
 }
 
 /**
@@ -301,5 +305,6 @@ export function typeRoots(input: FolderFilesFields): Values {
  * @see urn:urn-smith-tools:tool-build:operation:rebase-errors
  */
 export function rebaseErrors(input: TypeErrorFactsFields): Values {
-  return implementation.rebaseErrors(input);
+  input = rt.parseOrFail(TypeErrorFactsSchema, input, "urn:urn-smith-tools:tool-build:operation:rebase-errors");
+  return rt.parseOrFail(ValuesSchema, implementation.rebaseErrors(input), "urn:urn-smith-tools:tool-build:operation:rebase-errors");
 }

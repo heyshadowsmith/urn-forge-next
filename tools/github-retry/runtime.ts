@@ -244,7 +244,7 @@ const requiredPropertiesCheck = <T>(rule: Rule, check: (input: never) => boolean
   });
   return v.rawCheck(({ dataset, addIssue }) => {
     const value = dataset.value;
-    if (typeof value !== "object" || value === null || Array.isArray(value) || value instanceof Decimal) return;
+    if (jsonType(value) !== "object") return;
     for (const [name, token] of tokens) {
       const refusal = refusalOf(check, { properties: [name], value }, token);
       if (refusal === undefined) continue;
@@ -278,25 +278,37 @@ const shape = (name: Shape): string => `${SHAPE}${name}`;
 
 type JsonType = "boolean" | "number" | "string" | "object" | "array";
 
+const isPlain = (value: unknown): boolean => {
+  if (typeof value !== "object" || value === null) return false;
+  const parent: unknown = Object.getPrototypeOf(value);
+  return parent === null || Object.getPrototypeOf(parent) === null;
+};
+
+const present = (record: Record<string, unknown>): Record<string, unknown> =>
+  Object.values(record).includes(undefined) ? Object.fromEntries(Object.entries(record).filter(([, value]) => value !== undefined)) : record;
+
+const record = (name: Shape) => v.pipe(v.custom<Record<string, unknown>>((input) => jsonType(input) === "object", shape(name)), v.transform(present));
+
 export const jsonType = (value: unknown): JsonType | undefined => {
   if (value instanceof Decimal || typeof value === "number") return "number";
   if (typeof value === "string" || typeof value === "boolean") return typeof value as JsonType;
   if (Array.isArray(value)) return "array";
-  return typeof value === "object" && value !== null ? "object" : undefined;
+  return isPlain(value) ? "object" : undefined;
 };
 
-export const decimal = (...checks: Check<Decimal>[]) =>
-  checked(
-    v.pipe(
-      v.custom<Decimal | number | string>((input) => Decimal.read(input) !== undefined, shape("decimal")),
-      v.transform((input) => Decimal.read(input) as Decimal),
-    ),
-    ...checks,
-  );
+const readDecimal = v.pipe(
+  v.custom<Decimal | number | string>((input) => Decimal.read(input) !== undefined, shape("decimal")),
+  v.transform((input) => Decimal.read(input) as Decimal),
+);
+const anyDecimal = checked(readDecimal);
+const anyString = checked(v.string(shape("string")));
+const anyBoolean = checked(v.boolean(shape("boolean")));
 
-export const string = (...checks: Check<string>[]) => checked(v.string(shape("string")), ...checks);
+export const decimal = (...checks: Check<Decimal>[]) => (checks.length === 0 ? anyDecimal : checked(readDecimal, ...checks));
 
-export const boolean = (...checks: Check<boolean>[]) => checked(v.boolean(shape("boolean")), ...checks);
+export const string = (...checks: Check<string>[]) => (checks.length === 0 ? anyString : checked(anyString, ...checks));
+
+export const boolean = (...checks: Check<boolean>[]) => (checks.length === 0 ? anyBoolean : checked(anyBoolean, ...checks));
 
 export const list = <S extends v.GenericSchema>(item: S, ...checks: Check<v.InferOutput<S>[]>[]) => checked(v.array(item, shape("list")), ...checks);
 
@@ -312,7 +324,7 @@ const freeKeys = (key: v.GenericSchema<unknown, string>) =>
   });
 
 export const map = <K extends v.GenericSchema<unknown, string>, S extends v.GenericSchema>(key: K, value: S, ...checks: Check<Record<v.InferOutput<K>, v.InferOutput<S>>>[]) => {
-  const base = v.pipe(v.custom<Record<string, unknown>>((input) => jsonType(input) === "object", shape("map")), freeKeys(key), v.record(key as unknown as v.GenericSchema<string, v.InferOutput<K>>, value, shape("map")));
+  const base = v.pipe(record("map"), freeKeys(key), v.record(key as unknown as v.GenericSchema<string, v.InferOutput<K>>, value, shape("map")));
   return checked(base, ...(checks as unknown as Check<v.InferOutput<typeof base>>[]));
 };
 
@@ -323,7 +335,7 @@ const optional = <E extends v.ObjectEntries>(entries: E): Optional<E> =>
 
 export const object = <E extends v.ObjectEntries>(entries: E) =>
   v.pipe(
-    v.custom<Record<string, unknown>>((input) => jsonType(input) === "object", shape("object")),
+    record("object"),
     v.strictObject(optional(entries), shape("object")),
   );
 
@@ -331,6 +343,23 @@ const noVariant = v.custom<never>(() => false, shape("union"));
 
 export const unionByJsonType = <V extends Partial<Record<JsonType, v.GenericSchema>>>(variants: V) =>
   v.lazy((input: unknown) => variants[jsonType(input) as JsonType] ?? noVariant) as v.GenericSchema<unknown, v.InferOutput<Extract<V[keyof V], v.GenericSchema>>>;
+
+type Json = "boolean" | "decimal" | "string" | "object" | "array";
+
+const JSON_VALUES: Record<Json, v.GenericSchema> = {
+  boolean: boolean(),
+  decimal: decimal(),
+  string: string(),
+  object: map(string(), v.lazy(() => ANY_JSON)),
+  array: list(v.lazy(() => ANY_JSON)),
+};
+
+export const json = (...kinds: Json[]): v.GenericSchema => {
+  const { decimal: number, ...rest } = kinds.length === 0 ? JSON_VALUES : (Object.fromEntries(kinds.map((kind) => [kind, JSON_VALUES[kind]])) as Partial<typeof JSON_VALUES>);
+  return unionByJsonType({ ...rest, ...(number === undefined ? {} : { number }) });
+};
+
+const ANY_JSON = json();
 
 type Tagged<T extends string, V extends Record<string, v.GenericSchema>> = { [N in keyof V]: { [P in T]: N } & v.InferOutput<V[N]> }[keyof V];
 

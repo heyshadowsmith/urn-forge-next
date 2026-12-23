@@ -40,7 +40,7 @@ type Problem = { rule: string; path: string; line?: Decimal; message: string };
 
 const whole = (value: Decimal): number => Number(value.toString());
 const failed = (problems: Problem[], operation: string) => parseOrFail(FailuresSchema, problems, `${OPERATION}${operation}`);
-const problem = (rule: string, path: string, line: Decimal | undefined, message: string): Problem => ({ rule, path, ...(line === undefined ? {} : { line }), message });
+const problem = (rule: string, path: string, line: Decimal | undefined, message: string): Problem => ({ rule, path, line, message });
 
 const plain = (text: string): string =>
   text
@@ -468,7 +468,7 @@ export const implementation: DocsCheckImplementation = {
       {
         links: links.map(({ doc, target }) => {
           const resolved = resolveLink(doc, target);
-          return { doc, target, ...(resolved === undefined ? {} : { resolved }), "on-github": onGitHub(target) !== undefined };
+          return { doc, target, resolved, "on-github": onGitHub(target) !== undefined };
         }),
         paths: paths.map(({ doc, target, output, "glob-found": globFound }) => ({ doc, target, ...resolvePath(doc, target, output, globFound) })),
       },
