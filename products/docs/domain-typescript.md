@@ -162,6 +162,11 @@ When the value at that key breaks its type, the issue has the same path, but its
 A value that contains itself has no end, so the parse cannot finish it.
 The parse then gives one `urn:urn-smith:core:rule:value-fits-type` issue, at the path where the value meets itself, with the message `Must not contain itself`.
 
+A value can have at most 500 levels of lists and objects, such as a chain of 500 objects that each hold the next one.
+A deeper value gives one `urn:urn-smith:core:rule:value-fits-type` issue, at the path of the first part that is too deep.
+The limit is the same on each machine, and it is below the depth at which JavaScript stops with a `RangeError`.
+Keep a long history or a long chain as a list, because the length of a list has no limit.
+
 A map refuses the keys `constructor`, `prototype` and `__proto__`, because JavaScript objects have properties with these names.
 When the type of the keys refuses such a key, the parse gives the issues of that type, as for each other key.
 When that type accepts the key, the key gives a `urn:urn-smith:core:rule:value-fits-type` issue at its path, with the message `Must not use the key constructor, prototype or __proto__`.
@@ -185,6 +190,14 @@ The schema of a decimal reads a JSON number, a plain decimal string such as `"0.
 `JSON.parse` turns each number into a binary float, which can round it.
 `rt.readJson(text)` reads JSON text and makes each number a decimal from its digits in the text.
 To keep each number exact, read JSON with `rt.readJson`.
+
+A small text can name a very large number, so three limits keep the work of a decimal small:
+
+- `rt.readJson` refuses a number with an exponent of more than 10000 or less than -10000, such as `1e100000000`.
+- `pow` refuses a result with more than 10000 digits, before it does the work.
+- `rt.readJson` refuses JSON with more levels than JavaScript can read.
+
+Each of the three throws a `Failure` that names the problem.
 
 `rt.valueOf(record, key)` gives the own value of a key of a record, such as `rt.valueOf(file, "uses")`.
 It gives `undefined` for any other key, such as `constructor` or `toString`, and for a value that is not a record.

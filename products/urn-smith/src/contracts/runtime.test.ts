@@ -207,3 +207,86 @@ test("a string refuses half of a surrogate pair, in a value, a key and a value o
   }
   for (const text of ["", "a", "\u{1f600}", "\ufffd"]) assert.equal(found(string(), text), "");
 });
+
+const chain = (levels: number, end: object = {}): object => {
+  let value = end;
+  for (let level = 1; level < levels; level += 1) value = { next: value };
+  return value;
+};
+
+const link: Parameters<typeof parse>[0] = object({ next: lazy(() => link) });
+
+test("a value with 500 levels parses, and one more level gives an issue at that level", () => {
+  assert.equal(parse(link, chain(500)).ok, true);
+  const refused = {
+    ok: false,
+    issues: [{ rule: "urn:urn-smith:core:rule:value-fits-type", path: Array.from({ length: 500 }, () => "next"), message: "Must have at most 500 levels of lists and objects", fix: "Use a flat list in place of a long chain" }],
+    warnings: [],
+  };
+  for (const levels of [501, 3000, 100_000]) assert.deepEqual(parse(link, chain(levels)), refused, String(levels));
+  assert.throws(() => parseOrFail(link, chain(3000), "urn:a:b:operation:c"), (error) => error instanceof Failure && error.issues.length === 1);
+});
+
+test("a deep value of a list, a map and any JSON gives an issue too", () => {
+  const tree: Parameters<typeof parse>[0] = list(lazy(() => tree));
+  const names: Parameters<typeof parse>[0] = map(string(), lazy(() => names));
+  let nested: unknown[] = [];
+  for (let level = 1; level < 501; level += 1) nested = [nested];
+  assert.deepEqual(issuesOf(tree, nested).length, 1);
+  assert.deepEqual(issuesOf(names, chain(501)).length, 1);
+  assert.deepEqual(issuesOf(json(), chain(501)).length, 1);
+  assert.deepEqual(issuesOf(json(), nested).length, 1);
+});
+
+test("a deep value that breaks its type gives the issues of its type", () => {
+  assert.deepEqual(issuesOf(object({}), chain(501)), ["/next Must not be here"]);
+});
+
+const reasonOf = (run: () => unknown): string => {
+  try {
+    run();
+  } catch (error) {
+    if (error instanceof Failure) return error.reason;
+    throw error;
+  }
+  return "";
+};
+
+test("a JSON number with an exponent beyond 10000 is refused at once", () => {
+  for (const text of ["1e10001", "1e-10001", "1e100000000", "-2.5E+1000000000", "0e99999999999999999999"]) {
+    const started = performance.now();
+    assert.equal(reasonOf(() => readJson(`[${text}]`)), `${text} has an exponent beyond 10000`);
+    assert.ok(performance.now() - started < 100, text);
+  }
+  assert.equal(String(readJson("1e10000")).length, 10001);
+  assert.equal(String(readJson("1e-10000")).length, 10002);
+});
+
+test("JSON with too many levels to read is refused with a failure", () => {
+  assert.equal(reasonOf(() => readJson(`${"[".repeat(100_000)}${"]".repeat(100_000)}`)), "the JSON has too many levels");
+  assert.throws(() => readJson("["), SyntaxError);
+});
+
+test("a power with more than 10000 digits is refused before the work starts", () => {
+  const pow = (base: string, exponent: number): Decimal => Decimal.of(base).pow(exponent);
+  for (const [base, exponent] of [["7".repeat(1000), 10000], ["10", 10000], ["0.1", 10001], ["2", 33220], ["-3", 1e15]] as const) {
+    const started = performance.now();
+    assert.equal(reasonOf(() => pow(base, exponent)), "the power has more than 10000 digits");
+    assert.ok(performance.now() - started < 100, base);
+  }
+  assert.equal(pow("10", 9999).toString().length, 10000);
+  assert.equal(pow("2", 33219).toString().length, 10000);
+  assert.equal(pow("0.1", 10000).scaleOf(), 10000);
+  assert.equal(pow("-1", 1_000_001).toString(), "-1");
+  assert.equal(pow("0", 1e9).toString(), "0");
+  assert.equal(pow("1.5", 2).toString(), "2.25");
+});
+
+test("a decimal drops 100000 zeros at its end at once", () => {
+  const started = performance.now();
+  assert.equal(Decimal.of(`1.${"0".repeat(100_000)}`).toString(), "1");
+  assert.equal(Decimal.of(`-1.5${"0".repeat(100_000)}`).toString(), "-1.5");
+  assert.ok(performance.now() - started < 500);
+  assert.equal(Decimal.of("100.00").toString(), "100");
+  assert.equal(Decimal.of("0.000").scaleOf(), 0);
+});

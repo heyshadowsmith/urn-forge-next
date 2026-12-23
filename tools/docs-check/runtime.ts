@@ -19,6 +19,18 @@ export class Failure extends Error {
 const PLAIN = /^-?\d+(?:\.\d+)?$/;
 const NUMBER = /^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i;
 
+const MOST_DIGITS = 10_000;
+const MOST_EXPONENT = 10_000;
+const MOST_LEVELS = 500;
+
+const zerosAtEnd = (units: bigint, most: number): number => {
+  if (units % 10n !== 0n) return 0;
+  const digits = units.toString();
+  let count = 0;
+  while (count < most && digits[digits.length - 1 - count] === "0") count += 1;
+  return count;
+};
+
 const isqrt = (value: bigint): bigint => {
   if (value < 2n) return value;
   let root = 1n << BigInt((value.toString(2).length >> 1) + 1);
@@ -47,10 +59,9 @@ export class Decimal {
   readonly scale: number;
 
   private constructor(units: bigint, scale: number) {
-    let [u, s] = [units, scale];
-    while (s > 0 && u % 10n === 0n) [u, s] = [u / 10n, s - 1];
-    this.units = u;
-    this.scale = u === 0n ? 0 : s;
+    const zeros = units === 0n ? scale : zerosAtEnd(units, scale);
+    this.units = zeros === 0 ? units : units / 10n ** BigInt(zeros);
+    this.scale = scale - zeros;
   }
 
   private static make(units: bigint, scale: number): Decimal {
@@ -66,6 +77,7 @@ export class Decimal {
   
   private static number(text: string): Decimal {
     const [, sign = "", whole = "", fraction = "", power = "0"] = NUMBER.exec(text) ?? [];
+    if (Math.abs(Number(power)) > MOST_EXPONENT) throw new Failure("urn:urn-smith:core:operation:to-decimal", `${text} has an exponent beyond ${String(MOST_EXPONENT)}`);
     return Decimal.make(BigInt(`${sign}${whole}${fraction}`), fraction.length - Number(power));
   }
 
@@ -81,7 +93,12 @@ export class Decimal {
   static json(text: string): unknown {
     const reviver = (_key: string, value: unknown, context?: { source?: string }): unknown =>
       typeof value === "number" && context?.source !== undefined ? Decimal.number(context.source) : value;
-    return JSON.parse(text, reviver as (key: string, value: unknown) => unknown);
+    try {
+      return JSON.parse(text, reviver as (key: string, value: unknown) => unknown);
+    } catch (error) {
+      if (error instanceof RangeError) throw new Failure("urn:urn-smith:core:operation:read-json", "the JSON has too many levels");
+      throw error;
+    }
   }
 
   private aligned(other: Decimal): [bigint, bigint, number] {
@@ -114,7 +131,11 @@ export class Decimal {
 
   
   pow(exponent: number): Decimal {
-    return new Decimal(this.units ** BigInt(exponent), this.scale * exponent);
+    const size = this.units < 0n ? -this.units : this.units;
+    const least = (size.toString(2).length - 1) * exponent * Math.log10(2);
+    const units = Math.max(least, this.scale * exponent) > MOST_DIGITS ? undefined : size ** BigInt(exponent);
+    if (units === undefined || units >= 10n ** BigInt(MOST_DIGITS)) throw new Failure("urn:urn-smith:core:operation:power", `the power has more than ${String(MOST_DIGITS)} digits`);
+    return new Decimal(this.units < 0n && exponent % 2 === 1 ? -units : units, this.scale * exponent);
   }
 
   
@@ -194,6 +215,7 @@ const SHAPES = {
   map: ["Must be a map", "Use an object"],
   union: ["Must be one of its variants", "Use a value of one of its variants"],
   key: ["Must not use the key constructor, prototype or __proto__", "Use another key"],
+  deep: [`Must have at most ${String(MOST_LEVELS)} levels of lists and objects`, "Use a flat list in place of a long chain"],
   cycle: ["Must not contain itself", "Use a value that ends, as a JSON value does"],
 } as const;
 
@@ -430,14 +452,45 @@ export const cycleIn = (value: unknown, path: (string | number)[] = [], above = 
   return undefined;
 };
 
+const deepIn = (value: unknown, left = MOST_LEVELS): (string | number)[] | undefined => {
+  const type = jsonType(value);
+  if (type !== "object" && type !== "array") return undefined;
+  if (left === 0) return [];
+  for (const [key, item] of Array.isArray(value) ? value.entries() : Object.entries(value as object)) {
+    const found = deepIn(item, left - 1);
+    if (found !== undefined) return [key, ...found];
+  }
+  return undefined;
+};
+
+const refusedAt = (path: (string | number)[], shape: Shape): { ok: false; issues: RuleIssue[]; warnings: RuleIssue[] } => {
+  const [message, fix] = SHAPES[shape];
+  return { ok: false, issues: [{ rule: "urn:urn-smith:core:rule:value-fits-type", path, message, fix }], warnings: [] };
+};
+
+const cycleOf = (value: unknown): (string | number)[] | undefined => {
+  try {
+    return cycleIn(value);
+  } catch {
+    return undefined;
+  }
+};
+
+const endless = (value: unknown): ReturnType<typeof refusedAt> | undefined => {
+  const deep = deepIn(value);
+  if (deep === undefined) return undefined;
+  const cycle = cycleOf(value);
+  return cycle === undefined ? refusedAt(deep, "deep") : refusedAt(cycle, "cycle");
+};
+
 export const parse = <S extends v.GenericSchema>(schema: S, input: unknown): Parsed<v.InferOutput<S>> => {
   try {
-    return parsed(schema, input);
+    const result = parsed(schema, input);
+    return (result.ok ? endless(input) : undefined) ?? result;
   } catch (error) {
-    const path = error instanceof Failure ? undefined : cycleIn(input);
-    if (path === undefined) throw error;
-    const [message, fix] = SHAPES.cycle;
-    return { ok: false, issues: [{ rule: "urn:urn-smith:core:rule:value-fits-type", path, message, fix }], warnings: [] };
+    const refused = error instanceof Failure ? undefined : endless(input);
+    if (refused === undefined) throw error;
+    return refused;
   }
 };
 
