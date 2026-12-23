@@ -4,6 +4,7 @@ import { stringify } from "yaml";
 import { checkContractFile } from "./check-set.ts";
 
 const FREE_KEY = "urn:urn-smith:contract-checking:rule:free-key: Must not hold constructor, prototype or __proto__";
+const FREE_NAME = FREE_KEY.replace(": Must", (found) => `: Key "NAME"${found}`);
 const about = { description: "A part of the lab", intent: "Gives the test a part" };
 
 const lab = (names: { namespace?: string; domain?: string; property?: string; variant?: string; output?: string; operation?: string; definition?: string }): string => {
@@ -29,10 +30,10 @@ test("check gives free-key for each name that is or holds a name of every object
   for (const name of ["constructor", "prototype", "prototype-lab"]) {
     assert.deepEqual(found({ namespace: name }), [`/contract/namespace ${FREE_KEY}`]);
     assert.deepEqual(found({ domain: name }), [`/contract/domain ${FREE_KEY}`]);
-    assert.deepEqual(found({ property: name }), [`/definitions/box/properties/${name} ${FREE_KEY}`]);
-    assert.deepEqual(found({ variant: name }), [`/definitions/either/variants/${name} ${FREE_KEY}`]);
-    assert.deepEqual(found({ output: name }), [`/operations/measure/outputs/0/${name} ${FREE_KEY}`]);
-    assert.deepEqual(found({ operation: name }), [`/operations/${name} ${FREE_KEY}`]);
+    assert.deepEqual(found({ property: name }), [`/definitions/box/properties/${name} ${FREE_NAME.replace("NAME", name)}`]);
+    assert.deepEqual(found({ variant: name }), [`/definitions/either/variants/${name} ${FREE_NAME.replace("NAME", name)}`]);
+    assert.deepEqual(found({ output: name }), [`/operations/measure/outputs/0/${name} ${FREE_NAME.replace("NAME", name)}`]);
+    assert.deepEqual(found({ operation: name }), [`/operations/${name} ${FREE_NAME.replace("NAME", name)}`]);
   }
 });
 

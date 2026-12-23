@@ -121,6 +121,19 @@ export const distinctVariantsRule: rt.Rule = {
 };
 
 /**
+ * The keys of each map are string, or a definition that narrows string
+ *
+ * @intent Keeps each entry of a map, because the keys of a JSON object are texts
+ * @see urn:urn-smith:contract-checking:rule:string-keys
+ */
+export const stringKeysRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:string-keys",
+  severity: "error",
+  message: ["Must be string, or a definition that narrows string"],
+  fix: ["Use string or a definition of a string, and write each other key as text"],
+};
+
+/**
  * The domain of each contract is the name of its file
  *
  * @intent Keeps the name of a file and the URN of its contract the same
@@ -1792,6 +1805,13 @@ export interface ContractCheckingImplementation {
    */
   distinctVariantsCheck(input: SetCheckInputFields): boolean;
   /**
+   * True when no file of the set breaks the rule string-keys
+   *
+   * @intent Checks the rule string-keys across the whole set
+   * @see urn:urn-smith:contract-checking:operation:string-keys-check
+   */
+  stringKeysCheck(input: SetCheckInputFields): boolean;
+  /**
    * True when no file of the set breaks the rule domain-matches-file
    *
    * @intent Checks the rule domain-matches-file across the whole set
@@ -2282,6 +2302,25 @@ export function distinctVariantsCheck(input: SetCheckInputFields): boolean {
  */
 export function distinctVariantsCheck$(input: SetCheckInputFields): boolean {
   return rt.parseOrFail(rt.boolean(), implementation.distinctVariantsCheck(input), "urn:urn-smith:contract-checking:operation:distinct-variants-check");
+}
+
+/**
+ * True when no file of the set breaks the rule string-keys
+ *
+ * @intent Checks the rule string-keys across the whole set
+ * @see urn:urn-smith:contract-checking:operation:string-keys-check
+ */
+export function stringKeysCheck(input: SetCheckInputFields): boolean {
+  return stringKeysCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:string-keys-check")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:string-keys-check
+ */
+export function stringKeysCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.stringKeysCheck(input), "urn:urn-smith:contract-checking:operation:string-keys-check");
 }
 
 /**

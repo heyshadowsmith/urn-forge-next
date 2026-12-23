@@ -17,6 +17,7 @@ const SET_RULES = [
   "contract-file-name",
   "deprecated-part",
   "distinct-variants",
+  "string-keys",
   "domain-matches-file",
   "finite-definition",
   "free-domain-name",

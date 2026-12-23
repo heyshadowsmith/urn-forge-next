@@ -347,7 +347,7 @@ Each kind has its structure, and no other kind has it:
 
 - An `object` has `properties`, with at least one property, and may have an `identifier`.
 - An `array` has `items`.
-- A `map` has `keys` and `values`.
+- A `map` has `keys` and `values`, and its [keys are strings](#map-keys).
 - A `union` has `variants`, with at least two variants, and may have a `tag`.
 
 A contract writes a type in one of two forms:
@@ -371,6 +371,13 @@ A kind, a type parameter and a definition with no type parameter take no type ar
 The check refuses other arguments under `urn:urn-smith:contract-checking:rule:type-arguments-match`.
 
 The check resolves references only when the shape of the contract is right.
+
+### Map keys
+
+The `keys` of a map are `string`, or the URN of a definition that narrows a string.
+The check refuses other keys, such as `decimal`, `boolean` or a type parameter, under `urn:urn-smith:contract-checking:rule:string-keys`.
+A key of a JSON object is always a text, so `"1"` and `"1.0"` are two keys, although they are one decimal.
+To map from numbers, write each number as a string, and use a definition with `matches-pattern` when each number must have one form.
 
 ### Identifiers
 
@@ -593,6 +600,7 @@ A broken rule names the rule, such as `urn:urn-smith:core:rule:matches-pattern` 
 Each missing section or field names `urn:urn-smith:core:rule:required-properties` at its own path, such as `/definitions/line/intent` with the message `Must have intent`.
 A key that a definition does not list names `urn:urn-smith:core:rule:known-key`, with the message `Must not be here`.
 A value of the wrong kind names `urn:urn-smith:core:rule:value-fits-type`, such as `Must be a string`.
+When a name breaks a rule, the message starts with that name, such as `Key "decimal": Must not be a kind or one of none, always, otherwise and any`.
 
 A version of `1.2` without quotes is a number in YAML, so it names `urn:urn-smith:core:rule:value-fits-type`.
 A file that is not a map also names `urn:urn-smith:core:rule:value-fits-type`.

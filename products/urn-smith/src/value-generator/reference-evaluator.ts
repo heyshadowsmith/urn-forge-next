@@ -258,6 +258,7 @@ const validate = (evaluator: Evaluator, type: TypeModel, value: Val): Checked =>
   const typeIssue = (path: (string | number)[] = []): Checked => ({ value, issues: [{ rule: TYPE_ISSUE, warning: false, path }] });
   if ("kind" in type) {
     if (type.kind === "decimal") return value instanceof Dec ? { value, issues: [] } : typeof value === "string" && PLAIN.test(value) ? { value: Dec.parse(value), issues: [] } : typeIssue();
+    if (type.kind === "string" && typeof value === "string" && points(value).some((point) => point >= 0xd800 && point <= 0xdfff)) return typeIssue();
     return typeof value === type.kind ? { value, issues: [] } : typeIssue();
   }
   if (!("ref" in type) || hasParameter(type)) return { value, issues: [] };

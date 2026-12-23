@@ -49,7 +49,7 @@ test("a definition of each kind with its structure has no problems", () => {
 });
 
 test("a reserved name is refused at its path, with the message of not-reserved", () => {
-  assert.deepEqual(found(definition("decimal", "type: string")), [`/definitions/decimal ${CONTRACT_CHECKING_URN}:rule:not-reserved: Must not be a kind or one of none, always, otherwise and any`]);
+  assert.deepEqual(found(definition("decimal", "type: string")), [`/definitions/decimal ${CONTRACT_CHECKING_URN}:rule:not-reserved: Key "decimal": Must not be a kind or one of none, always, otherwise and any`]);
 });
 
 test("a function type is refused at its property, and a definition can have the name function", () => {

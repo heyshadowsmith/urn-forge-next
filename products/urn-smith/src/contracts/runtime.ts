@@ -187,6 +187,7 @@ export const fill = (parts: MessagePart[], values: Record<string, unknown>): str
 const SHAPES = {
   decimal: ["Must be a decimal", "Use a number or a decimal string"],
   string: ["Must be a string", "Use a string"],
+  text: ["Must be valid text, with no half of a surrogate pair", "Remove the half that has no other half"],
   boolean: ["Must be true or false", "Use true or false"],
   object: ["Must be an object", "Use an object"],
   list: ["Must be a list", "Use a list"],
@@ -301,7 +302,13 @@ const readDecimal = v.pipe(
   v.transform((input) => Decimal.read(input) as Decimal),
 );
 const anyDecimal = checked(readDecimal);
-const anyString = checked(v.string(shape("string")));
+const HALF = /\p{Surrogate}/u;
+const anyString = checked(
+  v.pipe(
+    v.string(shape("string")),
+    v.check((input) => !HALF.test(input), shape("text")),
+  ),
+);
 const anyBoolean = checked(v.boolean(shape("boolean")));
 
 export const decimal = (...checks: Check<Decimal>[]) => (checks.length === 0 ? anyDecimal : checked(readDecimal, ...checks));
@@ -319,7 +326,7 @@ const freeKeys = (key: v.GenericSchema<unknown, string>) =>
     if (!dataset.typed) return;
     for (const name of Object.keys(Object(dataset.value)).filter((each) => OBJECT_KEYS.includes(each))) {
       const refused = (v.safeParse(key, name).issues ?? []).filter((issue) => !isWarning(issue));
-      for (const { expected, message } of refused.length > 0 ? refused : [{ expected: "", message: shape("key") }]) addIssue({ expected: expected ?? "", message, path: [{ type: "object", origin: "value", input: dataset.value, key: name, value: dataset.value[name] }] });
+      for (const { expected, message } of refused.length > 0 ? refused : [{ expected: "", message: shape("key") }]) addIssue({ expected: expected ?? "", message, path: [{ type: "object", origin: refused.length > 0 ? "key" : "value", input: dataset.value, key: name, value: dataset.value[name] }] });
     }
   });
 
@@ -388,6 +395,12 @@ export const define = <T>(urn: string, base: v.GenericSchema, ...checks: v.Gener
   v.pipe(checked(base, ...(checks as unknown as Check<unknown>[])), v.brand(urn)) as unknown as v.GenericSchema<unknown, T>;
 
 const issueOf = (issue: v.BaseIssue<unknown>): RuleIssue => {
+  const last = issue.path?.at(-1);
+  const found = partIssueOf(issue);
+  return last?.origin === "key" && issue.expected !== "never" ? { ...found, message: `Key ${JSON.stringify(last.key)}: ${found.message}` } : found;
+};
+
+const partIssueOf = (issue: v.BaseIssue<unknown>): RuleIssue => {
   const path = (issue.path ?? []).map((item) => item.key as string | number);
   const rule = reported.get(issue.expected ?? "");
   if (rule !== undefined) return { rule: rule.urn, path, message: rule.message, fix: rule.fix, ...(rule.unwritten === undefined ? {} : { unwritten: rule.unwritten }) };

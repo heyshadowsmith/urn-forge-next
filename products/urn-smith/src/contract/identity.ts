@@ -6,6 +6,7 @@ const MESSAGES = new Map([
   ["identifier-property", "Must name a required property of the object that is a string or a decimal"],
   ["identified-contract", "Must name a contract in uses that has a definition with an identifier"],
   ["tagged-variants", "Must be an object that does not have the tag as a property"],
+  ["string-keys", "Must be string, or a definition that narrows string"],
   ["distinct-variants", "Must have a JSON type that no other variant has, or the union needs a tag"],
 ] as const);
 
@@ -35,6 +36,8 @@ export const checkIdentity = (file: Record<string, unknown>, find: FindPart, fin
       const target = findContract(String(identifies));
       if (target === undefined ? !listed.includes(String(identifies)) : !hasIdentifier(target)) problems.push(problem("identifies", "identified-contract"));
     }
+    const mapKeys = valueOf(definition, "keys");
+    if (!["string", "unknown"].includes(typeOf(mapKeys, scope).kind)) problems.push(problem("keys", "string-keys"));
     const tag = valueOf(definition, "tag");
     const seen = new Set<string>();
     for (const [variantName, variant] of entries(valueOf(definition, "variants"))) {

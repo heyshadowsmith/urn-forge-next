@@ -148,11 +148,19 @@ The parse refuses a `Map`, a `Set`, a `Date` and an instance of a class, because
 
 A property or a key whose value is `undefined` counts as missing, as in `JSON.stringify`, and the parsed value does not have it.
 
+A string must be valid text.
+The parse refuses a string that holds half of a surrogate pair, such as `"\ud83d"`, with the message `Must be valid text, with no half of a surrogate pair`.
+Such a half comes from a text that is cut in the middle of an emoji, and UTF-8 has no form for it.
+
+When a key of a map breaks its type, the issue has the path of the key.
+Its message starts with the key, such as `Key "abc": Must have at most 2 characters`.
+When the value at that key breaks its type, the issue has the same path, but its message does not name the key.
+
 A value that contains itself has no end, so the parse cannot finish it.
 The parse then gives one `urn:urn-smith:core:rule:value-fits-type` issue, at the path where the value meets itself, with the message `Must not contain itself`.
 
 A map refuses the keys `constructor`, `prototype` and `__proto__`, because JavaScript objects have properties with these names.
-When the type of the keys refuses such a key, the parse gives the issues of that type, at the path of the key.
+When the type of the keys refuses such a key, the parse gives the issues of that type, as for each other key.
 When that type accepts the key, the key gives a `urn:urn-smith:core:rule:value-fits-type` issue at its path, with the message `Must not use the key constructor, prototype or __proto__`.
 The parse refuses the map, and does not drop the key.
 
