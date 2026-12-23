@@ -122,18 +122,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:or:
-        left:
-          urn:urn-smith:core:operation:equals:
-            left:
-              path: input.value.shipping-status
-            right:
-              string: manifested
-        right:
-          urn:urn-smith:core:operation:has:
-            value:
-              path: input.value.weight-kg
+    body: none
   calculate-estimated-transit-days:
     description: 1, plus the absolute difference between the first digits of the two postal codes, plus 1 more when the weight is over 30 kg
     intent: Gives every service the same delivery estimate
@@ -145,48 +134,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:add:
-        left:
-          urn:urn-smith:core:operation:add:
-            left:
-              decimal: 1
-            right:
-              urn:urn-smith:core:operation:absolute:
-                value:
-                  urn:urn-smith:core:operation:subtract:
-                    left:
-                      urn:urn-smith:core:operation:to-decimal:
-                        text:
-                          urn:urn-smith:core:operation:slice:
-                            text:
-                              path: input.origin-postal-code
-                            from:
-                              decimal: 0
-                            to:
-                              decimal: 1
-                    right:
-                      urn:urn-smith:core:operation:to-decimal:
-                        text:
-                          urn:urn-smith:core:operation:slice:
-                            text:
-                              path: input.destination-postal-code
-                            from:
-                              decimal: 0
-                            to:
-                              decimal: 1
-        right:
-          urn:urn-smith:core:operation:if:
-            condition:
-              urn:urn-smith:core:operation:greater-than:
-                left:
-                  path: input.weight-kg
-                right:
-                  decimal: 30
-            then:
-              decimal: 1
-            else:
-              decimal: 0
+    body: none
   dispatch-shipment:
     description: Hands a manifested shipment with a weight and both postal codes to the carrier. The caller sets the status to in-transit
     intent: Gives the shipment to a carrier only after its weight and route are known
@@ -214,32 +162,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:or:
-        left:
-          urn:urn-smith:core:operation:not-equals:
-            left:
-              path: input.shipping-status
-            right:
-              string: manifested
-        right:
-          urn:urn-smith:core:operation:not:
-            value:
-              urn:urn-smith:core:operation:and:
-                left:
-                  urn:urn-smith:core:operation:has:
-                    value:
-                      path: input.weight-kg
-                right:
-                  urn:urn-smith:core:operation:and:
-                    left:
-                      urn:urn-smith:core:operation:has:
-                        value:
-                          path: input.origin-postal-code
-                    right:
-                      urn:urn-smith:core:operation:has:
-                        value:
-                          path: input.destination-postal-code
+    body: none
   start-local-delivery:
     description: Gives a shipment in transit to the local courier. The caller sets the status to out-for-delivery
     intent: Marks the hand-off to the courier of the last mile
@@ -267,12 +190,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:not-equals:
-        left:
-          path: input.shipping-status
-        right:
-          string: in-transit
+    body: none
   confirm-delivery:
     description: Records that the recipient has the shipment. The caller sets the status to delivered
     intent: Ends the shipment once it reaches the recipient
@@ -300,12 +218,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:not-equals:
-        left:
-          path: input.shipping-status
-        right:
-          string: out-for-delivery
+    body: none
   report-exception:
     description: Flags a problem with a shipment in transit or out for delivery, such as a failed attempt or damage. The caller sets the status to exception
     intent: Stops the normal steps until someone resolves the problem
@@ -333,20 +246,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:and:
-        left:
-          urn:urn-smith:core:operation:not-equals:
-            left:
-              path: input.shipping-status
-            right:
-              string: in-transit
-        right:
-          urn:urn-smith:core:operation:not-equals:
-            left:
-              path: input.shipping-status
-            right:
-              string: out-for-delivery
+    body: none
   resolve-exception:
     description: Returns a shipment to transit once its problem is resolved. The caller sets the status to in-transit
     intent: Lets a shipment with a problem that someone can fix go back to the normal steps
@@ -374,9 +274,4 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:not-equals:
-        left:
-          path: input.shipping-status
-        right:
-          string: exception
+    body: none

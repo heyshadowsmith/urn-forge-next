@@ -40,10 +40,10 @@ node products/urn-smith/src/cli.ts build --strict --out generated examples
 
 Each example has a `<domain>.features` folder.
 This folder holds a feature file for each operation and each rule.
+Each example also has a `<domain>.implementation.ts` file, with the code for each operation that the contract does not decide.
 The Then steps of these scenarios hold the outputs that the descriptions of the operations give, with their values.
-The `check` and `test` commands run these scenarios only when the files that `build` writes are beside the contracts.
-[A pure compiled body](feature-files.md#a-pure-compiled-body) tells more.
-Without these files, `check` skips the run, and `test` reports that each example breaks `built-files-present`.
+The `test` command runs these scenarios only when the files that `build` writes are beside the contracts.
+Without these files, it reports that each example breaks `built-files-present`.
 
 These commands run the scenarios.
 The first command copies the `examples` folder to `my-examples`.
@@ -55,4 +55,4 @@ node products/urn-smith/src/cli.ts build --strict --out my-examples my-examples
 node products/urn-smith/src/cli.ts test my-examples
 ```
 
-The `test` command prints nothing and exits with 0, because the examples pass their scenarios.
+The `test` command prints nothing and exits with 0, because the examples pass their scenarios, and a scenario catches each change to their implementations.

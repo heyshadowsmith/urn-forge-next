@@ -15,3 +15,24 @@ Feature: subtotal-of-lines-check
       tax-rate-percent: 0
       """
     Then the value is refused by "urn:acme:invoice-management:rule:subtotal-of-lines"
+
+  Scenario: A subtotal that is the sum of the line items
+    When I run "urn:acme:invoice-management:operation:subtotal-of-lines-check" with:
+      """
+      value:
+        id: 00000000-0000-0000-0000-000000000000
+        order-id: 00000000-0000-0000-0000-000000000000
+        customer-id: 00000000-0000-0000-0000-000000000000
+        status: draft
+        currency: USD
+        subtotal-cents: 300
+        line-items:
+          - item-id: 00000000-0000-0000-0000-000000000000
+            description: a
+            quantity: 2
+            unit-price-cents: 150
+      """
+    Then the output is "result":
+      """
+      true
+      """

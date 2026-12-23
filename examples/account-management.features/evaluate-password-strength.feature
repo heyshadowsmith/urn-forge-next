@@ -30,3 +30,13 @@ Feature: evaluate-password-strength
       """
       100
       """
+
+  Scenario: One uppercase letter
+    When I run "urn:acme:account-management:operation:evaluate-password-strength" with:
+      """
+      A
+      """
+    Then the output is "result":
+      """
+      14
+      """

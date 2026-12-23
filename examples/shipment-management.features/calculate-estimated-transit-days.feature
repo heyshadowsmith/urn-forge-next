@@ -24,3 +24,15 @@ Feature: calculate-estimated-transit-days
       """
       10
       """
+
+  Scenario: A far region in the other direction and a light parcel
+    When I run "urn:acme:shipment-management:operation:calculate-estimated-transit-days" with:
+      """
+      origin-postal-code: "10001"
+      destination-postal-code: "90210"
+      weight-kg: 1
+      """
+    Then the output is "result":
+      """
+      9
+      """

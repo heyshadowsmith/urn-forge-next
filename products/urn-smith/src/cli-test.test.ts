@@ -121,7 +121,9 @@ test("an operation whose outputs each have a filled scenario is no gap", () => {
 });
 
 test("a compiled body that disagrees with its scenario asks for the person who owns the contract", () => {
-  reportsBoth(lineOf(feature("bonus"), "Scenario:"), "scenario-matches-compiled-body");
+  const place = lineOf(feature("bonus"), "Scenario:");
+  const problem = `${place} error: breaks ${RULE}:scenario-matches-compiled-body\n  Must expect the value that the compiled body gives\n  fix: Stop, and ask the person who owns the contract whether the body or the scenario is wrong\n`;
+  for (const { stdout } of [checked, tested]) assert.ok(stdout.includes(problem), stdout);
 });
 
 test("an implementation that breaks a rule of its output for a generated input fails the property run", () => {
