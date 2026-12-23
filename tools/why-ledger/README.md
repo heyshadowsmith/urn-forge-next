@@ -15,7 +15,7 @@ This directory contains the ledger of the answers of the human, and the checks t
 - [`why-ledger.implementation.ts`](why-ledger.implementation.ts) holds the implementation of each operation of the why-ledger contract, and the patterns of each way around the hooks.
 - [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that `why-ledger.generated.ts` imports.
 - [`core.generated.ts`](core.generated.ts) is the copy of the URN Smith core contract that `why-ledger.generated.ts` imports.
-- [`core.implementation.ts`](core.implementation.ts) is the copy of the implementation of the primitives of the URN Smith core.
+- [`core.implementation.ts`](core.implementation.ts) is the copy of the implementation of the core primitives that the `core.generated.ts` of the guard imports.
 - [`case-folding.generated.ts`](case-folding.generated.ts) is the copy of the case folding table that the core primitives of the guard import.
 - [`tz-version.ts`](tz-version.ts) is the copy of the pinned tz database version that the core primitives of the guard import.
 - [`answers.ts`](answers.ts) prints the latest options that the human picked.
