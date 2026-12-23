@@ -220,7 +220,7 @@ Feature: definition
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:structure-of-a-union"
 
-  Scenario: A definition of another type with a tag is refused
+  Scenario: A definition of another type that says it has no tag is refused
     When I check a "urn:urn-smith:contract-checking:definition:definition" with:
       """
       description: A value
@@ -228,7 +228,7 @@ Feature: definition
       type-parameters: none
       rules: none
       type: b
-      tag: kind
+      untagged: true
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:structure-of-a-union"
 
@@ -362,7 +362,7 @@ Feature: definition
       true
       """
 
-  Scenario: A union with a tag and variants passes
+  Scenario: A union with no tag and with variants passes
     When I run "urn:urn-smith:contract-checking:operation:structure-of-a-union-check" with:
       """
       value:
@@ -371,7 +371,7 @@ Feature: definition
         type-parameters: none
         rules: none
         type: union
-        tag: kind
+        untagged: true
         variants:
           card: string
           cash: string
@@ -381,7 +381,7 @@ Feature: definition
       true
       """
 
-  Scenario: A string with neither a tag nor variants passes
+  Scenario: A string with no variants passes
     When I run "urn:urn-smith:contract-checking:operation:structure-of-a-union-check" with:
       """
       value:

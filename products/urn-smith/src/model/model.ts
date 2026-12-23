@@ -1,5 +1,7 @@
 export type TypeKind = "boolean" | "decimal" | "string" | "object" | "array" | "map" | "union";
 
+export const TAG = "kind";
+
 export type JsonType = "boolean" | "number" | "string" | "object" | "array";
 
 export type TypeModel =

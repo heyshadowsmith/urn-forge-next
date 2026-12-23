@@ -16,7 +16,6 @@ This directory contains the scenarios of each rule of `urn:urn-smith:contract-ch
 - [`condition-fits-operation-check.feature`](condition-fits-operation-check.feature) runs `condition-fits-operation-check` on conditions with another input or a decimal output, and on one that keeps the rule.
 - [`contract-file-name-check.feature`](contract-file-name-check.feature) runs `contract-file-name-check` on files whose names do not end in .contract.yaml or have no domain, and on files that keep the rule.
 - [`deprecated-part-check.feature`](deprecated-part-check.feature) runs `deprecated-part-check` on a deprecated part of another contract, and on a part that is not deprecated or is in the same contract.
-- [`distinct-variants-check.feature`](distinct-variants-check.feature) runs `distinct-variants-check` on unions with no tag of two strings, two decimals or two objects, and on files that keep the rule.
 - [`domain-matches-file-check.feature`](domain-matches-file-check.feature) runs `domain-matches-file-check` on a file named after another domain, and on files that do not break the rule.
 - [`finite-definition-check.feature`](finite-definition-check.feature) runs `finite-definition-check` on an object that needs itself, and on objects that can end with a list, an optional property or a leaf.
 - [`free-domain-name-check.feature`](free-domain-name-check.feature) runs `free-domain-name-check` on a domain named `case-folding`, and on domains with other names, such as `fold`.
@@ -37,6 +36,7 @@ This directory contains the scenarios of each rule of `urn:urn-smith:contract-ch
 - [`right-section-check.feature`](right-section-check.feature) runs `right-section-check` on types, rule uses, checks and conditions that name a part of the wrong section, and on correct ones.
 - [`rule-arguments-check.feature`](rule-arguments-check.feature) runs `rule-arguments-check` on rule uses with a missing, an extra or a wrong-type argument, and on rule uses with correct arguments.
 - [`string-keys-check.feature`](string-keys-check.feature) runs `string-keys-check` on maps whose keys are a decimal or a string, or a definition of one.
-- [`tagged-variants-check.feature`](tagged-variants-check.feature) runs `tagged-variants-check` on variants that have the tag as a property or are not objects, and on files that keep the rule.
+- [`tagged-variants-check.feature`](tagged-variants-check.feature) runs `tagged-variants-check` on variants that have the property `kind` or are not objects, and on files that keep the rule.
 - [`type-arguments-match-check.feature`](type-arguments-match-check.feature) runs `type-arguments-match-check` on a missing, an extra or an incorrect type argument, and on correct ones.
 - [`unique-domain-check.feature`](unique-domain-check.feature) runs `unique-domain-check` on two contracts with one domain, and on two contracts with two domains.
+- [`untagged-union-check.feature`](untagged-union-check.feature) runs `untagged-union-check` on a union that says if it has a tag, in the contract-checking contract and in another contract.

@@ -1934,8 +1934,8 @@ Feature: rule-arguments-check
               type: union
               type-parameters: none
               variants:
-                text: string
-                number: decimal
+                line: urn:acme:lab:definition:line
+                page: urn:acme:lab:definition:line
               rules: none
             kept-input:
               description: A part of the lab

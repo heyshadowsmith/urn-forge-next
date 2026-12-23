@@ -48,7 +48,7 @@ export const implementation: ContractCheckingImplementation = {
   structureOfAnObjectCheck: ({ value }) => (isKind(value, "object") ? value.properties !== undefined : value.properties === undefined && value.identifier === undefined),
   structureOfAnArrayCheck: ({ value }) => isKind(value, "array") === (value.items !== undefined),
   structureOfAMapCheck: ({ value }) => (isKind(value, "map") ? value.keys !== undefined && value.values !== undefined : value.keys === undefined && value.values === undefined),
-  structureOfAUnionCheck: ({ value }) => (isKind(value, "union") ? value.variants !== undefined : value.variants === undefined && value.tag === undefined),
+  structureOfAUnionCheck: ({ value }) => (isKind(value, "union") ? value.variants !== undefined : value.variants === undefined && value.untagged === undefined),
   guardsInOrderCheck: ({ value }) => {
     const guards = guardsOf(value);
     if (guards.length === 1) return guards.includes("always");
@@ -65,7 +65,6 @@ export const implementation: ContractCheckingImplementation = {
   conditionFitsOperationCheck: holds("condition-fits-operation"),
   contractFileNameCheck: holds("contract-file-name"),
   deprecatedPartCheck: holds("deprecated-part"),
-  distinctVariantsCheck: holds("distinct-variants"),
   stringKeysCheck: holds("string-keys"),
   domainMatchesFileCheck: holds("domain-matches-file"),
   finiteDefinitionCheck: holds("finite-definition"),
@@ -85,6 +84,7 @@ export const implementation: ContractCheckingImplementation = {
   rightSectionCheck: holds("right-section"),
   ruleArgumentsCheck: holds("rule-arguments"),
   taggedVariantsCheck: holds("tagged-variants"),
+  untaggedUnionCheck: holds("untagged-union"),
   typeArgumentsMatchCheck: holds("type-arguments-match"),
   uniqueDomainCheck: holds("unique-domain"),
 };

@@ -192,8 +192,9 @@ test("a union by a tag gives the edges of each variant, with its tag", () => {
   assert.deepEqual(edges['required-properties ["name"]'], [{ kind: "item", name: "a", price: "0" }, { kind: "item", price: "0" }]);
 });
 
-test("a union by the JSON type gives the edges of each variant", () => {
-  assert.deepEqual(Object.keys(edgesOfDefinition("either")).sort(), ["at-least-bound []", "at-least-characters []", "at-most-characters []", "at-most-fraction-digits []"]);
+test("a union with no tag gives the edges of each variant", () => {
+  const edges = shown(edgesOf(models, { ref: "urn:urn-smith:contract-checking:definition:kind-limit", arguments: {} }, checker));
+  assert.deepEqual(Object.keys(edges).sort(), ["at-least-items []", "distinct-items []", "one-of-choices [0]", "one-of-choices []"]);
 });
 
 test("a format gives a value of the format, and the same value with one part broken", () => {

@@ -238,7 +238,6 @@ definitions:
     variants:
       circle: urn:acme:orders:definition:circle
       square: urn:acme:orders:definition:square
-    tag: kind
     rules: none
   figure:
     description: A figure with a shape

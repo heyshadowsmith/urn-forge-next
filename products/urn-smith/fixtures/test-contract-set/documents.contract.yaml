@@ -13,16 +13,59 @@ definitions:
     type: union
     type-parameters: none
     variants:
-      number: decimal
-      text: string
-      flag: boolean
-      list:
+      number: urn:acme:documents:definition:json-number
+      text: urn:acme:documents:definition:json-text
+      list: urn:acme:documents:definition:json-list
+      table: urn:acme:documents:definition:json-table
+    rules: none
+  json-number:
+    description: A number of a JSON value
+    intent: Gives json its variant for a number
+    type: object
+    type-parameters: none
+    properties:
+      value: decimal
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - value
+  json-text:
+    description: A text of a JSON value
+    intent: Gives json its variant for a text
+    type: object
+    type-parameters: none
+    properties:
+      value: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - value
+  json-list:
+    description: A list of JSON values
+    intent: Gives json a list of itself that has no name of its own
+    type: object
+    type-parameters: none
+    properties:
+      items:
         urn:urn-smith:core:definition:list-of:
           t: urn:acme:documents:definition:json
-      table:
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - items
+  json-table:
+    description: A map of JSON values
+    intent: Gives json a map of itself that has no name of its own
+    type: object
+    type-parameters: none
+    properties:
+      entries:
         urn:urn-smith:core:definition:map-of:
           t: urn:acme:documents:definition:json
-    rules: none
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - entries
   outline:
     description: A list of at most three outlines
     intent: Narrows a list of itself
@@ -56,13 +99,35 @@ definitions:
     type: union
     type-parameters: none
     variants:
-      name: string
+      named: urn:acme:documents:definition:picture-name
       framed:
         urn:acme:documents:definition:frame:
           t: urn:acme:documents:definition:picture
-      many:
+      many: urn:acme:documents:definition:pictures
+    rules: none
+  picture-name:
+    description: The name of a picture
+    intent: Gives picture a variant that ends
+    type: object
+    type-parameters: none
+    properties:
+      name: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - name
+  pictures:
+    description: A list of pictures
+    intent: Gives picture a generic list to reach itself through
+    type: object
+    type-parameters: none
+    properties:
+      items:
         urn:acme:documents:definition:shelf:
           t: urn:acme:documents:definition:picture
-    rules: none
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - items
 rules: none
 operations: none

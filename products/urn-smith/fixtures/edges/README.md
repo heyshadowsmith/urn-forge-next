@@ -4,5 +4,5 @@ This directory contains the domain contract `urn:acme:edges` at version 1.0.0 an
 
 ## Contents
 
-- [`edges.contract.yaml`](edges.contract.yaml) holds one definition for each standard rule and format, narrowings, unions, and three rules of its own.
+- [`edges.contract.yaml`](edges.contract.yaml) holds one definition for each standard rule and format, narrowings, a union, and three rules of its own.
 - [`edges.implementation.ts`](edges.implementation.ts) is the implementation of `urn:acme:edges`, with a check that throws a `Failure` on 0.

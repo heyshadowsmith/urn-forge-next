@@ -1,7 +1,7 @@
 Feature: tagged-variants-check
   True when no file of the set breaks the rule tagged-variants.
 
-  Scenario: A variant that has the tag as a property breaks tagged-variants
+  Scenario: A variant that has a property kind breaks tagged-variants
     When I run "urn:urn-smith:contract-checking:operation:tagged-variants-check" with:
       """
       value:
@@ -31,7 +31,6 @@ Feature: tagged-variants-check
               intent: Gives the scenario a payment
               type-parameters: none
               type: union
-              tag: kind
               variants:
                 card: urn:acme:billing:definition:card
                 cash: urn:acme:billing:definition:card
@@ -44,7 +43,7 @@ Feature: tagged-variants-check
       false
       """
 
-  Scenario: Variants that do not have the tag keeps tagged-variants
+  Scenario: Variants that are objects with no property kind keeps tagged-variants
     When I run "urn:urn-smith:contract-checking:operation:tagged-variants-check" with:
       """
       value:
@@ -74,7 +73,6 @@ Feature: tagged-variants-check
               intent: Gives the scenario a payment
               type-parameters: none
               type: union
-              tag: kind
               variants:
                 card: urn:acme:billing:definition:card
                 cash: urn:acme:billing:definition:card
@@ -133,7 +131,6 @@ Feature: tagged-variants-check
               variants:
                 circle: urn:acme:billing:definition:circle
                 label: string
-              tag: shape
           rules: none
           operations: none
       """
@@ -142,7 +139,7 @@ Feature: tagged-variants-check
       false
       """
 
-  Scenario: A union with no tag of a text and a number keeps tagged-variants
+  Scenario: A union of a text and a number breaks tagged-variants
     When I run "urn:urn-smith:contract-checking:operation:tagged-variants-check" with:
       """
       value:
@@ -169,10 +166,10 @@ Feature: tagged-variants-check
       """
     Then the output is "result":
       """
-      true
+      false
       """
 
-  Scenario: A variant with a tag that names no part keeps tagged-variants
+  Scenario: A variant that names no part keeps tagged-variants
     When I run "urn:urn-smith:contract-checking:operation:tagged-variants-check" with:
       """
       value:
@@ -201,7 +198,116 @@ Feature: tagged-variants-check
               variants:
                 line: urn:acme:lab:definition:line
                 page: urn:acme:lab:definition:page
-              tag: kind
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      true
+      """
+
+  Scenario: A variant that is a union breaks tagged-variants
+    When I run "urn:urn-smith:contract-checking:operation:tagged-variants-check" with:
+      """
+      value:
+        lab.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: lab
+            version: 1.0.0
+            description: The lab of a customer
+            intent: Gives the scenario a contract to check
+          uses: none
+          definitions:
+            line:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type: object
+              type-parameters: none
+              properties:
+                label: string
+              rules: none
+            inner:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type: union
+              type-parameters: none
+              variants:
+                line: urn:acme:lab:definition:line
+                page: urn:acme:lab:definition:line
+              rules: none
+            outer:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type: union
+              type-parameters: none
+              variants:
+                line: urn:acme:lab:definition:line
+                inner: urn:acme:lab:definition:inner
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
+  Scenario: A variant that is a type parameter breaks tagged-variants
+    When I run "urn:urn-smith:contract-checking:operation:tagged-variants-check" with:
+      """
+      value:
+        lab.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: lab
+            version: 1.0.0
+            description: The lab of a customer
+            intent: Gives the scenario a contract to check
+          uses: none
+          definitions:
+            either:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type: union
+              type-parameters:
+                a: any
+                b: any
+              variants:
+                a: a
+                b: b
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
+  Scenario: A union that leaves out its tag keeps tagged-variants
+    When I run "urn:urn-smith:contract-checking:operation:tagged-variants-check" with:
+      """
+      value:
+        lab.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: lab
+            version: 1.0.0
+            description: The lab of a customer
+            intent: Gives the scenario a contract to check
+          uses: none
+          definitions:
+            value:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type: union
+              type-parameters: none
+              untagged: true
+              variants:
+                text: string
+                flag: boolean
               rules: none
           rules: none
           operations: none

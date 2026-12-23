@@ -109,6 +109,12 @@ definitions:
     type: boolean
     type-parameters: none
     rules: none
+  untagged:
+    description: True when a union of the contract-checking contract has no tag
+    intent: Lets the contract-checking contract describe YAML that people write, such as none or a map
+    type: boolean
+    type-parameters: none
+    rules: none
   definitions:
     description: The definitions of a contract by name
     intent: Holds each type that the contract declares
@@ -122,6 +128,7 @@ definitions:
     intent: Lets a contract write none where it has no definitions of a contract
     type: union
     type-parameters: none
+    untagged: true
     variants:
       none: urn:urn-smith:contract-checking:definition:none-word
       some: urn:urn-smith:contract-checking:definition:definitions
@@ -141,7 +148,7 @@ definitions:
       keys: urn:urn-smith:contract-checking:definition:type-expression
       values: urn:urn-smith:contract-checking:definition:type-expression
       variants: urn:urn-smith:contract-checking:definition:variants
-      tag: urn:urn-smith:contract-checking:definition:name
+      untagged: urn:urn-smith:contract-checking:definition:untagged
       identifier: urn:urn-smith:contract-checking:definition:name
       identifies: urn:urn-smith:contract-checking:definition:contract-urn
       rules: urn:urn-smith:contract-checking:definition:rule-uses-or-none
@@ -163,6 +170,7 @@ definitions:
     intent: Types a property, an item, an input or an output
     type: union
     type-parameters: none
+    untagged: true
     variants:
       name: urn:urn-smith:contract-checking:definition:type-name
       application: urn:urn-smith:contract-checking:definition:type-application
@@ -189,6 +197,7 @@ definitions:
     intent: Lets a type argument be a type of its own
     type: union
     type-parameters: none
+    untagged: true
     variants:
       name: urn:urn-smith:contract-checking:definition:type-name
       arguments: urn:urn-smith:contract-checking:definition:type-arguments
@@ -214,6 +223,7 @@ definitions:
     intent: Lets a contract write none where it has no type parameters of a part
     type: union
     type-parameters: none
+    untagged: true
     variants:
       none: urn:urn-smith:contract-checking:definition:none-word
       some: urn:urn-smith:contract-checking:definition:type-parameters
@@ -223,6 +233,7 @@ definitions:
     intent: Limits what a type parameter may be
     type: union
     type-parameters: none
+    untagged: true
     variants:
       any: urn:urn-smith:contract-checking:definition:any-kind
       kinds: urn:urn-smith:contract-checking:definition:kinds
@@ -302,6 +313,7 @@ definitions:
     intent: Lets a contract write none where it has no contracts that a contract uses
     type: union
     type-parameters: none
+    untagged: true
     variants:
       none: urn:urn-smith:contract-checking:definition:none-word
       some: urn:urn-smith:contract-checking:definition:uses
@@ -327,6 +339,7 @@ definitions:
     intent: Lets a contract write none where it has no rules of a contract
     type: union
     type-parameters: none
+    untagged: true
     variants:
       none: urn:urn-smith:contract-checking:definition:none-word
       some: urn:urn-smith:contract-checking:definition:rule-declarations
@@ -360,6 +373,7 @@ definitions:
     intent: Lets the core write none for a rule that no contract uses
     type: union
     type-parameters: none
+    untagged: true
     variants:
       none: urn:urn-smith:contract-checking:definition:none-word
       some: urn:urn-smith:contract-checking:definition:places
@@ -422,6 +436,7 @@ definitions:
     intent: Lets a contract write none where it has no operations of a contract
     type: union
     type-parameters: none
+    untagged: true
     variants:
       none: urn:urn-smith:contract-checking:definition:none-word
       some: urn:urn-smith:contract-checking:definition:operations
@@ -513,6 +528,7 @@ definitions:
     intent: Lets a contract write none where it has no rules that a place uses
     type: union
     type-parameters: none
+    untagged: true
     variants:
       none: urn:urn-smith:contract-checking:definition:none-word
       some: urn:urn-smith:contract-checking:definition:rule-uses
@@ -539,6 +555,7 @@ definitions:
     intent: Lets a contract write none where it has no arguments of a rule use
     type: union
     type-parameters: none
+    untagged: true
     variants:
       none: urn:urn-smith:contract-checking:definition:none-word
       some: urn:urn-smith:contract-checking:definition:arguments
@@ -548,6 +565,7 @@ definitions:
     intent: Holds one value that a rule use gives
     type: union
     type-parameters: none
+    untagged: true
     variants:
       text: string
       number: decimal
@@ -736,15 +754,6 @@ rules:
     failure-message: Must not name a part that its contract marks deprecated
     fix: Name the part that replaces it
     severity: warning
-  distinct-variants:
-    description: Each variant of a union without a tag has a JSON type that no other variant has
-    intent: Lets a reader tell the variants of a union apart
-    applies-to:
-      - map
-    check: urn:urn-smith:contract-checking:operation:distinct-variants-check
-    failure-message: Must have a JSON type that no other variant has, or the union needs a tag
-    fix: Give the union a tag, or change the variant
-    severity: error
   string-keys:
     description: The keys of each map are string, or a definition that narrows string
     intent: Keeps each entry of a map, because the keys of a JSON object are texts
@@ -976,8 +985,8 @@ rules:
     applies-to:
       - object
     check: urn:urn-smith:contract-checking:operation:structure-of-a-union-check
-    failure-message: A union needs variants, and only a union has variants or a tag
-    fix: Give a union variants, and remove variants and tag from any other kind
+    failure-message: A union needs variants, and only a union has variants or untagged
+    fix: Give a union variants, and remove variants and untagged from any other kind
     severity: error
   structure-of-an-array:
     description: A definition of the kind array has what that kind needs, and no other definition has it
@@ -998,13 +1007,22 @@ rules:
     fix: Give an object properties, and remove properties and identifier from any other kind
     severity: error
   tagged-variants:
-    description: Each variant of a tagged union is an object that does not have the tag as a property
-    intent: Lets the tag name the variant of each value
+    description: Each variant of a union is an object with no property kind
+    intent: Lets the tag kind name the variant of each value
     applies-to:
       - map
     check: urn:urn-smith:contract-checking:operation:tagged-variants-check
-    failure-message: Must be an object that does not have the tag as a property
-    fix: Make the variant an object without the tag
+    failure-message: Must be an object with no property kind, because the union writes the name of the variant there
+    fix: Name an object definition with no property kind, and put a value of another kind in one of its properties
+    severity: error
+  untagged-union:
+    description: No union says if it has a tag, except in the contract-checking contract
+    intent: Gives each union the tag kind, so saved data always says its variant
+    applies-to:
+      - map
+    check: urn:urn-smith:contract-checking:operation:untagged-union-check
+    failure-message: Must not be here, because each union has the tag kind
+    fix: Remove untagged, and make each variant an object
     severity: error
   type-arguments-match:
     description: Each type application gives each type parameter of its definition once, and no other
@@ -1084,7 +1102,7 @@ operations:
           when: always
     rules: none
   structure-of-a-union-check:
-    description: True when a definition of the kind union has variants, and no other definition has variants or tag
+    description: True when a definition of the kind union has variants, and no other definition has variants or untagged
     intent: Checks the rule structure-of-a-union
     type-parameters: none
     input: urn:urn-smith:contract-checking:definition:definition-check-input
@@ -1207,17 +1225,6 @@ operations:
   deprecated-part-check:
     description: True when no file of the set breaks the rule deprecated-part
     intent: Checks the rule deprecated-part across the whole set
-    type-parameters: none
-    input: urn:urn-smith:contract-checking:definition:set-check-input
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
-  distinct-variants-check:
-    description: True when no file of the set breaks the rule distinct-variants
-    intent: Checks the rule distinct-variants across the whole set
     type-parameters: none
     input: urn:urn-smith:contract-checking:definition:set-check-input
     outputs:
@@ -1438,6 +1445,17 @@ operations:
   tagged-variants-check:
     description: True when no file of the set breaks the rule tagged-variants
     intent: Checks the rule tagged-variants across the whole set
+    type-parameters: none
+    input: urn:urn-smith:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  untagged-union-check:
+    description: True when no file of the set breaks the rule untagged-union
+    intent: Checks the rule untagged-union across the whole set
     type-parameters: none
     input: urn:urn-smith:contract-checking:definition:set-check-input
     outputs:

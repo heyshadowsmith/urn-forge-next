@@ -16,7 +16,6 @@ const SET_RULES = [
   "condition-fits-operation",
   "contract-file-name",
   "deprecated-part",
-  "distinct-variants",
   "string-keys",
   "domain-matches-file",
   "finite-definition",
@@ -39,6 +38,7 @@ const SET_RULES = [
   "tagged-variants",
   "type-arguments-match",
   "unique-domain",
+  "untagged-union",
 ];
 
 test("the contract-checking contract passes the check with no problem and no warning", () => {
