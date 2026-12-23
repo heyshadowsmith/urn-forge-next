@@ -812,6 +812,185 @@ definitions:
             - readme
             - links
             - paths
+  map-version:
+    description: The version of the format of docs-map.yml
+    intent: Refuses a file of a format that docs-check does not know
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:at-least-bound:
+          bound: 1
+      - urn:urn-smith:core:rule:at-most-bound:
+          bound: 1
+  repo-url:
+    description: The https address of the repository on GitHub, with no slash at its end
+    intent: Lets docs-check tell a link to its own repository
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:matches-pattern:
+          pattern: 'https://[^\s]+[^/]'
+  dropped-path:
+    description: A path from the root of the repository, with a slash at its start and no wildcard
+    intent: Names one file that must not come back in a copy
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:matches-pattern:
+          pattern: '/[^*?\[]+'
+  dropped-paths:
+    description: The files that were dropped from the copies of other projects
+    intent: Keeps a dropped file out of each update of its copy
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:docs-check:definition:dropped-path
+    rules: none
+  word-count:
+    description: The fewest words of a sentence that docs-check compares
+    intent: Lets short sentences repeat
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
+          digits: 0
+      - urn:urn-smith:core:rule:at-least-bound:
+          bound: 1
+  decision-settings:
+    description: The folder of the decision records of the repository, the folders of the records of its products, and the patterns of the files whose change needs a record
+    intent: Tells docs-check where records live and when to ask for one
+    type: object
+    type-parameters: none
+    properties:
+      dir: string
+      dirs: urn:urn-smith-tools:docs-check:definition:values
+      triggers: urn:urn-smith-tools:docs-check:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - dir
+            - triggers
+  drift-setting:
+    description: The patterns of the files of one drift rule, and the patterns of the docs that must change with them when any doc that links them is not enough
+    intent: Ties a set of files to its docs
+    type: object
+    type-parameters: none
+    properties:
+      paths: urn:urn-smith-tools:docs-check:definition:values
+      docs: urn:urn-smith-tools:docs-check:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - paths
+  drift-settings:
+    description: The drift rules of the repository
+    intent: Holds each set of files that must change together with its docs
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:docs-check:definition:drift-setting
+    rules: none
+  duplicate-settings:
+    description: The fewest words of a sentence that docs-check compares, and the patterns of the docs that it leaves out
+    intent: Sets when a repeated sentence is a problem
+    type: object
+    type-parameters: none
+    properties:
+      min-words: urn:urn-smith-tools:docs-check:definition:word-count
+      exempt: urn:urn-smith-tools:docs-check:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - min-words
+            - exempt
+  docs-map:
+    description: The settings of docs-map.yml, with a hyphen for each underscore in a name
+    intent: Refuses a file that docs-check cannot read, and names each problem in it
+    type: object
+    type-parameters: none
+    properties:
+      version: urn:urn-smith-tools:docs-check:definition:map-version
+      mode: urn:urn-smith-tools:docs-check:definition:mode
+      repo-url: urn:urn-smith-tools:docs-check:definition:repo-url
+      sites: urn:urn-smith-tools:docs-check:definition:values
+      decisions: urn:urn-smith-tools:docs-check:definition:decision-settings
+      readme-optional: urn:urn-smith-tools:docs-check:definition:values
+      unlisted: urn:urn-smith-tools:docs-check:definition:values
+      vendored: urn:urn-smith-tools:docs-check:definition:values
+      vendored-dropped: urn:urn-smith-tools:docs-check:definition:dropped-paths
+      drift: urn:urn-smith-tools:docs-check:definition:drift-settings
+      duplicates: urn:urn-smith-tools:docs-check:definition:duplicate-settings
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - version
+            - mode
+            - sites
+            - decisions
+            - readme-optional
+            - unlisted
+            - drift
+            - duplicates
+  report:
+    description: The file that docs-check writes for the next step, with its mode, the commits that it compared, or only the head when there was no base, and the problems that it found, with a hyphen for each underscore in a name
+    intent: Lets the next step read only a report that docs-check wrote
+    type: object
+    type-parameters: none
+    properties:
+      schema-version: urn:urn-smith-tools:docs-check:definition:map-version
+      mode: urn:urn-smith-tools:docs-check:definition:mode
+      base: string
+      head: string
+      failures: urn:urn-smith-tools:docs-check:definition:failures
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - schema-version
+            - mode
+            - head
+            - failures
+  status-facts:
+    description: The mode of docs-check, how many problems it found, and the labels of the pull request
+    intent: Gives pr-status what it decides
+    type: object
+    type-parameters: none
+    properties:
+      mode: urn:urn-smith-tools:docs-check:definition:mode
+      problems: urn:urn-smith-tools:docs-check:definition:count
+      labels: urn:urn-smith-tools:docs-check:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - mode
+            - problems
+            - labels
+  status-state:
+    description: The state of the commit status of docs-check
+    intent: Names the two states that docs-check sets
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - success
+            - failure
+  pr-status:
+    description: The docs label of a pull request with its color, its stale docs labels, and the state and description of its commit status
+    intent: Tells the shell what to change on the pull request
+    type: object
+    type-parameters: none
+    properties:
+      label: string
+      color: string
+      stale: urn:urn-smith-tools:docs-check:definition:values
+      state: urn:urn-smith-tools:docs-check:definition:status-state
+      description: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - label
+            - color
+            - stale
+            - state
+            - description
 rules: none
 operations:
   parse-doc:
@@ -1038,6 +1217,18 @@ operations:
     outputs:
       - result:
           value: urn:urn-smith-tools:docs-check:definition:failures
+          rules: none
+          when: always
+    rules: none
+    body: none
+  pr-status:
+    description: The label docs:ok or docs:problems with its color, each other docs label as stale, and a status that fails only when the mode is enforce and there is a problem, and that counts the problems
+    intent: Applies the result of docs-check to the pull request, and to the exit code of its command
+    type-parameters: none
+    input: urn:urn-smith-tools:docs-check:definition:status-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:docs-check:definition:pr-status
           rules: none
           when: always
     rules: none

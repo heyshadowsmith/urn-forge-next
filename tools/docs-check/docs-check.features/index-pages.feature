@@ -330,3 +330,22 @@ Feature: index-pages
       """
       []
       """
+
+  Scenario: A folder with only child folders needs an index
+    When I run "urn:urn-smith-tools:docs-check:operation:index-pages" with:
+      """
+      folders:
+        - dir: "docs/guide"
+          site: "docs"
+          pages: []
+          children:
+            - "docs/guide/a"
+          has-index: false
+          targets: []
+      """
+    Then the output is "result":
+      """
+      - rule: "index-lists-pages"
+        path: "docs/guide/index.md"
+        message: "`docs/guide` holds pages, so it needs an index.md that links each one"
+      """

@@ -56,7 +56,7 @@ A file that the human does not want stays out of the repository, also after an u
 - [`tools/docs-check/tree.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/tree.ts)
 - [`tools/docs-check/run.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/run.ts)
 - [`tools/docs-check/config.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/config.ts)
-- [`tools/docs-check/schema.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/schema.json)
+- [`tools/docs-check/docs-check.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/docs-check/docs-check.contract.yaml)
 - [`.markdownlint-cli2.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.markdownlint-cli2.yaml)
 - [`risk-map.yml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/risk-map.yml)
 - [`.agents/skills/pr-prep/SKILL.md`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/.agents/skills/pr-prep/SKILL.md)

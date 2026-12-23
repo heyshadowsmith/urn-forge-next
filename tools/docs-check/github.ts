@@ -1,7 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { githubApi, githubJson } from "../github-retry/gh.ts";
-import { MARKER } from "./report.ts";
-import type { Report } from "./run.ts";
+import { MARKER, readReport, statusOf } from "./report.ts";
 
 const [repo, number, sha, reportPath, commentPath] = process.argv.slice(2);
 
@@ -16,7 +15,7 @@ if (!existsSync(reportPath)) {
   process.exit(0);
 }
 
-const report: Report = JSON.parse(readFileSync(reportPath, "utf8"));
+const report = readReport(readFileSync(reportPath, "utf8"));
 const body = readFileSync(commentPath, "utf8");
 
 const comments: { id: number; body: string }[] = [];
@@ -30,17 +29,15 @@ if (existing === undefined) githubApi(["-X", "POST", `repos/${repo}/issues/${num
 else if (existing.body !== body) callGithub("-X", "PATCH", `repos/${repo}/issues/comments/${existing.id}`, "-f", `body=${body}`);
 
 const labels = readGithubJson<{ labels: { name: string }[] }>(`repos/${repo}/pulls/${number}`).labels.map((l) => l.name);
-const label = report.failures.length === 0 ? "docs:ok" : "docs:problems";
-for (const name of labels.filter((n) => n.startsWith("docs:") && n !== label)) githubApi(["-X", "DELETE", `repos/${repo}/issues/${number}/labels/${encodeURIComponent(name)}`], { ok: /HTTP 404/ });
+const { label, color, stale, state, description } = statusOf(report.mode, report.failures.length, labels);
+for (const name of stale) githubApi(["-X", "DELETE", `repos/${repo}/issues/${number}/labels/${encodeURIComponent(name)}`], { ok: /HTTP 404/ });
 if (!labels.includes(label)) {
   try {
-    callGithub("-X", "POST", `repos/${repo}/labels`, "-f", `name=${label}`, "-f", `color=${label === "docs:ok" ? "0e8a16" : "d93f0b"}`);
+    callGithub("-X", "POST", `repos/${repo}/labels`, "-f", `name=${label}`, "-f", `color=${color}`);
   } catch {
     process.stderr.write(`The ${label} label already exists.\n`);
   }
   callGithub("-X", "POST", `repos/${repo}/issues/${number}/labels`, "-f", `labels[]=${label}`);
 }
 
-const shadow = report.mode === "shadow";
-const count = report.failures.length;
-status(shadow || count === 0 ? "success" : "failure", `${shadow ? "shadow: " : ""}${count === 0 ? "no problems" : `${count} problem${count === 1 ? "" : "s"}`}`);
+status(state, description);

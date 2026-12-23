@@ -482,3 +482,26 @@ Feature: readme-children
         path: "z/README.md"
         message: "## Contents does not link `a.ts`, `b.ts`"
       """
+
+  Scenario: A docs site with no README or with no index has nothing to link
+    When I run "urn:urn-smith-tools:docs-check:operation:readme-children" with:
+      """
+      files:
+        - "README.md"
+        - "site/README.md"
+        - "other/index.md"
+      entries: []
+      folders: []
+      sites:
+        - "site"
+        - "other"
+      links:
+        - doc: "README.md"
+          targets: []
+        - doc: "site/README.md"
+          targets: []
+      """
+    Then the output is "result":
+      """
+      []
+      """

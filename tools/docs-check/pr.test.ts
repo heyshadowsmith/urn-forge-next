@@ -3,8 +3,9 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
+import { parseDocsMap } from "./config.ts";
 import { createRepo, type Files, type Repo } from "../risk-scan/fixture.ts";
-import { MARKER } from "./report.ts";
+import { MARKER, readReport, serialize } from "./report.ts";
 import { run } from "./run.ts";
 
 const CLI = new URL("./cli.ts", import.meta.url).pathname;
@@ -97,6 +98,38 @@ test("the CLI writes the report, passes in shadow mode and fails when enforced",
   const passing = spawnSync(process.execPath, [CLI, "--head", "pr"], { cwd: clean.dir, encoding: "utf8" });
   assert.equal(passing.status, 0);
   assert.ok(passing.stdout.includes("**Docs: `ok`.**"));
+});
+
+test("a docs map with an unknown, missing or wrong setting is refused, and the message names the setting as the file writes it", () => {
+  const refused = (text: string): string => {
+    try {
+      parseDocsMap(text);
+    } catch (error) {
+      return (error as Error).message;
+    }
+    return "";
+  };
+  assert.equal(refused(MAP), "");
+  assert.match(refused(`${MAP}extra: 1\n`), /\/extra /);
+  assert.match(refused(`${MAP}extra_key: 1\n`), /\/extra_key /);
+  assert.match(refused(MAP.replace("min_words", "min-words")), /\/duplicates\/min-words /);
+  assert.match(refused(MAP.replace("min_words: 8", "min_words: 0")), /\/duplicates\/min_words /);
+  assert.match(refused(MAP.replace("sites: []", "sites: [5]")), /\/sites\/0 /);
+  assert.match(refused(MAP.replace("sites: []\n", "")), /sites/);
+  assert.match(refused(MAP.replace("mode: shadow", "mode: loud")), /\/mode /);
+  assert.match(refused(`${MAP}repo_url: https://github.com/o/r/\n`), /\/repo_url /);
+  assert.match(refused(`${MAP}vendored_dropped: ["/a/*.md"]\n`), /\/vendored_dropped\/0 /);
+});
+
+test("the report reads back as it was written, and a report with other fields is refused", () => {
+  const repo = prRepo([{ files: { "tool/main.ts": "export const a = 2;\n" }, message: message("feat: a", ["Effect: modify"]) }]);
+  for (const base of ["main", undefined]) {
+    const written = run({ cwd: repo.dir, head: "pr", ...(base === undefined ? {} : { base }) });
+    const read = readReport(serialize(written));
+    assert.equal(read.base, written.base ?? undefined);
+    assert.deepEqual(read.failures.map(({ path, message: text }) => ({ path, text })), written.failures.map(({ path, message: text }) => ({ path, text })));
+    assert.throws(() => readReport(serialize({ ...written, mode: "loud" })));
+  }
 });
 
 test("a missing or broken docs map exits with 3", () => {

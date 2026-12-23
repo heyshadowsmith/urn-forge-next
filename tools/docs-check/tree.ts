@@ -96,7 +96,7 @@ export const indexTree = (tree: Tree, map: DocsMap, outputs: string[]): Index =>
       const found = patterns.get(key(doc, target));
       return { doc, target, output: found !== undefined && isOutput(found.trimmed), "glob-found": found !== undefined && found.globs.some(matches) };
     });
-    const facts = { files: tree.paths, dirs: [...dirs].sort(), sites: map.sites, ...(map.repo_url === undefined ? {} : { "repo-url": map.repo_url }), links, paths };
+    const facts = { files: tree.paths, dirs: [...dirs].sort(), sites: map.sites, ...(map["repo-url"] === undefined ? {} : { "repo-url": map["repo-url"] }), links, paths };
     return docs.resolveRefs(v.parse(docs.ResolveFactsSchema, facts));
   };
   const linkCache = new Map<string, { resolved?: string; github: boolean }>();
@@ -172,7 +172,7 @@ const checkDecision = (path: string, doc: Doc, numbers: Set<string>, index: Inde
 export const checkTree = (tree: Tree, map: DocsMap, index: Index): Failure[] => {
   const failures: Failure[] = [];
   const unlisted = gitignoreMatcher(map.unlisted);
-  const optional = gitignoreMatcher(map.readme_optional);
+  const optional = gitignoreMatcher(map["readme-optional"]);
   const vendored = gitignoreMatcher(map.vendored ?? []);
   const vendorRoot = (path: string): string | undefined => {
     let root: string | undefined;
@@ -184,7 +184,7 @@ export const checkTree = (tree: Tree, map: DocsMap, index: Index): Failure[] => 
   const linksOf = (doc: string): string[] =>
     index.files.has(doc) ? [...new Set(index.parsed(doc).links.map((link) => index.resolveLink(doc, link.target)).filter((t): t is string => t !== undefined))].sort() : [];
   const paths = [...tree.paths].sort();
-  failures.push(...failuresOf(docs.droppedFiles(v.parse(docs.DroppedFactsSchema, { dropped: map.vendored_dropped ?? [], files: paths }))));
+  failures.push(...failuresOf(docs.droppedFiles(v.parse(docs.DroppedFactsSchema, { dropped: map["vendored-dropped"] ?? [], files: paths }))));
 
   const folders = [...new Set(paths.map(dirOf))]
     .sort()
@@ -236,14 +236,14 @@ export const checkTree = (tree: Tree, map: DocsMap, index: Index): Failure[] => 
     const doc = index.parsed(path);
     const kind = index.layer(path);
     if (kind === "readme" || kind === "index" || kind === "page") failures.push(...shapeOf(path, kind, doc));
-    else if (kind === "decision") failures.push(...checkDecision(path, doc, numbersIn.get(dirOf(path)) ?? new Set(), index, map.repo_url));
+    else if (kind === "decision") failures.push(...checkDecision(path, doc, numbersIn.get(dirOf(path)) ?? new Set(), index, map["repo-url"]));
   }
 
   const exempt = gitignoreMatcher(map.duplicates.exempt);
   const compared = index.docs
     .filter((path) => !(TOP_FILES.includes(path) || exempt(path) || index.isDecision(path) || vendored(path)))
     .map((path) => ({ path, lines: coreDoc(index.parsed(path)).prose }));
-  failures.push(...failuresOf(docs.duplicates(v.parse(docs.DuplicateFactsSchema, { docs: compared, "min-words": Decimal.of(String(map.duplicates.min_words)) }))));
+  failures.push(...failuresOf(docs.duplicates(v.parse(docs.DuplicateFactsSchema, { docs: compared, "min-words": map.duplicates["min-words"] }))));
 
   const scripts = new Set<string>();
   for (const path of tree.paths.filter((p) => basename(p) === "package.json")) {
@@ -261,7 +261,7 @@ export const checkTree = (tree: Tree, map: DocsMap, index: Index): Failure[] => 
       const ref = index.pathReference(path, code.target);
       return { target: code.target, line: Decimal.of(String(code.line)), checked: ref.checked, found: ref.found };
     });
-    const facts = { path, "in-site": index.site(path) !== undefined, readme: index.layer(path) === "readme", ...(map.repo_url === undefined ? {} : { "repo-url": map.repo_url }), links, paths };
+    const facts = { path, "in-site": index.site(path) !== undefined, readme: index.layer(path) === "readme", ...(map["repo-url"] === undefined ? {} : { "repo-url": map["repo-url"] }), links, paths };
     failures.push(...failuresOf(docs.linkProblems(v.parse(docs.LinkProblemFactsSchema, facts))));
     const core = coreDoc(doc);
     failures.push(...failuresOf(docs.scriptsExist(v.parse(docs.ScriptFactsSchema, { path, lines: [...core.prose, ...core.fenced], scripts: [...scripts] }))));

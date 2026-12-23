@@ -1390,3 +1390,118 @@ Feature: resolve-refs
       links: []
       paths: []
       """
+
+  Scenario: Each climb out of the repository keeps its dots
+    When I run "urn:urn-smith-tools:docs-check:operation:resolve-refs" with:
+      """
+      files:
+        - "a.md"
+        - "b.md"
+        - "docs/index.md"
+      dirs:
+        - "docs"
+      sites:
+        - "docs"
+      repo-url: "https://github.com/o/r"
+      links:
+        - doc: "a.md"
+          target: "../../b.md"
+      paths: []
+      """
+    Then the output is "result":
+      """
+      links:
+        - doc: "a.md"
+          target: "../../b.md"
+          resolved: "../../b.md"
+          on-github: false
+      paths: []
+      """
+
+  Scenario: A link to another repository on GitHub names no path
+    When I run "urn:urn-smith-tools:docs-check:operation:resolve-refs" with:
+      """
+      files:
+        - "a.md"
+        - "b.md"
+        - "docs/index.md"
+      dirs:
+        - "docs"
+      sites:
+        - "docs"
+      repo-url: "https://github.com/o/r"
+      links:
+        - doc: "a.md"
+          target: "https://github.com/o/z/blob/main/b.md"
+      paths: []
+      """
+    Then the output is "result":
+      """
+      links:
+        - doc: "a.md"
+          target: "https://github.com/o/z/blob/main/b.md"
+          on-github: false
+      paths: []
+      """
+
+  Scenario: A docs site at the root of the repository finds a page with no extension
+    When I run "urn:urn-smith-tools:docs-check:operation:resolve-refs" with:
+      """
+      files:
+        - "a.md"
+        - "b.md"
+        - "docs/index.md"
+      dirs:
+        - "docs"
+      sites:
+        - ""
+      repo-url: "https://github.com/o/r"
+      links:
+        - doc: "a.md"
+          target: "b"
+        - doc: "docs/index.md"
+          target: "/b"
+      paths: []
+      """
+    Then the output is "result":
+      """
+      links:
+        - doc: "a.md"
+          target: "b"
+          resolved: "b.md"
+          on-github: false
+        - doc: "docs/index.md"
+          target: "/b"
+          resolved: "b.md"
+          on-github: false
+      paths: []
+      """
+
+  Scenario: A folder named with no slash is not a path
+    When I run "urn:urn-smith-tools:docs-check:operation:resolve-refs" with:
+      """
+      files:
+        - "a.md"
+        - "b.md"
+        - "docs/index.md"
+      dirs:
+        - "docs"
+      sites:
+        - "docs"
+      repo-url: "https://github.com/o/r"
+      links: []
+      paths:
+        - doc: "a.md"
+          target: "docs"
+          output: false
+          glob-found: false
+      """
+    Then the output is "result":
+      """
+      links: []
+      paths:
+        - doc: "a.md"
+          target: "docs"
+          checked: false
+          found: false
+      """
