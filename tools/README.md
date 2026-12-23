@@ -19,7 +19,7 @@ This directory contains the tools that humans and AI agents write for the URN Sm
 - [ESLint](https://eslint.org/) 10.16.0
 - [picomatch](https://github.com/micromatch/picomatch) 4.0.7
 - [semver](https://github.com/npm/node-semver) 7.8.6
-- The [URN Smith runtime](../products/urn-smith/src/contracts/README.md): each tool reads its values with its own copy, so all tools refuse the same values
+- The [URN Smith runtime](../products/urn-smith/src/contracts/README.md): each tool reads its values with its own copy, so all tools refuse the same values and give each broken rule
 - [TypeScript](https://www.typescriptlang.org/) 6.0.3
 - [Valibot](https://valibot.dev/) 1.6.0, which `github-retry/` imports to check the input of each retry
 - [YAML](https://eemeli.org/yaml/) 2.9.1
