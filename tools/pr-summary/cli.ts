@@ -4,6 +4,7 @@ import { classifier } from "../risk-scan/classify.ts";
 import type { Surface } from "../risk-scan/config.ts";
 import { gitAt, lines } from "../risk-scan/git.ts";
 import { loadMap } from "../risk-scan/scan.ts";
+import { readReport } from "../risk-scan/report.ts";
 import type { Report } from "../risk-scan/types.ts";
 import { type Commit, type Config, parseNumstat, summarize } from "./summarize.ts";
 
@@ -28,6 +29,6 @@ const { map } = loadMap(repoGit, mergeBase, head);
 const classify = classifier(map, lines(repoGit.run("ls-tree", "-r", "--name-only", head)), (path) => repoGit.show(head, path));
 const surfaceOf = (path: string): Surface => classify.surface(path).surface;
 
-const risk: Report | undefined = reportPath !== undefined && existsSync(reportPath) ? JSON.parse(readFileSync(reportPath, "utf8")) : undefined;
+const risk: Report | undefined = reportPath !== undefined && existsSync(reportPath) ? readReport(readFileSync(reportPath, "utf8")) : undefined;
 
 process.stdout.write(JSON.stringify(summarize(commits, config, { repo, number: Number(number) }, surfaceOf, risk, map.bands)));

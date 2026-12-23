@@ -1,5 +1,6 @@
 import { gitAt, lines } from "../risk-scan/git.ts";
 import { declaredEffect, parseMessage, trailerValues } from "../risk-scan/message.ts";
+import { settingsText } from "../risk-scan/settings.ts";
 import { ConfigError, parseDocsMap } from "./config.ts";
 import { checkPr, type PrChange, type PrCommit } from "./pr.ts";
 import { checkTree, indexTree, sortFailures, type Failure } from "./tree.ts";
@@ -25,7 +26,7 @@ export const run = (input: RunInput): Report => {
   const head = git.run("rev-parse", input.head).trim();
   const configPath = "docs-map.yml";
   const mergeBase = input.base === undefined ? undefined : git.run("merge-base", input.base, head).trim();
-  const text = (mergeBase === undefined ? undefined : git.show(mergeBase, configPath)) ?? git.show(head, configPath);
+  const text = settingsText(git, mergeBase, head, configPath);
   if (text === undefined) throw new ConfigError(`${configPath} was not found`);
   const map = parseDocsMap(text);
   const tree = { paths: lines(git.run("ls-tree", "-r", "--name-only", head)), read: (path: string) => git.show(head, path) };

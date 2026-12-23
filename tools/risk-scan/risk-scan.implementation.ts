@@ -1,10 +1,11 @@
-import { CountSchema, PrStatusSchema, StructureResultSchema, SplitPlanSchema, MixResultSchema, CheckFailuresSchema, type CheckFailure, ReversibleResultSchema, UnitEffectSchema, VerifyResultSchema, type VerifyFactsFields, CoverageValueSchema, GroupScoreSchema, UnitScoreSchema, type UnitFactsFields, VerdictResultSchema, CoverageResultSchema, CoverageSchema, DependencyDiffSchema, GlobRuleSchema, HunksSchema, ChangeEntriesSchema, ImportNextSchema, LogicResultSchema, OccurrenceResultSchema, RegistrySchema, MessageSchema, type Message, type RiskScanImplementation, type Problem, ProblemsSchema, type Problems, SurfacePickSchema, TierPickSchema, type Trailer, ValuesSchema } from "./risk-scan.generated.ts";
+import { EffectsSchema, SettingsSourceSchema, type ReasonFields, CountSchema, PrStatusSchema, StructureResultSchema, SplitPlanSchema, MixResultSchema, CheckFailuresSchema, type CheckFailure, ReversibleResultSchema, UnitEffectSchema, VerifyResultSchema, type VerifyFactsFields, CoverageValueSchema, GroupScoreSchema, UnitScoreSchema, type UnitFactsFields, VerdictResultSchema, CoverageResultSchema, CoverageSchema, DependencyDiffSchema, GlobRuleSchema, HunksSchema, ChangeEntriesSchema, ImportNextSchema, LogicResultSchema, OccurrenceResultSchema, RegistrySchema, MessageSchema, type Message, type RiskScanImplementation, type Problem, ProblemsSchema, type Problems, SurfacePickSchema, TierPickSchema, type Trailer, ValuesSchema } from "./risk-scan.generated.ts";
 import { parseOrFail, Decimal, valueOf } from "./runtime.ts";
 
 const OPERATION = "urn:urn-smith-tools:risk-scan:operation:";
 const EFFECTS = ["none", "additive", "modify", "remove"];
 const KNOWN = ["Effect", "Flag", "Reversible", "Incident", "Split-Of", "Risk-Score", "Risk-Band", "Docs", "Decision"];
-const TRAILER = /^([A-Za-z0-9][A-Za-z0-9-]*): (.+)$/;
+const TRAILER = /^([A-Za-z0-9][A-Za-z0-9-]*): (.+)$/g;
+const DECISION = /^\d{4}$/;
 const HEADER = /^(\w+)(?:\(([^)]*)\))?(!)?: /;
 const ALLOWED = new Map([
   ["style", ["none"]],
@@ -18,7 +19,6 @@ const ALLOWED = new Map([
   ["fix", ["modify"]],
   ["perf", ["none", "modify"]],
   ["instruction", ["modify", "remove"]],
-  ["revert", ["none", "additive", "modify", "remove"]],
 ]);
 
 const read = (raw: string): Message => {
@@ -31,11 +31,9 @@ const read = (raw: string): Message => {
   const [header = ""] = first.split("\n");
   const last = rest.at(-1);
   const lines = last === undefined ? [] : last.split("\n");
-  const trailing = lines.every((line) => TRAILER.test(line));
-  const trailers = trailing ? lines.map((line): { key: string; value: string } => {
-    const [, key = "", value = ""] = TRAILER.exec(line) ?? [];
-    return { key, value: value.trim() };
-  }) : [];
+  const found = lines.flatMap((line) => [...line.matchAll(TRAILER)].map(([, key, value]) => ({ key, value: value?.trim() })));
+  const trailing = found.length === lines.length;
+  const trailers = trailing ? found : [];
   const body = (trailing ? rest.slice(0, -1) : rest).join("\n\n");
   const [, type, scope, bang] = HEADER.exec(header) ?? [];
   return parseOrFail(MessageSchema, { header, ...(type === undefined ? {} : { type }), ...(scope === undefined ? {} : { scope }), breaking: bang === "!", body, trailers }, `${OPERATION}parse-message`);
@@ -45,14 +43,14 @@ const valuesOf = (message: Message, key: string): string[] =>
   message.trailers.filter((trailer: Trailer) => trailer.key.toLowerCase() === key.toLowerCase()).map((trailer: Trailer) => trailer.value);
 
 const declared = (message: Message): string => {
-  const [only, ...more] = valuesOf(message, "Effect");
-  return only !== undefined && more.length === 0 && EFFECTS.includes(only) ? only : "";
+  const values = valuesOf(message, "Effect");
+  return values.length === 1 ? values.filter((value) => EFFECTS.includes(value)).join("") : "";
 };
 
-const allowedEffects = (message: Message): string[] => {
-  if (message.type === "revert") return ALLOWED.get("revert") ?? [];
-  if (message.breaking) return ["modify", "remove"];
-  return ALLOWED.get(message.type ?? "") ?? [];
+const allowedEffects = (type: string | undefined, breaking: boolean): readonly string[] => {
+  if (type === "revert") return EFFECTS;
+  if (breaking) return ["modify", "remove"];
+  return [...ALLOWED].flatMap(([known, effects]) => (known === type ? effects : []));
 };
 
 const problem = (rule: string, message: string): Problem => ({ rule, message }) as Problem;
@@ -62,7 +60,7 @@ const effectProblems = (message: Message): Problem[] => {
   const [effect = ""] = effects;
   if (effects.length !== 1) return [problem("trailer-effect-required", `needs exactly one Effect: trailer, found ${String(effects.length)}`)];
   if (!EFFECTS.includes(effect)) return [problem("trailer-effect-required", `Effect: must be one of ${EFFECTS.join(", ")}`)];
-  const allowed = allowedEffects(message);
+  const allowed = allowedEffects(message.type, message.breaking);
   if (allowed.includes(effect)) return [];
   const named = `${message.type ?? "this type"}${message.breaking ? "!" : ""}`;
   return [problem("trailer-effect-type-compat", `${named} allows Effect: ${allowed.length > 0 ? allowed.join(" or ") : "nothing"}, not ${effect}`)];
@@ -124,12 +122,15 @@ const posixNormal = (path: string): string => {
   return `${absolute ? "/" : ""}${parts.join("/")}`;
 };
 
-const recordOf = (value: unknown): Map<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value) ? new Map(Object.entries(value)) : new Map();
+const kindOf = (value: unknown): string => String(JSON.stringify(value)).charAt(0);
+
+const isRecord = (value: unknown): value is object => kindOf(value) === "{";
+
+const recordOf = (value: unknown): Map<string, unknown> => new Map(isRecord(value) ? Object.entries(value) : []);
 
 const parsed = (text: string | undefined): unknown => {
   try {
-    return JSON.parse(text ?? "");
+    return JSON.parse(String(text));
   } catch {
     return undefined;
   }
@@ -171,7 +172,7 @@ const unpaired = (lines: PlainLine[], others: PlainLine[]): PlainLine[] => {
 
 const onOf = (json: string): boolean => {
   const value = parsed(json);
-  const fallback = typeof value === "object" && value !== null && !Array.isArray(value) ? recordOf(value).get("default") : value;
+  const fallback = isRecord(value) ? recordOf(value).get("default") : value;
   return fallback === true || fallback === "on" || fallback === "true";
 };
 
@@ -191,80 +192,151 @@ const severity = ({ surface, tier, reversible }: UnitFactsFields): [number, stri
   return reversible ? [s, [why]] : [Math.min(5, s + 1), [why, "S: +1, not reversible"]];
 };
 
-const sizeRows = ({ effect, verification, logic, complexity, thresholds, "dependency-occurrence": dependency, "lockfile-alone": lockfileAlone }: UnitFactsFields): [number, string][] => {
+type Row = [number, ReasonFields];
+
+const named = (name: string, rest: object = {}): ReasonFields => ({ name, ...rest }) as ReasonFields;
+
+const sizeRows = ({ effect, verification, logic, complexity, thresholds, "dependency-occurrence": dependency, "lockfile-alone": lockfileAlone }: UnitFactsFields): Row[] => {
   const { "logic-o3-max": logicO3, "logic-o4-max": logicO4, "complexity-o3-max": complexityO3, "complexity-o4-max": complexityO4 } = thresholds;
-  if (dependency !== undefined) return [[whole(dependency), "dependency changes"]];
-  if (lockfileAlone) return [[3, "lockfile without its manifest"]];
+  if (dependency !== undefined) return [[whole(dependency), named("dependency-changes")]];
+  if (lockfileAlone) return [[3, named("lockfile-alone")]];
   const lines = whole(logic);
   const size = lines <= whole(logicO3) ? 3 : lines <= whole(logicO4) ? 4 : 5;
-  const rows: [number, string][] = [[size, `${effect}${verification === "unverified" ? " (unverified)" : ""}, ${String(lines)} logic lines`]];
+  const rows: Row[] = [[size, named(verification === "unverified" ? "logic-lines-unproven" : "logic-lines", { effect, count: logic })]];
   const cx = whole(complexity);
-  if (cx > whole(complexityO4)) rows.push([5, `complexity +${String(cx)}`]);
-  else if (cx > whole(complexityO3)) rows.push([4, `complexity +${String(cx)}`]);
+  if (cx > whole(complexityO4)) rows.push([5, named("complexity", { count: complexity })]);
+  else if (cx > whole(complexityO3)) rows.push([4, named("complexity", { count: complexity })]);
   return rows;
 };
 
-const matchesPattern = (pattern: string, text: string): boolean => {
+const matcherOf = (pattern: string): RegExp | undefined => {
   try {
-    return new RegExp(pattern).test(text);
+    return new RegExp(pattern);
   } catch {
-    return false;
+    return undefined;
   }
 };
 
-const occurrence = (facts: UnitFactsFields): [number, string] => {
-  const { effect, verification, hotspots, thresholds, companion, surface, "concurrency-patterns": patterns, "added-texts": texts } = facts;
+const matchesPattern = (pattern: string, text: string): boolean => matcherOf(pattern)?.test(text) === true;
+
+const provenRow = ({ verification }: UnitFactsFields): Row | undefined =>
+  verification === "verified" ? [2, named("additive-verified")]
+  : verification === "mechanical" ? [1, named("none-mechanical")]
+  : verification === "test-backed" ? [1, named("none-test-backed")]
+  : undefined;
+
+const occurrence = (facts: UnitFactsFields): Row => {
+  const { hotspots, thresholds, companion, surface, "concurrency-patterns": patterns, "added-texts": texts } = facts;
   const { "hotspot-o4": hotspotO4, "hotspot-o5": hotspotO5 } = thresholds;
-  if (companion) return [1, `O: ${surface}`];
-  const rows: [number, string][] =
-    effect === "none" && (verification === "mechanical" || verification === "test-backed") ? []
-    : effect === "additive" && verification === "verified" ? [[2, "additive, verified unreachable"]]
-    : sizeRows(facts);
+  if (companion) return [1, named("companion-file", { surface })];
+  const proven = provenRow(facts);
+  const rows = proven === undefined ? sizeRows(facts) : [proven];
   const incidents = whole(hotspots);
-  if (incidents >= whole(hotspotO5)) rows.push([5, `hotspot, ${String(incidents)} incidents`]);
-  else if (incidents >= whole(hotspotO4)) rows.push([4, `hotspot, ${String(incidents)} incident${incidents === 1 ? "" : "s"}`]);
+  if (incidents >= whole(hotspotO5)) rows.push([5, named("hotspot", { count: hotspots })]);
+  else if (incidents >= whole(hotspotO4)) rows.push([4, named("hotspot", { count: hotspots })]);
   const pattern = patterns.find((found) => texts.some((text) => matchesPattern(found, text)));
-  if (pattern !== undefined) rows.push([5, `concurrency pattern ${pattern}`]);
-  const [o, why] = rows.reduce<[number, string]>(([bestScore, bestWhy], [score, rowWhy]) => (score > bestScore ? [score, rowWhy] : [bestScore, bestWhy]), [1, "no risk signal"]);
-  return [o, `O: ${why}`];
+  if (pattern !== undefined) rows.push([5, named("concurrency-pattern", { pattern })]);
+  return rows.reduce((best, row) => {
+    const [[highest], [score]] = [best, row];
+    return score > highest ? row : best;
+  });
 };
 
-const coverageDetection = ({ thresholds, logic }: UnitFactsFields, coverage: number, rollout: boolean): [number, string] => {
-  const { "d2-min-coverage": d2Value, "d3-min-coverage": d3Value } = thresholds;
-  const d2 = whole(d2Value);
-  const d3 = whole(d3Value);
-  const control = rollout ? " with rollout control" : "";
-  if (coverage >= d2 && rollout) return [2, `coverage ${String(coverage)}%${control}`];
-  if ((coverage >= d2 && !rollout) || (coverage >= d3 && rollout)) return [3, `coverage ${String(coverage)}%${control}`];
-  if (coverage >= 1) return [4, `coverage ${String(coverage)}%`];
-  return whole(logic) > 0 ? [5, "coverage 0%"] : [4, "coverage 0%, no logic lines"];
+const coverageDetection = ({ thresholds, logic }: UnitFactsFields, coverage: Decimal, rollout: boolean): Row => {
+  const { "d2-min-coverage": d2, "d3-min-coverage": d3 } = thresholds;
+  const share = whole(coverage);
+  const alone = named("coverage", { count: coverage });
+  const controlled = named("coverage-with-control", { count: coverage });
+  if (share >= whole(d2)) return rollout ? [2, controlled] : [3, alone];
+  if (share >= whole(d3) && rollout) return [3, controlled];
+  if (share >= 1) return [4, alone];
+  return whole(logic) > 0 ? [5, named("no-coverage")] : [4, named("no-coverage-no-logic")];
 };
 
-const detection = (facts: UnitFactsFields, rollout: boolean): [number, string] => {
-  const { surface, verification, suite, canary, script } = facts;
+const detection = (facts: UnitFactsFields, rollout: boolean): Row => {
+  const { surface, verification, suite, canary, script, coverage } = facts;
   const { "flag-gated": flagGated, "risk-map": riskMap, "map-valid": mapValid, "registry-values-only": valuesOnly, "schema-check": check, "runs-on-pull-request": onPullRequest, "loaded-by-tested-code": loaded } = facts;
-  const coverage = facts.coverage === undefined ? undefined : whole(facts.coverage);
-  if (surface === "docs") return [1, "docs"];
-  if (verification === "mechanical") return [1, "none, mechanical check"];
-  if (coverage === 100 && flagGated) return [1, "full coverage behind a default-off flag"];
-  if (surface === "test") return [2, "test, run by CI"];
-  if (surface === "build") return [2, "build, run by CI"];
-  if (surface === "instruction") return [3, "instruction, read by agents with no test signal"];
-  if (riskMap) return mapValid && suite === "passed" ? [2, "risk map validates and the suite passes"] : [5, "risk map fails validation or the suite"];
-  if (surface === "config" && valuesOnly) return [2, "flag registry values only"];
-  if (surface === "deps") return suite !== "passed" ? [5, "deps, suite not passing"] : canary ? [2, "deps, canary"] : [3, "deps, suite passes"];
-  if (surface === "schema") return check === "pass" ? [2, "schema, migration checks pass"] : [4, check === "fail" ? "schema, migration checks fail" : "schema, no migration checker configured"];
-  if (onPullRequest) return [2, "workflow, runs on this pull request"];
-  if (coverage === undefined && !script && loaded) return suite === "passed" ? [3, "loaded by tested code, suite passes"] : [5, "loaded by tested code, suite not passing"];
-  if (coverage === undefined) return surface === "code" ? [5, "no coverage data"] : [4, "not executable, no test signal"];
-  return coverageDetection(facts, coverage, rollout);
+  if (surface === "docs") return [1, named("docs-only")];
+  if (verification === "mechanical") return [1, named("mechanical-check")];
+  if (coverage?.toString() === "100" && flagGated) return [1, named("full-coverage-behind-flag")];
+  if (surface === "test" || surface === "build") return [2, named("run-by-ci", { surface })];
+  if (surface === "instruction") return [3, named("instruction")];
+  if (riskMap) return mapValid && suite === "passed" ? [2, named("risk-map-valid")] : [5, named("risk-map-invalid")];
+  if (surface === "config" && valuesOnly) return [2, named("registry-values")];
+  if (surface === "deps") return suite !== "passed" ? [5, named("deps-failing")] : canary ? [2, named("deps-canary")] : [3, named("deps-passing")];
+  if (surface === "schema") return check === "pass" ? [2, named("schema-pass")] : [4, named(check === "fail" ? "schema-fail" : "schema-unchecked")];
+  if (onPullRequest) return [2, named("workflow-on-pull-request")];
+  if (coverage !== undefined) return coverageDetection(facts, coverage, rollout);
+  if (loaded && !script) return suite === "passed" ? [3, named("loaded-passing")] : [5, named("loaded-failing")];
+  return surface === "code" ? [5, named("no-coverage-data")] : [4, named("not-executable")];
 };
+
+const grouping = (count: string): string => count.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const plural = (count: string, one: string, many: string): string => `${grouping(count)} ${count === "1" ? one : many}`;
+
+const EFFECT_VERBS = new Map([
+  ["none", "touches"],
+  ["additive", "adds"],
+  ["modify", "changes"],
+  ["remove", "removes"],
+]);
+
+interface Details {
+  surface: string;
+  effect: string;
+  count: string;
+  pattern: string;
+}
+
+const detailsOf = ({ surface, effect, count, pattern }: ReasonFields): Details => ({ surface: String(surface), effect: String(effect), count: String(count), pattern: String(pattern) });
+
+const logicWords = ({ effect, count }: Details): string => `${String(EFFECT_VERBS.get(effect))} ${plural(count, "logic line", "logic lines")}`;
+
+const REASONS = new Map<string, { text: (details: Details) => string; words: (details: Details) => string }>([
+  ["with-manifest", { text: () => "lockfile scored with its manifest", words: () => "is scored with its manifest" }],
+  ["companion-file", { text: ({ surface }) => surface, words: ({ surface }) => `is a ${surface} file` }],
+  ["none-mechanical", { text: () => "none, mechanical", words: () => "changes no behavior, and a tool checked it" }],
+  ["none-test-backed", { text: () => "none, test-backed", words: () => "changes no behavior, and tests show it" }],
+  ["additive-verified", { text: () => "additive, verified unreachable", words: () => "only adds code that nothing calls yet" }],
+  ["dependency-changes", { text: () => "dependency changes", words: () => "changes dependencies" }],
+  ["lockfile-alone", { text: () => "lockfile without its manifest", words: () => "changes a lockfile without its manifest" }],
+  ["logic-lines", { text: ({ effect, count }) => `${effect}, ${count} logic lines`, words: logicWords }],
+  ["logic-lines-unproven", { text: ({ effect, count }) => `${effect} (unverified), ${count} logic lines`, words: (details) => `${logicWords(details)}, and its Effect is not proven` }],
+  ["complexity", { text: ({ count }) => `complexity +${count}`, words: ({ count }) => `adds ${plural(count, "branch", "branches")} to the logic` }],
+  ["hotspot", { text: ({ count }) => `hotspot, ${count} incident${count === "1" ? "" : "s"}`, words: ({ count }) => `is a hotspot, with ${plural(count, "past incident", "past incidents")}` }],
+  ["concurrency-pattern", { text: ({ pattern }) => `concurrency pattern ${pattern}`, words: ({ pattern }) => `matches the concurrency pattern \`${pattern}\`` }],
+  ["docs-only", { text: () => "docs", words: () => "is only docs" }],
+  ["mechanical-check", { text: () => "none, mechanical check", words: () => "passes the no-change check" }],
+  ["full-coverage-behind-flag", { text: () => "full coverage behind a default-off flag", words: () => "has full test coverage behind an off flag" }],
+  ["run-by-ci", { text: ({ surface }) => `${surface}, run by CI`, words: () => "runs in CI" }],
+  ["instruction", { text: () => "instruction, read by agents with no test signal", words: () => "steers agents, and no test checks it" }],
+  ["risk-map-valid", { text: () => "risk map validates and the suite passes", words: () => "validates, and the tests pass" }],
+  ["risk-map-invalid", { text: () => "risk map fails validation or the suite", words: () => "fails validation or the tests" }],
+  ["registry-values", { text: () => "flag registry values only", words: () => "changes only flag values" }],
+  ["deps-failing", { text: () => "deps, suite not passing", words: () => "comes with failing tests" }],
+  ["deps-canary", { text: () => "deps, canary", words: () => "is a canary dependency" }],
+  ["deps-passing", { text: () => "deps, suite passes", words: () => "passes the tests" }],
+  ["schema-pass", { text: () => "schema, migration checks pass", words: () => "passes the migration checks" }],
+  ["schema-fail", { text: () => "schema, migration checks fail", words: () => "fails the migration checks" }],
+  ["schema-unchecked", { text: () => "schema, no migration checker configured", words: () => "has no migration check" }],
+  ["workflow-on-pull-request", { text: () => "workflow, runs on this pull request", words: () => "runs on this PR" }],
+  ["loaded-passing", { text: () => "loaded by tested code, suite passes", words: () => "is loaded by tested code, and the tests pass" }],
+  ["loaded-failing", { text: () => "loaded by tested code, suite not passing", words: () => "is loaded by tested code, and the tests fail" }],
+  ["no-coverage-data", { text: () => "no coverage data", words: () => "has no test coverage" }],
+  ["not-executable", { text: () => "not executable, no test signal", words: () => "has nothing that tests it" }],
+  ["no-coverage", { text: () => "coverage 0%", words: () => "has no test coverage" }],
+  ["no-coverage-no-logic", { text: () => "coverage 0%, no logic lines", words: () => "has no test coverage and no logic" }],
+  ["coverage", { text: ({ count }) => `coverage ${count}%`, words: ({ count }) => `has ${count}% test coverage` }],
+  ["coverage-with-control", { text: ({ count }) => `coverage ${count}% with rollout control`, words: ({ count }) => `has ${count}% test coverage, behind a rollout control` }],
+]);
+
+const textOf = (reason: ReasonFields): string => String(REASONS.get(reason.name)?.text(detailsOf(reason)));
 
 const ranked = (band: string): number => BANDS.indexOf(band);
 
 const bandOf = (bands: { auto: readonly Decimal[]; review: readonly Decimal[]; elevated: readonly Decimal[]; blocked: readonly Decimal[] }, rpn: number): string => {
   const ranges: [string, readonly Decimal[]][] = [["auto", bands.auto], ["review", bands.review], ["elevated", bands.elevated], ["blocked", bands.blocked]];
-  const found = ranges.find(([, [low, high]]) => low !== undefined && high !== undefined && rpn >= whole(low) && rpn <= whole(high));
+  const found = ranges.find(([, [low, high]]) => rpn >= Number(low) && rpn <= Number(high));
   const [name = "blocked"] = found ?? [];
   return name;
 };
@@ -354,11 +426,9 @@ const homeOf = (parts: readonly Part[], { path, surface, text }: Placed): Part |
     return parts.find(({ units }) => units.some((unit) => baseName(unit.path) === name));
   }
   if (surface === "docs") {
-    const said = text ?? "";
-    return parts.find(({ units }) => units.some((unit) => said.includes(unit.path) || said.includes(baseName(unit.path))));
+    return parts.find(({ units }) => units.some((unit) => text?.includes(baseName(unit.path))));
   }
-  const folder = path.slice(0, path.lastIndexOf("/") + 1);
-  return parts.find(({ units }) => units.some((unit) => unit.surface === "deps" && unit.path.startsWith(folder) && !unit.path.slice(folder.length).includes("/")));
+  return parts.find(({ units }) => units.some((unit) => unit.surface === "deps" && folderOf(unit.path) === folderOf(path)));
 };
 
 const partsOf = (units: readonly Placed[], flips: string | undefined): Part[] => {
@@ -366,7 +436,7 @@ const partsOf = (units: readonly Placed[], flips: string | undefined): Part[] =>
   for (const unit of units.filter(({ companion }) => !companion)) {
     const step = stepOf(unit, flips);
     const band = STRICTEST.indexOf(step === "modify" ? unit.band : "");
-    const part = parts.find((known) => known.step === step && known.band === band && known.effect === unit.effect);
+    const part = parts.find((known) => known.step === step && known.band === band);
     if (part === undefined) parts.push({ step, effect: unit.effect, band, units: [unit] });
     else part.units.push(unit);
   }
@@ -418,11 +488,10 @@ const imports = (specifiers: readonly string[], from: string, target: string): b
 };
 
 const keeps = (base: unknown, head: unknown): boolean => {
-  if (typeof base !== "object" || base === null) return head !== undefined && JSON.stringify(base) === JSON.stringify(head);
-  if (typeof head !== "object" || head === null || Array.isArray(base) !== Array.isArray(head)) return false;
-  if (Array.isArray(base) && Array.isArray(head)) return base.every((value: unknown, index) => keeps(value, head.at(index)));
-  const kept = recordOf(head);
-  return [...recordOf(base).entries()].every(([key, value]) => kept.has(key) && keeps(value, kept.get(key)));
+  if (kindOf(base) !== kindOf(head)) return false;
+  if (Array.isArray(base)) return base.every((value: unknown, index) => keeps(value, (head as unknown[]).at(index)));
+  if (isRecord(base)) return [...recordOf(base)].every(([key, value]) => keeps(value, recordOf(head).get(key)));
+  return base === head;
 };
 
 export const implementation: RiskScanImplementation = {
@@ -445,12 +514,40 @@ export const implementation: RiskScanImplementation = {
           .filter((value) => value !== "unchanged")
           .map(() => problem("trailer-docs-enum", "Docs: must be unchanged")),
         ...valuesOf(message, "Decision")
-          .filter((value) => !/^\d{4}$/.test(value))
+          .filter((value) => !DECISION.test(value))
           .map((value) => problem("trailer-decision-format", `Decision: ${value} must be the four-digit number of a decision record`)),
       ],
       "lint-trailers",
     );
   },
+  allowedEffects: ({ type, breaking }) => parseOrFail(EffectsSchema, allowedEffects(type, breaking), `${OPERATION}allowed-effects`),
+  decisionProblems: ({ raw, folder, records }) => {
+    const numbers = valuesOf(read(raw), "Decision").filter((value) => DECISION.test(value));
+    const missing = numbers.filter((number) => !records.some((record) => record === number));
+    const found =
+      folder !== undefined ? missing.map((number) => problem("trailer-decision-exists", `Decision: ${number} names no record in ${folder}`))
+      : numbers.length > 0 ? [problem("trailer-decision-exists", "Decision: needs docs-map.yml to find the decision records")]
+      : [];
+    return listed(found, "decision-problems");
+  },
+  settingsSource: ({ "on-base": onBase, "on-head": onHead }) => parseOrFail(SettingsSourceSchema, onBase ? "base" : onHead ? "head" : "none", `${OPERATION}settings-source`),
+  renameConflicts: ({ renames }) => {
+    const forward = new Map<string, string>();
+    const backward = new Map<string, string>();
+    const conflicts = renames.filter(({ from, to }) => {
+      const other = (forward.has(from) && forward.get(from) !== to) || (backward.has(to) && backward.get(to) !== from);
+      forward.set(from, to);
+      backward.set(to, from);
+      return other;
+    });
+    return parseOrFail(ValuesSchema, [...new Set(conflicts.map(({ from }) => from))], `${OPERATION}rename-conflicts`);
+  },
+  mechanicalChange: ({ status, "both-texts": bothTexts, "same-text": sameText, script, "same-structure": sameStructure, renames, conflicts }) => {
+    if (!bothTexts || (status !== "M" && status !== "R")) return false;
+    return sameText || (sameStructure && !(script && renames.some(({ from }) => conflicts.includes(from))));
+  },
+  unreadablePatterns: ({ patterns }) => parseOrFail(ValuesSchema, patterns.filter((pattern) => matcherOf(pattern) === undefined), `${OPERATION}unreadable-patterns`),
+  reasonWords: ({ reason }) => String(REASONS.get(reason.name)?.words(detailsOf(reason))),
   lintFooter: ({ raw }) =>
     listed(
       read(raw)
@@ -512,10 +609,11 @@ export const implementation: RiskScanImplementation = {
   parseNameStatus: ({ fields }) => {
     const entries: { status: string; "old-path": string; path: string }[] = [];
     const rest = [...fields];
-    for (let code = rest.shift(); code !== undefined && rest.length > 0; code = rest.shift()) {
-      const first = rest.shift() ?? "";
-      if (code.startsWith("R")) entries.push({ status: "R", "old-path": first, path: rest.shift() ?? "" });
-      else entries.push({ status: code === "A" || code === "D" ? code : "M", "old-path": first, path: first });
+    while (rest.length > 1) {
+      const [code = "", first = "", second = ""] = rest;
+      const renamed = code.startsWith("R");
+      entries.push(renamed ? { status: "R", "old-path": first, path: second } : { status: code === "A" || code === "D" ? code : "M", "old-path": first, path: first });
+      rest.splice(0, renamed ? 3 : 2);
     }
     return parseOrFail(ChangeEntriesSchema, entries, `${OPERATION}parse-name-status`);
   },
@@ -535,10 +633,11 @@ export const implementation: RiskScanImplementation = {
         current.set(Number(number), Math.max(current.get(Number(number)) ?? Number(hits), Number(hits)));
       } else if (line === "end_of_record") current = undefined;
     }
-    const coverage = [...files.keys()].sort().map((path) => {
-      const lines = files.get(path) ?? new Map<number, number>();
-      return { path, lines: [...lines.entries()].sort(([left], [right]) => left - right).map(([line, hits]) => ({ line: decimal(line), hits: decimal(hits) })) };
-    });
+    const coverage = [...files.keys()].sort().flatMap((path) =>
+      [...files]
+        .filter(([known]) => known === path)
+        .map(([, lines]) => ({ path, lines: [...lines].sort(([left], [right]) => left - right).map(([line, hits]) => ({ line: decimal(line), hits: decimal(hits) })) })),
+    );
     return parseOrFail(CoverageSchema, coverage, `${OPERATION}parse-lcov`);
   },
   diffCoverage: ({ coverage, path, added }) => {
@@ -606,11 +705,11 @@ export const implementation: RiskScanImplementation = {
   unitScore: (facts) => {
     const { "flag-gated": flagGated, canary } = facts;
     const rollout = flagGated || canary;
-    if (facts.lockfile) return parseOrFail(UnitScoreSchema, { s: decimal(1), o: decimal(1), d: decimal(1), rpn: decimal(1), rollout, reasons: ["S, O, D: lockfile scored with its manifest"] }, `${OPERATION}unit-score`);
+    if (facts.lockfile) return parseOrFail(UnitScoreSchema, { s: decimal(1), o: decimal(1), d: decimal(1), rpn: decimal(1), rollout, bug: named("with-manifest"), miss: named("with-manifest"), reasons: [`S, O, D: ${textOf(named("with-manifest"))}`] }, `${OPERATION}unit-score`);
     const [s, severityWhy] = severity(facts);
-    const [o, occurrenceWhy] = occurrence(facts);
-    const [d, detectionWhy] = detection(facts, rollout);
-    return parseOrFail(UnitScoreSchema, { s: decimal(s), o: decimal(o), d: decimal(d), rpn: decimal(s * o * d), rollout, reasons: [...severityWhy, occurrenceWhy, `D: ${detectionWhy}`] }, `${OPERATION}unit-score`);
+    const [o, bug] = occurrence(facts);
+    const [d, miss] = detection(facts, rollout);
+    return parseOrFail(UnitScoreSchema, { s: decimal(s), o: decimal(o), d: decimal(d), rpn: decimal(s * o * d), rollout, bug, miss, reasons: [...severityWhy, `O: ${textOf(bug)}`, `D: ${textOf(miss)}`] }, `${OPERATION}unit-score`);
   },
   coverageValue: ({ executable, report, measured, "type-only": typeOnly }) => {
     const known = executable ? (measured ?? (typeOnly ? decimal(100) : undefined)) : undefined;
@@ -718,22 +817,18 @@ export const implementation: RiskScanImplementation = {
   splitPlan: ({ units, commits, "merge-base": mergeBase, head, flips, bands }) => {
     const parts = partsOf(units, flips);
     const homes = new Map(parts.flatMap((part, index) => part.units.map(({ path }) => [path, index] as const)));
-    const manual: string[] = [];
-    const placed = parts.map(() => [] as string[]);
-    for (const { sha, paths } of commits) {
-      const touched = [...new Set(paths.flatMap((path) => homes.get(path) ?? []))];
-      if (touched.length > 1) manual.push(sha);
-      for (const index of touched) placed.at(index)?.push(sha);
-    }
+    const placed = commits.map(({ sha, paths }) => ({ sha, touched: new Set(paths.flatMap((path) => homes.get(path) ?? [])) }));
+    const manual = placed.filter(({ touched }) => touched.size > 1).map(({ sha }) => sha);
     const strategy = manual.length === 0 ? "cherry-pick" : "file-level";
     const groups = parts.map(({ step, effect, units: members }, index) => {
       const { risk, band } = grouped(members, bands);
-      return { step, effect, risk: decimal(risk), band, paths: members.map(({ path }) => path).sort(), commits: placed.at(index) ?? [] };
+      return { step, effect, risk: decimal(risk), band, paths: members.map(({ path }) => path).sort(), commits: placed.filter(({ touched }) => touched.has(index)).map(({ sha }) => sha) };
     });
-    const commands = groups.flatMap(({ step, paths, commits: shas }, index) => {
-      const from = index === 0 ? mergeBase : `split/${String(index)}-${groups.at(index - 1)?.step ?? ""}`;
+    const branches = groups.map(({ step }, index) => `split/${String(index + 1)}-${step}`);
+    const starts = [mergeBase, ...branches];
+    const commands = groups.flatMap(({ paths, commits: shas }, index) => {
       const rebuild = strategy === "cherry-pick" ? [`git cherry-pick ${shas.join(" ")}`] : [`git checkout ${head} -- ${paths.join(" ")}`, "git commit"];
-      return [`git switch -c split/${String(index + 1)}-${step} ${from}`, ...rebuild];
+      return [`git switch -c ${String(branches.at(index))} ${String(starts.at(index))}`, ...rebuild];
     });
     return parseOrFail(SplitPlanSchema, { strategy, groups, manual, commands }, `${OPERATION}split-plan`);
   },
@@ -757,7 +852,7 @@ export const implementation: RiskScanImplementation = {
   hotspotCount: ({ log, until, "lookback-days": days }) => {
     const end = whole(until);
     const start = end - whole(days) * 86400;
-    const count = log.split(RECORD).map((record) => record.trim()).filter((record) => record !== "" && broke(record, start, end)).length;
+    const count = log.split(RECORD).filter((record) => broke(record.trim(), start, end)).length;
     return parseOrFail(CountSchema, decimal(count), `${OPERATION}hotspot-count`);
   },
   contractReferences: ({ text, from, targets }) => {

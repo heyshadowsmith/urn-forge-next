@@ -46,6 +46,13 @@ Feature: unit-score
       d: 3
       rpn: 27
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
         - "O: modify, 10 logic lines"
@@ -96,6 +103,10 @@ Feature: unit-score
       d: 1
       rpn: 1
       rollout: false
+      bug:
+        name: "with-manifest"
+      miss:
+        name: "with-manifest"
       reasons: 
         - "S, O, D: lockfile scored with its manifest"
       """
@@ -143,6 +154,11 @@ Feature: unit-score
       d: 1
       rpn: 1
       rollout: false
+      bug:
+        name: "companion-file"
+        surface: "docs"
+      miss:
+        name: "docs-only"
       reasons: 
         - "S: docs"
         - "O: docs"
@@ -193,6 +209,12 @@ Feature: unit-score
       d: 2
       rpn: 2
       rollout: false
+      bug:
+        name: "companion-file"
+        surface: "test"
+      miss:
+        name: "run-by-ci"
+        surface: "test"
       reasons: 
         - "S: test"
         - "O: test"
@@ -243,6 +265,13 @@ Feature: unit-score
       d: 2
       rpn: 12
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "run-by-ci"
+        surface: "build"
       reasons: 
         - "S: build, tier 3 capped at 2"
         - "O: modify, 10 logic lines"
@@ -293,6 +322,13 @@ Feature: unit-score
       d: 2
       rpn: 6
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "run-by-ci"
+        surface: "build"
       reasons: 
         - "S: build, tier 1 capped at 2"
         - "O: modify, 10 logic lines"
@@ -344,6 +380,10 @@ Feature: unit-score
       d: 3
       rpn: 27
       rollout: false
+      bug:
+        name: "dependency-changes"
+      miss:
+        name: "deps-passing"
       reasons: 
         - "S: deps, tier 2 raised to at least 3"
         - "O: dependency changes"
@@ -395,6 +435,10 @@ Feature: unit-score
       d: 3
       rpn: 45
       rollout: false
+      bug:
+        name: "dependency-changes"
+      miss:
+        name: "deps-passing"
       reasons: 
         - "S: deps, tier 5 raised to at least 3"
         - "O: dependency changes"
@@ -445,6 +489,13 @@ Feature: unit-score
       d: 3
       rpn: 36
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: contract, tier 2 raised to at least 4"
         - "O: modify, 10 logic lines"
@@ -495,6 +546,12 @@ Feature: unit-score
       d: 4
       rpn: 60
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "schema-unchecked"
       reasons: 
         - "S: schema, tier 5 raised to at least 4"
         - "O: modify, 10 logic lines"
@@ -545,6 +602,12 @@ Feature: unit-score
       d: 3
       rpn: 36
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "instruction"
       reasons: 
         - "S: instruction, tier 1 raised to at least 4"
         - "O: modify, 10 logic lines"
@@ -595,6 +658,12 @@ Feature: unit-score
       d: 3
       rpn: 45
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "instruction"
       reasons: 
         - "S: instruction, tier 5 raised to at least 4"
         - "O: modify, 10 logic lines"
@@ -645,6 +714,13 @@ Feature: unit-score
       d: 3
       rpn: 45
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 5"
         - "O: modify, 10 logic lines"
@@ -695,6 +771,13 @@ Feature: unit-score
       d: 3
       rpn: 36
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
         - "S: +1, not reversible"
@@ -746,6 +829,13 @@ Feature: unit-score
       d: 3
       rpn: 45
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 5"
         - "S: +1, not reversible"
@@ -798,9 +888,13 @@ Feature: unit-score
       d: 1
       rpn: 3
       rollout: false
+      bug:
+        name: "none-mechanical"
+      miss:
+        name: "mechanical-check"
       reasons: 
         - "S: tier 3"
-        - "O: no risk signal"
+        - "O: none, mechanical"
         - "D: none, mechanical check"
       """
 
@@ -849,9 +943,14 @@ Feature: unit-score
       d: 3
       rpn: 9
       rollout: false
+      bug:
+        name: "none-test-backed"
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
-        - "O: no risk signal"
+        - "O: none, test-backed"
         - "D: coverage 85%"
       """
 
@@ -900,6 +999,13 @@ Feature: unit-score
       d: 3
       rpn: 27
       rollout: false
+      bug:
+        name: "logic-lines-unproven"
+        effect: "none"
+        count: 10
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
         - "O: none (unverified), 10 logic lines"
@@ -951,6 +1057,11 @@ Feature: unit-score
       d: 3
       rpn: 18
       rollout: false
+      bug:
+        name: "additive-verified"
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
         - "O: additive, verified unreachable"
@@ -1002,6 +1113,13 @@ Feature: unit-score
       d: 3
       rpn: 27
       rollout: false
+      bug:
+        name: "logic-lines-unproven"
+        effect: "additive"
+        count: 10
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
         - "O: additive (unverified), 10 logic lines"
@@ -1052,6 +1170,13 @@ Feature: unit-score
       d: 3
       rpn: 27
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 50
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
         - "O: modify, 50 logic lines"
@@ -1102,6 +1227,13 @@ Feature: unit-score
       d: 3
       rpn: 36
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 51
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
         - "O: modify, 51 logic lines"
@@ -1152,6 +1284,13 @@ Feature: unit-score
       d: 3
       rpn: 36
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 400
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
         - "O: modify, 400 logic lines"
@@ -1202,6 +1341,13 @@ Feature: unit-score
       d: 3
       rpn: 45
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 401
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
         - "O: modify, 401 logic lines"
@@ -1252,6 +1398,13 @@ Feature: unit-score
       d: 3
       rpn: 27
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
         - "O: modify, 10 logic lines"
@@ -1302,6 +1455,12 @@ Feature: unit-score
       d: 3
       rpn: 36
       rollout: false
+      bug:
+        name: "complexity"
+        count: 3
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
         - "O: complexity +3"
@@ -1352,6 +1511,12 @@ Feature: unit-score
       d: 3
       rpn: 36
       rollout: false
+      bug:
+        name: "complexity"
+        count: 10
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
         - "O: complexity +10"
@@ -1402,6 +1567,12 @@ Feature: unit-score
       d: 3
       rpn: 45
       rollout: false
+      bug:
+        name: "complexity"
+        count: 11
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
         - "O: complexity +11"
@@ -1452,6 +1623,13 @@ Feature: unit-score
       d: 3
       rpn: 36
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 60
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
         - "O: modify, 60 logic lines"
@@ -1503,6 +1681,10 @@ Feature: unit-score
       d: 3
       rpn: 45
       rollout: false
+      bug:
+        name: "dependency-changes"
+      miss:
+        name: "deps-passing"
       reasons: 
         - "S: deps, tier 3 raised to at least 3"
         - "O: dependency changes"
@@ -1553,6 +1735,10 @@ Feature: unit-score
       d: 3
       rpn: 27
       rollout: false
+      bug:
+        name: "lockfile-alone"
+      miss:
+        name: "deps-passing"
       reasons: 
         - "S: deps, tier 3 raised to at least 3"
         - "O: lockfile without its manifest"
@@ -1603,6 +1789,12 @@ Feature: unit-score
       d: 3
       rpn: 36
       rollout: false
+      bug:
+        name: "hotspot"
+        count: 1
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
         - "O: hotspot, 1 incident"
@@ -1653,6 +1845,12 @@ Feature: unit-score
       d: 3
       rpn: 45
       rollout: false
+      bug:
+        name: "hotspot"
+        count: 2
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
         - "O: hotspot, 2 incidents"
@@ -1703,6 +1901,13 @@ Feature: unit-score
       d: 3
       rpn: 27
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
         - "O: modify, 10 logic lines"
@@ -1753,6 +1958,12 @@ Feature: unit-score
       d: 3
       rpn: 36
       rollout: false
+      bug:
+        name: "hotspot"
+        count: 2
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
         - "O: hotspot, 2 incidents"
@@ -1803,6 +2014,13 @@ Feature: unit-score
       d: 3
       rpn: 36
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 60
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
         - "O: modify, 60 logic lines"
@@ -1857,6 +2075,12 @@ Feature: unit-score
       d: 3
       rpn: 45
       rollout: false
+      bug:
+        name: "concurrency-pattern"
+        pattern: "lock\\("
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
         - "O: concurrency pattern lock\\("
@@ -1909,6 +2133,13 @@ Feature: unit-score
       d: 3
       rpn: 27
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
         - "O: modify, 10 logic lines"
@@ -1962,6 +2193,12 @@ Feature: unit-score
       d: 3
       rpn: 45
       rollout: false
+      bug:
+        name: "concurrency-pattern"
+        pattern: "lock"
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
         - "O: concurrency pattern lock"
@@ -2015,6 +2252,12 @@ Feature: unit-score
       d: 3
       rpn: 45
       rollout: false
+      bug:
+        name: "concurrency-pattern"
+        pattern: "a"
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
         - "O: concurrency pattern a"
@@ -2065,6 +2308,12 @@ Feature: unit-score
       d: 1
       rpn: 9
       rollout: true
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "full-coverage-behind-flag"
       reasons: 
         - "S: tier 3"
         - "O: modify, 10 logic lines"
@@ -2115,6 +2364,13 @@ Feature: unit-score
       d: 2
       rpn: 18
       rollout: true
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "coverage-with-control"
+        count: 100
       reasons: 
         - "S: tier 3"
         - "O: modify, 10 logic lines"
@@ -2165,6 +2421,12 @@ Feature: unit-score
       d: 3
       rpn: 36
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "instruction"
       reasons: 
         - "S: instruction, tier 4 raised to at least 4"
         - "O: modify, 10 logic lines"
@@ -2215,6 +2477,12 @@ Feature: unit-score
       d: 2
       rpn: 30
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "risk-map-valid"
       reasons: 
         - "S: tier 5"
         - "O: modify, 10 logic lines"
@@ -2265,6 +2533,12 @@ Feature: unit-score
       d: 5
       rpn: 75
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "risk-map-invalid"
       reasons: 
         - "S: tier 5"
         - "O: modify, 10 logic lines"
@@ -2315,6 +2589,12 @@ Feature: unit-score
       d: 5
       rpn: 75
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "risk-map-invalid"
       reasons: 
         - "S: tier 5"
         - "O: modify, 10 logic lines"
@@ -2365,6 +2645,12 @@ Feature: unit-score
       d: 2
       rpn: 18
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "registry-values"
       reasons: 
         - "S: tier 3"
         - "O: modify, 10 logic lines"
@@ -2415,6 +2701,13 @@ Feature: unit-score
       d: 3
       rpn: 27
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "coverage"
+        count: 85
       reasons: 
         - "S: tier 3"
         - "O: modify, 10 logic lines"
@@ -2466,6 +2759,10 @@ Feature: unit-score
       d: 5
       rpn: 45
       rollout: false
+      bug:
+        name: "dependency-changes"
+      miss:
+        name: "deps-failing"
       reasons: 
         - "S: deps, tier 3 raised to at least 3"
         - "O: dependency changes"
@@ -2517,6 +2814,10 @@ Feature: unit-score
       d: 2
       rpn: 18
       rollout: true
+      bug:
+        name: "dependency-changes"
+      miss:
+        name: "deps-canary"
       reasons: 
         - "S: deps, tier 3 raised to at least 3"
         - "O: dependency changes"
@@ -2567,6 +2868,12 @@ Feature: unit-score
       d: 2
       rpn: 24
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "schema-pass"
       reasons: 
         - "S: schema, tier 3 raised to at least 4"
         - "O: modify, 10 logic lines"
@@ -2617,6 +2924,12 @@ Feature: unit-score
       d: 4
       rpn: 48
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "schema-fail"
       reasons: 
         - "S: schema, tier 3 raised to at least 4"
         - "O: modify, 10 logic lines"
@@ -2667,6 +2980,12 @@ Feature: unit-score
       d: 4
       rpn: 48
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "schema-unchecked"
       reasons: 
         - "S: schema, tier 3 raised to at least 4"
         - "O: modify, 10 logic lines"
@@ -2716,6 +3035,13 @@ Feature: unit-score
       d: 2
       rpn: 12
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "run-by-ci"
+        surface: "build"
       reasons: 
         - "S: build, tier 3 capped at 2"
         - "O: modify, 10 logic lines"
@@ -2765,6 +3091,12 @@ Feature: unit-score
       d: 2
       rpn: 18
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "workflow-on-pull-request"
       reasons: 
         - "S: tier 3"
         - "O: modify, 10 logic lines"
@@ -2814,6 +3146,12 @@ Feature: unit-score
       d: 3
       rpn: 27
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "loaded-passing"
       reasons: 
         - "S: tier 3"
         - "O: modify, 10 logic lines"
@@ -2863,6 +3201,12 @@ Feature: unit-score
       d: 5
       rpn: 45
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "loaded-failing"
       reasons: 
         - "S: tier 3"
         - "O: modify, 10 logic lines"
@@ -2912,6 +3256,12 @@ Feature: unit-score
       d: 5
       rpn: 45
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "no-coverage-data"
       reasons: 
         - "S: tier 3"
         - "O: modify, 10 logic lines"
@@ -2961,6 +3311,12 @@ Feature: unit-score
       d: 5
       rpn: 45
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "no-coverage-data"
       reasons: 
         - "S: tier 3"
         - "O: modify, 10 logic lines"
@@ -3010,6 +3366,12 @@ Feature: unit-score
       d: 4
       rpn: 36
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "not-executable"
       reasons: 
         - "S: tier 3"
         - "O: modify, 10 logic lines"
@@ -3060,6 +3422,13 @@ Feature: unit-score
       d: 2
       rpn: 18
       rollout: true
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "coverage-with-control"
+        count: 80
       reasons: 
         - "S: tier 3"
         - "O: modify, 10 logic lines"
@@ -3110,6 +3479,13 @@ Feature: unit-score
       d: 2
       rpn: 18
       rollout: true
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "coverage-with-control"
+        count: 80
       reasons: 
         - "S: tier 3"
         - "O: modify, 10 logic lines"
@@ -3160,6 +3536,13 @@ Feature: unit-score
       d: 3
       rpn: 27
       rollout: true
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "coverage-with-control"
+        count: 79
       reasons: 
         - "S: tier 3"
         - "O: modify, 10 logic lines"
@@ -3210,6 +3593,13 @@ Feature: unit-score
       d: 3
       rpn: 27
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "coverage"
+        count: 80
       reasons: 
         - "S: tier 3"
         - "O: modify, 10 logic lines"
@@ -3260,6 +3650,13 @@ Feature: unit-score
       d: 3
       rpn: 27
       rollout: true
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "coverage-with-control"
+        count: 50
       reasons: 
         - "S: tier 3"
         - "O: modify, 10 logic lines"
@@ -3310,6 +3707,13 @@ Feature: unit-score
       d: 4
       rpn: 36
       rollout: true
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "coverage"
+        count: 49
       reasons: 
         - "S: tier 3"
         - "O: modify, 10 logic lines"
@@ -3360,6 +3764,13 @@ Feature: unit-score
       d: 4
       rpn: 36
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "coverage"
+        count: 79
       reasons: 
         - "S: tier 3"
         - "O: modify, 10 logic lines"
@@ -3410,6 +3821,13 @@ Feature: unit-score
       d: 4
       rpn: 36
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "coverage"
+        count: 1
       reasons: 
         - "S: tier 3"
         - "O: modify, 10 logic lines"
@@ -3460,6 +3878,12 @@ Feature: unit-score
       d: 5
       rpn: 45
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "no-coverage"
       reasons: 
         - "S: tier 3"
         - "O: modify, 10 logic lines"
@@ -3510,6 +3934,12 @@ Feature: unit-score
       d: 4
       rpn: 36
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 0
+      miss:
+        name: "no-coverage-no-logic"
       reasons: 
         - "S: tier 3"
         - "O: modify, 0 logic lines"
@@ -3560,8 +3990,69 @@ Feature: unit-score
       d: 5
       rpn: 45
       rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 1
+      miss:
+        name: "no-coverage"
       reasons: 
         - "S: tier 3"
         - "O: modify, 1 logic lines"
         - "D: coverage 0%"
+      """
+
+  Scenario: A data file that no tested code loads
+    When I run "urn:urn-smith-tools:risk-scan:operation:unit-score" with:
+      """
+      path: "src/a.json"
+      surface: "config"
+      tier: 3
+      lockfile: false
+      companion: false
+      reversible: true
+      effect: "modify"
+      lockfile-alone: false
+      logic: 10
+      complexity: 0
+      hotspots: 0
+      concurrency-patterns: []
+      added-texts: []
+      flag-gated: false
+      risk-map: false
+      map-valid: true
+      suite: "passed"
+      registry-values-only: false
+      canary: false
+      schema-check: "none"
+      runs-on-pull-request: false
+      loaded-by-tested-code: false
+      script: false
+      thresholds: 
+        logic-o3-max: 50
+        logic-o4-max: 400
+        complexity-o3-max: 2
+        complexity-o4-max: 10
+        hotspot-o4: 1
+        hotspot-o5: 2
+        d2-min-coverage: 80
+        d3-min-coverage: 50
+      """
+    Then the output is "result":
+      """
+      s: 3
+      o: 3
+      d: 4
+      rpn: 36
+      rollout: false
+      bug:
+        name: "logic-lines"
+        effect: "modify"
+        count: 10
+      miss:
+        name: "not-executable"
+      reasons: 
+        - "S: tier 3"
+        - "O: modify, 10 logic lines"
+        - "D: not executable, no test signal"
       """

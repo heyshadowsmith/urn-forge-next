@@ -195,3 +195,35 @@ Feature: reversible-check
           rule: "reversible"
           message: "Reversible: yes on a change a detector marks irreversible"
       """
+
+  Scenario: Code that is modified can be undone
+    When I run "urn:urn-smith-tools:risk-scan:operation:reversible-check" with:
+      """
+      surface: "code"
+      effect: "modify"
+      destructive: []
+      irreversible-path: false
+      declared:
+        - "yes"
+      """
+    Then the output is "result":
+      """
+      reversible: true
+      failures: []
+      """
+
+  Scenario: Code that is removed can be undone
+    When I run "urn:urn-smith-tools:risk-scan:operation:reversible-check" with:
+      """
+      surface: "code"
+      effect: "remove"
+      destructive: []
+      irreversible-path: false
+      declared:
+        - "yes"
+      """
+    Then the output is "result":
+      """
+      reversible: true
+      failures: []
+      """

@@ -7,7 +7,6 @@ const MANAGED = ["complexity: ", "type: ", "needs: "];
 const NUMSTAT = /^([^\t\n]*)\t([^\t\n]*)\t(.*)$/gm;
 
 const MAX_RISK = 125;
-const BANDS = ["auto", "review", "elevated", "blocked"] as const;
 
 const CALLOUTS = new Map([
   ["auto", "TIP"],
@@ -61,85 +60,12 @@ const IMPACT = new Map([
   ["docs", "docs"],
 ]);
 
-const EFFECT_VERBS = new Map([
-  ["none", "touches"],
-  ["additive", "adds"],
-  ["modify", "changes"],
-  ["remove", "removes"],
-]);
-
 const grouped = (text: string): string => text.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 const plural = (count: number, one: string, many: string): string => `${grouped(String(count))} ${count === 1 ? one : many}`;
-const joinPhrases = (phrases: readonly string[]): string => (phrases.length > 1 ? `${phrases.slice(0, -1).join(", ")} and ${phrases.at(-1) ?? ""}` : phrases.join(""));
+const joinPhrases = (phrases: readonly string[]): string => (phrases.length > 1 ? `${phrases.slice(0, -1).join(", ")} and ${phrases.slice(-1).join("")}` : phrases.join(""));
 const whole = (value: Decimal): number => Number(value.toString());
 
-type Rule = [RegExp, (groups: string[]) => string];
-
-const CHANCE_OF_A_BUG: Rule[] = [
-  [/^none, mechanical$/, () => "changes no behavior, and a tool checked it"],
-  [/^none, test-backed$/, () => "changes no behavior, and tests show it"],
-  [/^additive, verified unreachable$/, () => "only adds code that nothing calls yet"],
-  [/^dependency changes$/, () => "changes dependencies"],
-  [/^lockfile without its manifest$/, () => "changes a lockfile without its manifest"],
-  [
-    /^(\w+)( \(unverified\))?, (\d+) logic lines$/,
-    ([effect = "", unverified = "", count = ""]) => `${EFFECT_VERBS.get(effect) ?? effect} ${plural(Number(count), "logic line", "logic lines")}${unverified === "" ? "" : ", and its Effect is not proven"}`,
-  ],
-  [/^complexity \+(\d+)$/, ([count = ""]) => `adds ${plural(Number(count), "branch", "branches")} to the logic`],
-  [/^hotspot, (\d+) incidents?$/, ([count = ""]) => `is a hotspot, with ${plural(Number(count), "past incident", "past incidents")}`],
-  [/^concurrency pattern (.+)$/, ([pattern = ""]) => `matches the concurrency pattern \`${pattern}\``],
-  [/^no risk signal$/, () => "shows no risk signal"],
-  [/^(docs|test)$/, ([surface = ""]) => `is a ${surface} file`],
-];
-
-const CHANCE_WE_MISS_IT: Rule[] = [
-  [/^docs$/, () => "is only docs"],
-  [/^none, mechanical check$/, () => "passes the no-change check"],
-  [/^full coverage behind a default-off flag$/, () => "has full test coverage behind an off flag"],
-  [/^(test|build), run by CI$/, () => "runs in CI"],
-  [/^instruction, read by agents with no test signal$/, () => "steers agents, and no test checks it"],
-  [/^risk map validates and the suite passes$/, () => "validates, and the tests pass"],
-  [/^risk map fails validation or the suite$/, () => "fails validation or the tests"],
-  [/^flag registry values only$/, () => "changes only flag values"],
-  [/^deps, suite not passing$/, () => "comes with failing tests"],
-  [/^deps, canary$/, () => "is a canary dependency"],
-  [/^deps, suite passes$/, () => "passes the tests"],
-  [/^schema, migration checks pass$/, () => "passes the migration checks"],
-  [/^schema, migration checks fail$/, () => "fails the migration checks"],
-  [/^schema, no migration checker configured$/, () => "has no migration check"],
-  [/^workflow, runs on this pull request$/, () => "runs on this PR"],
-  [/^loaded by tested code, suite passes$/, () => "is loaded by tested code, and the tests pass"],
-  [/^loaded by tested code, suite not passing$/, () => "is loaded by tested code, and the tests fail"],
-  [/^no coverage data$/, () => "has no test coverage"],
-  [/^not executable, no test signal$/, () => "has nothing that tests it"],
-  [/^coverage 0%(, no logic lines)?$/, ([noLogic = ""]) => `has no test coverage${noLogic === "" ? "" : " and no logic"}`],
-  [/^coverage (\d+)%( with rollout control)?$/, ([count = "", rollout = ""]) => `has ${count}% test coverage${rollout === "" ? "" : ", behind a rollout control"}`],
-];
-
-const plainWords = (text: string, rules: readonly Rule[]): string => {
-  const phrases = rules.flatMap(([pattern, phrase]) => {
-    const found = pattern.exec(text);
-    return found === null ? [] : [phrase(found.slice(1).map((group) => group ?? ""))];
-  });
-  return phrases.at(0) ?? text;
-};
-
-const LOCKFILE = "S, O, D: ";
-
-const reasonOf = ({ reasons }: CalloutUnit, letter: string): string => {
-  const own = reasons.find((reason) => reason.startsWith(`${letter}: `));
-  if (own !== undefined) return own.slice(3);
-  return reasons.find((reason) => reason.startsWith(LOCKFILE))?.slice(LOCKFILE.length) ?? "";
-};
-
-const factors = (unit: CalloutUnit): { impact: string; bug: string; miss: string } => {
-  if (unit.reasons.some((reason) => reason.startsWith(LOCKFILE))) return { impact: "lockfile", bug: "is scored with its manifest", miss: "is scored with its manifest" };
-  return {
-    impact: `${IMPACT.get(unit.surface) ?? unit.surface}${unit.reversible ? "" : ", can't be undone"}`,
-    bug: plainWords(reasonOf(unit, "O"), CHANCE_OF_A_BUG),
-    miss: plainWords(reasonOf(unit, "D"), CHANCE_WE_MISS_IT),
-  };
-};
+const impactOf = ({ lockfile, surface, reversible }: CalloutUnit): string => (lockfile ? "lockfile" : `${String(IMPACT.get(surface))}${reversible ? "" : ", can't be undone"}`);
 
 const fileLink = (links: FileLinks, path: string): string => {
   const url = links.find((link) => link.path === path)?.url ?? "";
@@ -154,7 +80,7 @@ const riskiest = (units: readonly CalloutUnit[]): CalloutUnit[] => {
 };
 
 const raisedBy = ({ verdict, band, overrides, atomicity }: RiskFacts): string => {
-  if (verdict === "blocked" && atomicity.length > 0) return ` It is blocked because ${joinPhrases(atomicity.map((check) => ATOMICITY_CHECKS.get(check) ?? `the ${check} check fails`))}.`;
+  if (atomicity.length > 0) return ` It is blocked because ${joinPhrases(atomicity.map((check) => ATOMICITY_CHECKS.get(check) ?? `the ${check} check fails`))}.`;
   if (overrides.length === 0 || String(band) === String(verdict)) return "";
   return ` The ${joinPhrases(overrides.map((override) => `\`${override}\``))} override${overrides.length === 1 ? " raises" : "s raise"} it from ${band}.`;
 };
@@ -172,7 +98,7 @@ const whereToLook = (risk: RiskFacts, links: FileLinks): string => {
   }
   const [top] = riskiest(units);
   if (top === undefined) return "The PR changes no files.";
-  const { bug, miss } = factors(top);
+  const { "chance-of-a-bug": bug, "chance-we-miss-it": miss } = top;
   const standsOut = (verdict === "elevated" || verdict === "blocked") && top.surface !== "test" && top.surface !== "docs";
   const sentence = standsOut
     ? `Start at ${fileLink(links, top.path)}: it ${bug} and ${miss}.`
@@ -183,10 +109,9 @@ const whereToLook = (risk: RiskFacts, links: FileLinks): string => {
 const legend = (bands: BandRanges | undefined, current: string): string[] => {
   if (bands === undefined) return [];
   const { auto, review, elevated, blocked } = bands;
-  const ranges = [auto, review, elevated, blocked];
-  const parts = BANDS.map((band, index) => {
-    const range = ranges.at(index);
-    const text = `${band} ${range?.low.toString() ?? ""}–${range?.high.toString() ?? ""} (${BAND_ADVICE.get(band) ?? ""})`;
+  const ranges = [["auto", auto], ["review", review], ["elevated", elevated], ["blocked", blocked]] as const;
+  const parts = ranges.map(([band, { low, high }]) => {
+    const text = `${band} ${low.toString()}–${high.toString()} (${String(BAND_ADVICE.get(band))})`;
     return band === current ? `**${text}**` : text;
   });
   return ["", `Bands: ${parts.join(" · ")}`];
@@ -196,8 +121,8 @@ const whyThisScore = (risk: RiskFacts, links: FileLinks, bands: BandRanges | und
   const rows = riskiest(risk.units)
     .slice(0, 3)
     .map((unit) => {
-      const { impact, bug, miss } = factors(unit);
-      return `| ${fileLink(links, unit.path)} | ${unit.s.toString()}/5 · ${cell(impact)} | ${unit.o.toString()}/5 · ${cell(bug)} | ${unit.d.toString()}/5 · ${cell(miss)} | ${unit.rpn.toString()} |`;
+      const { "chance-of-a-bug": bug, "chance-we-miss-it": miss } = unit;
+      return `| ${fileLink(links, unit.path)} | ${unit.s.toString()}/5 · ${impactOf(unit)} | ${unit.o.toString()}/5 · ${cell(bug)} | ${unit.d.toString()}/5 · ${cell(miss)} | ${unit.rpn.toString()} |`;
     });
   return [
     "",
@@ -248,10 +173,9 @@ export const implementation: PrSummaryImplementation = {
   riskCallout: ({ risk, repo, links, bands }) => {
     if (risk === undefined) return ["> [!CAUTION]", "> **Risk unknown: the risk scan did not run.** This PR has no verdict yet."].join("\n");
     const { verdict, units, shadow } = risk;
-    const headline = HEADLINES.get(verdict) ?? (() => "");
     return [
-      `> [!${CALLOUTS.get(verdict) ?? ""}]`,
-      `> **${headline(risk.risk.toString())}**`,
+      `> [!${String(CALLOUTS.get(verdict))}]`,
+      `> **${String(HEADLINES.get(verdict)?.(risk.risk.toString()))}**`,
       `> ${whereToLook(risk, links)}`,
       ...(shadow ? ["> _Shadow mode: this verdict is not enforced yet._"] : []),
       ...(units.length > 0 && verdict !== "invalid" ? whyThisScore(risk, links, bands, repo) : []),
@@ -284,11 +208,11 @@ export const implementation: PrSummaryImplementation = {
     const totals = totalsOf(commits.flatMap((commit) => commit.files));
     const slices = SURFACES.flatMap((surface) => {
       const count = totals.get(surface);
-      return count === undefined || count === 0 ? [] : [{ name: headings.get(surface) ?? "", count }];
+      return count === undefined || count === 0 ? [] : [{ name: String(headings.get(surface)), count }];
     }).sort((a, b) => b.count - a.count);
     const total = slices.reduce((n, slice) => n + slice.count, 0);
     const groups = [
-      ...SURFACES.map((surface) => ({ name: headings.get(surface) ?? "", items: rows.filter((row) => row.surface === surface) })),
+      ...SURFACES.map((surface) => ({ name: String(headings.get(surface)), items: rows.filter((row) => row.surface === surface) })),
       { name: "Empty Commits", items: rows.filter((row) => row.surface === undefined) },
     ].filter((group) => group.items.length > 0);
     const markdown = [

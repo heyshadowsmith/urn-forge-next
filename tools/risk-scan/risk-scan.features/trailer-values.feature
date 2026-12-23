@@ -40,7 +40,7 @@ Feature: trailer-values
             value: "modify"
           - key: "Flag"
             value: "b"
-      key: "EFFECT"
+      key: "Effect"
       """
     Then the output is "result":
       """

@@ -93,3 +93,24 @@ Feature: parse-name-status
         old-path: "x/a.md"
         path: "y/a.md"
       """
+
+  Scenario: A change after a rename
+    When I run "urn:urn-smith-tools:risk-scan:operation:parse-name-status" with:
+      """
+      fields:
+        - "R100"
+        - "a.ts"
+        - "b.ts"
+        - "A"
+        - "c.ts"
+        - ""
+      """
+    Then the output is "result":
+      """
+      - status: "R"
+        old-path: "a.ts"
+        path: "b.ts"
+      - status: "A"
+        old-path: "c.ts"
+        path: "c.ts"
+      """

@@ -878,3 +878,34 @@ Feature: homogeneity
         - "modify"
       top-band-share: 0.002
       """
+
+  Scenario: Code that names modified code
+    When I run "urn:urn-smith-tools:risk-scan:operation:homogeneity" with:
+      """
+      units:
+        - path: "a.ts"
+          companion: false
+          effect: "modify"
+          band: "review"
+          surface: "code"
+          logic: 10
+          moved-unchanged: false
+          references: []
+        - path: "b.ts"
+          companion: false
+          effect: "modify"
+          band: "review"
+          surface: "code"
+          logic: 10
+          moved-unchanged: false
+          references:
+            - "a.ts"
+      dilution-share: 0.5
+      dilution-min-lines: 100
+      """
+    Then the output is "result":
+      """
+      failed: []
+      effects:
+        - "modify"
+      """

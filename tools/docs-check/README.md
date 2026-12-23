@@ -6,7 +6,7 @@ This directory contains the check that every fact in the repository is documente
 
 - [`cli.ts`](cli.ts) runs the check and writes `docs-report.json` and the pull request comment.
 - [`config.ts`](config.ts) reads `docs-map.yml`, and checks it against the definition in the docs-check contract.
-- [`keys.ts`](keys.ts) turns the names of a settings file or a report into the names of the contract, and back.
+- [`keys.ts`](keys.ts) turns the names of a settings file or a report into the names of the contract and back, and lists the problems of a settings file.
 - [`github.ts`](github.ts) posts the comment, the `docs:` label and the `docs-check` status on a pull request.
 - [`markdown.ts`](markdown.ts) reads the headings, lists, links and inline code of a Markdown file through the docs-check contract.
 - [`pr.ts`](pr.ts) gives the commits and the changed docs of a pull request to the docs-check contract, which finds drift and missing decision records.

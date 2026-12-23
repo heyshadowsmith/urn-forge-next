@@ -14,6 +14,7 @@ import * as v from "valibot";
 import type { Adapters, Failure, Report, SplitPlan, Unit, Verdict, Verification } from "./types.ts";
 import * as riskScan from "./risk-scan.generated.ts";
 import { Decimal } from "./runtime.ts";
+import { settingsText } from "./settings.ts";
 import { planSplit } from "./split.ts";
 
 export interface ScanInput {
@@ -62,14 +63,12 @@ interface Work {
 
 const decimal = (value: number): Decimal => Decimal.of(String(value));
 
-const bandsOf = (map: RiskMap) => ({ auto: map.bands.auto.map(decimal), review: map.bands.review.map(decimal), elevated: map.bands.elevated.map(decimal), blocked: map.bands.blocked.map(decimal) });
-
-const bandOf = (map: RiskMap, rpn: number): Band => riskScan.bandOf(v.parse(riskScan.BandQuerySchema, { bands: bandsOf(map), rpn: decimal(rpn) })) as Band;
+const bandOf = (map: RiskMap, rpn: number): Band => riskScan.bandOf(v.parse(riskScan.BandQuerySchema, { bands: map.bands, rpn: decimal(rpn) })) as Band;
 
 const configPath = "risk-map.yml";
 
 export const loadMap = (git: Git, mergeBase: string, head: string): { map: RiskMap } => {
-  const text = git.show(mergeBase, configPath) ?? git.show(head, configPath);
+  const text = settingsText(git, mergeBase, head, configPath);
   if (text === undefined) throw new ConfigError(`${configPath} was not found on the base or the head`);
   return { map: parseRiskMap(text) };
 };
@@ -99,7 +98,7 @@ const hotspotIncidents = (git: Git, mergeBase: string, path: string, map: RiskMa
     "--",
     path,
   );
-  const facts = { log: log ?? "", until, "lookback-days": decimal(map.occurrence.hotspot.lookback_days) };
+  const facts = { log: log ?? "", until, "lookback-days": map.occurrence.hotspot["lookback-days"] };
   return Number(riskScan.hotspotCount(v.parse(riskScan.HotspotFactsSchema, facts)).toString());
 };
 
@@ -118,6 +117,8 @@ const shapeOf = (path: string, base: string | undefined, head: string | undefine
   const [before, after] = [jsonOf(path, base), jsonOf(path, head)];
   return riskScan.structureCompare(v.parse(riskScan.StructureFactsSchema, { path, ...(before === undefined ? {} : { base: before }), ...(after === undefined ? {} : { head: after }) }));
 };
+
+const wordsOf = (reason: riskScan.Reason): string => riskScan.reasonWords(v.parse(riskScan.ReasonQuerySchema, { reason }));
 
 export const scan = (input: ScanInput): ScanResult => {
   const git = gitAt(input.cwd);
@@ -176,8 +177,6 @@ export const scan = (input: ScanInput): ScanResult => {
   }
 
   const renamePairs = new Map<string, string>();
-  const reverse = new Map<string, string>();
-  const conflicted = new Set<string>();
   const fileRenames = new Map<string, string>();
   for (const w of work) if (w.change.status === "R") fileRenames.set(w.change.oldPath.replace(/\.[^./]+$/, ""), w.change.path.replace(/\.[^./]+$/, ""));
   const pairsByUnit = new Map<string, [string, string][] | undefined>();
@@ -189,26 +188,28 @@ export const scan = (input: ScanInput): ScanResult => {
       const after = structure(change.path, change.head);
       const pairs = identifierPairs(before, after);
       pairsByUnit.set(change.path, pairs);
-      for (const [from, to] of pairs ?? []) {
-        if ((renamePairs.has(from) && renamePairs.get(from) !== to) || (reverse.has(to) && reverse.get(to) !== from)) conflicted.add(from);
-        renamePairs.set(from, to);
-        reverse.set(to, from);
-      }
+      for (const [from, to] of pairs ?? []) renamePairs.set(from, to);
     } catch {
       pairsByUnit.set(change.path, undefined);
     }
   }
 
+  const renamesOf = (pairs: [string, string][] | undefined) => (pairs ?? []).map(([from, to]) => ({ from, to }));
+  const conflicts = [...riskScan.renameConflicts(v.parse(riskScan.RenameListSchema, { renames: work.flatMap((w) => renamesOf(pairsByUnit.get(w.change.path))) }))];
   const mechanical = (w: Work): boolean => {
     const { change } = w;
-    if (change.status !== "M" && change.status !== "R") return false;
-    if (change.base === undefined || change.head === undefined) return false;
-    if (change.base === change.head) return true;
-    if (isScript(change.path)) {
-      const pairs = pairsByUnit.get(change.path);
-      return pairs !== undefined && pairs.every(([from]) => !conflicted.has(from));
-    }
-    return shapeOf(change.path, change.base, change.head).equal;
+    const script = isScript(change.path);
+    const pairs = pairsByUnit.get(change.path);
+    const facts = {
+      status: change.status,
+      "both-texts": change.base !== undefined && change.head !== undefined,
+      "same-text": change.base === change.head,
+      script,
+      "same-structure": script ? pairs !== undefined : shapeOf(change.path, change.base, change.head).equal,
+      renames: renamesOf(pairs),
+      conflicts,
+    };
+    return riskScan.mechanicalChange(v.parse(riskScan.MechanicalFactsSchema, facts));
   };
 
   const testsTouched = work.some((w) => w.surface === "test" && w.change.status !== "A");
@@ -308,7 +309,7 @@ export const scan = (input: ScanInput): ScanResult => {
       "tests-touched": testsTouched,
       suite,
       ...(coverageValue === undefined ? {} : { coverage: decimal(coverageValue) }),
-      "d2-min-coverage": decimal(map.detection.d2_min_coverage),
+      "d2-min-coverage": map.detection["d2-min-coverage"],
       "additive-problems": problems,
       ...removalFacts(w),
     };
@@ -363,14 +364,14 @@ export const scan = (input: ScanInput): ScanResult => {
   })();
 
   const thresholds = {
-    "logic-o3-max": decimal(map.occurrence.logic_lines.o3_max),
-    "logic-o4-max": decimal(map.occurrence.logic_lines.o4_max),
-    "complexity-o3-max": decimal(map.occurrence.complexity_delta.o3_max),
-    "complexity-o4-max": decimal(map.occurrence.complexity_delta.o4_max),
-    "hotspot-o4": decimal(map.occurrence.hotspot.o4_incidents),
-    "hotspot-o5": decimal(map.occurrence.hotspot.o5_incidents),
-    "d2-min-coverage": decimal(map.detection.d2_min_coverage),
-    "d3-min-coverage": decimal(map.detection.d3_min_coverage),
+    "logic-o3-max": map.occurrence["logic-lines"]["o3-max"],
+    "logic-o4-max": map.occurrence["logic-lines"]["o4-max"],
+    "complexity-o3-max": map.occurrence["complexity-delta"]["o3-max"],
+    "complexity-o4-max": map.occurrence["complexity-delta"]["o4-max"],
+    "hotspot-o4": map.occurrence.hotspot["o4-incidents"],
+    "hotspot-o5": map.occurrence.hotspot["o5-incidents"],
+    "d2-min-coverage": map.detection["d2-min-coverage"],
+    "d3-min-coverage": map.detection["d3-min-coverage"],
   };
   const units: Unit[] = work.map((w) => {
     const { change } = w;
@@ -399,7 +400,7 @@ export const scan = (input: ScanInput): ScanResult => {
       logic: decimal(w.logic),
       complexity: decimal(cx),
       hotspots: decimal(hotspots),
-      "concurrency-patterns": map.occurrence.concurrency_patterns,
+      "concurrency-patterns": map.occurrence["concurrency-patterns"],
       "added-texts": change.added.map((line) => line.text),
       ...(covValue === null ? {} : { coverage: decimal(covValue) }),
       "flag-gated": flagGated,
@@ -425,6 +426,7 @@ export const scan = (input: ScanInput): ScanResult => {
       effect: w.effect,
       reversible: w.reversible,
       companion: w.companion,
+      lockfile: w.lockfile,
       logic_lines: w.logic,
       complexity_delta: cx,
       hotspot_incidents: hotspots,
@@ -436,6 +438,8 @@ export const scan = (input: ScanInput): ScanResult => {
       D: Number(score.d.toString()),
       rpn,
       band: bandOf(map, rpn),
+      chance_of_a_bug: wordsOf(score.bug),
+      chance_we_miss_it: wordsOf(score.miss),
       reasons: [...score.reasons],
       commits: w.commits.map((c) => c.sha),
     };
@@ -458,7 +462,7 @@ export const scan = (input: ScanInput): ScanResult => {
       references: [...riskScan.contractReferences(v.parse(riskScan.ReferenceFactsSchema, { ...(text === undefined ? {} : { text }), from: u.path, targets: contractPaths }))],
     };
   });
-  const mixed = riskScan.homogeneity(v.parse(riskScan.MixFactsSchema, { units: mixUnits, "dilution-share": decimal(map.split.dilution_share), "dilution-min-lines": decimal(map.split.dilution_min_lines) }));
+  const mixed = riskScan.homogeneity(v.parse(riskScan.MixFactsSchema, { units: mixUnits, "dilution-share": map.split["dilution-share"], "dilution-min-lines": map.split["dilution-min-lines"] }));
   const homogeneity: Report["homogeneity"] = {
     failed: [...mixed.failed],
     effects: [...mixed.effects] as Effect[],
@@ -467,7 +471,7 @@ export const scan = (input: ScanInput): ScanResult => {
 
   const schemaLines = work.filter((w) => w.surface === "schema").flatMap((w) => w.change.added.map((l) => l.text));
   const dropped = [...riskScan.droppedNames(v.parse(riskScan.SchemaLinesSchema, { lines: schemaLines }))];
-  const isSchema = gitignoreMatcher(map.surfaces.schema ?? []);
+  const isSchema = gitignoreMatcher([...(map.surfaces.schema ?? [])]);
   const contractUses = work
     .filter((w) => w.surface === "contract")
     .map((w) => {
@@ -500,7 +504,7 @@ export const scan = (input: ScanInput): ScanResult => {
       head,
       flips: registryPath !== undefined && flagFlips(baseRegistry, headRegistry).length > 0 ? registryPath : undefined,
       readHead: (path) => git.show(head, path),
-      bands: bandsOf(map),
+      bands: map.bands,
     });
   }
 
@@ -540,6 +544,6 @@ const grepPaths = (git: Git, rev: string, needle: string, fixed = false): string
 };
 
 const scoreGroup = (map: RiskMap, units: Unit[]): { risk: number; band: Band; overrides: string[] } => {
-  const group = riskScan.scoreGroup(v.parse(riskScan.GroupInputSchema, { units: units.map((unit) => ({ s: decimal(unit.S), d: decimal(unit.D), rpn: decimal(unit.rpn) })), bands: bandsOf(map) }));
+  const group = riskScan.scoreGroup(v.parse(riskScan.GroupInputSchema, { units: units.map((unit) => ({ s: decimal(unit.S), d: decimal(unit.D), rpn: decimal(unit.rpn) })), bands: map.bands }));
   return { risk: Number(group.risk.toString()), band: group.band as Band, overrides: [...group.overrides] };
 };

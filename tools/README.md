@@ -16,7 +16,6 @@ This directory contains the tools that humans and AI agents write for the URN Sm
 
 ## Dependencies
 
-- [Ajv](https://ajv.js.org/) 8.20.0
 - [ESLint](https://eslint.org/) 10.16.0
 - [picomatch](https://github.com/micromatch/picomatch) 4.0.7
 - [semver](https://github.com/npm/node-semver) 7.8.6

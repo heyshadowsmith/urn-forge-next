@@ -1899,3 +1899,408 @@ Feature: split-plan
         - "git checkout head9 -- c.ts"
         - "git commit"
       """
+
+  Scenario: A test joins the code it names beside another file of its group
+    When I run "urn:urn-smith-tools:risk-scan:operation:split-plan" with:
+      """
+      units:
+        - path: "src/a.ts"
+          effect: "none"
+          surface: "code"
+          band: "auto"
+          companion: false
+          s: 3
+          d: 3
+          rpn: 8
+        - path: "src/b.ts"
+          effect: "none"
+          surface: "code"
+          band: "auto"
+          companion: false
+          s: 3
+          d: 3
+          rpn: 8
+        - path: "src/z.ts"
+          effect: "remove"
+          surface: "code"
+          band: "auto"
+          companion: false
+          s: 3
+          d: 3
+          rpn: 8
+        - path: "src/b.test.ts"
+          effect: "none"
+          surface: "test"
+          band: "auto"
+          companion: true
+          s: 3
+          d: 3
+          rpn: 8
+      commits: []
+      merge-base: "base0"
+      head: "head9"
+      bands:
+        auto:
+          - 1
+          - 12
+        review:
+          - 13
+          - 40
+        elevated:
+          - 41
+          - 75
+        blocked:
+          - 76
+          - 125
+      """
+    Then the output is "result":
+      """
+      strategy: "cherry-pick"
+      groups:
+        - step: "prepare"
+          effect: "none"
+          risk: 8
+          band: "auto"
+          paths:
+            - "src/a.ts"
+            - "src/b.test.ts"
+            - "src/b.ts"
+          commits: []
+        - step: "contract"
+          effect: "remove"
+          risk: 8
+          band: "auto"
+          paths:
+            - "src/z.ts"
+          commits: []
+      manual: []
+      commands:
+        - "git switch -c split/1-prepare base0"
+        - "git cherry-pick "
+        - "git switch -c split/2-contract split/1-prepare"
+        - "git cherry-pick "
+      """
+
+  Scenario: A docs file joins the code it names beside another file of its group
+    When I run "urn:urn-smith-tools:risk-scan:operation:split-plan" with:
+      """
+      units:
+        - path: "src/a.ts"
+          effect: "none"
+          surface: "code"
+          band: "auto"
+          companion: false
+          s: 3
+          d: 3
+          rpn: 8
+        - path: "src/b.ts"
+          effect: "none"
+          surface: "code"
+          band: "auto"
+          companion: false
+          s: 3
+          d: 3
+          rpn: 8
+        - path: "src/z.ts"
+          effect: "remove"
+          surface: "code"
+          band: "auto"
+          companion: false
+          s: 3
+          d: 3
+          rpn: 8
+        - path: "docs/b.md"
+          effect: "none"
+          surface: "docs"
+          band: "auto"
+          companion: true
+          s: 3
+          d: 3
+          rpn: 8
+          text: "Use b first."
+      commits: []
+      merge-base: "base0"
+      head: "head9"
+      bands:
+        auto:
+          - 1
+          - 12
+        review:
+          - 13
+          - 40
+        elevated:
+          - 41
+          - 75
+        blocked:
+          - 76
+          - 125
+      """
+    Then the output is "result":
+      """
+      strategy: "cherry-pick"
+      groups:
+        - step: "prepare"
+          effect: "none"
+          risk: 8
+          band: "auto"
+          paths:
+            - "docs/b.md"
+            - "src/a.ts"
+            - "src/b.ts"
+          commits: []
+        - step: "contract"
+          effect: "remove"
+          risk: 8
+          band: "auto"
+          paths:
+            - "src/z.ts"
+          commits: []
+      manual: []
+      commands:
+        - "git switch -c split/1-prepare base0"
+        - "git cherry-pick "
+        - "git switch -c split/2-contract split/1-prepare"
+        - "git cherry-pick "
+      """
+
+  Scenario: A lockfile joins its manifest and not the code beside it
+    When I run "urn:urn-smith-tools:risk-scan:operation:split-plan" with:
+      """
+      units:
+        - path: "app/a.ts"
+          effect: "none"
+          surface: "code"
+          band: "auto"
+          companion: false
+          s: 3
+          d: 3
+          rpn: 8
+        - path: "app/package.json"
+          effect: "additive"
+          surface: "deps"
+          band: "auto"
+          companion: false
+          s: 3
+          d: 3
+          rpn: 8
+        - path: "app/z.ts"
+          effect: "remove"
+          surface: "code"
+          band: "auto"
+          companion: false
+          s: 3
+          d: 3
+          rpn: 8
+        - path: "app/package-lock.json"
+          effect: "none"
+          surface: "deps"
+          band: "auto"
+          companion: true
+          s: 3
+          d: 3
+          rpn: 8
+      commits: []
+      merge-base: "base0"
+      head: "head9"
+      bands:
+        auto:
+          - 1
+          - 12
+        review:
+          - 13
+          - 40
+        elevated:
+          - 41
+          - 75
+        blocked:
+          - 76
+          - 125
+      """
+    Then the output is "result":
+      """
+      strategy: "cherry-pick"
+      groups:
+        - step: "prepare"
+          effect: "none"
+          risk: 8
+          band: "auto"
+          paths:
+            - "app/a.ts"
+          commits: []
+        - step: "add-dark"
+          effect: "additive"
+          risk: 8
+          band: "auto"
+          paths:
+            - "app/package-lock.json"
+            - "app/package.json"
+          commits: []
+        - step: "contract"
+          effect: "remove"
+          risk: 8
+          band: "auto"
+          paths:
+            - "app/z.ts"
+          commits: []
+      manual: []
+      commands:
+        - "git switch -c split/1-prepare base0"
+        - "git cherry-pick "
+        - "git switch -c split/2-add-dark split/1-prepare"
+        - "git cherry-pick "
+        - "git switch -c split/3-contract split/2-add-dark"
+        - "git cherry-pick "
+      """
+
+  Scenario: A lockfile joins its manifest beside another file of its group
+    When I run "urn:urn-smith-tools:risk-scan:operation:split-plan" with:
+      """
+      units:
+        - path: "app/a.ts"
+          effect: "none"
+          surface: "code"
+          band: "auto"
+          companion: false
+          s: 3
+          d: 3
+          rpn: 8
+        - path: "app/package.json"
+          effect: "none"
+          surface: "deps"
+          band: "auto"
+          companion: false
+          s: 3
+          d: 3
+          rpn: 8
+        - path: "src/z.ts"
+          effect: "remove"
+          surface: "code"
+          band: "auto"
+          companion: false
+          s: 3
+          d: 3
+          rpn: 8
+        - path: "app/package-lock.json"
+          effect: "none"
+          surface: "deps"
+          band: "auto"
+          companion: true
+          s: 3
+          d: 3
+          rpn: 8
+      commits: []
+      merge-base: "base0"
+      head: "head9"
+      bands:
+        auto:
+          - 1
+          - 12
+        review:
+          - 13
+          - 40
+        elevated:
+          - 41
+          - 75
+        blocked:
+          - 76
+          - 125
+      """
+    Then the output is "result":
+      """
+      strategy: "cherry-pick"
+      groups:
+        - step: "prepare"
+          effect: "none"
+          risk: 8
+          band: "auto"
+          paths:
+            - "app/a.ts"
+            - "app/package-lock.json"
+            - "app/package.json"
+          commits: []
+        - step: "contract"
+          effect: "remove"
+          risk: 8
+          band: "auto"
+          paths:
+            - "src/z.ts"
+          commits: []
+      manual: []
+      commands:
+        - "git switch -c split/1-prepare base0"
+        - "git cherry-pick "
+        - "git switch -c split/2-contract split/1-prepare"
+        - "git cherry-pick "
+      """
+
+  Scenario: A commit that also touches a file that is no longer changed is not split
+    When I run "urn:urn-smith-tools:risk-scan:operation:split-plan" with:
+      """
+      units:
+        - path: "src/a.ts"
+          effect: "none"
+          surface: "code"
+          band: "auto"
+          companion: false
+          s: 3
+          d: 3
+          rpn: 8
+        - path: "src/z.ts"
+          effect: "remove"
+          surface: "code"
+          band: "auto"
+          companion: false
+          s: 3
+          d: 3
+          rpn: 8
+      commits:
+        - sha: "c1"
+          paths:
+            - "src/a.ts"
+            - "src/gone.ts"
+        - sha: "c2"
+          paths:
+            - "src/z.ts"
+      merge-base: "base0"
+      head: "head9"
+      bands:
+        auto:
+          - 1
+          - 12
+        review:
+          - 13
+          - 40
+        elevated:
+          - 41
+          - 75
+        blocked:
+          - 76
+          - 125
+      """
+    Then the output is "result":
+      """
+      strategy: "cherry-pick"
+      groups:
+        - step: "prepare"
+          effect: "none"
+          risk: 8
+          band: "auto"
+          paths:
+            - "src/a.ts"
+          commits:
+            - "c1"
+        - step: "contract"
+          effect: "remove"
+          risk: 8
+          band: "auto"
+          paths:
+            - "src/z.ts"
+          commits:
+            - "c2"
+      manual: []
+      commands:
+        - "git switch -c split/1-prepare base0"
+        - "git cherry-pick c1"
+        - "git switch -c split/2-contract split/1-prepare"
+        - "git cherry-pick c2"
+      """

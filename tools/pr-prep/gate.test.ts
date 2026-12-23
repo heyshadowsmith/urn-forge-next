@@ -3,7 +3,8 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { createRepo } from "../risk-scan/fixture.ts";
+import { createRepo, reportOf } from "../risk-scan/fixture.ts";
+import { serialize } from "../risk-scan/report.ts";
 import { riskReportFile } from "./risk-report.ts";
 
 const GATE = new URL("./gate.ts", import.meta.url).pathname;
@@ -64,9 +65,11 @@ test("the gate reads the prepared commit, the risk report and the stacks of a re
   refused("main", /has no risk report/);
   const report = riskReportFile(join(repo.dir, ".git"), head);
   mkdirSync(join(repo.dir, ".git", "pr-prep-risk"));
-  writeFileSync(report, JSON.stringify({ verdict: "invalid" }));
-  refused("main", /is invalid/);
   writeFileSync(report, JSON.stringify({ verdict: "review" }));
+  refused("main", /has no risk report/);
+  writeFileSync(report, serialize(reportOf({ verdict: "invalid" })));
+  refused("main", /is invalid/);
+  writeFileSync(report, serialize(reportOf({ verdict: "review" })));
   assert.equal(run("main").status, 0);
 
   answerGithub("exit 1");

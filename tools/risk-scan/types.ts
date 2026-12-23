@@ -13,6 +13,7 @@ export interface Unit {
   effect: Effect;
   reversible: boolean;
   companion: boolean;
+  lockfile: boolean;
   logic_lines: number;
   complexity_delta: number;
   hotspot_incidents: number;
@@ -24,6 +25,8 @@ export interface Unit {
   D: number;
   rpn: number;
   band: Band;
+  chance_of_a_bug: string;
+  chance_we_miss_it: string;
   reasons: string[];
   commits: string[];
 }

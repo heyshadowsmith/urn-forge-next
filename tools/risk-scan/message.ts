@@ -57,3 +57,6 @@ export const lintTrailers = (raw: string): Problem[] => problems(riskScan.lintTr
 export const lintFooter = (raw: string): Problem[] => problems(riskScan.lintFooter(text(raw)));
 
 export const lintBody = (raw: string): Problem[] => problems(riskScan.lintBody(text(raw)));
+
+export const decisionProblems = (raw: string, folder: string | undefined, records: string[]): Problem[] =>
+  problems(riskScan.decisionProblems(v.parse(riskScan.DecisionFactsSchema, { raw, ...(folder === undefined ? {} : { folder }), records })));

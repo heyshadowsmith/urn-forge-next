@@ -2,15 +2,23 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as v from "valibot";
 import { openPullRequest, PullRequestFactsSchema } from "./pr-prep.generated.ts";
-import { riskReportFile, type RiskVerdict } from "./risk-report.ts";
+import { reportOf } from "../risk-scan/fixture.ts";
+import { serialize } from "../risk-scan/report.ts";
+import { reportVerdict, riskReportFile } from "./risk-report.ts";
 
-const riskProblem = (branch: string, commit: string, report: RiskVerdict | undefined): string | undefined => {
+const riskProblem = (branch: string, commit: string, report: { verdict: string } | undefined): string | undefined => {
   const answer = openPullRequest(v.parse(PullRequestFactsSchema, { branch, "head-commit": commit, "prepared-commit": commit, base: "main", stacks: [], ...report }));
   return answer.output === "refused" ? answer.value : undefined;
 };
 
 test("the risk report of a commit lives in the Git directory under the full commit ID", () => {
   assert.equal(riskReportFile("/repo/.git", "abc123"), "/repo/.git/pr-prep-risk/abc123.json");
+});
+
+test("only a report that the risk scan wrote has a verdict", () => {
+  assert.equal(reportVerdict(serialize(reportOf({ verdict: "elevated" }))), "elevated");
+  assert.equal(reportVerdict('{ "verdict": "auto" }'), undefined);
+  assert.equal(reportVerdict("not JSON"), undefined);
 });
 
 test("a head with a risk report that is not invalid can open a pull request", () => {

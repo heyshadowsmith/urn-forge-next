@@ -19,7 +19,7 @@ This directory contains the checks that prepare a branch before it becomes a pul
 - [`tz-version.ts`](tz-version.ts) is the copy of the pinned tz database version that the local `core.implementation.ts` loads.
 - [`gate.ts`](gate.ts) is the Claude Code hook that collects the facts of a new pull request, and blocks it when it has a description or when the pr-prep contract refuses it.
 - [`risk-scan.ts`](risk-scan.ts) runs the risk scan with the coverage file of the head commit, or with a new coverage run, and writes the risk report.
-- [`risk-report.ts`](risk-report.ts) finds the risk report and the coverage file of a commit, and gives the shape of the verdict that the PR gate reads.
+- [`risk-report.ts`](risk-report.ts) finds the risk report and the coverage file of a commit, and reads the verdict of a report that the risk scan wrote.
 - [`stack.ts`](stack.ts) turns the stacks that GitHub gives into the facts of the pr-prep contract.
 - [`instruction-files.ts`](instruction-files.ts) finds `AGENTS.md`, the Markdown files in `.agents` and `.claude`, and the files that they import.
 - [`list-instructions.ts`](list-instructions.ts) prints the instruction files at a Git ref.

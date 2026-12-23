@@ -476,3 +476,23 @@ Feature: atomicity
       - "safe-consumers"
       - "flag-flips-last"
       """
+
+  Scenario: A destructive migration beside a change that is no removal
+    When I run "urn:urn-smith-tools:risk-scan:operation:atomicity" with:
+      """
+      split: false
+      suite: "passed"
+      body: ""
+      effects: 
+        - "remove"
+        - "modify"
+      schema-lines: 
+        - "DROP TABLE a;"
+      dropped-used: false
+      contracts: []
+      flips: []
+      """
+    Then the output is "result":
+      """
+      - "safe-deploy-order"
+      """
