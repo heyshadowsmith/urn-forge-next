@@ -5,6 +5,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { join, relative } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { parse } from "yaml";
 
 const cli = fileURLToPath(new URL("../cli.ts", import.meta.url));
 const TOOLS = fileURLToPath(new URL("../../../../tools", import.meta.url));
@@ -82,7 +83,10 @@ test("the key of a tool suite changes with the files of the tool, its tree at th
 });
 
 test("doctor has a feature file for each of its operations", () => {
-  assert.deepEqual(readdirSync(join(DOCTOR, "doctor.features")).filter((file) => file.endsWith(".feature")).sort(), ["has-major.feature", "major-of.feature", "node-ok.feature", "vale-ok.feature", "vale-version-of.feature"]);
+  const { operations } = parse(readFileSync(join(DOCTOR, "doctor.contract.yaml"), "utf8")) as { operations: Record<string, unknown> };
+  const expected = Object.keys(operations).map((name) => `${name}.feature`);
+  assert.ok(expected.length > 0);
+  assert.deepEqual(readdirSync(join(DOCTOR, "doctor.features")).filter((file) => file.endsWith(".feature")).sort(), expected.sort());
 });
 
 test("each tool with a features folder passes its scenarios, its property run and its mutation gate", () => {

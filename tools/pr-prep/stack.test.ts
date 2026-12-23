@@ -1,11 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { stackProblem, type Stack } from "./stack.ts";
+import * as v from "valibot";
+import { openPullRequest, PullRequestFactsSchema } from "./pr-prep.generated.ts";
+import { stackFacts, type GithubStack } from "./stack.ts";
 
-const STACKS: Stack[] = [
+const STACKS: GithubStack[] = [
   { number: 48, open: true, pull_requests: [{ number: 46, state: "open" }, { number: 47, state: "closed" }] },
   { number: 44, open: true, pull_requests: [{ number: 42, state: "open" }, { number: 43, state: "open" }] },
 ];
+
+const stackProblem = (base: string, below: number | undefined, stacks: GithubStack[]): string | undefined => {
+  const answer = openPullRequest(v.parse(PullRequestFactsSchema, { branch: "claude/x", "head-commit": "abc123", "prepared-commit": "abc123", verdict: "review", base, ...stackFacts(below, stacks) }));
+  return answer.output === "refused" ? answer.value : undefined;
+};
 
 test("a pull request into main needs no stack", () => {
   assert.equal(stackProblem("main", undefined, STACKS), undefined);

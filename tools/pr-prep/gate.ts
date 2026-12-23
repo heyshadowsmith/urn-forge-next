@@ -1,8 +1,10 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import * as v from "valibot";
 import { baseBranch, createsPr, describesPr, headBranch, repoOf } from "./creates-pr.ts";
-import { riskProblem, riskReportFile, type RiskVerdict } from "./risk-report.ts";
-import { stackProblem, type Stack } from "./stack.ts";
+import { openPullRequest, PullRequestFactsSchema } from "./pr-prep.generated.ts";
+import { riskReportFile, type RiskVerdict } from "./risk-report.ts";
+import { stackFacts, type GithubStack } from "./stack.ts";
 
 interface HookInput {
   tool_name: string;
@@ -23,45 +25,35 @@ const git = (...args: string[]): string =>
 
 const branch = headBranch(command) ?? git("branch", "--show-current");
 const head = git("rev-parse", `refs/heads/${branch}`);
-const readPrepared = (): string => {
+const readPrepared = (): { "prepared-commit"?: string } => {
   try {
-    return git("rev-parse", "--verify", "--quiet", `refs/pr-prep/${branch}`);
+    return { "prepared-commit": git("rev-parse", "--verify", "--quiet", `refs/pr-prep/${branch}`) };
   } catch {
-    return "";
+    return {};
   }
 };
-const prepared = readPrepared();
 
-if (prepared !== head) {
-  process.stderr.write(
-    prepared === ""
-      ? `Branch ${branch} has not been prepared. Run the pr-prep skill, then create the pull request.\n`
-      : `Branch ${branch} has commits after it was prepared. Run the pr-prep skill again, then create the pull request.\n`,
-  );
-  process.exit(2);
-}
-
-const report = riskReportFile(git("rev-parse", "--absolute-git-dir"), head);
-const risk = riskProblem(branch, head, existsSync(report) ? (JSON.parse(readFileSync(report, "utf8")) as RiskVerdict) : undefined);
-if (risk !== undefined) {
-  process.stderr.write(risk);
-  process.exit(2);
-}
+const readVerdict = (): { verdict?: string } => {
+  const report = riskReportFile(git("rev-parse", "--absolute-git-dir"), head);
+  return existsSync(report) ? { verdict: (JSON.parse(readFileSync(report, "utf8")) as RiskVerdict).verdict } : {};
+};
 
 const base = baseBranch(command) ?? "main";
-if (base === "main") process.exit(0);
-
-const repo = repoOf(command) ?? /github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?$/.exec(git("remote", "get-url", "origin"))?.[1];
 const readGithubJson = <T>(path: string): T => JSON.parse(execFileSync("gh", ["api", path], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] })) as T;
-let problem: string | undefined;
-try {
-  if (repo === undefined) throw new Error("the repository of origin is not on github.com");
-  const owner = repo.split("/")[0];
-  const below = readGithubJson<{ number: number }[]>(`repos/${repo}/pulls?state=open&head=${owner}:${base}`)[0]?.number;
-  problem = stackProblem(base, below, readGithubJson<Stack[]>(`repos/${repo}/stacks?per_page=100`));
-} catch (error) {
-  problem = `The PR gate could not read the stacks of the repository, so it cannot tell if a pull request on ${base} can join a stack: ${(error as Error).message}\n`;
-}
-if (problem === undefined) process.exit(0);
-process.stderr.write(problem);
+const readStacks = (): Partial<ReturnType<typeof stackFacts>> & { "stacks-error"?: string } => {
+  if (base === "main") return {};
+  try {
+    const repo = repoOf(command) ?? /github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?$/.exec(git("remote", "get-url", "origin"))?.[1];
+    if (repo === undefined) throw new Error("the repository of origin is not on github.com");
+    const owner = repo.split("/")[0];
+    const below = readGithubJson<{ number: number }[]>(`repos/${repo}/pulls?state=open&head=${owner}:${base}`)[0]?.number;
+    return stackFacts(below, readGithubJson<GithubStack[]>(`repos/${repo}/stacks?per_page=100`));
+  } catch (error) {
+    return { "stacks-error": (error as Error).message };
+  }
+};
+
+const answer = openPullRequest(v.parse(PullRequestFactsSchema, { branch, "head-commit": head, base, stacks: [], ...readPrepared(), ...readVerdict(), ...readStacks() }));
+if (answer.output === "allowed") process.exit(0);
+process.stderr.write(`${answer.value}\n`);
 process.exit(2);

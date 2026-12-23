@@ -1,4 +1,4 @@
-import { type PrPrepImplementation, ScriptsSchema } from "./pr-prep.generated.ts";
+import { type PrPrepImplementation, type PullRequestFactsFields, ScriptsSchema } from "./pr-prep.generated.ts";
 import { parseOrFail } from "./runtime.ts";
 
 const MARKDOWN_SCRIPTS = ["lint:markdown", "lint:prose", "build:sites"];
@@ -30,6 +30,26 @@ const first = (pattern: RegExp, text: string): string => {
   return found;
 };
 
+const DEFAULT_BRANCH = "main";
+
+const stackRefusal = ({ base, "base-pull": below, stacks, "stacks-error": error }: PullRequestFactsFields): string => {
+  if (base === DEFAULT_BRANCH) return "";
+  if (error !== undefined) return `The PR gate could not read the stacks of the repository, so it cannot tell if a pull request on ${base} can join a stack: ${error}`;
+  if (below === undefined) return `No open pull request has the branch ${base} as its head. Point the new pull request at ${DEFAULT_BRANCH}, or at the branch of an open pull request.`;
+  const [top] = stacks.filter(({ open, pulls }) => open && pulls.some(({ number }) => number.equals(below))).flatMap(({ number: owner, pulls }) => pulls.slice(-1).map(({ number, state }) => ({ owner, number, state })));
+  if (top === undefined || top.number.equals(below)) return "";
+  return `Pull request #${below.toString()} is not the top of stack #${top.owner.toString()}: its top is #${top.number.toString()}, which is ${top.state}. GitHub cannot add a pull request on #${below.toString()} to that stack, so it could merge into ${base} in place of ${DEFAULT_BRANCH}. Ask the human to take #${top.number.toString()} out of the stack on GitHub, then create the pull request.`;
+};
+
+const refusal = (facts: PullRequestFactsFields): string => {
+  const { branch, "head-commit": head, "prepared-commit": prepared, verdict } = facts;
+  if (prepared === undefined) return `Branch ${branch} has not been prepared. Run the pr-prep skill, then create the pull request.`;
+  if (prepared !== head) return `Branch ${branch} has commits after it was prepared. Run the pr-prep skill again, then create the pull request.`;
+  if (verdict === undefined) return `Branch ${branch} has no risk report for ${head}. Run node tools/pr-prep/risk-scan.ts <base> ${branch}, then create the pull request.`;
+  if (verdict === "invalid") return `The risk report of ${branch} is invalid. Fix the trailers, run the risk scan again, then create the pull request.`;
+  return stackRefusal(facts);
+};
+
 export const implementation: PrPrepImplementation = {
   isTyped: ({ subject }) => TYPED.test(subject),
   commitType: {
@@ -51,5 +71,9 @@ export const implementation: PrPrepImplementation = {
   hasRepo: ({ command }) => REPO.test(command),
   repo: {
     named: ({ command }) => first(REPO, command),
+  },
+  isBlocked: (facts) => refusal(facts) !== "",
+  openPullRequest: {
+    refused: refusal,
   },
 };

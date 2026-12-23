@@ -1,54 +1,38 @@
+import * as v from "valibot";
 import { parseMessage, trailerValues } from "../risk-scan/message.ts";
-import { normalize, type Answer } from "./ledger.ts";
+import type { Answer } from "./ledger.ts";
+import { type Answer as PickedAnswer, AnswerSchema, MessageCheckSchema, messageProblems, ReasonCheckSchema, reasonProblems, TitleCheckSchema, titleProblems } from "./why-ledger.generated.ts";
 
 export interface Problem {
   rule: string;
   message: string;
 }
 
-const usable = (ledger: Answer[]): Map<string, Answer> => new Map(ledger.filter((answer) => answer.kind === "option").map((answer) => [answer.id, answer]));
+export interface AddedLine {
+  section: string;
+  text: string;
+}
 
-const pointer = (number: string): string => `Follows decision ${number}.`;
+const answersOf = (ledger: unknown[]): PickedAnswer[] =>
+  ledger.flatMap((line) => {
+    const { kind, text } = (line ?? {}) as Partial<Answer>;
+    const read = v.safeParse(AnswerSchema, { kind, text });
+    return read.success ? [read.output] : [];
+  });
 
 export const checkMessage = (raw: string, ledger: Answer[]): Problem[] => {
   const message = parseMessage(raw);
-  if (/^Merge /.test(message.header)) return [];
-  const texts = new Set([...usable(ledger).values()].map((answer) => answer.text));
-  const pointers = new Set(trailerValues(message, "Decision").map(pointer));
-  const lines = message.body.split("\n").map(normalize).filter((line) => line !== "");
-  if (lines.length === 0) return [{ rule: "why-from-human", message: "the body must hold the human's answers: ask with AskUserQuestion" }];
-  return lines
-    .filter((line) => !texts.has(line) && !pointers.has(line))
-    .map((line) => ({ rule: "why-from-human", message: `"${line}" is not the text of an option that the human picked` }));
+  return messageProblems(v.parse(MessageCheckSchema, { header: message.header, body: message.body, decisions: trailerValues(message, "Decision"), answers: answersOf(ledger) }));
 };
 
-export const checkTitle = (title: string, ledger: Answer[]): Problem[] =>
-  [...usable(ledger).values()].some((answer) => answer.text === normalize(title))
-    ? []
-    : [{ rule: "why-title-from-human", message: `the pull request title "${title}" is not the text of an option that the human picked` }];
+export const checkTitle = (title: string, ledger: Answer[]): Problem[] => titleProblems(v.parse(TitleCheckSchema, { title, answers: answersOf(ledger) }));
 
-const REASON_SECTIONS = ["Options considered", "Consequences"];
+export const checkReasons = (path: string, added: AddedLine[], ledger: Answer[]): Problem[] => reasonProblems(v.parse(ReasonCheckSchema, { path, lines: added, answers: answersOf(ledger) }));
 
-const reasonLines = (added: { section: string; text: string }[]): string[] =>
-  added
-    .filter((line) => REASON_SECTIONS.includes(line.section) && line.text.trim() !== "")
-    .map((line) => {
-      if (line.section !== "Options considered") return normalize(line.text);
-      const bullet = /^\s*-\s+[^:]+:\s+(.*)$/.exec(line.text);
-      return normalize(bullet === null ? line.text.replace(/^\s*-\s+/, "") : bullet[1]);
-    });
-
-export const checkReasons = (path: string, added: { section: string; text: string }[], ledger: Answer[]): Problem[] => {
-  const texts = new Set([...usable(ledger).values()].map((answer) => answer.text));
-  return reasonLines(added)
-    .filter((line) => !texts.has(line) && !texts.has(line.replace(/[.]$/, "")) && ![...texts].some((text) => normalize(text.replace(/[.]$/, "")) === line.replace(/[.]$/, "")))
-    .map((line) => ({ rule: "why-reason-from-human", message: `${path}: "${line}" is not the text of an option that the human picked` }));
-};
-
-export const addedLinesBySection = (before: string | undefined, after: string): { section: string; text: string }[] => {
+export const addedLinesBySection = (before: string | undefined, after: string): AddedLine[] => {
   const old = new Set((before ?? "").split("\n"));
   let section = "";
-  const out: { section: string; text: string }[] = [];
+  const out: AddedLine[] = [];
   for (const line of after.split("\n")) {
     const heading = /^##\s+(.*)$/.exec(line);
     if (heading !== null) {

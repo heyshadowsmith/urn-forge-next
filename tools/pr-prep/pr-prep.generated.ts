@@ -247,6 +247,142 @@ export type CommandText = CommandTextFields & v.Brand<"urn:urn-smith-tools:pr-pr
  */
 export const CommandTextSchema: v.GenericSchema<unknown, CommandText> = rt.define<CommandText>("urn:urn-smith-tools:pr-prep:definition:command-text", rt.object({ command: CommandSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["command"] }));
 
+/**
+ * The number of a pull request or a stack on GitHub
+ *
+ * @intent Names one pull request or one stack
+ * @see urn:urn-smith-tools:pr-prep:definition:pull-number
+ */
+export type PullNumber = rt.Decimal & v.Brand<"urn:urn-smith-tools:pr-prep:definition:pull-number">;
+
+/**
+ * The number of a pull request or a stack on GitHub
+ *
+ * @intent Names one pull request or one stack
+ * @see urn:urn-smith-tools:pr-prep:definition:pull-number
+ */
+export const PullNumberSchema: v.GenericSchema<unknown, PullNumber> = rt.define<PullNumber>("urn:urn-smith-tools:pr-prep:definition:pull-number", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck, { bound: rt.Decimal.of("1") }));
+
+/**
+ * One pull request of a stack, with its state
+ *
+ * @intent Tells which pull request is the top of a stack, and if it is open
+ * @see urn:urn-smith-tools:pr-prep:definition:stack-pull
+ */
+export type StackPullFields = {
+  number: PullNumber;
+  state: string;
+};
+
+/**
+ * One pull request of a stack, with its state
+ *
+ * @intent Tells which pull request is the top of a stack, and if it is open
+ * @see urn:urn-smith-tools:pr-prep:definition:stack-pull
+ */
+export type StackPull = StackPullFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:stack-pull">;
+
+/**
+ * One pull request of a stack, with its state
+ *
+ * @intent Tells which pull request is the top of a stack, and if it is open
+ * @see urn:urn-smith-tools:pr-prep:definition:stack-pull
+ */
+export const StackPullSchema: v.GenericSchema<unknown, StackPull> = rt.define<StackPull>("urn:urn-smith-tools:pr-prep:definition:stack-pull", rt.object({ number: PullNumberSchema, state: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["number", "state"] }));
+
+/**
+ * The pull requests of a stack, from the bottom to the top
+ *
+ * @intent Holds the order in which the stack merges
+ * @see urn:urn-smith-tools:pr-prep:definition:stack-pulls
+ */
+export type StackPulls = StackPull[] & v.Brand<"urn:urn-smith-tools:pr-prep:definition:stack-pulls">;
+
+/**
+ * The pull requests of a stack, from the bottom to the top
+ *
+ * @intent Holds the order in which the stack merges
+ * @see urn:urn-smith-tools:pr-prep:definition:stack-pulls
+ */
+export const StackPullsSchema: v.GenericSchema<unknown, StackPulls> = rt.define<StackPulls>("urn:urn-smith-tools:pr-prep:definition:stack-pulls", rt.list(StackPullSchema));
+
+/**
+ * One GitHub stack, with its pull requests and whether it is open
+ *
+ * @intent Tells if a new pull request can join the stack
+ * @see urn:urn-smith-tools:pr-prep:definition:stack
+ */
+export type StackFields = {
+  number: PullNumber;
+  open: boolean;
+  pulls: StackPulls;
+};
+
+/**
+ * One GitHub stack, with its pull requests and whether it is open
+ *
+ * @intent Tells if a new pull request can join the stack
+ * @see urn:urn-smith-tools:pr-prep:definition:stack
+ */
+export type Stack = StackFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:stack">;
+
+/**
+ * One GitHub stack, with its pull requests and whether it is open
+ *
+ * @intent Tells if a new pull request can join the stack
+ * @see urn:urn-smith-tools:pr-prep:definition:stack
+ */
+export const StackSchema: v.GenericSchema<unknown, Stack> = rt.define<Stack>("urn:urn-smith-tools:pr-prep:definition:stack", rt.object({ number: PullNumberSchema, open: rt.boolean(), pulls: StackPullsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["number", "open", "pulls"] }));
+
+/**
+ * The stacks of the repository
+ *
+ * @intent Holds the stacks that a new pull request can join
+ * @see urn:urn-smith-tools:pr-prep:definition:stacks
+ */
+export type Stacks = Stack[] & v.Brand<"urn:urn-smith-tools:pr-prep:definition:stacks">;
+
+/**
+ * The stacks of the repository
+ *
+ * @intent Holds the stacks that a new pull request can join
+ * @see urn:urn-smith-tools:pr-prep:definition:stacks
+ */
+export const StacksSchema: v.GenericSchema<unknown, Stacks> = rt.define<Stacks>("urn:urn-smith-tools:pr-prep:definition:stacks", rt.list(StackSchema));
+
+/**
+ * The branch and the head commit of a new pull request, the commit that was prepared and the verdict of the risk report of the head commit when they exist, its base branch, the open pull request with that branch as its head when one exists, the stacks, and the error when GitHub did not give them
+ *
+ * @intent Holds what decides if a pull request can open
+ * @see urn:urn-smith-tools:pr-prep:definition:pull-request-facts
+ */
+export type PullRequestFactsFields = {
+  branch: string;
+  "head-commit": string;
+  "prepared-commit"?: string;
+  verdict?: string;
+  base: string;
+  "base-pull"?: PullNumber;
+  stacks: Stacks;
+  "stacks-error"?: string;
+};
+
+/**
+ * The branch and the head commit of a new pull request, the commit that was prepared and the verdict of the risk report of the head commit when they exist, its base branch, the open pull request with that branch as its head when one exists, the stacks, and the error when GitHub did not give them
+ *
+ * @intent Holds what decides if a pull request can open
+ * @see urn:urn-smith-tools:pr-prep:definition:pull-request-facts
+ */
+export type PullRequestFacts = PullRequestFactsFields & v.Brand<"urn:urn-smith-tools:pr-prep:definition:pull-request-facts">;
+
+/**
+ * The branch and the head commit of a new pull request, the commit that was prepared and the verdict of the risk report of the head commit when they exist, its base branch, the open pull request with that branch as its head when one exists, the stacks, and the error when GitHub did not give them
+ *
+ * @intent Holds what decides if a pull request can open
+ * @see urn:urn-smith-tools:pr-prep:definition:pull-request-facts
+ */
+export const PullRequestFactsSchema: v.GenericSchema<unknown, PullRequestFacts> = rt.define<PullRequestFacts>("urn:urn-smith-tools:pr-prep:definition:pull-request-facts", rt.object({ branch: rt.string(), "head-commit": rt.string(), "prepared-commit": rt.string(), verdict: rt.string(), base: rt.string(), "base-pull": PullNumberSchema, stacks: StacksSchema, "stacks-error": rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["branch", "head-commit", "base", "stacks"] }));
+
 export interface PrPrepImplementation {
   /**
    * True when the subject starts with a word, an optional scope in parentheses, an optional ! and a colon
@@ -332,6 +468,22 @@ export interface PrPrepImplementation {
    */
   repo: {
     named(input: CommandTextFields): string;
+  };
+  /**
+   * True when the branch is not prepared, has commits after it was prepared, or has no risk report or an invalid one, and when the base is not main and the stacks are not known, no open pull request has the base as its head, or that pull request is not the top of its open stack
+   *
+   * @intent Stops a pull request that skipped its checks, or that could merge into a branch that is not main
+   * @see urn:urn-smith-tools:pr-prep:operation:is-blocked
+   */
+  isBlocked(input: PullRequestFactsFields): boolean;
+  /**
+   * Allows the pull request, or refuses it with the first reason, in the order of is-blocked, and what to do
+   *
+   * @intent Gives the gate one answer, and tells the agent how to go on
+   * @see urn:urn-smith-tools:pr-prep:operation:open-pull-request
+   */
+  openPullRequest: {
+    refused(input: PullRequestFactsFields): string;
   };
 }
 
@@ -523,4 +675,44 @@ export function repo(input: CommandTextFields): RepoResult {
 export function repoOutputName(input: CommandTextFields): "named" | "unnamed" {
   if (hasRepo(input)) return "named";
   return "unnamed";
+}
+
+/**
+ * True when the branch is not prepared, has commits after it was prepared, or has no risk report or an invalid one, and when the base is not main and the stacks are not known, no open pull request has the base as its head, or that pull request is not the top of its open stack
+ *
+ * @intent Stops a pull request that skipped its checks, or that could merge into a branch that is not main
+ * @see urn:urn-smith-tools:pr-prep:operation:is-blocked
+ */
+export function isBlocked(input: PullRequestFactsFields): boolean {
+  return implementation.isBlocked(input);
+}
+
+/**
+ * Allows the pull request, or refuses it with the first reason, in the order of is-blocked, and what to do
+ *
+ * @intent Gives the gate one answer, and tells the agent how to go on
+ * @see urn:urn-smith-tools:pr-prep:operation:open-pull-request
+ */
+export type OpenPullRequestResult = { output: "refused"; value: string } | { output: "allowed" };
+
+/**
+ * Allows the pull request, or refuses it with the first reason, in the order of is-blocked, and what to do
+ *
+ * @intent Gives the gate one answer, and tells the agent how to go on
+ * @see urn:urn-smith-tools:pr-prep:operation:open-pull-request
+ */
+export function openPullRequest(input: PullRequestFactsFields): OpenPullRequestResult {
+  if (isBlocked(input)) return { output: "refused", value: implementation.openPullRequest.refused(input) };
+  return { output: "allowed" };
+}
+
+/**
+ * The name of the output of open-pull-request whose guard holds for the input
+ *
+ * @intent Lets a tool find the output that an input reaches
+ * @see urn:urn-smith-tools:pr-prep:operation:open-pull-request
+ */
+export function openPullRequestOutputName(input: PullRequestFactsFields): "refused" | "allowed" {
+  if (isBlocked(input)) return "refused";
+  return "allowed";
 }

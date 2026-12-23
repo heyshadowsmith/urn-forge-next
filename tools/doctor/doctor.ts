@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { hasMajor, majorOf, NodeCheckSchema, nodeOk, ValeCheckSchema, valeOk, valeVersionOf, VersionTextSchema } from "./doctor.generated.ts";
+import { checkGithub, checkVercel as vercelResult, fails, GithubFactsSchema, hasMajor, majorOf, NodeCheckSchema, nodeOk, ResultsTextSchema, ValeCheckSchema, valeOk, valeVersionOf, VercelFactsSchema, VersionTextSchema } from "./doctor.generated.ts";
 
 export interface Result {
   name: string;
@@ -54,41 +54,18 @@ export const checkVale = (manifest: Manifest, probe: Probe): Result => {
   };
 };
 
-export const checkGh = (probe: Probe): Result => {
-  if (probe.ci) return { name: "GitHub CLI", ok: true, required: false, detail: "skipped in CI" };
-  const result = probe.run("gh", ["auth", "status"]);
-  const ok = result.status === 0;
-  return {
-    name: "GitHub CLI",
-    ok,
-    required: false,
-    detail: ok ? "signed in" : "not installed or not signed in",
-    fix: ok ? undefined : "Install gh, then run: gh auth login",
-  };
-};
+export const checkGh = (probe: Probe): Result => checkGithub(v.parse(GithubFactsSchema, { "in-ci": probe.ci, "signed-in": !probe.ci && probe.run("gh", ["auth", "status"]).status === 0 }));
 
-const VERCEL_KEYS = ["framework", "installCommand", "outputDirectory", "ignoreCommand"] as const;
-
-export const checkVercel = (site: string, probe: Probe): Result => {
-  const name = `${site}/vercel.json`;
-  const text = probe.read(name);
-  if (text === undefined) return { name, ok: false, required: true, detail: "the file does not exist", fix: `Add ${name}. See knowledge/deployment.md.` };
-  let config: Record<string, unknown>;
+const settingsOf = (text: string | undefined): { state: string; settings: string[] } => {
+  if (text === undefined) return { state: "missing", settings: [] };
   try {
-    config = JSON.parse(text) as Record<string, unknown>;
+    return { state: "read", settings: Object.entries((JSON.parse(text) ?? {}) as Record<string, unknown>).flatMap(([name, value]) => (typeof value === "string" ? [name] : [])) };
   } catch {
-    return { name, ok: false, required: true, detail: "the file is not valid JSON", fix: `Correct the JSON in ${name}.` };
+    return { state: "broken", settings: [] };
   }
-  const missing = VERCEL_KEYS.filter((key) => typeof config[key] !== "string");
-  const ok = missing.length === 0;
-  return {
-    name,
-    ok,
-    required: true,
-    detail: ok ? `sets ${VERCEL_KEYS.join(", ")}` : `does not set ${missing.join(", ")}`,
-    fix: ok ? undefined : `Set ${missing.join(", ")} in ${name}. See knowledge/deployment.md.`,
-  };
 };
+
+export const checkVercel = (site: string, probe: Probe): Result => vercelResult(v.parse(VercelFactsSchema, { site, ...settingsOf(probe.read(`${site}/vercel.json`)) }));
 
 export const doctor = (manifest: Manifest, sites: string[], probe: Probe): Result[] => [
   checkNode(manifest, probe.nodeVersion),
@@ -107,4 +84,6 @@ export const format = (results: Result[], onlyProblems: boolean): string => {
   return lines.length === 0 ? "" : `${lines.join("\n")}\n`;
 };
 
-export const failed = (results: Result[]): boolean => results.some((result) => result.required && !result.ok);
+const definedOnly = (result: Result): Partial<Result> => Object.fromEntries(Object.entries(result).filter(([, value]) => value !== undefined));
+
+export const failed = (results: Result[]): boolean => fails(v.parse(ResultsTextSchema, { results: results.map(definedOnly) }));
