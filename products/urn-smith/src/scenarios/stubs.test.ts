@@ -86,13 +86,13 @@ test("a stub whose guards are conditions leaves each input as a hole, and an out
   });
 });
 
-test("check names each hole of a stub at its step, first the inputs and then the expected values", () => {
+test("check names each hole of a stub at its step, the inputs and the expected values", () => {
   withTally((folder, features) => {
     const checked = run("check", folder);
     assert.equal(checked.status, 1);
     const placesOf = (rule: string): string[] => checked.stdout.split("\n").filter((line) => line.includes(`${RULE}${rule}`)).map((line) => (line.split(" ")[0] ?? "").replace(`${features}/`, ""));
     assert.deepEqual(placesOf("filled-input"), ["is-negative.feature:6", "is-negative.feature:15", "is-past-itself.feature:6", "is-past-itself.feature:15", "is-zero.feature:6", "is-zero.feature:15", "sign.feature:6", "sign.feature:14", "sign.feature:20", "unreachable.feature:6", "unreachable.feature:14"]);
-    assert.deepEqual(placesOf("filled-scenario"), ["double.feature:10"]);
+    assert.deepEqual(placesOf("filled-scenario"), ["double.feature:10", "sign.feature:9", "sign.feature:23", "unreachable.feature:9"]);
   });
 });
 

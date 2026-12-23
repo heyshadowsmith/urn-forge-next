@@ -259,13 +259,15 @@ const refusalOf = (check: (input: never) => boolean, input: Record<string, unkno
   }
 };
 
+const PARTS = new WeakSet<object>();
+
 const requiredPropertiesCheck = <T>(rule: Rule, check: (input: never) => boolean, properties: string[]): v.RawCheckAction<T> => {
   const tokens = properties.map((name) => {
     const token = `${RULE}${reported.size}`;
     reported.set(token, { urn: rule.urn, severity: rule.severity, message: fill(rule.message, { properties: [name] }), fix: fill(rule.fix, { properties: [name] }) });
     return [name, token] as const;
   });
-  return v.rawCheck(({ dataset, addIssue }) => {
+  const action = v.rawCheck<T>(({ dataset, addIssue }) => {
     const value = dataset.value;
     if (jsonType(value) !== "object") return;
     for (const [name, token] of tokens) {
@@ -274,6 +276,8 @@ const requiredPropertiesCheck = <T>(rule: Rule, check: (input: never) => boolean
       addIssue({ expected: refusal, message: reported.get(refusal)?.message ?? "", path: [{ type: "object", origin: "value", input: value as Record<string, unknown>, key: name, value: undefined }] });
     }
   });
+  PARTS.add(action);
+  return action;
 };
 
 export const ruleCheck = <T>(rule: Rule, check: (input: never) => boolean, values: Record<string, unknown>, place: "value" | "input" | "output" = "value"): v.RawCheckAction<T> => {
@@ -281,7 +285,6 @@ export const ruleCheck = <T>(rule: Rule, check: (input: never) => boolean, value
   const token = `${RULE}${reported.size}`;
   reported.set(token, { urn: rule.urn, severity: rule.severity, message: fill(rule.message, values), fix: fill(rule.fix, values) });
   return v.rawCheck(({ dataset, addIssue }) => {
-    if (dataset.issues?.some((issue) => !isWarning(issue))) return;
     const refusal = refusalOf(check, { ...values, [place]: dataset.value }, token);
     if (refusal !== undefined) addIssue({ expected: refusal, message: reported.get(refusal)?.message ?? "" });
   });
@@ -292,8 +295,23 @@ type Check<T> = v.RawCheckAction<T>;
 export const checked = <S extends v.GenericSchema>(schema: S, ...checks: Check<v.InferOutput<S>>[]) =>
   v.pipe(
     schema,
-    v.rawCheck<v.InferOutput<S>>((context) => {
-      for (const check of checks) check["~run"](context.dataset as never, context.config as never);
+    v.rawCheck<v.InferOutput<S>>(({ dataset, config }) => {
+      const errors = (): number => (dataset.issues ?? []).filter((issue) => !isWarning(issue)).length;
+      let whole = errors() === 0;
+      let refused = false;
+      for (const check of checks) {
+        const ofParts = PARTS.has(check);
+        if (!whole && !ofParts) continue;
+        const before = errors();
+        try {
+          check["~run"](dataset as never, config as never);
+        } catch (error) {
+          if (!refused) throw error;
+        }
+        if (errors() === before) continue;
+        if (ofParts) whole = false;
+        else refused = true;
+      }
     }),
   );
 

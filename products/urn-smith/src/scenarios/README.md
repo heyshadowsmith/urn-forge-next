@@ -11,7 +11,7 @@ This directory contains the code that writes the scenario stubs of a domain, and
 - [`difference.ts`](difference.ts) finds the first difference of two values, and writes a value as flow YAML for a message.
 - [`nearest.ts`](nearest.ts) finds the operations that use a line outside the `implementation` object, nearest first, and orders the scenarios of a mutant by them.
 - [`purity.ts`](purity.ts) parses an implementation and its relative imports with the TypeScript compiler, gives each of these files to the mutation gate, and gives each line that breaks the pure subset to `test` as `pure-implementation`.
-- [`sandbox.ts`](sandbox.ts) runs each implementation with its runtime and generated files in a `node:vm` sandbox of pure globals, freezes its top-level values, and loads it again for each scenario and each generated input.
+- [`sandbox.ts`](sandbox.ts) runs each implementation with its runtime and generated files in a `node:vm` sandbox of pure globals, freezes its top-level values, notes which operation each `Failure` came out of, and loads it again for each scenario and each generated input.
 - [`read.ts`](read.ts) reads one feature file into the `feature` value of the scenario-checking contract, and finds each problem in it.
 - [`tally.ts`](tally.ts) holds the helpers that the tests of the stubs, the property run and the mutation gate share, with a filled copy of the `tally` fixture.
 - [`stubs.ts`](stubs.ts) writes a missing scenario stub for each operation and each rule.

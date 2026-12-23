@@ -174,10 +174,19 @@ The parse refuses the map, and does not drop the key.
 
 The rules of a value run only when its parts have no errors.
 Thus, one bad property gives one issue, and not a second issue from a rule of the object that holds it.
+The rules of a definition that narrows a different one run only when the value passes that other definition.
+
+When the parts have no errors, the parse runs each rule of the definition and gives an issue for each one that breaks.
+For example, `abcd` breaks both a pattern of three capital letters and a limit of three characters, so it gives two issues.
+The issues are in the order of the rules in the contract.
 
 The `urn:urn-smith:core:rule:required-properties` rule is the one exception: it runs even when a property of its object has an error.
 It gives one issue for each missing property, at the path of that property, such as `Must have id` at `["id"]`.
+The rules after it in the contract then do not run, because the object is not complete.
+
 A rule whose check throws a `Failure` is broken.
+A check that throws a different error, such as a `TypeError`, stops the parse with that error.
+But when an earlier rule of the definition broke, the parse ignores that error, because it refuses the value anyway.
 
 ## Decimals
 
@@ -287,6 +296,13 @@ Your implementation can import `parseOrFail` from `runtime.ts` to make a value o
 
 When an operation fails on purpose for an input, your implementation can throw a `Failure` with the URN of that operation and a reason.
 A scenario expects such a failure with the step `Then the run fails`, as [A run that fails](feature-files.md#a-run-that-fails) tells.
+
+When your implementation calls a different operation and that operation refuses, you do not need to catch its `Failure`.
+Let it through, so that the `Failure` keeps the name of the operation that refused:
+
+```ts
+relight: (input) => implementation.switchOn(input),
+```
 
 ## The core files
 

@@ -19,7 +19,7 @@ import { nearestTo, turnsOf } from "./nearest.ts";
 import { readByGate } from "./purity.ts";
 import { causeLine, problem, readFeature } from "./read.ts";
 import { readWaivers, type Waiver, waives } from "./waivers.ts";
-import { type GeneratedModule, type Sandbox, sandboxFor } from "./sandbox.ts";
+import { type GeneratedModule, refusedBy, type Sandbox, sandboxFor } from "./sandbox.ts";
 import { cycleIn, NOT_WRITTEN, type Rule } from "../contracts/runtime.ts";
 
 type Schema = Parameters<typeof Runtime.parse>[0];
@@ -181,7 +181,13 @@ const checkFix = (domain: ContractWithFeatures, operation: OperationModel, issue
   return broken === undefined || type === undefined || !("ref" in type) ? undefined : `Write the steps When I check a "${type.ref}" with: and Then the value is refused by "${broken.urn}", because the check never gets a value that breaks its rule`;
 };
 
-const failedAs = (run: Run, error: unknown, operation: string): boolean => error instanceof run.rt.Failure && error.operation === operation && error.issues.length === 0 && error.reason !== NOT_WRITTEN;
+const refusedIn = (error: Runtime.Failure): boolean => {
+  const { domain, name } = partName(error.operation);
+  return refusedBy(error, domain, camel(name));
+};
+
+const failedAs = (run: Run, error: unknown, operation: string): boolean =>
+  error instanceof run.rt.Failure && error.issues.length === 0 && error.reason !== NOT_WRITTEN && (error.operation === operation || refusedIn(error));
 
 const brokenBy = (run: Run, error: unknown): Rule => {
   if (error instanceof OutputChanged) return sameOutputRule;
