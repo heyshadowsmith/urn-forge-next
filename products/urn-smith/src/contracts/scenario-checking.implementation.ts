@@ -19,6 +19,8 @@ export const implementation: ScenarioCheckingImplementation = {
   stepValueFitsTypeCheck: missing("urn:urn-smith:scenario-checking:operation:step-value-fits-type-check"),
   passingScenarioCheck: missing("urn:urn-smith:scenario-checking:operation:passing-scenario-check"),
   killedMutantCheck: missing("urn:urn-smith:scenario-checking:operation:killed-mutant-check"),
+  wellFormedWaiverCheck: missing("urn:urn-smith:scenario-checking:operation:well-formed-waiver-check"),
+  neededWaiverCheck: missing("urn:urn-smith:scenario-checking:operation:needed-waiver-check"),
   compiledBodyCoveredCheck: missing("urn:urn-smith:scenario-checking:operation:compiled-body-covered-check"),
   coveredConditionCheck: missing("urn:urn-smith:scenario-checking:operation:covered-condition-check"),
   coveredOutputCheck: missing("urn:urn-smith:scenario-checking:operation:covered-output-check"),

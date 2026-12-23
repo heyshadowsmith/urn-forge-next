@@ -340,6 +340,24 @@ rules:
     failure-message: Must make a scenario fail when this line of the implementation changes
     fix: Add a scenario that the changed line gives a wrong answer to
     severity: error
+  well-formed-waiver:
+    description: Each entry of a waivers file names one change and gives a reason
+    intent: Refuses a waiver that a reviewer cannot judge
+    applies-to:
+      - map
+    check: urn:urn-smith:scenario-checking:operation:well-formed-waiver-check
+    failure-message: Must be a list in which each waiver has a function, from, to, occurrence and reason, with file as the only other key
+    fix: Write each of these keys once with a value that is not empty, and write a whole number from 1 as the occurrence
+    severity: error
+  needed-waiver:
+    description: Each waiver names a change to the implementation that no scenario catches
+    intent: Refuses a waiver that outlives its reason
+    applies-to:
+      - map
+    check: urn:urn-smith:scenario-checking:operation:needed-waiver-check
+    failure-message: Must name one change to the implementation that no scenario catches and no other waiver names
+    fix: Remove the waiver when a scenario catches the change, or correct its function, file, from, to or occurrence
+    severity: error
   compiled-body-covered:
     description: Each operation with a compiled body has a filled scenario
     intent: Makes each compiled body show its value in a scenario
@@ -640,6 +658,30 @@ operations:
   killed-mutant-check:
     description: True when no file of the folder breaks the rule killed-mutant
     intent: Checks the rule killed-mutant
+    type-parameters: none
+    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  well-formed-waiver-check:
+    description: True when no file of the folder breaks the rule well-formed-waiver
+    intent: Checks the rule well-formed-waiver
+    type-parameters: none
+    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  needed-waiver-check:
+    description: True when no file of the folder breaks the rule needed-waiver
+    intent: Checks the rule needed-waiver
     type-parameters: none
     input: urn:urn-smith:scenario-checking:definition:folder-check-input
     outputs:

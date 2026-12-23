@@ -444,13 +444,22 @@ It skips an operation when its feature file has a problem of the file, or when o
 It also skips an operation with a [coverage](#coverage) problem, or an operation that breaks `generated-inputs-pass`.
 It skips an operation when the property run stops because an operation is not written yet.
 
-The gate reads the `<domain>.implementation.ts` file with the TypeScript compiler, and makes one mutant for each of these changes:
+The gate reads the `<domain>.implementation.ts` file with the TypeScript compiler.
+It also reads each file that the implementation imports with a relative path, and each file that such a file imports.
+It leaves out the files that `build` writes.
+The gate makes one mutant for each of these changes:
 
 - A comparison operator moves its boundary, such as `>=` to `>`, or turns into its opposite, such as `>=` to `<`.
   `===` and `!==` turn into each other.
 - `+` and `-` turn into each other, and `*` and `/` turn into each other.
   `%` turns into `*`.
 - A call of `add`, `negate`, `multiply`, `divide`, `pow` or `sqrt` turns into the value before its dot, so `n.add(m)` turns into `n`.
+- `&&` and `||` turn into each other.
+  Each of them also turns into its left side, and into its right side.
+- `!a` turns into `a`, and `a ?? b` turns into `a`.
+- A call of `some` and a call of `every` turn into each other, and a call of `compare` changes its sign.
+  The gate leaves out a `compare` that the code tests with `=== 0` or `!== 0`, because the sign makes no difference there.
+- A string that holds a rounding mode turns into a different mode: `half-up` turns into `half-even`, and each other mode turns into `half-up`.
 - `true` and `false` turn into each other.
 - A number, or a string that holds a decimal, moves up by one and down by one, so `"10"` turns into `"11"` and `"9"`.
 - A conditional expression turns into its then side, and into its else side.
@@ -481,7 +490,9 @@ Each operation counts as changed in each of these conditions:
 
 When a mutant is not in the `implementation` object, it is in a different top-level statement, such as a helper function.
 The gate makes it only when that statement is different from its copy at the base, or when each operation counts as changed.
+In an imported file, the gate makes a mutant only in a top-level statement that is different from its copy at the base.
 When nothing changed, the gate makes no mutant.
+These limits do not apply to a mutant that has a [waiver](#waivers).
 The scenarios, the coverage and the property run always check each operation, whatever changed.
 
 ### The run of a mutant
@@ -490,10 +501,12 @@ The gate runs some scenarios against each mutant:
 
 - For a mutant in the property of an operation in the `implementation` object, the gate runs the scenarios of that operation.
   It also runs each check scenario whose definition has a rule that the operation checks.
-  When the gate does not grade that operation, or that operation did not change, it skips the mutant.
-- For a mutant in no operation, such as a mutant in a changed helper function, the gate runs the scenarios of each graded operation.
+  When the gate does not grade that operation, it skips the mutant.
+- For a mutant in no operation, the gate runs the scenarios of each graded operation.
+  Such a mutant is in a helper function or in an imported file.
 
 The gate catches a mutant when one of these scenarios has a problem, or when the mutated implementation does not load.
+It stops at the first scenario that has a problem.
 The gate runs the mutants in a few worker threads at the same time, and each mutant has a time limit.
 The limit is three times the run time of the same scenarios against the unchanged implementation, with a minimum of 2 seconds.
 A mutant also counts as caught when it runs longer than its limit or stops its worker.
@@ -503,7 +516,8 @@ The gate replaces a worker when the heap of that worker is larger than 512 MB.
 Thus, a long run does not use all the memory.
 The gate loads each mutant from memory into a sandbox of its own, so it writes no file in your folder.
 
-For each mutant that survives, the `test` command reports that `<domain>.implementation.ts:<line>` breaks `killed-mutant`, where `<line>` is the line of the change.
+For each mutant that survives, the `test` command reports that `<file>:<line>` breaks `killed-mutant`.
+`<file>` is the implementation or the imported file, and `<line>` is the line of the change.
 The problem has a fourth line with the change:
 
 ```text
@@ -513,7 +527,52 @@ products/urn-smith/fixtures/scenarios/grading.implementation.ts:24 error: breaks
   change: `>=` to `>`
 ```
 
-A surviving mutant has no waiver.
+### Waivers
+
+Sometimes no scenario can catch a mutant, because the rules of the input make the mutant give the same output as the code.
+For example, half of an even number is a whole number, so a scale of `1` gives the same output as a scale of `0`.
+For such a mutant, write a waiver in the file `<domain>.waivers.yaml`, in the same folder as the implementation:
+
+```yaml
+- function: half
+  from: "0"
+  to: "1"
+  occurrence: 1
+  reason: The input is an even number, so its half is always whole.
+```
+
+A waiver names exactly one mutant with these keys:
+
+| Key | Value |
+| --- | --- |
+| `function` | The property of the operation in the `implementation` object, or the name of the helper function, the class or the constant, as the code writes it |
+| `file` | The path of the imported file that holds the change, from the folder of the implementation. Leave it out for the implementation itself |
+| `from` | The text of the code before the change, as the problem shows it |
+| `to` | The text of the code after the change, as the problem shows it |
+| `occurrence` | The number of the change, from 1 in the order of the code, among the same changes in the function |
+| `reason` | Why no scenario can catch the change |
+
+A waiver has no line number, because a line moves with each edit.
+Review each waiver like code, because a waiver can hide a change that a scenario must catch.
+
+The `test` command lists each waiver that it uses, with the change and the reason:
+
+```text
+halve.waivers.yaml:1 waives a change to halve.implementation.ts:5
+  change: `0` to `1`
+  reason: The input is an even number, so its half is always whole.
+```
+
+This list is not a problem, so `test` still passes.
+
+The gate runs a mutant that has a waiver even when its operation did not change.
+When the gate does not grade that operation, it does not run the mutant, and `test` does not list the waiver.
+
+A waiver breaks `needed-waiver` when it matches no mutant, when a scenario catches its mutant, or when a different waiver names the same mutant.
+A waiver breaks `well-formed-waiver` when it lacks one of these keys except `file`, has a different key, or has an empty value.
+It also breaks this rule when it has the same key two times, or when its `occurrence` is not a whole number from 1.
+A file that is not empty and not a YAML list breaks `well-formed-waiver` too.
+Each of these problems is at the line of the waivers file.
 
 ## The check and test commands
 
@@ -555,4 +614,4 @@ The exceptions are `killed-mutant`, which has the line of the change, and `pure-
 A `built-files-load` or `built-files-present` problem also has no line number.
 A coverage problem has the path of the operation or the output in the contract, in place of the line number.
 The `generated-inputs-pass` and `inputs-in-time` problems have the path of the operation in the contract.
-Each command exits with 1 when a feature file, a built file, an implementation, an operation or the coverage has a problem.
+Each command exits with 1 when a feature file, a built file, an implementation, a waiver, an operation or the coverage has a problem.

@@ -1,9 +1,10 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import ts from "typescript";
 import { parse } from "yaml";
 import { type ContractWithFeatures, partsOf } from "./folder.ts";
+import { implementationProperties } from "./mutate.ts";
 import { readFeature } from "./read.ts";
 
 export interface ChangedScope {
@@ -18,7 +19,7 @@ const atBase = (base: string, path: string): string | undefined => {
 
 const featuresAtBase = (base: string, contract: string): string[] => {
   const folder = join(dirname(contract), `${basename(contract, ".contract.yaml")}.features`);
-  const listed = spawnSync("git", ["ls-tree", "--name-only", `${base}:./${basename(folder)}`], { cwd: dirname(folder), encoding: "utf8" });
+  const listed = spawnSync("git", ["ls-tree", "--full-tree", "--name-only", `${base}:./${basename(folder)}`], { cwd: dirname(folder), encoding: "utf8" });
   if (listed.status !== 0) return [];
   return listed.stdout
     .split("\n")
@@ -30,26 +31,13 @@ const statements = (source: string): ts.SourceFile => ts.createSourceFile("imple
 
 const operationTexts = (source: string): Map<string, string> => {
   const file = statements(source);
-  const texts = new Map<string, string>();
-  for (const statement of file.statements) {
-    if (!ts.isVariableStatement(statement)) continue;
-    for (const declaration of statement.declarationList.declarations) {
-      let value = declaration.initializer;
-      while (value !== undefined && (ts.isAsExpression(value) || ts.isSatisfiesExpression(value) || ts.isParenthesizedExpression(value))) value = value.expression;
-      if (!ts.isIdentifier(declaration.name) || declaration.name.text !== "implementation" || value === undefined || !ts.isObjectLiteralExpression(value)) continue;
-      for (const property of value.properties) {
-        const { name } = property;
-        if (name !== undefined && (ts.isIdentifier(name) || ts.isStringLiteral(name))) texts.set(name.text, property.getText(file));
-      }
-    }
-  }
-  return texts;
+  return new Map([...implementationProperties(file)].map(([name, property]) => [name, property.getText(file)]));
 };
 
 const isImplementation = (statement: ts.Statement): boolean =>
   ts.isVariableStatement(statement) && statement.declarationList.declarations.some((declaration) => ts.isIdentifier(declaration.name) && declaration.name.text === "implementation");
 
-const changedHelperLines = (source: string, before: string): Set<number> => {
+const changedStatementLines = (source: string, before: string): Set<number> => {
   const file = statements(source);
   const kept = new Set(statements(before).statements.map((statement) => statement.getText()));
   const lines = new Set<number>();
@@ -62,20 +50,20 @@ const changedHelperLines = (source: string, before: string): Set<number> => {
   return lines;
 };
 
+const importedBy = (path: string): string[] =>
+  statements(readFileSync(path, "utf8")).statements.flatMap((statement) => {
+    if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) return [];
+    const { moduleSpecifier } = statement;
+    return moduleSpecifier !== undefined && ts.isStringLiteral(moduleSpecifier) && /^\.{1,2}\//u.test(moduleSpecifier.text) ? [resolve(dirname(path), moduleSpecifier.text)] : [];
+  });
+
 const importsOf = (path: string, own: string): string[] => {
-  const seen = new Set<string>();
-  const visit = (file: string): void => {
-    if (!existsSync(file)) return;
-    for (const [, target] of readFileSync(file, "utf8").matchAll(/from\s+"(\.\/[^"]+)"/gu)) {
-      const next = join(dirname(file), target ?? "");
-      if (seen.has(next)) continue;
-      seen.add(next);
-      visit(next);
-    }
-  };
-  visit(path);
-  return [...seen].filter((file) => file !== own);
+  const queue = [resolve(path)];
+  for (const file of queue) if (existsSync(file)) queue.push(...new Set(importedBy(file).filter((next) => !queue.includes(next))));
+  return queue.slice(1).filter((file) => file !== resolve(own));
 };
+
+export const changedLines = (path: string, base: string): Set<number> => changedStatementLines(readFileSync(path, "utf8"), atBase(base, path) ?? "");
 
 const withoutLines = (value: unknown): unknown => {
   if (Array.isArray(value)) return value.map(withoutLines);
@@ -135,5 +123,5 @@ export const changedSince = (domain: ContractWithFeatures, implementation: strin
     const scenarios = !same(scenariosNow.get(operation.urn), scenariosThen.get(operation.urn));
     if (code || contract || scenarios) operations.add(operation.urn);
   }
-  return { operations, helperLines: changedHelperLines(source, before) };
+  return { operations, helperLines: changedStatementLines(source, before) };
 };

@@ -1352,6 +1352,29 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:known-step-check"
     },
+    "needed-waiver-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule needed-waiver",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule needed-waiver",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:operation:needed-waiver-check"
+    },
     "output-keeps-rules-check": {
       "body": "none",
       "deprecated": false,
@@ -1900,6 +1923,29 @@
       "rules": [],
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:step-value-fits-type-check"
+    },
+    "well-formed-waiver-check": {
+      "body": "none",
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule well-formed-waiver",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule well-formed-waiver",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:operation:well-formed-waiver-check"
     }
   },
   "rules": {
@@ -2155,6 +2201,24 @@
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:known-step"
     },
+    "needed-waiver": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:scenario-checking:operation:needed-waiver-check",
+      "deprecated": false,
+      "description": "Each waiver names a change to the implementation that no scenario catches",
+      "failureMessage": [
+        "Must name one change to the implementation that no scenario catches and no other waiver names"
+      ],
+      "fix": [
+        "Remove the waiver when a scenario catches the change, or correct its function, file, from, to or occurrence"
+      ],
+      "intent": "Refuses a waiver that outlives its reason",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:needed-waiver"
+    },
     "output-keeps-rules": {
       "appliesTo": [
         "map"
@@ -2280,6 +2344,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:step-value-fits-type"
+    },
+    "well-formed-waiver": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:scenario-checking:operation:well-formed-waiver-check",
+      "deprecated": false,
+      "description": "Each entry of a waivers file names one change and gives a reason",
+      "failureMessage": [
+        "Must be a list in which each waiver has a function, from, to, occurrence and reason, with file as the only other key"
+      ],
+      "fix": [
+        "Write each of these keys once with a value that is not empty, and write a whole number from 1 as the occurrence"
+      ],
+      "intent": "Refuses a waiver that a reviewer cannot judge",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:scenario-checking:rule:well-formed-waiver"
     }
   },
   "uses": {

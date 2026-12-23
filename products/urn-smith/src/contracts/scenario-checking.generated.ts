@@ -186,6 +186,32 @@ export const killedMutantRule: rt.Rule = {
 };
 
 /**
+ * Each entry of a waivers file names one change and gives a reason
+ *
+ * @intent Refuses a waiver that a reviewer cannot judge
+ * @see urn:urn-smith:scenario-checking:rule:well-formed-waiver
+ */
+export const wellFormedWaiverRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:well-formed-waiver",
+  severity: "error",
+  message: ["Must be a list in which each waiver has a function, from, to, occurrence and reason, with file as the only other key"],
+  fix: ["Write each of these keys once with a value that is not empty, and write a whole number from 1 as the occurrence"],
+};
+
+/**
+ * Each waiver names a change to the implementation that no scenario catches
+ *
+ * @intent Refuses a waiver that outlives its reason
+ * @see urn:urn-smith:scenario-checking:rule:needed-waiver
+ */
+export const neededWaiverRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:needed-waiver",
+  severity: "error",
+  message: ["Must name one change to the implementation that no scenario catches and no other waiver names"],
+  fix: ["Remove the waiver when a scenario catches the change, or correct its function, file, from, to or occurrence"],
+};
+
+/**
  * Each operation with a compiled body has a filled scenario
  *
  * @intent Makes each compiled body show its value in a scenario
@@ -769,6 +795,20 @@ export interface ScenarioCheckingImplementation {
    */
   killedMutantCheck(input: FolderCheckInputFields): boolean;
   /**
+   * True when no file of the folder breaks the rule well-formed-waiver
+   *
+   * @intent Checks the rule well-formed-waiver
+   * @see urn:urn-smith:scenario-checking:operation:well-formed-waiver-check
+   */
+  wellFormedWaiverCheck(input: FolderCheckInputFields): boolean;
+  /**
+   * True when no file of the folder breaks the rule needed-waiver
+   *
+   * @intent Checks the rule needed-waiver
+   * @see urn:urn-smith:scenario-checking:operation:needed-waiver-check
+   */
+  neededWaiverCheck(input: FolderCheckInputFields): boolean;
+  /**
    * True when no file of the folder breaks the rule compiled-body-covered
    *
    * @intent Checks the rule compiled-body-covered
@@ -943,6 +983,26 @@ export function scenarioShapeCheck(input: ScenarioCheckInputFields): boolean {
  */
 export function killedMutantCheck(input: FolderCheckInputFields): boolean {
   return implementation.killedMutantCheck(input);
+}
+
+/**
+ * True when no file of the folder breaks the rule well-formed-waiver
+ *
+ * @intent Checks the rule well-formed-waiver
+ * @see urn:urn-smith:scenario-checking:operation:well-formed-waiver-check
+ */
+export function wellFormedWaiverCheck(input: FolderCheckInputFields): boolean {
+  return implementation.wellFormedWaiverCheck(input);
+}
+
+/**
+ * True when no file of the folder breaks the rule needed-waiver
+ *
+ * @intent Checks the rule needed-waiver
+ * @see urn:urn-smith:scenario-checking:operation:needed-waiver-check
+ */
+export function neededWaiverCheck(input: FolderCheckInputFields): boolean {
+  return implementation.neededWaiverCheck(input);
 }
 
 /**

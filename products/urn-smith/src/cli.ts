@@ -7,7 +7,7 @@ import { buildContractSet } from "./emit/typescript/build.ts";
 import { coverageLines } from "./scenarios/coverage.ts";
 import { featureProblemLines, readDomains } from "./scenarios/folder.ts";
 import { causeLine } from "./scenarios/read.ts";
-import { scenarioRunLines } from "./scenarios/run.ts";
+import { scenarioRun } from "./scenarios/run.ts";
 import { writeScenarioStubs } from "./scenarios/stubs.ts";
 import { paint, usesColor } from "./paint.ts";
 
@@ -63,9 +63,10 @@ if (command === "check" || command === "test") {
     }
   }
   const domains = readDomains(files);
-  const features = [...featureProblemLines(domains), ...(await scenarioRunLines(domains, command === "test", base)), ...coverageLines(domains)];
+  const ran = await scenarioRun(domains, command === "test", base);
+  const features = [...featureProblemLines(domains), ...ran.lines, ...coverageLines(domains)];
   if (features.length > 0) failed = true;
-  lines.push(...features);
+  lines.push(...features, ...ran.notes);
   for (const line of lines) print(line);
   process.exit(failed ? 1 : 0);
 }
