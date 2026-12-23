@@ -409,3 +409,24 @@ Feature: pr-status
       dismiss: false
       automerge: false
       """
+
+  Scenario: A verdict that rises clears approvals in auto rollout
+    When I run "urn:urn-smith-tools:risk-scan:operation:pr-status" with:
+      """
+      verdict: "elevated"
+      risk: 50
+      rollout: "auto"
+      labels:
+        - "risk:review"
+      """
+    Then the output is "result":
+      """
+      label: "risk:elevated"
+      stale:
+        - "risk:review"
+      state: "success"
+      description: "elevated, risk 50"
+      previous: "review"
+      dismiss: true
+      automerge: false
+      """

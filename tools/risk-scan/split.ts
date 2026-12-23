@@ -12,7 +12,7 @@ export interface SplitInput {
   head: string;
   flips: string | undefined;
   readHead: (path: string) => string | undefined;
-  bands: Record<"auto" | "review" | "elevated" | "blocked", Decimal[]>;
+  bands: riskScan.Bands;
 }
 
 const decimal = (value: number): Decimal => Decimal.of(String(value));

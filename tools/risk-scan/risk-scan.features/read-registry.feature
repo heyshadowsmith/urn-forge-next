@@ -91,3 +91,16 @@ Feature: read-registry
       """
       []
       """
+
+  Scenario: A null
+    When I run "urn:urn-smith-tools:risk-scan:operation:read-registry" with:
+      """
+      entries:
+        - key: "a"
+          json: "null"
+      """
+    Then the output is "result":
+      """
+      - key: "a"
+        on: false
+      """

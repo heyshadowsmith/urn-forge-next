@@ -124,7 +124,7 @@ export const lcov = (files: Record<string, { hit: number[]; miss: number[] }>): 
 
 export const range = (from: number, to: number): number[] => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
-export const unitOf = (path: string, rpn: number, reasons: string[] = ["S: tier 3"]): Unit => ({
+export const unitOf = (path: string, rpn: number): Unit => ({
   path,
   status: "M",
   surface: "code",
@@ -132,6 +132,7 @@ export const unitOf = (path: string, rpn: number, reasons: string[] = ["S: tier 
   effect: "modify",
   reversible: true,
   companion: false,
+  lockfile: false,
   logic_lines: 1,
   complexity_delta: 0,
   hotspot_incidents: 0,
@@ -143,7 +144,9 @@ export const unitOf = (path: string, rpn: number, reasons: string[] = ["S: tier 
   D: rpn,
   rpn,
   band: "auto",
-  reasons,
+  chance_of_a_bug: "changes 1 logic line",
+  chance_we_miss_it: "has 100% test coverage",
+  reasons: ["S: tier 3"],
   commits: [],
 });
 

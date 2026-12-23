@@ -54,10 +54,9 @@ Feature: risk-callout
             d: 3
             rpn: 18
             reversible: true
-            reasons: 
-              - "S: tier 2"
-              - "O: modify, 12 logic lines"
-              - "D: coverage 80%"
+            lockfile: false
+            chance-of-a-bug: "changes 12 logic lines"
+            chance-we-miss-it: "has 80% test coverage"
           - path: "src/a.ts"
             surface: "code"
             s: 1
@@ -65,10 +64,9 @@ Feature: risk-callout
             d: 3
             rpn: 9
             reversible: true
-            reasons: 
-              - "S: tier 2"
-              - "O: modify, 12 logic lines"
-              - "D: coverage 80%"
+            lockfile: false
+            chance-of-a-bug: "changes 12 logic lines"
+            chance-we-miss-it: "has 80% test coverage"
       repo: "o/r"
       links: 
         - path: "src/b.ts"
@@ -114,10 +112,9 @@ Feature: risk-callout
             d: 3
             rpn: 60
             reversible: true
-            reasons: 
-              - "S: tier 2"
-              - "O: modify, 12 logic lines"
-              - "D: coverage 80%"
+            lockfile: false
+            chance-of-a-bug: "changes 12 logic lines"
+            chance-we-miss-it: "has 80% test coverage"
       repo: "o/r"
       links: 
         - path: "src/app.ts"
@@ -148,10 +145,9 @@ Feature: risk-callout
             d: 4
             rpn: 100
             reversible: true
-            reasons: 
-              - "S: tier 2"
-              - "O: modify, 12 logic lines"
-              - "D: coverage 80%"
+            lockfile: false
+            chance-of-a-bug: "changes 12 logic lines"
+            chance-we-miss-it: "has 80% test coverage"
       repo: "o/r"
       links: 
         - path: "db/x.sql"
@@ -195,10 +191,9 @@ Feature: risk-callout
             d: 3
             rpn: 48
             reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 9 logic lines"
-              - "D: test, run by CI"
+            lockfile: false
+            chance-of-a-bug: "changes 9 logic lines"
+            chance-we-miss-it: "runs in CI"
       repo: "o/r"
       links: 
         - path: "a.test.ts"
@@ -229,10 +224,9 @@ Feature: risk-callout
             d: 3
             rpn: 48
             reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: docs"
-              - "D: docs"
+            lockfile: false
+            chance-of-a-bug: "is a docs file"
+            chance-we-miss-it: "is only docs"
       repo: "o/r"
       links: 
         - path: "a.md"
@@ -266,10 +260,9 @@ Feature: risk-callout
             d: 3
             rpn: 18
             reversible: true
-            reasons: 
-              - "S: tier 2"
-              - "O: modify, 12 logic lines"
-              - "D: coverage 80%"
+            lockfile: false
+            chance-of-a-bug: "changes 12 logic lines"
+            chance-we-miss-it: "has 80% test coverage"
       repo: "o/r"
       links: 
         - path: "a.ts"
@@ -328,10 +321,9 @@ Feature: risk-callout
             d: 3
             rpn: 18
             reversible: true
-            reasons: 
-              - "S: tier 2"
-              - "O: modify, 12 logic lines"
-              - "D: coverage 80%"
+            lockfile: false
+            chance-of-a-bug: "changes 12 logic lines"
+            chance-we-miss-it: "has 80% test coverage"
       repo: "o/r"
       links: 
         - path: "a.ts"
@@ -414,10 +406,9 @@ Feature: risk-callout
             d: 4
             rpn: 40
             reversible: true
-            reasons: 
-              - "S: tier 2"
-              - "O: modify, 12 logic lines"
-              - "D: coverage 80%"
+            lockfile: false
+            chance-of-a-bug: "changes 12 logic lines"
+            chance-we-miss-it: "has 80% test coverage"
       repo: "o/r"
       links: 
         - path: "a.ts"
@@ -449,10 +440,9 @@ Feature: risk-callout
             d: 5
             rpn: 75
             reversible: true
-            reasons: 
-              - "S: tier 2"
-              - "O: modify, 12 logic lines"
-              - "D: coverage 80%"
+            lockfile: false
+            chance-of-a-bug: "changes 12 logic lines"
+            chance-we-miss-it: "has 80% test coverage"
       repo: "o/r"
       links: 
         - path: "a.ts"
@@ -483,10 +473,9 @@ Feature: risk-callout
             d: 2
             rpn: 20
             reversible: true
-            reasons: 
-              - "S: tier 2"
-              - "O: modify, 12 logic lines"
-              - "D: coverage 80%"
+            lockfile: false
+            chance-of-a-bug: "changes 12 logic lines"
+            chance-we-miss-it: "has 80% test coverage"
       repo: "o/r"
       links: 
         - path: "a.ts"
@@ -518,10 +507,9 @@ Feature: risk-callout
             d: 2
             rpn: 20
             reversible: true
-            reasons: 
-              - "S: tier 2"
-              - "O: modify, 12 logic lines"
-              - "D: coverage 80%"
+            lockfile: false
+            chance-of-a-bug: "changes 12 logic lines"
+            chance-we-miss-it: "has 80% test coverage"
       repo: "o/r"
       links: 
         - path: "a.ts"
@@ -554,10 +542,9 @@ Feature: risk-callout
             d: 2
             rpn: 20
             reversible: true
-            reasons: 
-              - "S: tier 2"
-              - "O: modify, 12 logic lines"
-              - "D: coverage 80%"
+            lockfile: false
+            chance-of-a-bug: "changes 12 logic lines"
+            chance-we-miss-it: "has 80% test coverage"
       repo: "o/r"
       links: 
         - path: "a.ts"
@@ -589,10 +576,9 @@ Feature: risk-callout
             d: 5
             rpn: 20
             reversible: true
-            reasons: 
-              - "S: tier 2"
-              - "O: modify, 12 logic lines"
-              - "D: coverage 80%"
+            lockfile: false
+            chance-of-a-bug: "changes 12 logic lines"
+            chance-we-miss-it: "has 80% test coverage"
       repo: "o/r"
       links: 
         - path: "a.ts"
@@ -623,10 +609,9 @@ Feature: risk-callout
             d: 3
             rpn: 60
             reversible: true
-            reasons: 
-              - "S: tier 2"
-              - "O: modify, 12 logic lines"
-              - "D: coverage 80%"
+            lockfile: false
+            chance-of-a-bug: "changes 12 logic lines"
+            chance-we-miss-it: "has 80% test coverage"
       repo: "o/r"
       links: 
         - path: "a.ts"
@@ -657,10 +642,9 @@ Feature: risk-callout
             d: 3
             rpn: 9
             reversible: true
-            reasons: 
-              - "S: tier 2"
-              - "O: modify, 12 logic lines"
-              - "D: coverage 80%"
+            lockfile: false
+            chance-of-a-bug: "changes 12 logic lines"
+            chance-we-miss-it: "has 80% test coverage"
           - path: "c.ts"
             surface: "code"
             s: 3
@@ -668,10 +652,9 @@ Feature: risk-callout
             d: 3
             rpn: 27
             reversible: true
-            reasons: 
-              - "S: tier 2"
-              - "O: modify, 12 logic lines"
-              - "D: coverage 80%"
+            lockfile: false
+            chance-of-a-bug: "changes 12 logic lines"
+            chance-we-miss-it: "has 80% test coverage"
           - path: "b.ts"
             surface: "code"
             s: 3
@@ -679,10 +662,9 @@ Feature: risk-callout
             d: 3
             rpn: 27
             reversible: true
-            reasons: 
-              - "S: tier 2"
-              - "O: modify, 12 logic lines"
-              - "D: coverage 80%"
+            lockfile: false
+            chance-of-a-bug: "changes 12 logic lines"
+            chance-we-miss-it: "has 80% test coverage"
           - path: "a.ts"
             surface: "code"
             s: 2
@@ -690,10 +672,9 @@ Feature: risk-callout
             d: 3
             rpn: 18
             reversible: true
-            reasons: 
-              - "S: tier 2"
-              - "O: modify, 12 logic lines"
-              - "D: coverage 80%"
+            lockfile: false
+            chance-of-a-bug: "changes 12 logic lines"
+            chance-we-miss-it: "has 80% test coverage"
       repo: "o/r"
       links: 
         - path: "d.ts"
@@ -743,10 +724,9 @@ Feature: risk-callout
             d: 3
             rpn: 45
             reversible: false
-            reasons: 
-              - "S: tier 3"
-              - "O: concurrency pattern a|b"
-              - "D: coverage 50%"
+            lockfile: false
+            chance-of-a-bug: "matches the concurrency pattern `a|b`"
+            chance-we-miss-it: "has 50% test coverage"
       repo: "o/r"
       links: 
         - path: "infra/main.tf"
@@ -777,8 +757,9 @@ Feature: risk-callout
             d: 2
             rpn: 12
             reversible: true
-            reasons: 
-              - "S, O, D: scored with package.json"
+            lockfile: true
+            chance-of-a-bug: "is scored with its manifest"
+            chance-we-miss-it: "is scored with its manifest"
       repo: "o/r"
       links: 
         - path: "package-lock.json"
@@ -787,71 +768,6 @@ Feature: risk-callout
     Then the output is "result":
       """
       "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`package-lock.json`](https://github.com/o/r/pull/7/files#diff-0 \"package-lock.json\"), which is scored with its manifest and is scored with its manifest.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`package-lock.json`](https://github.com/o/r/pull/7/files#diff-0 \"package-lock.json\") | 3/5 \u00b7 lockfile | 2/5 \u00b7 is scored with its manifest | 2/5 \u00b7 is scored with its manifest | 12 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: A lockfile names its manifest in each reason
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "go.sum"
-            surface: "deps"
-            s: 3
-            o: 2
-            d: 2
-            rpn: 12
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "S, O, D: scored with go.mod"
-      repo: "o/r"
-      links: 
-        - path: "go.sum"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`go.sum`](https://github.com/o/r/pull/7/files#diff-0 \"go.sum\"), which is scored with its manifest and is scored with its manifest.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`go.sum`](https://github.com/o/r/pull/7/files#diff-0 \"go.sum\") | 3/5 \u00b7 lockfile | 2/5 \u00b7 is scored with its manifest | 2/5 \u00b7 is scored with its manifest | 12 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: A file with no Occurrence or Detection reason
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 2"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which  and .\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7  | 3/5 \u00b7  | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
       """
 
   Scenario: A link that the shell did not give
@@ -874,10 +790,9 @@ Feature: risk-callout
             d: 3
             rpn: 18
             reversible: true
-            reasons: 
-              - "S: tier 2"
-              - "O: modify, 12 logic lines"
-              - "D: coverage 80%"
+            lockfile: false
+            chance-of-a-bug: "changes 12 logic lines"
+            chance-we-miss-it: "has 80% test coverage"
       repo: "o/r"
       links: []
       """
@@ -906,10 +821,9 @@ Feature: risk-callout
             d: 3
             rpn: 18
             reversible: true
-            reasons: 
-              - "S: tier 2"
-              - "O: modify, 12 logic lines"
-              - "D: coverage 80%"
+            lockfile: false
+            chance-of-a-bug: "changes 12 logic lines"
+            chance-we-miss-it: "has 80% test coverage"
       repo: "o/r"
       links: 
         - path: "main.ts"
@@ -918,1502 +832,6 @@ Feature: risk-callout
     Then the output is "result":
       """
       "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`main.ts`](https://github.com/o/r/pull/7/files#diff-0 \"main.ts\"), which changes 12 logic lines and has 80% test coverage.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`main.ts`](https://github.com/o/r/pull/7/files#diff-0 \"main.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 12 logic lines | 3/5 \u00b7 has 80% test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance of a bug for none, mechanical
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: none, mechanical"
-              - "D: coverage 85%"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes no behavior, and a tool checked it and has 85% test coverage.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes no behavior, and a tool checked it | 3/5 \u00b7 has 85% test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance of a bug for none, test-backed
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: none, test-backed"
-              - "D: coverage 85%"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes no behavior, and tests show it and has 85% test coverage.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes no behavior, and tests show it | 3/5 \u00b7 has 85% test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance of a bug for additive, verified unreachable
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: additive, verified unreachable"
-              - "D: coverage 85%"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which only adds code that nothing calls yet and has 85% test coverage.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 only adds code that nothing calls yet | 3/5 \u00b7 has 85% test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance of a bug for dependency changes
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: dependency changes"
-              - "D: coverage 85%"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes dependencies and has 85% test coverage.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes dependencies | 3/5 \u00b7 has 85% test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance of a bug for lockfile without its manifest
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: lockfile without its manifest"
-              - "D: coverage 85%"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes a lockfile without its manifest and has 85% test coverage.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes a lockfile without its manifest | 3/5 \u00b7 has 85% test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance of a bug for modify, 1 logic lines
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 1 logic lines"
-              - "D: coverage 85%"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 1 logic line and has 85% test coverage.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 1 logic line | 3/5 \u00b7 has 85% test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance of a bug for additive (unverified), 1234 logic lines
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: additive (unverified), 1234 logic lines"
-              - "D: coverage 85%"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which adds 1,234 logic lines, and its Effect is not proven and has 85% test coverage.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 adds 1,234 logic lines, and its Effect is not proven | 3/5 \u00b7 has 85% test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance of a bug for remove, 3 logic lines
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: remove, 3 logic lines"
-              - "D: coverage 85%"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which removes 3 logic lines and has 85% test coverage.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 removes 3 logic lines | 3/5 \u00b7 has 85% test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance of a bug for none, 2 logic lines
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: none, 2 logic lines"
-              - "D: coverage 85%"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which touches 2 logic lines and has 85% test coverage.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 touches 2 logic lines | 3/5 \u00b7 has 85% test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance of a bug for weird, 5 logic lines
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: weird, 5 logic lines"
-              - "D: coverage 85%"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which weird 5 logic lines and has 85% test coverage.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 weird 5 logic lines | 3/5 \u00b7 has 85% test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance of a bug for complexity +1
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: complexity +1"
-              - "D: coverage 85%"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which adds 1 branch to the logic and has 85% test coverage.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 adds 1 branch to the logic | 3/5 \u00b7 has 85% test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance of a bug for complexity +12
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: complexity +12"
-              - "D: coverage 85%"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which adds 12 branches to the logic and has 85% test coverage.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 adds 12 branches to the logic | 3/5 \u00b7 has 85% test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance of a bug for hotspot, 1 incident
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: hotspot, 1 incident"
-              - "D: coverage 85%"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which is a hotspot, with 1 past incident and has 85% test coverage.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 is a hotspot, with 1 past incident | 3/5 \u00b7 has 85% test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance of a bug for hotspot, 3 incidents
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: hotspot, 3 incidents"
-              - "D: coverage 85%"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which is a hotspot, with 3 past incidents and has 85% test coverage.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 is a hotspot, with 3 past incidents | 3/5 \u00b7 has 85% test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance of a bug for concurrency pattern Mutex|Lock
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: concurrency pattern Mutex|Lock"
-              - "D: coverage 85%"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which matches the concurrency pattern `Mutex|Lock` and has 85% test coverage.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 matches the concurrency pattern `Mutex\\|Lock` | 3/5 \u00b7 has 85% test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance of a bug for no risk signal
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: no risk signal"
-              - "D: coverage 85%"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which shows no risk signal and has 85% test coverage.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 shows no risk signal | 3/5 \u00b7 has 85% test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance of a bug for docs
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: docs"
-              - "D: coverage 85%"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which is a docs file and has 85% test coverage.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 is a docs file | 3/5 \u00b7 has 85% test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance of a bug for test
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: test"
-              - "D: coverage 85%"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which is a test file and has 85% test coverage.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 is a test file | 3/5 \u00b7 has 85% test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance of a bug for something new
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: something new"
-              - "D: coverage 85%"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which something new and has 85% test coverage.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 something new | 3/5 \u00b7 has 85% test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for docs
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: docs"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and is only docs.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 is only docs | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for none, mechanical check
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: none, mechanical check"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and passes the no-change check.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 passes the no-change check | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for full coverage behind a default-off flag
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: full coverage behind a default-off flag"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and has full test coverage behind an off flag.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 has full test coverage behind an off flag | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for test, run by CI
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: test, run by CI"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and runs in CI.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 runs in CI | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for build, run by CI
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: build, run by CI"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and runs in CI.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 runs in CI | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for instruction, read by agents with no test signal
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: instruction, read by agents with no test signal"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and steers agents, and no test checks it.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 steers agents, and no test checks it | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for risk map validates and the suite passes
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: risk map validates and the suite passes"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and validates, and the tests pass.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 validates, and the tests pass | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for risk map fails validation or the suite
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: risk map fails validation or the suite"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and fails validation or the tests.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 fails validation or the tests | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for flag registry values only
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: flag registry values only"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and changes only flag values.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 changes only flag values | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for deps, suite not passing
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: deps, suite not passing"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and comes with failing tests.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 comes with failing tests | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for deps, canary
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: deps, canary"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and is a canary dependency.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 is a canary dependency | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for deps, suite passes
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: deps, suite passes"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and passes the tests.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 passes the tests | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for schema, migration checks pass
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: schema, migration checks pass"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and passes the migration checks.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 passes the migration checks | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for schema, migration checks fail
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: schema, migration checks fail"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and fails the migration checks.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 fails the migration checks | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for schema, no migration checker configured
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: schema, no migration checker configured"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and has no migration check.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 has no migration check | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for workflow, runs on this pull request
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: workflow, runs on this pull request"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and runs on this PR.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 runs on this PR | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for loaded by tested code, suite passes
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: loaded by tested code, suite passes"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and is loaded by tested code, and the tests pass.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 is loaded by tested code, and the tests pass | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for loaded by tested code, suite not passing
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: loaded by tested code, suite not passing"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and is loaded by tested code, and the tests fail.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 is loaded by tested code, and the tests fail | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for no coverage data
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: no coverage data"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and has no test coverage.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 has no test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for not executable, no test signal
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: not executable, no test signal"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and has nothing that tests it.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 has nothing that tests it | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for coverage 0%
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: coverage 0%"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and has no test coverage.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 has no test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for coverage 0%, no logic lines
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: coverage 0%, no logic lines"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and has no test coverage and no logic.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 has no test coverage and no logic | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for coverage 85%
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: coverage 85%"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and has 85% test coverage.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 has 85% test coverage | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for coverage 100% with rollout control
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: coverage 100% with rollout control"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and has 100% test coverage, behind a rollout control.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 has 100% test coverage, behind a rollout control | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
-      """
-
-  Scenario: Chance we miss it for a reason the scan just learned
-    When I run "urn:urn-smith-tools:pr-summary:operation:risk-callout" with:
-      """
-      risk: 
-        verdict: "review"
-        risk: 18
-        band: "review"
-        overrides: []
-        shadow: false
-        failed-rules: []
-        homogeneity: []
-        atomicity: []
-        units: 
-          - path: "a.ts"
-            surface: "code"
-            s: 2
-            o: 3
-            d: 3
-            rpn: 18
-            reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: modify, 2 logic lines"
-              - "D: a reason the scan just learned"
-      repo: "o/r"
-      links: 
-        - path: "a.ts"
-          url: "https://github.com/o/r/pull/7/files#diff-0"
-      """
-    Then the output is "result":
-      """
-      "> [!NOTE]\n> **Give this PR a normal review: moderate risk (18 of 125).**\n> No file stands out. The top score is [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\"), which changes 2 logic lines and a reason the scan just learned.\n\n<details><summary>Why this score</summary>\n\n| File | Impact if wrong | Chance of a bug | Chance we miss it | Score |\n|---|---|---|---|--:|\n| [`a.ts`](https://github.com/o/r/pull/7/files#diff-0 \"a.ts\") | 2/5 \u00b7 product code | 3/5 \u00b7 changes 2 logic lines | 3/5 \u00b7 a reason the scan just learned | 18 |\n\nEach file scores impact \u00d7 chance of a bug \u00d7 chance we miss it, from 1 to 125, and the PR takes its highest file score.\n\n[How the risk scan works](https://github.com/o/r/blob/main/knowledge/risk-scan.md)\n\n</details>"
       """
 
   Scenario: Each band in the legend, with auto in bold
@@ -2436,10 +854,9 @@ Feature: risk-callout
             d: 3
             rpn: 18
             reversible: true
-            reasons: 
-              - "S: tier 2"
-              - "O: modify, 12 logic lines"
-              - "D: coverage 80%"
+            lockfile: false
+            chance-of-a-bug: "changes 12 logic lines"
+            chance-we-miss-it: "has 80% test coverage"
       repo: "o/r"
       links: 
         - path: "a.ts"
@@ -2483,10 +900,9 @@ Feature: risk-callout
             d: 3
             rpn: 18
             reversible: true
-            reasons: 
-              - "S: tier 2"
-              - "O: modify, 12 logic lines"
-              - "D: coverage 80%"
+            lockfile: false
+            chance-of-a-bug: "changes 12 logic lines"
+            chance-we-miss-it: "has 80% test coverage"
       repo: "o/r"
       links: 
         - path: "a.ts"
@@ -2530,10 +946,9 @@ Feature: risk-callout
             d: 3
             rpn: 18
             reversible: true
-            reasons: 
-              - "S: tier 2"
-              - "O: modify, 12 logic lines"
-              - "D: coverage 80%"
+            lockfile: false
+            chance-of-a-bug: "changes 12 logic lines"
+            chance-we-miss-it: "has 80% test coverage"
       repo: "o/r"
       links: 
         - path: "a.ts"
@@ -2577,10 +992,9 @@ Feature: risk-callout
             d: 1
             rpn: 1
             reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: docs"
-              - "D: docs"
+            lockfile: false
+            chance-of-a-bug: "is a docs file"
+            chance-we-miss-it: "is only docs"
       repo: "o/r"
       links: 
         - path: "a.md"
@@ -2611,10 +1025,9 @@ Feature: risk-callout
             d: 1
             rpn: 1
             reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: docs"
-              - "D: docs"
+            lockfile: false
+            chance-of-a-bug: "is a docs file"
+            chance-we-miss-it: "is only docs"
       repo: "o/r"
       links: 
         - path: "a.md"
@@ -2645,10 +1058,9 @@ Feature: risk-callout
             d: 1
             rpn: 1
             reversible: true
-            reasons: 
-              - "S: tier 3"
-              - "O: docs"
-              - "D: docs"
+            lockfile: false
+            chance-of-a-bug: "is a docs file"
+            chance-we-miss-it: "is only docs"
       repo: "o/r"
       links: 
         - path: "a.md"

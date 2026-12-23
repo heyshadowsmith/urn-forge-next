@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import config from "./config.json" with { type: "json" };
-import type { Band, Surface } from "../risk-scan/config.ts";
+import * as v from "valibot";
+import type { Surface } from "../risk-scan/config.ts";
 import { reportOf, unitOf } from "../risk-scan/fixture.ts";
+import { BandsSchema } from "../risk-scan/risk-scan.generated.ts";
 import { type Commit, diffLink, labelPlan, parseNumstat, riskCallout, summarize } from "./summarize.ts";
 
 const target = { repo: "owner/repo", number: 1 };
@@ -39,10 +41,11 @@ test("the summary opens with the risk callout", () => {
 });
 
 test("the callout links each file to its diff and shows the bands of the risk map", () => {
-  const bands = { auto: [1, 12], review: [13, 40], elevated: [41, 75], blocked: [76, 125] } as Record<Band, [number, number]>;
-  const unit = { ...unitOf("src/a.ts", 18, ["S: tier 3", "O: modify, 4 logic lines", "D: coverage 90%"]), S: 3, O: 2, D: 3 };
+  const bands = v.parse(BandsSchema, { auto: [1, 12], review: [13, 40], elevated: [41, 75], blocked: [76, 125] });
+  const unit = { ...unitOf("src/a.ts", 18), S: 3, O: 2, D: 3 };
   const callout = riskCallout(reportOf({ verdict: "review", risk: 18, units: [unit] }), target, bands).join("\n");
   assert.ok(callout.includes(`[\`a.ts\`](${diffLink(target, "src/a.ts")} "src/a.ts")`));
+  assert.ok(callout.includes("which changes 1 logic line and has 100% test coverage."));
   assert.ok(callout.includes("**review 13–40 (normal review)**"));
   assert.ok(callout.includes("> _Shadow mode: this verdict is not enforced yet._"));
 });

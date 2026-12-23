@@ -1,8 +1,8 @@
 contract:
   namespace: urn-smith-tools
   domain: risk-scan
-  version: 1.8.0
-  description: Reads the message of a commit and checks its trailers, sorts each changed path into its Surface and tier, reads the diff, coverage, dependencies and flags of a change, checks the Effect of each file, scores its risk, checks that it is safe to merge alone, plans its split, writes its report, and sets the status of its pull request
+  version: 1.9.0
+  description: Reads the message of a commit and checks its trailers, defines risk-map.yml and the report, sorts each changed path into its Surface and tier, reads the diff, coverage, dependencies and flags of a change, checks the Effect of each file, scores its risk and says why, checks that it is safe to merge alone, plans its split, writes its report, and sets the status of its pull request
   intent: Gives the risk scan, the commit hooks and the other tools one reading of each commit message and each changed path
 uses:
   urn:urn-smith:core: 0.1.0
@@ -64,13 +64,47 @@ definitions:
             - additive
             - modify
             - remove
+  trailer-name:
+    description: The key of a trailer that the risk scan and the other tools read
+    intent: Names the nine trailers that a commit message can have
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - Effect
+            - Flag
+            - Reversible
+            - Incident
+            - Split-Of
+            - Risk-Score
+            - Risk-Band
+            - Docs
+            - Decision
+  problem-name:
+    description: The commitlint rule that a commit message breaks
+    intent: Names each problem that the checks of a commit message can report
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - trailer-effect-required
+            - trailer-effect-type-compat
+            - trailer-flag-format
+            - trailer-reversible-enum
+            - trailer-docs-enum
+            - trailer-decision-format
+            - trailer-decision-exists
+            - trailer-known
+            - body-required
   problem:
     description: A broken commitlint rule and the message that tells how
     intent: Reports one problem of a commit message under its own rule
     type: object
     type-parameters: none
     properties:
-      rule: string
+      rule: urn:urn-smith-tools:risk-scan:definition:problem-name
       message: string
     rules:
       - urn:urn-smith:core:rule:required-properties:
@@ -109,7 +143,7 @@ definitions:
     type-parameters: none
     properties:
       message: urn:urn-smith-tools:risk-scan:definition:message
-      key: string
+      key: urn:urn-smith-tools:risk-scan:definition:trailer-name
     rules:
       - urn:urn-smith:core:rule:required-properties:
           properties:
@@ -925,7 +959,7 @@ definitions:
             - script
             - thresholds
   unit-score:
-    description: The Severity, Occurrence and Detection of a changed file, their product, whether a flag or a canary controls its rollout, and the reason for each
+    description: The Severity, Occurrence and Detection of a changed file, their product, whether a flag or a canary controls its rollout, the reason for its Occurrence, the reason for its Detection, and the text of each reason
     intent: Scores one changed file by the FMEA method
     type: object
     type-parameters: none
@@ -935,6 +969,8 @@ definitions:
       d: urn:urn-smith-tools:risk-scan:definition:score
       rpn: urn:urn-smith-tools:risk-scan:definition:count
       rollout: boolean
+      bug: urn:urn-smith-tools:risk-scan:definition:reason
+      miss: urn:urn-smith-tools:risk-scan:definition:reason
       reasons: urn:urn-smith-tools:risk-scan:definition:values
     rules:
       - urn:urn-smith:core:rule:required-properties:
@@ -944,6 +980,8 @@ definitions:
             - d
             - rpn
             - rollout
+            - bug
+            - miss
             - reasons
   coverage-facts:
     description: Whether a file is executable, whether a coverage report was given, the coverage that it measured, and whether the file holds only types
@@ -974,13 +1012,29 @@ definitions:
           properties:
             - known
             - value
+  risk-bound:
+    description: A risk score, from 1 to 125
+    intent: Holds one end of the range of a band
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
+          digits: 0
+      - urn:urn-smith:core:rule:at-least-bound:
+          bound: 1
+      - urn:urn-smith:core:rule:at-most-bound:
+          bound: 125
   range:
     description: The lowest and the highest risk score of a band
     intent: Holds the scores that one band covers
     type: array
     type-parameters: none
-    items: decimal
-    rules: none
+    items: urn:urn-smith-tools:risk-scan:definition:risk-bound
+    rules:
+      - urn:urn-smith:core:rule:at-least-items:
+          count: 2
+      - urn:urn-smith:core:rule:at-most-items:
+          count: 2
   bands:
     description: The range of each band of the risk map
     intent: Maps a risk score to its band
@@ -1145,6 +1199,21 @@ definitions:
           choices:
             - lint
             - verify
+  failure-name:
+    description: The rule that a pull request breaks, which is also the rule of a commit message for a failure of the lint check
+    intent: Names each reason that a pull request is invalid
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - trailer-effect-companion
+            - trailer-effect-type-compat
+            - flag-registered-off
+            - effect-none
+            - effect-additive
+            - effect-under-declared
+            - reversible
   check-failure:
     description: A failed check, the rule that it breaks and the message that tells how
     intent: Reports one reason that a pull request is invalid
@@ -1152,7 +1221,7 @@ definitions:
     type-parameters: none
     properties:
       check: urn:urn-smith-tools:risk-scan:definition:check-kind
-      rule: string
+      rule: urn:urn-smith-tools:risk-scan:definition:failure-name
       message: string
     rules:
       - urn:urn-smith:core:rule:required-properties:
@@ -1840,6 +1909,564 @@ definitions:
             - description
             - dismiss
             - automerge
+  reason-name:
+    description: Why a file has its Occurrence or its Detection
+    intent: Holds the one list of reasons that the scan gives and that the summary of a pull request puts in plain words
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - with-manifest
+            - companion-file
+            - none-mechanical
+            - none-test-backed
+            - additive-verified
+            - dependency-changes
+            - lockfile-alone
+            - logic-lines
+            - logic-lines-unproven
+            - complexity
+            - hotspot
+            - concurrency-pattern
+            - docs-only
+            - mechanical-check
+            - full-coverage-behind-flag
+            - run-by-ci
+            - instruction
+            - risk-map-valid
+            - risk-map-invalid
+            - registry-values
+            - deps-failing
+            - deps-canary
+            - deps-passing
+            - schema-pass
+            - schema-fail
+            - schema-unchecked
+            - workflow-on-pull-request
+            - loaded-passing
+            - loaded-failing
+            - no-coverage-data
+            - not-executable
+            - no-coverage
+            - no-coverage-no-logic
+            - coverage
+            - coverage-with-control
+  reason:
+    description: The name of a reason, with the Surface, the Effect, the count or the pattern that it speaks of
+    intent: Lets a tool act on a reason with no search in its text
+    type: object
+    type-parameters: none
+    properties:
+      name: urn:urn-smith-tools:risk-scan:definition:reason-name
+      surface: urn:urn-smith-tools:risk-scan:definition:surface
+      effect: urn:urn-smith-tools:risk-scan:definition:effect
+      count: decimal
+      pattern: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - name
+  reason-query:
+    description: One reason of a risk score
+    intent: Gives reason-words its one input
+    type: object
+    type-parameters: none
+    properties:
+      reason: urn:urn-smith-tools:risk-scan:definition:reason
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - reason
+  commit-kind:
+    description: The type of a commit, when its header has one, and whether it is a breaking change
+    intent: Gives allowed-effects what decides
+    type: object
+    type-parameters: none
+    properties:
+      type: string
+      breaking: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - breaking
+  decision-number:
+    description: The four-digit number at the start of the file name of a decision record
+    intent: Names one record
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:matches-pattern:
+          pattern: '[0-9]{4}'
+  decision-numbers:
+    description: The numbers of the decision records that exist
+    intent: Tells a real record from a number that names none
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:decision-number
+    rules: none
+  decision-facts:
+    description: The text of a commit message, the folder of the decision records, when docs-map.yml names one, and the numbers of the records in it
+    intent: Gives decision-problems what it checks
+    type: object
+    type-parameters: none
+    properties:
+      raw: urn:urn-smith-tools:risk-scan:definition:raw-message
+      folder: string
+      records: urn:urn-smith-tools:risk-scan:definition:decision-numbers
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - raw
+            - records
+  settings-copies:
+    description: Whether the base and the head of a pull request each have the file of the settings
+    intent: Gives settings-source what decides
+    type: object
+    type-parameters: none
+    properties:
+      on-base: boolean
+      on-head: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - on-base
+            - on-head
+  settings-source:
+    description: The commit whose copy of the settings a check reads, or none when no commit has one
+    intent: Names where the settings come from
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - base
+            - head
+            - none
+  rename:
+    description: The old and the new name of an identifier in a file whose structure is the same
+    intent: Holds one name that changed
+    type: object
+    type-parameters: none
+    properties:
+      from: string
+      to: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - from
+            - to
+  renames:
+    description: The names that changed, in the order of the files
+    intent: Lists each identifier that has another name
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:rename
+    rules: none
+  rename-list:
+    description: The names that changed in all files of a pull request
+    intent: Gives rename-conflicts its one input
+    type: object
+    type-parameters: none
+    properties:
+      renames: urn:urn-smith-tools:risk-scan:definition:renames
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - renames
+  mechanical-facts:
+    description: The status of a file, whether both of its versions have a text, whether the texts are the same, whether it is a script, whether its structure is the same, the names that changed in it, and the names whose new name differs between files
+    intent: Gives mechanical-change what decides
+    type: object
+    type-parameters: none
+    properties:
+      status: urn:urn-smith-tools:risk-scan:definition:status
+      both-texts: boolean
+      same-text: boolean
+      script: boolean
+      same-structure: boolean
+      renames: urn:urn-smith-tools:risk-scan:definition:renames
+      conflicts: urn:urn-smith-tools:risk-scan:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - status
+            - both-texts
+            - same-text
+            - script
+            - same-structure
+            - renames
+            - conflicts
+  format-version:
+    description: The version of the format of risk-map.yml and of the report
+    intent: Refuses a file of a format that the scan does not know
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:at-least-bound:
+          bound: 1
+      - urn:urn-smith:core:rule:at-most-bound:
+          bound: 1
+  map-pattern:
+    description: A pattern of risk-map.yml in the style of .gitignore, with one character or more
+    intent: Refuses an empty pattern
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:at-least-characters:
+          count: 1
+  map-patterns:
+    description: The patterns of one entry of risk-map.yml, in their order
+    intent: Lets a later pattern win over an earlier one
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:map-pattern
+    rules: none
+  tier-name:
+    description: A tier from 1 to 5, as a key of risk-map.yml
+    intent: Refuses a tier that does not exist
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:matches-pattern:
+          pattern: '[1-5]'
+  surface-patterns:
+    description: The patterns of each Surface
+    intent: Sorts each path into its Surface
+    type: map
+    type-parameters: none
+    keys: urn:urn-smith-tools:risk-scan:definition:surface
+    values: urn:urn-smith-tools:risk-scan:definition:map-patterns
+    rules: none
+  tier-patterns:
+    description: The patterns of each tier
+    intent: Gives each path its tier
+    type: map
+    type-parameters: none
+    keys: urn:urn-smith-tools:risk-scan:definition:tier-name
+    values: urn:urn-smith-tools:risk-scan:definition:map-patterns
+    rules: none
+  whole-number:
+    description: A whole number, which can be negative
+    intent: Holds a limit of a change in complexity
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
+          digits: 0
+  incident-count:
+    description: A count of incidents, from 1
+    intent: Keeps a file with no incident from counting as a hotspot
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
+          digits: 0
+      - urn:urn-smith:core:rule:at-least-bound:
+          bound: 1
+  percent:
+    description: A share of 100
+    intent: Holds a limit of test coverage
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:at-least-bound:
+          bound: 0
+      - urn:urn-smith:core:rule:at-most-bound:
+          bound: 100
+  share:
+    description: A share of 1
+    intent: Holds a limit of a part of a change
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:at-least-bound:
+          bound: 0
+      - urn:urn-smith:core:rule:at-most-bound:
+          bound: 1
+  map-defaults:
+    description: The Surface and the tier of a path that no pattern matches
+    intent: Gives each path a Surface and a tier
+    type: object
+    type-parameters: none
+    properties:
+      surface: urn:urn-smith-tools:risk-scan:definition:surface
+      tier: urn:urn-smith-tools:risk-scan:definition:tier
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - surface
+            - tier
+  logic-limits:
+    description: The most logic lines of a change with an Occurrence of 3, and with an Occurrence of 4
+    intent: Scales the Occurrence by the size of a change
+    type: object
+    type-parameters: none
+    properties:
+      o3-max: urn:urn-smith-tools:risk-scan:definition:count
+      o4-max: urn:urn-smith-tools:risk-scan:definition:count
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - o3-max
+            - o4-max
+  complexity-limits:
+    description: The most added complexity that does not raise the Occurrence, and the most that raises it to 4
+    intent: Scales the Occurrence by the branches that a change adds
+    type: object
+    type-parameters: none
+    properties:
+      o3-max: urn:urn-smith-tools:risk-scan:definition:whole-number
+      o4-max: urn:urn-smith-tools:risk-scan:definition:whole-number
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - o3-max
+            - o4-max
+  hotspot-limits:
+    description: The days that the scan looks back for fixes, and the incidents that raise the Occurrence to 4 and to 5
+    intent: Scales the Occurrence by the past of a file
+    type: object
+    type-parameters: none
+    properties:
+      lookback-days: urn:urn-smith-tools:risk-scan:definition:count
+      o4-incidents: urn:urn-smith-tools:risk-scan:definition:incident-count
+      o5-incidents: urn:urn-smith-tools:risk-scan:definition:incident-count
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - lookback-days
+            - o4-incidents
+            - o5-incidents
+  occurrence-settings:
+    description: The limits of the logic lines, the complexity and the incidents of a file, and the patterns of concurrent code
+    intent: Sets how likely a bug is
+    type: object
+    type-parameters: none
+    properties:
+      logic-lines: urn:urn-smith-tools:risk-scan:definition:logic-limits
+      complexity-delta: urn:urn-smith-tools:risk-scan:definition:complexity-limits
+      hotspot: urn:urn-smith-tools:risk-scan:definition:hotspot-limits
+      concurrency-patterns: urn:urn-smith-tools:risk-scan:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - logic-lines
+            - complexity-delta
+            - hotspot
+            - concurrency-patterns
+  flag-settings:
+    description: The path of the registry of feature flags
+    intent: Tells the scan where to read which flags are off
+    type: object
+    type-parameters: none
+    properties:
+      registry: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - registry
+  detection-settings:
+    description: The path of the coverage report, the coverage that a Detection of 2 and of 3 needs, the registry of the flags, and the patterns of the services with a canary
+    intent: Sets how likely a check finds a bug
+    type: object
+    type-parameters: none
+    properties:
+      coverage-report: string
+      d2-min-coverage: urn:urn-smith-tools:risk-scan:definition:percent
+      d3-min-coverage: urn:urn-smith-tools:risk-scan:definition:percent
+      flags: urn:urn-smith-tools:risk-scan:definition:flag-settings
+      canary-services: urn:urn-smith-tools:risk-scan:definition:map-patterns
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - coverage-report
+            - d2-min-coverage
+            - d3-min-coverage
+  split-settings:
+    description: The share of the riskiest band under which it counts as buried, and the lines of other changes that it takes
+    intent: Sets when a pull request hides its riskiest part
+    type: object
+    type-parameters: none
+    properties:
+      dilution-share: urn:urn-smith-tools:risk-scan:definition:share
+      dilution-min-lines: urn:urn-smith-tools:risk-scan:definition:count
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - dilution-share
+            - dilution-min-lines
+  risk-map:
+    description: The settings of risk-map.yml, with a hyphen for each underscore in a name. A file with no rollout is in shadow mode
+    intent: Refuses a file that the scan cannot read, and names each problem in it
+    type: object
+    type-parameters: none
+    properties:
+      version: urn:urn-smith-tools:risk-scan:definition:format-version
+      rollout: urn:urn-smith-tools:risk-scan:definition:rollout
+      defaults: urn:urn-smith-tools:risk-scan:definition:map-defaults
+      surfaces: urn:urn-smith-tools:risk-scan:definition:surface-patterns
+      instruction-imports: boolean
+      tiers: urn:urn-smith-tools:risk-scan:definition:tier-patterns
+      irreversible-paths: urn:urn-smith-tools:risk-scan:definition:map-patterns
+      occurrence: urn:urn-smith-tools:risk-scan:definition:occurrence-settings
+      detection: urn:urn-smith-tools:risk-scan:definition:detection-settings
+      bands: urn:urn-smith-tools:risk-scan:definition:bands
+      split: urn:urn-smith-tools:risk-scan:definition:split-settings
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - version
+            - defaults
+            - surfaces
+            - tiers
+            - occurrence
+            - detection
+            - bands
+            - split
+  pattern-list:
+    description: The patterns of concurrent code of risk-map.yml
+    intent: Gives unreadable-patterns its one input
+    type: object
+    type-parameters: none
+    properties:
+      patterns: urn:urn-smith-tools:risk-scan:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - patterns
+  scored-file:
+    description: One changed file of the report, with its old path, its status, its Surface, tier and Effect, what the scan measured, its scores and band, the reasons for them, and the commits that change it
+    intent: Tells the next step all that the scan knows about a file
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      old-path: string
+      status: urn:urn-smith-tools:risk-scan:definition:status
+      surface: urn:urn-smith-tools:risk-scan:definition:surface
+      tier: urn:urn-smith-tools:risk-scan:definition:tier
+      effect: urn:urn-smith-tools:risk-scan:definition:effect
+      reversible: boolean
+      companion: boolean
+      lockfile: boolean
+      logic-lines: urn:urn-smith-tools:risk-scan:definition:count
+      complexity-delta: urn:urn-smith-tools:risk-scan:definition:whole-number
+      hotspot-incidents: urn:urn-smith-tools:risk-scan:definition:count
+      diff-coverage: urn:urn-smith-tools:risk-scan:definition:percent
+      rollout-control: boolean
+      verification: urn:urn-smith-tools:risk-scan:definition:verification
+      s: urn:urn-smith-tools:risk-scan:definition:score
+      o: urn:urn-smith-tools:risk-scan:definition:score
+      d: urn:urn-smith-tools:risk-scan:definition:score
+      rpn: urn:urn-smith-tools:risk-scan:definition:risk-bound
+      band: urn:urn-smith-tools:risk-scan:definition:band
+      chance-of-a-bug: string
+      chance-we-miss-it: string
+      reasons: urn:urn-smith-tools:risk-scan:definition:values
+      commits: urn:urn-smith-tools:risk-scan:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - path
+            - status
+            - surface
+            - tier
+            - effect
+            - reversible
+            - companion
+            - lockfile
+            - logic-lines
+            - complexity-delta
+            - hotspot-incidents
+            - rollout-control
+            - s
+            - o
+            - d
+            - rpn
+            - band
+            - chance-of-a-bug
+            - chance-we-miss-it
+            - reasons
+            - commits
+  scored-files:
+    description: The changed files of the report
+    intent: Holds each file of the pull request
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:scored-file
+    rules: none
+  report-problem:
+    description: A failed check of the report, its rule, its message, and the path or the commit that it is about
+    intent: Tells the author what to fix and where
+    type: object
+    type-parameters: none
+    properties:
+      check: urn:urn-smith-tools:risk-scan:definition:check-kind
+      rule: string
+      message: string
+      path: string
+      commit: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - check
+            - rule
+            - message
+  report-problems:
+    description: The failed checks of the report
+    intent: Holds each reason that the pull request is invalid
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:risk-scan:definition:report-problem
+    rules: none
+  atomicity-result:
+    description: The checks that say the pull request is not safe to merge alone
+    intent: Holds the checks that failed
+    type: object
+    type-parameters: none
+    properties:
+      failed: urn:urn-smith-tools:risk-scan:definition:values
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - failed
+  report:
+    description: The file that the scan writes for the next step, with a hyphen for each underscore in a name and with no empty value
+    intent: Lets the next step read only a report that the scan wrote
+    type: object
+    type-parameters: none
+    properties:
+      schema-version: urn:urn-smith-tools:risk-scan:definition:format-version
+      rollout: urn:urn-smith-tools:risk-scan:definition:rollout
+      base: string
+      head: string
+      verdict: urn:urn-smith-tools:risk-scan:definition:verdict
+      risk: urn:urn-smith-tools:risk-scan:definition:count
+      band: urn:urn-smith-tools:risk-scan:definition:band
+      overrides: urn:urn-smith-tools:risk-scan:definition:values
+      units: urn:urn-smith-tools:risk-scan:definition:scored-files
+      unmatched: urn:urn-smith-tools:risk-scan:definition:paths
+      invalid: urn:urn-smith-tools:risk-scan:definition:report-problems
+      homogeneity: urn:urn-smith-tools:risk-scan:definition:mix-result
+      atomicity: urn:urn-smith-tools:risk-scan:definition:atomicity-result
+      split-plan: urn:urn-smith-tools:risk-scan:definition:split-plan
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - schema-version
+            - rollout
+            - base
+            - head
+            - verdict
+            - risk
+            - band
+            - overrides
+            - units
+            - unmatched
+            - invalid
+            - homogeneity
+            - atomicity
 rules: none
 operations:
   parse-message:
@@ -1892,7 +2519,7 @@ operations:
     body: none
   lint-trailers:
     description: The problems of the Effect, Flag, Reversible, Docs and Decision trailers of a message
-    intent: Keeps each commit to one known Effect that its type allows, and each trailer to its form
+    intent: Keeps each commit to one Effect that allowed-effects gives for its type, and each trailer to its form
     type-parameters: none
     input: urn:urn-smith-tools:risk-scan:definition:message-text
     outputs:
@@ -2402,6 +3029,90 @@ operations:
     outputs:
       - result:
           value: urn:urn-smith-tools:risk-scan:definition:pr-status
+          rules: none
+          when: always
+    rules: none
+    body: none
+  allowed-effects:
+    description: 'The Effects that a commit can declare: none for style, refactor, docs, test, build and ci; none, modify and remove for chore; additive and modify for feat; modify for fix; none and modify for perf; modify and remove for instruction; each Effect for revert; modify and remove for each other breaking change; and no Effect for any other type. A chore can declare modify or remove only when it changes dependencies alone, which commit-checks checks'
+    intent: Ties what a commit says about behavior to its type
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:commit-kind
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:effects
+          rules: none
+          when: always
+    rules: none
+    body: none
+  decision-problems:
+    description: A problem for each Decision trailer with a four-digit number that no record has, or one problem when docs-map.yml names no folder of records
+    intent: Keeps each Decision trailer pointed at a record that a reader can open
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:decision-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:problems
+          rules: none
+          when: always
+    rules: none
+    body: none
+  settings-source:
+    description: The copy of the base when the base has one, then the copy of the head
+    intent: Keeps a pull request from loosening the rules that check it
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:settings-copies
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:settings-source
+          rules: none
+          when: always
+    rules: none
+    body: none
+  rename-conflicts:
+    description: Each old name that got another new name than before, or whose new name was already the new name of another
+    intent: Finds a rename that is not the same in every file
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:rename-list
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:values
+          rules: none
+          when: always
+    rules: none
+    body: none
+  mechanical-change:
+    description: Yes for a modified or renamed file with a text in both versions, when the texts are the same, when a script has the same structure and none of its renames is a conflict, or when another file has the same structure
+    intent: Proves that a change has no effect on behavior, whatever its commit declares
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:mechanical-facts
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+    body: none
+  unreadable-patterns:
+    description: The patterns that are not regular expressions, in their order
+    intent: Refuses a pattern that would match nothing with no word about it
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:pattern-list
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:risk-scan:definition:values
+          rules: none
+          when: always
+    rules: none
+    body: none
+  reason-words:
+    description: The reason in plain words, as the end of a sentence that starts with the file
+    intent: Tells a reviewer who does not know the scan why a file has its score
+    type-parameters: none
+    input: urn:urn-smith-tools:risk-scan:definition:reason-query
+    outputs:
+      - result:
+          value: string
           rules: none
           when: always
     rules: none

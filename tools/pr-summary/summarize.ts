@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { commitType } from "../pr-prep/commit-rules.ts";
 import { manifestOf } from "../risk-scan/deps.ts";
 import { parseMessage } from "../risk-scan/message.ts";
-import { BANDS, type Band, type Surface } from "../risk-scan/config.ts";
+import type { RiskMap, Surface } from "../risk-scan/config.ts";
 import type { Report } from "../risk-scan/types.ts";
 import * as v from "valibot";
 import * as summary from "./pr-summary.generated.ts";
@@ -36,10 +36,9 @@ export interface Summary {
 
 const decimal = (value: number): Decimal => Decimal.of(String(value));
 
-const rangesOf = (bands: Record<Band, [number, number]>) =>
-  Object.fromEntries(BANDS.map((band) => [band, { low: decimal(bands[band][0]), high: decimal(bands[band][1]) }]));
+const rangesOf = (bands: RiskMap["bands"]) => Object.fromEntries(Object.entries(bands).map(([band, [low, high]]) => [band, { low: Decimal.of(String(low)), high: Decimal.of(String(high)) }]));
 
-export const riskCallout = (report: Report | undefined, target: Target, bands?: Record<Band, [number, number]>): string[] => {
+export const riskCallout = (report: Report | undefined, target: Target, bands?: RiskMap["bands"]): string[] => {
   const risk =
     report === undefined
       ? undefined
@@ -53,7 +52,7 @@ export const riskCallout = (report: Report | undefined, target: Target, bands?: 
           homogeneity: report.homogeneity.failed,
           ...(report.split_plan === null ? {} : { "split-groups": decimal(report.split_plan.groups.length) }),
           atomicity: report.atomicity.failed,
-          units: report.units.map((unit) => ({ path: unit.path, surface: unit.surface, s: decimal(unit.S), o: decimal(unit.O), d: decimal(unit.D), rpn: decimal(unit.rpn), reversible: unit.reversible, reasons: unit.reasons })),
+          units: report.units.map((unit) => ({ path: unit.path, surface: unit.surface, s: decimal(unit.S), o: decimal(unit.O), d: decimal(unit.D), rpn: decimal(unit.rpn), reversible: unit.reversible, lockfile: unit.lockfile, "chance-of-a-bug": unit.chance_of_a_bug, "chance-we-miss-it": unit.chance_we_miss_it })),
         };
   const facts = {
     ...(risk === undefined ? {} : { risk }),
@@ -75,7 +74,7 @@ export const summarize = (
   target: Target,
   surfaceOf: (path: string) => Surface,
   risk?: Report,
-  bands?: Record<Band, [number, number]>,
+  bands?: RiskMap["bands"],
 ): Summary => {
   const facts = {
     callout: riskCallout(risk, target, bands).join("\n"),

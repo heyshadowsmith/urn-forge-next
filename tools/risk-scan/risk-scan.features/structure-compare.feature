@@ -72,6 +72,20 @@ Feature: structure-compare
       subset: false
       """
 
+  Scenario: A text that changes to a text with the same first letter
+    When I run "urn:urn-smith-tools:risk-scan:operation:structure-compare" with:
+      """
+      path: "a.json"
+      base: "{\"a\":\"ab\"}"
+      head: "{\"a\":\"ac\"}"
+      """
+    Then the output is "result":
+      """
+      structured: true
+      equal: false
+      subset: false
+      """
+
   Scenario: An array that grows keeps its values
     When I run "urn:urn-smith-tools:risk-scan:operation:structure-compare" with:
       """
@@ -250,4 +264,46 @@ Feature: structure-compare
       structured: true
       equal: false
       subset: true
+      """
+
+  Scenario: A null whose key goes away
+    When I run "urn:urn-smith-tools:risk-scan:operation:structure-compare" with:
+      """
+      path: "a.json"
+      base: "{\"a\":null}"
+      head: "{}"
+      """
+    Then the output is "result":
+      """
+      structured: true
+      equal: false
+      subset: false
+      """
+
+  Scenario: A value that becomes null
+    When I run "urn:urn-smith-tools:risk-scan:operation:structure-compare" with:
+      """
+      path: "a.json"
+      base: "{\"a\":1}"
+      head: "{\"a\":null}"
+      """
+    Then the output is "result":
+      """
+      structured: true
+      equal: false
+      subset: false
+      """
+
+  Scenario: A list inside an object that loses a value
+    When I run "urn:urn-smith-tools:risk-scan:operation:structure-compare" with:
+      """
+      path: "a.json"
+      base: "{\"a\":[1,2]}"
+      head: "{\"a\":[1]}"
+      """
+    Then the output is "result":
+      """
+      structured: true
+      equal: false
+      subset: false
       """

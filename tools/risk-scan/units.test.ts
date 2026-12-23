@@ -1,11 +1,35 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseRiskMap, ConfigError } from "./config.ts";
+import { reportOf, SECTION_4_CONFIG, unitOf } from "./fixture.ts";
+import { readReport, serialize } from "./report.ts";
 import { complexity, exportedNames, typeOnly } from "./ts-analysis.ts";
 
 test("a bad risk map is refused", () => {
   assert.throws(() => parseRiskMap("version: 2\n"), ConfigError);
   assert.throws(() => parseRiskMap("a: [\n"), ConfigError);
+  const refused = (from: string, to: string, reason: RegExp): void => {
+    assert.ok(SECTION_4_CONFIG.includes(from), from);
+    assert.throws(() => parseRiskMap(SECTION_4_CONFIG.replace(from, to)), (error) => error instanceof ConfigError && reason.test(error.message));
+  };
+  refused("version: 1", "version: 2", /\/version Must be at most 1/);
+  refused("version: 1", "version: 1\nextra: 1", /\/extra Must not be here/);
+  refused("  5: [", "  6: [", /\/tiers\/6 /);
+  refused("logic_lines:", "logic-lines:", /\/occurrence\/logic-lines Must not be here/);
+  refused("[1, 12]", "[1]", /\/bands\/auto Must have at least 2 items/);
+  refused("[1, 12]", "[0, 12]", /\/bands\/auto\/0 Must be at least 1/);
+});
+
+test("a risk map whose pattern of concurrent code is not a regular expression is refused by name", () => {
+  const map = SECTION_4_CONFIG.replace(/concurrency_patterns: \[[^\n]*/, 'concurrency_patterns: ["a", "lock("]');
+  assert.throws(() => parseRiskMap(map), /has an invalid concurrency pattern: lock\(/);
+});
+
+test("only a report that the scan wrote is read back", () => {
+  const report = reportOf({ units: [{ ...unitOf("a.ts", 4), D: 4 }] });
+  assert.deepEqual(readReport(serialize(report)), report);
+  assert.throws(() => readReport('{ "verdict": "auto" }'));
+  assert.throws(() => readReport(serialize({ ...report, risk: -1 })));
 });
 
 test("complexity counts decisions, and exports are listed", () => {

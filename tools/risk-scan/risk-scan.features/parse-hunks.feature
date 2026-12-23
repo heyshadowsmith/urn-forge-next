@@ -104,3 +104,18 @@ Feature: parse-hunks
           text: ""
       deleted: []
       """
+
+  Scenario: A context line before the first hunk is no change
+    When I run "urn:urn-smith-tools:risk-scan:operation:parse-hunks" with:
+      """
+      patch: " text\n@@ -2 +2 @@\n-old\n+new\n"
+      """
+    Then the output is "result":
+      """
+      added:
+        - number: 2
+          text: "new"
+      deleted:
+        - number: 2
+          text: "old"
+      """

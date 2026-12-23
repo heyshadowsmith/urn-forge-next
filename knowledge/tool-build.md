@@ -27,7 +27,7 @@ These folders hold a contract:
 - [The folder of the `local/no-comments` ESLint rule](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/eslint-plugin-no-comments) holds `urn:urn-smith-tools:no-comments`.
   It finds each comment in a TypeScript or YAML file that an agent writes.
 - [The folder of the PR summary](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/pr-summary) holds `urn:urn-smith-tools:pr-summary`, which writes the description of a pull request.
-- [The folder of the risk scan](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/risk-scan) holds `urn:urn-smith-tools:risk-scan`, which scores each pull request by its risk.
+- [The folder of the risk scan](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/risk-scan) holds `urn:urn-smith-tools:risk-scan`, which defines `risk-map.yml` and scores each pull request by its risk.
 - [The folder of the tool build check](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/tool-build) holds `urn:urn-smith-tools:tool-build`, which compares the files of each tool with the output of the build command.
 
 Each of these folders also holds a `<domain>.features` folder with scenarios.

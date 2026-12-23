@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import * as v from "valibot";
 import { baseBranch, createsPr, describesPr, headBranch, repoOf } from "./creates-pr.ts";
 import { openPullRequest, PullRequestFactsSchema } from "./pr-prep.generated.ts";
-import { riskReportFile, type RiskVerdict } from "./risk-report.ts";
+import { reportVerdict, riskReportFile } from "./risk-report.ts";
 import { stackFacts, type GithubStack } from "./stack.ts";
 
 interface HookInput {
@@ -35,7 +35,8 @@ const readPrepared = (): { "prepared-commit"?: string } => {
 
 const readVerdict = (): { verdict?: string } => {
   const report = riskReportFile(git("rev-parse", "--absolute-git-dir"), head);
-  return existsSync(report) ? { verdict: (JSON.parse(readFileSync(report, "utf8")) as RiskVerdict).verdict } : {};
+  const verdict = existsSync(report) ? reportVerdict(readFileSync(report, "utf8")) : undefined;
+  return verdict === undefined ? {} : { verdict };
 };
 
 const base = baseBranch(command) ?? "main";

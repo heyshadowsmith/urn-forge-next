@@ -110,7 +110,7 @@ test("a docs map with an unknown, missing or wrong setting is refused, and the m
     return "";
   };
   assert.equal(refused(MAP), "");
-  assert.match(refused(`${MAP}extra: 1\n`), /\/extra /);
+  assert.match(refused(`${MAP}extra: 1\n`), /\/extra Must not be here/);
   assert.match(refused(`${MAP}extra_key: 1\n`), /\/extra_key /);
   assert.match(refused(MAP.replace("min_words", "min-words")), /\/duplicates\/min-words /);
   assert.match(refused(MAP.replace("min_words: 8", "min_words: 0")), /\/duplicates\/min_words /);

@@ -100,7 +100,7 @@ export type Count = rt.Decimal & v.Brand<"urn:urn-smith-tools:pr-summary:definit
 export const CountSchema: v.GenericSchema<unknown, Count> = rt.define<Count>("urn:urn-smith-tools:pr-summary:definition:count", rt.decimal(), rt.ruleCheck(core.atMostFractionDigitsRule, core.atMostFractionDigitsCheck, { digits: rt.Decimal.of("0") }), rt.ruleCheck(core.atLeastBoundRule, core.atLeastBoundCheck, { bound: rt.Decimal.of("0") }));
 
 /**
- * One scored file of the risk report, with its Surface, scores, reasons and whether its change can be undone
+ * One scored file of the risk report, with its Surface, its scores, whether its change can be undone, whether it is a lockfile that is scored with its manifest, and the plain words that the risk scan gives for its chance of a bug and the chance that we miss it
  *
  * @intent Gives the callout what it says about one file
  * @see urn:urn-smith-tools:pr-summary:definition:callout-unit
@@ -113,11 +113,13 @@ export type CalloutUnitFields = {
   d: Score;
   rpn: Count;
   reversible: boolean;
-  reasons: Values;
+  lockfile: boolean;
+  "chance-of-a-bug": string;
+  "chance-we-miss-it": string;
 };
 
 /**
- * One scored file of the risk report, with its Surface, scores, reasons and whether its change can be undone
+ * One scored file of the risk report, with its Surface, its scores, whether its change can be undone, whether it is a lockfile that is scored with its manifest, and the plain words that the risk scan gives for its chance of a bug and the chance that we miss it
  *
  * @intent Gives the callout what it says about one file
  * @see urn:urn-smith-tools:pr-summary:definition:callout-unit
@@ -125,12 +127,12 @@ export type CalloutUnitFields = {
 export type CalloutUnit = CalloutUnitFields & v.Brand<"urn:urn-smith-tools:pr-summary:definition:callout-unit">;
 
 /**
- * One scored file of the risk report, with its Surface, scores, reasons and whether its change can be undone
+ * One scored file of the risk report, with its Surface, its scores, whether its change can be undone, whether it is a lockfile that is scored with its manifest, and the plain words that the risk scan gives for its chance of a bug and the chance that we miss it
  *
  * @intent Gives the callout what it says about one file
  * @see urn:urn-smith-tools:pr-summary:definition:callout-unit
  */
-export const CalloutUnitSchema: v.GenericSchema<unknown, CalloutUnit> = rt.define<CalloutUnit>("urn:urn-smith-tools:pr-summary:definition:callout-unit", rt.object({ path: rt.string(), surface: SurfaceSchema, s: ScoreSchema, o: ScoreSchema, d: ScoreSchema, rpn: CountSchema, reversible: rt.boolean(), reasons: ValuesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path", "surface", "s", "o", "d", "rpn", "reversible", "reasons"] }));
+export const CalloutUnitSchema: v.GenericSchema<unknown, CalloutUnit> = rt.define<CalloutUnit>("urn:urn-smith-tools:pr-summary:definition:callout-unit", rt.object({ path: rt.string(), surface: SurfaceSchema, s: ScoreSchema, o: ScoreSchema, d: ScoreSchema, rpn: CountSchema, reversible: rt.boolean(), lockfile: rt.boolean(), "chance-of-a-bug": rt.string(), "chance-we-miss-it": rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path", "surface", "s", "o", "d", "rpn", "reversible", "lockfile", "chance-of-a-bug", "chance-we-miss-it"] }));
 
 /**
  * The scored files of the risk report

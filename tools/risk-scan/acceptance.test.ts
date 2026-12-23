@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { createRepo, lcov, range, SECTION_4_CONFIG, type Files, type Repo } from "./fixture.ts";
-import { serialize } from "./report.ts";
+import { readReport, serialize } from "./report.ts";
 import { scan, type ScanInput } from "./scan.ts";
 import type { Adapters, Report, Unit } from "./types.ts";
 
@@ -52,7 +52,7 @@ const run = (setup: Setup): Report => {
   repo.commit({ "risk-map.yml": SECTION_4_CONFIG, "flags/registry.yml": REGISTRY, "README.md": "# Fixture\n", ...setup.base }, "chore: start\n\nBecause.\n\nEffect: none");
   repo.branch("pr");
   for (const c of setup.commits) repo.commit(c.files, c.message);
-  return scan({
+  const { report } = scan({
     cwd: repo.dir,
     base: "main",
     head: "pr",
@@ -61,7 +61,9 @@ const run = (setup: Setup): Report => {
     prBody: setup.prBody,
     openPrs: [],
     adapters: setup.adapters,
-  }).report;
+  });
+  assert.deepEqual(readReport(serialize(report)), report);
+  return report;
 };
 
 const unit = (report: Report, path: string): Unit => {

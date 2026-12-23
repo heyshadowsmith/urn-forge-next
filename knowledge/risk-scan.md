@@ -73,6 +73,8 @@ Before you use `bands`, set these rulesets in the repository settings.
   A `pull_request_target` workflow runs the base version, so it gets no such credit.
 - The scan reads the risk map from the merge base, so a pull request cannot loosen its own rules.
   An edit to it scores a Detection of 2 when the new map validates and the suite passes.
+- Each reason of a score has one name in the risk-scan contract.
+  The contract gives its text for the scan comment and its plain words for the pull request description.
 - The scan uses the TypeScript compiler for the structural check, complexity and exports, so the mechanical check covers scripts, JSON and YAML.
 - A schema check is an adapter.
   This repository configures no schema adapter, so schema files score a Detection of 4.

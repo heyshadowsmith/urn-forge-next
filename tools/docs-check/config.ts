@@ -1,7 +1,7 @@
-import * as v from "valibot";
 import { parse } from "yaml";
 import { type DocsMap, DocsMapSchema } from "./docs-check.generated.ts";
-import { swapKey, swapKeys } from "./keys.ts";
+import { listProblems, swapKeys } from "./keys.ts";
+import { parse as parseSettings } from "./runtime.ts";
 
 export type { DocsMap } from "./docs-check.generated.ts";
 
@@ -20,8 +20,7 @@ export const parseDocsMap = (text: string): DocsMap => {
   } catch (error) {
     throw new ConfigError(`docs-map.yml is not valid YAML: ${(error as Error).message}`);
   }
-  const read = v.safeParse(DocsMapSchema, swapKeys(withMode(data)));
-  if (read.success) return read.output;
-  const problems = read.issues.map((issue) => `/${(issue.path ?? []).map(({ key }) => swapKey(String(key))).join("/")} ${issue.message}`).join("; ");
-  throw new ConfigError(`docs-map.yml fails its schema: ${problems}`);
+  const read = parseSettings(DocsMapSchema, swapKeys(withMode(data)));
+  if (read.ok) return read.value;
+  throw new ConfigError(`docs-map.yml fails its schema: ${listProblems(read.issues)}`);
 };

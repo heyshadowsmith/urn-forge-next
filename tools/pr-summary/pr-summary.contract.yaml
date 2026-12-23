@@ -1,7 +1,7 @@
 contract:
   namespace: urn-smith-tools
   domain: pr-summary
-  version: 1.1.0
+  version: 1.2.0
   description: Writes the description and the labels of a pull request from its commits, with its risk callout in plain words
   intent: Tells a reviewer how closely to read a pull request and where to start
 uses:
@@ -80,7 +80,7 @@ definitions:
       - urn:urn-smith:core:rule:at-least-bound:
           bound: 0
   callout-unit:
-    description: One scored file of the risk report, with its Surface, scores, reasons and whether its change can be undone
+    description: One scored file of the risk report, with its Surface, its scores, whether its change can be undone, whether it is a lockfile that is scored with its manifest, and the plain words that the risk scan gives for its chance of a bug and the chance that we miss it
     intent: Gives the callout what it says about one file
     type: object
     type-parameters: none
@@ -92,7 +92,9 @@ definitions:
       d: urn:urn-smith-tools:pr-summary:definition:score
       rpn: urn:urn-smith-tools:pr-summary:definition:count
       reversible: boolean
-      reasons: urn:urn-smith-tools:pr-summary:definition:values
+      lockfile: boolean
+      chance-of-a-bug: string
+      chance-we-miss-it: string
     rules:
       - urn:urn-smith:core:rule:required-properties:
           properties:
@@ -103,7 +105,9 @@ definitions:
             - d
             - rpn
             - reversible
-            - reasons
+            - lockfile
+            - chance-of-a-bug
+            - chance-we-miss-it
   callout-units:
     description: The scored files of the risk report
     intent: Lists each file that the callout can name

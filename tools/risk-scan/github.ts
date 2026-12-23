@@ -2,9 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { githubApi, githubJson } from "../github-retry/gh.ts";
 import * as v from "valibot";
 import * as riskScan from "./risk-scan.generated.ts";
-import { MARKER, squashTrailers } from "./report.ts";
+import { MARKER, readReport, squashTrailers } from "./report.ts";
 import { Decimal } from "./runtime.ts";
-import type { Report } from "./types.ts";
 
 const [repo, number, sha, reportPath, commentPath] = process.argv.slice(2);
 
@@ -25,7 +24,7 @@ if (!existsSync(reportPath)) {
   process.exit(0);
 }
 
-const report: Report = JSON.parse(readFileSync(reportPath, "utf8"));
+const report = readReport(readFileSync(reportPath, "utf8"));
 const body = readFileSync(commentPath, "utf8");
 
 const comments = pages<{ id: number; body: string }>(`repos/${repo}/issues/${number}/comments`);

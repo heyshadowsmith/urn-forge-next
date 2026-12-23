@@ -19,15 +19,15 @@ export const classifier = (
 ): Classifier => {
   const surfaces = SURFACES.map((surface) => ({
     surface,
-    match: gitignoreMatcher(map.surfaces[surface] ?? []),
+    match: gitignoreMatcher([...(map.surfaces[surface] ?? [])]),
   }));
-  const instructionRoots = gitignoreMatcher(map.surfaces.instruction ?? []);
+  const instructionRoots = gitignoreMatcher([...(map.surfaces.instruction ?? [])]);
   const instructions = new Set(
-    map.instruction_imports ? followImports(headPaths, instructionRoots, readHead) : headPaths.filter(instructionRoots),
+    map["instruction-imports"] ? followImports(headPaths, instructionRoots, readHead) : headPaths.filter(instructionRoots),
   );
-  const tiers: { tier: number; match: Matcher }[] = Object.entries(map.tiers).map(([tier, globs]) => ({ tier: Number(tier), match: gitignoreMatcher(globs ?? []) }));
-  const irreversible = gitignoreMatcher(map.irreversible_paths ?? []);
-  const canary = gitignoreMatcher(map.detection.canary_services ?? []);
+  const tiers: { tier: number; match: Matcher }[] = Object.entries(map.tiers).map(([tier, globs]) => ({ tier: Number(tier), match: gitignoreMatcher([...globs]) }));
+  const irreversible = gitignoreMatcher([...(map["irreversible-paths"] ?? [])]);
+  const canary = gitignoreMatcher([...(map.detection["canary-services"] ?? [])]);
   return {
     surface(path) {
       const matched = Object.fromEntries(surfaces.map(({ surface, match }) => [surface, surface === "instruction" ? instructions.has(path) || match(path) : match(path)]));
@@ -35,7 +35,7 @@ export const classifier = (
       return { surface: pick.surface as Surface, matched: pick.matched };
     },
     tier(path) {
-      const facts = { tiers: tiers.map(({ tier, match }) => ({ tier: Decimal.of(String(tier)), matched: match(path) })), fallback: Decimal.of(String(map.defaults.tier)) };
+      const facts = { tiers: tiers.map(({ tier, match }) => ({ tier: Decimal.of(String(tier)), matched: match(path) })), fallback: map.defaults.tier };
       const pick = riskScan.pickTier(v.parse(riskScan.TierFactsSchema, facts));
       return { tier: Number(pick.tier.toString()), matched: pick.matched };
     },

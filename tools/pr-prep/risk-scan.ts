@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { readReport } from "../risk-scan/report.ts";
 import { riskReportFile, savedCoverage } from "./risk-report.ts";
 
 const [base, head, ...rest] = process.argv.slice(2);
@@ -41,6 +42,6 @@ const scan = spawnSync(
   { stdio: ["ignore", "inherit", "inherit"] },
 );
 
-const report: { verdict: string } = JSON.parse(readFileSync(out, "utf8"));
+const report = readReport(readFileSync(out, "utf8"));
 process.stdout.write(`\nRisk report: ${out}\nVerdict: ${report.verdict}\n`);
 process.exit(tests.status === 0 && scan.status === 0 ? 0 : 1);
