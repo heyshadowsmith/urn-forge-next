@@ -127,20 +127,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:or:
-        left:
-          urn:urn-smith:core:operation:not-equals:
-            left:
-              path: input.value.account-status
-            right:
-              string: active
-        right:
-          urn:urn-smith:core:operation:less-than:
-            left:
-              path: input.value.failed-login-attempts
-            right:
-              decimal: 5
+    body: none
   active-verified-check:
     description: True when the account is not active, or its email address is verified
     intent: Checks the rule active-verified
@@ -152,16 +139,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:or:
-        left:
-          urn:urn-smith:core:operation:not-equals:
-            left:
-              path: input.value.account-status
-            right:
-              string: active
-        right:
-          path: input.value.email-verified
+    body: none
   verify-email:
     description: Makes a pending account active once the holder proves they own the email address. The caller sets the status to active and email-verified to true
     intent: Grants a session only to an address that someone can reach
@@ -189,20 +167,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:or:
-        left:
-          urn:urn-smith:core:operation:not-equals:
-            left:
-              path: input.account-status
-            right:
-              string: pending-verification
-        right:
-          urn:urn-smith:core:operation:not:
-            value:
-              urn:urn-smith:core:operation:has:
-                value:
-                  path: input.email
+    body: none
   suspend-account:
     description: Locks an active account at any count of failed logins. The caller sets the status to suspended
     intent: Revokes access on an administrative decision, a security signal or the fifth failed login
@@ -230,12 +195,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:not-equals:
-        left:
-          path: input.account-status
-        right:
-          string: active
+    body: none
   restore-account:
     description: Makes a suspended account active again after a review. The caller sets the status to active and failed-login-attempts to 0
     intent: Gives a locked account a controlled way back, which keeps the rule active-under-limit
@@ -263,12 +223,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:not-equals:
-        left:
-          path: input.account-status
-        right:
-          string: suspended
+    body: none
   deactivate-account:
     description: Closes an account for good. The caller sets the status to deactivated
     intent: Honors a request to close an account, which never becomes active again
@@ -296,12 +251,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:equals:
-        left:
-          path: input.account-status
-        right:
-          string: deactivated
+    body: none
   evaluate-password-strength:
     description: Gives 4 points for each code point, and 10 for each class that the password holds (a-z, A-Z, 0-9 and any other code point), up to 100
     intent: Scores a password the same way in every service, and never stores or logs the password
@@ -313,82 +263,4 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      let:
-        name: score
-        value:
-          urn:urn-smith:core:operation:add:
-            left:
-              urn:urn-smith:core:operation:multiply:
-                left:
-                  urn:urn-smith:core:operation:length:
-                    text:
-                      path: input
-                right:
-                  decimal: 4
-            right:
-              urn:urn-smith:core:operation:add:
-                left:
-                  urn:urn-smith:core:operation:add:
-                    left:
-                      urn:urn-smith:core:operation:if:
-                        condition:
-                          urn:urn-smith:core:operation:matches:
-                            text:
-                              path: input
-                            regex:
-                              string: (.|\n|\r)*[a-z](.|\n|\r)*
-                        then:
-                          decimal: 10
-                        else:
-                          decimal: 0
-                    right:
-                      urn:urn-smith:core:operation:if:
-                        condition:
-                          urn:urn-smith:core:operation:matches:
-                            text:
-                              path: input
-                            regex:
-                              string: (.|\n|\r)*[A-Z](.|\n|\r)*
-                        then:
-                          decimal: 10
-                        else:
-                          decimal: 0
-                right:
-                  urn:urn-smith:core:operation:add:
-                    left:
-                      urn:urn-smith:core:operation:if:
-                        condition:
-                          urn:urn-smith:core:operation:matches:
-                            text:
-                              path: input
-                            regex:
-                              string: (.|\n|\r)*[0-9](.|\n|\r)*
-                        then:
-                          decimal: 10
-                        else:
-                          decimal: 0
-                    right:
-                      urn:urn-smith:core:operation:if:
-                        condition:
-                          urn:urn-smith:core:operation:matches:
-                            text:
-                              path: input
-                            regex:
-                              string: (.|\n|\r)*[^a-zA-Z0-9](.|\n|\r)*
-                        then:
-                          decimal: 10
-                        else:
-                          decimal: 0
-        in:
-          urn:urn-smith:core:operation:if:
-            condition:
-              urn:urn-smith:core:operation:at-most:
-                left:
-                  path: score
-                right:
-                  decimal: 100
-            then:
-              path: score
-            else:
-              decimal: 100
+    body: none

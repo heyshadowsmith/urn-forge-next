@@ -211,30 +211,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:or:
-        left:
-          urn:urn-smith:core:operation:or:
-            left:
-              urn:urn-smith:core:operation:equals:
-                left:
-                  path: input.value.status
-                right:
-                  string: draft
-            right:
-              urn:urn-smith:core:operation:equals:
-                left:
-                  path: input.value.status
-                right:
-                  string: voided
-        right:
-          urn:urn-smith:core:operation:greater-than:
-            left:
-              urn:urn-smith:core:operation:size:
-                list:
-                  path: input.value.line-items
-            right:
-              decimal: 0
+    body: none
   subtotal-of-lines-check:
     description: True when the subtotal of the invoice equals calculate-subtotal of its line items
     intent: Checks the rule subtotal-of-lines with the same logic that callers use
@@ -246,14 +223,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:equals:
-        left:
-          path: input.value.subtotal-cents
-        right:
-          urn:acme:invoice-management:operation:calculate-subtotal:
-            line-items:
-              path: input.value.line-items
+    body: none
   taxed-past-draft-check:
     description: True when the invoice is a draft, is voided, or has a tax rate
     intent: Checks the rule taxed-past-draft
@@ -265,26 +235,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:or:
-        left:
-          urn:urn-smith:core:operation:or:
-            left:
-              urn:urn-smith:core:operation:equals:
-                left:
-                  path: input.value.status
-                right:
-                  string: draft
-            right:
-              urn:urn-smith:core:operation:equals:
-                left:
-                  path: input.value.status
-                right:
-                  string: voided
-        right:
-          urn:urn-smith:core:operation:has:
-            value:
-              path: input.value.tax-rate-percent
+    body: none
   calculate-subtotal:
     description: The sum of quantity times unit-price-cents over the line items, and 0 for no line items
     intent: Computes the subtotal in one place, for callers and for the rule subtotal-of-lines
@@ -296,19 +247,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:sum:
-        list:
-          path: input.line-items
-        of:
-          each:
-            item: line
-          gives:
-            urn:urn-smith:core:operation:multiply:
-              left:
-                path: line.quantity
-              right:
-                path: line.unit-price-cents
+    body: none
   calculate-total:
     description: The subtotal plus the tax, where the tax is the subtotal times the rate divided by 100, rounded half away from zero to a whole cent
     intent: Gives every service the same total, to the cent
@@ -320,24 +259,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:add:
-        left:
-          path: input.subtotal-cents
-        right:
-          urn:urn-smith:core:operation:divide:
-            dividend:
-              urn:urn-smith:core:operation:multiply:
-                left:
-                  path: input.subtotal-cents
-                right:
-                  path: input.tax-rate-percent
-            divisor:
-              decimal: 100
-            scale:
-              decimal: 0
-            mode:
-              string: half-up
+    body: none
   issue-invoice:
     description: Makes a draft with line items and a tax rate an issued invoice. The caller sets the status to issued
     intent: Turns an editable draft into a binding receivable
@@ -365,30 +287,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:or:
-        left:
-          urn:urn-smith:core:operation:not-equals:
-            left:
-              path: input.status
-            right:
-              string: draft
-        right:
-          urn:urn-smith:core:operation:or:
-            left:
-              urn:urn-smith:core:operation:equals:
-                left:
-                  urn:urn-smith:core:operation:size:
-                    list:
-                      path: input.line-items
-                right:
-                  decimal: 0
-            right:
-              urn:urn-smith:core:operation:not:
-                value:
-                  urn:urn-smith:core:operation:has:
-                    value:
-                      path: input.tax-rate-percent
+    body: none
   settle-invoice:
     description: Marks an issued invoice as paid once the payment clears. The caller sets the status to paid
     intent: Closes the receivable once the money arrives
@@ -416,12 +315,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:not-equals:
-        left:
-          path: input.status
-        right:
-          string: issued
+    body: none
   void-invoice:
     description: Cancels a draft or an issued invoice. The caller sets the status to voided
     intent: Cancels a billing error and keeps the record for the audit trail
@@ -449,17 +343,4 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:and:
-        left:
-          urn:urn-smith:core:operation:not-equals:
-            left:
-              path: input.status
-            right:
-              string: draft
-        right:
-          urn:urn-smith:core:operation:not-equals:
-            left:
-              path: input.status
-            right:
-              string: issued
+    body: none

@@ -12,3 +12,30 @@ Feature: weighed-past-manifest-check
       destination-postal-code: "00000"
       """
     Then the value is refused by "urn:acme:shipment-management:rule:weighed-past-manifest"
+
+  Scenario: A manifested shipment with no weight
+    When I run "urn:acme:shipment-management:operation:weighed-past-manifest-check" with:
+      """
+      value:
+        id: 00000000-0000-0000-0000-000000000000
+        order-id: 00000000-0000-0000-0000-000000000000
+        shipping-status: manifested
+      """
+    Then the output is "result":
+      """
+      true
+      """
+
+  Scenario: A delivered shipment with a weight
+    When I run "urn:acme:shipment-management:operation:weighed-past-manifest-check" with:
+      """
+      value:
+        id: 00000000-0000-0000-0000-000000000000
+        order-id: 00000000-0000-0000-0000-000000000000
+        shipping-status: delivered
+        weight-kg: 2.5
+      """
+    Then the output is "result":
+      """
+      true
+      """

@@ -147,7 +147,7 @@ const withExamples = (change: (folder: string) => void, check: (folder: string) 
   }
 };
 
-test("removing the scenarios of an example operation with a compiled body fails check at the operation", () => {
+test("removing the scenarios of an example operation fails check at its output", () => {
   withExamples(
     () => undefined,
     (folder) => {
@@ -155,12 +155,12 @@ test("removing the scenarios of an example operation with a compiled body fails 
       const result = run("check", folder);
       assert.equal(result.status, 1);
       const gaps = result.stdout.split("\n").filter((line) => line.includes(` error: breaks ${RULE}`)).map((line) => line.replace(folder, "<folder>"));
-      assert.deepEqual(gaps, [`<folder>/invoice-management.contract.yaml#/operations/calculate-subtotal error: breaks ${RULE}compiled-body-covered`]);
+      assert.deepEqual(gaps, [`<folder>/invoice-management.contract.yaml#/operations/calculate-subtotal/outputs/0 error: breaks ${RULE}covered-output`]);
     },
   );
 });
 
-test("the scenarios of the examples agree with each compiled body, so check and test pass", () => {
+test("the scenarios of the examples agree with each implementation and catch each change to it, so check and test pass", () => {
   withExamples(
     () => undefined,
     (folder) => {
@@ -173,28 +173,21 @@ test("the scenarios of the examples agree with each compiled body, so check and 
   );
 });
 
-test("a changed constant in a compiled body of an example fails check and test at each scenario it changes, with a fix that says to stop and ask", () => {
+test("a changed constant in the implementation of an example fails test at each scenario it changes, and only those", () => {
   withExamples(
     (folder) => {
-      const contract = join(folder, "account-management.contract.yaml");
-      const text = readFileSync(contract, "utf8");
-      const constant = "                right:\n                  decimal: 4\n";
-      assert.equal(text.split(constant).length, 2);
-      writeFileSync(contract, text.replace(constant, constant.replace("4", "5")));
+      const implementation = join(folder, "account-management.implementation.ts");
+      const text = readFileSync(implementation, "utf8");
+      assert.equal(text.split("4 * codePoints").length, 2);
+      writeFileSync(implementation, text.replace("4 * codePoints", "5 * codePoints"));
     },
     (folder) => {
       const lines = scenarioLines(join(folder, "account-management.features", "evaluate-password-strength.feature"));
-      for (const command of ["check", "test"]) {
-        const result = run(command, folder);
-        assert.equal(result.status, 1, command);
-        assert.equal(
-          result.stdout,
-          [lines[0], lines[1]]
-            .map((place) => `${place ?? ""} error: breaks ${RULE}scenario-matches-compiled-body\n  Must expect the value that the compiled body gives\n  fix: Stop, and ask the person who owns the contract whether the body or the scenario is wrong\n`)
-            .join(""),
-          command,
-        );
-      }
+      const result = run("test", folder);
+      assert.equal(result.status, 1);
+      const failed = result.stdout.split("\n").filter((line) => line.includes(` error: breaks ${RULE}`));
+      assert.equal(lines.length, 4);
+      assert.deepEqual(failed, [lines[0], lines[1], lines[3]].map((place) => `${place ?? ""} error: breaks ${RULE}passing-scenario`));
     },
   );
 });

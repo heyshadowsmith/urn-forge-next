@@ -61,6 +61,7 @@ after(() => {
 for (const tool of readdirSync(TOOLS, { withFileTypes: true }).filter((entry) => entry.isDirectory())) {
   for (const file of readdirSync(join(TOOLS, tool.name)).filter((name) => name.endsWith(".implementation.ts") && name !== "core.implementation.ts")) cpSync(join(TOOLS, tool.name, file), join(out, file));
 }
+for (const file of readdirSync(EXAMPLES).filter((name) => name.endsWith(".implementation.ts"))) cpSync(join(EXAMPLES, file), join(out, file));
 assert.equal(buildContractSet(files, out).failed, false);
 
 const SHIPPED_URNS = new Set(["urn:urn-smith:contract-checking", "urn:urn-smith:scenario-checking"]);
@@ -324,7 +325,6 @@ test("the built schema of each definition of the core, the tools, the examples a
     "urn:acme:edges:rule:ordered",
     "urn:acme:invoice-management:rule:billed-past-draft",
     "urn:acme:invoice-management:rule:subtotal-of-lines",
-    "urn:acme:invoice-management:rule:taxed-past-draft",
     "urn:acme:shipment-management:rule:weighed-past-manifest",
     "urn:urn-smith-tools:github-retry:rule:within-limit",
     "urn:urn-smith:contract-checking:rule:body-gives-result",

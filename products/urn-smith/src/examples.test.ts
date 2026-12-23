@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { pathToFileURL } from "node:url";
@@ -49,6 +49,7 @@ let decimal: (text: string) => rt.Decimal;
 before(async () => {
   mkdirSync(GENERATED, { recursive: true });
   out = mkdtempSync(join(GENERATED, "examples-"));
+  for (const file of readdirSync(EXAMPLES).filter((name) => name.endsWith(".implementation.ts"))) cpSync(join(EXAMPLES, file), join(out, file));
   const files = readdirSync(EXAMPLES)
     .filter((file) => file.endsWith(".contract.yaml"))
     .sort()

@@ -33,3 +33,14 @@ Feature: calculate-total
       """
       1083
       """
+
+  Scenario: A tax of 10 percent on a large subtotal
+    When I run "urn:acme:invoice-management:operation:calculate-total" with:
+      """
+      subtotal-cents: 10000
+      tax-rate-percent: 10
+      """
+    Then the output is "result":
+      """
+      11000
+      """
