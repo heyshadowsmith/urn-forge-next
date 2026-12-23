@@ -2125,6 +2125,118 @@ export interface CoreImplementation {
    */
   formatTime(input: ZonedTimeFields): string;
   /**
+   * True when the value is one of the choices
+   *
+   * @intent Checks the rule one-of-choices
+   * @see urn:urn-smith:core:operation:one-of-choices-check
+   */
+  oneOfChoicesCheck<T extends boolean | rt.Decimal | string>(input: EnumInputFields<T>): boolean;
+  /**
+   * True when the value is the bound or more
+   *
+   * @intent Checks the rule at-least-bound
+   * @see urn:urn-smith:core:operation:at-least-bound-check
+   */
+  atLeastBoundCheck(input: BoundInputFields): boolean;
+  /**
+   * True when the value is more than the bound
+   *
+   * @intent Checks the rule more-than-bound
+   * @see urn:urn-smith:core:operation:more-than-bound-check
+   */
+  moreThanBoundCheck(input: BoundInputFields): boolean;
+  /**
+   * True when the value is the bound or less
+   *
+   * @intent Checks the rule at-most-bound
+   * @see urn:urn-smith:core:operation:at-most-bound-check
+   */
+  atMostBoundCheck(input: BoundInputFields): boolean;
+  /**
+   * True when the value is less than the bound
+   *
+   * @intent Checks the rule less-than-bound
+   * @see urn:urn-smith:core:operation:less-than-bound-check
+   */
+  lessThanBoundCheck(input: BoundInputFields): boolean;
+  /**
+   * True when the value has at most the digits after the point
+   *
+   * @intent Checks the rule at-most-fraction-digits
+   * @see urn:urn-smith:core:operation:at-most-fraction-digits-check
+   */
+  atMostFractionDigitsCheck(input: ScaleInputFields): boolean;
+  /**
+   * True when the value is a whole number of times the factor
+   *
+   * @intent Checks the rule multiple-of-factor
+   * @see urn:urn-smith:core:operation:multiple-of-factor-check
+   */
+  multipleOfFactorCheck(input: MultipleInputFields): boolean;
+  /**
+   * True when the text has the count of code points or more
+   *
+   * @intent Checks the rule at-least-characters
+   * @see urn:urn-smith:core:operation:at-least-characters-check
+   */
+  atLeastCharactersCheck(input: LengthInputFields): boolean;
+  /**
+   * True when the text has the count of code points or fewer
+   *
+   * @intent Checks the rule at-most-characters
+   * @see urn:urn-smith:core:operation:at-most-characters-check
+   */
+  atMostCharactersCheck(input: LengthInputFields): boolean;
+  /**
+   * True when the whole text matches the regular expression, which the rule use writes as a literal
+   *
+   * @intent Checks the rule matches-pattern
+   * @see urn:urn-smith:core:operation:matches-pattern-check
+   */
+  matchesPatternCheck(input: PatternInputFields): boolean;
+  /**
+   * True when the text has the standard format
+   *
+   * @intent Checks the rule standard-format
+   * @see urn:urn-smith:core:operation:standard-format-check
+   */
+  standardFormatCheck(input: FormatInputFields): boolean;
+  /**
+   * True when the list has the count of items or more
+   *
+   * @intent Checks the rule at-least-items
+   * @see urn:urn-smith:core:operation:at-least-items-check
+   */
+  atLeastItemsCheck<T>(input: ItemsInputFields<T>): boolean;
+  /**
+   * True when the list has the count of items or fewer
+   *
+   * @intent Checks the rule at-most-items
+   * @see urn:urn-smith:core:operation:at-most-items-check
+   */
+  atMostItemsCheck<T>(input: ItemsInputFields<T>): boolean;
+  /**
+   * True when no item of the list occurs two times
+   *
+   * @intent Checks the rule distinct-items
+   * @see urn:urn-smith:core:operation:distinct-items-check
+   */
+  distinctItemsCheck<T>(input: UniqueInputFields<T>): boolean;
+  /**
+   * True when the map has the count of entries or more
+   *
+   * @intent Checks the rule at-least-entries
+   * @see urn:urn-smith:core:operation:at-least-entries-check
+   */
+  atLeastEntriesCheck<T>(input: EntriesInputFields<T>): boolean;
+  /**
+   * True when the map has the count of entries or fewer
+   *
+   * @intent Checks the rule at-most-entries
+   * @see urn:urn-smith:core:operation:at-most-entries-check
+   */
+  atMostEntriesCheck<T>(input: EntriesInputFields<T>): boolean;
+  /**
    * True when the object has each of the properties. It is built in, because a body cannot name a property that the input gives
    *
    * @intent Checks the rule required-properties
@@ -2741,7 +2853,7 @@ export function between(input: TimestampsFields): Duration {
  * @see urn:urn-smith:core:operation:one-of-choices-check
  */
 export function oneOfChoicesCheck<T extends boolean | rt.Decimal | string>(input: EnumInputFields<T>): boolean {
-  return containsItem<T>({ list: (input.choices as never), item: input.value });
+  return implementation.oneOfChoicesCheck(input);
 }
 
 /**
@@ -2751,7 +2863,7 @@ export function oneOfChoicesCheck<T extends boolean | rt.Decimal | string>(input
  * @see urn:urn-smith:core:operation:at-least-bound-check
  */
 export function atLeastBoundCheck(input: BoundInputFields): boolean {
-  return atLeast<rt.Decimal>({ left: input.value, right: input.bound });
+  return implementation.atLeastBoundCheck(input);
 }
 
 /**
@@ -2761,7 +2873,7 @@ export function atLeastBoundCheck(input: BoundInputFields): boolean {
  * @see urn:urn-smith:core:operation:more-than-bound-check
  */
 export function moreThanBoundCheck(input: BoundInputFields): boolean {
-  return greaterThan<rt.Decimal>({ left: input.value, right: input.bound });
+  return implementation.moreThanBoundCheck(input);
 }
 
 /**
@@ -2771,7 +2883,7 @@ export function moreThanBoundCheck(input: BoundInputFields): boolean {
  * @see urn:urn-smith:core:operation:at-most-bound-check
  */
 export function atMostBoundCheck(input: BoundInputFields): boolean {
-  return atMost<rt.Decimal>({ left: input.value, right: input.bound });
+  return implementation.atMostBoundCheck(input);
 }
 
 /**
@@ -2781,7 +2893,7 @@ export function atMostBoundCheck(input: BoundInputFields): boolean {
  * @see urn:urn-smith:core:operation:less-than-bound-check
  */
 export function lessThanBoundCheck(input: BoundInputFields): boolean {
-  return lessThan<rt.Decimal>({ left: input.value, right: input.bound });
+  return implementation.lessThanBoundCheck(input);
 }
 
 /**
@@ -2791,7 +2903,7 @@ export function lessThanBoundCheck(input: BoundInputFields): boolean {
  * @see urn:urn-smith:core:operation:at-most-fraction-digits-check
  */
 export function atMostFractionDigitsCheck(input: ScaleInputFields): boolean {
-  return atMost<rt.Decimal>({ left: scaleOf({ value: input.value }), right: input.digits });
+  return implementation.atMostFractionDigitsCheck(input);
 }
 
 /**
@@ -2801,7 +2913,7 @@ export function atMostFractionDigitsCheck(input: ScaleInputFields): boolean {
  * @see urn:urn-smith:core:operation:multiple-of-factor-check
  */
 export function multipleOfFactorCheck(input: MultipleInputFields): boolean {
-  return equals<rt.Decimal>({ left: remainder({ left: input.value, right: input.factor }), right: rt.Decimal.of("0") });
+  return implementation.multipleOfFactorCheck(input);
 }
 
 /**
@@ -2811,7 +2923,7 @@ export function multipleOfFactorCheck(input: MultipleInputFields): boolean {
  * @see urn:urn-smith:core:operation:at-least-characters-check
  */
 export function atLeastCharactersCheck(input: LengthInputFields): boolean {
-  return atLeast<rt.Decimal>({ left: length({ text: input.value }), right: input.count });
+  return implementation.atLeastCharactersCheck(input);
 }
 
 /**
@@ -2821,7 +2933,7 @@ export function atLeastCharactersCheck(input: LengthInputFields): boolean {
  * @see urn:urn-smith:core:operation:at-most-characters-check
  */
 export function atMostCharactersCheck(input: LengthInputFields): boolean {
-  return atMost<rt.Decimal>({ left: length({ text: input.value }), right: input.count });
+  return implementation.atMostCharactersCheck(input);
 }
 
 /**
@@ -2831,7 +2943,7 @@ export function atMostCharactersCheck(input: LengthInputFields): boolean {
  * @see urn:urn-smith:core:operation:matches-pattern-check
  */
 export function matchesPatternCheck(input: PatternInputFields): boolean {
-  return matches({ text: input.value, regex: input.pattern });
+  return implementation.matchesPatternCheck(input);
 }
 
 /**
@@ -2841,7 +2953,7 @@ export function matchesPatternCheck(input: PatternInputFields): boolean {
  * @see urn:urn-smith:core:operation:standard-format-check
  */
 export function standardFormatCheck(input: FormatInputFields): boolean {
-  return hasFormat({ text: input.value, format: input.format });
+  return implementation.standardFormatCheck(input);
 }
 
 /**
@@ -2851,7 +2963,7 @@ export function standardFormatCheck(input: FormatInputFields): boolean {
  * @see urn:urn-smith:core:operation:at-least-items-check
  */
 export function atLeastItemsCheck<T>(input: ItemsInputFields<T>): boolean {
-  return atLeast<rt.Decimal>({ left: size<T>({ list: input.value }), right: input.count });
+  return implementation.atLeastItemsCheck(input);
 }
 
 /**
@@ -2861,7 +2973,7 @@ export function atLeastItemsCheck<T>(input: ItemsInputFields<T>): boolean {
  * @see urn:urn-smith:core:operation:at-most-items-check
  */
 export function atMostItemsCheck<T>(input: ItemsInputFields<T>): boolean {
-  return atMost<rt.Decimal>({ left: size<T>({ list: input.value }), right: input.count });
+  return implementation.atMostItemsCheck(input);
 }
 
 /**
@@ -2871,7 +2983,7 @@ export function atMostItemsCheck<T>(input: ItemsInputFields<T>): boolean {
  * @see urn:urn-smith:core:operation:distinct-items-check
  */
 export function distinctItemsCheck<T>(input: UniqueInputFields<T>): boolean {
-  return all<T>({ list: input.value, holds: ({ item: candidate }) => equals<rt.Decimal>({ left: count<T>({ list: input.value, holds: ({ item: other }) => equals<T>({ left: other, right: candidate }) }), right: rt.Decimal.of("1") }) });
+  return implementation.distinctItemsCheck(input);
 }
 
 /**
@@ -2881,7 +2993,7 @@ export function distinctItemsCheck<T>(input: UniqueInputFields<T>): boolean {
  * @see urn:urn-smith:core:operation:at-least-entries-check
  */
 export function atLeastEntriesCheck<T>(input: EntriesInputFields<T>): boolean {
-  return atLeast<rt.Decimal>({ left: size<Entry<T>>({ list: entries<T>({ map: input.value }) }), right: input.count });
+  return implementation.atLeastEntriesCheck(input);
 }
 
 /**
@@ -2891,7 +3003,7 @@ export function atLeastEntriesCheck<T>(input: EntriesInputFields<T>): boolean {
  * @see urn:urn-smith:core:operation:at-most-entries-check
  */
 export function atMostEntriesCheck<T>(input: EntriesInputFields<T>): boolean {
-  return atMost<rt.Decimal>({ left: size<Entry<T>>({ list: entries<T>({ map: input.value }) }), right: input.count });
+  return implementation.atMostEntriesCheck(input);
 }
 
 /**

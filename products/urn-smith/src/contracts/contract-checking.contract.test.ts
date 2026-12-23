@@ -60,11 +60,10 @@ test("the contract declares each rule that the checks print, and no other rule",
   assert.deepEqual(Object.keys(rules).sort(), [...VALUE_RULES, ...READ_RULES, ...SET_RULES].sort());
 });
 
-test("each value rule has a compiled check, and each set rule a check of the whole set that the implementation runs", () => {
+test("the contract holds no body, so the implementation runs the check of each rule", () => {
   const { rules, operations } = parse(TEXT) as { rules: Record<string, { check: string }>; operations: Record<string, { body: unknown }> };
-  const bodyOf = (rule: string): unknown => operations[(rules[rule]?.check ?? "").split(":").at(-1) ?? ""]?.body;
-  for (const rule of [...VALUE_RULES, ...READ_RULES]) assert.notEqual(bodyOf(rule), "none", rule);
-  for (const rule of SET_RULES) assert.equal(bodyOf(rule), "none", rule);
+  assert.deepEqual(Object.entries(operations).filter(([, { body }]) => body !== "none"), []);
+  assert.deepEqual(Object.keys(operations).sort(), Object.values(rules).map(({ check }) => check.split(":").at(-1)).sort());
 });
 
 test("readable-path tells to give a path that can be read", () => {

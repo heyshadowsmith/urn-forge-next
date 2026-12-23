@@ -3254,37 +3254,7 @@
       "urn": "urn:urn-smith:core:operation:at-least"
     },
     "at-least-bound-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:at-least",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "decimal"
-          }
-        },
-        "with": {
-          "left": {
-            "path": [
-              "input",
-              "value"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          },
-          "right": {
-            "path": [
-              "input",
-              "bound"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          }
-        }
-      },
+      "body": "none",
       "deprecated": false,
       "description": "True when the value is the bound or more",
       "input": {
@@ -3307,45 +3277,7 @@
       "urn": "urn:urn-smith:core:operation:at-least-bound-check"
     },
     "at-least-characters-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:at-least",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "decimal"
-          }
-        },
-        "with": {
-          "left": {
-            "call": "urn:urn-smith:core:operation:length",
-            "type": {
-              "kind": "decimal"
-            },
-            "with": {
-              "text": {
-                "path": [
-                  "input",
-                  "value"
-                ],
-                "type": {
-                  "kind": "string"
-                }
-              }
-            }
-          },
-          "right": {
-            "path": [
-              "input",
-              "count"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          }
-        }
-      },
+      "body": "none",
       "deprecated": false,
       "description": "True when the text has the count of code points or more",
       "input": {
@@ -3368,77 +3300,7 @@
       "urn": "urn:urn-smith:core:operation:at-least-characters-check"
     },
     "at-least-entries-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:at-least",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "decimal"
-          }
-        },
-        "with": {
-          "left": {
-            "call": "urn:urn-smith:core:operation:size",
-            "type": {
-              "kind": "decimal"
-            },
-            "typeArguments": {
-              "t": {
-                "arguments": {
-                  "t": {
-                    "parameter": "t"
-                  }
-                },
-                "ref": "urn:urn-smith:core:definition:entry"
-              }
-            },
-            "with": {
-              "list": {
-                "call": "urn:urn-smith:core:operation:entries",
-                "type": {
-                  "list": {
-                    "arguments": {
-                      "t": {
-                        "parameter": "t"
-                      }
-                    },
-                    "ref": "urn:urn-smith:core:definition:entry"
-                  }
-                },
-                "typeArguments": {
-                  "t": {
-                    "parameter": "t"
-                  }
-                },
-                "with": {
-                  "map": {
-                    "path": [
-                      "input",
-                      "value"
-                    ],
-                    "type": {
-                      "map": {
-                        "parameter": "t"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "right": {
-            "path": [
-              "input",
-              "count"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          }
-        }
-      },
+      "body": "none",
       "deprecated": false,
       "description": "True when the map has the count of entries or more",
       "input": {
@@ -3467,52 +3329,7 @@
       "urn": "urn:urn-smith:core:operation:at-least-entries-check"
     },
     "at-least-items-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:at-least",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "decimal"
-          }
-        },
-        "with": {
-          "left": {
-            "call": "urn:urn-smith:core:operation:size",
-            "type": {
-              "kind": "decimal"
-            },
-            "typeArguments": {
-              "t": {
-                "parameter": "t"
-              }
-            },
-            "with": {
-              "list": {
-                "path": [
-                  "input",
-                  "value"
-                ],
-                "type": {
-                  "list": {
-                    "parameter": "t"
-                  }
-                }
-              }
-            }
-          },
-          "right": {
-            "path": [
-              "input",
-              "count"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          }
-        }
-      },
+      "body": "none",
       "deprecated": false,
       "description": "True when the list has the count of items or more",
       "input": {
@@ -3611,37 +3428,7 @@
       "urn": "urn:urn-smith:core:operation:at-most"
     },
     "at-most-bound-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:at-most",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "decimal"
-          }
-        },
-        "with": {
-          "left": {
-            "path": [
-              "input",
-              "value"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          },
-          "right": {
-            "path": [
-              "input",
-              "bound"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          }
-        }
-      },
+      "body": "none",
       "deprecated": false,
       "description": "True when the value is the bound or less",
       "input": {
@@ -3664,45 +3451,7 @@
       "urn": "urn:urn-smith:core:operation:at-most-bound-check"
     },
     "at-most-characters-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:at-most",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "decimal"
-          }
-        },
-        "with": {
-          "left": {
-            "call": "urn:urn-smith:core:operation:length",
-            "type": {
-              "kind": "decimal"
-            },
-            "with": {
-              "text": {
-                "path": [
-                  "input",
-                  "value"
-                ],
-                "type": {
-                  "kind": "string"
-                }
-              }
-            }
-          },
-          "right": {
-            "path": [
-              "input",
-              "count"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          }
-        }
-      },
+      "body": "none",
       "deprecated": false,
       "description": "True when the text has the count of code points or fewer",
       "input": {
@@ -3725,77 +3474,7 @@
       "urn": "urn:urn-smith:core:operation:at-most-characters-check"
     },
     "at-most-entries-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:at-most",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "decimal"
-          }
-        },
-        "with": {
-          "left": {
-            "call": "urn:urn-smith:core:operation:size",
-            "type": {
-              "kind": "decimal"
-            },
-            "typeArguments": {
-              "t": {
-                "arguments": {
-                  "t": {
-                    "parameter": "t"
-                  }
-                },
-                "ref": "urn:urn-smith:core:definition:entry"
-              }
-            },
-            "with": {
-              "list": {
-                "call": "urn:urn-smith:core:operation:entries",
-                "type": {
-                  "list": {
-                    "arguments": {
-                      "t": {
-                        "parameter": "t"
-                      }
-                    },
-                    "ref": "urn:urn-smith:core:definition:entry"
-                  }
-                },
-                "typeArguments": {
-                  "t": {
-                    "parameter": "t"
-                  }
-                },
-                "with": {
-                  "map": {
-                    "path": [
-                      "input",
-                      "value"
-                    ],
-                    "type": {
-                      "map": {
-                        "parameter": "t"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "right": {
-            "path": [
-              "input",
-              "count"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          }
-        }
-      },
+      "body": "none",
       "deprecated": false,
       "description": "True when the map has the count of entries or fewer",
       "input": {
@@ -3824,45 +3503,7 @@
       "urn": "urn:urn-smith:core:operation:at-most-entries-check"
     },
     "at-most-fraction-digits-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:at-most",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "decimal"
-          }
-        },
-        "with": {
-          "left": {
-            "call": "urn:urn-smith:core:operation:scale-of",
-            "type": {
-              "kind": "decimal"
-            },
-            "with": {
-              "value": {
-                "path": [
-                  "input",
-                  "value"
-                ],
-                "type": {
-                  "kind": "decimal"
-                }
-              }
-            }
-          },
-          "right": {
-            "path": [
-              "input",
-              "digits"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          }
-        }
-      },
+      "body": "none",
       "deprecated": false,
       "description": "True when the value has at most the digits after the point",
       "input": {
@@ -3885,52 +3526,7 @@
       "urn": "urn:urn-smith:core:operation:at-most-fraction-digits-check"
     },
     "at-most-items-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:at-most",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "decimal"
-          }
-        },
-        "with": {
-          "left": {
-            "call": "urn:urn-smith:core:operation:size",
-            "type": {
-              "kind": "decimal"
-            },
-            "typeArguments": {
-              "t": {
-                "parameter": "t"
-              }
-            },
-            "with": {
-              "list": {
-                "path": [
-                  "input",
-                  "value"
-                ],
-                "type": {
-                  "list": {
-                    "parameter": "t"
-                  }
-                }
-              }
-            }
-          },
-          "right": {
-            "path": [
-              "input",
-              "count"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          }
-        }
-      },
+      "body": "none",
       "deprecated": false,
       "description": "True when the list has the count of items or fewer",
       "input": {
@@ -4717,138 +4313,7 @@
       "urn": "urn:urn-smith:core:operation:descendants"
     },
     "distinct-items-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:all",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "parameter": "t"
-          }
-        },
-        "with": {
-          "holds": {
-            "each": {
-              "item": "candidate"
-            },
-            "gives": {
-              "call": "urn:urn-smith:core:operation:equals",
-              "type": {
-                "kind": "boolean"
-              },
-              "typeArguments": {
-                "t": {
-                  "kind": "decimal"
-                }
-              },
-              "with": {
-                "left": {
-                  "call": "urn:urn-smith:core:operation:count",
-                  "type": {
-                    "kind": "decimal"
-                  },
-                  "typeArguments": {
-                    "t": {
-                      "parameter": "t"
-                    }
-                  },
-                  "with": {
-                    "holds": {
-                      "each": {
-                        "item": "other"
-                      },
-                      "gives": {
-                        "call": "urn:urn-smith:core:operation:equals",
-                        "type": {
-                          "kind": "boolean"
-                        },
-                        "typeArguments": {
-                          "t": {
-                            "parameter": "t"
-                          }
-                        },
-                        "with": {
-                          "left": {
-                            "path": [
-                              "other"
-                            ],
-                            "type": {
-                              "parameter": "t"
-                            }
-                          },
-                          "right": {
-                            "path": [
-                              "candidate"
-                            ],
-                            "type": {
-                              "parameter": "t"
-                            }
-                          }
-                        }
-                      },
-                      "type": {
-                        "function": {
-                          "gives": {
-                            "kind": "boolean"
-                          },
-                          "takes": {
-                            "item": {
-                              "parameter": "t"
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "list": {
-                      "path": [
-                        "input",
-                        "value"
-                      ],
-                      "type": {
-                        "list": {
-                          "parameter": "t"
-                        }
-                      }
-                    }
-                  }
-                },
-                "right": {
-                  "literal": {
-                    "decimal": "1"
-                  },
-                  "type": {
-                    "kind": "decimal"
-                  }
-                }
-              }
-            },
-            "type": {
-              "function": {
-                "gives": {
-                  "kind": "boolean"
-                },
-                "takes": {
-                  "item": {
-                    "parameter": "t"
-                  }
-                }
-              }
-            }
-          },
-          "list": {
-            "path": [
-              "input",
-              "value"
-            ],
-            "type": {
-              "list": {
-                "parameter": "t"
-              }
-            }
-          }
-        }
-      },
+      "body": "none",
       "deprecated": false,
       "description": "True when no item of the list occurs two times",
       "input": {
@@ -6317,37 +5782,7 @@
       "urn": "urn:urn-smith:core:operation:less-than"
     },
     "less-than-bound-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:less-than",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "decimal"
-          }
-        },
-        "with": {
-          "left": {
-            "path": [
-              "input",
-              "value"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          },
-          "right": {
-            "path": [
-              "input",
-              "bound"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          }
-        }
-      },
+      "body": "none",
       "deprecated": false,
       "description": "True when the value is less than the bound",
       "input": {
@@ -6424,32 +5859,7 @@
       "urn": "urn:urn-smith:core:operation:matches"
     },
     "matches-pattern-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:matches",
-        "type": {
-          "kind": "boolean"
-        },
-        "with": {
-          "regex": {
-            "path": [
-              "input",
-              "pattern"
-            ],
-            "type": {
-              "kind": "string"
-            }
-          },
-          "text": {
-            "path": [
-              "input",
-              "value"
-            ],
-            "type": {
-              "kind": "string"
-            }
-          }
-        }
-      },
+      "body": "none",
       "deprecated": false,
       "description": "True when the whole text matches the regular expression, which the rule use writes as a literal",
       "input": {
@@ -6472,37 +5882,7 @@
       "urn": "urn:urn-smith:core:operation:matches-pattern-check"
     },
     "more-than-bound-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:greater-than",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "decimal"
-          }
-        },
-        "with": {
-          "left": {
-            "path": [
-              "input",
-              "value"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          },
-          "right": {
-            "path": [
-              "input",
-              "bound"
-            ],
-            "type": {
-              "kind": "decimal"
-            }
-          }
-        }
-      },
+      "body": "none",
       "deprecated": false,
       "description": "True when the value is more than the bound",
       "input": {
@@ -6525,53 +5905,7 @@
       "urn": "urn:urn-smith:core:operation:more-than-bound-check"
     },
     "multiple-of-factor-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:equals",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "kind": "decimal"
-          }
-        },
-        "with": {
-          "left": {
-            "call": "urn:urn-smith:core:operation:remainder",
-            "type": {
-              "kind": "decimal"
-            },
-            "with": {
-              "left": {
-                "path": [
-                  "input",
-                  "value"
-                ],
-                "type": {
-                  "kind": "decimal"
-                }
-              },
-              "right": {
-                "path": [
-                  "input",
-                  "factor"
-                ],
-                "type": {
-                  "kind": "decimal"
-                }
-              }
-            }
-          },
-          "right": {
-            "literal": {
-              "decimal": "0"
-            },
-            "type": {
-              "kind": "decimal"
-            }
-          }
-        }
-      },
+      "body": "none",
       "deprecated": false,
       "description": "True when the value is a whole number of times the factor",
       "input": {
@@ -6779,39 +6113,7 @@
       "urn": "urn:urn-smith:core:operation:not-equals"
     },
     "one-of-choices-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:contains-item",
-        "type": {
-          "kind": "boolean"
-        },
-        "typeArguments": {
-          "t": {
-            "parameter": "t"
-          }
-        },
-        "with": {
-          "item": {
-            "path": [
-              "input",
-              "value"
-            ],
-            "type": {
-              "parameter": "t"
-            }
-          },
-          "list": {
-            "path": [
-              "input",
-              "choices"
-            ],
-            "type": {
-              "list": {
-                "parameter": "t"
-              }
-            }
-          }
-        }
-      },
+      "body": "none",
       "deprecated": false,
       "description": "True when the value is one of the choices",
       "input": {
@@ -7843,32 +7145,7 @@
       "urn": "urn:urn-smith:core:operation:square-root"
     },
     "standard-format-check": {
-      "body": {
-        "call": "urn:urn-smith:core:operation:has-format",
-        "type": {
-          "kind": "boolean"
-        },
-        "with": {
-          "format": {
-            "path": [
-              "input",
-              "format"
-            ],
-            "type": {
-              "kind": "string"
-            }
-          },
-          "text": {
-            "path": [
-              "input",
-              "value"
-            ],
-            "type": {
-              "kind": "string"
-            }
-          }
-        }
-      },
+      "body": "none",
       "deprecated": false,
       "description": "True when the text has the standard format",
       "input": {

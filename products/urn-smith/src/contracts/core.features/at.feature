@@ -41,3 +41,10 @@ Feature: at
       {"list": ["a", "b", "c"], "index": 1.5}
       """
     Then the run fails
+
+  Scenario: An index with a fraction whose digits are an index
+    When I run "urn:urn-smith:core:operation:at" with:
+      """
+      {"list": ["a", "b", "c"], "index": 0.1}
+      """
+    Then the run fails

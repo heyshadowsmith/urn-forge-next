@@ -788,6 +788,13 @@ export interface ScenarioCheckingImplementation {
    */
   passingScenarioCheck(input: FolderCheckInputFields): boolean;
   /**
+   * True when each step has the doc string that its kind needs, and the Then step fits the When step
+   *
+   * @intent Checks the rule scenario-shape
+   * @see urn:urn-smith:scenario-checking:operation:scenario-shape-check
+   */
+  scenarioShapeCheck(input: ScenarioCheckInputFields): boolean;
+  /**
    * True when no file of the folder breaks the rule killed-mutant
    *
    * @intent Checks the rule killed-mutant
@@ -836,6 +843,20 @@ export interface ScenarioCheckingImplementation {
    * @see urn:urn-smith:scenario-checking:operation:covered-rule-check
    */
   coveredRuleCheck(input: FolderCheckInputFields): boolean;
+  /**
+   * True when the doc string of the When step is not empty
+   *
+   * @intent Checks the rule filled-input
+   * @see urn:urn-smith:scenario-checking:operation:filled-input-check
+   */
+  filledInputCheck(input: ScenarioCheckInputFields): boolean;
+  /**
+   * True when the doc string of an output step is not empty
+   *
+   * @intent Checks the rule filled-scenario
+   * @see urn:urn-smith:scenario-checking:operation:filled-scenario-check
+   */
+  filledScenarioCheck(input: ScenarioCheckInputFields): boolean;
   /**
    * True when no file of the folder breaks the rule known-step
    *
@@ -972,7 +993,7 @@ export function passingScenarioCheck(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:scenario-shape-check
  */
 export function scenarioShapeCheck(input: ScenarioCheckInputFields): boolean {
-  return ((core.equals<string>({ left: rt.variantOf(input.value.when, "kind"), right: "run" }) ? rt.has(input, ["value", "when", "input"]) : (core.equals<string>({ left: rt.variantOf(input.value.when, "kind"), right: "check" }) ? rt.has(input, ["value", "when", "value"]) : true)) && ((core.equals<string>({ left: rt.variantOf(input.value.then, "kind"), right: "output" }) ? rt.has(input, ["value", "then", "expected"]) : true) && (core.equals<string>({ left: rt.variantOf(input.value.when, "kind"), right: "check" }) ? core.equals<string>({ left: rt.variantOf(input.value.then, "kind"), right: "value-refused" }) : core.not({ value: core.equals<string>({ left: rt.variantOf(input.value.then, "kind"), right: "value-refused" }) }))));
+  return implementation.scenarioShapeCheck(input);
 }
 
 /**
@@ -1052,7 +1073,7 @@ export function coveredRuleCheck(input: FolderCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:filled-input-check
  */
 export function filledInputCheck(input: ScenarioCheckInputFields): boolean {
-  return (core.equals<string>({ left: rt.variantOf(input.value.when, "kind"), right: "run" }) ? (rt.has(input, ["value", "when", "input"]) ? core.not({ value: core.equals<string>({ left: (rt.read(input, ["value", "when", "input"]) as string), right: "" }) }) : true) : (core.equals<string>({ left: rt.variantOf(input.value.when, "kind"), right: "check" }) ? (rt.has(input, ["value", "when", "value"]) ? core.not({ value: core.equals<string>({ left: (rt.read(input, ["value", "when", "value"]) as string), right: "" }) }) : true) : true));
+  return implementation.filledInputCheck(input);
 }
 
 /**
@@ -1062,7 +1083,7 @@ export function filledInputCheck(input: ScenarioCheckInputFields): boolean {
  * @see urn:urn-smith:scenario-checking:operation:filled-scenario-check
  */
 export function filledScenarioCheck(input: ScenarioCheckInputFields): boolean {
-  return (core.equals<string>({ left: rt.variantOf(input.value.then, "kind"), right: "output" }) ? (rt.has(input, ["value", "then", "expected"]) ? core.not({ value: core.equals<string>({ left: (rt.read(input, ["value", "then", "expected"]) as string), right: "" }) }) : true) : true);
+  return implementation.filledScenarioCheck(input);
 }
 
 /**

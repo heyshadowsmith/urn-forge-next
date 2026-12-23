@@ -57,3 +57,23 @@ Feature: square-root
       """
       0.6324
       """
+
+  Scenario: A root rounded to the nearest, whose next digit is 5 or more
+    When I run "urn:urn-smith:core:operation:square-root" with:
+      """
+      {"value": 7, "scale": 2, "mode": "half-up"}
+      """
+    Then the output is "result":
+      """
+      2.65
+      """
+
+  Scenario: A root rounded to the nearest, whose next digit is below 5
+    When I run "urn:urn-smith:core:operation:square-root" with:
+      """
+      {"value": 2, "scale": 2, "mode": "half-even"}
+      """
+    Then the output is "result":
+      """
+      1.41
+      """

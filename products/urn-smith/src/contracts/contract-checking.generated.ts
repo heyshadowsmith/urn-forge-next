@@ -1852,226 +1852,6 @@ export type SetCheckInput = SetCheckInputFields & v.Brand<"urn:urn-smith:contrac
 export const SetCheckInputSchema: v.GenericSchema<unknown, SetCheckInput> = rt.define<SetCheckInput>("urn:urn-smith:contract-checking:definition:set-check-input", rt.object({ value: ContractSetSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value"] }));
 
 /**
- * One output by its name
- *
- * @intent Types the input of guard-of
- * @see urn:urn-smith:contract-checking:definition:output-entry-input
- */
-export type OutputEntryInputFields = {
-  value: OutputEntry;
-};
-
-/**
- * One output by its name
- *
- * @intent Types the input of guard-of
- * @see urn:urn-smith:contract-checking:definition:output-entry-input
- */
-export type OutputEntryInput = OutputEntryInputFields & v.Brand<"urn:urn-smith:contract-checking:definition:output-entry-input">;
-
-/**
- * One output by its name
- *
- * @intent Types the input of guard-of
- * @see urn:urn-smith:contract-checking:definition:output-entry-input
- */
-export const OutputEntryInputSchema: v.GenericSchema<unknown, OutputEntryInput> = rt.define<OutputEntryInput>("urn:urn-smith:contract-checking:definition:output-entry-input", rt.object({ value: OutputEntrySchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value"] }));
-
-/**
- * A guard
- *
- * @intent Types the input of guard-names-operation
- * @see urn:urn-smith:contract-checking:definition:guard-input
- */
-export type GuardInputFields = {
-  value: Guard;
-};
-
-/**
- * A guard
- *
- * @intent Types the input of guard-names-operation
- * @see urn:urn-smith:contract-checking:definition:guard-input
- */
-export type GuardInput = GuardInputFields & v.Brand<"urn:urn-smith:contract-checking:definition:guard-input">;
-
-/**
- * A guard
- *
- * @intent Types the input of guard-names-operation
- * @see urn:urn-smith:contract-checking:definition:guard-input
- */
-export const GuardInputSchema: v.GenericSchema<unknown, GuardInput> = rt.define<GuardInput>("urn:urn-smith:contract-checking:definition:guard-input", rt.object({ value: GuardSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value"] }));
-
-/**
- * One rule use
- *
- * @intent Types the input of rule-name
- * @see urn:urn-smith:contract-checking:definition:rule-use-input
- */
-export type RuleUseInputFields = {
-  value: RuleUse;
-};
-
-/**
- * One rule use
- *
- * @intent Types the input of rule-name
- * @see urn:urn-smith:contract-checking:definition:rule-use-input
- */
-export type RuleUseInput = RuleUseInputFields & v.Brand<"urn:urn-smith:contract-checking:definition:rule-use-input">;
-
-/**
- * One rule use
- *
- * @intent Types the input of rule-name
- * @see urn:urn-smith:contract-checking:definition:rule-use-input
- */
-export const RuleUseInputSchema: v.GenericSchema<unknown, RuleUseInput> = rt.define<RuleUseInput>("urn:urn-smith:contract-checking:definition:rule-use-input", rt.object({ value: RuleUseSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value"] }));
-
-/**
- * A rule use and the two rule URNs it may have
- *
- * @intent Types the input of is-named
- * @see urn:urn-smith:contract-checking:definition:named-input
- */
-export type NamedInputFields = {
-  use: RuleUse;
-  first: string;
-  second: string;
-};
-
-/**
- * A rule use and the two rule URNs it may have
- *
- * @intent Types the input of is-named
- * @see urn:urn-smith:contract-checking:definition:named-input
- */
-export type NamedInput = NamedInputFields & v.Brand<"urn:urn-smith:contract-checking:definition:named-input">;
-
-/**
- * A rule use and the two rule URNs it may have
- *
- * @intent Types the input of is-named
- * @see urn:urn-smith:contract-checking:definition:named-input
- */
-export const NamedInputSchema: v.GenericSchema<unknown, NamedInput> = rt.define<NamedInput>("urn:urn-smith:contract-checking:definition:named-input", rt.object({ use: RuleUseSchema, first: rt.string(), second: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["use", "first", "second"] }));
-
-/**
- * The rule uses of a place and two rule URNs
- *
- * @intent Types the input of named-count
- * @see urn:urn-smith:contract-checking:definition:named-count-input
- */
-export type NamedCountInputFields = {
-  uses: RuleUses;
-  first: string;
-  second: string;
-};
-
-/**
- * The rule uses of a place and two rule URNs
- *
- * @intent Types the input of named-count
- * @see urn:urn-smith:contract-checking:definition:named-count-input
- */
-export type NamedCountInput = NamedCountInputFields & v.Brand<"urn:urn-smith:contract-checking:definition:named-count-input">;
-
-/**
- * The rule uses of a place and two rule URNs
- *
- * @intent Types the input of named-count
- * @see urn:urn-smith:contract-checking:definition:named-count-input
- */
-export const NamedCountInputSchema: v.GenericSchema<unknown, NamedCountInput> = rt.define<NamedCountInput>("urn:urn-smith:contract-checking:definition:named-count-input", rt.object({ uses: RuleUsesSchema, first: rt.string(), second: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["uses", "first", "second"] }));
-
-/**
- * A rule use and the name of its bound parameter
- *
- * @intent Types the input of has-bound and bound-of
- * @see urn:urn-smith:contract-checking:definition:bound-query
- */
-export type BoundQueryFields = {
-  use: RuleUse;
-  parameter: string;
-};
-
-/**
- * A rule use and the name of its bound parameter
- *
- * @intent Types the input of has-bound and bound-of
- * @see urn:urn-smith:contract-checking:definition:bound-query
- */
-export type BoundQuery = BoundQueryFields & v.Brand<"urn:urn-smith:contract-checking:definition:bound-query">;
-
-/**
- * A rule use and the name of its bound parameter
- *
- * @intent Types the input of has-bound and bound-of
- * @see urn:urn-smith:contract-checking:definition:bound-query
- */
-export const BoundQuerySchema: v.GenericSchema<unknown, BoundQuery> = rt.define<BoundQuery>("urn:urn-smith:contract-checking:definition:bound-query", rt.object({ use: RuleUseSchema, parameter: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["use", "parameter"] }));
-
-/**
- * A lower and an upper bound rule use, and the name of their bound parameter
- *
- * @intent Types the input of in-order
- * @see urn:urn-smith:contract-checking:definition:order-input
- */
-export type OrderInputFields = {
-  low: RuleUse;
-  high: RuleUse;
-  parameter: string;
-};
-
-/**
- * A lower and an upper bound rule use, and the name of their bound parameter
- *
- * @intent Types the input of in-order
- * @see urn:urn-smith:contract-checking:definition:order-input
- */
-export type OrderInput = OrderInputFields & v.Brand<"urn:urn-smith:contract-checking:definition:order-input">;
-
-/**
- * A lower and an upper bound rule use, and the name of their bound parameter
- *
- * @intent Types the input of in-order
- * @see urn:urn-smith:contract-checking:definition:order-input
- */
-export const OrderInputSchema: v.GenericSchema<unknown, OrderInput> = rt.define<OrderInput>("urn:urn-smith:contract-checking:definition:order-input", rt.object({ low: RuleUseSchema, high: RuleUseSchema, parameter: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["low", "high", "parameter"] }));
-
-/**
- * The rule uses of a place, the two lower and the two upper rule URNs of a measure, and the name of its bound parameter
- *
- * @intent Types the input of measure-in-order
- * @see urn:urn-smith:contract-checking:definition:measure-input
- */
-export type MeasureInputFields = {
-  uses: RuleUses;
-  "lower-first": string;
-  "lower-second": string;
-  "upper-first": string;
-  "upper-second": string;
-  parameter: string;
-};
-
-/**
- * The rule uses of a place, the two lower and the two upper rule URNs of a measure, and the name of its bound parameter
- *
- * @intent Types the input of measure-in-order
- * @see urn:urn-smith:contract-checking:definition:measure-input
- */
-export type MeasureInput = MeasureInputFields & v.Brand<"urn:urn-smith:contract-checking:definition:measure-input">;
-
-/**
- * The rule uses of a place, the two lower and the two upper rule URNs of a measure, and the name of its bound parameter
- *
- * @intent Types the input of measure-in-order
- * @see urn:urn-smith:contract-checking:definition:measure-input
- */
-export const MeasureInputSchema: v.GenericSchema<unknown, MeasureInput> = rt.define<MeasureInput>("urn:urn-smith:contract-checking:definition:measure-input", rt.object({ uses: RuleUsesSchema, "lower-first": rt.string(), "lower-second": rt.string(), "upper-first": rt.string(), "upper-second": rt.string(), parameter: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["uses", "lower-first", "lower-second", "upper-first", "upper-second", "parameter"] }));
-
-/**
  * A path that the command reads, and the error of the read, empty when the read worked
  *
  * @intent Types the input of readable-path-check
@@ -2099,6 +1879,83 @@ export type ReadResult = ReadResultFields & v.Brand<"urn:urn-smith:contract-chec
 export const ReadResultSchema: v.GenericSchema<unknown, ReadResult> = rt.define<ReadResult>("urn:urn-smith:contract-checking:definition:read-result", rt.object({ path: rt.string(), error: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["path", "error"] }));
 
 export interface ContractCheckingImplementation {
+  /**
+   * True when the part name is not a kind or a reserved word
+   *
+   * @intent Checks the rule not-reserved
+   * @see urn:urn-smith:contract-checking:operation:not-reserved-check
+   */
+  notReservedCheck(input: PartNameCheckInputFields): boolean;
+  /**
+   * True when the map has exactly one entry
+   *
+   * @intent Checks the rule one-entry
+   * @see urn:urn-smith:contract-checking:operation:one-entry-check
+   */
+  oneEntryCheck<T>(input: MapCheckInputFields<T>): boolean;
+  /**
+   * True when a definition of the kind object has properties, and no other definition has properties or identifier
+   *
+   * @intent Checks the rule structure-of-an-object
+   * @see urn:urn-smith:contract-checking:operation:structure-of-an-object-check
+   */
+  structureOfAnObjectCheck(input: DefinitionCheckInputFields): boolean;
+  /**
+   * True when a definition of the kind array has items, and no other definition has items
+   *
+   * @intent Checks the rule structure-of-an-array
+   * @see urn:urn-smith:contract-checking:operation:structure-of-an-array-check
+   */
+  structureOfAnArrayCheck(input: DefinitionCheckInputFields): boolean;
+  /**
+   * True when a definition of the kind map has keys and values, and no other definition has keys or values
+   *
+   * @intent Checks the rule structure-of-a-map
+   * @see urn:urn-smith:contract-checking:operation:structure-of-a-map-check
+   */
+  structureOfAMapCheck(input: DefinitionCheckInputFields): boolean;
+  /**
+   * True when a definition of the kind union has variants, and no other definition has variants or tag
+   *
+   * @intent Checks the rule structure-of-a-union
+   * @see urn:urn-smith:contract-checking:operation:structure-of-a-union-check
+   */
+  structureOfAUnionCheck(input: DefinitionCheckInputFields): boolean;
+  /**
+   * True when a single output has the guard always, or when each output but the last names an operation and the last has otherwise
+   *
+   * @intent Checks the rule guards-in-order
+   * @see urn:urn-smith:contract-checking:operation:guards-in-order-check
+   */
+  guardsInOrderCheck(input: OutputsCheckInputFields): boolean;
+  /**
+   * True when the operation has no body, or has exactly one output, named result, with the guard always
+   *
+   * @intent Checks the rule body-gives-result
+   * @see urn:urn-smith:contract-checking:operation:body-gives-result-check
+   */
+  bodyGivesResultCheck(input: OperationCheckInputFields): boolean;
+  /**
+   * True when the rule uses have at most one lower and one upper bound of each measure
+   *
+   * @intent Checks the rule one-bound-per-side
+   * @see urn:urn-smith:contract-checking:operation:one-bound-per-side-check
+   */
+  oneBoundPerSideCheck(input: RuleUsesCheckInputFields): boolean;
+  /**
+   * True when each lower bound of each measure is at most its upper bound, and below it when either is exclusive
+   *
+   * @intent Checks the rule bounds-in-order
+   * @see urn:urn-smith:contract-checking:operation:bounds-in-order-check
+   */
+  boundsInOrderCheck(input: RuleUsesCheckInputFields): boolean;
+  /**
+   * True when the read of the path gave no error
+   *
+   * @intent Checks the rule readable-path
+   * @see urn:urn-smith:contract-checking:operation:readable-path-check
+   */
+  readablePathCheck(input: ReadResultFields): boolean;
   /**
    * True when no file of the set breaks the rule acyclic-parts
    *
@@ -2204,6 +2061,13 @@ export interface ContractCheckingImplementation {
    * @see urn:urn-smith:contract-checking:operation:free-generated-name-check
    */
   freeGeneratedNameCheck(input: SetCheckInputFields): boolean;
+  /**
+   * True when the text does not hold constructor, prototype or __proto__
+   *
+   * @intent Checks the rule free-key
+   * @see urn:urn-smith:contract-checking:operation:free-key-check
+   */
+  freeKeyCheck(input: NameCheckInputFields): boolean;
   /**
    * True when no file of the set breaks the rule guarded-read
    *
@@ -2346,7 +2210,7 @@ export interface ContractCheckingImplementation {
  * @see urn:urn-smith:contract-checking:operation:not-reserved-check
  */
 export function notReservedCheck(input: PartNameCheckInputFields): boolean {
-  return core.not({ value: core.matches({ text: input.value, regex: rt.parseOrFail(core.RegexSchema, "boolean|decimal|string|object|array|map|union|none|always|otherwise|function|any", "urn:urn-smith:contract-checking:operation:not-reserved-check") }) });
+  return implementation.notReservedCheck(input);
 }
 
 /**
@@ -2356,7 +2220,7 @@ export function notReservedCheck(input: PartNameCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:one-entry-check
  */
 export function oneEntryCheck<T>(input: MapCheckInputFields<T>): boolean {
-  return core.equals<rt.Decimal>({ left: core.size<core.Entry<T>>({ list: core.entries<T>({ map: input.value }) }), right: rt.Decimal.of("1") });
+  return implementation.oneEntryCheck(input);
 }
 
 /**
@@ -2366,7 +2230,7 @@ export function oneEntryCheck<T>(input: MapCheckInputFields<T>): boolean {
  * @see urn:urn-smith:contract-checking:operation:structure-of-an-object-check
  */
 export function structureOfAnObjectCheck(input: DefinitionCheckInputFields): boolean {
-  return ((core.equals<string>({ left: rt.variantOf(input.value.type, { string: "name", object: "application" }), right: "name" }) && core.equals<string>({ left: (input.value.type as string), right: "object" })) ? rt.has(input, ["value", "properties"]) : (core.not({ value: rt.has(input, ["value", "properties"]) }) && core.not({ value: rt.has(input, ["value", "identifier"]) })));
+  return implementation.structureOfAnObjectCheck(input);
 }
 
 /**
@@ -2376,7 +2240,7 @@ export function structureOfAnObjectCheck(input: DefinitionCheckInputFields): boo
  * @see urn:urn-smith:contract-checking:operation:structure-of-an-array-check
  */
 export function structureOfAnArrayCheck(input: DefinitionCheckInputFields): boolean {
-  return ((core.equals<string>({ left: rt.variantOf(input.value.type, { string: "name", object: "application" }), right: "name" }) && core.equals<string>({ left: (input.value.type as string), right: "array" })) ? rt.has(input, ["value", "items"]) : core.not({ value: rt.has(input, ["value", "items"]) }));
+  return implementation.structureOfAnArrayCheck(input);
 }
 
 /**
@@ -2386,7 +2250,7 @@ export function structureOfAnArrayCheck(input: DefinitionCheckInputFields): bool
  * @see urn:urn-smith:contract-checking:operation:structure-of-a-map-check
  */
 export function structureOfAMapCheck(input: DefinitionCheckInputFields): boolean {
-  return ((core.equals<string>({ left: rt.variantOf(input.value.type, { string: "name", object: "application" }), right: "name" }) && core.equals<string>({ left: (input.value.type as string), right: "map" })) ? (rt.has(input, ["value", "keys"]) && rt.has(input, ["value", "values"])) : (core.not({ value: rt.has(input, ["value", "keys"]) }) && core.not({ value: rt.has(input, ["value", "values"]) })));
+  return implementation.structureOfAMapCheck(input);
 }
 
 /**
@@ -2396,28 +2260,7 @@ export function structureOfAMapCheck(input: DefinitionCheckInputFields): boolean
  * @see urn:urn-smith:contract-checking:operation:structure-of-a-union-check
  */
 export function structureOfAUnionCheck(input: DefinitionCheckInputFields): boolean {
-  return ((core.equals<string>({ left: rt.variantOf(input.value.type, { string: "name", object: "application" }), right: "name" }) && core.equals<string>({ left: (input.value.type as string), right: "union" })) ? rt.has(input, ["value", "variants"]) : (core.not({ value: rt.has(input, ["value", "variants"]) }) && core.not({ value: rt.has(input, ["value", "tag"]) })));
-}
-
-/**
- * The guard of an output entry
- *
- * @intent Reads the guard of the one output that an entry names
- * @see urn:urn-smith:contract-checking:operation:guard-of
- */
-export function guardOf(input: OutputEntryInputFields): Guard {
-  const output = core.at<core.Entry<Output>>({ list: core.entries<Output>({ map: (input.value as never) }), index: rt.Decimal.of("0") });
-  return output.value.when;
-}
-
-/**
- * True when the guard is neither always nor otherwise
- *
- * @intent Tells the URN of an operation from a guard word
- * @see urn:urn-smith:contract-checking:operation:guard-names-operation
- */
-export function guardNamesOperation(input: GuardInputFields): boolean {
-  return (core.notEquals<string>({ left: input.value, right: "always" }) && core.notEquals<string>({ left: input.value, right: "otherwise" }));
+  return implementation.structureOfAUnionCheck(input);
 }
 
 /**
@@ -2427,7 +2270,7 @@ export function guardNamesOperation(input: GuardInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:guards-in-order-check
  */
 export function guardsInOrderCheck(input: OutputsCheckInputFields): boolean {
-  return (core.equals<rt.Decimal>({ left: core.size<{ [key: string]: Output }>({ list: (input.value as never) }), right: rt.Decimal.of("1") }) ? core.equals<string>({ left: guardOf({ value: rt.parseOrFail(OutputEntrySchema, core.at<{ [key: string]: Output }>({ list: (input.value as never), index: rt.Decimal.of("0") }), "urn:urn-smith:contract-checking:operation:guards-in-order-check") }), right: "always" }) : core.all<rt.Decimal>({ list: core.indices<{ [key: string]: Output }>({ list: (input.value as never) }), holds: ({ item: position }) => (core.equals<rt.Decimal>({ left: position, right: core.subtract({ left: core.size<{ [key: string]: Output }>({ list: (input.value as never) }), right: rt.Decimal.of("1") }) }) ? core.equals<string>({ left: guardOf({ value: rt.parseOrFail(OutputEntrySchema, core.at<{ [key: string]: Output }>({ list: (input.value as never), index: position }), "urn:urn-smith:contract-checking:operation:guards-in-order-check") }), right: "otherwise" }) : guardNamesOperation({ value: guardOf({ value: rt.parseOrFail(OutputEntrySchema, core.at<{ [key: string]: Output }>({ list: (input.value as never), index: position }), "urn:urn-smith:contract-checking:operation:guards-in-order-check") }) })) }));
+  return implementation.guardsInOrderCheck(input);
 }
 
 /**
@@ -2437,39 +2280,7 @@ export function guardsInOrderCheck(input: OutputsCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:body-gives-result-check
  */
 export function bodyGivesResultCheck(input: OperationCheckInputFields): boolean {
-  return (core.not({ value: core.equals<string>({ left: rt.variantOf(input.value.body, { string: "none", object: "body" }), right: "body" }) }) || (core.equals<rt.Decimal>({ left: core.size<{ [key: string]: Output }>({ list: (input.value.outputs as never) }), right: rt.Decimal.of("1") }) && (() => { const only = core.at<core.Entry<Output>>({ list: core.entries<Output>({ map: (core.at<{ [key: string]: Output }>({ list: (input.value.outputs as never), index: rt.Decimal.of("0") }) as never) }), index: rt.Decimal.of("0") }); return (core.equals<string>({ left: only.key, right: "result" }) && core.equals<string>({ left: only.value.when, right: "always" })); })()));
-}
-
-/**
- * The URN of the rule that a rule use names
- *
- * @intent Reads the one key of a rule use
- * @see urn:urn-smith:contract-checking:operation:rule-name
- */
-export function ruleName(input: RuleUseInputFields): string {
-  const named = core.at<core.Entry<ArgumentsOrNone>>({ list: core.entries<ArgumentsOrNone>({ map: (input.value as never) }), index: rt.Decimal.of("0") });
-  return named.key;
-}
-
-/**
- * True when the rule use names one of the two rule URNs
- *
- * @intent Picks the rule uses of one side of a measure
- * @see urn:urn-smith:contract-checking:operation:is-named
- */
-export function isNamed(input: NamedInputFields): boolean {
-  const rule = ruleName({ value: input.use });
-  return (core.equals<string>({ left: rule, right: input.first }) || core.equals<string>({ left: rule, right: input.second }));
-}
-
-/**
- * The number of rule uses that name one of the two rule URNs
- *
- * @intent Counts the bounds of one side of a measure
- * @see urn:urn-smith:contract-checking:operation:named-count
- */
-export function namedCount(input: NamedCountInputFields): rt.Decimal {
-  return core.count<{ [key: string]: ArgumentsOrNone }>({ list: (input.uses as never), holds: ({ item: use }) => isNamed({ use: rt.parseOrFail(RuleUseSchema, use, "urn:urn-smith:contract-checking:operation:named-count"), first: input.first, second: input.second }) });
+  return implementation.bodyGivesResultCheck(input);
 }
 
 /**
@@ -2479,49 +2290,7 @@ export function namedCount(input: NamedCountInputFields): rt.Decimal {
  * @see urn:urn-smith:contract-checking:operation:one-bound-per-side-check
  */
 export function oneBoundPerSideCheck(input: RuleUsesCheckInputFields): boolean {
-  return (core.atMost<rt.Decimal>({ left: namedCount({ uses: input.value, first: "urn:urn-smith:core:rule:at-least-bound", second: "urn:urn-smith:core:rule:more-than-bound" }), right: rt.Decimal.of("1") }) && (core.atMost<rt.Decimal>({ left: namedCount({ uses: input.value, first: "urn:urn-smith:core:rule:at-most-bound", second: "urn:urn-smith:core:rule:less-than-bound" }), right: rt.Decimal.of("1") }) && (core.atMost<rt.Decimal>({ left: namedCount({ uses: input.value, first: "urn:urn-smith:core:rule:at-least-characters", second: "urn:urn-smith:core:rule:at-least-characters" }), right: rt.Decimal.of("1") }) && (core.atMost<rt.Decimal>({ left: namedCount({ uses: input.value, first: "urn:urn-smith:core:rule:at-most-characters", second: "urn:urn-smith:core:rule:at-most-characters" }), right: rt.Decimal.of("1") }) && (core.atMost<rt.Decimal>({ left: namedCount({ uses: input.value, first: "urn:urn-smith:core:rule:at-least-items", second: "urn:urn-smith:core:rule:at-least-items" }), right: rt.Decimal.of("1") }) && (core.atMost<rt.Decimal>({ left: namedCount({ uses: input.value, first: "urn:urn-smith:core:rule:at-most-items", second: "urn:urn-smith:core:rule:at-most-items" }), right: rt.Decimal.of("1") }) && (core.atMost<rt.Decimal>({ left: namedCount({ uses: input.value, first: "urn:urn-smith:core:rule:at-least-entries", second: "urn:urn-smith:core:rule:at-least-entries" }), right: rt.Decimal.of("1") }) && core.atMost<rt.Decimal>({ left: namedCount({ uses: input.value, first: "urn:urn-smith:core:rule:at-most-entries", second: "urn:urn-smith:core:rule:at-most-entries" }), right: rt.Decimal.of("1") }))))))));
-}
-
-/**
- * True when the rule use gives the parameter as a number
- *
- * @intent Tells whether a bound can be compared
- * @see urn:urn-smith:contract-checking:operation:has-bound
- */
-export function hasBound(input: BoundQueryFields): boolean {
-  const named = core.at<core.Entry<ArgumentsOrNone>>({ list: core.entries<ArgumentsOrNone>({ map: (input.use as never) }), index: rt.Decimal.of("0") });
-  return (core.equals<string>({ left: rt.variantOf(named.value, { string: "none", object: "some" }), right: "some" }) && (core.hasKey<Argument>({ map: ((named.value as { [key: string]: Argument }) as never), key: input.parameter }) && core.equals<string>({ left: rt.variantOf(core.get<Argument>({ map: ((named.value as { [key: string]: Argument }) as never), key: input.parameter }), { string: "text", number: "number", boolean: "flag", array: "list", object: "map" }), right: "number" })));
-}
-
-/**
- * The number that the rule use gives for the parameter. A rule use without it fails
- *
- * @intent Reads the bound of a rule use
- * @see urn:urn-smith:contract-checking:operation:bound-of
- */
-export function boundOf(input: BoundQueryFields): rt.Decimal {
-  const named = core.at<core.Entry<ArgumentsOrNone>>({ list: core.entries<ArgumentsOrNone>({ map: (input.use as never) }), index: rt.Decimal.of("0") });
-  return (core.equals<string>({ left: rt.variantOf(named.value, { string: "none", object: "some" }), right: "some" }) ? (() => { const argument = core.get<Argument>({ map: ((named.value as { [key: string]: Argument }) as never), key: input.parameter }); return (core.equals<string>({ left: rt.variantOf(argument, { string: "text", number: "number", boolean: "flag", array: "list", object: "map" }), right: "number" }) ? (argument as rt.Decimal) : core.fail<rt.Decimal>({ because: "The bound is not a number" })); })() : core.fail<rt.Decimal>({ because: "The rule use has no arguments" }));
-}
-
-/**
- * True when both rule uses give their bound, and the lower is at most the upper, or below it when either is exclusive
- *
- * @intent Compares a lower and an upper bound
- * @see urn:urn-smith:contract-checking:operation:in-order
- */
-export function inOrder(input: OrderInputFields): boolean {
-  return (hasBound({ use: input.low, parameter: input.parameter }) && (hasBound({ use: input.high, parameter: input.parameter }) && (() => { const from = boundOf({ use: input.low, parameter: input.parameter }); const to = boundOf({ use: input.high, parameter: input.parameter }); return ((core.equals<string>({ left: ruleName({ value: input.low }), right: "urn:urn-smith:core:rule:more-than-bound" }) || core.equals<string>({ left: ruleName({ value: input.high }), right: "urn:urn-smith:core:rule:less-than-bound" })) ? core.lessThan<rt.Decimal>({ left: from, right: to }) : core.atMost<rt.Decimal>({ left: from, right: to })); })()));
-}
-
-/**
- * True when each lower bound of the measure is at most each upper bound, and below it when either is exclusive
- *
- * @intent Checks the bounds of one measure
- * @see urn:urn-smith:contract-checking:operation:measure-in-order
- */
-export function measureInOrder(input: MeasureInputFields): boolean {
-  return core.all<{ [key: string]: ArgumentsOrNone }>({ list: core.filter<{ [key: string]: ArgumentsOrNone }>({ list: (input.uses as never), holds: ({ item: candidate }) => isNamed({ use: rt.parseOrFail(RuleUseSchema, candidate, "urn:urn-smith:contract-checking:operation:measure-in-order"), first: input["lower-first"], second: input["lower-second"] }) }), holds: ({ item: low }) => core.all<{ [key: string]: ArgumentsOrNone }>({ list: core.filter<{ [key: string]: ArgumentsOrNone }>({ list: (input.uses as never), holds: ({ item: other }) => isNamed({ use: rt.parseOrFail(RuleUseSchema, other, "urn:urn-smith:contract-checking:operation:measure-in-order"), first: input["upper-first"], second: input["upper-second"] }) }), holds: ({ item: high }) => inOrder({ low: rt.parseOrFail(RuleUseSchema, low, "urn:urn-smith:contract-checking:operation:measure-in-order"), high: rt.parseOrFail(RuleUseSchema, high, "urn:urn-smith:contract-checking:operation:measure-in-order"), parameter: input.parameter }) }) });
+  return implementation.oneBoundPerSideCheck(input);
 }
 
 /**
@@ -2531,7 +2300,7 @@ export function measureInOrder(input: MeasureInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:bounds-in-order-check
  */
 export function boundsInOrderCheck(input: RuleUsesCheckInputFields): boolean {
-  return (measureInOrder({ uses: input.value, "lower-first": "urn:urn-smith:core:rule:at-least-bound", "lower-second": "urn:urn-smith:core:rule:more-than-bound", "upper-first": "urn:urn-smith:core:rule:at-most-bound", "upper-second": "urn:urn-smith:core:rule:less-than-bound", parameter: "bound" }) && (measureInOrder({ uses: input.value, "lower-first": "urn:urn-smith:core:rule:at-least-characters", "lower-second": "urn:urn-smith:core:rule:at-least-characters", "upper-first": "urn:urn-smith:core:rule:at-most-characters", "upper-second": "urn:urn-smith:core:rule:at-most-characters", parameter: "count" }) && (measureInOrder({ uses: input.value, "lower-first": "urn:urn-smith:core:rule:at-least-items", "lower-second": "urn:urn-smith:core:rule:at-least-items", "upper-first": "urn:urn-smith:core:rule:at-most-items", "upper-second": "urn:urn-smith:core:rule:at-most-items", parameter: "count" }) && measureInOrder({ uses: input.value, "lower-first": "urn:urn-smith:core:rule:at-least-entries", "lower-second": "urn:urn-smith:core:rule:at-least-entries", "upper-first": "urn:urn-smith:core:rule:at-most-entries", "upper-second": "urn:urn-smith:core:rule:at-most-entries", parameter: "count" }))));
+  return implementation.boundsInOrderCheck(input);
 }
 
 /**
@@ -2541,7 +2310,7 @@ export function boundsInOrderCheck(input: RuleUsesCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:readable-path-check
  */
 export function readablePathCheck(input: ReadResultFields): boolean {
-  return core.equals<string>({ left: input.error, right: "" });
+  return implementation.readablePathCheck(input);
 }
 
 /**
@@ -2701,7 +2470,7 @@ export function freeGeneratedNameCheck(input: SetCheckInputFields): boolean {
  * @see urn:urn-smith:contract-checking:operation:free-key-check
  */
 export function freeKeyCheck(input: NameCheckInputFields): boolean {
-  return core.not({ value: core.matches({ text: input.value, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*(constructor|prototype|__proto__)(.|\\n|\\r)*", "urn:urn-smith:contract-checking:operation:free-key-check") }) });
+  return implementation.freeKeyCheck(input);
 }
 
 /**

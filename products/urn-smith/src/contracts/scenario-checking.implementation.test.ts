@@ -43,9 +43,12 @@ test("an empty doc string in a When step breaks filled-input, and in an output s
   assert.deepEqual(rulesOf(feature(run("n: 2"), output(""))), [`${RULE}:filled-scenario /scenarios/0`]);
 });
 
-test("each check that the implementation runs is a stub until its own step writes it", () => {
+test("each check of a whole folder is a stub until its own step writes it", () => {
   const folder = { value: {} as DomainFolder };
-  for (const [name, check] of Object.entries(implementation)) {
+  const { scenarioShapeCheck, filledInputCheck, filledScenarioCheck, ...ofFolder } = implementation;
+  assert.deepEqual([scenarioShapeCheck, filledInputCheck, filledScenarioCheck].map(({ length }) => length), [1, 1, 1]);
+  assert.equal(Object.keys(ofFolder).length, 20);
+  for (const [name, check] of Object.entries(ofFolder)) {
     assert.throws(() => check(folder), (error: unknown) => error instanceof Failure && error.message.includes("is not written yet"), name);
   }
 });

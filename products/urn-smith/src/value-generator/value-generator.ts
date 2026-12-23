@@ -904,11 +904,11 @@ const randomDecimal = (node: Node, random: Random): ValueModel | undefined => {
   return { decimal: text(sample) };
 };
 
-const randomString = (node: Node, random: Random): ValueModel | undefined => {
+const randomString = (ctx: Ctx, node: Node, random: Random): ValueModel | undefined => {
   const low = fewest(node, "at-least-characters");
   const length = Math.min(between(random, low, low + 8), most(node, "at-most-characters"));
   const shaped = choicesOf(node).length > 0 || stringsOf(node, "standard-format", "format").length > 0 || stringsOf(node, "matches-pattern", "pattern").length > 0;
-  const candidates = shaped ? stringCandidates(node, length).filter((value) => stringHolds(node, value)) : [Array.from({ length }, () => pick(random, CHARACTERS) ?? "a").join("")];
+  const candidates = shaped ? remembered(ctx, `strings ${String(length)} ${JSON.stringify(node.source)}`, () => stringCandidates(node, length).filter((value) => stringHolds(node, value))) : [Array.from({ length }, () => pick(random, CHARACTERS) ?? "a").join("")];
   const found = pick(random, candidates) ?? stringValues(node, 1)?.[0];
   return found === undefined ? undefined : { string: found };
 };
@@ -919,7 +919,7 @@ const randomNode = (ctx: Ctx, typed: Typed, random: Random, depth: number): Valu
   const { shape } = node;
   if ("kind" in shape) {
     if (shape.kind === "decimal") return randomDecimal(node, random);
-    if (shape.kind === "string") return randomString(node, random);
+    if (shape.kind === "string") return randomString(ctx, node, random);
     const found = pick(random, booleanValues(node));
     return found === undefined ? undefined : { boolean: found };
   }

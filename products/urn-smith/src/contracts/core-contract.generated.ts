@@ -4124,16 +4124,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       ],
       "rules": "none",
-      "body": {
-        "urn:urn-smith:core:operation:contains-item": {
-          "list": {
-            "path": "input.choices",
-          },
-          "item": {
-            "path": "input.value",
-          },
-        },
-      },
+      "body": "none",
     },
     "at-least-bound-check": {
       "description": "True when the value is the bound or more",
@@ -4150,16 +4141,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       ],
       "rules": "none",
-      "body": {
-        "urn:urn-smith:core:operation:at-least": {
-          "left": {
-            "path": "input.value",
-          },
-          "right": {
-            "path": "input.bound",
-          },
-        },
-      },
+      "body": "none",
     },
     "more-than-bound-check": {
       "description": "True when the value is more than the bound",
@@ -4176,16 +4158,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       ],
       "rules": "none",
-      "body": {
-        "urn:urn-smith:core:operation:greater-than": {
-          "left": {
-            "path": "input.value",
-          },
-          "right": {
-            "path": "input.bound",
-          },
-        },
-      },
+      "body": "none",
     },
     "at-most-bound-check": {
       "description": "True when the value is the bound or less",
@@ -4202,16 +4175,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       ],
       "rules": "none",
-      "body": {
-        "urn:urn-smith:core:operation:at-most": {
-          "left": {
-            "path": "input.value",
-          },
-          "right": {
-            "path": "input.bound",
-          },
-        },
-      },
+      "body": "none",
     },
     "less-than-bound-check": {
       "description": "True when the value is less than the bound",
@@ -4228,16 +4192,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       ],
       "rules": "none",
-      "body": {
-        "urn:urn-smith:core:operation:less-than": {
-          "left": {
-            "path": "input.value",
-          },
-          "right": {
-            "path": "input.bound",
-          },
-        },
-      },
+      "body": "none",
     },
     "at-most-fraction-digits-check": {
       "description": "True when the value has at most the digits after the point",
@@ -4254,20 +4209,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       ],
       "rules": "none",
-      "body": {
-        "urn:urn-smith:core:operation:at-most": {
-          "left": {
-            "urn:urn-smith:core:operation:scale-of": {
-              "value": {
-                "path": "input.value",
-              },
-            },
-          },
-          "right": {
-            "path": "input.digits",
-          },
-        },
-      },
+      "body": "none",
     },
     "multiple-of-factor-check": {
       "description": "True when the value is a whole number of times the factor",
@@ -4284,23 +4226,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       ],
       "rules": "none",
-      "body": {
-        "urn:urn-smith:core:operation:equals": {
-          "left": {
-            "urn:urn-smith:core:operation:remainder": {
-              "left": {
-                "path": "input.value",
-              },
-              "right": {
-                "path": "input.factor",
-              },
-            },
-          },
-          "right": {
-            "decimal": Decimal.of("0"),
-          },
-        },
-      },
+      "body": "none",
     },
     "at-least-characters-check": {
       "description": "True when the text has the count of code points or more",
@@ -4317,20 +4243,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       ],
       "rules": "none",
-      "body": {
-        "urn:urn-smith:core:operation:at-least": {
-          "left": {
-            "urn:urn-smith:core:operation:length": {
-              "text": {
-                "path": "input.value",
-              },
-            },
-          },
-          "right": {
-            "path": "input.count",
-          },
-        },
-      },
+      "body": "none",
     },
     "at-most-characters-check": {
       "description": "True when the text has the count of code points or fewer",
@@ -4347,20 +4260,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       ],
       "rules": "none",
-      "body": {
-        "urn:urn-smith:core:operation:at-most": {
-          "left": {
-            "urn:urn-smith:core:operation:length": {
-              "text": {
-                "path": "input.value",
-              },
-            },
-          },
-          "right": {
-            "path": "input.count",
-          },
-        },
-      },
+      "body": "none",
     },
     "matches-pattern-check": {
       "description": "True when the whole text matches the regular expression, which the rule use writes as a literal",
@@ -4377,16 +4277,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       ],
       "rules": "none",
-      "body": {
-        "urn:urn-smith:core:operation:matches": {
-          "text": {
-            "path": "input.value",
-          },
-          "regex": {
-            "path": "input.pattern",
-          },
-        },
-      },
+      "body": "none",
     },
     "standard-format-check": {
       "description": "True when the text has the standard format",
@@ -4403,16 +4294,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       ],
       "rules": "none",
-      "body": {
-        "urn:urn-smith:core:operation:has-format": {
-          "text": {
-            "path": "input.value",
-          },
-          "format": {
-            "path": "input.format",
-          },
-        },
-      },
+      "body": "none",
     },
     "at-least-items-check": {
       "description": "True when the list has the count of items or more",
@@ -4435,20 +4317,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       ],
       "rules": "none",
-      "body": {
-        "urn:urn-smith:core:operation:at-least": {
-          "left": {
-            "urn:urn-smith:core:operation:size": {
-              "list": {
-                "path": "input.value",
-              },
-            },
-          },
-          "right": {
-            "path": "input.count",
-          },
-        },
-      },
+      "body": "none",
     },
     "at-most-items-check": {
       "description": "True when the list has the count of items or fewer",
@@ -4471,20 +4340,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       ],
       "rules": "none",
-      "body": {
-        "urn:urn-smith:core:operation:at-most": {
-          "left": {
-            "urn:urn-smith:core:operation:size": {
-              "list": {
-                "path": "input.value",
-              },
-            },
-          },
-          "right": {
-            "path": "input.count",
-          },
-        },
-      },
+      "body": "none",
     },
     "distinct-items-check": {
       "description": "True when no item of the list occurs two times",
@@ -4507,47 +4363,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       ],
       "rules": "none",
-      "body": {
-        "urn:urn-smith:core:operation:all": {
-          "list": {
-            "path": "input.value",
-          },
-          "holds": {
-            "each": {
-              "item": "candidate",
-            },
-            "gives": {
-              "urn:urn-smith:core:operation:equals": {
-                "left": {
-                  "urn:urn-smith:core:operation:count": {
-                    "list": {
-                      "path": "input.value",
-                    },
-                    "holds": {
-                      "each": {
-                        "item": "other",
-                      },
-                      "gives": {
-                        "urn:urn-smith:core:operation:equals": {
-                          "left": {
-                            "path": "other",
-                          },
-                          "right": {
-                            "path": "candidate",
-                          },
-                        },
-                      },
-                    },
-                  },
-                },
-                "right": {
-                  "decimal": Decimal.of("1"),
-                },
-              },
-            },
-          },
-        },
-      },
+      "body": "none",
     },
     "at-least-entries-check": {
       "description": "True when the map has the count of entries or more",
@@ -4570,24 +4386,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       ],
       "rules": "none",
-      "body": {
-        "urn:urn-smith:core:operation:at-least": {
-          "left": {
-            "urn:urn-smith:core:operation:size": {
-              "list": {
-                "urn:urn-smith:core:operation:entries": {
-                  "map": {
-                    "path": "input.value",
-                  },
-                },
-              },
-            },
-          },
-          "right": {
-            "path": "input.count",
-          },
-        },
-      },
+      "body": "none",
     },
     "at-most-entries-check": {
       "description": "True when the map has the count of entries or fewer",
@@ -4610,24 +4409,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         },
       ],
       "rules": "none",
-      "body": {
-        "urn:urn-smith:core:operation:at-most": {
-          "left": {
-            "urn:urn-smith:core:operation:size": {
-              "list": {
-                "urn:urn-smith:core:operation:entries": {
-                  "map": {
-                    "path": "input.value",
-                  },
-                },
-              },
-            },
-          },
-          "right": {
-            "path": "input.count",
-          },
-        },
-      },
+      "body": "none",
     },
     "required-properties-check": {
       "description": "True when the object has each of the properties. It is built in, because a body cannot name a property that the input gives",

@@ -577,84 +577,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:and:
-        left:
-          urn:urn-smith:core:operation:if:
-            condition:
-              urn:urn-smith:core:operation:equals:
-                left:
-                  urn:urn-smith:core:operation:variant:
-                    value:
-                      path: input.value.when
-                right:
-                  string: run
-            then:
-              urn:urn-smith:core:operation:has:
-                value:
-                  path: input.value.when.input
-            else:
-              urn:urn-smith:core:operation:if:
-                condition:
-                  urn:urn-smith:core:operation:equals:
-                    left:
-                      urn:urn-smith:core:operation:variant:
-                        value:
-                          path: input.value.when
-                    right:
-                      string: check
-                then:
-                  urn:urn-smith:core:operation:has:
-                    value:
-                      path: input.value.when.value
-                else:
-                  boolean: true
-        right:
-          urn:urn-smith:core:operation:and:
-            left:
-              urn:urn-smith:core:operation:if:
-                condition:
-                  urn:urn-smith:core:operation:equals:
-                    left:
-                      urn:urn-smith:core:operation:variant:
-                        value:
-                          path: input.value.then
-                    right:
-                      string: output
-                then:
-                  urn:urn-smith:core:operation:has:
-                    value:
-                      path: input.value.then.expected
-                else:
-                  boolean: true
-            right:
-              urn:urn-smith:core:operation:if:
-                condition:
-                  urn:urn-smith:core:operation:equals:
-                    left:
-                      urn:urn-smith:core:operation:variant:
-                        value:
-                          path: input.value.when
-                    right:
-                      string: check
-                then:
-                  urn:urn-smith:core:operation:equals:
-                    left:
-                      urn:urn-smith:core:operation:variant:
-                        value:
-                          path: input.value.then
-                    right:
-                      string: value-refused
-                else:
-                  urn:urn-smith:core:operation:not:
-                    value:
-                      urn:urn-smith:core:operation:equals:
-                        left:
-                          urn:urn-smith:core:operation:variant:
-                            value:
-                              path: input.value.then
-                        right:
-                          string: value-refused
+    body: none
   killed-mutant-check:
     description: True when no file of the folder breaks the rule killed-mutant
     intent: Checks the rule killed-mutant
@@ -750,60 +673,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:if:
-        condition:
-          urn:urn-smith:core:operation:equals:
-            left:
-              urn:urn-smith:core:operation:variant:
-                value:
-                  path: input.value.when
-            right:
-              string: run
-        then:
-          urn:urn-smith:core:operation:if:
-            condition:
-              urn:urn-smith:core:operation:has:
-                value:
-                  path: input.value.when.input
-            then:
-              urn:urn-smith:core:operation:not:
-                value:
-                  urn:urn-smith:core:operation:equals:
-                    left:
-                      path: input.value.when.input
-                    right:
-                      string: ""
-            else:
-              boolean: true
-        else:
-          urn:urn-smith:core:operation:if:
-            condition:
-              urn:urn-smith:core:operation:equals:
-                left:
-                  urn:urn-smith:core:operation:variant:
-                    value:
-                      path: input.value.when
-                right:
-                  string: check
-            then:
-              urn:urn-smith:core:operation:if:
-                condition:
-                  urn:urn-smith:core:operation:has:
-                    value:
-                      path: input.value.when.value
-                then:
-                  urn:urn-smith:core:operation:not:
-                    value:
-                      urn:urn-smith:core:operation:equals:
-                        left:
-                          path: input.value.when.value
-                        right:
-                          string: ""
-                else:
-                  boolean: true
-            else:
-              boolean: true
+    body: none
   filled-scenario-check:
     description: True when the doc string of an output step is not empty
     intent: Checks the rule filled-scenario
@@ -815,34 +685,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:if:
-        condition:
-          urn:urn-smith:core:operation:equals:
-            left:
-              urn:urn-smith:core:operation:variant:
-                value:
-                  path: input.value.then
-            right:
-              string: output
-        then:
-          urn:urn-smith:core:operation:if:
-            condition:
-              urn:urn-smith:core:operation:has:
-                value:
-                  path: input.value.then.expected
-            then:
-              urn:urn-smith:core:operation:not:
-                value:
-                  urn:urn-smith:core:operation:equals:
-                    left:
-                      path: input.value.then.expected
-                    right:
-                      string: ""
-            else:
-              boolean: true
-        else:
-          boolean: true
+    body: none
   known-step-check:
     description: True when no file of the folder breaks the rule known-step
     intent: Checks the rule known-step

@@ -166,6 +166,18 @@ Feature: definition
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:structure-of-a-map"
 
+  Scenario: A map with no values is refused
+    When I check a "urn:urn-smith:contract-checking:definition:definition" with:
+      """
+      description: A value
+      intent: Names a value
+      type-parameters: none
+      rules: none
+      type: map
+      keys: string
+      """
+    Then the value is refused by "urn:urn-smith:contract-checking:rule:structure-of-a-map"
+
   Scenario: A string with keys is refused
     When I check a "urn:urn-smith:contract-checking:definition:definition" with:
       """
@@ -178,6 +190,18 @@ Feature: definition
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:structure-of-a-map"
 
+  Scenario: A string with values is refused
+    When I check a "urn:urn-smith:contract-checking:definition:definition" with:
+      """
+      description: A value
+      intent: Names a value
+      type-parameters: none
+      rules: none
+      type: string
+      values: string
+      """
+    Then the value is refused by "urn:urn-smith:contract-checking:rule:structure-of-a-map"
+
   Scenario: A union with no variants is refused
     When I check a "urn:urn-smith:contract-checking:definition:definition" with:
       """
@@ -186,6 +210,20 @@ Feature: definition
       type-parameters: none
       rules: none
       type: union
+      """
+    Then the value is refused by "urn:urn-smith:contract-checking:rule:structure-of-a-union"
+
+  Scenario: A string with variants is refused
+    When I check a "urn:urn-smith:contract-checking:definition:definition" with:
+      """
+      description: A value
+      intent: Names a value
+      type-parameters: none
+      rules: none
+      type: string
+      variants:
+        card: string
+        cash: string
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:structure-of-a-union"
 
@@ -344,6 +382,21 @@ Feature: definition
         variants:
           card: string
           cash: string
+      """
+    Then the output is "result":
+      """
+      true
+      """
+
+  Scenario: A string with neither a tag nor variants passes
+    When I run "urn:urn-smith:contract-checking:operation:structure-of-a-union-check" with:
+      """
+      value:
+        description: A value
+        intent: Names a value
+        type-parameters: none
+        rules: none
+        type: string
       """
     Then the output is "result":
       """

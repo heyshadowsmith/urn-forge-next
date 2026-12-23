@@ -85,6 +85,15 @@ Feature: rule-uses
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:bounds-in-order"
 
+  Scenario: An upper bound with no number is refused
+    When I check a "urn:urn-smith:contract-checking:definition:rule-uses" with:
+      """
+      - urn:urn-smith:core:rule:at-least-bound:
+          bound: 1
+      - urn:urn-smith:core:rule:at-most-bound: none
+      """
+    Then the value is refused by "urn:urn-smith:contract-checking:rule:bounds-in-order"
+
   Scenario: Two exclusive bounds at the same number are refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-uses" with:
       """

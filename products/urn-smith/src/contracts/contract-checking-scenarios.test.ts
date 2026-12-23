@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import type { DomainModel } from "../model/model.ts";
 import { checkingModel, coreModel } from "../model/normalize.ts";
 import { type ContractWithFeatures, featureProblemLines, featuresIn, partsOf } from "../scenarios/folder.ts";
 import { scenarioRunLines } from "../scenarios/run.ts";
@@ -22,6 +23,11 @@ test("the contract path that each problem of the scenarios prints is a file", ()
 });
 
 const LOAD = "urn:urn-smith:contract-checking:rule:readable-path";
+const SET_INPUT = "urn:urn-smith:contract-checking:definition:set-check-input";
+const inputOf = (model: DomainModel, check: string): string | undefined => {
+  const input = model.operations[check.slice(check.lastIndexOf(":") + 1)]?.input;
+  return input !== undefined && "ref" in input ? input.ref : undefined;
+};
 
 test("each feature file of the checker reads with no problems", () => {
   assert.deepEqual(featureProblemLines([checkerDomain()]), []);
@@ -35,7 +41,7 @@ test("the check of each set rule has a scenario of a set that breaks the rule an
   const model = checkingModel();
   const scenarios = checkerDomain().features.flatMap(({ read }) => read.feature?.scenarios ?? []);
   const results = (operation: string): Set<string> => new Set(scenarios.flatMap(({ when, then }) => (when.kind === "run" && when.operation === operation && then.kind === "output" ? [(then.expected ?? "").trim()] : [])));
-  const set = Object.values(model.rules).filter((rule) => model.operations[rule.check.slice(rule.check.lastIndexOf(":") + 1)]?.body === "none");
+  const set = Object.values(model.rules).filter((rule) => inputOf(model, rule.check) === SET_INPUT);
   assert.equal(set.length, 34);
   for (const rule of set) assert.deepEqual([...results(rule.check)].sort(), ["false", "true"], rule.check);
 });
@@ -54,9 +60,9 @@ test("each rule of the checker that one file can break has a scenario that it re
   const scenarios = domain.features.flatMap(({ read }) => read.feature?.scenarios ?? []);
   const refused = new Set<string>(scenarios.flatMap(({ then }) => (then.kind === "value-refused" ? [then.rule] : [])));
   const accepted = new Set<string>(scenarios.flatMap(({ when, then }) => (when.kind === "run" && then.kind === "output" ? [when.operation] : [])));
-  const compiled = Object.values(model.rules).filter((rule) => rule.urn !== LOAD && model.operations[rule.check.slice(rule.check.lastIndexOf(":") + 1)]?.body !== "none");
-  assert.equal(compiled.length, 11);
-  for (const rule of compiled) {
+  const single = Object.values(model.rules).filter((rule) => rule.urn !== LOAD && inputOf(model, rule.check) !== SET_INPUT);
+  assert.equal(single.length, 11);
+  for (const rule of single) {
     assert.ok(refused.has(rule.urn), rule.urn);
     assert.ok(accepted.has(rule.check), rule.check);
   }

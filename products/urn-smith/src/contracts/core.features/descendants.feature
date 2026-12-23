@@ -60,3 +60,13 @@ Feature: descendants
       """
       [{"name": "a", "kids": {"y": {"name": "c"}, "x": {"name": "b"}}}, {"y": {"name": "c"}, "x": {"name": "b"}}]
       """
+
+  Scenario: A text where a map of children can be
+    When I run "urn:urn-smith:core:operation:descendants" with:
+      """
+      {"root": {"name": "a", "kids": "bc"}, "children": ["kids"], "maps": ["kids"]}
+      """
+    Then the output is "result":
+      """
+      [{"name": "a", "kids": "bc"}, "bc"]
+      """

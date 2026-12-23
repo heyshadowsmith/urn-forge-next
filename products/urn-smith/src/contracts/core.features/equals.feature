@@ -130,3 +130,73 @@ Feature: equals
       """
       false
       """
+
+  Scenario: A string that spells the decimal on its right
+    When I run "urn:urn-smith:core:operation:equals" with:
+      """
+      {"left": "1", "right": 1}
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
+  Scenario: A list of one string and that string
+    When I run "urn:urn-smith:core:operation:equals" with:
+      """
+      {"left": ["a"], "right": "a"}
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
+  Scenario: A string and a list of that string
+    When I run "urn:urn-smith:core:operation:equals" with:
+      """
+      {"left": "a", "right": ["a"]}
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
+  Scenario: A list and a longer list that starts with it
+    When I run "urn:urn-smith:core:operation:equals" with:
+      """
+      {"left": [1], "right": [1, 2]}
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
+  Scenario: An empty map and an empty string
+    When I run "urn:urn-smith:core:operation:equals" with:
+      """
+      {"left": {}, "right": ""}
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
+  Scenario: An empty string and an empty map
+    When I run "urn:urn-smith:core:operation:equals" with:
+      """
+      {"left": "", "right": {}}
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
+  Scenario: Two maps with one entry that is equal and one that is not
+    When I run "urn:urn-smith:core:operation:equals" with:
+      """
+      {"left": {"a": 1, "b": 2}, "right": {"a": 1, "b": 3}}
+      """
+    Then the output is "result":
+      """
+      false
+      """

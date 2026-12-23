@@ -81,6 +81,20 @@ Feature: operation
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:guards-in-order"
 
+  Scenario: Always before otherwise is refused
+    When I check a "urn:urn-smith:contract-checking:definition:outputs" with:
+      """
+      - paid:
+          value: none
+          rules: none
+          when: always
+      - refused:
+          value: none
+          rules: none
+          when: otherwise
+      """
+    Then the value is refused by "urn:urn-smith:contract-checking:rule:guards-in-order"
+
   Scenario: Otherwise before the last output is refused
     When I check a "urn:urn-smith:contract-checking:definition:outputs" with:
       """
@@ -120,6 +134,28 @@ Feature: operation
             value: urn:acme:payments:definition:receipt
             rules:
               - urn:acme:payments:rule:has-id: none
+            when: otherwise
+      rules: none
+      body:
+        path: input.amount
+      """
+    Then the value is refused by "urn:urn-smith:contract-checking:rule:body-gives-result"
+
+  Scenario: A body with an output named result and another is refused
+    When I check a "urn:urn-smith:contract-checking:definition:operation" with:
+      """
+      description: Pays an invoice
+      intent: Settles what a customer owes
+      type-parameters: none
+      input: urn:acme:billing:definition:invoice
+      outputs:
+        - result:
+            value: decimal
+            rules: none
+            when: urn:acme:billing:operation:is-paid
+        - refused:
+            value: none
+            rules: none
             when: otherwise
       rules: none
       body:

@@ -1,5 +1,6 @@
 import { checkContractFiles } from "../contract/check-set.ts";
-import type { ContractCheckingImplementation, SetCheckInputFields } from "./contract-checking.generated.ts";
+import type { ContractCheckingImplementation, Definition, OutputEntry, RuleUse, RuleUses, SetCheckInputFields } from "./contract-checking.generated.ts";
+import { Decimal, valueOf } from "./runtime.ts";
 
 const RULE = "urn:urn-smith:contract-checking:rule:";
 
@@ -10,7 +11,54 @@ const holds =
       .flat()
       .some((problem) => problem.rule === `${RULE}${rule}`);
 
+const RESERVED = /^(?:boolean|decimal|string|object|array|map|union|none|always|otherwise|function|any)$/;
+
+const isKind = ({ type }: Definition, kind: string): boolean => String(type) === kind;
+
+const guardsOf = (outputs: OutputEntry[]): string[] => outputs.flatMap((output) => Object.values(output).map(({ when }) => when));
+
+const CORE_RULE = "urn:urn-smith:core:rule:";
+
+const MEASURES = [
+  { lower: ["at-least-bound", "more-than-bound"], upper: ["at-most-bound", "less-than-bound"], parameter: "bound" },
+  { lower: ["at-least-characters"], upper: ["at-most-characters"], parameter: "count" },
+  { lower: ["at-least-items"], upper: ["at-most-items"], parameter: "count" },
+  { lower: ["at-least-entries"], upper: ["at-most-entries"], parameter: "count" },
+];
+
+const isOneOf = (use: RuleUse, rules: string[]): boolean => rules.some((rule) => Object.hasOwn(use, `${CORE_RULE}${rule}`));
+
+const usesOf = (uses: RuleUses, rules: string[]): RuleUse[] => uses.filter((use) => isOneOf(use, rules));
+
+const boundOf = (use: RuleUse, parameter: string): Decimal | undefined =>
+  Object.values(use)
+    .map((given) => valueOf(given, parameter))
+    .find((bound) => bound instanceof Decimal);
+
+const inOrder = (low: RuleUse, high: RuleUse, parameter: string): boolean => {
+  const [from, to] = [boundOf(low, parameter), boundOf(high, parameter)];
+  if (from === undefined || to === undefined) return false;
+  const difference = from.compare(to);
+  return isOneOf(low, ["more-than-bound"]) || isOneOf(high, ["less-than-bound"]) ? difference < 0 : difference <= 0;
+};
+
 export const implementation: ContractCheckingImplementation = {
+  notReservedCheck: ({ value }) => !RESERVED.test(value),
+  oneEntryCheck: ({ value }) => Object.keys(value).length === 1,
+  structureOfAnObjectCheck: ({ value }) => (isKind(value, "object") ? value.properties !== undefined : value.properties === undefined && value.identifier === undefined),
+  structureOfAnArrayCheck: ({ value }) => isKind(value, "array") === (value.items !== undefined),
+  structureOfAMapCheck: ({ value }) => (isKind(value, "map") ? value.keys !== undefined && value.values !== undefined : value.keys === undefined && value.values === undefined),
+  structureOfAUnionCheck: ({ value }) => (isKind(value, "union") ? value.variants !== undefined : value.variants === undefined && value.tag === undefined),
+  guardsInOrderCheck: ({ value }) => {
+    const guards = guardsOf(value);
+    if (guards.length === 1) return guards.includes("always");
+    return !guards.includes("always") && guards.every((guard, index) => (guard === "otherwise") === (index === guards.length - 1));
+  },
+  bodyGivesResultCheck: ({ value: { body, outputs } }) => String(body) === "none" || (outputs.length === 1 && outputs.flatMap((output) => Object.keys(output)).includes("result")),
+  oneBoundPerSideCheck: ({ value }) => MEASURES.every(({ lower, upper }) => usesOf(value, lower).length <= 1 && usesOf(value, upper).length <= 1),
+  boundsInOrderCheck: ({ value }) => MEASURES.every(({ lower, upper, parameter }) => usesOf(value, lower).every((low) => usesOf(value, upper).every((high) => inOrder(low, high, parameter)))),
+  readablePathCheck: ({ error }) => error === "",
+  freeKeyCheck: ({ value }) => !/constructor|prototype|__proto__/.test(value),
   acyclicPartsCheck: holds("acyclic-parts"),
   acyclicUsesCheck: holds("acyclic-uses"),
   listedPlaceCheck: holds("listed-place"),
