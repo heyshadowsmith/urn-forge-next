@@ -4,63 +4,10 @@ import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, 
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { cli, GENERATED, run, scenario, tallyImplementation, withFilledTally } from "./tally.ts";
 
-const cli = fileURLToPath(new URL("../cli.ts", import.meta.url));
-const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
-const STUBS = fileURLToPath(new URL("../../fixtures/stubs", import.meta.url));
 const RULE = "urn:urn-smith:scenario-checking:rule:";
-const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
-
-const core = (helpers: string, double: string): string => `import type { TallyImplementation } from "./tally.generated.ts";
-${helpers}
-export const implementation: TallyImplementation = {
-  double: ${double},
-  sign: {
-    negative: (input) => input.n.negate() as never,
-    positive: (input) => input.n as never,
-  },
-};
-`;
-
-const scenario = (operation: string, input: string, output: string, expected?: string): string => `
-  Scenario: ${operation} of ${input}
-    When I run "urn:acme:tally:operation:${operation}" with:
-      """
-      n: ${input}
-      """
-    Then the output is "${output}"${expected === undefined ? "" : `:\n      """\n      ${expected}\n      """`}
-`;
-
-const features = (double: string): Record<string, string> => ({
-  "double.feature": `Feature: double\n${double}`,
-  "flip.feature": `Feature: flip\n${scenario("flip", "3", "result", "-3")}`,
-  "is-negative.feature": `Feature: is-negative\n${scenario("is-negative", "-3", "result", "true")}${scenario("is-negative", "0", "result", "false")}`,
-  "is-zero.feature": `Feature: is-zero\n${scenario("is-zero", "0", "result", "true")}${scenario("is-zero", "5", "result", "false")}`,
-  "small-check.feature": 'Feature: small-check\n\n  Scenario: A count over 99\n    When I check a "urn:acme:tally:definition:count" with:\n      """\n      100\n      """\n    Then the value is refused by "urn:acme:tally:rule:small"\n',
-  "ping.feature": `Feature: ping\n${scenario("ping", "3", "ok")}`,
-  "sign.feature": `Feature: sign\n${scenario("sign", "-3", "negative", "3")}${scenario("sign", "0", "zero")}${scenario("sign", "5", "positive", "5")}`,
-});
-
-const withTally = (helpers: string, double: string, doubleScenario: string, check: (folder: string) => void): void => {
-  mkdirSync(GENERATED, { recursive: true });
-  const folder = mkdtempSync(join(GENERATED, "mutation-"));
-  try {
-    cpSync(STUBS, folder, { recursive: true, filter: (source) => !source.endsWith(".md") });
-    const contract = join(folder, "tally.contract.yaml");
-    const text = readFileSync(contract, "utf8");
-    writeFileSync(contract, text.slice(0, text.indexOf("  unreachable:\n")) + text.slice(text.indexOf("  ping:\n")));
-    const built = run("build", "--out", folder, folder);
-    assert.equal(built.status, 0, built.stdout);
-    const featureFolder = join(folder, "tally.features");
-    rmSync(featureFolder, { recursive: true });
-    mkdirSync(featureFolder);
-    for (const [file, text] of Object.entries(features(doubleScenario))) writeFileSync(join(featureFolder, file), text);
-    writeFileSync(join(folder, "tally.implementation.ts"), core(helpers, double));
-    check(folder);
-  } finally {
-    rmSync(folder, { recursive: true, force: true });
-  }
-};
+const withTally = (helpers: string, double: string, doubleScenario: string, check: (folder: string) => void): void => withFilledTally(tallyImplementation(helpers, double), doubleScenario, check);
 
 const lineOf = (folder: string, text: string): string => {
   const path = join(folder, "tally.implementation.ts");
@@ -102,14 +49,9 @@ test("a change to a helper outside the operations must be caught by a scenario o
 });
 
 test("a change to a helper is caught when only a scenario of an operation that does not name the helper sees it", () => {
-  withTally("", "(input) => input.n.add(input.n) as never", scenario("double", "2", "result", "4"), (folder) => {
-    const contract = join(folder, "tally.contract.yaml");
-    const text = readFileSync(contract, "utf8");
-    writeFileSync(contract, text.replace(/( {2}is-negative:\n(?: {4}.*\n)*? {4}body:)\n(?: {6}.*\n)+/u, "$1 none\n"));
-    const built = run("build", "--out", folder, folder);
-    assert.equal(built.status, 0, built.stdout);
-    const under = 'import { Decimal } from "./runtime.ts";\nconst under = (n: Decimal): boolean => n.compare(Decimal.of("0")) < 0;\n';
-    writeFileSync(join(folder, "tally.implementation.ts"), core(under, "(input) => input.n.add(input.n) as never").replace("  sign: {", "  isNegative: (input) => under(input.n),\n  sign: {"));
+  const under = 'import { Decimal } from "./runtime.ts";\nconst under = (n: Decimal): boolean => n.compare(Decimal.of("0")) < 0;\n';
+  const implementation = tallyImplementation(under, "(input) => input.n.add(input.n) as never", "  isNegative: (input) => under(input.n),\n");
+  withFilledTally(implementation, scenario("double", "2", "result", "4"), (folder) => {
     writeFileSync(join(folder, "tally.features", "is-negative.feature"), `Feature: is-negative\n${scenario("is-negative", "-3", "result", "true")}${scenario("is-negative", "5", "result", "false")}`);
     const sign = (...inputs: string[]): void => writeFileSync(join(folder, "tally.features", "sign.feature"), `Feature: sign\n${inputs.join("")}`);
     const others = [scenario("sign", "-1", "negative", "1"), scenario("sign", "5", "positive", "5")];

@@ -1,6 +1,6 @@
 # 0046: Check the emitter with a reference evaluator
 
-Status: accepted
+Status: amended by 0084
 
 Date: 2026-12-13
 
@@ -23,6 +23,7 @@ Decision 0044 does not say what the evaluator writes again, what it shares with 
 ## Decision
 
 The reference evaluator reads the model of each body and calculates its answer, without the emitted code.
+[Decision 0084](0084-keep-implementation-out-of-contracts.md) changes this: the evaluator calculates no body, and still checks values, rules and the output that the conditions pick.
 
 | Part | What the evaluator does |
 | --- | --- |

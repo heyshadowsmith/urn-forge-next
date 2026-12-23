@@ -1,6 +1,6 @@
 # 0070: Name each rule by the requirement it states
 
-Status: accepted
+Status: amended by 0084
 
 Date: 2026-12-20
 
@@ -52,6 +52,8 @@ These rules of `urn:urn-smith:scenario-checking` have new names:
 | `uncovered-body` | `compiled-body-covered` |
 | `property-failed` | `generated-inputs-pass` |
 | `surviving-mutant` | `killed-mutant` |
+
+[Decision 0084](0084-keep-implementation-out-of-contracts.md) removes the rules `scenario-matches-compiled-body` and `compiled-body-covered`.
 
 The name of the check operation of each rule starts with the new rule name, such as `readable-path-check`.
 Each feature file of a renamed check of `urn:urn-smith:contract-checking` has the name of its operation.

@@ -1,6 +1,6 @@
 # 0012: Give each operation ordered outputs
 
-Status: accepted
+Status: amended by 0084
 
 Date: 2026-12-08
 
@@ -32,6 +32,7 @@ The operation gives the first output whose guard holds.
 `body` is `none` when the core of the agent computes the operation, or a body that URN Forge compiles.
 An operation with a body has exactly one output, named `result`, with the guard `always`.
 A body is a YAML tree, written as a map of one entry, with no expression strings.
+[Decision 0084](0084-keep-implementation-out-of-contracts.md) changes this: an operation has no `body`, and the implementation computes it.
 
 ## Consequences
 

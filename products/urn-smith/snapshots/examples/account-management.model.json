@@ -262,7 +262,6 @@
   },
   "operations": {
     "active-under-limit-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when the account is not active, or has fewer than 5 failed login attempts",
       "input": {
@@ -285,7 +284,6 @@
       "urn": "urn:acme:account-management:operation:active-under-limit-check"
     },
     "active-verified-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when the account is not active, or its email address is verified",
       "input": {
@@ -308,7 +306,6 @@
       "urn": "urn:acme:account-management:operation:active-verified-check"
     },
     "cannot-deactivate-account": {
-      "body": "none",
       "deprecated": false,
       "description": "True when the account is already deactivated",
       "input": {
@@ -331,7 +328,6 @@
       "urn": "urn:acme:account-management:operation:cannot-deactivate-account"
     },
     "cannot-restore-account": {
-      "body": "none",
       "deprecated": false,
       "description": "True when the account is not suspended",
       "input": {
@@ -354,7 +350,6 @@
       "urn": "urn:acme:account-management:operation:cannot-restore-account"
     },
     "cannot-suspend-account": {
-      "body": "none",
       "deprecated": false,
       "description": "True when the account is not active",
       "input": {
@@ -377,7 +372,6 @@
       "urn": "urn:acme:account-management:operation:cannot-suspend-account"
     },
     "cannot-verify-email": {
-      "body": "none",
       "deprecated": false,
       "description": "True when the account is not pending verification, or has no email address",
       "input": {
@@ -400,7 +394,6 @@
       "urn": "urn:acme:account-management:operation:cannot-verify-email"
     },
     "deactivate-account": {
-      "body": "none",
       "deprecated": false,
       "description": "Closes an account for good. The caller sets the status to deactivated",
       "input": {
@@ -427,7 +420,6 @@
       "urn": "urn:acme:account-management:operation:deactivate-account"
     },
     "evaluate-password-strength": {
-      "body": "none",
       "deprecated": false,
       "description": "Gives 4 points for each code point, and 10 for each class that the password holds (a-z, A-Z, 0-9 and any other code point), up to 100",
       "input": {
@@ -451,7 +443,6 @@
       "urn": "urn:acme:account-management:operation:evaluate-password-strength"
     },
     "restore-account": {
-      "body": "none",
       "deprecated": false,
       "description": "Makes a suspended account active again after a review. The caller sets the status to active and failed-login-attempts to 0",
       "input": {
@@ -478,7 +469,6 @@
       "urn": "urn:acme:account-management:operation:restore-account"
     },
     "suspend-account": {
-      "body": "none",
       "deprecated": false,
       "description": "Locks an active account at any count of failed logins. The caller sets the status to suspended",
       "input": {
@@ -505,7 +495,6 @@
       "urn": "urn:acme:account-management:operation:suspend-account"
     },
     "verify-email": {
-      "body": "none",
       "deprecated": false,
       "description": "Makes a pending account active once the holder proves they own the email address. The caller sets the status to active and email-verified to true",
       "input": {

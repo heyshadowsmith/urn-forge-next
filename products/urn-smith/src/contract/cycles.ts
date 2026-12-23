@@ -1,108 +1,55 @@
 import { valueOf } from "../contracts/runtime.ts";
-import { isRecord, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
-import { entries, type FindPart, keys, URN } from "./types.ts";
+import { CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
+import { entries, type FindPart, keys, requiredOf } from "./types.ts";
 
-const SECTIONS = new Map([
-  ["definitions", "definition"],
-  ["rules", "rule"],
-  ["operations", "operation"],
-]);
-const REQUIRED = "urn:urn-smith:core:rule:required-properties";
-const KINDS = ["boolean", "decimal", "string"];
-const DEPTH = 64;
+const SORTS = ["definition", "rule", "operation"];
 
-const sortOf = (urn: string): string | undefined => urn.split(":").at(3);
+const usesIn = (uses: unknown): string[] => (Array.isArray(uses) ? uses.flatMap(keys) : []);
 
-const urnsIn = (value: unknown, sort: string): string[] => {
-  if (typeof value === "string") return URN.test(value) && sortOf(value) === sort ? [value] : [];
-  if (Array.isArray(value)) return value.flatMap((item) => urnsIn(item, sort));
-  return entries(value).flatMap(([key, item]) => [...(URN.test(key) && sortOf(key) === sort ? [key] : []), ...urnsIn(item, sort)]);
-};
+const outputEdges = (outputs: unknown): string[] =>
+  (Array.isArray(outputs) ? outputs : []).flatMap((output) => entries(output).flatMap(([, fields]) => [String(valueOf(fields, "when")), ...usesIn(valueOf(fields, "rules"))]));
 
-const ruleUses = (uses: unknown): string[] => (Array.isArray(uses) ? uses.flatMap((use) => keys(use).filter((key) => URN.test(key))) : []);
-
-const narrowed = (type: unknown): string[] => {
-  if (typeof type === "string") return URN.test(type) ? [type] : [];
-  return keys(type).filter((key) => URN.test(key));
-};
-
-const edges = (urn: string, part: Record<string, unknown>): string[] => {
-  const sort = sortOf(urn);
-  if (sort === "definition") return narrowed(valueOf(part, "type"));
-  const check = valueOf(part, "check");
-  if (sort === "rule") return typeof check === "string" && check !== "none" ? [check] : [];
-  const declared = valueOf(part, "outputs");
-  const outputs = Array.isArray(declared) ? declared : [];
-  return [
-    ...urnsIn(valueOf(part, "body"), "operation"),
-    ...outputs.flatMap((output) => entries(output).flatMap(([, fields]) => (isRecord(fields) ? [...urnsIn(valueOf(fields, "when"), "operation"), ...ruleUses(valueOf(fields, "rules"))] : []))),
-    ...ruleUses(valueOf(part, "rules")),
-  ];
+const edges = (part: unknown): string[] => {
+  const type = valueOf(part, "type");
+  return [String(type), ...keys(type), String(valueOf(part, "check")), ...usesIn(valueOf(part, "rules")), ...outputEdges(valueOf(part, "outputs"))];
 };
 
 export const checkCycles = (own: string, file: Record<string, unknown>, find: FindPart): ProblemWithoutSeverity[] => {
-  const reaches = (from: string, to: string, seen: Set<string>): boolean => {
-    const part = find(from);
-    if (part === undefined) return false;
-    return edges(from, part).some((next) => {
-      if (next === to) return true;
-      if (seen.has(next)) return false;
-      seen.add(next);
-      return reaches(next, to, seen);
-    });
-  };
-
-  const finite = (type: unknown, scope: Map<string, boolean>, visiting: Set<string>, depth: number): boolean => {
-    if (depth > DEPTH) return true;
-    if (typeof type === "string") {
-      if (scope.has(type)) return scope.get(type) ?? true;
-      if (KINDS.includes(type) || !URN.test(type)) return true;
-      return definitionFinite(type, new Map(), visiting, depth);
+  const reachedFrom = (urn: string, reached: Set<string>): Set<string> => {
+    for (const next of edges(find(urn))) {
+      if (reached.has(next)) continue;
+      reached.add(next);
+      reachedFrom(next, reached);
     }
-    const [[urn, args] = ["", undefined]] = entries(type);
-    if (urn === "function" || !URN.test(urn)) return true;
-    const given = new Map(entries(args).map(([name, arg]) => [name, finite(arg, scope, visiting, depth + 1)]));
-    return definitionFinite(urn, given, visiting, depth);
+    return reached;
   };
 
-  const definitionFinite = (urn: string, args: Map<string, boolean>, visiting: Set<string>, depth: number): boolean => {
+  const finite = (type: unknown, scope: Map<string, boolean>, visiting: string[]): boolean => {
+    if (typeof type === "string") return scope.get(type) ?? definitionFinite(type, new Map(), visiting);
+    return entries(type).every(([urn, args]) => definitionFinite(urn, new Map(entries(args).map(([name, arg]) => [name, finite(arg, scope, visiting)])), visiting));
+  };
+
+  const definitionFinite = (urn: string, args: Map<string, boolean>, visiting: string[]): boolean => {
+    const key = JSON.stringify([urn, ...args]);
+    if (visiting.includes(key)) return false;
+    const inner = [...visiting, key];
     const part = find(urn);
-    if (part === undefined) return true;
-    const key = `${urn} ${JSON.stringify(Object.fromEntries(args))}`;
-    if (visiting.has(key)) return false;
-    const inner = new Set([...visiting, key]);
-    const scope = new Map(keys(valueOf(part, "type-parameters")).map((name) => [name, args.get(name) ?? true]));
     const kind = valueOf(part, "type");
-    if (kind === "array" || kind === "map") return true;
-    if (kind === "union") return entries(valueOf(part, "variants")).some(([, variant]) => finite(variant, scope, inner, depth + 1));
-    if (kind === "object") {
-      const rules = valueOf(part, "rules");
-      const uses = Array.isArray(rules) ? rules : [];
-      const required = uses.flatMap((use) => {
-        const names = valueOf(valueOf(use, REQUIRED), "properties");
-        return Array.isArray(names) ? names.map((item) => String(item)) : [];
-      });
-      return entries(valueOf(part, "properties")).every(([name, property]) => !required.includes(name) || finite(property, scope, inner, depth + 1));
-    }
-    return finite(kind, scope, inner, depth + 1);
+    if (kind === "union") return entries(valueOf(part, "variants")).some(([, variant]) => finite(variant, args, inner));
+    if (kind === "object") return requiredOf(part).every((name) => finite(valueOf(valueOf(part, "properties"), name), args, inner));
+    return finite(kind, args, inner);
   };
 
-  const problems: ProblemWithoutSeverity[] = [];
-  const cyclic = new Set<string>();
-  for (const [section, sort] of SECTIONS) {
-    for (const [name, part] of entries(valueOf(file, section))) {
-      if (!isRecord(part)) continue;
-      const urn = `${own}:${sort}:${name}`;
-      if (!reaches(urn, urn, new Set())) continue;
-      cyclic.add(urn);
-      problems.push({ path: `/${section}/${name}`, rule: `${CONTRACT_CHECKING_URN}:rule:acyclic-parts`, message: `Must not reach the ${sort} itself through other parts` });
-    }
-  }
-  for (const [name, part] of entries(valueOf(file, "definitions"))) {
-    const urn = `${own}:definition:${name}`;
-    if (!isRecord(part) || cyclic.has(urn)) continue;
-    const args = new Map(keys(valueOf(part, "type-parameters")).map((parameter) => [parameter, true]));
-    if (!definitionFinite(urn, args, new Set(), 0)) problems.push({ path: `/definitions/${name}`, rule: `${CONTRACT_CHECKING_URN}:rule:finite-definition`, message: "Must have a finite value: a list, a map, an optional property or another variant must end each chain back to it" });
-  }
-  return problems;
+  const urnsOf = (sort: string): { name: string; urn: string }[] => keys(valueOf(file, `${sort}s`)).map((name) => ({ name, urn: `${own}:${sort}:${name}` }));
+  const isCyclic = (urn: string): boolean => reachedFrom(urn, new Set()).has(urn);
+  return [
+    ...SORTS.flatMap((sort) =>
+      urnsOf(sort)
+        .filter(({ urn }) => isCyclic(urn))
+        .map(({ name }) => ({ path: `/${sort}s/${name}`, rule: `${CONTRACT_CHECKING_URN}:rule:acyclic-parts`, message: `Must not reach the ${sort} itself through other parts` })),
+    ),
+    ...urnsOf("definition")
+      .filter(({ urn }) => !isCyclic(urn) && !definitionFinite(urn, new Map(), []))
+      .map(({ name }) => ({ path: `/definitions/${name}`, rule: `${CONTRACT_CHECKING_URN}:rule:finite-definition`, message: "Must have a finite value: a list, a map, an optional property or another variant must end each chain back to it" })),
+  ];
 };

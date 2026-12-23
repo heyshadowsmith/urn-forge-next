@@ -23,7 +23,7 @@ const scratch = (): string => {
 
 const COPIED_FILES = ["core.implementation.ts", "core.generated.ts", "case-folding.generated.ts", "runtime.ts", "tz-version.ts"];
 const GEN = ["catalog", "checks", "limits", "math", "money", "payments", "shipments"].map((domain) => `${domain}.generated.ts`);
-const STUBS = ["checks.implementation.ts", "math.implementation.ts", "payments.implementation.ts"];
+const STUBS = ["checks.implementation.ts", "limits.implementation.ts", "math.implementation.ts", "payments.implementation.ts"];
 
 const contract = (domain: string, body: string[]): ContractFile => ({
   name: `${domain}.contract.yaml`,
@@ -63,8 +63,7 @@ test("build writes each contract of a set, the runtime and the core, and a stub 
     assert.deepEqual(typeErrors(out), []);
     assert.deepEqual(await lintErrors(out), []);
     assert.deepEqual(buildContractSet(fixtures(), out).written, []);
-    const limits = (await import(pathToFileURL(join(out, "limits.generated.ts")).href)) as { within: (input: unknown) => boolean; halt: (input: unknown) => unknown };
-    assert.equal(limits.within({ used: rt.Decimal.of("2"), most: rt.Decimal.of("3") }), true);
+    const limits = (await import(pathToFileURL(join(out, "limits.generated.ts")).href)) as { halt: (input: unknown) => unknown };
     assert.equal(limits.halt({ used: rt.Decimal.of("2"), most: rt.Decimal.of("3") }), undefined);
     const { implementation } = (await import(pathToFileURL(join(out, "math.implementation.ts")).href)) as { implementation: { add: () => unknown } };
     assert.throws(() => implementation.add(), { name: "Failure", operation: "urn:acme:math:operation:add", reason: "is not written yet" });

@@ -13,9 +13,6 @@ const FOLDER = fileURLToPath(new URL(".", import.meta.url));
 const BRANCH_BASE = execFileSync("git", ["merge-base", "HEAD", "origin/main"], { cwd: fileURLToPath(new URL(".", import.meta.url)), encoding: "utf8" }).trim();
 const FEATURES = join(FOLDER, "core.features");
 
-const INLINE = ["if", "has", "variant", "make", "apply"];
-const FUNCTIONS = ["reduce", "reaches"];
-
 const coreDomain = (): ContractWithFeatures => {
   const model = coreModel();
   const byUrn = new Map([[model.contract.urn, model]]);
@@ -26,20 +23,15 @@ test("the contract path that each problem of the scenarios prints is a file", ()
   assert.ok(existsSync(coreDomain().contract), coreDomain().contract);
 });
 
-const handWritten = (): string[] =>
-  Object.entries(coreModel().operations)
-    .filter(([name, operation]) => operation.body === "none" && !INLINE.includes(name) && !FUNCTIONS.includes(name))
-    .map(([name]) => name)
-    .sort();
-
-test("the core has a feature file for each primitive of its implementation that takes no function", () => {
-  assert.equal(handWritten().length, 46);
+test("the core has a feature file for each of its operations", () => {
+  const operations = Object.keys(coreModel().operations).sort();
+  assert.equal(operations.length, 25);
   assert.deepEqual(
     readdirSync(FEATURES)
       .filter((file) => file.endsWith(".feature"))
       .map((file) => file.replace(/\.feature$/u, ""))
       .sort(),
-    handWritten(),
+    operations,
   );
 });
 
@@ -47,11 +39,6 @@ test("the core passes its scenarios, the property run and the mutation gate", as
   assert.deepEqual(await scenarioRunLines([coreDomain()], true, BRANCH_BASE), []);
 });
 
-test("the coverage of the core lacks only the inline forms, the primitives that take a function, fail, which gives no output, and the compiled bodies", () => {
-  const model = coreModel();
-  const gaps = new Set(coverageLines([coreDomain()]).flatMap((line) => /#\/operations\/([a-z0-9-]+)/u.exec(line)?.[1] ?? []));
-  const compiled = Object.entries(model.operations)
-    .filter(([, operation]) => operation.body !== "none")
-    .map(([name]) => name);
-  assert.deepEqual([...gaps].sort(), [...INLINE, ...FUNCTIONS, "fail", ...compiled].sort());
+test("the features of the core cover each of its operations", () => {
+  assert.deepEqual(coverageLines([coreDomain()]), []);
 });

@@ -19,6 +19,6 @@ This directory contains the check that every fact in the repository is documente
 - [`docs-check.implementation.ts`](docs-check.implementation.ts) holds the implementation of the operations of the docs-check contract.
 - [`runtime.ts`](runtime.ts) is the copy of the URN Smith runtime that `docs-check.generated.ts` imports.
 - [`core.generated.ts`](core.generated.ts) is the copy of the URN Smith core contract that `docs-check.generated.ts` imports.
-- [`core.implementation.ts`](core.implementation.ts) is the copy of the implementation of the URN Smith core primitives that the docs-check copy of `core.generated.ts` loads.
+- [`core.implementation.ts`](core.implementation.ts) is the copy of the implementation of the URN Smith core that the docs-check copy of `core.generated.ts` loads.
 - [`case-folding.generated.ts`](case-folding.generated.ts) is the copy of the case folding table that the docs-check copy of `core.implementation.ts` loads.
 - [`tz-version.ts`](tz-version.ts) is the copy of the pinned tz database version that the docs-check copy of `core.implementation.ts` loads.

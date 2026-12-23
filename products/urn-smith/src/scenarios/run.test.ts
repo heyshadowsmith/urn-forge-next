@@ -223,7 +223,7 @@ test("a doctor implementation that throws fails each scenario that reaches it", 
   );
 });
 
-test("a compiled body that calls a wrong implementation fails as the implementation, not as the body", () => {
+test("a wrong operation fails the scenarios of the operations that call it, and check does not run them", () => {
   withDoctor(
     (folder) => {
       const core = join(folder, "doctor.implementation.ts");
@@ -231,7 +231,6 @@ test("a compiled body that calls a wrong implementation fails as the implementat
     },
     (folder) => {
       const result = run("test", folder);
-      assert.doesNotMatch(result.stdout, /scenario-matches-compiled-body/u);
       const failed = result.stdout.split("\n").filter((line) => line.includes(`${RULE}passing-scenario`)).map((line) => line.split(" ")[0] ?? "");
       assert.ok(failed.some((place) => place.includes("vale-ok.feature")), result.stdout);
       assert.equal(run("check", folder).stdout, "");

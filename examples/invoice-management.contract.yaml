@@ -211,7 +211,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   subtotal-of-lines-check:
     description: True when the subtotal of the invoice equals calculate-subtotal of its line items
     intent: Checks the rule subtotal-of-lines with the same logic that callers use
@@ -223,7 +222,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   taxed-past-draft-check:
     description: True when the invoice is a draft, is voided, or has a tax rate
     intent: Checks the rule taxed-past-draft
@@ -235,7 +233,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   calculate-subtotal:
     description: The sum of quantity times unit-price-cents over the line items, and 0 for no line items
     intent: Computes the subtotal in one place, for callers and for the rule subtotal-of-lines
@@ -247,7 +244,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   calculate-total:
     description: The subtotal plus the tax, where the tax is the subtotal times the rate divided by 100, rounded half away from zero to a whole cent
     intent: Gives every service the same total, to the cent
@@ -259,7 +255,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   issue-invoice:
     description: Makes a draft with line items and a tax rate an issued invoice. The caller sets the status to issued
     intent: Turns an editable draft into a binding receivable
@@ -275,7 +270,6 @@ operations:
           rules: none
           when: otherwise
     rules: none
-    body: none
   cannot-issue-invoice:
     description: True when the invoice is not a draft, has no line items or has no tax rate
     intent: Tells a caller why issue-invoice refuses an invoice
@@ -287,7 +281,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   settle-invoice:
     description: Marks an issued invoice as paid once the payment clears. The caller sets the status to paid
     intent: Closes the receivable once the money arrives
@@ -303,7 +296,6 @@ operations:
           rules: none
           when: otherwise
     rules: none
-    body: none
   cannot-settle-invoice:
     description: True when the invoice is not issued
     intent: Tells a caller why settle-invoice refuses an invoice
@@ -315,7 +307,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   void-invoice:
     description: Cancels a draft or an issued invoice. The caller sets the status to voided
     intent: Cancels a billing error and keeps the record for the audit trail
@@ -331,7 +322,6 @@ operations:
           rules: none
           when: otherwise
     rules: none
-    body: none
   cannot-void-invoice:
     description: True when the invoice is neither a draft nor issued
     intent: Tells a caller why void-invoice refuses an invoice
@@ -343,4 +333,3 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none

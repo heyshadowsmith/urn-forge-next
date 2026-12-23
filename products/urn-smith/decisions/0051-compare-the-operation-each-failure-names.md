@@ -1,6 +1,6 @@
 # 0051: Compare the operation each failure names
 
-Status: amended by 0064
+Status: amended by 0084
 
 Date: 2026-12-15
 
@@ -29,6 +29,7 @@ A sample of mutants of the emitter showed three gaps that only Node tests of the
 
 The reference evaluator names the operation of each refusal.
 A cast or a check in a body takes the name of the operation of that body.
+[Decision 0084](0084-keep-implementation-out-of-contracts.md) changes this: a contract has no body, so this line applies to no operation.
 The checks of the input and the output of an operation take its name.
 A primitive of the core takes the name of its own operation.
 A failure that is not a refusal, such as a read of a missing value, names no operation.
@@ -46,6 +47,7 @@ It compares the output that each of these functions picks with the output of the
 For each definition with a function property, the suite sends each kind that is not a function to that property.
 It gives each other function property a stand-in function.
 It compares the issues of the two sides by rule and path.
+[Decision 0084](0084-keep-implementation-out-of-contracts.md) changes this: a contract has no function type, so no definition has a function property.
 
 ## Consequences
 

@@ -4,7 +4,7 @@ This directory contains the code that turns a checked set of domain contracts in
 
 ## Contents
 
-- [`model.ts`](model.ts) declares the types of the model: the header, the uses, the definitions, the rules, the operations, their bodies and their types.
+- [`model.ts`](model.ts) declares the types of the model: the header, the uses, the definitions, the rules, the operations and their types.
 - [`normalize.ts`](normalize.ts) builds the model of each file of a checked set with no errors, and the models of the core, contract-checking and scenario-checking contracts.
 - [`json.ts`](json.ts) writes a value as JSON with sorted keys and exact integers, so the same model always gives the same bytes.
 - [`compare-snapshots.ts`](compare-snapshots.ts) compares the sections of each model with its snapshot as canonical JSON, and reports each changed section and each model with no snapshot.

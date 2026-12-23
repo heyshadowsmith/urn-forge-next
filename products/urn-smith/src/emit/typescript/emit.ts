@@ -7,7 +7,7 @@ import { emitDefinition, emitRule, inOrder } from "./definitions.ts";
 import { camel, escaped, functionName, generatedNames, implementationInterface, type NamedParts, partName } from "./names.ts";
 import { readYaml } from "../../contract/read.ts";
 import { Decimal } from "../../contracts/runtime.ts";
-import { emitOperation, implementationMembers, SPECIAL } from "./operations.ts";
+import { emitOperation, implementationMembers } from "./operations.ts";
 
 const aliasesOf = (model: DomainModel): Map<string, string> => new Map(Object.keys(model.uses).map((urn) => [urn, camel(partName(urn).domain)]));
 
@@ -19,9 +19,7 @@ export const namedParts = (model: DomainModel): NamedParts => ({
   domain: model.contract.domain,
   definitions: Object.entries(model.definitions).map(([name, definition]) => ({ name, generic: Object.keys(definition.typeParameters).length > 0, object: definition.properties !== undefined })),
   rules: Object.keys(model.rules),
-  operations: Object.entries(model.operations)
-    .filter(([, operation]) => !SPECIAL.has(operation.urn))
-    .map(([name, { outputs, rules, body }]) => ({ name, outputs: outputs.length, valued: outputs.some((output) => output.value !== undefined), ruled: rules.length > 0, compiled: body !== "none" })),
+  operations: Object.entries(model.operations).map(([name, { outputs, rules }]) => ({ name, outputs: outputs.length, valued: outputs.some((output) => output.value !== undefined), ruled: rules.length > 0 })),
 });
 
 export const emitContract = (model: DomainModel, set: DomainModel[]): string => {
@@ -35,8 +33,8 @@ export const emitContract = (model: DomainModel, set: DomainModel[]): string => 
     context.pending.delete(definition.urn);
     return ["", ...text];
   });
-  const operations = Object.entries(model.operations).filter(([, operation]) => !SPECIAL.has(operation.urn));
-  const members = implementationMembers(context, operations.filter(([, operation]) => operation.body === "none"));
+  const operations = Object.entries(model.operations);
+  const members = implementationMembers(context, operations);
   const declared = members.length === 0 ? [] : ["", `export interface ${implementationInterface(model.contract.domain)} {`, ...members, "}"];
   const functions = operations.flatMap(([name, operation]) => ["", ...emitOperation(context, name, operation)]);
   const path = (other: DomainModel): string => `./${fileName(other)}`;
@@ -49,15 +47,13 @@ export const emitContract = (model: DomainModel, set: DomainModel[]): string => 
 };
 
 export const implementationStubText = (model: DomainModel): string | undefined => {
-  const members = Object.entries(model.operations)
-    .filter(([, operation]) => operation.body === "none" && !SPECIAL.has(operation.urn))
-    .flatMap(([name, operation]) => {
-      const missing = `missing(${quote(operation.urn)})`;
-      const valued = operation.outputs.filter((output) => output.value !== undefined);
-      if (operation.outputs.length === 1 && valued.length === 1) return [`  ${functionName(name)}: ${missing},`];
-      if (valued.length === 0) return [];
-      return [`  ${functionName(name)}: {`, ...valued.map((output) => `    ${escaped(camel(output.name))}: ${missing},`), "  },"];
-    });
+  const members = Object.entries(model.operations).flatMap(([name, operation]) => {
+    const missing = `missing(${quote(operation.urn)})`;
+    const valued = operation.outputs.filter((output) => output.value !== undefined);
+    if (operation.outputs.length === 1 && valued.length === 1) return [`  ${functionName(name)}: ${missing},`];
+    if (valued.length === 0) return [];
+    return [`  ${functionName(name)}: {`, ...valued.map((output) => `    ${escaped(camel(output.name))}: ${missing},`), "  },"];
+  });
   if (members.length === 0) return undefined;
   const name = implementationInterface(model.contract.domain);
   return [

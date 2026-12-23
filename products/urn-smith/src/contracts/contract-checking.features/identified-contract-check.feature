@@ -236,3 +236,34 @@ Feature: identified-contract-check
       """
       true
       """
+
+  Scenario: A definition that identifies a contract in uses with no file keeps identified-contract
+    When I run "urn:urn-smith:contract-checking:operation:identified-contract-check" with:
+      """
+      value:
+        lab.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: lab
+            version: 1.0.0
+            description: The lab of a customer
+            intent: Gives the scenario a contract to check
+          uses:
+            urn:acme:stock: 1.0.0
+          definitions:
+            line:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type: object
+              type-parameters: none
+              properties:
+                label: string
+              identifies: urn:acme:stock
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      true
+      """

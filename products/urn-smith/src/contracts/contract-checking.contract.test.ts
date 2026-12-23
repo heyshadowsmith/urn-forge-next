@@ -7,15 +7,12 @@ import { checkContractFile } from "../contract/check-set.ts";
 const FILE = "contract-checking.contract.yaml";
 const TEXT = readFileSync(new URL(FILE, import.meta.url), "utf8");
 
-const VALUE_RULES = ["body-gives-result", "bounds-in-order", "free-key", "guards-in-order", "not-reserved", "one-bound-per-side", "one-entry", "structure-of-a-map", "structure-of-a-union", "structure-of-an-array", "structure-of-an-object"];
+const VALUE_RULES = ["bounds-in-order", "free-key", "guards-in-order", "not-reserved", "one-bound-per-side", "one-entry", "structure-of-a-map", "structure-of-a-union", "structure-of-an-array", "structure-of-an-object"];
 const READ_RULES = ["readable-path"];
 const SET_RULES = [
   "acyclic-parts",
   "acyclic-uses",
   "block-style",
-  "body-form",
-  "bound-name",
-  "call-arguments",
   "condition-fits-operation",
   "contract-file-name",
   "deprecated-part",
@@ -24,11 +21,9 @@ const SET_RULES = [
   "finite-definition",
   "free-domain-name",
   "free-generated-name",
-  "guarded-read",
   "identified-contract",
   "identifier-property",
   "known-part",
-  "known-property",
   "listed-contract",
   "listed-place",
   "loaded-contract",
@@ -42,7 +37,6 @@ const SET_RULES = [
   "rule-arguments",
   "tagged-variants",
   "type-arguments-match",
-  "type-match",
   "unique-domain",
 ];
 
@@ -60,9 +54,8 @@ test("the contract declares each rule that the checks print, and no other rule",
   assert.deepEqual(Object.keys(rules).sort(), [...VALUE_RULES, ...READ_RULES, ...SET_RULES].sort());
 });
 
-test("the contract holds no body, so the implementation runs the check of each rule", () => {
-  const { rules, operations } = parse(TEXT) as { rules: Record<string, { check: string }>; operations: Record<string, { body: unknown }> };
-  assert.deepEqual(Object.entries(operations).filter(([, { body }]) => body !== "none"), []);
+test("the operations of the contract are the checks of its rules", () => {
+  const { rules, operations } = parse(TEXT) as { rules: Record<string, { check: string }>; operations: Record<string, unknown> };
   assert.deepEqual(Object.keys(operations).sort(), Object.values(rules).map(({ check }) => check.split(":").at(-1)).sort());
 });
 

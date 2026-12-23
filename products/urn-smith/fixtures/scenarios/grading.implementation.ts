@@ -22,6 +22,8 @@ export const implementation: GradingImplementation = {
   smallest: ({ left, right }) => count(left.compare(right) <= 0 ? left : right),
   shrink: ({ n }) => count(n.add(of("-10"))),
   next: ({ n }) => count(n.compare(of("100")) >= 0 ? of("100") : n.add(of("1"))),
+  isAhead: ({ left, right }) => left.compare(right) >= 0,
+  isInOrder: ({ left, right }) => left.compare(right) <= 0,
   order: {
     first: ({ left }) => count(left),
     second: ({ left }) => count(left),

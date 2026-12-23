@@ -59,7 +59,7 @@ The `required-properties` rule of an object stays in its `rules`, and also shows
 
 ## Values
 
-Each value names its kind, as a literal of a body does in a contract:
+Each value names its kind:
 
 - `{"decimal": "0.25"}` is a decimal, whose string holds all of its digits.
 - `{"string": "draft"}` is a string.
@@ -92,31 +92,5 @@ It also holds these fields:
 - `outputs` lists the outputs in order.
   Each output has its `name`, its `rules`, its `when` and its `value`.
   An output with no value has no `value`.
-- `body` is the tree of the body, or `none` when the implementation that the agent writes computes the operation.
 
 The `when` of an output is `always`, `otherwise`, or an object with the URN of its condition, such as `{"operation": "urn:acme:billing:operation:is-overpaid"}`.
-
-## Bodies
-
-A body is a tree of nodes.
-Each node has a `type`, the type that the check gave it.
-The check gives a node its type by kind, so a path to a narrowed definition has the type of its kind.
-Each node is one of these objects:
-
-- `{"path": ["input", "lines"]}` reads the input or a bound name, and then each property in the order of the list.
-- `{"literal": {"decimal": "0"}}` is a decimal, a string or a boolean.
-- `{"value": ..., "definition": <type>}` is a literal value of a definition.
-  A value written `none` is `{"list": []}` when the type of the node is a list, and `{"map": {}}` when it is a map.
-- `{"let": "subtotal", "value": <node>, "in": <node>}` binds a name to a value for the node in `in`.
-- `{"call": "<urn>", "with": {}}` calls an operation, with a node for each property of its input.
-  A call to a generic operation also has `typeArguments`, with the type that the check inferred for each type parameter.
-  For example, a call to `at-most` on two decimals has the `typeArguments` `{"t": {"kind": "decimal"}}`.
-- `{"make": <type>, "properties": {}}` builds a value of an object definition from a node for each property.
-- `{"apply": <node>, "with": {}}` calls the function that a node gives.
-- `{"each": {"item": "line"}, "gives": <node>}` is a function, with the name that it binds to each value that it takes.
-
-Because the check gives types by kind, a type in a body can also be one of these objects:
-
-- `{"list": <type>}` is a list of values of the type.
-- `{"map": <type>}` is a map of values of the type.
-- `{"open": "any"}` is a type that the body does not set, with the kinds that it can take.

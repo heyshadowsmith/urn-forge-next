@@ -70,7 +70,7 @@ The file holds five sections, each always present:
 
 The check refuses a missing section and a section that is not in this list.
 It checks the shape of what each section holds.
-It resolves each reference in a type, in a rule use, in the `check` of a rule and in a body.
+It resolves each reference in a type, in a rule use, in the `check` of a rule and in a guard.
 
 ## Style
 
@@ -83,8 +83,6 @@ A contract writes `none` only in these places:
 - the `type-parameters` of a definition or an operation.
 - the `rules` of a definition, an operation or an output.
 - the arguments of a rule use, and each argument whose parameter is a list or a map.
-- a literal value of a list or a map in a body.
-- the `body` of an operation.
 - the `value` of an output that holds nothing.
 
 In each other place, `none` is a value of the wrong type, so an object definition with `properties: none` gives `urn:urn-smith:core:rule:value-fits-type`.
@@ -194,7 +192,8 @@ Refer to [The core contract](#the-core-contract).
 ## The core contract
 
 URN Smith ships the core contract, `urn:urn-smith:core`, at version 0.1.0.
-It holds the operations that each body is built from, the standard rules, and the definitions that they use.
+It holds the standard rules, the operations that check them, and the definitions that these operations use.
+It also holds the operations that an implementation cannot write in the [pure subset](feature-files.md#a-pure-implementation), such as `sha256`, `case-fold` and the [zone operations](domain-typescript.md#pinned-data).
 Each standard rule has an operation that checks it, such as `urn:urn-smith:core:operation:at-least-bound-check` for `urn:urn-smith:core:rule:at-least-bound`.
 The standard rules are these:
 
@@ -245,19 +244,16 @@ A generated file imports each contract in `uses` under the name of its domain.
 So an operation, a generic definition or a rule cannot give that name either.
 For example, a contract that uses the domain `money` cannot have an operation `money`.
 
-Under this rule, the check also refuses these names for a domain, an operation, a `let`, an `each` or a type parameter:
+Under this rule, the check also refuses these names for a domain, an operation or a type parameter:
 
 - each reserved word of JavaScript, such as `class` or `delete`, and `arguments` and `eval`.
 - the type operators `infer`, `keyof`, `readonly` and `unique` of TypeScript.
 - `core`, `implementation`, `input`, `rt` and `v`, which generated files already use.
 - `then`, because JavaScript reads a file with a function `then` as a promise, so `import()` cannot load the generated file.
 
-Two of these names break another rule in some places:
+A domain `core` breaks another rule, `free-domain-name`, as [A set of contracts](#a-set-of-contracts) tells.
 
-- a domain `core` breaks `free-domain-name`, as [A set of contracts](#a-set-of-contracts) tells.
-- a `let` or an `each` named `input` breaks `bound-name`, as [Problems in bodies](#problems-in-bodies) tells.
-
-A definition or a rule can have one of these names, except `function`.
+A definition or a rule can have one of these names.
 A property or an output can have each of them.
 
 ## Words of JavaScript objects
@@ -286,10 +282,10 @@ So a problem of shape is a problem of [parse](domain-typescript.md#parse-a-value
 
 The rules of this contract are of three sorts:
 
-- A value rule checks one value of a file, and the contract holds its check as a body.
-  The value rules are `body-gives-result`, `bounds-in-order`, `free-key`, [`guards-in-order`](#operations), `not-reserved`, `one-bound-per-side`, `one-entry`, `structure-of-a-map`, `structure-of-a-union`, `structure-of-an-array` and `structure-of-an-object`.
-- A set rule, such as `known-part` or `type-match`, needs the whole set of files.
-  Its check has the body `none`, so [the implementation](domain-typescript.md#the-contract-checking-files) runs it.
+- A value rule checks one value of a file, and the parse of that value runs its check.
+  The value rules are `bounds-in-order`, `free-key`, [`guards-in-order`](#operations), `not-reserved`, `one-bound-per-side`, `one-entry`, `structure-of-a-map`, `structure-of-a-union`, `structure-of-an-array` and `structure-of-an-object`.
+- A set rule, such as `known-part` or `acyclic-parts`, needs the whole set of files.
+  [The implementation](domain-typescript.md#the-contract-checking-files) of its check runs the check of the whole set.
 - The read rule `readable-path` checks each path that the command gets, before the command adds a file to the set.
   Its check gets the path and the error of the read, and holds when the error is empty, as [The check command](#the-check-command) shows.
 
@@ -305,13 +301,13 @@ It also declares each rule that a scenario or an implementation can break.
 
 The rules of this contract are of two sorts:
 
-- A scenario rule checks one scenario of a feature file, and the contract holds its check as a body.
+- A scenario rule checks one scenario of a feature file.
   The scenario rules are `scenario-shape`, `filled-input` and `filled-scenario`.
   The parse of the `feature` definition runs them on each scenario.
 - A folder rule, such as `built-files-load`, `inputs-in-time` or `killed-mutant`, checks all the files of a domain folder.
   These files are the contract, the generated file, the implementation, the feature files and the [waivers](feature-files.md#waivers) file.
   The input of its check is a map from each file name to the text of the file.
-  This check has the body `none`, so [the implementation](domain-typescript.md#the-scenario-checking-files) runs it.
+  The [`check` and `test` commands](feature-files.md#the-check-and-test-commands) find these problems.
 
 The URN of each rule starts with `urn:urn-smith:scenario-checking:rule:`.
 Like the contract-checking contract, a set does not hold this contract.
@@ -319,7 +315,7 @@ Like the contract-checking contract, a set does not hold this contract.
 ## Definitions
 
 The `definitions` section maps the name of each definition to the definition.
-A definition name is a name that is not a kind and not one of `none`, `always`, `otherwise`, `function` and `any`.
+A definition name is a name that is not a kind and not one of `none`, `always`, `otherwise` and `any`.
 
 ```yaml
 definitions:
@@ -370,20 +366,6 @@ A generic definition takes one type argument for each of its type parameters, an
 This rule also applies to a definition of a contract in `uses`, after the check loads that contract.
 A kind, a type parameter and a definition with no type parameter take no type argument.
 The check refuses other arguments under `urn:urn-smith:contract-checking:rule:type-arguments-match`.
-
-A function type has two entries:
-
-- `takes`: a map from the name of each input to the type of that input.
-- `gives`: the type of the value that the function gives.
-
-
-```yaml
-run:
-  function:
-    takes:
-      total: decimal
-    gives: decimal
-```
 
 The check resolves references only when the shape of the contract is right.
 
@@ -515,7 +497,6 @@ operations:
           rules: none
           when: otherwise
     rules: none
-    body: none
   is-overpaid:
     description: True when the amount is more than what the customer owes
     intent: Tells a caller why pay refuses a payment
@@ -527,16 +508,18 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
 ```
 
-Each operation has `description`, `intent`, `type-parameters`, `input`, `outputs`, `rules` and `body`, and may have `deprecated`.
+Each operation has `description`, `intent`, `type-parameters`, `input`, `outputs` and `rules`, and may have `deprecated`.
 
 - `input` is the type of what the operation takes.
 - `outputs` lists the answers of the operation in order, each as a map of one entry.
   The entry maps the name of the output to its `value`, its `rules` and its guard, `when`.
   The `value` of an output that holds nothing is `none`, and `none` is a type nowhere else.
-- `body` is `none` when the implementation that the agent writes computes the operation, or a body that URN Smith compiles.
+
+A contract holds no implementation, so an operation never says how to get its answer.
+[The implementation](domain-typescript.md#the-implementation) that the agent writes does that, and [the scenarios](feature-files.md) grade it.
+The check refuses a `body` on an operation under `urn:urn-smith:core:rule:known-key`, and its fix tells you to write the logic in the implementation.
 
 The guards say which output the operation gives:
 
@@ -551,121 +534,18 @@ An operation that a guard names is a condition, such as `is-overpaid`.
 Its guard holds when the condition gives `true`.
 A condition takes the same input as the operation of the output, and its only output is a boolean.
 When the operation has type parameters, the condition must accept each type that they can have.
-A condition cannot be `apply`, `has`, `if`, `make` or `variant` of the core contract, because these operations work only in a body.
 The check refuses each other operation under `urn:urn-smith:contract-checking:rule:condition-fits-operation`.
 
-A guard cannot hold logic, and the check refuses a guard that holds a body under `urn:urn-smith:core:rule:value-fits-type`.
+A guard cannot hold logic, and the check refuses a guard that holds a map or a list under `urn:urn-smith:core:rule:value-fits-type`.
 Write the logic in the condition, and give each condition [a scenario for each answer](feature-files.md#coverage).
-
-An operation with a body has exactly one output, named `result`, with the guard `always`.
-
-A body is a YAML tree, written as a map of one entry.
-A body names each operation that it calls by its URN, such as this sum of 1 and the total:
-
-```yaml
-body:
-  urn:urn-smith:core:operation:add:
-    left:
-      decimal: 1
-    right:
-      path: input.total
-```
-
-## Bodies
-
-A body is a tree of nodes.
-Each node is a map of one entry, in one of these forms:
-
-- a call: the URN of an operation, mapped to its arguments by the names of the properties of its input.
-- a path: `path`, mapped to names joined by dots, such as `input.total`.
-  The first name is `input` or a name that an enclosing `let` or function binds.
-- a literal: `decimal`, `string` or `boolean`, mapped to a value of that kind.
-- a literal of a definition: `value`, mapped to `definition` and `is`.
-  `definition` is the type of the value, and `is` is the value.
-- a `let`: `let`, mapped to `name`, `value` and `in`.
-  `name` is a new name, `value` is the node that the name holds, and `in` is the node that reads the name.
-
-A function is an argument for a property of the input whose type is a function type.
-The function maps `each` to the names that it binds, with one name for each entry of `takes`.
-It maps `gives` to the node that it gives.
-This sum of the lines binds the name `line` to each item:
-
-```yaml
-body:
-  urn:urn-smith:core:operation:sum:
-    list:
-      path: input.lines
-    of:
-      each:
-        item: line
-      gives:
-        path: line
-```
-
-Four operations of the core contract have arguments of a special form:
-
-- `make` builds a value of an object definition from `definition` and `properties`.
-- `apply` calls a function that the input holds, with `function` and `with`.
-- `has` takes `value`, a path that ends at an optional property, and gives `true` when the property exists.
-- `variant` takes `value`, a union value, and gives the name of its variant.
-
-### Types
-
-The check gives each node a type, and checks it against the type that its place needs.
-A call gives the type of the `result` of its operation, with each type parameter set from the arguments.
-A type parameter with a list of kinds takes only a type of one of those kinds.
-
-A value fits a type by its kind.
-A definition that narrows another one fits where that one fits.
-The opposite is also true, because a body checks the rules of a definition when it runs.
-An object or a union fits only its own definition.
-
-### Guards
-
-A path can read an optional property only after a `has` guard.
-A property is optional when the `urn:urn-smith:core:rule:required-properties` use of its object does not name it.
-The guard protects the `then` of an `if` whose `condition` contains the guard, and the `right` of an `and` whose `left` contains it.
-A condition contains a guard when the condition is the guard.
-An `and` also contains a guard when one of its two sides contains it.
-
-A path can read a property of a union value only after a variant guard.
-The guard is an `equals` whose `left` calls `variant` on the path and whose `right` is the `string` of the variant name:
-
-```yaml
-condition:
-  urn:urn-smith:core:operation:equals:
-    left:
-      urn:urn-smith:core:operation:variant:
-        value:
-          path: input.shape
-    right:
-      string: circle
-```
-
-After the guard, a path that ends at the union value itself, such as `input.shape`, has the type of that variant.
-
-### Problems in bodies
-
-The URN of each of these rules starts with `urn:urn-smith:contract-checking:rule:`.
-The check reports that a body breaks one of these rules when the body has the item that follows the name of the rule:
-
-- `body-form`: a node that is not a call, a path, a literal, a `let` or a function.
-- `call-arguments`: a name that the input does not have, or a required property that the call does not give.
-- `bound-name`: a path that starts at no bound name, or a `let` or a function that binds a name again.
-- `free-generated-name`: a `let` or a function that binds a name that [Generated names](#generated-names) refuses.
-- `known-property`: a name in a path that is not a property of the value that it reads.
-- `type-match`: a node whose type does not fit its place.
-- `guarded-read`: a read of an optional property or a variant with no guard.
-
-A call to a URN that does not name an operation breaks `known-part` or `right-section`, as for each other reference.
 
 ## Cycles and finite values
 
 No part reaches itself through other parts:
 
-- an operation that its body calls or its guards name, through a chain of operations.
+- an operation that its guards name, through a chain of operations.
 - a definition that narrows itself, through a chain of narrowings.
-- a rule that its own check needs, through the check, the operations that its body calls, and the rules of those operations and their outputs.
+- a rule that its own check needs, through the check, the conditions of the check, and the rules of those operations and their outputs.
 
 The check follows each chain into the other contracts of the set.
 It reports each part of this contract on a cycle under `urn:urn-smith:contract-checking:rule:acyclic-parts`.

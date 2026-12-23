@@ -1,6 +1,6 @@
 import { parse } from "yaml";
 import { conditionsOf } from "../model/model.ts";
-import { compiledBodyCoveredRule, coveredConditionRule, coveredOutputRule, coveredRuleRule } from "../contracts/scenario-checking.generated.ts";
+import { coveredConditionRule, coveredOutputRule, coveredRuleRule } from "../contracts/scenario-checking.generated.ts";
 import { problemLines } from "../contract/check-set.ts";
 import { type ContractWithFeatures } from "./folder.ts";
 import { problem } from "./read.ts";
@@ -58,12 +58,7 @@ export const operationGaps = (domain: ContractWithFeatures): Map<string, string[
       continue;
     }
     if (checks.has(operation.urn)) continue;
-    const lines =
-      operation.body !== "none"
-        ? outputs.size > 0
-          ? []
-          : problemLines(place, problem(0, compiledBodyCoveredRule))
-        : operation.outputs.flatMap((output, index) => (outputs.has(output.name) ? [] : problemLines(`${place}/outputs/${String(index)}`, problem(0, coveredOutputRule))));
+    const lines = operation.outputs.flatMap((output, index) => (outputs.has(output.name) ? [] : problemLines(`${place}/outputs/${String(index)}`, problem(0, coveredOutputRule))));
     if (lines.length > 0) gaps.set(operation.urn, lines);
   }
   const refusing = refusingIn(domain);

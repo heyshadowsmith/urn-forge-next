@@ -61,7 +61,7 @@ Feature: known-part-check
       true
       """
 
-  Scenario: A call to an operation that does not exist breaks known-part
+  Scenario: A condition that names no operation breaks known-part
     When I run "urn:urn-smith:contract-checking:operation:known-part-check" with:
       """
       value:
@@ -77,7 +77,7 @@ Feature: known-part-check
           definitions:
             order:
               description: The order of the scenario
-              intent: Gives the body a value to read
+              intent: Gives the operation an input
               type: object
               type-parameters: none
               properties:
@@ -89,22 +89,20 @@ Feature: known-part-check
           rules: none
           operations:
             total:
-              description: Works out a value of an order
-              intent: Gives the scenario a body to check
+              description: The total of the scenario
+              intent: Gives the scenario an operation
               type-parameters: none
               input: urn:acme:billing:definition:order
               outputs:
-                - result:
+                - large:
                     value: decimal
                     rules: none
-                    when: always
+                    when: urn:acme:billing:operation:missing
+                - small:
+                    value: none
+                    rules: none
+                    when: otherwise
               rules: none
-              body:
-                urn:urn-smith:core:operation:plus:
-                  left:
-                    decimal: 1
-                  right:
-                    decimal: 2
       """
     Then the output is "result":
       """
@@ -173,11 +171,8 @@ Feature: known-part-check
               type: object
               properties:
                 run:
-                  function:
-                    takes:
-                      total: urn:acme:billing:definition:amount
-                      item: urn:acme:billing:definition:line
-                    gives: decimal
+                  urn:acme:billing:definition:pair:
+                    t: urn:acme:billing:definition:line
             total:
               description: A value
               intent: Names a value
@@ -209,7 +204,6 @@ Feature: known-part-check
                     rules: none
                     when: always
               rules: none
-              body: none
             pick:
               description: Pays an invoice
               intent: Settles what a customer owes
@@ -222,7 +216,6 @@ Feature: known-part-check
                     rules: none
                     when: always
               rules: none
-              body: none
             total:
               description: Pays an invoice
               intent: Settles what a customer owes
@@ -234,7 +227,6 @@ Feature: known-part-check
                     rules: none
                     when: always
               rules: none
-              body: none
         catalog.contract.yaml: |
           contract:
             namespace: acme
@@ -467,7 +459,6 @@ Feature: known-part-check
                     rules: none
                     when: always
               rules: none
-              body: none
       """
     Then the output is "result":
       """
@@ -580,7 +571,7 @@ Feature: known-part-check
       true
       """
 
-  Scenario: A function input that names no part breaks known-part
+  Scenario: A function type breaks known-part
     When I run "urn:urn-smith:contract-checking:operation:known-part-check" with:
       """
       value:
@@ -603,7 +594,7 @@ Feature: known-part-check
                 run:
                   function:
                     takes:
-                      total: totl
+                      total: decimal
                     gives: decimal
           rules: none
           operations: none
@@ -654,7 +645,6 @@ Feature: known-part-check
                     rules: none
                     when: always
               rules: none
-              body: none
       """
     Then the output is "result":
       """

@@ -19,7 +19,7 @@ Feature: right-section-check
               description: The a of the scenario
               intent: Gives the scenario a a
               type-parameters: none
-              type: urn:urn-smith:core:operation:add
+              type: urn:urn-smith:core:operation:sha256
               rules: none
           rules: none
           operations: none
@@ -59,7 +59,7 @@ Feature: right-section-check
       true
       """
 
-  Scenario: A call to a definition breaks right-section
+  Scenario: A condition that names a definition breaks right-section
     When I run "urn:urn-smith:contract-checking:operation:right-section-check" with:
       """
       value:
@@ -75,7 +75,7 @@ Feature: right-section-check
           definitions:
             order:
               description: The order of the scenario
-              intent: Gives the body a value to read
+              intent: Gives the operation an input
               type: object
               type-parameters: none
               properties:
@@ -87,22 +87,20 @@ Feature: right-section-check
           rules: none
           operations:
             total:
-              description: Works out a value of an order
-              intent: Gives the scenario a body to check
+              description: The total of the scenario
+              intent: Gives the scenario an operation
               type-parameters: none
               input: urn:acme:billing:definition:order
               outputs:
-                - result:
+                - large:
                     value: decimal
                     rules: none
-                    when: always
+                    when: urn:acme:billing:definition:order
+                - small:
+                    value: none
+                    rules: none
+                    when: otherwise
               rules: none
-              body:
-                urn:urn-smith:core:definition:pair:
-                  left:
-                    decimal: 1
-                  right:
-                    decimal: 2
       """
     Then the output is "result":
       """
@@ -169,7 +167,6 @@ Feature: right-section-check
                     rules: none
                     when: always
               rules: none
-              body: none
             total-check:
               description: An operation of the fixture
               intent: Gives the tests an operation to name
@@ -181,7 +178,6 @@ Feature: right-section-check
                     rules: none
                     when: always
               rules: none
-              body: none
       """
     Then the output is "result":
       """
@@ -250,7 +246,6 @@ Feature: right-section-check
                     rules: none
                     when: always
               rules: none
-              body: none
             total-check:
               description: An operation of the fixture
               intent: Gives the tests an operation to name
@@ -262,7 +257,6 @@ Feature: right-section-check
                     rules: none
                     when: always
               rules: none
-              body: none
       """
     Then the output is "result":
       """
@@ -338,7 +332,6 @@ Feature: right-section-check
                     rules: none
                     when: always
               rules: none
-              body: none
             total-check:
               description: An operation of the fixture
               intent: Gives the tests an operation to name
@@ -350,7 +343,6 @@ Feature: right-section-check
                     rules: none
                     when: always
               rules: none
-              body: none
       """
     Then the output is "result":
       """

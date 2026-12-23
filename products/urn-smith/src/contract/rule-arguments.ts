@@ -1,7 +1,7 @@
 import { freeKeyCheck, freeKeyRule } from "../contracts/contract-checking.generated.ts";
-import { fill, valueOf } from "../contracts/runtime.ts";
-import { NONE, isRecord, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
-import { createTypes, entries, type FindPart, keys, kindsOf, type InferredType, UNKNOWN } from "./types.ts";
+import { define, parse, ruleCheck, string, valueOf } from "../contracts/runtime.ts";
+import { NONE, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
+import { createTypes, entries, type FindPart, keys, matches, requiredOf, type Scope, scopeOf } from "./types.ts";
 
 const MESSAGES = new Map([
   ["rule-arguments", "Must give each parameter that the check of the rule needs, with a value of its type, and no other"],
@@ -9,100 +9,72 @@ const MESSAGES = new Map([
 ] as const);
 
 const ONE_OF_CHOICES = "urn:urn-smith:core:rule:one-of-choices";
+const FreeTextSchema = define<string>(freeKeyRule.urn, string(), ruleCheck(freeKeyRule, freeKeyCheck, {}));
 
 interface Place {
   at: string;
-  name: string;
-  reserved: Record<string, InferredType>;
+  kinds: string[];
+  reserved: Scope;
   uses: unknown;
 }
 
 export const checkRuleArguments = (own: string, file: Record<string, unknown>, find: FindPart): ProblemWithoutSeverity[] => {
-  const problems: ProblemWithoutSeverity[] = [];
-  const reported = new Set<string>();
-  const report = (path: string, rule: Parameters<typeof MESSAGES.get>[0]): void => {
-    if (reported.has(`${path} ${rule}`)) return;
-    reported.add(`${path} ${rule}`);
-    problems.push({ path, rule: `${CONTRACT_CHECKING_URN}:rule:${rule}`, message: MESSAGES.get(rule) ?? "" });
-  };
-  const types = createTypes(find);
-  const { reset, variable, prune, typeOf, members, required, kindOf, unify, literal } = types;
+  const { typeOf, definition, members, mismatches } = createTypes(find);
+  const problem = (path: string, rule: Parameters<typeof MESSAGES.get>[0]): ProblemWithoutSeverity => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:${rule}`, message: MESSAGES.get(rule)! });
 
-  const rigid = (parameters: unknown): Record<string, InferredType> => Object.fromEntries(entries(parameters).map(([name, kinds]) => [name, { k: "param", name, kinds: kindsOf(kinds) } as InferredType]));
-
-  const checkUse = (place: Place, index: number, use: unknown): void => {
-    for (const [urn, given] of entries(use)) {
-      const at = `${place.at}/rules/${index}/${urn}`;
-      const rule = find(urn);
-      const declared = valueOf(rule, "check");
-      if (declared === "none") {
-        report(at, "listed-place");
-        continue;
-      }
-      const check = typeof declared === "string" ? find(declared) : undefined;
-      if (rule === undefined || check === undefined) continue;
-      const places = valueOf(rule, "applies-to");
-      const appliesTo = Array.isArray(places) ? places.map((item) => String(item)) : [];
-      if (place.name !== "" && !appliesTo.includes(place.name)) report(at, "listed-place");
-      reset();
-      const vars = Object.fromEntries(entries(valueOf(check, "type-parameters")).map(([name, kinds]) => [name, variable(kindsOf(kinds))]));
-      const input = prune(typeOf(valueOf(check, "input"), vars));
-      if (input.k !== "def" || input.kind !== "object") continue;
-      const properties = members(input, "properties");
-      const fits = Object.entries(place.reserved).every(([name, type]) => {
-        const wanted = properties.get(name);
-        return wanted !== undefined && unify(wanted, type);
-      });
-      if (!fits) {
-        report(at, "listed-place");
-        continue;
-      }
-      const args = given === NONE ? {} : given;
-      if (!isRecord(args)) continue;
-      const choices = urn === ONE_OF_CHOICES ? valueOf(args, "choices") : undefined;
-      (Array.isArray(choices) ? choices : []).forEach((choice, position) => {
-        if (typeof choice === "string" && !freeKeyCheck({ value: choice })) problems.push({ path: `${at}/choices/${position}`, rule: freeKeyRule.urn, message: fill(freeKeyRule.message, {}) });
-      });
-      const parameters = [...properties.keys()].filter((name) => !(name in place.reserved));
-      for (const [name, value] of Object.entries(args)) {
-        const wanted = properties.get(name);
-        if (wanted === undefined || !parameters.includes(name)) report(`${at}/${name}`, "rule-arguments");
-        else for (const mismatch of literal(wanted, value, `${at}/${name}`)) report(mismatch.path, "rule-arguments");
-      }
-      if (required(input).some((name) => parameters.includes(name) && !(name in args))) report(at, "rule-arguments");
-    }
+  const checkUse = ({ kinds, reserved }: Place, urn: string, given: unknown, at: string): ProblemWithoutSeverity[] => {
+    const rule = find(urn);
+    const declared = valueOf(rule, "check");
+    if (declared === NONE) return [problem(at, "listed-place")];
+    const check = find(String(declared));
+    const input = typeOf(valueOf(check, "input"), scopeOf(check, "variable"));
+    if (input.kind !== "object") return [];
+    const properties = members(input, "properties");
+    const bound: Scope = new Map();
+    const places = Object.values(valueOf(rule, "applies-to") as object);
+    const fits = [...reserved].every(([name, type]) => properties.has(name) && matches(properties.get(name)!, type, bound));
+    const misplaced = fits && kinds.every((kind) => places.includes(kind)) ? [] : [problem(at, "listed-place")];
+    if (!fits) return misplaced;
+    const parameters = new Map([...properties].filter(([name]) => !reserved.has(name)));
+    const missing = requiredOf(find(input.name)).some((name) => parameters.has(name) && !keys(given).includes(name));
+    return [
+      ...misplaced,
+      ...Object.values(valueOf(valueOf({ [urn]: given }, ONE_OF_CHOICES), "choices") ?? []).flatMap((choice, position) =>
+        Object.values(valueOf(parse(FreeTextSchema, String(choice)), "issues") ?? []).map(({ rule, message }: { rule: string; message: string }) => ({ path: `${at}/choices/${position}`, rule, message })),
+      ),
+      ...entries(given).flatMap(([name, value]) => {
+        const wanted = parameters.get(name);
+        return (wanted === undefined ? [`${at}/${name}`] : mismatches(wanted, value, `${at}/${name}`, bound)).map((path) => problem(path, "rule-arguments"));
+      }),
+      ...(missing ? [problem(at, "rule-arguments")] : []),
+    ];
   };
 
-  const checkPlace = (place: Place): void => {
-    (Array.isArray(place.uses) ? place.uses : []).forEach((use, index) => checkUse(place, index, use));
+  const checkPlace = (place: Place): ProblemWithoutSeverity[] => {
+    const uses = Array.isArray(place.uses) ? place.uses : [];
+    return uses.flatMap((use, index) => entries(use).flatMap(([urn, given]) => checkUse(place, urn, given, `${place.at}/rules/${index}/${urn}`)));
   };
 
-  for (const [name, definition] of entries(valueOf(file, "definitions"))) {
-    if (!isRecord(definition)) continue;
-    const scope = rigid(valueOf(definition, "type-parameters"));
-    const urn = `${own}:definition:${name}`;
-    const parameters = keys(valueOf(definition, "type-parameters"));
-    const value = prune(typeOf(parameters.length === 0 ? urn : { [urn]: Object.fromEntries(parameters.map((parameter) => [parameter, parameter])) }, scope));
-    checkPlace({ at: `/definitions/${name}`, name: value.k === "unknown" || value.k === "param" ? "" : kindOf(value), reserved: { value }, uses: valueOf(definition, "rules") });
-  }
-
-  for (const [name, operation] of entries(valueOf(file, "operations"))) {
-    if (!isRecord(operation)) continue;
-    const scope = rigid(valueOf(operation, "type-parameters"));
-    const input = typeOf(valueOf(operation, "input"), scope);
-    const at = `/operations/${name}`;
-    checkPlace({ at, name: "operation", reserved: { input }, uses: valueOf(operation, "rules") });
-    const outputs = valueOf(operation, "outputs");
-    (Array.isArray(outputs) ? outputs : []).forEach((output, index) => {
-      for (const [outputName, fields] of entries(output)) {
-        if (!isRecord(fields)) continue;
-        const value = valueOf(fields, "value");
-        const output = value === NONE ? UNKNOWN : typeOf(value, scope);
-        checkPlace({ at: `${at}/outputs/${index}/${outputName}`, name: "output", reserved: { input, output }, uses: valueOf(fields, "rules") });
-      }
-    });
-  }
-  return problems;
+  return [
+    ...entries(valueOf(file, "definitions")).flatMap(([name, part]) => {
+      const value = definition(`${own}:definition:${name}`, scopeOf(part, "parameter"));
+      return checkPlace({ at: `/definitions/${name}`, kinds: value.kinds, reserved: new Map([["value", value]]), uses: valueOf(part, "rules") });
+    }),
+    ...entries(valueOf(file, "operations")).flatMap(([name, operation]) => {
+      const scope = scopeOf(operation, "parameter");
+      const input = typeOf(valueOf(operation, "input"), scope);
+      const at = `/operations/${name}`;
+      const outputs = Object.values(valueOf(operation, "outputs") as object);
+      return [
+        ...checkPlace({ at, kinds: ["operation"], reserved: new Map([["input", input]]), uses: valueOf(operation, "rules") }),
+        ...outputs.flatMap((output, index) =>
+          entries(output).flatMap(([outputName, fields]) =>
+            checkPlace({ at: `${at}/outputs/${index}/${outputName}`, kinds: ["output"], reserved: new Map([["input", input], ["output", typeOf(valueOf(fields, "value"), scope)]]), uses: valueOf(fields, "rules") }),
+          ),
+        ),
+      ];
+    }),
+  ];
 };
 
 const RESERVED = new Map([
@@ -112,22 +84,15 @@ const RESERVED = new Map([
 const PARAMETER = /\{([^{}]*)\}/gu;
 
 export const checkMessageParameters = (file: Record<string, unknown>, find: FindPart): ProblemWithoutSeverity[] => {
-  const { typeOf, prune, members, variable } = createTypes(find);
+  const { typeOf, members } = createTypes(find);
   return entries(valueOf(file, "rules")).flatMap(([name, rule]) => {
-    const declared = valueOf(rule, "check");
-    if (!isRecord(rule) || typeof declared !== "string") return [];
-    const check = find(declared);
-    if (check === undefined) return [];
-    const vars = Object.fromEntries(entries(valueOf(check, "type-parameters")).map(([parameter, kinds]) => [parameter, variable(kindsOf(kinds))]));
-    const input = prune(typeOf(valueOf(check, "input"), vars));
-    if (input.k !== "def" || input.kind !== "object") return [];
-    const appliesTo = valueOf(rule, "applies-to");
-    const places = Array.isArray(appliesTo) ? appliesTo.map((item) => String(item)) : [];
-    const reserved = places.flatMap((place) => RESERVED.get(place) ?? ["value"]);
+    const check = find(String(valueOf(rule, "check")));
+    const input = typeOf(valueOf(check, "input"), scopeOf(check, "variable"));
+    if (input.kind !== "object") return [];
+    const reserved = Object.values(valueOf(rule, "applies-to") as object).flatMap((place) => RESERVED.get(String(place)) ?? ["value"]);
     const parameters = [...members(input, "properties").keys()].filter((parameter) => !reserved.includes(parameter));
     return ["failure-message", "fix"].flatMap((field) => {
-      const text = valueOf(rule, field);
-      const named = typeof text === "string" ? [...text.matchAll(PARAMETER)].map(([, parameter = ""]) => parameter) : [];
+      const named = [...String(valueOf(rule, field)).matchAll(PARAMETER)].map(([, parameter = ""]) => parameter);
       return named.every((parameter) => parameters.includes(parameter))
         ? []
         : [{ path: `/rules/${name}/${field}`, rule: `${CONTRACT_CHECKING_URN}:rule:message-parameters`, message: "Must name in braces only parameters of the rule" }];

@@ -1,171 +1,84 @@
 import { NONE, isRecord } from "./problem.ts";
 import { Decimal, valueOf } from "../contracts/runtime.ts";
 
-export type Kinds = string[] | "any";
+export type Scope = Map<string, InferredType>;
 
-export type InferredType =
-  | { k: "prim"; name: string }
-  | { k: "list"; item: InferredType }
-  | { k: "map"; value: InferredType }
-  | { k: "def"; urn: string; kind: string; args: Record<string, InferredType> }
-  | { k: "fn"; takes: Record<string, InferredType>; gives: InferredType }
-  | { k: "param"; name: string; kinds: Kinds }
-  | { k: "var"; id: number; kinds: Kinds }
-  | { k: "unknown" };
-
-export type FindPart = (urn: string) => Record<string, unknown> | undefined;
-
-export interface Mismatch {
-  path: string;
-  name: boolean;
+export interface InferredType {
+  kind: string;
+  kinds: string[];
+  name: string;
+  args: Scope;
 }
 
-export const CORE = "urn:urn-smith:core";
-export const URN = /^urn:[a-z0-9-]+:[a-z0-9-]+:(definition|rule|operation):[a-z0-9-]+$/u;
-export const UNKNOWN: InferredType = { k: "unknown" };
+export type FindPart = (urn: string) => unknown;
+
+const ANY = ["boolean", "decimal", "string", "object", "array", "map", "union"];
 const PRIMS = ["boolean", "decimal", "string"];
-const REQUIRED = `${CORE}:rule:required-properties`;
-const DEPTH = 64;
+const REQUIRED = "urn:urn-smith:core:rule:required-properties";
 
 export const entries = (value: unknown): [string, unknown][] => (isRecord(value) ? Object.entries(value) : []);
 export const keys = (value: unknown): string[] => (value === NONE ? [] : Object.keys(isRecord(value) ? value : {}));
-export const kindsOf = (value: unknown): Kinds => (Array.isArray(value) ? value.map((item) => String(item)) : "any");
-export const typeIn = (types: Record<string, InferredType>, name: string): InferredType | undefined => new Map(Object.entries(types)).get(name);
+
+const typed = (kind: string, name = "", args: Scope = new Map()): InferredType => ({ kind, kinds: [kind], name, args });
+
+const UNKNOWN: InferredType = { ...typed("unknown"), kinds: [] };
+
+export const scopeOf = (part: unknown, kind: "parameter" | "variable"): Scope =>
+  new Map(entries(valueOf(part, "type-parameters")).map(([name, kinds]) => [name, { ...typed(kind, name), kinds: Array.isArray(kinds) ? kinds.map((each) => String(each)) : ANY }]));
+
+export const requiredOf = (part: unknown): string[] => {
+  const uses = valueOf(part, "rules");
+  return (Array.isArray(uses) ? uses : []).flatMap((use) => (valueOf(valueOf(use, REQUIRED), "properties") ?? []) as string[]);
+};
+
+export const matches = (pattern: InferredType, type: InferredType, bound: Scope): boolean => {
+  if (pattern.kind === "unknown" || type.kind === "unknown") return true;
+  if (pattern.kind !== "variable") return pattern.kind === type.kind && pattern.name === type.name && [...pattern.args].every(([name, arg]) => matches(arg, type.args.get(name)!, bound));
+  const known = bound.get(pattern.name);
+  if (known !== undefined) return matches(known, type, bound);
+  bound.set(pattern.name, type);
+  return type.kinds.every((kind) => pattern.kinds.includes(kind));
+};
 
 export const createTypes = (find: FindPart) => {
-  let fresh = 0;
-  let bound = new Map<number, InferredType>();
-
-  const reset = (): void => {
-    bound = new Map();
+  const typeOf = (expression: unknown, scope: Scope, visiting: string[] = []): InferredType => {
+    if (typeof expression === "string") return scope.get(expression) ?? (PRIMS.includes(expression) ? typed(expression) : definition(expression, new Map(), visiting));
+    const [found = UNKNOWN] = entries(expression).map(([urn, given]) => definition(urn, new Map(entries(given).map(([name, type]) => [name, typeOf(type, scope, visiting)])), visiting));
+    return found;
   };
 
-  const variable = (kinds: Kinds): InferredType => ({ k: "var", id: fresh++, kinds });
-
-  const prune = (type: InferredType): InferredType => {
-    let current = type;
-    while (current.k === "var" && bound.has(current.id)) current = bound.get(current.id) ?? UNKNOWN;
-    return current;
-  };
-
-  const typeOf = (expression: unknown, scope: Record<string, InferredType>, depth = 0): InferredType => {
-    if (depth > DEPTH) return UNKNOWN;
-    if (typeof expression === "string") {
-      const named = typeIn(scope, expression);
-      if (named !== undefined) return named;
-      if (PRIMS.includes(expression)) return { k: "prim", name: expression };
-      return URN.test(expression) ? definition(expression, {}, depth) : UNKNOWN;
-    }
-    const [[name, given] = ["", undefined]] = entries(expression);
-    if (name === "function" && isRecord(given)) {
-      return { k: "fn", takes: Object.fromEntries(entries(valueOf(given, "takes")).map(([key, type]) => [key, typeOf(type, scope, depth + 1)])), gives: typeOf(valueOf(given, "gives"), scope, depth + 1) };
-    }
-    if (!URN.test(name)) return UNKNOWN;
-    return definition(name, Object.fromEntries(entries(given).map(([key, type]) => [key, typeOf(type, scope, depth + 1)])), depth);
-  };
-
-  const definition = (urn: string, args: Record<string, InferredType>, depth: number): InferredType => {
+  const definition = (urn: string, given: Scope, visiting: string[] = []): InferredType => {
+    if (visiting.includes(urn)) return UNKNOWN;
     const part = find(urn);
-    if (part === undefined) return UNKNOWN;
-    const scope = Object.fromEntries(keys(valueOf(part, "type-parameters")).map((name) => [name, typeIn(args, name) ?? UNKNOWN]));
+    const scope: Scope = new Map(keys(valueOf(part, "type-parameters")).map((name) => [name, given.get(name) ?? UNKNOWN]));
     const kind = valueOf(part, "type");
-    if (kind === "object" || kind === "union") return { k: "def", urn, kind, args: scope };
-    if (kind === "array") return { k: "list", item: typeOf(valueOf(part, "items"), scope, depth + 1) };
-    if (kind === "map") return { k: "map", value: typeOf(valueOf(part, "values"), scope, depth + 1) };
-    return typeOf(kind, scope, depth + 1);
+    const inner = (field: string): InferredType => typeOf(valueOf(part, field), scope, [...visiting, urn]);
+    if (kind === "object" || kind === "union") return typed(kind, urn, scope);
+    if (kind === "array") return typed(kind, "", new Map([["items", inner("items")]]));
+    if (kind === "map") return typed(kind, "", new Map([["items", inner("values")]]));
+    return inner("type");
   };
 
-  const members = (type: InferredType & { k: "def" }, field: string): Map<string, InferredType> => new Map(entries(valueOf(find(type.urn), field)).map(([name, member]) => [name, typeOf(member, type.args)]));
+  const members = (type: InferredType, field: string): Scope => new Map(entries(valueOf(find(type.name), field)).map(([name, member]) => [name, typeOf(member, type.args)]));
 
-  const requiredOf = (rules: unknown): string[] =>
-    (Array.isArray(rules) ? rules : []).flatMap((use) => {
-      const names = valueOf(valueOf(use, REQUIRED), "properties");
-      return Array.isArray(names) ? names.map((item) => String(item)) : [];
+  const mismatches = (wanted: InferredType, value: unknown, at: string, bound: Scope): string[] => {
+    const type = bound.get(wanted.name) ?? wanted;
+    if (type.kind === "decimal") return value instanceof Decimal ? [] : [at];
+    if (type.kind === "string" || type.kind === "boolean") return typeof value === type.kind ? [] : [at];
+    if (type.kind === "array" || type.kind === "map") {
+      if (value === NONE) return [];
+      const fits = type.kind === "array" ? Array.isArray(value) : isRecord(value);
+      return fits ? Object.entries(value as object).flatMap(([key, item]) => mismatches(type.args.get("items")!, item, `${at}/${key}`, bound)) : [at];
+    }
+    if (type.kind !== "object") return [];
+    if (!isRecord(value)) return [at];
+    const properties = members(type, "properties");
+    const found = Object.entries(value).flatMap(([key, item]) => {
+      const property = properties.get(key);
+      return property === undefined ? [`${at}/${key}`] : mismatches(property, item, `${at}/${key}`, bound);
     });
-
-  const required = (type: InferredType & { k: "def" }): string[] => requiredOf(valueOf(find(type.urn), "rules"));
-
-  const kindOf = (type: InferredType): string => {
-    if (type.k === "prim") return type.name;
-    if (type.k === "list") return "array";
-    if (type.k === "map") return "map";
-    if (type.k === "def") return type.kind;
-    return "function";
+    return requiredOf(find(type.name)).every((name) => Object.hasOwn(value, name)) ? found : [...found, at];
   };
 
-  const allows = (kinds: Kinds, type: InferredType): boolean => {
-    if (kinds === "any" || type.k === "unknown") return true;
-    if (type.k === "param" || type.k === "var") return type.kinds !== "any" && type.kinds.every((kind) => kinds.includes(kind));
-    return kinds.includes(kindOf(type));
-  };
-
-  const occurs = (id: number, type: InferredType): boolean => {
-    const t = prune(type);
-    if (t.k === "var") return t.id === id;
-    if (t.k === "list") return occurs(id, t.item);
-    if (t.k === "map") return occurs(id, t.value);
-    if (t.k === "def") return Object.values(t.args).some((arg) => occurs(id, arg));
-    if (t.k === "fn") return [...Object.values(t.takes), t.gives].some((arg) => occurs(id, arg));
-    return false;
-  };
-
-  const bind = (variable: InferredType & { k: "var" }, type: InferredType): boolean => {
-    if (type.k === "var") {
-      if (type.id === variable.id) return true;
-      const kinds = variable.kinds === "any" ? type.kinds : type.kinds === "any" ? variable.kinds : variable.kinds.filter((kind) => (type.kinds as string[]).includes(kind));
-      if (kinds !== "any" && kinds.length === 0) return false;
-      const merged = { k: "var" as const, id: fresh++, kinds };
-      bound.set(type.id, merged);
-      bound.set(variable.id, merged);
-      return true;
-    }
-    if (!allows(variable.kinds, type) || occurs(variable.id, type)) return false;
-    bound.set(variable.id, type);
-    return true;
-  };
-
-  const unify = (wanted: InferredType, given: InferredType): boolean => {
-    const a = prune(wanted);
-    const b = prune(given);
-    if (a.k === "unknown" || b.k === "unknown") return true;
-    if (a.k === "var") return bind(a, b);
-    if (b.k === "var") return bind(b, a);
-    if (a.k === "param" || b.k === "param") return a.k === "param" && b.k === "param" && a.name === b.name;
-    if (a.k === "prim") return b.k === "prim" && a.name === b.name;
-    if (a.k === "list") return b.k === "list" && unify(a.item, b.item);
-    if (a.k === "map") return b.k === "map" && unify(a.value, b.value);
-    if (a.k === "def") return b.k === "def" && a.urn === b.urn && Object.entries(a.args).every(([name, arg]) => unify(arg, typeIn(b.args, name) ?? UNKNOWN));
-    if (b.k !== "fn" || keys(a.takes).join() !== keys(b.takes).join()) return false;
-    return Object.entries(a.takes).every(([name, arg]) => unify(arg, typeIn(b.takes, name) ?? UNKNOWN)) && unify(a.gives, b.gives);
-  };
-
-  const literal = (type: InferredType, value: unknown, at: string): Mismatch[] => {
-    const t = prune(type);
-    const fails = [{ path: at, name: false }];
-    if (t.k === "unknown" || t.k === "var" || t.k === "param") return [];
-    if (t.k === "prim") {
-      const ok = (t.name === "decimal" && value instanceof Decimal) || (t.name === "string" && typeof value === "string") || (t.name === "boolean" && typeof value === "boolean");
-      return ok ? [] : fails;
-    }
-    if (t.k === "list") {
-      if (value === NONE) return [];
-      return Array.isArray(value) ? value.flatMap((item, index) => literal(t.item, item, `${at}/${index}`)) : fails;
-    }
-    if (t.k === "map") {
-      if (value === NONE) return [];
-      return isRecord(value) ? Object.entries(value).flatMap(([key, item]) => literal(t.value, item, `${at}/${key}`)) : fails;
-    }
-    if (t.k === "def" && t.kind === "object") {
-      if (!isRecord(value)) return fails;
-      const properties = members(t, "properties");
-      const found = Object.entries(value).flatMap(([key, item]) => {
-        const wanted = properties.get(key);
-        return wanted === undefined ? [{ path: `${at}/${key}`, name: true }] : literal(wanted, item, `${at}/${key}`);
-      });
-      return required(t).some((name) => !Object.hasOwn(value, name)) ? [...found, { path: at, name: true }] : found;
-    }
-    return t.k === "fn" ? fails : [];
-  };
-
-  return { reset, variable, prune, typeOf, members, required, requiredOf, kindOf, unify, literal };
+  return { typeOf, definition, members, mismatches };
 };

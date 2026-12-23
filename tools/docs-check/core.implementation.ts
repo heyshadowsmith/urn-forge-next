@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import { type CoreImplementation, DurationSchema, type Entry, type Link, type ListOf, type Timestamp, TimePartsSchema, TimestampSchema } from "./core.generated.ts";
+import { type CoreImplementation, DurationSchema, type Timestamp, TimePartsSchema, TimestampSchema } from "./core.generated.ts";
 import { CASE_FOLDS } from "./case-folding.generated.ts";
-import { parseOrFail, Decimal, Failure, jsonType, type Mode, valueOf } from "./runtime.ts";
+import { parseOrFail, Decimal, Failure, jsonType, valueOf } from "./runtime.ts";
 import { requireTzVersion } from "./tz-version.ts";
 
 export { TZ_VERSION } from "./tz-version.ts";
@@ -24,15 +24,7 @@ const same = (left: unknown, right: unknown): boolean => {
   return left === right;
 };
 
-const codePoints = (text: string): number[] => Array.from(text, (character) => character.codePointAt(0)!);
-
-const byCodePoint = (left: string, right: string): number => {
-  const [a, b] = [[...codePoints(left), -Infinity], [...codePoints(right), -Infinity]];
-  return a.map((point, index) => point - b[index]!).find((difference) => difference !== 0)!;
-};
-
-const order = (left: Decimal | string, right: Decimal | string): number =>
-  left instanceof Decimal ? left.compare(right as Decimal) : byCodePoint(left, right as string);
+const characterCount = (text: string): number => Array.from(text).length;
 
 const whole = (value: Decimal): number => Number(value.units);
 
@@ -201,80 +193,8 @@ const firstAtOrAfter = (offsetAt: (seconds: number) => number, local: number): n
 const two = (value: number): string => String(value).padStart(2, "0");
 
 export const implementation: CoreImplementation = {
-  equals: (input) => same(input.left, input.right),
-  lessThan: (input) => order(input.left, input.right) < 0,
-  add: (input) => input.left.add(input.right),
-  negate: (input) => input.value.negate(),
-  multiply: (input) => input.left.multiply(input.right),
-  divide: (input) => input.dividend.divide(input.divisor, whole(input.scale), input.mode as Mode),
-  power: (input) => input.base.pow(whole(input.exponent)),
-  squareRoot: (input) => input.value.sqrt(whole(input.scale), input.mode as Mode),
-  scaleOf: (input) => Decimal.of(String(input.value.scaleOf())),
-  concatenate: (input) => `${input.left}${input.right}`,
-  codePoints: (input) => Array.from(input.text) as ListOf<string>,
-  codePoint: (input) => {
-    const points = codePoints(input.text);
-    return points.length === 1 ? Decimal.of(String(points[0])) : fail("code-point", "the text is not one code point");
-  },
-  matches: (input) => iRegexp("matches", input.regex).test(input.text),
-  hasFormat: (input) => FORMATS[input.format]!(input.text),
   caseFold: (input) => Array.from(input.text, (character) => CASE_FOLD.get(character.codePointAt(0)!) ?? character).join(""),
-  toDecimal: (input) => Decimal.of(input.text),
-  toString: (input) => input.value.toString(),
   sha256: (input) => createHash("sha256").update(input.text, "utf8").digest("hex"),
-  at: (input) => {
-    const index = Number(input.index.units);
-    return input.index.scale === 0 && input.index.units >= 0n && index < input.list.length ? input.list[index]! : fail("at", `${input.index.toString()} is not an index of the list`);
-  },
-  append: (input) => [...input.list, input.item] as unknown as typeof input.list,
-  reduce: (input) => input.list.reduce((total, item) => input.step({ item, total }), input.start),
-  descendants: (input) => {
-    const maps: string[] = input.maps ?? [];
-    const found: (typeof input.root)[] = [];
-    const visit = (node: typeof input.root): void => {
-      found.push(node);
-      for (const name of input.children) {
-        const child = isRecord(node) ? node[name] : undefined;
-        if (child === undefined) continue;
-        if (Array.isArray(child)) child.forEach(visit);
-        else if (maps.includes(name) && isRecord(child)) for (const key of Object.keys(child).sort(byCodePoint)) visit(child[key] as typeof input.root);
-        else visit(child as typeof input.root);
-      }
-    };
-    visit(input.root);
-    return found as ListOf<typeof input.root>;
-  },
-  reaches: (input) => {
-    type Key = ReturnType<typeof input.from>;
-    const next = new Map<string, Key[]>();
-    const keys = new Map<string, Key>();
-    const id = (value: Key): string => (value instanceof Decimal ? `d${value.toString()}` : `s${value}`);
-    for (const item of input.links) {
-      const [from, to] = [input.from({ item }), input.to({ item })];
-      keys.set(id(from), from);
-      next.set(id(from), [...(next.get(id(from)) ?? []), to]);
-    }
-    const pairs: Link<Key>[] = [];
-    for (const start of keys.values()) {
-      const seen = new Map<string, Key>();
-      const queue = [...(next.get(id(start)) ?? [])];
-      while (queue.length > 0) {
-        const key = queue.shift() as Key;
-        if (seen.has(id(key))) continue;
-        seen.set(id(key), key);
-        queue.push(...(next.get(id(key)) ?? []));
-      }
-      for (const to of seen.values()) pairs.push({ from: start, to } as Link<Key>);
-    }
-    pairs.sort((left, right) => order(left.from, right.from) || order(left.to, right.to));
-    return pairs as ListOf<Link<Key>>;
-  },
-  entries: (input) =>
-    Object.keys(input.map)
-      .filter((key) => input.map[key] !== undefined)
-      .sort(byCodePoint)
-      .map((key) => ({ key, value: input.map[key] })) as unknown as ListOf<Entry<(typeof input.map)[string]>>,
-  fail: (input) => fail("fail", input.because),
   timestampOf: (input) => {
     const found = DATE_TIME.exec(input.text);
     const date = dateOf(input.text.slice(0, 10));
@@ -332,8 +252,8 @@ export const implementation: CoreImplementation = {
     const shift = TEN.pow(Math.max(value.scaleOf(), factor.scaleOf()));
     return value.multiply(shift).units % factor.multiply(shift).units === 0n;
   },
-  atLeastCharactersCheck: (input) => codePoints(input.value).length >= whole(input.count),
-  atMostCharactersCheck: (input) => codePoints(input.value).length <= whole(input.count),
+  atLeastCharactersCheck: (input) => characterCount(input.value) >= whole(input.count),
+  atMostCharactersCheck: (input) => characterCount(input.value) <= whole(input.count),
   matchesPatternCheck: (input) => iRegexp("matches-pattern-check", input.pattern).test(input.value),
   standardFormatCheck: (input) => FORMATS[input.format]!(input.value),
   atLeastItemsCheck: (input) => input.value.length >= whole(input.count),

@@ -56,45 +56,6 @@ export const blockStyleRule: rt.Rule = {
 };
 
 /**
- * Each node of a body is a call, a path, a literal, a let or a function, each a map of one entry
- *
- * @intent Gives each node of a body one meaning
- * @see urn:urn-smith:contract-checking:rule:body-form
- */
-export const bodyFormRule: rt.Rule = {
-  urn: "urn:urn-smith:contract-checking:rule:body-form",
-  severity: "error",
-  message: ["Must be a call, a path, a literal, a let or a function, each a map of one entry"],
-  fix: ["Write the node as a call, a path, a literal, a let or a function"],
-};
-
-/**
- * An operation with a body has exactly one output, named result, with the guard always
- *
- * @intent Lets a compiled body fill the one output of its operation
- * @see urn:urn-smith:contract-checking:rule:body-gives-result
- */
-export const bodyGivesResultRule: rt.Rule = {
-  urn: "urn:urn-smith:contract-checking:rule:body-gives-result",
-  severity: "error",
-  message: ["An operation with a body must have exactly one output, named result, with the guard always"],
-  fix: ["Give the operation one output named result with the guard always, or leave its body none and write it in the implementation"],
-};
-
-/**
- * Each path starts at input or at a name that an enclosing let or function binds, and each bound name is new
- *
- * @intent Makes each name of a body mean one value
- * @see urn:urn-smith:contract-checking:rule:bound-name
- */
-export const boundNameRule: rt.Rule = {
-  urn: "urn:urn-smith:contract-checking:rule:bound-name",
-  severity: "error",
-  message: ["Must start at input or at a name that an enclosing let or function binds, and bind only new names"],
-  fix: ["Start the path at input or at a bound name, and give each bound name a new name"],
-};
-
-/**
  * Each lower bound of a measure is at most its upper bound, and below it when either is exclusive
  *
  * @intent Refuses a range that no value can be in
@@ -105,19 +66,6 @@ export const boundsInOrderRule: rt.Rule = {
   severity: "error",
   message: ["Must have each lower bound at most its upper bound, and below it when either is exclusive"],
   fix: ["Lower the lower bound or raise the upper bound"],
-};
-
-/**
- * Each call gives each required property of the input of its operation, and only properties of that input
- *
- * @intent Calls each operation with the input it declares
- * @see urn:urn-smith:contract-checking:rule:call-arguments
- */
-export const callArgumentsRule: rt.Rule = {
-  urn: "urn:urn-smith:contract-checking:rule:call-arguments",
-  severity: "error",
-  message: ["Must give each required property of the input, and only properties of the input"],
-  fix: ["Give each required property of the input, and remove the others"],
 };
 
 /**
@@ -238,19 +186,6 @@ export const freeKeyRule: rt.Rule = {
 };
 
 /**
- * A body reads an optional property only after a has guard, and a variant only after a variant guard
- *
- * @intent Keeps a body from reading a value that may not be there
- * @see urn:urn-smith:contract-checking:rule:guarded-read
- */
-export const guardedReadRule: rt.Rule = {
-  urn: "urn:urn-smith:contract-checking:rule:guarded-read",
-  severity: "error",
-  message: ["Must read an optional property only after a has guard, and a variant only after a variant guard"],
-  fix: ["Guard the read with has or with variant"],
-};
-
-/**
  * The guards of the outputs are in order: always for a single output, and otherwise the URN of an operation for each output but the last, which has otherwise
  *
  * @intent Makes exactly one output apply to each input
@@ -300,19 +235,6 @@ export const knownPartRule: rt.Rule = {
   severity: "error",
   message: ["Must name a kind, a type parameter of this part, or a part of this contract that exists"],
   fix: ["Name a kind, a type parameter or a part that exists"],
-};
-
-/**
- * Each name of a path after its root is a property of the value that it reads
- *
- * @intent Refuses a path that reads nothing
- * @see urn:urn-smith:contract-checking:rule:known-property
- */
-export const knownPropertyRule: rt.Rule = {
-  urn: "urn:urn-smith:contract-checking:rule:known-property",
-  severity: "error",
-  message: ["Must name a property of the value that the path reads"],
-  fix: ["Name a property of the value"],
 };
 
 /**
@@ -389,7 +311,7 @@ export const namedContractRule: rt.Rule = {
 export const notReservedRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:not-reserved",
   severity: "error",
-  message: ["Must not be a kind or one of none, always, otherwise, function and any"],
+  message: ["Must not be a kind or one of none, always, otherwise and any"],
   fix: ["Choose another name for the part"],
 };
 
@@ -573,19 +495,6 @@ export const typeArgumentsMatchRule: rt.Rule = {
   severity: "error",
   message: ["Must give each type parameter of the definition once, and no other"],
   fix: ["Give each type parameter once, and remove the others"],
-};
-
-/**
- * Each value of a body has the type that its place needs
- *
- * @intent Keeps a body from giving a value of the wrong type
- * @see urn:urn-smith:contract-checking:rule:type-match
- */
-export const typeMatchRule: rt.Rule = {
-  urn: "urn:urn-smith:contract-checking:rule:type-match",
-  severity: "error",
-  message: ["Must have the type that this place needs"],
-  fix: ["Give a value of the type that the place needs"],
 };
 
 /**
@@ -1436,103 +1345,7 @@ export type Outputs = OutputEntry[] & v.Brand<"urn:urn-smith:contract-checking:d
 export const OutputsSchema: v.GenericSchema<unknown, Outputs> = rt.define<Outputs>("urn:urn-smith:contract-checking:definition:outputs", rt.list(OutputEntrySchema), rt.ruleCheck(core.atLeastItemsRule, core.atLeastItemsCheck, { count: rt.Decimal.of("1") }), rt.ruleCheck(guardsInOrderRule, guardsInOrderCheck, {}));
 
 /**
- * A word of the body language, or the URN of an operation
- *
- * @intent Names what a node of a body does
- * @see urn:urn-smith:contract-checking:definition:body-key
- */
-export type BodyKey = string & v.Brand<"urn:urn-smith:contract-checking:definition:body-key">;
-
-/**
- * A word of the body language, or the URN of an operation
- *
- * @intent Names what a node of a body does
- * @see urn:urn-smith:contract-checking:definition:body-key
- */
-export const BodyKeySchema: v.GenericSchema<unknown, BodyKey> = rt.define<BodyKey>("urn:urn-smith:contract-checking:definition:body-key", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck, { pattern: "[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }));
-
-/**
- * A node of a body as a map
- *
- * @intent Holds the arguments of a call or the parts of a let
- * @see urn:urn-smith:contract-checking:definition:tree-map
- */
-export type TreeMap = { [key: string]: Tree } & v.Brand<"urn:urn-smith:contract-checking:definition:tree-map">;
-
-/**
- * A node of a body as a map
- *
- * @intent Holds the arguments of a call or the parts of a let
- * @see urn:urn-smith:contract-checking:definition:tree-map
- */
-export const TreeMapSchema: v.GenericSchema<unknown, TreeMap> = rt.define<TreeMap>("urn:urn-smith:contract-checking:definition:tree-map", rt.map(BodyKeySchema, v.lazy(() => TreeSchema)));
-
-/**
- * A node of a body as a list
- *
- * @intent Holds the items of a literal list
- * @see urn:urn-smith:contract-checking:definition:tree-list
- */
-export type TreeList = Tree[] & v.Brand<"urn:urn-smith:contract-checking:definition:tree-list">;
-
-/**
- * A node of a body as a list
- *
- * @intent Holds the items of a literal list
- * @see urn:urn-smith:contract-checking:definition:tree-list
- */
-export const TreeListSchema: v.GenericSchema<unknown, TreeList> = rt.define<TreeList>("urn:urn-smith:contract-checking:definition:tree-list", rt.list(v.lazy(() => TreeSchema)));
-
-/**
- * A node of a body: a map, a text, a number, a boolean or a list
- *
- * @intent Holds what each node of a body gives to the node above it
- * @see urn:urn-smith:contract-checking:definition:tree
- */
-export type Tree = (TreeMap | string | rt.Decimal | boolean | TreeList) & v.Brand<"urn:urn-smith:contract-checking:definition:tree">;
-
-/**
- * A node of a body: a map, a text, a number, a boolean or a list
- *
- * @intent Holds what each node of a body gives to the node above it
- * @see urn:urn-smith:contract-checking:definition:tree
- */
-export const TreeSchema: v.GenericSchema<unknown, Tree> = rt.define<Tree>("urn:urn-smith:contract-checking:definition:tree", rt.unionByJsonType({ object: TreeMapSchema, string: rt.string(), number: rt.decimal(), boolean: rt.boolean(), array: TreeListSchema }));
-
-/**
- * A body: one call, path, literal, let or function
- *
- * @intent Computes a value from the input
- * @see urn:urn-smith:contract-checking:definition:body
- */
-export type Body = { [key: string]: Tree } & v.Brand<"urn:urn-smith:contract-checking:definition:body">;
-
-/**
- * A body: one call, path, literal, let or function
- *
- * @intent Computes a value from the input
- * @see urn:urn-smith:contract-checking:definition:body
- */
-export const BodySchema: v.GenericSchema<unknown, Body> = rt.define<Body>("urn:urn-smith:contract-checking:definition:body", rt.map(BodyKeySchema, TreeSchema), rt.ruleCheck(oneEntryRule, oneEntryCheck, {}));
-
-/**
- * The body of an operation, or none when the implementation computes it
- *
- * @intent Lets an operation be compiled or written in the implementation
- * @see urn:urn-smith:contract-checking:definition:body-or-none
- */
-export type BodyOrNone = (NoneWord | Body) & v.Brand<"urn:urn-smith:contract-checking:definition:body-or-none">;
-
-/**
- * The body of an operation, or none when the implementation computes it
- *
- * @intent Lets an operation be compiled or written in the implementation
- * @see urn:urn-smith:contract-checking:definition:body-or-none
- */
-export const BodyOrNoneSchema: v.GenericSchema<unknown, BodyOrNone> = rt.define<BodyOrNone>("urn:urn-smith:contract-checking:definition:body-or-none", rt.unionByJsonType({ string: NoneWordSchema, object: BodySchema }));
-
-/**
- * An operation: its input, its outputs, its rules and its body, or none when the implementation computes it
+ * An operation: its input, its outputs and its rules
  *
  * @intent Declares one computation of the domain
  * @see urn:urn-smith:contract-checking:definition:operation
@@ -1544,12 +1357,11 @@ export type OperationFields = {
   input: TypeExpression;
   outputs: Outputs;
   rules: RuleUsesOrNone;
-  body: BodyOrNone;
   deprecated?: Deprecated;
 };
 
 /**
- * An operation: its input, its outputs, its rules and its body, or none when the implementation computes it
+ * An operation: its input, its outputs and its rules
  *
  * @intent Declares one computation of the domain
  * @see urn:urn-smith:contract-checking:definition:operation
@@ -1557,12 +1369,12 @@ export type OperationFields = {
 export type Operation = OperationFields & v.Brand<"urn:urn-smith:contract-checking:definition:operation">;
 
 /**
- * An operation: its input, its outputs, its rules and its body, or none when the implementation computes it
+ * An operation: its input, its outputs and its rules
  *
  * @intent Declares one computation of the domain
  * @see urn:urn-smith:contract-checking:definition:operation
  */
-export const OperationSchema: v.GenericSchema<unknown, Operation> = rt.define<Operation>("urn:urn-smith:contract-checking:definition:operation", rt.object({ description: TextSchema, intent: TextSchema, "type-parameters": TypeParametersOrNoneSchema, input: TypeExpressionSchema, outputs: OutputsSchema, rules: RuleUsesOrNoneSchema, body: BodyOrNoneSchema, deprecated: DeprecatedSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["description", "intent", "type-parameters", "input", "outputs", "rules", "body"] }), rt.ruleCheck(bodyGivesResultRule, bodyGivesResultCheck, {}));
+export const OperationSchema: v.GenericSchema<unknown, Operation> = rt.define<Operation>("urn:urn-smith:contract-checking:definition:operation", rt.object({ description: TextSchema, intent: TextSchema, "type-parameters": TypeParametersOrNoneSchema, input: TypeExpressionSchema, outputs: OutputsSchema, rules: RuleUsesOrNoneSchema, deprecated: DeprecatedSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["description", "intent", "type-parameters", "input", "outputs", "rules"] }));
 
 /**
  * The operations of a contract by name
@@ -1748,32 +1560,6 @@ export type DefinitionCheckInput = DefinitionCheckInputFields & v.Brand<"urn:urn
 export const DefinitionCheckInputSchema: v.GenericSchema<unknown, DefinitionCheckInput> = rt.define<DefinitionCheckInput>("urn:urn-smith:contract-checking:definition:definition-check-input", rt.object({ value: DefinitionSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value"] }));
 
 /**
- * An operation to check
- *
- * @intent Types the input of the check of body-gives-result
- * @see urn:urn-smith:contract-checking:definition:operation-check-input
- */
-export type OperationCheckInputFields = {
-  value: Operation;
-};
-
-/**
- * An operation to check
- *
- * @intent Types the input of the check of body-gives-result
- * @see urn:urn-smith:contract-checking:definition:operation-check-input
- */
-export type OperationCheckInput = OperationCheckInputFields & v.Brand<"urn:urn-smith:contract-checking:definition:operation-check-input">;
-
-/**
- * An operation to check
- *
- * @intent Types the input of the check of body-gives-result
- * @see urn:urn-smith:contract-checking:definition:operation-check-input
- */
-export const OperationCheckInputSchema: v.GenericSchema<unknown, OperationCheckInput> = rt.define<OperationCheckInput>("urn:urn-smith:contract-checking:definition:operation-check-input", rt.object({ value: OperationSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value"] }));
-
-/**
  * The outputs of an operation to check
  *
  * @intent Types the input of the check of guards-in-order
@@ -1929,13 +1715,6 @@ export interface ContractCheckingImplementation {
    */
   guardsInOrderCheck(input: OutputsCheckInputFields): boolean;
   /**
-   * True when the operation has no body, or has exactly one output, named result, with the guard always
-   *
-   * @intent Checks the rule body-gives-result
-   * @see urn:urn-smith:contract-checking:operation:body-gives-result-check
-   */
-  bodyGivesResultCheck(input: OperationCheckInputFields): boolean;
-  /**
    * True when the rule uses have at most one lower and one upper bound of each measure
    *
    * @intent Checks the rule one-bound-per-side
@@ -1984,27 +1763,6 @@ export interface ContractCheckingImplementation {
    * @see urn:urn-smith:contract-checking:operation:block-style-check
    */
   blockStyleCheck(input: SetCheckInputFields): boolean;
-  /**
-   * True when no file of the set breaks the rule body-form
-   *
-   * @intent Checks the rule body-form across the whole set
-   * @see urn:urn-smith:contract-checking:operation:body-form-check
-   */
-  bodyFormCheck(input: SetCheckInputFields): boolean;
-  /**
-   * True when no file of the set breaks the rule bound-name
-   *
-   * @intent Checks the rule bound-name across the whole set
-   * @see urn:urn-smith:contract-checking:operation:bound-name-check
-   */
-  boundNameCheck(input: SetCheckInputFields): boolean;
-  /**
-   * True when no file of the set breaks the rule call-arguments
-   *
-   * @intent Checks the rule call-arguments across the whole set
-   * @see urn:urn-smith:contract-checking:operation:call-arguments-check
-   */
-  callArgumentsCheck(input: SetCheckInputFields): boolean;
   /**
    * True when no file of the set breaks the rule condition-fits-operation
    *
@@ -2069,13 +1827,6 @@ export interface ContractCheckingImplementation {
    */
   freeKeyCheck(input: NameCheckInputFields): boolean;
   /**
-   * True when no file of the set breaks the rule guarded-read
-   *
-   * @intent Checks the rule guarded-read across the whole set
-   * @see urn:urn-smith:contract-checking:operation:guarded-read-check
-   */
-  guardedReadCheck(input: SetCheckInputFields): boolean;
-  /**
    * True when no file of the set breaks the rule identified-contract
    *
    * @intent Checks the rule identified-contract across the whole set
@@ -2096,13 +1847,6 @@ export interface ContractCheckingImplementation {
    * @see urn:urn-smith:contract-checking:operation:known-part-check
    */
   knownPartCheck(input: SetCheckInputFields): boolean;
-  /**
-   * True when no file of the set breaks the rule known-property
-   *
-   * @intent Checks the rule known-property across the whole set
-   * @see urn:urn-smith:contract-checking:operation:known-property-check
-   */
-  knownPropertyCheck(input: SetCheckInputFields): boolean;
   /**
    * True when no file of the set breaks the rule listed-contract
    *
@@ -2188,13 +1932,6 @@ export interface ContractCheckingImplementation {
    */
   typeArgumentsMatchCheck(input: SetCheckInputFields): boolean;
   /**
-   * True when no file of the set breaks the rule type-match
-   *
-   * @intent Checks the rule type-match across the whole set
-   * @see urn:urn-smith:contract-checking:operation:type-match-check
-   */
-  typeMatchCheck(input: SetCheckInputFields): boolean;
-  /**
    * True when no file of the set breaks the rule unique-domain
    *
    * @intent Checks the rule unique-domain across the whole set
@@ -2274,16 +2011,6 @@ export function guardsInOrderCheck(input: OutputsCheckInputFields): boolean {
 }
 
 /**
- * True when the operation has no body, or has exactly one output, named result, with the guard always
- *
- * @intent Checks the rule body-gives-result
- * @see urn:urn-smith:contract-checking:operation:body-gives-result-check
- */
-export function bodyGivesResultCheck(input: OperationCheckInputFields): boolean {
-  return implementation.bodyGivesResultCheck(input);
-}
-
-/**
  * True when the rule uses have at most one lower and one upper bound of each measure
  *
  * @intent Checks the rule one-bound-per-side
@@ -2351,36 +2078,6 @@ export function listedPlaceCheck(input: SetCheckInputFields): boolean {
  */
 export function blockStyleCheck(input: SetCheckInputFields): boolean {
   return implementation.blockStyleCheck(input);
-}
-
-/**
- * True when no file of the set breaks the rule body-form
- *
- * @intent Checks the rule body-form across the whole set
- * @see urn:urn-smith:contract-checking:operation:body-form-check
- */
-export function bodyFormCheck(input: SetCheckInputFields): boolean {
-  return implementation.bodyFormCheck(input);
-}
-
-/**
- * True when no file of the set breaks the rule bound-name
- *
- * @intent Checks the rule bound-name across the whole set
- * @see urn:urn-smith:contract-checking:operation:bound-name-check
- */
-export function boundNameCheck(input: SetCheckInputFields): boolean {
-  return implementation.boundNameCheck(input);
-}
-
-/**
- * True when no file of the set breaks the rule call-arguments
- *
- * @intent Checks the rule call-arguments across the whole set
- * @see urn:urn-smith:contract-checking:operation:call-arguments-check
- */
-export function callArgumentsCheck(input: SetCheckInputFields): boolean {
-  return implementation.callArgumentsCheck(input);
 }
 
 /**
@@ -2474,16 +2171,6 @@ export function freeKeyCheck(input: NameCheckInputFields): boolean {
 }
 
 /**
- * True when no file of the set breaks the rule guarded-read
- *
- * @intent Checks the rule guarded-read across the whole set
- * @see urn:urn-smith:contract-checking:operation:guarded-read-check
- */
-export function guardedReadCheck(input: SetCheckInputFields): boolean {
-  return implementation.guardedReadCheck(input);
-}
-
-/**
  * True when no file of the set breaks the rule identified-contract
  *
  * @intent Checks the rule identified-contract across the whole set
@@ -2511,16 +2198,6 @@ export function identifierPropertyCheck(input: SetCheckInputFields): boolean {
  */
 export function knownPartCheck(input: SetCheckInputFields): boolean {
   return implementation.knownPartCheck(input);
-}
-
-/**
- * True when no file of the set breaks the rule known-property
- *
- * @intent Checks the rule known-property across the whole set
- * @see urn:urn-smith:contract-checking:operation:known-property-check
- */
-export function knownPropertyCheck(input: SetCheckInputFields): boolean {
-  return implementation.knownPropertyCheck(input);
 }
 
 /**
@@ -2641,16 +2318,6 @@ export function taggedVariantsCheck(input: SetCheckInputFields): boolean {
  */
 export function typeArgumentsMatchCheck(input: SetCheckInputFields): boolean {
   return implementation.typeArgumentsMatchCheck(input);
-}
-
-/**
- * True when no file of the set breaks the rule type-match
- *
- * @intent Checks the rule type-match across the whole set
- * @see urn:urn-smith:contract-checking:operation:type-match-check
- */
-export function typeMatchCheck(input: SetCheckInputFields): boolean {
-  return implementation.typeMatchCheck(input);
 }
 
 /**

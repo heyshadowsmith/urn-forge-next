@@ -197,7 +197,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   tampering-reason:
     description: The reason of the first rule that the command breaks, or an empty text. The rules ban the name of the ledger file, --no-verify, a git commit with -n, core.hooksPath, HUSKY=0 and CLAUDECODE, in this order
     intent: Blocks every known way to skip the hooks or to write the ledger by hand
@@ -209,7 +208,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   is-push:
     description: True when a line of the command runs git push
     intent: Finds each command that sends commits
@@ -221,7 +219,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   deletes-branch:
     description: True when the command runs git push and holds --delete or a -d flag
     intent: Finds the pushes that send no commits
@@ -233,7 +230,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   pushed-branch:
     description: The destination of the second argument of git push that is not a flag, without refs/heads/ and a leading +, or an empty text when there is none
     intent: Finds the branch whose commits the guard checks
@@ -249,7 +245,6 @@ operations:
           rules: none
           when: otherwise
     rules: none
-    body: none
   has-title:
     description: True when the command holds a -f title= field or a --title flag with a value
     intent: Finds each command that opens a pull request with a title
@@ -261,7 +256,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   title:
     description: The title of the -f title= field or the --title flag, without its quotes and with each escaped double quote unescaped
     intent: Lets the guard check the title of a pull request against the answers of the human
@@ -277,7 +271,6 @@ operations:
           rules: none
           when: otherwise
     rules: none
-    body: none
   message-problems:
     description: A why-from-human problem for each line of the body that is not the text of an option that the human picked, or for a body with no text. A line can also be Follows decision and the number of one of the decisions, with a period. A merge commit has none. White space counts as one space, and typed text never counts
     intent: Keeps every reason of a commit in the words that the human picked
@@ -289,7 +282,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   title-problems:
     description: A why-title-from-human problem when the title is not the text of an option that the human picked. White space counts as one space, and typed text never counts
     intent: Keeps the title of a pull request in the words that the human picked
@@ -301,7 +293,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   reason-problems:
     description: A why-reason-from-human problem for each line of the sections Options considered and Consequences that is not the text of an option that the human picked. In Options considered, the reason is the text after the name of the option. A period at the end makes no difference. White space counts as one space, and typed text never counts
     intent: Keeps the reasons of a decision record in the words that the human picked
@@ -313,4 +304,3 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none

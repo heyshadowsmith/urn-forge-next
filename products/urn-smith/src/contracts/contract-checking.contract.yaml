@@ -427,7 +427,7 @@ definitions:
       some: urn:urn-smith:contract-checking:definition:operations
     rules: none
   operation:
-    description: 'An operation: its input, its outputs, its rules and its body, or none when the implementation computes it'
+    description: 'An operation: its input, its outputs and its rules'
     intent: Declares one computation of the domain
     type: object
     type-parameters: none
@@ -438,7 +438,6 @@ definitions:
       input: urn:urn-smith:contract-checking:definition:type-expression
       outputs: urn:urn-smith:contract-checking:definition:outputs
       rules: urn:urn-smith:contract-checking:definition:rule-uses-or-none
-      body: urn:urn-smith:contract-checking:definition:body-or-none
       deprecated: urn:urn-smith:contract-checking:definition:deprecated
     rules:
       - urn:urn-smith:core:rule:required-properties:
@@ -449,8 +448,6 @@ definitions:
             - input
             - outputs
             - rules
-            - body
-      - urn:urn-smith:contract-checking:rule:body-gives-result: none
   outputs:
     description: The outputs of an operation, in order, each with its guard
     intent: Lets an operation give one of several results
@@ -493,15 +490,6 @@ definitions:
     rules:
       - urn:urn-smith:core:rule:matches-pattern:
           pattern: always|otherwise|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*
-  body-or-none:
-    description: The body of an operation, or none when the implementation computes it
-    intent: Lets an operation be compiled or written in the implementation
-    type: union
-    type-parameters: none
-    variants:
-      none: urn:urn-smith:contract-checking:definition:none-word
-      body: urn:urn-smith:contract-checking:definition:body
-    rules: none
   none-word:
     description: The word none
     intent: Says that a part has nothing in a place
@@ -511,50 +499,6 @@ definitions:
       - urn:urn-smith:core:rule:one-of-choices:
           choices:
             - none
-  body:
-    description: 'A body: one call, path, literal, let or function'
-    intent: Computes a value from the input
-    type: map
-    type-parameters: none
-    keys: urn:urn-smith:contract-checking:definition:body-key
-    values: urn:urn-smith:contract-checking:definition:tree
-    rules:
-      - urn:urn-smith:contract-checking:rule:one-entry: none
-  body-key:
-    description: A word of the body language, or the URN of an operation
-    intent: Names what a node of a body does
-    type: string
-    type-parameters: none
-    rules:
-      - urn:urn-smith:core:rule:matches-pattern:
-          pattern: '[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*'
-  tree:
-    description: 'A node of a body: a map, a text, a number, a boolean or a list'
-    intent: Holds what each node of a body gives to the node above it
-    type: union
-    type-parameters: none
-    variants:
-      node: urn:urn-smith:contract-checking:definition:tree-map
-      text: string
-      number: decimal
-      flag: boolean
-      list: urn:urn-smith:contract-checking:definition:tree-list
-    rules: none
-  tree-map:
-    description: A node of a body as a map
-    intent: Holds the arguments of a call or the parts of a let
-    type: map
-    type-parameters: none
-    keys: urn:urn-smith:contract-checking:definition:body-key
-    values: urn:urn-smith:contract-checking:definition:tree
-    rules: none
-  tree-list:
-    description: A node of a body as a list
-    intent: Holds the items of a literal list
-    type: array
-    type-parameters: none
-    items: urn:urn-smith:contract-checking:definition:tree
-    rules: none
   rule-uses:
     description: The rules that a place uses, each with its arguments
     intent: Constrains a definition, an operation or an output
@@ -673,17 +617,6 @@ definitions:
       - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
-  operation-check-input:
-    description: An operation to check
-    intent: Types the input of the check of body-gives-result
-    type: object
-    type-parameters: none
-    properties:
-      value: urn:urn-smith:contract-checking:definition:operation
-    rules:
-      - urn:urn-smith:core:rule:required-properties:
-          properties:
-            - value
   outputs-check-input:
     description: The outputs of an operation to check
     intent: Types the input of the check of guards-in-order
@@ -767,33 +700,6 @@ rules:
     failure-message: Must be written in block style, one entry on each line, and none when empty
     fix: Write one entry on each line, and none for an empty map or list
     severity: error
-  body-form:
-    description: Each node of a body is a call, a path, a literal, a let or a function, each a map of one entry
-    intent: Gives each node of a body one meaning
-    applies-to:
-      - map
-    check: urn:urn-smith:contract-checking:operation:body-form-check
-    failure-message: Must be a call, a path, a literal, a let or a function, each a map of one entry
-    fix: Write the node as a call, a path, a literal, a let or a function
-    severity: error
-  body-gives-result:
-    description: An operation with a body has exactly one output, named result, with the guard always
-    intent: Lets a compiled body fill the one output of its operation
-    applies-to:
-      - object
-    check: urn:urn-smith:contract-checking:operation:body-gives-result-check
-    failure-message: An operation with a body must have exactly one output, named result, with the guard always
-    fix: Give the operation one output named result with the guard always, or leave its body none and write it in the implementation
-    severity: error
-  bound-name:
-    description: Each path starts at input or at a name that an enclosing let or function binds, and each bound name is new
-    intent: Makes each name of a body mean one value
-    applies-to:
-      - map
-    check: urn:urn-smith:contract-checking:operation:bound-name-check
-    failure-message: Must start at input or at a name that an enclosing let or function binds, and bind only new names
-    fix: Start the path at input or at a bound name, and give each bound name a new name
-    severity: error
   bounds-in-order:
     description: Each lower bound of a measure is at most its upper bound, and below it when either is exclusive
     intent: Refuses a range that no value can be in
@@ -802,15 +708,6 @@ rules:
     check: urn:urn-smith:contract-checking:operation:bounds-in-order-check
     failure-message: Must have each lower bound at most its upper bound, and below it when either is exclusive
     fix: Lower the lower bound or raise the upper bound
-    severity: error
-  call-arguments:
-    description: Each call gives each required property of the input of its operation, and only properties of that input
-    intent: Calls each operation with the input it declares
-    applies-to:
-      - map
-    check: urn:urn-smith:contract-checking:operation:call-arguments-check
-    failure-message: Must give each required property of the input, and only properties of the input
-    fix: Give each required property of the input, and remove the others
     severity: error
   condition-fits-operation:
     description: The operation that a guard names takes the same input as the operation of the output, and gives one boolean
@@ -893,15 +790,6 @@ rules:
     failure-message: Must not hold constructor, prototype or __proto__
     fix: Choose another word
     severity: error
-  guarded-read:
-    description: A body reads an optional property only after a has guard, and a variant only after a variant guard
-    intent: Keeps a body from reading a value that may not be there
-    applies-to:
-      - map
-    check: urn:urn-smith:contract-checking:operation:guarded-read-check
-    failure-message: Must read an optional property only after a has guard, and a variant only after a variant guard
-    fix: Guard the read with has or with variant
-    severity: error
   guards-in-order:
     description: 'The guards of the outputs are in order: always for a single output, and otherwise the URN of an operation for each output but the last, which has otherwise'
     intent: Makes exactly one output apply to each input
@@ -937,15 +825,6 @@ rules:
     check: urn:urn-smith:contract-checking:operation:known-part-check
     failure-message: Must name a kind, a type parameter of this part, or a part of this contract that exists
     fix: Name a kind, a type parameter or a part that exists
-    severity: error
-  known-property:
-    description: Each name of a path after its root is a property of the value that it reads
-    intent: Refuses a path that reads nothing
-    applies-to:
-      - map
-    check: urn:urn-smith:contract-checking:operation:known-property-check
-    failure-message: Must name a property of the value that the path reads
-    fix: Name a property of the value
     severity: error
   listed-contract:
     description: Each part URN of another contract names a contract that uses lists
@@ -998,7 +877,7 @@ rules:
     applies-to:
       - string
     check: urn:urn-smith:contract-checking:operation:not-reserved-check
-    failure-message: Must not be a kind or one of none, always, otherwise, function and any
+    failure-message: Must not be a kind or one of none, always, otherwise and any
     fix: Choose another name for the part
     severity: error
   one-bound-per-side:
@@ -1127,15 +1006,6 @@ rules:
     failure-message: Must give each type parameter of the definition once, and no other
     fix: Give each type parameter once, and remove the others
     severity: error
-  type-match:
-    description: Each value of a body has the type that its place needs
-    intent: Keeps a body from giving a value of the wrong type
-    applies-to:
-      - map
-    check: urn:urn-smith:contract-checking:operation:type-match-check
-    failure-message: Must have the type that this place needs
-    fix: Give a value of the type that the place needs
-    severity: error
   unique-domain:
     description: No two contracts of the set have the same domain
     intent: Keeps build from writing the files of two contracts to the same names
@@ -1157,7 +1027,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   one-entry-check:
     description: True when the map has exactly one entry
     intent: Checks the rule one-entry
@@ -1172,7 +1041,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   structure-of-an-object-check:
     description: True when a definition of the kind object has properties, and no other definition has properties or identifier
     intent: Checks the rule structure-of-an-object
@@ -1184,7 +1052,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   structure-of-an-array-check:
     description: True when a definition of the kind array has items, and no other definition has items
     intent: Checks the rule structure-of-an-array
@@ -1196,7 +1063,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   structure-of-a-map-check:
     description: True when a definition of the kind map has keys and values, and no other definition has keys or values
     intent: Checks the rule structure-of-a-map
@@ -1208,7 +1074,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   structure-of-a-union-check:
     description: True when a definition of the kind union has variants, and no other definition has variants or tag
     intent: Checks the rule structure-of-a-union
@@ -1220,7 +1085,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   guards-in-order-check:
     description: True when a single output has the guard always, or when each output but the last names an operation and the last has otherwise
     intent: Checks the rule guards-in-order
@@ -1232,19 +1096,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
-  body-gives-result-check:
-    description: True when the operation has no body, or has exactly one output, named result, with the guard always
-    intent: Checks the rule body-gives-result
-    type-parameters: none
-    input: urn:urn-smith:contract-checking:definition:operation-check-input
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
-    body: none
   one-bound-per-side-check:
     description: True when the rule uses have at most one lower and one upper bound of each measure
     intent: Checks the rule one-bound-per-side
@@ -1256,7 +1107,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   bounds-in-order-check:
     description: True when each lower bound of each measure is at most its upper bound, and below it when either is exclusive
     intent: Checks the rule bounds-in-order
@@ -1268,7 +1118,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   readable-path-check:
     description: True when the read of the path gave no error
     intent: Checks the rule readable-path
@@ -1280,7 +1129,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   acyclic-parts-check:
     description: True when no file of the set breaks the rule acyclic-parts
     intent: Checks the rule acyclic-parts across the whole set
@@ -1292,7 +1140,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   acyclic-uses-check:
     description: True when no file of the set breaks the rule acyclic-uses
     intent: Checks the rule acyclic-uses across the whole set
@@ -1304,7 +1151,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   listed-place-check:
     description: True when no file of the set breaks the rule listed-place
     intent: Checks the rule listed-place across the whole set
@@ -1316,7 +1162,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   block-style-check:
     description: True when no file of the set breaks the rule block-style
     intent: Checks the rule block-style across the whole set
@@ -1328,43 +1173,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
-  body-form-check:
-    description: True when no file of the set breaks the rule body-form
-    intent: Checks the rule body-form across the whole set
-    type-parameters: none
-    input: urn:urn-smith:contract-checking:definition:set-check-input
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
-    body: none
-  bound-name-check:
-    description: True when no file of the set breaks the rule bound-name
-    intent: Checks the rule bound-name across the whole set
-    type-parameters: none
-    input: urn:urn-smith:contract-checking:definition:set-check-input
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
-    body: none
-  call-arguments-check:
-    description: True when no file of the set breaks the rule call-arguments
-    intent: Checks the rule call-arguments across the whole set
-    type-parameters: none
-    input: urn:urn-smith:contract-checking:definition:set-check-input
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
-    body: none
   condition-fits-operation-check:
     description: True when no file of the set breaks the rule condition-fits-operation
     intent: Checks the rule condition-fits-operation across the whole set
@@ -1376,7 +1184,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   contract-file-name-check:
     description: True when no file of the set breaks the rule contract-file-name
     intent: Checks the rule contract-file-name across the whole set
@@ -1388,7 +1195,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   deprecated-part-check:
     description: True when no file of the set breaks the rule deprecated-part
     intent: Checks the rule deprecated-part across the whole set
@@ -1400,7 +1206,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   distinct-variants-check:
     description: True when no file of the set breaks the rule distinct-variants
     intent: Checks the rule distinct-variants across the whole set
@@ -1412,7 +1217,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   domain-matches-file-check:
     description: True when no file of the set breaks the rule domain-matches-file
     intent: Checks the rule domain-matches-file across the whole set
@@ -1424,7 +1228,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   finite-definition-check:
     description: True when no file of the set breaks the rule finite-definition
     intent: Checks the rule finite-definition across the whole set
@@ -1436,7 +1239,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   free-domain-name-check:
     description: True when no file of the set breaks the rule free-domain-name
     intent: Checks the rule free-domain-name across the whole set
@@ -1448,7 +1250,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   free-generated-name-check:
     description: True when no file of the set breaks the rule free-generated-name
     intent: Checks the rule free-generated-name across the whole set
@@ -1460,7 +1261,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   free-key-check:
     description: True when the text does not hold constructor, prototype or __proto__
     intent: Checks the rule free-key
@@ -1472,19 +1272,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
-  guarded-read-check:
-    description: True when no file of the set breaks the rule guarded-read
-    intent: Checks the rule guarded-read across the whole set
-    type-parameters: none
-    input: urn:urn-smith:contract-checking:definition:set-check-input
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
-    body: none
   identified-contract-check:
     description: True when no file of the set breaks the rule identified-contract
     intent: Checks the rule identified-contract across the whole set
@@ -1496,7 +1283,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   identifier-property-check:
     description: True when no file of the set breaks the rule identifier-property
     intent: Checks the rule identifier-property across the whole set
@@ -1508,7 +1294,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   known-part-check:
     description: True when no file of the set breaks the rule known-part
     intent: Checks the rule known-part across the whole set
@@ -1520,19 +1305,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
-  known-property-check:
-    description: True when no file of the set breaks the rule known-property
-    intent: Checks the rule known-property across the whole set
-    type-parameters: none
-    input: urn:urn-smith:contract-checking:definition:set-check-input
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
-    body: none
   listed-contract-check:
     description: True when no file of the set breaks the rule listed-contract
     intent: Checks the rule listed-contract across the whole set
@@ -1544,7 +1316,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   loaded-contract-check:
     description: True when no file of the set breaks the rule loaded-contract
     intent: Checks the rule loaded-contract across the whole set
@@ -1556,7 +1327,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   message-parameters-check:
     description: True when no file of the set breaks the rule message-parameters
     intent: Checks the rule message-parameters across the whole set
@@ -1568,7 +1338,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   named-contract-check:
     description: True when no file of the set breaks the rule named-contract
     intent: Checks the rule named-contract across the whole set
@@ -1580,7 +1349,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   one-file-per-contract-check:
     description: True when no file of the set breaks the rule one-file-per-contract
     intent: Checks the rule one-file-per-contract across the whole set
@@ -1592,7 +1360,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   parse-rule-in-core-check:
     description: True when no file of the set breaks the rule parse-rule-in-core
     intent: Checks the rule parse-rule-in-core across the whole set
@@ -1604,7 +1371,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   pinned-version-check:
     description: True when no file of the set breaks the rule pinned-version
     intent: Checks the rule pinned-version across the whole set
@@ -1616,7 +1382,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   plain-decimal-check:
     description: True when no file of the set breaks the rule plain-decimal
     intent: Checks the rule plain-decimal across the whole set
@@ -1628,7 +1393,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   right-section-check:
     description: True when no file of the set breaks the rule right-section
     intent: Checks the rule right-section across the whole set
@@ -1640,7 +1404,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   rule-arguments-check:
     description: True when no file of the set breaks the rule rule-arguments
     intent: Checks the rule rule-arguments across the whole set
@@ -1652,7 +1415,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   tagged-variants-check:
     description: True when no file of the set breaks the rule tagged-variants
     intent: Checks the rule tagged-variants across the whole set
@@ -1664,7 +1426,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   type-arguments-match-check:
     description: True when no file of the set breaks the rule type-arguments-match
     intent: Checks the rule type-arguments-match across the whole set
@@ -1676,19 +1437,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
-  type-match-check:
-    description: True when no file of the set breaks the rule type-match
-    intent: Checks the rule type-match across the whole set
-    type-parameters: none
-    input: urn:urn-smith:contract-checking:definition:set-check-input
-    outputs:
-      - result:
-          value: boolean
-          rules: none
-          when: always
-    rules: none
-    body: none
   unique-domain-check:
     description: True when no file of the set breaks the rule unique-domain
     intent: Checks the rule unique-domain across the whole set
@@ -1700,4 +1448,3 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none

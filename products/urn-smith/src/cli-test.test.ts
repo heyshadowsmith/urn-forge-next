@@ -100,30 +100,20 @@ test("a condition with no scenario for one of its two answers is a gap", () => {
   assert.doesNotMatch(checked.stdout, /operations\/is-in-order\b/u, checked.stdout);
 });
 
-test("a compiled body with no scenario is a gap", () => {
-  reportsBoth(contractAt("/operations/sum"), "compiled-body-covered");
-});
-
 test("an expected value that breaks the rules of its output is refused at its step", () => {
   reportsBoth(lineOf(feature("quadruple"), "Then the output is"), "step-value-fits-type");
 });
 
-test("an expected output whose guard the input does not reach is refused at its step", () => {
+test("an expected output that the conditions do not pick fails the scenario, which only test can see", () => {
   const text = readFileSync(feature("order"), "utf8").split("\n");
-  const place = `${feature("order")}:${String(text.lastIndexOf('    Then the output is "second":') + 1)}`;
-  reportsBoth(place, "step-value-fits-type");
-  assert.doesNotMatch(checked.stdout, new RegExp(`${escaped(feature("order"))}:${String(text.indexOf('    Then the output is "first":') + 1)} `, "u"));
+  const place = `${feature("order")}:${String(text.indexOf("  Scenario: 1 is not second to 2") + 1)}`;
+  reports(tested.stdout, place, "passing-scenario");
+  unreported(checked.stdout, "order");
 });
 
 test("an operation whose outputs each have a filled scenario is no gap", () => {
-  assert.doesNotMatch(checked.stdout, /operations\/(order|double|bonus)\b/u, checked.stdout);
+  assert.doesNotMatch(checked.stdout, /operations\/(order|double)\b/u, checked.stdout);
   assert.doesNotMatch(checked.stdout, /operations\/difference\/outputs\/0/u, checked.stdout);
-});
-
-test("a compiled body that disagrees with its scenario asks for the person who owns the contract", () => {
-  const place = lineOf(feature("bonus"), "Scenario:");
-  const problem = `${place} error: breaks ${RULE}:scenario-matches-compiled-body\n  Must expect the value that the compiled body gives\n  fix: Stop, and ask the person who owns the contract whether the body or the scenario is wrong\n`;
-  for (const { stdout } of [checked, tested]) assert.ok(stdout.includes(problem), stdout);
 });
 
 test("an implementation that breaks a rule of its output for a generated input fails the property run", () => {
@@ -188,11 +178,11 @@ test("a number in a doc string that is not a plain decimal is refused at its ste
   const copy = mkdtempSync(join(GENERATED, "exponent-"));
   try {
     cpSync(out, copy, { recursive: true });
-    const bonus = join(copy, "grading.features", "bonus.feature");
-    writeFileSync(bonus, readFileSync(bonus, "utf8").replace("      11\n", "      11.0000000000000001e0\n"));
+    const double = join(copy, "grading.features", "double.feature");
+    writeFileSync(double, readFileSync(double, "utf8").replace("      4\n", "      4.0000000000000001e0\n"));
     const result = run("test", copy);
     assert.equal(result.status, 1);
-    reports(result.stdout, lineOf(bonus, 'Then the output is "result":'), "plain-number");
+    reports(result.stdout, lineOf(double, 'Then the output is "result":'), "plain-number");
     assert.match(result.stdout, /^ {2}fix: Write the number as digits with an optional minus and fraction$/mu);
   } finally {
     rmSync(copy, { recursive: true, force: true });

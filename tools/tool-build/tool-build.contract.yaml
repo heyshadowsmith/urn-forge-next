@@ -125,7 +125,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   build-failure:
     description: The lines of stdout that are not wrote lines, or one line with what the build printed to stderr
     intent: Tells the author why the build of a tool failed
@@ -137,7 +136,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   build-differences:
     description: Each written file that the tool folder lacks or holds with other text, and each generated file that the build no longer writes, in order
     intent: Names each file of a tool that differs from what the build writes
@@ -149,7 +147,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   type-roots:
     description: The path of each TypeScript file of a folder
     intent: Lists the files that the type check starts from
@@ -161,7 +158,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   rebase-errors:
     description: The type errors, with each path in the scratch copy moved to the tool folder
     intent: Points each type error at the file in the tool folder
@@ -173,4 +169,3 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none

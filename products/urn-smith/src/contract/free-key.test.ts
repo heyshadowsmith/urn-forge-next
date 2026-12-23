@@ -18,7 +18,7 @@ const lab = (names: { namespace?: string; domain?: string; property?: string; va
     },
     rules: "none",
     operations: {
-      [operation]: { ...about, "type-parameters": "none", input: `${own}:${definition}`, outputs: [{ [output]: { value: "string", rules: "none", when: "always" } }], rules: "none", body: { string: "x" } },
+      [operation]: { ...about, "type-parameters": "none", input: `${own}:${definition}`, outputs: [{ [output]: { value: "string", rules: "none", when: "always" } }], rules: "none" },
     },
   });
 };
@@ -39,4 +39,19 @@ test("check gives free-key for each name that is or holds a name of every object
 test("a name that is near one of these names passes, and so does a definition that holds one", () => {
   assert.deepEqual(found({ namespace: "proto", domain: "construct", property: "proto-type", operation: "construct" }), []);
   assert.deepEqual(found({ definition: "prototype-box" }), []);
+});
+
+test("check gives free-key for each choice of one-of-choices that holds a name of every object", () => {
+  const withChoices = (choices: (string | number)[], type: string): string =>
+    stringify({
+      contract: { namespace: "acme", domain: "lab", version: "1.0.0", description: "The lab of a customer", intent: "Gives the test a contract" },
+      uses: { "urn:urn-smith:core": "0.1.0" },
+      definitions: { color: { ...about, type, "type-parameters": "none", rules: [{ "urn:urn-smith:core:rule:one-of-choices": { choices } }] } },
+      rules: "none",
+      operations: "none",
+    });
+  const problems = (choices: (string | number)[], type = "string"): string[] => checkContractFile("lab.contract.yaml", withChoices(choices, type)).map(({ path, rule, message }) => `${path} ${rule}: ${message}`);
+  assert.deepEqual(problems(["red", "constructors"]), [`/definitions/color/rules/0/urn:urn-smith:core:rule:one-of-choices/choices/1 ${FREE_KEY}`]);
+  assert.deepEqual(problems(["red", "blue"]), []);
+  assert.deepEqual(problems([1, 2], "decimal"), []);
 });

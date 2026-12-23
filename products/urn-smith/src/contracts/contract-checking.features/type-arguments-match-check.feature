@@ -351,70 +351,6 @@ Feature: type-arguments-match-check
       false
       """
 
-  Scenario: A function type with no gives breaks type-arguments-match
-    When I run "urn:urn-smith:contract-checking:operation:type-arguments-match-check" with:
-      """
-      value:
-        billing.contract.yaml: |
-          contract:
-            namespace: acme
-            domain: billing
-            version: 1.0.0
-            description: The invoices of a customer
-            intent: Bills each customer once for each order
-          uses: none
-          definitions:
-            step:
-              description: A value
-              intent: Names a value
-              type-parameters: none
-              rules: none
-              type: object
-              properties:
-                run:
-                  function:
-                    takes:
-                      total: decimal
-          rules: none
-          operations: none
-      """
-    Then the output is "result":
-      """
-      false
-      """
-
-  Scenario: A function type that takes none and gives a kind keeps type-arguments-match
-    When I run "urn:urn-smith:contract-checking:operation:type-arguments-match-check" with:
-      """
-      value:
-        billing.contract.yaml: |
-          contract:
-            namespace: acme
-            domain: billing
-            version: 1.0.0
-            description: The invoices of a customer
-            intent: Bills each customer once for each order
-          uses: none
-          definitions:
-            step:
-              description: A value
-              intent: Names a value
-              type-parameters: none
-              rules: none
-              type: object
-              properties:
-                run:
-                  function:
-                    takes: none
-                    gives: decimal
-          rules: none
-          operations: none
-      """
-    Then the output is "result":
-      """
-      true
-      """
-
   Scenario: A definition of another contract with a type argument that it does not take breaks type-arguments-match
     When I run "urn:urn-smith:contract-checking:operation:type-arguments-match-check" with:
       """
@@ -512,6 +448,37 @@ Feature: type-arguments-match-check
               properties:
                 amount: decimal
                 currency: currency
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      true
+      """
+
+  Scenario: A missing definition with a type argument keeps type-arguments-match
+    When I run "urn:urn-smith:contract-checking:operation:type-arguments-match-check" with:
+      """
+      value:
+        lab.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: lab
+            version: 1.0.0
+            description: The lab of a customer
+            intent: Gives the scenario a contract to check
+          uses: none
+          definitions:
+            line:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type: object
+              type-parameters: none
+              properties:
+                label:
+                  urn:acme:lab:definition:crate:
+                    t: string
               rules: none
           rules: none
           operations: none

@@ -42,7 +42,7 @@ test("the check of each set rule has a scenario of a set that breaks the rule an
   const scenarios = checkerDomain().features.flatMap(({ read }) => read.feature?.scenarios ?? []);
   const results = (operation: string): Set<string> => new Set(scenarios.flatMap(({ when, then }) => (when.kind === "run" && when.operation === operation && then.kind === "output" ? [(then.expected ?? "").trim()] : [])));
   const set = Object.values(model.rules).filter((rule) => inputOf(model, rule.check) === SET_INPUT);
-  assert.equal(set.length, 34);
+  assert.equal(set.length, 28);
   for (const rule of set) assert.deepEqual([...results(rule.check)].sort(), ["false", "true"], rule.check);
 });
 
@@ -61,7 +61,7 @@ test("each rule of the checker that one file can break has a scenario that it re
   const refused = new Set<string>(scenarios.flatMap(({ then }) => (then.kind === "value-refused" ? [then.rule] : [])));
   const accepted = new Set<string>(scenarios.flatMap(({ when, then }) => (when.kind === "run" && then.kind === "output" ? [when.operation] : [])));
   const single = Object.values(model.rules).filter((rule) => rule.urn !== LOAD && inputOf(model, rule.check) !== SET_INPUT);
-  assert.equal(single.length, 11);
+  assert.equal(single.length, 10);
   for (const rule of single) {
     assert.ok(refused.has(rule.urn), rule.urn);
     assert.ok(accepted.has(rule.check), rule.check);

@@ -1,6 +1,6 @@
 # 0080: Expect an output with no value in a scenario
 
-Status: accepted
+Status: amended by 0084
 
 Date: 2026-12-22
 
@@ -28,6 +28,7 @@ The rule `scenario-shape` refuses the step that does not fit the output in the c
 
 The `build` command writes a scenario for each output of an operation, with or without a value.
 The rule `covered-output` refuses each output that no scenario expects, when the body of the operation is `none`.
+[Decision 0084](0084-keep-implementation-out-of-contracts.md) changes this: no operation has a body, so this applies to each operation.
 The checks of rules stay outside both, as before.
 [Decision 0082](0082-ask-for-a-scenario-that-each-rule-refuses.md) changes this: each rule needs a scenario that it refuses.
 

@@ -37,7 +37,7 @@ const contract = (appliesTo: string[], message: string, fix: string): string =>
     "  floor-check:",
     "    description: A check of the test",
     "    intent: Checks the rule of the test",
-    ...block({ "type-parameters": "none", input: `${OWN}:definition:floor-input`, outputs: [{ result: { value: "boolean", rules: "none", when: "always" } }], rules: "none", body: "none" }, 4),
+    ...block({ "type-parameters": "none", input: `${OWN}:definition:floor-input`, outputs: [{ result: { value: "boolean", rules: "none", when: "always" } }], rules: "none" }, 4),
     "",
   ].join("\n");
 

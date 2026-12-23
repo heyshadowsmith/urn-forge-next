@@ -11,7 +11,7 @@ const holds =
       .flat()
       .some((problem) => problem.rule === `${RULE}${rule}`);
 
-const RESERVED = /^(?:boolean|decimal|string|object|array|map|union|none|always|otherwise|function|any)$/;
+const RESERVED = /^(?:boolean|decimal|string|object|array|map|union|none|always|otherwise|any)$/;
 
 const isKind = ({ type }: Definition, kind: string): boolean => String(type) === kind;
 
@@ -54,7 +54,6 @@ export const implementation: ContractCheckingImplementation = {
     if (guards.length === 1) return guards.includes("always");
     return !guards.includes("always") && guards.every((guard, index) => (guard === "otherwise") === (index === guards.length - 1));
   },
-  bodyGivesResultCheck: ({ value: { body, outputs } }) => String(body) === "none" || (outputs.length === 1 && outputs.flatMap((output) => Object.keys(output)).includes("result")),
   oneBoundPerSideCheck: ({ value }) => MEASURES.every(({ lower, upper }) => usesOf(value, lower).length <= 1 && usesOf(value, upper).length <= 1),
   boundsInOrderCheck: ({ value }) => MEASURES.every(({ lower, upper, parameter }) => usesOf(value, lower).every((low) => usesOf(value, upper).every((high) => inOrder(low, high, parameter)))),
   readablePathCheck: ({ error }) => error === "",
@@ -63,9 +62,6 @@ export const implementation: ContractCheckingImplementation = {
   acyclicUsesCheck: holds("acyclic-uses"),
   listedPlaceCheck: holds("listed-place"),
   blockStyleCheck: holds("block-style"),
-  bodyFormCheck: holds("body-form"),
-  boundNameCheck: holds("bound-name"),
-  callArgumentsCheck: holds("call-arguments"),
   conditionFitsOperationCheck: holds("condition-fits-operation"),
   contractFileNameCheck: holds("contract-file-name"),
   deprecatedPartCheck: holds("deprecated-part"),
@@ -74,11 +70,9 @@ export const implementation: ContractCheckingImplementation = {
   finiteDefinitionCheck: holds("finite-definition"),
   freeDomainNameCheck: holds("free-domain-name"),
   freeGeneratedNameCheck: holds("free-generated-name"),
-  guardedReadCheck: holds("guarded-read"),
   identifiedContractCheck: holds("identified-contract"),
   identifierPropertyCheck: holds("identifier-property"),
   knownPartCheck: holds("known-part"),
-  knownPropertyCheck: holds("known-property"),
   listedContractCheck: holds("listed-contract"),
   loadedContractCheck: holds("loaded-contract"),
   messageParametersCheck: holds("message-parameters"),
@@ -91,6 +85,5 @@ export const implementation: ContractCheckingImplementation = {
   ruleArgumentsCheck: holds("rule-arguments"),
   taggedVariantsCheck: holds("tagged-variants"),
   typeArgumentsMatchCheck: holds("type-arguments-match"),
-  typeMatchCheck: holds("type-match"),
   uniqueDomainCheck: holds("unique-domain"),
 };

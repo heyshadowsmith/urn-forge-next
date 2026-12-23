@@ -27,9 +27,8 @@ const object = (properties: Record<string, unknown>, parameters: unknown = "none
   properties,
   rules: [{ [`${CORE}:rule:required-properties`]: { properties: Object.keys(properties) } }, ...rules],
 });
-const operation = (input: string, outputs: unknown, body: unknown): unknown => ({ ...about, "type-parameters": "none", input, outputs, rules: "none", body });
+const operation = (input: string, outputs: unknown): unknown => ({ ...about, "type-parameters": "none", input, outputs, rules: "none" });
 const result = (value: unknown): unknown => [{ result: { value, rules: "none", when: "always" } }];
-const path = (text: string): unknown => ({ path: text });
 
 const LINE = own("definition", "line");
 const EVEN = {
@@ -47,10 +46,10 @@ const DEFINITIONS = {
   "check-input": object({ value: own("definition", "ruled") }),
 };
 const OPERATIONS = {
-  "even-check": operation(own("definition", "check-input"), result("boolean"), { boolean: true }),
-  tally: operation(LINE, [{ empty: { value: "none", rules: "none", when: own("operation", "is-empty") } }, { full: { value: "decimal", rules: "none", when: "otherwise" } }], "none"),
-  "is-empty": operation(LINE, result("boolean"), { [`${CORE}:operation:equals`]: { left: path("input.n"), right: { decimal: 0 } } }),
-  double: operation(LINE, result("decimal"), { [`${CORE}:operation:add`]: { left: path("input.n"), right: path("input.n") } }),
+  "even-check": operation(own("definition", "check-input"), result("boolean")),
+  tally: operation(LINE, [{ empty: { value: "none", rules: "none", when: own("operation", "is-empty") } }, { full: { value: "decimal", rules: "none", when: "otherwise" } }]),
+  "is-empty": operation(LINE, result("boolean")),
+  double: operation(LINE, result("decimal")),
 };
 
 const lab = (definitions: Record<string, unknown> = {}, operations: Record<string, unknown> = {}, rules: Record<string, unknown> = {}): ContractFile => ({
@@ -68,7 +67,7 @@ const lab = (definitions: Record<string, unknown> = {}, operations: Record<strin
 });
 
 const problems = (file: ContractFile): string[] => (checkContractFiles([file])[file.name] ?? []).map(({ path: at, rule, message }) => `${at} ${rule}: ${message}`);
-const number = operation(LINE, result("decimal"), path("input.n"));
+const number = operation(LINE, result("decimal"));
 
 const CLASHES: [string, ContractFile, string, string][] = [
   ["the unbranded type of an object", lab({ "line-fields": object({ x: "decimal" }) }), "/definitions/line-fields", "LineFields, which the definition line"],
@@ -88,18 +87,10 @@ for (const [taken, file, at, name] of CLASHES) {
 const WORD = "is a word of JavaScript or TypeScript";
 const USED = "generated files already use";
 const taken = (at: string, name: string, why: string): string => `${at} ${RULE}: Must not give the generated name ${name}, which ${why}`;
-const bound = (name: string): unknown => operation(LINE, result("decimal"), { let: { name, value: path("input.n"), in: path(name) } });
-const each = (name: string): unknown =>
-  operation(own("definition", "many"), result({ [`${CORE}:definition:list-of`]: { t: "decimal" } }), { [`${CORE}:operation:transform`]: { list: path("input.items"), gives: { each: { item: name }, gives: path(name) } } });
-const LISTS = { many: object({ items: { [`${CORE}:definition:list-of`]: { t: "decimal" } } }) };
-
-for (const [name, why] of [["delete", WORD], ["eval", WORD], ["arguments", WORD], ["keyof", WORD], ["v", USED], ["rt", USED], ["core", USED], ["implementation", USED], ["input", USED]] as const) {
-  test(`check refuses the name ${name} for an operation, a let, an each and a type parameter`, () => {
+for (const [name, why] of [["delete", WORD], ["function", WORD], ["eval", WORD], ["arguments", WORD], ["keyof", WORD], ["v", USED], ["rt", USED], ["core", USED], ["implementation", USED], ["input", USED]] as const) {
+  test(`check refuses the name ${name} for an operation and a type parameter`, () => {
     assert.deepEqual(problems(lab({}, { [name]: number })), [taken(`/operations/${name}`, name, why)]);
     assert.deepEqual(problems(lab({ crate: object({ item: name }, { [name]: "any" }) })), [taken(`/definitions/crate/type-parameters/${name}`, name, why)]);
-    if (name === "input") return;
-    assert.deepEqual(problems(lab({}, { bound: bound(name) })), [taken("/operations/bound/body/let/name", name, why)]);
-    assert.deepEqual(problems(lab(LISTS, { each: each(name) })), [taken(`/operations/each/body/${CORE}:operation:transform/gives/each/item`, name, why)]);
   });
 }
 
@@ -200,37 +191,6 @@ test("a type parameter that equals a schema factory of its file does not hide it
     const { CratesSchema } = (await import(pathToFileURL(join(out, "lab.generated.ts")).href)) as { CratesSchema: GenericSchema };
     const { parse } = (await import(pathToFileURL(join(out, "runtime.ts")).href)) as typeof import("../../contracts/runtime.ts");
     assert.equal(parse(CratesSchema, { crate: { item: 3, other: { item: 4 } } }).ok, true);
-  } finally {
-    rmSync(out, { recursive: true, force: true });
-  }
-});
-
-test("a let or each name that equals a function, a schema factory or a rule of its file hides none of them", async () => {
-  const double = (n: unknown): unknown => ({ [own("operation", "double")]: { n } });
-  const box = "box-schema";
-  const file = lab(
-    { "output-input": object({ input: LINE, output: "decimal" }) },
-    {
-      quad: operation(LINE, result("decimal"), { let: { name: "double", value: double(path("input.n")), in: double(path("double")) } }),
-      wrap: operation(LINE, result("decimal"), {
-        let: { name: box, value: path("input.n"), in: { let: { name: "made", value: { [`${CORE}:operation:make`]: { definition: { [own("definition", "box")]: { t: "decimal" } }, properties: { item: path(box) } } }, in: path("made.item") } } },
-      }),
-      "small-check": operation(own("definition", "output-input"), result("boolean"), { boolean: true }),
-      ruling: operation(LINE, [{ result: { value: "decimal", rules: [{ [own("rule", "small")]: "none" }], when: "always" } }], { let: { name: "small-rule", value: path("input.n"), in: path("small-rule") } }),
-    },
-    { small: { ...EVEN, "applies-to": ["output"], check: own("operation", "small-check") } },
-  );
-  assert.deepEqual(problems(file), []);
-  mkdirSync(GENERATED, { recursive: true });
-  const out = mkdtempSync(join(GENERATED, "names-"));
-  try {
-    assert.equal(buildContractSet([file], out).failed, false);
-    const built = (await import(pathToFileURL(join(out, "lab.generated.ts")).href)) as Record<string, (input: unknown) => unknown>;
-    const { Decimal } = (await import(pathToFileURL(join(out, "runtime.ts")).href)) as typeof import("../../contracts/runtime.ts");
-    const input = { n: Decimal.of("3") };
-    assert.equal(String(built["quad"]?.(input)), "12");
-    assert.equal(String(built["wrap"]?.(input)), "3");
-    assert.equal(String(built["ruling"]?.(input)), "3");
   } finally {
     rmSync(out, { recursive: true, force: true });
   }

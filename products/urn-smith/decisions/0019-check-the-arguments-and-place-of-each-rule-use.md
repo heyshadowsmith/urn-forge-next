@@ -1,6 +1,6 @@
 # 0019: Check the arguments and the place of each rule use
 
-Status: amended by 0070
+Status: amended by 0084
 
 Date: 2026-12-08
 
@@ -35,6 +35,7 @@ The check reports these problems under `rule-arguments` and `applies-to`.
 The full URN of each rule starts with `urn:urn-forge:contract-language:rule:`.
 The type engine of the body checks moves into its own module.
 Thus, all checks use the same type engine to fit types.
+[Decision 0084](0084-keep-implementation-out-of-contracts.md) changes this: a contract has no body, so only the rule arguments use the type engine.
 
 ## Consequences
 

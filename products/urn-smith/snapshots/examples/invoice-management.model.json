@@ -488,7 +488,6 @@
   },
   "operations": {
     "billed-past-draft-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when the invoice is a draft, is voided, or has at least one line item",
       "input": {
@@ -511,7 +510,6 @@
       "urn": "urn:acme:invoice-management:operation:billed-past-draft-check"
     },
     "calculate-subtotal": {
-      "body": "none",
       "deprecated": false,
       "description": "The sum of quantity times unit-price-cents over the line items, and 0 for no line items",
       "input": {
@@ -535,7 +533,6 @@
       "urn": "urn:acme:invoice-management:operation:calculate-subtotal"
     },
     "calculate-total": {
-      "body": "none",
       "deprecated": false,
       "description": "The subtotal plus the tax, where the tax is the subtotal times the rate divided by 100, rounded half away from zero to a whole cent",
       "input": {
@@ -559,7 +556,6 @@
       "urn": "urn:acme:invoice-management:operation:calculate-total"
     },
     "cannot-issue-invoice": {
-      "body": "none",
       "deprecated": false,
       "description": "True when the invoice is not a draft, has no line items or has no tax rate",
       "input": {
@@ -582,7 +578,6 @@
       "urn": "urn:acme:invoice-management:operation:cannot-issue-invoice"
     },
     "cannot-settle-invoice": {
-      "body": "none",
       "deprecated": false,
       "description": "True when the invoice is not issued",
       "input": {
@@ -605,7 +600,6 @@
       "urn": "urn:acme:invoice-management:operation:cannot-settle-invoice"
     },
     "cannot-void-invoice": {
-      "body": "none",
       "deprecated": false,
       "description": "True when the invoice is neither a draft nor issued",
       "input": {
@@ -628,7 +622,6 @@
       "urn": "urn:acme:invoice-management:operation:cannot-void-invoice"
     },
     "issue-invoice": {
-      "body": "none",
       "deprecated": false,
       "description": "Makes a draft with line items and a tax rate an issued invoice. The caller sets the status to issued",
       "input": {
@@ -655,7 +648,6 @@
       "urn": "urn:acme:invoice-management:operation:issue-invoice"
     },
     "settle-invoice": {
-      "body": "none",
       "deprecated": false,
       "description": "Marks an issued invoice as paid once the payment clears. The caller sets the status to paid",
       "input": {
@@ -682,7 +674,6 @@
       "urn": "urn:acme:invoice-management:operation:settle-invoice"
     },
     "subtotal-of-lines-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when the subtotal of the invoice equals calculate-subtotal of its line items",
       "input": {
@@ -705,7 +696,6 @@
       "urn": "urn:acme:invoice-management:operation:subtotal-of-lines-check"
     },
     "taxed-past-draft-check": {
-      "body": "none",
       "deprecated": false,
       "description": "True when the invoice is a draft, is voided, or has a tax rate",
       "input": {
@@ -728,7 +718,6 @@
       "urn": "urn:acme:invoice-management:operation:taxed-past-draft-check"
     },
     "void-invoice": {
-      "body": "none",
       "deprecated": false,
       "description": "Cancels a draft or an issued invoice. The caller sets the status to voided",
       "input": {

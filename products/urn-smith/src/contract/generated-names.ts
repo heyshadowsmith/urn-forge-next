@@ -19,13 +19,13 @@ export const namedParts = (contract: Record<string, unknown>): NamedParts => ({
   rules: entries(valueOf(contract, "rules")).map(([name]) => name),
   operations: entries(valueOf(contract, "operations")).map(([name, operation]) => {
     const outputs = outputsOf(operation);
-    return { name, outputs: outputs.length, valued: outputs.some((output) => valueOf(output, "value") !== NONE), ruled: Array.isArray(valueOf(operation, "rules")), compiled: valueOf(operation, "body") !== NONE };
+    return { name, outputs: outputs.length, valued: outputs.some((output) => valueOf(output, "value") !== NONE), ruled: Array.isArray(valueOf(operation, "rules")) };
   }),
 });
 
 const RULE = `${CONTRACT_CHECKING_URN}:rule:free-generated-name`;
 
-export const takenNameProblems = (path: string, name: string): ProblemWithoutSeverity[] => {
+const takenNameProblems = (path: string, name: string): ProblemWithoutSeverity[] => {
   const message = takenName(name);
   return message === undefined ? [] : [{ path, rule: RULE, message }];
 };

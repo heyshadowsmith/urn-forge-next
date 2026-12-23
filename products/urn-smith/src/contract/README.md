@@ -4,7 +4,6 @@ This directory contains the code that reads a domain contract file.
 
 ## Contents
 
-- [`bodies.ts`](bodies.ts) checks the forms, calls, paths, bound names, types and guarded reads of each body, and can give the type of each node.
 - [`check-set.ts`](check-set.ts) checks each file of a set of contracts, and gives each contract it read and the severity and printed lines of each problem.
 - [`conditions.ts`](conditions.ts) checks that each operation that a guard names takes the input of its own operation and gives one boolean.
 - [`cycles.ts`](cycles.ts) refuses each part that reaches itself, and each definition with no finite value.
@@ -14,4 +13,4 @@ This directory contains the code that reads a domain contract file.
 - [`read.ts`](read.ts) reads the YAML of a contract file, refuses flow style, and reads each number from its source text as a runtime `Decimal`.
 - [`references.ts`](references.ts) resolves each URN in its own contract or in a loaded one, and checks `uses` and type arguments.
 - [`rule-arguments.ts`](rule-arguments.ts) checks each rule use against its places, the input of its check and the words in its choices, and checks the parameters in messages.
-- [`types.ts`](types.ts) gives each body node and each rule argument a type, and checks that one type fits another by kind.
+- [`types.ts`](types.ts) gives the type of each type reference with its members, and names each argument of a rule use that does not fit its type.

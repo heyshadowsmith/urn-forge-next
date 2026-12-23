@@ -9,7 +9,6 @@ const TEXT = readFileSync(new URL(FILE, import.meta.url), "utf8");
 
 const VALUE_RULES = ["scenario-shape", "filled-input", "filled-scenario"];
 const RUN_RULES = [
-  "scenario-matches-compiled-body",
   "built-files-present",
   "built-files-load",
   "output-keeps-rules",
@@ -24,7 +23,6 @@ const RUN_RULES = [
   "killed-mutant",
   "well-formed-waiver",
   "needed-waiver",
-  "compiled-body-covered",
   "covered-condition",
   "covered-output",
   "covered-rule",
@@ -45,9 +43,8 @@ test("the contract declares each problem of the scenario check as a rule, and no
   assert.deepEqual(Object.keys(rules).sort(), [...VALUE_RULES, ...RUN_RULES].sort());
 });
 
-test("the contract holds no body, so the implementation runs the check of each rule", () => {
-  const { rules, operations } = parse(TEXT) as { rules: Record<string, { check: string }>; operations: Record<string, { body: unknown }> };
-  assert.deepEqual(Object.entries(operations).filter(([, { body }]) => body !== "none"), []);
+test("the operations of the contract are the checks of its rules", () => {
+  const { rules, operations } = parse(TEXT) as { rules: Record<string, { check: string }>; operations: Record<string, unknown> };
   assert.deepEqual(Object.keys(operations).sort(), Object.values(rules).map(({ check }) => check.split(":").at(-1)).sort());
 });
 

@@ -192,7 +192,6 @@ const SHAPES = {
   list: ["Must be a list", "Use a list"],
   map: ["Must be a map", "Use an object"],
   union: ["Must be one of its variants", "Use a value of one of its variants"],
-  function: ["Must be a function", "Use a function"],
   key: ["Must not use the key constructor, prototype or __proto__", "Use another key"],
   cycle: ["Must not contain itself", "Use a value that ends, as a JSON value does"],
 } as const;
@@ -298,8 +297,6 @@ export const decimal = (...checks: Check<Decimal>[]) =>
 export const string = (...checks: Check<string>[]) => checked(v.string(shape("string")), ...checks);
 
 export const boolean = (...checks: Check<boolean>[]) => checked(v.boolean(shape("boolean")), ...checks);
-
-export const fn = () => v.custom<(input: never) => unknown>((input) => typeof input === "function", shape("function"));
 
 export const list = <S extends v.GenericSchema>(item: S, ...checks: Check<v.InferOutput<S>[]>[]) => checked(v.array(item, shape("list")), ...checks);
 
@@ -414,10 +411,3 @@ export const checkOrFail = <T>(value: T, operation: string, ...checks: v.Generic
 };
 
 export const valueOf = (record: unknown, key: string): unknown => (jsonType(record) === "object" && Object.hasOwn(record as object, key) ? (record as Record<string, unknown>)[key] : undefined);
-
-export const read = (value: unknown, path: string[]): unknown => path.reduce<unknown>((at, name) => valueOf(at, name), value);
-
-export const has = (value: unknown, path: string[]): boolean => valueOf(read(value, path.slice(0, -1)), path.at(-1) ?? "") !== undefined;
-
-export const variantOf = (value: unknown, by: string | Partial<Record<JsonType, string>>): string =>
-  (typeof by === "string" ? (value as Record<string, string>)[by] : by[jsonType(value) as JsonType]) ?? "";

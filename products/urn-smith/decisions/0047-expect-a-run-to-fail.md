@@ -1,6 +1,6 @@
 # 0047: Expect a run to fail
 
-Status: amended by 0072
+Status: amended by 0084
 
 Date: 2026-12-13
 
@@ -36,6 +36,8 @@ A run fails when the core throws a `Failure` that names the operation of the Whe
 | A scenario that expects an output | Gives `core-threw`, as before. |
 | The property run | Counts as an answer, so it is not `property-failed`. |
 | A compiled body | Passes a scenario that expects the run to fail when the body throws a `Failure` with no rule issue. An output gives `body-disagrees`. |
+
+[Decision 0084](0084-keep-implementation-out-of-contracts.md) removes the row of the compiled body.
 
 When the input of an operation has no schema of its own, the scenario run reads each YAML number in it as a decimal.
 

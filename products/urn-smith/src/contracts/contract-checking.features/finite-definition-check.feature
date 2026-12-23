@@ -144,3 +144,167 @@ Feature: finite-definition-check
       """
       true
       """
+
+  Scenario: A union whose variants all need the union breaks finite-definition
+    When I run "urn:urn-smith:contract-checking:operation:finite-definition-check" with:
+      """
+      value:
+        lab.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: lab
+            version: 1.0.0
+            description: The lab of a customer
+            intent: Gives the scenario a contract to check
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            tree:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type: union
+              type-parameters: none
+              variants:
+                left: urn:acme:lab:definition:left
+                right: urn:acme:lab:definition:right
+              tag: side
+              rules: none
+            left:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type: object
+              type-parameters: none
+              properties:
+                child: urn:acme:lab:definition:tree
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties:
+                      - child
+            right:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type: object
+              type-parameters: none
+              properties:
+                child: urn:acme:lab:definition:tree
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties:
+                      - child
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
+  Scenario: An object that needs a text and itself breaks finite-definition
+    When I run "urn:urn-smith:contract-checking:operation:finite-definition-check" with:
+      """
+      value:
+        lab.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: lab
+            version: 1.0.0
+            description: The lab of a customer
+            intent: Gives the scenario a contract to check
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            node:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type: object
+              type-parameters: none
+              properties:
+                label: string
+                next: urn:acme:lab:definition:node
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties:
+                      - label
+                      - next
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
+  Scenario: A definition that narrows a generic object that needs its type argument breaks finite-definition
+    When I run "urn:urn-smith:contract-checking:operation:finite-definition-check" with:
+      """
+      value:
+        lab.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: lab
+            version: 1.0.0
+            description: The lab of a customer
+            intent: Gives the scenario a contract to check
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            box:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type: object
+              type-parameters:
+                t: any
+              properties:
+                item: t
+              rules:
+                - urn:urn-smith:core:rule:required-properties:
+                    properties:
+                      - item
+            loop:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type:
+                urn:acme:lab:definition:box:
+                  t: urn:acme:lab:definition:loop
+              type-parameters: none
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
+  Scenario: Two definitions that narrow each other keeps finite-definition
+    When I run "urn:urn-smith:contract-checking:operation:finite-definition-check" with:
+      """
+      value:
+        lab.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: lab
+            version: 1.0.0
+            description: The lab of a customer
+            intent: Gives the scenario a contract to check
+          uses: none
+          definitions:
+            left:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type: urn:acme:lab:definition:right
+              type-parameters: none
+              rules: none
+            right:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type: urn:acme:lab:definition:left
+              type-parameters: none
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      true
+      """

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { lazy } from "valibot";
-import { boolean, checkOrFail, Decimal, decimal, define, Failure, fill, fn, list, map, object, parse, parseOrFail, read, readJson, ruleCheck, string, unionByJsonType, valueOf, has, type Rule } from "./runtime.ts";
+import { boolean, checkOrFail, Decimal, decimal, define, Failure, fill, list, map, object, parse, parseOrFail, readJson, ruleCheck, string, unionByJsonType, valueOf, type Rule } from "./runtime.ts";
 
 const minimum: Rule = {
   urn: "urn:urn-smith:core:rule:at-least-bound",
@@ -46,7 +46,6 @@ test("each shape issue names its kind", () => {
   assert.equal(issue(list(string()), "a"), "Must be a list");
   assert.equal(issue(map(string(), string()), [1]), "Must be a map");
   assert.equal(issue(unionByJsonType({ string: string() }), true), "Must be one of its variants");
-  assert.equal(issue(fn(), 1), "Must be a function");
 });
 
 test("a shape issue names the core rule that the parse enforces", () => {
@@ -85,19 +84,9 @@ test("valueOf gives the own value of a key of a record, and undefined for each o
   for (const value of [null, undefined, "text", ["a"], Decimal.of("1")]) assert.equal(valueOf(value, "length"), undefined);
 });
 
-test("read and has step only through own keys, so an inherited name such as constructor is not there", () => {
-  assert.equal(read({ a: { b: 1 } }, ["a", "b"]), 1);
-  assert.deepEqual(read({ a: 1 }, []), { a: 1 });
-  assert.equal(has({ a: { b: 1 } }, ["a", "b"]), true);
-  assert.equal(has({ a: { b: undefined } }, ["a", "b"]), false);
-  assert.equal(has({ a: {} }, ["a", "b"]), false);
-  for (const key of ["constructor", "toString", "__proto__", "hasOwnProperty"]) {
-    assert.equal(read({}, [key]), undefined);
-    assert.equal(read({ a: {} }, ["a", key]), undefined);
-    assert.equal(has({}, [key]), false);
-    assert.equal(has({ a: {} }, ["a", key, "name"]), false);
-  }
-  assert.equal(read({ a: undefined }, ["a", "b"]), undefined);
+test("valueOf reads only an own key, so an inherited name such as constructor is not there", () => {
+  assert.equal(valueOf({ a: 1 }, "a"), 1);
+  for (const key of ["constructor", "toString", "__proto__", "hasOwnProperty"]) assert.equal(valueOf({}, key), undefined);
 });
 
 test("a rule whose check is not written yet refuses a value with a message of its own, and names the check", () => {

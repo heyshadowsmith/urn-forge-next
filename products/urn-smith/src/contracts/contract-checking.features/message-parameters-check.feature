@@ -50,12 +50,6 @@ Feature: message-parameters-check
                     rules: none
                     when: always
               rules: none
-              body:
-                urn:urn-smith:core:operation:less-than:
-                  left:
-                    path: input.floor
-                  right:
-                    path: input.value
       """
     Then the output is "result":
       """
@@ -111,12 +105,6 @@ Feature: message-parameters-check
                     rules: none
                     when: always
               rules: none
-              body:
-                urn:urn-smith:core:operation:less-than:
-                  left:
-                    path: input.floor
-                  right:
-                    path: input.value
       """
     Then the output is "result":
       """
@@ -173,7 +161,6 @@ Feature: message-parameters-check
                     rules: none
                     when: always
               rules: none
-              body: none
       """
     Then the output is "result":
       """
@@ -230,7 +217,6 @@ Feature: message-parameters-check
                     rules: none
                     when: always
               rules: none
-              body: none
       """
     Then the output is "result":
       """
@@ -287,7 +273,47 @@ Feature: message-parameters-check
                     rules: none
                     when: always
               rules: none
-              body: none
+      """
+    Then the output is "result":
+      """
+      true
+      """
+
+  Scenario: A message with a name in braces for a rule whose check takes a missing definition keeps message-parameters
+    When I run "urn:urn-smith:contract-checking:operation:message-parameters-check" with:
+      """
+      value:
+        lab.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: lab
+            version: 1.0.0
+            description: The lab of a customer
+            intent: Gives the scenario a contract to check
+          uses: none
+          definitions: none
+          rules:
+            kept:
+              description: The value keeps the rule of the lab
+              intent: Gives the scenario a rule
+              applies-to:
+                - string
+              check: urn:acme:lab:operation:kept-check
+              failure-message: Must be {limit} or less
+              fix: Change the value
+              severity: error
+          operations:
+            kept-check:
+              description: Gives an answer of the lab
+              intent: Gives the scenario an operation
+              type-parameters: none
+              input: urn:acme:lab:definition:crate
+              outputs:
+                - result:
+                    value: boolean
+                    rules: none
+                    when: always
+              rules: none
       """
     Then the output is "result":
       """

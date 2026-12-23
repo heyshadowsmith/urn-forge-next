@@ -15,7 +15,7 @@ const object = (properties: Record<string, unknown>, parameters: unknown = "none
   rules: [{ [`${CORE}:rule:required-properties`]: { properties: Object.keys(properties) } }],
 });
 const result = (value: unknown) => [{ result: { value, rules: "none", when: "always" } }];
-const operation = (input: unknown, outputs: unknown, parameters: unknown = "none", extra: object = {}) => ({ ...about, "type-parameters": parameters, input, outputs, rules: "none", body: "none", ...extra });
+const operation = (input: unknown, outputs: unknown, parameters: unknown = "none") => ({ ...about, "type-parameters": parameters, input, outputs, rules: "none" });
 const guarded = (when: unknown) => [{ refused: { value: "none", rules: "none", when } }, { paid: { value: "none", rules: "none", when: "otherwise" } }];
 const INVOICE = `${OWN}:definition:invoice`;
 const boxOf = (t: unknown) => ({ [`${OWN}:definition:box`]: { t } });
@@ -46,7 +46,6 @@ const pay = operation(INVOICE, guarded(`${OWN}:operation:is-refused`));
 test("a condition is an operation with the same input and one boolean output", () => {
   assert.deepEqual(found({ pay, "is-refused": operation(INVOICE, result("boolean")) }), []);
   assert.deepEqual(found({ pay, "is-refused": operation(INVOICE, result(`${OWN}:definition:answer`)) }), []);
-  assert.deepEqual(found({ pay, "is-refused": operation(INVOICE, result("boolean"), "none", { body: { boolean: true } }) }), []);
 });
 
 test("a condition with another input is refused at the guard, with what to do", () => {
@@ -69,7 +68,7 @@ test("a condition that names no operation is refused as each other reference is"
 });
 
 test("a guard that holds logic, or a word that is no guard, is refused", () => {
-  const logic = { [`${CORE}:operation:more-than`]: { left: { path: "input.amount" }, right: { decimal: 0 } } };
+  const logic = { [`${CORE}:operation:more-than-bound-check`]: { value: { path: "input.amount" }, bound: { decimal: 0 } } };
   assert.deepEqual(found({ pay: operation(INVOICE, guarded(logic)) }), [`${AT} urn:urn-smith:core:rule:value-fits-type`]);
   assert.deepEqual(found({ pay: operation(INVOICE, guarded("never")) }), [`${AT} urn:urn-smith:core:rule:matches-pattern`]);
   for (const when of [logic, "never"]) {

@@ -1,4 +1,4 @@
-import type { DefinitionModel, DomainModel, TypeKind, OperationModel, RuleModel, RuleUseModel, TypeModel, ValueModel } from "../../model/model.ts";
+import type { DefinitionModel, DomainModel, TypeKind, RuleModel, RuleUseModel, TypeModel, ValueModel } from "../../model/model.ts";
 import { camel, fieldsName, functionName, partName, pascal, ruleName, schemaName } from "./names.ts";
 
 export interface Context {
@@ -41,13 +41,8 @@ const ruleOf = (context: Context, urn: string): RuleModel | undefined => {
   return context.byUrn.get(contract)?.rules[name];
 };
 
-export const operationOf = (context: Context, urn: string): OperationModel | undefined => {
-  const { contract, name } = partName(urn);
-  return context.byUrn.get(contract)?.operations[name];
-};
-
 const ordered = (context: Context, urn: string, values: Record<string, TypeModel>): TypeModel[] =>
-  Object.keys(definitionOf(context, urn)?.typeParameters ?? {}).map((parameter) => values[parameter] ?? { open: "any" });
+  Object.keys(definitionOf(context, urn)?.typeParameters ?? {}).map((parameter) => values[parameter] ?? { parameter });
 
 const generic = (context: Context, urn: string): boolean => Object.keys(definitionOf(context, urn)?.typeParameters ?? {}).length > 0;
 
@@ -63,14 +58,7 @@ const named = (context: Context, type: { ref: string; arguments: Record<string, 
 export const typeText = (context: Context, type: TypeModel): string => {
   if ("kind" in type) return type.kind === "decimal" ? "rt.Decimal" : type.kind;
   if ("ref" in type) return named(context, type, pascal);
-  if ("parameter" in type) return pascal(type.parameter);
-  if ("function" in type) {
-    const takes = Object.entries(type.function.takes).map(([name, value]) => `${key(name)}: ${typeText(context, value)}`);
-    return `(input: { ${takes.join("; ")} }) => ${typeText(context, type.function.gives)}`;
-  }
-  if ("list" in type) return listOf(typeText(context, type.list));
-  if ("map" in type) return `{ [key: string]: ${typeText(context, type.map)} }`;
-  return "unknown";
+  return pascal(type.parameter);
 };
 
 export const fieldsText = (context: Context, type: TypeModel): string =>
@@ -93,9 +81,7 @@ export const schemaText = (context: Context, type: TypeModel): string => {
     const text = `${schemaOf(context, type.ref)}${values.length === 0 ? "" : `(${values.map((value) => schemaText(context, value)).join(", ")})`}`;
     return context.pending.has(type.ref) ? `v.lazy(() => ${text})` : text;
   }
-  if ("parameter" in type) return localName(context, type.parameter);
-  if ("function" in type) return "rt.fn()";
-  return "v.unknown()";
+  return localName(context, type.parameter);
 };
 
 export const valueText = (value: ValueModel): string => {

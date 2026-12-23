@@ -1,6 +1,6 @@
 # 0043: Describe the contract language in a contract
 
-Status: amended by 0073
+Status: amended by 0084
 
 Date: 2026-12-12
 
@@ -25,6 +25,7 @@ The contract language is the domain contract `urn:urn-forge:contract-checking`, 
 It declares each definition of a contract file, and each rule of the check.
 Each value rule has a body that the emitter compiles.
 The set rules have `body: none`.
+[Decision 0084](0084-keep-implementation-out-of-contracts.md) changes this: each value rule also has its check in the implementation.
 The implementation of each set rule holds unless the current check finds a problem of that rule.
 
 The contract builds like the core contract.

@@ -18,13 +18,14 @@ When the rules are in the code of one language, each move to a new platform is a
 You own and review the domain contracts.
 Everything in a contract has a permanent name, a URN such as `urn:acme:invoice-management`.
 Each part of a contract says what it means, so that agents know the intent behind it.
+A contract says what goes in, what comes out and which rules hold, and never holds the implementation.
 
 ## What URN Smith makes
 
 The `build` command writes these files from a set of domain contracts:
 
 - a branded Valibot schema and a type for each definition, which check the data before the implementation runs
-- the compiled code of each operation whose body the contract gives
+- a function for each operation, which checks the input, calls the implementation and checks the output
 - the stub of the implementation, in which each operation that you must write throws an error until you replace it
 - a feature file for each operation, with scenarios in which you write each value that an output must have
 

@@ -116,7 +116,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   is-transient:
     description: False when the error output holds HTTP and a status from 400 to 499, and true otherwise
     intent: Retries a failure that can pass, and never a request that GitHub refused
@@ -128,7 +127,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   should-retry:
     description: True when the attempt is below the limit and the error is transient, and false otherwise
     intent: Decides in one place whether a failed call runs again
@@ -140,7 +138,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   backoff-ms:
     description: The delay times 2 to the power of the attempt minus 1
     intent: Doubles the wait after each failed call, so a busy GitHub gets room to recover
@@ -152,7 +149,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   retry:
     description: Runs the call again after the wait, or refuses when the tool has made every call it may
     intent: Rides out a short outage, and ends the request at the limit
@@ -168,7 +164,6 @@ operations:
           rules: none
           when: otherwise
     rules: none
-    body: none
   is-last-call:
     description: True when the tool has made every call it may
     intent: Tells retry when to stop calling
@@ -180,7 +175,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none
   stop:
     description: Ends the request with the error
     intent: Shows the error at once when another call cannot help
@@ -192,4 +186,3 @@ operations:
           rules: none
           when: always
     rules: none
-    body: none

@@ -92,7 +92,7 @@ definitions:
             - content
   boxed-cents:
     description: A box of cents
-    intent: Narrows a generic definition, so a make of it checks its content as cents
+    intent: Narrows a generic definition, so its schema checks the content as cents
     type:
       urn:acme:orders:definition:box:
         t: urn:acme:orders:definition:cents
@@ -114,7 +114,7 @@ definitions:
             - items
   bagged-cents:
     description: A bag of cents
-    intent: Narrows a generic definition, so a make of it checks each item as cents
+    intent: Narrows a generic definition, so its schema checks each item as cents
     type:
       urn:acme:orders:definition:bag:
         t: urn:acme:orders:definition:cents
@@ -137,7 +137,7 @@ definitions:
             - values
   span:
     description: A low and a high value
-    intent: Gives an object definition with a rule of its own, so a call into it checks the rule
+    intent: Gives an object definition with a rule of its own, so its schema checks the rule
     type: object
     type-parameters: none
     properties:
@@ -160,22 +160,6 @@ definitions:
       - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
-  stepper:
-    description: A start value and a step to apply to it
-    intent: Gives a definition with a function property, whose schema refuses a value that is not a function
-    type: object
-    type-parameters: none
-    properties:
-      start: decimal
-      step:
-        function:
-          takes:
-            value: decimal
-          gives: decimal
-    rules:
-      - urn:urn-smith:core:rule:required-properties:
-          properties:
-            - step
   payment:
     description: An amount paid and the amount owed
     intent: Holds a payment
@@ -330,12 +314,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:at-least:
-        left:
-          path: input.value
-        right:
-          path: input.floor
   covers-check:
     description: True when the amount is what is owed or more
     intent: Checks the rule covers
@@ -347,12 +325,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:at-least:
-        left:
-          path: input.input.amount
-        right:
-          path: input.input.owed
   grown-check:
     description: True when the total is 0 or more
     intent: Checks the rule grown
@@ -364,15 +336,9 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:at-least:
-        left:
-          path: input.output
-        right:
-          decimal: 0
   nodes:
     description: The node and every node under it
-    intent: Gives a body that calls descendants
+    intent: Gives an operation whose output is a list of a recursive definition
     type-parameters: none
     input: urn:acme:orders:definition:node
     outputs:
@@ -383,50 +349,9 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:descendants:
-        root:
-          path: input
-        children:
-          value:
-            definition:
-              urn:urn-smith:core:definition:list-of:
-                t: string
-            is:
-              - kids
-  flat-nodes:
-    description: The node and its kids, with each map of kids as one value
-    intent: Gives a body that calls descendants and names its maps itself
-    type-parameters: none
-    input: urn:acme:orders:definition:node
-    outputs:
-      - result:
-          value:
-            urn:urn-smith:core:definition:list-of:
-              t: urn:acme:orders:definition:node
-          rules: none
-          when: always
-    rules: none
-    body:
-      urn:urn-smith:core:operation:descendants:
-        root:
-          path: input
-        children:
-          value:
-            definition:
-              urn:urn-smith:core:definition:list-of:
-                t: string
-            is:
-              - kids
-        maps:
-          value:
-            definition:
-              urn:urn-smith:core:definition:list-of:
-                t: string
-            is: none
   settle:
     description: Settles a payment that covers what is owed
-    intent: Gives a body-none operation with a rule
+    intent: Gives an operation with a rule
     type-parameters: none
     input: urn:acme:orders:definition:payment
     outputs:
@@ -436,122 +361,6 @@ operations:
           when: always
     rules:
       - urn:acme:orders:rule:covers: none
-    body: none
-  refund:
-    description: The value less the floor
-    intent: Gives a body whose result narrows its type
-    type-parameters: none
-    input: urn:acme:orders:definition:floor-input
-    outputs:
-      - result:
-          value: urn:acme:orders:definition:cents
-          rules: none
-          when: always
-    rules: none
-    body:
-      urn:urn-smith:core:operation:subtract:
-        left:
-          path: input.value
-        right:
-          path: input.floor
-  size:
-    description: The radius of a circle or the side of a square
-    intent: Gives a body with a variant guard
-    type-parameters: none
-    input: urn:acme:orders:definition:figure
-    outputs:
-      - result:
-          value: decimal
-          rules: none
-          when: always
-    rules: none
-    body:
-      urn:urn-smith:core:operation:if:
-        condition:
-          urn:urn-smith:core:operation:equals:
-            left:
-              urn:urn-smith:core:operation:variant:
-                value:
-                  path: input.shape
-            right:
-              string: circle
-        then:
-          path: input.shape.radius
-        else:
-          urn:urn-smith:core:operation:if:
-            condition:
-              urn:urn-smith:core:operation:equals:
-                left:
-                  urn:urn-smith:core:operation:variant:
-                    value:
-                      path: input.shape
-                right:
-                  string: square
-            then:
-              path: input.shape.side
-            else:
-              decimal: 0
-  only-circle:
-    description: The circle of a figure. A figure of another shape fails
-    intent: Gives a body that fails in the place of a value of a definition
-    type-parameters: none
-    input: urn:acme:orders:definition:figure
-    outputs:
-      - result:
-          value: urn:acme:orders:definition:circle
-          rules: none
-          when: always
-    rules: none
-    body:
-      urn:urn-smith:core:operation:if:
-        condition:
-          urn:urn-smith:core:operation:equals:
-            left:
-              urn:urn-smith:core:operation:variant:
-                value:
-                  path: input.shape
-            right:
-              string: circle
-        then:
-          path: input.shape
-        else:
-          urn:urn-smith:core:operation:fail:
-            because:
-              string: The figure is not a circle
-  circle-of:
-    description: The circle of a figure, or a circle of radius 0 for a figure of another shape
-    intent: Gives a body that uses a guarded union value as its variant
-    type-parameters: none
-    input: urn:acme:orders:definition:figure
-    outputs:
-      - result:
-          value: urn:acme:orders:definition:circle
-          rules: none
-          when: always
-    rules: none
-    body:
-      let:
-        name: shape
-        value:
-          path: input.shape
-        in:
-          urn:urn-smith:core:operation:if:
-            condition:
-              urn:urn-smith:core:operation:equals:
-                left:
-                  urn:urn-smith:core:operation:variant:
-                    value:
-                      path: shape
-                right:
-                  string: circle
-            then:
-              path: shape
-            else:
-              urn:urn-smith:core:operation:make:
-                definition: urn:acme:orders:definition:circle
-                properties:
-                  radius:
-                    decimal: 0
   total:
     description: The total of the lines, less the discount when there is one
     intent: Prices an order
@@ -564,59 +373,9 @@ operations:
             - urn:acme:orders:rule:grown: none
           when: always
     rules: none
-    body:
-      let:
-        name: subtotal
-        value:
-          urn:urn-smith:core:operation:reduce:
-            list:
-              path: input.lines
-            start:
-              decimal: 0
-            step:
-              each:
-                total: running
-                item: line
-              gives:
-                urn:urn-smith:core:operation:add:
-                  left:
-                    path: running
-                  right:
-                    path: line.price
-        in:
-          urn:urn-smith:core:operation:if:
-            condition:
-              urn:urn-smith:core:operation:has:
-                value:
-                  path: input.discount
-            then:
-              urn:urn-smith:core:operation:subtract:
-                left:
-                  path: subtotal
-                right:
-                  path: input.discount
-            else:
-              path: subtotal
-  first-line:
-    description: A line priced at the value
-    intent: Builds a line
-    type-parameters: none
-    input: urn:acme:orders:definition:floor-input
-    outputs:
-      - result:
-          value: urn:acme:orders:definition:line
-          rules: none
-          when: always
-    rules: none
-    body:
-      urn:urn-smith:core:operation:make:
-        definition: urn:acme:orders:definition:line
-        properties:
-          price:
-            path: input.value
   box-cents:
     description: The value in a box of cents
-    intent: Gives a make of a narrowed generic definition, whose content the code checks as cents
+    intent: Gives an operation whose output is a narrowed generic definition, whose content the code checks as cents
     type-parameters: none
     input: urn:acme:orders:definition:amounts
     outputs:
@@ -625,15 +384,9 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:make:
-        definition: urn:acme:orders:definition:boxed-cents
-        properties:
-          content:
-            path: input.value
   bag-cents:
     description: The values in a bag of cents
-    intent: Gives a make of a narrowed generic definition, whose items the code checks as cents
+    intent: Gives an operation whose output is a narrowed generic definition, whose items the code checks as cents
     type-parameters: none
     input: urn:acme:orders:definition:amounts
     outputs:
@@ -642,43 +395,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:make:
-        definition: urn:acme:orders:definition:bagged-cents
-        properties:
-          items:
-            path: input.values
-  renamed:
-    description: The value plus one, through names that the file already declares
-    intent: Gives lets whose names the emitter must change, a function and the metadata of a rule
-    type-parameters: none
-    input: urn:acme:orders:definition:floor-input
-    outputs:
-      - result:
-          value: decimal
-          rules: none
-          when: always
-    rules: none
-    body:
-      let:
-        name: width
-        value:
-          path: input.value
-        in:
-          let:
-            name: in-order-rule
-            value:
-              urn:urn-smith:core:operation:add:
-                left:
-                  path: width
-                right:
-                  decimal: 1
-            in:
-              urn:urn-smith:core:operation:add:
-                left:
-                  path: in-order-rule
-                right:
-                  decimal: 0
   in-order-check:
     description: True when the low value is at most the high value
     intent: Checks the rule in-order
@@ -690,15 +406,9 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:at-most:
-        left:
-          path: input.value.low
-        right:
-          path: input.value.high
   width:
     description: The high value less the low value of a span
-    intent: Gives an operation whose input has a rule, which its callers check
+    intent: Gives an operation whose input has a rule
     type-parameters: none
     input: urn:acme:orders:definition:span
     outputs:
@@ -707,61 +417,6 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:subtract:
-        left:
-          path: input.high
-        right:
-          path: input.low
-  width-above-floor:
-    description: The width of the span from the floor to the value
-    intent: Calls an operation whose input has a rule, so the call checks the rule in the name of the caller
-    type-parameters: none
-    input: urn:acme:orders:definition:floor-input
-    outputs:
-      - result:
-          value: decimal
-          rules: none
-          when: always
-    rules: none
-    body:
-      urn:acme:orders:operation:width:
-        low:
-          path: input.floor
-        high:
-          path: input.value
-  priced-lines:
-    description: The sum of the prices of the lines, each read through a let
-    intent: Gives a function whose result is a let that reads a name the function binds
-    type-parameters: none
-    input: urn:acme:orders:definition:order
-    outputs:
-      - result:
-          value: decimal
-          rules: none
-          when: always
-    rules: none
-    body:
-      urn:urn-smith:core:operation:reduce:
-        list:
-          path: input.lines
-        start:
-          decimal: 0
-        step:
-          each:
-            total: running
-            item: line
-          gives:
-            let:
-              name: price
-              value:
-                path: line.price
-              in:
-                urn:urn-smith:core:operation:add:
-                  left:
-                    path: running
-                  right:
-                    path: price
   classify:
     description: Sorts an order by its discount
     intent: Gives an operation with guarded outputs
@@ -777,7 +432,6 @@ operations:
           rules: none
           when: otherwise
     rules: none
-    body: none
   has-discount:
     description: True when the order has a discount
     intent: Gives a condition that reads an optional property
@@ -789,7 +443,3 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:has:
-        value:
-          path: input.discount

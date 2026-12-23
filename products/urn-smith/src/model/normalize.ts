@@ -1,15 +1,12 @@
 import { readFileSync } from "node:fs";
-import { checkBodies } from "../contract/bodies.ts";
 import { NONE, isRecord } from "../contract/problem.ts";
 import { Decimal } from "../contracts/runtime.ts";
 import { type CheckedSet, type ContractFile, checkContractSet, type Problem } from "../contract/check-set.ts";
-import type { InferredType } from "../contract/types.ts";
-import type { BodyModel, DefinitionModel, DomainModel, JsonType, TypeKind, MessageModel, OperationModel, OutputModel, PropertyModel, RuleModel, RuleUseModel, TypeModel, ValueModel, VariantModel } from "./model.ts";
+import type { DefinitionModel, DomainModel, JsonType, TypeKind, MessageModel, OperationModel, OutputModel, PropertyModel, RuleModel, RuleUseModel, TypeModel, ValueModel, VariantModel } from "./model.ts";
 
 const KINDS: TypeKind[] = ["boolean", "decimal", "string", "object", "array", "map", "union"];
 const PRIMS = ["boolean", "decimal", "string"] as const;
 const URN = /^urn:[a-z0-9-]+:[a-z0-9-]+:(definition|rule|operation):[a-z0-9-]+$/u;
-const CORE_OPERATION = "urn:urn-smith:core:operation:";
 const REQUIRED = "urn:urn-smith:core:rule:required-properties";
 const RESERVED: Record<string, string[]> = { operation: ["input"], output: ["input", "output"] };
 const JSON_OF: Record<TypeKind, JsonType | undefined> = { boolean: "boolean", decimal: "number", string: "string", object: "object", map: "object", array: "array", union: undefined };
@@ -36,42 +33,13 @@ const typeModel = (expression: unknown): TypeModel => {
     return URN.test(expression) ? { ref: expression, arguments: {} } : { parameter: expression };
   }
   const [[name, given] = ["", undefined]] = entries(expression);
-  if (name === "function") {
-    const takes = isRecord(given) ? given["takes"] : undefined;
-    return { function: { takes: Object.fromEntries(entries(takes).map(([key, type]) => [key, typeModel(type)])), gives: typeModel(isRecord(given) ? given["gives"] : undefined) } };
-  }
   return { ref: name, arguments: Object.fromEntries(entries(given).map(([key, type]) => [key, typeModel(type)])) };
-};
-
-const engineModel = (type: InferredType): TypeModel => {
-  const map = (types: Record<string, InferredType>): Record<string, TypeModel> => Object.fromEntries(Object.entries(types).map(([name, inner]) => [name, engineModel(inner)]));
-  switch (type.k) {
-    case "prim":
-      return { kind: type.name as "boolean" | "decimal" | "string" };
-    case "list":
-      return { list: engineModel(type.item) };
-    case "map":
-      return { map: engineModel(type.value) };
-    case "def":
-      return { ref: type.urn, arguments: map(type.args) };
-    case "fn":
-      return { function: { takes: map(type.takes), gives: engineModel(type.gives) } };
-    case "param":
-      return { parameter: type.name };
-    case "var":
-      return { open: type.kinds as TypeKind[] | "any" };
-    default:
-      return { open: "any" };
-  }
 };
 
 const substitute = (type: TypeModel, given: Record<string, TypeModel>): TypeModel => {
   const map = (types: Record<string, TypeModel>): Record<string, TypeModel> => Object.fromEntries(Object.entries(types).map(([name, inner]) => [name, substitute(inner, given)]));
   if ("parameter" in type) return given[type.parameter] ?? type;
   if ("ref" in type) return { ref: type.ref, arguments: map(type.arguments) };
-  if ("function" in type) return { function: { takes: map(type.function.takes), gives: substitute(type.function.gives, given) } };
-  if ("list" in type) return { list: substitute(type.list, given) };
-  if ("map" in type) return { map: substitute(type.map, given) };
   return type;
 };
 
@@ -193,36 +161,7 @@ const ruleModel = (urn: string, part: Part, find: FindPart, ruleUses: RuleUses):
   };
 };
 
-const createBodies = (types: Map<string, InferredType>) => {
-  const typeAt = (at: string): TypeModel => engineModel(types.get(at) ?? { k: "unknown" });
-  const mapOf = (given: unknown, at: (name: string) => string, each: (node: unknown, path: string) => BodyModel): Record<string, BodyModel> =>
-    Object.fromEntries(entries(given === NONE ? {} : given).map(([name, node]) => [name, each(node, at(name))]));
-  const argument = (node: unknown, at: string): BodyModel => {
-    if (isRecord(node) && "each" in node && "gives" in node) {
-      return { each: Object.fromEntries(entries(node["each"]).map(([name, bound]) => [name, text(bound)])), gives: body(node["gives"], `${at}/gives`), type: typeAt(at) };
-    }
-    return body(node, at);
-  };
-  const body = (node: unknown, at: string): BodyModel => {
-    const [[head, value] = ["", undefined]] = entries(node);
-    const type = typeAt(at);
-    if (head === "path") return { path: text(value).split("."), type };
-    if (head === "decimal" || head === "string" || head === "boolean") return { literal: valueModel(value), type };
-    const given = isRecord(value) ? value : {};
-    if (head === "value") return { value: given["is"] === "none" && "list" in type ? { list: [] } : given["is"] === "none" && "map" in type ? { map: {} } : valueModel(given["is"]), definition: typeModel(given["definition"]), type };
-    if (head === "let") return { let: text(given["name"]), value: body(given["value"], `${at}/let/value`), in: body(given["in"], `${at}/let/in`), type };
-    const call = `${at}/${head}`;
-    if (head === `${CORE_OPERATION}make`) return { make: typeModel(given["definition"]), properties: mapOf(given["properties"], (name) => `${call}/properties/${name}`, argument), type };
-    if (head === `${CORE_OPERATION}apply`) return { apply: body(given["function"], `${call}/function`), with: mapOf(given["with"], (name) => `${call}/with/${name}`, argument), type };
-    const bound = `${call}#type/`;
-    const typeArguments = Object.fromEntries([...types.keys()].filter((key) => key.startsWith(bound)).map((key) => [key.slice(bound.length), typeAt(key)]));
-    return { call: head, with: mapOf(value, (name) => `${call}/${name}`, argument), ...(Object.keys(typeArguments).length === 0 ? {} : { typeArguments }), type };
-  };
-  return body;
-};
-
-const operationModel = (urn: string, name: string, part: Part, types: Map<string, InferredType>, ruleUses: RuleUses): OperationModel => {
-  const body = createBodies(types);
+const operationModel = (urn: string, part: Part, ruleUses: RuleUses): OperationModel => {
   const outputs = (Array.isArray(part["outputs"]) ? part["outputs"] : []).flatMap((output) =>
     entries(output).map(([outputName, fields]): OutputModel => {
       const field = isRecord(fields) ? fields : {};
@@ -244,7 +183,6 @@ const operationModel = (urn: string, name: string, part: Part, types: Map<string
     input: typeModel(part["input"]),
     outputs,
     rules: ruleUses(part["rules"]),
-    body: part["body"] === NONE ? "none" : body(part["body"], `/operations/${name}/body`),
     deprecated: part["deprecated"] === true,
   };
 };
@@ -254,9 +192,6 @@ const modelOf = (contract: Part, find: FindPart): DomainModel => {
   const urn = `urn:${text(header["namespace"])}:${text(header["domain"])}`;
   const kindOf = createKinds(find);
   const ruleUses = createRuleUses(find, kindOf);
-  const types = new Map<string, Map<string, InferredType>>();
-  const operations = isRecord(contract["operations"]) ? contract["operations"] : {};
-  checkBodies(operations, find, (part) => ({ problems: [], part: find(part) }), () => [], (name, found) => types.set(name, found));
   return {
     contract: {
       urn,
@@ -269,7 +204,7 @@ const modelOf = (contract: Part, find: FindPart): DomainModel => {
     uses: Object.fromEntries(entries(contract["uses"]).map(([other, version]) => [other, text(version)])),
     definitions: Object.fromEntries(entries(contract["definitions"]).map(([name, part]) => [name, definitionModel(`${urn}:definition:${name}`, isRecord(part) ? part : {}, kindOf, ruleUses)])),
     rules: Object.fromEntries(entries(contract["rules"]).map(([name, part]) => [name, ruleModel(`${urn}:rule:${name}`, isRecord(part) ? part : {}, find, ruleUses)])),
-    operations: Object.fromEntries(entries(contract["operations"]).map(([name, part]) => [name, operationModel(`${urn}:operation:${name}`, name, isRecord(part) ? part : {}, types.get(name) ?? new Map(), ruleUses)])),
+    operations: Object.fromEntries(entries(contract["operations"]).map(([name, part]) => [name, operationModel(`${urn}:operation:${name}`, isRecord(part) ? part : {}, ruleUses)])),
   };
 };
 

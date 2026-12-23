@@ -5,10 +5,10 @@ import { Worker } from "node:worker_threads";
 import { type Document, parseDocument, stringify, visit } from "yaml";
 import { INPUT_BUDGET, within } from "../value-generator/budget.ts";
 import { type Checker, plainOf, propertyInputsOf, seeded } from "../value-generator/value-generator.ts";
-import { scenarioMatchesCompiledBodyRule, builtFilesPresentRule, builtFilesLoadRule, inputsInTimeRule, implementationPresentRule, plainNumberRule, generatedInputsPassRule, pureImplementationRule, implementationReturnsRule, outputKeepsRulesRule, stepValueFitsTypeRule, passingScenarioRule, killedMutantRule, neededWaiverRule, wellFormedWaiverRule } from "../contracts/scenario-checking.generated.ts";
+import { builtFilesPresentRule, builtFilesLoadRule, inputsInTimeRule, implementationPresentRule, plainNumberRule, generatedInputsPassRule, pureImplementationRule, implementationReturnsRule, outputKeepsRulesRule, stepValueFitsTypeRule, passingScenarioRule, killedMutantRule, neededWaiverRule, wellFormedWaiverRule } from "../contracts/scenario-checking.generated.ts";
 import { camel, partName, pascal } from "../emit/typescript/names.ts";
 import type * as Runtime from "../contracts/runtime.ts";
-import { type BodyModel, conditionsOf, type DomainModel, type OperationModel, type TypeModel } from "../model/model.ts";
+import { conditionsOf, type DomainModel, type OperationModel, type TypeModel } from "../model/model.ts";
 import { operationGaps } from "./coverage.ts";
 import { problemLines } from "../contract/check-set.ts";
 import { type ContractWithFeatures, partsOf } from "./folder.ts";
@@ -156,12 +156,6 @@ const refsOf = (type: TypeModel | undefined): string[] => (type === undefined ? 
 const checksOf = (domain: ContractWithFeatures, definition: string): Set<string> => {
   const checks = new Set<string>();
   const seen = new Set<string>();
-  const addCheck = (urn: string): void => {
-    if (checks.has(urn)) return;
-    checks.add(urn);
-    const operation = operationOf(domain, urn);
-    if (operation !== undefined && operation.body !== "none") for (const called of callsOf(operation.body)) addCheck(called);
-  };
   const visit = (urn: string): void => {
     if (seen.has(urn)) return;
     seen.add(urn);
@@ -171,7 +165,7 @@ const checksOf = (domain: ContractWithFeatures, definition: string): Set<string>
     for (const use of found.rules) {
       const rule = partName(use.rule);
       const check = modelOf(domain, rule.contract)?.rules[rule.name]?.check;
-      if (check !== undefined) addCheck(check);
+      if (check !== undefined) checks.add(check);
     }
     const types = [found.narrows, found.items, found.keys, found.values, ...Object.values(found.properties ?? {}).map((property) => property.type), ...Object.values(found.variants ?? {}).map((variant) => variant.type)];
     for (const type of types) for (const ref of refsOf(type)) visit(ref);
@@ -179,34 +173,6 @@ const checksOf = (domain: ContractWithFeatures, definition: string): Set<string>
   visit(definition);
   return checks;
 };
-
-const CORE = "urn:urn-smith:core";
-
-const callsOf = (body: BodyModel): string[] => {
-  if ("call" in body) return [body.call, ...Object.values(body.with).flatMap(callsOf)];
-  if ("let" in body) return [...callsOf(body.value), ...callsOf(body.in)];
-  if ("make" in body) return Object.values(body.properties).flatMap(callsOf);
-  if ("apply" in body) return [...callsOf(body.apply), ...Object.values(body.with).flatMap(callsOf)];
-  if ("gives" in body) return callsOf(body.gives);
-  return [];
-};
-
-const pure = (domain: ContractWithFeatures, operation: OperationModel, seen: Set<string>): boolean => {
-  if (operation.body === "none" || seen.has(operation.urn)) return operation.body !== "none";
-  seen.add(operation.urn);
-  return callsOf(operation.body).every((urn) => {
-    if (partName(urn).contract === CORE) return true;
-    const called = operationOf(domain, urn);
-    return called !== undefined && pure(domain, called, seen);
-  });
-};
-
-const decided = (domain: ContractWithFeatures, operation: OperationModel): boolean =>
-  conditionsOf(operation).every((urn) => {
-    if (partName(urn).contract === CORE) return true;
-    const condition = operationOf(domain, urn);
-    return condition !== undefined && pure(domain, condition, new Set());
-  });
 
 const PROPERTY_INPUTS = 100;
 
@@ -228,7 +194,7 @@ const propertyLines = async (run: Run, domain: ContractWithFeatures, troubled: S
   const lines: string[] = [];
   const failed: string[] = [];
   for (const [name, operation] of Object.entries(model.operations)) {
-    if (operation.body !== "none" || troubled.has(operation.urn)) continue;
+    if (troubled.has(operation.urn)) continue;
     const call = callOf(run, model.contract.domain, name);
     const pick = module[`${camel(name)}OutputName`];
     const random = seeded(`${model.contract.urn}@${model.contract.version}#${name}`);
@@ -244,7 +210,7 @@ const propertyLines = async (run: Run, domain: ContractWithFeatures, troubled: S
         try {
           (pick as (value: unknown) => unknown)(given.value);
         } catch (error) {
-          if (decided(domain, operation) || (error instanceof run.rt.Failure && error.operation === operation.urn)) continue;
+          if (conditionsOf(operation).length === 0 || (error instanceof run.rt.Failure && error.operation === operation.urn)) continue;
         }
       }
       let passed: boolean;
@@ -340,18 +306,15 @@ const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImple
           report(at(when.line), unread(input));
           continue;
         }
-        const compiled = operation.body !== "none" && pure(domain, operation, new Set());
-        if (!compiled && !callImplementation) continue;
+        if (!callImplementation) continue;
         const { domain: owner, name } = partName(when.operation);
         const call = callOf(run, owner, name);
         try {
           call(given.value);
-          report(at(scenario.line), compiled ? scenarioMatchesCompiledBodyRule : passingScenarioRule);
+          report(at(scenario.line), passingScenarioRule);
         } catch (error) {
           if (isUnwritten(run, error)) troubled.add(when.operation);
-          else if (compiled) {
-            if (!(error instanceof run.rt.Failure) || error.issues.length > 0) report(at(scenario.line), scenarioMatchesCompiledBodyRule);
-          } else if (!failedAs(run, error, when.operation)) report(at(scenario.line), error instanceof run.rt.Failure && error.issues.length > 0 ? outputKeepsRulesRule : implementationReturnsRule);
+          else if (!failedAs(run, error, when.operation)) report(at(scenario.line), error instanceof run.rt.Failure && error.issues.length > 0 ? outputKeepsRulesRule : implementationReturnsRule);
         }
         continue;
       }
@@ -373,7 +336,7 @@ const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImple
       }
       const { domain: owner, name } = partName(when.operation);
       const pick = (await moduleOf(run, owner))[`${camel(name)}OutputName`];
-      const fixed = decided(domain, operation);
+      const fixed = conditionsOf(operation).length === 0;
       if (!fixed && !callImplementation) continue;
       if (typeof pick === "function") {
         let picked: unknown;
@@ -386,26 +349,11 @@ const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImple
           continue;
         }
         if (picked !== then.output) {
-          if (fixed) report(at(then.line), stepValueFitsTypeRule);
-          else report(at(scenario.line), passingScenarioRule);
+          report(at(scenario.line), passingScenarioRule);
           continue;
         }
       }
       const call = callOf(run, owner, name);
-      if (operation.body !== "none" && pure(domain, operation, new Set())) {
-        let gave: unknown;
-        try {
-          gave = call(given.value);
-        } catch (error) {
-          if (isUnwritten(run, error)) troubled.add(when.operation);
-          else report(at(scenario.line), scenarioMatchesCompiledBodyRule);
-          continue;
-        }
-        const value = declared.value === undefined ? { ok: true as const, value: undefined } : await checked(run, declared.value, gave);
-        if (waits(value)) continue;
-        if (!value.ok || !same(value.value, expected.value)) report(at(scenario.line), scenarioMatchesCompiledBodyRule);
-        continue;
-      }
       if (!callImplementation) continue;
       let result: unknown;
       try {
@@ -512,7 +460,7 @@ const mutationLines = async (domain: ContractWithFeatures, troubled: Set<string>
   const gaps = operationGaps(domain);
   const graded = new Map<string, string>();
   for (const [name, operation] of Object.entries(model.operations)) {
-    if (operation.body === "none" && !troubled.has(operation.urn) && !gaps.has(operation.urn)) graded.set(camel(name), operation.urn);
+    if (!troubled.has(operation.urn) && !gaps.has(operation.urn)) graded.set(camel(name), operation.urn);
   }
   const waiversPath = join(dirname(implementation), `${model.contract.domain}.waivers.yaml`);
   const { waivers, malformed } = readWaivers(waiversPath);
