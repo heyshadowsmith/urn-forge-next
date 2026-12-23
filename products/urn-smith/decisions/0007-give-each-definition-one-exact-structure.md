@@ -1,6 +1,6 @@
 # 0007: Give each definition one exact structure
 
-Status: accepted
+Status: amended by 0088
 
 Date: 2026-12-08
 

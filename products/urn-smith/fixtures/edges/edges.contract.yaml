@@ -144,7 +144,6 @@ definitions:
     variants:
       item: urn:acme:edges:definition:item
       sized: urn:acme:edges:definition:sized
-    tag: kind
     rules: none
   sized:
     description: A count of items
@@ -157,15 +156,6 @@ definitions:
       - urn:urn-smith:core:rule:required-properties:
           properties:
             - count
-  either:
-    description: A whole number or a name
-    intent: Holds a union by the JSON type
-    type: union
-    type-parameters: none
-    variants:
-      whole: urn:acme:edges:definition:whole
-      name: urn:acme:edges:definition:name
-    rules: none
   day:
     description: A day
     intent: Holds the format date

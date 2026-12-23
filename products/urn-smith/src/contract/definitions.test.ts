@@ -40,7 +40,7 @@ test("a definition of each kind with its structure has no problems", () => {
     definition("line", `type: object\nproperties:\n  label: ${own("label")}\n  amount: ${own("amount")}\nidentifier: label\nrules:\n  - urn:urn-smith:core:rule:required-properties:\n      properties:\n        - label`),
     definition("lines", `type: array\nitems: ${own("line")}`),
     definition("totals", `type: map\nkeys: ${own("label")}\nvalues: ${own("amount")}`),
-    definition("payment", `type: union\ntag: kind\nvariants:\n  card: ${own("line")}\n  cash: ${own("line")}`),
+    definition("payment", `type: union\nvariants:\n  card: ${own("line")}\n  cash: ${own("line")}`),
     definition("price", `type: ${own("amount")}\ndeprecated: true\nidentifies: urn:acme:billing`),
     definition("list-of", "type: array\ntype-parameters:\n  t: any\nitems: t"),
     definition("pair", `type: object\ntype-parameters:\n  t: any\n  k:\n    - decimal\n    - string\nproperties:\n  left: t\n  right:\n    ${own("list-of")}:\n      t: k`),
@@ -62,7 +62,7 @@ test("a kind without its structure is refused at the definition, with the messag
   assert.deepEqual(found(definition("a", "type: object")), [`/definitions/a ${CONTRACT_CHECKING_URN}:rule:structure-of-an-object: An object needs properties, and only an object has properties or an identifier`]);
   assert.deepEqual(found(definition("a", "type: array")), [`/definitions/a ${CONTRACT_CHECKING_URN}:rule:structure-of-an-array: An array needs items, and only an array has items`]);
   assert.deepEqual(found(definition("a", "type: map\nvalues: string")), [`/definitions/a ${CONTRACT_CHECKING_URN}:rule:structure-of-a-map: A map needs keys and values, and only a map has keys or values`]);
-  assert.deepEqual(found(definition("a", "type: union")), [`/definitions/a ${CONTRACT_CHECKING_URN}:rule:structure-of-a-union: A union needs variants, and only a union has variants or a tag`]);
+  assert.deepEqual(found(definition("a", "type: union")), [`/definitions/a ${CONTRACT_CHECKING_URN}:rule:structure-of-a-union: A union needs variants, and only a union has variants or untagged`]);
 });
 
 test("a union of one variant is refused at its variants, with the message of at-least-entries", () => {

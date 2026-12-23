@@ -15,7 +15,8 @@ const lab = (names: { namespace?: string; domain?: string; property?: string; va
     uses: "none",
     definitions: {
       [definition]: { ...about, type: "object", "type-parameters": "none", properties: { [property]: "string" }, rules: "none" },
-      either: { ...about, type: "union", "type-parameters": "none", variants: { [variant]: "string", other: "boolean" }, rules: "none" },
+      pair: { ...about, type: "object", "type-parameters": "none", properties: { left: "string" }, rules: "none" },
+      either: { ...about, type: "union", "type-parameters": "none", variants: { [variant]: `${own}:pair`, other: `${own}:pair` }, rules: "none" },
     },
     rules: "none",
     operations: {

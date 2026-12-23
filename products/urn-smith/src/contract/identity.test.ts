@@ -57,27 +57,40 @@ test("identifies that names a contract with no identifier is refused at its path
 });
 
 const shapes = [...definition("circle", { type: "object", properties: { radius: "decimal" }, rules: required("radius") }), ...definition("square", { type: "object", properties: { side: "decimal", kind: "string" }, rules: required("side") })];
-const union = (variants: Record<string, string>, tag?: string): string[] => definition("shape", { type: "union", variants, ...(tag === undefined ? {} : { tag }) });
+const union = (variants: Record<string, string>, fields: Record<string, unknown> = {}): string[] => definition("shape", { type: "union", variants, ...fields });
+const NOT_AN_OBJECT = `${RULE}:tagged-variants: Must be an object with no property kind, because the union writes the name of the variant there`;
 
-test("a variant that has the tag as a property is refused at its path, with the message of tagged-variants", () => {
-  assert.deepEqual(found([...shapes, ...union({ circle: `${OWN}:circle`, square: `${OWN}:square` }, "kind")]), [`/definitions/shape/variants/square ${RULE}:tagged-variants: Must be an object that does not have the tag as a property`]);
+test("a variant that has the property kind is refused at its path, with the message of tagged-variants", () => {
+  assert.deepEqual(found([...shapes, ...union({ circle: `${OWN}:circle`, square: `${OWN}:square` })]), [`/definitions/shape/variants/square ${NOT_AN_OBJECT}`]);
 });
 
-test("a variant with the JSON type of another, in a union with no tag, is refused at its path, with the message of distinct-variants", () => {
-  assert.deepEqual(found([...shapes, ...union({ circle: `${OWN}:circle`, square: `${OWN}:square` })]), [
-    `/definitions/shape/variants/square ${RULE}:distinct-variants: Must have a JSON type that no other variant has, or the union needs a tag`,
-  ]);
+test("a variant that is not an object is refused, so a decimal, a union and a type parameter are too", () => {
+  const inner = definition("inner", { type: "union", variants: { circle: `${OWN}:circle`, round: `${OWN}:circle` } });
+  const variants = { circle: `${OWN}:circle`, amount: "decimal", note: "string", inner: `${OWN}:inner`, t: "t" };
+  assert.deepEqual(found([...object("number"), ...shapes, ...inner, ...union(variants, { "type-parameters": { t: "any" } })]), ["amount", "note", "inner", "t"].map((name) => `/definitions/shape/variants/${name} ${NOT_AN_OBJECT}`));
+});
+
+test("only the contract-checking contract can have a union with no tag", () => {
+  for (const untagged of [true, false]) {
+    assert.deepEqual(found([...shapes, ...union({ circle: `${OWN}:circle`, round: `${OWN}:circle` }, { untagged })]), [
+      `/definitions/shape/untagged ${RULE}:untagged-union: Must not be here, because each union has the tag kind`,
+    ]);
+  }
+});
+
+test("a contract that names its tag gets a problem at the tag", () => {
+  assert.deepEqual(found([...shapes, ...union({ circle: `${OWN}:circle`, round: `${OWN}:circle` }, { tag: "kind" })]), ["/definitions/shape/tag urn:urn-smith:core:rule:known-key: Must not be here"]);
 });
 
 const map = (keys: unknown, fields: Record<string, unknown> = {}): string[] => definition("table", { type: "map", keys, values: "string", ...fields });
 const NOT_TEXT = `/definitions/table/keys ${RULE}:string-keys: Must be string, or a definition that narrows string`;
 const NUMBER = definition("number", { type: "decimal" });
 const PAIR = definition("pair", { type: "object", properties: { x: "decimal" } });
-const TEXT_OR_FLAG = definition("text-or-flag", { type: "union", variants: { text: "string", flag: "boolean" } });
+const ENTRY = definition("entry", { type: "union", variants: { x: `${OWN}:pair`, y: `${OWN}:pair` } });
 
 test("a map whose keys are not strings is refused at its keys, with the message of string-keys", () => {
-  for (const keys of ["decimal", "boolean", `${OWN}:number`, `${OWN}:pair`, `${OWN}:text-or-flag`, { "urn:urn-smith:core:definition:list-of": { t: "string" } }]) {
-    assert.deepEqual(found([...object("number"), ...map(keys), ...NUMBER, ...PAIR, ...TEXT_OR_FLAG]), [NOT_TEXT], JSON.stringify(keys));
+  for (const keys of ["decimal", "boolean", `${OWN}:number`, `${OWN}:pair`, `${OWN}:entry`, { "urn:urn-smith:core:definition:list-of": { t: "string" } }]) {
+    assert.deepEqual(found([...object("number"), ...map(keys), ...NUMBER, ...PAIR, ...ENTRY]), [NOT_TEXT], JSON.stringify(keys));
   }
   assert.deepEqual(found([...object("number"), ...map("k", { "type-parameters": { k: ["string"] } })]), [NOT_TEXT]);
 });

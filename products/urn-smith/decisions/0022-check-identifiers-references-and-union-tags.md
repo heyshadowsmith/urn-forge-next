@@ -1,6 +1,6 @@
 # 0022: Check identifiers, references and union tags
 
-Status: accepted
+Status: amended by 0088
 
 Date: 2026-12-08
 

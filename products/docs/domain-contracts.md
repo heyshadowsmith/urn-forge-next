@@ -266,7 +266,7 @@ Each JavaScript object has the properties `constructor` and `__proto__`, and a f
 The check refuses these words, and each longer text that holds one, such as `prototype-lab`, in these places:
 
 - the name of a namespace, a domain or an operation, because an implementation fails with the URN of its operation.
-- the name of a property, a variant or an output, and the `tag` of a union.
+- the name of a property, a variant or an output.
 - a choice of `one-of-choices`, because an implementation can give each choice.
 
 Each problem is under `urn:urn-smith:contract-checking:rule:free-key`, except for a name that holds `__proto__`.
@@ -348,7 +348,7 @@ Each kind has its structure, and no other kind has it:
 - An `object` has `properties`, with at least one property, and may have an `identifier`.
 - An `array` has `items`.
 - A `map` has `keys` and `values`, and its [keys are strings](#map-keys).
-- A `union` has `variants`, with at least two variants, and may have a `tag`.
+- A `union` has `variants`, with at least two variants, and [each variant is an object](#unions).
 
 A contract writes a type in one of two forms:
 
@@ -391,13 +391,34 @@ The check refuses another contract under `urn:urn-smith:contract-checking:rule:i
 
 ### Unions
 
-A union with a `tag` stores the name of its variant in the property that the tag names.
-So each variant is an object definition that does not have that property.
+A union writes the name of its variant in the property `kind`, which is the tag of the union.
+The contract does not name the tag, because each union has the same one.
+
+```yaml
+entry:
+  description: An amount or a note
+  intent: Holds each line of the ledger
+  type: union
+  type-parameters: none
+  variants:
+    amount: urn:acme:ledger:definition:amount-entry
+    note: urn:acme:ledger:definition:note-entry
+  rules: none
+```
+
+When `amount-entry` has the property `value`, an amount of 5 is `{ "kind": "amount", "value": "5" }` in JSON.
+A decimal and a string look the same in JSON, so only the tag tells an amount from a note.
+
+Each variant is an object definition with no property `kind`.
+To have a string, a decimal, a list, a map or another union as a variant, put it in a property of an object.
 The check refuses another variant under `urn:urn-smith:contract-checking:rule:tagged-variants`.
 
-A union with no tag tells its variants apart by their JSON types, so no two variants have the same JSON type.
-A `decimal` is a number, a list is an array, and an object and a map are each an object.
-The check refuses a variant whose JSON type an earlier variant has, under `urn:urn-smith:contract-checking:rule:distinct-variants`.
+The name of a variant is a part of the saved data.
+Thus, after you give a variant a new name, the parse refuses the data that has the old name.
+
+Only the contract-checking contract has unions with no tag, because it describes YAML that people write, such as `none` or a map.
+Such a union has `untagged: true`.
+The check refuses `untagged` in another contract, under `urn:urn-smith:contract-checking:rule:untagged-union`.
 
 ## Rule uses
 

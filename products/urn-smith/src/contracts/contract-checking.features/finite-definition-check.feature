@@ -136,7 +136,15 @@ Feature: finite-definition-check
               type: union
               variants:
                 node: urn:acme:billing:definition:node
-                leaf: string
+                leaf: urn:acme:billing:definition:leaf
+            leaf:
+              description: The leaf of the test
+              intent: Gives the test a part
+              type-parameters: none
+              rules: none
+              type: object
+              properties:
+                label: string
           rules: none
           operations: none
       """
@@ -167,7 +175,6 @@ Feature: finite-definition-check
               variants:
                 left: urn:acme:lab:definition:left
                 right: urn:acme:lab:definition:right
-              tag: side
               rules: none
             left:
               description: A part of the lab

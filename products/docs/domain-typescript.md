@@ -95,11 +95,14 @@ An operation uses the `<Name>Fields` type as the type of its input, so a caller 
 A generic definition gives a schema factory, such as `boxSchema(t)`, with one schema for each type parameter.
 Its type has the same type parameters, such as `Box<T>`.
 The type of a generic list, map or object is an `interface`, so a different definition can reach itself through it.
-For example, a `json` union can have a `list-of` its own values as a variant:
+For example, a `tree` object can have a `list-of` its own values as a property:
 
 ```ts
 export interface ListOf<T> extends Array<T>, v.Brand<"urn:urn-smith:core:definition:list-of"> {}
-export type Json = (string | core.ListOf<Json>) & v.Brand<"urn:acme:billing:definition:json">;
+export type TreeFields = {
+  children: core.ListOf<Tree>;
+};
+export type Tree = TreeFields & v.Brand<"urn:acme:billing:definition:tree">;
 ```
 
 TypeScript refuses a definition that reaches itself through a generic definition that narrows a different one.
@@ -109,8 +112,8 @@ Only a reference in a cycle reads its schema through `v.lazy`.
 
 Each object refuses a key that its definition does not list, and gives an issue for the key.
 
-A union with a `tag` picks its variant by the tag, and keeps the tag in the value.
-A union with no tag picks its variant by the JSON type of the value.
+A union picks its variant by the tag `kind`, and keeps the tag in the value.
+Thus, a test of `kind` tells TypeScript which properties the value has.
 
 ## Parse a value
 

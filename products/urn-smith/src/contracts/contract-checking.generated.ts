@@ -108,19 +108,6 @@ export const deprecatedPartRule: rt.Rule = {
 };
 
 /**
- * Each variant of a union without a tag has a JSON type that no other variant has
- *
- * @intent Lets a reader tell the variants of a union apart
- * @see urn:urn-smith:contract-checking:rule:distinct-variants
- */
-export const distinctVariantsRule: rt.Rule = {
-  urn: "urn:urn-smith:contract-checking:rule:distinct-variants",
-  severity: "error",
-  message: ["Must have a JSON type that no other variant has, or the union needs a tag"],
-  fix: ["Give the union a tag, or change the variant"],
-};
-
-/**
  * The keys of each map are string, or a definition that narrows string
  *
  * @intent Keeps each entry of a map, because the keys of a JSON object are texts
@@ -454,8 +441,8 @@ export const structureOfAMapRule: rt.Rule = {
 export const structureOfAUnionRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:structure-of-a-union",
   severity: "error",
-  message: ["A union needs variants, and only a union has variants or a tag"],
-  fix: ["Give a union variants, and remove variants and tag from any other kind"],
+  message: ["A union needs variants, and only a union has variants or untagged"],
+  fix: ["Give a union variants, and remove variants and untagged from any other kind"],
 };
 
 /**
@@ -485,16 +472,29 @@ export const structureOfAnObjectRule: rt.Rule = {
 };
 
 /**
- * Each variant of a tagged union is an object that does not have the tag as a property
+ * Each variant of a union is an object with no property kind
  *
- * @intent Lets the tag name the variant of each value
+ * @intent Lets the tag kind name the variant of each value
  * @see urn:urn-smith:contract-checking:rule:tagged-variants
  */
 export const taggedVariantsRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:tagged-variants",
   severity: "error",
-  message: ["Must be an object that does not have the tag as a property"],
-  fix: ["Make the variant an object without the tag"],
+  message: ["Must be an object with no property kind, because the union writes the name of the variant there"],
+  fix: ["Name an object definition with no property kind, and put a value of another kind in one of its properties"],
+};
+
+/**
+ * No union says if it has a tag, except in the contract-checking contract
+ *
+ * @intent Gives each union the tag kind, so saved data always says its variant
+ * @see urn:urn-smith:contract-checking:rule:untagged-union
+ */
+export const untaggedUnionRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:untagged-union",
+  severity: "error",
+  message: ["Must not be here, because each union has the tag kind"],
+  fix: ["Remove untagged, and make each variant an object"],
 };
 
 /**
@@ -906,6 +906,22 @@ export type Variants = { [key: string]: TypeExpression } & v.Brand<"urn:urn-smit
 export const VariantsSchema: v.GenericSchema<unknown, Variants> = rt.define<Variants>("urn:urn-smith:contract-checking:definition:variants", rt.map(NameSchema, TypeExpressionSchema), rt.ruleCheck(core.atLeastEntriesRule, core.atLeastEntriesCheck$, { count: rt.Decimal.of("2") }));
 
 /**
+ * True when a union of the contract-checking contract has no tag
+ *
+ * @intent Lets the contract-checking contract describe YAML that people write, such as none or a map
+ * @see urn:urn-smith:contract-checking:definition:untagged
+ */
+export type Untagged = boolean & v.Brand<"urn:urn-smith:contract-checking:definition:untagged">;
+
+/**
+ * True when a union of the contract-checking contract has no tag
+ *
+ * @intent Lets the contract-checking contract describe YAML that people write, such as none or a map
+ * @see urn:urn-smith:contract-checking:definition:untagged
+ */
+export const UntaggedSchema: v.GenericSchema<unknown, Untagged> = rt.define<Untagged>("urn:urn-smith:contract-checking:definition:untagged", rt.boolean());
+
+/**
  * The URN of a definition, a rule or an operation
  *
  * @intent Names a part of this contract or of a contract it uses
@@ -1065,7 +1081,7 @@ export type DefinitionFields = {
   keys?: TypeExpression;
   values?: TypeExpression;
   variants?: Variants;
-  tag?: Name;
+  untagged?: Untagged;
   identifier?: Name;
   identifies?: ContractUrn;
   rules: RuleUsesOrNone;
@@ -1086,7 +1102,7 @@ export type Definition = DefinitionFields & v.Brand<"urn:urn-smith:contract-chec
  * @intent Declares one type of the domain with its rules
  * @see urn:urn-smith:contract-checking:definition:definition
  */
-export const DefinitionSchema: v.GenericSchema<unknown, Definition> = rt.define<Definition>("urn:urn-smith:contract-checking:definition:definition", rt.object({ description: TextSchema, intent: TextSchema, type: TypeExpressionSchema, "type-parameters": TypeParametersOrNoneSchema, properties: PropertiesSchema, items: TypeExpressionSchema, keys: TypeExpressionSchema, values: TypeExpressionSchema, variants: VariantsSchema, tag: NameSchema, identifier: NameSchema, identifies: ContractUrnSchema, rules: RuleUsesOrNoneSchema, deprecated: DeprecatedSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["description", "intent", "type", "type-parameters", "rules"] }), rt.ruleCheck(structureOfAnObjectRule, structureOfAnObjectCheck$, {}), rt.ruleCheck(structureOfAnArrayRule, structureOfAnArrayCheck$, {}), rt.ruleCheck(structureOfAMapRule, structureOfAMapCheck$, {}), rt.ruleCheck(structureOfAUnionRule, structureOfAUnionCheck$, {}));
+export const DefinitionSchema: v.GenericSchema<unknown, Definition> = rt.define<Definition>("urn:urn-smith:contract-checking:definition:definition", rt.object({ description: TextSchema, intent: TextSchema, type: TypeExpressionSchema, "type-parameters": TypeParametersOrNoneSchema, properties: PropertiesSchema, items: TypeExpressionSchema, keys: TypeExpressionSchema, values: TypeExpressionSchema, variants: VariantsSchema, untagged: UntaggedSchema, identifier: NameSchema, identifies: ContractUrnSchema, rules: RuleUsesOrNoneSchema, deprecated: DeprecatedSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["description", "intent", "type", "type-parameters", "rules"] }), rt.ruleCheck(structureOfAnObjectRule, structureOfAnObjectCheck$, {}), rt.ruleCheck(structureOfAnArrayRule, structureOfAnArrayCheck$, {}), rt.ruleCheck(structureOfAMapRule, structureOfAMapCheck$, {}), rt.ruleCheck(structureOfAUnionRule, structureOfAUnionCheck$, {}));
 
 /**
  * The definitions of a contract by name
@@ -1714,7 +1730,7 @@ export interface ContractCheckingImplementation {
    */
   structureOfAMapCheck(input: DefinitionCheckInputFields): boolean;
   /**
-   * True when a definition of the kind union has variants, and no other definition has variants or tag
+   * True when a definition of the kind union has variants, and no other definition has variants or untagged
    *
    * @intent Checks the rule structure-of-a-union
    * @see urn:urn-smith:contract-checking:operation:structure-of-a-union-check
@@ -1797,13 +1813,6 @@ export interface ContractCheckingImplementation {
    * @see urn:urn-smith:contract-checking:operation:deprecated-part-check
    */
   deprecatedPartCheck(input: SetCheckInputFields): boolean;
-  /**
-   * True when no file of the set breaks the rule distinct-variants
-   *
-   * @intent Checks the rule distinct-variants across the whole set
-   * @see urn:urn-smith:contract-checking:operation:distinct-variants-check
-   */
-  distinctVariantsCheck(input: SetCheckInputFields): boolean;
   /**
    * True when no file of the set breaks the rule string-keys
    *
@@ -1945,6 +1954,13 @@ export interface ContractCheckingImplementation {
    */
   taggedVariantsCheck(input: SetCheckInputFields): boolean;
   /**
+   * True when no file of the set breaks the rule untagged-union
+   *
+   * @intent Checks the rule untagged-union across the whole set
+   * @see urn:urn-smith:contract-checking:operation:untagged-union-check
+   */
+  untaggedUnionCheck(input: SetCheckInputFields): boolean;
+  /**
    * True when no file of the set breaks the rule type-arguments-match
    *
    * @intent Checks the rule type-arguments-match across the whole set
@@ -2058,7 +2074,7 @@ export function structureOfAMapCheck$(input: DefinitionCheckInputFields): boolea
 }
 
 /**
- * True when a definition of the kind union has variants, and no other definition has variants or tag
+ * True when a definition of the kind union has variants, and no other definition has variants or untagged
  *
  * @intent Checks the rule structure-of-a-union
  * @see urn:urn-smith:contract-checking:operation:structure-of-a-union-check
@@ -2283,25 +2299,6 @@ export function deprecatedPartCheck(input: SetCheckInputFields): boolean {
  */
 export function deprecatedPartCheck$(input: SetCheckInputFields): boolean {
   return rt.parseOrFail(rt.boolean(), implementation.deprecatedPartCheck(input), "urn:urn-smith:contract-checking:operation:deprecated-part-check");
-}
-
-/**
- * True when no file of the set breaks the rule distinct-variants
- *
- * @intent Checks the rule distinct-variants across the whole set
- * @see urn:urn-smith:contract-checking:operation:distinct-variants-check
- */
-export function distinctVariantsCheck(input: SetCheckInputFields): boolean {
-  return distinctVariantsCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:distinct-variants-check")));
-}
-
-/**
- * The same operation for an input that is already parsed, which only the generated code calls
- *
- * @see urn:urn-smith:contract-checking:operation:distinct-variants-check
- */
-export function distinctVariantsCheck$(input: SetCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.distinctVariantsCheck(input), "urn:urn-smith:contract-checking:operation:distinct-variants-check");
 }
 
 /**
@@ -2682,6 +2679,25 @@ export function taggedVariantsCheck(input: SetCheckInputFields): boolean {
  */
 export function taggedVariantsCheck$(input: SetCheckInputFields): boolean {
   return rt.parseOrFail(rt.boolean(), implementation.taggedVariantsCheck(input), "urn:urn-smith:contract-checking:operation:tagged-variants-check");
+}
+
+/**
+ * True when no file of the set breaks the rule untagged-union
+ *
+ * @intent Checks the rule untagged-union across the whole set
+ * @see urn:urn-smith:contract-checking:operation:untagged-union-check
+ */
+export function untaggedUnionCheck(input: SetCheckInputFields): boolean {
+  return untaggedUnionCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:untagged-union-check")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:untagged-union-check
+ */
+export function untaggedUnionCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.untaggedUnionCheck(input), "urn:urn-smith:contract-checking:operation:untagged-union-check");
 }
 
 /**

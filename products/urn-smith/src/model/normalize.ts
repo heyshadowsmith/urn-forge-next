@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { NONE, isRecord } from "../contract/problem.ts";
 import { Decimal } from "../contracts/runtime.ts";
 import { type CheckedSet, type ContractFile, checkContractSet, type Problem } from "../contract/check-set.ts";
-import type { DefinitionModel, DomainModel, JsonType, TypeKind, MessageModel, OperationModel, OutputModel, PropertyModel, RuleModel, RuleUseModel, TypeModel, ValueModel, VariantModel } from "./model.ts";
+import { type DefinitionModel, type DomainModel, type JsonType, type TypeKind, type MessageModel, type OperationModel, type OutputModel, type PropertyModel, type RuleModel, type RuleUseModel, TAG, type TypeModel, type ValueModel, type VariantModel } from "./model.ts";
 
 const KINDS: TypeKind[] = ["boolean", "decimal", "string", "object", "array", "map", "union"];
 const PRIMS = ["boolean", "decimal", "string"] as const;
@@ -106,7 +106,7 @@ const definitionModel = (urn: string, part: Part, kindOf: (type: TypeModel) => T
   const required = rules.flatMap((use) => (use.rule === REQUIRED ? strings(use.arguments["properties"]) : []));
   const typesOf = (field: string): [string, TypeModel][] => entries(part[field]).map(([name, member]) => [name, typeModel(member)]);
   const properties = typesOf("properties").map(([name, member]): [string, PropertyModel] => [name, { type: member, required: required.includes(name) }]);
-  const tagged = typeof part["tag"] === "string";
+  const tagged = part["untagged"] !== true;
   const variants = typesOf("variants").map(([name, member]): [string, VariantModel] => {
     const json = tagged ? undefined : JSON_OF[kindOf(member) ?? "union"];
     return [name, json === undefined ? { type: member } : { type: member, json }];
@@ -125,7 +125,7 @@ const definitionModel = (urn: string, part: Part, kindOf: (type: TypeModel) => T
     ...optional("keys", typeOf("keys")),
     ...optional("values", typeOf("values")),
     ...optional("variants", part["variants"] === undefined ? undefined : Object.fromEntries(variants)),
-    ...optional("tag", part["tag"]),
+    ...optional("tag", kind === "union" && own && tagged ? TAG : undefined),
     ...optional("identifier", part["identifier"]),
     ...optional("identifies", part["identifies"]),
     rules,

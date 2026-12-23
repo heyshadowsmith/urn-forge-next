@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { ContractFile } from "../contract/check-set.ts";
 import { buildModels } from "./normalize.ts";
@@ -47,8 +48,7 @@ const BILLING = file("billing", ["urn:acme:money: 1.2.0", "urn:urn-smith:core: 0
   ...definition("lines", ["type:", "  urn:urn-smith:core:definition:list-of:", "    t: urn:acme:billing:definition:line", "type-parameters: none", "rules: none"]),
   ...definition("index", ["type: map", "type-parameters:", "  t:", "    - string", "    - decimal", "keys: string", "values: t", "rules: none"]),
   ...definition("line-id", ["type: string", "type-parameters: none", "identifies: urn:acme:billing", "rules: none"]),
-  ...definition("amount-or-text", ["type: union", "type-parameters: none", "variants:", "  amount: decimal", "  text: string", "  lines: urn:acme:billing:definition:lines", "rules: none"]),
-  ...definition("tagged", ["type: union", "type-parameters: none", "variants:", "  line: urn:acme:billing:definition:line", "  other: urn:acme:billing:definition:line", "tag: kind", "rules: none"]),
+  ...definition("tagged", ["type: union", "type-parameters: none", "variants:", "  line: urn:acme:billing:definition:line", "  other: urn:acme:billing:definition:line", "rules: none"]),
   ...definition("status", ["type: string", "type-parameters: none", "rules:", "  - urn:urn-smith:core:rule:one-of-choices:", "      choices:", "        - draft", "        - paid"]),
   ...definition("kit", ["type: object", "type-parameters: none", "properties:", "  part: string", "rules:", "  - urn:urn-smith:core:rule:required-properties:", "      properties: none"]),
   ...definition("absent", ["type: string", "type-parameters: none", "rules:", "  - urn:urn-smith:core:rule:matches-pattern:", "      pattern: none"]),
@@ -107,14 +107,23 @@ test("a generic application keeps its arguments, and a type parameter keeps its 
   assert.deepEqual([index?.kind, index?.keys, index?.values], ["map", { kind: "string" }, { parameter: "t" }]);
 });
 
-test("a union with no tag gives each variant its JSON type, and a tagged union gives none", () => {
-  assert.deepEqual(billing?.definitions["amount-or-text"]?.variants, {
-    amount: { type: { kind: "decimal" }, json: "number" },
-    lines: { type: { ref: "urn:acme:billing:definition:lines", arguments: {} }, json: "array" },
-    text: { type: { kind: "string" }, json: "string" },
-  });
-  assert.deepEqual(billing?.definitions["tagged"]?.variants, { line: { type: { ref: "urn:acme:billing:definition:line", arguments: {} } }, other: { type: { ref: "urn:acme:billing:definition:line", arguments: {} } } });
+test("a union has the tag kind, and gives its variants no JSON type", () => {
+  const line = { type: { ref: "urn:acme:billing:definition:line", arguments: {} } };
+  assert.deepEqual(billing?.definitions["tagged"]?.variants, { line, other: line });
   assert.equal(billing?.definitions["tagged"]?.tag, "kind");
+});
+
+test("each union with no tag gives each variant a JSON type of its own", () => {
+  const url = new URL("../contracts/contract-checking.contract.yaml", import.meta.url);
+  const model = buildModels([{ name: "contract-checking.contract.yaml", text: readFileSync(url, "utf8") }]).models?.["contract-checking.contract.yaml"];
+  const unions = Object.values(model?.definitions ?? {}).filter(({ variants }) => variants !== undefined);
+  assert.equal(unions.length, 12);
+  for (const { urn, tag, variants } of unions) {
+    const types = Object.values(variants ?? {}).map(({ json }) => json);
+    assert.equal(tag, undefined, urn);
+    assert.equal(types.includes(undefined), false, urn);
+    assert.equal(new Set(types).size, types.length, urn);
+  }
 });
 
 test("every value names its kind", () => {

@@ -75,7 +75,6 @@ definitions:
     variants:
       run: urn:urn-smith:scenario-checking:definition:run-step
       check: urn:urn-smith:scenario-checking:definition:check-step
-    tag: kind
     rules: none
   output-step:
     description: 'A Then step that expects an output with a value: its line, the name of the output and its value'
@@ -139,7 +138,6 @@ definitions:
       input-refused: urn:urn-smith:scenario-checking:definition:refused-step
       value-refused: urn:urn-smith:scenario-checking:definition:refused-step
       fails: urn:urn-smith:scenario-checking:definition:fails-step
-    tag: kind
     rules: none
   scenario:
     description: 'A scenario: its title, its line, its When step and its Then step'

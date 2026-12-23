@@ -86,16 +86,6 @@ definitions:
     keys: string
     values: urn:acme:billing:definition:cents
     rules: none
-  amount-or-text:
-    description: A part of the test
-    intent: Gives the test a part
-    type: union
-    type-parameters: none
-    variants:
-      amount: decimal
-      text: string
-      lines: urn:acme:billing:definition:lines
-    rules: none
   tagged:
     description: A part of the test
     intent: Gives the test a part
@@ -104,7 +94,6 @@ definitions:
     variants:
       line: urn:acme:billing:definition:line
       tree: urn:acme:billing:definition:tree
-    tag: kind
     rules: none
   status:
     description: A part of the test

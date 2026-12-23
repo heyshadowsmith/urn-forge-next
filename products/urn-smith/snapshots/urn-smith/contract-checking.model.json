@@ -319,13 +319,6 @@
             "ref": "urn:urn-smith:contract-checking:definition:rule-uses-or-none"
           }
         },
-        "tag": {
-          "required": false,
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:name"
-          }
-        },
         "type": {
           "required": true,
           "type": {
@@ -338,6 +331,13 @@
           "type": {
             "arguments": {},
             "ref": "urn:urn-smith:contract-checking:definition:type-parameters-or-none"
+          }
+        },
+        "untagged": {
+          "required": false,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:contract-checking:definition:untagged"
           }
         },
         "values": {
@@ -1801,6 +1801,15 @@
         }
       }
     },
+    "untagged": {
+      "deprecated": false,
+      "description": "True when a union of the contract-checking contract has no tag",
+      "intent": "Lets the contract-checking contract describe YAML that people write, such as none or a map",
+      "kind": "boolean",
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:definition:untagged"
+    },
     "uses": {
       "deprecated": false,
       "description": "The version of each contract that this contract uses, by its URN",
@@ -2042,28 +2051,6 @@
       "rules": [],
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:deprecated-part-check"
-    },
-    "distinct-variants-check": {
-      "deprecated": false,
-      "description": "True when no file of the set breaks the rule distinct-variants",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
-      },
-      "intent": "Checks the rule distinct-variants across the whole set",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:operation:distinct-variants-check"
     },
     "domain-matches-file-check": {
       "deprecated": false,
@@ -2645,7 +2632,7 @@
     },
     "structure-of-a-union-check": {
       "deprecated": false,
-      "description": "True when a definition of the kind union has variants, and no other definition has variants or tag",
+      "description": "True when a definition of the kind union has variants, and no other definition has variants or untagged",
       "input": {
         "arguments": {},
         "ref": "urn:urn-smith:contract-checking:definition:definition-check-input"
@@ -2774,6 +2761,28 @@
       "rules": [],
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:unique-domain-check"
+    },
+    "untagged-union-check": {
+      "deprecated": false,
+      "description": "True when no file of the set breaks the rule untagged-union",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule untagged-union across the whole set",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:untagged-union-check"
     }
   },
   "rules": {
@@ -2902,24 +2911,6 @@
       "parameters": {},
       "severity": "warning",
       "urn": "urn:urn-smith:contract-checking:rule:deprecated-part"
-    },
-    "distinct-variants": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:contract-checking:operation:distinct-variants-check",
-      "deprecated": false,
-      "description": "Each variant of a union without a tag has a JSON type that no other variant has",
-      "failureMessage": [
-        "Must have a JSON type that no other variant has, or the union needs a tag"
-      ],
-      "fix": [
-        "Give the union a tag, or change the variant"
-      ],
-      "intent": "Lets a reader tell the variants of a union apart",
-      "parameters": {},
-      "severity": "error",
-      "urn": "urn:urn-smith:contract-checking:rule:distinct-variants"
     },
     "domain-matches-file": {
       "appliesTo": [
@@ -3410,10 +3401,10 @@
       "deprecated": false,
       "description": "A definition of the kind union has what that kind needs, and no other definition has it",
       "failureMessage": [
-        "A union needs variants, and only a union has variants or a tag"
+        "A union needs variants, and only a union has variants or untagged"
       ],
       "fix": [
-        "Give a union variants, and remove variants and tag from any other kind"
+        "Give a union variants, and remove variants and untagged from any other kind"
       ],
       "intent": "Keeps the parts of a union on a union only",
       "parameters": {},
@@ -3462,14 +3453,14 @@
       ],
       "check": "urn:urn-smith:contract-checking:operation:tagged-variants-check",
       "deprecated": false,
-      "description": "Each variant of a tagged union is an object that does not have the tag as a property",
+      "description": "Each variant of a union is an object with no property kind",
       "failureMessage": [
-        "Must be an object that does not have the tag as a property"
+        "Must be an object with no property kind, because the union writes the name of the variant there"
       ],
       "fix": [
-        "Make the variant an object without the tag"
+        "Name an object definition with no property kind, and put a value of another kind in one of its properties"
       ],
-      "intent": "Lets the tag name the variant of each value",
+      "intent": "Lets the tag kind name the variant of each value",
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:tagged-variants"
@@ -3509,6 +3500,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:unique-domain"
+    },
+    "untagged-union": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:untagged-union-check",
+      "deprecated": false,
+      "description": "No union says if it has a tag, except in the contract-checking contract",
+      "failureMessage": [
+        "Must not be here, because each union has the tag kind"
+      ],
+      "fix": [
+        "Remove untagged, and make each variant an object"
+      ],
+      "intent": "Gives each union the tag kind, so saved data always says its variant",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:untagged-union"
     }
   },
   "uses": {
