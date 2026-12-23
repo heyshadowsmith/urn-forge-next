@@ -1,7 +1,7 @@
 import { Failure } from "../contracts/runtime.ts";
 import { partName } from "../emit/typescript/names.ts";
 import type { DefinitionModel, DomainModel, OperationModel, RuleUseModel, TypeModel, ValueModel } from "../model/model.ts";
-import { regexOf } from "./regex.ts";
+import { regexOf } from "./second-pattern.ts";
 import { hasFormat } from "./second-formats.ts";
 
 export type Evaluated = { ok: true; value: unknown } | { ok: false; rules: string[]; operation?: string };

@@ -14,4 +14,5 @@ This directory contains the check that finds a missing tool or setting that the 
 - [`core.generated.ts`](core.generated.ts) is the copy of the URN Smith core contract that `doctor.generated.ts` imports.
 - [`core.implementation.ts`](core.implementation.ts) is the copy of the implementation of the URN Smith core that `core.generated.ts` imports.
 - [`case-folding.generated.ts`](case-folding.generated.ts) is the copy of the case folding table that `core.implementation.ts` imports.
+- [`i-regexp.ts`](i-regexp.ts) is the copy of the pattern matcher that `core.implementation.ts` imports.
 - [`tz-version.ts`](tz-version.ts) is the copy of the pinned tz database version that `core.implementation.ts` imports.

@@ -16,6 +16,7 @@ This directory contains the checks that prepare a branch before it becomes a pul
 - [`core.generated.ts`](core.generated.ts) is the copy of the URN Smith core contract that the pr-prep boundary imports.
 - [`core.implementation.ts`](core.implementation.ts) is the copy of the implementation of the core of URN Smith, which the local `core.generated.ts` loads.
 - [`case-folding.generated.ts`](case-folding.generated.ts) is the copy of the case folding table that the local `core.implementation.ts` loads.
+- [`i-regexp.ts`](i-regexp.ts) is the copy of the pattern matcher that the local `core.implementation.ts` loads.
 - [`tz-version.ts`](tz-version.ts) is the copy of the pinned tz database version that the local `core.implementation.ts` loads.
 - [`gate.ts`](gate.ts) is the Claude Code hook that collects the facts of a new pull request, and blocks it when it has a description or when the pr-prep contract refuses it.
 - [`risk-scan.ts`](risk-scan.ts) runs the risk scan with the coverage file of the head commit, or with a new coverage run, and writes the risk report.

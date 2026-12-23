@@ -17,6 +17,7 @@ This directory contains the own contracts of URN Smith, with their feature files
 - [`scenario-checking.generated.ts`](scenario-checking.generated.ts) is the file that the emitter writes from the scenario-checking contract, whose parse checks each scenario of a feature file.
 - [`scenario-checking.implementation.ts`](scenario-checking.implementation.ts) holds the check of the three rules that one scenario shows, and the stub that the build writes for each folder rule of the scenario-checking contract.
 - [`runtime.ts`](runtime.ts) is the runtime module that each generated file imports: the exact `Decimal`, `Failure`, `parse`, `parseOrFail`, `checkOrFail`, `frozen`, `json` and the schema helpers.
+- [`i-regexp.ts`](i-regexp.ts) reads an I-Regexp ([RFC 9485](https://www.rfc-editor.org/rfc/rfc9485)), and matches a text in a time that grows only in line with its length.
 - [`tz-version.ts`](tz-version.ts) holds `TZ_VERSION`, the pinned tz database version, and `requireTzVersion`, which makes each zone operation fail with a different version.
 - [`case-folding-table.ts`](case-folding-table.ts) downloads the case folding file of the pinned Unicode version and writes `case-folding.generated.ts`.
 - [`case-folding.generated.ts`](case-folding.generated.ts) holds the Unicode License V3 notice and the simple case folding table of the pinned Unicode version, one pair of code points per line.

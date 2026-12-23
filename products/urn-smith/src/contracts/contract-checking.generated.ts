@@ -108,6 +108,19 @@ export const deprecatedPartRule: rt.Rule = {
 };
 
 /**
+ * Each pattern of a rule use is an I-Regexp (RFC 9485) with at most 2000 steps
+ *
+ * @intent Keeps each pattern the same in every language, and its match fast
+ * @see urn:urn-smith:contract-checking:rule:i-regexp-pattern
+ */
+export const iRegexpPatternRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:i-regexp-pattern",
+  severity: "error",
+  message: ["Must be an I-Regexp (RFC 9485) with at most 2000 steps"],
+  fix: ["Write the pattern with only characters, classes such as [a-z], groups, | and repeats such as *, + and ?"],
+};
+
+/**
  * The keys of each map are string, or a definition that narrows string
  *
  * @intent Keeps each entry of a map, because the keys of a JSON object are texts
@@ -1814,6 +1827,13 @@ export interface ContractCheckingImplementation {
    */
   deprecatedPartCheck(input: SetCheckInputFields): boolean;
   /**
+   * True when no file of the set breaks the rule i-regexp-pattern
+   *
+   * @intent Checks the rule i-regexp-pattern across the whole set
+   * @see urn:urn-smith:contract-checking:operation:i-regexp-pattern-check
+   */
+  iRegexpPatternCheck(input: SetCheckInputFields): boolean;
+  /**
    * True when no file of the set breaks the rule string-keys
    *
    * @intent Checks the rule string-keys across the whole set
@@ -2299,6 +2319,25 @@ export function deprecatedPartCheck(input: SetCheckInputFields): boolean {
  */
 export function deprecatedPartCheck$(input: SetCheckInputFields): boolean {
   return rt.parseOrFail(rt.boolean(), implementation.deprecatedPartCheck(input), "urn:urn-smith:contract-checking:operation:deprecated-part-check");
+}
+
+/**
+ * True when no file of the set breaks the rule i-regexp-pattern
+ *
+ * @intent Checks the rule i-regexp-pattern across the whole set
+ * @see urn:urn-smith:contract-checking:operation:i-regexp-pattern-check
+ */
+export function iRegexpPatternCheck(input: SetCheckInputFields): boolean {
+  return iRegexpPatternCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:i-regexp-pattern-check")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:i-regexp-pattern-check
+ */
+export function iRegexpPatternCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.iRegexpPatternCheck(input), "urn:urn-smith:contract-checking:operation:i-regexp-pattern-check");
 }
 
 /**

@@ -41,7 +41,7 @@ test("build writes the files of the examples, a stub of each implementation and 
   try {
     const first = build(out, EXAMPLES);
     assert.equal(first.status, 0, first.stdout + first.stderr);
-    const names = [...["account", "invoice", "shipment"].flatMap((name) => [`${name}-management.generated.ts`, `${name}-management.implementation.ts`]), "core.implementation.ts", "core.generated.ts", "case-folding.generated.ts", "runtime.ts", "tz-version.ts"];
+    const names = [...["account", "invoice", "shipment"].flatMap((name) => [`${name}-management.generated.ts`, `${name}-management.implementation.ts`]), "core.implementation.ts", "core.generated.ts", "case-folding.generated.ts", "i-regexp.ts", "runtime.ts", "tz-version.ts"];
     const stubs = [
       "account-management.features/active-under-limit-check.feature",
       "account-management.features/active-verified-check.feature",

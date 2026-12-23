@@ -1,6 +1,7 @@
 import { partName } from "../emit/typescript/names.ts";
 import { tick } from "./budget.ts";
-import { LONG, matchesOf, regexOf } from "./regex.ts";
+import { LONG, matchesOf } from "./regex.ts";
+import { regexOf } from "./second-pattern.ts";
 import type { DefinitionModel, DomainModel, RuleUseModel, TypeModel, ValueModel } from "../model/model.ts";
 
 export interface Edge {

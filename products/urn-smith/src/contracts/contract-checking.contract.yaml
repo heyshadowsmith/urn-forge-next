@@ -754,6 +754,15 @@ rules:
     failure-message: Must not name a part that its contract marks deprecated
     fix: Name the part that replaces it
     severity: warning
+  i-regexp-pattern:
+    description: Each pattern of a rule use is an I-Regexp (RFC 9485) with at most 2000 steps
+    intent: Keeps each pattern the same in every language, and its match fast
+    applies-to:
+      - map
+    check: urn:urn-smith:contract-checking:operation:i-regexp-pattern-check
+    failure-message: Must be an I-Regexp (RFC 9485) with at most 2000 steps
+    fix: Write the pattern with only characters, classes such as [a-z], groups, | and repeats such as *, + and ?
+    severity: error
   string-keys:
     description: The keys of each map are string, or a definition that narrows string
     intent: Keeps each entry of a map, because the keys of a JSON object are texts
@@ -1225,6 +1234,17 @@ operations:
   deprecated-part-check:
     description: True when no file of the set breaks the rule deprecated-part
     intent: Checks the rule deprecated-part across the whole set
+    type-parameters: none
+    input: urn:urn-smith:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  i-regexp-pattern-check:
+    description: True when no file of the set breaks the rule i-regexp-pattern
+    intent: Checks the rule i-regexp-pattern across the whole set
     type-parameters: none
     input: urn:urn-smith:contract-checking:definition:set-check-input
     outputs:

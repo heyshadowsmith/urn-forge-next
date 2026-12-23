@@ -38,7 +38,7 @@ With `--strict`, a warning also stops the build, and the command writes nothing 
 The command writes these files into the out folder:
 
 - the `<domain>.generated.ts` file of each contract of the set.
-- a copy of `runtime.ts`, `core.generated.ts`, `core.implementation.ts`, `case-folding.generated.ts` and `tz-version.ts`, so the folder type-checks and runs with no file from outside it.
+- a copy of `runtime.ts`, `core.generated.ts`, `core.implementation.ts`, `case-folding.generated.ts`, `i-regexp.ts` and `tz-version.ts`, so the folder type-checks and runs with no file from outside it.
 - a stub `<domain>.implementation.ts` file for each contract with an operation that gives a value, when the folder has no such file.
 - a [scenario stub](feature-files.md#scenario-stubs) for each operation and each rule, when the folder has no such file.
 
@@ -296,7 +296,7 @@ The emitter writes `core.generated.ts`, and `core.implementation.ts` holds the i
 The core operations work as follows:
 
 - `at-least-characters-check` and `at-most-characters-check` count code points.
-- `matches-pattern-check` reads an I-Regexp, in which a dot never matches a line break.
+- `matches-pattern-check` reads [an I-Regexp](domain-contracts.md#patterns) with the matcher in `i-regexp.ts`, so no pattern can make a short text slow.
 - `standard-format-check` checks `date`, `date-time`, `time`, `uuid`, `email` and `uri` by the grammar of the RFC of each format.
 - `sha256` uses `node:crypto`, so the files work only with Node.js.
 
