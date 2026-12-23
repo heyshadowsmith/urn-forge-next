@@ -484,7 +484,7 @@ These parts of a JavaScript regular expression are not in the standard:
 | `\d` | `[0-9]` |
 | `\w` | `[A-Za-z0-9_]` |
 | `\s` | `[ \t\n\r]`, or `[\p{Z}\t\n\r]` for each Unicode space |
-| `\$` and `\/` | `$` and `/` |
+| `\$` | `$` |
 | `(?:ab)` | `(ab)` |
 | `a+?` and `(?=a)` | none |
 
