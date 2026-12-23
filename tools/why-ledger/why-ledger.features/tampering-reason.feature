@@ -134,6 +134,17 @@ Feature: tampering-reason
       ""
       """
 
+  Scenario: A commit with -n after another command
+    When I run "urn:urn-smith-tools:why-ledger:operation:tampering-reason" with:
+      """
+      command: "npm test && git commit -n -m x"
+      ledger-file: "answers.jsonl"
+      """
+    Then the output is "result":
+      """
+      "commits must run their hooks"
+      """
+
   Scenario: A word that only starts with git
     When I run "urn:urn-smith-tools:why-ledger:operation:tampering-reason" with:
       """

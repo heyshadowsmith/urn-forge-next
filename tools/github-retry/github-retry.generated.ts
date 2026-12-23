@@ -1,6 +1,7 @@
 import * as v from "valibot";
 import * as rt from "./runtime.ts";
 import * as core from "./core.generated.ts";
+import { implementation } from "./github-retry.implementation.ts";
 
 /**
  * A failed call is never past the limit
@@ -186,6 +187,44 @@ export type WithinLimitInput = WithinLimitInputFields & v.Brand<"urn:urn-smith-t
  */
 export const WithinLimitInputSchema: v.GenericSchema<unknown, WithinLimitInput> = rt.define<WithinLimitInput>("urn:urn-smith-tools:github-retry:definition:within-limit-input", rt.object({ value: FailureSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck, { properties: ["value"] }));
 
+export interface GithubRetryImplementation {
+  /**
+   * True when the attempt is at most the limit
+   *
+   * @intent Checks the rule within-limit
+   * @see urn:urn-smith-tools:github-retry:operation:within-limit-check
+   */
+  withinLimitCheck(input: WithinLimitInputFields): boolean;
+  /**
+   * False when the error output holds HTTP and a status from 400 to 499, and true otherwise
+   *
+   * @intent Retries a failure that can pass, and never a request that GitHub refused
+   * @see urn:urn-smith-tools:github-retry:operation:is-transient
+   */
+  isTransient(input: ErrorOutputFields): boolean;
+  /**
+   * True when the attempt is below the limit and the error is transient, and false otherwise
+   *
+   * @intent Decides in one place whether a failed call runs again
+   * @see urn:urn-smith-tools:github-retry:operation:should-retry
+   */
+  shouldRetry(input: FailureFields): boolean;
+  /**
+   * The delay times 2 to the power of the attempt minus 1
+   *
+   * @intent Doubles the wait after each failed call, so a busy GitHub gets room to recover
+   * @see urn:urn-smith-tools:github-retry:operation:backoff-ms
+   */
+  backoffMs(input: WaitFields): rt.Decimal;
+  /**
+   * True when the tool has made every call it may
+   *
+   * @intent Tells retry when to stop calling
+   * @see urn:urn-smith-tools:github-retry:operation:is-last-call
+   */
+  isLastCall(input: FailureFields): boolean;
+}
+
 /**
  * True when the attempt is at most the limit
  *
@@ -193,7 +232,7 @@ export const WithinLimitInputSchema: v.GenericSchema<unknown, WithinLimitInput> 
  * @see urn:urn-smith-tools:github-retry:operation:within-limit-check
  */
 export function withinLimitCheck(input: WithinLimitInputFields): boolean {
-  return core.atMost<rt.Decimal>({ left: input.value.attempt, right: input.value.attempts });
+  return implementation.withinLimitCheck(input);
 }
 
 /**
@@ -203,7 +242,7 @@ export function withinLimitCheck(input: WithinLimitInputFields): boolean {
  * @see urn:urn-smith-tools:github-retry:operation:is-transient
  */
 export function isTransient(input: ErrorOutputFields): boolean {
-  return core.not({ value: core.matches({ text: input.stderr, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*HTTP 4[0-9][0-9](.|\\n|\\r)*", "urn:urn-smith-tools:github-retry:operation:is-transient") }) });
+  return implementation.isTransient(input);
 }
 
 /**
@@ -213,7 +252,7 @@ export function isTransient(input: ErrorOutputFields): boolean {
  * @see urn:urn-smith-tools:github-retry:operation:should-retry
  */
 export function shouldRetry(input: FailureFields): boolean {
-  return (core.lessThan<rt.Decimal>({ left: input.attempt, right: input.attempts }) && isTransient({ stderr: input.stderr }));
+  return implementation.shouldRetry(input);
 }
 
 /**
@@ -223,7 +262,7 @@ export function shouldRetry(input: FailureFields): boolean {
  * @see urn:urn-smith-tools:github-retry:operation:backoff-ms
  */
 export function backoffMs(input: WaitFields): rt.Decimal {
-  return core.multiply({ left: input["delay-ms"], right: core.power({ base: rt.Decimal.of("2"), exponent: rt.parseOrFail(core.ExponentSchema, core.subtract({ left: input.attempt, right: rt.Decimal.of("1") }), "urn:urn-smith-tools:github-retry:operation:backoff-ms") }) });
+  return implementation.backoffMs(input);
 }
 
 /**
@@ -263,7 +302,7 @@ export function retryOutputName(input: FailureFields): "refused" | "retrying" {
  * @see urn:urn-smith-tools:github-retry:operation:is-last-call
  */
 export function isLastCall(input: FailureFields): boolean {
-  return core.atLeast<rt.Decimal>({ left: input.attempt, right: input.attempts });
+  return implementation.isLastCall(input);
 }
 
 /**

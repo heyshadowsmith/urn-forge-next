@@ -143,26 +143,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:if:
-        condition:
-          urn:urn-smith:core:operation:or:
-            left:
-              urn:urn-smith:core:operation:ends-with:
-                text:
-                  path: input.file-name
-                part:
-                  string: .yml
-            right:
-              urn:urn-smith:core:operation:ends-with:
-                text:
-                  path: input.file-name
-                part:
-                  string: .yaml
-        then:
-          string: yaml
-        else:
-          string: typescript
+    body: none
   has-generated-file-name:
     description: True when the last part of the file name has .generated. or _generated. after at least one other character
     intent: Uses the same marker as the build, so the linter skips exactly the files the build may write
@@ -174,12 +155,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:matches:
-        text:
-          path: input.file-name
-        regex:
-          string: "((.|\\n|\\r)*/)?[^./]+(\\.[^./]+)*[._]generated(\\.[^./]+)+"
+    body: none
   find-comments:
     description: The line and column, each counted from 1, and the start and end offsets of each comment of the source in its language, except a shebang, in the order of the source
     intent: Finds every comment that the agent must remove, and never mistakes a string, a regular expression or a block scalar for one
@@ -203,20 +179,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:greater-than:
-        left:
-          urn:urn-smith:core:operation:size:
-            list:
-              urn:urn-smith-tools:no-comments:operation:find-comments:
-                source:
-                  path: input.source
-                language:
-                  urn:urn-smith-tools:no-comments:operation:language-of:
-                    file-name:
-                      path: input.file-name
-        right:
-          decimal: 0
+    body: none
   lint:
     description: Skips a generated file, flags a file with comments with each comment, and passes a file with none
     intent: Gives every file exactly one verdict, and points each failure at its comments

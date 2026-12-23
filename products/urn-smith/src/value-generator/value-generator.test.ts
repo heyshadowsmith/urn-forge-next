@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -58,6 +58,9 @@ const out = mkdtempSync(join(GENERATED, "edges-"));
 after(() => {
   rmSync(out, { recursive: true, force: true });
 });
+for (const tool of readdirSync(TOOLS, { withFileTypes: true }).filter((entry) => entry.isDirectory())) {
+  for (const file of readdirSync(join(TOOLS, tool.name)).filter((name) => name.endsWith(".implementation.ts") && name !== "core.implementation.ts")) cpSync(join(TOOLS, tool.name, file), join(out, file));
+}
 assert.equal(buildContractSet(files, out).failed, false);
 
 const SHIPPED_URNS = new Set(["urn:urn-smith:contract-checking", "urn:urn-smith:scenario-checking"]);

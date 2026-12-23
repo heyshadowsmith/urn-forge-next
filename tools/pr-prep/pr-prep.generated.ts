@@ -249,6 +249,13 @@ export const CommandTextSchema: v.GenericSchema<unknown, CommandText> = rt.defin
 
 export interface PrPrepImplementation {
   /**
+   * True when the subject starts with a word, an optional scope in parentheses, an optional ! and a colon
+   *
+   * @intent Tells a Conventional Commits subject from one with no type
+   * @see urn:urn-smith-tools:pr-prep:operation:is-typed
+   */
+  isTyped(input: SubjectTextFields): boolean;
+  /**
    * The word at the start of a typed subject
    *
    * @intent Reads the type the same way for the commit rules and the pull request summary
@@ -257,6 +264,34 @@ export interface PrPrepImplementation {
   commitType: {
     typed(input: SubjectTextFields): string;
   };
+  /**
+   * The package.json scripts that check-commits runs for a change: lint:markdown, lint:prose and build:sites when each path ends with .md in any case, and otherwise test, lint, lint:markdown, lint:prose, build and build:sites
+   *
+   * @intent Runs the test suite only for a change that can alter what the tests check
+   * @see urn:urn-smith-tools:pr-prep:operation:checks-of-files
+   */
+  checksOfFiles(input: ChangedFilesFields): Scripts;
+  /**
+   * True for a tool whose name ends with create_pull_request, for gh pr create, and for a gh api call to the pulls list of a repository that is not a GET
+   *
+   * @intent Catches every way an agent can create a pull request, and lets every read through
+   * @see urn:urn-smith-tools:pr-prep:operation:creates-pull-request
+   */
+  createsPullRequest(input: ToolCallFields): boolean;
+  /**
+   * True when a call that creates a pull request also gives it a description
+   *
+   * @intent Lets the gate refuse text that is not the pull request summary
+   * @see urn:urn-smith-tools:pr-prep:operation:has-description
+   */
+  hasDescription(input: NewPullRequestFields): boolean;
+  /**
+   * True when the command holds a head field or a --head flag with a value
+   *
+   * @intent Tells a command that names its head branch from one that does not
+   * @see urn:urn-smith-tools:pr-prep:operation:has-head
+   */
+  hasHead(input: CommandTextFields): boolean;
   /**
    * The value of the head field or the --head flag
    *
@@ -267,6 +302,13 @@ export interface PrPrepImplementation {
     named(input: CommandTextFields): string;
   };
   /**
+   * True when the command holds a base field, a --base flag or a -B flag with a value
+   *
+   * @intent Tells a command that names its base branch from one that does not
+   * @see urn:urn-smith-tools:pr-prep:operation:has-base
+   */
+  hasBase(input: CommandTextFields): boolean;
+  /**
    * The value of the base field, the --base flag or the -B flag
    *
    * @intent Finds the branch that the pull request stacks on
@@ -275,6 +317,13 @@ export interface PrPrepImplementation {
   baseBranch: {
     named(input: CommandTextFields): string;
   };
+  /**
+   * True when the command holds a repos/owner/name/pulls path
+   *
+   * @intent Tells a command that names its repository from one that does not
+   * @see urn:urn-smith-tools:pr-prep:operation:has-repo
+   */
+  hasRepo(input: CommandTextFields): boolean;
   /**
    * The owner and name from the repos/owner/name/pulls path of the command
    *
@@ -293,7 +342,7 @@ export interface PrPrepImplementation {
  * @see urn:urn-smith-tools:pr-prep:operation:is-typed
  */
 export function isTyped(input: SubjectTextFields): boolean {
-  return core.matches({ text: input.subject, regex: rt.parseOrFail(core.RegexSchema, "[a-zA-Z0-9_]+(\\([^)]*\\))?!?:(.|\\n|\\r)*", "urn:urn-smith-tools:pr-prep:operation:is-typed") });
+  return implementation.isTyped(input);
 }
 
 /**
@@ -333,7 +382,7 @@ export function commitTypeOutputName(input: SubjectTextFields): "typed" | "untyp
  * @see urn:urn-smith-tools:pr-prep:operation:checks-of-files
  */
 export function checksOfFiles(input: ChangedFilesFields): Scripts {
-  return (core.all<string>({ list: (input.paths as never), holds: ({ item: file }) => core.endsWith({ text: core.caseFold({ text: file }), part: ".md" }) }) ? rt.parseOrFail(ScriptsSchema, ["lint:markdown", "lint:prose", "build:sites"], "urn:urn-smith-tools:pr-prep:operation:checks-of-files") : rt.parseOrFail(ScriptsSchema, ["test", "lint", "lint:markdown", "lint:prose", "build", "build:sites"], "urn:urn-smith-tools:pr-prep:operation:checks-of-files"));
+  return implementation.checksOfFiles(input);
 }
 
 /**
@@ -343,7 +392,7 @@ export function checksOfFiles(input: ChangedFilesFields): Scripts {
  * @see urn:urn-smith-tools:pr-prep:operation:creates-pull-request
  */
 export function createsPullRequest(input: ToolCallFields): boolean {
-  return (core.endsWith({ text: input["tool-name"], part: "create_pull_request" }) || (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?gh[ \\t\\n\\r]+pr[ \\t\\n\\r]+create([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:pr-prep:operation:creates-pull-request") }) || (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?gh[ \\t\\n\\r]+api([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:pr-prep:operation:creates-pull-request") }) && (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?repos/[^ \\t\\n\\r/]+/[^ \\t\\n\\r/]+/pulls([\"' \\t\\n\\r](.|\\n|\\r)*)?", "urn:urn-smith-tools:pr-prep:operation:creates-pull-request") }) && core.not({ value: core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*(-X|--method)[ \\t\\n\\r]*GET([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:pr-prep:operation:creates-pull-request") }) })))));
+  return implementation.createsPullRequest(input);
 }
 
 /**
@@ -353,7 +402,7 @@ export function createsPullRequest(input: ToolCallFields): boolean {
  * @see urn:urn-smith-tools:pr-prep:operation:has-description
  */
 export function hasDescription(input: NewPullRequestFields): boolean {
-  return (core.matches({ text: input.body, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*[^ \\t\\n\\r](.|\\n|\\r)*", "urn:urn-smith-tools:pr-prep:operation:has-description") }) || (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[ \\t\\n\\r])?(-[fF]|--field|--raw-field)[= \\t\\n\\r]*([\"']body=[^\"']|body=([\"'][ \\t\\n\\r]*)?[^ \\t\\n\\r\"'])(.|\\n|\\r)*", "urn:urn-smith-tools:pr-prep:operation:has-description") }) || (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[ \\t\\n\\r])?(--body[= \\t\\n\\r]+|-b[= \\t\\n\\r]*)([\"'][ \\t\\n\\r]*)?[^ \\t\\n\\r\"'](.|\\n|\\r)*", "urn:urn-smith-tools:pr-prep:operation:has-description") }) || (core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[ \\t\\n\\r])?(--input|--body-file|--fill|--fill-first|--fill-verbose|--template|-T)([= \\t\\n\\r](.|\\n|\\r)*)?", "urn:urn-smith-tools:pr-prep:operation:has-description") }) || core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?gh[ \\t\\n\\r]+pr[ \\t\\n\\r]+create[ \\t\\n\\r]((.|\\n|\\r)*[ \\t\\n\\r])?-[fF](.|\\n|\\r)*", "urn:urn-smith-tools:pr-prep:operation:has-description") })))));
+  return implementation.hasDescription(input);
 }
 
 /**
@@ -363,7 +412,7 @@ export function hasDescription(input: NewPullRequestFields): boolean {
  * @see urn:urn-smith-tools:pr-prep:operation:has-head
  */
 export function hasHead(input: CommandTextFields): boolean {
-  return core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*(-[fF][ \\t\\n\\r]+head=|--head[= \\t\\n\\r]+)[\"']?[^ \\t\\n\\r\"'](.|\\n|\\r)*", "urn:urn-smith-tools:pr-prep:operation:has-head") });
+  return implementation.hasHead(input);
 }
 
 /**
@@ -403,7 +452,7 @@ export function headBranchOutputName(input: CommandTextFields): "named" | "unnam
  * @see urn:urn-smith-tools:pr-prep:operation:has-base
  */
 export function hasBase(input: CommandTextFields): boolean {
-  return core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "(.|\\n|\\r)*(-[fF][ \\t\\n\\r]+base=|(--base|-B)[= \\t\\n\\r]+)[\"']?[^ \\t\\n\\r\"'](.|\\n|\\r)*", "urn:urn-smith-tools:pr-prep:operation:has-base") });
+  return implementation.hasBase(input);
 }
 
 /**
@@ -443,7 +492,7 @@ export function baseBranchOutputName(input: CommandTextFields): "named" | "unnam
  * @see urn:urn-smith-tools:pr-prep:operation:has-repo
  */
 export function hasRepo(input: CommandTextFields): boolean {
-  return core.matches({ text: input.command, regex: rt.parseOrFail(core.RegexSchema, "((.|\\n|\\r)*[^a-zA-Z0-9_])?repos/[^ \\t\\n\\r/\"']+/[^ \\t\\n\\r/\"']+/pulls([^a-zA-Z0-9_](.|\\n|\\r)*)?", "urn:urn-smith-tools:pr-prep:operation:has-repo") });
+  return implementation.hasRepo(input);
 }
 
 /**

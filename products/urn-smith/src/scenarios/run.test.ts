@@ -129,10 +129,6 @@ test("removing the scenarios of a doctor operation with no body fails check at i
   assert.deepEqual(gapsWithout("major-of.feature"), [`<folder>/doctor.contract.yaml#/operations/major-of/outputs/0 error: breaks ${RULE}covered-output`]);
 });
 
-test("removing the scenarios of a doctor operation with a compiled body fails check at the operation", () => {
-  assert.deepEqual(gapsWithout("node-ok.feature"), [`<folder>/doctor.contract.yaml#/operations/node-ok error: breaks ${RULE}compiled-body-covered`]);
-});
-
 const withExamples = (change: (folder: string) => void, check: (folder: string) => void): void => {
   mkdirSync(GENERATED, { recursive: true });
   const folder = mkdtempSync(join(GENERATED, "examples-"));
@@ -146,6 +142,19 @@ const withExamples = (change: (folder: string) => void, check: (folder: string) 
     rmSync(folder, { recursive: true, force: true });
   }
 };
+
+test("removing the scenarios of an example operation with a compiled body fails check at the operation", () => {
+  withExamples(
+    () => undefined,
+    (folder) => {
+      rmSync(join(folder, "invoice-management.features/calculate-subtotal.feature"));
+      const result = run("check", folder);
+      assert.equal(result.status, 1);
+      const gaps = result.stdout.split("\n").filter((line) => line.includes(` error: breaks ${RULE}`)).map((line) => line.replace(folder, "<folder>"));
+      assert.deepEqual(gaps, [`<folder>/invoice-management.contract.yaml#/operations/calculate-subtotal error: breaks ${RULE}compiled-body-covered`]);
+    },
+  );
+});
 
 test("the scenarios of the examples agree with each compiled body, so check and test pass", () => {
   withExamples(

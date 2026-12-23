@@ -1,9 +1,11 @@
 import { parseOrFail, Decimal } from "./runtime.ts";
-import { type Problems, ProblemsSchema, findComments, type NoCommentsImplementation, languageOf } from "./no-comments.generated.ts";
+import { type Problems, ProblemsSchema, findComments, LanguageSchema, languageOf, type NoCommentsImplementation } from "./no-comments.generated.ts";
 
 type Range = readonly [number, number];
 type Token = { readonly text: string; readonly index: number; readonly end: number };
 type Step = (token: Token) => number;
+
+const GENERATED_FILE_NAME = /(?:^|\/)[^./]+(?:\.[^./]+)*[._]generated(?:\.[^./]+)+$/;
 
 const SHEBANG = /^#![^\n\r\u2028\u2029]*/u;
 const SCRIPT_COMMENT = /(?<comment>\/\/[^\n\r\u2028\u2029]*|\/\*[\s\S]*?(?:\*\/|$))/u;
@@ -21,7 +23,7 @@ const YAML_TOKEN = /(?<indicator>[-?:](?=\s|$))|(?<flow>[,[{])|(?<other>[^\s#:,[
 const sticky = (...parts: RegExp[]): RegExp => new RegExp(parts.map(({ source }) => source).join("|"), "uy");
 
 const kindOf = (match: RegExpExecArray): string => {
-  const [kind = ""] = Object.entries(match.groups ?? {}).find(([, value]) => value !== undefined) ?? [];
+  const [kind] = Object.entries(match.groups!).find(([, value]) => value !== undefined)!;
   return kind;
 };
 
@@ -184,7 +186,10 @@ const comments = (source: string, language: string): Problems => {
 };
 
 export const implementation: NoCommentsImplementation = {
+  languageOf: ({ "file-name": fileName }) => parseOrFail(LanguageSchema, /\.ya?ml$/.test(fileName) ? "yaml" : "typescript", "urn:urn-smith-tools:no-comments:operation:language-of"),
+  hasGeneratedFileName: ({ "file-name": fileName }) => GENERATED_FILE_NAME.test(fileName),
   findComments: ({ source, language }) => comments(source, language),
+  hasComments: ({ "file-name": fileName, source }) => findComments({ source, language: languageOf({ "file-name": fileName }) }).length > 0,
   lint: {
     flagged: ({ "file-name": fileName, source }) => findComments({ source, language: languageOf({ "file-name": fileName }) }),
   },

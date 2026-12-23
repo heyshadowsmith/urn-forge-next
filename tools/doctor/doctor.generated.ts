@@ -159,6 +159,13 @@ export const ValeCheckSchema: v.GenericSchema<unknown, ValeCheck> = rt.define<Va
 
 export interface DoctorImplementation {
   /**
+   * True when the version, after any spaces at its start, starts with digits after an optional v
+   *
+   * @intent Tells a version with a major number from a missing or unreadable one
+   * @see urn:urn-smith-tools:doctor:operation:has-major
+   */
+  hasMajor(input: VersionTextFields): boolean;
+  /**
    * The digits at the start of the version, after any spaces and an optional v, or 0 when it has none
    *
    * @intent Compares Node.js versions by their major number only, as engines.node pins it
@@ -172,6 +179,20 @@ export interface DoctorImplementation {
    * @see urn:urn-smith-tools:doctor:operation:vale-version-of
    */
   valeVersionOf(input: ValeTextFields): string;
+  /**
+   * True when the version that runs has a major number, and it is the major number of the range
+   *
+   * @intent Lets Node.js pass only with the pinned major version
+   * @see urn:urn-smith-tools:doctor:operation:node-ok
+   */
+  nodeOk(input: NodeCheckFields): boolean;
+  /**
+   * True when the Vale version in the output is the pinned version
+   *
+   * @intent Lets Vale pass only at the pinned version, so a Vale with other rules never passes the prose check
+   * @see urn:urn-smith-tools:doctor:operation:vale-ok
+   */
+  valeOk(input: ValeCheckFields): boolean;
 }
 
 /**
@@ -181,7 +202,7 @@ export interface DoctorImplementation {
  * @see urn:urn-smith-tools:doctor:operation:has-major
  */
 export function hasMajor(input: VersionTextFields): boolean {
-  return core.matches({ text: input.version, regex: rt.parseOrFail(core.RegexSchema, "[ \\t\\n\\r]*v?[0-9]+(.|\\n|\\r)*", "urn:urn-smith-tools:doctor:operation:has-major") });
+  return implementation.hasMajor(input);
 }
 
 /**
@@ -211,7 +232,7 @@ export function valeVersionOf(input: ValeTextFields): string {
  * @see urn:urn-smith-tools:doctor:operation:node-ok
  */
 export function nodeOk(input: NodeCheckFields): boolean {
-  return (hasMajor({ version: input["node-version"] }) && core.equals<rt.Decimal>({ left: majorOf({ version: input["node-range"] }), right: majorOf({ version: input["node-version"] }) }));
+  return implementation.nodeOk(input);
 }
 
 /**
@@ -221,5 +242,5 @@ export function nodeOk(input: NodeCheckFields): boolean {
  * @see urn:urn-smith-tools:doctor:operation:vale-ok
  */
 export function valeOk(input: ValeCheckFields): boolean {
-  return core.equals<string>({ left: valeVersionOf({ "vale-output": input["vale-output"] }), right: input["vale-wanted"] });
+  return implementation.valeOk(input);
 }

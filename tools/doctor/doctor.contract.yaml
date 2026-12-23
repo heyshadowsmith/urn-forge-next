@@ -90,12 +90,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:matches:
-        text:
-          path: input.version
-        regex:
-          string: "[ \\t\\n\\r]*v?[0-9]+(.|\\n|\\r)*"
+    body: none
   major-of:
     description: The digits at the start of the version, after any spaces and an optional v, or 0 when it has none
     intent: Compares Node.js versions by their major number only, as engines.node pins it
@@ -131,22 +126,7 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:and:
-        left:
-          urn:urn-smith-tools:doctor:operation:has-major:
-            version:
-              path: input.node-version
-        right:
-          urn:urn-smith:core:operation:equals:
-            left:
-              urn:urn-smith-tools:doctor:operation:major-of:
-                version:
-                  path: input.node-range
-            right:
-              urn:urn-smith-tools:doctor:operation:major-of:
-                version:
-                  path: input.node-version
+    body: none
   vale-ok:
     description: True when the Vale version in the output is the pinned version
     intent: Lets Vale pass only at the pinned version, so a Vale with other rules never passes the prose check
@@ -158,11 +138,4 @@ operations:
           rules: none
           when: always
     rules: none
-    body:
-      urn:urn-smith:core:operation:equals:
-        left:
-          urn:urn-smith-tools:doctor:operation:vale-version-of:
-            vale-output:
-              path: input.vale-output
-        right:
-          path: input.vale-wanted
+    body: none
