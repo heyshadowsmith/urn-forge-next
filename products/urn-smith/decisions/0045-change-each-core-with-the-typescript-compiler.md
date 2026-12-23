@@ -1,6 +1,6 @@
 # 0045: Change each core with the TypeScript compiler
 
-Status: accepted
+Status: amended by 0083
 
 Date: 2026-12-13
 

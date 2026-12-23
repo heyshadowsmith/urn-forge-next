@@ -181,20 +181,23 @@ const linesOf = (path: string, folder: string, imported: (path: string) => void)
   return [...lines].sort((left, right) => left - right);
 };
 
-export const impurePlaces = (implementation: string): string[] => {
+export const readByGate = (implementation: string): { files: string[]; impure: string[] } => {
   const start = resolve(implementation);
   const folder = dirname(start);
-  if (!existsSync(start) || trusted(folder, start)) return [];
+  if (!existsSync(start)) return { files: [], impure: [] };
+  if (trusted(folder, start)) return { files: [start], impure: [] };
   const queue = [start];
   const seen = new Set(queue);
-  const places: string[] = [];
+  const impure: string[] = [];
   for (const path of queue) {
     const lines = linesOf(path, folder, (next) => {
       if (seen.has(next)) return;
       seen.add(next);
       queue.push(next);
     });
-    places.push(...lines.map((line) => `${path}:${String(line)}`));
+    impure.push(...lines.map((line) => `${path}:${String(line)}`));
   }
-  return places;
+  return { files: queue, impure };
 };
+
+export const impurePlaces = (implementation: string): string[] => readByGate(implementation).impure;

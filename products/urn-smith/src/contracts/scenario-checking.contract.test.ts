@@ -22,6 +22,8 @@ const RUN_RULES = [
   "step-value-fits-type",
   "passing-scenario",
   "killed-mutant",
+  "well-formed-waiver",
+  "needed-waiver",
   "compiled-body-covered",
   "covered-condition",
   "covered-output",

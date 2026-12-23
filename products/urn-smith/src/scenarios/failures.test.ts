@@ -41,10 +41,12 @@ const oddScenario = (folder: string): string => {
 
 test("an implementation that fails where its scenario expects the run to fail passes, as does each generated input it fails on", () => {
   withSplit(
-    () => undefined,
+    (folder) => {
+      writeFileSync(join(folder, "split.waivers.yaml"), "- function: halve\n  from: '\"down\"'\n  to: '\"half-up\"'\n  occurrence: 1\n  reason: The next line refuses each half that is not exact\n");
+    },
     (folder) => {
       const result = run("test", folder);
-      assert.equal(result.stdout, "");
+      assert.doesNotMatch(result.stdout, / error: /u);
       assert.equal(result.status, 0);
     },
   );

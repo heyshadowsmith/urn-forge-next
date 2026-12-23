@@ -1,21 +1,22 @@
 import { existsSync, readFileSync } from "node:fs";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { availableParallelism } from "node:os";
 import { Worker } from "node:worker_threads";
 import { type Document, parseDocument, stringify, visit } from "yaml";
 import { INPUT_BUDGET, within } from "../value-generator/budget.ts";
 import { type Checker, plainOf, propertyInputsOf, seeded } from "../value-generator/value-generator.ts";
-import { scenarioMatchesCompiledBodyRule, builtFilesPresentRule, builtFilesLoadRule, inputsInTimeRule, implementationPresentRule, plainNumberRule, generatedInputsPassRule, pureImplementationRule, implementationReturnsRule, outputKeepsRulesRule, stepValueFitsTypeRule, passingScenarioRule, killedMutantRule } from "../contracts/scenario-checking.generated.ts";
+import { scenarioMatchesCompiledBodyRule, builtFilesPresentRule, builtFilesLoadRule, inputsInTimeRule, implementationPresentRule, plainNumberRule, generatedInputsPassRule, pureImplementationRule, implementationReturnsRule, outputKeepsRulesRule, stepValueFitsTypeRule, passingScenarioRule, killedMutantRule, neededWaiverRule, wellFormedWaiverRule } from "../contracts/scenario-checking.generated.ts";
 import { camel, partName, pascal } from "../emit/typescript/names.ts";
 import type * as Runtime from "../contracts/runtime.ts";
 import { type BodyModel, conditionsOf, type DomainModel, type OperationModel, type TypeModel } from "../model/model.ts";
 import { operationGaps } from "./coverage.ts";
 import { problemLines } from "../contract/check-set.ts";
 import { type ContractWithFeatures, partsOf } from "./folder.ts";
-import { changedSince } from "./changed.ts";
-import { mutantsOf, operationLines } from "./mutate.ts";
-import { impurePlaces } from "./purity.ts";
+import { changedLines, changedSince } from "./changed.ts";
+import { changeOf, type Mutant, mutantsOf } from "./mutate.ts";
+import { readByGate } from "./purity.ts";
 import { causeLine, problem, readFeature } from "./read.ts";
+import { readWaivers, type Waiver, waives } from "./waivers.ts";
 import { type GeneratedModule, type Sandbox, sandboxFor } from "./sandbox.ts";
 import { cycleIn, NOT_WRITTEN, type Rule } from "../contracts/runtime.ts";
 
@@ -273,7 +274,7 @@ interface Outcome {
   troubled: Set<string>;
 }
 
-const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImplementation: boolean, scope?: Set<string>): Promise<Outcome> => {
+const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImplementation: boolean, scope?: Set<string>, firstOnly = false): Promise<Outcome> => {
   const lines: string[] = [];
   const troubled = new Set<string>();
   let current: string | undefined;
@@ -288,6 +289,7 @@ const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, callImple
   for (const { path, read } of domain.features) {
     if (read.problems.length > 0) troubled.add(`${domain.model.contract.urn}:operation:${basename(path, ".feature")}`);
     for (const scenario of read.feature?.scenarios ?? []) {
+      if (firstOnly && lines.length > 0) return { lines, troubled };
       const { when, then } = scenario;
       const reached = when.kind === "check" ? [...checksOf(domain, when.definition)] : [when.operation];
       if (scope !== undefined && !reached.some((operation) => scope.has(operation))) continue;
@@ -433,10 +435,9 @@ export interface MutantSetup {
   urn: string;
   models: DomainModel[];
   paths: string[];
-  implementation: string;
 }
 
-export type MutantJob = { scope: string[]; source?: string };
+export type MutantJob = { scope: string[]; changed?: { path: string; source: string } };
 
 const CLEAN_FACTOR = 3;
 const LEAST_LIMIT = 2000;
@@ -460,16 +461,16 @@ export const mutantRunner = async (setup: MutantSetup): Promise<(job: MutantJob)
   const folder = dirname(setup.contract);
   const run = runIn(folder);
   await moduleOf(run, model.contract.domain);
-  return async ({ scope, source }) => {
-    if (source === undefined) {
+  return async ({ scope, changed }) => {
+    if (changed === undefined) {
       const outcome = await scenarioOutcome(run, domain, true, new Set(scope));
       return outcome.lines.length > 0 || run.unwritten.size > 0;
     }
     try {
-      const changed = runIn(folder, new Map([[setup.implementation, source]]));
-      await moduleOf(changed, model.contract.domain);
-      const outcome = await scenarioOutcome(changed, domain, true, new Set(scope));
-      return outcome.lines.length > 0 || changed.unwritten.size > 0;
+      const mutated = runIn(folder, new Map([[changed.path, changed.source]]));
+      await moduleOf(mutated, model.contract.domain);
+      const outcome = await scenarioOutcome(mutated, domain, true, new Set(scope), true);
+      return outcome.lines.length > 0 || mutated.unwritten.size > 0;
     } catch {
       return true;
     }
@@ -497,27 +498,44 @@ const asked = (worker: Worker, job: MutantJob, limit: number | undefined): Promi
     worker.postMessage(job);
   });
 
-const mutationLines = async (domain: ContractWithFeatures, troubled: Set<string>, implementation: string, base: string): Promise<string[]> => {
+export interface ScenarioRun {
+  lines: string[];
+  notes: string[];
+}
+
+const mutationLines = async (domain: ContractWithFeatures, troubled: Set<string>, implementation: string, files: string[], base: string): Promise<ScenarioRun> => {
   const { model } = domain;
   const gaps = operationGaps(domain);
   const graded = new Map<string, string>();
   for (const [name, operation] of Object.entries(model.operations)) {
     if (operation.body === "none" && !troubled.has(operation.urn) && !gaps.has(operation.urn)) graded.set(camel(name), operation.urn);
   }
-  if (graded.size === 0 || !existsSync(implementation)) return [];
-  const source = readFileSync(implementation, "utf8");
-  const ranges = [...operationLines(source)];
-  const setup: MutantSetup = { contract: domain.contract, urn: model.contract.urn, models: [model, ...domain.byUrn.values()], paths: domain.features.map(({ path }) => path), implementation };
+  const waiversPath = join(dirname(implementation), `${model.contract.domain}.waivers.yaml`);
+  const { waivers, malformed } = readWaivers(waiversPath);
+  const lines = malformed.flatMap((line) => problemLines(`${waiversPath}:${String(line)}`, problem(0, wellFormedWaiverRule)));
+  const unneeded = (waiver: Waiver): string[] => problemLines(`${waiversPath}:${String(waiver.line)}`, problem(0, neededWaiverRule));
+  const mutants = files.flatMap((path) => mutantsOf(readFileSync(path, "utf8")).map((mutant) => ({ path, own: path === resolve(implementation), mutant })));
+  const waived = new Map<Mutant, Waiver>();
+  for (const waiver of waivers) {
+    const found = mutants.find(({ path, mutant }) => path === resolve(dirname(implementation), waiver.file ?? basename(implementation)) && waives(waiver, mutant));
+    if (found === undefined || waived.has(found.mutant)) lines.push(...unneeded(waiver));
+    else waived.set(found.mutant, waiver);
+  }
+  if (graded.size === 0 || mutants.length === 0) return { lines, notes: [] };
+  const setup: MutantSetup = { contract: domain.contract, urn: model.contract.urn, models: [model, ...domain.byUrn.values()], paths: domain.features.map(({ path }) => path) };
   const spawn = (): Worker => new Worker(WORKER, { workerData: setup });
   const changed = changedSince(domain, implementation, base);
-  const jobs = mutantsOf(source).flatMap((mutant) => {
-    const owner = ranges.find(([, [from, to]]) => mutant.line >= from && mutant.line <= to)?.[0];
-    const touched = owner === undefined ? changed.helperLines.has(mutant.line) : changed.operations.has(graded.get(owner) ?? "");
-    if (!touched) return [];
-    const scope = owner === undefined ? [...graded.values()] : [graded.get(owner) ?? ""].filter((urn) => urn !== "");
-    return scope.length === 0 ? [] : [{ mutant, scope, key: scope.join(" ") }];
+  const touched = new Map(files.map((path) => [path, path === resolve(implementation) ? changed.helperLines : changedLines(path, base)]));
+  const jobs = mutants.flatMap(({ path, own, mutant }) => {
+    const owned = own && mutant.operation;
+    const operation = owned ? graded.get(mutant.function) : undefined;
+    if (owned && operation === undefined) return [];
+    const isChanged = operation === undefined ? touched.get(path)?.has(mutant.line) === true : changed.operations.has(operation);
+    if (!isChanged && !waived.has(mutant)) return [];
+    const scope = operation === undefined ? [...graded.values()] : [operation];
+    return [{ path, shown: own ? implementation : join(dirname(implementation), relative(dirname(resolve(implementation)), path)), mutant, scope, key: scope.join(" ") }];
   });
-  if (jobs.length === 0) return [];
+  if (jobs.length === 0) return { lines, notes: [] };
   const workers = Array.from({ length: Math.min(POOL, jobs.length) }, spawn);
   const clean = new Map<string, number>();
   const survived: boolean[] = [];
@@ -532,8 +550,8 @@ const mutationLines = async (domain: ContractWithFeatures, troubled: Set<string>
     await Promise.all(
       workers.map(async (_, slot) => {
         for (let index = next++; index < jobs.length; index = next++) {
-          const { mutant, scope, key } = jobs[index]!;
-          const answer = await asked(workers[slot]!, { scope, source: mutant.source }, mutantLimit(clean.get(key) ?? 0));
+          const { path, mutant, scope, key } = jobs[index]!;
+          const answer = await asked(workers[slot]!, { scope, changed: { path, source: mutant.source } }, mutantLimit(clean.get(key) ?? 0));
           if (answer === undefined || workerSpent(answer.heap)) {
             await workers[slot]!.terminate();
             workers[slot] = spawn();
@@ -545,8 +563,16 @@ const mutationLines = async (domain: ContractWithFeatures, troubled: Set<string>
   } finally {
     await Promise.all(workers.map((worker) => worker.terminate()));
   }
-  const lines = jobs.flatMap(({ mutant }, index) => (survived[index] === true ? [...problemLines(`${implementation}:${String(mutant.line)}`, problem(0, killedMutantRule)), `  change: ${mutant.change}`] : []));
-  return lines;
+  const notes: string[] = [];
+  for (const [index, { shown, mutant }] of jobs.entries()) {
+    const waiver = waived.get(mutant);
+    const place = `${shown}:${String(mutant.line)}`;
+    if (waiver === undefined) {
+      if (survived[index] === true) lines.push(...problemLines(place, problem(0, killedMutantRule)), `  change: ${changeOf(mutant)}`);
+    } else if (survived[index] === true) notes.push(`${waiversPath}:${String(waiver.line)} waives a change to ${place}`, `  change: ${changeOf(mutant)}`, `  reason: ${waiver.reason}`);
+    else lines.push(...unneeded(waiver));
+  }
+  return { lines, notes };
 };
 
 const throws = (load: () => unknown): { error: unknown } | undefined => {
@@ -581,12 +607,13 @@ const loadProblem = (folder: string, domain: ContractWithFeatures): string[] => 
   return [];
 };
 
-const runDomain = async (domain: ContractWithFeatures, callImplementation: boolean, base: string, budget: number, reported: Set<string>): Promise<string[]> => {
+const runDomain = async (domain: ContractWithFeatures, callImplementation: boolean, base: string, budget: number, reported: Set<string>, notes: string[]): Promise<string[]> => {
   const folder = dirname(domain.contract);
   const implementation = join(folder, `${domain.model.contract.domain}.implementation.ts`);
   const gen = join(folder, `${domain.model.contract.domain}.generated.ts`);
   if (!existsSync(gen) || !existsSync(join(folder, "runtime.ts"))) return callImplementation ? problemLines(gen, problem(0, builtFilesPresentRule)) : [];
-  const impure = callImplementation ? impurePlaces(implementation).flatMap((place) => problemLines(place, problem(0, pureImplementationRule))) : [];
+  const read = callImplementation ? readByGate(implementation) : { files: [], impure: [] };
+  const impure = read.impure.flatMap((place) => problemLines(place, problem(0, pureImplementationRule)));
   let run: Run;
   try {
     run = runIn(folder);
@@ -606,13 +633,21 @@ const runDomain = async (domain: ContractWithFeatures, callImplementation: boole
     reported.add(path);
     lines.push(...problemLines(path, problem(0, implementationPresentRule)));
   }
-  lines.push(...(await mutationLines(domain, troubled, implementation, base)));
+  const mutation = await mutationLines(domain, troubled, implementation, read.files, base);
+  lines.push(...mutation.lines);
+  notes.push(...mutation.notes);
   return lines;
 };
 
-export const scenarioRunLines = async (domains: ContractWithFeatures[], callImplementation: boolean, base = "HEAD", budget = INPUT_BUDGET): Promise<string[]> => {
-  const lines: string[] = [];
+export const scenarioRun = async (domains: ContractWithFeatures[], callImplementation: boolean, base = "HEAD", budget = INPUT_BUDGET): Promise<ScenarioRun> => {
   const reported = new Set<string>();
-  for (const found of await Promise.all(domains.map((domain) => runDomain(domain, callImplementation, base, budget, reported)))) lines.push(...found);
-  return lines;
+  const found = await Promise.all(
+    domains.map(async (domain) => {
+      const notes: string[] = [];
+      return { lines: await runDomain(domain, callImplementation, base, budget, reported, notes), notes };
+    }),
+  );
+  return { lines: found.flatMap(({ lines }) => lines), notes: found.flatMap(({ notes }) => notes) };
 };
+
+export const scenarioRunLines = async (...given: Parameters<typeof scenarioRun>): Promise<string[]> => (await scenarioRun(...given)).lines;

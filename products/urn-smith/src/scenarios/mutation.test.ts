@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -254,5 +254,128 @@ test("an implementation that the base does not have is mutated in full", () => {
     const result = run("test", "--base", "HEAD", folder);
     assert.equal(result.status, 1);
     assert.match(result.stdout, survivorAt(folder, "double:"));
+  });
+});
+
+const HELPER_FILE = 'import type { Decimal } from "./runtime.ts";\n\nexport const twice = (n: Decimal): Decimal => n.add(n);\nexport const same = (n: Decimal): Decimal => n.add(n).add(n.negate());\n';
+const survivorIn = (path: string, line: number): RegExp => new RegExp(`^${`${path}:${String(line)}`.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")} error: breaks ${RULE}killed-mutant\\n {2}`, "mu");
+
+test("a change to a file that the implementation imports must be caught by a scenario too", () => {
+  withTally('import { twice } from "./rules.ts";', "(input) => twice(input.n) as never", scenario("double", "0", "result", "0"), (folder) => {
+    const rules = join(folder, "rules.ts");
+    writeFileSync(rules, HELPER_FILE.split("\n").slice(0, 3).join("\n"));
+    const result = run("test", folder);
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, survivorIn(rules, 3));
+    edit(join(folder, "tally.features", "double.feature"), scenario("double", "0", "result", "0"), scenario("double", "2", "result", "4"));
+    assert.equal(run("test", folder).stdout, "");
+  });
+});
+
+test("a file that an imported file imports is mutated too", () => {
+  withTally('import { twice } from "./parts/rules.ts";', "(input) => twice(input.n) as never", scenario("double", "0", "result", "0"), (folder) => {
+    mkdirSync(join(folder, "parts"));
+    writeFileSync(join(folder, "parts", "rules.ts"), 'import { plus } from "../sums.ts";\nimport type { Decimal } from "../runtime.ts";\n\nexport const twice = (n: Decimal): Decimal => plus(n, n);\n');
+    writeFileSync(join(folder, "sums.ts"), 'import type { Decimal } from "./runtime.ts";\n\nexport const plus = (a: Decimal, b: Decimal): Decimal => a.add(b);\n');
+    assert.match(run("test", folder).stdout, survivorIn(join(folder, "sums.ts"), 3));
+  });
+});
+
+test("since a base, an imported file counts as changed whatever its quotes and its folder, and only its changed statements are mutated", () => {
+  withTally("import { same, twice } from './parts/rules.ts';", "(input) => same(twice(input.n)) as never", scenario("double", "0", "result", "0"), (folder) => {
+    mkdirSync(join(folder, "parts"));
+    const rules = join(folder, "parts", "rules.ts");
+    writeFileSync(rules, HELPER_FILE.replace("./runtime.ts", "../runtime.ts"));
+    committed(folder);
+    assert.equal(run("test", folder).stdout, "");
+    edit(rules, "twice = (n: Decimal): Decimal => n.add(n)", "twice = (value: Decimal): Decimal => value.add(value)");
+    const { stdout } = run("test", folder);
+    assert.match(stdout, survivorIn(rules, 3));
+    assert.doesNotMatch(stdout, survivorIn(rules, 4));
+  });
+});
+
+const ZERO = scenario("double", "0", "result", "0");
+const TWICE = "(input) => input.n.add(input.n) as never";
+const waiver = (fields: Record<string, string>): string => Object.entries({ function: "double", from: '"input.n.add(input.n)"', to: "input.n", occurrence: "1", reason: "Shows the edge", ...fields }).filter(([, value]) => value !== "").map(([key, value], index) => `${index === 0 ? "- " : "  "}${key}: ${value}\n`).join("");
+const waiversIn = (folder: string, text: string): string => {
+  const path = join(folder, "tally.waivers.yaml");
+  writeFileSync(path, text);
+  return path;
+};
+const breaks = (place: string, rule: string): RegExp => new RegExp(`^${place.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")} error: breaks ${RULE}${rule}\\n`, "mu");
+
+test("a waiver lets the one change that it names survive, and test lists it with its reason", () => {
+  withTally("", TWICE, ZERO, (folder) => {
+    const path = waiversIn(folder, `# reviewed\n${waiver({})}`);
+    const result = run("test", folder);
+    assert.equal(result.stdout, `${path}:2 waives a change to ${lineOf(folder, "double:")}\n  change: \`input.n.add(input.n)\` to \`input.n\`\n  reason: Shows the edge\n`);
+    assert.equal(result.status, 0);
+    assert.equal(run("check", folder).stdout, "");
+  });
+});
+
+test("a waiver of a change that a scenario catches, that is not there or that another waiver names is not needed", () => {
+  withTally("", TWICE, scenario("double", "2", "result", "4"), (folder) => {
+    committed(folder);
+    const path = waiversIn(folder, waiver({}));
+    const result = run("test", folder);
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, breaks(`${path}:1`, "needed-waiver"));
+  });
+  withTally("", TWICE, ZERO, (folder) => {
+    const wrong = waiversIn(folder, waiver({ occurrence: "2" }));
+    const missed = run("test", folder).stdout;
+    assert.match(missed, breaks(`${wrong}:1`, "needed-waiver"));
+    assert.match(missed, survivorAt(folder, "double:"));
+    const path = waiversIn(folder, waiver({}) + waiver({}));
+    const { stdout } = run("test", folder);
+    assert.match(stdout, breaks(`${path}:6`, "needed-waiver"));
+    assert.doesNotMatch(stdout, /killed-mutant/u);
+  });
+});
+
+test("since a base, a waiver of a change to an operation that did not change is still used", () => {
+  withTally("", TWICE, ZERO, (folder) => {
+    const path = waiversIn(folder, waiver({}));
+    committed(folder);
+    const result = run("test", folder);
+    assert.match(result.stdout, new RegExp(`^${path.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}:1 waives a change`, "u"));
+    assert.equal(result.status, 0);
+  });
+});
+
+test("a waiver names a change to an imported file with the path of the file", () => {
+  withTally('import { twice } from "./rules.ts";', "(input) => twice(input.n) as never", ZERO, (folder) => {
+    writeFileSync(join(folder, "rules.ts"), HELPER_FILE.split("\n").slice(0, 3).join("\n"));
+    waiversIn(folder, waiver({ function: "twice", file: "rules.ts", from: "n.add(n)", to: "n" }));
+    const result = run("test", folder);
+    assert.equal(result.status, 0, result.stdout);
+    assert.match(result.stdout, / waives a change to \S+rules\.ts:3\n/u);
+    rmSync(join(folder, "tally.waivers.yaml"));
+    const near = spawnSync(process.execPath, [cli, "test", "tally.contract.yaml"], { cwd: folder, encoding: "utf8" });
+    assert.match(near.stdout, /^rules\.ts:3 error: breaks \S+killed-mutant\n/mu);
+  });
+});
+
+test("a waivers file that is not a list of complete waivers is a problem, and waives nothing", () => {
+  withTally("", TWICE, ZERO, (folder) => {
+    const path = waiversIn(folder, waiver({ reason: "" }));
+    const result = run("test", folder);
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, breaks(`${path}:1`, "well-formed-waiver"));
+    assert.match(result.stdout, survivorAt(folder, "double:"));
+  });
+});
+
+test("since a base, an unchanged contract in a subfolder of the repository gets no mutant", () => {
+  withTally("", TWICE, ZERO, (folder) => {
+    const inner = join(folder, "contracts");
+    mkdirSync(inner);
+    for (const entry of readdirSync(folder)) if (entry !== "contracts") renameSync(join(folder, entry), join(inner, entry));
+    committed(folder);
+    assert.equal(run("test", inner).stdout, "");
+    edit(join(inner, "tally.features", "double.feature"), "double of 0", "twice 0");
+    assert.match(run("test", inner).stdout, /error: breaks \S+killed-mutant/u);
   });
 });

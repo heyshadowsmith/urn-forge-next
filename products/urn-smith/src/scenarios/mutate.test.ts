@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { mutantsOf, operationLines } from "./mutate.ts";
+import { changeOf, mutantsOf } from "./mutate.ts";
 
 const GRADING = fileURLToPath(new URL("../../fixtures/scenarios/grading.implementation.ts", import.meta.url));
 
-const changes = (source: string): string[] => mutantsOf(source).map(({ change }) => change);
+const changes = (source: string): string[] => mutantsOf(source).map(changeOf);
 const sources = (source: string): string[] => mutantsOf(source).map((mutant) => mutant.source);
 
 test("each comparison moves its boundary and is negated", () => {
@@ -41,7 +41,7 @@ test("each arithmetic call of a decimal gives its receiver", () => {
     "const f = (n: Decimal, m: Decimal) => n.negate();\n",
     "const f = (n: Decimal, m: Decimal) => n.add(m);\n",
   ]);
-  assert.deepEqual(changes("const f = (n: Decimal, m: Decimal) => [n.multiply(m), n.compare(m)];\n"), ["`n.multiply(m)` to `n`"]);
+  assert.deepEqual(changes("const f = (n: Decimal, m: Decimal) => [n.multiply(m), n.equals(m)];\n"), ["`n.multiply(m)` to `n`"]);
 });
 
 test("each boolean literal is flipped", () => {
@@ -64,6 +64,41 @@ test("each branch is dropped once for each side", () => {
   assert.deepEqual(changes("const f = (c: boolean): number => {\n  if (c) {\n    return 1;\n  }\n  return 0;\n};\n").filter((change) => change.startsWith("`c`")), ["`c` to `true`", "`c` to `false`"]);
 });
 
+test("each logical operator is swapped, and each of its sides is dropped", () => {
+  assert.deepEqual(sources("const f = (a: boolean, b: boolean) => a && b;\n"), [
+    "const f = (a: boolean, b: boolean) => a || b;\n",
+    "const f = (a: boolean, b: boolean) => a;\n",
+    "const f = (a: boolean, b: boolean) => b;\n",
+  ]);
+  assert.deepEqual(changes("const f = (a: boolean, b: boolean) => a || b;\n"), ["`||` to `&&`", "`a || b` to `a`", "`a || b` to `b`"]);
+});
+
+test("a swapped logical operator next to ?? keeps the parentheses of the source", () => {
+  assert.ok(sources("const f = (a?: boolean, b?: boolean) => (a ?? false) && b;\n").includes("const f = (a?: boolean, b?: boolean) => (a ?? false) || b;\n"));
+});
+
+test("each negation and each fallback is dropped", () => {
+  assert.deepEqual(changes("const f = (a: boolean) => !a;\n"), ["`!a` to `a`"]);
+  assert.deepEqual(changes("const f = (a?: string) => a ?? \"b\";\n"), ['`a ?? "b"` to `a`']);
+});
+
+test("each rounding mode becomes the mode that is hardest to tell from it, and any other text stays", () => {
+  assert.deepEqual(changes('const f = () => ["down", "up", "floor", "ceiling", "half-up", "half-even", "VIP"];\n'), [
+    '`"down"` to `"half-up"`',
+    '`"up"` to `"half-up"`',
+    '`"floor"` to `"half-up"`',
+    '`"ceiling"` to `"half-up"`',
+    '`"half-up"` to `"half-even"`',
+    '`"half-even"` to `"half-up"`',
+  ]);
+});
+
+test("some and every turn into each other, and compare flips its sign", () => {
+  assert.deepEqual(changes("const f = (a: boolean[]) => [a.some(Boolean), a.every(Boolean)];\n"), ["`some` to `every`", "`every` to `some`"]);
+  assert.deepEqual(changes("const f = (n: Decimal, m: Decimal) => n.compare(m);\n"), ["`n.compare(m)` to `-n.compare(m)`"]);
+  assert.deepEqual(changes("const f = (n: Decimal, m: Decimal) => n.compare(m) !== 0;\n").filter((change) => change.includes("to `-")), ["`0` to `-1`"]);
+});
+
 test("a type, an import and a key are never changed", () => {
   assert.deepEqual(mutantsOf('import type { Count } from "./grading.generated.ts";\ntype One = 1;\nconst map = { 2: "x" };\n'), []);
 });
@@ -79,10 +114,11 @@ test("the mutants of the fixture implementation cover each change that it holds"
   const source = readFileSync(GRADING, "utf8");
   const mutants = mutantsOf(source);
   const lineOf = (text: string): number => source.split("\n").findIndex((line) => line.includes(text)) + 1;
-  const at = (text: string): string[] => mutants.filter(({ line }) => line === lineOf(text)).map(({ change }) => change);
+  const at = (text: string): string[] => mutants.filter(({ line }) => line === lineOf(text)).map(changeOf);
   assert.deepEqual(at("next:"), [
     '`"100"` to `"101"`',
     '`"100"` to `"99"`',
+    '`n.compare(of("100"))` to `-n.compare(of("100"))`',
     "`0` to `1`",
     "`0` to `-1`",
     "`>=` to `>`",
@@ -99,7 +135,21 @@ test("the mutants of the fixture implementation cover each change that it holds"
   assert.ok(mutants.every((mutant) => mutant.source !== source));
 });
 
-test("the lines of each operation come from the object that the implementation file exports as implementation", () => {
-  const source = ["export const implementation = {", "  double: (n: number) => n + n,", "  half: (n: number) => n / 2,", "};", ""].join("\n");
-  assert.deepEqual([...operationLines(source)], [["double", [2, 2]], ["half", [3, 3]]]);
+test("each mutant names the operation, or the function or constant outside the implementation, that holds it", () => {
+  const source = ["const LIMIT = 1;", "function half(n: number) {", "  return n / 2;", "}", "export const implementation = {", "  double: (n: number) => n + n,", "};", ""].join("\n");
+  assert.deepEqual(
+    [...new Map(mutantsOf(source).map((mutant) => [mutant.function, mutant.operation]))],
+    [["LIMIT", false], ["half", false], ["double", true]],
+  );
+});
+
+test("two mutants of one function with the same change differ in their occurrence, in the order of the source", () => {
+  const source = "const f = (a: number) => a + a + a;\nconst g = (a: number) => a + a;\n";
+  const found = mutantsOf(source).map((mutant) => [mutant.function, mutant.occurrence, mutant.source]);
+  assert.equal(found.length, 3);
+  assert.deepEqual(new Map(found.map(([name, occurrence, changed]) => [`${String(name)} ${String(occurrence)}`, changed])), new Map([
+    ["f 1", "const f = (a: number) => a - a + a;\nconst g = (a: number) => a + a;\n"],
+    ["f 2", "const f = (a: number) => a + a - a;\nconst g = (a: number) => a + a;\n"],
+    ["g 1", "const f = (a: number) => a + a + a;\nconst g = (a: number) => a - a;\n"],
+  ]));
 });

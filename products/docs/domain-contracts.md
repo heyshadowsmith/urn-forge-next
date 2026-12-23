@@ -46,7 +46,7 @@ On a terminal, the command shows its output in color.
 The file and the path of a problem are dim.
 The severity is bold, red for `error` and yellow for `warning`.
 Each colon of a URN is green.
-The `fix:` and `cause:` labels are bold.
+The `fix:`, `cause:`, `change:` and `reason:` labels are bold.
 The command uses the 16 colors of the terminal, so its output is clear on a light or a dark terminal.
 
 When the command prints to a pipe or a file, it prints plain text without color.
@@ -309,7 +309,7 @@ The rules of this contract are of two sorts:
   The scenario rules are `scenario-shape`, `filled-input` and `filled-scenario`.
   The parse of the `feature` definition runs them on each scenario.
 - A folder rule, such as `built-files-load`, `inputs-in-time` or `killed-mutant`, checks all the files of a domain folder.
-  These files are the contract, the generated file, the implementation and the feature files.
+  These files are the contract, the generated file, the implementation, the feature files and the [waivers](feature-files.md#waivers) file.
   The input of its check is a map from each file name to the text of the file.
   This check has the body `none`, so [the implementation](domain-typescript.md#the-scenario-checking-files) runs it.
 
