@@ -93,3 +93,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0087-keep-map-keys-and-strings-to-valid-text.md`](0087-keep-map-keys-and-strings-to-valid-text.md) decides that the keys of a map are strings, and that a string holds no half of a surrogate pair.
 - [`0088-tag-each-union-with-kind.md`](0088-tag-each-union-with-kind.md) decides that each union has the tag `kind`, and that only the contract-checking contract has a union with no tag.
 - [`0089-check-each-core-operation-a-second-way.md`](0089-check-each-core-operation-a-second-way.md) decides that published data or a second version checks each core operation that the reference evaluator shared with the core.
+- [`0090-limit-the-depth-and-the-size-of-a-value.md`](0090-limit-the-depth-and-the-size-of-a-value.md) decides that a value has at most 500 levels, a JSON number an exponent of at most 10000, and a power at most 10000 digits.

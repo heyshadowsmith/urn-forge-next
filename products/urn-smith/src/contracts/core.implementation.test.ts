@@ -193,3 +193,9 @@ test("format-time writes RFC 3339 with the zone's offset and only the fraction d
   assert.equal(text("2026-07-01T00:00:00Z", "America/St_Johns"), "2026-06-30T21:30:00-02:30");
   assert.equal(failure(() => text("1900-01-01T00:00:00Z", "Europe/Paris")), "urn:urn-smith:core:operation:format-time");
 });
+
+test("multiple-of-factor-check takes the smallest number that JSON can give", () => {
+  const smallest = Decimal.json("1e-10000") as core.Factor;
+  assert.equal(core.multipleOfFactorCheck({ value: smallest, factor: smallest }), true);
+  assert.equal(core.multipleOfFactorCheck({ value: smallest, factor: d("0.5") as core.Factor }), false);
+});

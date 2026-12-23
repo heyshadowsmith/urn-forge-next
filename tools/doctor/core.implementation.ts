@@ -154,7 +154,6 @@ const offsetsOf = (name: string, zone: string): ((seconds: number) => number) =>
 };
 
 const ONE = Decimal.of("1");
-const TEN = Decimal.of("10");
 
 const split = (seconds: Decimal): [number, Decimal] => {
   const floor = seconds.divide(ONE, 0, "floor");
@@ -250,7 +249,7 @@ export const implementation: CoreImplementation = {
   lessThanBoundCheck: (input) => input.value.compare(input.bound) < 0,
   atMostFractionDigitsCheck: (input) => input.value.scaleOf() <= whole(input.digits),
   multipleOfFactorCheck: ({ value, factor }) => {
-    const shift = TEN.pow(Math.max(value.scaleOf(), factor.scaleOf()));
+    const shift = Decimal.of(`1${"0".repeat(Math.max(value.scaleOf(), factor.scaleOf()))}`);
     return value.multiply(shift).units % factor.multiply(shift).units === 0n;
   },
   atLeastCharactersCheck: (input) => characterCount(input.value) >= whole(input.count),
