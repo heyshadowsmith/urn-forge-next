@@ -20,4 +20,4 @@ This directory contains the own contracts of URN Smith, with their feature files
 - [`tz-version.ts`](tz-version.ts) holds `TZ_VERSION`, the pinned tz database version, and `requireTzVersion`, which makes each zone operation fail with a different version.
 - [`case-folding-table.ts`](case-folding-table.ts) downloads the case folding file of the pinned Unicode version and writes `case-folding.generated.ts`.
 - [`case-folding.generated.ts`](case-folding.generated.ts) holds the Unicode License V3 notice and the simple case folding table of the pinned Unicode version, one pair of code points per line.
-- [`yaml.ts`](yaml.ts) reads YAML text into a tree that keeps the source text of each number and lists each flow collection, for the check.
+- [`yaml.ts`](yaml.ts) reads YAML text into a tree that keeps the source text of each number, and lists each flow collection and each key that is a map or a list, for the check.

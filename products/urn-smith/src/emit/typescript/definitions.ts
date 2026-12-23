@@ -36,6 +36,13 @@ const shape = (context: Context, definition: DefinitionModel): { type: string; s
   return { type: typeText(context, kind), schema: schemaText(context, kind) };
 };
 
+const genericType = (context: Context, definition: DefinitionModel, declared: string, own: string, fields: string, type: string): string => {
+  if (definition.properties !== undefined) return `export interface ${declared} extends ${fields}, ${own} {}`;
+  if (definition.items !== undefined) return `export interface ${declared} extends Array<${typeText(context, definition.items)}>, ${own} {}`;
+  if (definition.values !== undefined) return `export interface ${declared} extends ${own} ${type}`;
+  return `export type ${declared} = ${type} & ${own};`;
+};
+
 export const emitDefinition = (context: Context, name: string, definition: DefinitionModel): string[] => {
   const parameters = Object.keys(definition.typeParameters);
   const { type, schema } = shape(context, definition);
@@ -49,10 +56,13 @@ export const emitDefinition = (context: Context, name: string, definition: Defin
     parameters.length === 0
       ? `export const ${schemaName(name, false)}: v.GenericSchema<unknown, ${Name}> = ${body};`
       : `export const ${schemaName(name, true)} = ${declared}(${parameters.map((parameter) => localName(context, parameter)).map((argument, index) => `${new RegExp(`\\b${argument}\\b`).test(schema) ? "" : "_"}${argument}: v.GenericSchema<unknown, ${pascal(parameters[index] ?? "")}>`).join(", ")}): v.GenericSchema<unknown, ${result}> =>\n  ${body};`;
-  const types =
-    definition.properties === undefined
-      ? [`export type ${Name}${declared} = ${type} & ${brand(definition.urn)};`]
-      : [`export type ${fieldsName(name)}${declared} = ${type};`, "", ...doc(definition), `export type ${Name}${declared} = ${fieldsName(name)}${generics} & ${brand(definition.urn)};`];
+  const branded = `${Name}${declared}`;
+  const own = brand(definition.urn);
+  const fields = `${fieldsName(name)}${generics}`;
+  const types = [
+    ...(definition.properties === undefined ? [] : [`export type ${fieldsName(name)}${declared} = ${type};`, "", ...doc(definition)]),
+    parameters.length > 0 ? genericType(context, definition, branded, own, fields, type) : `export type ${branded} = ${definition.properties === undefined ? type : fields} & ${own};`,
+  ];
   return [...doc(definition), ...types, "", ...doc(definition), value];
 };
 

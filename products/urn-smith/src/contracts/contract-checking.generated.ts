@@ -1522,7 +1522,7 @@ export type MapCheckInputFields<T> = {
  * @intent Types the input of the check of one-entry
  * @see urn:urn-smith:contract-checking:definition:map-check-input
  */
-export type MapCheckInput<T> = MapCheckInputFields<T> & v.Brand<"urn:urn-smith:contract-checking:definition:map-check-input">;
+export interface MapCheckInput<T> extends MapCheckInputFields<T>, v.Brand<"urn:urn-smith:contract-checking:definition:map-check-input"> {}
 
 /**
  * A map to check

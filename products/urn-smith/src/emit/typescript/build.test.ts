@@ -22,7 +22,7 @@ const scratch = (): string => {
 };
 
 const COPIED_FILES = ["core.implementation.ts", "core.generated.ts", "case-folding.generated.ts", "runtime.ts", "tz-version.ts"];
-const GEN = ["catalog", "checks", "limits", "math", "money", "payments", "shipments"].map((domain) => `${domain}.generated.ts`);
+const GEN = ["catalog", "checks", "documents", "limits", "math", "money", "payments", "shipments"].map((domain) => `${domain}.generated.ts`);
 const STUBS = ["checks.implementation.ts", "limits.implementation.ts", "math.implementation.ts", "payments.implementation.ts"];
 
 const contract = (domain: string, body: string[]): ContractFile => ({

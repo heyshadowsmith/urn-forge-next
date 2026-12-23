@@ -94,6 +94,15 @@ An operation uses the `<Name>Fields` type as the type of its input, so a caller 
 
 A generic definition gives a schema factory, such as `boxSchema(t)`, with one schema for each type parameter.
 Its type has the same type parameters, such as `Box<T>`.
+The type of a generic list, map or object is an `interface`, so a different definition can reach itself through it.
+For example, a `json` union can have a `list-of` its own values as a variant:
+
+```ts
+export interface ListOf<T> extends Array<T>, v.Brand<"urn:urn-smith:core:definition:list-of"> {}
+export type Json = (string | core.ListOf<Json>) & v.Brand<"urn:acme:billing:definition:json">;
+```
+
+TypeScript refuses a definition that reaches itself through a generic definition that narrows a different one.
 
 A file lists each definition after the definitions that it uses.
 Only a reference in a cycle reads its schema through `v.lazy`.

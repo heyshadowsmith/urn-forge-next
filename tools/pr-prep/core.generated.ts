@@ -255,7 +255,7 @@ export const knownKeyRule: rt.Rule = {
  * @intent Types every list that a core operation takes or gives
  * @see urn:urn-smith:core:definition:list-of
  */
-export type ListOf<T> = T[] & v.Brand<"urn:urn-smith:core:definition:list-of">;
+export interface ListOf<T> extends Array<T>, v.Brand<"urn:urn-smith:core:definition:list-of"> {}
 
 /**
  * A list whose items are values of t
@@ -272,7 +272,7 @@ export const listOfSchema = <T>(t: v.GenericSchema<unknown, T>): v.GenericSchema
  * @intent Types every map that a core operation takes
  * @see urn:urn-smith:core:definition:map-of
  */
-export type MapOf<T> = { [key: string]: T } & v.Brand<"urn:urn-smith:core:definition:map-of">;
+export interface MapOf<T> extends v.Brand<"urn:urn-smith:core:definition:map-of"> { [key: string]: T }
 
 /**
  * A map from strings to values of t
@@ -753,7 +753,7 @@ export const FactorSchema: v.GenericSchema<unknown, Factor> = rt.define<Factor>(
  * @intent Types the choices of enum, all of the kind of the value
  * @see urn:urn-smith:core:definition:choices
  */
-export type Choices<T extends boolean | rt.Decimal | string> = T[] & v.Brand<"urn:urn-smith:core:definition:choices">;
+export interface Choices<T extends boolean | rt.Decimal | string> extends Array<T>, v.Brand<"urn:urn-smith:core:definition:choices"> {}
 
 /**
  * The values that are allowed, each once
@@ -797,7 +797,7 @@ export type EnumInputFields<T extends boolean | rt.Decimal | string> = {
  * @intent Types the input of the check of one-of-choices
  * @see urn:urn-smith:core:definition:enum-input
  */
-export type EnumInput<T extends boolean | rt.Decimal | string> = EnumInputFields<T> & v.Brand<"urn:urn-smith:core:definition:enum-input">;
+export interface EnumInput<T extends boolean | rt.Decimal | string> extends EnumInputFields<T>, v.Brand<"urn:urn-smith:core:definition:enum-input"> {}
 
 /**
  * A value and the choices it must be one of
@@ -987,7 +987,7 @@ export type ItemsInputFields<T> = {
  * @intent Types the input of the checks of at-least-items and at-most-items
  * @see urn:urn-smith:core:definition:items-input
  */
-export type ItemsInput<T> = ItemsInputFields<T> & v.Brand<"urn:urn-smith:core:definition:items-input">;
+export interface ItemsInput<T> extends ItemsInputFields<T>, v.Brand<"urn:urn-smith:core:definition:items-input"> {}
 
 /**
  * A list and a count of items
@@ -1014,7 +1014,7 @@ export type UniqueInputFields<T> = {
  * @intent Types the input of the check of distinct-items
  * @see urn:urn-smith:core:definition:unique-input
  */
-export type UniqueInput<T> = UniqueInputFields<T> & v.Brand<"urn:urn-smith:core:definition:unique-input">;
+export interface UniqueInput<T> extends UniqueInputFields<T>, v.Brand<"urn:urn-smith:core:definition:unique-input"> {}
 
 /**
  * A list whose items must differ
@@ -1042,7 +1042,7 @@ export type EntriesInputFields<T> = {
  * @intent Types the input of the checks of at-least-entries and at-most-entries
  * @see urn:urn-smith:core:definition:entries-input
  */
-export type EntriesInput<T> = EntriesInputFields<T> & v.Brand<"urn:urn-smith:core:definition:entries-input">;
+export interface EntriesInput<T> extends EntriesInputFields<T>, v.Brand<"urn:urn-smith:core:definition:entries-input"> {}
 
 /**
  * A map and a count of entries
@@ -1070,7 +1070,7 @@ export type RequiredInputFields<T extends object> = {
  * @intent Types the input of the check of required-properties
  * @see urn:urn-smith:core:definition:required-input
  */
-export type RequiredInput<T extends object> = RequiredInputFields<T> & v.Brand<"urn:urn-smith:core:definition:required-input">;
+export interface RequiredInput<T extends object> extends RequiredInputFields<T>, v.Brand<"urn:urn-smith:core:definition:required-input"> {}
 
 /**
  * An object and the names of the properties it must have
