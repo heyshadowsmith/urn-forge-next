@@ -285,6 +285,15 @@ rules:
     failure-message: Must give an output that passes its rules, and not throw, for each generated input
     fix: Add a scenario for the input below, then fix the implementation
     severity: error
+  enough-generated-inputs:
+    description: The implementation runs on enough different inputs, unless the input type has only a few
+    intent: Shows an operation that the generated inputs hardly test, because its rules refuse most of them
+    applies-to:
+      - map
+    check: urn:urn-smith:scenario-checking:operation:enough-generated-inputs-check
+    failure-message: Must run on at least 20 different inputs
+    fix: Add scenarios with different inputs, because the generator changes them into more inputs
+    severity: warning
   inputs-in-time:
     description: The generator makes the inputs of each operation within its time budget
     intent: Shows an operation whose inputs take too long, in place of a command that stalls
@@ -492,6 +501,17 @@ operations:
   generated-inputs-pass-check:
     description: True when no file of the folder breaks the rule generated-inputs-pass
     intent: Checks the rule generated-inputs-pass
+    type-parameters: none
+    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  enough-generated-inputs-check:
+    description: True when no file of the folder breaks the rule enough-generated-inputs
+    intent: Checks the rule enough-generated-inputs
     type-parameters: none
     input: urn:urn-smith:scenario-checking:definition:folder-check-input
     outputs:

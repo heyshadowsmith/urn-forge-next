@@ -23,6 +23,8 @@ definitions:
           digits: 0
       - urn:urn-smith:core:rule:at-least-bound:
           bound: 1
+      - urn:urn-smith:core:rule:at-most-bound:
+          bound: 10
   attempts:
     description: The most calls that the tool may make
     intent: Bounds the time that a tool can spend on one request
@@ -33,6 +35,8 @@ definitions:
           digits: 0
       - urn:urn-smith:core:rule:at-least-bound:
           bound: 1
+      - urn:urn-smith:core:rule:at-most-bound:
+          bound: 10
   delay-ms:
     description: The wait in milliseconds after the first failed call
     intent: Sets the base of the wait, which doubles after each failed call

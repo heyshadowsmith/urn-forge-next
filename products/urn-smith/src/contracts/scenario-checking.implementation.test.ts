@@ -49,7 +49,7 @@ test("each check of a whole folder is a stub until its own step writes it", () =
   const folder = { value: {} as DomainFolder };
   const { scenarioShapeCheck, filledInputCheck, filledScenarioCheck, ...ofFolder } = implementation;
   assert.deepEqual([scenarioShapeCheck, filledInputCheck, filledScenarioCheck].map(({ length }) => length), [1, 1, 1]);
-  assert.equal(Object.keys(ofFolder).length, 19);
+  assert.equal(Object.keys(ofFolder).length, 20);
   for (const [name, check] of Object.entries(ofFolder)) {
     assert.throws(() => check(folder), (error: unknown) => error instanceof Failure && error.message.includes("is not written yet"), name);
   }

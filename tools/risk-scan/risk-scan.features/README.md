@@ -42,7 +42,7 @@ This directory contains one feature file for each operation of `urn:urn-smith-to
 - [`commit-checks.feature`](commit-checks.feature) runs `commit-checks` on commits of only tests or docs, on chores, and on flags that the registry does or does not turn off.
 - [`additive-problems.feature`](additive-problems.feature) runs `additive-problems` on each kind of file that an additive change can prove, and on each problem in its order.
 - [`effect-check.feature`](effect-check.feature) runs `effect-check` on each proof of an Effect, on each failure of an Effect, and on each removal signal.
-- [`call-site.feature`](call-site.feature) runs `call-site` on imports, requires and names of new code, inside and outside a flag check.
+- [`call-site.feature`](call-site.feature) runs `call-site` on imports, requires and names of new code, also names with pattern characters, inside and outside a flag check.
 - [`reversible-check.feature`](reversible-check.feature) runs `reversible-check` on each detector of an irreversible change, and on each Reversible trailer.
 - [`homogeneity.feature`](homogeneity.feature) runs `homogeneity` on rules H1 to H4, on the edges of the dilution limits, and on files that only come with a change.
 - [`dropped-names.feature`](dropped-names.feature) runs `dropped-names` on each form of DROP TABLE and DROP COLUMN, and on lines that drop nothing.
@@ -54,7 +54,7 @@ This directory contains one feature file for each operation of `urn:urn-smith-to
 - [`hotspot-count.feature`](hotspot-count.feature) runs `hotspot-count` on each kind of commit that counts, on the edges of the window, and on records with no time.
 - [`unreadable-patterns.feature`](unreadable-patterns.feature) runs `unreadable-patterns` on patterns that are and are not regular expressions.
 - [`contract-references.feature`](contract-references.feature) runs `contract-references` on relative and bare imports, with and without an extension, from each folder.
-- [`structure-compare.feature`](structure-compare.feature) runs `structure-compare` on each change of shape in JSON and YAML, and on files that the shell could not read.
+- [`structure-compare.feature`](structure-compare.feature) runs `structure-compare` on each change of shape in JSON and YAML, and on files that are not JSON or that the shell could not read.
 - [`rename-conflicts.feature`](rename-conflicts.feature) runs `rename-conflicts` on renames that agree, and on names that get two new names or share one.
 - [`mechanical-change.feature`](mechanical-change.feature) runs `mechanical-change` on added, modified and renamed files, with the same or another text, structure and names.
 - [`pr-status.feature`](pr-status.feature) runs `pr-status` on each rollout, on stale labels, on a verdict that is higher or lower than before, and on a long description.

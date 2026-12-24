@@ -383,7 +383,7 @@ const callTarget = (text: string): string | undefined => {
   return from ?? required ?? imported;
 };
 
-const names = (text: string, list: readonly string[]): boolean => list.some((name) => new RegExp(`\\b${name.replace(/[$]/g, "\\$")}\\b`).test(text));
+const names = (text: string, list: readonly string[]): boolean => list.some((name) => new RegExp(`\\b${name.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")}\\b`).test(text));
 
 const DROPPED = /\bDROP\s+(?:TABLE|COLUMN)\s+(?:IF\s+EXISTS\s+)?"?(\w+)"?/gi;
 const DEPENDS = /^Depends-On:\s*#?(\d+)/gim;
@@ -861,8 +861,8 @@ export const implementation: RiskScanImplementation = {
   },
   structureCompare: ({ path, base, head }) => {
     const structured = STRUCTURED.test(path);
-    const both = structured && base !== undefined && head !== undefined;
-    return parseOrFail(StructureResultSchema, { structured, equal: both && base === head, subset: both && keeps(JSON.parse(base), JSON.parse(head)) }, `${OPERATION}structure-compare`);
+    const before = parsed(base);
+    return parseOrFail(StructureResultSchema, { structured, equal: structured && base !== undefined && base === head, subset: structured && before !== undefined && keeps(before, parsed(head)) }, `${OPERATION}structure-compare`);
   },
   prStatus: ({ verdict, risk, rollout, labels }) => {
     const label = `risk:${verdict}`;

@@ -19,6 +19,7 @@ export const implementation: ScenarioCheckingImplementation = {
   sameOutputCheck: missing("urn:urn-smith:scenario-checking:operation:same-output-check"),
   plainNumberCheck: missing("urn:urn-smith:scenario-checking:operation:plain-number-check"),
   generatedInputsPassCheck: missing("urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check"),
+  enoughGeneratedInputsCheck: missing("urn:urn-smith:scenario-checking:operation:enough-generated-inputs-check"),
   inputsInTimeCheck: missing("urn:urn-smith:scenario-checking:operation:inputs-in-time-check"),
   pureImplementationCheck: missing("urn:urn-smith:scenario-checking:operation:pure-implementation-check"),
   stepValueFitsTypeCheck: missing("urn:urn-smith:scenario-checking:operation:step-value-fits-type-check"),

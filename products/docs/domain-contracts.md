@@ -307,7 +307,7 @@ The rules of this contract are of two sorts:
 - A scenario rule checks one scenario of a feature file.
   The scenario rules are `scenario-shape`, `filled-input` and `filled-scenario`.
   The parse of the `feature` definition runs them on each scenario.
-- A folder rule, such as `built-files-load`, `inputs-in-time` or `killed-mutant`, checks all the files of a domain folder.
+- A folder rule, such as `built-files-load`, `enough-generated-inputs`, `inputs-in-time` or `killed-mutant`, checks all the files of a domain folder.
   These files are the contract, the generated file, the implementation, the feature files and the [waivers](feature-files.md#waivers) file.
   The input of its check is a map from each file name to the text of the file.
   The [`check` and `test` commands](feature-files.md#the-check-and-test-commands) find these problems.

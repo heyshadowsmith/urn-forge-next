@@ -9,7 +9,7 @@ The `build` command checks the contracts of the set as the `check` command does.
 Then it writes the TypeScript files of the set into the folder that `--out` names, as [Build the files](domain-typescript.md#build-the-files) tells.
 
 The `check` command also reports the problems of the feature files beside each contract and the [coverage](feature-files.md#coverage) problems.
-The `test` command does what `check` does without `--strict`, and runs the scenarios against the implementation, as [The check and test commands](feature-files.md#the-check-and-test-commands) tells.
+The `test` command does what `check` does, and runs the scenarios against the implementation, as [The check and test commands](feature-files.md#the-check-and-test-commands) tells.
 Each command reads domain contracts, in files named `<domain>.contract.yaml`.
 Only `check` and `test` read the feature files, in a `<domain>.features/` folder beside each contract.
 

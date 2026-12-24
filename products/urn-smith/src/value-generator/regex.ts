@@ -4,7 +4,7 @@ import { tick } from "./budget.ts";
 export const LONG = 64;
 const PREFERRED = [..."abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((character) => character.codePointAt(0) ?? 0);
 
-const picks = (holds: (point: number) => boolean): string[] => {
+export const picks = (holds: (point: number) => boolean): string[] => {
   const found: number[] = PREFERRED.filter(holds).slice(0, 3);
   for (let point = 0x21; found.length < 3 && point < 0x3000; point += 1) if (holds(point) && !found.includes(point)) found.push(point);
   return found.map((point) => String.fromCodePoint(point));

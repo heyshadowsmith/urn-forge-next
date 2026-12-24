@@ -97,3 +97,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0091-match-patterns-as-i-regexp.md`](0091-match-patterns-as-i-regexp.md) decides that each pattern is an I-Regexp of at most 2000 steps, and that the core matches it with its own matcher in linear time.
 - [`0092-report-each-broken-rule-and-let-a-refusal-through.md`](0092-report-each-broken-rule-and-let-a-refusal-through.md) decides that a parse gives each broken rule, and that a run can fail with the refusal of an operation that it calls.
 - [`0093-name-the-reason-of-a-refusal.md`](0093-name-the-reason-of-a-refusal.md) decides that the step `Then the run fails with the reason "<reason>"` expects a refusal with exactly that reason.
+- [`0094-reach-more-inputs-in-the-property-run.md`](0094-reach-more-inputs-in-the-property-run.md) decides that the property run also makes inputs from the scenarios, and that `test` warns when an operation gets fewer than 20 inputs.

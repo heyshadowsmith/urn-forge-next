@@ -54,6 +54,7 @@ It runs three gates on each operation, in this order:
 3. The mutation gate makes small changes to the implementation, and fails on a change that no scenario catches.
 
 The test of each operation stops at the first gate that fails.
+[Decision 0094](0094-reach-more-inputs-in-the-property-run.md) also makes inputs from the scenarios in the property run, and warns about too few inputs.
 `urn-forge check` also reports each problem of the features that it can find without an implementation.
 
 `urn-forge build` writes a scenario stub one time, as it writes the stub of the implementation.

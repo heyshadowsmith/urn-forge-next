@@ -14,7 +14,7 @@ import { paint, usesColor } from "./paint.ts";
 const USAGE = [
   "usage: urn-smith build [--strict] --out <contract folder> <file or folder>...",
   "       urn-smith check [--strict] <file or folder>...",
-  "       urn-smith test [--base <ref>] <file or folder>...",
+  "       urn-smith test [--strict] [--base <ref>] <file or folder>...",
   "",
 ].join("\n");
 const [command, ...rest] = process.argv.slice(2);
@@ -37,10 +37,11 @@ const contractFiles = (path: string): string[] =>
     : [path];
 
 if (command === "check" || command === "test") {
-  const strict = command === "check" && rest[0] === "--strict";
-  const based = command === "test" && rest[0] === "--base";
-  const base = based ? rest[1] : "HEAD";
-  const paths = strict ? rest.slice(1) : based ? rest.slice(2) : rest;
+  const strict = rest[0] === "--strict";
+  const given = strict ? rest.slice(1) : rest;
+  const based = command === "test" && given[0] === "--base";
+  const base = based ? given[1] : "HEAD";
+  const paths = based ? given.slice(2) : given;
   if (base === undefined || paths.length === 0 || paths.includes("--strict") || paths.includes("--base")) {
     process.stderr.write(USAGE);
     process.exit(2);
@@ -65,8 +66,8 @@ if (command === "check" || command === "test") {
   const domains = readDomains(files);
   const ran = await scenarioRun(domains, command === "test", base);
   const features = [...featureProblemLines(domains), ...ran.lines, ...coverageLines(domains)];
-  if (features.length > 0) failed = true;
-  lines.push(...features, ...ran.notes);
+  if (features.length > 0 || (strict && ran.warnings.length > 0)) failed = true;
+  lines.push(...features, ...ran.warnings, ...ran.notes);
   for (const line of lines) print(line);
   process.exit(failed ? 1 : 0);
 }

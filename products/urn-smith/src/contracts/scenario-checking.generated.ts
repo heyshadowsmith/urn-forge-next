@@ -108,6 +108,19 @@ export const generatedInputsPassRule: rt.Rule = {
 };
 
 /**
+ * The implementation runs on enough different inputs, unless the input type has only a few
+ *
+ * @intent Shows an operation that the generated inputs hardly test, because its rules refuse most of them
+ * @see urn:urn-smith:scenario-checking:rule:enough-generated-inputs
+ */
+export const enoughGeneratedInputsRule: rt.Rule = {
+  urn: "urn:urn-smith:scenario-checking:rule:enough-generated-inputs",
+  severity: "warning",
+  message: ["Must run on at least 20 different inputs"],
+  fix: ["Add scenarios with different inputs, because the generator changes them into more inputs"],
+};
+
+/**
  * The generator makes the inputs of each operation within its time budget
  *
  * @intent Shows an operation whose inputs take too long, in place of a command that stalls
@@ -748,6 +761,13 @@ export interface ScenarioCheckingImplementation {
    */
   generatedInputsPassCheck(input: FolderCheckInputFields): boolean;
   /**
+   * True when no file of the folder breaks the rule enough-generated-inputs
+   *
+   * @intent Checks the rule enough-generated-inputs
+   * @see urn:urn-smith:scenario-checking:operation:enough-generated-inputs-check
+   */
+  enoughGeneratedInputsCheck(input: FolderCheckInputFields): boolean;
+  /**
    * True when no file of the folder breaks the rule inputs-in-time
    *
    * @intent Checks the rule inputs-in-time
@@ -997,6 +1017,25 @@ export function generatedInputsPassCheck(input: FolderCheckInputFields): boolean
  */
 export function generatedInputsPassCheck$(input: FolderCheckInputFields): boolean {
   return rt.parseOrFail(rt.boolean(), implementation.generatedInputsPassCheck(input), "urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check");
+}
+
+/**
+ * True when no file of the folder breaks the rule enough-generated-inputs
+ *
+ * @intent Checks the rule enough-generated-inputs
+ * @see urn:urn-smith:scenario-checking:operation:enough-generated-inputs-check
+ */
+export function enoughGeneratedInputsCheck(input: FolderCheckInputFields): boolean {
+  return enoughGeneratedInputsCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:enough-generated-inputs-check")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:scenario-checking:operation:enough-generated-inputs-check
+ */
+export function enoughGeneratedInputsCheck$(input: FolderCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.enoughGeneratedInputsCheck(input), "urn:urn-smith:scenario-checking:operation:enough-generated-inputs-check");
 }
 
 /**

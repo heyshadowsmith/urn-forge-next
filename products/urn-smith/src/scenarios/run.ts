@@ -4,11 +4,11 @@ import { availableParallelism } from "node:os";
 import { Worker } from "node:worker_threads";
 import { type Document, parseDocument, visit } from "yaml";
 import { INPUT_BUDGET, within } from "../value-generator/budget.ts";
-import { type Checker, plainOf, propertyInputsOf, seeded } from "../value-generator/value-generator.ts";
-import { builtFilesPresentRule, builtFilesLoadRule, inputsInTimeRule, implementationPresentRule, plainNumberRule, generatedInputsPassRule, pureImplementationRule, implementationReturnsRule, outputKeepsRulesRule, sameOutputRule, stepValueFitsTypeRule, passingScenarioRule, killedMutantRule, neededWaiverRule, wellFormedWaiverRule } from "../contracts/scenario-checking.generated.ts";
+import { type Checker, filledType, modelOf as valueModelOf, plainOf, propertyInputsOf, type Scenarios, seeded } from "../value-generator/value-generator.ts";
+import { builtFilesPresentRule, builtFilesLoadRule, enoughGeneratedInputsRule, inputsInTimeRule, implementationPresentRule, plainNumberRule, generatedInputsPassRule, pureImplementationRule, implementationReturnsRule, outputKeepsRulesRule, sameOutputRule, stepValueFitsTypeRule, passingScenarioRule, killedMutantRule, neededWaiverRule, wellFormedWaiverRule } from "../contracts/scenario-checking.generated.ts";
 import { camel, partName, pascal } from "../emit/typescript/names.ts";
 import type * as Runtime from "../contracts/runtime.ts";
-import { conditionsOf, type DomainModel, type OperationModel, type TypeModel } from "../model/model.ts";
+import { conditionsOf, type DomainModel, type OperationModel, type TypeModel, type ValueModel } from "../model/model.ts";
 import { operationGaps } from "./coverage.ts";
 import { problemLines } from "../contract/check-set.ts";
 import { type ContractWithFeatures, partsOf } from "./folder.ts";
@@ -116,16 +116,20 @@ const callOf = (run: Run, domain: string, name: string) => (input: unknown): unk
   return first.value;
 };
 
-const schemaOf = async (run: Run, type: TypeModel): Promise<Schema | undefined> => {
+const loadedSchema = (run: Run, type: TypeModel): Schema | undefined => {
   if ("kind" in type) return run.rt[type.kind]();
   if (!("ref" in type)) return undefined;
   const { contract, domain, name } = partName(type.ref);
   const parameters = Object.keys(modelOf(run.domain, contract)?.definitions[name]?.typeParameters ?? {});
-  const module = await moduleOf(run, domain);
-  if (parameters.length === 0) return module[`${pascal(name)}Schema`] as Schema | undefined;
-  const given = await Promise.all(parameters.flatMap((parameter) => (type.arguments[parameter] === undefined ? [] : [schemaOf(run, type.arguments[parameter])])));
-  const known = given.filter((schema) => schema !== undefined);
-  return known.length === parameters.length ? (module[`${camel(name)}Schema`] as (...schemas: Schema[]) => Schema)(...known) : undefined;
+  const module = run.modules.get(domain);
+  if (parameters.length === 0) return module?.[`${pascal(name)}Schema`] as Schema | undefined;
+  const known = parameters.flatMap((parameter) => (type.arguments[parameter] === undefined ? [] : (loadedSchema(run, type.arguments[parameter]) ?? [])));
+  return known.length === parameters.length ? (module?.[`${camel(name)}Schema`] as (...schemas: Schema[]) => Schema)(...known) : undefined;
+};
+
+const schemaOf = async (run: Run, type: TypeModel): Promise<Schema | undefined> => {
+  for (const ref of refsOf(type)) await moduleOf(run, partName(ref).domain);
+  return loadedSchema(run, type);
 };
 
 const decimals = (run: Run, value: unknown): unknown => {
@@ -227,36 +231,56 @@ const checksOf = (domain: ContractWithFeatures, definition: string): Set<string>
 };
 
 const PROPERTY_INPUTS = 100;
+const ENOUGH_INPUTS = 20;
+
+const scenariosOf = (run: Run, domain: ContractWithFeatures): Map<string, Scenarios> => {
+  const found = new Map<string, Scenarios>(Object.values(domain.model.operations).map(({ urn }) => [urn, { inputs: [], values: [] }]));
+  const values: ValueModel[] = [];
+  for (const { when } of domain.features.flatMap(({ read }) => read.feature?.scenarios ?? [])) {
+    const read = yamlOf(run, (when.kind === "run" ? when.input : when.value) ?? "");
+    const value = read.ok && cycleIn(read.value) === undefined ? valueModelOf(read.value) : undefined;
+    if (value === undefined) continue;
+    values.push(value);
+    if (when.kind === "run") found.get(when.operation)?.inputs.push(value);
+  }
+  for (const scenarios of found.values()) scenarios.values = values;
+  return found;
+};
 
 const syncChecker = (run: Run): Checker => (type, value) => {
-  if (!("ref" in type) || Object.keys(type.arguments).length > 0) return undefined;
-  const { domain, name } = partName(type.ref);
-  const schema = run.modules.get(domain)?.[`${pascal(name)}Schema`];
-  if (typeof schema !== "object" || schema === null) return undefined;
-  const parsed = run.rt.parse(schema as Schema, run.sandbox.enter(plainOf(value, (decimal) => run.rt.Decimal.of(decimal))));
+  const schema = loadedSchema(run, type);
+  if (schema === undefined) return undefined;
+  const parsed = run.rt.parse(schema, run.sandbox.enter(plainOf(value, (decimal) => run.rt.Decimal.of(decimal))));
   if (parsed.ok) return [];
   noteUnwritten(run, parsed.issues);
   return parsed.issues.map(({ rule, path }) => ({ rule, path }));
 };
 
-const propertyLines = async (run: Run, domain: ContractWithFeatures, troubled: Set<string>, budget: number): Promise<{ lines: string[]; failed: string[] }> => {
+const propertyLines = async (run: Run, domain: ContractWithFeatures, troubled: Set<string>, budget: number): Promise<{ lines: string[]; warnings: string[]; failed: string[] }> => {
   const { model } = domain;
   for (const used of [model, ...Object.keys(model.uses).flatMap((urn) => domain.byUrn.get(urn) ?? [])]) await moduleOf(run, used.contract.domain).catch(() => undefined);
   const module = await moduleOf(run, model.contract.domain);
   const lines: string[] = [];
+  const warnings: string[] = [];
   const failed: string[] = [];
+  const scenarios = scenariosOf(run, domain);
   for (const [name, operation] of Object.entries(model.operations)) {
     if (troubled.has(operation.urn)) continue;
     const call = callOf(run, model.contract.domain, name);
     const pick = module[`${camel(name)}OutputName`];
     const random = seeded(`${model.contract.urn}@${model.contract.version}#${name}`);
-    const inputs = within(budget, () => propertyInputsOf(domain.byUrn, operation.input, syncChecker(run), random, PROPERTY_INPUTS));
-    if (inputs === undefined) {
+    const filled = (type: TypeModel): TypeModel => filledType(type, operation.typeParameters);
+    const given = scenarios.get(operation.urn);
+    await schemaOf(run, filled(operation.input));
+    const generated = within(budget, () => propertyInputsOf(domain.byUrn, filled(operation.input), syncChecker(run), random, PROPERTY_INPUTS, given));
+    if (generated === undefined) {
       lines.push(...problemLines(`${domain.contract}#/operations/${name}`, problem(0, inputsInTimeRule)));
       continue;
     }
-    for (const input of inputs.made) {
-      const given = await checked(run, operation.input, plainOf(input, (decimal) => run.rt.Decimal.of(decimal)));
+    const { inputs, refused, own } = generated.made;
+    let called = 0;
+    for (const input of inputs) {
+      const given = await checked(run, filled(operation.input), plainOf(input, (decimal) => run.rt.Decimal.of(decimal)));
       if (!given.ok) continue;
       if (typeof pick === "function") {
         try {
@@ -265,6 +289,7 @@ const propertyLines = async (run: Run, domain: ContractWithFeatures, troubled: S
           if (conditionsOf(operation).length === 0 || (error instanceof run.rt.Failure && error.operation === operation.urn)) continue;
         }
       }
+      called += 1;
       let passed: boolean;
       let broken: Rule = generatedInputsPassRule;
       try {
@@ -272,7 +297,7 @@ const propertyLines = async (run: Run, domain: ContractWithFeatures, troubled: S
         const [only] = operation.outputs;
         const actual = (operation.outputs.length === 1 ? { output: only?.name, value: result } : result) as { output?: unknown; value?: unknown };
         const declared = operation.outputs.find((output) => output.name === actual.output);
-        passed = declared !== undefined && (declared.value === undefined || (await checked(run, declared.value, actual.value)).ok);
+        passed = declared !== undefined && (declared.value === undefined || (await checked(run, filled(declared.value), actual.value)).ok);
       } catch (error) {
         if (isUnwritten(run, error)) {
           failed.push(operation.urn);
@@ -286,8 +311,11 @@ const propertyLines = async (run: Run, domain: ContractWithFeatures, troubled: S
       lines.push(...problemLines(`${domain.contract}#/operations/${name}`, problem(0, broken)), `  input: ${written(plainOf(input, (decimal) => run.rt.Decimal.of(decimal)))}`);
       break;
     }
+    if (!failed.includes(operation.urn) && own + called < ENOUGH_INPUTS && refused + inputs.length - called >= ENOUGH_INPUTS) {
+      warnings.push(...problemLines(`${domain.contract}#/operations/${name}`, { ...problem(0, enoughGeneratedInputsRule), severity: "warning" }), `  inputs: ${String(own + called)}`);
+    }
   }
-  return { lines, failed };
+  return { lines, warnings, failed };
 };
 
 interface Outcome {
@@ -517,10 +545,11 @@ const asked = (worker: Worker, job: MutantJob, limit: number | undefined): Promi
 
 export interface ScenarioRun {
   lines: string[];
+  warnings: string[];
   notes: string[];
 }
 
-const mutationLines = async (domain: ContractWithFeatures, troubled: Set<string>, implementation: string, files: string[], base: string): Promise<ScenarioRun> => {
+const mutationLines = async (domain: ContractWithFeatures, troubled: Set<string>, implementation: string, files: string[], base: string): Promise<Omit<ScenarioRun, "warnings">> => {
   const { model } = domain;
   const gaps = operationGaps(domain);
   const graded = new Map<string, string>();
@@ -626,7 +655,7 @@ const loadProblem = (folder: string, domain: ContractWithFeatures): string[] => 
   return [];
 };
 
-const runDomain = async (domain: ContractWithFeatures, callImplementation: boolean, base: string, budget: number, reported: Set<string>, notes: string[]): Promise<string[]> => {
+const runDomain = async (domain: ContractWithFeatures, callImplementation: boolean, base: string, budget: number, reported: Set<string>, warnings: string[], notes: string[]): Promise<string[]> => {
   const folder = dirname(domain.contract);
   const implementation = join(folder, `${domain.model.contract.domain}.implementation.ts`);
   const gen = join(folder, `${domain.model.contract.domain}.generated.ts`);
@@ -646,6 +675,7 @@ const runDomain = async (domain: ContractWithFeatures, callImplementation: boole
   const lines = [...impure, ...outcome.lines];
   const found = await propertyLines(run, domain, troubled, budget);
   lines.push(...found.lines);
+  warnings.push(...found.warnings);
   for (const urn of found.failed) troubled.add(urn);
   for (const path of new Set([...run.unwritten].map((urn) => join(folder, `${partName(urn).domain}.implementation.ts`)))) {
     if (reported.has(path)) continue;
@@ -662,11 +692,12 @@ export const scenarioRun = async (domains: ContractWithFeatures[], callImplement
   const reported = new Set<string>();
   const found = await Promise.all(
     domains.map(async (domain) => {
+      const warnings: string[] = [];
       const notes: string[] = [];
-      return { lines: await runDomain(domain, callImplementation, base, budget, reported, notes), notes };
+      return { lines: await runDomain(domain, callImplementation, base, budget, reported, warnings, notes), warnings, notes };
     }),
   );
-  return { lines: found.flatMap(({ lines }) => lines), notes: found.flatMap(({ notes }) => notes) };
+  return { lines: found.flatMap(({ lines }) => lines), warnings: found.flatMap(({ warnings }) => warnings), notes: found.flatMap(({ notes }) => notes) };
 };
 
 export const scenarioRunLines = async (...given: Parameters<typeof scenarioRun>): Promise<string[]> => (await scenarioRun(...given)).lines;
