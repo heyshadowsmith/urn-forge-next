@@ -1,0 +1,156 @@
+contract:
+  namespace: urn-smith-tools
+  domain: clause-check
+  version: 1.0.0
+  description: Checks that each place in the code that refuses something or reports a problem names a clause that a contract has
+  intent: Keeps each rule that a caller can meet in a contract, and not only in code
+uses:
+  urn:urn-smith:core: 0.1.0
+definitions:
+  line:
+    description: The number of a line in a file, from 1
+    intent: Finds a place in a file
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:at-least-bound:
+          bound: 1
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
+          digits: 0
+  names:
+    description: Names of clauses
+    intent: Lists the clauses that a place names, or that the contracts have
+    type: array
+    type-parameters: none
+    items: string
+    rules: none
+  site:
+    description: A place in the code that refuses something or reports a problem, with its code and the clauses it names
+    intent: Gives the check one place that needs a clause
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      line: urn:urn-smith-tools:clause-check:definition:line
+      code: string
+      names: urn:urn-smith-tools:clause-check:definition:names
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - path
+            - line
+            - code
+            - names
+  sites:
+    description: Places in the code that refuse something or report a problem
+    intent: Lists each place that needs a clause
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:clause-check:definition:site
+    rules: none
+  short-names:
+    description: A folder, and the names that the contracts in it list for a problem
+    intent: Lets the code of a tool name a problem by the short name that its own contract gives it
+    type: object
+    type-parameters: none
+    properties:
+      folder: string
+      names: urn:urn-smith-tools:clause-check:definition:names
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - folder
+            - names
+  short-names-of-folders:
+    description: Folders with the names that their contracts list for a problem
+    intent: Lists the short names of each tool
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:clause-check:definition:short-names
+    rules: none
+  listed-place:
+    description: A place of the list, as the path of its file and its code
+    intent: Holds one place that names no clause of a contract yet
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      code: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - path
+            - code
+  listed-places:
+    description: The list of the places that name no clause of a contract yet
+    intent: Lets the check guard new code before the old code is clean
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:clause-check:definition:listed-place
+    rules: none
+  clause-facts:
+    description: The places in the code, the URN of each rule and operation of the contracts, the short names of each folder, the list, and the list at the base when the base has one
+    intent: Gives clause-problems all that it compares
+    type: object
+    type-parameters: none
+    properties:
+      sites: urn:urn-smith-tools:clause-check:definition:sites
+      clauses: urn:urn-smith-tools:clause-check:definition:names
+      short-names: urn:urn-smith-tools:clause-check:definition:short-names-of-folders
+      listed: urn:urn-smith-tools:clause-check:definition:listed-places
+      listed-before: urn:urn-smith-tools:clause-check:definition:listed-places
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - sites
+            - clauses
+            - short-names
+            - listed
+  rule:
+    description: The name of a rule of the clause check
+    intent: Names each problem that the clause check reports
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - clause-named
+            - clause-exists
+            - list-current
+            - list-only-shrinks
+  problem:
+    description: A rule that a place breaks, the path and the line of the place, and a message with the one change that fixes it
+    intent: Tells the author which place to change, and how
+    type: object
+    type-parameters: none
+    properties:
+      rule: urn:urn-smith-tools:clause-check:definition:rule
+      path: string
+      line: urn:urn-smith-tools:clause-check:definition:line
+      message: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - rule
+            - path
+            - message
+  problems:
+    description: The problems that the clause check found
+    intent: Lists each place that the author must change
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:clause-check:definition:problem
+    rules: none
+rules: none
+operations:
+  clause-problems:
+    description: For each place that the list does not have, a clause-exists problem for each name that is not the URN of a clause or a short name of the folder of the place, and a clause-named problem when it names no clause. A list-current problem for each place of the list that names a clause now or is gone, and a list-only-shrinks problem for each place of the list whose code the list at the base does not have as many times
+    intent: Stops a rule that lives only in code, and lets the list only get shorter
+    type-parameters: none
+    input: urn:urn-smith-tools:clause-check:definition:clause-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:clause-check:definition:problems
+          rules: none
+          when: always
+    rules: none

@@ -43,3 +43,4 @@ Each record tells why the repository works as it does.
 - [0039: Write only the summary in a pull request description](0039-write-only-the-summary-in-a-pull-request-description.md)
 - [0040: Score the copies of the core as generated files](0040-score-the-copies-of-the-core-as-generated-files.md)
 - [0041: Refuse effects in the core with ESLint](0041-refuse-effects-in-the-core-with-eslint.md)
+- [0042: Name a clause of a contract at each refusal](0042-name-a-clause-of-a-contract-at-each-refusal.md)

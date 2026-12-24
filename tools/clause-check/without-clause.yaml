@@ -1,0 +1,93 @@
+products/urn-smith/src/contracts/case-folding-table.ts:
+  - throw new Error(`the source is not CaseFolding-${version}.txt`)
+products/urn-smith/src/contracts/i-regexp.ts:
+  - throw new NotRegexp()
+products/urn-smith/src/contracts/runtime.ts:
+  - throw new Failure("urn:urn-smith:core:operation:to-decimal", `"${text}" is not a plain decimal`)
+  - throw new Failure("urn:urn-smith:core:operation:to-decimal", `${text} has an exponent beyond ${String(MOST_EXPONENT)}`)
+  - throw new Failure("urn:urn-smith:core:operation:read-json", "the JSON has too many levels")
+  - throw new Failure("urn:urn-smith:core:operation:divide", "the divisor is 0")
+  - throw new Failure("urn:urn-smith:core:operation:power", `the power has more than ${String(MOST_DIGITS)} digits`)
+  - throw new Failure("urn:urn-smith:core:operation:square-root", "the value is negative")
+products/urn-smith/src/contracts/time-zone-table.ts:
+  - throw new Error(`no yearly rule gives the changes of ${zone}`)
+  - throw new Error(`${zone} has more offsets than one character can name`)
+products/urn-smith/src/model/json.ts:
+  - throw new TypeError(`JSON cannot hold ${String(value)}`)
+  - throw new TypeError(`JSON cannot hold a ${typeof value}`)
+products/urn-smith/src/model/normalize.ts:
+  - throw new Error(`${urn} has no base kind`)
+  - throw new Error("The core contract does not load")
+products/urn-smith/src/scenarios/judge.ts:
+  - throw new OutputChanged()
+products/urn-smith/src/scenarios/sandbox-script.ts:
+  - throw new Error(`${path} cannot import at run time`)
+  - throw new Error(`${path} has an export that the sandbox cannot load`)
+products/urn-smith/src/shell/agreement.ts:
+  - throw new Error(result.lines.join("\n"))
+products/urn-smith/src/shell/check-build.ts:
+  - "process.exit(errors.length > 0 ? 1 : 0)"
+products/urn-smith/src/shell/cli.ts:
+  - process.exit(2)
+  - "process.exit(failed ? 1 : 0)"
+products/urn-smith/src/shell/own-contracts.ts:
+  - throw new Error(`The contract ${file} does not build`)
+products/urn-smith/src/shell/run.ts:
+  - throw new Error(`no model for ${setup.urn}`)
+products/urn-smith/src/shell/sandbox.ts:
+  - 'throw new TypeError(`a ${typeof value === "function" ? "function" : (value.constructor as { name?: string } | undefined)?.name ?? "value"} cannot enter the sandbox`)'
+products/urn-smith/src/shell/snapshots.ts:
+  - "throw new Error(`the examples do not build: ${JSON.stringify(problems)}`)"
+products/urn-smith/src/shell/write-case-folding.ts:
+  - throw new Error(`unicode.org answered ${String(response.status)}`)
+products/urn-smith/src/shell/write-time-zones.ts:
+  - throw new Error(`the tz database of Node.js is ${process.versions.tz ?? "missing"}, not ${TZ_VERSION}`)
+products/urn-smith/src/shell/write.ts:
+  - throw new Error(`${path} is not named as a generated file, so the build may not write it`)
+  - throw new Error(`${path} is not an implementation file, so the build may not create it`)
+products/urn-smith/src/value-generator/budget.ts:
+  - throw new OutOfTime()
+products/urn-smith/src/value-generator/reference-evaluator.ts:
+  - throw new Refused(rules)
+  - throw refused
+  - throw new NotEvaluable(name)
+  - throw new NotEvaluable(urn)
+  - throw new NotEvaluable(use.rule)
+  - throw new NotEvaluable(type.ref)
+products/urn-smith/src/value-generator/second-formats.ts:
+  - throw new Error(`${format} is not a format`)
+products/urn-smith/src/value-generator/tz-source.ts:
+  - throw new Error(`${zone} is not in the tz database`)
+  - throw new Error(`${zone} has no last line`)
+tools/docs-check/cli.ts:
+  - 'process.exit(statusOf(report.mode, report.failures.length, []).state === "success" ? 0 : 1)'
+  - process.exit(3)
+tools/docs-check/config.ts:
+  - "throw new ConfigError(`docs-map.yml is not valid YAML: ${(error as Error).message}`)"
+  - "throw new ConfigError(`docs-map.yml fails its schema: ${listProblems(read.issues)}`)"
+tools/docs-check/run.ts:
+  - throw new ConfigError(`${configPath} was not found`)
+tools/doctor/cli.ts:
+  - "process.exit(hook || !failed(results) ? 0 : 1)"
+tools/github-retry/gh.ts:
+  - 'throw new GithubError(`gh api ${args.slice(0, 3).join(" ")} failed after ${attempt} attempt${attempt === 1 ? "" : "s"}: ${stderr.trim()}`)'
+tools/pr-prep/check-commits.ts:
+  - process.exit(130)
+  - "process.exit(failures.length > 0 ? 1 : 0)"
+tools/pr-prep/gate.ts:
+  - throw new Error("the repository of origin is not on github.com")
+tools/pr-prep/risk-scan.ts:
+  - process.exit(2)
+  - "process.exit(tests.status === 0 && scan.status === 0 ? 0 : 1)"
+tools/risk-scan/cli.ts:
+  - process.exit(3)
+  - "process.exit(shadow ? 0 : result.exitCode)"
+  - process.exit(3)
+tools/risk-scan/config.ts:
+  - "throw new ConfigError(`risk-map.yml is not valid YAML: ${(error as Error).message}`)"
+  - "throw new ConfigError(`risk-map.yml fails its schema: ${listProblems(read.issues)}`)"
+  - "throw new ConfigError(`risk-map.yml has an invalid concurrency pattern: ${unreadable}`)"
+tools/risk-scan/scan.ts:
+  - throw new ConfigError(`${configPath} was not found on the base or the head`)
+tools/tool-build/cli.ts:
+  - "process.exit(errors.length > 0 ? 1 : 0)"

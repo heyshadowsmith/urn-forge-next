@@ -4,6 +4,7 @@ This directory contains the tools that humans and AI agents write for the URN Sm
 
 ## Contents
 
+- [`clause-check/`](clause-check/README.md) checks that each refusal in the code names a clause of a contract.
 - [`docs-check/`](docs-check/README.md) checks that the docs give each fact one time, in the correct layer.
 - [`doctor/`](doctor/README.md) checks that the tools and settings that the repository needs are available.
 - [`eslint-plugin-no-comments/`](eslint-plugin-no-comments/README.md) is an ESLint plugin that bans comments.

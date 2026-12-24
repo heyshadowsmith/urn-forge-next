@@ -91,7 +91,7 @@ test("doctor has a feature file for each of its operations", () => {
 
 test("each tool with a features folder passes its scenarios, its property run and its mutation gate", () => {
   const tools = readdirSync(TOOLS, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() && readdirSync(join(TOOLS, entry.name)).some((file) => file.endsWith(".features")) ? [entry.name] : []));
-  assert.deepEqual(tools, ["docs-check", "doctor", "eslint-plugin-no-comments", "github-retry", "pr-prep", "pr-summary", "risk-scan", "tool-build", "why-ledger"]);
+  assert.deepEqual(tools, ["clause-check", "docs-check", "doctor", "eslint-plugin-no-comments", "github-retry", "pr-prep", "pr-summary", "risk-scan", "tool-build", "why-ledger"]);
   for (const name of tools) {
     const key = suiteKey({ tool: join(TOOLS, name), baseTree: baseTreeOf(name), sources: [SOURCE], lockfile: readFileSync(LOCKFILE, "utf8"), node: process.version });
     if (SUITES !== undefined && existsSync(join(SUITES, key))) continue;
