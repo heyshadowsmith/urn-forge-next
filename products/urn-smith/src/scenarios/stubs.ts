@@ -1,6 +1,6 @@
 import { basename, dirname, join } from "node:path";
 import { type ScalarTag, stringify } from "yaml";
-import { problemLines } from "../contract/check-set.ts";
+import { problemLines } from "../contract/problem-lines.ts";
 import { inputsInTimeRule } from "../contracts/scenario-checking.generated.ts";
 import { camel, outputNameFunction, partName, pascal } from "../emit/typescript/names.ts";
 import type * as Runtime from "../contracts/runtime.ts";

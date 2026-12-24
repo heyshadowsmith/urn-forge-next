@@ -1,4 +1,5 @@
 import ts from "typescript";
+import type { ContractWithFeatures } from "./domains.ts";
 import { implementationProperties } from "./mutate.ts";
 
 interface Helper {
@@ -47,4 +48,19 @@ export const turnsOf = (scope: string[], nearest: string[]): string[][] => {
   const first = nearest.filter((operation) => scope.includes(operation));
   const others = scope.filter((operation) => !first.includes(operation));
   return [...first.map((operation) => [operation]), ...(others.length > 0 ? [others] : [])];
+};
+
+type Features = ContractWithFeatures["features"];
+
+export const failedFirst = (features: Features, failed: string): Features => {
+  const isIn = ({ path }: Features[number]): boolean => failed.startsWith(`${path}:`);
+  const moved = features.filter(isIn).map((file) => {
+    const { read } = file;
+    if (read.feature === undefined) return file;
+    const line = failed.slice(file.path.length + 1).split(/[ :]/u)[0];
+    const hasFailed = ({ when, then }: (typeof read.feature.scenarios)[number]): boolean => [when.line, then.line].some((each) => String(each) === line);
+    const { scenarios } = read.feature;
+    return { ...file, read: { ...read, feature: { ...read.feature, scenarios: [...scenarios.filter(hasFailed), ...scenarios.filter((scenario) => !hasFailed(scenario))] as unknown as typeof scenarios } } };
+  });
+  return [...moved, ...features.filter((file) => !isIn(file))];
 };

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -48,6 +49,25 @@ test("check passes a folder of contracts that pass, and prints nothing", () => {
   assert.equal(result.status, 0, result.stderr);
 });
 
+test("check gives all of a long output to a program that reads it late", async () => {
+  const count = 1500;
+  const line = "    description: A line\n    intent: Names a line\n    type: strng\n    type-parameters: none\n    rules: none\n";
+  const long = contract("long", "none", "strng").replace(/ {2}line:\n(?: {4}.*\n)+/u, () => Array.from({ length: count }, (_, index) => `  line-${String(index)}:\n${line}`).join(""));
+  const root = folder({ "long.contract.yaml": long });
+  try {
+    const child = spawn(process.execPath, [cli, "check", root]);
+    let stdout = "";
+    child.stdout.setEncoding("utf8").on("data", (text: string) => (stdout += text));
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 4000);
+    const [status] = (await once(child, "close")) as [number];
+    assert.equal(status, 1);
+    assert.equal(stdout.split("\n").filter((text) => text.includes(" error: ")).length, count);
+    assert.ok(stdout.endsWith("\n"));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("check reports each operation and each rule with no scenario as a gap once its domain has a features folder", () => {
   const domain = mkdtempSync(join(tmpdir(), "urn-smith-domain-"));
   try {
@@ -79,7 +99,7 @@ test("check reads each contract file in each folder as one set, and prints each 
     assert.equal(result.status, 1);
     assert.equal(
       result.stdout,
-      `${join(root, "billing.contract.yaml")}#/definitions/line/type error: breaks ${RULE}:known-part\n  Must name a kind, a type parameter of this part, or a part of this contract that exists\n  fix: Name a kind, a type parameter or a part that exists\n`,
+      `${join(root, "billing.contract.yaml")}:13#/definitions/line/type error: breaks ${RULE}:known-part\n  Must be a type that exists\n  found: urn:acme:catalog:definition:lines\n  fix: Write urn:acme:catalog:definition:line in place of urn:acme:catalog:definition:lines\n`,
     );
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -113,16 +133,18 @@ test("check without a path prints how to use it, and fails", () => {
   }
 });
 
-test("each problem of check says that its place breaks a rule URN, then gives the message and the fix on their own lines", () => {
+test("each problem of check says that its place breaks a rule URN, then gives the message, what it found, what is allowed, the fix and an example, each on its own line", () => {
   const root = folder({ "billing.contract.yaml": contract("billing", "urn:acme:catalog", "urn:acme:catalog:definition:lines").replace("  description: A domain of the test\n", "  descriptionx: A domain of the test\n") });
   try {
     const lines = run(at("fixtures/missing.contract.yaml"), root).stdout.split("\n").filter((line) => line !== "");
     const heads = lines.flatMap((line, i) => (line.startsWith("  ") ? [] : [i]));
-    assert.ok(heads.length >= 3, lines.join("\n"));
+    assert.ok(heads.length >= 2, lines.join("\n"));
     for (const i of heads) {
       assert.match(lines[i] ?? "", /^\S+ (error|warning): breaks urn:urn-smith:\S+$/u, lines[i]);
       assert.match(lines[i + 1] ?? "", /^ {2}Must \S/u, lines[i]);
-      assert.match(lines[i + 2] ?? "", /^ {2}fix: \S/u, lines[i]);
+      const labels = lines.slice(i + 2, heads.find((head) => head > i)).flatMap((line) => /^ {2}(\w+):/u.exec(line)?.[1] ?? []);
+      assert.deepEqual(labels, ["found", "allowed", "fix", "example", "cause"].filter((label) => labels.includes(label)), lines[i]);
+      assert.ok(labels.includes("fix"), lines[i]);
     }
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -136,11 +158,11 @@ test("check refuses two contracts of a set that share a domain, and a domain tha
   try {
     const first = run(shared);
     assert.equal(first.status, 1, first.stdout);
-    assert.match(first.stdout, new RegExp(`b/ledger\\.contract\\.yaml#/contract/domain error: breaks ${RULE}:unique-domain\\n {2}Must be a domain that no other contract of the set has, because the domain names the generated files, and urn:acme:ledger has this one\\n {2}fix: Rename the domain of this contract or of urn:acme:ledger\\n`, "u"), first.stdout);
+    assert.match(first.stdout, new RegExp(`b/ledger\\.contract\\.yaml:3#/contract/domain error: breaks ${RULE}:unique-domain\\n {2}Must be a domain that no other contract of the set has, because the domain names the generated files, and urn:acme:ledger has this one\\n {2}found: ledger\\n {2}fix: Rename the domain of this contract or of urn:acme:ledger\\n`, "u"), first.stdout);
     const second = run(shipped);
     assert.equal(second.status, 1, second.stdout);
-    assert.match(second.stdout, new RegExp(`case-folding\\.contract\\.yaml#/contract/domain error: breaks ${RULE}:free-domain-name\\n {2}Must not be the name of a file that build ships, such as case-folding\\n {2}fix: Rename the domain\\n`, "u"), second.stdout);
-    assert.match(second.stdout, new RegExp(`core\\.contract\\.yaml#/contract/domain error: breaks ${RULE}:unique-domain\\n {2}.*\\n {2}fix: Rename the domain of this contract\\n`, "u"), second.stdout);
+    assert.match(second.stdout, new RegExp(`case-folding\\.contract\\.yaml:3#/contract/domain error: breaks ${RULE}:free-domain-name\\n {2}Must not be the name of a file that build ships, such as case-folding\\n {2}found: case-folding\\n {2}fix: Write acme-case-folding in place of case-folding, and rename the file to acme-case-folding.contract.yaml\\n`, "u"), second.stdout);
+    assert.match(second.stdout, new RegExp(`core\\.contract\\.yaml:3#/contract/domain error: breaks ${RULE}:unique-domain\\n {2}.*\\n {2}found: core\\n {2}fix: Rename the domain of this contract\\n`, "u"), second.stdout);
   } finally {
     rmSync(shared, { recursive: true, force: true });
     rmSync(shipped, { recursive: true, force: true });

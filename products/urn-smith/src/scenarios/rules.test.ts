@@ -99,7 +99,7 @@ test("the stub of a rule whose check is not written yet leaves the value as a ho
     build(folder);
     const stub = join(folder, "parity.features", "even-check.feature");
     assert.match(readFileSync(stub, "utf8"), /When I check a "urn:acme:parity:definition:even-number" with:\n {6}"""\n {6}"""\n {4}Then the value is refused by "urn:acme:parity:rule:even"\n$/u);
-    assert.deepEqual(problems("check", folder), [`${stub}:7 error: breaks ${RULE}filled-input`, `${join(folder, "parity.contract.yaml")}#/rules/even error: breaks ${RULE}covered-rule`]);
+    assert.deepEqual(problems("check", folder), [`${stub}:7 error: breaks ${RULE}filled-input`]);
   });
 });
 
@@ -185,7 +185,7 @@ test("the stub of a rule that only warns runs its check with its input as a hole
     build(folder);
     const stub = readFileSync(join(folder, "tally.features", "small-check.feature"), "utf8");
     assert.match(stub, /When I run "urn:acme:tally:operation:small-check" with:\n {6}"""\n {6}"""\n {4}Then the output is "result":\n {6}"""\n {6}false\n/u);
-    assert.deepEqual(problems("check", folder).filter((line) => line.includes("small")), [`${join(folder, "tally.features", "small-check.feature")}:6 error: breaks ${RULE}filled-input`, `${join(folder, "tally.contract.yaml")}#/rules/small error: breaks ${RULE}covered-rule`]);
+    assert.deepEqual(problems("check", folder).filter((line) => line.includes("small")), [`${join(folder, "tally.features", "small-check.feature")}:6 error: breaks ${RULE}filled-input`]);
   });
 });
 

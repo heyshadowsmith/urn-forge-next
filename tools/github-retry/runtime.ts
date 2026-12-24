@@ -226,7 +226,20 @@ const SHAPES = {
 
 type Shape = keyof typeof SHAPES;
 
+const listed = (names: string[], word: "and" | "or"): string => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} ${word} ${names.at(-1) ?? ""}`);
+
+const NAMED_SHAPES = {
+  objectWith: (keys: string[]) => ["Must be an object", keys.length === 0 ? "Use an object" : `Use an object with ${keys.length === 1 ? "the key" : "the keys"} ${listed(keys, "and")}`],
+  keysOf: (keys: string[]) => [`Must not be here, because the object has ${keys.length === 0 ? "no keys" : `only ${listed(keys, "and")}`}`, keys.length === 0 ? "Remove the key" : "Remove the key, or use the name of a key that the object has"],
+  variantOf: ([tag = "", ...names]: string[]) => [`Must be ${listed(names, "or")}, the name of a variant`, `Write ${listed(names, "or")} as ${tag}`],
+  objectOf: ([tag = "", ...names]: string[]) => ["Must be one of its variants", `Use an object whose ${tag} is ${listed(names, "or")}`],
+  jsonOf: (kinds: string[]) => [`Must be ${listed(kinds, "or")}`, "Use a value of one of these types"],
+} as const;
+
+type NamedShape = keyof typeof NAMED_SHAPES;
+
 const SHAPE = "urn-smith:shape:";
+const NAMED = "urn-smith:named-shape:";
 const RULE = "urn-smith:rule:";
 
 interface Reported {
@@ -350,6 +363,14 @@ export const checked = <S extends v.GenericSchema>(schema: S, ...checks: Check<v
 
 const shape = (name: Shape): string => `${SHAPE}${name}`;
 
+const namedShape = (name: NamedShape, names: string[]): string => `${NAMED}${JSON.stringify([name, names])}`;
+
+const textsOf = (token: string): readonly string[] => {
+  if (!token.startsWith(NAMED)) return SHAPES[token.slice(SHAPE.length) as Shape] ?? SHAPES.union;
+  const [name, names] = JSON.parse(token.slice(NAMED.length)) as [NamedShape, string[]];
+  return NAMED_SHAPES[name](names);
+};
+
 type JsonType = "boolean" | "number" | "string" | "object" | "array";
 
 const isPlain = (value: unknown): boolean => {
@@ -361,7 +382,7 @@ const isPlain = (value: unknown): boolean => {
 const present = (record: Record<string, unknown>): Record<string, unknown> =>
   Object.values(record).includes(undefined) ? Object.fromEntries(Object.entries(record).filter(([, value]) => value !== undefined)) : record;
 
-const record = (name: Shape) => v.pipe(v.custom<Record<string, unknown>>((input) => jsonType(input) === "object", shape(name)), v.transform(present));
+const record = (token: string) => v.pipe(v.custom<Record<string, unknown>>((input) => jsonType(input) === "object", token), v.transform(present));
 
 export const jsonType = (value: unknown): JsonType | undefined => {
   if (value instanceof Decimal || typeof value === "number") return "number";
@@ -404,7 +425,7 @@ const freeKeys = (key: v.GenericSchema<unknown, string>) =>
   });
 
 export const map = <K extends v.GenericSchema<unknown, string>, S extends v.GenericSchema>(key: K, value: S, ...checks: Check<Record<v.InferOutput<K>, v.InferOutput<S>>>[]) => {
-  const base = v.pipe(record("map"), freeKeys(key), v.record(key as unknown as v.GenericSchema<string, v.InferOutput<K>>, value, shape("map")));
+  const base = v.pipe(record(shape("map")), freeKeys(key), v.record(key as unknown as v.GenericSchema<string, v.InferOutput<K>>, value, shape("map")));
   return checked(base, ...(checks as unknown as Check<v.InferOutput<typeof base>>[]));
 };
 
@@ -413,16 +434,15 @@ type Optional<E extends v.ObjectEntries> = { [K in keyof E]: v.ExactOptionalSche
 const optional = <E extends v.ObjectEntries>(entries: E): Optional<E> =>
   Object.fromEntries(Object.entries(entries).map(([key, schema]) => [key, v.exactOptional(schema)])) as Optional<E>;
 
-export const object = <E extends v.ObjectEntries>(entries: E) =>
-  v.pipe(
-    record("object"),
-    v.strictObject(optional(entries), shape("object")),
-  );
+export const object = <E extends v.ObjectEntries>(entries: E) => {
+  const keys = Object.keys(entries);
+  return v.pipe(record(namedShape("objectWith", keys)), v.strictObject(optional(entries), namedShape("keysOf", keys)));
+};
 
-const noVariant = v.custom<never>(() => false, shape("union"));
+const noVariant = (name: NamedShape, names: string[]) => v.custom<never>(() => false, namedShape(name, names));
 
 export const unionByJsonType = <V extends Partial<Record<JsonType, v.GenericSchema>>>(variants: V) =>
-  v.lazy((input: unknown) => variants[jsonType(input) as JsonType] ?? noVariant) as v.GenericSchema<unknown, v.InferOutput<Extract<V[keyof V], v.GenericSchema>>>;
+  v.lazy((input: unknown) => variants[jsonType(input) as JsonType] ?? noVariant("jsonOf", Object.keys(variants).map((type) => `${/^[aeiou]/u.test(type) ? "an" : "a"} ${type}`))) as v.GenericSchema<unknown, v.InferOutput<Extract<V[keyof V], v.GenericSchema>>>;
 
 type Json = "boolean" | "decimal" | "string" | "object" | "array";
 
@@ -445,6 +465,7 @@ type Tagged<T extends string, V extends Record<string, v.GenericSchema>> = { [N 
 
 export const unionByTag = <T extends string, V extends Record<string, v.GenericSchema>>(tag: T, variants: V): v.GenericSchema<unknown, Tagged<T, V>> => {
   const base = v.unknown();
+  const names = [tag, ...Object.keys(variants)];
   return {
     ...base,
     "~run"(dataset: v.UnknownDataset, config: v.Config<v.BaseIssue<unknown>>) {
@@ -453,7 +474,7 @@ export const unionByTag = <T extends string, V extends Record<string, v.GenericS
       const name = record?.[tag];
       const variant = typeof name === "string" && Object.hasOwn(variants, name) ? variants[name] : undefined;
       if (record === undefined || variant === undefined) {
-        const missed = noVariant["~run"]({ value: name }, config);
+        const missed = noVariant(record === undefined ? "objectOf" : "variantOf", names)["~run"]({ value: name }, config);
         const issues = (missed.issues ?? []).map((issue) => (record === undefined ? issue : { ...issue, path: [{ type: "object", origin: "value", input: record, key: tag, value: name }] }));
         return { typed: false, value: input, issues };
       }
@@ -477,9 +498,8 @@ const partIssueOf = (issue: v.BaseIssue<unknown>): RuleIssue => {
   const path = (issue.path ?? []).map((item) => item.key as string | number);
   const rule = reported.get(issue.expected ?? "");
   if (rule !== undefined) return { rule: rule.urn, path, message: issue.message, fix: rule.fix, ...(rule.unwritten === undefined ? {} : { unwritten: rule.unwritten }) };
-  if (issue.expected === "never") return { rule: "urn:urn-smith:core:rule:known-key", path, message: "Must not be here", fix: "Remove the key" };
-  const [message, fix] = SHAPES[issue.message.slice(SHAPE.length) as Shape] ?? SHAPES.union;
-  return { rule: "urn:urn-smith:core:rule:value-fits-type", path, message, fix };
+  const [message = "", fix = ""] = textsOf(issue.message);
+  return { rule: issue.expected === "never" ? "urn:urn-smith:core:rule:known-key" : "urn:urn-smith:core:rule:value-fits-type", path, message, fix };
 };
 
 const parsed = <S extends v.GenericSchema>(schema: S, input: unknown): Parsed<v.InferOutput<S>> => {

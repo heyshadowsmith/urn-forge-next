@@ -3,6 +3,10 @@ import { test } from "node:test";
 import { Decimal } from "../contracts/runtime.ts";
 import { readYaml } from "./read.ts";
 
+const read = (text: string) => {
+  const { value, problems } = readYaml(text);
+  return { value, problems };
+};
 const PLAIN = "urn:urn-smith:contract-checking:rule:plain-decimal";
 const BLOCK = "urn:urn-smith:contract-checking:rule:block-style";
 
@@ -21,7 +25,7 @@ test("a number in another form is refused at its path", () => {
 });
 
 test("a quoted number is a string", () => {
-  assert.deepEqual(readYaml("a: '007'\n"), { value: { a: "007" }, problems: [] });
+  assert.deepEqual(read("a: '007'\n"), { value: { a: "007" }, problems: [] });
 });
 
 test("a number of more than 100000 digits is refused", () => {
@@ -40,8 +44,8 @@ test("a map or a list in flow style is refused at its path", () => {
 });
 
 test("a map or a list as a key is refused at its path, and a number as a key is its text", () => {
-  assert.deepEqual(readYaml("a:\n  ? - 1\n  : b\n"), { value: undefined, problems: [{ path: "/a/[1]", rule: "urn:urn-smith:core:rule:value-fits-type", message: "Must be a string", fix: "Use a string" }] });
-  assert.deepEqual(readYaml("1: a\n2: b\n"), { value: { "1": "a", "2": "b" }, problems: [] });
+  assert.deepEqual(read("a:\n  ? - 1\n  : b\n"), { value: undefined, problems: [{ path: "/a/[1]", rule: "urn:urn-smith:core:rule:value-fits-type", message: "Must be a string", fix: "Use a string" }] });
+  assert.deepEqual(read("1: a\n2: b\n"), { value: { "1": "a", "2": "b" }, problems: [] });
 });
 
 test("a map or a list in block style is read", () => {

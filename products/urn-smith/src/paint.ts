@@ -12,7 +12,7 @@ export const paint = (line: string): string => {
     const [, place = "", severity = "error", rest = ""] = problem;
     return `${dim(place)} ${ESC}1;${SEVERITY[severity as keyof typeof SEVERITY]}m${severity}${ESC}22;39m: ${urnColons(rest)}`;
   }
-  const label = /^( {2})(fix:|cause:|change:|reason:)(.*)$/u.exec(line);
+  const label = /^( {2})(fix:|cause:|change:|reason:|found:|allowed:|example:)(.*)$/u.exec(line);
   if (label !== null) {
     const [, indent = "", name = "", rest = ""] = label;
     return `${indent}${bold(name)}${urnColons(rest)}`;

@@ -1,0 +1,200 @@
+contract:
+  namespace: acme
+  domain: shop
+  version: 1.0.0
+  description: The orders of a small shop
+  intent: Lets each program price an order in the same way
+uses:
+  urn:urn-smith:core: 0.1.0
+  urn:acme:people: 2.1.0
+definitions:
+  status:
+    description: The step of an order
+    intent: Moves the order through its steps
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - open
+            - paid
+            - sent
+  price:
+    description: An amount in dollars
+    intent: Holds each amount of the shop
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:at-least-bound:
+          bound: 0
+      - urn:urn-smith:core:rule:at-most-bound:
+          bound: 10000
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
+          digits: 2
+  sku:
+    description: The code of an item in the shop
+    intent: Names one item
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:matches-pattern:
+          pattern: "[A-Z]{3}[0-9]{4}"
+  note:
+    description: A text that the customer writes
+    intent: Tells the shop what the customer wants
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:at-most-characters:
+          count: 200
+  order-line:
+    description: One item with its price and quantity
+    intent: Holds what the customer pays for one item
+    type: object
+    type-parameters: none
+    properties:
+      item: urn:acme:shop:definition:sku
+      price: urn:acme:shop:definition:price
+      quantity: decimal
+      note: urn:acme:shop:definition:note
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - item
+            - price
+            - quantity
+  order-lines:
+    description: The lines of an order
+    intent: Keeps the lines in the order that the customer picked them
+    type: array
+    type-parameters: none
+    items: urn:acme:shop:definition:order-line
+    rules:
+      - urn:urn-smith:core:rule:at-least-items:
+          count: 1
+  stock:
+    description: How many of each item the shop has, by its code
+    intent: Tells the shop what it can sell
+    type: map
+    type-parameters: none
+    keys: urn:acme:shop:definition:sku
+    values: decimal
+    rules: none
+  card-payment:
+    description: A payment with a card
+    intent: Holds the last digits of the card
+    type: object
+    type-parameters: none
+    properties:
+      ending: string
+    rules: none
+  cash-payment:
+    description: A payment with cash
+    intent: Holds the amount that the customer gave
+    type: object
+    type-parameters: none
+    properties:
+      given: urn:acme:shop:definition:price
+    rules: none
+  payment:
+    description: How the customer paid
+    intent: Holds what each way to pay needs
+    type: union
+    type-parameters: none
+    variants:
+      card: urn:acme:shop:definition:card-payment
+      cash: urn:acme:shop:definition:cash-payment
+    rules: none
+  order:
+    description: An order of a customer
+    intent: Holds what the shop must send
+    type: object
+    type-parameters: none
+    identifier: number
+    properties:
+      number: string
+      customer: urn:acme:people:definition:customer-id
+      lines: urn:acme:shop:definition:order-lines
+      status: urn:acme:shop:definition:status
+      payment: urn:acme:shop:definition:payment
+      tags:
+        urn:urn-smith:core:definition:list-of:
+          t: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - number
+            - customer
+            - lines
+            - status
+      - urn:acme:shop:rule:paid-with-payment: none
+  order-check-input:
+    description: An order to check against a rule
+    intent: Types the input of the check of the order rule
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:acme:shop:definition:order
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - value
+rules:
+  paid-with-payment:
+    description: An order that is paid has a payment
+    intent: Keeps an order with no payment from being paid
+    applies-to:
+      - object
+    check: urn:acme:shop:operation:paid-with-payment-check
+    failure-message: An order that is paid must have a payment
+    fix: Add the payment to the order
+    severity: error
+operations:
+  paid-with-payment-check:
+    description: True when the order is open or has a payment
+    intent: Checks the rule paid-with-payment
+    type-parameters: none
+    input: urn:acme:shop:definition:order-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  total:
+    description: The sum of the price times the quantity of each line
+    intent: Gives each program the same total
+    type-parameters: none
+    input: urn:acme:shop:definition:order
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+  send:
+    description: Sends an order that is paid
+    intent: Keeps an order that is not paid in the shop
+    type-parameters: none
+    input: urn:acme:shop:definition:order
+    outputs:
+      - refused:
+          value: none
+          rules: none
+          when: urn:acme:shop:operation:cannot-send
+      - done:
+          value: none
+          rules: none
+          when: otherwise
+    rules: none
+  cannot-send:
+    description: True when the order is not paid
+    intent: Tells a caller why send refuses an order
+    type-parameters: none
+    input: urn:acme:shop:definition:order
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none

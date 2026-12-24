@@ -19,7 +19,7 @@ const TYPE: Told = { message: "Must be the name of a type, or a definition with 
 const TYPE_ARGUMENTS: Told = { message: "Must be a map that gives each type parameter its type", fix: "Write each type parameter with its type, such as t: string" };
 const ONLY_A_NAME: Told = { message: "Must not have type arguments, because only a definition takes them", fix: "Write only the name, or the URN of a definition" };
 const ANY_OR_KINDS: Told = { message: "Must be any or a list of kinds", fix: "Write any, or a list of kinds" };
-const ARGUMENT: Told = { message: "Must be a text, a number, a boolean, a list or a map", fix: "Write a value" };
+const ARGUMENT: Told = { message: "Must be a text, a number, a boolean, a list or a map", fix: "Write a text, a number, true, false, a list or a map" };
 const noneOr = (kind: string): Told => ({ message: `Must be none or a ${kind}`, fix: `Write none, or a ${kind}` });
 
 const textOf = (path: readonly PropertyKey[]): string => JSON.stringify(path.map((key) => String(key)));

@@ -14,20 +14,43 @@ The `check` command takes files and folders, and checks every `<domain>.contract
 node products/urn-smith/src/shell/cli.ts check products/urn-smith/fixtures/test-contract-set
 ```
 
-It prints three lines for each problem.
-The first line gives the file, the path and the severity.
+The first line of each problem gives the file, the line, the path and the severity.
 Then it says that the item at the path breaks a rule, and gives the URN of that rule.
 The second line gives the message of the rule.
-The third line starts with `  fix:` and tells how to fix the problem:
+Then a line for each of these labels tells more, when the label helps to fix the problem:
+
+- `found:` gives what the contract has at the path.
+- `allowed:` gives the values that the place takes.
+- `fix:` gives the change to make, and each problem has it.
+- `example:` gives correct YAML, when the form of the value is wrong.
+
+When a name is almost the name of a part that exists, the fix gives that part:
 
 ```text
-billing.contract.yaml#/definitions/line/type error: breaks urn:urn-smith:contract-checking:rule:known-part
-  Must name a kind, a type parameter of this part, or a part of this contract that exists
-  fix: Name a kind, a type parameter or a part that exists
+billing.contract.yaml:13#/definitions/line/type error: breaks urn:urn-smith:contract-checking:rule:known-part
+  Must be a type that exists
+  found: urn:acme:catalog:definition:sku-cod
+  fix: Write urn:acme:catalog:definition:sku-code in place of urn:acme:catalog:definition:sku-cod
 ```
 
+When the form is wrong, the example shows the correct form:
+
+```text
+billing.contract.yaml:16#/definitions/notes error: breaks urn:urn-smith:contract-checking:rule:structure-of-an-array
+  Must have items, because its type is array
+  fix: Add items, as the example does
+  example:
+    items: string
+```
+
+An example can use names such as `urn:acme:shop:definition:order`, which your contract does not have.
+Put a name of your contract in place of such a name.
+
+One mistake gives one problem where it can.
+For example, a field with a misspelled name does not also give a problem for the missing field.
+
 A path that it cannot read breaks the rule `urn:urn-smith:contract-checking:rule:readable-path`.
-For that problem, a fourth line starts with `  cause:` and gives the error of the read:
+For that problem, the last line starts with `  cause:` and gives the error of the read:
 
 ```text
 nope.contract.yaml# error: breaks urn:urn-smith:contract-checking:rule:readable-path
@@ -51,7 +74,7 @@ On a terminal, the command shows its output in color.
 The file and the path of a problem are dim.
 The severity is bold, red for `error` and yellow for `warning`.
 Each colon of a URN is green.
-The `fix:`, `cause:`, `change:` and `reason:` labels are bold.
+The `found:`, `allowed:`, `fix:`, `example:`, `cause:`, `change:` and `reason:` labels are bold.
 The command uses the 16 colors of the terminal, so its output is clear on a light or a dark terminal.
 
 When the command prints to a pipe or a file, it prints plain text without color.
@@ -686,10 +709,16 @@ A contract that names a deprecated part of another contract gets a warning under
 A deprecated part of the same contract gives no warning.
 
 A broken rule names the rule, such as `urn:urn-smith:core:rule:matches-pattern` for a version like `1.2.3-beta`.
-Each missing section or field names `urn:urn-smith:core:rule:required-properties` at its own path, such as `/definitions/line/intent` with the message `Must have intent`.
-A key that a definition does not list names `urn:urn-smith:core:rule:known-key`, with the message `Must not be here`.
+Each missing section or field names `urn:urn-smith:core:rule:required-properties` at its own path, such as `/definitions/line/intent` with the message `Must have intent, because a definition needs it`.
+A key that a definition does not list names `urn:urn-smith:core:rule:known-key`, with a message such as `Must not be here, because a definition has no key size`.
 A value of the wrong kind names `urn:urn-smith:core:rule:value-fits-type`, such as `Must be a string`.
 When a name breaks a rule, the message starts with that name, such as `Key "decimal": Must not be a kind or one of none, always, otherwise and any`.
+
+A file that is not correct YAML names `urn:urn-smith:contract-checking:rule:valid-yaml` at the line of the error, and the check reads nothing else of that file.
+This rule also refuses a key that a map has two times, an alias that names nothing and a second document.
+
+A type of `object`, `array`, `map` or `union` is correct only as the `type` of a definition, because only a definition tells what is in it.
+At each other place, it names `urn:urn-smith:contract-checking:rule:type-with-structure`.
 
 A version of `1.2` without quotes is a number in YAML, so it names `urn:urn-smith:core:rule:value-fits-type`.
 A file that is not a map also names `urn:urn-smith:core:rule:value-fits-type`.

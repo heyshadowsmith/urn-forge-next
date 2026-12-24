@@ -44,5 +44,5 @@ test("naming a deprecated part of another contract gives a warning at its path, 
 });
 
 test("every other problem is an error", () => {
-  assert.deepEqual(found([contract("billing", ["urn:acme:catalog"], definition("line", "urn:acme:catalog:definition:skus")), CATALOG]), [`/definitions/line/type ${RULE}:known-part error: Must name a kind, a type parameter of this part, or a part of this contract that exists`]);
+  assert.deepEqual(found([contract("billing", ["urn:acme:catalog"], definition("line", "urn:acme:catalog:definition:skus")), CATALOG]), [`/definitions/line/type ${RULE}:known-part error: Must be a type that exists`]);
 });

@@ -55,17 +55,17 @@ const LIST = definition("list-of", "type: array\ntype-parameters:\n  t: any\nite
 
 test("a name that is not a kind or a part is refused at its path, with the message of known-part", () => {
   assert.deepEqual(found({ definitions: definition("line", "type: object\nproperties:\n  amount: amount") }), [
-    `/definitions/line/properties/amount ${RULE}:known-part: Must name a kind, a type parameter of this part, or a part of this contract that exists`,
+    `/definitions/line/properties/amount ${RULE}:known-part: Must be a type that exists`,
   ]);
 });
 
 test("a URN in the wrong section is refused at its path, with a message that names the section of its place", () => {
   const uses = "urn:acme:checks: 1.0.0";
-  assert.deepEqual(found({ uses, definitions: definition("line", "type: object\nproperties:\n  check: urn:acme:checks:operation:total") }), [`/definitions/line/properties/check ${RULE}:right-section: Must name a definition`]);
+  assert.deepEqual(found({ uses, definitions: definition("line", "type: object\nproperties:\n  check: urn:acme:checks:operation:total") }), [`/definitions/line/properties/check ${RULE}:right-section: Must be a type that exists`]);
   assert.deepEqual(found({ uses, definitions: definition("total", "type: decimal\nrules:\n  - urn:acme:checks:definition:total: none") }), [
-    `/definitions/total/rules/0/urn:acme:checks:definition:total ${RULE}:right-section: Must name a rule`,
+    `/definitions/total/rules/0/urn:acme:checks:definition:total ${RULE}:right-section: Must be the URN of a rule that exists`,
   ]);
-  assert.deepEqual(found({ uses, rules: rule("total-matches", "urn:acme:checks:rule:total") }), [`/rules/total-matches/check ${RULE}:right-section: Must name an operation`]);
+  assert.deepEqual(found({ uses, rules: rule("total-matches", "urn:acme:checks:rule:total") }), [`/rules/total-matches/check ${RULE}:right-section: Must be the URN of an operation that exists`]);
 });
 
 test("a URN of a contract that uses does not list is refused at its path, with the message of listed-contract", () => {

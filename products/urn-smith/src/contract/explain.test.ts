@@ -54,28 +54,28 @@ test("a definition that narrows another is told which field it cannot have, and 
   ]);
 });
 
-test("a definition of a kind keeps the message of its structure rule", () => {
+test("a definition with the fields of another kind is told to take that kind", () => {
   assert.deepEqual(told({ n: { type: "decimal", properties: { c: "string" } } }), [
-    "/definitions/n | An object needs properties, and only an object has properties or an identifier | Give an object properties, and remove properties and identifier from any other kind",
+    "/definitions/n | Must have the type object, because it has properties | Write type: object in place of type: decimal",
   ]);
 });
 
-test("an object with properties none and a union with variants none are told how many they need", () => {
+test("an object with properties none and a union with variants none are told what the place takes", () => {
   assert.deepEqual(told({ a: { type: "object", properties: "none" } }), [
-    `/definitions/a/properties | Must have 1 or more properties | Add a property, or use ${CORE}:definition:map-of for a value whose keys are not known`,
+    `/definitions/a/properties | Must be a map from the name of each property to its type | Write each property as the example does, or use ${CORE}:definition:map-of for a value whose keys are not known`,
   ]);
-  assert.deepEqual(told({ a: { type: "union", variants: "none" } }), ["/definitions/a/variants | Must have 2 or more variants | Add variants, or use another kind"]);
-  assert.deepEqual(told({ a: { type: "object", properties: "all" } }), ["/definitions/a/properties | Must be a map | Use an object"]);
+  assert.deepEqual(told({ a: { type: "union", variants: "none" } }), ["/definitions/a/variants | Must be a map from the name of each variant to an object definition | Write it in the form of the example"]);
+  assert.deepEqual(told({ a: { type: "object", properties: "all" } }), [`/definitions/a/properties | Must be a map from the name of each property to its type | Write each property as the example does, or use ${CORE}:definition:map-of for a value whose keys are not known`]);
 });
 
 test("a rule argument that is missing, unknown or of another type is named", () => {
   const at = (name: string): string => `/definitions/n/rules/0/${CORE}:rule:${name}`;
   assert.deepEqual(told({ n: { type: "decimal", ...rule("at-least-bound", { bound: 1, limit: 2 }) } }), [`${at("at-least-bound")}/limit | Must not give limit, because the rule takes only bound | Remove limit`]);
   assert.deepEqual(told({ n: { type: "string", ...rule("at-least-characters", "none") } }), [`${at("at-least-characters")} | Must give count, which the rule needs | Add count with a value`]);
-  assert.deepEqual(told({ n: { type: "array", items: "string", ...rule("distinct-items", { count: 1 }) } }), [`${at("distinct-items")}/count | Must not give count, because the rule takes no parameters | Remove count`]);
-  assert.deepEqual(told({ n: { type: "decimal", ...rule("at-least-bound", { bound: "high" }) } }), [`${at("at-least-bound")}/bound | Must be a decimal for the parameter bound | Change the value of bound`]);
-  assert.deepEqual(told({ n: { type: "string", ...rule("one-of-choices", { choices: ["a", 2] }) } }), [`${at("one-of-choices")}/choices/1 | Must be a string for the parameter choices | Change the value of choices`]);
-  assert.deepEqual(told({ n: { type: "string", ...rule("one-of-choices", { choices: "a" }) } }).slice(0, 1), [`${at("one-of-choices")}/choices | Must be a list for the parameter choices | Change the value of choices`]);
+  assert.deepEqual(told({ n: { type: "array", items: "string", ...rule("distinct-items", { count: 1 }) } }), [`${at("distinct-items")}/count | Must not give count, because the rule takes no parameters | Write none in place of the arguments, as the example does`]);
+  assert.deepEqual(told({ n: { type: "decimal", ...rule("at-least-bound", { bound: "high" }) } }), [`${at("at-least-bound")}/bound | Must be a decimal for the parameter bound | Write a number for bound`]);
+  assert.deepEqual(told({ n: { type: "string", ...rule("one-of-choices", { choices: ["a", 2] }) } }), [`${at("one-of-choices")}/choices/1 | Must be a string for the parameter choices | Write "2", with quotes`]);
+  assert.deepEqual(told({ n: { type: "string", ...rule("one-of-choices", { choices: "a" }) } }).slice(0, 1), [`${at("one-of-choices")}/choices | Must be a list for the parameter choices | Write choices as a list, with a dash before each item`]);
 });
 
 test("a type argument that is missing or unknown is named", () => {
@@ -83,7 +83,7 @@ test("a type argument that is missing or unknown is named", () => {
   const use = (type: unknown): string[] => told({ u: { type: "object", properties: { x: type } } });
   const at = "/definitions/u/properties/x";
   assert.deepEqual(use(list), [`${at} | Must give a type for t, because ${list} takes t | Give a type for t`]);
-  assert.deepEqual(use({ [list]: { u: "string" } }), [`${at}/${list} | Must give a type for t and not give u, because ${list} takes only t | Give a type for t, and remove u`]);
+  assert.deepEqual(use({ [list]: { u: "string" } }), [`${at}/${list} | Must give a type for t and not give u, because ${list} takes only t | Rename u to t`]);
   assert.deepEqual(use({ [list]: { t: "string", u: "string" } }), [`${at}/${list} | Must not give u, because ${list} takes only t | Remove u`]);
-  assert.deepEqual(use({ decimal: { t: "string" } }), [`${at}/decimal | Must not give t, because decimal takes no type parameters | Remove t`]);
+  assert.deepEqual(use({ decimal: { t: "string" } }), [`${at}/decimal | Must not give t, because decimal takes no type parameters | Write only decimal, with no type arguments`]);
 });

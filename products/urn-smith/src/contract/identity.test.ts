@@ -68,14 +68,14 @@ test("a variant that is not an object is refused, so a decimal, a union and a ty
   const inner = definition("inner", { type: "union", variants: { circle: `${OWN}:circle`, round: `${OWN}:circle` } });
   const variants = { circle: `${OWN}:circle`, amount: "decimal", note: "string", inner: `${OWN}:inner`, t: "t" };
   assert.deepEqual(found([...object("number"), ...shapes, ...inner, ...union(variants, { "type-parameters": { t: "any" } })]), [
-    ...["amount", "note", "inner"].map((name) => `/definitions/shape/variants/${name} ${NOT_AN_OBJECT}`),
+    ...[["amount", "decimal"], ["note", "string"], ["inner", "union"]].map(([name = "", kind = ""]) => `/definitions/shape/variants/${name} ${RULE}:tagged-variants: Must be an object definition, and the type of this is ${kind}`),
     `/definitions/shape/variants/t ${RULE}:tagged-variants: Must not be the type parameter t, because its type can have a property kind, and the union writes the name of the variant there`,
   ]);
 });
 
 test("a contract that names its tag, or says that a union has none, gets a problem at that field", () => {
   for (const [field, value] of Object.entries({ tag: "kind", untagged: true })) {
-    assert.deepEqual(found([...shapes, ...union({ circle: `${OWN}:circle`, round: `${OWN}:circle` }, { [field]: value })]), [`/definitions/shape/${field} urn:urn-smith:core:rule:known-key: Must not be here`]);
+    assert.deepEqual(found([...shapes, ...union({ circle: `${OWN}:circle`, round: `${OWN}:circle` }, { [field]: value })]), [`/definitions/shape/${field} urn:urn-smith:core:rule:known-key: Must not be here, because a definition has no key ${field}`]);
   }
 });
 

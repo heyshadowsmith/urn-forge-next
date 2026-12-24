@@ -52,7 +52,7 @@ test("a condition with another input is refused at the guard, with what to do", 
   assert.deepEqual(found({ pay, "is-refused": operation(`${OWN}:definition:order`, result("boolean")) }), [`${AT} condition-fits-operation`]);
   assert.deepEqual(found({ pay, "is-refused": operation(`${OWN}:definition:small-invoice`, result("boolean")) }), [`${AT} condition-fits-operation`]);
   const [problem] = checkContractFiles([file("billing", { pay, "is-refused": operation("decimal", result("boolean")) })])["billing.contract.yaml"] ?? [];
-  assert.deepEqual([problem?.message, problem?.fix], ["Must name an operation that takes the same input and gives one boolean", "Name an operation that takes the same input as the operation of this output, and whose only output is a boolean"]);
+  assert.deepEqual([problem?.message, problem?.fix], ["Must name an operation that takes the same input and gives one boolean", "Declare an operation with the input of pay whose only output is a boolean, and write its URN here"]);
 });
 
 test("a condition that does not give one boolean is refused", () => {
@@ -71,9 +71,11 @@ test("a guard that holds logic, or a word that is no guard, is refused", () => {
   const logic = { [`${CORE}:operation:more-than-bound-check`]: { value: { path: "input.amount" }, bound: { decimal: 0 } } };
   assert.deepEqual(found({ pay: operation(INVOICE, guarded(logic)) }), [`${AT} urn:urn-smith:core:rule:value-fits-type`]);
   assert.deepEqual(found({ pay: operation(INVOICE, guarded("never")) }), [`${AT} urn:urn-smith:core:rule:matches-pattern`]);
-  for (const when of [logic, "never"]) {
+  const declare = "Declare an operation with the input of pay and one output, a boolean, then write its URN here";
+  const move = "Move the logic to an operation that takes the same input and gives one boolean, and write the URN of that operation here";
+  for (const [when, message, fix] of [[logic, "Must be always, otherwise or the URN of an operation", move], ["never", "Must be always, otherwise or the URN of an operation that exists", declare]] as const) {
     const [problem] = checkContractFiles([file("billing", { pay: operation(INVOICE, guarded(when)) })])["billing.contract.yaml"] ?? [];
-    assert.deepEqual([problem?.message, problem?.fix], ["Must be always, otherwise or the URN of an operation", "Move the logic to an operation that takes the same input and gives one boolean, and write the URN of that operation here"]);
+    assert.deepEqual([problem?.message, problem?.fix], [message, fix]);
   }
 });
 

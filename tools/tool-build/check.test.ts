@@ -97,7 +97,12 @@ test("the check prints each problem of a tool contract the way the build command
   try {
     writeFileSync(join(tool, "billing.contract.yaml"), ["contract:", "  namespace: acme", "  domain: billing", "  version: 1.0.0", "  description: A domain of the test", "  intent: Gives the test a contract", "uses:", "  urn:acme:catalog: 1.0.0", "definitions: none", "rules: none", "operations: none", ""].join("\n"));
     const errors = toolBuildErrors([tool]);
-    assert.ok(errors.length > 0 && errors.every((line, i) => [line.startsWith(`${join(tool, "billing.contract.yaml")}#`) && line.includes(" error: breaks "), line.startsWith("  Must "), line.startsWith("  fix: ")][i % 3]), errors.join("\n"));
+    assert.deepEqual(errors, [
+      `${join(tool, "billing.contract.yaml")}:8#/uses/urn:acme:catalog error: breaks urn:urn-smith:contract-checking:rule:named-contract`,
+      "  Must be another contract whose parts this contract names",
+      "  found: urn:acme:catalog",
+      "  fix: Remove urn:acme:catalog from uses",
+    ]);
   } finally {
     rmSync(tool, { recursive: true, force: true });
   }

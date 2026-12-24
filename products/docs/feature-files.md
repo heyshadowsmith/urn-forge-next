@@ -69,7 +69,7 @@ The `build` command runs the implementation only for the rules that a value or a
 The When step also holds an empty doc string in these two cases, and `build` prints a warning for each:
 
 - The generated files or `runtime.ts` in the out folder do not load, for example when Node.js cannot find Valibot from that folder.
-  The warning says that the file breaks `built-files-load`, and its fourth line starts with `  cause:` and gives the error.
+  The warning says that the file breaks `built-files-load`, and its last line starts with `  cause:` and gives the error.
 - The build cannot make the inputs of the operation within the [time budget](#the-time-budget).
   The warning says that `<contract>#/operations/<name>` or `<contract>#/rules/<name>` breaks `inputs-in-time`.
 
@@ -167,7 +167,7 @@ A doc string can use a YAML alias, such as `*line`, more than one time.
 But the step breaks `step-value-fits-type` when an alias is inside the value that it names, because that value has no end.
 The step also breaks `step-value-fits-type` when its aliases make more values than the YAML package permits.
 
-Each problem of `step-value-fits-type` and `plain-number` has a fourth line that starts with `  cause:`.
+Each problem of `step-value-fits-type` and `plain-number` has a last line that starts with `  cause:`.
 For a value that does not pass its type, this line gives the path and the message of the first problem of the parse:
 
 ```text
@@ -245,7 +245,7 @@ When a file does not load, they report the first such file for each domain:
 - The `<domain>.implementation.ts` path breaks `implementation-returns` when the implementation is there but does not load.
 - The `<domain>.implementation.ts` path breaks `implementation-present` when the generated file imports the implementation and it is not there.
 
-Each of these problems is an error, with a fourth line that gives the cause:
+Each of these problems is an error, with a last line that gives the cause:
 
 ```text
 billing.generated.ts error: breaks urn:urn-smith:scenario-checking:rule:built-files-load
@@ -268,6 +268,9 @@ The commands report these problems:
 - Each operation that a guard names breaks `covered-condition` at `<contract>#/operations/<name>`, unless one filled scenario expects `true` and another expects `false`.
   The commands do not report `covered-output` for such an operation.
 - Each rule with a check breaks `covered-rule` at `<contract>#/rules/<name>`, unless a filled scenario expects that the rule refuses a value or an input, or that the check of the rule gives `false`.
+
+For each of these problems, the example gives a scenario to add, and the fix gives the file to add it to.
+The commands do not report these problems for an operation while its own feature file has another problem.
 
 The commands do not report `covered-output` for the check of a rule, because `covered-rule` asks for its scenario.
 For a rule with the severity `warning`, write a scenario in which its check gives `false`, because such a rule refuses no value.
@@ -294,7 +297,7 @@ The `test` command reports these problems:
 - The `<domain>.generated.ts` path breaks `built-files-present` when that file or `runtime.ts` is not in the folder of the contract.
 - The `Scenario:` line breaks `output-keeps-rules` when the run throws a `Failure` with issues of rules.
 - The `Scenario:` line breaks `implementation-returns` when the run throws a different error.
-  The problem has a fourth line that starts with `  cause:` and gives the error.
+  The problem has a last line that starts with `  cause:` and gives the error.
 - The `Scenario:` line breaks `same-output` when a second call with the same input gives a different output, as [No state between calls](#no-state-between-calls) tells.
 - The `Scenario:` line breaks `passing-scenario` when the run gives an output that is different from the output of the Then step.
 - The `Scenario:` line breaks `output-keeps-rules` when the value of the output does not pass the value type of the output.
@@ -310,14 +313,14 @@ Thus, the run gives an output that is different from the output of the Then step
 
 A scenario that expects an output with no value passes when the run gives that output.
 
-A problem of `passing-scenario` has a fourth line that starts with `  gave:`.
+After the fix, a problem of `passing-scenario` has a line that starts with `  gave:`.
 It gives the value of the run as flow YAML, up to 500 characters, or the name of the output when that is the difference.
-When the difference is inside the value, a fifth line gives the path of the first difference and the two values there:
+When the difference is inside the value, one more line gives the path of the first difference and the two values there:
 
 ```text
 lamps.features/lamp.feature:3 error: breaks urn:urn-smith:scenario-checking:rule:passing-scenario
   Must give the output and the value that the scenario expects
-  fix: Change the implementation so that it gives what the scenario expects
+  fix: Change lamp in the implementation so that it gives what the scenario expects, or correct the scenario when the contract says otherwise
   gave: { on: true, hours: 41 }
   at /hours: gave 41, expected 42
 ```
@@ -364,8 +367,8 @@ For example, when line 34 of `grading.implementation.ts` holds `Date.now()`, `te
 
 ```text
 products/urn-smith/fixtures/scenarios/grading.implementation.ts:34 error: breaks urn:urn-smith:scenario-checking:rule:pure-implementation
-  Must use only the pure subset: no other import, no impure global, no inexact Math, no computed text key, no at(index), no constructor, no state
-  fix: Import only the generated files and runtime, read a computed key with valueOf and an item with list[index], take the clock or randomness as input, and keep no value between calls
+  Must not read the clock, because the same input must always give the same output
+  fix: Add the time to the input of the operation in the contract, and read it from the input
   cause: Date.now
 ```
 
@@ -644,7 +647,7 @@ The gate loads each mutant from memory into a sandbox of its own, so it writes n
 
 For each mutant that survives, the `test` command reports that `<file>:<line>` breaks `killed-mutant`.
 `<file>` is the implementation or the imported file, and `<line>` is the line of the change.
-The problem has a fourth line with the change:
+The problem has a last line with the change:
 
 ```text
 products/urn-smith/fixtures/scenarios/grading.implementation.ts:24 error: breaks urn:urn-smith:scenario-checking:rule:killed-mutant
@@ -724,15 +727,17 @@ Without `--base`, the base is `HEAD`.
 When `--base` has no ref, or `--base` or `--strict` comes after a file or a folder, `test` prints the usage and exits with 2.
 The `check` command has no `--base` option.
 
-Each command prints each problem of a feature file as three lines, in the format of [the check command](domain-contracts.md#the-check-command).
+Each command prints each problem of a feature file in the format of [the check command](domain-contracts.md#the-check-command).
 The first line starts with the file and the line number.
 Then it says that this line of the feature file breaks a rule, and gives the URN of that rule.
-The second line gives the message, and the third line gives the fix:
+The next lines give the message, what the line has, what is allowed and the fix:
 
 ```text
 products/urn-smith/fixtures/scenarios/grading.features/triple.feature:5 error: breaks urn:urn-smith:scenario-checking:rule:known-step
-  Must be one of the eight steps and name a known part by its URN
-  fix: Write the step as one of the eight steps, with the full URN of a known part
+  Must be one of the eight steps
+  found: When I triple 2
+  allowed: When I run "<operation URN>" with: | When I check a "<definition URN>" with:
+  fix: Write the line as one of the allowed steps
 ```
 
 A problem at the `<domain>.implementation.ts` path has no line number.

@@ -563,6 +563,32 @@ export const typeArgumentsMatchRule: rt.Rule = {
 };
 
 /**
+ * Each type that is not the type of a definition is string, decimal, boolean, a type parameter or a definition
+ *
+ * @intent Keeps an object, an array, a map or a union from having no structure
+ * @see urn:urn-smith:contract-checking:rule:type-with-structure
+ */
+export const typeWithStructureRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:type-with-structure",
+  severity: "error",
+  message: ["Must not be object, array, map or union alone, because only a definition says what is in it"],
+  fix: ["Declare a definition of this kind, and write its URN here"],
+};
+
+/**
+ * Each contract file is YAML with no error
+ *
+ * @intent Finds a wrong indent, a missing quote or a second entry of one name before any other rule
+ * @see urn:urn-smith:contract-checking:rule:valid-yaml
+ */
+export const validYamlRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:valid-yaml",
+  severity: "error",
+  message: ["Must be YAML that can be read"],
+  fix: ["Correct the YAML at the line"],
+};
+
+/**
  * No two contracts of the set have the same domain
  *
  * @intent Keeps build from writing the files of two contracts to the same names
@@ -1692,7 +1718,7 @@ export type SetCheckInput = SetCheckInputFields & v.Brand<"urn:urn-smith:contrac
 export const SetCheckInputSchema: v.GenericSchema<unknown, SetCheckInput> = rt.define<SetCheckInput>("urn:urn-smith:contract-checking:definition:set-check-input", rt.object({ value: ContractSetSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }));
 
 /**
- * A problem that check finds, with its place, the rule that it breaks, its message and its fix
+ * A problem that check finds, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and an example
  *
  * @intent Tells an author what is wrong and how to fix it
  * @see urn:urn-smith:contract-checking:definition:found-problem
@@ -1704,10 +1730,14 @@ export type FoundProblemFields = {
   message: string;
   fix: string;
   severity: Severity;
+  line: rt.Decimal;
+  found?: string;
+  allowed?: string;
+  example?: string;
 };
 
 /**
- * A problem that check finds, with its place, the rule that it breaks, its message and its fix
+ * A problem that check finds, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and an example
  *
  * @intent Tells an author what is wrong and how to fix it
  * @see urn:urn-smith:contract-checking:definition:found-problem
@@ -1715,12 +1745,12 @@ export type FoundProblemFields = {
 export type FoundProblem = FoundProblemFields & v.Brand<"urn:urn-smith:contract-checking:definition:found-problem">;
 
 /**
- * A problem that check finds, with its place, the rule that it breaks, its message and its fix
+ * A problem that check finds, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and an example
  *
  * @intent Tells an author what is wrong and how to fix it
  * @see urn:urn-smith:contract-checking:definition:found-problem
  */
-export const FoundProblemSchema: v.GenericSchema<unknown, FoundProblem> = rt.define<FoundProblem>("urn:urn-smith:contract-checking:definition:found-problem", rt.object({ file: rt.string(), path: rt.string(), rule: rt.string(), message: rt.string(), fix: rt.string(), severity: SeveritySchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["file", "path", "rule", "message", "fix", "severity"] }));
+export const FoundProblemSchema: v.GenericSchema<unknown, FoundProblem> = rt.define<FoundProblem>("urn:urn-smith:contract-checking:definition:found-problem", rt.object({ file: rt.string(), path: rt.string(), rule: rt.string(), message: rt.string(), fix: rt.string(), severity: SeveritySchema, line: rt.decimal(), found: rt.string(), allowed: rt.string(), example: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["file", "path", "rule", "message", "fix", "severity", "line"] }));
 
 /**
  * Each problem that check finds in a set of contract files, in order
@@ -2074,6 +2104,20 @@ export interface ContractCheckingImplementation {
    * @see urn:urn-smith:contract-checking:operation:unique-domain-check
    */
   uniqueDomainCheck(input: SetCheckInputFields): boolean;
+  /**
+   * True when no file of the set breaks the rule type-with-structure
+   *
+   * @intent Checks the rule type-with-structure across the whole set
+   * @see urn:urn-smith:contract-checking:operation:type-with-structure-check
+   */
+  typeWithStructureCheck(input: SetCheckInputFields): boolean;
+  /**
+   * True when no file of the set breaks the rule valid-yaml
+   *
+   * @intent Checks the rule valid-yaml across the whole set
+   * @see urn:urn-smith:contract-checking:operation:valid-yaml-check
+   */
+  validYamlCheck(input: SetCheckInputFields): boolean;
   /**
    * Each problem that check finds in a set of contract files, with its message and its fix
    *
@@ -2919,6 +2963,44 @@ export function uniqueDomainCheck(input: SetCheckInputFields): boolean {
  */
 export function uniqueDomainCheck$(input: SetCheckInputFields): boolean {
   return rt.parseOrFail(rt.boolean(), implementation.uniqueDomainCheck(input), "urn:urn-smith:contract-checking:operation:unique-domain-check");
+}
+
+/**
+ * True when no file of the set breaks the rule type-with-structure
+ *
+ * @intent Checks the rule type-with-structure across the whole set
+ * @see urn:urn-smith:contract-checking:operation:type-with-structure-check
+ */
+export function typeWithStructureCheck(input: SetCheckInputFields): boolean {
+  return typeWithStructureCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:type-with-structure-check")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:type-with-structure-check
+ */
+export function typeWithStructureCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.typeWithStructureCheck(input), "urn:urn-smith:contract-checking:operation:type-with-structure-check");
+}
+
+/**
+ * True when no file of the set breaks the rule valid-yaml
+ *
+ * @intent Checks the rule valid-yaml across the whole set
+ * @see urn:urn-smith:contract-checking:operation:valid-yaml-check
+ */
+export function validYamlCheck(input: SetCheckInputFields): boolean {
+  return validYamlCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:valid-yaml-check")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:valid-yaml-check
+ */
+export function validYamlCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.validYamlCheck(input), "urn:urn-smith:contract-checking:operation:valid-yaml-check");
 }
 
 /**

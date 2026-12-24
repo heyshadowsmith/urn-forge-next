@@ -169,7 +169,7 @@ test("a runtime that names each shape issue unknown-key fails the generated suit
   const out = built(contractsIn(join(ROOT, "examples")));
   const path = join(out, "runtime.ts");
   const text = readFileSync(path, "utf8");
-  const broken = text.replace('if (issue.expected === "never") return', "if (true) return");
+  const broken = text.replace('issue.expected === "never" ?', "true ?");
   assert.notEqual(broken, text, "the unknown-key issue is not where the test expects it");
   writeFileSync(path, broken);
   const { failures } = await generatedSuite(out, "all");
@@ -190,7 +190,7 @@ const brokenRuntime = async (folder: string, from: string, to: string): Promise<
 };
 
 test("a runtime that reads null as an object fails the generated suite", async () => {
-  const failures = await brokenRuntime("products/urn-smith/fixtures/edges", 'jsonType(input) === "object", shape(name)), v.transform(present)', 'input === null || jsonType(input) === "object", shape(name)), v.transform((input) => present(input ?? {}))');
+  const failures = await brokenRuntime("products/urn-smith/fixtures/edges", 'jsonType(input) === "object", token), v.transform(present)', 'input === null || jsonType(input) === "object", token), v.transform((input) => present(input ?? {}))');
   assert.ok(
     failures.some((line) => line.includes(" shape null")),
     failures.slice(0, 5).join("\n"),

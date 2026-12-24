@@ -1,8 +1,10 @@
 import { basename, dirname, join } from "node:path";
-import { type ContractFile, problemLines } from "../contract/check-set.ts";
+import type { ContractFile } from "../contract/check-set.ts";
+import { problemLines } from "../contract/problem-lines.ts";
 import type { DomainModel } from "../model/model.ts";
 import { coreModel } from "../model/normalize.ts";
 import { type Parts, type ReadFeature, readFeature } from "./read.ts";
+import { exampleOf } from "./told.ts";
 
 export interface FeatureFile {
   path: string;
@@ -30,7 +32,7 @@ export interface FeatureText {
   text: string;
 }
 
-export const readFeatures = (texts: FeatureText[], parts: Parts): FeatureFile[] => texts.map(({ path, text }) => ({ path, read: readFeature(text, parts) }));
+export const readFeatures = (texts: FeatureText[], parts: Parts, model: DomainModel): FeatureFile[] => texts.map(({ path, text }) => ({ path, read: readFeature(text, parts, exampleOf(model)) }));
 
 export const domainsOf = (files: ContractFile[], models: Record<string, DomainModel>, features: ReadonlyMap<string, FeatureText[]>): ContractWithFeatures[] => {
   const byUrn = new Map([coreModel(), ...Object.values(models)].map((model) => [model.contract.urn, model]));
@@ -38,7 +40,7 @@ export const domainsOf = (files: ContractFile[], models: Record<string, DomainMo
     const model = models[name];
     const texts = features.get(name);
     if (model === undefined || texts === undefined) return [];
-    return [{ contract: name, model, byUrn, features: readFeatures(texts, partsOf(model, byUrn)) }];
+    return [{ contract: name, model, byUrn, features: readFeatures(texts, partsOf(model, byUrn), model) }];
   });
 };
 

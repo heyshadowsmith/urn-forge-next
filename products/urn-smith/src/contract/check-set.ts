@@ -3,6 +3,7 @@ import { CORE_CONTRACT } from "../contracts/core-contract.generated.ts";
 import { DomainContractSchema } from "../contracts/contract-checking.generated.ts";
 import * as standard from "../contracts/core.generated.ts";
 import { parse, type Rule, valueOf } from "../contracts/runtime.ts";
+import { advised, type Known, type Section, withoutFollowOns } from "./advice.ts";
 import { explained } from "./explain.ts";
 import { checkGeneratedNames } from "./generated-names.ts";
 import { isRecord, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
@@ -15,13 +16,8 @@ export type Severity = "error" | "warning";
 export interface Problem extends ProblemWithoutSeverity {
   severity: Severity;
   fix: string;
+  line: number;
 }
-
-export const problemLines = (place: string, { severity = "error", rule, message, fix }: { severity?: Severity; rule: string; message: string; fix: string }): string[] => [
-  `${place} ${severity}: breaks ${rule}`,
-  `  ${message}`,
-  `  fix: ${fix}`,
-];
 
 const isRule = (value: unknown): value is Rule => isRecord(value) && typeof valueOf(value, "urn") === "string" && Array.isArray(valueOf(value, "fix"));
 const FIXES = new Map(
@@ -42,8 +38,13 @@ export interface ContractFile {
 const SUFFIX = ".contract.yaml";
 const CORE_FILE = "core.contract.yaml";
 
+type LinedProblem = ProblemWithoutSeverity & { line?: number };
+
 interface ContractRead {
-  problems: ProblemWithoutSeverity[];
+  problems: LinedProblem[];
+  value?: unknown;
+  lineOf?: (path: readonly string[]) => number | undefined;
+  unread?: string;
   contract?: Record<string, unknown>;
   urn?: string | undefined;
   version?: unknown;
@@ -64,16 +65,17 @@ const identityOf = (value: unknown): { urn?: string; version: unknown; domain: u
 
 const readContract = ({ name, text }: ContractFile): ContractRead => {
   const stem = name.slice(name.lastIndexOf("/") + 1, -SUFFIX.length);
-  if (!name.endsWith(SUFFIX) || stem === "") return { problems: [problem("", "contract-file-name", `Must be named <domain>${SUFFIX}`)] };
-  const { value, problems: unread } = readYaml(text);
-  if (unread.length > 0) return { problems: unread };
+  if (!name.endsWith(SUFFIX) || stem === "") return { problems: [{ ...problem("", "contract-file-name", `Must be named <domain>${SUFFIX}`), found: name, fix: `Rename the file to ${String(identityOf(readYaml(text).value).domain ?? "<domain>")}${SUFFIX}` }] };
+  const { value, problems: unread, lineOf } = readYaml(text);
+  if (unread.length > 0) return { problems: unread, value, lineOf, unread: stem };
   const tagged = taggedContract(value);
   const parsed = parse(DomainContractSchema, tagged.value);
   const problems: ProblemWithoutSeverity[] = parsed.ok ? [] : parsed.issues.map((issue) => explained(issue, value, tagged));
   const { urn, version, domain } = identityOf(value);
-  const shaped = problems.length === 0;
-  if (typeof domain === "string" && domain !== stem) problems.push(problem("/contract/domain", "domain-matches-file", `Must be ${stem}, the name of the file`));
-  return { problems, ...(shaped ? { contract: value as Record<string, unknown> } : {}), urn, version };
+  const misnamed = typeof domain === "string" && domain !== stem;
+  const shaped = problems.length === 0 && !misnamed;
+  if (misnamed) problems.push({ ...problem("/contract/domain", "domain-matches-file", `Must be ${stem}, the name of the file`), fix: `Write ${stem} in place of ${domain}, or rename the file to ${domain}${SUFFIX}` });
+  return { problems, value, lineOf, ...(shaped ? { contract: value as Record<string, unknown> } : {}), urn, version };
 };
 
 const CORE_READ: ContractRead = { problems: [], contract: CORE_CONTRACT, ...identityOf(CORE_CONTRACT) };
@@ -81,6 +83,21 @@ const CORE_READ: ContractRead = { problems: [], contract: CORE_CONTRACT, ...iden
 const usesOf = (contract: unknown): [string, unknown][] => {
   const uses = valueOf(contract, "uses");
   return isRecord(uses) ? Object.entries(uses) : [];
+};
+
+const knownOf = ({ value: file }: ContractRead, index: Map<string, NamedRead>): Known => {
+  const { urn: own = "" } = identityOf(file);
+  const fileOf = (contract: string): unknown => (contract === own ? file : index.get(contract)?.contract);
+  const partsOf = (section: Section): string[] =>
+    [own, CORE_READ.urn!, ...usesOf(file).map(([other]) => other)].filter((contract, place, all) => all.indexOf(contract) === place).flatMap((contract) => {
+      const parts = valueOf(fileOf(contract), `${section}s`);
+      return isRecord(parts) ? Object.keys(parts).flatMap((name) => `${contract}:${section}:${name}`) : [];
+    });
+  const partOf = (urn: string): unknown => {
+    const [, namespace = "", domain = "", section = "", name = ""] = urn.split(":");
+    return valueOf(valueOf(fileOf(`urn:${namespace}:${domain}`), `${section}s`), name);
+  };
+  return { file, own, contracts: [...index.keys()], partsOf, partOf, versionOf: (contract) => index.get(contract)?.version };
 };
 
 export interface CheckedSet {
@@ -94,7 +111,7 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
   const index = new Map<string, NamedRead>();
   for (const read of reads) {
     if (read.urn === undefined) continue;
-    if (index.has(read.urn)) read.problems.push(problem("/contract", "one-file-per-contract", `Must be the only file of ${read.urn} in the set`));
+    if (index.has(read.urn)) read.problems.push({ ...problem("/contract", "one-file-per-contract", `Must be the only file of ${read.urn} in the set`), found: `${read.name} and ${index.get(read.urn)!.name}`, fix: `Remove one of the two files, or change the domain of one of them` });
     else index.set(read.urn, read);
   }
   const domains = new Map<string, string>();
@@ -112,6 +129,7 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
     seen.add(from);
     return usesOf(index.get(from)?.contract).some(([next]) => reaches(next, to, seen));
   };
+  const unread = new Set(given.map((read) => read.unread));
   const result = new Map<string, Problem[]>();
   for (const read of given) {
     const { contract = {}, urn = "" } = read;
@@ -119,13 +137,23 @@ export const checkContractSet = (files: ContractFile[]): CheckedSet => {
     for (const [other, version] of pins) {
       const found = index.get(other);
       if (other === urn) continue;
+      if (unread.has(other.split(":").at(-1))) continue;
       if (found === undefined) read.problems.push(problem(`/uses/${other}`, "loaded-contract", `Must give the file of ${other} with the contract`));
       else if (found.version !== version) read.problems.push(problem(`/uses/${other}`, "pinned-version", `Must pin the version of ${other} that is given, ${String(found.version)}`));
       else if (reaches(other, urn)) read.problems.push(problem(`/uses/${other}`, "acyclic-uses", `Must not use ${other}, which uses this contract in turn`));
     }
     const findContract = (other: string): Record<string, unknown> | undefined => (pins.get(other) === index.get(other)?.version ? index.get(other)?.contract : undefined);
     read.problems.push(...checkReferences(contract, findContract), ...checkGeneratedNames(contract));
-    const graded = read.problems.map((found): Problem => ({ ...found, severity: WARNINGS.includes(found.rule) ? "warning" : "error", fix: found.fix ?? fixOf(found.rule) }));
+    const known = knownOf(read, index);
+    const located = read.problems.map((found) => {
+      const told = advised(found, known);
+      return { ...told, fix: told.fix ?? fixOf(told.rule), line: found.line ?? read.lineOf?.(found.path.split("/").slice(1)) ?? 1 };
+    });
+    const [warnings, errors] = [true, false].map((isWarning) => located.filter(({ rule }) => WARNINGS.includes(rule) === isWarning)) as [typeof located, typeof located];
+    const graded = [
+      ...withoutFollowOns(errors, ({ path }) => `/rules/${path.split(":").at(-1)!}/check`).map((found): Problem => ({ ...found, severity: "error" })),
+      ...warnings.map((found): Problem => ({ ...found, severity: "warning" })),
+    ];
     result.set(read.name, [...(result.get(read.name) ?? []), ...graded]);
   }
   return { problems: Object.fromEntries(result), contracts: index };

@@ -38,7 +38,7 @@ const lineOf = (path: string, text: string): string => {
 };
 const contractAt = (path: string): string => `${join(out, "grading.contract.yaml")}#${path}`;
 const reports = (output: string, place: string, rule: string): void => {
-  assert.match(output, new RegExp(`^${escaped(place)} error: breaks ${escaped(`${RULE}:${rule}`)}\\n {2}.+\\n {2}fix: .+$`, "mu"), output);
+  assert.match(output, new RegExp(`^${escaped(place)} error: breaks ${escaped(`${RULE}:${rule}`)}\\n {2}.+\\n(?: {2}(?:found|allowed): .+\\n)*  fix: .+$`, "mu"), output);
 };
 const reportsBoth = (place: string, rule: string): void => {
   reports(checked.stdout, place, rule);
@@ -214,7 +214,7 @@ test("a folder that build did not write into is reported as built-files-present 
     const result = run("test", bare);
     assert.equal(result.status, 1);
     reports(result.stdout, join(bare, "grading.generated.ts"), "built-files-present");
-    assert.match(result.stdout, /^ {2}fix: Run urn-smith build with --out set to the folder of the contract$/mu);
+    assert.match(result.stdout, new RegExp(`^ {2}fix: Run urn-smith build --out ${escaped(bare)} ${escaped(join(bare, "grading.contract.yaml"))}$`, "mu"));
     assert.doesNotMatch(result.stdout, /implementation-present/u);
   } finally {
     rmSync(bare, { recursive: true, force: true });
@@ -232,7 +232,7 @@ test("a domain that calls a zone operation in a folder with no time zone data is
     writeFileSync(join(folder, "nights.features/midnight.feature"), MIDNIGHT);
     writeFileSync(join(folder, "nights.implementation.ts"), PRAGUE);
     const before = run("test", folder);
-    assert.equal(before.stdout, `${data} error: breaks ${RULE}:built-files-present\n  Must have the files that build writes beside the contract\n  fix: Run urn-smith build with --out set to the folder of the contract\n`);
+    assert.equal(before.stdout, `${data} error: breaks ${RULE}:built-files-present\n  Must have the files that build writes beside the contract\n  fix: Run urn-smith build --out ${folder} ${join(folder, "nights.contract.yaml")}\n`);
     assert.equal(run("build", "--out", folder, folder).stdout, `wrote ${data}\n`);
     assert.ok(statSync(data).size > 50_000);
     const after = run("test", folder);
@@ -318,12 +318,11 @@ test("an implementation that is not pure is refused by test at each line that br
     const result = run("test", impure);
     assert.equal(result.status, 1);
     const lines = readFileSync(core, "utf8").split("\n").length - 1;
-    for (const [line, found] of [[lines - 1, "Date.now"], [lines, "value[key]"]] as const) {
-      assert.match(
-        result.stdout,
-        new RegExp(`^${escaped(`${core}:${String(line)}`)} error: breaks ${escaped(`${RULE}:pure-implementation`)}\\n {2}Must use only the pure subset: no other import, no impure global, no inexact Math, no computed text key, no at\\(index\\), no constructor, no state\\n {2}fix: Import only the generated files and runtime, read a computed key with valueOf and an item with list\\[index\\], take the clock or randomness as input, and keep no value between calls\\n {2}cause: ${escaped(found)}$`, "mu"),
-        result.stdout,
-      );
+    const clock = ["Must not read the clock, because the same input must always give the same output", "Add the time to the input of the operation in the contract, and read it from the input"];
+    const key = ["Must not read a computed text key", "Read a key with valueOf(record, key) from the runtime, and an item with list[index]"];
+    for (const [line, found, [message, fix]] of [[lines - 1, "Date.now", clock], [lines, "value[key]", key]] as const) {
+      const told = `${core}:${String(line)} error: breaks ${RULE}:pure-implementation\n  ${message!}\n  fix: ${fix!}\n  cause: ${found}\n`;
+      assert.ok(result.stdout.includes(told), `${told}\n${result.stdout}`);
     }
     assert.equal(result.stdout.split("\n").filter((line) => line.endsWith(`${RULE}:pure-implementation`)).length, 2);
     assert.doesNotMatch(run("check", impure).stdout, /pure-implementation/u);

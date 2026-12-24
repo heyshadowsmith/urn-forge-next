@@ -47,5 +47,5 @@ const found = (appliesTo: string[], message: string, fix: string): string[] =>
     .map((problem) => `${problem.path} ${problem.rule}: ${problem.message}`);
 
 test("a failure message that names no parameter of the rule is refused at its path, with the message of message-parameters", () => {
-  assert.deepEqual(found(["decimal"], "Must be more than {flor}", "Use {floor} or more"), [`/rules/positive/failure-message ${RULE}:message-parameters: Must name in braces only parameters of the rule`]);
+  assert.deepEqual(found(["decimal"], "Must be more than {flor}", "Use {floor} or more"), [`/rules/positive/failure-message ${RULE}:message-parameters: Must not name {flor}, because the rule takes only floor`]);
 });

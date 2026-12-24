@@ -1,6 +1,7 @@
 import { basename } from "node:path";
 import { type Document, parseDocument, visit } from "yaml";
-import { problemLines } from "../contract/check-set.ts";
+import { choiceTold, type Told } from "./told.ts";
+import { problemLines } from "../contract/problem-lines.ts";
 import { cycleIn, NOT_WRITTEN, type Rule } from "../contracts/runtime.ts";
 import type * as Runtime from "../contracts/runtime.ts";
 import { enoughGeneratedInputsRule, generatedInputsPassRule, implementationReturnsRule, inputsInTimeRule, outputKeepsRulesRule, passingScenarioRule, plainNumberRule, sameOutputRule, stepValueFitsTypeRule } from "../contracts/scenario-checking.generated.ts";
@@ -145,7 +146,7 @@ const isUnwritten = (run: Run, error: unknown): boolean => {
 
 interface Refused {
   ok: false;
-  issues: Pick<Runtime.RuleIssue, "rule" | "path" | "message">[];
+  issues: Pick<Runtime.RuleIssue, "rule" | "path" | "message" | "fix">[];
   unwritten?: boolean;
 }
 
@@ -154,7 +155,7 @@ type Checked = { ok: true; value: unknown } | Refused;
 const checked = async (run: Run, type: TypeModel, value: unknown): Promise<Checked> => {
   const schema = await schemaOf(run, type);
   const cycle = schema === undefined ? cycleIn(value) : undefined;
-  if (cycle !== undefined) return { ok: false, issues: [{ rule: "urn:urn-smith:core:rule:value-fits-type", path: cycle, message: "Must not contain itself" }] };
+  if (cycle !== undefined) return { ok: false, issues: [{ rule: "urn:urn-smith:core:rule:value-fits-type", path: cycle, message: "Must not contain itself", fix: "Use a value that ends, as a JSON value does" }] };
   if (schema === undefined) return { ok: true, value: run.engine.enter(decimals(run, value)) };
   const parsed = run.rt.parse(schema, run.engine.enter(value));
   noteUnwritten(run, parsed.warnings);
@@ -162,6 +163,21 @@ const checked = async (run: Run, type: TypeModel, value: unknown): Promise<Check
 };
 
 const causeOf = (issues: Refused["issues"]): string => issues.slice(0, 1).map(({ path, message }) => `${path.length === 0 ? "" : `${pathText(path)}: `}${message}`).join("");
+
+const issueFix = (issues: Refused["issues"]): string | undefined => {
+  const [first] = issues;
+  if (first === undefined) return undefined;
+  return `Change the doc string${first.path.length === 0 ? "" : ` at ${pathText(first.path)}`}: ${first.fix}`;
+};
+
+const refusedFix = (rule: string, issues: Refused["issues"]): string => (issues[0] === undefined ? `Change the value of the When step to one that ${rule} refuses` : `Write ${issues[0].rule} in place of ${rule}, or change the value of the When step`);
+
+const passingFix = (operation: string): string => `Change ${camel(partName(operation).name)} in the implementation so that it gives what the scenario expects, or correct the scenario when the contract says otherwise`;
+
+const outputFix = (operation: OperationModel): string => {
+  const guards = conditionsOf(operation).map((guard) => camel(partName(guard).name));
+  return guards.length === 0 ? passingFix(operation.urn) : `Change ${guards.join(" or ")}, which picks the output, so that it gives what the scenario expects, or correct the scenario when the contract says otherwise`;
+};
 
 const notRefusedBy = (rule: string, issues: Refused["issues"]): string => {
   const [first] = issues;
@@ -317,8 +333,8 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, ca
   const lines: string[] = [];
   const troubled = new Set<string>();
   let current: string | undefined;
-  const report = (place: string, rule: Rule, details: string[], fix?: string): void => {
-    lines.push(...problemLines(place, { ...problem(0, rule), ...(fix === undefined ? {} : { fix }) }), ...details);
+  const report = (place: string, rule: Rule, details: string[], told: string | Told = {}): void => {
+    lines.push(...problemLines(place, { ...problem(0, rule), ...(typeof told === "string" ? { fix: told } : told) }), ...details);
     if (current !== undefined) troubled.add(current);
   };
   const reportThrown = (place: string, error: unknown): void => {
@@ -327,7 +343,7 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, ca
     report(place, rule, rule === sameOutputRule ? [] : [causeLine(refusal === undefined ? error : causeOf([refusal]))]);
   };
   const reportUnread = (place: string, { rule, cause }: { rule: Rule; cause: string }): void => report(place, rule, [causeLine(cause)]);
-  const reportMisfit = (place: string, cause: string, fix?: string): void => report(place, stepValueFitsTypeRule, [causeLine(cause)], fix);
+  const reportMisfit = (place: string, cause: string, told?: string | Told): void => report(place, stepValueFitsTypeRule, [causeLine(cause)], told);
   const waits = (found: { ok: boolean; unwritten?: boolean }): boolean => {
     if (found.unwritten === true && current !== undefined) troubled.add(current);
     return found.unwritten === true;
@@ -350,7 +366,7 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, ca
         const result = await checked(run, { ref: when.definition, arguments: {} }, value.value);
         if (waits(result)) continue;
         const refused = result.ok ? [] : result.issues;
-        if (then.kind === "value-refused" && !refused.some(({ rule }) => rule === then.rule)) reportMisfit(at(then.line), notRefusedBy(then.rule, refused));
+        if (then.kind === "value-refused" && !refused.some(({ rule }) => rule === then.rule)) reportMisfit(at(then.line), notRefusedBy(then.rule, refused), refusedFix(then.rule, refused));
         continue;
       }
       const operation = operationOf(domain, when.operation);
@@ -363,8 +379,8 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, ca
       const given = await checked(run, operation.input, input.value);
       if (waits(given)) continue;
       if (!given.ok) {
-        if (then.kind !== "input-refused") reportMisfit(at(when.line), causeOf(given.issues), checkFix(domain, operation, given.issues));
-        else if (!given.issues.some(({ rule }) => rule === then.rule)) reportMisfit(at(then.line), notRefusedBy(then.rule, given.issues));
+        if (then.kind !== "input-refused") reportMisfit(at(when.line), causeOf(given.issues), checkFix(domain, operation, given.issues) ?? issueFix(given.issues));
+        else if (!given.issues.some(({ rule }) => rule === then.rule)) reportMisfit(at(then.line), notRefusedBy(then.rule, given.issues), refusedFix(then.rule, given.issues));
         continue;
       }
       if (then.kind === "input-refused") {
@@ -373,11 +389,11 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, ca
         const call = callOf(run, owner, name);
         try {
           call(given.value);
-          reportMisfit(at(then.line), notRefusedBy(then.rule, []));
+          reportMisfit(at(then.line), notRefusedBy(then.rule, []), refusedFix(then.rule, []));
         } catch (error) {
           if (isUnwritten(run, error)) troubled.add(when.operation);
           else if (error instanceof OutputChanged) report(at(scenario.line), sameOutputRule, []);
-          else if (!refusalsOf(run, error).some(({ rule }) => rule === then.rule)) reportMisfit(at(then.line), notRefusedBy(then.rule, refusalsOf(run, error)));
+          else if (!refusalsOf(run, error).some(({ rule }) => rule === then.rule)) reportMisfit(at(then.line), notRefusedBy(then.rule, refusalsOf(run, error)), refusedFix(then.rule, refusalsOf(run, error)));
         }
         continue;
       }
@@ -388,18 +404,18 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, ca
         try {
           const result = call(given.value);
           const gave = answerOf(() => shown(result));
-          report(at(scenario.line), passingScenarioRule, "value" in gave ? [`  gave: ${String(gave.value)}`] : []);
+          report(at(scenario.line), passingScenarioRule, "value" in gave ? [`  gave: ${String(gave.value)}`] : [], passingFix(when.operation));
         } catch (error) {
           if (isUnwritten(run, error)) troubled.add(when.operation);
           else if (!failedAs(run, error, when.operation)) reportThrown(at(scenario.line), error);
-          else if (then.reason !== undefined && then.reason !== (error as Runtime.Failure).reason) report(at(scenario.line), passingScenarioRule, [`  gave: the reason ${shown((error as Runtime.Failure).reason)}`]);
+          else if (then.reason !== undefined && then.reason !== (error as Runtime.Failure).reason) report(at(scenario.line), passingScenarioRule, [`  gave: the reason ${shown((error as Runtime.Failure).reason)}`], passingFix(when.operation));
         }
         continue;
       }
       if (then.kind !== "output" && then.kind !== "no-value-output") continue;
       const declared = operation.outputs.find((output) => output.name === then.output);
       if (declared === undefined) {
-        reportMisfit(at(then.line), `The operation has no output ${then.output}`);
+        reportMisfit(at(then.line), `The operation has no output ${then.output}`, choiceTold(then.output, operation.outputs.map((output) => output.name)));
         continue;
       }
       const expectedText = yamlOf(run, then.kind === "output" ? (then.expected ?? "") : "");
@@ -410,7 +426,7 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, ca
       const expected: Checked = declared.value === undefined ? { ok: true, value: undefined } : await checked(run, declared.value, expectedText.value);
       if (waits(expected)) continue;
       if (!expected.ok) {
-        reportMisfit(at(then.line), causeOf(expected.issues));
+        reportMisfit(at(then.line), causeOf(expected.issues), issueFix(expected.issues));
         continue;
       }
       const { domain: owner, name } = partName(when.operation);
@@ -428,7 +444,7 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, ca
           continue;
         }
         if (picked !== then.output) {
-          report(at(scenario.line), passingScenarioRule, [`  gave: the output ${String(picked)}`]);
+          report(at(scenario.line), passingScenarioRule, [`  gave: the output ${String(picked)}`], outputFix(operation));
           continue;
         }
       }
@@ -445,7 +461,7 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, ca
       const [only] = operation.outputs;
       const actual = (operation.outputs.length === 1 ? { output: only?.name, value: result } : result) as { output?: unknown; value?: unknown };
       if (actual.output !== then.output) {
-        report(at(scenario.line), passingScenarioRule, [`  gave: the output ${String(actual.output)}`]);
+        report(at(scenario.line), passingScenarioRule, [`  gave: the output ${String(actual.output)}`], outputFix(operation));
         continue;
       }
       if (declared.value === undefined) continue;
@@ -456,7 +472,7 @@ export const scenarioOutcome = async (run: Run, domain: ContractWithFeatures, ca
         continue;
       }
       const difference = differenceAt(gave.value, expected.value);
-      if (difference !== undefined) report(at(scenario.line), passingScenarioRule, gaveLines(gave.value, expected.value, difference));
+      if (difference !== undefined) report(at(scenario.line), passingScenarioRule, gaveLines(gave.value, expected.value, difference), passingFix(when.operation));
     }
   }
   return { lines, troubled };

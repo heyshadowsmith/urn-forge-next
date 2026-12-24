@@ -41,7 +41,9 @@ const SET_RULES = [
   "satisfiable-definition",
   "tagged-variants",
   "type-arguments-match",
+  "type-with-structure",
   "unique-domain",
+  "valid-yaml",
 ];
 
 test("the contract-checking contract passes the check with no problem and no warning", () => {

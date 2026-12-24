@@ -17,7 +17,7 @@ const BRANCH_BASE = execFileSync("git", ["merge-base", "HEAD", "origin/main"], {
 const checkerDomain = (): ContractWithFeatures => {
   const model = checkingModel();
   const byUrn = new Map([coreModel(), model].map((each) => [each.contract.urn, each]));
-  return { contract: join(FOLDER, "contract-checking.contract.yaml"), model, byUrn, features: featuresIn(join(FOLDER, "contract-checking.features"), partsOf(model, byUrn)) };
+  return { contract: join(FOLDER, "contract-checking.contract.yaml"), model, byUrn, features: featuresIn(join(FOLDER, "contract-checking.features"), partsOf(model, byUrn), model) };
 };
 
 test("the contract path that each problem of the scenarios prints is a file", () => {
@@ -44,7 +44,7 @@ test("the check of each set rule has a scenario of a set that breaks the rule an
   const scenarios = checkerDomain().features.flatMap(({ read }) => read.feature?.scenarios ?? []);
   const results = (operation: string): Set<string> => new Set(scenarios.flatMap(({ when, then }) => (when.kind === "run" && when.operation === operation && then.kind === "output" ? [(then.expected ?? "").trim()] : [])));
   const set = Object.values(model.rules).filter((rule) => inputOf(model, rule.check) === SET_INPUT);
-  assert.equal(set.length, 33);
+  assert.equal(set.length, 35);
   for (const rule of set) assert.deepEqual([...results(rule.check)].sort(), ["false", "true"], rule.check);
 });
 

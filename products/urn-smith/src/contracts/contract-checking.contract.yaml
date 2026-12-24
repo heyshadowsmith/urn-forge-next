@@ -617,7 +617,7 @@ definitions:
           properties:
             - value
   found-problem:
-    description: A problem that check finds, with its place, the rule that it breaks, its message and its fix
+    description: A problem that check finds, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and an example
     intent: Tells an author what is wrong and how to fix it
     type: object
     type-parameters: none
@@ -628,6 +628,10 @@ definitions:
       message: string
       fix: string
       severity: urn:urn-smith:contract-checking:definition:severity
+      line: decimal
+      found: string
+      allowed: string
+      example: string
     rules:
       - urn:urn-smith:core:rule:required-properties:
           properties:
@@ -637,6 +641,7 @@ definitions:
             - message
             - fix
             - severity
+            - line
   found-problems:
     description: Each problem that check finds in a set of contract files, in order
     intent: Types the output of problems-of-set
@@ -1044,6 +1049,24 @@ rules:
     check: urn:urn-smith:contract-checking:operation:type-arguments-match-check
     failure-message: Must give each type parameter of the definition once, and no other
     fix: Give each type parameter once, and remove the others
+    severity: error
+  type-with-structure:
+    description: Each type that is not the type of a definition is string, decimal, boolean, a type parameter or a definition
+    intent: Keeps an object, an array, a map or a union from having no structure
+    applies-to:
+      - map
+    check: urn:urn-smith:contract-checking:operation:type-with-structure-check
+    failure-message: Must not be object, array, map or union alone, because only a definition says what is in it
+    fix: Declare a definition of this kind, and write its URN here
+    severity: error
+  valid-yaml:
+    description: Each contract file is YAML with no error
+    intent: Finds a wrong indent, a missing quote or a second entry of one name before any other rule
+    applies-to:
+      - map
+    check: urn:urn-smith:contract-checking:operation:valid-yaml-check
+    failure-message: Must be YAML that can be read
+    fix: Correct the YAML at the line
     severity: error
   unique-domain:
     description: No two contracts of the set have the same domain
@@ -1534,6 +1557,28 @@ operations:
   unique-domain-check:
     description: True when no file of the set breaks the rule unique-domain
     intent: Checks the rule unique-domain across the whole set
+    type-parameters: none
+    input: urn:urn-smith:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  type-with-structure-check:
+    description: True when no file of the set breaks the rule type-with-structure
+    intent: Checks the rule type-with-structure across the whole set
+    type-parameters: none
+    input: urn:urn-smith:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  valid-yaml-check:
+    description: True when no file of the set breaks the rule valid-yaml
+    intent: Checks the rule valid-yaml across the whole set
     type-parameters: none
     input: urn:urn-smith:contract-checking:definition:set-check-input
     outputs:

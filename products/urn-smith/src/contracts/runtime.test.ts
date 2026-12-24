@@ -45,7 +45,7 @@ test("each shape issue names its kind", () => {
   assert.equal(issue(object({}), []), "Must be an object");
   assert.equal(issue(list(string()), "a"), "Must be a list");
   assert.equal(issue(map(string(), string()), [1]), "Must be a map");
-  assert.equal(issue(unionByJsonType({ string: string() }), true), "Must be one of its variants");
+  assert.equal(issue(unionByJsonType({ string: string() }), true), "Must be a string");
 });
 
 test("a shape issue names the core rule that the parse enforces", () => {
@@ -196,7 +196,7 @@ test("an object that JSON cannot hold, such as a Map, a Set, a Date or a class i
   for (const value of [new Map([["a", "1"]]), new Set(["a"]), new Date(0), new Lamp()]) {
     assert.deepEqual(issuesOf(map(string(), string()), value), ["/ Must be a map"]);
     assert.deepEqual(issuesOf(object({ hours: string() }), value), ["/ Must be an object"]);
-    assert.deepEqual(issuesOf(unionByJsonType({ object: map(string(), string()) }), value), ["/ Must be one of its variants"]);
+    assert.deepEqual(issuesOf(unionByJsonType({ object: map(string(), string()) }), value), ["/ Must be an object"]);
   }
   assert.deepEqual(issuesOf(map(string(), string()), Object.assign(Object.create(null) as object, { a: "1" })), []);
 });
@@ -210,10 +210,10 @@ test("a property or a key whose value is undefined counts as missing, as in JSON
 
 test("json reads any JSON value with exact decimals, or only the kinds that it is given", () => {
   assert.deepEqual(parse(json(), { a: [1, "x", true, { b: 2.5 }] }), { ok: true, value: { a: [Decimal.of("1"), "x", true, { b: Decimal.of("2.5") }] }, warnings: [] });
-  assert.deepEqual(issuesOf(json(), { a: [new Date(0), null] }), ["/a/0 Must be one of its variants", "/a/1 Must be one of its variants"]);
+  assert.deepEqual(issuesOf(json(), { a: [new Date(0), null] }), ["/a/0 Must be a boolean, a string, an object, an array or a number", "/a/1 Must be a boolean, a string, an object, an array or a number"]);
   assert.deepEqual(parse(json("decimal", "string"), 4), { ok: true, value: Decimal.of("4"), warnings: [] });
-  assert.deepEqual(issuesOf(json("decimal", "string"), true), ["/ Must be one of its variants"]);
-  assert.deepEqual(issuesOf(json("array"), {}), ["/ Must be one of its variants"]);
+  assert.deepEqual(issuesOf(json("decimal", "string"), true), ["/ Must be a string or a number"]);
+  assert.deepEqual(issuesOf(json("array"), {}), ["/ Must be an array"]);
 });
 
 test("an issue of a map key names the key, and an issue of its value does not", () => {
@@ -277,7 +277,7 @@ test("a deep value of a list, a map and any JSON gives an issue too", () => {
 });
 
 test("a deep value that breaks its type gives the issues of its type", () => {
-  assert.deepEqual(issuesOf(object({}), chain(501)), ["/next Must not be here"]);
+  assert.deepEqual(issuesOf(object({}), chain(501)), ["/next Must not be here, because the object has no keys"]);
 });
 
 const reasonOf = (run: () => unknown): string => {

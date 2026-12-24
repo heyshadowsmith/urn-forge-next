@@ -45,7 +45,7 @@ const PURE = [
   'import ts from "typescript";\nvoid ts.createSourceFile;',
   'import { parse } from "yaml";\nvoid parse;',
   'import * as v from "valibot";\nvoid v;',
-  'import { problemLines } from "../contract/check-set.ts";\nvoid problemLines;',
+  'import { problemLines } from "../contract/problem-lines.ts";\nvoid problemLines;',
   "new Date(0);",
   "Date.UTC(2026, 0);",
   "void structuredClone(new Map());",
