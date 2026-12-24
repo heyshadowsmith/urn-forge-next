@@ -39,6 +39,7 @@ The command writes these files into the out folder:
 
 - the `<domain>.generated.ts` file of each contract of the set.
 - a copy of `runtime.ts`, `core.generated.ts`, `core.implementation.ts`, `case-folding.generated.ts`, `i-regexp.ts` and `tz-version.ts`, so the folder type-checks and runs with no file from outside it.
+- `time-zone-data.generated.ts`, with [the data of the time zones](#pinned-data) or with only UTC.
 - a stub `<domain>.implementation.ts` file for each contract with an operation that gives a value, when the folder has no such file.
 - a [scenario stub](feature-files.md#scenario-stubs) for each operation and each rule, when the folder has no such file.
 
@@ -324,7 +325,7 @@ The core operations work as follows:
 - `at-least-characters-check` and `at-most-characters-check` count code points.
 - `matches-pattern-check` reads [an I-Regexp](domain-contracts.md#patterns) with the matcher in `i-regexp.ts`, so no pattern can make a short text slow.
 - `standard-format-check` checks `date`, `date-time`, `time`, `uuid`, `email` and `uri` by the grammar of the RFC of each format.
-- `sha256` uses `node:crypto`, so the files work only with Node.js.
+- `sha256` computes the digest itself, so the files also run in a browser.
 
 ## The contract-checking files
 
@@ -349,10 +350,19 @@ Some core operations use data that changes with time, so URN Smith pins the vers
 `case-fold` maps each code point by simple case folding from Unicode 17.0.0.
 The table is in `case-folding.generated.ts`, which [the build](#build-the-files) copies into each out folder.
 
-The zone operations `date`, `parts`, `from-parts` and `format-time` read the tz database of Node.js.
-They work only with version `2026c` of the database, which `TZ_VERSION` in `tz-version.ts` pins.
-Node.js 24.21.0 has this version.
-With a different version, each zone operation throws a `Failure`.
+The zone operations `date`, `parts`, `from-parts` and `format-time` read the time zones from `time-zone-data.generated.ts`.
+The data is version `2026c` of the tz database, which `TZ_VERSION` in `tz-version.ts` names.
+The operations never read the time zones of the machine, so they give the same answer in each browser and each Node.js version.
+
+The data adds about 107 kB to a folder, so the build writes it only into a folder that uses time zones.
+A folder uses time zones when one of these is true:
+
+- A contract names `urn:urn-smith:core:definition:zone` or `urn:urn-smith:core:definition:time-parts`.
+- An implementation, or a module that it imports, calls a zone operation of the core.
+
+In a different folder, the file holds only UTC, and a zone operation throws a `Failure` for each other named zone.
+When an implementation gets its first call of a zone operation, run `build` again.
+Until then, `test` reports that the file breaks `built-files-present`, and does not run the scenarios of the domain.
 
 A zone is an IANA name, such as `Europe/Paris`, or a fixed offset, such as `+02:00`.
 

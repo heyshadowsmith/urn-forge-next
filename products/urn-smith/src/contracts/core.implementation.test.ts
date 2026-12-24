@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { NO_TIME_ZONE_DATA } from "../emit/typescript/time-zone-use.ts";
 import { differenceErrors, typeErrors } from "../gate.ts";
 import * as core from "./core.generated.ts";
-import { TZ_VERSION } from "./tz-version.ts";
+import type { CoreImplementation } from "./core.generated.ts";
 import { UNICODE } from "./case-folding.generated.ts";
+import type * as Runtime from "./runtime.ts";
 import { Decimal, Failure, parse } from "./runtime.ts";
 
 const d = (text: string): Decimal => Decimal.of(text);
@@ -24,6 +27,7 @@ const failure = (run: () => unknown): string => {
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const SCRATCH = fileURLToPath(new URL("../../generated/", import.meta.url));
+const FILES = ["core.generated.ts", "core.implementation.ts", "case-folding.generated.ts", "i-regexp.ts", "runtime.ts", "time-zone-data.generated.ts", "tz-version.ts"];
 
 test("core.generated.ts, core-contract.generated.ts, contract-checking.generated.ts and scenario-checking.generated.ts are what the build writes for the own contracts", () => {
   assert.deepEqual(differenceErrors(), []);
@@ -46,7 +50,7 @@ test("the core's generated file, implementation file, case folding table and run
   mkdirSync(SCRATCH, { recursive: true });
   const directory = mkdtempSync(join(SCRATCH, "core-"));
   try {
-    for (const name of ["core.generated.ts", "core.implementation.ts", "case-folding.generated.ts", "i-regexp.ts", "runtime.ts", "tz-version.ts"]) copyFileSync(join(HERE, name), join(directory, name));
+    for (const name of FILES) copyFileSync(join(HERE, name), join(directory, name));
     assert.deepEqual(typeErrors(directory), []);
   } finally {
     rmSync(directory, { recursive: true, force: true });
@@ -63,6 +67,13 @@ test("distinct-items-check and one-of-choices-check compare by structure", () =>
 
 test("sha256 gives the digest in lowercase hex digits", () => {
   assert.equal(core.sha256({ text: "abc" }), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+});
+
+test("sha256 gives the digests of node:crypto for texts of each length around the size of a block", () => {
+  for (let length = 0; length <= 130; length += 1) {
+    const text = "a%é€😀".repeat(length).slice(0, length).toWellFormed();
+    assert.equal(core.sha256({ text }), createHash("sha256").update(text, "utf8").digest("hex"), String(length));
+  }
 });
 
 test("matches-pattern-check reads an I-Regexp, where a dot never matches a line break", () => {
@@ -139,15 +150,35 @@ const numbers = (parts: core.TimeParts): string =>
 const time = (year: number, month: number, day: number, hour: number, minute: number, second: string): core.TimeParts =>
   ({ year: d(String(year)), month: d(String(month)), day: d(String(day)), hour: d(String(hour)), minute: d(String(minute)), second: d(second), weekday: d("1"), "day-of-year": d("1") }) as unknown as core.TimeParts;
 
-test("the zone operations need the tz database version that the core pins", () => {
-  assert.equal(TZ_VERSION, "2026c");
-  assert.equal(process.versions.tz, TZ_VERSION);
-  const found = Object.getOwnPropertyDescriptor(process.versions, "tz") as PropertyDescriptor;
-  Object.defineProperty(process.versions, "tz", { ...found, value: "2000a" });
+test("the zone operations read their own time zone data, not the data of the machine", () => {
+  const found = Object.getOwnPropertyDescriptor(globalThis, "process") as PropertyDescriptor;
+  const format = Intl.DateTimeFormat;
+  Object.defineProperty(globalThis, "process", { value: undefined, configurable: true });
+  Object.defineProperty(Intl, "DateTimeFormat", { value: undefined, configurable: true, writable: true });
+  const texts: string[] = [];
   try {
-    assert.equal(failure(() => core.formatTime({ at: at("1970-01-01T00:00:00Z"), zone: zone("UTC") })), "urn:urn-smith:core:operation:format-time");
+    texts.push(core.formatTime({ at: at("2026-07-01T00:00:00Z"), zone: zone("Asia/Tokyo") }));
   } finally {
-    Object.defineProperty(process.versions, "tz", found);
+    Object.defineProperty(globalThis, "process", found);
+    Object.defineProperty(Intl, "DateTimeFormat", { value: format, configurable: true, writable: true });
+  }
+  assert.deepEqual(texts, ["2026-07-01T09:00:00+09:00"]);
+});
+
+test("a folder with no time zone data takes UTC and a fixed offset, and tells how to get the data for a named zone", async () => {
+  mkdirSync(SCRATCH, { recursive: true });
+  const directory = mkdtempSync(join(SCRATCH, "zones-"));
+  try {
+    for (const name of FILES) copyFileSync(join(HERE, name), join(directory, name));
+    writeFileSync(join(directory, "time-zone-data.generated.ts"), NO_TIME_ZONE_DATA);
+    const { implementation } = (await import(pathToFileURL(join(directory, "core.implementation.ts")).href)) as { implementation: CoreImplementation };
+    const { Decimal: Local } = (await import(pathToFileURL(join(directory, "runtime.ts")).href)) as typeof Runtime;
+    const start = { seconds: Local.of("0") } as unknown as core.Timestamp;
+    assert.equal(implementation.formatTime({ at: start, zone: zone("+02:00") }), "1970-01-01T02:00:00+02:00");
+    assert.equal(implementation.formatTime({ at: start, zone: zone("UTC") }), "1970-01-01T00:00:00Z");
+    assert.throws(() => implementation.formatTime({ at: start, zone: zone("Asia/Tokyo") }), /Asia\/Tokyo needs the time zone data, which this folder does not have; .* run urn-smith build again/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
   }
 });
 

@@ -1,9 +1,8 @@
-import { createHash } from "node:crypto";
 import { type CoreImplementation, DurationSchema, type Timestamp, TimePartsSchema, TimestampSchema } from "./core.generated.ts";
 import { CASE_FOLDS } from "./case-folding.generated.ts";
 import { matchesPattern } from "./i-regexp.ts";
 import { parseOrFail, Decimal, Failure, jsonType, valueOf } from "./runtime.ts";
-import { requireTzVersion } from "./tz-version.ts";
+import { TIME_ZONES, UNKNOWN_ZONE } from "./time-zone-data.generated.ts";
 
 export { TZ_VERSION } from "./tz-version.ts";
 
@@ -30,6 +29,7 @@ const whole = (value: Decimal): number => Number(value.units);
 const entryCount = (map: object): number => Object.values(map).filter((value) => value !== undefined).length;
 
 const SECOND = 1;
+const QUARTER = 900;
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -116,31 +116,65 @@ const civilFromDays = (days: number): [number, number, number, number] => {
 };
 
 const FIXED_ZONE = /^([+-])([01]\d|2[0-3]):([0-5]\d)$/;
-const GMT = /^GMT([+-])(\d\d):(\d\d)(?::(\d\d))?$/;
-
-const signed = (sign: string, hours: string, minutes: string, seconds: string): number => (sign === "-" ? -1 : 1) * (Number(hours) * HOUR + Number(minutes) * MINUTE + Number(seconds));
 
 const fixedOffset = (text: string): number | undefined => {
   const found = FIXED_ZONE.exec(text);
-  return found === null ? undefined : signed(found[1]!, found[2]!, found[3]!, "0");
+  return found === null ? undefined : (found[1] === "-" ? -1 : 1) * (Number(found[2]) * HOUR + Number(found[3]) * MINUTE);
 };
 
-const offsetsOf = (name: string, zone: string): ((seconds: number) => number) => {
-  requireTzVersion(`${OPERATION}${name}`);
+type OffsetAt = (seconds: number) => number;
+
+const ZONE_LINES = new Map(
+  TIME_ZONES.trim()
+    .split("\n")
+    .flatMap((line) => {
+      const [names, ...rest] = line.split("|");
+      return names!.split(" ").map((name) => [name.toLowerCase(), rest] as const);
+    }),
+);
+const ZONE_OFFSETS = new Map<string, OffsetAt>();
+
+const DIGITS = 36;
+
+const changesIn = (offsets: number[], steps: string): { at: number; offset: number }[] => {
+  let at = 0;
+  return [...steps.matchAll(/(\.?)(-?\w+)(\w)/g)].map(([, exact, step, index]) => {
+    at += Number.parseInt(step!, DIGITS) * (exact === "." ? SECOND : QUARTER);
+    return { at, offset: offsets[Number.parseInt(index!, DIGITS)]! };
+  });
+};
+
+const yearlyChange = (rule: string): ((year: number) => { at: number; offset: number }) => {
+  const [month, week, weekday, time, before, offset] = rule.split(" ").map(Number) as [number, number, number, number, number, number];
+  return (year) => {
+    const [first, next] = [Date.UTC(year, month, 1), Date.UTC(year, month + 1, 1)].map((start) => start / 1000 / DAY) as [number, number];
+    const day = first + ((weekday + 7 - civilFromDays(first)[3]) % 7) + 7 * (week - 1);
+    return { at: (day < next ? day : day - 7) * DAY + time - before, offset };
+  };
+};
+
+const offsetAtOf = ([offsetTexts, steps, rules]: string[]): OffsetAt => {
+  const offsets = offsetTexts!.split(" ").map(Number);
+  const changes = changesIn(offsets, steps!);
+  const yearly = rules === "" ? [] : rules!.split(",").map(yearlyChange);
+  return (seconds) => {
+    const index = changes.findLastIndex(({ at }) => at <= seconds);
+    if (yearly.length === 0 || index < changes.length - 1) return changes[index]?.offset ?? offsets[0]!;
+    const [year] = civilFromDays(Math.floor(seconds / DAY));
+    const found = yearly.map((change) => change(year));
+    return (found.findLast(({ at }) => at <= seconds) ?? found.at(-1)!).offset;
+  };
+};
+
+const offsetsOf = (name: string, zone: string): OffsetAt => {
   const fixed = fixedOffset(zone);
   if (fixed !== undefined) return () => fixed;
-  if (!/^[A-Za-z]/.test(zone)) return fail(name, `${zone} is not a zone`);
-  let format: Intl.DateTimeFormat;
-  try {
-    format = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "longOffset" });
-  } catch {
-    return fail(name, `${zone} is not a zone`);
-  }
-  return (seconds) => {
-    const text = format.formatToParts(new Date(seconds * 1000)).find((part) => part.type === "timeZoneName")!.value;
-    const [, sign, hours, minutes, rest = "0"] = GMT.exec(text)!;
-    return signed(sign!, hours!, minutes!, rest);
-  };
+  const key = zone.toLowerCase();
+  const line = ZONE_LINES.get(key);
+  if (line === undefined) return fail(name, `${zone} ${UNKNOWN_ZONE}`);
+  const offsetAt = ZONE_OFFSETS.get(key) ?? offsetAtOf(line);
+  ZONE_OFFSETS.set(key, offsetAt);
+  return offsetAt;
 };
 
 const ONE = Decimal.of("1");
@@ -180,11 +214,54 @@ const firstAtOrAfter = (offsetAt: (seconds: number) => number, local: number): n
   return low;
 };
 
+const ROUNDS = `
+428a2f98 71374491 b5c0fbcf e9b5dba5 3956c25b 59f111f1 923f82a4 ab1c5ed5 d807aa98 12835b01 243185be 550c7dc3 72be5d74 80deb1fe 9bdc06a7 c19bf174
+e49b69c1 efbe4786 0fc19dc6 240ca1cc 2de92c6f 4a7484aa 5cb0a9dc 76f988da 983e5152 a831c66d b00327c8 bf597fc7 c6e00bf3 d5a79147 06ca6351 14292967
+27b70a85 2e1b2138 4d2c6dfc 53380d13 650a7354 766a0abb 81c2c92e 92722c85 a2bfe8a1 a81a664b c24b8b70 c76c51a3 d192e819 d6990624 f40e3585 106aa070
+19a4c116 1e376c08 2748774c 34b0bcb5 391c0cb3 4ed8aa4a 5b9cca4f 682e6ff3 748f82ee 78a5636f 84c87814 8cc70208 90befffa a4506ceb bef9a3f7 c67178f2
+`
+  .trim()
+  .split(/\s/)
+  .map((word) => Number.parseInt(word, 16));
+const HASH_START = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+const BLOCK = 64;
+
+const turned = (word: number, ...bits: number[]): number => bits.reduce((sum, bit) => sum ^ ((word >>> bit) | (word << (32 - bit))), 0);
+
+const paddedBytes = (text: string): number[] => {
+  const bytes = [...encodeURIComponent(text).matchAll(/%(..)|./g)].map(([shown, code]) => (code === undefined ? shown.charCodeAt(0) : Number.parseInt(code, 16)));
+  const zeros = (BLOCK - ((bytes.length + 9) % BLOCK)) % BLOCK;
+  const size = (bytes.length * 8).toString(16).padStart(16, "0");
+  return [...bytes, 0x80, ...Array.from({ length: zeros }, () => 0), ...[...size.matchAll(/../g)].map(([byte]) => Number.parseInt(byte, 16))];
+};
+
+const hashOfBlock = (hash: number[], block: number[]): number[] => {
+  const words = Array.from({ length: BLOCK / 4 }, (_, index) => block.slice(4 * index).slice(0, 4).reduce((word, byte) => (word << 8) | byte));
+  let [a, b, c, d, e, f, g, h] = hash as [number, number, number, number, number, number, number, number];
+  for (const [index, round] of ROUNDS.entries()) {
+    if (index >= words.length) {
+      const [early, late] = [words[index - 15]!, words[index - 2]!];
+      words.push((words[index - 16]! + (turned(early, 7, 18) ^ (early >>> 3)) + words[index - 7]! + (turned(late, 17, 19) ^ (late >>> 10))) | 0);
+    }
+    const first = (h + turned(e, 6, 11, 25) + ((e & f) ^ (~e & g)) + round + words[index]!) | 0;
+    const second = turned(a, 2, 13, 22) + ((a & b) ^ (a & c) ^ (b & c));
+    [a, b, c, d, e, f, g, h] = [(first + second) | 0, a, b, c, (d + first) | 0, e, f, g];
+  }
+  return [a, b, c, d, e, f, g, h].map((word, index) => (word + hash[index]!) | 0);
+};
+
+const sha256Of = (text: string): string => {
+  const bytes = paddedBytes(text);
+  let hash = HASH_START;
+  for (let start = 0; start < bytes.length; start += BLOCK) hash = hashOfBlock(hash, bytes.slice(start, start + BLOCK));
+  return hash.map((word) => (word >>> 0).toString(16).padStart(8, "0")).join("");
+};
+
 const two = (value: number): string => String(value).padStart(2, "0");
 
 export const implementation: CoreImplementation = {
   caseFold: (input) => Array.from(input.text, (character) => CASE_FOLD.get(character.codePointAt(0)!) ?? character).join(""),
-  sha256: (input) => createHash("sha256").update(input.text, "utf8").digest("hex"),
+  sha256: (input) => sha256Of(input.text),
   timestampOf: (input) => {
     const found = DATE_TIME.exec(input.text);
     const date = dateOf(input.text.slice(0, 10));

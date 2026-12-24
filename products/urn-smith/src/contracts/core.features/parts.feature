@@ -50,3 +50,13 @@ Feature: parts
       """
       {"year": 2024, "month": 12, "day": 31, "hour": 9, "minute": 0, "second": 0, "weekday": 2, "day-of-year": 366}
       """
+
+  Scenario: New York before it had a standard time
+    When I run "urn:urn-smith:core:operation:parts" with:
+      """
+      {"at": {"seconds": -3786825600}, "zone": "America/New_York"}
+      """
+    Then the output is "result":
+      """
+      {"year": 1849, "month": 12, "day": 31, "hour": 19, "minute": 3, "second": 58, "weekday": 1, "day-of-year": 365}
+      """

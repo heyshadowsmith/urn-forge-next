@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { type ContractFile, problemLines } from "../../contract/check-set.ts";
 import { buildModels, coreModel } from "../../model/normalize.ts";
 import { writeImplementationStub, writeGenerated } from "./write.ts";
+import { folderUsesTimeZones, NO_TIME_ZONE_DATA, TIME_ZONE_FILE } from "./time-zone-use.ts";
 import { emitContract, fileName, implementationFileName, implementationStubText, RUNTIME_DIRECTORY } from "./emit.ts";
 
 export interface BuildResult {
@@ -33,5 +34,7 @@ export const buildContractSet = (files: ContractFile[], out: string, strict = fa
     if (stub !== undefined && writeImplementationStub(join(out, implementationFileName(model.contract.domain)), stub)) written.push(implementationFileName(model.contract.domain));
   }
   for (const file of COPIED_FILES) if (copy(file, out)) written.push(file);
+  const zoned = folderUsesTimeZones(out, models.map((model) => model.contract.domain));
+  if (zoned ? copy(TIME_ZONE_FILE, out) : writeGenerated(join(out, TIME_ZONE_FILE), NO_TIME_ZONE_DATA)) written.push(TIME_ZONE_FILE);
   return { lines, failed: false, written: written.sort().map((file) => join(out, file)) };
 };

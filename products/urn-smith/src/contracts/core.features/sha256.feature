@@ -40,3 +40,53 @@ Feature: sha256
       """
       "cf5b16a778af8380036ce59e7b0492370b249b11e8f07a51afac45037afee9d1"
       """
+
+  Scenario: Letters of two and four bytes
+    When I run "urn:urn-smith:core:operation:sha256" with:
+      """
+      {"text": "é€😀%"}
+      """
+    Then the output is "result":
+      """
+      "3d66d1aeb754aac8387950155ca1ac82df5a25a27ab0bbc07e9d0f61749586b4"
+      """
+
+  Scenario: A text that fills a block with its end
+    When I run "urn:urn-smith:core:operation:sha256" with:
+      """
+      {"text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+      """
+    Then the output is "result":
+      """
+      "9f4390f8d30c2dd92ec9f095b65e2b9ae9b0a925a5258e241c9f1e910f734318"
+      """
+
+  Scenario: A text whose end needs one more block
+    When I run "urn:urn-smith:core:operation:sha256" with:
+      """
+      {"text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+      """
+    Then the output is "result":
+      """
+      "b35439a4ac6f0948b6d6f9e3c6af0f5f590ce20f1bde7090ef7970686ec6738a"
+      """
+
+  Scenario: A text of one block
+    When I run "urn:urn-smith:core:operation:sha256" with:
+      """
+      {"text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+      """
+    Then the output is "result":
+      """
+      "ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb"
+      """
+
+  Scenario: A text of three blocks
+    When I run "urn:urn-smith:core:operation:sha256" with:
+      """
+      {"text": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}
+      """
+    Then the output is "result":
+      """
+      "2523d486d8b4eccce402728bf90f5c4632a6c4cf61d109c176f59c06c49c6114"
+      """

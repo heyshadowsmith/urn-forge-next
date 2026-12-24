@@ -99,3 +99,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0093-name-the-reason-of-a-refusal.md`](0093-name-the-reason-of-a-refusal.md) decides that the step `Then the run fails with the reason "<reason>"` expects a refusal with exactly that reason.
 - [`0094-reach-more-inputs-in-the-property-run.md`](0094-reach-more-inputs-in-the-property-run.md) decides that the property run also makes inputs from the scenarios, and that `test` warns when an operation gets fewer than 20 inputs.
 - [`0095-refuse-contracts-that-can-never-work.md`](0095-refuse-contracts-that-can-never-work.md) decides that `check` refuses a definition that no value can meet, a rule whose check gives no boolean, and a folder with no contract.
+- [`0096-ship-the-time-zone-data-with-the-core.md`](0096-ship-the-time-zone-data-with-the-core.md) decides that the core reads its own time zone data, which `build` writes only into a folder that uses time zones.

@@ -18,6 +18,7 @@ This directory contains the ledger of the answers of the human, and the checks t
 - [`core.implementation.ts`](core.implementation.ts) is the copy of the implementation of the core that the `core.generated.ts` of the guard imports.
 - [`case-folding.generated.ts`](case-folding.generated.ts) is the copy of the case folding table that the core operations of the guard import.
 - [`i-regexp.ts`](i-regexp.ts) is the copy of the pattern matcher that the core operations of the guard import.
+- [`time-zone-data.generated.ts`](time-zone-data.generated.ts) is the copy of the time zone data, with only UTC, that the core operations of the guard import.
 - [`tz-version.ts`](tz-version.ts) is the copy of the pinned tz database version that the core operations of the guard import.
 - [`answers.ts`](answers.ts) prints the latest options that the human picked.
 - [`commitlint-plugin.ts`](commitlint-plugin.ts) holds the `why-from-human` rule of commitlint.

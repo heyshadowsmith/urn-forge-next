@@ -73,5 +73,6 @@ The command downloads the case folding data of that version from the Unicode web
 The tests check the zone operations of the core against `tzdata.zi` in `products/urn-smith/src/value-generator/`.
 This file is the source text of the pinned tz database, without a change.
 When you change `TZ_VERSION`, replace the file with the `tzdata.zi` of the same version.
+Then run `node products/urn-smith/src/contracts/time-zone-table.ts` with a Node.js that has that version, which writes `time-zone-data.generated.ts` again.
 The Python package [tzdata](https://pypi.org/project/tzdata/) contains it, next to the compiled zones.
 A test fails when the two versions are different.

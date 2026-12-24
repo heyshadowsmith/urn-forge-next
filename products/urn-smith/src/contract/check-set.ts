@@ -30,7 +30,7 @@ export const fixOf = (rule: string): string => FIXES.get(rule) ?? "";
 
 const WARNINGS = [`${CONTRACT_CHECKING_URN}:rule:deprecated-part`];
 
-export const RESERVED_DOMAINS = ["core", "case-folding"];
+export const RESERVED_DOMAINS = ["core", "case-folding", "time-zone-data"];
 
 export interface ContractFile {
   name: string;
