@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import * as v from "valibot";
+import { stop } from "../clause-check/stop.ts";
 import { baseBranch, createsPr, describesPr, headBranch, repoOf } from "./creates-pr.ts";
 import { openPullRequest, PullRequestFactsSchema } from "./pr-prep.generated.ts";
 import { reportVerdict, riskReportFile } from "./risk-report.ts";
@@ -16,8 +17,7 @@ const input: HookInput = JSON.parse(readFileSync(0, "utf8"));
 const command = input.tool_input.command ?? "";
 if (!createsPr(input.tool_name, command)) process.exit(0);
 if (describesPr(command, input.tool_input.body ?? "")) {
-  process.stderr.write("Leave the description of a new pull request empty, with no body, body file, input file or fill flag. Then run tools/pr-summary/update-pr.ts, which writes the whole description.\n");
-  process.exit(2);
+  stop("urn:urn-smith-tools:pr-prep:operation:has-description", "Leave the description of a new pull request empty, with no body, body file, input file or fill flag. Then run tools/pr-summary/update-pr.ts, which writes the whole description.", 2);
 }
 
 const git = (...args: string[]): string =>
@@ -55,6 +55,4 @@ const readStacks = (): Partial<ReturnType<typeof stackFacts>> & { "stacks-error"
 };
 
 const answer = openPullRequest(v.parse(PullRequestFactsSchema, { branch, "head-commit": head, base, stacks: [], ...readPrepared(), ...readVerdict(), ...readStacks() }));
-if (answer.output === "allowed") process.exit(0);
-process.stderr.write(`${answer.value}\n`);
-process.exit(2);
+if (answer.output !== "allowed") stop("urn:urn-smith-tools:pr-prep:operation:open-pull-request", answer.value, 2);

@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import * as v from "valibot";
+import { stop } from "../clause-check/stop.ts";
 import { createsPr, headBranch } from "../pr-prep/creates-pr.ts";
 import { checkBranch, describe } from "./branch.ts";
 import { checkTitle } from "./check.ts";
@@ -36,32 +37,29 @@ export const readCommand = (command: string): CommandRead => {
     ...(titled.output === "titled" ? { title: titled.value } : {}),
   };
 };
-const deny: (reason: string) => never = (reason) => {
-  process.stderr.write(`${reason}\n`);
-  process.exit(2);
-};
+const deny: (clause: string, reason: string) => never = (clause, reason) => stop(clause, reason, 2);
 
 const main = (): void => {
   const input: Input = JSON.parse(readFileSync(0, "utf8"));
   const cwd = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
   const path = input.tool_input.file_path ?? input.tool_input.notebook_path ?? "";
-  if (path.includes(LEDGER_FILE)) deny("Only the hook that records the human's answers may write the why ledger.");
+  if (path.includes(LEDGER_FILE)) deny("urn:urn-smith-tools:why-ledger:operation:names-ledger", "Only the hook that records the human's answers may write the why ledger.");
   const command = input.tool_input.command ?? "";
   const read = readCommand(command);
-  if (read.tampering) deny(`Blocked: ${read.tampering}.`);
+  if (read.tampering) deny("urn:urn-smith-tools:why-ledger:operation:tampering-reason", `Blocked: ${read.tampering}.`);
   const git = (...args: string[]): string => execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
   const ledger = (): ReturnType<typeof readLedger> => readLedger(ledgerPath(cwd));
   const branchCheck = (branch: string): void => {
     const head = branch === "" ? "HEAD" : `refs/heads/${branch}`;
     const problems = checkBranch(cwd, "origin/main", head, ledger());
-    if (problems.length > 0) deny(`These commits hold text that the human did not give as an answer:\n${describe(problems)}\nAsk the human, then rewrite the commits with the text of the options that the human picks.`);
+    if (problems.length > 0) deny(problems[0].rule === "why-reason-from-human" ? "urn:urn-smith-tools:why-ledger:operation:reason-problems" : "urn:urn-smith-tools:why-ledger:operation:message-problems", `These commits hold text that the human did not give as an answer:\n${describe(problems)}\nAsk the human, then rewrite the commits with the text of the options that the human picks.`);
   };
   if (read["is-push"] === true && read["deletes-branch"] !== true) branchCheck(read["pushed-branch"] ?? "");
   if (createsPr(input.tool_name, command)) {
     const title = input.tool_input.title ?? read.title;
-    if (title === undefined) deny('Pass the pull request title as -f title="..." so that it can be checked.');
+    if (title === undefined) deny("urn:urn-smith-tools:why-ledger:operation:has-title", 'Pass the pull request title as -f title="..." so that it can be checked.');
     const problems = checkTitle(title, ledger());
-    if (problems.length > 0) deny(`${problems[0].message}. Ask the human for the title.`);
+    if (problems.length > 0) deny("urn:urn-smith-tools:why-ledger:operation:title-problems", `${problems[0].message}. Ask the human for the title.`);
     branchCheck(headBranch(command) ?? input.tool_input.head ?? git("branch", "--show-current"));
   }
 };

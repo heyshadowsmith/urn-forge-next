@@ -20,7 +20,8 @@
   "scripts": {
     "prepare": "husky",
     "test": "node --test 'tools/**/*.test.ts' 'products/urn-smith/**/*.test.ts'",
-    "lint": "eslint .",
+    "lint": "eslint . && npm run lint:clauses",
+    "lint:clauses": "node tools/clause-check/cli.ts --base origin/main",
     "lint:markdown": "markdownlint-cli2",
     "lint:prose": "vale --glob='{knowledge,products}/**/*.md' .",
     "build": "npm run build --workspace products/urn-smith && node tools/tool-build/cli.ts",

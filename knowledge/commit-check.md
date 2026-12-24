@@ -25,6 +25,7 @@ The check runs these steps:
    A change of only Markdown files runs `lint:markdown`, `lint:prose` and `build:sites`.
    This list includes the `build:sites` script, because the two VitePress sites build from Markdown.
    All other changes run `test`, `lint`, `lint:markdown`, `lint:prose`, `build` and `build:sites`.
+   The root `lint` script runs ESLint, and then [the clause check](clause-check.md).
    The root `build` script runs the `build` script of the `urn-smith` workspace, which runs [the product build](product-build.md).
    The product build compares each model with its snapshot, builds the test contract set, and type-checks and lints the output.
    Then the root `build` script runs [the tool build check](tool-build.md).

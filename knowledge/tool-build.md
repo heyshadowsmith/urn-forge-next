@@ -19,6 +19,7 @@ Each folder directly in `tools/` that holds a `<domain>.contract.yaml` file is a
 No list names the tools.
 These folders hold a contract:
 
+- [The folder of the clause check](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/clause-check) holds `urn:urn-smith-tools:clause-check`, which finds each refusal that names no clause of a contract.
 - [The folder of the docs check](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/docs-check) holds `urn:urn-smith-tools:docs-check`, which defines `docs-map.yml` and finds the problems in the docs of a pull request.
 - [The folder of the GitHub retry helper](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/github-retry) holds `urn:urn-smith-tools:github-retry`, which sets if and when a tool tries a GitHub API request again.
 - [The folder of the doctor](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/doctor) holds `urn:urn-smith-tools:doctor`, which compares the versions of Node.js and Vale.
@@ -44,6 +45,7 @@ The tool folder holds what the command writes, with its own copy of the five fil
 To build the files of the tools again, run these commands in the root folder of the repository:
 
 ```sh
+node products/urn-smith/src/shell/cli.ts build --strict --out tools/clause-check tools/clause-check
 node products/urn-smith/src/shell/cli.ts build --strict --out tools/docs-check tools/docs-check
 node products/urn-smith/src/shell/cli.ts build --strict --out tools/doctor tools/doctor
 node products/urn-smith/src/shell/cli.ts build --strict --out tools/eslint-plugin-no-comments tools/eslint-plugin-no-comments
@@ -58,6 +60,7 @@ node products/urn-smith/src/shell/cli.ts build --strict --out tools/why-ledger t
 To test the scenarios of the tools, run these commands in the root folder of the repository:
 
 ```sh
+node products/urn-smith/src/shell/cli.ts test tools/clause-check
 node products/urn-smith/src/shell/cli.ts test tools/docs-check
 node products/urn-smith/src/shell/cli.ts test tools/doctor
 node products/urn-smith/src/shell/cli.ts test tools/eslint-plugin-no-comments
