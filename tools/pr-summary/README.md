@@ -16,6 +16,7 @@ This directory contains the tool that writes the description and the labels of a
 - [`core.implementation.ts`](core.implementation.ts) is the copy of the implementation of the URN Smith core that the pr-summary copy of `core.generated.ts` loads.
 - [`case-folding.generated.ts`](case-folding.generated.ts) is the copy of the case folding table that the pr-summary copy of `core.implementation.ts` loads.
 - [`i-regexp.ts`](i-regexp.ts) is the copy of the pattern matcher that the pr-summary copy of `core.implementation.ts` loads.
+- [`time-zone-data.generated.ts`](time-zone-data.generated.ts) is the copy of the time zone data, with only UTC, that the pr-summary copy of `core.implementation.ts` loads.
 - [`tz-version.ts`](tz-version.ts) is the copy of the pinned tz database version that the pr-summary copy of `core.implementation.ts` loads.
 - [`title.commitlint.config.ts`](title.commitlint.config.ts) configures commitlint to check the pull request title with no body or trailer rules.
 - [`update-pr.ts`](update-pr.ts) replaces the whole pull request description with the summary, and changes the labels as the contract plans.

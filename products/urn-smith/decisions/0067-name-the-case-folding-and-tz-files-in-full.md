@@ -1,6 +1,6 @@
 # 0067: Name the case folding and tz files in full
 
-Status: accepted
+Status: amended by 0096
 
 Date: 2026-12-19
 

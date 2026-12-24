@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -80,10 +80,11 @@ const BREAKS: [string, string, string, string?][] = [
   ["fromParts", "instants.length !== 1", "instants.length < 1"],
   ["formatTime", "time.offset === 0 ?", "time.offset === 1 ?"],
   ["caseFold", "?? character", "?? character.toLowerCase()"],
-  ["sha256", '"utf8"', '"utf16le"'],
+  ["sha256", "turned(early, 7, 18)", "turned(early, 7, 19)"],
 ];
 
 const folder = built(contractsIn(join(ROOT, "examples")));
+copyFileSync(fileURLToPath(new URL("../contracts/time-zone-data.generated.ts", import.meta.url)), join(folder, "time-zone-data.generated.ts"));
 
 const broken = async (name: string, from: string, to: string, file = "core.implementation.ts"): Promise<CoreUnderTest> => {
   const text = readFileSync(join(folder, file), "utf8");

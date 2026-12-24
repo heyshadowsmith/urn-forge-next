@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import ts from "typescript";
 
-export const SHIPPED = ["runtime.ts", "core.implementation.ts", "i-regexp.ts", "tz-version.ts", "case-folding.generated.ts", "yaml.ts"];
+export const SHIPPED = ["runtime.ts", "core.implementation.ts", "i-regexp.ts", "tz-version.ts", "case-folding.generated.ts", "time-zone-data.generated.ts", "yaml.ts"];
 const FORBIDDEN = ["constructor", "prototype", "__proto__"];
 const VALUES = new Set(["undefined", "NaN", "Infinity"]);
 const FUNCTIONS = new Set(["isNaN", "isFinite", "parseInt", "parseFloat"]);

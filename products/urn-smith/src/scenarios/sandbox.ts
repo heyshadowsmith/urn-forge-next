@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createRequire, stripTypeScriptTypes } from "node:module";
 import { basename, dirname, resolve, sep } from "node:path";
@@ -32,7 +31,6 @@ interface Helpers {
   importer: (lookup: Lookup) => (specifier: string) => GeneratedModule;
   star: (target: GeneratedModule) => (source: GeneratedModule) => void;
   module: (exports: GeneratedModule) => { exports: GeneratedModule };
-  hasher: (hash: (algorithm: string, text: string, form: string) => string | undefined) => GeneratedModule;
   process: () => GeneratedModule;
   empty: () => GeneratedModule;
 }
@@ -109,7 +107,7 @@ const SETUP = `(() => {
   const pure = Object.create(null);
   for (const name of getOwnPropertyNames(global)) pure[name] = global[name];
   harden(pure);
-  kept.process = { env: Object.create(null), versions: { tz: ${JSON.stringify(process.versions.tz ?? null)} ?? undefined } };
+  kept.process = { env: Object.create(null) };
   harden(kept);
   harden(hidden);
   return {
@@ -161,23 +159,6 @@ const SETUP = `(() => {
       for (const key of keys(source)) if (key !== "default" && !hasOwn(target, key)) defineProperty(target, key, { enumerable: true, get: () => source[key] });
     },
     module: (exports) => ({ exports }),
-    hasher: (hash) => harden({
-      createHash: (algorithm) => {
-        const parts = [];
-        const hasher = {
-          update: (text) => {
-            parts.push(String(text));
-            return hasher;
-          },
-          digest: (form) => {
-            const found = hash(String(algorithm), parts.join(""), String(form));
-            if (found === undefined) throw new Error("cannot hash with " + String(algorithm));
-            return found;
-          },
-        };
-        return hasher;
-      },
-    }),
     process: () => kept.process,
     empty: () => harden(Object.create(null)),
   };
@@ -387,14 +368,6 @@ const messageOf = (error: unknown): GeneratedModule | string => {
   throw error;
 };
 
-const hash = (algorithm: string, text: string, form: string): string | undefined => {
-  try {
-    return createHash(algorithm).update(text, "utf8").digest(form as "hex");
-  } catch {
-    return undefined;
-  }
-};
-
 const refusals = new WeakMap<object, Set<string>>();
 
 export const refusedBy = (error: object, domain: string, member: string): boolean => refusals.get(error)?.has(`${domain}.${member}`) ?? false;
@@ -465,7 +438,6 @@ const loadFile = (state: Realm, layer: Layer, cache: Map<string, GeneratedModule
     const lookup: Lookup = (specifier) => {
       try {
         if (/^\.{1,2}\//u.test(specifier)) return loadFile(state, layer, cache, resolve(dirname(path), specifier));
-        if (trusted && specifier === "node:crypto" && basename(path) === "core.implementation.ts") return helpers.hasher(hash);
         const entry = trusted ? PACKAGE_ENTRIES.get(specifier) : undefined;
         if (entry !== undefined) return loadPackage(state, entry);
         return `${path} cannot import ${specifier}`;

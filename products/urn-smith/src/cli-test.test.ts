@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -141,6 +141,71 @@ test("each operation stops at its first failing gate", () => {
   assert.equal(placesOf("implementation-present").length, 1);
 });
 
+const NIGHTS = `contract:
+  namespace: acme
+  domain: nights
+  version: 1.0.0
+  description: The nights of a hotel in Prague
+  intent: Gives the test an operation that needs a time zone
+uses:
+  urn:urn-smith:core: 0.1.0
+definitions:
+  night:
+    description: The season of a night
+    intent: Gives the test an input
+    type: object
+    type-parameters: none
+    properties:
+      summer: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - summer
+rules: none
+operations:
+  midnight:
+    description: The first instant of a night
+    intent: Gives the test a call of a zone operation
+    type-parameters: none
+    input: urn:acme:nights:definition:night
+    outputs:
+      - instant:
+          value: urn:urn-smith:core:definition:timestamp
+          rules: none
+          when: always
+    rules: none
+`;
+const MIDNIGHT = `Feature: midnight
+  The first instant of a night.
+
+  Scenario: The first night of 2027
+    When I run "urn:acme:nights:operation:midnight" with:
+      """
+      summer: false
+      """
+    Then the output is "instant":
+      """
+      seconds: 1798758000
+      """
+
+  Scenario: The first night of July 2027
+    When I run "urn:acme:nights:operation:midnight" with:
+      """
+      summer: true
+      """
+    Then the output is "instant":
+      """
+      seconds: 1814392800
+      """
+`;
+const PRAGUE = `import { date, type Zone } from "./core.generated.ts";
+import type { NightsImplementation } from "./nights.generated.ts";
+
+export const implementation: NightsImplementation = {
+  midnight: ({ summer }) => date({ text: summer ? "2027-07-01" : "2027-01-01", zone: "Europe/Prague" as Zone }),
+};
+`;
+
 test("a folder that build did not write into is reported as built-files-present at each generated file, not as implementation-present", () => {
   const bare = mkdtempSync(join(GENERATED, "unbuilt-"));
   try {
@@ -153,6 +218,27 @@ test("a folder that build did not write into is reported as built-files-present 
     assert.doesNotMatch(result.stdout, /implementation-present/u);
   } finally {
     rmSync(bare, { recursive: true, force: true });
+  }
+});
+
+test("a domain that calls a zone operation in a folder with no time zone data is reported one time, and a second build adds the data", () => {
+  const folder = mkdtempSync(join(GENERATED, "zones-"));
+  const data = join(folder, "time-zone-data.generated.ts");
+  try {
+    writeFileSync(join(folder, "nights.contract.yaml"), NIGHTS);
+    assert.equal(run("build", "--out", folder, folder).status, 0);
+    assert.ok(statSync(data).size < 1000);
+    mkdirSync(join(folder, "nights.features"), { recursive: true });
+    writeFileSync(join(folder, "nights.features/midnight.feature"), MIDNIGHT);
+    writeFileSync(join(folder, "nights.implementation.ts"), PRAGUE);
+    const before = run("test", folder);
+    assert.equal(before.stdout, `${data} error: breaks ${RULE}:built-files-present\n  Must have the files that build writes beside the contract\n  fix: Run urn-smith build with --out set to the folder of the contract\n`);
+    assert.equal(run("build", "--out", folder, folder).stdout, `wrote ${data}\n`);
+    assert.ok(statSync(data).size > 50_000);
+    const after = run("test", folder);
+    assert.equal(after.status, 0, after.stdout);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
   }
 });
 

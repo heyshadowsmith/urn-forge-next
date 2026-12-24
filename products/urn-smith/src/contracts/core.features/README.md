@@ -17,7 +17,7 @@ This directory contains the feature files that `core-scenarios.test.ts` runs aga
 - [`date.feature`](date.feature) runs `date` in named and fixed zones, on midnights that do not exist or occur two times, and on bad days and zones.
 - [`distinct-items-check.feature`](distinct-items-check.feature) runs `distinct-items-check` on different and repeated items, and on pairs of decimals, texts, lists and maps that are equal or differ in one place.
 - [`duration-of.feature`](duration-of.feature) runs `duration-of` on each unit, a sign, a fraction, an empty text, a sign alone and an unknown unit.
-- [`format-time.feature`](format-time.feature) runs `format-time` in UTC, Kolkata and New York, on the first year and on an offset with seconds.
+- [`format-time.feature`](format-time.feature) runs `format-time` in named and fixed zones, around the changes of their clocks, on the first year and on an offset with seconds.
 - [`from-parts.feature`](from-parts.feature) runs `from-parts` on a leap day, times that do not exist or occur two times, and a day that does not exist.
 - [`less-than-bound-check.feature`](less-than-bound-check.feature) runs `less-than-bound-check` on a value below the bound, on the bound and on a value above it.
 - [`matches-pattern-check.feature`](matches-pattern-check.feature) runs `matches-pattern-check` on whole and part matches, on a dot alone, in a class and escaped, and on a pattern that does not parse.
@@ -26,6 +26,6 @@ This directory contains the feature files that `core-scenarios.test.ts` runs aga
 - [`one-of-choices-check.feature`](one-of-choices-check.feature) runs `one-of-choices-check` on a choice and on a text that is no choice.
 - [`parts.feature`](parts.feature) runs `parts` on the start of 1970, a leap day, a time before 1970, an offset with seconds and a leap year.
 - [`required-properties-check.feature`](required-properties-check.feature) runs `required-properties-check` on an object with each property and on an object with a missing property.
-- [`sha256.feature`](sha256.feature) runs `sha256` on an empty text and on the text `abc`.
+- [`sha256.feature`](sha256.feature) runs `sha256` on an empty text, on letters of more than one byte, and on texts around the size of a block.
 - [`standard-format-check.feature`](standard-format-check.feature) runs `standard-format-check` on correct and incorrect texts of each format.
 - [`timestamp-of.feature`](timestamp-of.feature) runs `timestamp-of` on date-times with offsets, fractions and lowercase, a leap second, and bad texts.

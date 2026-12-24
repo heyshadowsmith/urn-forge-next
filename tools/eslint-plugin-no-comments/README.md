@@ -15,6 +15,7 @@ This directory contains the ESLint plugin that bans comments in code and YAML fi
 - [`core.implementation.ts`](core.implementation.ts) is the copy of the implementation of the URN Smith core that this folder's `core.generated.ts` imports.
 - [`case-folding.generated.ts`](case-folding.generated.ts) is the copy of the case folding table that this folder's core operations load.
 - [`i-regexp.ts`](i-regexp.ts) is the copy of the pattern matcher that this folder's core operations load.
+- [`time-zone-data.generated.ts`](time-zone-data.generated.ts) is the copy of the time zone data, with only UTC, that this folder's core operations load.
 - [`tz-version.ts`](tz-version.ts) is the copy of the pinned tz database version that this folder's core operations load.
 - [`no-comments.test.ts`](no-comments.test.ts) checks that the compiled linter finds the same comments as the parsers that ESLint uses, and that it runs each file through the boundary.
 - [`fix.test.ts`](fix.test.ts) checks that the fix removes each comment of a TypeScript file and of a YAML file.

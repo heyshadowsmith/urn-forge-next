@@ -3,6 +3,7 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 import { availableParallelism } from "node:os";
 import { Worker } from "node:worker_threads";
 import { type Document, parseDocument, visit } from "yaml";
+import { lacksTimeZoneData, TIME_ZONE_FILE } from "../emit/typescript/time-zone-use.ts";
 import { INPUT_BUDGET, within } from "../value-generator/budget.ts";
 import { type Checker, filledType, modelOf as valueModelOf, plainOf, propertyInputsOf, type Scenarios, seeded } from "../value-generator/value-generator.ts";
 import { builtFilesPresentRule, builtFilesLoadRule, enoughGeneratedInputsRule, inputsInTimeRule, implementationPresentRule, plainNumberRule, generatedInputsPassRule, pureImplementationRule, implementationReturnsRule, outputKeepsRulesRule, sameOutputRule, stepValueFitsTypeRule, passingScenarioRule, killedMutantRule, neededWaiverRule, wellFormedWaiverRule } from "../contracts/scenario-checking.generated.ts";
@@ -660,6 +661,7 @@ const runDomain = async (domain: ContractWithFeatures, callImplementation: boole
   const implementation = join(folder, `${domain.model.contract.domain}.implementation.ts`);
   const gen = join(folder, `${domain.model.contract.domain}.generated.ts`);
   if (!existsSync(gen) || !existsSync(join(folder, "runtime.ts"))) return callImplementation ? problemLines(gen, problem(0, builtFilesPresentRule)) : [];
+  if (callImplementation && lacksTimeZoneData(folder, domain.model.contract.domain)) return problemLines(join(folder, TIME_ZONE_FILE), problem(0, builtFilesPresentRule));
   const read = callImplementation ? readByGate(implementation) : { files: [], impure: [] };
   const impure = read.impure.flatMap((place) => problemLines(place, problem(0, pureImplementationRule)));
   let run: Run;

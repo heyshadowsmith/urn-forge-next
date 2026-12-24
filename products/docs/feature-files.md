@@ -327,7 +327,7 @@ lamps.features/lamp.feature:3 error: breaks urn:urn-smith:scenario-checking:rule
 The `test` command reads the `<domain>.implementation.ts` file with the TypeScript compiler before it runs the implementation.
 It also reads each relative module that the implementation imports, and each module that those modules import.
 It does not read a trusted file.
-A trusted file is a `<name>.generated.ts` file, or a `runtime.ts`, `core.implementation.ts`, `i-regexp.ts`, `tz-version.ts`, `case-folding.generated.ts` or `yaml.ts` file in the folder of the implementation.
+A trusted file is a `<name>.generated.ts` file, or a `runtime.ts`, `core.implementation.ts`, `i-regexp.ts`, `tz-version.ts` or `yaml.ts` file in the folder of the implementation.
 URN Smith writes or ships each trusted file.
 
 Each file that `test` reads must use only the pure subset of TypeScript.
@@ -404,7 +404,7 @@ The two calls cannot find state that shows only after more calls or with differe
 
 Each scenario and each generated input loads the implementation again, with each file that it imports.
 Thus, a value that the implementation keeps for one of them is gone for the next one.
-But `runtime.ts`, `core.generated.ts`, `core.implementation.ts`, `i-regexp.ts`, `tz-version.ts`, `case-folding.generated.ts` and `yaml.ts` load one time for each run, and the sandbox freezes them.
+But `runtime.ts`, `core.generated.ts`, `core.implementation.ts`, `i-regexp.ts`, `tz-version.ts`, `case-folding.generated.ts`, `time-zone-data.generated.ts` and `yaml.ts` load one time for each run, and the sandbox freezes them.
 When an implementation uses what the sandbox does not hold, the implementation throws, as [An implementation](#an-implementation) tells.
 
 ### Values and refused inputs
