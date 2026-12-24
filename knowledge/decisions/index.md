@@ -41,3 +41,4 @@ Each record tells why the repository works as it does.
 - [0037: Allow one logo banner above a README title](0037-allow-one-logo-banner-above-a-readme-title.md)
 - [0038: Check a pull request once and squash it](0038-check-a-pull-request-once-and-squash-it.md)
 - [0039: Write only the summary in a pull request description](0039-write-only-the-summary-in-a-pull-request-description.md)
+- [0040: Score the copies of the core as generated files](0040-score-the-copies-of-the-core-as-generated-files.md)

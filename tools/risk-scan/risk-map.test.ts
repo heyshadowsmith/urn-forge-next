@@ -72,6 +72,30 @@ test("generated files are code at tier 1, and the agent's core file keeps the de
   assert.equal(c.tier("products/urn-smith/src/emit/typescript/emit.ts").tier, 3);
 });
 
+const SHIPPED = "products/urn-smith/src/contracts/";
+const builtCopies = paths.filter((path) => /^tools\/[^/]+\/[^/]+\.ts$/u.test(path) && !path.endsWith(".test.ts") && paths.includes(`${SHIPPED}${path.slice(path.lastIndexOf("/") + 1)}`));
+
+test("the copies of the core that the build writes into each tool are generated files at tier 1", () => {
+  const names = (tool: string): string[] => builtCopies.filter((path) => path.startsWith(`tools/${tool}/`)).map((path) => path.slice(path.lastIndexOf("/") + 1));
+  assert.deepEqual(names("risk-scan"), ["case-folding.generated.ts", "core.generated.ts", "core.implementation.ts", "i-regexp.ts", "runtime.ts", "time-zone-data.generated.ts", "tz-version.ts"]);
+  for (const tool of new Set(paths.flatMap((path) => /^tools\/([^/]+)\/[^/]+\.contract\.yaml$/u.exec(path)?.[1] ?? []))) assert.deepEqual(names(tool), names("risk-scan"), tool);
+  for (const path of builtCopies) assert.equal(c.tier(path).tier, 1, path);
+});
+
+test("each other script and contract of the risk tool stays at tier 5", () => {
+  const own = paths.filter((path) => path.startsWith("tools/risk-scan/") && !builtCopies.includes(path));
+  assert.ok(own.includes("tools/risk-scan/risk-scan.generated.ts"));
+  assert.ok(own.includes("tools/risk-scan/risk-scan.implementation.ts"));
+  for (const path of own) assert.equal(c.tier(path).tier, 5, path);
+});
+
+test("a file with the name of a copy keeps its tier in a different place", () => {
+  assert.equal(c.tier("products/urn-smith/src/contracts/runtime.ts").tier, 3);
+  assert.equal(c.tier("tools/runtime.ts").tier, 2);
+  assert.equal(c.tier("tools/risk-scan/inner/runtime.ts").tier, 5);
+  assert.equal(c.tier("tools/pr-prep/settings.ts").tier, 2);
+});
+
 test("the license files are docs, at the root and in the product", () => {
   assert.equal(c.surface("LICENSE").surface, "docs");
   assert.equal(c.surface("products/urn-smith/LICENSE").surface, "docs");
