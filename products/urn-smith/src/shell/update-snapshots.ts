@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { RUNTIME_DIRECTORY, OWN_CONTRACT_FILES } from "../emit/typescript/emit.ts";
+import { RUNTIME_DIRECTORY, OWN_CONTRACT_FILES } from "./own-contracts.ts";
 import { modelSnapshotFile, snapshotModels } from "./snapshots.ts";
 
 for (const { name, current } of snapshotModels()) {

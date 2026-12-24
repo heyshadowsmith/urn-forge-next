@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { parse, stringify } from "yaml";
-import { GENERATED, run } from "./tally.ts";
+import { GENERATED, run } from "../shell/tally.ts";
 
 const URN = "urn:acme:samples";
 const CORE = "urn:urn-smith:core";

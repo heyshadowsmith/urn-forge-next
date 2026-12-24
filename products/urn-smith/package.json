@@ -7,7 +7,7 @@
     "node": "24.x"
   },
   "scripts": {
-    "build": "node src/check-build.ts"
+    "build": "node src/shell/check-build.ts"
   },
   "dependencies": {
     "valibot": "^1.6.0"

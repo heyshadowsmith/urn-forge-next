@@ -1,7 +1,6 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { basename, join } from "node:path";
+import { basename } from "node:path";
 import ts from "typescript";
-import { implementationFiles, memberOf, SHIPPED } from "../../scenarios/purity.ts";
+import { implementationFiles, memberOf, type Sources } from "../../scenarios/purity.ts";
 
 export const TIME_ZONE_FILE = "time-zone-data.generated.ts";
 
@@ -20,8 +19,8 @@ const OPERATIONS = new Set(["date", "parts", "fromParts", "resolveTime", "offset
 const CORE_FILES = new Set(["core.generated.ts", "core.implementation.ts"]);
 const ZONE_TYPES = /\bcore\.(?:Zone|TimeParts)(?:Schema|Fields)?\b/;
 
-const callsZoneOperation = (path: string): boolean => {
-  const file = ts.createSourceFile(path, readFileSync(path, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+const callsZoneOperation = (path: string, text: string): boolean => {
+  const file = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   const cores = new Set<string>();
   let found = false;
   for (const statement of file.statements) {
@@ -53,20 +52,11 @@ const callsZoneOperation = (path: string): boolean => {
   return found;
 };
 
-export const usesTimeZones = (folder: string, domain: string): boolean => {
-  const generated = join(folder, `${domain}.generated.ts`);
-  if (existsSync(generated) && ZONE_TYPES.test(readFileSync(generated, "utf8"))) return true;
-  return implementationFiles(join(folder, `${domain}.implementation.ts`)).some(callsZoneOperation);
-};
+export interface DomainCode {
+  generated: string | undefined;
+  implementation: string;
+  sources: Sources;
+}
 
-const domainsIn = (folder: string): string[] =>
-  readdirSync(folder)
-    .filter((name) => name.endsWith(".implementation.ts") && !SHIPPED.includes(name))
-    .map((name) => name.slice(0, -".implementation.ts".length));
-
-export const folderUsesTimeZones = (folder: string, domains: string[]): boolean => [...new Set([...domains, ...domainsIn(folder)])].some((domain) => usesTimeZones(folder, domain));
-
-export const lacksTimeZoneData = (folder: string, domain: string): boolean => {
-  const data = join(folder, TIME_ZONE_FILE);
-  return (!existsSync(data) || readFileSync(data, "utf8") === NO_TIME_ZONE_DATA) && usesTimeZones(folder, domain);
-};
+export const codeUsesTimeZones = ({ generated, implementation, sources }: DomainCode): boolean =>
+  (generated !== undefined && ZONE_TYPES.test(generated)) || implementationFiles(implementation, sources).some((path) => callsZoneOperation(path, sources.get(path) ?? ""));

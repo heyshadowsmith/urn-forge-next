@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, 
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { cli, GENERATED, run, scenario, tallyImplementation, withFilledTally } from "./tally.ts";
+import { cli, GENERATED, run, scenario, tallyImplementation, withFilledTally } from "../shell/tally.ts";
 
 const RULE = "urn:urn-smith:scenario-checking:rule:";
 const withTally = (helpers: string, double: string, doubleScenario: string, check: (folder: string) => void): void => withFilledTally(tallyImplementation(helpers, double), doubleScenario, check);
@@ -101,12 +101,12 @@ test("a check scenario of a definition kills a change to the check of its rule i
 });
 
 test("the time limit of a mutant is three times the unchanged run, and at least 2 seconds", async () => {
-  const { mutantLimit } = await import("./run.ts");
+  const { mutantLimit } = await import("../shell/run.ts");
   assert.deepEqual([mutantLimit(0), mutantLimit(500), mutantLimit(698), mutantLimit(2000)], [2000, 2000, 2094, 6000]);
 });
 
 test("the pool replaces a mutant worker once its heap passes 512 MB", async () => {
-  const { workerSpent } = await import("./run.ts");
+  const { workerSpent } = await import("../shell/run.ts");
   const mb = 1024 * 1024;
   assert.deepEqual([workerSpent(0), workerSpent(512 * mb), workerSpent(512 * mb + 1), workerSpent(900 * mb)], [false, false, true, true]);
 });

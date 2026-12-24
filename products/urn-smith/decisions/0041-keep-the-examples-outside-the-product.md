@@ -42,4 +42,4 @@ A change to the language that changes an example fails the ratchet until its sna
 
 - [`examples/account-management.contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/examples/account-management.contract.yaml)
 - [`products/urn-smith/src/examples.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/examples.test.ts)
-- [`products/urn-smith/src/model/snapshots.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/model/snapshots.ts)
+- [`products/urn-smith/src/shell/snapshots.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/snapshots.ts)

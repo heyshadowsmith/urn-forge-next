@@ -3,7 +3,8 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { folderUsesTimeZones, lacksTimeZoneData, NO_TIME_ZONE_DATA, TIME_ZONE_FILE, usesTimeZones } from "./time-zone-use.ts";
+import { folderUsesTimeZones, lacksTimeZoneData, usesTimeZones } from "../../shell/time-zone-files.ts";
+import { NO_TIME_ZONE_DATA, TIME_ZONE_FILE } from "./time-zone-use.ts";
 
 const within = (files: Record<string, string>, check: (folder: string) => void): void => {
   const folder = mkdtempSync(join(tmpdir(), "urn-smith-zones-"));

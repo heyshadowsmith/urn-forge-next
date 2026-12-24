@@ -1,4 +1,3 @@
-import { existsSync, readFileSync } from "node:fs";
 import { isMap, isScalar, isSeq, LineCounter, parseDocument, type YAMLMap } from "yaml";
 import type { Mutant } from "./mutate.ts";
 
@@ -33,10 +32,10 @@ const waiverOf = (node: YAMLMap, line: number): Waiver | undefined => {
   return { line, function: field("function"), ...(file === undefined ? {} : { file }), from: field("from"), to: field("to"), occurrence: Number(field("occurrence")), reason: field("reason").trim() };
 };
 
-export const readWaivers = (path: string): WaiversRead => {
-  if (!existsSync(path)) return { waivers: [], malformed: [] };
+export const waiversIn = (text: string | undefined): WaiversRead => {
+  if (text === undefined) return { waivers: [], malformed: [] };
   const lines = new LineCounter();
-  const document = parseDocument(readFileSync(path, "utf8"), { schema: "failsafe", lineCounter: lines });
+  const document = parseDocument(text, { schema: "failsafe", lineCounter: lines });
   const lineAt = (offset: number | undefined): number => Math.max(1, lines.linePos(offset ?? 0).line);
   if (document.errors.length > 0) return { waivers: [], malformed: document.errors.map(({ pos }) => lineAt(pos[0])) };
   if (document.contents === null || (isScalar(document.contents) && document.contents.value === "")) return { waivers: [], malformed: [] };

@@ -4,11 +4,11 @@ import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writ
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildContractSet } from "./emit/typescript/build.ts";
-import { domainBuildErrors, GENERATED, sourceTypeErrors } from "./gate.ts";
-import { EXAMPLES } from "./model/snapshots.ts";
+import { buildContractSet } from "./shell/build.ts";
+import { domainBuildErrors, GENERATED, sourceTypeErrors } from "./shell/gate.ts";
+import { EXAMPLES } from "./shell/snapshots.ts";
 
-const shell = fileURLToPath(new URL("check-build.ts", import.meta.url));
+const shell = fileURLToPath(new URL("shell/check-build.ts", import.meta.url));
 const scratch = (): string => {
   mkdirSync(GENERATED, { recursive: true });
   return mkdtempSync(join(GENERATED, "scratch-"));

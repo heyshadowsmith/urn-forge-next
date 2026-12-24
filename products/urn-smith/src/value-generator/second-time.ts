@@ -1,8 +1,5 @@
-import { fileURLToPath } from "node:url";
 import { hasFormat, lastDay } from "./second-formats.ts";
-import { civilOf, daysOf, tzSource, weekdayOf } from "./tz-source.ts";
-
-export const TZ = tzSource(fileURLToPath(new URL("tzdata.zi", import.meta.url)));
+import { civilOf, daysOf, type TzSource, weekdayOf } from "./tz-source.ts";
 
 export interface Parts {
   year: number;
@@ -43,13 +40,19 @@ const fixed = (zone: string): number | undefined => {
   return zone.startsWith("-") ? -size : size;
 };
 
-const NAMES = new Map(TZ.names().map((name) => [name.toLowerCase(), name]));
+const NAMES = new WeakMap<TzSource, Map<string, string>>();
 
-const offsetIn = (zone: string): ((seconds: number) => number) | undefined => {
+const nameIn = (tz: TzSource, zone: string): string | undefined => {
+  const names = NAMES.get(tz) ?? new Map(tz.names().map((name) => [name.toLowerCase(), name]));
+  NAMES.set(tz, names);
+  return names.get(zone.toLowerCase());
+};
+
+const offsetIn = (tz: TzSource, zone: string): ((seconds: number) => number) | undefined => {
   const offset = fixed(zone);
   if (offset !== undefined) return () => offset;
-  const name = NAMES.get(zone.toLowerCase());
-  return name === undefined ? undefined : (seconds) => TZ.offsetAt(name, seconds);
+  const name = nameIn(tz, zone);
+  return name === undefined ? undefined : (seconds) => tz.offsetAt(name, seconds);
 };
 
 export const changesIn = (offsetAt: (seconds: number) => number, from: number, to: number, step: number): number[] => {
@@ -96,8 +99,8 @@ export const durationOf = (text: string): string | undefined => {
   return textOf(text.startsWith("-") ? -(top / bottom) : top / bottom);
 };
 
-export const dateStart = (text: string, zone: string): string | undefined => {
-  const offsetAt = offsetIn(zone);
+export const dateStart = (tz: TzSource, text: string, zone: string): string | undefined => {
+  const offsetAt = offsetIn(tz, zone);
   if (offsetAt === undefined || !hasFormat("date", text)) return undefined;
   const midnight = daysOf(Number(text.slice(0, 4)), Number(text.slice(5, 7)), Number(text.slice(8))) * DAY;
   const changes = changesIn(offsetAt, midnight - 2 * DAY, midnight + 2 * DAY, STEP);
@@ -106,16 +109,16 @@ export const dateStart = (text: string, zone: string): string | undefined => {
   return instant(BigInt(first) * NANOS);
 };
 
-const localOf = (at: string, zone: string): { local: bigint; offset: number } | undefined => {
-  const offsetAt = offsetIn(zone);
+const localOf = (tz: TzSource, at: string, zone: string): { local: bigint; offset: number } | undefined => {
+  const offsetAt = offsetIn(tz, zone);
   const nanos = nanosOf(at);
   if (offsetAt === undefined || nanos === undefined) return undefined;
   const offset = offsetAt(Number((nanos - (((nanos % NANOS) + NANOS) % NANOS)) / NANOS));
   return { local: nanos + BigInt(offset) * NANOS, offset };
 };
 
-export const partsOf = (at: string, zone: string): (Parts & { weekday: number; "day-of-year": number }) | undefined => {
-  const found = localOf(at, zone);
+export const partsOf = (tz: TzSource, at: string, zone: string): (Parts & { weekday: number; "day-of-year": number }) | undefined => {
+  const found = localOf(tz, at, zone);
   if (found === undefined) return undefined;
   const long = BigInt(DAY) * NANOS;
   const clock = ((found.local % long) + long) % long;
@@ -127,8 +130,8 @@ export const partsOf = (at: string, zone: string): (Parts & { weekday: number; "
   return { year, month, day, hour: Math.floor(minutes / 60), minute: minutes % 60, second: textOf(clock % (60n * NANOS)), weekday: weekdayOf(days) || 7, "day-of-year": earlier + day };
 };
 
-const clockTime = ({ year, month, day, hour, minute, second }: Parts, zone: string) => {
-  const offsetAt = offsetIn(zone);
+const clockTime = (tz: TzSource, { year, month, day, hour, minute, second }: Parts, zone: string) => {
+  const offsetAt = offsetIn(tz, zone);
   const clock = nanosOf(second);
   if (offsetAt === undefined || clock === undefined || day > lastDay(year, month)) return undefined;
   const local = daysOf(year, month, day) * DAY + hour * HOUR + minute * 60 + Number(clock / NANOS);
@@ -137,14 +140,14 @@ const clockTime = ({ year, month, day, hour, minute, second }: Parts, zone: stri
   return { offsetAt, local, starts: starts.sort((one, other) => one - other), shown: (start: number) => instant(BigInt(start) * NANOS + (clock % NANOS)) };
 };
 
-export const fromParts = (parts: Parts, zone: string): string | undefined => {
-  const time = clockTime(parts, zone);
+export const fromParts = (tz: TzSource, parts: Parts, zone: string): string | undefined => {
+  const time = clockTime(tz, parts, zone);
   const [first, ...others] = time?.starts ?? [];
   return first === undefined || others.length > 0 ? undefined : time?.shown(first);
 };
 
-export const resolveTime = (parts: Parts, zone: string, choice: string): { at: { seconds: string }; status: string } | undefined => {
-  const time = clockTime(parts, zone);
+export const resolveTime = (tz: TzSource, parts: Parts, zone: string, choice: string): { at: { seconds: string }; status: string } | undefined => {
+  const time = clockTime(tz, parts, zone);
   if (time === undefined) return undefined;
   const { offsetAt, local, starts } = time;
   const gap = changesIn(offsetAt, local - 2 * DAY, local + 2 * DAY, STEP).find((change) => change + offsetAt(change - 1) <= local && local < change + offsetAt(change));
@@ -156,14 +159,14 @@ export const resolveTime = (parts: Parts, zone: string, choice: string): { at: {
   return seconds === undefined ? undefined : { at: { seconds }, status };
 };
 
-export const offsetOf = (at: string, zone: string): string | undefined => {
-  const found = localOf(at, zone);
+export const offsetOf = (tz: TzSource, at: string, zone: string): string | undefined => {
+  const found = localOf(tz, at, zone);
   return found === undefined ? undefined : String(found.offset);
 };
 
-export const formatTime = (at: string, zone: string): string | undefined => {
-  const parts = partsOf(at, zone);
-  const offset = localOf(at, zone)?.offset ?? 0;
+export const formatTime = (tz: TzSource, at: string, zone: string): string | undefined => {
+  const parts = partsOf(tz, at, zone);
+  const offset = localOf(tz, at, zone)?.offset ?? 0;
   if (parts === undefined || offset % 60 !== 0) return undefined;
   const pad = (value: number, length = 2): string => String(value).padStart(length, "0");
   const [whole = "", fraction] = parts.second.split(".");

@@ -11,7 +11,7 @@ The `build` command writes the TypeScript of a set of domain contracts, as [Buil
 The `check` command takes files and folders, and checks every `<domain>.contract.yaml` file in each folder and its subfolders as one set:
 
 ```sh
-node products/urn-smith/src/cli.ts check products/urn-smith/fixtures/test-contract-set
+node products/urn-smith/src/shell/cli.ts check products/urn-smith/fixtures/test-contract-set
 ```
 
 It prints three lines for each problem.
@@ -58,7 +58,7 @@ When the command prints to a pipe or a file, it prints plain text without color.
 It also prints plain text when the `NO_COLOR` environment variable holds a value that is not empty:
 
 ```sh
-NO_COLOR=1 node products/urn-smith/src/cli.ts check examples
+NO_COLOR=1 node products/urn-smith/src/shell/cli.ts check examples
 ```
 
 The `check` command also reports the problems of the feature files of each contract and the [coverage](feature-files.md#coverage) problems, as [Feature files](feature-files.md) tells.

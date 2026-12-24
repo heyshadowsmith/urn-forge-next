@@ -6,7 +6,7 @@ import ts from "typescript";
 import * as v from "valibot";
 import { BuildOutputSchema, buildDifferences, buildFailure, DifferenceFactsSchema, FolderFilesSchema, rebaseErrors, ToolCandidatesSchema, toolFolders as pickTools, TypeErrorFactsSchema, typeRoots } from "./tool-build.generated.ts";
 
-export const CLI = fileURLToPath(new URL("../../products/urn-smith/src/cli.ts", import.meta.url));
+export const CLI = fileURLToPath(new URL("../../products/urn-smith/src/shell/cli.ts", import.meta.url));
 const TOOLS = fileURLToPath(new URL("..", import.meta.url));
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const SCRATCH = join(ROOT, "node_modules", ".cache", "tool-build");

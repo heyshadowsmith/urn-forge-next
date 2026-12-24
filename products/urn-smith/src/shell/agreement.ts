@@ -5,10 +5,10 @@ import type * as Runtime from "../contracts/runtime.ts";
 import { camel, partName, pascal } from "../emit/typescript/names.ts";
 import type { DomainModel, TypeModel, ValueModel } from "../model/model.ts";
 import { buildModels, coreModel } from "../model/normalize.ts";
-import { buildContractSet } from "../emit/typescript/build.ts";
-import type { Ask, Evaluated } from "./reference-evaluator.ts";
-import { type Checker, plainOf } from "./value-generator.ts";
-import type { GeneratedModule } from "../scenarios/sandbox.ts";
+import type { GeneratedModule } from "../scenarios/judge.ts";
+import type { Ask, Evaluated } from "../value-generator/reference-evaluator.ts";
+import { type Checker, plainOf } from "../value-generator/value-generator.ts";
+import { buildContractSet } from "./build.ts";
 
 export const ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
 const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));

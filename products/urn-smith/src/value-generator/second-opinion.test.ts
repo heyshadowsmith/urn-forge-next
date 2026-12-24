@@ -8,9 +8,9 @@ import { implementation } from "../contracts/core.implementation.ts";
 import type * as Runtime from "../contracts/runtime.ts";
 import { Decimal, Failure } from "../contracts/runtime.ts";
 import { TZ_VERSION } from "../contracts/tz-version.ts";
-import { built, contractsIn, removeBuilt, ROOT } from "./agreement.ts";
-import { CHECKED, type Checked, disagreements, type CoreUnderTest } from "./second-opinion.ts";
-import { dateStart, TZ } from "./second-time.ts";
+import { built, contractsIn, removeBuilt, ROOT } from "../shell/agreement.ts";
+import { dateStart, disagreements, TZ } from "../shell/time-zones.ts";
+import { CHECKED, type Checked, type CoreUnderTest } from "./second-opinion.ts";
 
 const COUNTS: Record<Checked, number> = { matchesPatternCheck: 4000, standardFormatCheck: 10000, timestampOf: 5000, durationOf: 5000, date: 600, parts: 3000, fromParts: 600, resolveTime: 600, offsetAt: 3000, formatTime: 3000 };
 

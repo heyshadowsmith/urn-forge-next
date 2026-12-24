@@ -1,11 +1,11 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createRequire, stripTypeScriptTypes } from "node:module";
-import { basename, dirname, resolve, sep } from "node:path";
+import { basename, dirname, join, resolve, sep } from "node:path";
 import vm from "node:vm";
-import ts from "typescript";
-import { PURE_GLOBALS, SHIPPED } from "./purity.ts";
-
-export type GeneratedModule = Record<string, unknown>;
+import type { Engine, GeneratedModule } from "../scenarios/judge.ts";
+import { PURE_GLOBALS, SHIPPED } from "../scenarios/purity.ts";
+import { EXPORT, HARDEN, IMPORT, sandboxScript, STAR } from "../scenarios/sandbox-script.ts";
+import type * as Runtime from "../contracts/runtime.ts";
 
 export interface Sandbox {
   load: (path: string) => GeneratedModule;
@@ -194,67 +194,6 @@ const PACKAGE_ENTRIES = new Map(PACKAGES.map((name) => [name, OWN.resolve(name)]
 
 const inPackage = (path: string): boolean => PACKAGE_ROOTS.some((root) => path.startsWith(root));
 
-const IMPORT = "__sandboxImport";
-const EXPORT = "__sandboxExport";
-const STAR = "__sandboxStar";
-const HARDEN = "__sandboxHarden";
-
-const bindingNames = (name: ts.BindingName): string[] => {
-  if (ts.isIdentifier(name)) return [name.text];
-  return name.elements.flatMap((element) => (ts.isOmittedExpression(element) ? [] : bindingNames(element.name)));
-};
-
-const declaredBy = (statement: ts.Statement): string[] => {
-  if (ts.isVariableStatement(statement)) return statement.declarationList.declarations.flatMap((declaration) => bindingNames(declaration.name));
-  return (ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement)) && statement.name !== undefined ? [statement.name.text] : [];
-};
-
-const exportedOf = (statement: ts.Statement): boolean => ts.canHaveModifiers(statement) && (ts.getModifiers(statement)?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword) ?? false);
-
-const liveNames = (file: ts.SourceFile, imported: Map<ts.Identifier, string>): { edits: [ts.Node, string][]; byName: Map<string, string> } => {
-  const byName = new Map([...imported].map(([node, text]) => [node.text, text]));
-  const edits: [ts.Node, string][] = [];
-  if (imported.size === 0) return { edits, byName };
-  const host: ts.CompilerHost = {
-    getSourceFile: (name) => (name === file.fileName ? file : undefined),
-    getDefaultLibFileName: () => "lib.d.ts",
-    writeFile: () => undefined,
-    getCurrentDirectory: () => dirname(file.fileName),
-    getCanonicalFileName: (name) => name,
-    useCaseSensitiveFileNames: () => true,
-    getNewLine: () => "\n",
-    fileExists: (name) => name === file.fileName,
-    readFile: () => undefined,
-  };
-  const program = ts.createProgram({ rootNames: [file.fileName], options: { allowJs: true, noLib: true, noResolve: true, types: [] }, host });
-  const checker = program.getTypeChecker();
-  const bySymbol = new Map<ts.Symbol, string>();
-  for (const [node, text] of imported) {
-    const symbol = checker.getSymbolAtLocation(node);
-    if (symbol !== undefined) bySymbol.set(symbol, text);
-  }
-  const visit = (node: ts.Node): void => {
-    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) return;
-    if (ts.isShorthandPropertyAssignment(node)) {
-      const symbol = checker.getShorthandAssignmentValueSymbol(node);
-      const text = symbol === undefined ? undefined : bySymbol.get(symbol);
-      if (text !== undefined) edits.push([node.name, `${node.name.text}: ${text}`]);
-      return;
-    }
-    if (ts.isIdentifier(node)) {
-      const { parent } = node;
-      const named = (ts.isPropertyAccessExpression(parent) && parent.name === node) || (ts.isPropertyAssignment(parent) && parent.name === node) || (ts.isMethodDeclaration(parent) && parent.name === node) || (ts.isBindingElement(parent) && parent.propertyName === node);
-      const symbol = named ? undefined : checker.getSymbolAtLocation(node);
-      const text = symbol === undefined ? undefined : bySymbol.get(symbol);
-      if (text !== undefined) edits.push([node, text]);
-      return;
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(file);
-  return { edits, byName };
-};
-
 const stripped = (text: string): string => {
   const { emitWarning } = process;
   process.emitWarning = (): void => undefined;
@@ -271,92 +210,9 @@ const scriptOf = (path: string, text: string): string => {
   const key = `${path}\n${text}`;
   const known = SCRIPTS.get(key);
   if (known !== undefined) return known;
-  const script = rewritten(path, text);
+  const script = sandboxScript(path, stripped(text));
   SCRIPTS.set(key, script);
   return script;
-};
-
-const rewritten = (path: string, text: string): string => {
-  const plain = stripped(text);
-  const file = ts.createSourceFile(path, plain, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
-  const imported = new Map<ts.Identifier, string>();
-  const edits: { start: number; end: number; text: string }[] = [];
-  const exported: [string, string][] = [];
-  let names = 0;
-  const replace = (node: ts.Node, text: string): void => {
-    const start = node.getStart(file);
-    const lines = plain.slice(start, node.end).split("\n").length - 1;
-    edits.push({ start, end: node.end, text: text + "\n".repeat(lines) });
-  };
-  const from = (specifier: ts.Expression): string => `${IMPORT}(${JSON.stringify((specifier as ts.StringLiteral).text)})`;
-  const refuse = (node: ts.Node): void => {
-    if ((ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) || (ts.isMetaProperty(node) && node.keywordToken === ts.SyntaxKind.ImportKeyword)) {
-      throw new Error(`${path} cannot import at run time`);
-    }
-    ts.forEachChild(node, refuse);
-  };
-  refuse(file);
-  for (const statement of file.statements) {
-    if (ts.isImportDeclaration(statement)) {
-      const clause = statement.importClause;
-      const source = from(statement.moduleSpecifier);
-      if (clause === undefined) {
-        replace(statement, `${source};`);
-        continue;
-      }
-      const holder = `__sandboxModule${String((names += 1))}`;
-      replace(statement, `const ${holder} = ${source};`);
-      if (clause.name !== undefined) imported.set(clause.name, `${holder}.default`);
-      const bindings = clause.namedBindings;
-      if (bindings !== undefined && ts.isNamespaceImport(bindings)) imported.set(bindings.name, holder);
-      if (bindings !== undefined && ts.isNamedImports(bindings)) for (const element of bindings.elements) imported.set(element.name, `${holder}.${(element.propertyName ?? element.name).text}`);
-      continue;
-    }
-    if (ts.isExportDeclaration(statement)) {
-      const clause = statement.exportClause;
-      if (statement.moduleSpecifier === undefined) {
-        if (clause !== undefined && ts.isNamedExports(clause)) for (const element of clause.elements) exported.push([element.name.text, (element.propertyName ?? element.name).text]);
-        replace(statement, "");
-        continue;
-      }
-      const source = from(statement.moduleSpecifier);
-      if (clause === undefined) {
-        replace(statement, `${STAR}(${source});`);
-        continue;
-      }
-      const holder = `__sandboxModule${String((names += 1))}`;
-      replace(statement, `const ${holder} = ${source};`);
-      if (ts.isNamespaceExport(clause)) exported.push([clause.name.text, holder]);
-      else for (const element of clause.elements) exported.push([element.name.text, `${holder}.${(element.propertyName ?? element.name).text}`]);
-      continue;
-    }
-    if (ts.isExportAssignment(statement)) {
-      const start = statement.getStart(file);
-      edits.push({ start, end: statement.expression.getStart(file), text: "const __sandboxDefault = " });
-      exported.push(["default", "__sandboxDefault"]);
-      continue;
-    }
-    if (!exportedOf(statement)) continue;
-    for (const modifier of ts.getModifiers(statement as ts.HasModifiers) ?? []) {
-      if (modifier.kind === ts.SyntaxKind.ExportKeyword || modifier.kind === ts.SyntaxKind.DefaultKeyword) edits.push({ start: modifier.getStart(file), end: modifier.end, text: " ".repeat(modifier.end - modifier.getStart(file)) });
-    }
-    const isDefault = ts.getModifiers(statement as ts.HasModifiers)?.some((modifier) => modifier.kind === ts.SyntaxKind.DefaultKeyword) ?? false;
-    if (ts.isVariableStatement(statement)) {
-      for (const name of declaredBy(statement)) exported.push([name, name]);
-    } else if ((ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement)) && statement.name !== undefined) {
-      exported.push([isDefault ? "default" : statement.name.text, statement.name.text]);
-    } else {
-      throw new Error(`${path} has an export that the sandbox cannot load`);
-    }
-  }
-  const live = liveNames(file, imported);
-  for (const [node, text] of live.edits) edits.push({ start: node.getStart(file), end: node.end, text });
-  for (const entry of exported) entry[1] = live.byName.get(entry[1]) ?? entry[1];
-  let body = plain;
-  for (const edit of edits.sort((left, right) => right.start - left.start)) body = body.slice(0, edit.start) + edit.text + body.slice(edit.end);
-  const header = exported.map(([name, local]) => `${EXPORT}(${JSON.stringify(name)}, () => ${local});`).join(" ");
-  const declared = [...file.statements.flatMap(declaredBy), ...exported.filter(([name]) => name === "default").map(([, local]) => local)];
-  return `${header}${body}\n${HARDEN}(() => [${[...new Set(declared)].join(", ")}]);`;
 };
 
 const trustedIn = (folder: string, path: string): boolean => path.endsWith(".generated.ts") || SHIPPED.some((name) => resolve(folder, name) === path);
@@ -370,7 +226,7 @@ const messageOf = (error: unknown): GeneratedModule | string => {
 
 const refusals = new WeakMap<object, Set<string>>();
 
-export const refusedBy = (error: object, domain: string, member: string): boolean => refusals.get(error)?.has(`${domain}.${member}`) ?? false;
+const refusedBy = (error: object, domain: string, member: string): boolean => refusals.get(error)?.has(`${domain}.${member}`) ?? false;
 
 const IMPLEMENTATION = ".implementation.ts";
 
@@ -486,3 +342,20 @@ const sandboxIn = (state: Realm, layer: Layer): Sandbox => {
 
 export const sandboxFor = (folder: string, overrides: Map<string, string> = new Map()): Sandbox =>
   sandboxIn(realmOf(), { folder: resolve(folder), overrides: new Map([...overrides].map(([path, text]) => [resolve(path), text])), shared: new Map(), loading: [], depth: 0 });
+
+export const domainIn = (sandbox: Sandbox, folder: string, domain: string): GeneratedModule => {
+  const implementation = join(folder, `${domain}.implementation.ts`);
+  if (existsSync(implementation)) sandbox.load(implementation);
+  return sandbox.load(join(folder, `${domain}.generated.ts`));
+};
+
+export const engineFor = (folder: string, overrides?: Map<string, string>): Engine => {
+  const sandbox = sandboxFor(folder, overrides);
+  return {
+    runtime: sandbox.load(join(folder, "runtime.ts")) as unknown as typeof Runtime,
+    load: (domain) => domainIn(sandbox, folder, domain),
+    loadFresh: (domain) => domainIn(sandbox.fresh(), folder, domain),
+    enter: sandbox.enter,
+    refusedBy,
+  };
+};

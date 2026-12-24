@@ -19,8 +19,8 @@ This directory contains the own contracts of URN Smith, with their feature files
 - [`runtime.ts`](runtime.ts) is the runtime module that each generated file imports: the exact `Decimal`, `Failure`, `parse`, `parseOrFail`, `checkOrFail`, `frozen`, `json` and the schema helpers.
 - [`i-regexp.ts`](i-regexp.ts) reads an I-Regexp ([RFC 9485](https://www.rfc-editor.org/rfc/rfc9485)), and matches a text in a time that grows only in line with its length.
 - [`tz-version.ts`](tz-version.ts) holds `TZ_VERSION`, the pinned tz database version.
-- [`time-zone-table.ts`](time-zone-table.ts) reads each zone of the pinned tz database from Node.js and writes `time-zone-data.generated.ts`.
+- [`time-zone-table.ts`](time-zone-table.ts) gives the text of `time-zone-data.generated.ts` from the offsets of each zone.
 - [`time-zone-data.generated.ts`](time-zone-data.generated.ts) holds the names, the offsets, the changes and the yearly rules of each zone, one zone per line.
-- [`case-folding-table.ts`](case-folding-table.ts) downloads the case folding file of the pinned Unicode version and writes `case-folding.generated.ts`.
+- [`case-folding-table.ts`](case-folding-table.ts) gives the text of `case-folding.generated.ts` from the case folding file of the pinned Unicode version.
 - [`case-folding.generated.ts`](case-folding.generated.ts) holds the Unicode License V3 notice and the simple case folding table of the pinned Unicode version, one pair of code points per line.
 - [`yaml.ts`](yaml.ts) reads YAML text into a tree that keeps the source text of each number, and lists each flow collection and each key that is a map or a list, for the check.

@@ -37,36 +37,36 @@ Each of these folders also holds a `<domain>.features` folder with scenarios.
 Each tool builds its contract into its own folder with the public command:
 
 ```sh
-node products/urn-smith/src/cli.ts build --strict --out <tool folder> <tool folder>
+node products/urn-smith/src/shell/cli.ts build --strict --out <tool folder> <tool folder>
 ```
 
 The tool folder holds what the command writes, with its own copy of the five files that [the build](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/docs/domain-typescript.md#build-the-files) copies.
 To build the files of the tools again, run these commands in the root folder of the repository:
 
 ```sh
-node products/urn-smith/src/cli.ts build --strict --out tools/docs-check tools/docs-check
-node products/urn-smith/src/cli.ts build --strict --out tools/doctor tools/doctor
-node products/urn-smith/src/cli.ts build --strict --out tools/eslint-plugin-no-comments tools/eslint-plugin-no-comments
-node products/urn-smith/src/cli.ts build --strict --out tools/github-retry tools/github-retry
-node products/urn-smith/src/cli.ts build --strict --out tools/pr-prep tools/pr-prep
-node products/urn-smith/src/cli.ts build --strict --out tools/pr-summary tools/pr-summary
-node products/urn-smith/src/cli.ts build --strict --out tools/risk-scan tools/risk-scan
-node products/urn-smith/src/cli.ts build --strict --out tools/tool-build tools/tool-build
-node products/urn-smith/src/cli.ts build --strict --out tools/why-ledger tools/why-ledger
+node products/urn-smith/src/shell/cli.ts build --strict --out tools/docs-check tools/docs-check
+node products/urn-smith/src/shell/cli.ts build --strict --out tools/doctor tools/doctor
+node products/urn-smith/src/shell/cli.ts build --strict --out tools/eslint-plugin-no-comments tools/eslint-plugin-no-comments
+node products/urn-smith/src/shell/cli.ts build --strict --out tools/github-retry tools/github-retry
+node products/urn-smith/src/shell/cli.ts build --strict --out tools/pr-prep tools/pr-prep
+node products/urn-smith/src/shell/cli.ts build --strict --out tools/pr-summary tools/pr-summary
+node products/urn-smith/src/shell/cli.ts build --strict --out tools/risk-scan tools/risk-scan
+node products/urn-smith/src/shell/cli.ts build --strict --out tools/tool-build tools/tool-build
+node products/urn-smith/src/shell/cli.ts build --strict --out tools/why-ledger tools/why-ledger
 ```
 
 To test the scenarios of the tools, run these commands in the root folder of the repository:
 
 ```sh
-node products/urn-smith/src/cli.ts test tools/docs-check
-node products/urn-smith/src/cli.ts test tools/doctor
-node products/urn-smith/src/cli.ts test tools/eslint-plugin-no-comments
-node products/urn-smith/src/cli.ts test tools/github-retry
-node products/urn-smith/src/cli.ts test tools/pr-prep
-node products/urn-smith/src/cli.ts test tools/pr-summary
-node products/urn-smith/src/cli.ts test tools/risk-scan
-node products/urn-smith/src/cli.ts test tools/tool-build
-node products/urn-smith/src/cli.ts test tools/why-ledger
+node products/urn-smith/src/shell/cli.ts test tools/docs-check
+node products/urn-smith/src/shell/cli.ts test tools/doctor
+node products/urn-smith/src/shell/cli.ts test tools/eslint-plugin-no-comments
+node products/urn-smith/src/shell/cli.ts test tools/github-retry
+node products/urn-smith/src/shell/cli.ts test tools/pr-prep
+node products/urn-smith/src/shell/cli.ts test tools/pr-summary
+node products/urn-smith/src/shell/cli.ts test tools/risk-scan
+node products/urn-smith/src/shell/cli.ts test tools/tool-build
+node products/urn-smith/src/shell/cli.ts test tools/why-ledger
 ```
 
 Without `--base`, the mutation gate of `test` mutates only the changes that are not committed, as [Changed operations](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/docs/feature-files.md#changed-operations) tells.

@@ -1,6 +1,8 @@
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, join } from "node:path";
 import ts from "typescript";
+import { pathFrom } from "../paths.ts";
+
+export type Sources = ReadonlyMap<string, string>;
 
 export const SHIPPED = ["runtime.ts", "core.implementation.ts", "i-regexp.ts", "tz-version.ts", "case-folding.generated.ts", "time-zone-data.generated.ts", "yaml.ts"];
 const FORBIDDEN = ["constructor", "prototype", "__proto__"];
@@ -21,12 +23,12 @@ const MEMBERS = new Map<string, Set<string>>([
 
 export const PURE_GLOBALS = [...VALUES, ...FUNCTIONS, ...MEMBERS.keys()];
 
-const trusted = (folder: string, path: string): boolean => path.endsWith(".generated.ts") || SHIPPED.some((name) => resolve(folder, name) === path);
+const trusted = (folder: string, path: string): boolean => path.endsWith(".generated.ts") || SHIPPED.some((name) => join(folder, name) === path);
 
-const located = (from: string, specifier: string): string | undefined => (/^\.{0,2}\//u.test(specifier) ? resolve(dirname(from), specifier) : undefined);
+const located = (from: string, specifier: string): string | undefined => (/^\.{0,2}\//u.test(specifier) ? pathFrom(dirname(from), specifier) : undefined);
 
-const parsed = (path: string): { file: ts.SourceFile; checker: ts.TypeChecker } => {
-  const file = ts.createSourceFile(path, readFileSync(path, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+const parsed = (path: string, text: string): { file: ts.SourceFile; checker: ts.TypeChecker } => {
+  const file = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   const host: ts.CompilerHost = {
     getSourceFile: (name) => (name === path ? file : undefined),
     getDefaultLibFileName: () => "lib.d.ts",
@@ -142,7 +144,7 @@ const refuserOf = (file: ts.SourceFile, refused: Refused) => (node: ts.Node): vo
   if (!refused.has(line)) refused.set(line, text.length > LONGEST ? `${text.slice(0, LONGEST - 1)}…` : text);
 };
 
-const TYPES: ts.CompilerOptions = {
+export const TYPES: ts.CompilerOptions = {
   strict: true,
   noEmit: true,
   allowImportingTsExtensions: true,
@@ -154,9 +156,7 @@ const TYPES: ts.CompilerOptions = {
   moduleResolution: ts.ModuleResolutionKind.NodeNext,
 };
 
-const refuseByType = (files: Map<string, Refused>): void => {
-  if (files.size === 0) return;
-  const program = ts.createProgram([...files.keys()], TYPES);
+const refuseByType = (files: Map<string, Refused>, program: ts.Program): void => {
   const checker = program.getTypeChecker();
   const has = (node: ts.Expression, flags: ts.TypeFlags): boolean => {
     const type = checker.getTypeAtLocation(node);
@@ -177,8 +177,8 @@ const refuseByType = (files: Map<string, Refused>): void => {
   }
 };
 
-const readOne = (path: string, folder: string, imported: (path: string) => void): { refused: Refused; typed: boolean } => {
-  const { file, checker } = parsed(path);
+const readOne = (path: string, folder: string, sources: Sources, imported: (path: string) => void): { refused: Refused; typed: boolean } => {
+  const { file, checker } = parsed(path, sources.get(path) ?? "");
   const refused: Refused = new Map();
   let typed = false;
   const refuse = refuserOf(file, refused);
@@ -197,7 +197,7 @@ const readOne = (path: string, folder: string, imported: (path: string) => void)
   const moduleOf = (node: ts.Node, specifier: ts.Expression, follow: boolean): void => {
     const target = ts.isStringLiteral(specifier) ? located(path, specifier.text) : undefined;
     if (target !== undefined && trusted(folder, target)) return;
-    if (follow && target?.endsWith(".ts") === true && existsSync(target)) imported(target);
+    if (follow && target?.endsWith(".ts") === true && sources.has(target)) imported(target);
     else refuse(node);
   };
   const visit = (node: ts.Node): void => {
@@ -241,17 +241,16 @@ const readOne = (path: string, folder: string, imported: (path: string) => void)
   return { refused, typed };
 };
 
-const readAll = (implementation: string): { files: Map<string, Refused>; typed: Set<string> } => {
-  const start = resolve(implementation);
+const readAll = (start: string, sources: Sources): { files: Map<string, Refused>; typed: Set<string> } => {
   const folder = dirname(start);
   const files = new Map<string, Refused>();
   const typed = new Set<string>();
-  if (!existsSync(start)) return { files, typed };
+  if (!sources.has(start)) return { files, typed };
   if (trusted(folder, start)) return { files: files.set(start, new Map()), typed };
   const queue = [start];
   const seen = new Set(queue);
   for (const path of queue) {
-    const read = readOne(path, folder, (next) => {
+    const read = readOne(path, folder, sources, (next) => {
       if (seen.has(next)) return;
       seen.add(next);
       queue.push(next);
@@ -262,18 +261,17 @@ const readAll = (implementation: string): { files: Map<string, Refused>; typed: 
   return { files, typed };
 };
 
-export const implementationFiles = (implementation: string): string[] => [...readAll(implementation).files.keys()];
+export const implementationFiles = (start: string, sources: Sources): string[] => [...readAll(start, sources).files.keys()];
 
 export interface ImpurePlace {
   place: string;
   found: string;
 }
 
-export const readByGate = (implementation: string): { files: string[]; impure: ImpurePlace[] } => {
-  const { files, typed } = readAll(implementation);
-  refuseByType(new Map([...files].filter(([path]) => typed.has(path))));
+export const placesIn = (start: string, sources: Sources, programOf: (files: string[]) => ts.Program): { files: string[]; impure: ImpurePlace[] } => {
+  const { files, typed } = readAll(start, sources);
+  const toType = new Map([...files].filter(([path]) => typed.has(path)));
+  if (toType.size > 0) refuseByType(toType, programOf([...toType.keys()]));
   const impure = [...files].flatMap(([path, refused]) => [...refused].sort(([left], [right]) => left - right).map(([line, found]) => ({ place: `${path}:${String(line)}`, found })));
   return { files: [...files.keys()], impure };
 };
-
-export const impurePlaces = (implementation: string): string[] => readByGate(implementation).impure.map(({ place }) => place);

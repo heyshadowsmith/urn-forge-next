@@ -1,31 +1,16 @@
-import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { dirname, join } from "node:path";
 import ts from "typescript";
 import { parse } from "yaml";
-import { type ContractWithFeatures, partsOf } from "./folder.ts";
+import { pathFrom } from "../paths.ts";
+import { type ContractWithFeatures, partsOf } from "./domains.ts";
 import { implementationProperties } from "./mutate.ts";
+import type { Sources } from "./purity.ts";
 import { readFeature } from "./read.ts";
 
 export interface ChangedScope {
   operations: Set<string>;
   helperLines: Set<number>;
 }
-
-const atBase = (base: string, path: string): string | undefined => {
-  const result = spawnSync("git", ["show", `${base}:./${basename(path)}`], { cwd: dirname(path), encoding: "utf8" });
-  return result.status === 0 ? result.stdout : undefined;
-};
-
-const featuresAtBase = (base: string, contract: string): string[] => {
-  const folder = join(dirname(contract), `${basename(contract, ".contract.yaml")}.features`);
-  const listed = spawnSync("git", ["ls-tree", "--full-tree", "--name-only", `${base}:./${basename(folder)}`], { cwd: dirname(folder), encoding: "utf8" });
-  if (listed.status !== 0) return [];
-  return listed.stdout
-    .split("\n")
-    .filter((name) => name.endsWith(".feature"))
-    .flatMap((name) => atBase(base, join(folder, name)) ?? []);
-};
 
 const statements = (source: string): ts.SourceFile => ts.createSourceFile("implementation.ts", source, ts.ScriptTarget.Latest, true);
 
@@ -37,7 +22,7 @@ const operationTexts = (source: string): Map<string, string> => {
 const isImplementation = (statement: ts.Statement): boolean =>
   ts.isVariableStatement(statement) && statement.declarationList.declarations.some((declaration) => ts.isIdentifier(declaration.name) && declaration.name.text === "implementation");
 
-const changedStatementLines = (source: string, before: string): Set<number> => {
+export const changedStatementLines = (source: string, before: string): Set<number> => {
   const file = statements(source);
   const kept = new Set(statements(before).statements.map((statement) => statement.getText()));
   const lines = new Set<number>();
@@ -50,20 +35,18 @@ const changedStatementLines = (source: string, before: string): Set<number> => {
   return lines;
 };
 
-const importedBy = (path: string): string[] =>
-  statements(readFileSync(path, "utf8")).statements.flatMap((statement) => {
+const importedBy = (path: string, text: string): string[] =>
+  statements(text).statements.flatMap((statement) => {
     if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) return [];
     const { moduleSpecifier } = statement;
-    return moduleSpecifier !== undefined && ts.isStringLiteral(moduleSpecifier) && /^\.{1,2}\//u.test(moduleSpecifier.text) ? [resolve(dirname(path), moduleSpecifier.text)] : [];
+    return moduleSpecifier !== undefined && ts.isStringLiteral(moduleSpecifier) && /^\.{1,2}\//u.test(moduleSpecifier.text) ? [pathFrom(dirname(path), moduleSpecifier.text)] : [];
   });
 
-const importsOf = (path: string, own: string): string[] => {
-  const queue = [resolve(path)];
-  for (const file of queue) if (existsSync(file)) queue.push(...new Set(importedBy(file).filter((next) => !queue.includes(next))));
-  return queue.slice(1).filter((file) => file !== resolve(own));
+export const importsOf = (start: string, sources: Sources, own: string): string[] => {
+  const queue = [start];
+  for (const file of queue) queue.push(...new Set(importedBy(file, sources.get(file) ?? "").filter((next) => !queue.includes(next))));
+  return queue.slice(1).filter((file) => file !== own && sources.has(file));
 };
-
-export const changedLines = (path: string, base: string): Set<number> => changedStatementLines(readFileSync(path, "utf8"), atBase(base, path) ?? "");
 
 const withoutLines = (value: unknown): unknown => {
   if (Array.isArray(value)) return value.map(withoutLines);
@@ -98,23 +81,28 @@ const contractParts = (text: string): { rest: string; operations: Record<string,
   }
 };
 
-export const changedSince = (domain: ContractWithFeatures, implementation: string, base: string): ChangedScope => {
+export interface DomainTexts {
+  implementation: string;
+  contract: string;
+  features: string[];
+  imports: ReadonlyMap<string, string | undefined>;
+}
+
+export const generatedBeside = (implementation: string, domain: ContractWithFeatures): string => join(dirname(implementation), `${domain.model.contract.domain}.generated.ts`);
+
+export const changedSince = (domain: ContractWithFeatures, texts: DomainTexts, before: DomainTexts | undefined): ChangedScope => {
   const all = new Set(Object.values(domain.model.operations).map((operation) => operation.urn));
-  const source = readFileSync(implementation, "utf8");
+  const source = texts.implementation;
   const everything: ChangedScope = { operations: all, helperLines: new Set(source.split("\n").map((_, index) => index + 1)) };
-  const before = atBase(base, implementation);
-  const contractBefore = atBase(base, domain.contract);
-  if (before === undefined || contractBefore === undefined) return everything;
-  const gen = join(dirname(implementation), `${domain.model.contract.domain}.generated.ts`);
-  if (importsOf(implementation, gen).some((path) => existsSync(path) && atBase(base, path) !== readFileSync(path, "utf8"))) return everything;
-  const now = contractParts(readFileSync(domain.contract, "utf8"));
-  const then = contractParts(contractBefore);
+  if (before === undefined || [...texts.imports].some(([path, text]) => before.imports.get(path) !== text)) return everything;
+  const now = contractParts(texts.contract);
+  const then = contractParts(before.contract);
   if (now === undefined || then === undefined || now.rest !== then.rest) return everything;
-  const scenariosNow = scenarioKeys(domain, domain.features.map(({ path }) => readFileSync(path, "utf8")));
-  const scenariosThen = scenarioKeys(domain, featuresAtBase(base, domain.contract));
+  const scenariosNow = scenarioKeys(domain, texts.features);
+  const scenariosThen = scenarioKeys(domain, before.features);
   if (!same(scenariosNow.get(""), scenariosThen.get(""))) return everything;
   const codeNow = operationTexts(source);
-  const codeThen = operationTexts(before);
+  const codeThen = operationTexts(before.implementation);
   const operations = new Set<string>();
   for (const [name, operation] of Object.entries(domain.model.operations)) {
     const camel = name.replace(/-([a-z0-9])/gu, (_, letter: string) => letter.toUpperCase());
@@ -123,5 +111,5 @@ export const changedSince = (domain: ContractWithFeatures, implementation: strin
     const scenarios = !same(scenariosNow.get(operation.urn), scenariosThen.get(operation.urn));
     if (code || contract || scenarios) operations.add(operation.urn);
   }
-  return { operations, helperLines: changedStatementLines(source, before) };
+  return { operations, helperLines: changedStatementLines(source, before.implementation) };
 };

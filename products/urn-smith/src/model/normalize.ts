@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { NONE, isRecord } from "../contract/problem.ts";
 import { Decimal } from "../contracts/runtime.ts";
 import { type CheckedSet, type ContractFile, checkContractSet, type Problem } from "../contract/check-set.ts";
@@ -226,17 +225,6 @@ export const coreModel = (): DomainModel => {
   if (core === undefined) throw new Error("The core contract does not load");
   return modelOf(core, findIn(contracts));
 };
-
-const ownContractModel = (file: string): DomainModel => {
-  const text = readFileSync(new URL(`../contracts/${file}`, import.meta.url), "utf8");
-  const model = buildModels([{ name: file, text }]).models?.[file];
-  if (model === undefined) throw new Error(`The contract ${file} does not build`);
-  return model;
-};
-
-export const checkingModel = (): DomainModel => ownContractModel("contract-checking.contract.yaml");
-
-export const scenarioModel = (): DomainModel => ownContractModel("scenario-checking.contract.yaml");
 
 export const buildModels = (files: ContractFile[]): Built => {
   const { problems, contracts } = checkContractSet(files);

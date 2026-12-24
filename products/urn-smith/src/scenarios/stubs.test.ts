@@ -3,7 +3,7 @@ import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { cutUnreachable, GENERATED, IS_NEGATIVE, run, STUBS, tallyImplementation } from "./tally.ts";
+import { cutUnreachable, GENERATED, IS_NEGATIVE, run, STUBS, tallyImplementation } from "../shell/tally.ts";
 
 const RULE = "urn:urn-smith:scenario-checking:rule:";
 const withTally = (check: (folder: string, features: string) => void): void => {

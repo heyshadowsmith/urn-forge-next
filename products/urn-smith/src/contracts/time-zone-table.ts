@@ -1,6 +1,3 @@
-import { writeFileSync } from "node:fs";
-import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
-import { TZ } from "../value-generator/second-time.ts";
 import { TZ_VERSION } from "./tz-version.ts";
 
 export type OffsetAt = (seconds: number) => number;
@@ -25,17 +22,6 @@ const QUARTER = 900;
 const START = Date.UTC(1800, 0, 1) / 1000;
 const RULED = Date.UTC(2088, 0, 1) / 1000;
 const END = Date.UTC(2121, 0, 1) / 1000;
-const WORKERS = 4;
-const GMT = /^GMT(?:([+-])(\d\d):(\d\d)(?::(\d\d))?)?$/;
-
-export const intlOffsets = (zone: string): OffsetAt => {
-  const format = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "longOffset" });
-  return (seconds) => {
-    const text = format.formatToParts(new Date(seconds * 1000)).find((part) => part.type === "timeZoneName")?.value ?? "";
-    const [, sign, hours = "0", minutes = "0", rest = "0"] = GMT.exec(text) ?? [];
-    return (sign === "-" ? -1 : 1) * (Number(hours) * 3600 + Number(minutes) * 60 + Number(rest));
-  };
-};
 
 const changesOf = (offsetAt: OffsetAt): Change[] => {
   const changes: Change[] = [];
@@ -121,18 +107,3 @@ export const timeZoneTable = (texts: Map<string, string>): string => {
     "",
   ].join("\n");
 };
-
-const textsOf = async (names: string[]): Promise<Map<string, string>> => {
-  const parts = Array.from({ length: WORKERS }, (_, turn) => names.filter((_name, index) => index % WORKERS === turn));
-  const found = await Promise.all(
-    parts.map((part) => new Promise<[string, string][]>((resolve, reject) => new Worker(new URL(import.meta.url), { workerData: part }).on("message", resolve).on("error", reject))),
-  );
-  return new Map(found.flat());
-};
-
-if (!isMainThread && import.meta.main) parentPort?.postMessage((workerData as string[]).map((zone) => [zone, zoneText(intlOffsets(zone), zone)]));
-else if (import.meta.main) {
-  if (process.versions.tz !== TZ_VERSION) throw new Error(`the tz database of Node.js is ${process.versions.tz ?? "missing"}, not ${TZ_VERSION}`);
-  writeFileSync(new URL("time-zone-data.generated.ts", import.meta.url), timeZoneTable(await textsOf(TZ.names().filter((name) => name !== "Factory"))));
-  process.stdout.write("time-zone-data.generated.ts\n");
-}

@@ -5,7 +5,7 @@ import { after, before, test } from "node:test";
 import { stringify } from "yaml";
 import { differenceAt, gaveLines, pathText, shown } from "./difference.ts";
 import { Decimal } from "../contracts/runtime.ts";
-import { GENERATED, run } from "./tally.ts";
+import { GENERATED, run } from "../shell/tally.ts";
 
 const URN = "urn:acme:lamps";
 const CORE = "urn:urn-smith:core";

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { sandboxFor } from "./sandbox.ts";
+import { sandboxFor } from "../shell/sandbox.ts";
 
 const RUNTIME = fileURLToPath(new URL("../contracts/runtime.ts", import.meta.url));
 const folders: string[] = [];

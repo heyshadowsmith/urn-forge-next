@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { NO_TIME_ZONE_DATA } from "../emit/typescript/time-zone-use.ts";
-import { differenceErrors, typeErrors } from "../gate.ts";
+import { differenceErrors, typeErrors } from "../shell/gate.ts";
 import * as core from "./core.generated.ts";
 import type { CoreImplementation } from "./core.generated.ts";
 import { UNICODE } from "./case-folding.generated.ts";

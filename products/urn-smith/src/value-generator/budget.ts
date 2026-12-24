@@ -1,5 +1,3 @@
-export const INPUT_BUDGET = 10_000;
-
 export class OutOfTime extends Error {
   constructor() {
     super("The time budget is spent");
@@ -7,31 +5,23 @@ export class OutOfTime extends Error {
   }
 }
 
-interface Deadline {
-  clock: number;
-  used: number;
-}
+export type TimeLimit = () => boolean;
 
-let deadline: Deadline = { clock: Number.POSITIVE_INFINITY, used: Number.POSITIVE_INFINITY };
-
-const usedTime = (): number => {
-  const { user, system } = process.threadCpuUsage();
-  return (user + system) / 1000;
-};
+let spent: TimeLimit = () => false;
 
 export const tick = (): void => {
-  if (performance.now() > deadline.clock && usedTime() > deadline.used) throw new OutOfTime();
+  if (spent()) throw new OutOfTime();
 };
 
-export const within = <T>(milliseconds: number, make: () => T): { made: T } | undefined => {
-  const outer = deadline;
-  deadline = { clock: Math.min(outer.clock, performance.now() + milliseconds), used: Math.min(outer.used, usedTime() + milliseconds) };
+export const within = <T>(limit: TimeLimit, make: () => T): { made: T } | undefined => {
+  const outer = spent;
+  spent = () => outer() || limit();
   try {
     return { made: make() };
   } catch (error) {
     if (error instanceof OutOfTime) return undefined;
     throw error;
   } finally {
-    deadline = outer;
+    spent = outer;
   }
 };

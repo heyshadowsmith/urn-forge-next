@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { tick, within } from "./budget.ts";
+import { within } from "../shell/clock.ts";
+import { tick } from "./budget.ts";
 import { matchesOf } from "./regex.ts";
 
 const forever = (): never => {

@@ -19,5 +19,5 @@ test("no local type takes a bare name that another file also declares", () => {
 });
 
 test("one file declares the module type that each loaded generated file has", () => {
-  assert.deepEqual(declarations("GeneratedModule"), ["scenarios/sandbox.ts"]);
+  assert.deepEqual(declarations("GeneratedModule"), ["scenarios/judge.ts"]);
 });

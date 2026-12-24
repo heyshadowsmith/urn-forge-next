@@ -57,5 +57,5 @@ The `build` script of the `urn-forge` workspace alone no longer checks the tool 
 - [`tools/tool-build/check.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/tool-build/check.ts)
 - [`tools/tool-build/cli.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/tools/tool-build/cli.ts)
 - [`package.json`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/package.json)
-- [`src/gate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/gate.ts)
-- [`src/check-build.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/check-build.ts)
+- [`src/gate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/gate.ts)
+- [`src/check-build.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/check-build.ts)

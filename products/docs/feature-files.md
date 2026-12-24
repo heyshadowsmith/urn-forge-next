@@ -706,7 +706,7 @@ The `check` command reports the problems of the feature files after the problems
 The `test` command gets files and folders as the `check` command does:
 
 ```sh
-node products/urn-smith/src/cli.ts test products/urn-smith/fixtures/scenarios
+node products/urn-smith/src/shell/cli.ts test products/urn-smith/fixtures/scenarios
 ```
 
 The `test` command does what `check` does, and then it runs the scenarios that need an implementation, as [An implementation](#an-implementation) tells.
@@ -716,7 +716,7 @@ With `--strict` before its other options, `test` also exits with 1 for a warning
 The `test` command can get `--base <ref>` before its files and folders:
 
 ```sh
-node products/urn-smith/src/cli.ts test --base origin/main products/urn-smith/fixtures/scenarios
+node products/urn-smith/src/shell/cli.ts test --base origin/main products/urn-smith/fixtures/scenarios
 ```
 
 The mutation gate then mutates only the [changed operations](#changed-operations) since that Git ref.

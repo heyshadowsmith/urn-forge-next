@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { RESERVED_DOMAINS, type ContractFile } from "../../contract/check-set.ts";
-import { GENERATED, lintErrors, typeErrors } from "../../gate.ts";
-import { buildContractSet } from "./build.ts";
+import { GENERATED, lintErrors, typeErrors } from "../../shell/gate.ts";
+import { buildContractSet } from "../../shell/build.ts";
 
 const FIXTURES = fileURLToPath(new URL("../../../fixtures/test-contract-set/", import.meta.url));
 

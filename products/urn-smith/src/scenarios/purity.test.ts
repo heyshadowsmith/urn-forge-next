@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { impurePlaces, readByGate } from "./purity.ts";
+import { impurePlaces, readByGate } from "../shell/implementation-files.ts";
 
 const folders: string[] = [];
 

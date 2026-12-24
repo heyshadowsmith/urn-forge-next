@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { stringify } from "yaml";
-import { GENERATED, run } from "./tally.ts";
+import { GENERATED, run } from "../shell/tally.ts";
 
 const CORE = "urn:urn-smith:core";
 const RULE = "urn:urn-smith:scenario-checking:rule:";

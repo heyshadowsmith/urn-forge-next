@@ -18,15 +18,15 @@ They are the account example (`urn:acme:account-management`), the invoice exampl
 You can use the `check` and `build` commands on them:
 
 ```sh
-node products/urn-smith/src/cli.ts check examples/account-management.contract.yaml
-node products/urn-smith/src/cli.ts build --strict --out generated examples/account-management.contract.yaml
+node products/urn-smith/src/shell/cli.ts check examples/account-management.contract.yaml
+node products/urn-smith/src/shell/cli.ts build --strict --out generated examples/account-management.contract.yaml
 ```
 
 Because the invoice example uses the account example, give the two files to each command:
 
 ```sh
-node products/urn-smith/src/cli.ts check examples/invoice-management.contract.yaml examples/account-management.contract.yaml
-node products/urn-smith/src/cli.ts build --strict --out generated examples/invoice-management.contract.yaml examples/account-management.contract.yaml
+node products/urn-smith/src/shell/cli.ts check examples/invoice-management.contract.yaml examples/account-management.contract.yaml
+node products/urn-smith/src/shell/cli.ts build --strict --out generated examples/invoice-management.contract.yaml examples/account-management.contract.yaml
 ```
 
 The shipment example uses the invoice example, and the invoice example uses the account example.
@@ -34,8 +34,8 @@ Thus, a command on the shipment example must have all three files.
 To check or build all three examples, give the folder to each command:
 
 ```sh
-node products/urn-smith/src/cli.ts check examples
-node products/urn-smith/src/cli.ts build --strict --out generated examples
+node products/urn-smith/src/shell/cli.ts check examples
+node products/urn-smith/src/shell/cli.ts build --strict --out generated examples
 ```
 
 Each example has a `<domain>.features` folder.
@@ -51,8 +51,8 @@ The second command builds into `my-examples`, and the third command tests it:
 
 ```sh
 cp -r examples my-examples
-node products/urn-smith/src/cli.ts build --strict --out my-examples my-examples
-node products/urn-smith/src/cli.ts test my-examples
+node products/urn-smith/src/shell/cli.ts build --strict --out my-examples my-examples
+node products/urn-smith/src/shell/cli.ts test my-examples
 ```
 
 The `test` command prints nothing and exits with 0, because the examples pass their scenarios, and a scenario catches each change to their implementations.

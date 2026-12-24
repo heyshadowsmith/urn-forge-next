@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { mutantsOf } from "./mutate.ts";
-import { readWaivers, type Waiver, type WaiversRead, waives } from "./waivers.ts";
+import { readWaivers } from "../shell/implementation-files.ts";
+import { type Waiver, type WaiversRead, waives } from "./waivers.ts";
 
 const WHOLE = { function: "half", from: "0", to: "1", occurrence: "1", reason: "An even number has a whole half" };
 const entry = (fields: Record<string, string | undefined>): string =>
