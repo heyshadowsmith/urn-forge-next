@@ -33,6 +33,6 @@ The root package lists Valibot, because the generated parser of gh imports it.
 
 ## Code
 
-- [`src/gate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/gate.ts)
+- [`src/gate.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/gate.ts)
 - [`contracts/urnforge/gh.domain-contract.yaml`](https://github.com/heyshadowsmith/urn-forge-next/blob/ccdd6ce/products/urn-forge/contracts/urnforge/gh.domain-contract.yaml)
 - [`tools/github-retry/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/github-retry)

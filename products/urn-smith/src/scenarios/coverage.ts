@@ -2,7 +2,7 @@ import { parse } from "yaml";
 import { conditionsOf } from "../model/model.ts";
 import { coveredConditionRule, coveredOutputRule, coveredRuleRule } from "../contracts/scenario-checking.generated.ts";
 import { problemLines } from "../contract/check-set.ts";
-import { type ContractWithFeatures } from "./folder.ts";
+import { type ContractWithFeatures } from "./domains.ts";
 import { problem } from "./read.ts";
 
 const checksOfRules = (domain: ContractWithFeatures): Set<string> => new Set([domain.model, ...domain.byUrn.values()].flatMap((model) => Object.values(model.rules).map((rule) => rule.check)));

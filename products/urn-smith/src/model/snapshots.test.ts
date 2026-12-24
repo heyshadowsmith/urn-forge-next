@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { changedSnapshotSections } from "./compare-snapshots.ts";
-import { coreModel, MODEL_SECTIONS, modelSnapshotFile, modelSnapshotOf, snapshotModels } from "./snapshots.ts";
+import { modelSnapshotFile, snapshotModels } from "../shell/snapshots.ts";
+import { changedSnapshotSections, MODEL_SECTIONS, modelSnapshotOf } from "./compare-snapshots.ts";
+import { coreModel } from "./normalize.ts";
 
 test("the snapshot sections of a model are all five sections of its contract", () => {
   assert.deepEqual(MODEL_SECTIONS, ["contract", "uses", "definitions", "rules", "operations"]);

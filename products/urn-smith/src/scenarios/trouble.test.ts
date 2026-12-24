@@ -4,11 +4,11 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { readDomains } from "./folder.ts";
-import { scenarioRunLines } from "./run.ts";
-import { writeScenarioStubs } from "./stubs.ts";
+import { readDomains } from "../shell/feature-files.ts";
+import { scenarioRunLines } from "../shell/run.ts";
+import { writeScenarioStubs } from "../shell/stubs.ts";
 
-const cli = fileURLToPath(new URL("../cli.ts", import.meta.url));
+const cli = fileURLToPath(new URL("../shell/cli.ts", import.meta.url));
 const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
 const RULE = "urn:urn-smith:scenario-checking:rule:";
 const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8", timeout: 60_000 });

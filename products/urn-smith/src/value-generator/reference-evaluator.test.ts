@@ -5,7 +5,7 @@ import { after, test } from "node:test";
 import { camel } from "../emit/typescript/names.ts";
 import type { OperationModel, ValueModel } from "../model/model.ts";
 import { coreModel } from "../model/normalize.ts";
-import { built, contractsIn, implementationsOf, loaded, modelsOf, removeBuilt, ROOT, same, scopeOf, SETS } from "./agreement.ts";
+import { built, contractsIn, implementationsOf, loaded, modelsOf, removeBuilt, ROOT, same, scopeOf, SETS } from "../shell/agreement.ts";
 import { evaluateCheck, evaluateGuard, type Evaluated, refusalsOf } from "./reference-evaluator.ts";
 import { propertyInputsOf, seeded } from "./value-generator.ts";
 

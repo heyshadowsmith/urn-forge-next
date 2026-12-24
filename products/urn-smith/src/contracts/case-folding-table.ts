@@ -1,5 +1,3 @@
-import { writeFileSync } from "node:fs";
-
 export const UNICODE = "17.0.0";
 
 export const UNICODE_NOTICE = [
@@ -65,10 +63,3 @@ export const caseFoldingTable = (source: string, version: string): string => {
     "",
   ].join("\n");
 };
-
-if (import.meta.main) {
-  const response = await fetch(`https://www.unicode.org/Public/${UNICODE}/ucd/CaseFolding.txt`);
-  if (!response.ok) throw new Error(`unicode.org answered ${String(response.status)}`);
-  writeFileSync(new URL("case-folding.generated.ts", import.meta.url), caseFoldingTable(await response.text(), UNICODE));
-  process.stdout.write("case-folding.generated.ts\n");
-}

@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, test } from "node:test";
-import { lintErrors, typeErrors } from "../gate.ts";
+import { lintErrors, typeErrors } from "../shell/gate.ts";
 import { camel } from "../emit/typescript/names.ts";
 import { conditionsOf, type OperationModel, type TypeModel, type ValueModel } from "../model/model.ts";
-import { built, contractsIn, implementationsOf, loaded, type LoadedSet, removeBuilt, ROOT, same, scopeOf, SETS } from "./agreement.ts";
+import { built, contractsIn, implementationsOf, loaded, type LoadedSet, removeBuilt, ROOT, same, scopeOf, SETS } from "../shell/agreement.ts";
 import { evaluateGuard, evaluateValue, refusalsOf, type Evaluated } from "./reference-evaluator.ts";
 import { edgesOf, inputsOf, sampleOf } from "./value-generator.ts";
 

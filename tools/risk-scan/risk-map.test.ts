@@ -43,7 +43,7 @@ test("tooling is build, prose is docs, lockfiles are deps", () => {
 test("product fixtures are tests, and the rest of the product is code", () => {
   assert.equal(c.surface("products/urn-smith/fixtures/test-contract-set/math.contract.yaml").surface, "test");
   assert.equal(c.surface("products/urn-smith/fixtures/test-contract-set/money.contract.yaml").surface, "test");
-  assert.equal(c.surface("products/urn-smith/src/cli.ts").surface, "code");
+  assert.equal(c.surface("products/urn-smith/src/shell/cli.ts").surface, "code");
 });
 
 test("the tests and the feature files of the product are tests", () => {

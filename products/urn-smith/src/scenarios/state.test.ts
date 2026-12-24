@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { test } from "node:test";
-import { run, scenario, tallyImplementation, withFilledTally } from "./tally.ts";
+import { run, scenario, tallyImplementation, withFilledTally } from "../shell/tally.ts";
 
 const RULE = "urn:urn-smith:scenario-checking:rule:";
 const DOUBLES = `${scenario("double", "0", "result", "0")}${scenario("double", "2", "result", "4")}`;

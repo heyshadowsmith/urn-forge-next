@@ -10,7 +10,7 @@ Run the script in the `products/urn-smith` folder:
 npm run build
 ```
 
-The script runs [`products/urn-smith/src/check-build.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/check-build.ts).
+The script runs [`products/urn-smith/src/shell/check-build.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/check-build.ts).
 The root `build` script also runs it, through the `build` script of the `urn-smith` workspace.
 The script prints one line for each problem, and exits with 1 when it prints a problem.
 
@@ -40,7 +40,7 @@ The `build` script fails when a section of a model is different from its snapsho
 After an intended change, write the snapshots again with this command, in the root folder of the repository:
 
 ```sh
-node products/urn-smith/src/model/update-snapshots.ts
+node products/urn-smith/src/shell/update-snapshots.ts
 ```
 
 The command writes the snapshot of each of these models.
@@ -63,7 +63,7 @@ To move to a new Unicode version, change `UNICODE` in `case-folding-table.ts`.
 Then, run this command in the root folder of the repository:
 
 ```sh
-node products/urn-smith/src/contracts/case-folding-table.ts
+node products/urn-smith/src/shell/write-case-folding.ts
 ```
 
 The command downloads the case folding data of that version from the Unicode website, and writes `case-folding.generated.ts` again.
@@ -73,6 +73,6 @@ The command downloads the case folding data of that version from the Unicode web
 The tests check the zone operations of the core against `tzdata.zi` in `products/urn-smith/src/value-generator/`.
 This file is the source text of the pinned tz database, without a change.
 When you change `TZ_VERSION`, replace the file with the `tzdata.zi` of the same version.
-Then run `node products/urn-smith/src/contracts/time-zone-table.ts` with a Node.js that has that version, which writes `time-zone-data.generated.ts` again.
+Then run `node products/urn-smith/src/shell/write-time-zones.ts` with a Node.js that has that version, which writes `time-zone-data.generated.ts` again.
 The Python package [tzdata](https://pypi.org/project/tzdata/) contains it, next to the compiled zones.
 A test fails when the two versions are different.

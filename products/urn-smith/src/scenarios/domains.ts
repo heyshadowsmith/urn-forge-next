@@ -1,8 +1,7 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { type ContractFile, problemLines } from "../contract/check-set.ts";
 import type { DomainModel } from "../model/model.ts";
-import { buildModels, coreModel } from "../model/normalize.ts";
+import { coreModel } from "../model/normalize.ts";
 import { type Parts, type ReadFeature, readFeature } from "./read.ts";
 
 export interface FeatureFile {
@@ -17,7 +16,7 @@ export interface ContractWithFeatures {
   features: FeatureFile[];
 }
 
-const featuresFolder = (contract: string): string => join(dirname(contract), `${basename(contract, ".contract.yaml")}.features`);
+export const featuresFolder = (contract: string): string => join(dirname(contract), `${basename(contract, ".contract.yaml")}.features`);
 
 export const partsOf = (model: DomainModel, byUrn: Map<string, DomainModel>): Parts => {
   const models = [model, ...Object.keys(model.uses).flatMap((urn) => byUrn.get(urn) ?? [])];
@@ -26,24 +25,20 @@ export const partsOf = (model: DomainModel, byUrn: Map<string, DomainModel>): Pa
   return { operations, definitions: urns("definitions"), rules: urns("rules") };
 };
 
-export const featuresIn = (folder: string, parts: Parts): FeatureFile[] =>
-  readdirSync(folder)
-    .filter((file) => file.endsWith(".feature"))
-    .sort()
-    .map((file) => {
-      const path = join(folder, file);
-      return { path, read: readFeature(readFileSync(path, "utf8"), parts) };
-    });
+export interface FeatureText {
+  path: string;
+  text: string;
+}
 
-export const readDomains = (files: ContractFile[]): ContractWithFeatures[] => {
-  const { models } = buildModels(files);
-  if (models === undefined) return [];
+export const readFeatures = (texts: FeatureText[], parts: Parts): FeatureFile[] => texts.map(({ path, text }) => ({ path, read: readFeature(text, parts) }));
+
+export const domainsOf = (files: ContractFile[], models: Record<string, DomainModel>, features: ReadonlyMap<string, FeatureText[]>): ContractWithFeatures[] => {
   const byUrn = new Map([coreModel(), ...Object.values(models)].map((model) => [model.contract.urn, model]));
   return files.flatMap(({ name }) => {
     const model = models[name];
-    const folder = featuresFolder(name);
-    if (model === undefined || !existsSync(folder)) return [];
-    return [{ contract: name, model, byUrn, features: featuresIn(folder, partsOf(model, byUrn)) }];
+    const texts = features.get(name);
+    if (model === undefined || texts === undefined) return [];
+    return [{ contract: name, model, byUrn, features: readFeatures(texts, partsOf(model, byUrn)) }];
   });
 };
 

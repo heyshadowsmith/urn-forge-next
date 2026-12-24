@@ -4,9 +4,9 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { pathToFileURL } from "node:url";
 import type * as rt from "./contracts/runtime.ts";
-import { buildContractSet } from "./emit/typescript/build.ts";
-import { GENERATED, lintErrors, typeErrors } from "./gate.ts";
-import { EXAMPLES } from "./model/snapshots.ts";
+import { buildContractSet } from "./shell/build.ts";
+import { GENERATED, lintErrors, typeErrors } from "./shell/gate.ts";
+import { EXAMPLES } from "./shell/snapshots.ts";
 
 type Verdict = { output: string };
 type Parse = { "~standard": { validate: (value: unknown) => { issues?: unknown[] } } };

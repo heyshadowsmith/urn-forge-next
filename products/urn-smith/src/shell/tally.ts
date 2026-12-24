@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const cli = fileURLToPath(new URL("../cli.ts", import.meta.url));
+export const cli = fileURLToPath(new URL("cli.ts", import.meta.url));
 export const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
 export const STUBS = fileURLToPath(new URL("../../fixtures/stubs", import.meta.url));
 export const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });

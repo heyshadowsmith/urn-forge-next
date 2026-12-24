@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-
 interface Rule {
   from: number;
   to: number;
@@ -170,5 +168,3 @@ export class TzSource {
     return span.era.standard + this.saveAt(span, seconds);
   }
 }
-
-export const tzSource = (path: string): TzSource => new TzSource(readFileSync(path, "utf8"));

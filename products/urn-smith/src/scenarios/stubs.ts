@@ -1,24 +1,25 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { basename, dirname, join } from "node:path";
 import { type ScalarTag, stringify } from "yaml";
-import { type ContractFile, problemLines } from "../contract/check-set.ts";
-import { builtFilesLoadRule, inputsInTimeRule } from "../contracts/scenario-checking.generated.ts";
+import { problemLines } from "../contract/check-set.ts";
+import { inputsInTimeRule } from "../contracts/scenario-checking.generated.ts";
 import { camel, outputNameFunction, partName, pascal } from "../emit/typescript/names.ts";
 import type * as Runtime from "../contracts/runtime.ts";
 import { type Checker, edgesOf, filledType, inputsOf, plainOf } from "../value-generator/value-generator.ts";
 import { conditionsOf, type DomainModel, type OperationModel, type RuleModel, type TypeModel, type ValueModel } from "../model/model.ts";
-import { buildModels, coreModel } from "../model/normalize.ts";
-import { INPUT_BUDGET, tick, within } from "../value-generator/budget.ts";
+import { coreModel } from "../model/normalize.ts";
+import { tick, type TimeLimit, within } from "../value-generator/budget.ts";
 import { written } from "./difference.ts";
-import { causeLine, problem } from "./read.ts";
-import type { GeneratedModule } from "./sandbox.ts";
+import type { GeneratedModule } from "./judge.ts";
+import { problem } from "./read.ts";
 
 type Schema = Parameters<typeof Runtime.parse>[0];
 
-interface LoadedModules {
+export interface BuiltModules {
   rt: typeof Runtime;
   modules: Map<string, GeneratedModule>;
+}
+
+interface LoadedModules extends BuiltModules {
   models: Map<string, DomainModel>;
 }
 
@@ -172,65 +173,81 @@ const ruleStubOf = (loaded: LoadedModules | undefined, models: Map<string, Domai
 const ruleStubText = (name: string, ruleName: string, rule: RuleModel, stub: RuleStub): string =>
   [`Feature: ${name}`, `  ${rule.description}`, `  ${rule.intent}`, ...(stub.searched && stub.input === undefined ? [NO_REFUSED] : []), "", `  Scenario: ${ruleName} refuses a value`, `    When I ${stub.when} with:`, ...docString(stub.input === undefined ? "" : yamlText(stub.input)), ...stub.then, ""].join("\n");
 
-const featureTexts = (folder: string): string[] => (existsSync(folder) ? readdirSync(folder).filter((file) => file.endsWith(".feature")).map((file) => readFileSync(join(folder, file), "utf8")) : []);
+export interface StubPlace {
+  model: DomainModel;
+  name: string;
+  operation: OperationModel;
+  folder: string;
+  path: string;
+}
 
-const warning = (place: string, rule: typeof builtFilesLoadRule): string[] => problemLines(place, { ...problem(0, rule), severity: "warning" });
+interface OperationPlace extends StubPlace {
+  file: string;
+  condition: boolean;
+}
 
-const load = async (set: DomainModel[], models: Map<string, DomainModel>, out: string): Promise<LoadedModules | { lines: string[] }> => {
-  let path = join(out, "runtime.ts");
-  try {
-    const rt = (await import(pathToFileURL(path).href)) as typeof Runtime;
-    const loaded: LoadedModules = { rt, modules: new Map(), models };
-    for (const model of set) {
-      path = join(out, `${model.contract.domain}.generated.ts`);
-      if (existsSync(path)) loaded.modules.set(model.contract.domain, (await import(pathToFileURL(path).href)) as GeneratedModule);
-    }
-    return loaded;
-  } catch (error) {
-    return { lines: [...warning(path, builtFilesLoadRule), causeLine(error)] };
-  }
-};
+interface RulePlace extends StubPlace {
+  file: string;
+  ruleName: string;
+  rule: RuleModel;
+}
 
-export const writeScenarioStubs = async (files: ContractFile[], out: string, budget = INPUT_BUDGET): Promise<{ written: string[]; lines: string[] }> => {
-  const built = Object.entries(buildModels(files).models ?? {});
+export interface MissingStubs {
+  set: DomainModel[];
+  operations: OperationPlace[];
+  rules: RulePlace[];
+}
+
+export interface StubFile {
+  folder: string;
+  path: string;
+  text: string;
+}
+
+export const stubFolder = (file: string, out: string): string => join(out, `${basename(file, ".contract.yaml")}.features`);
+
+export const missingStubs = (models: Record<string, DomainModel>, out: string, present: ReadonlyMap<string, string>): MissingStubs => {
+  const built = Object.entries(models);
   const set = [...built.map(([, model]) => model), coreModel()];
-  const models = new Map(set.map((model) => [model.contract.urn, model]));
-  const missing = built.flatMap(([file, model]) =>
+  const operations = built.flatMap(([file, model]) =>
     Object.entries(model.operations).flatMap(([name, operation]) => {
-      const folder = join(out, `${basename(file, ".contract.yaml")}.features`);
+      const folder = stubFolder(file, out);
       const path = join(folder, `${name}.feature`);
       const condition = isCondition(set, operation);
-      return (isCheck(set, operation) && !condition) || existsSync(path) ? [] : [{ file, model, name, operation, condition, folder, path }];
+      return (isCheck(set, operation) && !condition) || present.has(path) ? [] : [{ file, model, name, operation, condition, folder, path }];
     }),
   );
   const rules = built.flatMap(([file, model]) => {
-    const folder = join(out, `${basename(file, ".contract.yaml")}.features`);
-    const texts = featureTexts(folder);
+    const folder = stubFolder(file, out);
+    const texts = [...present].flatMap(([path, text]) => (dirname(path) === folder ? [text] : []));
     return Object.entries(model.rules).flatMap(([ruleName, rule]) => {
       const { contract, name } = partName(rule.check);
       const operation = model.operations[name];
       const path = join(folder, `${name}.feature`);
-      if (contract !== model.contract.urn || operation === undefined || isCondition(set, operation) || existsSync(path) || texts.some((text) => text.includes(`refused by "${rule.urn}"`))) return [];
+      if (contract !== model.contract.urn || operation === undefined || isCondition(set, operation) || present.has(path) || texts.some((text) => text.includes(`refused by "${rule.urn}"`))) return [];
       return [{ file, model, name, ruleName, rule, operation, folder, path }];
     });
   });
-  if (missing.length + rules.length === 0) return { written: [], lines: [] };
-  const loaded = await load(set, models, out);
-  const lines = "lines" in loaded ? loaded.lines : [];
-  const paths = missing.map(({ path }) => path);
-  for (const { file, model, name, operation, condition, folder, path } of missing) {
-    const inputs = "lines" in loaded ? undefined : within(budget, () => inputFor(loaded, model, name, operation, condition));
-    if (inputs === undefined && !("lines" in loaded)) lines.push(...warning(`${file}#/operations/${name}`, inputsInTimeRule));
-    mkdirSync(folder, { recursive: true });
-    writeFileSync(path, stubOf(name, operation, condition, inputs?.made ?? {}), { flag: "wx" });
+  return { set, operations, rules };
+};
+
+const outOfTime = (place: string): string[] => problemLines(place, { ...problem(0, inputsInTimeRule), severity: "warning" });
+
+export const stubFiles = ({ set, operations, rules }: MissingStubs, built: BuiltModules | undefined, startLimit: () => TimeLimit): { files: StubFile[]; lines: string[] } => {
+  const models = new Map(set.map((model) => [model.contract.urn, model]));
+  const loaded = built === undefined ? undefined : { ...built, models };
+  const files = new Map<string, StubFile>();
+  const lines: string[] = [];
+  for (const { file, model, name, operation, condition, folder, path } of operations) {
+    const inputs = loaded === undefined ? undefined : within(startLimit(), () => inputFor(loaded, model, name, operation, condition));
+    if (inputs === undefined && loaded !== undefined) lines.push(...outOfTime(`${file}#/operations/${name}`));
+    files.set(path, { folder, path, text: stubOf(name, operation, condition, inputs?.made ?? {}) });
   }
   for (const { file, model, name, ruleName, rule, operation, folder, path } of rules) {
-    if (existsSync(path)) continue;
-    const found = "lines" in loaded ? undefined : within(budget, () => ruleStubOf(loaded, models, model, operation, rule));
-    if (found === undefined && !("lines" in loaded)) lines.push(...warning(`${file}#/rules/${ruleName}`, inputsInTimeRule));
-    mkdirSync(folder, { recursive: true });
-    writeFileSync(path, ruleStubText(name, ruleName, rule, found?.made ?? ruleStubOf(undefined, models, model, operation, rule)), { flag: "wx" });
-    paths.push(path);
+    if (files.has(path)) continue;
+    const found = loaded === undefined ? undefined : within(startLimit(), () => ruleStubOf(loaded, models, model, operation, rule));
+    if (found === undefined && loaded !== undefined) lines.push(...outOfTime(`${file}#/rules/${ruleName}`));
+    files.set(path, { folder, path, text: ruleStubText(name, ruleName, rule, found?.made ?? ruleStubOf(undefined, models, model, operation, rule)) });
   }
-  return { written: paths, lines };
+  return { files: [...files.values()], lines };
 };

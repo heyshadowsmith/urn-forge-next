@@ -10,7 +10,6 @@ This directory contains the code that reads a domain contract file.
 - [`conditions.ts`](conditions.ts) checks that each operation that a guard names takes the input of its own operation and gives one boolean, and that the check of each rule gives one boolean.
 - [`cycles.ts`](cycles.ts) refuses each part that reaches itself, and each definition with no finite value.
 - [`explain.ts`](explain.ts) tells in words what is wrong with a name, a structure, a guard or a body, and gives the name to use.
-- [`folder.ts`](folder.ts) reads the contract files of each path that a command gets, and tells of a folder with no contract and of a contract with another file name.
 - [`generated-names.ts`](generated-names.ts) refuses each generated name that another part, the domain or the domain of a used contract gives, or that generated code cannot use.
 - [`identity.ts`](identity.ts) checks the identifier of each object, the contract that each definition identifies, and the variants of each union.
 - [`problem.ts`](problem.ts) holds the shape of a problem without its severity, the URN of contract checking, the word `none` and a test for a map value.
@@ -19,3 +18,4 @@ This directory contains the code that reads a domain contract file.
 - [`rule-arguments.ts`](rule-arguments.ts) checks each rule use against its places, the input of its check and the words in its choices, and checks the parameters in messages.
 - [`satisfiable.ts`](satisfiable.ts) refuses each definition whose standard rules together refuse each value, and each required property that the object does not have.
 - [`types.ts`](types.ts) gives the type of each type reference with its members, and names each argument of a rule use that does not fit its type.
+- [`found.ts`](found.ts) picks the contract files from the files of each path that a command gets, and tells of a folder with no contract and of a contract with another file name.

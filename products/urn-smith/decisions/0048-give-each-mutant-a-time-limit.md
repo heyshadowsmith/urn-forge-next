@@ -36,6 +36,6 @@ A mutant that only makes a core ten times slower counts as caught, as a slow ans
 
 ## Code
 
-- [`products/urn-smith/src/scenarios/run.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/run.ts)
-- [`products/urn-smith/src/scenarios/mutant-worker.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/mutant-worker.ts)
+- [`products/urn-smith/src/shell/run.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/run.ts)
+- [`products/urn-smith/src/shell/mutant-worker.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/shell/mutant-worker.ts)
 - [`products/urn-smith/src/scenarios/mutation.test.ts`](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/src/scenarios/mutation.test.ts)

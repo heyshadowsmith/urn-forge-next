@@ -34,7 +34,7 @@ test("color is on only for a terminal, and NO_COLOR with any value turns it off"
 });
 
 test("the output of the command through a pipe holds no escape code", () => {
-  const cli = fileURLToPath(new URL("cli.ts", import.meta.url));
+  const cli = fileURLToPath(new URL("shell/cli.ts", import.meta.url));
   const result = spawnSync(process.execPath, [cli, "check", fileURLToPath(new URL("../../../examples", import.meta.url)), "/no/such/path"], { encoding: "utf8" });
   assert.equal(result.status, 1);
   assert.match(result.stdout, /error: breaks urn:/);

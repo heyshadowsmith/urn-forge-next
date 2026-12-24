@@ -8,9 +8,10 @@ import { stringify } from "yaml";
 import { checkContractFiles, type ContractFile } from "../../contract/check-set.ts";
 import { namedParts as partsOfContract } from "../../contract/generated-names.ts";
 import { readYaml } from "../../contract/read.ts";
-import { GENERATED, typeErrors } from "../../gate.ts";
-import { buildModels, checkingModel, coreModel, scenarioModel } from "../../model/normalize.ts";
-import { buildContractSet } from "./build.ts";
+import { GENERATED, typeErrors } from "../../shell/gate.ts";
+import { buildModels, coreModel } from "../../model/normalize.ts";
+import { checkingModel, scenarioModel } from "../../shell/own-contracts.ts";
+import { buildContractSet } from "../../shell/build.ts";
 import { emitContract, namedParts } from "./emit.ts";
 import { generatedNames } from "./names.ts";
 

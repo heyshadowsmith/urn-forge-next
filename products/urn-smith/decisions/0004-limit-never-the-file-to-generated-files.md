@@ -34,4 +34,4 @@ To start a core file over, delete it and build again.
 
 ## Code
 
-- [`src/emit/typescript/write.ts`](../src/emit/typescript/write.ts)
+- [`src/shell/write.ts`](../src/shell/write.ts)

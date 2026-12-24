@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { TZ } from "../value-generator/second-time.ts";
+import { TZ } from "../shell/time-zones.ts";
 import { seeded } from "../value-generator/value-generator.ts";
 import { implementation } from "./core.implementation.ts";
 import { Decimal } from "./runtime.ts";
 import { TIME_ZONES } from "./time-zone-data.generated.ts";
-import { intlOffsets, type OffsetAt, timeZoneTable, zoneText } from "./time-zone-table.ts";
+import { intlOffsets } from "../shell/write-time-zones.ts";
+import { type OffsetAt, timeZoneTable, zoneText } from "./time-zone-table.ts";
 import { TZ_VERSION } from "./tz-version.ts";
 
 const LINES = TIME_ZONES.trim().split("\n");

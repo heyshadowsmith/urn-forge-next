@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { writeImplementationStub, writeGenerated } from "./write.ts";
+import { writeImplementationStub, writeGenerated } from "../../shell/write.ts";
 
 test("the writer refuses a path not named as a generated file, such as the old gen marker, and creates only a missing implementation file", () => {
   const directory = mkdtempSync(join(tmpdir(), "urn-smith-"));

@@ -42,7 +42,7 @@ test("a rule of a contract is exported with its URN, severity, message and fix",
 });
 
 test("the build writes the read value of the core contract into core-contract.generated.ts, so the check reads and parses no file", async () => {
-  const { OWN_CONTRACT_FILES } = await import("./emit.ts");
+  const { OWN_CONTRACT_FILES } = await import("../../shell/own-contracts.ts");
   const { readYaml } = await import("../../contract/read.ts");
   const { CORE_CONTRACT } = await import("../../contracts/core-contract.generated.ts");
   const text = readFileSync(new URL("../../contracts/core.contract.yaml", import.meta.url), "utf8");

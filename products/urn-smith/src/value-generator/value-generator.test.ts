@@ -3,11 +3,12 @@ import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } fro
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { buildContractSet } from "../emit/typescript/build.ts";
+import { buildContractSet } from "../shell/build.ts";
 import { partName, pascal } from "../emit/typescript/names.ts";
 import type * as Runtime from "../contracts/runtime.ts";
 import type { DomainModel } from "../model/model.ts";
-import { buildModels, checkingModel, coreModel, scenarioModel } from "../model/normalize.ts";
+import { buildModels, coreModel } from "../model/normalize.ts";
+import { checkingModel, scenarioModel } from "../shell/own-contracts.ts";
 import { type Checker, type Edge, edgesOf, inputsOf, plainOf, sampleOf } from "./value-generator.ts";
 
 const EDGES = fileURLToPath(new URL("../../fixtures/edges/edges.contract.yaml", import.meta.url));

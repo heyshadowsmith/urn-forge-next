@@ -1,5 +1,10 @@
 import { parse } from "yaml";
 import { canonicalJson } from "./json.ts";
+import type { DomainModel } from "./model.ts";
+
+export const MODEL_SECTIONS = ["contract", "uses", "definitions", "rules", "operations"] as const;
+
+export const modelSnapshotOf = (model: DomainModel): string => canonicalJson(Object.fromEntries(MODEL_SECTIONS.map((section) => [section, model[section]])));
 
 export interface Sections {
   name: string;

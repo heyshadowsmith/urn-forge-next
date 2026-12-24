@@ -1,7 +1,5 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import type { DomainModel } from "../../model/model.ts";
-import { checkingModel, coreModel, scenarioModel } from "../../model/normalize.ts";
+import { coreModel } from "../../model/normalize.ts";
 import { type Context, quote } from "./context.ts";
 import { emitDefinition, emitRule, inOrder } from "./definitions.ts";
 import { camel, escaped, functionName, generatedNames, implementationInterface, type NamedParts, partName } from "./names.ts";
@@ -71,9 +69,7 @@ export const implementationStubText = (model: DomainModel): string | undefined =
   ].join("\n");
 };
 
-export const RUNTIME_DIRECTORY = fileURLToPath(new URL("../../contracts/", import.meta.url));
-
-const coreText = (): string => {
+export const coreText = (): string => {
   const model = coreModel();
   return emitContract(model, [model]);
 };
@@ -89,19 +85,9 @@ const literal = (value: unknown, indent: string): string => {
   return JSON.stringify(value);
 };
 
-const coreContractText = (): string => {
-  const { value } = readYaml(readFileSync(new URL("../../contracts/core.contract.yaml", import.meta.url), "utf8"));
+export const coreContractText = (contract: string): string => {
+  const { value } = readYaml(contract);
   return `import { Decimal } from "./runtime.ts";\n\nexport const CORE_CONTRACT: Record<string, unknown> = ${literal(value, "")};\n`;
 };
 
-const ownContractText = (build: () => DomainModel) => (): string => {
-  const model = build();
-  return emitContract(model, [model, coreModel()]);
-};
-
-export const OWN_CONTRACT_FILES: Record<string, () => string> = {
-  "core.generated.ts": coreText,
-  "core-contract.generated.ts": coreContractText,
-  "contract-checking.generated.ts": ownContractText(checkingModel),
-  "scenario-checking.generated.ts": ownContractText(scenarioModel),
-};
+export const ownContractText = (model: DomainModel): string => emitContract(model, [model, coreModel()]);

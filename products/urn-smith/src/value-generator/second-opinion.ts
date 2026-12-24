@@ -3,7 +3,7 @@ import type { Decimal } from "../contracts/runtime.ts";
 import { hasFormat, lastDay } from "./second-formats.ts";
 import { regexOf } from "./second-pattern.ts";
 import * as time from "./second-time.ts";
-import { civilOf } from "./tz-source.ts";
+import { civilOf, type TzSource } from "./tz-source.ts";
 import { type Random, seeded } from "./value-generator.ts";
 
 type Core = typeof implementation;
@@ -63,71 +63,77 @@ const patternQuestion = (random: Random): Question => {
   return { shown: `${pattern} ${JSON.stringify(value)}`, core: (core) => core.matchesPatternCheck({ value, pattern: pattern as never }), second: () => regexOf(pattern)?.test(value) };
 };
 
-const ZONES = time.TZ.names().filter((name) => name !== "Factory");
+const ZONES = new WeakMap<TzSource, string[]>();
 
-const placeOf = (random: Random): { zone: string; at: number } => {
+const zonesOf = (tz: TzSource): string[] => {
+  const zones = ZONES.get(tz) ?? tz.names().filter((name) => name !== "Factory");
+  ZONES.set(tz, zones);
+  return zones;
+};
+
+const placeOf = (tz: TzSource, random: Random): { zone: string; at: number } => {
   if (random() < 0.1) return { zone: pick(random, ["+00:00", "-05:30", "+23:59", "+24:00", "02:00", "Mars/Base", "utc", ""]), at: between(random, -62135596800, 253402300799) };
-  const zone = pick(random, ZONES);
+  const zone = pick(random, zonesOf(tz));
   const start = between(random, -4e9, 5e9);
-  const [change = start] = time.changesIn((seconds) => time.TZ.offsetAt(zone, seconds), start, start + 2 * 365 * DAY, 60 * DAY);
+  const [change = start] = time.changesIn((seconds) => tz.offsetAt(zone, seconds), start, start + 2 * 365 * DAY, 60 * DAY);
   return { zone, at: change + pick(random, [-DAY, -HOUR, -1800, -1, 0, 1, 1800, HOUR, DAY]) };
 };
 
 const fractionOf = (random: Random): string => pick(random, ["", "", ".5", ".000000001", ".999999999"]);
 
-const localOf = ({ zone, at }: { zone: string; at: number }): time.Parts => {
-  const offset = ZONES.includes(zone) ? time.TZ.offsetAt(zone, at - DAY) : 0;
+const localOf = (tz: TzSource, { zone, at }: { zone: string; at: number }): time.Parts => {
+  const offset = zonesOf(tz).includes(zone) ? tz.offsetAt(zone, at - DAY) : 0;
   const local = at + offset;
   const days = Math.floor(local / DAY);
   const clock = local - days * DAY;
   return { ...civilOf(days), hour: Math.floor(clock / HOUR), minute: Math.floor((clock % HOUR) / 60), second: String(clock % 60) };
 };
 
-const instantQuestion = (name: "parts" | "formatTime") => (random: Random): Question => {
-  const { zone, at } = placeOf(random);
+const instantQuestion = (name: "parts" | "formatTime") => (random: Random, tz: TzSource): Question => {
+  const { zone, at } = placeOf(tz, random);
   const seconds = `${String(at)}${fractionOf(random)}`;
   return {
     shown: `${seconds} ${zone}`,
     core: (core, decimal) => core[name]({ at: { seconds: decimal(seconds) }, zone } as never),
-    second: () => (name === "parts" ? time.partsOf(seconds, zone) : time.formatTime(seconds, zone)),
+    second: () => (name === "parts" ? time.partsOf(tz, seconds, zone) : time.formatTime(tz, seconds, zone)),
   };
 };
 
-const dateQuestion = (random: Random): Question => {
-  const place = placeOf(random);
-  const { year, month, day } = localOf(place);
+const dateQuestion = (random: Random, tz: TzSource): Question => {
+  const place = placeOf(tz, random);
+  const { year, month, day } = localOf(tz, place);
   const text = changed(random, `${pad(year, 4)}-${pad(month)}-${pad(day)}`, random() < 0.8 ? [""] : ["0", "1", "-"]);
-  return { shown: `${text} ${place.zone}`, core: (core) => core.date({ text, zone: place.zone as never }), second: () => ({ seconds: time.dateStart(text, place.zone) }) };
+  return { shown: `${text} ${place.zone}`, core: (core) => core.date({ text, zone: place.zone as never }), second: () => ({ seconds: time.dateStart(tz, text, place.zone) }) };
 };
 
-const partsGiven = (random: Random) => {
-  const place = placeOf(random);
-  const local = localOf(place);
+const partsGiven = (tz: TzSource, random: Random) => {
+  const place = placeOf(tz, random);
+  const local = localOf(tz, place);
   const day = random() < 0.1 ? between(random, 28, 31) : Math.min(local.day, lastDay(local.year, local.month));
   const parts = { ...local, day, second: `${local.second}${fractionOf(random)}` };
   const input = (decimal: (text: string) => Decimal) => ({ parts: Object.fromEntries(Object.entries({ ...parts, weekday: 1, "day-of-year": 1 }).map(([key, value]) => [key, decimal(String(value))])), zone: place.zone });
   return { shown: `${JSON.stringify(parts)} ${place.zone}`, parts, zone: place.zone, input };
 };
 
-const fromPartsQuestion = (random: Random): Question => {
-  const { shown, parts, zone, input } = partsGiven(random);
-  return { shown, core: (core, decimal) => core.fromParts(input(decimal) as never), second: () => ({ seconds: time.fromParts(parts, zone) }) };
+const fromPartsQuestion = (random: Random, tz: TzSource): Question => {
+  const { shown, parts, zone, input } = partsGiven(tz, random);
+  return { shown, core: (core, decimal) => core.fromParts(input(decimal) as never), second: () => ({ seconds: time.fromParts(tz, parts, zone) }) };
 };
 
-const resolveTimeQuestion = (random: Random): Question => {
-  const { shown, parts, zone, input } = partsGiven(random);
+const resolveTimeQuestion = (random: Random, tz: TzSource): Question => {
+  const { shown, parts, zone, input } = partsGiven(tz, random);
   const disambiguation = pick(random, ["earlier", "later", "compatible", "reject"]);
   return {
     shown: `${shown} ${disambiguation}`,
     core: (core, decimal) => core.resolveTime({ ...input(decimal), disambiguation } as never),
-    second: () => time.resolveTime(parts, zone, disambiguation),
+    second: () => time.resolveTime(tz, parts, zone, disambiguation),
   };
 };
 
-const offsetQuestion = (random: Random): Question => {
-  const { zone, at } = placeOf(random);
+const offsetQuestion = (random: Random, tz: TzSource): Question => {
+  const { zone, at } = placeOf(tz, random);
   const seconds = `${String(at)}${fractionOf(random)}`;
-  return { shown: `${seconds} ${zone}`, core: (core, decimal) => core.offsetAt({ at: { seconds: decimal(seconds) }, zone } as never), second: () => ({ seconds: time.offsetOf(seconds, zone) }) };
+  return { shown: `${seconds} ${zone}`, core: (core, decimal) => core.offsetAt({ at: { seconds: decimal(seconds) }, zone } as never), second: () => ({ seconds: time.offsetOf(tz, seconds, zone) }) };
 };
 
 const timestampQuestion = (random: Random): Question => {
@@ -169,9 +175,9 @@ export interface CoreUnderTest {
   isFailure: (error: unknown) => boolean;
 }
 
-export const disagreements = (name: Checked, { implementation: core, decimal, isFailure }: CoreUnderTest, count: number, seed = ""): string[] => {
+export const disagreements = (tz: TzSource, name: Checked, { implementation: core, decimal, isFailure }: CoreUnderTest, count: number, seed = ""): string[] => {
   const random = seeded(`${name}${seed}`);
-  return Array.from({ length: count }, () => QUESTIONS[name](random)).flatMap((question) => {
+  return Array.from({ length: count }, () => QUESTIONS[name](random, tz)).flatMap((question) => {
     let answer: unknown;
     try {
       answer = question.core(core, decimal);

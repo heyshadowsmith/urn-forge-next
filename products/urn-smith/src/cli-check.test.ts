@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-const cli = fileURLToPath(new URL("cli.ts", import.meta.url));
+const cli = fileURLToPath(new URL("shell/cli.ts", import.meta.url));
 const at = (path: string): string => fileURLToPath(new URL(`../${path}`, import.meta.url));
 const run = (...args: string[]) => spawnSync(process.execPath, [cli, "check", ...args], { encoding: "utf8" });
 const RULE = "urn:urn-smith:contract-checking:rule";

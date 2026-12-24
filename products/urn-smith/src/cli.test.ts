@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-const cli = fileURLToPath(new URL("cli.ts", import.meta.url));
+const cli = fileURLToPath(new URL("shell/cli.ts", import.meta.url));
 const at = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
 const USAGE = "usage: urn-smith build [--strict] --out <contract folder> <file or folder>...\n       urn-smith check [--strict] <file or folder>...\n       urn-smith test [--strict] [--base <ref>] <file or folder>...\n";
 

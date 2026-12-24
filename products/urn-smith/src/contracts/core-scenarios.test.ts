@@ -6,8 +6,9 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { coreModel } from "../model/normalize.ts";
 import { coverageLines } from "../scenarios/coverage.ts";
-import { type ContractWithFeatures, featuresIn, partsOf } from "../scenarios/folder.ts";
-import { scenarioRunLines } from "../scenarios/run.ts";
+import { type ContractWithFeatures, partsOf } from "../scenarios/domains.ts";
+import { featuresIn } from "../shell/feature-files.ts";
+import { scenarioRunLines } from "../shell/run.ts";
 
 const FOLDER = fileURLToPath(new URL(".", import.meta.url));
 const BRANCH_BASE = execFileSync("git", ["merge-base", "HEAD", "origin/main"], { cwd: fileURLToPath(new URL(".", import.meta.url)), encoding: "utf8" }).trim();

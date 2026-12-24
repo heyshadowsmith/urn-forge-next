@@ -10,8 +10,8 @@ This directory contains the source code of the URN Smith product.
 - [`value-generator/`](value-generator/README.md) holds the reference evaluator and the value generator, which gives the values of a type at the edge of each of its rules.
 - [`model/`](model/README.md) holds the code that turns a checked set of domain contracts into the model of each contract.
 - [`scenarios/`](scenarios/README.md) holds the code that reads the feature files of a domain, checks their scenarios and their coverage, and runs the scenarios against the implementation.
-- [`check-build.ts`](check-build.ts) runs the checks of `gate.ts` for the `build` script, or type-checks and lints a given folder.
-- [`cli.ts`](cli.ts) is the shell of the `urn-smith` command, with its `check`, `test` and `build` commands for domain contracts and their feature files: it reads files, prints the problems and the written files, and sets the exit code.
-- [`gate.ts`](gate.ts) holds the checks of the build output, of the committed generated files, of the types of the source and of the test contract set.
+- [`shell/`](shell/README.md) holds all code with effects, such as the command, the files, Git and the clock, and everything outside it takes values and gives values.
 - [`index.ts`](index.ts) is the entry point of the product, and exports its name.
 - [`paint.ts`](paint.ts) adds color to each line that the `urn-smith` command prints to a terminal.
+- [`command.ts`](command.ts) reads the arguments of the `urn-smith` command, and holds its usage text.
+- [`paths.ts`](paths.ts) joins a folder with a path, and leaves an absolute path as it is.

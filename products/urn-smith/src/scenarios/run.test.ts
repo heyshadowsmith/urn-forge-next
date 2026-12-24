@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 
-const cli = fileURLToPath(new URL("../cli.ts", import.meta.url));
+const cli = fileURLToPath(new URL("../shell/cli.ts", import.meta.url));
 const TOOLS = fileURLToPath(new URL("../../../../tools", import.meta.url));
 const DOCTOR = join(TOOLS, "doctor");
 const EXAMPLES = fileURLToPath(new URL("../../../../examples", import.meta.url));

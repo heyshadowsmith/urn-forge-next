@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { stringify } from "yaml";
-import { typeErrors } from "../../gate.ts";
-import { buildContractSet } from "./build.ts";
+import { typeErrors } from "../../shell/gate.ts";
+import { buildContractSet } from "../../shell/build.ts";
 
 const GENERATED = fileURLToPath(new URL("../../../generated/", import.meta.url));
 const REQUIRED = "urn:urn-smith:core:rule:required-properties";

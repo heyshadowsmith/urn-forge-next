@@ -3,15 +3,15 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ESLint } from "eslint";
 import ts from "typescript";
-import { buildContractSet } from "./emit/typescript/build.ts";
-import { RUNTIME_DIRECTORY, OWN_CONTRACT_FILES } from "./emit/typescript/emit.ts";
-import { changedSnapshotSections } from "./model/compare-snapshots.ts";
-import { snapshotModels } from "./model/snapshots.ts";
+import { changedSnapshotSections } from "../model/compare-snapshots.ts";
+import { buildContractSet } from "./build.ts";
+import { OWN_CONTRACT_FILES, RUNTIME_DIRECTORY } from "./own-contracts.ts";
+import { snapshotModels } from "./snapshots.ts";
 
-const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
-const TEST_CONTRACT_SET = fileURLToPath(new URL("../fixtures/test-contract-set/", import.meta.url));
+const ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
+const TEST_CONTRACT_SET = fileURLToPath(new URL("../../fixtures/test-contract-set/", import.meta.url));
 
-export const GENERATED = fileURLToPath(new URL("../generated/", import.meta.url));
+export const GENERATED = fileURLToPath(new URL("../../generated/", import.meta.url));
 
 const typeScriptFiles = (directory: string): string[] =>
   readdirSync(directory)
@@ -37,7 +37,7 @@ export const snapshotErrors = (): string[] => changedSnapshotSections(snapshotMo
 
 const OPTIONS: ts.CompilerOptions = { strict: true, noEmit: true, allowImportingTsExtensions: true, target: ts.ScriptTarget.ES2024, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, skipLibCheck: true, types: ["node"], typeRoots: [join(ROOT, "node_modules", "@types")] };
 
-const SOURCE = fileURLToPath(new URL("./", import.meta.url));
+const SOURCE = fileURLToPath(new URL("../", import.meta.url));
 
 const SHARED = new Map<string, ts.SourceFile | undefined>();
 
