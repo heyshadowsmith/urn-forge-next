@@ -56,9 +56,11 @@ Feature: definition
       decimal:
         description: A value
         intent: Names a value
-        type-parameters: none
-        rules: none
-        type: string
+        type-parameters: {}
+        rules: []
+        type:
+          kind: named
+          name: string
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:not-reserved"
 
@@ -68,9 +70,11 @@ Feature: definition
       Amount:
         description: A value
         intent: Names a value
-        type-parameters: none
-        rules: none
-        type: string
+        type-parameters: {}
+        rules: []
+        type:
+          kind: named
+          name: string
       """
     Then the value is refused by "urn:urn-smith:core:rule:matches-pattern"
 
@@ -79,9 +83,11 @@ Feature: definition
       """
       description: A value
       intent: Names a value
-      type-parameters: none
-      rules: none
-      type: object
+      type-parameters: {}
+      rules: []
+      type:
+        kind: named
+        name: object
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:structure-of-an-object"
 
@@ -90,11 +96,15 @@ Feature: definition
       """
       description: A value
       intent: Names a value
-      type-parameters: none
-      rules: none
-      type: string
+      type-parameters: {}
+      rules: []
+      type:
+        kind: named
+        name: string
       properties:
-        x: string
+        x:
+          kind: named
+          name: string
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:structure-of-an-object"
 
@@ -103,9 +113,11 @@ Feature: definition
       """
       description: A value
       intent: Names a value
-      type-parameters: none
-      rules: none
-      type: string
+      type-parameters: {}
+      rules: []
+      type:
+        kind: named
+        name: string
       identifier: x
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:structure-of-an-object"
@@ -115,9 +127,11 @@ Feature: definition
       """
       description: A value
       intent: Names a value
-      type-parameters: none
-      rules: none
-      type: array
+      type-parameters: {}
+      rules: []
+      type:
+        kind: named
+        name: array
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:structure-of-an-array"
 
@@ -126,10 +140,14 @@ Feature: definition
       """
       description: A value
       intent: Names a value
-      type-parameters: none
-      rules: none
-      type: decimal
-      items: string
+      type-parameters: {}
+      rules: []
+      type:
+        kind: named
+        name: decimal
+      items:
+        kind: named
+        name: string
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:structure-of-an-array"
 
@@ -138,12 +156,18 @@ Feature: definition
       """
       description: A value
       intent: Names a value
-      type-parameters: none
-      rules: none
+      type-parameters: {}
+      rules: []
       type:
-        list-of:
-          t: string
-      items: string
+        kind: applied
+        application:
+          list-of:
+            t:
+              kind: named
+              name: string
+      items:
+        kind: named
+        name: string
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:structure-of-an-array"
 
@@ -152,10 +176,14 @@ Feature: definition
       """
       description: A value
       intent: Names a value
-      type-parameters: none
-      rules: none
-      type: map
-      values: string
+      type-parameters: {}
+      rules: []
+      type:
+        kind: named
+        name: map
+      values:
+        kind: named
+        name: string
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:structure-of-a-map"
 
@@ -164,10 +192,14 @@ Feature: definition
       """
       description: A value
       intent: Names a value
-      type-parameters: none
-      rules: none
-      type: map
-      keys: string
+      type-parameters: {}
+      rules: []
+      type:
+        kind: named
+        name: map
+      keys:
+        kind: named
+        name: string
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:structure-of-a-map"
 
@@ -176,10 +208,14 @@ Feature: definition
       """
       description: A value
       intent: Names a value
-      type-parameters: none
-      rules: none
-      type: string
-      keys: string
+      type-parameters: {}
+      rules: []
+      type:
+        kind: named
+        name: string
+      keys:
+        kind: named
+        name: string
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:structure-of-a-map"
 
@@ -188,10 +224,14 @@ Feature: definition
       """
       description: A value
       intent: Names a value
-      type-parameters: none
-      rules: none
-      type: string
-      values: string
+      type-parameters: {}
+      rules: []
+      type:
+        kind: named
+        name: string
+      values:
+        kind: named
+        name: string
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:structure-of-a-map"
 
@@ -200,9 +240,11 @@ Feature: definition
       """
       description: A value
       intent: Names a value
-      type-parameters: none
-      rules: none
-      type: union
+      type-parameters: {}
+      rules: []
+      type:
+        kind: named
+        name: union
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:structure-of-a-union"
 
@@ -211,38 +253,36 @@ Feature: definition
       """
       description: A value
       intent: Names a value
-      type-parameters: none
-      rules: none
-      type: string
+      type-parameters: {}
+      rules: []
+      type:
+        kind: named
+        name: string
       variants:
-        card: string
-        cash: string
-      """
-    Then the value is refused by "urn:urn-smith:contract-checking:rule:structure-of-a-union"
-
-  Scenario: A definition of another type that says it has no tag is refused
-    When I check a "urn:urn-smith:contract-checking:definition:definition" with:
-      """
-      description: A value
-      intent: Names a value
-      type-parameters: none
-      rules: none
-      type: b
-      untagged: true
+        card:
+          kind: named
+          name: string
+        cash:
+          kind: named
+          name: string
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:structure-of-a-union"
 
   Scenario: A union of one variant is refused
     When I check a "urn:urn-smith:contract-checking:definition:variants" with:
       """
-      x: string
+      x:
+        kind: named
+        name: string
       """
     Then the value is refused by "urn:urn-smith:core:rule:at-least-entries"
 
   Scenario: A property name with a capital letter is refused
     When I check a "urn:urn-smith:contract-checking:definition:properties" with:
       """
-      Bad: string
+      Bad:
+        kind: named
+        name: string
       """
     Then the value is refused by "urn:urn-smith:core:rule:matches-pattern"
 
@@ -250,9 +290,13 @@ Feature: definition
     When I check a "urn:urn-smith:contract-checking:definition:type-application" with:
       """
       list-of:
-        t: string
+        t:
+          kind: named
+          name: string
       map-of:
-        t: string
+        t:
+          kind: named
+          name: string
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:one-entry"
 
@@ -261,14 +305,14 @@ Feature: definition
       """
       t: all
       """
-    Then the value is refused by "urn:urn-smith:core:rule:one-of-choices"
+    Then the value is refused by "urn:urn-smith:core:rule:value-fits-type"
 
   Scenario: A type parameter that takes none is refused
     When I check a "urn:urn-smith:contract-checking:definition:type-parameters" with:
       """
       t: none
       """
-    Then the value is refused by "urn:urn-smith:core:rule:one-of-choices"
+    Then the value is refused by "urn:urn-smith:core:rule:value-fits-type"
 
   Scenario: A type parameter that takes one kind twice is refused
     When I check a "urn:urn-smith:contract-checking:definition:type-parameters" with:
@@ -290,7 +334,14 @@ Feature: definition
   Scenario: A type parameter named any is refused
     When I check a "urn:urn-smith:contract-checking:definition:type-parameters" with:
       """
-      any: any
+      any:
+        - boolean
+        - decimal
+        - string
+        - object
+        - array
+        - map
+        - union
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:not-reserved"
 
@@ -317,11 +368,15 @@ Feature: definition
       value:
         description: A value
         intent: Names a value
-        type-parameters: none
-        rules: none
-        type: object
+        type-parameters: {}
+        rules: []
+        type:
+          kind: named
+          name: object
         properties:
-          label: string
+          label:
+            kind: named
+            name: string
         identifier: label
       """
     Then the output is "result":
@@ -335,10 +390,14 @@ Feature: definition
       value:
         description: A value
         intent: Names a value
-        type-parameters: none
-        rules: none
-        type: array
-        items: string
+        type-parameters: {}
+        rules: []
+        type:
+          kind: named
+          name: array
+        items:
+          kind: named
+          name: string
       """
     Then the output is "result":
       """
@@ -351,11 +410,17 @@ Feature: definition
       value:
         description: A value
         intent: Names a value
-        type-parameters: none
-        rules: none
-        type: map
-        keys: string
-        values: decimal
+        type-parameters: {}
+        rules: []
+        type:
+          kind: named
+          name: map
+        keys:
+          kind: named
+          name: string
+        values:
+          kind: named
+          name: decimal
       """
     Then the output is "result":
       """
@@ -368,28 +433,35 @@ Feature: definition
       value:
         description: A value
         intent: Names a value
-        type-parameters: none
-        rules: none
-        type: string
+        type-parameters: {}
+        rules: []
+        type:
+          kind: named
+          name: string
       """
     Then the output is "result":
       """
       true
       """
 
-  Scenario: A union with no tag and with variants passes
+  Scenario: A union with variants passes
     When I run "urn:urn-smith:contract-checking:operation:structure-of-a-union-check" with:
       """
       value:
         description: A value
         intent: Names a value
-        type-parameters: none
-        rules: none
-        type: union
-        untagged: true
+        type-parameters: {}
+        rules: []
+        type:
+          kind: named
+          name: union
         variants:
-          card: string
-          cash: string
+          card:
+            kind: named
+            name: string
+          cash:
+            kind: named
+            name: string
       """
     Then the output is "result":
       """
@@ -402,9 +474,11 @@ Feature: definition
       value:
         description: A value
         intent: Names a value
-        type-parameters: none
-        rules: none
-        type: string
+        type-parameters: {}
+        rules: []
+        type:
+          kind: named
+          name: string
       """
     Then the output is "result":
       """

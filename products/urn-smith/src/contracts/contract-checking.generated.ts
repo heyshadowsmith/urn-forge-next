@@ -506,8 +506,8 @@ export const structureOfAMapRule: rt.Rule = {
 export const structureOfAUnionRule: rt.Rule = {
   urn: "urn:urn-smith:contract-checking:rule:structure-of-a-union",
   severity: "error",
-  message: ["A union needs variants, and only a union has variants or untagged"],
-  fix: ["Give a union variants, and remove variants and untagged from any other kind"],
+  message: ["A union needs variants, and only a union has variants"],
+  fix: ["Give a union variants, and remove variants from any other kind"],
 };
 
 /**
@@ -547,19 +547,6 @@ export const taggedVariantsRule: rt.Rule = {
   severity: "error",
   message: ["Must be an object with no property kind, because the union writes the name of the variant there"],
   fix: ["Name an object definition with no property kind, and put a value of another kind in one of its properties"],
-};
-
-/**
- * No union says if it has a tag, except in the contract-checking contract
- *
- * @intent Gives each union the tag kind, so saved data always says its variant
- * @see urn:urn-smith:contract-checking:rule:untagged-union
- */
-export const untaggedUnionRule: rt.Rule = {
-  urn: "urn:urn-smith:contract-checking:rule:untagged-union",
-  severity: "error",
-  message: ["Must not be here, because each union has the tag kind"],
-  fix: ["Remove untagged, and make each variant an object"],
 };
 
 /**
@@ -683,22 +670,6 @@ export type ContractHeader = ContractHeaderFields & v.Brand<"urn:urn-smith:contr
 export const ContractHeaderSchema: v.GenericSchema<unknown, ContractHeader> = rt.define<ContractHeader>("urn:urn-smith:contract-checking:definition:contract-header", rt.object({ namespace: NamespaceSchema, domain: NameSchema, version: VersionSchema, description: TextSchema, intent: TextSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["namespace", "domain", "version", "description", "intent"] }));
 
 /**
- * The word none
- *
- * @intent Says that a part has nothing in a place
- * @see urn:urn-smith:contract-checking:definition:none-word
- */
-export type NoneWord = string & v.Brand<"urn:urn-smith:contract-checking:definition:none-word">;
-
-/**
- * The word none
- *
- * @intent Says that a part has nothing in a place
- * @see urn:urn-smith:contract-checking:definition:none-word
- */
-export const NoneWordSchema: v.GenericSchema<unknown, NoneWord> = rt.define<NoneWord>("urn:urn-smith:contract-checking:definition:none-word", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["none"] }));
-
-/**
  * The URN of a contract, such as urn:acme:billing
  *
  * @intent Names a contract in uses or in identifies
@@ -729,22 +700,6 @@ export type Uses = { [key: string]: Version } & v.Brand<"urn:urn-smith:contract-
  * @see urn:urn-smith:contract-checking:definition:uses
  */
 export const UsesSchema: v.GenericSchema<unknown, Uses> = rt.define<Uses>("urn:urn-smith:contract-checking:definition:uses", rt.map(ContractUrnSchema, VersionSchema));
-
-/**
- * The contracts that a contract uses, or none when there are none
- *
- * @intent Lets a contract write none where it has no contracts that a contract uses
- * @see urn:urn-smith:contract-checking:definition:uses-or-none
- */
-export type UsesOrNone = (NoneWord | Uses) & v.Brand<"urn:urn-smith:contract-checking:definition:uses-or-none">;
-
-/**
- * The contracts that a contract uses, or none when there are none
- *
- * @intent Lets a contract write none where it has no contracts that a contract uses
- * @see urn:urn-smith:contract-checking:definition:uses-or-none
- */
-export const UsesOrNoneSchema: v.GenericSchema<unknown, UsesOrNone> = rt.define<UsesOrNone>("urn:urn-smith:contract-checking:definition:uses-or-none", rt.unionByJsonType({ string: NoneWordSchema, object: UsesSchema }));
 
 /**
  * The name of a definition, a rule or an operation, which is not a kind or a reserved word
@@ -779,20 +734,30 @@ export type TypeName = string & v.Brand<"urn:urn-smith:contract-checking:definit
 export const TypeNameSchema: v.GenericSchema<unknown, TypeName> = rt.define<TypeName>("urn:urn-smith:contract-checking:definition:type-name", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck$, { pattern: "[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*|urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }));
 
 /**
- * A type argument: a name, or a definition applied to its own type arguments
+ * A type that is only a name
  *
- * @intent Lets a type argument be a type of its own
- * @see urn:urn-smith:contract-checking:definition:type-argument
+ * @intent Types a place with a kind, a type parameter or a definition
+ * @see urn:urn-smith:contract-checking:definition:named-type
  */
-export type TypeArgument = (TypeName | TypeArguments) & v.Brand<"urn:urn-smith:contract-checking:definition:type-argument">;
+export type NamedTypeFields = {
+  name: TypeName;
+};
 
 /**
- * A type argument: a name, or a definition applied to its own type arguments
+ * A type that is only a name
  *
- * @intent Lets a type argument be a type of its own
- * @see urn:urn-smith:contract-checking:definition:type-argument
+ * @intent Types a place with a kind, a type parameter or a definition
+ * @see urn:urn-smith:contract-checking:definition:named-type
  */
-export const TypeArgumentSchema: v.GenericSchema<unknown, TypeArgument> = rt.define<TypeArgument>("urn:urn-smith:contract-checking:definition:type-argument", rt.unionByJsonType({ string: TypeNameSchema, object: v.lazy(() => TypeArgumentsSchema) }));
+export type NamedType = NamedTypeFields & v.Brand<"urn:urn-smith:contract-checking:definition:named-type">;
+
+/**
+ * A type that is only a name
+ *
+ * @intent Types a place with a kind, a type parameter or a definition
+ * @see urn:urn-smith:contract-checking:definition:named-type
+ */
+export const NamedTypeSchema: v.GenericSchema<unknown, NamedType> = rt.define<NamedType>("urn:urn-smith:contract-checking:definition:named-type", rt.object({ name: TypeNameSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["name"] }));
 
 /**
  * The type argument of each type parameter, by its name
@@ -800,7 +765,7 @@ export const TypeArgumentSchema: v.GenericSchema<unknown, TypeArgument> = rt.def
  * @intent Fills in each type parameter of a definition
  * @see urn:urn-smith:contract-checking:definition:type-arguments
  */
-export type TypeArguments = { [key: string]: TypeArgument } & v.Brand<"urn:urn-smith:contract-checking:definition:type-arguments">;
+export type TypeArguments = { [key: string]: TypeExpression } & v.Brand<"urn:urn-smith:contract-checking:definition:type-arguments">;
 
 /**
  * The type argument of each type parameter, by its name
@@ -808,7 +773,7 @@ export type TypeArguments = { [key: string]: TypeArgument } & v.Brand<"urn:urn-s
  * @intent Fills in each type parameter of a definition
  * @see urn:urn-smith:contract-checking:definition:type-arguments
  */
-export const TypeArgumentsSchema: v.GenericSchema<unknown, TypeArguments> = rt.define<TypeArguments>("urn:urn-smith:contract-checking:definition:type-arguments", rt.map(TypeNameSchema, TypeArgumentSchema));
+export const TypeArgumentsSchema: v.GenericSchema<unknown, TypeArguments> = rt.define<TypeArguments>("urn:urn-smith:contract-checking:definition:type-arguments", rt.map(TypeNameSchema, v.lazy(() => TypeExpressionSchema)));
 
 /**
  * A definition with type parameters, applied to its type arguments
@@ -827,36 +792,46 @@ export type TypeApplication = { [key: string]: TypeArguments } & v.Brand<"urn:ur
 export const TypeApplicationSchema: v.GenericSchema<unknown, TypeApplication> = rt.define<TypeApplication>("urn:urn-smith:contract-checking:definition:type-application", rt.map(TypeNameSchema, TypeArgumentsSchema), rt.ruleCheck(oneEntryRule, oneEntryCheck$, {}));
 
 /**
- * A type: a name, or a definition applied to its type arguments
+ * A type that gives a definition its type arguments
  *
- * @intent Types a property, an item, an input or an output
- * @see urn:urn-smith:contract-checking:definition:type-expression
+ * @intent Types a place with a definition that has type parameters
+ * @see urn:urn-smith:contract-checking:definition:applied-type
  */
-export type TypeExpression = (TypeName | TypeApplication) & v.Brand<"urn:urn-smith:contract-checking:definition:type-expression">;
+export type AppliedTypeFields = {
+  application: TypeApplication;
+};
+
+/**
+ * A type that gives a definition its type arguments
+ *
+ * @intent Types a place with a definition that has type parameters
+ * @see urn:urn-smith:contract-checking:definition:applied-type
+ */
+export type AppliedType = AppliedTypeFields & v.Brand<"urn:urn-smith:contract-checking:definition:applied-type">;
+
+/**
+ * A type that gives a definition its type arguments
+ *
+ * @intent Types a place with a definition that has type parameters
+ * @see urn:urn-smith:contract-checking:definition:applied-type
+ */
+export const AppliedTypeSchema: v.GenericSchema<unknown, AppliedType> = rt.define<AppliedType>("urn:urn-smith:contract-checking:definition:applied-type", rt.object({ application: TypeApplicationSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["application"] }));
 
 /**
  * A type: a name, or a definition applied to its type arguments
  *
- * @intent Types a property, an item, an input or an output
+ * @intent Types a property, an item, an input, an output or a type parameter
  * @see urn:urn-smith:contract-checking:definition:type-expression
  */
-export const TypeExpressionSchema: v.GenericSchema<unknown, TypeExpression> = rt.define<TypeExpression>("urn:urn-smith:contract-checking:definition:type-expression", rt.unionByJsonType({ string: TypeNameSchema, object: TypeApplicationSchema }));
+export type TypeExpression = (({ kind: "named" } & NamedType) | ({ kind: "applied" } & AppliedType)) & v.Brand<"urn:urn-smith:contract-checking:definition:type-expression">;
 
 /**
- * The word any, which allows every kind
+ * A type: a name, or a definition applied to its type arguments
  *
- * @intent Lets a type parameter take a value of any kind
- * @see urn:urn-smith:contract-checking:definition:any-kind
+ * @intent Types a property, an item, an input, an output or a type parameter
+ * @see urn:urn-smith:contract-checking:definition:type-expression
  */
-export type AnyKind = string & v.Brand<"urn:urn-smith:contract-checking:definition:any-kind">;
-
-/**
- * The word any, which allows every kind
- *
- * @intent Lets a type parameter take a value of any kind
- * @see urn:urn-smith:contract-checking:definition:any-kind
- */
-export const AnyKindSchema: v.GenericSchema<unknown, AnyKind> = rt.define<AnyKind>("urn:urn-smith:contract-checking:definition:any-kind", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["any"] }));
+export const TypeExpressionSchema: v.GenericSchema<unknown, TypeExpression> = rt.define<TypeExpression>("urn:urn-smith:contract-checking:definition:type-expression", rt.unionByTag("kind", { named: NamedTypeSchema, applied: AppliedTypeSchema }));
 
 /**
  * One of the seven kinds of value
@@ -875,7 +850,7 @@ export type Kind = string & v.Brand<"urn:urn-smith:contract-checking:definition:
 export const KindSchema: v.GenericSchema<unknown, Kind> = rt.define<Kind>("urn:urn-smith:contract-checking:definition:kind", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["boolean", "decimal", "string", "object", "array", "map", "union"] }));
 
 /**
- * A list of kinds, each at most once
+ * The kinds that a type parameter allows, each at most once, and all seven for any
  *
  * @intent Lists the kinds that a type parameter allows
  * @see urn:urn-smith:contract-checking:definition:kinds
@@ -883,7 +858,7 @@ export const KindSchema: v.GenericSchema<unknown, Kind> = rt.define<Kind>("urn:u
 export type Kinds = Kind[] & v.Brand<"urn:urn-smith:contract-checking:definition:kinds">;
 
 /**
- * A list of kinds, each at most once
+ * The kinds that a type parameter allows, each at most once, and all seven for any
  *
  * @intent Lists the kinds that a type parameter allows
  * @see urn:urn-smith:contract-checking:definition:kinds
@@ -891,20 +866,12 @@ export type Kinds = Kind[] & v.Brand<"urn:urn-smith:contract-checking:definition
 export const KindsSchema: v.GenericSchema<unknown, Kinds> = rt.define<Kinds>("urn:urn-smith:contract-checking:definition:kinds", rt.list(KindSchema), rt.ruleCheck(core.atLeastItemsRule, core.atLeastItemsCheck$, { count: rt.Decimal.of("1") }), rt.ruleCheck(core.distinctItemsRule, core.distinctItemsCheck$, {}));
 
 /**
- * The kinds that a type parameter allows: any, or a list of kinds
+ * The type parameters of a part, each with the kinds it allows
  *
- * @intent Limits what a type parameter may be
- * @see urn:urn-smith:contract-checking:definition:kind-limit
+ * @intent Lets one part work on values of more than one type
+ * @see urn:urn-smith:contract-checking:definition:type-parameters
  */
-export type KindLimit = (AnyKind | Kinds) & v.Brand<"urn:urn-smith:contract-checking:definition:kind-limit">;
-
-/**
- * The kinds that a type parameter allows: any, or a list of kinds
- *
- * @intent Limits what a type parameter may be
- * @see urn:urn-smith:contract-checking:definition:kind-limit
- */
-export const KindLimitSchema: v.GenericSchema<unknown, KindLimit> = rt.define<KindLimit>("urn:urn-smith:contract-checking:definition:kind-limit", rt.unionByJsonType({ string: AnyKindSchema, array: KindsSchema }));
+export type TypeParameters = { [key: string]: Kinds } & v.Brand<"urn:urn-smith:contract-checking:definition:type-parameters">;
 
 /**
  * The type parameters of a part, each with the kinds it allows
@@ -912,31 +879,7 @@ export const KindLimitSchema: v.GenericSchema<unknown, KindLimit> = rt.define<Ki
  * @intent Lets one part work on values of more than one type
  * @see urn:urn-smith:contract-checking:definition:type-parameters
  */
-export type TypeParameters = { [key: string]: KindLimit } & v.Brand<"urn:urn-smith:contract-checking:definition:type-parameters">;
-
-/**
- * The type parameters of a part, each with the kinds it allows
- *
- * @intent Lets one part work on values of more than one type
- * @see urn:urn-smith:contract-checking:definition:type-parameters
- */
-export const TypeParametersSchema: v.GenericSchema<unknown, TypeParameters> = rt.define<TypeParameters>("urn:urn-smith:contract-checking:definition:type-parameters", rt.map(PartNameSchema, KindLimitSchema));
-
-/**
- * The type parameters of a part, or none when there are none
- *
- * @intent Lets a contract write none where it has no type parameters of a part
- * @see urn:urn-smith:contract-checking:definition:type-parameters-or-none
- */
-export type TypeParametersOrNone = (NoneWord | TypeParameters) & v.Brand<"urn:urn-smith:contract-checking:definition:type-parameters-or-none">;
-
-/**
- * The type parameters of a part, or none when there are none
- *
- * @intent Lets a contract write none where it has no type parameters of a part
- * @see urn:urn-smith:contract-checking:definition:type-parameters-or-none
- */
-export const TypeParametersOrNoneSchema: v.GenericSchema<unknown, TypeParametersOrNone> = rt.define<TypeParametersOrNone>("urn:urn-smith:contract-checking:definition:type-parameters-or-none", rt.unionByJsonType({ string: NoneWordSchema, object: TypeParametersSchema }));
+export const TypeParametersSchema: v.GenericSchema<unknown, TypeParameters> = rt.define<TypeParameters>("urn:urn-smith:contract-checking:definition:type-parameters", rt.map(PartNameSchema, KindsSchema));
 
 /**
  * The type of each property of an object, by its name
@@ -971,22 +914,6 @@ export type Variants = { [key: string]: TypeExpression } & v.Brand<"urn:urn-smit
 export const VariantsSchema: v.GenericSchema<unknown, Variants> = rt.define<Variants>("urn:urn-smith:contract-checking:definition:variants", rt.map(NameSchema, TypeExpressionSchema), rt.ruleCheck(core.atLeastEntriesRule, core.atLeastEntriesCheck$, { count: rt.Decimal.of("2") }));
 
 /**
- * True when a union of the contract-checking contract has no tag
- *
- * @intent Lets the contract-checking contract describe YAML that people write, such as none or a map
- * @see urn:urn-smith:contract-checking:definition:untagged
- */
-export type Untagged = boolean & v.Brand<"urn:urn-smith:contract-checking:definition:untagged">;
-
-/**
- * True when a union of the contract-checking contract has no tag
- *
- * @intent Lets the contract-checking contract describe YAML that people write, such as none or a map
- * @see urn:urn-smith:contract-checking:definition:untagged
- */
-export const UntaggedSchema: v.GenericSchema<unknown, Untagged> = rt.define<Untagged>("urn:urn-smith:contract-checking:definition:untagged", rt.boolean());
-
-/**
  * The URN of a definition, a rule or an operation
  *
  * @intent Names a part of this contract or of a contract it uses
@@ -1003,9 +930,87 @@ export type PartUrn = string & v.Brand<"urn:urn-smith:contract-checking:definiti
 export const PartUrnSchema: v.GenericSchema<unknown, PartUrn> = rt.define<PartUrn>("urn:urn-smith:contract-checking:definition:part-urn", rt.string(), rt.ruleCheck(core.matchesPatternRule, core.matchesPatternCheck$, { pattern: "urn:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*:(definition|rule|operation):[a-z][a-z0-9]*(-[a-z][a-z0-9]*)*" }));
 
 /**
+ * An argument that is a text
+ *
+ * @intent Holds a text such as a pattern
+ * @see urn:urn-smith:contract-checking:definition:text-argument
+ */
+export type TextArgumentFields = {
+  value: string;
+};
+
+/**
+ * An argument that is a text
+ *
+ * @intent Holds a text such as a pattern
+ * @see urn:urn-smith:contract-checking:definition:text-argument
+ */
+export type TextArgument = TextArgumentFields & v.Brand<"urn:urn-smith:contract-checking:definition:text-argument">;
+
+/**
+ * An argument that is a text
+ *
+ * @intent Holds a text such as a pattern
+ * @see urn:urn-smith:contract-checking:definition:text-argument
+ */
+export const TextArgumentSchema: v.GenericSchema<unknown, TextArgument> = rt.define<TextArgument>("urn:urn-smith:contract-checking:definition:text-argument", rt.object({ value: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }));
+
+/**
+ * An argument that is a number
+ *
+ * @intent Holds a number such as a bound
+ * @see urn:urn-smith:contract-checking:definition:number-argument
+ */
+export type NumberArgumentFields = {
+  value: rt.Decimal;
+};
+
+/**
+ * An argument that is a number
+ *
+ * @intent Holds a number such as a bound
+ * @see urn:urn-smith:contract-checking:definition:number-argument
+ */
+export type NumberArgument = NumberArgumentFields & v.Brand<"urn:urn-smith:contract-checking:definition:number-argument">;
+
+/**
+ * An argument that is a number
+ *
+ * @intent Holds a number such as a bound
+ * @see urn:urn-smith:contract-checking:definition:number-argument
+ */
+export const NumberArgumentSchema: v.GenericSchema<unknown, NumberArgument> = rt.define<NumberArgument>("urn:urn-smith:contract-checking:definition:number-argument", rt.object({ value: rt.decimal() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }));
+
+/**
+ * An argument that is a boolean
+ *
+ * @intent Holds a yes or a no
+ * @see urn:urn-smith:contract-checking:definition:flag-argument
+ */
+export type FlagArgumentFields = {
+  value: boolean;
+};
+
+/**
+ * An argument that is a boolean
+ *
+ * @intent Holds a yes or a no
+ * @see urn:urn-smith:contract-checking:definition:flag-argument
+ */
+export type FlagArgument = FlagArgumentFields & v.Brand<"urn:urn-smith:contract-checking:definition:flag-argument">;
+
+/**
+ * An argument that is a boolean
+ *
+ * @intent Holds a yes or a no
+ * @see urn:urn-smith:contract-checking:definition:flag-argument
+ */
+export const FlagArgumentSchema: v.GenericSchema<unknown, FlagArgument> = rt.define<FlagArgument>("urn:urn-smith:contract-checking:definition:flag-argument", rt.object({ value: rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }));
+
+/**
  * An argument as a list
  *
- * @intent Holds a list such as the choices of enum
+ * @intent Holds a list such as the choices of one-of-choices
  * @see urn:urn-smith:contract-checking:definition:argument-list
  */
 export type ArgumentList = Argument[] & v.Brand<"urn:urn-smith:contract-checking:definition:argument-list">;
@@ -1013,18 +1018,62 @@ export type ArgumentList = Argument[] & v.Brand<"urn:urn-smith:contract-checking
 /**
  * An argument as a list
  *
- * @intent Holds a list such as the choices of enum
+ * @intent Holds a list such as the choices of one-of-choices
  * @see urn:urn-smith:contract-checking:definition:argument-list
  */
 export const ArgumentListSchema: v.GenericSchema<unknown, ArgumentList> = rt.define<ArgumentList>("urn:urn-smith:contract-checking:definition:argument-list", rt.list(v.lazy(() => ArgumentSchema)));
 
 /**
- * An argument: a text, a number, a boolean, a list or a map
+ * An argument that is a list
  *
- * @intent Holds one value that a rule use gives
- * @see urn:urn-smith:contract-checking:definition:argument
+ * @intent Holds a list such as the choices of one-of-choices
+ * @see urn:urn-smith:contract-checking:definition:list-argument
  */
-export type Argument = (string | rt.Decimal | boolean | ArgumentList | Arguments) & v.Brand<"urn:urn-smith:contract-checking:definition:argument">;
+export type ListArgumentFields = {
+  items: ArgumentList;
+};
+
+/**
+ * An argument that is a list
+ *
+ * @intent Holds a list such as the choices of one-of-choices
+ * @see urn:urn-smith:contract-checking:definition:list-argument
+ */
+export type ListArgument = ListArgumentFields & v.Brand<"urn:urn-smith:contract-checking:definition:list-argument">;
+
+/**
+ * An argument that is a list
+ *
+ * @intent Holds a list such as the choices of one-of-choices
+ * @see urn:urn-smith:contract-checking:definition:list-argument
+ */
+export const ListArgumentSchema: v.GenericSchema<unknown, ListArgument> = rt.define<ListArgument>("urn:urn-smith:contract-checking:definition:list-argument", rt.object({ items: ArgumentListSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["items"] }));
+
+/**
+ * An argument that is a map
+ *
+ * @intent Holds an argument for each name
+ * @see urn:urn-smith:contract-checking:definition:map-argument
+ */
+export type MapArgumentFields = {
+  entries: Arguments;
+};
+
+/**
+ * An argument that is a map
+ *
+ * @intent Holds an argument for each name
+ * @see urn:urn-smith:contract-checking:definition:map-argument
+ */
+export type MapArgument = MapArgumentFields & v.Brand<"urn:urn-smith:contract-checking:definition:map-argument">;
+
+/**
+ * An argument that is a map
+ *
+ * @intent Holds an argument for each name
+ * @see urn:urn-smith:contract-checking:definition:map-argument
+ */
+export const MapArgumentSchema: v.GenericSchema<unknown, MapArgument> = rt.define<MapArgument>("urn:urn-smith:contract-checking:definition:map-argument", rt.object({ entries: v.lazy(() => ArgumentsSchema) }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["entries"] }));
 
 /**
  * An argument: a text, a number, a boolean, a list or a map
@@ -1032,7 +1081,15 @@ export type Argument = (string | rt.Decimal | boolean | ArgumentList | Arguments
  * @intent Holds one value that a rule use gives
  * @see urn:urn-smith:contract-checking:definition:argument
  */
-export const ArgumentSchema: v.GenericSchema<unknown, Argument> = rt.define<Argument>("urn:urn-smith:contract-checking:definition:argument", rt.unionByJsonType({ string: rt.string(), number: rt.decimal(), boolean: rt.boolean(), array: ArgumentListSchema, object: v.lazy(() => ArgumentsSchema) }));
+export type Argument = (({ kind: "text" } & TextArgument) | ({ kind: "number" } & NumberArgument) | ({ kind: "flag" } & FlagArgument) | ({ kind: "list" } & ListArgument) | ({ kind: "map" } & MapArgument)) & v.Brand<"urn:urn-smith:contract-checking:definition:argument">;
+
+/**
+ * An argument: a text, a number, a boolean, a list or a map
+ *
+ * @intent Holds one value that a rule use gives
+ * @see urn:urn-smith:contract-checking:definition:argument
+ */
+export const ArgumentSchema: v.GenericSchema<unknown, Argument> = rt.define<Argument>("urn:urn-smith:contract-checking:definition:argument", rt.unionByTag("kind", { text: TextArgumentSchema, number: NumberArgumentSchema, flag: FlagArgumentSchema, list: ListArgumentSchema, map: MapArgumentSchema }));
 
 /**
  * The argument of each parameter, by its name
@@ -1051,20 +1108,12 @@ export type Arguments = { [key: string]: Argument } & v.Brand<"urn:urn-smith:con
 export const ArgumentsSchema: v.GenericSchema<unknown, Arguments> = rt.define<Arguments>("urn:urn-smith:contract-checking:definition:arguments", rt.map(NameSchema, ArgumentSchema));
 
 /**
- * The arguments of a rule use, or none when there are none
+ * One rule, by its URN, with its arguments
  *
- * @intent Lets a contract write none where it has no arguments of a rule use
- * @see urn:urn-smith:contract-checking:definition:arguments-or-none
+ * @intent Applies a rule with the values that its check needs
+ * @see urn:urn-smith:contract-checking:definition:rule-use
  */
-export type ArgumentsOrNone = (NoneWord | Arguments) & v.Brand<"urn:urn-smith:contract-checking:definition:arguments-or-none">;
-
-/**
- * The arguments of a rule use, or none when there are none
- *
- * @intent Lets a contract write none where it has no arguments of a rule use
- * @see urn:urn-smith:contract-checking:definition:arguments-or-none
- */
-export const ArgumentsOrNoneSchema: v.GenericSchema<unknown, ArgumentsOrNone> = rt.define<ArgumentsOrNone>("urn:urn-smith:contract-checking:definition:arguments-or-none", rt.unionByJsonType({ string: NoneWordSchema, object: ArgumentsSchema }));
+export type RuleUse = { [key: string]: Arguments } & v.Brand<"urn:urn-smith:contract-checking:definition:rule-use">;
 
 /**
  * One rule, by its URN, with its arguments
@@ -1072,15 +1121,7 @@ export const ArgumentsOrNoneSchema: v.GenericSchema<unknown, ArgumentsOrNone> = 
  * @intent Applies a rule with the values that its check needs
  * @see urn:urn-smith:contract-checking:definition:rule-use
  */
-export type RuleUse = { [key: string]: ArgumentsOrNone } & v.Brand<"urn:urn-smith:contract-checking:definition:rule-use">;
-
-/**
- * One rule, by its URN, with its arguments
- *
- * @intent Applies a rule with the values that its check needs
- * @see urn:urn-smith:contract-checking:definition:rule-use
- */
-export const RuleUseSchema: v.GenericSchema<unknown, RuleUse> = rt.define<RuleUse>("urn:urn-smith:contract-checking:definition:rule-use", rt.map(PartUrnSchema, ArgumentsOrNoneSchema), rt.ruleCheck(oneEntryRule, oneEntryCheck$, {}));
+export const RuleUseSchema: v.GenericSchema<unknown, RuleUse> = rt.define<RuleUse>("urn:urn-smith:contract-checking:definition:rule-use", rt.map(PartUrnSchema, ArgumentsSchema), rt.ruleCheck(oneEntryRule, oneEntryCheck$, {}));
 
 /**
  * The rules that a place uses, each with its arguments
@@ -1097,22 +1138,6 @@ export type RuleUses = RuleUse[] & v.Brand<"urn:urn-smith:contract-checking:defi
  * @see urn:urn-smith:contract-checking:definition:rule-uses
  */
 export const RuleUsesSchema: v.GenericSchema<unknown, RuleUses> = rt.define<RuleUses>("urn:urn-smith:contract-checking:definition:rule-uses", rt.list(RuleUseSchema), rt.ruleCheck(oneBoundPerSideRule, oneBoundPerSideCheck$, {}), rt.ruleCheck(boundsInOrderRule, boundsInOrderCheck$, {}));
-
-/**
- * The rules that a place uses, or none when there are none
- *
- * @intent Lets a contract write none where it has no rules that a place uses
- * @see urn:urn-smith:contract-checking:definition:rule-uses-or-none
- */
-export type RuleUsesOrNone = (NoneWord | RuleUses) & v.Brand<"urn:urn-smith:contract-checking:definition:rule-uses-or-none">;
-
-/**
- * The rules that a place uses, or none when there are none
- *
- * @intent Lets a contract write none where it has no rules that a place uses
- * @see urn:urn-smith:contract-checking:definition:rule-uses-or-none
- */
-export const RuleUsesOrNoneSchema: v.GenericSchema<unknown, RuleUsesOrNone> = rt.define<RuleUsesOrNone>("urn:urn-smith:contract-checking:definition:rule-uses-or-none", rt.unionByJsonType({ string: NoneWordSchema, array: RuleUsesSchema }));
 
 /**
  * True when a part is on its way out
@@ -1140,16 +1165,15 @@ export type DefinitionFields = {
   description: Text;
   intent: Text;
   type: TypeExpression;
-  "type-parameters": TypeParametersOrNone;
+  "type-parameters": TypeParameters;
   properties?: Properties;
   items?: TypeExpression;
   keys?: TypeExpression;
   values?: TypeExpression;
   variants?: Variants;
-  untagged?: Untagged;
   identifier?: Name;
   identifies?: ContractUrn;
-  rules: RuleUsesOrNone;
+  rules: RuleUses;
   deprecated?: Deprecated;
 };
 
@@ -1167,7 +1191,7 @@ export type Definition = DefinitionFields & v.Brand<"urn:urn-smith:contract-chec
  * @intent Declares one type of the domain with its rules
  * @see urn:urn-smith:contract-checking:definition:definition
  */
-export const DefinitionSchema: v.GenericSchema<unknown, Definition> = rt.define<Definition>("urn:urn-smith:contract-checking:definition:definition", rt.object({ description: TextSchema, intent: TextSchema, type: TypeExpressionSchema, "type-parameters": TypeParametersOrNoneSchema, properties: PropertiesSchema, items: TypeExpressionSchema, keys: TypeExpressionSchema, values: TypeExpressionSchema, variants: VariantsSchema, untagged: UntaggedSchema, identifier: NameSchema, identifies: ContractUrnSchema, rules: RuleUsesOrNoneSchema, deprecated: DeprecatedSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["description", "intent", "type", "type-parameters", "rules"] }), rt.ruleCheck(structureOfAnObjectRule, structureOfAnObjectCheck$, {}), rt.ruleCheck(structureOfAnArrayRule, structureOfAnArrayCheck$, {}), rt.ruleCheck(structureOfAMapRule, structureOfAMapCheck$, {}), rt.ruleCheck(structureOfAUnionRule, structureOfAUnionCheck$, {}));
+export const DefinitionSchema: v.GenericSchema<unknown, Definition> = rt.define<Definition>("urn:urn-smith:contract-checking:definition:definition", rt.object({ description: TextSchema, intent: TextSchema, type: TypeExpressionSchema, "type-parameters": TypeParametersSchema, properties: PropertiesSchema, items: TypeExpressionSchema, keys: TypeExpressionSchema, values: TypeExpressionSchema, variants: VariantsSchema, identifier: NameSchema, identifies: ContractUrnSchema, rules: RuleUsesSchema, deprecated: DeprecatedSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["description", "intent", "type", "type-parameters", "rules"] }), rt.ruleCheck(structureOfAnObjectRule, structureOfAnObjectCheck$, {}), rt.ruleCheck(structureOfAnArrayRule, structureOfAnArrayCheck$, {}), rt.ruleCheck(structureOfAMapRule, structureOfAMapCheck$, {}), rt.ruleCheck(structureOfAUnionRule, structureOfAUnionCheck$, {}));
 
 /**
  * The definitions of a contract by name
@@ -1186,22 +1210,6 @@ export type Definitions = { [key: string]: Definition } & v.Brand<"urn:urn-smith
 export const DefinitionsSchema: v.GenericSchema<unknown, Definitions> = rt.define<Definitions>("urn:urn-smith:contract-checking:definition:definitions", rt.map(PartNameSchema, DefinitionSchema));
 
 /**
- * The definitions of a contract, or none when there are none
- *
- * @intent Lets a contract write none where it has no definitions of a contract
- * @see urn:urn-smith:contract-checking:definition:definitions-or-none
- */
-export type DefinitionsOrNone = (NoneWord | Definitions) & v.Brand<"urn:urn-smith:contract-checking:definition:definitions-or-none">;
-
-/**
- * The definitions of a contract, or none when there are none
- *
- * @intent Lets a contract write none where it has no definitions of a contract
- * @see urn:urn-smith:contract-checking:definition:definitions-or-none
- */
-export const DefinitionsOrNoneSchema: v.GenericSchema<unknown, DefinitionsOrNone> = rt.define<DefinitionsOrNone>("urn:urn-smith:contract-checking:definition:definitions-or-none", rt.unionByJsonType({ string: NoneWordSchema, object: DefinitionsSchema }));
-
-/**
  * A kind, an operation or an output
  *
  * @intent Names a place where a rule may be used
@@ -1218,7 +1226,7 @@ export type Place = string & v.Brand<"urn:urn-smith:contract-checking:definition
 export const PlaceSchema: v.GenericSchema<unknown, Place> = rt.define<Place>("urn:urn-smith:contract-checking:definition:place", rt.string(), rt.ruleCheck(core.oneOfChoicesRule, core.oneOfChoicesCheck$, { choices: ["boolean", "decimal", "string", "object", "array", "map", "union", "operation", "output"] }));
 
 /**
- * A list of places, each at most once
+ * The places where a rule may be used, each at most once, and no place for a rule that the parse enforces
  *
  * @intent Lists where a rule may be used
  * @see urn:urn-smith:contract-checking:definition:places
@@ -1226,28 +1234,12 @@ export const PlaceSchema: v.GenericSchema<unknown, Place> = rt.define<Place>("ur
 export type Places = Place[] & v.Brand<"urn:urn-smith:contract-checking:definition:places">;
 
 /**
- * A list of places, each at most once
+ * The places where a rule may be used, each at most once, and no place for a rule that the parse enforces
  *
  * @intent Lists where a rule may be used
  * @see urn:urn-smith:contract-checking:definition:places
  */
-export const PlacesSchema: v.GenericSchema<unknown, Places> = rt.define<Places>("urn:urn-smith:contract-checking:definition:places", rt.list(PlaceSchema), rt.ruleCheck(core.atLeastItemsRule, core.atLeastItemsCheck$, { count: rt.Decimal.of("1") }), rt.ruleCheck(core.distinctItemsRule, core.distinctItemsCheck$, {}));
-
-/**
- * The places where a rule may be used, or none for a rule that the parse enforces
- *
- * @intent Lets the core write none for a rule that no contract uses
- * @see urn:urn-smith:contract-checking:definition:places-or-none
- */
-export type PlacesOrNone = (NoneWord | Places) & v.Brand<"urn:urn-smith:contract-checking:definition:places-or-none">;
-
-/**
- * The places where a rule may be used, or none for a rule that the parse enforces
- *
- * @intent Lets the core write none for a rule that no contract uses
- * @see urn:urn-smith:contract-checking:definition:places-or-none
- */
-export const PlacesOrNoneSchema: v.GenericSchema<unknown, PlacesOrNone> = rt.define<PlacesOrNone>("urn:urn-smith:contract-checking:definition:places-or-none", rt.unionByJsonType({ string: NoneWordSchema, array: PlacesSchema }));
+export const PlacesSchema: v.GenericSchema<unknown, Places> = rt.define<Places>("urn:urn-smith:contract-checking:definition:places", rt.list(PlaceSchema), rt.ruleCheck(core.distinctItemsRule, core.distinctItemsCheck$, {}));
 
 /**
  * The URN of the operation that checks a rule, or none for a rule that the parse enforces
@@ -1290,7 +1282,7 @@ export const SeveritySchema: v.GenericSchema<unknown, Severity> = rt.define<Seve
 export type RuleDeclarationFields = {
   description: Text;
   intent: Text;
-  "applies-to": PlacesOrNone;
+  "applies-to": Places;
   check: CheckOrNone;
   "failure-message": Text;
   fix: Text;
@@ -1312,7 +1304,7 @@ export type RuleDeclaration = RuleDeclarationFields & v.Brand<"urn:urn-smith:con
  * @intent Declares one constraint of the domain, with one meaning in every target
  * @see urn:urn-smith:contract-checking:definition:rule-declaration
  */
-export const RuleDeclarationSchema: v.GenericSchema<unknown, RuleDeclaration> = rt.define<RuleDeclaration>("urn:urn-smith:contract-checking:definition:rule-declaration", rt.object({ description: TextSchema, intent: TextSchema, "applies-to": PlacesOrNoneSchema, check: CheckOrNoneSchema, "failure-message": TextSchema, fix: TextSchema, severity: SeveritySchema, deprecated: DeprecatedSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["description", "intent", "applies-to", "check", "failure-message", "fix", "severity"] }));
+export const RuleDeclarationSchema: v.GenericSchema<unknown, RuleDeclaration> = rt.define<RuleDeclaration>("urn:urn-smith:contract-checking:definition:rule-declaration", rt.object({ description: TextSchema, intent: TextSchema, "applies-to": PlacesSchema, check: CheckOrNoneSchema, "failure-message": TextSchema, fix: TextSchema, severity: SeveritySchema, deprecated: DeprecatedSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["description", "intent", "applies-to", "check", "failure-message", "fix", "severity"] }));
 
 /**
  * The rules of a contract by name
@@ -1329,22 +1321,6 @@ export type RuleDeclarations = { [key: string]: RuleDeclaration } & v.Brand<"urn
  * @see urn:urn-smith:contract-checking:definition:rule-declarations
  */
 export const RuleDeclarationsSchema: v.GenericSchema<unknown, RuleDeclarations> = rt.define<RuleDeclarations>("urn:urn-smith:contract-checking:definition:rule-declarations", rt.map(PartNameSchema, RuleDeclarationSchema));
-
-/**
- * The rules of a contract, or none when there are none
- *
- * @intent Lets a contract write none where it has no rules of a contract
- * @see urn:urn-smith:contract-checking:definition:rule-declarations-or-none
- */
-export type RuleDeclarationsOrNone = (NoneWord | RuleDeclarations) & v.Brand<"urn:urn-smith:contract-checking:definition:rule-declarations-or-none">;
-
-/**
- * The rules of a contract, or none when there are none
- *
- * @intent Lets a contract write none where it has no rules of a contract
- * @see urn:urn-smith:contract-checking:definition:rule-declarations-or-none
- */
-export const RuleDeclarationsOrNoneSchema: v.GenericSchema<unknown, RuleDeclarationsOrNone> = rt.define<RuleDeclarationsOrNone>("urn:urn-smith:contract-checking:definition:rule-declarations-or-none", rt.unionByJsonType({ string: NoneWordSchema, object: RuleDeclarationsSchema }));
 
 /**
  * The name of an operation, which an implementation can hold in a text
@@ -1386,7 +1362,7 @@ export const GuardSchema: v.GenericSchema<unknown, Guard> = rt.define<Guard>("ur
  */
 export type OutputFields = {
   value: TypeExpression;
-  rules: RuleUsesOrNone;
+  rules: RuleUses;
   when: Guard;
 };
 
@@ -1404,7 +1380,7 @@ export type Output = OutputFields & v.Brand<"urn:urn-smith:contract-checking:def
  * @intent Declares one result of an operation
  * @see urn:urn-smith:contract-checking:definition:output
  */
-export const OutputSchema: v.GenericSchema<unknown, Output> = rt.define<Output>("urn:urn-smith:contract-checking:definition:output", rt.object({ value: TypeExpressionSchema, rules: RuleUsesOrNoneSchema, when: GuardSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value", "rules", "when"] }));
+export const OutputSchema: v.GenericSchema<unknown, Output> = rt.define<Output>("urn:urn-smith:contract-checking:definition:output", rt.object({ value: TypeExpressionSchema, rules: RuleUsesSchema, when: GuardSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value", "rules", "when"] }));
 
 /**
  * One output, by its name
@@ -1447,10 +1423,10 @@ export const OutputsSchema: v.GenericSchema<unknown, Outputs> = rt.define<Output
 export type OperationFields = {
   description: Text;
   intent: Text;
-  "type-parameters": TypeParametersOrNone;
+  "type-parameters": TypeParameters;
   input: TypeExpression;
   outputs: Outputs;
-  rules: RuleUsesOrNone;
+  rules: RuleUses;
   deprecated?: Deprecated;
 };
 
@@ -1468,7 +1444,7 @@ export type Operation = OperationFields & v.Brand<"urn:urn-smith:contract-checki
  * @intent Declares one computation of the domain
  * @see urn:urn-smith:contract-checking:definition:operation
  */
-export const OperationSchema: v.GenericSchema<unknown, Operation> = rt.define<Operation>("urn:urn-smith:contract-checking:definition:operation", rt.object({ description: TextSchema, intent: TextSchema, "type-parameters": TypeParametersOrNoneSchema, input: TypeExpressionSchema, outputs: OutputsSchema, rules: RuleUsesOrNoneSchema, deprecated: DeprecatedSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["description", "intent", "type-parameters", "input", "outputs", "rules"] }));
+export const OperationSchema: v.GenericSchema<unknown, Operation> = rt.define<Operation>("urn:urn-smith:contract-checking:definition:operation", rt.object({ description: TextSchema, intent: TextSchema, "type-parameters": TypeParametersSchema, input: TypeExpressionSchema, outputs: OutputsSchema, rules: RuleUsesSchema, deprecated: DeprecatedSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["description", "intent", "type-parameters", "input", "outputs", "rules"] }));
 
 /**
  * The operations of a contract by name
@@ -1487,22 +1463,6 @@ export type Operations = { [key: string]: Operation } & v.Brand<"urn:urn-smith:c
 export const OperationsSchema: v.GenericSchema<unknown, Operations> = rt.define<Operations>("urn:urn-smith:contract-checking:definition:operations", rt.map(OperationNameSchema, OperationSchema));
 
 /**
- * The operations of a contract, or none when there are none
- *
- * @intent Lets a contract write none where it has no operations of a contract
- * @see urn:urn-smith:contract-checking:definition:operations-or-none
- */
-export type OperationsOrNone = (NoneWord | Operations) & v.Brand<"urn:urn-smith:contract-checking:definition:operations-or-none">;
-
-/**
- * The operations of a contract, or none when there are none
- *
- * @intent Lets a contract write none where it has no operations of a contract
- * @see urn:urn-smith:contract-checking:definition:operations-or-none
- */
-export const OperationsOrNoneSchema: v.GenericSchema<unknown, OperationsOrNone> = rt.define<OperationsOrNone>("urn:urn-smith:contract-checking:definition:operations-or-none", rt.unionByJsonType({ string: NoneWordSchema, object: OperationsSchema }));
-
-/**
  * A domain contract: its header, the contracts it uses, and its definitions, rules and operations
  *
  * @intent Gives one file the whole description of one domain
@@ -1510,10 +1470,10 @@ export const OperationsOrNoneSchema: v.GenericSchema<unknown, OperationsOrNone> 
  */
 export type DomainContractFields = {
   contract: ContractHeader;
-  uses: UsesOrNone;
-  definitions: DefinitionsOrNone;
-  rules: RuleDeclarationsOrNone;
-  operations: OperationsOrNone;
+  uses: Uses;
+  definitions: Definitions;
+  rules: RuleDeclarations;
+  operations: Operations;
 };
 
 /**
@@ -1530,7 +1490,7 @@ export type DomainContract = DomainContractFields & v.Brand<"urn:urn-smith:contr
  * @intent Gives one file the whole description of one domain
  * @see urn:urn-smith:contract-checking:definition:domain-contract
  */
-export const DomainContractSchema: v.GenericSchema<unknown, DomainContract> = rt.define<DomainContract>("urn:urn-smith:contract-checking:definition:domain-contract", rt.object({ contract: ContractHeaderSchema, uses: UsesOrNoneSchema, definitions: DefinitionsOrNoneSchema, rules: RuleDeclarationsOrNoneSchema, operations: OperationsOrNoneSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["contract", "uses", "definitions", "rules", "operations"] }));
+export const DomainContractSchema: v.GenericSchema<unknown, DomainContract> = rt.define<DomainContract>("urn:urn-smith:contract-checking:definition:domain-contract", rt.object({ contract: ContractHeaderSchema, uses: UsesSchema, definitions: DefinitionsSchema, rules: RuleDeclarationsSchema, operations: OperationsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["contract", "uses", "definitions", "rules", "operations"] }));
 
 /**
  * The text of each contract file of a set, by its file name
@@ -1842,7 +1802,7 @@ export interface ContractCheckingImplementation {
    */
   structureOfAMapCheck(input: DefinitionCheckInputFields): boolean;
   /**
-   * True when a definition of the kind union has variants, and no other definition has variants or untagged
+   * True when a definition of the kind union has variants, and no other definition has variants
    *
    * @intent Checks the rule structure-of-a-union
    * @see urn:urn-smith:contract-checking:operation:structure-of-a-union-check
@@ -2101,13 +2061,6 @@ export interface ContractCheckingImplementation {
    */
   taggedVariantsCheck(input: SetCheckInputFields): boolean;
   /**
-   * True when no file of the set breaks the rule untagged-union
-   *
-   * @intent Checks the rule untagged-union across the whole set
-   * @see urn:urn-smith:contract-checking:operation:untagged-union-check
-   */
-  untaggedUnionCheck(input: SetCheckInputFields): boolean;
-  /**
    * True when no file of the set breaks the rule type-arguments-match
    *
    * @intent Checks the rule type-arguments-match across the whole set
@@ -2228,7 +2181,7 @@ export function structureOfAMapCheck$(input: DefinitionCheckInputFields): boolea
 }
 
 /**
- * True when a definition of the kind union has variants, and no other definition has variants or untagged
+ * True when a definition of the kind union has variants, and no other definition has variants
  *
  * @intent Checks the rule structure-of-a-union
  * @see urn:urn-smith:contract-checking:operation:structure-of-a-union-check
@@ -2928,25 +2881,6 @@ export function taggedVariantsCheck(input: SetCheckInputFields): boolean {
  */
 export function taggedVariantsCheck$(input: SetCheckInputFields): boolean {
   return rt.parseOrFail(rt.boolean(), implementation.taggedVariantsCheck(input), "urn:urn-smith:contract-checking:operation:tagged-variants-check");
-}
-
-/**
- * True when no file of the set breaks the rule untagged-union
- *
- * @intent Checks the rule untagged-union across the whole set
- * @see urn:urn-smith:contract-checking:operation:untagged-union-check
- */
-export function untaggedUnionCheck(input: SetCheckInputFields): boolean {
-  return untaggedUnionCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:untagged-union-check")));
-}
-
-/**
- * The same operation for an input that is already parsed, which only the generated code calls
- *
- * @see urn:urn-smith:contract-checking:operation:untagged-union-check
- */
-export function untaggedUnionCheck$(input: SetCheckInputFields): boolean {
-  return rt.parseOrFail(rt.boolean(), implementation.untaggedUnionCheck(input), "urn:urn-smith:contract-checking:operation:untagged-union-check");
 }
 
 /**

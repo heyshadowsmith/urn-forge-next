@@ -1,6 +1,6 @@
 import { checkContractFiles, type Problem } from "../contract/check-set.ts";
 import type { ContractCheckingImplementation, Definition, FoundProblems, OutputEntry, RuleUse, RuleUses, SetCheckInputFields } from "./contract-checking.generated.ts";
-import { Decimal, valueOf } from "./runtime.ts";
+import { type Decimal, valueOf } from "./runtime.ts";
 
 const RULE = "urn:urn-smith:contract-checking:rule:";
 
@@ -15,7 +15,7 @@ const holds =
 
 const RESERVED = /^(?:boolean|decimal|string|object|array|map|union|none|always|otherwise|any)$/;
 
-const isKind = ({ type }: Definition, kind: string): boolean => String(type) === kind;
+const isKind = ({ type }: Definition, kind: string): boolean => valueOf(type, "name") === kind;
 
 const guardsOf = (outputs: OutputEntry[]): string[] => outputs.flatMap((output) => Object.values(output).map(({ when }) => when));
 
@@ -34,8 +34,8 @@ const usesOf = (uses: RuleUses, rules: string[]): RuleUse[] => uses.filter((use)
 
 const boundOf = (use: RuleUse, parameter: string): Decimal | undefined =>
   Object.values(use)
-    .map((given) => valueOf(given, parameter))
-    .find((bound) => bound instanceof Decimal);
+    .flatMap((given) => Object.entries(given))
+    .flatMap(([name, bound]) => (name === parameter && bound.kind === "number" ? [bound.value] : []))[0];
 
 const inOrder = (low: RuleUse, high: RuleUse, parameter: string): boolean => {
   const [from, to] = [boundOf(low, parameter), boundOf(high, parameter)];
@@ -50,7 +50,7 @@ export const implementation: ContractCheckingImplementation = {
   structureOfAnObjectCheck: ({ value }) => (isKind(value, "object") ? value.properties !== undefined : value.properties === undefined && value.identifier === undefined),
   structureOfAnArrayCheck: ({ value }) => isKind(value, "array") === (value.items !== undefined),
   structureOfAMapCheck: ({ value }) => (isKind(value, "map") ? value.keys !== undefined && value.values !== undefined : value.keys === undefined && value.values === undefined),
-  structureOfAUnionCheck: ({ value }) => (isKind(value, "union") ? value.variants !== undefined : value.variants === undefined && value.untagged === undefined),
+  structureOfAUnionCheck: ({ value }) => (isKind(value, "union") ? value.variants !== undefined : value.variants === undefined),
   guardsInOrderCheck: ({ value }) => {
     const guards = guardsOf(value);
     if (guards.length === 1) return guards.includes("always");
@@ -91,7 +91,6 @@ export const implementation: ContractCheckingImplementation = {
   rightSectionCheck: holds("right-section"),
   ruleArgumentsCheck: holds("rule-arguments"),
   taggedVariantsCheck: holds("tagged-variants"),
-  untaggedUnionCheck: holds("untagged-union"),
   typeArgumentsMatchCheck: holds("type-arguments-match"),
   uniqueDomainCheck: holds("unique-domain"),
   problemsOfSet: (input) => Object.entries(problemsOf(input)).flatMap(([file, problems]) => problems.map(({ path, rule, message, fix, severity }) => ({ file, path, rule, message, fix, severity }))) as FoundProblems,

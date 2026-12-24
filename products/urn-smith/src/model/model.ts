@@ -2,7 +2,8 @@ export type TypeKind = "boolean" | "decimal" | "string" | "object" | "array" | "
 
 export const TAG = "kind";
 
-export type JsonType = "boolean" | "number" | "string" | "object" | "array";
+export const KINDS: TypeKind[] = ["boolean", "decimal", "string", "object", "array", "map", "union"];
+
 
 export type TypeModel =
   | { kind: "boolean" | "decimal" | "string" }
@@ -23,7 +24,6 @@ export interface PropertyModel {
 
 export interface VariantModel {
   type: TypeModel;
-  json?: JsonType;
 }
 
 export interface DefinitionModel {

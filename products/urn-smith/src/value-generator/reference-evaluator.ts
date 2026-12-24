@@ -88,13 +88,6 @@ const isRecord = (value: Val): value is { [key: string]: Val } => typeof value =
 
 const own = <T>(record: { [key: string]: T }, key: string): T | undefined => (Object.hasOwn(record, key) ? record[key] : undefined);
 
-const jsonType = (value: Val): string | undefined => {
-  if (value instanceof Dec) return "number";
-  if (typeof value === "string" || typeof value === "boolean") return typeof value;
-  if (Array.isArray(value)) return "array";
-  return typeof value === "object" && value !== null ? "object" : undefined;
-};
-
 const points = (text: string): number[] => [...text].map((character) => character.codePointAt(0) ?? 0);
 
 const same = (left: Val, right: Val): boolean => {
@@ -303,22 +296,15 @@ const validate = (evaluator: Evaluator, type: TypeModel, value: Val): Checked =>
     const items = value.map((each) => validate(evaluator, item, each));
     base = { value: items.map((each) => each.value), issues: items.flatMap((each, index) => under(index, each.issues)) };
   } else if (definition.values !== undefined) base = mapOf(evaluator, at(definition.keys ?? { kind: "string" }), at(definition.values), value);
-  else if (definition.variants !== undefined) {
-    const variants = Object.entries(definition.variants);
-    const { tag } = definition;
-    if (tag !== undefined) {
-      const name = isRecord(value) ? own(value, tag) : undefined;
-      const variant = typeof name === "string" ? own(definition.variants, name) : undefined;
-      if (!isRecord(value)) return typeIssue();
-      if (variant === undefined) return typeIssue([tag]);
-      const rest = Object.fromEntries(Object.entries(value).filter(([key]) => key !== tag));
-      const inner = validate(evaluator, at(variant.type), rest);
-      base = { value: { [tag]: name, ...(inner.value as { [key: string]: Val }) }, issues: inner.issues };
-    } else {
-      const variant = variants.find(([, each]) => (each.json ?? "object") === jsonType(value));
-      if (variant === undefined) return typeIssue();
-      base = validate(evaluator, at(variant[1].type), value);
-    }
+  else if (definition.variants !== undefined && definition.tag !== undefined) {
+    const { tag, variants } = definition;
+    if (!isRecord(value)) return typeIssue();
+    const name = own(value, tag);
+    const variant = typeof name === "string" ? own(variants, name) : undefined;
+    if (name === undefined || variant === undefined) return typeIssue([tag]);
+    const rest = Object.fromEntries(Object.entries(value).filter(([key]) => key !== tag));
+    const inner = validate(evaluator, at(variant.type), rest);
+    base = { value: { [tag]: name, ...(inner.value as { [key: string]: Val }) }, issues: inner.issues };
   } else base = validate(evaluator, { kind: definition.kind as "decimal" }, value);
   return withRules(evaluator, base, definition.rules);
 };

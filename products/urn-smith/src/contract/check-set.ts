@@ -8,6 +8,7 @@ import { checkGeneratedNames } from "./generated-names.ts";
 import { isRecord, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
 import { readYaml } from "./read.ts";
 import { checkReferences } from "./references.ts";
+import { taggedContract } from "./tagged.ts";
 
 export type Severity = "error" | "warning";
 
@@ -66,8 +67,9 @@ const readContract = ({ name, text }: ContractFile): ContractRead => {
   if (!name.endsWith(SUFFIX) || stem === "") return { problems: [problem("", "contract-file-name", `Must be named <domain>${SUFFIX}`)] };
   const { value, problems: unread } = readYaml(text);
   if (unread.length > 0) return { problems: unread };
-  const parsed = parse(DomainContractSchema, value);
-  const problems: ProblemWithoutSeverity[] = parsed.ok ? [] : parsed.issues.map((issue) => explained(issue, value));
+  const tagged = taggedContract(value);
+  const parsed = parse(DomainContractSchema, tagged.value);
+  const problems: ProblemWithoutSeverity[] = parsed.ok ? [] : parsed.issues.map((issue) => explained(issue, value, tagged));
   const { urn, version, domain } = identityOf(value);
   const shaped = problems.length === 0;
   if (typeof domain === "string" && domain !== stem) problems.push(problem("/contract/domain", "domain-matches-file", `Must be ${stem}, the name of the file`));

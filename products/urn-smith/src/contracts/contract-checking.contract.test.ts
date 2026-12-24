@@ -42,7 +42,6 @@ const SET_RULES = [
   "tagged-variants",
   "type-arguments-match",
   "unique-domain",
-  "untagged-union",
 ];
 
 test("the contract-checking contract passes the check with no problem and no warning", () => {

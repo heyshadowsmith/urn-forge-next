@@ -32,18 +32,12 @@ const shape = (context: Context, definition: DefinitionModel): { type: string; s
     const keys = definition.keys ?? { kind: "string" };
     return { type: `{ [key: string]: ${typeText(context, definition.values)} }`, schema: `rt.map(${schemaText(context, keys)}, ${schemaText(context, definition.values)})` };
   }
-  if (definition.variants !== undefined) {
+  const { tag } = definition;
+  if (definition.variants !== undefined && tag !== undefined) {
     const variants = Object.entries(definition.variants);
-    const { tag } = definition;
-    if (tag !== undefined) {
-      return {
-        type: `(${variants.map(([name, variant]) => `({ ${key(tag)}: ${quote(name)} } & ${typeText(context, variant.type)})`).join(" | ")})`,
-        schema: `rt.unionByTag(${quote(tag)}, { ${variants.map(([name, variant]) => `${key(name)}: ${schemaText(context, variant.type)}`).join(", ")} })`,
-      };
-    }
     return {
-      type: `(${variants.map(([, variant]) => typeText(context, variant.type)).join(" | ")})`,
-      schema: `rt.unionByJsonType({ ${variants.map(([, variant]) => `${variant.json ?? "object"}: ${schemaText(context, variant.type)}`).join(", ")} })`,
+      type: `(${variants.map(([name, variant]) => `({ ${key(tag)}: ${quote(name)} } & ${typeText(context, variant.type)})`).join(" | ")})`,
+      schema: `rt.unionByTag(${quote(tag)}, { ${variants.map(([name, variant]) => `${key(name)}: ${schemaText(context, variant.type)}`).join(", ")} })`,
     };
   }
   const kind = { kind: definition.kind as "decimal" };

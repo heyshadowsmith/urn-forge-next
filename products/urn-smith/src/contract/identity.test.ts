@@ -73,16 +73,10 @@ test("a variant that is not an object is refused, so a decimal, a union and a ty
   ]);
 });
 
-test("only the contract-checking contract can have a union with no tag", () => {
-  for (const untagged of [true, false]) {
-    assert.deepEqual(found([...shapes, ...union({ circle: `${OWN}:circle`, round: `${OWN}:circle` }, { untagged })]), [
-      `/definitions/shape/untagged ${RULE}:untagged-union: Must not be here, because each union has the tag kind`,
-    ]);
+test("a contract that names its tag, or says that a union has none, gets a problem at that field", () => {
+  for (const [field, value] of Object.entries({ tag: "kind", untagged: true })) {
+    assert.deepEqual(found([...shapes, ...union({ circle: `${OWN}:circle`, round: `${OWN}:circle` }, { [field]: value })]), [`/definitions/shape/${field} urn:urn-smith:core:rule:known-key: Must not be here`]);
   }
-});
-
-test("a contract that names its tag gets a problem at the tag", () => {
-  assert.deepEqual(found([...shapes, ...union({ circle: `${OWN}:circle`, round: `${OWN}:circle` }, { tag: "kind" })]), ["/definitions/shape/tag urn:urn-smith:core:rule:known-key: Must not be here"]);
 });
 
 const map = (keys: unknown, fields: Record<string, unknown> = {}): string[] => definition("table", { type: "map", keys, values: "string", ...fields });

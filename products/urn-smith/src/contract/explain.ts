@@ -1,6 +1,7 @@
 import { OperationNameSchema } from "../contracts/contract-checking.generated.ts";
 import { parse, valueOf } from "../contracts/runtime.ts";
 import { CONTRACT_CHECKING_URN, isRecord, NONE, type ProblemWithoutSeverity } from "./problem.ts";
+import type { TaggedContract } from "./tagged.ts";
 
 type Told = Partial<Pick<ProblemWithoutSeverity, "message" | "fix">>;
 
@@ -15,8 +16,10 @@ const STRUCTURE = new Map([
   [`${CONTRACT_CHECKING_URN}:rule:structure-of-an-object`, { kind: "object", fields: ["properties", "identifier"] }],
   [`${CONTRACT_CHECKING_URN}:rule:structure-of-an-array`, { kind: "array", fields: ["items"] }],
   [`${CONTRACT_CHECKING_URN}:rule:structure-of-a-map`, { kind: "map", fields: ["keys", "values"] }],
-  [`${CONTRACT_CHECKING_URN}:rule:structure-of-a-union`, { kind: "union", fields: ["variants", "untagged"] }],
+  [`${CONTRACT_CHECKING_URN}:rule:structure-of-a-union`, { kind: "union", fields: ["variants"] }],
 ]);
+const FITS_TYPE = "urn:urn-smith:core:rule:value-fits-type";
+const FORBIDDEN_KEY = "Must not use the key ";
 const NAME_PATTERN = "Must match [a-z][a-z0-9]*(-[a-z][a-z0-9]*)*";
 const NAME = "Must be lowercase words joined by hyphens";
 
@@ -80,7 +83,8 @@ const toldOf = (path: string[], file: unknown, rule: string, message: string): T
   return value === NONE ? EMPTY.get(String(field)) : undefined;
 };
 
-export const explained = ({ path, rule, message, fix }: Issue, file: unknown): ProblemWithoutSeverity => {
-  const keys = path.map((key) => String(key));
-  return { path: keys.map((key) => `/${key}`).join(""), rule, message, fix, ...toldOf(keys, file, rule, message) };
+export const explained = ({ path, rule, message, fix }: Issue, file: unknown, tagged: TaggedContract): ProblemWithoutSeverity => {
+  const place = tagged.written(path);
+  const keys = place.map((key) => String(key));
+  return { path: keys.map((key) => `/${key}`).join(""), rule, message, fix, ...toldOf(keys, file, rule, message), ...(rule === FITS_TYPE && !message.startsWith(FORBIDDEN_KEY) ? tagged.toldAt(place) : undefined) };
 };

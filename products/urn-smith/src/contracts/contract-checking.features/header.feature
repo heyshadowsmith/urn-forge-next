@@ -135,17 +135,17 @@ Feature: header
         version: 1.0.0
         description: The invoices of a customer
         intent: Bills each customer once for each order
-      definitions: none
-      operations: none
+      definitions: {}
+      operations: {}
       """
     Then the value is refused by "urn:urn-smith:core:rule:required-properties"
 
   Scenario: A section that is neither a map nor none is refused
-    When I check a "urn:urn-smith:contract-checking:definition:uses-or-none" with:
+    When I check a "urn:urn-smith:contract-checking:definition:uses" with:
       """
       nothing
       """
-    Then the value is refused by "urn:urn-smith:core:rule:one-of-choices"
+    Then the value is refused by "urn:urn-smith:core:rule:value-fits-type"
 
   Scenario: The name constructor is refused
     When I check a "urn:urn-smith:contract-checking:definition:name" with:
