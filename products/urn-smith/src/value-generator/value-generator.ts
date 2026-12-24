@@ -40,7 +40,7 @@ type Shape =
   | { properties: [string, Typed, boolean][] }
   | { items: Typed }
   | { keys: Typed; values: Typed }
-  | { variants: [string, Typed][]; tag?: string };
+  | { variants: [string, Typed][]; tag: string };
 
 interface Node {
   shape: Shape;
@@ -157,10 +157,7 @@ const shapeOf = (definition: DefinitionModel, env: Record<string, Typed>): Shape
   if (definition.properties !== undefined) return { properties: Object.entries(definition.properties).map(([name, property]) => [name, typed(property.type), property.required]) };
   if (definition.items !== undefined) return { items: typed(definition.items) };
   if (definition.values !== undefined) return { keys: typed(definition.keys ?? { kind: "string" }), values: typed(definition.values) };
-  if (definition.variants !== undefined) {
-    const variants = Object.entries(definition.variants).map(([name, variant]): [string, Typed] => [name, typed(variant.type)]);
-    return definition.tag === undefined ? { variants } : { variants, tag: definition.tag };
-  }
+  if (definition.variants !== undefined && definition.tag !== undefined) return { variants: Object.entries(definition.variants).map(([name, variant]) => [name, typed(variant.type)]), tag: definition.tag };
   return definition.kind === "boolean" || definition.kind === "decimal" || definition.kind === "string" ? { kind: definition.kind } : undefined;
 };
 
@@ -574,7 +571,6 @@ const rawSample = (ctx: Ctx, node: Node, depth: number): ValueModel | undefined 
   for (const [name, variant] of shape.variants) {
     const value = sampleOf(ctx, variant.type, variant.env, depth + 1);
     if (value === undefined) continue;
-    if (shape.tag === undefined) return value;
     return "map" in value ? { map: { [shape.tag]: { string: name }, ...value.map } } : undefined;
   }
   return undefined;
@@ -669,7 +665,7 @@ const shapeEdges = (ctx: Ctx, node: Node, sample: ValueModel, depth: number): Ed
   if ("properties" in shape) return "map" in sample ? objectEdges(ctx, node, shape.properties, sample.map, depth) : [];
   const { tag } = shape;
   return shape.variants.flatMap(([name, variant]) =>
-    tag === undefined ? edgesAt(ctx, variant, depth + 1) : wrap(edgesAt(ctx, variant, depth + 1), (value) => ("map" in value ? { map: { [tag]: { string: name }, ...value.map } } : value), (edge) => edge.path),
+    wrap(edgesAt(ctx, variant, depth + 1), (value) => ("map" in value ? { map: { [tag]: { string: name }, ...value.map } } : value), (edge) => edge.path),
   );
 };
 
@@ -913,8 +909,7 @@ const randomNode = (ctx: Ctx, typed: Typed, random: Random, depth: number): Valu
   const variant = pick(random, shape.variants);
   if (variant === undefined) return undefined;
   const value = randomNode(ctx, variant[1], random, depth + 1);
-  if (value === undefined || shape.tag === undefined) return value;
-  return "map" in value ? { map: { [shape.tag]: { string: variant[0] }, ...value.map } } : undefined;
+  return value !== undefined && "map" in value ? { map: { [shape.tag]: { string: variant[0] }, ...value.map } } : undefined;
 };
 
 type Leaf = "decimal" | "string";
@@ -970,7 +965,7 @@ const changed = (ctx: Ctx, typed: Typed, value: ValueModel, seeds: Seeds, random
     }
     return patched(value, [[name, random() < 0.2 ? undefined : inside(shape.values, current)]]);
   }
-  if ("variants" in shape && "map" in value && shape.tag !== undefined && random() < 0.8) {
+  if ("variants" in shape && "map" in value && random() < 0.8) {
     const { [shape.tag]: tag, ...map } = value.map;
     const variant = shape.variants.find(([name]) => tag !== undefined && "string" in tag && tag.string === name);
     const next = variant === undefined ? undefined : inside(variant[1], { map });

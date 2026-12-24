@@ -14,21 +14,27 @@ Feature: operation
       otherwise:
         description: Pays an invoice
         intent: Settles what a customer owes
-        type-parameters: none
-        input: urn:acme:billing:definition:invoice
+        type-parameters: {}
+        input:
+          kind: named
+          name: urn:acme:billing:definition:invoice
         outputs:
           - result:
-              value: urn:acme:payments:definition:receipt
-              rules: none
+              value:
+                kind: named
+                name: urn:acme:payments:definition:receipt
+              rules: []
               when: always
-        rules: none
+        rules: []
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:not-reserved"
 
   Scenario: An output with no rules is refused
     When I check a "urn:urn-smith:contract-checking:definition:output" with:
       """
-      value: urn:acme:payments:definition:receipt
+      value:
+        kind: named
+        name: urn:acme:payments:definition:receipt
       when: always
       """
     Then the value is refused by "urn:urn-smith:core:rule:required-properties"
@@ -55,8 +61,10 @@ Feature: operation
     When I check a "urn:urn-smith:contract-checking:definition:outputs" with:
       """
       - result:
-          value: urn:acme:payments:definition:receipt
-          rules: none
+          value:
+            kind: named
+            name: urn:acme:payments:definition:receipt
+          rules: []
           when: otherwise
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:guards-in-order"
@@ -65,17 +73,23 @@ Feature: operation
     When I check a "urn:urn-smith:contract-checking:definition:outputs" with:
       """
       - refused:
-          value: none
-          rules: none
+          value:
+            kind: named
+            name: none
+          rules: []
           when: urn:acme:billing:operation:is-refused
       - partial:
-          value: urn:acme:payments:definition:receipt
-          rules: none
+          value:
+            kind: named
+            name: urn:acme:payments:definition:receipt
+          rules: []
           when: urn:acme:billing:operation:is-partial
       - paid:
-          value: urn:acme:payments:definition:receipt
+          value:
+            kind: named
+            name: urn:acme:payments:definition:receipt
           rules:
-            - urn:acme:payments:rule:has-id: none
+            - urn:acme:payments:rule:has-id: {}
           when: always
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:guards-in-order"
@@ -84,12 +98,16 @@ Feature: operation
     When I check a "urn:urn-smith:contract-checking:definition:outputs" with:
       """
       - paid:
-          value: none
-          rules: none
+          value:
+            kind: named
+            name: none
+          rules: []
           when: always
       - refused:
-          value: none
-          rules: none
+          value:
+            kind: named
+            name: none
+          rules: []
           when: otherwise
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:guards-in-order"
@@ -98,17 +116,23 @@ Feature: operation
     When I check a "urn:urn-smith:contract-checking:definition:outputs" with:
       """
       - paid:
-          value: urn:acme:payments:definition:receipt
+          value:
+            kind: named
+            name: urn:acme:payments:definition:receipt
           rules:
-            - urn:acme:payments:rule:has-id: none
+            - urn:acme:payments:rule:has-id: {}
           when: otherwise
       - partial:
-          value: urn:acme:payments:definition:receipt
-          rules: none
+          value:
+            kind: named
+            name: urn:acme:payments:definition:receipt
+          rules: []
           when: urn:acme:billing:operation:is-partial
       - refused:
-          value: none
-          rules: none
+          value:
+            kind: named
+            name: none
+          rules: []
           when: urn:acme:billing:operation:is-refused
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:guards-in-order"
@@ -118,23 +142,31 @@ Feature: operation
       """
       description: Pays an invoice
       intent: Settles what a customer owes
-      type-parameters: none
-      input: urn:acme:billing:definition:invoice
+      type-parameters: {}
+      input:
+        kind: named
+        name: urn:acme:billing:definition:invoice
       outputs:
         - refused:
-            value: none
-            rules: none
+            value:
+              kind: named
+              name: none
+            rules: []
             when: urn:acme:billing:operation:is-refused
         - partial:
-            value: urn:acme:payments:definition:receipt
-            rules: none
+            value:
+              kind: named
+              name: urn:acme:payments:definition:receipt
+            rules: []
             when: urn:acme:billing:operation:is-partial
         - paid:
-            value: urn:acme:payments:definition:receipt
+            value:
+              kind: named
+              name: urn:acme:payments:definition:receipt
             rules:
-              - urn:acme:payments:rule:has-id: none
+              - urn:acme:payments:rule:has-id: {}
             when: otherwise
-      rules: none
+      rules: []
       body:
         path: input.amount
       """
@@ -157,8 +189,10 @@ Feature: operation
       """
       value:
         - result:
-            value: urn:acme:payments:definition:receipt
-            rules: none
+            value:
+              kind: named
+              name: urn:acme:payments:definition:receipt
+            rules: []
             when: always
       """
     Then the output is "result":
@@ -171,17 +205,23 @@ Feature: operation
       """
       value:
         - refused:
-            value: none
-            rules: none
+            value:
+              kind: named
+              name: none
+            rules: []
             when: urn:acme:billing:operation:is-refused
         - partial:
-            value: urn:acme:payments:definition:receipt
-            rules: none
+            value:
+              kind: named
+              name: urn:acme:payments:definition:receipt
+            rules: []
             when: urn:acme:billing:operation:is-partial
         - paid:
-            value: urn:acme:payments:definition:receipt
+            value:
+              kind: named
+              name: urn:acme:payments:definition:receipt
             rules:
-              - urn:acme:payments:rule:has-id: none
+              - urn:acme:payments:rule:has-id: {}
             when: otherwise
       """
     Then the output is "result":

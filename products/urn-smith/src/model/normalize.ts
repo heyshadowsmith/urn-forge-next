@@ -1,14 +1,12 @@
 import { NONE, isRecord } from "../contract/problem.ts";
 import { Decimal } from "../contracts/runtime.ts";
 import { type CheckedSet, type ContractFile, checkContractSet, type Problem } from "../contract/check-set.ts";
-import { type DefinitionModel, type DomainModel, type JsonType, type TypeKind, type MessageModel, type OperationModel, type OutputModel, type PropertyModel, type RuleModel, type RuleUseModel, TAG, type TypeModel, type ValueModel, type VariantModel } from "./model.ts";
+import { type DefinitionModel, type DomainModel, KINDS, type TypeKind, type MessageModel, type OperationModel, type OutputModel, type PropertyModel, type RuleModel, type RuleUseModel, TAG, type TypeModel, type ValueModel, type VariantModel } from "./model.ts";
 import { requiredNames } from "./required.ts";
 
-const KINDS: TypeKind[] = ["boolean", "decimal", "string", "object", "array", "map", "union"];
 const PRIMS = ["boolean", "decimal", "string"] as const;
 const URN = /^urn:[a-z0-9-]+:[a-z0-9-]+:(definition|rule|operation):[a-z0-9-]+$/u;
 const RESERVED: Record<string, string[]> = { operation: ["input"], output: ["input", "output"] };
-const JSON_OF: Record<TypeKind, JsonType | undefined> = { boolean: "boolean", decimal: "number", string: "string", object: "object", map: "object", array: "array", union: undefined };
 
 type Part = Record<string, unknown>;
 type FindPart = (urn: string) => Part | undefined;
@@ -103,11 +101,7 @@ const definitionModel = (urn: string, part: Part, kindOf: (type: TypeModel) => T
   const required = requiredNames(rules);
   const typesOf = (field: string): [string, TypeModel][] => entries(part[field]).map(([name, member]) => [name, typeModel(member)]);
   const properties = typesOf("properties").map(([name, member]): [string, PropertyModel] => [name, { type: member, required: required.includes(name) }]);
-  const tagged = part["untagged"] !== true;
-  const variants = typesOf("variants").map(([name, member]): [string, VariantModel] => {
-    const json = tagged ? undefined : JSON_OF[kindOf(member) ?? "union"];
-    return [name, json === undefined ? { type: member } : { type: member, json }];
-  });
+  const variants = typesOf("variants").map(([name, member]): [string, VariantModel] => [name, { type: member }]);
   const optional = (field: string, value: unknown): Partial<DefinitionModel> => (value === undefined ? {} : { [field]: value });
   const typeOf = (field: string): TypeModel | undefined => (part[field] === undefined ? undefined : typeModel(part[field]));
   return {
@@ -122,7 +116,7 @@ const definitionModel = (urn: string, part: Part, kindOf: (type: TypeModel) => T
     ...optional("keys", typeOf("keys")),
     ...optional("values", typeOf("values")),
     ...optional("variants", part["variants"] === undefined ? undefined : Object.fromEntries(variants)),
-    ...optional("tag", kind === "union" && own && tagged ? TAG : undefined),
+    ...optional("tag", kind === "union" && own ? TAG : undefined),
     ...optional("identifier", part["identifier"]),
     ...optional("identifies", part["identifies"]),
     rules,

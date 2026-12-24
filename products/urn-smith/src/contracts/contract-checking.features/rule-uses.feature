@@ -5,16 +5,20 @@ Feature: rule-uses
     When I check a "urn:urn-smith:contract-checking:definition:rule-use" with:
       """
       urn:urn-smith:core:rule:at-least-bound:
-        bound: 0
+        bound:
+          kind: number
+          value: 0
       urn:urn-smith:core:rule:at-most-bound:
-        bound: 9
+        bound:
+          kind: number
+          value: 9
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:one-entry"
 
   Scenario: A rule use that does not name a rule by its URN is refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-use" with:
       """
-      none: none
+      none: {}
       """
     Then the value is refused by "urn:urn-smith:core:rule:matches-pattern"
 
@@ -22,7 +26,9 @@ Feature: rule-uses
     When I check a "urn:urn-smith:contract-checking:definition:rule-use" with:
       """
       urn:urn-smith:core:rule:at-least-bound:
-        Bound: 0
+        Bound:
+          kind: number
+          value: 0
       """
     Then the value is refused by "urn:urn-smith:core:rule:matches-pattern"
 
@@ -30,9 +36,13 @@ Feature: rule-uses
     When I check a "urn:urn-smith:contract-checking:definition:rule-uses" with:
       """
       - urn:urn-smith:core:rule:at-least-bound:
-          bound: 0
+          bound:
+            kind: number
+            value: 0
       - urn:urn-smith:core:rule:more-than-bound:
-          bound: 1
+          bound:
+            kind: number
+            value: 1
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:one-bound-per-side"
 
@@ -40,9 +50,13 @@ Feature: rule-uses
     When I check a "urn:urn-smith:contract-checking:definition:rule-uses" with:
       """
       - urn:urn-smith:core:rule:at-most-characters:
-          count: 5
+          count:
+            kind: number
+            value: 5
       - urn:urn-smith:core:rule:at-most-characters:
-          count: 9
+          count:
+            kind: number
+            value: 9
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:one-bound-per-side"
 
@@ -50,9 +64,13 @@ Feature: rule-uses
     When I check a "urn:urn-smith:contract-checking:definition:rule-uses" with:
       """
       - urn:urn-smith:core:rule:at-least-bound:
-          bound: 10
+          bound:
+            kind: number
+            value: 10
       - urn:urn-smith:core:rule:at-most-bound:
-          bound: 9.99999999999999999999
+          bound:
+            kind: number
+            value: 9.99999999999999999999
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:bounds-in-order"
 
@@ -60,9 +78,13 @@ Feature: rule-uses
     When I check a "urn:urn-smith:contract-checking:definition:rule-uses" with:
       """
       - urn:urn-smith:core:rule:at-least-entries:
-          count: 4
+          count:
+            kind: number
+            value: 4
       - urn:urn-smith:core:rule:at-most-entries:
-          count: 3
+          count:
+            kind: number
+            value: 3
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:bounds-in-order"
 
@@ -70,18 +92,24 @@ Feature: rule-uses
     When I check a "urn:urn-smith:contract-checking:definition:rule-uses" with:
       """
       - urn:urn-smith:core:rule:at-least-bound:
-          bound: '1'
+          bound:
+            kind: text
+            value: '1'
       - urn:urn-smith:core:rule:at-most-bound:
-          bound: 9
+          bound:
+            kind: number
+            value: 9
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:bounds-in-order"
 
   Scenario: A lower bound with no number is refused
     When I check a "urn:urn-smith:contract-checking:definition:rule-uses" with:
       """
-      - urn:urn-smith:core:rule:at-least-bound: none
+      - urn:urn-smith:core:rule:at-least-bound: {}
       - urn:urn-smith:core:rule:at-most-bound:
-          bound: 9
+          bound:
+            kind: number
+            value: 9
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:bounds-in-order"
 
@@ -89,8 +117,10 @@ Feature: rule-uses
     When I check a "urn:urn-smith:contract-checking:definition:rule-uses" with:
       """
       - urn:urn-smith:core:rule:at-least-bound:
-          bound: 1
-      - urn:urn-smith:core:rule:at-most-bound: none
+          bound:
+            kind: number
+            value: 1
+      - urn:urn-smith:core:rule:at-most-bound: {}
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:bounds-in-order"
 
@@ -98,9 +128,13 @@ Feature: rule-uses
     When I check a "urn:urn-smith:contract-checking:definition:rule-uses" with:
       """
       - urn:urn-smith:core:rule:more-than-bound:
-          bound: 5
+          bound:
+            kind: number
+            value: 5
       - urn:urn-smith:core:rule:less-than-bound:
-          bound: 5
+          bound:
+            kind: number
+            value: 5
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:bounds-in-order"
 
@@ -108,9 +142,13 @@ Feature: rule-uses
     When I check a "urn:urn-smith:contract-checking:definition:rule-uses" with:
       """
       - urn:urn-smith:core:rule:at-least-bound:
-          bound: 5
+          bound:
+            kind: number
+            value: 5
       - urn:urn-smith:core:rule:less-than-bound:
-          bound: 5
+          bound:
+            kind: number
+            value: 5
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:bounds-in-order"
 
@@ -118,9 +156,13 @@ Feature: rule-uses
     When I check a "urn:urn-smith:contract-checking:definition:rule-uses" with:
       """
       - urn:urn-smith:core:rule:more-than-bound:
-          bound: 5
+          bound:
+            kind: number
+            value: 5
       - urn:urn-smith:core:rule:at-most-bound:
-          bound: 5
+          bound:
+            kind: number
+            value: 5
       """
     Then the value is refused by "urn:urn-smith:contract-checking:rule:bounds-in-order"
 
@@ -129,13 +171,21 @@ Feature: rule-uses
       """
       value:
         - urn:urn-smith:core:rule:at-least-bound:
-            bound: 0
+            bound:
+              kind: number
+              value: 0
         - urn:urn-smith:core:rule:at-least-characters:
-            count: 1
+            count:
+              kind: number
+              value: 1
         - urn:urn-smith:core:rule:at-most-bound:
-            bound: 9
+            bound:
+              kind: number
+              value: 9
         - urn:urn-smith:core:rule:at-most-items:
-            count: 3
+            count:
+              kind: number
+              value: 3
       """
     Then the output is "result":
       """
@@ -147,9 +197,13 @@ Feature: rule-uses
       """
       value:
         - urn:urn-smith:core:rule:at-least-bound:
-            bound: 5
+            bound:
+              kind: number
+              value: 5
         - urn:urn-smith:core:rule:at-most-bound:
-            bound: 5
+            bound:
+              kind: number
+              value: 5
       """
     Then the output is "result":
       """
@@ -161,9 +215,13 @@ Feature: rule-uses
       """
       value:
         - urn:urn-smith:core:rule:more-than-bound:
-            bound: 4.9
+            bound:
+              kind: number
+              value: 4.9
         - urn:urn-smith:core:rule:less-than-bound:
-            bound: 5
+            bound:
+              kind: number
+              value: 5
       """
     Then the output is "result":
       """
@@ -175,9 +233,13 @@ Feature: rule-uses
       """
       value:
         - urn:urn-smith:core:rule:at-least-characters:
-            count: 4
+            count:
+              kind: number
+              value: 4
         - urn:urn-smith:core:rule:at-most-items:
-            count: 3
+            count:
+              kind: number
+              value: 3
       """
     Then the output is "result":
       """
@@ -188,7 +250,28 @@ Feature: rule-uses
     When I run "urn:urn-smith:contract-checking:operation:bounds-in-order-check" with:
       """
       value:
-        - urn:urn-smith:core:rule:at-least-bound: none
+        - urn:urn-smith:core:rule:at-least-bound: {}
+      """
+    Then the output is "result":
+      """
+      true
+      """
+
+  Scenario: Only the bound of a rule is compared, and no other argument
+    When I run "urn:urn-smith:contract-checking:operation:bounds-in-order-check" with:
+      """
+      value:
+        - urn:urn-smith:core:rule:at-least-bound:
+            margin:
+              kind: number
+              value: 9
+            bound:
+              kind: number
+              value: 1
+        - urn:urn-smith:core:rule:at-most-bound:
+            bound:
+              kind: number
+              value: 5
       """
     Then the output is "result":
       """

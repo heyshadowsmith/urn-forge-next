@@ -46,8 +46,7 @@ It also holds these fields:
 - `properties` maps each property of an object to its `type` and to `required`, which is `true` when the `required-properties` rule of the object names it.
 - `items` is the type of each item of an array, and `keys` and `values` are the types of a map.
 - `variants` maps each variant of a union to its `type`.
-- `tag` is `kind` in each union, except a union with `untagged: true`, which only the contract-checking contract has.
-  In a union with no `tag`, each variant also has `json`, its JSON type: `number`, `string`, `boolean`, `array` or `object`.
+- `tag` is `kind` in each union.
 - `identifier` and `identifies` are as the contract writes them.
   The model has each of these fields only when the contract has it.
 

@@ -62,7 +62,7 @@ test("a kind without its structure is refused at the definition, with the messag
   assert.deepEqual(found(definition("a", "type: object")), [`/definitions/a ${CONTRACT_CHECKING_URN}:rule:structure-of-an-object: An object needs properties, and only an object has properties or an identifier`]);
   assert.deepEqual(found(definition("a", "type: array")), [`/definitions/a ${CONTRACT_CHECKING_URN}:rule:structure-of-an-array: An array needs items, and only an array has items`]);
   assert.deepEqual(found(definition("a", "type: map\nvalues: string")), [`/definitions/a ${CONTRACT_CHECKING_URN}:rule:structure-of-a-map: A map needs keys and values, and only a map has keys or values`]);
-  assert.deepEqual(found(definition("a", "type: union")), [`/definitions/a ${CONTRACT_CHECKING_URN}:rule:structure-of-a-union: A union needs variants, and only a union has variants or untagged`]);
+  assert.deepEqual(found(definition("a", "type: union")), [`/definitions/a ${CONTRACT_CHECKING_URN}:rule:structure-of-a-union: A union needs variants, and only a union has variants`]);
 });
 
 test("a union of one variant is refused at its variants, with the message of at-least-entries", () => {

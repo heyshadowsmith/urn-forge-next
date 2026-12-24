@@ -160,7 +160,7 @@ Feature: rule-declaration
       check: urn:acme:checks:operation:total-check
       fix: Add up the lines again
       severity: error
-      failure-message: "  "
+      failure-message: '  '
       """
     Then the value is refused by "urn:urn-smith:core:rule:matches-pattern"
 
@@ -174,7 +174,9 @@ Feature: rule-declaration
       check: urn:acme:checks:operation:total-check
       failure-message: Must total {lines}
       severity: error
-      fix: "one\ntwo"
+      fix: |-
+        one
+        two
       """
     Then the value is refused by "urn:urn-smith:core:rule:matches-pattern"
 

@@ -426,9 +426,9 @@ The check refuses another variant under `urn:urn-smith:contract-checking:rule:ta
 The name of a variant is a part of the saved data.
 Thus, after you give a variant a new name, the parse refuses the data that has the old name.
 
-Only the contract-checking contract has unions with no tag, because it describes YAML that people write, such as `none` or a map.
-Such a union has `untagged: true`.
-The check refuses `untagged` in another contract, under `urn:urn-smith:contract-checking:rule:untagged-union`.
+The contract-checking contract has the same unions, although a person writes `none` or the name of a type with no tag.
+`check` reads the YAML of a contract into tagged values first, so `none` becomes an empty map or list, and `type: string` becomes `{ "kind": "named", "name": "string" }`.
+The path of each problem is still the place in the YAML that the author wrote.
 
 ## Rule uses
 

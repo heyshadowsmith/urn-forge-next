@@ -8,27 +8,36 @@
     "version": "0.1.0"
   },
   "definitions": {
-    "any-kind": {
+    "applied-type": {
       "deprecated": false,
-      "description": "The word any, which allows every kind",
-      "intent": "Lets a type parameter take a value of any kind",
-      "kind": "string",
+      "description": "A type that gives a definition its type arguments",
+      "intent": "Types a place with a definition that has type parameters",
+      "kind": "object",
+      "properties": {
+        "application": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:contract-checking:definition:type-application"
+          }
+        }
+      },
       "rules": [
         {
           "arguments": {
-            "choices": {
+            "properties": {
               "list": [
                 {
-                  "string": "any"
+                  "string": "application"
                 }
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:one-of-choices"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:any-kind"
+      "urn": "urn:urn-smith:contract-checking:definition:applied-type"
     },
     "argument": {
       "deprecated": false,
@@ -36,39 +45,38 @@
       "intent": "Holds one value that a rule use gives",
       "kind": "union",
       "rules": [],
+      "tag": "kind",
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:definition:argument",
       "variants": {
         "flag": {
-          "json": "boolean",
           "type": {
-            "kind": "boolean"
+            "arguments": {},
+            "ref": "urn:urn-smith:contract-checking:definition:flag-argument"
           }
         },
         "list": {
-          "json": "array",
           "type": {
             "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:argument-list"
+            "ref": "urn:urn-smith:contract-checking:definition:list-argument"
           }
         },
         "map": {
-          "json": "object",
           "type": {
             "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:arguments"
+            "ref": "urn:urn-smith:contract-checking:definition:map-argument"
           }
         },
         "number": {
-          "json": "number",
           "type": {
-            "kind": "decimal"
+            "arguments": {},
+            "ref": "urn:urn-smith:contract-checking:definition:number-argument"
           }
         },
         "text": {
-          "json": "string",
           "type": {
-            "kind": "string"
+            "arguments": {},
+            "ref": "urn:urn-smith:contract-checking:definition:text-argument"
           }
         }
       }
@@ -76,7 +84,7 @@
     "argument-list": {
       "deprecated": false,
       "description": "An argument as a list",
-      "intent": "Holds a list such as the choices of enum",
+      "intent": "Holds a list such as the choices of one-of-choices",
       "items": {
         "arguments": {},
         "ref": "urn:urn-smith:contract-checking:definition:argument"
@@ -101,31 +109,6 @@
       "values": {
         "arguments": {},
         "ref": "urn:urn-smith:contract-checking:definition:argument"
-      }
-    },
-    "arguments-or-none": {
-      "deprecated": false,
-      "description": "The arguments of a rule use, or none when there are none",
-      "intent": "Lets a contract write none where it has no arguments of a rule use",
-      "kind": "union",
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:arguments-or-none",
-      "variants": {
-        "none": {
-          "json": "string",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:none-word"
-          }
-        },
-        "some": {
-          "json": "object",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:arguments"
-          }
-        }
       }
     },
     "check-or-none": {
@@ -316,7 +299,7 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:rule-uses-or-none"
+            "ref": "urn:urn-smith:contract-checking:definition:rule-uses"
           }
         },
         "type": {
@@ -330,14 +313,7 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:type-parameters-or-none"
-          }
-        },
-        "untagged": {
-          "required": false,
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:untagged"
+            "ref": "urn:urn-smith:contract-checking:definition:type-parameters"
           }
         },
         "values": {
@@ -448,31 +424,6 @@
         "ref": "urn:urn-smith:contract-checking:definition:definition"
       }
     },
-    "definitions-or-none": {
-      "deprecated": false,
-      "description": "The definitions of a contract, or none when there are none",
-      "intent": "Lets a contract write none where it has no definitions of a contract",
-      "kind": "union",
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:definitions-or-none",
-      "variants": {
-        "none": {
-          "json": "string",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:none-word"
-          }
-        },
-        "some": {
-          "json": "object",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:definitions"
-          }
-        }
-      }
-    },
     "deprecated": {
       "deprecated": false,
       "description": "True when a part is on its way out",
@@ -499,28 +450,28 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:definitions-or-none"
+            "ref": "urn:urn-smith:contract-checking:definition:definitions"
           }
         },
         "operations": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:operations-or-none"
+            "ref": "urn:urn-smith:contract-checking:definition:operations"
           }
         },
         "rules": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:rule-declarations-or-none"
+            "ref": "urn:urn-smith:contract-checking:definition:rule-declarations"
           }
         },
         "uses": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:uses-or-none"
+            "ref": "urn:urn-smith:contract-checking:definition:uses"
           }
         }
       },
@@ -552,6 +503,36 @@
       ],
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:definition:domain-contract"
+    },
+    "flag-argument": {
+      "deprecated": false,
+      "description": "An argument that is a boolean",
+      "intent": "Holds a yes or a no",
+      "kind": "object",
+      "properties": {
+        "value": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "value"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:definition:flag-argument"
     },
     "found-problem": {
       "deprecated": false,
@@ -700,34 +681,9 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:definition:kind"
     },
-    "kind-limit": {
-      "deprecated": false,
-      "description": "The kinds that a type parameter allows: any, or a list of kinds",
-      "intent": "Limits what a type parameter may be",
-      "kind": "union",
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:kind-limit",
-      "variants": {
-        "any": {
-          "json": "string",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:any-kind"
-          }
-        },
-        "kinds": {
-          "json": "array",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:kinds"
-          }
-        }
-      }
-    },
     "kinds": {
       "deprecated": false,
-      "description": "A list of kinds, each at most once",
+      "description": "The kinds that a type parameter allows, each at most once, and all seven for any",
       "intent": "Lists the kinds that a type parameter allows",
       "items": {
         "arguments": {},
@@ -750,6 +706,68 @@
       ],
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:definition:kinds"
+    },
+    "list-argument": {
+      "deprecated": false,
+      "description": "An argument that is a list",
+      "intent": "Holds a list such as the choices of one-of-choices",
+      "kind": "object",
+      "properties": {
+        "items": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:contract-checking:definition:argument-list"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "items"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:definition:list-argument"
+    },
+    "map-argument": {
+      "deprecated": false,
+      "description": "An argument that is a map",
+      "intent": "Holds an argument for each name",
+      "kind": "object",
+      "properties": {
+        "entries": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:contract-checking:definition:arguments"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "entries"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:definition:map-argument"
     },
     "map-check-input": {
       "deprecated": false,
@@ -848,6 +866,37 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:definition:name-check-input"
     },
+    "named-type": {
+      "deprecated": false,
+      "description": "A type that is only a name",
+      "intent": "Types a place with a kind, a type parameter or a definition",
+      "kind": "object",
+      "properties": {
+        "name": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:contract-checking:definition:type-name"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "name"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:definition:named-type"
+    },
     "namespace": {
       "deprecated": false,
       "description": "The owner of a contract, such as acme",
@@ -886,27 +935,35 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:definition:namespace"
     },
-    "none-word": {
+    "number-argument": {
       "deprecated": false,
-      "description": "The word none",
-      "intent": "Says that a part has nothing in a place",
-      "kind": "string",
+      "description": "An argument that is a number",
+      "intent": "Holds a number such as a bound",
+      "kind": "object",
+      "properties": {
+        "value": {
+          "required": true,
+          "type": {
+            "kind": "decimal"
+          }
+        }
+      },
       "rules": [
         {
           "arguments": {
-            "choices": {
+            "properties": {
               "list": [
                 {
-                  "string": "none"
+                  "string": "value"
                 }
               ]
             }
           },
-          "rule": "urn:urn-smith:core:rule:one-of-choices"
+          "rule": "urn:urn-smith:core:rule:required-properties"
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:none-word"
+      "urn": "urn:urn-smith:contract-checking:definition:number-argument"
     },
     "operation": {
       "deprecated": false,
@@ -953,14 +1010,14 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:rule-uses-or-none"
+            "ref": "urn:urn-smith:contract-checking:definition:rule-uses"
           }
         },
         "type-parameters": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:type-parameters-or-none"
+            "ref": "urn:urn-smith:contract-checking:definition:type-parameters"
           }
         }
       },
@@ -1031,31 +1088,6 @@
         "ref": "urn:urn-smith:contract-checking:definition:operation"
       }
     },
-    "operations-or-none": {
-      "deprecated": false,
-      "description": "The operations of a contract, or none when there are none",
-      "intent": "Lets a contract write none where it has no operations of a contract",
-      "kind": "union",
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:operations-or-none",
-      "variants": {
-        "none": {
-          "json": "string",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:none-word"
-          }
-        },
-        "some": {
-          "json": "object",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:operations"
-          }
-        }
-      }
-    },
     "output": {
       "deprecated": false,
       "description": "An output: the type of its value, its rules and the guard that chooses it",
@@ -1066,7 +1098,7 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:rule-uses-or-none"
+            "ref": "urn:urn-smith:contract-checking:definition:rule-uses"
           }
         },
         "value": {
@@ -1313,7 +1345,7 @@
     },
     "places": {
       "deprecated": false,
-      "description": "A list of places, each at most once",
+      "description": "The places where a rule may be used, each at most once, and no place for a rule that the parse enforces",
       "intent": "Lists where a rule may be used",
       "items": {
         "arguments": {},
@@ -1322,45 +1354,12 @@
       "kind": "array",
       "rules": [
         {
-          "arguments": {
-            "count": {
-              "decimal": "1"
-            }
-          },
-          "rule": "urn:urn-smith:core:rule:at-least-items"
-        },
-        {
           "arguments": {},
           "rule": "urn:urn-smith:core:rule:distinct-items"
         }
       ],
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:definition:places"
-    },
-    "places-or-none": {
-      "deprecated": false,
-      "description": "The places where a rule may be used, or none for a rule that the parse enforces",
-      "intent": "Lets the core write none for a rule that no contract uses",
-      "kind": "union",
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:places-or-none",
-      "variants": {
-        "none": {
-          "json": "string",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:none-word"
-          }
-        },
-        "some": {
-          "json": "array",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:places"
-          }
-        }
-      }
     },
     "properties": {
       "deprecated": false,
@@ -1437,7 +1436,7 @@
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:places-or-none"
+            "ref": "urn:urn-smith:contract-checking:definition:places"
           }
         },
         "check": {
@@ -1542,31 +1541,6 @@
         "ref": "urn:urn-smith:contract-checking:definition:rule-declaration"
       }
     },
-    "rule-declarations-or-none": {
-      "deprecated": false,
-      "description": "The rules of a contract, or none when there are none",
-      "intent": "Lets a contract write none where it has no rules of a contract",
-      "kind": "union",
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:rule-declarations-or-none",
-      "variants": {
-        "none": {
-          "json": "string",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:none-word"
-          }
-        },
-        "some": {
-          "json": "object",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:rule-declarations"
-          }
-        }
-      }
-    },
     "rule-use": {
       "deprecated": false,
       "description": "One rule, by its URN, with its arguments",
@@ -1586,7 +1560,7 @@
       "urn": "urn:urn-smith:contract-checking:definition:rule-use",
       "values": {
         "arguments": {},
-        "ref": "urn:urn-smith:contract-checking:definition:arguments-or-none"
+        "ref": "urn:urn-smith:contract-checking:definition:arguments"
       }
     },
     "rule-uses": {
@@ -1641,31 +1615,6 @@
       ],
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:definition:rule-uses-check-input"
-    },
-    "rule-uses-or-none": {
-      "deprecated": false,
-      "description": "The rules that a place uses, or none when there are none",
-      "intent": "Lets a contract write none where it has no rules that a place uses",
-      "kind": "union",
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:rule-uses-or-none",
-      "variants": {
-        "none": {
-          "json": "string",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:none-word"
-          }
-        },
-        "some": {
-          "json": "array",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:rule-uses"
-          }
-        }
-      }
     },
     "set-check-input": {
       "deprecated": false,
@@ -1741,6 +1690,36 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:definition:text"
     },
+    "text-argument": {
+      "deprecated": false,
+      "description": "An argument that is a text",
+      "intent": "Holds a text such as a pattern",
+      "kind": "object",
+      "properties": {
+        "value": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "value"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:definition:text-argument"
+    },
     "type-application": {
       "deprecated": false,
       "description": "A definition with type parameters, applied to its type arguments",
@@ -1763,31 +1742,6 @@
         "ref": "urn:urn-smith:contract-checking:definition:type-arguments"
       }
     },
-    "type-argument": {
-      "deprecated": false,
-      "description": "A type argument: a name, or a definition applied to its own type arguments",
-      "intent": "Lets a type argument be a type of its own",
-      "kind": "union",
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:type-argument",
-      "variants": {
-        "arguments": {
-          "json": "object",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:type-arguments"
-          }
-        },
-        "name": {
-          "json": "string",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:type-name"
-          }
-        }
-      }
-    },
     "type-arguments": {
       "deprecated": false,
       "description": "The type argument of each type parameter, by its name",
@@ -1802,30 +1756,29 @@
       "urn": "urn:urn-smith:contract-checking:definition:type-arguments",
       "values": {
         "arguments": {},
-        "ref": "urn:urn-smith:contract-checking:definition:type-argument"
+        "ref": "urn:urn-smith:contract-checking:definition:type-expression"
       }
     },
     "type-expression": {
       "deprecated": false,
       "description": "A type: a name, or a definition applied to its type arguments",
-      "intent": "Types a property, an item, an input or an output",
+      "intent": "Types a property, an item, an input, an output or a type parameter",
       "kind": "union",
       "rules": [],
+      "tag": "kind",
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:definition:type-expression",
       "variants": {
-        "application": {
-          "json": "object",
+        "applied": {
           "type": {
             "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:type-application"
+            "ref": "urn:urn-smith:contract-checking:definition:applied-type"
           }
         },
-        "name": {
-          "json": "string",
+        "named": {
           "type": {
             "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:type-name"
+            "ref": "urn:urn-smith:contract-checking:definition:named-type"
           }
         }
       }
@@ -1862,42 +1815,8 @@
       "urn": "urn:urn-smith:contract-checking:definition:type-parameters",
       "values": {
         "arguments": {},
-        "ref": "urn:urn-smith:contract-checking:definition:kind-limit"
+        "ref": "urn:urn-smith:contract-checking:definition:kinds"
       }
-    },
-    "type-parameters-or-none": {
-      "deprecated": false,
-      "description": "The type parameters of a part, or none when there are none",
-      "intent": "Lets a contract write none where it has no type parameters of a part",
-      "kind": "union",
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:type-parameters-or-none",
-      "variants": {
-        "none": {
-          "json": "string",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:none-word"
-          }
-        },
-        "some": {
-          "json": "object",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:type-parameters"
-          }
-        }
-      }
-    },
-    "untagged": {
-      "deprecated": false,
-      "description": "True when a union of the contract-checking contract has no tag",
-      "intent": "Lets the contract-checking contract describe YAML that people write, such as none or a map",
-      "kind": "boolean",
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:untagged"
     },
     "uses": {
       "deprecated": false,
@@ -1914,31 +1833,6 @@
       "values": {
         "arguments": {},
         "ref": "urn:urn-smith:contract-checking:definition:version"
-      }
-    },
-    "uses-or-none": {
-      "deprecated": false,
-      "description": "The contracts that a contract uses, or none when there are none",
-      "intent": "Lets a contract write none where it has no contracts that a contract uses",
-      "kind": "union",
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:definition:uses-or-none",
-      "variants": {
-        "none": {
-          "json": "string",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:none-word"
-          }
-        },
-        "some": {
-          "json": "object",
-          "type": {
-            "arguments": {},
-            "ref": "urn:urn-smith:contract-checking:definition:uses"
-          }
-        }
       }
     },
     "variants": {
@@ -2854,7 +2748,7 @@
     },
     "structure-of-a-union-check": {
       "deprecated": false,
-      "description": "True when a definition of the kind union has variants, and no other definition has variants or untagged",
+      "description": "True when a definition of the kind union has variants, and no other definition has variants",
       "input": {
         "arguments": {},
         "ref": "urn:urn-smith:contract-checking:definition:definition-check-input"
@@ -2983,28 +2877,6 @@
       "rules": [],
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:unique-domain-check"
-    },
-    "untagged-union-check": {
-      "deprecated": false,
-      "description": "True when no file of the set breaks the rule untagged-union",
-      "input": {
-        "arguments": {},
-        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
-      },
-      "intent": "Checks the rule untagged-union across the whole set",
-      "outputs": [
-        {
-          "name": "result",
-          "rules": [],
-          "value": {
-            "kind": "boolean"
-          },
-          "when": "always"
-        }
-      ],
-      "rules": [],
-      "typeParameters": {},
-      "urn": "urn:urn-smith:contract-checking:operation:untagged-union-check"
     }
   },
   "rules": {
@@ -3713,10 +3585,10 @@
       "deprecated": false,
       "description": "A definition of the kind union has what that kind needs, and no other definition has it",
       "failureMessage": [
-        "A union needs variants, and only a union has variants or untagged"
+        "A union needs variants, and only a union has variants"
       ],
       "fix": [
-        "Give a union variants, and remove variants and untagged from any other kind"
+        "Give a union variants, and remove variants from any other kind"
       ],
       "intent": "Keeps the parts of a union on a union only",
       "parameters": {},
@@ -3812,24 +3684,6 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:unique-domain"
-    },
-    "untagged-union": {
-      "appliesTo": [
-        "map"
-      ],
-      "check": "urn:urn-smith:contract-checking:operation:untagged-union-check",
-      "deprecated": false,
-      "description": "No union says if it has a tag, except in the contract-checking contract",
-      "failureMessage": [
-        "Must not be here, because each union has the tag kind"
-      ],
-      "fix": [
-        "Remove untagged, and make each variant an object"
-      ],
-      "intent": "Gives each union the tag kind, so saved data always says its variant",
-      "parameters": {},
-      "severity": "error",
-      "urn": "urn:urn-smith:contract-checking:rule:untagged-union"
     }
   },
   "uses": {

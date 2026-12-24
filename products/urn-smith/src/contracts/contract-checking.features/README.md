@@ -45,4 +45,3 @@ This directory contains the scenarios of each rule of `urn:urn-smith:contract-ch
 - [`tagged-variants-check.feature`](tagged-variants-check.feature) runs `tagged-variants-check` on variants that have the property `kind` or are not objects, and on files that keep the rule.
 - [`type-arguments-match-check.feature`](type-arguments-match-check.feature) runs `type-arguments-match-check` on a missing, an extra or an incorrect type argument, and on correct ones.
 - [`unique-domain-check.feature`](unique-domain-check.feature) runs `unique-domain-check` on two contracts with one domain, and on two contracts with two domains.
-- [`untagged-union-check.feature`](untagged-union-check.feature) runs `untagged-union-check` on a union that says if it has a tag, in the contract-checking contract and in another contract.
