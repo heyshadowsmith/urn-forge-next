@@ -2,6 +2,8 @@ import { freeKeyCheck, freeKeyRule } from "../contracts/contract-checking.genera
 import { define, parse, ruleCheck, string, valueOf } from "../contracts/runtime.ts";
 import { readPattern } from "../contracts/i-regexp.ts";
 import { NONE, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
+import { brokenRules } from "./argument-rules.ts";
+import { chainOf, closed } from "./chain.ts";
 import { createTypes, entries, type FindPart, keys, matches, requiredOf, type Scope, scopeOf } from "./types.ts";
 
 const MESSAGES = new Map([
@@ -40,6 +42,7 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
     if (!fits) return misplaced;
     const parameters = new Map([...properties].filter(([name]) => !reserved.has(name)));
     const declaredTypes = valueOf(find(input.name), "properties");
+    const shape = chainOf(find, valueOf(check, "input"));
     const missing = requiredOf(find(input.name)).some((name) => parameters.has(name) && !keys(given).includes(name));
     return [
       ...misplaced,
@@ -48,7 +51,9 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
       ),
       ...entries(given).flatMap(([name, value]) => {
         const wanted = parameters.get(name);
-        return (wanted === undefined ? [`${at}/${name}`] : mismatches(wanted, value, `${at}/${name}`, bound)).map((path) => problem(path, "rule-arguments"));
+        const wrong = wanted === undefined ? [`${at}/${name}`] : mismatches(wanted, value, `${at}/${name}`, bound);
+        if (wrong.length > 0) return wrong.map((path) => problem(path, "rule-arguments"));
+        return brokenRules(find, closed(valueOf(valueOf(shape.part, "properties"), name), shape.scope), value, `${at}/${name}`).map(({ path, message }) => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:rule-arguments`, message }));
       }),
       ...entries(given).flatMap(([name, value]) => (valueOf(declaredTypes, name) === REGEX && readPattern(String(value)) === undefined ? [problem(`${at}/${name}`, "i-regexp-pattern")] : [])),
       ...(missing ? [problem(at, "rule-arguments")] : []),

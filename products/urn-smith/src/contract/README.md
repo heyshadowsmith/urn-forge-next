@@ -4,6 +4,8 @@ This directory contains the code that reads a domain contract file.
 
 ## Contents
 
+- [`argument-rules.ts`](argument-rules.ts) finds each part of a rule argument that breaks a standard rule of its type.
+- [`chain.ts`](chain.ts) collects the standard rules of a definition and of each definition that it narrows, and checks a value against one of them.
 - [`check-set.ts`](check-set.ts) checks each file of a set of contracts, and gives each contract it read and the severity and printed lines of each problem.
 - [`conditions.ts`](conditions.ts) checks that each operation that a guard names takes the input of its own operation and gives one boolean, and that the check of each rule gives one boolean.
 - [`cycles.ts`](cycles.ts) refuses each part that reaches itself, and each definition with no finite value.

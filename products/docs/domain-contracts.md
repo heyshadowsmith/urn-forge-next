@@ -471,7 +471,6 @@ lab.contract.yaml#/definitions/id/rules error: breaks urn:urn-smith:contract-che
 The check reads the rules of the definition and of each definition that it narrows, and refuses these cases:
 
 - a lower bound above an upper bound, or no number between them with the digits or the factor that the rules ask for.
-- a maximum number of characters, items or entries below 0.
 - a length that a text of the `standard-format` cannot have.
 - a `one-of-choices` in which each choice breaks another standard rule.
 - more `distinct-items`, or more entries of a map, than their type has values.
@@ -496,7 +495,11 @@ For example, the input of `urn:urn-smith:core:operation:at-least-bound-check` ha
 A rule use gives each required parameter of the rule, and no other name.
 Each argument is a literal of the type of its parameter.
 When the check has a type parameter, the type of the place sets it, so `one-of-choices` on a string takes a list of strings.
+
+Each argument also keeps the standard rules of the type of its parameter, and so does each item, key, value and property inside it.
+For example, a `count` is a whole number of 0 or more, and a `factor` is more than 0.
 The check refuses other arguments under `urn:urn-smith:contract-checking:rule:rule-arguments`.
+It does not run the rules of a contract on an argument, and does not look inside a union.
 
 A contract uses a rule only at a place that the `applies-to` of the rule lists.
 On a definition, the place is the kind of the definition, after each narrowing.

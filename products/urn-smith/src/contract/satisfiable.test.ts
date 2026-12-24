@@ -45,13 +45,9 @@ const IMPOSSIBLE: Record<string, [Record<string, unknown>, string, string]> = {
   "bounds with no number of 1 digit between them": [{ a: part("decimal", digits(1)), b: part(own("a"), bound("at-least-bound", 0.05), bound("less-than-bound", 0.1)) }, "b", "at-least-bound 0.05, less-than-bound 0.1 and at-most-fraction-digits 1 refuse each one"],
   "exclusive bounds next to each other with no digits": [{ a: part("decimal", digits(0), bound("more-than-bound", 1), bound("less-than-bound", 2)) }, "a", "more-than-bound 1, less-than-bound 2 and at-most-fraction-digits 0 refuse each one"],
   "bounds with no multiple between them": [{ a: part("decimal", factor(5), bound("at-least-bound", 6), bound("at-most-bound", 9)) }, "a", "at-least-bound 6, at-most-bound 9 and multiple-of-factor 5 refuse each one"],
-  "at most -1 characters": [{ a: part("string", count("at-most-characters", -1)) }, "a", "at-most-characters -1 refuses each one"],
-  "at most -1 items": [{ a: list("string", count("at-most-items", -1)) }, "a", "at-most-items -1 refuses each one"],
-  "at most -1 entries": [{ a: map("string", count("at-most-entries", -1)) }, "a", "at-most-entries -1 refuses each one"],
   "item counts that cross in a narrowing": [{ a: list("string", count("at-most-items", 2)), b: part(own("a"), count("at-least-items", 3)) }, "b", "at-least-items 3 and at-most-items 2 refuse each one"],
   "entry counts that cross in a narrowing": [{ a: map("string", count("at-most-entries", 2)), b: part(own("a"), count("at-least-entries", 3)) }, "b", "at-least-entries 3 and at-most-entries 2 refuse each one"],
   "a bound that meets an exclusive bound in a narrowing": [{ a: part("decimal", bound("at-least-bound", 5)), b: part(own("a"), bound("less-than-bound", 5)) }, "b", "at-least-bound 5 and less-than-bound 5 refuse each one"],
-  "bounds with no multiple of a negative factor between them": [{ a: part("decimal", factor(-5), bound("at-least-bound", 6), bound("at-most-bound", 9)) }, "a", "at-least-bound 6, at-most-bound 9 and multiple-of-factor -5 refuse each one"],
   "3 distinct booleans": [{ a: list("boolean", core("distinct-items"), count("at-least-items", 3)) }, "a", "distinct-items and at-least-items 3 refuse each one, because an item has only 2 values"],
   "3 distinct items of 2 choices, in a narrowing": [
     { size: part("string", choices("s", "m")), a: list(own("size"), core("distinct-items")), b: part(own("a"), count("at-least-items", 3)) },
@@ -92,7 +88,6 @@ const POSSIBLE: Record<string, Record<string, unknown>> = {
   "bounds with one number of 1 digit": { a: part("decimal", digits(1)), b: part(own("a"), bound("at-least-bound", 0.05), bound("at-most-bound", 0.1)) },
   "bounds with one multiple below 0": { a: part("decimal", factor(5), bound("at-least-bound", -9), bound("less-than-bound", -4)) },
   "one number of 2 digits between exclusive bounds": { a: part("decimal", digits(2), bound("more-than-bound", 1), bound("less-than-bound", 1.02)) },
-  "a multiple of a negative factor": { a: part("decimal", factor(-5), bound("at-least-bound", 6), bound("at-most-bound", 10)) },
   "a multiple of a factor above 10": { a: part("decimal", factor(12), bound("more-than-bound", 12), bound("at-most-bound", 24)) },
   "a list and a map with no entry": { a: list("string", count("at-most-items", 0)), b: map("string", count("at-most-entries", 0)) },
   "a multiple of the factor that is the lower bound": { a: part("decimal", factor(5), bound("at-least-bound", 5), bound("at-most-bound", 9)) },
@@ -110,7 +105,7 @@ for (const [name, definitions] of Object.entries(POSSIBLE)) {
 }
 
 test("a definition that narrows an impossible one gets no problem of its own", () => {
-  const definitions = { a: part("string", count("at-most-characters", -1)), b: part(own("a"), count("at-least-characters", 1)), c: part(own("b")) };
+  const definitions = { a: part("string", format("uuid"), count("at-most-characters", 16)), b: part(own("a"), count("at-least-characters", 1)), c: part(own("b")) };
   assert.deepEqual(found(definitions).map((line) => line.split(" ")[0]), ["/definitions/a/rules"]);
 });
 
@@ -118,8 +113,8 @@ test("a cycle of definitions gives no problem of a value", () => {
   assert.deepEqual(found({ a: part(own("b")), b: part(own("a")) }).filter((line) => line.includes("satisfiable")), []);
 });
 
-test("a rule argument that no other check refuses yet, such as a factor of 0, stops no check", () => {
-  for (const rule of [factor(0), digits(1.5), digits(-1)]) assert.deepEqual(found({ a: part("decimal", rule, bound("at-least-bound", 0), bound("at-most-bound", 2)) }).filter((line) => line.includes("satisfiable")), []);
+test("a rule argument that rule-arguments refuses, such as a factor of 0, gives no second problem", () => {
+  for (const rule of [factor(0), factor(-5), digits(1.5), digits(-1)]) assert.deepEqual(found({ a: part("decimal", rule, bound("at-least-bound", 0), bound("at-most-bound", 2)) }).filter((line) => line.includes("satisfiable")), []);
   assert.deepEqual(found({ a: part("decimal", factor(0), choices(1)) }).filter((line) => line.includes("satisfiable")), []);
 });
 

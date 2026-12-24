@@ -1,11 +1,25 @@
-import type { DefinitionModel, DomainModel, RuleModel, TypeModel } from "../../model/model.ts";
-import { type Context, doc, key, listOf, localName, quote, ruleCheckText, schemaText, typeParameters, typeText } from "./context.ts";
+import type { DefinitionModel, DomainModel, RuleModel, RuleUseModel, TypeModel } from "../../model/model.ts";
+import { requiredNames } from "../../model/required.ts";
+import { type Context, definitionOf, doc, key, listOf, localName, quote, ruleCheckText, schemaText, typeParameters, typeText } from "./context.ts";
 import { fieldsName, partName, pascal, ruleName, schemaName } from "./names.ts";
 
 const brand = (urn: string): string => `v.Brand<${quote(urn)}>`;
 
+const requiredIn = (context: Context, type: TypeModel): string[] => {
+  const definition = "ref" in type ? definitionOf(context, type.ref) : undefined;
+  if (definition === undefined) return [];
+  return [...requiredNames(definition.rules), ...(definition.narrows === undefined ? [] : requiredIn(context, definition.narrows))];
+};
+
+const narrowedText = (context: Context, narrows: TypeModel, rules: RuleUseModel[]): string => {
+  const text = typeText(context, narrows);
+  const known = requiredIn(context, narrows);
+  const added = requiredNames(rules).filter((name) => !known.includes(name));
+  return added.length === 0 ? text : `${text} & Required<Pick<${text}, ${added.map(quote).join(" | ")}>>`;
+};
+
 const shape = (context: Context, definition: DefinitionModel): { type: string; schema: string } => {
-  if (definition.narrows !== undefined) return { type: typeText(context, definition.narrows), schema: schemaText(context, definition.narrows) };
+  if (definition.narrows !== undefined) return { type: narrowedText(context, definition.narrows, definition.rules), schema: schemaText(context, definition.narrows) };
   if (definition.properties !== undefined) {
     const properties = Object.entries(definition.properties);
     return {

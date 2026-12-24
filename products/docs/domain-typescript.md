@@ -92,6 +92,13 @@ export type Cents = money.Amount & v.Brand<"urn:acme:billing:definition:cents">;
 An object definition also gives an unbranded type, `<Name>Fields`, with each property and no brand.
 An operation uses the `<Name>Fields` type as the type of its input, so a caller can pass a plain object.
 
+A definition can narrow an object and require more of its properties.
+In its type, each of these properties is always there:
+
+```ts
+export type Adult = Person & Required<Pick<Person, "age">> & v.Brand<"urn:acme:billing:definition:adult">;
+```
+
 A generic definition gives a schema factory, such as `boxSchema(t)`, with one schema for each type parameter.
 Its type has the same type parameters, such as `Box<T>`.
 The type of a generic list, map or object is an `interface`, so a different definition can reach itself through it.
