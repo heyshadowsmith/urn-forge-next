@@ -34,6 +34,7 @@ This directory contains the scenarios of each rule of `urn:urn-smith:contract-ch
 - [`parse-rule-in-core-check.feature`](parse-rule-in-core-check.feature) runs `parse-rule-in-core-check` on a rule with no check outside the core, and on a rule with a check.
 - [`pinned-version-check.feature`](pinned-version-check.feature) runs `pinned-version-check` on a `uses` version that the file of its contract does not have, and on files that do not break the rule.
 - [`plain-decimal-check.feature`](plain-decimal-check.feature) runs `plain-decimal-check` on versions and bounds in forms other than the shortest plain digits, and on files that keep the rule.
+- [`problems-of-set.feature`](problems-of-set.feature) runs `problems-of-set` on sets with different problems, and reads each message and fix that `check` gives.
 - [`readable-path-check.feature`](readable-path-check.feature) runs `readable-path-check` on a read that has an error and on a read that has no error.
 - [`right-section-check.feature`](right-section-check.feature) runs `right-section-check` on types, rule uses, checks and conditions that name a part of the wrong section, and on correct ones.
 - [`rule-arguments-check.feature`](rule-arguments-check.feature) runs `rule-arguments-check` on rule uses with a missing, an extra or a wrong-type argument or one that breaks a rule of its type, and on rule uses with correct arguments.

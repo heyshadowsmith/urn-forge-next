@@ -40,7 +40,8 @@ export const checkIdentity = (file: Record<string, unknown>, find: FindPart, fin
     if (untagged !== undefined && !isOwn) problems.push(problem("untagged", "untagged-union"));
     for (const [variantName, variant] of untagged === true ? [] : entries(valueOf(definition, "variants"))) {
       const type = typeOf(variant, scope);
-      if (type.kind !== "unknown" && (type.kind !== "object" || members(type, "properties").has(TAG))) problems.push(problem(`variants/${variantName}`, "tagged-variants"));
+      if (type.kind === "parameter") problems.push({ ...problem(`variants/${variantName}`, "tagged-variants"), message: `Must not be the type parameter ${type.name}, because its type can have a property kind, and the union writes the name of the variant there`, fix: `Name an object definition in place of ${type.name}` });
+      else if (type.kind !== "unknown" && (type.kind !== "object" || members(type, "properties").has(TAG))) problems.push(problem(`variants/${variantName}`, "tagged-variants"));
     }
     return problems;
   });

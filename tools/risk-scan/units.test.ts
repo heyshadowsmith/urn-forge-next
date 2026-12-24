@@ -16,7 +16,7 @@ test("a bad risk map is refused", () => {
   refused("version: 1", "version: 1\nextra: 1", /\/extra Must not be here/);
   refused("  5: [", "  6: [", /\/tiers\/6 /);
   refused("logic_lines:", "logic-lines:", /\/occurrence\/logic-lines Must not be here/);
-  refused("[1, 12]", "[1]", /\/bands\/auto Must have at least 2 items/);
+  refused("[1, 12]", "[1]", /\/bands\/auto Must have 2 or more items/);
   refused("[1, 12]", "[0, 12]", /\/bands\/auto\/0 Must be at least 1/);
 });
 

@@ -102,8 +102,8 @@ export const multipleOfFactorRule: rt.Rule = {
 export const atLeastCharactersRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:at-least-characters",
   severity: "error",
-  message: ["Must have at least ", { parameter: "count" }, " characters"],
-  fix: ["Write at least ", { parameter: "count" }, " characters"],
+  message: ["Must have ", { parameter: "count" }, " or more characters"],
+  fix: ["Write ", { parameter: "count" }, " or more characters"],
 };
 
 /**
@@ -115,8 +115,8 @@ export const atLeastCharactersRule: rt.Rule = {
 export const atMostCharactersRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:at-most-characters",
   severity: "error",
-  message: ["Must have at most ", { parameter: "count" }, " characters"],
-  fix: ["Shorten the text to ", { parameter: "count" }, " characters or fewer"],
+  message: ["Must have ", { parameter: "count" }, " or fewer characters"],
+  fix: ["Shorten the text to ", { parameter: "count" }, " or fewer characters"],
 };
 
 /**
@@ -154,7 +154,7 @@ export const standardFormatRule: rt.Rule = {
 export const atLeastItemsRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:at-least-items",
   severity: "error",
-  message: ["Must have at least ", { parameter: "count" }, " items"],
+  message: ["Must have ", { parameter: "count" }, " or more items"],
   fix: ["Add items until there are ", { parameter: "count" }, " or more"],
 };
 
@@ -167,7 +167,7 @@ export const atLeastItemsRule: rt.Rule = {
 export const atMostItemsRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:at-most-items",
   severity: "error",
-  message: ["Must have at most ", { parameter: "count" }, " items"],
+  message: ["Must have ", { parameter: "count" }, " or fewer items"],
   fix: ["Remove items until there are ", { parameter: "count" }, " or fewer"],
 };
 
@@ -193,7 +193,7 @@ export const distinctItemsRule: rt.Rule = {
 export const atLeastEntriesRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:at-least-entries",
   severity: "error",
-  message: ["Must have at least ", { parameter: "count" }, " entries"],
+  message: ["Must have ", { parameter: "count" }, " or more entries"],
   fix: ["Add entries until there are ", { parameter: "count" }, " or more"],
 };
 
@@ -206,7 +206,7 @@ export const atLeastEntriesRule: rt.Rule = {
 export const atMostEntriesRule: rt.Rule = {
   urn: "urn:urn-smith:core:rule:at-most-entries",
   severity: "error",
-  message: ["Must have at most ", { parameter: "count" }, " entries"],
+  message: ["Must have ", { parameter: "count" }, " or fewer entries"],
   fix: ["Remove entries until there are ", { parameter: "count" }, " or fewer"],
 };
 

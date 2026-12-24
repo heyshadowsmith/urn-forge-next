@@ -164,7 +164,7 @@ The parse refuses a string that holds half of a surrogate pair, such as `"\ud83d
 Such a half comes from a text that is cut in the middle of an emoji, and UTF-8 has no form for it.
 
 When a key of a map breaks its type, the issue has the path of the key.
-Its message starts with the key, such as `Key "abc": Must have at most 2 characters`.
+Its message starts with the key, such as `Key "abc": Must have 2 or fewer characters`.
 When the value at that key breaks its type, the issue has the same path, but its message does not name the key.
 
 A value that contains itself has no end, so the parse cannot finish it.

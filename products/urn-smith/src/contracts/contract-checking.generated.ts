@@ -1732,6 +1732,53 @@ export type SetCheckInput = SetCheckInputFields & v.Brand<"urn:urn-smith:contrac
 export const SetCheckInputSchema: v.GenericSchema<unknown, SetCheckInput> = rt.define<SetCheckInput>("urn:urn-smith:contract-checking:definition:set-check-input", rt.object({ value: ContractSetSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }));
 
 /**
+ * A problem that check finds, with its place, the rule that it breaks, its message and its fix
+ *
+ * @intent Tells an author what is wrong and how to fix it
+ * @see urn:urn-smith:contract-checking:definition:found-problem
+ */
+export type FoundProblemFields = {
+  file: string;
+  path: string;
+  rule: string;
+  message: string;
+  fix: string;
+  severity: Severity;
+};
+
+/**
+ * A problem that check finds, with its place, the rule that it breaks, its message and its fix
+ *
+ * @intent Tells an author what is wrong and how to fix it
+ * @see urn:urn-smith:contract-checking:definition:found-problem
+ */
+export type FoundProblem = FoundProblemFields & v.Brand<"urn:urn-smith:contract-checking:definition:found-problem">;
+
+/**
+ * A problem that check finds, with its place, the rule that it breaks, its message and its fix
+ *
+ * @intent Tells an author what is wrong and how to fix it
+ * @see urn:urn-smith:contract-checking:definition:found-problem
+ */
+export const FoundProblemSchema: v.GenericSchema<unknown, FoundProblem> = rt.define<FoundProblem>("urn:urn-smith:contract-checking:definition:found-problem", rt.object({ file: rt.string(), path: rt.string(), rule: rt.string(), message: rt.string(), fix: rt.string(), severity: SeveritySchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["file", "path", "rule", "message", "fix", "severity"] }));
+
+/**
+ * Each problem that check finds in a set of contract files, in order
+ *
+ * @intent Types the output of problems-of-set
+ * @see urn:urn-smith:contract-checking:definition:found-problems
+ */
+export type FoundProblems = FoundProblem[] & v.Brand<"urn:urn-smith:contract-checking:definition:found-problems">;
+
+/**
+ * Each problem that check finds in a set of contract files, in order
+ *
+ * @intent Types the output of problems-of-set
+ * @see urn:urn-smith:contract-checking:definition:found-problems
+ */
+export const FoundProblemsSchema: v.GenericSchema<unknown, FoundProblems> = rt.define<FoundProblems>("urn:urn-smith:contract-checking:definition:found-problems", rt.list(FoundProblemSchema));
+
+/**
  * A path that the command reads, and the error of the read, empty when the read worked
  *
  * @intent Types the input of readable-path-check
@@ -2074,6 +2121,13 @@ export interface ContractCheckingImplementation {
    * @see urn:urn-smith:contract-checking:operation:unique-domain-check
    */
   uniqueDomainCheck(input: SetCheckInputFields): boolean;
+  /**
+   * Each problem that check finds in a set of contract files, with its message and its fix
+   *
+   * @intent Lets a scenario read what check tells an author
+   * @see urn:urn-smith:contract-checking:operation:problems-of-set
+   */
+  problemsOfSet(input: SetCheckInputFields): FoundProblems;
 }
 
 /**
@@ -2931,4 +2985,15 @@ export function uniqueDomainCheck(input: SetCheckInputFields): boolean {
  */
 export function uniqueDomainCheck$(input: SetCheckInputFields): boolean {
   return rt.parseOrFail(rt.boolean(), implementation.uniqueDomainCheck(input), "urn:urn-smith:contract-checking:operation:unique-domain-check");
+}
+
+/**
+ * Each problem that check finds in a set of contract files, with its message and its fix
+ *
+ * @intent Lets a scenario read what check tells an author
+ * @see urn:urn-smith:contract-checking:operation:problems-of-set
+ */
+export function problemsOfSet(input: SetCheckInputFields): FoundProblems {
+  input = rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:problems-of-set"));
+  return rt.parseOrFail(FoundProblemsSchema, implementation.problemsOfSet(input), "urn:urn-smith:contract-checking:operation:problems-of-set");
 }

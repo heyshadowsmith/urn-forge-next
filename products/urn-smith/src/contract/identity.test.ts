@@ -67,7 +67,10 @@ test("a variant that has the property kind is refused at its path, with the mess
 test("a variant that is not an object is refused, so a decimal, a union and a type parameter are too", () => {
   const inner = definition("inner", { type: "union", variants: { circle: `${OWN}:circle`, round: `${OWN}:circle` } });
   const variants = { circle: `${OWN}:circle`, amount: "decimal", note: "string", inner: `${OWN}:inner`, t: "t" };
-  assert.deepEqual(found([...object("number"), ...shapes, ...inner, ...union(variants, { "type-parameters": { t: "any" } })]), ["amount", "note", "inner", "t"].map((name) => `/definitions/shape/variants/${name} ${NOT_AN_OBJECT}`));
+  assert.deepEqual(found([...object("number"), ...shapes, ...inner, ...union(variants, { "type-parameters": { t: "any" } })]), [
+    ...["amount", "note", "inner"].map((name) => `/definitions/shape/variants/${name} ${NOT_AN_OBJECT}`),
+    `/definitions/shape/variants/t ${RULE}:tagged-variants: Must not be the type parameter t, because its type can have a property kind, and the union writes the name of the variant there`,
+  ]);
 });
 
 test("only the contract-checking contract can have a union with no tag", () => {

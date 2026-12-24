@@ -74,7 +74,7 @@ test("a URN of a contract that uses does not list is refused at its path, with t
 
 test("type arguments that miss a type parameter are refused at their path, with the message of type-arguments-match", () => {
   assert.deepEqual(found({ definitions: [LIST, definition("use", `type: object\nproperties:\n  x: ${own("definition", "list-of")}`)].join("\n") }), [
-    `/definitions/use/properties/x ${RULE}:type-arguments-match: Must give each type parameter of the definition once, and no other`,
+    `/definitions/use/properties/x ${RULE}:type-arguments-match: Must give a type for t, because urn:acme:billing:definition:list-of takes t`,
   ]);
 });
 

@@ -602,8 +602,8 @@ rules:
     applies-to:
       - string
     check: urn:urn-smith:core:operation:at-least-characters-check
-    failure-message: Must have at least {count} characters
-    fix: Write at least {count} characters
+    failure-message: Must have {count} or more characters
+    fix: Write {count} or more characters
     severity: error
 
   at-most-characters:
@@ -612,8 +612,8 @@ rules:
     applies-to:
       - string
     check: urn:urn-smith:core:operation:at-most-characters-check
-    failure-message: Must have at most {count} characters
-    fix: Shorten the text to {count} characters or fewer
+    failure-message: Must have {count} or fewer characters
+    fix: Shorten the text to {count} or fewer characters
     severity: error
 
   matches-pattern:
@@ -642,7 +642,7 @@ rules:
     applies-to:
       - array
     check: urn:urn-smith:core:operation:at-least-items-check
-    failure-message: Must have at least {count} items
+    failure-message: Must have {count} or more items
     fix: Add items until there are {count} or more
     severity: error
 
@@ -652,7 +652,7 @@ rules:
     applies-to:
       - array
     check: urn:urn-smith:core:operation:at-most-items-check
-    failure-message: Must have at most {count} items
+    failure-message: Must have {count} or fewer items
     fix: Remove items until there are {count} or fewer
     severity: error
 
@@ -672,7 +672,7 @@ rules:
     applies-to:
       - map
     check: urn:urn-smith:core:operation:at-least-entries-check
-    failure-message: Must have at least {count} entries
+    failure-message: Must have {count} or more entries
     fix: Add entries until there are {count} or more
     severity: error
 
@@ -682,7 +682,7 @@ rules:
     applies-to:
       - map
     check: urn:urn-smith:core:operation:at-most-entries-check
-    failure-message: Must have at most {count} entries
+    failure-message: Must have {count} or fewer entries
     fix: Remove entries until there are {count} or fewer
     severity: error
 

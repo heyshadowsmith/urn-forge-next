@@ -668,6 +668,34 @@ definitions:
       - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
+  found-problem:
+    description: A problem that check finds, with its place, the rule that it breaks, its message and its fix
+    intent: Tells an author what is wrong and how to fix it
+    type: object
+    type-parameters: none
+    properties:
+      file: string
+      path: string
+      rule: string
+      message: string
+      fix: string
+      severity: urn:urn-smith:contract-checking:definition:severity
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - file
+            - path
+            - rule
+            - message
+            - fix
+            - severity
+  found-problems:
+    description: Each problem that check finds in a set of contract files, in order
+    intent: Types the output of problems-of-set
+    type: array
+    type-parameters: none
+    items: urn:urn-smith:contract-checking:definition:found-problem
+    rules: none
   read-result:
     description: A path that the command reads, and the error of the read, empty when the read worked
     intent: Types the input of readable-path-check
@@ -1583,6 +1611,17 @@ operations:
     outputs:
       - result:
           value: boolean
+          rules: none
+          when: always
+    rules: none
+  problems-of-set:
+    description: Each problem that check finds in a set of contract files, with its message and its fix
+    intent: Lets a scenario read what check tells an author
+    type-parameters: none
+    input: urn:urn-smith:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: urn:urn-smith:contract-checking:definition:found-problems
           rules: none
           when: always
     rules: none

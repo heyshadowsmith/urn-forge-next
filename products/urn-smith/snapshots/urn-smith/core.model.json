@@ -1997,18 +1997,18 @@
       "deprecated": false,
       "description": "The text has the count of code points or more",
       "failureMessage": [
-        "Must have at least ",
+        "Must have ",
         {
           "parameter": "count"
         },
-        " characters"
+        " or more characters"
       ],
       "fix": [
-        "Write at least ",
+        "Write ",
         {
           "parameter": "count"
         },
-        " characters"
+        " or more characters"
       ],
       "intent": "States the shortest text allowed",
       "parameters": {
@@ -2031,11 +2031,11 @@
       "deprecated": false,
       "description": "The map has the count of entries or more",
       "failureMessage": [
-        "Must have at least ",
+        "Must have ",
         {
           "parameter": "count"
         },
-        " entries"
+        " or more entries"
       ],
       "fix": [
         "Add entries until there are ",
@@ -2065,11 +2065,11 @@
       "deprecated": false,
       "description": "The list has the count of items or more",
       "failureMessage": [
-        "Must have at least ",
+        "Must have ",
         {
           "parameter": "count"
         },
-        " items"
+        " or more items"
       ],
       "fix": [
         "Add items until there are ",
@@ -2132,18 +2132,18 @@
       "deprecated": false,
       "description": "The text has the count of code points or fewer",
       "failureMessage": [
-        "Must have at most ",
+        "Must have ",
         {
           "parameter": "count"
         },
-        " characters"
+        " or fewer characters"
       ],
       "fix": [
         "Shorten the text to ",
         {
           "parameter": "count"
         },
-        " characters or fewer"
+        " or fewer characters"
       ],
       "intent": "States the longest text allowed",
       "parameters": {
@@ -2166,11 +2166,11 @@
       "deprecated": false,
       "description": "The map has the count of entries or fewer",
       "failureMessage": [
-        "Must have at most ",
+        "Must have ",
         {
           "parameter": "count"
         },
-        " entries"
+        " or fewer entries"
       ],
       "fix": [
         "Remove entries until there are ",
@@ -2234,11 +2234,11 @@
       "deprecated": false,
       "description": "The list has the count of items or fewer",
       "failureMessage": [
-        "Must have at most ",
+        "Must have ",
         {
           "parameter": "count"
         },
-        " items"
+        " or fewer items"
       ],
       "fix": [
         "Remove items until there are ",
