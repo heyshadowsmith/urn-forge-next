@@ -3,11 +3,11 @@ import { NONE, isRecord } from "../contract/problem.ts";
 import { Decimal } from "../contracts/runtime.ts";
 import { type CheckedSet, type ContractFile, checkContractSet, type Problem } from "../contract/check-set.ts";
 import { type DefinitionModel, type DomainModel, type JsonType, type TypeKind, type MessageModel, type OperationModel, type OutputModel, type PropertyModel, type RuleModel, type RuleUseModel, TAG, type TypeModel, type ValueModel, type VariantModel } from "./model.ts";
+import { requiredNames } from "./required.ts";
 
 const KINDS: TypeKind[] = ["boolean", "decimal", "string", "object", "array", "map", "union"];
 const PRIMS = ["boolean", "decimal", "string"] as const;
 const URN = /^urn:[a-z0-9-]+:[a-z0-9-]+:(definition|rule|operation):[a-z0-9-]+$/u;
-const REQUIRED = "urn:urn-smith:core:rule:required-properties";
 const RESERVED: Record<string, string[]> = { operation: ["input"], output: ["input", "output"] };
 const JSON_OF: Record<TypeKind, JsonType | undefined> = { boolean: "boolean", decimal: "number", string: "string", object: "object", map: "object", array: "array", union: undefined };
 
@@ -24,8 +24,6 @@ const valueModel = (value: unknown): ValueModel => {
   if (Array.isArray(value)) return { list: value.map(valueModel) };
   return { map: Object.fromEntries(entries(value).map(([name, inner]) => [name, valueModel(inner)])) };
 };
-
-const strings = (value: ValueModel | undefined): string[] => (value !== undefined && "list" in value ? value.list.flatMap((item) => ("string" in item ? [item.string] : [])) : []);
 
 const typeModel = (expression: unknown): TypeModel => {
   if (typeof expression === "string") {
@@ -103,7 +101,7 @@ const definitionModel = (urn: string, part: Part, kindOf: (type: TypeModel) => T
   const kind = own ? (type as TypeKind) : narrows === undefined ? undefined : kindOf(narrows);
   if (kind === undefined) throw new Error(`${urn} has no base kind`);
   const rules = ruleUses(part["rules"]);
-  const required = rules.flatMap((use) => (use.rule === REQUIRED ? strings(use.arguments["properties"]) : []));
+  const required = requiredNames(rules);
   const typesOf = (field: string): [string, TypeModel][] => entries(part[field]).map(([name, member]) => [name, typeModel(member)]);
   const properties = typesOf("properties").map(([name, member]): [string, PropertyModel] => [name, { type: member, required: required.includes(name) }]);
   const tagged = part["untagged"] !== true;
@@ -142,7 +140,7 @@ const ruleModel = (urn: string, part: Part, find: FindPart, ruleUses: RuleUses):
   const check = text(part["check"]);
   const input = typeModel(find(check)?.["input"]);
   const shape = "ref" in input ? find(input.ref) : undefined;
-  const required = ruleUses(shape?.["rules"]).flatMap((use) => (use.rule === REQUIRED ? strings(use.arguments["properties"]) : []));
+  const required = requiredNames(ruleUses(shape?.["rules"]));
   const given = "ref" in input ? input.arguments : {};
   const parameters = entries(shape?.["properties"])
     .filter(([name]) => !reserved.has(name))

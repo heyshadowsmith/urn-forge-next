@@ -1,10 +1,9 @@
-import { implementation as core } from "../contracts/core.implementation.ts";
 import { Decimal, valueOf } from "../contracts/runtime.ts";
+import { type Chain, chainOf, closed, keeps, list, type Use } from "./chain.ts";
 import { CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
 import { entries, type FindPart, keys } from "./types.ts";
 
-const CORE_RULE = "urn:urn-smith:core:rule:";
-const REQUIRED = `${CORE_RULE}required-properties`;
+const REQUIRED = "urn:urn-smith:core:rule:required-properties";
 const ZERO = Decimal.of("0");
 const TENTH = Decimal.of("0.1");
 
@@ -21,28 +20,11 @@ const LONGEST = new Map([
   ["uuid", "36"],
 ]);
 
-interface Use {
-  rule: string;
-  given: unknown;
-}
-
-interface Chain {
-  uses: Use[];
-  part: unknown;
-  scope: Map<string, unknown>;
-  kind: string;
-}
-
 interface Limit {
   at: Decimal;
   strict: boolean;
   told: string;
 }
-
-const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
-
-const usesOf = (part: unknown): Use[] =>
-  list(valueOf(part, "rules")).flatMap((use) => entries(use).map(([urn, given]) => ({ rule: urn.replace(CORE_RULE, ""), given })));
 
 const decimalsOf = (uses: Use[], rule: string, parameter: string): Decimal[] =>
   uses.flatMap((use) => {
@@ -71,7 +53,7 @@ const stepsOf = (uses: Use[]): { step: Decimal; told: string }[] => [
     const count = Number(digits.toString());
     return Number.isInteger(count) && count >= 0 ? [{ step: TENTH.pow(count), told: `at-most-fraction-digits ${digits.toString()}` }] : [];
   }),
-  ...decimalsOf(uses, "multiple-of-factor", "factor").flatMap((factor) => (factor.equals(ZERO) ? [] : [{ step: factor.multiply(Decimal.of(String(factor.compare(ZERO)))), told: `multiple-of-factor ${factor.toString()}` }])),
+  ...decimalsOf(uses, "multiple-of-factor", "factor").flatMap((factor) => (factor.compare(ZERO) <= 0 ? [] : [{ step: factor, told: `multiple-of-factor ${factor.toString()}` }])),
 ];
 
 const missed = (lows: Limit[], highs: Limit[], uses: Use[]): string[] =>
@@ -83,32 +65,9 @@ const missed = (lows: Limit[], highs: Limit[], uses: Use[]): string[] =>
     }),
   );
 
-const keeps = (value: unknown, { rule, given }: Use): boolean => {
-  const check = valueOf(core, `${rule.replace(/-(.)/gu, (_match, letter: string) => letter.toUpperCase())}Check`) as (input: unknown) => boolean;
-  try {
-    return check({ ...(given as object), value });
-  } catch {
-    return true;
-  }
-};
-
 const choicesOf = (uses: Use[]): unknown[] | undefined => {
   const choices = uses.find(({ rule }) => rule === "one-of-choices");
   return choices === undefined ? undefined : list(valueOf(choices.given, "choices")).filter((choice) => uses.every((use) => keeps(choice, use)));
-};
-
-const closed = (type: unknown, scope: Map<string, unknown>): unknown => {
-  if (typeof type === "string") return scope.get(type) ?? type;
-  return Object.fromEntries(entries(type).map(([urn, given]) => [urn, Object.fromEntries(entries(given).map(([name, argument]) => [name, closed(argument, scope)]))]));
-};
-
-const chainOf = (find: FindPart, type: unknown, seen: string[] = []): Chain => {
-  const [[urn, given] = [String(type), undefined]] = entries(type);
-  const part = seen.includes(urn) ? undefined : find(urn);
-  const scope = new Map(entries(given));
-  if (part === undefined) return { uses: [], part, scope, kind: urn };
-  const base = chainOf(find, closed(valueOf(part, "type"), scope), [...seen, urn]);
-  return { uses: [...base.uses, ...usesOf(part)], part: base.part ?? part, scope: base.part === undefined ? scope : base.scope, kind: base.kind };
 };
 
 const sizeOf = (find: FindPart, chain: Chain, field: string): number | undefined => {
@@ -126,7 +85,6 @@ const conflictOf = (find: FindPart, chain: Chain): string | undefined => {
   const lows = [...limits(uses, "at-least-bound", "bound"), ...limits(uses, "more-than-bound", "bound", true)];
   const highs = [...limits(uses, "at-most-bound", "bound"), ...limits(uses, "less-than-bound", "bound", true)];
   const [conflict] = [
-    ...["at-most-characters", "at-most-items", "at-most-entries"].flatMap(count).filter(({ at }) => at.compare(ZERO) < 0).map(({ told }) => `${told} refuses each one`),
     ...(choicesOf(uses)?.length === 0 ? ["each choice of one-of-choices breaks another rule"] : []),
     ...tooMany(items, count("at-least-items")).map(({ told }) => `distinct-items and ${told} refuse each one, because an item has only ${String(items)} values`),
     ...tooMany(names, count("at-least-entries")).map(({ told }) => `${told} refuses each one, because a key has only ${String(names)} values`),

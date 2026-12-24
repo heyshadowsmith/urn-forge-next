@@ -692,99 +692,6 @@ Feature: satisfiable-definition-check
       false
       """
 
-  Scenario: The rule satisfiable-definition refuses at most -1 characters
-    When I run "urn:urn-smith:contract-checking:operation:satisfiable-definition-check" with:
-      """
-      value:
-        lab.contract.yaml: |
-          contract:
-            namespace: acme
-            domain: lab
-            version: 1.0.0
-            description: The lab of a customer
-            intent: Gives the scenario a part
-          uses:
-            urn:urn-smith:core: 0.1.0
-          definitions:
-            a:
-              description: A part of the lab
-              intent: Gives the scenario a part
-              type: string
-              type-parameters: none
-              rules:
-                - urn:urn-smith:core:rule:at-most-characters:
-                    count: -1
-          rules: none
-          operations: none
-      """
-    Then the output is "result":
-      """
-      false
-      """
-
-  Scenario: The rule satisfiable-definition refuses at most -1 items
-    When I run "urn:urn-smith:contract-checking:operation:satisfiable-definition-check" with:
-      """
-      value:
-        lab.contract.yaml: |
-          contract:
-            namespace: acme
-            domain: lab
-            version: 1.0.0
-            description: The lab of a customer
-            intent: Gives the scenario a part
-          uses:
-            urn:urn-smith:core: 0.1.0
-          definitions:
-            a:
-              description: A part of the lab
-              intent: Gives the scenario a part
-              type: array
-              type-parameters: none
-              rules:
-                - urn:urn-smith:core:rule:at-most-items:
-                    count: -1
-              items: string
-          rules: none
-          operations: none
-      """
-    Then the output is "result":
-      """
-      false
-      """
-
-  Scenario: The rule satisfiable-definition refuses at most -1 entries
-    When I run "urn:urn-smith:contract-checking:operation:satisfiable-definition-check" with:
-      """
-      value:
-        lab.contract.yaml: |
-          contract:
-            namespace: acme
-            domain: lab
-            version: 1.0.0
-            description: The lab of a customer
-            intent: Gives the scenario a part
-          uses:
-            urn:urn-smith:core: 0.1.0
-          definitions:
-            a:
-              description: A part of the lab
-              intent: Gives the scenario a part
-              type: map
-              type-parameters: none
-              rules:
-                - urn:urn-smith:core:rule:at-most-entries:
-                    count: -1
-              keys: string
-              values: decimal
-          rules: none
-          operations: none
-      """
-    Then the output is "result":
-      """
-      false
-      """
-
   Scenario: The rule satisfiable-definition refuses item counts that cross in a narrowing
     When I run "urn:urn-smith:contract-checking:operation:satisfiable-definition-check" with:
       """
@@ -894,40 +801,6 @@ Feature: satisfiable-definition-check
               rules:
                 - urn:urn-smith:core:rule:less-than-bound:
                     bound: 5
-          rules: none
-          operations: none
-      """
-    Then the output is "result":
-      """
-      false
-      """
-
-  Scenario: The rule satisfiable-definition refuses bounds with no multiple of a negative factor between them
-    When I run "urn:urn-smith:contract-checking:operation:satisfiable-definition-check" with:
-      """
-      value:
-        lab.contract.yaml: |
-          contract:
-            namespace: acme
-            domain: lab
-            version: 1.0.0
-            description: The lab of a customer
-            intent: Gives the scenario a part
-          uses:
-            urn:urn-smith:core: 0.1.0
-          definitions:
-            a:
-              description: A part of the lab
-              intent: Gives the scenario a part
-              type: decimal
-              type-parameters: none
-              rules:
-                - urn:urn-smith:core:rule:multiple-of-factor:
-                    factor: -5
-                - urn:urn-smith:core:rule:at-least-bound:
-                    bound: 6
-                - urn:urn-smith:core:rule:at-most-bound:
-                    bound: 9
           rules: none
           operations: none
       """
@@ -1439,40 +1312,6 @@ Feature: satisfiable-definition-check
       true
       """
 
-  Scenario: The rule satisfiable-definition takes a multiple of a negative factor
-    When I run "urn:urn-smith:contract-checking:operation:satisfiable-definition-check" with:
-      """
-      value:
-        lab.contract.yaml: |
-          contract:
-            namespace: acme
-            domain: lab
-            version: 1.0.0
-            description: The lab of a customer
-            intent: Gives the scenario a part
-          uses:
-            urn:urn-smith:core: 0.1.0
-          definitions:
-            a:
-              description: A part of the lab
-              intent: Gives the scenario a part
-              type: decimal
-              type-parameters: none
-              rules:
-                - urn:urn-smith:core:rule:multiple-of-factor:
-                    factor: -5
-                - urn:urn-smith:core:rule:at-least-bound:
-                    bound: 6
-                - urn:urn-smith:core:rule:at-most-bound:
-                    bound: 10
-          rules: none
-          operations: none
-      """
-    Then the output is "result":
-      """
-      true
-      """
-
   Scenario: The rule satisfiable-definition takes a multiple of a factor above 10
     When I run "urn:urn-smith:contract-checking:operation:satisfiable-definition-check" with:
       """
@@ -1845,6 +1684,40 @@ Feature: satisfiable-definition-check
                 - urn:urn-smith:core:rule:one-of-choices:
                     choices:
                       - 1
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      true
+      """
+
+  Scenario: A factor of -5 keeps satisfiable-definition
+    When I run "urn:urn-smith:contract-checking:operation:satisfiable-definition-check" with:
+      """
+      value:
+        lab.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: lab
+            version: 1.0.0
+            description: The lab of a customer
+            intent: Gives the scenario a part
+          uses:
+            urn:urn-smith:core: 0.1.0
+          definitions:
+            a:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type: decimal
+              type-parameters: none
+              rules:
+                - urn:urn-smith:core:rule:multiple-of-factor:
+                    factor: -5
+                - urn:urn-smith:core:rule:at-least-bound:
+                    bound: 6
+                - urn:urn-smith:core:rule:at-most-bound:
+                    bound: 9
           rules: none
           operations: none
       """

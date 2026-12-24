@@ -50,7 +50,6 @@ const BILLING = file("billing", ["urn:acme:money: 1.2.0", "urn:urn-smith:core: 0
   ...definition("line-id", ["type: string", "type-parameters: none", "identifies: urn:acme:billing", "rules: none"]),
   ...definition("tagged", ["type: union", "type-parameters: none", "variants:", "  line: urn:acme:billing:definition:line", "  other: urn:acme:billing:definition:line", "rules: none"]),
   ...definition("status", ["type: string", "type-parameters: none", "rules:", "  - urn:urn-smith:core:rule:one-of-choices:", "      choices:", "        - draft", "        - paid"]),
-  ...definition("kit", ["type: object", "type-parameters: none", "properties:", "  part: string", "rules:", "  - urn:urn-smith:core:rule:required-properties:", "      properties: none"]),
   ...definition("absent", ["type: string", "type-parameters: none", "rules:", "  - urn:urn-smith:core:rule:matches-pattern:", "      pattern: none"]),
   ...definition("legacy", ["type: urn:acme:money:definition:old-amount", "type-parameters: none", "rules: none"]),
 ]);
@@ -130,9 +129,7 @@ test("every value names its kind", () => {
   assert.deepEqual(billing?.definitions["status"]?.rules, [{ rule: "urn:urn-smith:core:rule:one-of-choices", arguments: { choices: { list: [{ string: "draft" }, { string: "paid" }] } } }]);
 });
 
-test("a rule argument written none is an empty list for a parameter that is a list, and the text none for a text", () => {
-  assert.deepEqual(billing?.definitions["kit"]?.rules, [{ rule: "urn:urn-smith:core:rule:required-properties", arguments: { properties: { list: [] } } }]);
-  assert.equal(billing?.definitions["kit"]?.properties?.["part"]?.required, false);
+test("a rule argument written none is the text none for a parameter that is a text", () => {
   assert.deepEqual(billing?.definitions["absent"]?.rules, [{ rule: "urn:urn-smith:core:rule:matches-pattern", arguments: { pattern: { string: "none" } } }]);
 });
 
