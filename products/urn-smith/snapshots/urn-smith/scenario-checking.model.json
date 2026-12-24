@@ -734,6 +734,28 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:covered-rule-check"
     },
+    "enough-generated-inputs-check": {
+      "deprecated": false,
+      "description": "True when no file of the folder breaks the rule enough-generated-inputs",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+      },
+      "intent": "Checks the rule enough-generated-inputs",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:operation:enough-generated-inputs-check"
+    },
     "filled-input-check": {
       "deprecated": false,
       "description": "True when the doc string of the When step is not empty",
@@ -1199,6 +1221,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:scenario-checking:rule:covered-rule"
+    },
+    "enough-generated-inputs": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:scenario-checking:operation:enough-generated-inputs-check",
+      "deprecated": false,
+      "description": "The implementation runs on enough different inputs, unless the input type has only a few",
+      "failureMessage": [
+        "Must run on at least 20 different inputs"
+      ],
+      "fix": [
+        "Add scenarios with different inputs, because the generator changes them into more inputs"
+      ],
+      "intent": "Shows an operation that the generated inputs hardly test, because its rules refuse most of them",
+      "parameters": {},
+      "severity": "warning",
+      "urn": "urn:urn-smith:scenario-checking:rule:enough-generated-inputs"
     },
     "filled-input": {
       "appliesTo": [

@@ -462,16 +462,23 @@ It skips an operation when its feature file has a problem of the file, or when o
 When the implementation throws a `Failure` with `is not written yet`, or a run needs the check of a rule that is not written yet, the property run stops for that operation.
 It continues with the other operations.
 
-For each operation, the property run makes at most 100 inputs in this order:
+For each operation, the property run makes about 100 inputs in this order:
 
 1. The sample input of the input type.
 2. The edge values that the input type accepts.
-3. Random values.
+3. The inputs of the scenarios of the operation, with small changes.
+4. Random values.
+
+The third group has at most 50 inputs, which can bring the total to 150.
+A small change replaces, adds or removes one part, or uses a value from another scenario of the domain.
+Thus, a scenario for each output and for each special kind of input also gives the property run more of them.
+The random values include decimals with a fraction, the ends of months, characters outside the basic plane, and now and then a longer list.
+When the operation has type parameters, the property run gives each one the first type that it allows.
 
 It keeps each input that the input type accepts and for which the `<name>OutputName` function picks an output.
 It also keeps an input for which a condition throws, so that input fails.
 The random values come from a seed of the contract URN, its version and the name of the operation.
-Thus, the same contract gives the same inputs on each run.
+Thus, the same contract and the same scenarios give the same inputs on each run.
 
 A text can have a pattern and a limit of more than 64 characters.
 Its edge values at that limit can then repeat one character that the pattern accepts.
@@ -493,6 +500,22 @@ products/urn-smith/fixtures/scenarios/grading.contract.yaml#/operations/shrink e
   fix: Add a scenario for the input below, then fix the implementation
   input: { n: 0 }
 ```
+
+### Too few inputs
+
+The rules of an input type can refuse nearly each input that the generator makes.
+When fewer than 20 different inputs are left, `test` warns that `<contract>#/operations/<name>` breaks `enough-generated-inputs`.
+The count includes the inputs of the scenarios, and the fourth line gives it:
+
+```text
+shop.contract.yaml#/operations/open warning: breaks urn:urn-smith:scenario-checking:rule:enough-generated-inputs
+  Must run on at least 20 different inputs
+  fix: Add scenarios with different inputs, because the generator changes them into more inputs
+  inputs: 2
+```
+
+An input type with only a few values, such as one boolean, gives no warning.
+The warning does not fail `test`, unless `--strict` comes first.
 
 ### The time budget
 
@@ -652,9 +675,9 @@ The `test` command gets files and folders as the `check` command does:
 node products/urn-smith/src/cli.ts test products/urn-smith/fixtures/scenarios
 ```
 
-The `test` command does what `check` does without `--strict`, and then it runs the scenarios that need an implementation, as [An implementation](#an-implementation) tells.
+The `test` command does what `check` does, and then it runs the scenarios that need an implementation, as [An implementation](#an-implementation) tells.
 Then it runs the [property run](#the-property-run) and the [mutation gate](#the-mutation-gate).
-When `test` gets `--strict`, it prints the usage and exits with 2.
+With `--strict` before its other options, `test` also exits with 1 for a warning, as `check` does.
 
 The `test` command can get `--base <ref>` before its files and folders:
 
@@ -664,7 +687,7 @@ node products/urn-smith/src/cli.ts test --base origin/main products/urn-smith/fi
 
 The mutation gate then mutates only the [changed operations](#changed-operations) since that Git ref.
 Without `--base`, the base is `HEAD`.
-When `--base` has no ref, or comes after a file or a folder, `test` prints the usage and exits with 2.
+When `--base` has no ref, or `--base` or `--strict` comes after a file or a folder, `test` prints the usage and exits with 2.
 The `check` command has no `--base` option.
 
 Each command prints each problem of a feature file as three lines, in the format of [the check command](domain-contracts.md#the-check-command).
@@ -682,5 +705,5 @@ A problem at the `<domain>.implementation.ts` path has no line number.
 The exceptions are `killed-mutant`, which has the line of the change, and `pure-implementation`, which has the line that breaks the pure subset.
 A `built-files-load` or `built-files-present` problem also has no line number.
 A coverage problem has the path of the operation or the output in the contract, in place of the line number.
-A `generated-inputs-pass`, `inputs-in-time` or `same-output` problem of the property run has the path of the operation in the contract.
+A `generated-inputs-pass`, `enough-generated-inputs`, `inputs-in-time` or `same-output` problem of the property run has the path of the operation in the contract.
 Each command exits with 1 when a feature file, a built file, an implementation, a waiver, an operation or the coverage has a problem.

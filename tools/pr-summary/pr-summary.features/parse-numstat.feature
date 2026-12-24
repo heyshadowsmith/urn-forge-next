@@ -62,3 +62,15 @@ Feature: parse-numstat
         added: 12345
         deleted: 0
       """
+
+  Scenario: A line whose counts are not numbers is skipped
+    When I run "urn:urn-smith-tools:pr-summary:operation:parse-numstat" with:
+      """
+      text: "\t2\ta.ts\nx\t1\tb.ts\n1\t2\tc.ts"
+      """
+    Then the output is "result":
+      """
+      - path: "c.ts"
+        added: 1
+        deleted: 2
+      """

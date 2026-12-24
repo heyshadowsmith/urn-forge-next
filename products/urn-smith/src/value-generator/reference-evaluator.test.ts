@@ -36,7 +36,7 @@ const agreement = async (out: string, scope: "all" | "own" | "core"): Promise<Ag
       const guarded = operation.outputs.some((output) => typeof output.when === "object");
       if (!inCore && !guarded) continue;
       parts += 1;
-      for (const input of propertyInputsOf(byUrn, operation.input, checker, seeded(operation.urn), INPUTS)) {
+      for (const input of propertyInputsOf(byUrn, operation.input, checker, seeded(operation.urn), INPUTS).inputs) {
         if (inCore) {
           compare(operation.urn, input, emitted(() => (module[camel(name)] as (value: unknown) => unknown)(given(input))), evaluateCheck(byUrn, operation, input));
         }

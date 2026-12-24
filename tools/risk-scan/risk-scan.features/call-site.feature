@@ -409,3 +409,24 @@ Feature: call-site
         rule: "effect-additive"
         message: "line 1 adds a call site for new code outside a flag check"
       """
+
+  Scenario: A name is no pattern
+    When I run "urn:urn-smith-tools:risk-scan:operation:call-site" with:
+      """
+      path: "src/app.ts"
+      status: "M"
+      companion: false
+      verified: false
+      added: 
+        - number: 1
+          text: "axb();"
+      guarded: []
+      new-modules: []
+      new-names: 
+        - "?"
+        - "a.b"
+      """
+    Then the output is "result":
+      """
+      []
+      """

@@ -4,7 +4,7 @@ import { parseOrFail, Decimal } from "./runtime.ts";
 const OPERATION = "urn:urn-smith-tools:pr-summary:operation:";
 const SURFACES = ["schema", "contract", "instruction", "config", "deps", "code", "build", "test", "docs"];
 const MANAGED = ["complexity: ", "type: ", "needs: "];
-const NUMSTAT = /^([^\t\n]*)\t([^\t\n]*)\t(.*)$/gm;
+const NUMSTAT = /^(\d+|-)\t(\d+|-)\t(.*)$/gm;
 
 const MAX_RISK = 125;
 

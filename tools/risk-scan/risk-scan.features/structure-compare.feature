@@ -307,3 +307,57 @@ Feature: structure-compare
       equal: false
       subset: false
       """
+
+  Scenario: A base that is not JSON
+    When I run "urn:urn-smith-tools:risk-scan:operation:structure-compare" with:
+      """
+      path: "a.json"
+      base: "a"
+      head: "{\"a\":1}"
+      """
+    Then the output is "result":
+      """
+      structured: true
+      equal: false
+      subset: false
+      """
+
+  Scenario: A head that is not JSON
+    When I run "urn:urn-smith-tools:risk-scan:operation:structure-compare" with:
+      """
+      path: "a.json"
+      base: "{\"a\":1}"
+      head: "a"
+      """
+    Then the output is "result":
+      """
+      structured: true
+      equal: false
+      subset: false
+      """
+
+  Scenario: A base and a head that are not JSON
+    When I run "urn:urn-smith-tools:risk-scan:operation:structure-compare" with:
+      """
+      path: "a.json"
+      base: "a"
+      head: "b"
+      """
+    Then the output is "result":
+      """
+      structured: true
+      equal: false
+      subset: false
+      """
+
+  Scenario: A JSON file with no base and no head
+    When I run "urn:urn-smith-tools:risk-scan:operation:structure-compare" with:
+      """
+      path: "a.json"
+      """
+    Then the output is "result":
+      """
+      structured: true
+      equal: false
+      subset: false
+      """

@@ -17,6 +17,7 @@ const RUN_RULES = [
   "same-output",
   "plain-number",
   "generated-inputs-pass",
+  "enough-generated-inputs",
   "inputs-in-time",
   "pure-implementation",
   "step-value-fits-type",

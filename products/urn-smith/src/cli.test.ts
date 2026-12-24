@@ -8,10 +8,10 @@ import { fileURLToPath } from "node:url";
 
 const cli = fileURLToPath(new URL("cli.ts", import.meta.url));
 const at = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
-const USAGE = "usage: urn-smith build [--strict] --out <contract folder> <file or folder>...\n       urn-smith check [--strict] <file or folder>...\n       urn-smith test [--base <ref>] <file or folder>...\n";
+const USAGE = "usage: urn-smith build [--strict] --out <contract folder> <file or folder>...\n       urn-smith check [--strict] <file or folder>...\n       urn-smith test [--strict] [--base <ref>] <file or folder>...\n";
 
-test("test takes no --strict, and without a path it prints the usage and fails", () => {
-  for (const args of [["test", "--strict", at("../../examples/account-management.contract.yaml")], ["test"]]) {
+test("test without a path, or with --strict after another word, prints the usage and fails", () => {
+  for (const args of [["test", at("../../examples/account-management.contract.yaml"), "--strict"], ["test", "--base", "HEAD", "--strict", "a"], ["test", "--strict"], ["test"]]) {
     const result = spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
     assert.equal(result.status, 2, args.join(" "));
     assert.equal(result.stderr, USAGE);

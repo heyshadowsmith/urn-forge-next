@@ -1,7 +1,13 @@
 import { partName } from "../emit/typescript/names.ts";
 import { tick } from "./budget.ts";
 import { LONG, matchesOf } from "./regex.ts";
+import { fewOfFormat, manyOfFormat, missOfFormat, randomOfFormat } from "./formats.ts";
+import { between, pick, type Random } from "./random.ts";
+export { type Random, seeded } from "./random.ts";
+import { changedText, randomFree, randomMatch } from "./random-text.ts";
+import { hasFormat } from "./second-formats.ts";
 import { regexOf } from "./second-pattern.ts";
+import { readPattern } from "../contracts/i-regexp.ts";
 import type { DefinitionModel, DomainModel, RuleUseModel, TypeKind, TypeModel, ValueModel } from "../model/model.ts";
 
 export interface Edge {
@@ -373,19 +379,6 @@ const codePoints = (value: string): number => [...value].length;
 
 const LETTERS = "abcdefghijklmnopqrstuvwxyz";
 
-const pad = (value: number): string => String(value).padStart(2, "0");
-
-const FORMATS: Record<string, { value: (index: number) => string; miss: string }> = {
-  date: { value: (index) => `2000-01-${pad(index + 1)}`, miss: "2000-02-30" },
-  "date-time": { value: (index) => `2000-01-${pad(index + 1)}T00:00:00Z`, miss: "2000-02-30T00:00:00Z" },
-  time: { value: (index) => `00:00:${pad(index)}Z`, miss: "24:00:00Z" },
-  uuid: { value: (index) => `00000000-0000-0000-0000-${index.toString(16).padStart(12, "0")}`, miss: "00000000-0000-0000-0000-00000000000g" },
-  email: { value: (index) => `${LETTERS[index] ?? "a"}@example.com`, miss: "a.example.com" },
-  uri: { value: (index) => (index === 0 ? "https://example.com" : `https://example.com/${LETTERS[index] ?? "a"}`), miss: "https//example.com" },
-};
-
-const FORMAT_COUNT = LETTERS.length;
-
 const MISSES = ["!", " ", "A", "a", "0", "-"];
 
 const stringsOf = (node: Node, name: string, argument: string): string[] =>
@@ -393,11 +386,6 @@ const stringsOf = (node: Node, name: string, argument: string): string[] =>
     const value = use.arguments[argument];
     return value !== undefined && "string" in value ? [value.string] : [];
   });
-
-const formatValues = (format: string): string[] => {
-  const found = FORMATS[format];
-  return found === undefined ? [] : Array.from({ length: FORMAT_COUNT }, (_, index) => found.value(index));
-};
 
 const compiled = new Map<string, RegExp | undefined>();
 
@@ -409,7 +397,7 @@ const regexFor = (source: string): RegExp | undefined => {
 const lengthHolds = (node: Node, value: string): boolean => codePoints(value) >= fewest(node, "at-least-characters") && codePoints(value) <= most(node, "at-most-characters");
 
 const shapeHolds = (node: Node, value: string): boolean =>
-  inChoices(node, { string: value }) && stringsOf(node, "matches-pattern", "pattern").every((source) => regexFor(source)?.test(value) ?? false) && stringsOf(node, "standard-format", "format").every((format) => formatValues(format).includes(value));
+  inChoices(node, { string: value }) && stringsOf(node, "matches-pattern", "pattern").every((source) => regexFor(source)?.test(value) ?? false) && stringsOf(node, "standard-format", "format").every((format) => hasFormat(format, value));
 
 const stringHolds = (node: Node, value: string): boolean => lengthHolds(node, value) && shapeHolds(node, value);
 
@@ -419,9 +407,13 @@ const stringCandidates = (node: Node, length: number): string[] => {
   const choices = choicesOf(node);
   if (choices.length > 0) return [...new Set(choices.flat().flatMap((choice) => ("string" in choice ? [choice.string] : [])))];
   const [format] = stringsOf(node, "standard-format", "format");
-  if (format !== undefined) return formatValues(format);
   const [source] = stringsOf(node, "matches-pattern", "pattern");
-  if (source !== undefined) return matchesOf(source, length);
+  const matched = source === undefined ? [] : matchesOf(source, length);
+  if (format !== undefined) {
+    const few = [...fewOfFormat(format), ...matched].filter((value) => stringHolds(node, value));
+    return few.length > 0 ? few : manyOfFormat(format).filter((value) => stringHolds(node, value));
+  }
+  if (source !== undefined) return matched;
   return length === 0 ? [""] : [...LETTERS].map((letter) => `${letter}${"a".repeat(length - 1)}`);
 };
 
@@ -481,7 +473,7 @@ const stringEdges = (node: Node): Edge[] => {
       }
       case `${RULE}standard-format`: {
         const format = use.arguments["format"];
-        return format !== undefined && "string" in format ? pair(sample, FORMATS[format.string]?.miss) : [];
+        return format !== undefined && "string" in format ? pair(sample, missOfFormat(format.string)) : [];
       }
       default:
         return [];
@@ -821,35 +813,23 @@ export const inputsOf = (models: Models, type: TypeModel, checker?: Checker): Va
   return unique([sample, ...tried]);
 };
 
-export type Random = () => number;
-
-export const seeded = (text: string): Random => {
-  let state = 2166136261;
-  for (const char of text) state = Math.imul(state ^ (char.codePointAt(0) ?? 0), 16777619) >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
-    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
-    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
-  };
-};
-
 const SPREAD = 1000n;
-const CHARACTERS = [..."abcxyzABCXYZ019 -_.!?@é中"];
-
-const pick = <T>(random: Random, values: readonly T[]): T | undefined => values[Math.floor(random() * values.length)];
-
-const between = (random: Random, low: number, high: number): number => low + Math.floor(random() * (high - low + 1));
+const AWKWARD = ["0.5", "0.125", "0.01", "-0.5", "0.1", "1.005", "33.335"].map(dec);
 
 const randomDecimal = (node: Node, random: Random): ValueModel | undefined => {
   const choices = choicesOf(node).flat();
   if (choices.length > 0) return pick(random, choices);
   const sample = decimalSample(node);
   if (sample === undefined) return undefined;
-  const step = stepOf(node);
+  const special = random() < 0.2 ? pick(random, [...AWKWARD, ...FAR.map((units) => ({ units, scale: 0 }))].filter((value) => decimalHolds(node, value))) : undefined;
+  if (special !== undefined) return { decimal: text(special) };
+  const stepped = uses(node, "multiple-of-factor").length + uses(node, "at-most-fraction-digits").length > 0;
+  const step = stepped ? stepOf(node) : unit(stepOf(node).scale + (pick(random, [0, 0, 1, 2, 3]) ?? 0));
   const lows = [...boundsOf(node, "at-least-bound"), ...boundsOf(node, "more-than-bound")].map(({ bound }) => ceilTo(bound, step));
   const highs = [...boundsOf(node, "at-most-bound"), ...boundsOf(node, "less-than-bound")].map(({ bound }) => floorTo(bound, step));
-  const spread = { units: step.units * SPREAD, scale: step.scale };
+  const near = { units: step.units * SPREAD, scale: step.scale };
+  const whole = { units: SPREAD, scale: 0 };
+  const spread = compare(near, whole) < 0 ? whole : near;
   const low = lows.reduce((most, bound) => (compare(bound, most) > 0 ? bound : most), minus(sample, spread));
   const high = highs.reduce((least, bound) => (compare(bound, least) < 0 ? bound : least), add(sample, spread));
   const [from, to, scale] = same(low, high);
@@ -863,14 +843,33 @@ const randomDecimal = (node: Node, random: Random): ValueModel | undefined => {
   return { decimal: text(sample) };
 };
 
+const LONGER = 40;
+
+const freshString = (node: Node, random: Random, length: number): string | undefined => {
+  const [format] = stringsOf(node, "standard-format", "format");
+  if (format !== undefined) return randomOfFormat(format, random);
+  const [source] = stringsOf(node, "matches-pattern", "pattern");
+  const pattern = source === undefined ? undefined : readPattern(source);
+  return pattern === undefined ? randomFree(length, random) : randomMatch(pattern, length, random);
+};
+
 const randomString = (ctx: Ctx, node: Node, random: Random): ValueModel | undefined => {
   const low = fewest(node, "at-least-characters");
-  const length = Math.min(between(random, low, low + 8), most(node, "at-most-characters"));
-  const shaped = choicesOf(node).length > 0 || stringsOf(node, "standard-format", "format").length > 0 || stringsOf(node, "matches-pattern", "pattern").length > 0;
-  const candidates = shaped ? remembered(ctx, `strings ${String(length)} ${JSON.stringify(node.source)}`, () => stringCandidates(node, length).filter((value) => stringHolds(node, value))) : [Array.from({ length }, () => pick(random, CHARACTERS) ?? "a").join("")];
+  const length = Math.min(between(random, low, low + (random() < 0.1 ? LONGER : 8)), most(node, "at-most-characters"));
+  if (choicesOf(node).length === 0) {
+    for (let tries = 0; tries < 8; tries += 1) {
+      const value = freshString(node, random, length);
+      if (value !== undefined && stringHolds(node, value)) return { string: value };
+    }
+  }
+  const candidates = remembered(ctx, `strings ${String(length)} ${JSON.stringify(node.source)}`, () => stringCandidates(node, length).filter((value) => stringHolds(node, value)));
   const found = pick(random, candidates) ?? stringValues(node, 1)?.[0];
   return found === undefined ? undefined : { string: found };
 };
+
+const LONG_LIST = 12;
+
+const randomSize = (random: Random, low: number, high: number, depth: number): number => Math.min(between(random, low, low + (depth < 2 && random() < 0.15 ? LONG_LIST : 3)), high);
 
 const randomNode = (ctx: Ctx, typed: Typed, random: Random, depth: number): ValueModel | undefined => {
   const node = depth > DEPTH ? undefined : resolve(ctx, typed);
@@ -894,14 +893,14 @@ const randomNode = (ctx: Ctx, typed: Typed, random: Random, depth: number): Valu
   }
   if ("items" in shape) {
     const low = fewest(node, "at-least-items");
-    const count = Math.min(between(random, low, low + 3), most(node, "at-most-items"));
+    const count = randomSize(random, low, most(node, "at-most-items"), depth);
     const items = Array.from({ length: count }, () => randomNode(ctx, shape.items, random, depth + 1));
     if (items.some((item) => item === undefined)) return undefined;
     return { list: items as ValueModel[] };
   }
   if ("keys" in shape) {
     const low = fewest(node, "at-least-entries");
-    const count = Math.min(between(random, low, low + 3), most(node, "at-most-entries"));
+    const count = randomSize(random, low, most(node, "at-most-entries"), depth);
     const map: Record<string, ValueModel> = {};
     for (let index = 0; index < count * 4 && Object.keys(map).length < count; index += 1) {
       const key = randomNode(ctx, shape.keys, random, depth + 1);
@@ -918,18 +917,130 @@ const randomNode = (ctx: Ctx, typed: Typed, random: Random, depth: number): Valu
   return "map" in value ? { map: { [shape.tag]: { string: variant[0] }, ...value.map } } : undefined;
 };
 
-export const propertyInputsOf = (models: Models, type: TypeModel, checker: Checker, random: Random, count: number): ValueModel[] => {
+type Leaf = "decimal" | "string";
+
+const leavesOf = (value: ValueModel): ValueModel[] => {
+  if ("list" in value) return value.list.flatMap(leavesOf);
+  if ("map" in value) return Object.values(value.map).flatMap(leavesOf);
+  return "boolean" in value ? [] : [value];
+};
+
+interface Seeds {
+  inputs: ValueModel[];
+  leaves: Record<Leaf, ValueModel[]>;
+}
+
+const changedLeaf = (ctx: Ctx, typed: Typed, node: Node, kind: string, value: ValueModel, seeds: Seeds, random: Random, depth: number): ValueModel | undefined => {
+  const part = random();
+  if (part < 0.35 && (kind === "decimal" || kind === "string")) return pick(random, seeds.leaves[kind]);
+  if (part < 0.65) return pick(random, poolOf(ctx, typed, depth));
+  if (part < 0.85 && "string" in value) return { string: changedText(value.string, random) };
+  if (part < 0.85 && "decimal" in value) return { decimal: text((random() < 0.5 ? add : minus)(dec(value.decimal), stepOf(node))) };
+  return randomNode(ctx, typed, random, depth);
+};
+
+const changed = (ctx: Ctx, typed: Typed, value: ValueModel, seeds: Seeds, random: Random, depth: number): ValueModel | undefined => {
+  const node = depth > DEPTH ? undefined : resolve(ctx, typed);
+  if (node === undefined) return undefined;
+  const { shape } = node;
+  const inside = (child: Typed, inner: ValueModel): ValueModel | undefined => changed(ctx, child, inner, seeds, random, depth + 1);
+  if ("kind" in shape) return changedLeaf(ctx, typed, node, shape.kind, value, seeds, random, depth);
+  if ("properties" in shape && "map" in value) {
+    const [name, child, required] = pick(random, shape.properties) ?? [];
+    if (name === undefined || child === undefined) return undefined;
+    const current = value.map[name];
+    if (current === undefined) return patched(value, [[name, randomNode(ctx, child, random, depth + 1)]]);
+    if (required === false && random() < 0.2) return patched(value, [[name, undefined]]);
+    const next = inside(child, current);
+    return next === undefined ? undefined : patched(value, [[name, next]]);
+  }
+  if ("items" in shape && "list" in value) {
+    const at = between(random, 0, value.list.length);
+    const item = value.list[at];
+    const made = item === undefined || random() < 0.2 ? randomNode(ctx, shape.items, random, depth + 1) : random() < 0.3 ? item : inside(shape.items, item);
+    if (item !== undefined && random() < 0.2) return { list: value.list.toSpliced(at, 1) };
+    return made === undefined ? undefined : { list: value.list.toSpliced(at, random() < 0.5 && item !== undefined ? 1 : 0, made) };
+  }
+  if ("keys" in shape && "map" in value) {
+    const name = pick(random, Object.keys(value.map));
+    const current = name === undefined ? undefined : value.map[name];
+    if (name === undefined || current === undefined || random() < 0.3) {
+      const key = randomNode(ctx, shape.keys, random, depth + 1);
+      return key !== undefined && "string" in key ? patched(value, [[key.string, randomNode(ctx, shape.values, random, depth + 1)]]) : undefined;
+    }
+    return patched(value, [[name, random() < 0.2 ? undefined : inside(shape.values, current)]]);
+  }
+  if ("variants" in shape && "map" in value && shape.tag !== undefined && random() < 0.8) {
+    const { [shape.tag]: tag, ...map } = value.map;
+    const variant = shape.variants.find(([name]) => tag !== undefined && "string" in tag && tag.string === name);
+    const next = variant === undefined ? undefined : inside(variant[1], { map });
+    return tag !== undefined && next !== undefined && "map" in next ? { map: { [shape.tag]: tag, ...next.map } } : undefined;
+  }
+  return randomNode(ctx, typed, random, depth);
+};
+
+const changedInput = (ctx: Ctx, typed: Typed, seeds: Seeds, random: Random): ValueModel | undefined => {
+  let value = pick(random, seeds.inputs);
+  do value = value === undefined ? undefined : changed(ctx, typed, value, seeds, random, 0);
+  while (value !== undefined && random() < 0.3);
+  return value;
+};
+
+const TRIES = 10;
+const STALE = 200;
+
+export interface PropertyInputs {
+  inputs: ValueModel[];
+  refused: number;
+  own: number;
+}
+
+export interface Scenarios {
+  inputs: ValueModel[];
+  values: ValueModel[];
+}
+
+export const propertyInputsOf = (models: Models, type: TypeModel, checker: Checker, random: Random, count: number, scenarios: Scenarios = { inputs: [], values: [] }): PropertyInputs => {
   const ctx: Ctx = { models, checker, memo: new Map() };
   const typed: Typed = { type, env: {} };
   const node = resolve(ctx, typed);
-  const sample = node === undefined ? undefined : sampleNode(ctx, node, 0);
-  const accepted = (value: ValueModel | undefined): value is ValueModel => value !== undefined && issuesOf(ctx, node as Node, value)?.length === 0;
-  const found = unique([sample, ...edgesAt(ctx, typed, 0).map((edge) => edge.accepted)].filter(accepted)).slice(0, count);
-  for (let tries = 0; found.length < count && tries < count * 10; tries += 1) {
-    const value = randomNode(ctx, typed, random, 0);
-    if (accepted(value)) found.push(value);
+  if (node === undefined) return { inputs: [], refused: Number.POSITIVE_INFINITY, own: 0 };
+  const leaves = unique(scenarios.values.flatMap(leavesOf));
+  const seeds: Seeds = { inputs: scenarios.inputs, leaves: { decimal: leaves.filter((value) => "decimal" in value), string: leaves.filter((value) => "string" in value) } };
+  const seen = new Set(scenarios.inputs.map(identityOf));
+  const own = unique(scenarios.inputs).filter((value) => issuesOf(ctx, node, value)?.length === 0).length;
+  const inputs: ValueModel[] = [];
+  const sample = sampleNode(ctx, node, 0);
+  let refused = sample === undefined ? Number.POSITIVE_INFINITY : 0;
+  const take = (value: ValueModel | undefined): boolean => {
+    if (value === undefined || seen.has(identityOf(value))) return false;
+    seen.add(identityOf(value));
+    if (issuesOf(ctx, node, value)?.length === 0) inputs.push(value);
+    else refused += 1;
+    return true;
+  };
+  const fill = (most: number, make: () => ValueModel | undefined): void => {
+    let stale = 0;
+    for (let tries = 0; inputs.length < most && tries < count * TRIES && stale < STALE; tries += 1) stale = take(make()) ? 0 : stale + 1;
+  };
+  for (const value of [sample, ...edgesAt(ctx, typed, 0).map((edge) => edge.accepted)]) if (inputs.length < count) take(value);
+  const edges = inputs.length;
+  if (seeds.inputs.length > 0) fill(edges + Math.ceil(count / 2), () => changedInput(ctx, typed, seeds, random));
+  fill(Math.max(count, inputs.length), () => randomNode(ctx, typed, random, 0));
+  return { inputs, refused, own };
+};
+
+export const modelOf = (value: unknown): ValueModel | undefined => {
+  if (typeof value === "string") return { string: value };
+  if (typeof value === "boolean") return { boolean: value };
+  if (typeof value !== "object" || value === null) return undefined;
+  if (Array.isArray(value)) {
+    const list = value.map(modelOf);
+    return list.includes(undefined) ? undefined : { list: list as ValueModel[] };
   }
-  return found;
+  if (typeof (value as { equals?: unknown }).equals === "function") return { decimal: String(value) };
+  const entries = Object.entries(value).map(([key, item]) => [key, modelOf(item)] as const);
+  return entries.some(([, item]) => item === undefined) ? undefined : { map: Object.fromEntries(entries) as Record<string, ValueModel> };
 };
 
 export const plainOf = (value: ValueModel, decimal: (text: string) => unknown): unknown => {
