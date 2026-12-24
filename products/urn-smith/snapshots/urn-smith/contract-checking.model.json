@@ -553,6 +553,95 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:definition:domain-contract"
     },
+    "found-problem": {
+      "deprecated": false,
+      "description": "A problem that check finds, with its place, the rule that it breaks, its message and its fix",
+      "intent": "Tells an author what is wrong and how to fix it",
+      "kind": "object",
+      "properties": {
+        "file": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "fix": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "message": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "path": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "rule": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "severity": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:contract-checking:definition:severity"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "file"
+                },
+                {
+                  "string": "path"
+                },
+                {
+                  "string": "rule"
+                },
+                {
+                  "string": "message"
+                },
+                {
+                  "string": "fix"
+                },
+                {
+                  "string": "severity"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:definition:found-problem"
+    },
+    "found-problems": {
+      "deprecated": false,
+      "description": "Each problem that check finds in a set of contract files, in order",
+      "intent": "Types the output of problems-of-set",
+      "items": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:found-problem"
+      },
+      "kind": "array",
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:definition:found-problems"
+    },
     "guard": {
       "deprecated": false,
       "description": "always, otherwise, or the URN of the operation that tells whether the output applies",
@@ -2585,6 +2674,29 @@
       "rules": [],
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:plain-decimal-check"
+    },
+    "problems-of-set": {
+      "deprecated": false,
+      "description": "Each problem that check finds in a set of contract files, with its message and its fix",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Lets a scenario read what check tells an author",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "arguments": {},
+            "ref": "urn:urn-smith:contract-checking:definition:found-problems"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:problems-of-set"
     },
     "readable-path-check": {
       "deprecated": false,

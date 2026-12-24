@@ -3,11 +3,11 @@ import { define, parse, ruleCheck, string, valueOf } from "../contracts/runtime.
 import { readPattern } from "../contracts/i-regexp.ts";
 import { NONE, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
 import { brokenRules } from "./argument-rules.ts";
+import { listed } from "./explain.ts";
 import { chainOf, closed } from "./chain.ts";
 import { createTypes, entries, type FindPart, keys, matches, requiredOf, type Scope, scopeOf } from "./types.ts";
 
 const MESSAGES = new Map([
-  ["rule-arguments", "Must give each parameter that the check of the rule needs, with a value of its type, and no other"],
   ["listed-place", "Must use the rule only at a place that its applies-to lists and that its check can read"],
   ["i-regexp-pattern", "Must be an I-Regexp (RFC 9485) with at most 2000 steps"],
 ] as const);
@@ -43,7 +43,9 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
     const parameters = new Map([...properties].filter(([name]) => !reserved.has(name)));
     const declaredTypes = valueOf(find(input.name), "properties");
     const shape = chainOf(find, valueOf(check, "input"));
-    const missing = requiredOf(find(input.name)).some((name) => parameters.has(name) && !keys(given).includes(name));
+    const missing = listed(requiredOf(find(input.name)).filter((name) => parameters.has(name) && !keys(given).includes(name)));
+    const takes = parameters.size === 0 ? "no parameters" : `only ${listed([...parameters.keys()])}`;
+    const refused = (path: string, message: string, fix: string): ProblemWithoutSeverity => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:rule-arguments`, message, fix });
     return [
       ...misplaced,
       ...Object.values(valueOf(valueOf({ [urn]: given }, ONE_OF_CHOICES), "choices") ?? []).flatMap((choice, position) =>
@@ -51,12 +53,13 @@ export const checkRuleArguments = (own: string, file: Record<string, unknown>, f
       ),
       ...entries(given).flatMap(([name, value]) => {
         const wanted = parameters.get(name);
-        const wrong = wanted === undefined ? [`${at}/${name}`] : mismatches(wanted, value, `${at}/${name}`, bound);
-        if (wrong.length > 0) return wrong.map((path) => problem(path, "rule-arguments"));
+        if (wanted === undefined) return [refused(`${at}/${name}`, `Must not give ${name}, because the rule takes ${takes}`, `Remove ${name}`)];
+        const wrong = mismatches(wanted, value, `${at}/${name}`, bound);
+        if (wrong.length > 0) return wrong.map(({ at: path, message }) => refused(path, `${message} for the parameter ${name}`, `Change the value of ${name}`));
         return brokenRules(find, closed(valueOf(valueOf(shape.part, "properties"), name), shape.scope), value, `${at}/${name}`).map(({ path, message }) => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:rule-arguments`, message }));
       }),
       ...entries(given).flatMap(([name, value]) => (valueOf(declaredTypes, name) === REGEX && readPattern(String(value)) === undefined ? [problem(`${at}/${name}`, "i-regexp-pattern")] : [])),
-      ...(missing ? [problem(at, "rule-arguments")] : []),
+      ...(missing === "" ? [] : [refused(at, `Must give ${missing}, which the rule needs`, `Add ${missing} with a value`)]),
     ];
   };
 

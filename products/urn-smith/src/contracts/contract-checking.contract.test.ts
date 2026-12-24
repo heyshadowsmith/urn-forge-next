@@ -59,9 +59,9 @@ test("the contract declares each rule that the checks print, and no other rule",
   assert.deepEqual(Object.keys(rules).sort(), [...VALUE_RULES, ...READ_RULES, ...SET_RULES].sort());
 });
 
-test("the operations of the contract are the checks of its rules", () => {
+test("the operations of the contract are the checks of its rules, and problems-of-set", () => {
   const { rules, operations } = parse(TEXT) as { rules: Record<string, { check: string }>; operations: Record<string, unknown> };
-  assert.deepEqual(Object.keys(operations).sort(), Object.values(rules).map(({ check }) => check.split(":").at(-1)).sort());
+  assert.deepEqual(Object.keys(operations).sort(), ["problems-of-set", ...Object.values(rules).map(({ check }) => check.split(":").at(-1))].sort());
 });
 
 test("readable-path tells to give a path that can be read", () => {

@@ -10,10 +10,23 @@ export interface InferredType {
   args: Scope;
 }
 
+export interface Mismatch {
+  at: string;
+  message: string;
+}
+
 export type FindPart = (urn: string) => unknown;
 
 const ANY = ["boolean", "decimal", "string", "object", "array", "map", "union"];
 const PRIMS = ["boolean", "decimal", "string"];
+const NEEDS = new Map([
+  ["decimal", "Must be a decimal"],
+  ["string", "Must be a string"],
+  ["boolean", "Must be true or false"],
+  ["array", "Must be a list"],
+  ["map", "Must be a map"],
+  ["object", "Must be a map with the properties of an object"],
+]);
 const REQUIRED = "urn:urn-smith:core:rule:required-properties";
 
 export const entries = (value: unknown): [string, unknown][] => (isRecord(value) ? Object.entries(value) : []);
@@ -61,23 +74,24 @@ export const createTypes = (find: FindPart) => {
 
   const members = (type: InferredType, field: string): Scope => new Map(entries(valueOf(find(type.name), field)).map(([name, member]) => [name, typeOf(member, type.args)]));
 
-  const mismatches = (wanted: InferredType, value: unknown, at: string, bound: Scope): string[] => {
+  const mismatches = (wanted: InferredType, value: unknown, at: string, bound: Scope): Mismatch[] => {
     const type = bound.get(wanted.name) ?? wanted;
-    if (type.kind === "decimal") return value instanceof Decimal ? [] : [at];
-    if (type.kind === "string" || type.kind === "boolean") return typeof value === type.kind ? [] : [at];
+    if (type.kind === "decimal") return value instanceof Decimal ? [] : [{ at, message: NEEDS.get("decimal")! }];
+    if (type.kind === "string" || type.kind === "boolean") return typeof value === type.kind ? [] : [{ at, message: NEEDS.get(type.kind)! }];
     if (type.kind === "array" || type.kind === "map") {
       if (value === NONE) return [];
       const fits = type.kind === "array" ? Array.isArray(value) : isRecord(value);
-      return fits ? Object.entries(value as object).flatMap(([key, item]) => mismatches(type.args.get("items")!, item, `${at}/${key}`, bound)) : [at];
+      return fits ? Object.entries(value as object).flatMap(([key, item]) => mismatches(type.args.get("items")!, item, `${at}/${key}`, bound)) : [{ at, message: NEEDS.get(type.kind)! }];
     }
     if (type.kind !== "object") return [];
-    if (!isRecord(value)) return [at];
+    if (!isRecord(value)) return [{ at, message: NEEDS.get("object")! }];
     const properties = members(type, "properties");
     const found = Object.entries(value).flatMap(([key, item]) => {
       const property = properties.get(key);
-      return property === undefined ? [`${at}/${key}`] : mismatches(property, item, `${at}/${key}`, bound);
+      return property === undefined ? [{ at: `${at}/${key}`, message: `Must be one of the properties ${[...properties.keys()].join(", ")}` }] : mismatches(property, item, `${at}/${key}`, bound);
     });
-    return requiredOf(find(type.name)).every((name) => Object.hasOwn(value, name)) ? found : [...found, at];
+    const missing = requiredOf(find(type.name)).filter((name) => !Object.hasOwn(value, name));
+    return missing.length === 0 ? found : [...found, { at, message: `Must have ${missing.join(", ")}` }];
   };
 
   return { typeOf, definition, members, mismatches };

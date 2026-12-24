@@ -9,6 +9,7 @@ This directory contains the code that reads a domain contract file.
 - [`check-set.ts`](check-set.ts) checks each file of a set of contracts, and gives each contract it read and the severity and printed lines of each problem.
 - [`conditions.ts`](conditions.ts) checks that each operation that a guard names takes the input of its own operation and gives one boolean, and that the check of each rule gives one boolean.
 - [`cycles.ts`](cycles.ts) refuses each part that reaches itself, and each definition with no finite value.
+- [`explain.ts`](explain.ts) tells in words what is wrong with a name, a structure, a guard or a body, and gives the name to use.
 - [`folder.ts`](folder.ts) reads the contract files of each path that a command gets, and tells of a folder with no contract and of a contract with another file name.
 - [`generated-names.ts`](generated-names.ts) refuses each generated name that another part, the domain or the domain of a used contract gives, or that generated code cannot use.
 - [`identity.ts`](identity.ts) checks the identifier of each object, the contract that each definition identifies, and the variants of each union.

@@ -1,13 +1,15 @@
-import { checkContractFiles } from "../contract/check-set.ts";
-import type { ContractCheckingImplementation, Definition, OutputEntry, RuleUse, RuleUses, SetCheckInputFields } from "./contract-checking.generated.ts";
+import { checkContractFiles, type Problem } from "../contract/check-set.ts";
+import type { ContractCheckingImplementation, Definition, FoundProblems, OutputEntry, RuleUse, RuleUses, SetCheckInputFields } from "./contract-checking.generated.ts";
 import { Decimal, valueOf } from "./runtime.ts";
 
 const RULE = "urn:urn-smith:contract-checking:rule:";
 
+const problemsOf = ({ value }: SetCheckInputFields): Record<string, Problem[]> => checkContractFiles(Object.entries(value).map(([name, text]) => ({ name, text })));
+
 const holds =
   (rule: string) =>
   (input: SetCheckInputFields): boolean =>
-    !Object.values(checkContractFiles(Object.entries(input.value).map(([name, text]) => ({ name, text }))))
+    !Object.values(problemsOf(input))
       .flat()
       .some((problem) => problem.rule === `${RULE}${rule}`);
 
@@ -92,4 +94,5 @@ export const implementation: ContractCheckingImplementation = {
   untaggedUnionCheck: holds("untagged-union"),
   typeArgumentsMatchCheck: holds("type-arguments-match"),
   uniqueDomainCheck: holds("unique-domain"),
+  problemsOfSet: (input) => Object.entries(problemsOf(input)).flatMap(([file, problems]) => problems.map(({ path, rule, message, fix, severity }) => ({ file, path, rule, message, fix, severity }))) as FoundProblems,
 };

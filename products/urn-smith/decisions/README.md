@@ -101,3 +101,4 @@ This directory contains the decision records of the URN Smith product, numbered 
 - [`0095-refuse-contracts-that-can-never-work.md`](0095-refuse-contracts-that-can-never-work.md) decides that `check` refuses a definition that no value can meet, a rule whose check gives no boolean, and a folder with no contract.
 - [`0096-ship-the-time-zone-data-with-the-core.md`](0096-ship-the-time-zone-data-with-the-core.md) decides that the core reads its own time zone data, which `build` writes only into a folder that uses time zones.
 - [`0097-keep-implementations-to-exact-math-and-safe-reads.md`](0097-keep-implementations-to-exact-math-and-safe-reads.md) decides that an implementation uses only exact members of `Math`, and reads with a text or a number in brackets.
+- [`0098-keep-two-limits-of-the-contract-language.md`](0098-keep-two-limits-of-the-contract-language.md) decides that the first release keeps lowercase names with hyphens, and one contract for each domain in a set.

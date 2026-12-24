@@ -111,6 +111,7 @@ contract:
 
 - `namespace` has 2 to 32 characters, and `domain` has at most 63.
 - Each is in lowercase words joined by hyphens, and each word starts with a letter.
+  For a name with another form, such as `my_pair`, the fix gives the nearest name, `my-pair`.
 - `namespace` and `domain` do not hold `constructor` or `prototype`, as [Words of JavaScript objects](#words-of-javascript-objects) tells.
 - `domain` is the `<domain>` part of the file name, and is not a name that [Generated names](#generated-names) refuses.
 - `version` is `major.minor.patch`, with no suffix and no leading zero.
@@ -175,7 +176,7 @@ The check refuses these problems:
 - a contract in `uses` whose version in the set is not the pinned version, under `urn:urn-smith:contract-checking:rule:pinned-version`.
 - a second file with the URN of a contract, at `/contract` of that file, under `urn:urn-smith:contract-checking:rule:one-file-per-contract`.
 - a second contract with the domain of a different contract of the set, at `/contract/domain`, under `urn:urn-smith:contract-checking:rule:unique-domain`.
-  Two such contracts write their files to the same names.
+  Two such contracts write their files to the same names, also when their namespaces are different, so rename one of the domains.
 - a domain named like a file that `build` ships, `core`, `case-folding` or `time-zone-data`, at `/contract/domain`, under `urn:urn-smith:contract-checking:rule:free-domain-name`.
 - an entry in `uses` that starts a chain of `uses` through other contracts to this contract, under `urn:urn-smith:contract-checking:rule:acyclic-uses`.
 
@@ -344,6 +345,7 @@ Each definition has `description`, `intent`, `type`, `type-parameters` and `rule
 
 - `type` is a kind, or the URN of a definition that this one narrows.
   The kinds are `boolean`, `decimal`, `string`, `object`, `array`, `map` and `union`.
+  A definition that narrows another keeps its structure, so it cannot add a property, an item type or a variant.
 - `type-parameters` maps the name of each type parameter to `any` or to a list of kinds.
   It is `none` when the definition has no type parameter.
   The check refuses some names of a type parameter, as [Generated names](#generated-names) tells.
@@ -417,6 +419,7 @@ When `amount-entry` has the property `value`, an amount of 5 is `{ "kind": "amou
 A decimal and a string look the same in JSON, so only the tag tells an amount from a note.
 
 Each variant is an object definition with no property `kind`.
+A type parameter cannot be a variant, because its type can have the property `kind`.
 To have a string, a decimal, a list, a map or another union as a variant, put it in a property of an object.
 The check refuses another variant under `urn:urn-smith:contract-checking:rule:tagged-variants`.
 

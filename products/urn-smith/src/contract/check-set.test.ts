@@ -55,9 +55,9 @@ test("a domain that does not match the file name is refused at its path, with th
 });
 
 test("a namespace that breaks a rule of its length or of its pattern is refused at its path, with the message of the rule", () => {
-  assert.deepEqual(found(header({ namespace: "a" })), ["/contract/namespace urn:urn-smith:core:rule:at-least-characters: Must have at least 2 characters"]);
-  assert.deepEqual(found(header({ namespace: "a".repeat(33) })), ["/contract/namespace urn:urn-smith:core:rule:at-most-characters: Must have at most 32 characters"]);
-  assert.deepEqual(found(header({ namespace: "Acme" })), ["/contract/namespace urn:urn-smith:core:rule:matches-pattern: Must match [a-z][a-z0-9]*(-[a-z][a-z0-9]*)*"]);
+  assert.deepEqual(found(header({ namespace: "a" })), ["/contract/namespace urn:urn-smith:core:rule:at-least-characters: Must have 2 or more characters"]);
+  assert.deepEqual(found(header({ namespace: "a".repeat(33) })), ["/contract/namespace urn:urn-smith:core:rule:at-most-characters: Must have 32 or fewer characters"]);
+  assert.deepEqual(found(header({ namespace: "Acme" })), ["/contract/namespace urn:urn-smith:core:rule:matches-pattern: Must be lowercase words joined by hyphens, such as acme"]);
 });
 
 test("a number that is not a plain decimal stops the check at its path, with the message of plain-decimal", () => {

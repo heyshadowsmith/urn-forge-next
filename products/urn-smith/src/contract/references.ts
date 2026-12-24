@@ -2,6 +2,7 @@ import { valueOf } from "../contracts/runtime.ts";
 import { NONE, isRecord, CONTRACT_CHECKING_URN, type ProblemWithoutSeverity } from "./problem.ts";
 import { checkConditions, checkRuleAnswers } from "./conditions.ts";
 import { checkCycles } from "./cycles.ts";
+import { listed } from "./explain.ts";
 import { checkIdentity } from "./identity.ts";
 import { checkMessageParameters, checkRuleArguments } from "./rule-arguments.ts";
 import { checkSatisfiable } from "./satisfiable.ts";
@@ -21,11 +22,20 @@ const URN = /^urn:[a-z0-9-]+:[a-z0-9-]+:(definition|rule|operation):[a-z0-9-]+$/
 
 const problem = (path: string, rule: string, message: string): ProblemWithoutSeverity => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:${rule}`, message });
 const knownPart = (path: string): ProblemWithoutSeverity => problem(path, "known-part", "Must name a kind, a type parameter of this part, or a part of this contract that exists");
-const argumentsMatch = (path: string): ProblemWithoutSeverity => problem(path, "type-arguments-match", "Must give each type parameter of the definition once, and no other");
 
 const entries = (value: unknown): [string, unknown][] => (isRecord(value) ? Object.entries(value) : []);
 const keys = (value: unknown): string[] => (value === NONE ? [] : Object.keys(isRecord(value) ? value : {}));
 const sameKeys = (given: string[], wanted: string[]): boolean => given.length === wanted.length && wanted.every((key) => given.includes(key));
+
+const argumentsMatch = (path: string, name: string, given: string[], wanted: string[]): ProblemWithoutSeverity => {
+  const missing = listed(wanted.filter((key) => !given.includes(key)));
+  const extra = listed(given.filter((key) => !wanted.includes(key)));
+  const add = missing === "" ? [] : [`give a type for ${missing}`];
+  const drop = extra === "" ? [] : [`not give ${extra}`];
+  const takes = wanted.length === 0 ? "no type parameters" : `only ${listed(wanted)}`;
+  const fixes = [...(missing === "" ? [] : [`give a type for ${missing}`]), ...(extra === "" ? [] : [`remove ${extra}`])].join(", and ");
+  return { ...problem(path, "type-arguments-match", `Must ${[...add, ...drop].join(" and ")}, because ${name} takes ${extra === "" ? listed(wanted) : takes}`), fix: `${fixes.charAt(0).toUpperCase()}${fixes.slice(1)}` };
+};
 
 interface Contract {
   own: string;
@@ -78,8 +88,9 @@ const resolveType = (contract: Contract, parameters: Scope, name: string, given:
   const local = KINDS.includes(name) || parameters.has(name);
   if (!local && !URN.test(name)) return [knownPart(path)];
   const { problems, part } = local ? { problems: [], part: {} } : resolvePart(contract, name, "definition", path);
-  const filled = part === undefined || sameKeys(keys(given), keys(valueOf(part, "type-parameters")));
-  return [...problems, ...(filled ? kindProblems(contract, parameters, part, given, path) : [argumentsMatch(path)]), ...entries(given).flatMap(([key, argument]) => resolveArgument(contract, parameters, argument, `${path}/${key}`))];
+  const wanted = keys(valueOf(part, "type-parameters"));
+  const filled = part === undefined || sameKeys(keys(given), wanted);
+  return [...problems, ...(filled ? kindProblems(contract, parameters, part, given, path) : [argumentsMatch(path, name, keys(given), wanted)]), ...entries(given).flatMap(([key, argument]) => resolveArgument(contract, parameters, argument, `${path}/${key}`))];
 };
 
 const resolveArgument = (contract: Contract, parameters: Scope, argument: unknown, path: string): ProblemWithoutSeverity[] => {

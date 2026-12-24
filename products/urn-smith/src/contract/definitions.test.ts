@@ -66,7 +66,7 @@ test("a kind without its structure is refused at the definition, with the messag
 });
 
 test("a union of one variant is refused at its variants, with the message of at-least-entries", () => {
-  assert.deepEqual(found(definition("a", "type: union\nvariants:\n  x: string")), [`/definitions/a/variants ${STANDARD}:at-least-entries: Must have at least 2 entries`]);
+  assert.deepEqual(found(definition("a", "type: union\nvariants:\n  x: string")), [`/definitions/a/variants ${STANDARD}:at-least-entries: Must have 2 or more entries`]);
 });
 
 test("a type of two generic definitions is refused at its type, with the message of one-entry", () => {

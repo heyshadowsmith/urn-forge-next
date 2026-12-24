@@ -136,11 +136,11 @@ test("check refuses two contracts of a set that share a domain, and a domain tha
   try {
     const first = run(shared);
     assert.equal(first.status, 1, first.stdout);
-    assert.match(first.stdout, new RegExp(`b/ledger\\.contract\\.yaml#/contract/domain error: breaks ${RULE}:unique-domain\\n {2}Must be a domain that no other contract of the set has\\n {2}fix: Rename the domain of one of the two contracts\\n`, "u"), first.stdout);
+    assert.match(first.stdout, new RegExp(`b/ledger\\.contract\\.yaml#/contract/domain error: breaks ${RULE}:unique-domain\\n {2}Must be a domain that no other contract of the set has, because the domain names the generated files, and urn:acme:ledger has this one\\n {2}fix: Rename the domain of this contract or of urn:acme:ledger\\n`, "u"), first.stdout);
     const second = run(shipped);
     assert.equal(second.status, 1, second.stdout);
     assert.match(second.stdout, new RegExp(`case-folding\\.contract\\.yaml#/contract/domain error: breaks ${RULE}:free-domain-name\\n {2}Must not be the name of a file that build ships, such as case-folding\\n {2}fix: Rename the domain\\n`, "u"), second.stdout);
-    assert.match(second.stdout, new RegExp(`core\\.contract\\.yaml#/contract/domain error: breaks ${RULE}:unique-domain\\n {2}`, "u"), second.stdout);
+    assert.match(second.stdout, new RegExp(`core\\.contract\\.yaml#/contract/domain error: breaks ${RULE}:unique-domain\\n {2}.*\\n {2}fix: Rename the domain of this contract\\n`, "u"), second.stdout);
   } finally {
     rmSync(shared, { recursive: true, force: true });
     rmSync(shipped, { recursive: true, force: true });

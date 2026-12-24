@@ -215,16 +215,16 @@ const findIn =
   (contracts: CheckedSet["contracts"]): FindPart =>
   (urn) => {
     const [, namespace = "", domain = "", sort = "", name = ""] = urn.split(":");
-    const section = contracts.get(`urn:${namespace}:${domain}`)?.contract[`${sort}s`];
+    const section = contracts.get(`urn:${namespace}:${domain}`)?.contract?.[`${sort}s`];
     const part = isRecord(section) ? section[name] : undefined;
     return isRecord(part) ? part : undefined;
   };
 
 export const coreModel = (): DomainModel => {
   const { contracts } = checkContractSet([]);
-  const core = contracts.get("urn:urn-smith:core");
+  const core = contracts.get("urn:urn-smith:core")?.contract;
   if (core === undefined) throw new Error("The core contract does not load");
-  return modelOf(core.contract, findIn(contracts));
+  return modelOf(core, findIn(contracts));
 };
 
 const ownContractModel = (file: string): DomainModel => {
@@ -243,5 +243,5 @@ export const buildModels = (files: ContractFile[]): Built => {
   if (Object.values(problems).some((found) => found.some((problem) => problem.severity === "error"))) return { problems };
   const find = findIn(contracts);
   const given = new Set(files.map((file) => file.name));
-  return { problems, models: Object.fromEntries([...contracts.values()].filter(({ name }) => given.has(name)).map(({ name, contract }) => [name, modelOf(contract, find)])) };
+  return { problems, models: Object.fromEntries([...contracts.values()].flatMap(({ name, contract }) => (contract !== undefined && given.has(name) ? [[name, modelOf(contract, find)]] : []))) };
 };
