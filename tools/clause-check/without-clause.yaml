@@ -2,13 +2,6 @@ products/urn-smith/src/contracts/case-folding-table.ts:
   - throw new Error(`the source is not CaseFolding-${version}.txt`)
 products/urn-smith/src/contracts/i-regexp.ts:
   - throw new NotRegexp()
-products/urn-smith/src/contracts/runtime.ts:
-  - throw new Failure("urn:urn-smith:core:operation:to-decimal", `"${text}" is not a plain decimal`)
-  - throw new Failure("urn:urn-smith:core:operation:to-decimal", `${text} has an exponent beyond ${String(MOST_EXPONENT)}`)
-  - throw new Failure("urn:urn-smith:core:operation:read-json", "the JSON has too many levels")
-  - throw new Failure("urn:urn-smith:core:operation:divide", "the divisor is 0")
-  - throw new Failure("urn:urn-smith:core:operation:power", `the power has more than ${String(MOST_DIGITS)} digits`)
-  - throw new Failure("urn:urn-smith:core:operation:square-root", "the value is negative")
 products/urn-smith/src/contracts/time-zone-table.ts:
   - throw new Error(`no yearly rule gives the changes of ${zone}`)
   - throw new Error(`${zone} has more offsets than one character can name`)

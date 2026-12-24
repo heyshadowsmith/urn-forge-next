@@ -19,7 +19,7 @@ Each folder directly in `tools/` that holds a `<domain>.contract.yaml` file is a
 No list names the tools.
 These folders hold a contract:
 
-- [The folder of the clause check](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/clause-check) holds `urn:urn-smith-tools:clause-check`, which finds each refusal that names no clause of a contract.
+- [The folder of the clause check](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/clause-check) holds `urn:urn-smith-tools:clause-check`, which finds each refusal that names no clause of a contract and each new decision in a script.
 - [The folder of the docs check](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/docs-check) holds `urn:urn-smith-tools:docs-check`, which defines `docs-map.yml` and finds the problems in the docs of a pull request.
 - [The folder of the GitHub retry helper](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/github-retry) holds `urn:urn-smith-tools:github-retry`, which sets if and when a tool tries a GitHub API request again.
 - [The folder of the doctor](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/doctor) holds `urn:urn-smith-tools:doctor`, which compares the versions of Node.js and Vale.

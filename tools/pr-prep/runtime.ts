@@ -16,6 +16,9 @@ export class Failure extends Error {
   }
 }
 
+const FITS = "urn:urn-smith:core:rule:value-fits-type";
+const RETURNS = "urn:urn-smith:scenario-checking:rule:implementation-returns";
+
 const PLAIN = /^-?\d+(?:\.\d+)?$/;
 const NUMBER = /^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i;
 
@@ -70,14 +73,14 @@ export class Decimal {
 
   
   static of(text: string): Decimal {
-    if (!PLAIN.test(text)) throw new Failure("urn:urn-smith:core:operation:to-decimal", `"${text}" is not a plain decimal`);
+    if (!PLAIN.test(text)) throw new Failure(FITS, `"${text}" is not a plain decimal`);
     return Decimal.number(text);
   }
 
   
   private static number(text: string): Decimal {
     const [, sign = "", whole = "", fraction = "", power = "0"] = NUMBER.exec(text) ?? [];
-    if (Math.abs(Number(power)) > MOST_EXPONENT) throw new Failure("urn:urn-smith:core:operation:to-decimal", `${text} has an exponent beyond ${String(MOST_EXPONENT)}`);
+    if (Math.abs(Number(power)) > MOST_EXPONENT) throw new Failure(FITS, `${text} has an exponent beyond ${String(MOST_EXPONENT)}`);
     return Decimal.make(BigInt(`${sign}${whole}${fraction}`), fraction.length - Number(power));
   }
 
@@ -96,7 +99,7 @@ export class Decimal {
     try {
       return JSON.parse(text, reviver as (key: string, value: unknown) => unknown);
     } catch (error) {
-      if (error instanceof RangeError) throw new Failure("urn:urn-smith:core:operation:read-json", "the JSON has too many levels");
+      if (error instanceof RangeError) throw new Failure(FITS, "the JSON has too many levels");
       throw error;
     }
   }
@@ -121,7 +124,7 @@ export class Decimal {
 
   
   divide(divisor: Decimal, scale: number, mode: Mode): Decimal {
-    if (divisor.units === 0n) throw new Failure("urn:urn-smith:core:operation:divide", "the divisor is 0");
+    if (divisor.units === 0n) throw new Failure(RETURNS, "Decimal.divide: the divisor is 0");
     const numerator = this.units * 10n ** BigInt(scale + divisor.scale);
     const denominator = divisor.units * 10n ** BigInt(this.scale);
     const negative = numerator < 0n !== denominator < 0n && numerator !== 0n;
@@ -134,13 +137,13 @@ export class Decimal {
     const size = this.units < 0n ? -this.units : this.units;
     const least = (size.toString(2).length - 1) * exponent * Math.log10(2);
     const units = Math.max(least, this.scale * exponent) > MOST_DIGITS ? undefined : size ** BigInt(exponent);
-    if (units === undefined || units >= 10n ** BigInt(MOST_DIGITS)) throw new Failure("urn:urn-smith:core:operation:power", `the power has more than ${String(MOST_DIGITS)} digits`);
+    if (units === undefined || units >= 10n ** BigInt(MOST_DIGITS)) throw new Failure(RETURNS, `Decimal.pow: the power has more than ${String(MOST_DIGITS)} digits`);
     return new Decimal(this.units < 0n && exponent % 2 === 1 ? -units : units, this.scale * exponent);
   }
 
   
   sqrt(scale: number, mode: Mode): Decimal {
-    if (this.units < 0n) throw new Failure("urn:urn-smith:core:operation:square-root", "the value is negative");
+    if (this.units < 0n) throw new Failure(RETURNS, "Decimal.sqrt: the value is negative");
     const work = Math.max(scale + 1, Math.ceil(this.scale / 2));
     const square = this.units * 10n ** BigInt(2 * work - this.scale);
     const root = isqrt(square);
