@@ -35,3 +35,12 @@ test("the search for the matches of a pattern stops once the budget is spent, an
   assert.equal(within(-1, () => matchesOf("[a-c]+x{2}", 7)), undefined);
   assert.equal(matchesOf("[a-c]+x{2}", 7)[0], "axx");
 });
+
+test("time that the thread waits, such as for a busy processor, does not count", () => {
+  const wait = (): number => {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 150);
+    tick();
+    return 5;
+  };
+  assert.deepEqual(within(100, wait), { made: 5 });
+});

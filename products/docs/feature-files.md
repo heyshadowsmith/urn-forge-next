@@ -524,6 +524,7 @@ The warning does not fail `test`, unless `--strict` comes first.
 ### The time budget
 
 The commands have a time budget of 10 seconds to make the inputs of each operation.
+Only the time that the processor works on them counts, so a busy computer does not use up the budget.
 When the property run spends the budget, `test` reports that `<contract>#/operations/<name>` breaks `inputs-in-time`.
 It does not call the implementation in the property run of that operation, and goes to the next operation.
 To correct the problem, make the counts or the pattern of the input type smaller.
