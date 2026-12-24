@@ -8,7 +8,8 @@ import { builtFilesLoadRule } from "../contracts/scenario-checking.generated.ts"
 import type { DomainModel } from "../model/model.ts";
 import { buildModels } from "../model/normalize.ts";
 import type { GeneratedModule } from "../scenarios/judge.ts";
-import { causeLine, problem } from "../scenarios/read.ts";
+import { causeLine } from "../scenarios/cause.ts";
+import { problem } from "../scenarios/read.ts";
 import { type BuiltModules, missingStubs, stubFiles, stubFolder } from "../scenarios/stubs.ts";
 import { INPUT_BUDGET, timeLimit } from "./clock.ts";
 import { featureTexts } from "./feature-files.ts";

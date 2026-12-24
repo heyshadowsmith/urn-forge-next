@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type Parts, readFeature } from "./read.ts";
+import type { DomainFacts } from "./facts.ts";
+import { readFeature } from "./read.ts";
 
 const RULE = "urn:urn-smith:scenario-checking:rule:";
 const DOUBLE = "urn:acme:grading:operation:double";
@@ -8,10 +9,19 @@ const HALT = "urn:acme:grading:operation:halt";
 const COUNT = "urn:acme:grading:definition:count";
 const MINIMUM = "urn:urn-smith:core:rule:at-least-bound";
 const SCALE = "urn:urn-smith:core:rule:at-most-fraction-digits";
-const PARTS: Parts = { operations: new Map([
-    [DOUBLE, new Map([["result", true]])],
-    [HALT, new Map([["stopped", false], ["went", true]])],
-  ]), definitions: new Set([COUNT]), rules: new Set([MINIMUM, SCALE]) };
+const PARTS: DomainFacts = {
+  contract: "grading.contract.yaml",
+  operations: [
+    { urn: DOUBLE, input: ["n: <count>"], outputs: [{ name: "result", valued: true }] },
+    { urn: HALT, input: ["n: <count>"], outputs: [{ name: "stopped", valued: false }, { name: "went", valued: true }] },
+  ],
+  used: [],
+  definitions: [COUNT],
+  rules: [],
+  refusals: [MINIMUM, SCALE],
+  conditions: [],
+  checks: [],
+};
 
 const lines = (...text: string[]): string => `${text.join("\n")}\n`;
 const doc = (indent: string, ...body: string[]): string[] => [`${indent}"""`, ...body.map((line) => `${indent}${line}`), `${indent}"""`];

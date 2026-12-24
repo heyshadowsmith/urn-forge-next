@@ -37,19 +37,21 @@ export interface YamlRead {
   value: unknown;
   flows: string[];
   keys: string[];
+  numbers: string[];
   faults: YamlFault[];
   lineOf: (path: readonly string[]) => number | undefined;
 }
 
 const faultOf = ({ code, message, linePos }: YAMLError): YamlFault => ({ code, line: linePos![0].line, message: message.split("\n")[0]!.replace(/ at line .*$/u, "") });
 
-export const readYaml = (text: string): YamlRead => {
+export const readYaml = (text: string, schema: "core" | "failsafe" = "core"): YamlRead => {
   const lineCounter = new LineCounter();
-  const document = parseDocument(text, { schema: "core", lineCounter });
+  const document = parseDocument(text, { schema, lineCounter });
   const faults = document.errors.map(faultOf);
   const lineAt = (node: unknown): number | undefined => (isNode(node) ? lineCounter.linePos(node.range![0]).line : undefined);
   const flows: string[] = [];
   const keys: string[] = [];
+  const numbers: string[] = [];
   const flow = (path: readonly unknown[], node: { flow?: boolean }): void => {
     if (node.flow === true) flows.push(pathOf(path, node));
   };
@@ -68,7 +70,10 @@ export const readYaml = (text: string): YamlRead => {
       flow(path, node);
     },
     Scalar(_key, node) {
-      if (typeof node.value === "number" || typeof node.value === "bigint") node.value = new YamlNumber(node.source ?? "");
+      if (typeof node.value !== "number" && typeof node.value !== "bigint") return;
+      const number = new YamlNumber(node.source ?? "");
+      numbers.push(number.source);
+      node.value = number;
     },
   });
   const lineOf = (path: readonly string[]): number | undefined => {
@@ -82,5 +87,5 @@ export const readYaml = (text: string): YamlRead => {
     }
     return line;
   };
-  return { value: keys.length === 0 && faults.length === 0 ? document.toJS() : undefined, flows, keys, faults, lineOf };
+  return { value: keys.length === 0 && faults.length === 0 ? document.toJS() : undefined, flows, keys, numbers, faults, lineOf };
 };

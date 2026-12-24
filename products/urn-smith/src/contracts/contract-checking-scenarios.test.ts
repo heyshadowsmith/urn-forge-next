@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import type { DomainModel } from "../model/model.ts";
 import { coreModel } from "../model/normalize.ts";
 import { checkingModel } from "../shell/own-contracts.ts";
-import { type ContractWithFeatures, featureProblemLines, partsOf } from "../scenarios/domains.ts";
+import { type ContractWithFeatures, featureProblemLines, factsOf } from "../scenarios/domains.ts";
 import { featuresIn } from "../shell/feature-files.ts";
 import { scenarioRunLines } from "../shell/run.ts";
 
@@ -17,7 +17,8 @@ const BRANCH_BASE = execFileSync("git", ["merge-base", "HEAD", "origin/main"], {
 const checkerDomain = (): ContractWithFeatures => {
   const model = checkingModel();
   const byUrn = new Map([coreModel(), model].map((each) => [each.contract.urn, each]));
-  return { contract: join(FOLDER, "contract-checking.contract.yaml"), model, byUrn, features: featuresIn(join(FOLDER, "contract-checking.features"), partsOf(model, byUrn), model) };
+  const own = { contract: join(FOLDER, "contract-checking.contract.yaml"), model, byUrn };
+  return { ...own, features: featuresIn(join(FOLDER, "contract-checking.features"), factsOf(own)) };
 };
 
 test("the contract path that each problem of the scenarios prints is a file", () => {

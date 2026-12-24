@@ -2,7 +2,8 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { changedSince as changedBetween, type ChangedScope, changedStatementLines, generatedBeside, importsOf } from "../scenarios/changed.ts";
-import { type ContractWithFeatures, featuresFolder } from "../scenarios/domains.ts";
+import type { ContractWithFeatures } from "../scenarios/domains.ts";
+import { featuresFolder } from "../scenarios/facts.ts";
 import type { Sources } from "../scenarios/purity.ts";
 
 const atBase = (base: string, path: string): string | undefined => {

@@ -703,6 +703,473 @@ export type FolderCheckInput = FolderCheckInputFields & v.Brand<"urn:urn-smith:s
  */
 export const FolderCheckInputSchema: v.GenericSchema<unknown, FolderCheckInput> = rt.define<FolderCheckInput>("urn:urn-smith:scenario-checking:definition:folder-check-input", rt.object({ value: DomainFolderSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }));
 
+/**
+ * A list of texts, in order
+ *
+ * @intent Holds names, URNs or the lines of an example
+ * @see urn:urn-smith:scenario-checking:definition:texts
+ */
+export type Texts = string[] & v.Brand<"urn:urn-smith:scenario-checking:definition:texts">;
+
+/**
+ * A list of texts, in order
+ *
+ * @intent Holds names, URNs or the lines of an example
+ * @see urn:urn-smith:scenario-checking:definition:texts
+ */
+export const TextsSchema: v.GenericSchema<unknown, Texts> = rt.define<Texts>("urn:urn-smith:scenario-checking:definition:texts", rt.list(rt.string()));
+
+/**
+ * The name of an output, and whether the output has a value
+ *
+ * @intent Tells the checks of a Then step which form the step must have
+ * @see urn:urn-smith:scenario-checking:definition:output-fact
+ */
+export type OutputFactFields = {
+  name: string;
+  valued: boolean;
+};
+
+/**
+ * The name of an output, and whether the output has a value
+ *
+ * @intent Tells the checks of a Then step which form the step must have
+ * @see urn:urn-smith:scenario-checking:definition:output-fact
+ */
+export type OutputFact = OutputFactFields & v.Brand<"urn:urn-smith:scenario-checking:definition:output-fact">;
+
+/**
+ * The name of an output, and whether the output has a value
+ *
+ * @intent Tells the checks of a Then step which form the step must have
+ * @see urn:urn-smith:scenario-checking:definition:output-fact
+ */
+export const OutputFactSchema: v.GenericSchema<unknown, OutputFact> = rt.define<OutputFact>("urn:urn-smith:scenario-checking:definition:output-fact", rt.object({ name: rt.string(), valued: rt.boolean() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["name", "valued"] }));
+
+/**
+ * The outputs of an operation, in the order of its contract
+ *
+ * @intent Tells which outputs need a scenario
+ * @see urn:urn-smith:scenario-checking:definition:output-facts
+ */
+export type OutputFacts = OutputFact[] & v.Brand<"urn:urn-smith:scenario-checking:definition:output-facts">;
+
+/**
+ * The outputs of an operation, in the order of its contract
+ *
+ * @intent Tells which outputs need a scenario
+ * @see urn:urn-smith:scenario-checking:definition:output-facts
+ */
+export const OutputFactsSchema: v.GenericSchema<unknown, OutputFacts> = rt.define<OutputFacts>("urn:urn-smith:scenario-checking:definition:output-facts", rt.list(OutputFactSchema), rt.ruleCheck(core.atLeastItemsRule, core.atLeastItemsCheck$, { count: rt.Decimal.of("1") }));
+
+/**
+ * The URN of an operation, the lines of an example of its input, and its outputs
+ *
+ * @intent Tells the checks what a step can name and what an example shows
+ * @see urn:urn-smith:scenario-checking:definition:operation-fact
+ */
+export type OperationFactFields = {
+  urn: string;
+  input: Texts;
+  outputs: OutputFacts;
+};
+
+/**
+ * The URN of an operation, the lines of an example of its input, and its outputs
+ *
+ * @intent Tells the checks what a step can name and what an example shows
+ * @see urn:urn-smith:scenario-checking:definition:operation-fact
+ */
+export type OperationFact = OperationFactFields & v.Brand<"urn:urn-smith:scenario-checking:definition:operation-fact">;
+
+/**
+ * The URN of an operation, the lines of an example of its input, and its outputs
+ *
+ * @intent Tells the checks what a step can name and what an example shows
+ * @see urn:urn-smith:scenario-checking:definition:operation-fact
+ */
+export const OperationFactSchema: v.GenericSchema<unknown, OperationFact> = rt.define<OperationFact>("urn:urn-smith:scenario-checking:definition:operation-fact", rt.object({ urn: rt.string(), input: TextsSchema, outputs: OutputFactsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["urn", "input", "outputs"] }));
+
+/**
+ * The operations of one or more contracts, in order
+ *
+ * @intent Holds each operation that a step can run
+ * @see urn:urn-smith:scenario-checking:definition:operation-facts
+ */
+export type OperationFacts = OperationFact[] & v.Brand<"urn:urn-smith:scenario-checking:definition:operation-facts">;
+
+/**
+ * The operations of one or more contracts, in order
+ *
+ * @intent Holds each operation that a step can run
+ * @see urn:urn-smith:scenario-checking:definition:operation-facts
+ */
+export const OperationFactsSchema: v.GenericSchema<unknown, OperationFacts> = rt.define<OperationFacts>("urn:urn-smith:scenario-checking:definition:operation-facts", rt.list(OperationFactSchema));
+
+/**
+ * The URN of a rule, the URN of its check or none, and the first definition that uses the rule
+ *
+ * @intent Tells which rules need a scenario, and which value to check in the example
+ * @see urn:urn-smith:scenario-checking:definition:rule-fact
+ */
+export type RuleFactFields = {
+  urn: string;
+  check: string;
+  definition?: string;
+};
+
+/**
+ * The URN of a rule, the URN of its check or none, and the first definition that uses the rule
+ *
+ * @intent Tells which rules need a scenario, and which value to check in the example
+ * @see urn:urn-smith:scenario-checking:definition:rule-fact
+ */
+export type RuleFact = RuleFactFields & v.Brand<"urn:urn-smith:scenario-checking:definition:rule-fact">;
+
+/**
+ * The URN of a rule, the URN of its check or none, and the first definition that uses the rule
+ *
+ * @intent Tells which rules need a scenario, and which value to check in the example
+ * @see urn:urn-smith:scenario-checking:definition:rule-fact
+ */
+export const RuleFactSchema: v.GenericSchema<unknown, RuleFact> = rt.define<RuleFact>("urn:urn-smith:scenario-checking:definition:rule-fact", rt.object({ urn: rt.string(), check: rt.string(), definition: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["urn", "check"] }));
+
+/**
+ * The rules of a contract, in order
+ *
+ * @intent Holds each rule that needs a scenario
+ * @see urn:urn-smith:scenario-checking:definition:rule-facts
+ */
+export type RuleFacts = RuleFact[] & v.Brand<"urn:urn-smith:scenario-checking:definition:rule-facts">;
+
+/**
+ * The rules of a contract, in order
+ *
+ * @intent Holds each rule that needs a scenario
+ * @see urn:urn-smith:scenario-checking:definition:rule-facts
+ */
+export const RuleFactsSchema: v.GenericSchema<unknown, RuleFacts> = rt.define<RuleFacts>("urn:urn-smith:scenario-checking:definition:rule-facts", rt.list(RuleFactSchema));
+
+/**
+ * What the checks of the features need from the contracts of a domain. It has the path of the contract, its operations, the operations of the contracts it uses, each definition and each rule that a step can name, the rules of the contract, and the operations that a guard or a rule names
+ *
+ * @intent Lets the checks run without a read of the contract
+ * @see urn:urn-smith:scenario-checking:definition:domain-facts
+ */
+export type DomainFactsFields = {
+  contract: string;
+  operations: OperationFacts;
+  used: OperationFacts;
+  definitions: Texts;
+  rules: RuleFacts;
+  refusals: Texts;
+  conditions: Texts;
+  checks: Texts;
+};
+
+/**
+ * What the checks of the features need from the contracts of a domain. It has the path of the contract, its operations, the operations of the contracts it uses, each definition and each rule that a step can name, the rules of the contract, and the operations that a guard or a rule names
+ *
+ * @intent Lets the checks run without a read of the contract
+ * @see urn:urn-smith:scenario-checking:definition:domain-facts
+ */
+export type DomainFacts = DomainFactsFields & v.Brand<"urn:urn-smith:scenario-checking:definition:domain-facts">;
+
+/**
+ * What the checks of the features need from the contracts of a domain. It has the path of the contract, its operations, the operations of the contracts it uses, each definition and each rule that a step can name, the rules of the contract, and the operations that a guard or a rule names
+ *
+ * @intent Lets the checks run without a read of the contract
+ * @see urn:urn-smith:scenario-checking:definition:domain-facts
+ */
+export const DomainFactsSchema: v.GenericSchema<unknown, DomainFacts> = rt.define<DomainFacts>("urn:urn-smith:scenario-checking:definition:domain-facts", rt.object({ contract: rt.string(), operations: OperationFactsSchema, used: OperationFactsSchema, definitions: TextsSchema, rules: RuleFactsSchema, refusals: TextsSchema, conditions: TextsSchema, checks: TextsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["contract", "operations", "used", "definitions", "rules", "refusals", "conditions", "checks"] }));
+
+/**
+ * The lines of each feature file of a domain, by its path
+ *
+ * @intent Holds the scenarios as the author writes them
+ * @see urn:urn-smith:scenario-checking:definition:feature-texts
+ */
+export type FeatureTexts = { [key: string]: Texts } & v.Brand<"urn:urn-smith:scenario-checking:definition:feature-texts">;
+
+/**
+ * The lines of each feature file of a domain, by its path
+ *
+ * @intent Holds the scenarios as the author writes them
+ * @see urn:urn-smith:scenario-checking:definition:feature-texts
+ */
+export const FeatureTextsSchema: v.GenericSchema<unknown, FeatureTexts> = rt.define<FeatureTexts>("urn:urn-smith:scenario-checking:definition:feature-texts", rt.map(rt.string(), TextsSchema));
+
+/**
+ * The facts of a domain and its feature files
+ *
+ * @intent Gives the checks of the features all that they read
+ * @see urn:urn-smith:scenario-checking:definition:domain-features
+ */
+export type DomainFeaturesFields = {
+  facts: DomainFacts;
+  texts: FeatureTexts;
+};
+
+/**
+ * The facts of a domain and its feature files
+ *
+ * @intent Gives the checks of the features all that they read
+ * @see urn:urn-smith:scenario-checking:definition:domain-features
+ */
+export type DomainFeatures = DomainFeaturesFields & v.Brand<"urn:urn-smith:scenario-checking:definition:domain-features">;
+
+/**
+ * The facts of a domain and its feature files
+ *
+ * @intent Gives the checks of the features all that they read
+ * @see urn:urn-smith:scenario-checking:definition:domain-features
+ */
+export const DomainFeaturesSchema: v.GenericSchema<unknown, DomainFeatures> = rt.define<DomainFeatures>("urn:urn-smith:scenario-checking:definition:domain-features", rt.object({ facts: DomainFactsSchema, texts: FeatureTextsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["facts", "texts"] }));
+
+/**
+ * A problem of a feature file or of the scenarios of a domain, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and the lines of an example
+ *
+ * @intent Tells an author what is wrong and how to fix it
+ * @see urn:urn-smith:scenario-checking:definition:found-problem
+ */
+export type FoundProblemFields = {
+  place: string;
+  rule: string;
+  message: string;
+  fix: string;
+  found?: string;
+  allowed?: string;
+  example?: Texts;
+};
+
+/**
+ * A problem of a feature file or of the scenarios of a domain, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and the lines of an example
+ *
+ * @intent Tells an author what is wrong and how to fix it
+ * @see urn:urn-smith:scenario-checking:definition:found-problem
+ */
+export type FoundProblem = FoundProblemFields & v.Brand<"urn:urn-smith:scenario-checking:definition:found-problem">;
+
+/**
+ * A problem of a feature file or of the scenarios of a domain, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and the lines of an example
+ *
+ * @intent Tells an author what is wrong and how to fix it
+ * @see urn:urn-smith:scenario-checking:definition:found-problem
+ */
+export const FoundProblemSchema: v.GenericSchema<unknown, FoundProblem> = rt.define<FoundProblem>("urn:urn-smith:scenario-checking:definition:found-problem", rt.object({ place: rt.string(), rule: rt.string(), message: rt.string(), fix: rt.string(), found: rt.string(), allowed: rt.string(), example: TextsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["place", "rule", "message", "fix"] }));
+
+/**
+ * Each problem of the features of a domain, in order
+ *
+ * @intent Types the output of problems-of-features
+ * @see urn:urn-smith:scenario-checking:definition:found-problems
+ */
+export type FoundProblems = FoundProblem[] & v.Brand<"urn:urn-smith:scenario-checking:definition:found-problems">;
+
+/**
+ * Each problem of the features of a domain, in order
+ *
+ * @intent Types the output of problems-of-features
+ * @see urn:urn-smith:scenario-checking:definition:found-problems
+ */
+export const FoundProblemsSchema: v.GenericSchema<unknown, FoundProblems> = rt.define<FoundProblems>("urn:urn-smith:scenario-checking:definition:found-problems", rt.list(FoundProblemSchema));
+
+/**
+ * The facts of a domain and the lines of one feature file
+ *
+ * @intent Types the input of feature-in-text
+ * @see urn:urn-smith:scenario-checking:definition:feature-text-input
+ */
+export type FeatureTextInputFields = {
+  facts: DomainFacts;
+  lines: Texts;
+};
+
+/**
+ * The facts of a domain and the lines of one feature file
+ *
+ * @intent Types the input of feature-in-text
+ * @see urn:urn-smith:scenario-checking:definition:feature-text-input
+ */
+export type FeatureTextInput = FeatureTextInputFields & v.Brand<"urn:urn-smith:scenario-checking:definition:feature-text-input">;
+
+/**
+ * The facts of a domain and the lines of one feature file
+ *
+ * @intent Types the input of feature-in-text
+ * @see urn:urn-smith:scenario-checking:definition:feature-text-input
+ */
+export const FeatureTextInputSchema: v.GenericSchema<unknown, FeatureTextInput> = rt.define<FeatureTextInput>("urn:urn-smith:scenario-checking:definition:feature-text-input", rt.object({ facts: DomainFactsSchema, lines: TextsSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["facts", "lines"] }));
+
+/**
+ * The feature that a file holds, with only the scenarios that have the correct form. It has no feature when no scenario has the correct form
+ *
+ * @intent Types the output of feature-in-text
+ * @see urn:urn-smith:scenario-checking:definition:feature-read
+ */
+export type FeatureReadFields = {
+  feature?: Feature;
+};
+
+/**
+ * The feature that a file holds, with only the scenarios that have the correct form. It has no feature when no scenario has the correct form
+ *
+ * @intent Types the output of feature-in-text
+ * @see urn:urn-smith:scenario-checking:definition:feature-read
+ */
+export type FeatureRead = FeatureReadFields & v.Brand<"urn:urn-smith:scenario-checking:definition:feature-read">;
+
+/**
+ * The feature that a file holds, with only the scenarios that have the correct form. It has no feature when no scenario has the correct form
+ *
+ * @intent Types the output of feature-in-text
+ * @see urn:urn-smith:scenario-checking:definition:feature-read
+ */
+export const FeatureReadSchema: v.GenericSchema<unknown, FeatureRead> = rt.define<FeatureRead>("urn:urn-smith:scenario-checking:definition:feature-read", rt.object({ feature: FeatureSchema }));
+
+/**
+ * One change to an implementation that a person accepts, with the line of the entry. It has the function, the file when it is not the implementation, the code before and after, the occurrence and the reason
+ *
+ * @intent Tells the mutation gate which change can stay, and why
+ * @see urn:urn-smith:scenario-checking:definition:waiver
+ */
+export type WaiverFields = {
+  line: LineNumber;
+  function: string;
+  file?: string;
+  from: string;
+  to: string;
+  occurrence: LineNumber;
+  reason: string;
+};
+
+/**
+ * One change to an implementation that a person accepts, with the line of the entry. It has the function, the file when it is not the implementation, the code before and after, the occurrence and the reason
+ *
+ * @intent Tells the mutation gate which change can stay, and why
+ * @see urn:urn-smith:scenario-checking:definition:waiver
+ */
+export type Waiver = WaiverFields & v.Brand<"urn:urn-smith:scenario-checking:definition:waiver">;
+
+/**
+ * One change to an implementation that a person accepts, with the line of the entry. It has the function, the file when it is not the implementation, the code before and after, the occurrence and the reason
+ *
+ * @intent Tells the mutation gate which change can stay, and why
+ * @see urn:urn-smith:scenario-checking:definition:waiver
+ */
+export const WaiverSchema: v.GenericSchema<unknown, Waiver> = rt.define<Waiver>("urn:urn-smith:scenario-checking:definition:waiver", rt.object({ line: LineNumberSchema, function: rt.string(), file: rt.string(), from: rt.string(), to: rt.string(), occurrence: LineNumberSchema, reason: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["line", "function", "from", "to", "occurrence", "reason"] }));
+
+/**
+ * The waivers of a file that have the correct form, in order
+ *
+ * @intent Holds each change that the gate accepts
+ * @see urn:urn-smith:scenario-checking:definition:waivers
+ */
+export type Waivers = Waiver[] & v.Brand<"urn:urn-smith:scenario-checking:definition:waivers">;
+
+/**
+ * The waivers of a file that have the correct form, in order
+ *
+ * @intent Holds each change that the gate accepts
+ * @see urn:urn-smith:scenario-checking:definition:waivers
+ */
+export const WaiversSchema: v.GenericSchema<unknown, Waivers> = rt.define<Waivers>("urn:urn-smith:scenario-checking:definition:waivers", rt.list(WaiverSchema));
+
+/**
+ * The lines of the entries that do not have the correct form
+ *
+ * @intent Gives each malformed waiver its place
+ * @see urn:urn-smith:scenario-checking:definition:line-numbers
+ */
+export type LineNumbers = LineNumber[] & v.Brand<"urn:urn-smith:scenario-checking:definition:line-numbers">;
+
+/**
+ * The lines of the entries that do not have the correct form
+ *
+ * @intent Gives each malformed waiver its place
+ * @see urn:urn-smith:scenario-checking:definition:line-numbers
+ */
+export const LineNumbersSchema: v.GenericSchema<unknown, LineNumbers> = rt.define<LineNumbers>("urn:urn-smith:scenario-checking:definition:line-numbers", rt.list(LineNumberSchema));
+
+/**
+ * What a waivers file holds, which is its waivers and the lines of the malformed entries
+ *
+ * @intent Types the output of waivers-in-file
+ * @see urn:urn-smith:scenario-checking:definition:waivers-read
+ */
+export type WaiversReadFields = {
+  waivers: Waivers;
+  malformed: LineNumbers;
+};
+
+/**
+ * What a waivers file holds, which is its waivers and the lines of the malformed entries
+ *
+ * @intent Types the output of waivers-in-file
+ * @see urn:urn-smith:scenario-checking:definition:waivers-read
+ */
+export type WaiversRead = WaiversReadFields & v.Brand<"urn:urn-smith:scenario-checking:definition:waivers-read">;
+
+/**
+ * What a waivers file holds, which is its waivers and the lines of the malformed entries
+ *
+ * @intent Types the output of waivers-in-file
+ * @see urn:urn-smith:scenario-checking:definition:waivers-read
+ */
+export const WaiversReadSchema: v.GenericSchema<unknown, WaiversRead> = rt.define<WaiversRead>("urn:urn-smith:scenario-checking:definition:waivers-read", rt.object({ waivers: WaiversSchema, malformed: LineNumbersSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["waivers", "malformed"] }));
+
+/**
+ * The features of a domain to check
+ *
+ * @intent Types the input of the check of each rule that the feature files alone can break
+ * @see urn:urn-smith:scenario-checking:definition:feature-check-input
+ */
+export type FeatureCheckInputFields = {
+  value: DomainFeatures;
+};
+
+/**
+ * The features of a domain to check
+ *
+ * @intent Types the input of the check of each rule that the feature files alone can break
+ * @see urn:urn-smith:scenario-checking:definition:feature-check-input
+ */
+export type FeatureCheckInput = FeatureCheckInputFields & v.Brand<"urn:urn-smith:scenario-checking:definition:feature-check-input">;
+
+/**
+ * The features of a domain to check
+ *
+ * @intent Types the input of the check of each rule that the feature files alone can break
+ * @see urn:urn-smith:scenario-checking:definition:feature-check-input
+ */
+export const FeatureCheckInputSchema: v.GenericSchema<unknown, FeatureCheckInput> = rt.define<FeatureCheckInput>("urn:urn-smith:scenario-checking:definition:feature-check-input", rt.object({ value: DomainFeaturesSchema }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }));
+
+/**
+ * The text of a waivers file to check
+ *
+ * @intent Types the input of the check of a waivers file
+ * @see urn:urn-smith:scenario-checking:definition:waivers-check-input
+ */
+export type WaiversCheckInputFields = {
+  value: string;
+};
+
+/**
+ * The text of a waivers file to check
+ *
+ * @intent Types the input of the check of a waivers file
+ * @see urn:urn-smith:scenario-checking:definition:waivers-check-input
+ */
+export type WaiversCheckInput = WaiversCheckInputFields & v.Brand<"urn:urn-smith:scenario-checking:definition:waivers-check-input">;
+
+/**
+ * The text of a waivers file to check
+ *
+ * @intent Types the input of the check of a waivers file
+ * @see urn:urn-smith:scenario-checking:definition:waivers-check-input
+ */
+export const WaiversCheckInputSchema: v.GenericSchema<unknown, WaiversCheckInput> = rt.define<WaiversCheckInput>("urn:urn-smith:scenario-checking:definition:waivers-check-input", rt.object({ value: rt.string() }), rt.ruleCheck(core.requiredPropertiesRule, core.requiredPropertiesCheck$, { properties: ["value"] }));
+
 export interface ScenarioCheckingImplementation {
   /**
    * True when no file of the folder breaks the rule output-keeps-rules
@@ -747,12 +1214,12 @@ export interface ScenarioCheckingImplementation {
    */
   sameOutputCheck(input: FolderCheckInputFields): boolean;
   /**
-   * True when no file of the folder breaks the rule plain-number
+   * True when the feature files and their scenarios do not break the rule plain-number
    *
    * @intent Checks the rule plain-number
    * @see urn:urn-smith:scenario-checking:operation:plain-number-check
    */
-  plainNumberCheck(input: FolderCheckInputFields): boolean;
+  plainNumberCheck(input: FeatureCheckInputFields): boolean;
   /**
    * True when no file of the folder breaks the rule generated-inputs-pass
    *
@@ -810,12 +1277,12 @@ export interface ScenarioCheckingImplementation {
    */
   killedMutantCheck(input: FolderCheckInputFields): boolean;
   /**
-   * True when no file of the folder breaks the rule well-formed-waiver
+   * True when each entry of the waivers file has the correct form
    *
    * @intent Checks the rule well-formed-waiver
    * @see urn:urn-smith:scenario-checking:operation:well-formed-waiver-check
    */
-  wellFormedWaiverCheck(input: FolderCheckInputFields): boolean;
+  wellFormedWaiverCheck(input: WaiversCheckInputFields): boolean;
   /**
    * True when no file of the folder breaks the rule needed-waiver
    *
@@ -824,26 +1291,26 @@ export interface ScenarioCheckingImplementation {
    */
   neededWaiverCheck(input: FolderCheckInputFields): boolean;
   /**
-   * True when no file of the folder breaks the rule covered-condition
+   * True when the feature files and their scenarios do not break the rule covered-condition
    *
    * @intent Checks the rule covered-condition
    * @see urn:urn-smith:scenario-checking:operation:covered-condition-check
    */
-  coveredConditionCheck(input: FolderCheckInputFields): boolean;
+  coveredConditionCheck(input: FeatureCheckInputFields): boolean;
   /**
-   * True when no file of the folder breaks the rule covered-output
+   * True when the feature files and their scenarios do not break the rule covered-output
    *
    * @intent Checks the rule covered-output
    * @see urn:urn-smith:scenario-checking:operation:covered-output-check
    */
-  coveredOutputCheck(input: FolderCheckInputFields): boolean;
+  coveredOutputCheck(input: FeatureCheckInputFields): boolean;
   /**
-   * True when no file of the folder breaks the rule covered-rule
+   * True when the feature files and their scenarios do not break the rule covered-rule
    *
    * @intent Checks the rule covered-rule
    * @see urn:urn-smith:scenario-checking:operation:covered-rule-check
    */
-  coveredRuleCheck(input: FolderCheckInputFields): boolean;
+  coveredRuleCheck(input: FeatureCheckInputFields): boolean;
   /**
    * True when the doc string of the When step is not empty
    *
@@ -859,12 +1326,33 @@ export interface ScenarioCheckingImplementation {
    */
   filledScenarioCheck(input: ScenarioCheckInputFields): boolean;
   /**
-   * True when no file of the folder breaks the rule known-step
+   * True when the feature files and their scenarios do not break the rule known-step
    *
    * @intent Checks the rule known-step
    * @see urn:urn-smith:scenario-checking:operation:known-step-check
    */
-  knownStepCheck(input: FolderCheckInputFields): boolean;
+  knownStepCheck(input: FeatureCheckInputFields): boolean;
+  /**
+   * Each problem that the feature files of a domain have without a run. First each step or scenario with the wrong form, then each number that is not plain, then each condition, output and rule with no scenario
+   *
+   * @intent Lets a scenario read what test tells an author
+   * @see urn:urn-smith:scenario-checking:operation:problems-of-features
+   */
+  problemsOfFeatures(input: FeatureCheckInputFields): FoundProblems;
+  /**
+   * The waivers of a file, and the line of each entry that does not have the correct form. A file with no entry has no waivers
+   *
+   * @intent Reads each waiver the same way for the mutation gate
+   * @see urn:urn-smith:scenario-checking:operation:waivers-in-file
+   */
+  waiversInFile(input: WaiversCheckInputFields): WaiversRead;
+  /**
+   * The feature that a file holds. Each step has its line, its name and its doc string without the indent of the step
+   *
+   * @intent Reads each feature file the same way for the run, the coverage rules and the mutation gate
+   * @see urn:urn-smith:scenario-checking:operation:feature-in-text
+   */
+  featureInText(input: FeatureTextInputFields): FeatureRead;
 }
 
 /**
@@ -982,13 +1470,13 @@ export function sameOutputCheck$(input: FolderCheckInputFields): boolean {
 }
 
 /**
- * True when no file of the folder breaks the rule plain-number
+ * True when the feature files and their scenarios do not break the rule plain-number
  *
  * @intent Checks the rule plain-number
  * @see urn:urn-smith:scenario-checking:operation:plain-number-check
  */
-export function plainNumberCheck(input: FolderCheckInputFields): boolean {
-  return plainNumberCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:plain-number-check")));
+export function plainNumberCheck(input: FeatureCheckInputFields): boolean {
+  return plainNumberCheck$(rt.frozen(rt.parseOrFail(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:plain-number-check")));
 }
 
 /**
@@ -996,7 +1484,7 @@ export function plainNumberCheck(input: FolderCheckInputFields): boolean {
  *
  * @see urn:urn-smith:scenario-checking:operation:plain-number-check
  */
-export function plainNumberCheck$(input: FolderCheckInputFields): boolean {
+export function plainNumberCheck$(input: FeatureCheckInputFields): boolean {
   return rt.parseOrFail(rt.boolean(), implementation.plainNumberCheck(input), "urn:urn-smith:scenario-checking:operation:plain-number-check");
 }
 
@@ -1153,13 +1641,13 @@ export function killedMutantCheck$(input: FolderCheckInputFields): boolean {
 }
 
 /**
- * True when no file of the folder breaks the rule well-formed-waiver
+ * True when each entry of the waivers file has the correct form
  *
  * @intent Checks the rule well-formed-waiver
  * @see urn:urn-smith:scenario-checking:operation:well-formed-waiver-check
  */
-export function wellFormedWaiverCheck(input: FolderCheckInputFields): boolean {
-  return wellFormedWaiverCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:well-formed-waiver-check")));
+export function wellFormedWaiverCheck(input: WaiversCheckInputFields): boolean {
+  return wellFormedWaiverCheck$(rt.frozen(rt.parseOrFail(WaiversCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:well-formed-waiver-check")));
 }
 
 /**
@@ -1167,7 +1655,7 @@ export function wellFormedWaiverCheck(input: FolderCheckInputFields): boolean {
  *
  * @see urn:urn-smith:scenario-checking:operation:well-formed-waiver-check
  */
-export function wellFormedWaiverCheck$(input: FolderCheckInputFields): boolean {
+export function wellFormedWaiverCheck$(input: WaiversCheckInputFields): boolean {
   return rt.parseOrFail(rt.boolean(), implementation.wellFormedWaiverCheck(input), "urn:urn-smith:scenario-checking:operation:well-formed-waiver-check");
 }
 
@@ -1191,13 +1679,13 @@ export function neededWaiverCheck$(input: FolderCheckInputFields): boolean {
 }
 
 /**
- * True when no file of the folder breaks the rule covered-condition
+ * True when the feature files and their scenarios do not break the rule covered-condition
  *
  * @intent Checks the rule covered-condition
  * @see urn:urn-smith:scenario-checking:operation:covered-condition-check
  */
-export function coveredConditionCheck(input: FolderCheckInputFields): boolean {
-  return coveredConditionCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-condition-check")));
+export function coveredConditionCheck(input: FeatureCheckInputFields): boolean {
+  return coveredConditionCheck$(rt.frozen(rt.parseOrFail(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-condition-check")));
 }
 
 /**
@@ -1205,18 +1693,18 @@ export function coveredConditionCheck(input: FolderCheckInputFields): boolean {
  *
  * @see urn:urn-smith:scenario-checking:operation:covered-condition-check
  */
-export function coveredConditionCheck$(input: FolderCheckInputFields): boolean {
+export function coveredConditionCheck$(input: FeatureCheckInputFields): boolean {
   return rt.parseOrFail(rt.boolean(), implementation.coveredConditionCheck(input), "urn:urn-smith:scenario-checking:operation:covered-condition-check");
 }
 
 /**
- * True when no file of the folder breaks the rule covered-output
+ * True when the feature files and their scenarios do not break the rule covered-output
  *
  * @intent Checks the rule covered-output
  * @see urn:urn-smith:scenario-checking:operation:covered-output-check
  */
-export function coveredOutputCheck(input: FolderCheckInputFields): boolean {
-  return coveredOutputCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-output-check")));
+export function coveredOutputCheck(input: FeatureCheckInputFields): boolean {
+  return coveredOutputCheck$(rt.frozen(rt.parseOrFail(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-output-check")));
 }
 
 /**
@@ -1224,18 +1712,18 @@ export function coveredOutputCheck(input: FolderCheckInputFields): boolean {
  *
  * @see urn:urn-smith:scenario-checking:operation:covered-output-check
  */
-export function coveredOutputCheck$(input: FolderCheckInputFields): boolean {
+export function coveredOutputCheck$(input: FeatureCheckInputFields): boolean {
   return rt.parseOrFail(rt.boolean(), implementation.coveredOutputCheck(input), "urn:urn-smith:scenario-checking:operation:covered-output-check");
 }
 
 /**
- * True when no file of the folder breaks the rule covered-rule
+ * True when the feature files and their scenarios do not break the rule covered-rule
  *
  * @intent Checks the rule covered-rule
  * @see urn:urn-smith:scenario-checking:operation:covered-rule-check
  */
-export function coveredRuleCheck(input: FolderCheckInputFields): boolean {
-  return coveredRuleCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-rule-check")));
+export function coveredRuleCheck(input: FeatureCheckInputFields): boolean {
+  return coveredRuleCheck$(rt.frozen(rt.parseOrFail(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:covered-rule-check")));
 }
 
 /**
@@ -1243,7 +1731,7 @@ export function coveredRuleCheck(input: FolderCheckInputFields): boolean {
  *
  * @see urn:urn-smith:scenario-checking:operation:covered-rule-check
  */
-export function coveredRuleCheck$(input: FolderCheckInputFields): boolean {
+export function coveredRuleCheck$(input: FeatureCheckInputFields): boolean {
   return rt.parseOrFail(rt.boolean(), implementation.coveredRuleCheck(input), "urn:urn-smith:scenario-checking:operation:covered-rule-check");
 }
 
@@ -1286,13 +1774,13 @@ export function filledScenarioCheck$(input: ScenarioCheckInputFields): boolean {
 }
 
 /**
- * True when no file of the folder breaks the rule known-step
+ * True when the feature files and their scenarios do not break the rule known-step
  *
  * @intent Checks the rule known-step
  * @see urn:urn-smith:scenario-checking:operation:known-step-check
  */
-export function knownStepCheck(input: FolderCheckInputFields): boolean {
-  return knownStepCheck$(rt.frozen(rt.parseOrFail(FolderCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:known-step-check")));
+export function knownStepCheck(input: FeatureCheckInputFields): boolean {
+  return knownStepCheck$(rt.frozen(rt.parseOrFail(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:known-step-check")));
 }
 
 /**
@@ -1300,6 +1788,39 @@ export function knownStepCheck(input: FolderCheckInputFields): boolean {
  *
  * @see urn:urn-smith:scenario-checking:operation:known-step-check
  */
-export function knownStepCheck$(input: FolderCheckInputFields): boolean {
+export function knownStepCheck$(input: FeatureCheckInputFields): boolean {
   return rt.parseOrFail(rt.boolean(), implementation.knownStepCheck(input), "urn:urn-smith:scenario-checking:operation:known-step-check");
+}
+
+/**
+ * Each problem that the feature files of a domain have without a run. First each step or scenario with the wrong form, then each number that is not plain, then each condition, output and rule with no scenario
+ *
+ * @intent Lets a scenario read what test tells an author
+ * @see urn:urn-smith:scenario-checking:operation:problems-of-features
+ */
+export function problemsOfFeatures(input: FeatureCheckInputFields): FoundProblems {
+  input = rt.frozen(rt.parseOrFail(FeatureCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:problems-of-features"));
+  return rt.parseOrFail(FoundProblemsSchema, implementation.problemsOfFeatures(input), "urn:urn-smith:scenario-checking:operation:problems-of-features");
+}
+
+/**
+ * The waivers of a file, and the line of each entry that does not have the correct form. A file with no entry has no waivers
+ *
+ * @intent Reads each waiver the same way for the mutation gate
+ * @see urn:urn-smith:scenario-checking:operation:waivers-in-file
+ */
+export function waiversInFile(input: WaiversCheckInputFields): WaiversRead {
+  input = rt.frozen(rt.parseOrFail(WaiversCheckInputSchema, input, "urn:urn-smith:scenario-checking:operation:waivers-in-file"));
+  return rt.parseOrFail(WaiversReadSchema, implementation.waiversInFile(input), "urn:urn-smith:scenario-checking:operation:waivers-in-file");
+}
+
+/**
+ * The feature that a file holds. Each step has its line, its name and its doc string without the indent of the step
+ *
+ * @intent Reads each feature file the same way for the run, the coverage rules and the mutation gate
+ * @see urn:urn-smith:scenario-checking:operation:feature-in-text
+ */
+export function featureInText(input: FeatureTextInputFields): FeatureRead {
+  input = rt.frozen(rt.parseOrFail(FeatureTextInputSchema, input, "urn:urn-smith:scenario-checking:operation:feature-in-text"));
+  return rt.parseOrFail(FeatureReadSchema, implementation.featureInText(input), "urn:urn-smith:scenario-checking:operation:feature-in-text");
 }

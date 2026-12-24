@@ -5,8 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { coreModel } from "../model/normalize.ts";
-import { coverageLines } from "../scenarios/coverage.ts";
-import { type ContractWithFeatures, partsOf } from "../scenarios/domains.ts";
+import { type ContractWithFeatures, coverageLines, factsOf } from "../scenarios/domains.ts";
 import { featuresIn } from "../shell/feature-files.ts";
 import { scenarioRunLines } from "../shell/run.ts";
 
@@ -17,7 +16,8 @@ const FEATURES = join(FOLDER, "core.features");
 const coreDomain = (): ContractWithFeatures => {
   const model = coreModel();
   const byUrn = new Map([[model.contract.urn, model]]);
-  return { contract: join(FOLDER, "core.contract.yaml"), model, byUrn, features: featuresIn(FEATURES, partsOf(model, byUrn), model) };
+  const own = { contract: join(FOLDER, "core.contract.yaml"), model, byUrn };
+  return { ...own, features: featuresIn(FEATURES, factsOf(own)) };
 };
 
 test("the contract path that each problem of the scenarios prints is a file", () => {

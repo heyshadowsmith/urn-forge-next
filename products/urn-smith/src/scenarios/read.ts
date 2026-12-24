@@ -1,12 +1,7 @@
 import { type Feature, type Scenario as ScenarioValue, ScenarioSchema, scenarioShapeRule, filledInputRule, filledScenarioRule, knownStepRule } from "../contracts/scenario-checking.generated.ts";
 import { Decimal, type MessagePart, parse, type Rule } from "../contracts/runtime.ts";
-import { type ExampleOf, partTold, SCENARIO_EXAMPLE, stepTold, type Told } from "./told.ts";
-
-export interface Parts {
-  operations: ReadonlyMap<string, ReadonlyMap<string, boolean>>;
-  definitions: ReadonlySet<string>;
-  rules: ReadonlySet<string>;
-}
+import type { DomainFacts } from "./facts.ts";
+import { exampleOf, partTold, stepTold, type Told } from "./told.ts";
 
 export interface FeatureProblem {
   line: number;
@@ -25,6 +20,8 @@ export interface ReadFeature {
 
 type StepForm = "run" | "check" | "output" | "no-value-output" | "input-refused" | "value-refused" | "fails";
 
+type Section = "operations" | "definitions" | "rules";
+
 interface Step {
   kind: StepForm;
   line: number;
@@ -38,7 +35,7 @@ interface Scenario {
   steps: Step[];
 }
 
-const STEPS: { kind: StepForm; pattern: RegExp; part: keyof Parts | undefined; doc: boolean }[] = [
+const STEPS: { kind: StepForm; pattern: RegExp; part: Section | undefined; doc: boolean }[] = [
   { kind: "run", pattern: /^When I run "([^"]+)" with:$/u, part: "operations", doc: true },
   { kind: "check", pattern: /^When I check a "([^"]+)" with:$/u, part: "definitions", doc: true },
   { kind: "output", pattern: /^Then the output is "([^"]+)":$/u, part: undefined, doc: true },
@@ -50,31 +47,41 @@ const STEPS: { kind: StepForm; pattern: RegExp; part: keyof Parts | undefined; d
 
 const FAILS_FIX = 'Write Then the run fails, or Then the run fails with the reason "<reason>"';
 
-const isRun = (kind: StepForm): boolean => kind === "run";
-
 const WHEN: StepForm[] = ["run", "check"];
 
 const text = (parts: MessagePart[]): string => parts.map((part) => (typeof part === "string" ? part : part.parameter)).join("");
-export const problem = (line: number, rule: Rule): FeatureProblem => ({ line, rule: rule.urn, message: text(rule.message), fix: text(rule.fix) });
 
-export const causeLine = (error: unknown): string => `  cause: ${String((error as { message?: unknown } | null | undefined)?.message ?? error).split("\n")[0] ?? ""}`;
+export const ruleTold = (rule: Rule): Omit<FeatureProblem, "line"> => ({ rule: rule.urn, message: text(rule.message), fix: text(rule.fix) });
 
-const valueOf = (feature: string, scenarios: Scenario[]): unknown => ({
-  name: feature,
-  scenarios: scenarios.map((scenario) => {
-    const [when, then] = scenario.steps as [Step, Step];
-    const docOf = (key: string, step: Step) => (step.doc === undefined ? {} : { [key]: step.doc });
-    const whenValue = when.kind === "run" ? { kind: "run", line: Decimal.of(String(when.line)), operation: when.name, ...docOf("input", when) } : { kind: "check", line: Decimal.of(String(when.line)), definition: when.name, ...docOf("value", when) };
-    const line = Decimal.of(String(then.line));
-    const thenValue = then.kind === "output" ? { kind: "output", line, output: then.name, ...docOf("expected", then) } : then.kind === "no-value-output" ? { kind: then.kind, line, output: then.name } : then.kind === "fails" ? { kind: "fails", line, ...(then.name === "" ? {} : { reason: then.name }) } : { kind: then.kind, line, rule: then.name };
-    return { title: scenario.title, line: Decimal.of(String(scenario.line)), when: whenValue, then: thenValue };
-  }),
-});
+export const problem = (line: number, rule: Rule): FeatureProblem => ({ line, ...ruleTold(rule) });
 
-const misfits = (parts: Parts, when: Step | undefined, then: Step): boolean => {
-  const hasValue = when?.kind === "run" ? parts.operations.get(when.name)?.get(then.name) : undefined;
-  if (then.kind === "output") return hasValue === false;
-  return then.kind === "no-value-output" && (hasValue === true || then.doc !== undefined);
+const at = (line: number): Decimal => Decimal.of(`${line}`);
+
+const whenOf = ({ kind, line, name, doc }: Step): unknown => (kind === "run" ? { kind, line: at(line), operation: name, input: doc } : { kind, line: at(line), definition: name, value: doc });
+
+const thenOf = ({ kind, line, name, doc }: Step): unknown => {
+  if (kind === "output") return { kind, line: at(line), output: name, expected: doc };
+  if (kind === "no-value-output") return { kind, line: at(line), output: name };
+  if (kind === "fails") return { kind, line: at(line), ...(name === "" ? {} : { reason: name }) };
+  return { kind, line: at(line), rule: name };
+};
+
+const operationsOf = ({ operations, used }: DomainFacts): DomainFacts["operations"] => [...operations, ...used];
+
+const namesOf = (facts: DomainFacts, section: Section): readonly string[] => {
+  if (section === "operations") return operationsOf(facts).map(({ urn }) => urn);
+  return section === "definitions" ? facts.definitions : facts.refusals;
+};
+
+const valueTold = (facts: DomainFacts, when: Step | undefined, { kind, name, doc }: Step, example: string): Told | undefined => {
+  if (kind !== "output" && kind !== "no-value-output") return undefined;
+  const valued = operationsOf(facts)
+    .find(({ urn }) => urn === when?.name)
+    ?.outputs.find((output) => output.name === name)?.valued;
+  if (kind === "output") return valued === false ? { message: `Must have no colon and no value, because the output ${name} has no value`, fix: `Write Then the output is "${name}", and remove the doc string` } : undefined;
+  if (valued === true) return { message: `Must have a colon and a value, because the output ${name} has a value`, fix: `Write Then the output is "${name}":, with the value in a doc string`, example };
+  if (doc === undefined) return undefined;
+  return valued === false ? { message: `Must have no doc string, because the output ${name} has no value`, fix: "Remove the doc string after this step" } : { message: "Must have a colon, because a doc string is after the step", fix: `Write Then the output is "${name}":` };
 };
 
 const placeOf = (scenario: Scenario, rule: string): number => {
@@ -94,94 +101,91 @@ const shapeTold = ({ steps }: Scenario, rule: string, example: string): Told => 
   return { message: "Must check a value only with the step that the value is refused", fix: 'Write Then the value is refused by "<rule URN>", or change the When step to When I run' };
 };
 
-export const readFeature = (source: string, parts: Parts, exampleOf: ExampleOf = () => SCENARIO_EXAMPLE): ReadFeature => {
+export const readFeature = (source: string, facts: DomainFacts): ReadFeature => {
   const lines = source.split("\n");
   const problems: FeatureProblem[] = [];
   const scenarios: Scenario[] = [];
   const broken = new Set<Scenario>();
   let feature: string | undefined;
-  let current: Scenario | undefined;
-  let index = 0;
-  const exampleHere = (step: Step | undefined, output?: string): string => exampleOf(step?.kind === "run" ? step.name : (feature ?? ""), output);
-  const fail = (line: number, rule: Rule, told: Told): void => {
+  let done: string[] = [];
+  const exampleHere = (step: Step | undefined, output?: string): string => exampleOf(facts, step?.kind === "run" ? step.name : feature, output);
+  const fail = (scenario: Scenario, line: number, rule: Rule, told: Told): void => {
     problems.push({ ...problem(line, rule), ...told });
-    if (current !== undefined) broken.add(current);
+    broken.add(scenario);
   };
-  while (index < lines.length) {
+  for (const [index, full] of lines.entries()) {
+    const line = full.trim();
+    if (index < done.length || line === "") continue;
     const number = index + 1;
-    const line = (lines[index] ?? "").trim();
-    index += 1;
-    if (line === "") continue;
     if (feature === undefined) {
       const named = /^Feature: (.+)$/u.exec(line);
-      if (named?.[1] === undefined) return { problems: [{ ...problem(number, knownStepRule), message: "Must be a Feature line, because it is the first line of the file", found: line, fix: "Write Feature: and the name of the operation before the first scenario", example: "Feature: <operation name>" }] };
-      feature = named[1].trim();
+      if (named === null) return { problems: [{ ...problem(number, knownStepRule), message: "Must be a Feature line, because it is the first line of the file", found: line, fix: "Write Feature: and the name of the operation before the first scenario", example: "Feature: <operation name>" }] };
+      feature = named[1]!.trim();
       continue;
     }
     const titled = /^Scenario: (.+)$/u.exec(line);
-    if (titled?.[1] !== undefined) {
-      current = { title: titled[1].trim(), line: number, steps: [] };
-      scenarios.push(current);
+    if (titled !== null) {
+      scenarios.push({ title: titled[1]!.trim(), line: number, steps: [] });
       continue;
     }
+    const current = scenarios.at(-1);
     if (current === undefined || broken.has(current)) continue;
-    const step = STEPS.map((candidate) => ({ candidate, match: candidate.pattern.exec(line) })).find(({ match }) => match !== null);
-    const name = step?.match?.[1] ?? (step === undefined ? undefined : "");
-    if (step === undefined || name === undefined) {
-      fail(number, knownStepRule, { ...stepTold(line), ...(line.startsWith("Then the run fails") ? { fix: FAILS_FIX } : {}) });
+    const [step] = STEPS.flatMap(({ pattern, ...form }) => {
+      const match = pattern.exec(line);
+      return match === null ? [] : [{ ...form, name: match.slice(1).join("") }];
+    });
+    if (step === undefined) {
+      fail(current, number, knownStepRule, { ...stepTold(line), ...(line.startsWith("Then the run fails") ? { fix: FAILS_FIX } : {}) });
       continue;
     }
-    const { kind, part, doc } = step.candidate;
+    const { kind, part, doc, name } = step;
     const found: Step = { kind, line: number, name };
-    if (doc && (lines[index] ?? "").trim() === '"""') {
-      const indent = (lines[index] ?? "").indexOf('"""');
-      const close = lines.findIndex((text, at) => at > index && text.trim() === '"""');
-      if (close < 0) {
-        fail(index + 1, scenarioShapeRule, { message: "Must have an end of the doc string", fix: 'Write a line with """ after the last line of the value', example: exampleHere(isRun(kind) ? found : current.steps[0], name) });
+    const opening = lines[index + 1];
+    if (doc && opening?.trim() === '"""') {
+      const indent = opening.indexOf('"""');
+      const close = lines.findIndex((text, place) => place > index + 1 && text.trim() === '"""');
+      if (close === -1) {
+        fail(current, number + 1, scenarioShapeRule, { message: "Must have an end of the doc string", fix: 'Write a line with """ after the last line of the value', example: exampleHere(current.steps[0] ?? found, name) });
         break;
       }
       found.doc = lines
-        .slice(index + 1, close)
+        .slice(index + 2, close)
         .map((text) => text.slice(Math.min(indent, text.length - text.trimStart().length)))
         .join("\n");
-      index = close + 1;
+      done = lines.slice(0, close + 1);
     }
-    if (part !== undefined && !parts[part].has(name)) {
-      const known = parts[part];
-      fail(number, knownStepRule, partTold(part, name, [...known.keys()]));
+    if (part !== undefined && !namesOf(facts, part).includes(name)) {
+      fail(current, number, knownStepRule, partTold(part, name, namesOf(facts, part)));
       continue;
     }
     const isWhen = WHEN.includes(kind);
     const order = current.steps.length;
     if ((isWhen && order !== 0) || (!isWhen && order !== 1)) {
       const [message, fix] = order === 0 ? ["Must have a When step before its Then step", "Write a When step before this line"] : [`Must have one ${isWhen ? "When" : "Then"} step`, "Remove this step, or write Scenario: and a title before it to start another scenario"];
-      fail(number, scenarioShapeRule, { message, found: line, fix, example: exampleHere(current.steps[0]) });
+      fail(current, number, scenarioShapeRule, { message, found: line, fix, example: exampleHere(current.steps[0]) });
       continue;
     }
-    if (misfits(parts, current.steps[0], found)) {
-      const told = kind === "output" ? { message: `Must have no colon and no value, because the output ${name} has no value`, fix: `Write Then the output is "${name}", and remove the doc string` } : { message: `Must have a colon and a value, because the output ${name} has a value`, fix: `Write Then the output is "${name}":, with the value in a doc string`, example: exampleHere(current.steps[0], name) };
-      fail(number, scenarioShapeRule, { ...told, found: line });
+    const told = valueTold(facts, current.steps[0], found, exampleHere(current.steps[0], name));
+    if (told !== undefined) {
+      fail(current, number, scenarioShapeRule, { ...told, found: line });
       continue;
     }
     current.steps.push(found);
   }
   if (feature === undefined) return { problems };
-  if (scenarios.length === 0) return { problems: [...problems, { ...problem(1, scenarioShapeRule), message: "Must have a scenario", fix: "Add a scenario to the file, in the form of the example", example: exampleHere(undefined) }] };
-  for (const scenario of scenarios) {
-    if (!broken.has(scenario) && scenario.steps.length < 2) {
-      problems.push({ ...problem(scenario.line, scenarioShapeRule), message: "Must have one When step and one Then step", found: `${String(scenario.steps.length)} steps`.replace(/^1 steps$/u, "only the When step"), fix: `Add ${scenario.steps.length === 0 ? "a When step and a Then step" : "a Then step"} to the scenario`, example: exampleHere(scenario.steps[0]) });
-      broken.add(scenario);
-    }
-  }
-  const whole = scenarios.filter((scenario) => !broken.has(scenario));
-  const sorted = (): FeatureProblem[] => problems.sort((a, b) => a.line - b.line);
-  if (whole.length === 0) return { problems: sorted() };
-  const values = (valueOf(feature, whole) as { scenarios: unknown[] }).scenarios;
+  if (scenarios.length === 0) return { problems: [{ ...problem(1, scenarioShapeRule), message: "Must have a scenario", fix: "Add a scenario to the file, in the form of the example", example: exampleHere(undefined) }] };
   const read: ScenarioValue[] = [];
-  whole.forEach((scenario, index) => {
-    const parsed = parse(ScenarioSchema, values[index]);
+  for (const scenario of scenarios.filter((each) => !broken.has(each))) {
+    const [when, then] = scenario.steps;
+    if (then === undefined) {
+      const [found, missing] = when === undefined ? ["0 steps", "a When step and a Then step"] : ["only the When step", "a Then step"];
+      problems.push({ ...problem(scenario.line, scenarioShapeRule), message: "Must have one When step and one Then step", found, fix: `Add ${missing} to the scenario`, example: exampleHere(when) });
+      continue;
+    }
+    const parsed = parse(ScenarioSchema, { title: scenario.title, line: at(scenario.line), when: whenOf(when!), then: thenOf(then) });
     if (parsed.ok) read.push(parsed.value);
-    else for (const issue of parsed.issues) problems.push({ line: placeOf(scenario, issue.rule), rule: issue.rule, message: issue.message, fix: issue.fix, ...shapeTold(scenario, issue.rule, exampleHere(scenario.steps[0], scenario.steps[1]?.name)) });
-  });
-  return read.length === 0 ? { problems: sorted() } : { feature: { name: feature, scenarios: read } as Feature, problems: sorted() };
+    else for (const issue of parsed.issues) problems.push({ line: placeOf(scenario, issue.rule), rule: issue.rule, message: issue.message, fix: issue.fix, ...shapeTold(scenario, issue.rule, exampleHere(when, then.name)) });
+  }
+  const sorted = problems.sort((left, right) => left.line - right.line);
+  return read.length === 0 ? { problems: sorted } : { feature: { name: feature, scenarios: read } as Feature, problems: sorted };
 };

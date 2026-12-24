@@ -49,7 +49,7 @@ test("the turns run each nearest operation alone, then all the others together, 
 const URN = "urn:acme:shop:operation:total";
 const featureOf = (path: string, titles: string[]): { path: string; read: ReturnType<typeof readFeature> } => {
   const scenarios = titles.flatMap((title) => [`  Scenario: ${title}`, `    When I run "${URN}" with:`, '      """', "      1", '      """', '    Then the output is "ok":', '      """', "      1", '      """']);
-  return { path, read: readFeature(["Feature: Total", ...scenarios, ""].join("\n"), { operations: new Map([[URN, new Map([["ok", true]])]]), definitions: new Set(), rules: new Set() }, () => "1") };
+  return { path, read: readFeature(["Feature: Total", ...scenarios, ""].join("\n"), { contract: "total.contract.yaml", operations: [{ urn: URN, input: [], outputs: [{ name: "ok", valued: true }] }], used: [], definitions: [], rules: [], refusals: [], conditions: [], checks: [] }) };
 };
 const orderOf = (features: ReturnType<typeof featureOf>[]): string[] => features.flatMap(({ path, read }) => (read.feature?.scenarios ?? []).map(({ title }) => `${path} ${String(title)}`));
 

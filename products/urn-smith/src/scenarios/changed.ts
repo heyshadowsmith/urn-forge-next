@@ -2,7 +2,7 @@ import { dirname, join } from "node:path";
 import ts from "typescript";
 import { parse } from "yaml";
 import { pathFrom } from "../paths.ts";
-import { type ContractWithFeatures, partsOf } from "./domains.ts";
+import { type ContractWithFeatures, factsOf } from "./domains.ts";
 import { implementationProperties } from "./mutate.ts";
 import type { Sources } from "./purity.ts";
 import { readFeature } from "./read.ts";
@@ -59,10 +59,10 @@ const withoutLines = (value: unknown): unknown => {
 };
 
 const scenarioKeys = (domain: ContractWithFeatures, texts: string[]): Map<string, string[]> => {
-  const parts = partsOf(domain.model, domain.byUrn);
+  const facts = factsOf(domain);
   const keys = new Map<string, string[]>();
   for (const text of texts) {
-    for (const scenario of readFeature(text, parts).feature?.scenarios ?? []) {
+    for (const scenario of readFeature(text, facts).feature?.scenarios ?? []) {
       const owner = scenario.when.kind === "run" ? scenario.when.operation : "";
       keys.set(owner, [...(keys.get(owner) ?? []), JSON.stringify(withoutLines(scenario))].sort());
     }

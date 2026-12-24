@@ -45,9 +45,11 @@ test("the contract declares each problem of the scenario check as a rule, and no
   assert.deepEqual(Object.keys(rules).sort(), [...VALUE_RULES, ...RUN_RULES].sort());
 });
 
-test("the operations of the contract are the checks of its rules", () => {
+const READERS = ["feature-in-text", "problems-of-features", "waivers-in-file"];
+
+test("the operations of the contract are the checks of its rules, and three that give what the checks read", () => {
   const { rules, operations } = parse(TEXT) as { rules: Record<string, { check: string }>; operations: Record<string, unknown> };
-  assert.deepEqual(Object.keys(operations).sort(), Object.values(rules).map(({ check }) => check.split(":").at(-1)).sort());
+  assert.deepEqual(Object.keys(operations).sort(), [...Object.values(rules).map(({ check }) => check.split(":").at(-1)), ...READERS].sort());
 });
 
 test("implementation-present asks for each operation that is not written yet, not only for the implementation file", () => {

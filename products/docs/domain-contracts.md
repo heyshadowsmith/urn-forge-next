@@ -332,16 +332,27 @@ It declares each definition of a parsed feature file, such as `feature`, `scenar
 It also declares each rule that a scenario or an implementation can break.
 [Feature files](feature-files.md) tells how scenarios grade an implementation, and what each problem means.
 
-The rules of this contract are of two sorts:
+The rules of this contract are of four sorts:
 
 - A scenario rule checks one scenario of a feature file.
   The scenario rules are `scenario-shape`, `filled-input` and `filled-scenario`.
   The parse of the `feature` definition runs them on each scenario.
+- A feature rule checks all the feature files of a domain, and needs no run.
+  The feature rules are `known-step`, `plain-number`, `covered-condition`, `covered-output` and `covered-rule`.
+  The input of its check has the lines of each feature file, and what the scenarios need from the contract, such as its operations and rules.
+- The waiver rule `well-formed-waiver` checks the text of the [waivers](feature-files.md#waivers) file.
 - A folder rule, such as `built-files-load`, `enough-generated-inputs`, `inputs-in-time` or `killed-mutant`, checks all the files of a domain folder.
-  These files are the contract, the generated file, the implementation, the feature files and the [waivers](feature-files.md#waivers) file.
+  These files are the contract, the generated file, the implementation, the feature files and the waivers file.
   The input of its check is a map from each file name to the text of the file.
   The [`check` and `test` commands](feature-files.md#the-check-and-test-commands) find these problems.
 
+Three more operations give what these checks read:
+
+- `feature-in-text` gives the feature that a file holds.
+- `problems-of-features` gives each problem that the feature files have without a run, with its message and its fix.
+- `waivers-in-file` gives the waivers of a file, and the line of each entry with the wrong form.
+
+The `test` command reads the files and finds their problems with the same functions.
 The URN of each rule starts with `urn:urn-smith:scenario-checking:rule:`.
 Like the contract-checking contract, a set does not hold this contract.
 
