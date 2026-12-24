@@ -67,6 +67,8 @@ Before you use `bands`, set these rulesets in the repository settings.
   The contracts that the product ships stay on the `code` Surface.
 - The golden model snapshots of the product are on the `test` Surface too, as [decision 0024](decisions/0024-score-golden-snapshots-as-tests.md) explains.
 - The test files and the feature files of the product are also on the `test` Surface, as [decision 0029](decisions/0029-score-the-product-tests-as-tests.md) explains.
+- The copies of the core that the build writes into each tool are at tier 1, as [decision 0040](decisions/0040-score-the-copies-of-the-core-as-generated-files.md) explains.
+  The other scripts of the risk scan stay at tier 5.
 - A data file that covered code imports, such as a JSON schema, gets its Detection from the suite.
   It scores a Detection of 3 when the suite passes and 5 when it fails.
 - A workflow that runs on `pull_request` scores a Detection of 2.

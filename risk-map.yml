@@ -40,9 +40,9 @@ surfaces:
 instruction_imports: true
 
 tiers:
-  5: ["/risk-map.yml", "/tools/risk-scan/**", "/tools/pr-prep/risk-scan.ts"]
-  2: ["/tools/**", "/.github/**", "/.husky/**", "/.agents/**", "/.claude/**"]
-  1: ["/knowledge/**", "/products/docs/**", "*.generated.*", "*_generated.*"]
+  5: ["/risk-map.yml", "/tools/risk-scan/**", "/tools/pr-prep/risk-scan.ts", "!/tools/*/{case-folding.generated,core.generated,core.implementation,i-regexp,runtime,time-zone-data.generated,tz-version}.ts"]
+  2: ["/tools/**", "!/tools/*/{case-folding.generated,core.generated,core.implementation,i-regexp,runtime,time-zone-data.generated,tz-version}.ts", "/.github/**", "/.husky/**", "/.agents/**", "/.claude/**"]
+  1: ["/knowledge/**", "/products/docs/**", "*.generated.*", "*_generated.*", "/tools/*/{case-folding.generated,core.generated,core.implementation,i-regexp,runtime,time-zone-data.generated,tz-version}.ts"]
 
 irreversible_paths: []
 
