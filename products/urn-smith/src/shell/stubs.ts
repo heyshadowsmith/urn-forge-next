@@ -1,7 +1,8 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, normalize } from "node:path";
 import { pathToFileURL } from "node:url";
-import { type ContractFile, problemLines } from "../contract/check-set.ts";
+import type { ContractFile } from "../contract/check-set.ts";
+import { problemLines } from "../contract/problem-lines.ts";
 import type * as Runtime from "../contracts/runtime.ts";
 import { builtFilesLoadRule } from "../contracts/scenario-checking.generated.ts";
 import type { DomainModel } from "../model/model.ts";

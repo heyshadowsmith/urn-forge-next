@@ -1,5 +1,6 @@
 import { basename, dirname } from "node:path";
-import { problemLines } from "../contract/check-set.ts";
+import { WAIVER_EXAMPLE } from "./told.ts";
+import { problemLines } from "../contract/problem-lines.ts";
 import { killedMutantRule, neededWaiverRule, wellFormedWaiverRule } from "../contracts/scenario-checking.generated.ts";
 import { camel } from "../emit/typescript/names.ts";
 import { pathFrom } from "../paths.ts";
@@ -46,7 +47,7 @@ export const foundMutants = (domain: ContractWithFeatures, troubled: Set<string>
   for (const [name, operation] of Object.entries(domain.model.operations)) {
     if (!troubled.has(operation.urn) && !gaps.has(operation.urn)) graded.set(camel(name), operation.urn);
   }
-  const lines = malformed.flatMap((line) => problemLines(`${waiversPath}:${String(line)}`, problem(0, wellFormedWaiverRule)));
+  const lines = malformed.flatMap((line) => problemLines(`${waiversPath}:${String(line)}`, { ...problem(0, wellFormedWaiverRule), example: WAIVER_EXAMPLE }));
   const mutants = files.flatMap((file) => mutantsOf(file.text).map((mutant) => ({ file, mutant })));
   const waived = new Map<Mutant, Waiver>();
   for (const waiver of waivers) {

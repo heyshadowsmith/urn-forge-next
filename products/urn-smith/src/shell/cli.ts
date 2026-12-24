@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { mkdirSync } from "node:fs";
 import { type Command, commandOf, USAGE } from "../command.ts";
-import { checkContractFiles, problemLines } from "../contract/check-set.ts";
+import { checkContractFiles } from "../contract/check-set.ts";
+import { problemLines, problemPlace } from "../contract/problem-lines.ts";
 import { paint, usesColor } from "../paint.ts";
 import { coverageLines } from "../scenarios/coverage.ts";
 import { featureProblemLines } from "../scenarios/domains.ts";
@@ -22,7 +23,7 @@ const check = async ({ strict, paths, test, base }: Extract<Command, { kind: "ch
   let failed = errors.length > 0 || (strict && warnings.length > 0);
   for (const [name, problems] of Object.entries(checkContractFiles(files))) {
     for (const problem of problems) {
-      lines.push(...problemLines(`${name}#${problem.path}`, problem));
+      lines.push(...problemLines(problemPlace(name, problem), problem));
       if (problem.severity === "error" || strict) failed = true;
     }
   }
@@ -51,4 +52,7 @@ if (command === undefined) {
   process.stderr.write(USAGE);
   process.exit(2);
 }
-process.exit((await (command.kind === "build" ? build(command) : check(command))) ? 1 : 0);
+const failed = await (command.kind === "build" ? build(command) : check(command));
+process.stdout.write("", () => {
+  process.exit(failed ? 1 : 0);
+});

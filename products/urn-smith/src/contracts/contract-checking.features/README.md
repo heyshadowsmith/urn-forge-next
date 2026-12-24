@@ -29,6 +29,8 @@ This directory contains the scenarios of each rule of `urn:urn-smith:contract-ch
 - [`listed-place-check.feature`](listed-place-check.feature) runs `listed-place-check` on rules at places that their `applies-to` does not list, and on rules at places that it lists.
 - [`loaded-contract-check.feature`](loaded-contract-check.feature) runs `loaded-contract-check` on a contract in the `uses` section with no file, and on files that do not break the rule.
 - [`message-parameters-check.feature`](message-parameters-check.feature) runs `message-parameters-check` on failure messages and fixes that name something other than a parameter of the rule, and on files that keep the rule.
+- [`messages-of-problems.feature`](messages-of-problems.feature) runs `problems-of-set` on the mistakes of [`fixtures/messages`](../../../fixtures/messages/README.md), and reads what each message found, allows, tells to change and shows.
+- [`messages-of-small-contracts.feature`](messages-of-small-contracts.feature) runs `problems-of-set` on small contracts with one or two mistakes, one for each part of a message that no other scenario needs.
 - [`named-contract-check.feature`](named-contract-check.feature) runs `named-contract-check` on a `uses` section that lists this contract or a contract that no part names, and on files that keep the rule.
 - [`one-file-per-contract-check.feature`](one-file-per-contract-check.feature) runs `one-file-per-contract-check` on two files of one contract, and on files that do not break the rule.
 - [`parse-rule-in-core-check.feature`](parse-rule-in-core-check.feature) runs `parse-rule-in-core-check` on a rule with no check outside the core, and on a rule with a check.
@@ -44,4 +46,6 @@ This directory contains the scenarios of each rule of `urn:urn-smith:contract-ch
 - [`string-keys-check.feature`](string-keys-check.feature) runs `string-keys-check` on maps whose keys are a decimal or a string, or a definition of one.
 - [`tagged-variants-check.feature`](tagged-variants-check.feature) runs `tagged-variants-check` on variants that have the property `kind` or are not objects, and on files that keep the rule.
 - [`type-arguments-match-check.feature`](type-arguments-match-check.feature) runs `type-arguments-match-check` on a missing, an extra or an incorrect type argument, and on correct ones.
+- [`type-with-structure-check.feature`](type-with-structure-check.feature) runs `type-with-structure-check` on a property and on items of a kind with no structure, and on a definition of a kind.
 - [`unique-domain-check.feature`](unique-domain-check.feature) runs `unique-domain-check` on two contracts with one domain, and on two contracts with two domains.
+- [`valid-yaml-check.feature`](valid-yaml-check.feature) runs `valid-yaml-check` on a repeated section, a line with no colon, an unknown alias and a second document, and on correct YAML.

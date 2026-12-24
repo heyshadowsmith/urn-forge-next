@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { nearestTo, turnsOf } from "./nearest.ts";
+import { failedFirst, nearestTo, turnsOf } from "./nearest.ts";
+import { readFeature } from "./read.ts";
 
 const SOURCE = `import { other } from "./other.ts";
 const low = 1;
@@ -43,4 +44,20 @@ test("the turns run each nearest operation alone, then all the others together, 
   assert.deepEqual(turnsOf(["a", "b"], []), [["a", "b"]]);
   assert.deepEqual(turnsOf(["a", "b"], ["b", "a"]), [["b"], ["a"]]);
   assert.deepEqual(turnsOf(["a"], ["b"]), [["a"]]);
+});
+
+const URN = "urn:acme:shop:operation:total";
+const featureOf = (path: string, titles: string[]): { path: string; read: ReturnType<typeof readFeature> } => {
+  const scenarios = titles.flatMap((title) => [`  Scenario: ${title}`, `    When I run "${URN}" with:`, '      """', "      1", '      """', '    Then the output is "ok":', '      """', "      1", '      """']);
+  return { path, read: readFeature(["Feature: Total", ...scenarios, ""].join("\n"), { operations: new Map([[URN, new Map([["ok", true]])]]), definitions: new Set(), rules: new Set() }, () => "1") };
+};
+const orderOf = (features: ReturnType<typeof featureOf>[]): string[] => features.flatMap(({ path, read }) => (read.feature?.scenarios ?? []).map(({ title }) => `${path} ${String(title)}`));
+
+test("the scenario that failed last runs first for the next mutant, and none is left out", () => {
+  const features = [featureOf("a.feature", ["one", "two"]), featureOf("b.feature", ["three", "four", "five"])];
+  const all = orderOf(features);
+  assert.equal(all.length, 5);
+  assert.deepEqual(orderOf(failedFirst(features, "b.feature:16 error: breaks a rule")), ["b.feature four", "b.feature three", "b.feature five", "a.feature one", "a.feature two"]);
+  assert.deepEqual(orderOf(failedFirst(features, "b.feature:12 error: breaks a rule")), ["b.feature four", "b.feature three", "b.feature five", "a.feature one", "a.feature two"]);
+  assert.deepEqual(orderOf(failedFirst(features, "c.feature:12 error: breaks a rule")), all);
 });

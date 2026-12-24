@@ -90,7 +90,9 @@ test("build prints each problem the way check does, and writes nothing when one 
     assert.equal(result.failed, true);
     assert.deepEqual(result.written, []);
     assert.deepEqual(readdirSync(out), []);
-    assert.ok(result.lines.length > 0 && result.lines.every((line, i) => [line.startsWith("billing.contract.yaml#") && line.includes(" error: breaks "), line.startsWith("  Must "), line.startsWith("  fix: ")][i % 3]), result.lines.join("\n"));
+    assert.match(result.lines[0] ?? "", /^billing\.contract\.yaml:\d+#\S* error: breaks /u);
+    assert.match(result.lines[1] ?? "", /^ {2}Must \S/u);
+    assert.ok(result.lines.slice(2).every((line) => line.startsWith("  ")) && result.lines.some((line) => line.startsWith("  fix: ")), result.lines.join("\n"));
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
@@ -101,10 +103,9 @@ test("build goes on after a warning, and stops on it with strict", () => {
   try {
     const loose = buildContractSet([CATALOG, BILLING], out);
     assert.equal(loose.failed, false);
-    assert.equal(loose.lines.length, 3);
-    assert.match(loose.lines[0] ?? "", /^billing\.contract\.yaml#\S* warning: breaks /);
+    assert.match(loose.lines[0] ?? "", /^billing\.contract\.yaml:\d+#\S* warning: breaks /);
     assert.match(loose.lines[1] ?? "", /^ {2}Must \S/);
-    assert.match(loose.lines[2] ?? "", /^ {2}fix: \S/);
+    assert.equal(loose.lines.filter((line) => line.startsWith("  fix: ")).length, 1);
     assert.ok(loose.written.includes(join(out, "billing.generated.ts")));
     rmSync(out, { recursive: true, force: true });
     mkdirSync(out);

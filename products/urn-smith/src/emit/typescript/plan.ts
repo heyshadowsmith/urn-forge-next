@@ -1,4 +1,5 @@
-import { type ContractFile, problemLines } from "../../contract/check-set.ts";
+import type { ContractFile } from "../../contract/check-set.ts";
+import { problemLines, problemPlace } from "../../contract/problem-lines.ts";
 import { buildModels, coreModel } from "../../model/normalize.ts";
 import { emitContract, fileName, implementationFileName, implementationStubText } from "./emit.ts";
 
@@ -19,7 +20,7 @@ export const COPIED_FILES = ["core.implementation.ts", "core.generated.ts", "cas
 
 export const buildPlan = (files: ContractFile[], strict: boolean): BuildPlan => {
   const built = buildModels(files);
-  const lines = Object.entries(built.problems).flatMap(([name, problems]) => problems.flatMap((problem) => problemLines(`${name}#${problem.path}`, problem)));
+  const lines = Object.entries(built.problems).flatMap(([name, problems]) => problems.flatMap((problem) => problemLines(problemPlace(name, problem), problem)));
   if (built.models === undefined || (strict && lines.length > 0)) return { lines, failed: true, domains: [], generated: [], stubs: [] };
   const models = Object.values(built.models);
   const set = [...models, coreModel()];

@@ -40,16 +40,36 @@ export const checkCycles = (own: string, file: Record<string, unknown>, find: Fi
     return finite(kind, args, inner);
   };
 
+  const chainOf = (urn: string): string[] => {
+    const before = new Map<string, string>();
+    const reached = [urn];
+    for (const from of reached) {
+      for (const next of edges(find(from))) {
+        if (before.has(next)) continue;
+        before.set(next, from);
+        reached.push(next);
+      }
+    }
+    const chain = [before.get(urn)!, urn];
+    while (chain[0] !== urn) chain.unshift(before.get(chain[0]!)!);
+    return chain;
+  };
+  const endless = (name: string, urn: string): Partial<ProblemWithoutSeverity> => {
+    const part = find(urn);
+    const property = requiredOf(part).find((each) => !finite(valueOf(valueOf(part, "properties"), each), new Map(), [urn]));
+    return property === undefined ? {} : { found: `${name} must have ${property}, which leads back to ${name}`, fix: `Remove ${property} from the properties of the rule required-properties, or give ${property} the type of a list` };
+  };
+
   const urnsOf = (sort: string): { name: string; urn: string }[] => keys(valueOf(file, `${sort}s`)).map((name) => ({ name, urn: `${own}:${sort}:${name}` }));
   const isCyclic = (urn: string): boolean => reachedFrom(urn, new Set()).has(urn);
   return [
     ...SORTS.flatMap((sort) =>
       urnsOf(sort)
         .filter(({ urn }) => isCyclic(urn))
-        .map(({ name }) => ({ path: `/${sort}s/${name}`, rule: `${CONTRACT_CHECKING_URN}:rule:acyclic-parts`, message: `Must not reach the ${sort} itself through other parts` })),
+        .map(({ name }) => ({ path: `/${sort}s/${name}`, rule: `${CONTRACT_CHECKING_URN}:rule:acyclic-parts`, message: `Must not reach the ${sort} itself through other parts`, found: chainOf(`${own}:${sort}:${name}`).join(" -> "), fix: "Change one part of the chain so that it does not name the next part" })),
     ),
     ...urnsOf("definition")
       .filter(({ urn }) => !isCyclic(urn) && !definitionFinite(urn, new Map(), []))
-      .map(({ name }) => ({ path: `/definitions/${name}`, rule: `${CONTRACT_CHECKING_URN}:rule:finite-definition`, message: "Must have a finite value: a list, a map, an optional property or another variant must end each chain back to it" })),
+      .map(({ name, urn }) => ({ path: `/definitions/${name}`, rule: `${CONTRACT_CHECKING_URN}:rule:finite-definition`, message: "Must have a finite value: a list, a map, an optional property or another variant must end each chain back to it", ...endless(name, urn) })),
   ];
 };

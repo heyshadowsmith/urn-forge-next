@@ -1,4 +1,4 @@
-import { isAlias, isCollection, isPair, isScalar, isSeq, parseDocument, visit } from "yaml";
+import { isAlias, isCollection, isMap, isNode, isPair, isScalar, isSeq, LineCounter, parseDocument, visit, type YAMLError } from "yaml";
 
 export class YamlNumber {
   readonly source: string;
@@ -27,14 +27,36 @@ const pathOf = (path: readonly unknown[], node: unknown): string => {
     .join("");
 };
 
-export const readYaml = (text: string): { value: unknown; flows: string[]; keys: string[] } => {
-  const document = parseDocument(text, { schema: "core" });
+export interface YamlFault {
+  code: string;
+  line: number;
+  message: string;
+}
+
+export interface YamlRead {
+  value: unknown;
+  flows: string[];
+  keys: string[];
+  faults: YamlFault[];
+  lineOf: (path: readonly string[]) => number | undefined;
+}
+
+const faultOf = ({ code, message, linePos }: YAMLError): YamlFault => ({ code, line: linePos![0].line, message: message.split("\n")[0]!.replace(/ at line .*$/u, "") });
+
+export const readYaml = (text: string): YamlRead => {
+  const lineCounter = new LineCounter();
+  const document = parseDocument(text, { schema: "core", lineCounter });
+  const faults = document.errors.map(faultOf);
+  const lineAt = (node: unknown): number | undefined => (isNode(node) ? lineCounter.linePos(node.range![0]).line : undefined);
   const flows: string[] = [];
   const keys: string[] = [];
   const flow = (path: readonly unknown[], node: { flow?: boolean }): void => {
     if (node.flow === true) flows.push(pathOf(path, node));
   };
   visit(document, {
+    Alias(_key, node) {
+      if (node.resolve(document) === undefined) faults.push({ code: "UNKNOWN_ALIAS", line: lineAt(node)!, message: `Unknown alias ${node.source}` });
+    },
     Pair(_key, node, path) {
       const { key } = node;
       if (isCollection(isAlias(key) ? key.resolve(document) : key)) keys.push(`${pathOf(path, node)}/${String(key)}`);
@@ -49,5 +71,16 @@ export const readYaml = (text: string): { value: unknown; flows: string[]; keys:
       if (typeof node.value === "number" || typeof node.value === "bigint") node.value = new YamlNumber(node.source ?? "");
     },
   });
-  return { value: keys.length === 0 ? document.toJS() : undefined, flows, keys };
+  const lineOf = (path: readonly string[]): number | undefined => {
+    let node: unknown = document.contents;
+    let line = lineAt(node);
+    for (const key of path) {
+      const pair = isMap(node) ? node.items.find((item) => String(item.key) === key) : undefined;
+      const item = isSeq(node) ? node.items[Number(key)] : undefined;
+      line = lineAt(pair?.key ?? item) ?? line;
+      node = pair?.value ?? item;
+    }
+    return line;
+  };
+  return { value: keys.length === 0 && faults.length === 0 ? document.toJS() : undefined, flows, keys, faults, lineOf };
 };

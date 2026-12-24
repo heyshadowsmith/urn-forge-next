@@ -1,0 +1,713 @@
+- name: type-typo
+  edits:
+    - after: "  status:"
+      find: "type: string"
+      write: "type: strng"
+- name: type-number
+  edits:
+    - find: "quantity: decimal"
+      write: "quantity: number"
+- name: type-integer
+  edits:
+    - find: "quantity: decimal"
+      write: "quantity: integer"
+- name: type-text
+  edits:
+    - after: "  note:"
+      find: "type: string"
+      write: "type: text"
+- name: type-list
+  edits:
+    - find: "type: array"
+      write: "type: list"
+- name: type-list-inline
+  edits:
+    - find: |2-
+                urn:urn-smith:core:definition:list-of:
+                  t: string
+      write: "        list-of: string"
+- name: type-array-word
+  edits:
+    - find: |2-
+              tags:
+                urn:urn-smith:core:definition:list-of:
+                  t: string
+      write: "      tags: array"
+- name: type-enum
+  edits:
+    - after: "  status:"
+      find: "type: string"
+      write: "type: enum"
+- name: part-typo
+  edits:
+    - find: "items: urn:acme:shop:definition:order-line"
+      write: "items: urn:acme:shop:definition:order-line~"
+- name: part-plural
+  edits:
+    - find: "price: urn:acme:shop:definition:price"
+      write: "price: urn:acme:shop:definition:prices"
+- name: part-short
+  edits:
+    - find: "lines: urn:acme:shop:definition:order-lines"
+      write: "lines: order-lines"
+- name: part-section
+  edits:
+    - find: "status: urn:acme:shop:definition:status"
+      write: "status: urn:acme:shop:rule:status"
+- name: part-domain-typo
+  edits:
+    - find: "status: urn:acme:shop:definition:status"
+      write: "status: urn:acme:shop~:definition:status"
+- name: part-other-typo
+  edits:
+    - find: people:definition:customer-id
+      write: people:definition:customer-ident
+- name: rule-typo
+  edits:
+    - find: urn:urn-smith:core:rule:at-most-characters
+      write: urn:urn-smith:core:rule:at-most-chars
+- name: rule-max-length
+  edits:
+    - find: urn:urn-smith:core:rule:at-most-characters
+      write: urn:urn-smith:core:rule:max-length
+- name: rule-short
+  edits:
+    - find: urn:urn-smith:core:rule:one-of-choices
+      write: one-of-choices
+- name: rule-wrong-section
+  edits:
+    - find: "urn:acme:shop:rule:paid-with-payment: none"
+      write: "urn:acme:shop:definition:paid-with-payment: none"
+- name: key-typo
+  edits:
+    - find: "intent: Holds each"
+      write: "intnet: Holds each"
+- name: key-synonym
+  edits:
+    - find: "fix: Add the payment"
+      write: "solution: Add the payment"
+- name: key-type-params
+  edits:
+    - after: "  note:"
+      find: "type-parameters: none"
+      write: "typeParameters: none"
+- name: key-extra-example
+  edits:
+    - after: "  note:"
+      find: "type: string"
+      write: |-
+        example: gift wrap
+            type: string
+- name: key-optional
+  edits:
+    - after: "  note:"
+      find: "type: string"
+      write: |-
+        optional: true
+            type: string
+- name: key-required
+  edits:
+    - find: |2
+            rules:
+              - urn:urn-smith:core:rule:required-properties:
+                  properties:
+                    - item
+                    - price
+                    - quantity
+      write: |2
+            required:
+              - item
+              - price
+              - quantity
+            rules: none
+- name: key-output
+  edits:
+    - after: "  total:"
+      find: |2
+            outputs:
+      write: |2
+            output:
+- name: name-snake
+  edits:
+    - find: "  order-lines:"
+      write: "  order_lines:"
+    - find: definition:order-lines
+      write: definition:order_lines
+- name: name-camel-property
+  edits:
+    - find: "      quantity: decimal"
+      write: "      unitQuantity: decimal"
+    - find: |2
+                    - quantity
+      write: |2
+                    - unitQuantity
+- name: name-reserved
+  edits:
+    - find: |2-
+          note:
+            description
+      write: |2-
+          string:
+            description
+    - find: definition:note
+      write: definition:string
+- name: name-constructor
+  edits:
+    - find: "      note: "
+      write: "      constructor: "
+- name: miss-intent
+  edits:
+    - find: |2
+            intent: Names one item
+      write: ""
+- name: miss-rules
+  edits:
+    - after: "  cash-payment:"
+      find: |2
+            rules: none
+      write: ""
+- name: miss-type-params
+  edits:
+    - after: "  send:"
+      find: |2
+            type-parameters: none
+      write: ""
+- name: miss-when
+  edits:
+    - after: "  total:"
+      find: |2
+                  when: always
+      write: ""
+- name: miss-properties
+  edits:
+    - find: |2
+            properties:
+              ending: string
+      write: ""
+- name: miss-items
+  edits:
+    - find: |2
+            items: urn:acme:shop:definition:order-line
+      write: ""
+- name: miss-keys
+  edits:
+    - find: |2
+            keys: urn:acme:shop:definition:sku
+      write: ""
+- name: miss-variants
+  edits:
+    - find: |2
+            variants:
+              card: urn:acme:shop:definition:card-payment
+              cash: urn:acme:shop:definition:cash-payment
+      write: ""
+- name: miss-check
+  edits:
+    - find: |2
+            check: urn:acme:shop:operation:paid-with-payment-check
+      write: ""
+- name: miss-version
+  edits:
+    - find: |2
+          version: 1.0.0
+      write: ""
+- name: miss-operations
+  edits:
+    - find: |
+        operations:
+          paid-with-payment-check:
+            description: True when the order is open or has a payment
+            intent: Checks the rule paid-with-payment
+            type-parameters: none
+            input: urn:acme:shop:definition:order-check-input
+            outputs:
+              - result:
+                  value: boolean
+                  rules: none
+                  when: always
+            rules: none
+          total:
+            description: The sum of the price times the quantity of each line
+            intent: Gives each program the same total
+            type-parameters: none
+            input: urn:acme:shop:definition:order
+            outputs:
+              - result:
+                  value: decimal
+                  rules: none
+                  when: always
+            rules: none
+          send:
+            description: Sends an order that is paid
+            intent: Keeps an order that is not paid in the shop
+            type-parameters: none
+            input: urn:acme:shop:definition:order
+            outputs:
+              - refused:
+                  value: none
+                  rules: none
+                  when: urn:acme:shop:operation:cannot-send
+              - done:
+                  value: none
+                  rules: none
+                  when: otherwise
+            rules: none
+          cannot-send:
+            description: True when the order is not paid
+            intent: Tells a caller why send refuses an order
+            type-parameters: none
+            input: urn:acme:shop:definition:order
+            outputs:
+              - result:
+                  value: boolean
+                  rules: none
+                  when: always
+            rules: none
+      write: ""
+    - find: |2
+              - urn:acme:shop:rule:paid-with-payment: none
+      write: ""
+    - find: |-
+        
+        rules:
+          paid-with-payment:
+            description: An order that is paid has a payment
+            intent: Keeps an order with no payment from being paid
+            applies-to:
+              - object
+            check: urn:acme:shop:operation:paid-with-payment-check
+            failure-message: An order that is paid must have a payment
+            fix: Add the payment to the order
+            severity: error
+      write: |-
+        
+        rules: none
+- name: form-properties-list
+  edits:
+    - find: "      ending: string"
+      write: "      - ending: string"
+- name: form-outputs-map
+  edits:
+    - find: |2-
+              - result:
+                  value: decimal
+                  rules: none
+                  when: always
+      write: |2-
+              result:
+                value: decimal
+                rules: none
+                when: always
+- name: form-rules-map
+  edits:
+    - find: |2-
+              - urn:urn-smith:core:rule:at-least-items:
+                  count: 1
+      write: |2-
+              urn:urn-smith:core:rule:at-least-items:
+                count: 1
+- name: form-rule-no-args
+  edits:
+    - find: |2-
+              - urn:urn-smith:core:rule:at-least-items:
+                  count: 1
+      write: "      - urn:urn-smith:core:rule:at-least-items: 1"
+- name: form-rule-bare
+  edits:
+    - find: "      - urn:acme:shop:rule:paid-with-payment: none"
+      write: "      - urn:acme:shop:rule:paid-with-payment"
+- name: form-choices-map
+  edits:
+    - find: |2-
+                  choices:
+                    - open
+                    - paid
+                    - sent
+      write: |2-
+                  choices:
+                    open: Open
+                    paid: Paid
+                    sent: Sent
+- name: form-choices-text
+  edits:
+    - find: |2-
+                  choices:
+                    - open
+                    - paid
+                    - sent
+      write: "          choices: open, paid, sent"
+- name: form-applies-text
+  edits:
+    - find: |2-
+            applies-to:
+              - object
+      write: "    applies-to: object"
+- name: form-required-text
+  edits:
+    - find: |2-
+                  properties:
+                    - value
+      write: "          properties: value"
+- name: form-type-args
+  edits:
+    - find: "          t: string"
+      write: "          type: string"
+- name: form-type-arg-text
+  edits:
+    - find: |2-
+                urn:urn-smith:core:definition:list-of:
+                  t: string
+      write: "        urn:urn-smith:core:definition:list-of: string"
+- name: form-type-no-args
+  edits:
+    - find: |2
+                urn:urn-smith:core:definition:list-of:
+                  t: string
+      write: |2
+                urn:urn-smith:core:definition:list-of
+- name: form-type-params-all
+  edits:
+    - after: "  stock:"
+      find: "type-parameters: none"
+      write: |-
+        type-parameters:
+              t: all
+    - find: "values: decimal"
+      write: "values: t"
+- name: form-flow
+  edits:
+    - find: |2-
+                  choices:
+                    - open
+                    - paid
+                    - sent
+      write: "          choices: [open, paid, sent]"
+- name: form-empty-map
+  edits:
+    - after: "  cash-payment:"
+      find: |2
+            rules: none
+      write: |2
+            rules: []
+- name: form-input-properties
+  edits:
+    - after: "  total:"
+      find: |
+        input: urn:acme:shop:definition:order
+      write: |
+        input:
+              order: urn:acme:shop:definition:order
+- name: form-nested-object
+  edits:
+    - find: "      given: urn:acme:shop:definition:price"
+      write: |2-
+              given:
+                type: decimal
+- name: form-uses-list
+  edits:
+    - find: |-
+        uses:
+          urn:urn-smith:core: 0.1.0
+          urn:acme:people: 2.1.0
+      write: |-
+        uses:
+          - urn:urn-smith:core
+          - urn:acme:people
+- name: extra-items
+  edits:
+    - find: "type: map"
+      write: |-
+        items: decimal
+            type: map
+- name: one-variant
+  edits:
+    - find: |2
+              cash: urn:acme:shop:definition:cash-payment
+      write: ""
+- name: variant-string
+  edits:
+    - find: "cash: urn:acme:shop:definition:cash-payment"
+      write: "cash: string"
+- name: variant-kind
+  edits:
+    - find: "      ending: string"
+      write: "      kind: string"
+- name: identifier-optional
+  edits:
+    - find: "identifier: number"
+      write: "identifier: status"
+    - after: |2-
+              - urn:urn-smith:core:rule:required-properties:
+                  properties:
+                    - number
+      find: |2
+                    - status
+      write: ""
+- name: identifier-missing
+  edits:
+    - find: "identifier: number"
+      write: "identifier: id"
+- name: required-typo
+  edits:
+    - find: |2
+                    - quantity
+      write: |2
+                    - quantity~
+- name: guard-boolean
+  edits:
+    - after: "  total:"
+      find: "when: always"
+      write: "when: true"
+- name: guard-expression
+  edits:
+    - find: "when: urn:acme:shop:operation:cannot-send"
+      write: "when: status != paid"
+- name: guard-one-otherwise
+  edits:
+    - after: "  total:"
+      find: "when: always"
+      write: "when: otherwise"
+- name: guard-two-always
+  edits:
+    - find: "when: urn:acme:shop:operation:cannot-send"
+      write: "when: always"
+    - find: "when: otherwise"
+      write: "when: always"
+- name: guard-not-boolean
+  edits:
+    - find: "when: urn:acme:shop:operation:cannot-send"
+      write: "when: urn:acme:shop:operation:total"
+- name: guard-other-input
+  edits:
+    - find: "when: urn:acme:shop:operation:cannot-send"
+      write: "when: urn:acme:shop:operation:paid-with-payment-check"
+- name: check-not-operation
+  edits:
+    - find: "check: urn:acme:shop:operation:paid-with-payment-check"
+      write: "check: urn:acme:shop:operation:total"
+- name: check-expression
+  edits:
+    - find: "check: urn:acme:shop:operation:paid-with-payment-check"
+      write: "check: value.status = paid"
+- name: severity
+  edits:
+    - find: "severity: error"
+      write: "severity: critical"
+- name: severity-warn
+  edits:
+    - find: "severity: error"
+      write: "severity: warn"
+- name: message-param
+  edits:
+    - find: An order that is paid must have a payment
+      write: An order that is {status} must have a payment
+- name: rule-wrong-kind
+  edits:
+    - find: |-
+        urn:urn-smith:core:rule:at-most-characters:
+                  count: 200
+      write: |-
+        urn:urn-smith:core:rule:at-most-bound:
+                  bound: 200
+- name: rule-arg-name
+  edits:
+    - find: "          digits: 2"
+      write: "          count: 2"
+- name: rule-arg-text
+  edits:
+    - find: "          count: 200"
+      write: "          count: many"
+- name: rule-arg-missing
+  edits:
+    - find: |-
+        at-least-bound:
+                  bound: 0
+      write: "at-least-bound: none"
+- name: bounds-swapped
+  edits:
+    - find: |
+        bound: 0
+      write: |
+        bound: 10000
+    - after: at-most-bound
+      find: |
+        bound: 10000
+      write: |
+        bound: 0
+- name: two-lower
+  edits:
+    - find: "      - urn:urn-smith:core:rule:at-most-bound:"
+      write: |2-
+              - urn:urn-smith:core:rule:more-than-bound:
+                  bound: 1
+              - urn:urn-smith:core:rule:at-most-bound:
+- name: choices-refused
+  edits:
+    - find: |2
+                    - sent
+      write: |2
+                    - sent
+              - urn:urn-smith:core:rule:at-least-characters:
+                  count: 10
+- name: choice-twice
+  edits:
+    - find: |2
+                    - sent
+      write: |2
+                    - paid
+- name: pattern-digit
+  edits:
+    - find: "[A-Z]{3}[0-9]{4}"
+      write: ^[A-Z]{3}\\d{4}$
+- name: number-form
+  edits:
+    - find: "bound: 10000"
+      write: "bound: 10,000"
+- name: number-exp
+  edits:
+    - find: "bound: 10000"
+      write: "bound: 1e4"
+- name: cycle-type
+  edits:
+    - find: "      note: urn:acme:shop:definition:note"
+      write: "      parent: urn:acme:shop:definition:order-line"
+    - find: |2
+                    - quantity
+      write: |2
+                    - quantity
+                    - parent
+- name: map-keys-decimal
+  edits:
+    - find: "keys: urn:acme:shop:definition:sku"
+      write: "keys: decimal"
+- name: uses-missing
+  edits:
+    - find: |2
+          urn:acme:people: 2.1.0
+      write: ""
+- name: uses-extra
+  edits:
+    - find: |2
+          urn:urn-smith:core: 0.1.0
+      write: |2
+          urn:urn-smith:core: 0.1.0
+          urn:acme:billing: 1.0.0
+- name: uses-version
+  edits:
+    - find: "people: 2.1.0"
+      write: "people: 2.0.0"
+- name: uses-core-missing
+  edits:
+    - find: |2
+          urn:urn-smith:core: 0.1.0
+      write: ""
+- name: deprecated
+  edits:
+    - find: people:definition:customer-id
+      write: people:definition:old-name
+- name: domain-file
+  edits:
+    - find: "domain: shop"
+      write: "domain: shopping"
+- name: body
+  edits:
+    - after: "  total:"
+      find: |2
+            outputs:
+      write: |2
+            body: sum(lines.price * lines.quantity)
+            outputs:
+- name: yaml-colon
+  edits:
+    - find: "description: The code of an item in the shop"
+      write: "description: The code: three letters and four digits"
+- name: yaml-tab
+  edits:
+    - find: "    intent: Names one item"
+      write: "\tintent: Names one item"
+- name: yaml-indent
+  edits:
+    - after: "  sku:"
+      find: "    type: string"
+      write: "   type: string"
+- name: two-in-rule
+  edits:
+    - find: "      - urn:urn-smith:core:rule:at-most-bound:"
+      write: "        urn:urn-smith:core:rule:at-most-bound:"
+- name: definition-text
+  edits:
+    - find: |2
+          note:
+            description: A text that the customer writes
+            intent: Tells the shop what the customer wants
+            type: string
+            type-parameters: none
+            rules:
+              - urn:urn-smith:core:rule:at-most-characters:
+                  count: 200
+      write: |2
+          note: string
+- name: items-none
+  edits:
+    - find: "items: urn:acme:shop:definition:order-line"
+      write: "items: none"
+- name: guard-names-itself
+  edits:
+    - find: "when: urn:acme:shop:operation:cannot-send"
+      write: "when: send > 1"
+- name: choice-number
+  edits:
+    - after: "  status:"
+      find: "- paid"
+      write: "- 2"
+- name: type-map-of-kind
+  edits:
+    - after: "  sku:"
+      find: "type: string"
+      write: |-
+        type:
+              string: none
+- name: type-empty
+  edits:
+    - after: "  sku:"
+      find: "type: string"
+      write: "type: {}"
+- name: applies-to-all
+  edits:
+    - find: "applies-to:\n      - object"
+      write: "applies-to: all"
+- name: key-prototype
+  edits:
+    - after: "  sku:"
+      find: "type-parameters: none"
+      write: |-
+        type-parameters:
+              prototype: any
+- name: kind-twice
+  edits:
+    - after: "  stock:"
+      find: "type-parameters: none"
+      write: |-
+        type-parameters:
+              t:
+                - string
+                - string
+- name: rule-use-word
+  edits:
+    - after: "  order-lines:"
+      find: "      - urn:urn-smith:core:rule:at-least-items:\n          count: 1"
+      write: "      - filled"
+- name: property-named-check
+  edits:
+    - find: "      note: urn:acme:shop:definition:note"
+      write: "      check: urn:acme:shop:definition:notes"
+- name: guard-with-logic
+  edits:
+    - find: "when: urn:acme:shop:operation:cannot-send"
+      write: |-
+        when:
+                    size: 1
+- name: argument-nothing
+  edits:
+    - find: "digits: 2"
+      write: "digits:"

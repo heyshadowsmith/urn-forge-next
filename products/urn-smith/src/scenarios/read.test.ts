@@ -97,14 +97,12 @@ test("a doc string that never closes is refused at its first line", () => {
   assert.deepEqual(found(feature(...run(['      """', "      n: 2"]))), ["6 scenario-shape"]);
 });
 
-test("each problem carries the message and the fix of its rule in the contract", () => {
+test("a line that is no step gives the steps that are allowed", () => {
   const [problem] = readFeature(feature("    When I triple 2", ...output()), PARTS).problems;
-  assert.deepEqual(problem, {
-    line: 5,
-    rule: `${RULE}known-step`,
-    message: "Must be one of the eight steps and name a known part by its URN",
-    fix: "Write the step as one of the eight steps, with the full URN of a known part",
-  });
+  assert.deepEqual([problem?.line, problem?.rule, problem?.message, problem?.found, problem?.fix], [5, `${RULE}known-step`, "Must be one of the eight steps", "When I triple 2", "Write the line as one of the allowed steps"]);
+  assert.equal(problem?.allowed?.split(" | ").length, 2);
+  const [other] = readFeature(feature("    Given 2 lines", ...output()), PARTS).problems;
+  assert.equal(other?.allowed?.split(" | ").length, 8);
 });
 
 test("a scenario with a hole leaves each other scenario of the file read", () => {
@@ -136,11 +134,11 @@ test("a Then step with no colon for an output with a value breaks scenario-shape
   assert.deepEqual(found(halt(step, ...doc("      ", "4"))), ["9 scenario-shape"]);
 });
 
-test("a problem in the doc string of an output says how to write each kind of output", () => {
+test("a problem in the doc string of an output says how to write that output", () => {
   const [problem] = readFeature(halt('    Then the output is "stopped":'), PARTS).problems;
   assert.deepEqual([problem?.message, problem?.fix], [
-    "Must give a run its input, a check its value and an output its value if it has one, and follow a check only with a refused value",
-    "Add the colon and the doc string, or remove both for an output with no value, or change the Then step to one that fits the When step",
+    "Must have no colon and no value, because the output stopped has no value",
+    'Write Then the output is "stopped", and remove the doc string',
   ]);
 });
 

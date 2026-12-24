@@ -152,7 +152,7 @@ Its issue goes in `warnings`, and the value stays in the result.
 A value with an incorrect shape gives a core issue, not a rule issue:
 
 - `urn:urn-smith:core:rule:value-fits-type` is a value with an incorrect type, such as `Must be a string`.
-- `urn:urn-smith:core:rule:known-key` is a key that the definition of an object does not list, with the message `Must not be here`.
+- `urn:urn-smith:core:rule:known-key` is a key that the definition of an object does not list, with a message that names the keys of the object, such as `Must not be here, because the object has only id and amount`.
 
 An object or a map must be a plain object, as `JSON.parse` makes it.
 The parse refuses a `Map`, a `Set`, a `Date` and an instance of a class, because JSON cannot hold them.

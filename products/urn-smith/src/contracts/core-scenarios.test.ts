@@ -17,7 +17,7 @@ const FEATURES = join(FOLDER, "core.features");
 const coreDomain = (): ContractWithFeatures => {
   const model = coreModel();
   const byUrn = new Map([[model.contract.urn, model]]);
-  return { contract: join(FOLDER, "core.contract.yaml"), model, byUrn, features: featuresIn(FEATURES, partsOf(model, byUrn)) };
+  return { contract: join(FOLDER, "core.contract.yaml"), model, byUrn, features: featuresIn(FEATURES, partsOf(model, byUrn), model) };
 };
 
 test("the contract path that each problem of the scenarios prints is a file", () => {

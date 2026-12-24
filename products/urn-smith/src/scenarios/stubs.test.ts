@@ -248,7 +248,7 @@ test("an output with no value needs a scenario that expects it, with no doc stri
     };
     assert.deepEqual(problems(), []);
     writeFileSync(ping, `${PING}:\n      """\n      any text at all\n      """\n`);
-    assert.deepEqual(problems(), [`${ping}:8 error: breaks ${RULE}scenario-shape`, `${contract}#/operations/ping/outputs/0 error: breaks ${RULE}covered-output`]);
+    assert.deepEqual(problems(), [`${ping}:8 error: breaks ${RULE}scenario-shape`]);
     writeFileSync(ping, `${PING.replace('"ok"', '"lost"')}\n`);
     assert.deepEqual(problems(), [`${ping}:8 error: breaks ${RULE}step-value-fits-type`, `${contract}#/operations/ping/outputs/0 error: breaks ${RULE}covered-output`]);
     writeFileSync(ping, `${PING}\n`);

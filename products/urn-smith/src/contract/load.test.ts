@@ -54,7 +54,7 @@ test("a pinned contract that is not in the set is refused at its path, with the 
 });
 
 test("a pinned contract at another version is refused at its path, with the message of pinned-version", () => {
-  assert.deepEqual(found([catalog("2.0.0"), ...fixtures]), [`/uses/urn:acme:catalog ${RULE}:pinned-version: Must pin the version of urn:acme:catalog that is given, 2.1.0`]);
+  assert.deepEqual(found([catalog("2.0.0"), ...fixtures]), [`/uses/urn:acme:catalog ${RULE}:pinned-version: Must be the version of urn:acme:catalog that is given`]);
 });
 
 test("a second file of a contract is refused at its path, with the message of one-file-per-contract", () => {

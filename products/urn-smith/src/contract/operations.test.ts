@@ -92,7 +92,7 @@ test("an operation with its input, outputs and rules has no problems", () => {
 });
 
 test("outputs whose guards are out of order are refused at the outputs, with the message of guards-in-order", () => {
-  assert.deepEqual(found(operation("pay", ONE.replace("always", "otherwise"))), [`/operations/pay/outputs ${CONTRACT_CHECKING_URN}:rule:guards-in-order: A single output has the guard always; with more, each names an operation and only the last has otherwise`]);
+  assert.deepEqual(found(operation("pay", ONE.replace("always", "otherwise"))), [`/operations/pay/outputs ${CONTRACT_CHECKING_URN}:rule:guards-in-order: Must have the guard always, because it is the only output`]);
 });
 
 test("an operation with a body is refused at its body, with a fix that points to the implementation", () => {
@@ -105,9 +105,9 @@ test("an operation with a body is refused at its body, with a fix that points to
   }
 });
 
-test("a body key that belongs to no operation is refused as each other unknown key is", () => {
+test("a body key that belongs to no operation is refused with the same message", () => {
   const extra = checkContractFile("billing.contract.yaml", contract(operation("pay", ONE)).replace("      amount: decimal\n", "      amount: decimal\n").replace("rules: none\noperations:", "    body: none\nrules: none\noperations:"));
-  assert.deepEqual(extra.map(({ path, rule, message }) => `${path} ${rule}: ${message}`), ["/definitions/invoice/body urn:urn-smith:core:rule:known-key: Must not be here"]);
+  assert.deepEqual(extra.map(({ path, rule, message }) => `${path} ${rule}: ${message}`), ["/definitions/invoice/body urn:urn-smith:core:rule:known-key: Must not have a body, because a contract holds no implementation"]);
 });
 
 test("a function type is refused as an unknown part at each place that takes a type", () => {

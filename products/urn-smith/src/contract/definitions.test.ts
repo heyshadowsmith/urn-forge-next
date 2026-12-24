@@ -59,14 +59,14 @@ test("a function type is refused at its property, and a definition can have the 
 });
 
 test("a kind without its structure is refused at the definition, with the message of its structure", () => {
-  assert.deepEqual(found(definition("a", "type: object")), [`/definitions/a ${CONTRACT_CHECKING_URN}:rule:structure-of-an-object: An object needs properties, and only an object has properties or an identifier`]);
-  assert.deepEqual(found(definition("a", "type: array")), [`/definitions/a ${CONTRACT_CHECKING_URN}:rule:structure-of-an-array: An array needs items, and only an array has items`]);
-  assert.deepEqual(found(definition("a", "type: map\nvalues: string")), [`/definitions/a ${CONTRACT_CHECKING_URN}:rule:structure-of-a-map: A map needs keys and values, and only a map has keys or values`]);
-  assert.deepEqual(found(definition("a", "type: union")), [`/definitions/a ${CONTRACT_CHECKING_URN}:rule:structure-of-a-union: A union needs variants, and only a union has variants`]);
+  assert.deepEqual(found(definition("a", "type: object")), [`/definitions/a ${CONTRACT_CHECKING_URN}:rule:structure-of-an-object: Must have properties, because its type is object`]);
+  assert.deepEqual(found(definition("a", "type: array")), [`/definitions/a ${CONTRACT_CHECKING_URN}:rule:structure-of-an-array: Must have items, because its type is array`]);
+  assert.deepEqual(found(definition("a", "type: map\nvalues: string")), [`/definitions/a ${CONTRACT_CHECKING_URN}:rule:structure-of-a-map: Must have keys, because its type is map`]);
+  assert.deepEqual(found(definition("a", "type: union")), [`/definitions/a ${CONTRACT_CHECKING_URN}:rule:structure-of-a-union: Must have variants, because its type is union`]);
 });
 
 test("a union of one variant is refused at its variants, with the message of at-least-entries", () => {
-  assert.deepEqual(found(definition("a", "type: union\nvariants:\n  x: string")), [`/definitions/a/variants ${STANDARD}:at-least-entries: Must have 2 or more entries`]);
+  assert.deepEqual(found(definition("a", "type: union\nvariants:\n  x: string")), [`/definitions/a/variants ${STANDARD}:at-least-entries: Must have 2 or more variants`]);
 });
 
 test("a type of two generic definitions is refused at its type, with the message of one-entry", () => {

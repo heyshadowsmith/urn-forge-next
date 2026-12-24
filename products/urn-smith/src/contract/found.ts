@@ -1,7 +1,8 @@
 import { contractFileNameRule, contractInFolderRule, readablePathRule } from "../contracts/contract-checking.generated.ts";
 import type { Rule } from "../contracts/runtime.ts";
 import { causeLine } from "../scenarios/read.ts";
-import { type ContractFile, problemLines } from "./check-set.ts";
+import type { ContractFile } from "./check-set.ts";
+import { problemLines } from "./problem-lines.ts";
 
 const SUFFIX = ".contract.yaml";
 const DOMAIN = /^contract:[ \t]*$[^]*?^ +domain:[ \t]*["']?([a-z0-9-]+)/mu;

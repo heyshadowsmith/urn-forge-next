@@ -9,6 +9,7 @@ import { checkSatisfiable } from "./satisfiable.ts";
 import { createTypes, type FindPart, type Scope, scopeOf } from "./types.ts";
 
 const KINDS = ["boolean", "decimal", "string", "object", "array", "map", "union"];
+const STRUCTURED = ["object", "array", "map", "union"];
 const TYPE_FIELDS = ["type", "items", "keys", "values"];
 const TYPE_MAPS = ["properties", "variants"];
 const SECTIONS = new Map([
@@ -20,7 +21,7 @@ const CORE_CONTRACT = "urn:urn-smith:core";
 
 const URN = /^urn:[a-z0-9-]+:[a-z0-9-]+:(definition|rule|operation):[a-z0-9-]+$/u;
 
-const problem = (path: string, rule: string, message: string): ProblemWithoutSeverity => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:${rule}`, message });
+const problem = (path: string, rule: string, message: string, more: Partial<ProblemWithoutSeverity> = {}): ProblemWithoutSeverity => ({ path, rule: `${CONTRACT_CHECKING_URN}:rule:${rule}`, message, ...more });
 const knownPart = (path: string): ProblemWithoutSeverity => problem(path, "known-part", "Must name a kind, a type parameter of this part, or a part of this contract that exists");
 
 const entries = (value: unknown): [string, unknown][] => (isRecord(value) ? Object.entries(value) : []);
@@ -62,15 +63,15 @@ const split = (urn: string): { contract: string; section: string; name: string }
 
 const resolvePart = (contract: Contract, urn: string, section: string, path: string): { problems: ProblemWithoutSeverity[]; part?: unknown } => {
   const found = split(urn);
-  if (found.section !== section) return { problems: [problem(path, "right-section", `Must name ${section === "operation" ? "an" : "a"} ${section}`)] };
+  if (found.section !== section) return { problems: [problem(path, "right-section", `Must be the URN of a part under ${section}s`)] };
   let parts = contract.parts;
   if (found.contract !== contract.own) {
-    if (!contract.uses.includes(found.contract)) return { problems: [problem(path, "listed-contract", `Must list ${found.contract} in uses with its version`)] };
+    if (!contract.uses.includes(found.contract)) return { problems: [problem(path, "listed-contract", `Must list ${found.contract} in uses with its version`, { found: urn, fix: `Add ${found.contract} with its version to uses` })] };
     const other = contract.findContract(found.contract);
     if (other === undefined) return { problems: [] };
     parts = partsOf(other);
   }
-  const part = valueOf(parts.get(SECTIONS.get(section) ?? ""), found.name);
+  const part = valueOf(parts.get(String(SECTIONS.get(section))), found.name);
   if (part === undefined) return { problems: [knownPart(path)] };
   const deprecated = found.contract !== contract.own && valueOf(part, "deprecated") === true;
   return { problems: deprecated ? [problem(path, "deprecated-part", `Must not name ${urn}, which its contract marks deprecated`)] : [], part };
@@ -85,6 +86,7 @@ const kindProblems = (contract: Contract, scope: Scope, part: unknown, given: un
   });
 
 const resolveType = (contract: Contract, parameters: Scope, name: string, given: unknown, path: string): ProblemWithoutSeverity[] => {
+  if (STRUCTURED.includes(name) && !/^\/definitions\/[^/]+\/type$/u.test(path)) return [problem(path, "type-with-structure", `Must not be ${name} alone, because only a definition says what is in it`)];
   const local = KINDS.includes(name) || parameters.has(name);
   if (!local && !URN.test(name)) return [knownPart(path)];
   const { problems, part } = local ? { problems: [], part: {} } : resolvePart(contract, name, "definition", path);
@@ -121,7 +123,7 @@ export const checkReferences = (file: Record<string, unknown>, findContract: Fin
   return [
     ...contract.uses
       .filter((urn) => urn === own || !named.has(urn))
-      .map((urn) => problem(`/uses/${urn}`, "named-contract", "Must be another contract whose parts this contract names")),
+      .map((urn) => problem(`/uses/${urn}`, "named-contract", "Must be another contract whose parts this contract names", { found: urn, fix: `Remove ${urn} from uses` })),
     ...entries(contract.parts.get("definitions")).flatMap(([name, definition]) => {
       const path = `/definitions/${name}`;
       const parameters = scopeOf(definition, "parameter");
@@ -154,9 +156,9 @@ export const checkReferences = (file: Record<string, unknown>, findContract: Fin
     ...checkRuleArguments(own, file, find),
     ...checkCycles(own, file, find),
     ...checkSatisfiable(own, file, find),
-    ...checkRuleAnswers(valueOf(file, "rules"), find),
+    ...checkRuleAnswers(own, valueOf(file, "operations"), valueOf(file, "rules"), find),
     ...checkMessageParameters(file, find),
     ...checkIdentity(file, find, contractOf),
-    ...checkConditions(valueOf(file, "operations"), find, (urn, section, path) => resolvePart(contract, urn, section, path)),
+    ...checkConditions(own, valueOf(file, "operations"), find, (urn, section, path) => resolvePart(contract, urn, section, path)),
   ];
 };

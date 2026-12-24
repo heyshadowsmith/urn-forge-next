@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { checkContractFile, problemLines } from "./check-set.ts";
+import { checkContractFile } from "./check-set.ts";
+import { problemLines } from "./problem-lines.ts";
 
 const CORE_RULE = "urn:urn-smith:core:rule";
 
@@ -30,7 +31,7 @@ test("a contract with a valid header has no problems", () => {
 });
 
 test("a header with a compatibility setting is refused at its path, because every object refuses unknown keys", () => {
-  assert.deepEqual(found(header({}).replace("uses: none", "  compatibility:\n    callers: refuse-unknown\nuses: none")), [`/contract/compatibility ${CORE_RULE}:known-key: Must not be here`]);
+  assert.deepEqual(found(header({}).replace("uses: none", "  compatibility:\n    callers: refuse-unknown\nuses: none")), [`/contract/compatibility ${CORE_RULE}:known-key: Must not be here, because the header of a contract has no key compatibility`]);
 });
 
 test("a file whose name does not end in .contract.yaml is refused at its root, with the message of contract-file-name", () => {
@@ -38,16 +39,16 @@ test("a file whose name does not end in .contract.yaml is refused at its root, w
 });
 
 test("a file that is not a mapping is refused at its root, with the message of its type", () => {
-  assert.deepEqual(found("- one\n"), [` ${CORE_RULE}:value-fits-type: Must be an object`]);
+  assert.deepEqual(found("- one\n"), [` ${CORE_RULE}:value-fits-type: Must be a map of the five sections contract, uses, definitions, rules and operations`]);
 });
 
 test("each missing section is a problem of required at its path, with its message", () => {
   const text = header({}).replace("uses: none\n", "").replace("rules: none\n", "");
-  assert.deepEqual(found(text), ["/uses urn:urn-smith:core:rule:required-properties: Must have uses", "/rules urn:urn-smith:core:rule:required-properties: Must have rules"]);
+  assert.deepEqual(found(text), ["/uses urn:urn-smith:core:rule:required-properties: Must have uses, because a contract file needs it", "/rules urn:urn-smith:core:rule:required-properties: Must have rules, because a contract file needs it"]);
 });
 
 test("an unknown section or header field is refused at its path, with its message", () => {
-  assert.deepEqual(found(`${header({ owner: "finance" })}extra: none\n`), [`/contract/owner ${CORE_RULE}:known-key: Must not be here`, `/extra ${CORE_RULE}:known-key: Must not be here`]);
+  assert.deepEqual(found(`${header({ owner: "finance" })}extra: none\n`), [`/contract/owner ${CORE_RULE}:known-key: Must not be here, because the header of a contract has no key owner`, `/extra ${CORE_RULE}:known-key: Must not be here, because a contract file has no key extra`]);
 });
 
 test("a domain that does not match the file name is refused at its path, with the message of domain-matches-file", () => {
@@ -67,7 +68,8 @@ test("a number that is not a plain decimal stops the check at its path, with the
 });
 
 test("a section in flow style is refused at its path, with the message of block-style", () => {
-  assert.deepEqual(found(header({}).replace("uses: none", "uses: []")), ["/uses urn:urn-smith:contract-checking:rule:block-style: Must be written in block style, one entry on each line, and none when empty"]);
+  assert.deepEqual(found(header({}).replace("uses: none", "uses: []")), ["/uses urn:urn-smith:contract-checking:rule:block-style: Must be none when it is empty"]);
+  assert.deepEqual(found(header({}).replace("uses: none", "uses: {urn:urn-smith:core: 0.1.0}")), ["/uses urn:urn-smith:contract-checking:rule:block-style: Must be written in block style, one entry on each line"]);
 });
 
 test("problemLines says that the place breaks the rule, then gives the message and the fix on their own lines", () => {

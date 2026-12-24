@@ -536,10 +536,22 @@
     },
     "found-problem": {
       "deprecated": false,
-      "description": "A problem that check finds, with its place, the rule that it breaks, its message and its fix",
+      "description": "A problem that check finds, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and an example",
       "intent": "Tells an author what is wrong and how to fix it",
       "kind": "object",
       "properties": {
+        "allowed": {
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "example": {
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
         "file": {
           "required": true,
           "type": {
@@ -550,6 +562,18 @@
           "required": true,
           "type": {
             "kind": "string"
+          }
+        },
+        "found": {
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "line": {
+          "required": true,
+          "type": {
+            "kind": "decimal"
           }
         },
         "message": {
@@ -600,6 +624,9 @@
                 },
                 {
                   "string": "severity"
+                },
+                {
+                  "string": "line"
                 }
               ]
             }
@@ -2856,6 +2883,28 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:type-arguments-match-check"
     },
+    "type-with-structure-check": {
+      "deprecated": false,
+      "description": "True when no file of the set breaks the rule type-with-structure",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule type-with-structure across the whole set",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:type-with-structure-check"
+    },
     "unique-domain-check": {
       "deprecated": false,
       "description": "True when no file of the set breaks the rule unique-domain",
@@ -2877,6 +2926,28 @@
       "rules": [],
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:unique-domain-check"
+    },
+    "valid-yaml-check": {
+      "deprecated": false,
+      "description": "True when no file of the set breaks the rule valid-yaml",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule valid-yaml across the whole set",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:valid-yaml-check"
     }
   },
   "rules": {
@@ -3667,6 +3738,24 @@
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:type-arguments-match"
     },
+    "type-with-structure": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:type-with-structure-check",
+      "deprecated": false,
+      "description": "Each type that is not the type of a definition is string, decimal, boolean, a type parameter or a definition",
+      "failureMessage": [
+        "Must not be object, array, map or union alone, because only a definition says what is in it"
+      ],
+      "fix": [
+        "Declare a definition of this kind, and write its URN here"
+      ],
+      "intent": "Keeps an object, an array, a map or a union from having no structure",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:type-with-structure"
+    },
     "unique-domain": {
       "appliesTo": [
         "map"
@@ -3684,6 +3773,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:unique-domain"
+    },
+    "valid-yaml": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:valid-yaml-check",
+      "deprecated": false,
+      "description": "Each contract file is YAML with no error",
+      "failureMessage": [
+        "Must be YAML that can be read"
+      ],
+      "fix": [
+        "Correct the YAML at the line"
+      ],
+      "intent": "Finds a wrong indent, a missing quote or a second entry of one name before any other rule",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:valid-yaml"
     }
   },
   "uses": {

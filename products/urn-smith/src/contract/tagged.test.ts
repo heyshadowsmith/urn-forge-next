@@ -93,9 +93,9 @@ test("type arguments of a name that is not a URN are not read, so the check of t
 
 test("a wrong key keeps its own message where the value is wrong too", () => {
   const found = checkContractFile("shop.contract.yaml", contractWith("definitions a rules 0", { bound: "all" })).map(({ path, message }) => [path, message]);
-  assert.equal(found.length, 2);
-  assert.match(found[0]?.[1] ?? "", /^Key "bound": Must match urn:/u);
-  assert.deepEqual(found[1], ["/definitions/a/rules/0/bound", "Must be none or a map"]);
+  assert.deepEqual(found.map(([path]) => path), ["/definitions/a/rules/0/bound", "/definitions/a/rules/0/bound"]);
+  assert.equal(found[0]?.[1], "Must be the URN of a rule that exists");
+  assert.match(found[1]?.[1] ?? "", /^Must be none, or a map from the name of each parameter/u);
 });
 
 test("a key that no contract can use keeps its own message, with a right value and with a wrong one", () => {
@@ -105,28 +105,32 @@ test("a key that no contract can use keeps its own message, with a right value a
 });
 
 test("a value that cannot be in its place is told what the place takes", () => {
-  const none = (kind: string): string[] => [`Must be none or a ${kind}`, `Write none, or a ${kind}`];
+  const map = (of: string): string[] => [`Must be none, or a map from the name of each ${of}`, "Write it in the form of the example"];
   const type = ["Must be the name of a type, or a definition with its type arguments", "Write a kind such as string, or the URN of a definition"];
+  const uses = ["Must be none, or a map from the URN of each contract to its version", "Write it in the form of the example"];
+  const inMap = (name: string): string[] => ["Must be one type, and not a map with other names", `Write ${name}: decimal, on one line, in place of the map`];
   const places: [string, unknown[], string[]][] = [
-    ["uses", ["all", 5, true, null, ["x"]], none("map")],
-    ["definitions", ["all", 5, ["x"]], none("map")],
-    ["rules", ["all", null], none("map")],
-    ["operations", ["all", ["x"]], none("map")],
-    ["definitions a type-parameters", ["all", ["x"]], none("map")],
-    ["definitions a type-parameters", [{ t: "all" }, { t: null }, { t: { x: "y" } }], ["Must be any or a list of kinds", "Write any, or a list of kinds"]],
-    ["definitions a rules", ["all", { x: "y" }, null], none("list")],
-    ["rules r applies-to", ["all", { x: "y" }], none("list")],
-    [`definitions a rules 0 ${BOUND}`, ["all", 5, ["x"]], none("map")],
+    ["uses", ["all", 5, true, null, ["x"]], uses],
+    ["definitions", ["all", 5, ["x"]], map("definition to its fields")],
+    ["rules", ["all", null], map("rule to its fields")],
+    ["operations", ["all", ["x"]], map("operation to its fields")],
+    ["definitions a type-parameters", ["all", ["x"]], map("type parameter to any or to a list of kinds")],
+    ["definitions a type-parameters", [{ t: "all" }, { t: null }, { t: { x: "y" } }], ["Must be any, or a list of kinds", "Write it in the form of the example"]],
+    ["definitions a rules", ["all", { x: "y" }, null], ["Must be none, or a list of rule uses, each with a dash", "Write it in the form of the example"]],
+    ["rules r applies-to", ["all", { x: "y" }], ["Must be a list of the kinds that the rule applies to", "Write it in the form of the example"]],
+    [`definitions a rules 0 ${BOUND}`, ["all", 5, ["x"]], ["Must be none, or a map from the name of each parameter of the rule to its value", "Give a value for bound"]],
     ["definitions a type", [5, true, null, ["x"]], type],
     ["definitions a type", [{ [LIST]: { t: null } }], type],
-    ["definitions a type", [{ decimal: "string" }, { [LIST]: { t: { decimal: "string" } } }], ["Must not have type arguments, because only a definition takes them", "Write only the name, or the URN of a definition"]],
+    ["definitions a type", [{ decimal: "string" }], inMap("type")],
+    ["definitions a type", [{ [LIST]: { t: { decimal: "string" } } }], inMap("t")],
     ["definitions a type", [{ [LIST]: "string" }, { [LIST]: { t: { [LIST]: "none" } } }], ["Must be a map that gives each type parameter its type", "Write each type parameter with its type, such as t: string"]],
-    [`definitions a rules 0 ${BOUND} bound`, [null], ["Must be a text, a number, a boolean, a list or a map", "Write a value"]],
+    [`definitions a rules 0 ${BOUND} bound`, [null], ["Must be a text, a number, a boolean, a list or a map", "Write a text, a number, true, false, a list or a map"]],
   ];
   for (const [part, values, expected] of places) {
     for (const value of values) {
       const [found, ...rest] = checkContractFile("shop.contract.yaml", contractWith(part, value)).filter(({ rule }) => rule === "urn:urn-smith:core:rule:value-fits-type");
       assert.deepEqual([found?.message, found?.fix, rest.length], [...expected, 0], `${part}: ${JSON.stringify(value)}`);
+      assert.ok(found?.found !== undefined && (found.example !== undefined || found.fix.endsWith("in place of the map")), `${part}: ${JSON.stringify(value)}`);
       assert.ok(found?.path.startsWith(`/${part.replaceAll(" ", "/")}`), found?.path);
     }
   }

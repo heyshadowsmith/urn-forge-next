@@ -1,0 +1,38 @@
+contract:
+  namespace: acme
+  domain: people
+  version: 2.1.0
+  description: The customers of the shop
+  intent: Gives each customer one record
+uses:
+  urn:urn-smith:core: 0.1.0
+definitions:
+  customer-id:
+    description: The number of a customer
+    intent: Names one customer in each system
+    type: string
+    type-parameters: none
+    rules: none
+  customer:
+    description: A customer with a number and a name
+    intent: Holds what the shop knows of a customer
+    type: object
+    type-parameters: none
+    identifier: id
+    properties:
+      id: urn:acme:people:definition:customer-id
+      name: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - id
+            - name
+  old-name:
+    description: The name of a customer in the old system. Use customer in its place
+    intent: Reads records of the old system
+    deprecated: true
+    type: string
+    type-parameters: none
+    rules: none
+rules: none
+operations: none
