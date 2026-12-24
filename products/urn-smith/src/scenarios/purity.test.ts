@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { impurePlaces } from "./purity.ts";
+import { impurePlaces, readByGate } from "./purity.ts";
 
 const folders: string[] = [];
 
@@ -39,6 +39,16 @@ const PURE = [
   "  each: (input: { list: string[] }): string[] => { const out: string[] = []; outer: for (const item of input.list) { if (item === \"\") continue outer; out.push(item); } return [...out, ...Array.from(new Map([[1, 2]]).keys(), (key) => String(key))]; },",
   "  count: (input: { items: number[]; n: number }): number => { let total = 0; for (const item of input.items) total += item; const box = { n: total }; box.n += 1; box.n++; input.n = box.n; return input.n; },",
   "  shadow: (KEYS: number[]): number => KEYS.push(1),",
+  "  quoted: (input: { \"women-only\": boolean }): boolean => input[\"women-only\"],",
+  "  template: (input: { \"women-only\": boolean }): boolean => input[`women-only`],",
+  "  items: (input: { list: number[] }): number[] => { const out: number[] = []; for (let index = 0; index < input.list.length; index += 1) { const item = input.list[index]; if (item !== undefined) out[out.length] = item; } return out; },",
+  "  opposite: (input: { heading: number }): string => [\"N\", \"E\", \"S\", \"W\"][(input.heading + 2) % 4] ?? \"\",",
+  "  pairs: (input: { left: number[]; right: number[] }): boolean => input.left.every((item, index) => item === input.right?.[index]),",
+  "  generic: <Index extends number>(list: string[], index: Index): string | undefined => list[index],",
+  "  last: (input: { list: string[] }): string | undefined => input.list.at(-1) ?? input.list.at(0),",
+  "  moment: (input: { at: string }): string => input.at,",
+  "  exact: (input: { value: number }): number => Math.trunc(input.value) + Math.fround(input.value) + Math.imul(2, 3) + Math.sign(input.value) + Math.clz32(1) + Math.PI,",
+  "  whole: (input: { size: number }): bigint => { let all = 10n ** BigInt(input.size); all **= 2n; return all; },",
   "} satisfies Partial<TallyImplementation> & Record<string, unknown>;",
   "",
 ].join("\n");
@@ -74,8 +84,28 @@ const REFUSED: [string, string][] = [
   ["a static member of Map", "export const group = (items: number[]) => Map.groupBy(items, (item) => item);"],
   ["an allowlisted global as a bare value", "export const object = Object;"],
   ["an allowlisted function as a bare value", "export const parse = parseInt;"],
+  ["a Math function whose digits differ between computers", "export const wave = () => Math.sin(2.5);"],
+  ["Math.pow", "export const power = () => Math.pow(0.1, 0.06);"],
+  ["Math.sqrt", "export const root = () => Math.sqrt(2);"],
+  ["Math.sumPrecise, which the pinned Node.js does not have", "export const sum = () => Math.sumPrecise([0.1, 0.2]);"],
+  ["a member of Math in brackets", 'export const wave = () => Math["sin"](2.5);'],
+  ["the operator **, which counts as Math.pow does", "export const power = (value: number) => value ** 0.06;"],
+  ["the operator **=", "export const power = (value: number) => { let all = value; all **= 0.06; return all; };"],
+  ["an at with a computed index", "export const item = (value: number[], index: number) => value.at(index);"],
+  ["an optional at with a computed index", "export const item = (value: number[] | undefined, index: number) => value?.at?.(index);"],
+  ["an at in brackets with a computed index", 'export const item = (value: number[], index: number) => value["at"](index);'],
+  ["an at with no index", "export const item = (value: { at: () => number }) => value.at();"],
+  ["a __proto__ key in brackets", 'export const parent = (value: { [key: string]: unknown }) => value["__proto__"];'],
+  ["a stack key in brackets", 'export const where = (error: Error) => error["stack"];'],
+  ["a stack key in a template in brackets", "export const where = (error: Error) => error[`stack`];"],
+  ["a localeCompare key in brackets", 'export const order = (left: string, right: string) => left["localeCompare"](right);'],
+  ["a stack destructuring key in quotes", 'export const where = ({ "stack": found }: { stack?: string }) => found;'],
+  ["a push in brackets to a module-level array", 'const seen: number[] = []; export const add = (item: number) => seen["push"](item);'],
+  ["a change to an item of a module-level array", "const seen: number[] = [0]; export const add = (item: number) => { seen[0] = item; };"],
+  ["a key of the type any", "export const pick = (value: number[], key: any) => value[key];"],
+  ["a key that is a number or a text", "export const pick = (value: Record<string, number>, key: number | string) => value[key];"],
   ["a computed member access", "export const at = (value: Record<string, number>, key: string) => value[key];"],
-  ["an optional computed member access", "export const first = (value?: number[]) => value?.[0];"],
+  ["an optional computed member access", "export const first = (key: string, value?: Record<string, number>) => value?.[key];"],
   ["a computed key in a destructuring", "export const pick = (key: string, { [key]: found }: Record<string, number>) => found;"],
   ["a constructor property access", "export const maker = (value: object) => value.constructor;"],
   ["a prototype key of an object literal", "export const box = { prototype: 1 };"],
@@ -124,7 +154,7 @@ for (const [kind, line] of REFUSED) {
 }
 
 test("an implementation is refused once at each line that breaks the subset, in the order of the lines", () => {
-  const core = ["export const a = (value: number[]) => value[0];", "export const b = 1;", "export const c = () => Date.now() + Math.random();", ""].join("\n");
+  const core = ["export const a = (value: Record<string, number>, key: string) => value[key];", "export const b = 1;", "export const c = () => Date.now() + Math.random();", ""].join("\n");
   const folder = folderWith({ "tally.implementation.ts": core });
   assert.deepEqual(impurePlaces(join(folder, "tally.implementation.ts")), [1, 3].map((line) => `${join(folder, "tally.implementation.ts")}:${String(line)}`));
 });
@@ -133,7 +163,7 @@ test("a relative module that the implementation imports is checked, and its prob
   const folder = folderWith({
     "tally.implementation.ts": 'import { helper } from "./helper.ts";\nexport const one = helper;\n',
     "helper.ts": 'import { deeper } from "./deeper.ts";\nexport const helper = deeper;\nexport const all = globalThis;\n',
-    "deeper.ts": "export const deeper = 1;\nexport const at = (value: number[]) => value[0];\n",
+    "deeper.ts": "export const deeper = 1;\nexport const at = (value: Record<string, number>, key: string) => value[key];\n",
   });
   assert.deepEqual(impurePlaces(join(folder, "tally.implementation.ts")), [`${join(folder, "helper.ts")}:3`, `${join(folder, "deeper.ts")}:2`]);
 });
@@ -176,4 +206,23 @@ test("each implementation that URN Smith and its tools ship uses only the pure s
   const cores = [...tools, join(contracts, "contract-checking.implementation.ts"), join(contracts, "scenario-checking.implementation.ts")];
   assert.equal(tools.length, 9);
   for (const core of cores) assert.deepEqual(impurePlaces(core), [], core);
+});
+
+test("a number key is allowed when its type comes from another file", () => {
+  const folder = folderWith({
+    "tally.generated.ts": "export interface TallyImplementation { item: (input: { list: string[]; index: number; key: string }) => string | undefined }\n",
+    "tally.implementation.ts": 'import type { TallyImplementation } from "./tally.generated.ts";\nexport const implementation: TallyImplementation = {\n  item: ({ list, index }) => list[index],\n};\nexport const other: TallyImplementation = {\n  item: ({ list, key }) => list[key],\n};\n',
+  });
+  assert.deepEqual(impurePlaces(join(folder, "tally.implementation.ts")), [`${join(folder, "tally.implementation.ts")}:6`]);
+});
+
+test("each place that breaks the subset names the code that it found, on one short line", () => {
+  const long = `Math.pow(${"1 + ".repeat(40)}1, 2)`;
+  const lines = ["export const a = () => Math.sumPrecise([1]);", "export const b = (value: Record<string, number>, key: string) => value[key];", "export const c = (list: number[], index: number) => list.at(", "  index,", ");", `export const d = (value: Record<string, number>, key: string) => value[key + "${"x".repeat(100)}"];`, `export const e = () => ${long};`, ""];
+  const folder = folderWith({ "tally.implementation.ts": lines.join("\n") });
+  const found = readByGate(join(folder, "tally.implementation.ts")).impure.map((each) => each.found);
+  assert.deepEqual(found.slice(0, 3), ["Math.sumPrecise", "value[key]", "list.at( index, )"]);
+  assert.match(found[3] ?? "", /^value\[key \+ "x+…$/u);
+  assert.equal(found[3]?.length, 60);
+  assert.equal(found[4], "Math.pow");
 });

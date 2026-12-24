@@ -142,8 +142,8 @@ export const inputsInTimeRule: rt.Rule = {
 export const pureImplementationRule: rt.Rule = {
   urn: "urn:urn-smith:scenario-checking:rule:pure-implementation",
   severity: "error",
-  message: ["Must use only the pure subset: no other import, no impure global, no x[key], no constructor, no state"],
-  fix: ["Import only the generated files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls"],
+  message: ["Must use only the pure subset: no other import, no impure global, no inexact Math, no computed text key, no at(index), no constructor, no state"],
+  fix: ["Import only the generated files and runtime, read a computed key with valueOf and an item with list[index], take the clock or randomness as input, and keep no value between calls"],
 };
 
 /**

@@ -28,6 +28,9 @@ test("an implementation that calls a zone operation of the core uses time zones"
   assert.ok(uses('import { date as midnight } from "./core.generated.ts";'));
   assert.ok(uses('import * as core from "./core.generated.ts";\nconst night = () => core.date;'));
   assert.ok(uses('import * as core from "./core.generated.ts";\nconst { parts: split } = core;'));
+  assert.ok(uses('import * as core from "./core.generated.ts";\nexport const split = core["parts"];'));
+  assert.ok(uses('import * as core from "./core.implementation.ts";\nexport const split = core["implementation"].parts;'));
+  assert.ok(!uses('import * as core from "./core.generated.ts";\nexport const split = core["add"];'));
   assert.ok(uses('import { implementation as core } from "./core.implementation.ts";\ncore.formatTime();'));
   assert.ok(uses('import * as all from "./core.implementation.ts";\nall.implementation.fromParts();'));
   assert.ok(uses('import { night } from "./night.ts";', { "night.ts": 'import { date } from "./core.generated.ts";\nexport const night = date;' }));

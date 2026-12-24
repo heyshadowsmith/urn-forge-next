@@ -318,10 +318,10 @@ test("an implementation that is not pure is refused by test at each line that br
     const result = run("test", impure);
     assert.equal(result.status, 1);
     const lines = readFileSync(core, "utf8").split("\n").length - 1;
-    for (const line of [lines - 1, lines]) {
+    for (const [line, found] of [[lines - 1, "Date.now"], [lines, "value[key]"]] as const) {
       assert.match(
         result.stdout,
-        new RegExp(`^${escaped(`${core}:${String(line)}`)} error: breaks ${escaped(`${RULE}:pure-implementation`)}\\n {2}Must use only the pure subset: no other import, no impure global, no x\\[key\\], no constructor, no state\\n {2}fix: Import only the generated files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls$`, "mu"),
+        new RegExp(`^${escaped(`${core}:${String(line)}`)} error: breaks ${escaped(`${RULE}:pure-implementation`)}\\n {2}Must use only the pure subset: no other import, no impure global, no inexact Math, no computed text key, no at\\(index\\), no constructor, no state\\n {2}fix: Import only the generated files and runtime, read a computed key with valueOf and an item with list\\[index\\], take the clock or randomness as input, and keep no value between calls\\n {2}cause: ${escaped(found)}$`, "mu"),
         result.stdout,
       );
     }

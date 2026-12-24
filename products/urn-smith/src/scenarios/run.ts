@@ -663,7 +663,7 @@ const runDomain = async (domain: ContractWithFeatures, callImplementation: boole
   if (!existsSync(gen) || !existsSync(join(folder, "runtime.ts"))) return callImplementation ? problemLines(gen, problem(0, builtFilesPresentRule)) : [];
   if (callImplementation && lacksTimeZoneData(folder, domain.model.contract.domain)) return problemLines(join(folder, TIME_ZONE_FILE), problem(0, builtFilesPresentRule));
   const read = callImplementation ? readByGate(implementation) : { files: [], impure: [] };
-  const impure = read.impure.flatMap((place) => problemLines(place, problem(0, pureImplementationRule)));
+  const impure = read.impure.flatMap(({ place, found }) => [...problemLines(place, problem(0, pureImplementationRule)), causeLine(found)]);
   let run: Run;
   try {
     run = runIn(folder, domain);
