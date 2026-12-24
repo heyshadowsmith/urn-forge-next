@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import ts from "typescript";
-import { readByGate, SHIPPED } from "../../scenarios/purity.ts";
+import { implementationFiles, memberOf, SHIPPED } from "../../scenarios/purity.ts";
 
 export const TIME_ZONE_FILE = "time-zone-data.generated.ts";
 
@@ -37,9 +37,13 @@ const callsZoneOperation = (path: string): boolean => {
       }
     }
   }
-  const isCore = (node: ts.Expression): boolean => (ts.isIdentifier(node) && cores.has(node.text)) || (ts.isPropertyAccessExpression(node) && node.name.text === "implementation" && isCore(node.expression));
+  const isCore = (node: ts.Expression): boolean => {
+    const access = memberOf(node);
+    return access === undefined ? ts.isIdentifier(node) && cores.has(node.text) : access.member === "implementation" && isCore(access.of);
+  };
   const visit = (node: ts.Node): void => {
-    if (ts.isPropertyAccessExpression(node) && OPERATIONS.has(node.name.text) && isCore(node.expression)) found = true;
+    const access = memberOf(node);
+    if (access !== undefined && OPERATIONS.has(access.member) && isCore(access.of)) found = true;
     if (ts.isVariableDeclaration(node) && node.initializer !== undefined && isCore(node.initializer) && ts.isObjectBindingPattern(node.name)) {
       if (node.name.elements.some(({ propertyName, name }) => OPERATIONS.has((propertyName ?? name).getText(file)))) found = true;
     }
@@ -52,7 +56,7 @@ const callsZoneOperation = (path: string): boolean => {
 export const usesTimeZones = (folder: string, domain: string): boolean => {
   const generated = join(folder, `${domain}.generated.ts`);
   if (existsSync(generated) && ZONE_TYPES.test(readFileSync(generated, "utf8"))) return true;
-  return readByGate(join(folder, `${domain}.implementation.ts`)).files.some(callsZoneOperation);
+  return implementationFiles(join(folder, `${domain}.implementation.ts`)).some(callsZoneOperation);
 };
 
 const domainsIn = (folder: string): string[] =>

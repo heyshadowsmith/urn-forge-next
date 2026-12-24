@@ -339,11 +339,13 @@ The pure subset refuses these things:
   A file can also use the values and functions `undefined`, `NaN`, `Infinity`, `isNaN`, `isFinite`, `parseInt` and `parseFloat`.
   Thus, the subset refuses `Date`, `process`, `globalThis`, `console` and `Promise`.
 - A member of one of these globals that is not on its list, such as `Math.random` or `Object.getPrototypeOf`.
-  A file can use each member of `Math` except `random`, and the members `parse` and `stringify` of `JSON`.
+  A file can use only the [exact members of `Math`](#exact-math), and the members `parse` and `stringify` of `JSON`.
   A file can use the pure static members of `Number`, `String`, `Array`, `Object` and `BigInt`, such as `Number.isInteger` and `Object.keys`.
   A file can use no static member of `Map`, `Set`, `RegExp`, `Error`, `TypeError`, `RangeError` or `Boolean`.
 - A global that the file uses as a plain value, such as `const make = Object` or `list.map(String)`.
-- A member access with a key in brackets, `x[key]` or `x?.[key]`, and a key in brackets in a destructuring.
+- The operator `**` on a number, because it gives the same result as `Math.pow`.
+- A member access with a computed key, `x[key]` or `x?.[key]`, unless [the key has a number type](#keys-in-brackets), and a key in brackets in a destructuring.
+- A call of `at` whose index is not a number that you write, such as `list.at(index)`.
 - The name `constructor`, `prototype` or `__proto__` as a member, a key or a class constructor, and a string or template that holds one of them.
 - The member `stack`, the member `localeCompare` and each member whose name starts with `toLocale`, because their result is not the same on each computer.
 - An ambient `declare`, `new.target` and `import.meta`.
@@ -362,17 +364,44 @@ For example, when line 34 of `grading.implementation.ts` holds `Date.now()`, `te
 
 ```text
 products/urn-smith/fixtures/scenarios/grading.implementation.ts:34 error: breaks urn:urn-smith:scenario-checking:rule:pure-implementation
-  Must use only the pure subset: no other import, no impure global, no x[key], no constructor, no state
-  fix: Import only the generated files and runtime, read keys with valueOf, take the clock or randomness as input, and keep no value between calls
+  Must use only the pure subset: no other import, no impure global, no inexact Math, no computed text key, no at(index), no constructor, no state
+  fix: Import only the generated files and runtime, read a computed key with valueOf and an item with list[index], take the clock or randomness as input, and keep no value between calls
+  cause: Date.now
 ```
 
-To read a key of a record, use `valueOf` from `runtime.ts`.
+The last line names the code that `test` found.
 When an operation must have the time or a random value, add it to the input of the operation.
 To use a value in a subsequent call, put it in the output of the operation.
 Then add it to the input of that call.
 The `check` command does not compare the implementation with the pure subset, so it does not report that a line breaks `pure-implementation`.
 
-The `test` command also runs each implementation in a sandbox, so an implementation cannot get what the pure subset refuses.
+#### Exact Math
+
+Different JavaScript engines give a different last digit for functions such as `Math.sin` and `Math.pow`.
+Thus, the pure subset keeps only the members of `Math` that give the same result on each computer:
+
+- The functions `abs`, `ceil`, `clz32`, `f16round`, `floor`, `fround`, `imul`, `max`, `min`, `round`, `sign` and `trunc`.
+- The constants `E`, `LN10`, `LN2`, `LOG10E`, `LOG2E`, `PI`, `SQRT1_2` and `SQRT2`.
+
+For a power or a square root, use `pow` or `sqrt` of `Decimal`, which give the same result on each computer.
+You can also use `**` on two `bigint` values.
+
+#### Keys in brackets
+
+An implementation can use these keys in brackets:
+
+- A text that you write, such as `input["women-only"]`, for a property whose name holds a hyphen.
+- A number, such as `points[index]`, when TypeScript knows that the index has a number type.
+  An index before the start or after the end of the list gives `undefined`.
+
+To read a computed text key of a record, use `valueOf` from `runtime.ts`.
+
+A negative index makes `list.at(index)` read from the end of the list, so an index that is wrong still finds an item.
+Thus, the subset refuses `at` with a computed index, but `list.at(-1)` still reads the last item.
+
+#### The sandbox
+
+The `test` command also runs each implementation in a sandbox, so an implementation cannot get the clock, a file, the network or randomness in another way.
 The sandbox holds only the globals of the pure subset.
 Thus, it has no `Date`, `Intl`, `process`, `console`, `Promise`, `Symbol`, `Reflect`, `Proxy`, timer, `eval` or `Function`.
 It also has no `Math.random`, no `localeCompare` and no member whose name starts with `toLocale`.

@@ -350,7 +350,7 @@ const failure = (check: string, rule: string, message: string): CheckFailure => 
 
 const failed = (failures: CheckFailure[], operation: string) => parseOrFail(CheckFailuresSchema, failures, `${OPERATION}${operation}`);
 
-const strongest = (effects: readonly string[]): string => EFFECTS.at(Math.max(0, ...effects.map((effect) => EFFECTS.indexOf(effect)))) as string;
+const strongest = (effects: readonly string[]): string => EFFECTS[Math.max(0, ...effects.map((effect) => EFFECTS.indexOf(effect)))] as string;
 
 const removalSignals = ({ surface, deleted, "exports-unreadable": unreadable, "gone-exports": gone, "removed-flags": flags, destructive, "removed-dependencies": dependencies }: VerifyFactsFields): string[] => [
   ...(deleted ? ["file deleted"] : []),
@@ -401,7 +401,7 @@ const grouped = (units: readonly Scored[], bands: Ranges): { risk: number; band:
     ["S4_D5_blocked", "blocked", units.some((unit) => whole(unit.s) >= 4 && whole(unit.d) === 5)],
   ];
   const applied = overrides.filter(([, , applies]) => applies);
-  const band = BANDS.at(Math.max(ranked(bandOf(bands, Math.max(risk, 1))), ...applied.map(([, floor]) => ranked(floor)))) as string;
+  const band = BANDS[Math.max(ranked(bandOf(bands, Math.max(risk, 1))), ...applied.map(([, floor]) => ranked(floor)))] as string;
   return { risk, band, overrides: applied.map(([name]) => name) };
 };
 
@@ -489,7 +489,7 @@ const imports = (specifiers: readonly string[], from: string, target: string): b
 
 const keeps = (base: unknown, head: unknown): boolean => {
   if (kindOf(base) !== kindOf(head)) return false;
-  if (Array.isArray(base)) return base.every((value: unknown, index) => keeps(value, (head as unknown[]).at(index)));
+  if (Array.isArray(base)) return base.every((value: unknown, index) => keeps(value, (head as unknown[])[index]));
   if (isRecord(base)) return [...recordOf(base)].every(([key, value]) => keeps(value, recordOf(head).get(key)));
   return base === head;
 };
@@ -828,7 +828,7 @@ export const implementation: RiskScanImplementation = {
     const starts = [mergeBase, ...branches];
     const commands = groups.flatMap(({ paths, commits: shas }, index) => {
       const rebuild = strategy === "cherry-pick" ? [`git cherry-pick ${shas.join(" ")}`] : [`git checkout ${head} -- ${paths.join(" ")}`, "git commit"];
-      return [`git switch -c ${String(branches.at(index))} ${String(starts.at(index))}`, ...rebuild];
+      return [`git switch -c ${String(branches[index])} ${String(starts[index])}`, ...rebuild];
     });
     return parseOrFail(SplitPlanSchema, { strategy, groups, manual, commands }, `${OPERATION}split-plan`);
   },

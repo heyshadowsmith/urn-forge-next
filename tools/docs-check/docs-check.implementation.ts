@@ -111,7 +111,7 @@ const joinPath = (dir: string, name: string): string => (dir === "" ? name : `${
 const relativePath = (from: string, to: string): string => {
   const source = from.split("/").filter((part) => part !== "");
   const target = to.split("/").filter((part) => part !== "");
-  const shared = source.findIndex((part, index) => part !== target.at(index));
+  const shared = source.findIndex((part, index) => part !== target[index]);
   const common = shared === -1 ? source.length : shared;
   return [...source.slice(common).map(() => ".."), ...target.slice(common)].join("/");
 };

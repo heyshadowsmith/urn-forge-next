@@ -6,11 +6,7 @@ export const SHIPPED = ["runtime.ts", "core.implementation.ts", "i-regexp.ts", "
 const FORBIDDEN = ["constructor", "prototype", "__proto__"];
 const VALUES = new Set(["undefined", "NaN", "Infinity"]);
 const FUNCTIONS = new Set(["isNaN", "isFinite", "parseInt", "parseFloat"]);
-const MATH = [
-  ...["abs", "acos", "acosh", "asin", "asinh", "atan", "atan2", "atanh", "cbrt", "ceil", "clz32", "cos", "cosh", "exp", "expm1", "f16round", "floor", "fround", "hypot", "imul"],
-  ...["log", "log10", "log1p", "log2", "max", "min", "pow", "round", "sign", "sin", "sinh", "sqrt", "sumPrecise", "tan", "tanh", "trunc"],
-  ...["E", "LN10", "LN2", "LOG10E", "LOG2E", "PI", "SQRT1_2", "SQRT2"],
-];
+const MATH = ["abs", "ceil", "clz32", "f16round", "floor", "fround", "imul", "max", "min", "round", "sign", "trunc", "E", "LN10", "LN2", "LOG10E", "LOG2E", "PI", "SQRT1_2", "SQRT2"];
 const NUMBER = ["isInteger", "isFinite", "isNaN", "isSafeInteger", "parseFloat", "parseInt", "MAX_SAFE_INTEGER", "MIN_SAFE_INTEGER", "EPSILON", "MAX_VALUE", "MIN_VALUE", "POSITIVE_INFINITY", "NEGATIVE_INFINITY", "NaN"];
 const MEMBERS = new Map<string, Set<string>>([
   ["Math", new Set(MATH)],
@@ -72,12 +68,29 @@ const holdsForbidden = (text: string): boolean => FORBIDDEN.some((name) => text.
 
 const fromMachine = (name: string): boolean => name === "stack" || name === "localeCompare" || name.startsWith("toLocale");
 
-const memberName = (node: ts.Identifier): boolean => {
+const memberName = (node: ts.Node): boolean => {
   const { parent } = node;
   if (ts.isPropertyAccessExpression(parent)) return parent.name === node;
+  if (ts.isElementAccessExpression(parent)) return parent.argumentExpression === node;
   if (ts.isBindingElement(parent) && ts.isObjectBindingPattern(parent.parent)) return (parent.propertyName ?? parent.name) === node;
   return false;
 };
+
+export const memberOf = (node: ts.Node): { of: ts.Expression; member: string } | undefined => {
+  if (ts.isPropertyAccessExpression(node)) return { of: node.expression, member: node.name.text };
+  if (ts.isElementAccessExpression(node) && ts.isStringLiteralLike(node.argumentExpression)) return { of: node.expression, member: node.argumentExpression.text };
+  return undefined;
+};
+
+const literalIndex = (node: ts.Node | undefined): boolean =>
+  node !== undefined && (ts.isNumericLiteral(node) || (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.MinusToken && ts.isNumericLiteral(node.operand)));
+
+const wrappingAt = (node: ts.Node): boolean => ts.isCallExpression(node) && memberOf(node.expression)?.member === "at" && !literalIndex(node.arguments[0]);
+
+const POWERS = new Set([ts.SyntaxKind.AsteriskAsteriskToken, ts.SyntaxKind.AsteriskAsteriskEqualsToken]);
+
+const needsType = (node: ts.Node): boolean =>
+  (ts.isElementAccessExpression(node) && !ts.isStringLiteralLike(node.argumentExpression) && !literalIndex(node.argumentExpression)) || (ts.isBinaryExpression(node) && POWERS.has(node.operatorToken.kind));
 
 const MUTATORS = new Set(["push", "pop", "shift", "unshift", "splice", "sort", "reverse", "fill", "copyWithin", "set", "add", "delete", "clear"]);
 
@@ -112,18 +125,63 @@ const changedBy = (node: ts.Node): ts.Expression[] => {
   if ((ts.isPrefixUnaryExpression(node) || ts.isPostfixUnaryExpression(node)) && (node.operator === ts.SyntaxKind.PlusPlusToken || node.operator === ts.SyntaxKind.MinusMinusToken)) return [node.operand];
   if (ts.isDeleteExpression(node)) return [node.expression];
   if ((ts.isForOfStatement(node) || ts.isForInStatement(node)) && !ts.isVariableDeclarationList(node.initializer)) return targetsOf(node.initializer);
-  if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && MUTATORS.has(node.expression.name.text)) return [node.expression.expression];
-  return [];
+  const called = ts.isCallExpression(node) ? memberOf(node.expression) : undefined;
+  return called !== undefined && MUTATORS.has(called.member) ? [called.of] : [];
 };
 
 const isTemplatePart = (node: ts.Node): node is ts.TemplateLiteralLikeNode => ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node);
 
-const linesOf = (path: string, folder: string, imported: (path: string) => void): number[] => {
-  const { file, checker } = parsed(path);
-  const lines = new Set<number>();
-  const refuse = (node: ts.Node): void => {
-    lines.add(file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1);
+type Refused = Map<number, string>;
+
+const LONGEST = 60;
+
+const refuserOf = (file: ts.SourceFile, refused: Refused) => (node: ts.Node): void => {
+  const line = file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1;
+  const { parent } = node;
+  const text = (ts.isIdentifier(node) && ts.isPropertyAccessExpression(parent) ? parent : node).getText(file).replace(/\s+/gu, " ");
+  if (!refused.has(line)) refused.set(line, text.length > LONGEST ? `${text.slice(0, LONGEST - 1)}…` : text);
+};
+
+const TYPES: ts.CompilerOptions = {
+  strict: true,
+  noEmit: true,
+  allowImportingTsExtensions: true,
+  skipLibCheck: true,
+  types: [],
+  lib: ["lib.es2024.d.ts"],
+  target: ts.ScriptTarget.ES2024,
+  module: ts.ModuleKind.NodeNext,
+  moduleResolution: ts.ModuleResolutionKind.NodeNext,
+};
+
+const refuseByType = (files: Map<string, Refused>): void => {
+  if (files.size === 0) return;
+  const program = ts.createProgram([...files.keys()], TYPES);
+  const checker = program.getTypeChecker();
+  const has = (node: ts.Expression, flags: ts.TypeFlags): boolean => {
+    const type = checker.getTypeAtLocation(node);
+    const known = checker.getBaseConstraintOfType(type) ?? type;
+    return (known.isUnion() ? known.types : [known]).every((each) => (each.flags & flags) !== 0);
   };
+  for (const [path, refused] of files) {
+    const file = program.getSourceFile(path) as ts.SourceFile;
+    const refuse = refuserOf(file, refused);
+    const visit = (node: ts.Node): void => {
+      if (needsType(node)) {
+        const allowed = ts.isElementAccessExpression(node) ? has(node.argumentExpression, ts.TypeFlags.NumberLike) : has((node as ts.BinaryExpression).left, ts.TypeFlags.BigIntLike);
+        if (!allowed) refuse(node);
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(file);
+  }
+};
+
+const readOne = (path: string, folder: string, imported: (path: string) => void): { refused: Refused; typed: boolean } => {
+  const { file, checker } = parsed(path);
+  const refused: Refused = new Map();
+  let typed = false;
+  const refuse = refuserOf(file, refused);
   const symbolOf = (node: ts.Identifier): ts.Symbol | undefined => {
     const { parent } = node;
     if (ts.isShorthandPropertyAssignment(parent)) return checker.getShorthandAssignmentValueSymbol(parent);
@@ -166,7 +224,8 @@ const linesOf = (path: string, folder: string, imported: (path: string) => void)
     }
     const dynamic = ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword;
     const computedKey = ts.isBindingElement(node) && node.propertyName !== undefined && ts.isComputedPropertyName(node.propertyName);
-    const banned = ts.isElementAccessExpression(node) || ts.isMetaProperty(node) || ts.isWithStatement(node) || ts.isDebuggerStatement(node) || ts.isConstructorDeclaration(node);
+    if (needsType(node)) typed = true;
+    const banned = wrappingAt(node) || ts.isMetaProperty(node) || ts.isWithStatement(node) || ts.isDebuggerStatement(node) || ts.isConstructorDeclaration(node);
     if (dynamic || computedKey || banned) refuse(node);
     if (ts.isVariableStatement(node) && ts.isSourceFile(node.parent) && (node.declarationList.flags & ts.NodeFlags.BlockScoped) !== ts.NodeFlags.Const) refuse(node);
     if (!ts.isSourceFile(scopeOf(node) ?? file) && changedBy(node).some(moduleLevel)) refuse(node);
@@ -174,30 +233,47 @@ const linesOf = (path: string, folder: string, imported: (path: string) => void)
       if (FORBIDDEN.includes(node.text) || (fromMachine(node.text) && memberName(node))) refuse(node);
       else if (isReference(node) && !declaredHere(node) && !allowedGlobal(node)) refuse(node);
     }
-    if ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) || isTemplatePart(node)) && holdsForbidden(node.text)) refuse(node);
+    if ((ts.isStringLiteralLike(node) || isTemplatePart(node)) && holdsForbidden(node.text)) refuse(node);
+    if (ts.isStringLiteralLike(node) && fromMachine(node.text) && memberName(node)) refuse(node);
     ts.forEachChild(node, visit);
   };
   visit(file);
-  return [...lines].sort((left, right) => left - right);
+  return { refused, typed };
 };
 
-export const readByGate = (implementation: string): { files: string[]; impure: string[] } => {
+const readAll = (implementation: string): { files: Map<string, Refused>; typed: Set<string> } => {
   const start = resolve(implementation);
   const folder = dirname(start);
-  if (!existsSync(start)) return { files: [], impure: [] };
-  if (trusted(folder, start)) return { files: [start], impure: [] };
+  const files = new Map<string, Refused>();
+  const typed = new Set<string>();
+  if (!existsSync(start)) return { files, typed };
+  if (trusted(folder, start)) return { files: files.set(start, new Map()), typed };
   const queue = [start];
   const seen = new Set(queue);
-  const impure: string[] = [];
   for (const path of queue) {
-    const lines = linesOf(path, folder, (next) => {
+    const read = readOne(path, folder, (next) => {
       if (seen.has(next)) return;
       seen.add(next);
       queue.push(next);
     });
-    impure.push(...lines.map((line) => `${path}:${String(line)}`));
+    files.set(path, read.refused);
+    if (read.typed) typed.add(path);
   }
-  return { files: queue, impure };
+  return { files, typed };
 };
 
-export const impurePlaces = (implementation: string): string[] => readByGate(implementation).impure;
+export const implementationFiles = (implementation: string): string[] => [...readAll(implementation).files.keys()];
+
+export interface ImpurePlace {
+  place: string;
+  found: string;
+}
+
+export const readByGate = (implementation: string): { files: string[]; impure: ImpurePlace[] } => {
+  const { files, typed } = readAll(implementation);
+  refuseByType(new Map([...files].filter(([path]) => typed.has(path))));
+  const impure = [...files].flatMap(([path, refused]) => [...refused].sort(([left], [right]) => left - right).map(([line, found]) => ({ place: `${path}:${String(line)}`, found })));
+  return { files: [...files.keys()], impure };
+};
+
+export const impurePlaces = (implementation: string): string[] => readByGate(implementation).impure.map(({ place }) => place);
