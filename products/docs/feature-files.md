@@ -475,7 +475,8 @@ The `test` command accepts such a `Failure` when all of these are true:
 - It came out of the implementation of the operation that it names.
 - The implementation called that operation as a generated function, such as `locks.open(input)`, or as a member, such as `implementation.open(input)`.
 
-A `Failure` of a core operation, such as a division by 0, does not count, because it is more often an error than a refusal on purpose.
+A `Failure` of a core operation or of a `Decimal` method, such as a division by 0, does not count.
+It is more often an error than a refusal on purpose.
 When the operation must refuse for such an input, test the input first and throw a `Failure` in its own name.
 
 The scenario passes when the run fails in the name of its operation.

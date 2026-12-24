@@ -309,7 +309,7 @@ test("a power with more than 10000 digits is refused before the work starts", ()
   const pow = (base: string, exponent: number): Decimal => Decimal.of(base).pow(exponent);
   for (const [base, exponent] of [["7".repeat(1000), 10000], ["10", 10000], ["0.1", 10001], ["2", 33220], ["-3", 1e15]] as const) {
     const started = performance.now();
-    assert.equal(reasonOf(() => pow(base, exponent)), "the power has more than 10000 digits");
+    assert.equal(reasonOf(() => pow(base, exponent)), "Decimal.pow: the power has more than 10000 digits");
     assert.ok(performance.now() - started < 100, base);
   }
   assert.equal(pow("10", 9999).toString().length, 10000);
@@ -364,4 +364,20 @@ test("a schema that is built again at each parse keeps no memory of its own", ()
   const expectedOf = (schema: ReturnType<typeof schemaOf>): unknown => schema["~run"]({ value: 0 }, {}).issues?.[0]?.expected;
   assert.equal(expectedOf(schemaOf()), expectedOf(schemaOf()));
   assert.deepEqual(issuesOf(schemaOf(), 0), ["/ Must be at least 1"]);
+});
+
+test("a Decimal that cannot be made or given names a rule that a contract has", () => {
+  const operationOf = (run: () => unknown): string => {
+    try {
+      run();
+    } catch (error) {
+      if (error instanceof Failure) return error.operation;
+    }
+    return "";
+  };
+  const one = Decimal.of("1");
+  const FITS = "urn:urn-smith:core:rule:value-fits-type";
+  const RETURNS = "urn:urn-smith:scenario-checking:rule:implementation-returns";
+  assert.deepEqual([() => Decimal.of("one"), () => Decimal.json("1e10001"), () => Decimal.json(`${"[".repeat(100_000)}${"]".repeat(100_000)}`)].map(operationOf), [FITS, FITS, FITS]);
+  assert.deepEqual([() => one.divide(Decimal.of("0"), 0, "down"), () => Decimal.of("10").pow(10_001), () => one.negate().sqrt(0, "down")].map(operationOf), [RETURNS, RETURNS, RETURNS]);
 });

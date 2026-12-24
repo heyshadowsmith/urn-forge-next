@@ -296,9 +296,10 @@ With one output, its function parses its input, checks the rules of the operatio
 A run that fails throws an `rt.Failure`.
 A run fails when a rule of its input or its output breaks, or when a value does not parse into its definition.
 It also fails when a core operation cannot give an answer, such as `date` for a zone that does not exist.
+A method of `Decimal` fails when it cannot give a number, such as `divide` with the divisor 0.
 A `Failure` holds three fields:
 
-- `operation` is the URN of the operation that failed.
+- `operation` is the URN of the operation that failed, or of the rule that a `Decimal` method breaks.
 - `reason` says why it failed.
 - `issues` lists each rule issue, when rules broke.
 

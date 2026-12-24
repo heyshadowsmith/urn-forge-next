@@ -2,8 +2,8 @@ contract:
   namespace: urn-smith-tools
   domain: clause-check
   version: 1.0.0
-  description: Checks that each place in the code that refuses something or reports a problem names a clause that a contract has
-  intent: Keeps each rule that a caller can meet in a contract, and not only in code
+  description: Checks that each refusal in the code names a clause that a contract has, and that no script makes a new decision
+  intent: Keeps each rule and each choice that a caller can meet in a contract, and not only in code
 uses:
   urn:urn-smith:core: 0.1.0
 definitions:
@@ -106,6 +106,123 @@ definitions:
             - clauses
             - short-names
             - listed
+  count:
+    description: A number of decisions
+    intent: Counts the decisions of a file or of a list
+    type: decimal
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:at-least-bound:
+          bound: 0
+      - urn:urn-smith:core:rule:at-most-fraction-digits:
+          digits: 0
+  text:
+    description: A text of at least one character
+    intent: Refuses an empty reason
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:at-least-characters:
+          count: 1
+  decision:
+    description: A place where the code chooses, with its line and its code
+    intent: Shows the author which choice to move
+    type: object
+    type-parameters: none
+    properties:
+      line: urn:urn-smith-tools:clause-check:definition:line
+      code: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - line
+            - code
+  decisions:
+    description: The decisions of a file, in their order
+    intent: Lists each choice that a file makes
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:clause-check:definition:decision
+    rules: none
+  script:
+    description: A file that the mutation gate does not grade, its decisions, and the code of its decisions at the base when the file is there
+    intent: Gives decision-problems one file that must hold no new decision
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      decisions: urn:urn-smith-tools:clause-check:definition:decisions
+      before: urn:urn-smith-tools:clause-check:definition:names
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - path
+            - decisions
+  scripts:
+    description: The files that the mutation gate does not grade
+    intent: Lists each file that decision-problems checks
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:clause-check:definition:script
+    rules: none
+  allowance:
+    description: A file and the number of decisions that it can hold
+    intent: Holds one line of the list of decisions
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      count: urn:urn-smith-tools:clause-check:definition:count
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - path
+            - count
+  allowances:
+    description: The files that still hold decisions, with the number in each
+    intent: Lets the check guard new code before the old decisions move
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:clause-check:definition:allowance
+    rules: none
+  reviewed-decision:
+    description: A decision that a person let stay in a script, with the reason
+    intent: Holds one exception and why it is there
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      code: string
+      reason: urn:urn-smith-tools:clause-check:definition:text
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - path
+            - code
+            - reason
+  reviewed-decisions:
+    description: The decisions that a person let stay in a script
+    intent: Lists each exception
+    type: array
+    type-parameters: none
+    items: urn:urn-smith-tools:clause-check:definition:reviewed-decision
+    rules: none
+  decision-facts:
+    description: The files that the mutation gate does not grade, the list of decisions, the reviewed decisions, and the sum of the list at the base when the base has one
+    intent: Gives decision-problems all that it compares
+    type: object
+    type-parameters: none
+    properties:
+      scripts: urn:urn-smith-tools:clause-check:definition:scripts
+      allowed: urn:urn-smith-tools:clause-check:definition:allowances
+      reviewed: urn:urn-smith-tools:clause-check:definition:reviewed-decisions
+      sum-before: urn:urn-smith-tools:clause-check:definition:count
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - scripts
+            - allowed
+            - reviewed
   rule:
     description: The name of a rule of the clause check
     intent: Names each problem that the clause check reports
@@ -118,6 +235,10 @@ definitions:
             - clause-exists
             - list-current
             - list-only-shrinks
+            - decision-in-contract
+            - decisions-current
+            - decisions-only-shrink
+            - review-current
   problem:
     description: A rule that a place breaks, the path and the line of the place, and a message with the one change that fixes it
     intent: Tells the author which place to change, and how
@@ -148,6 +269,17 @@ operations:
     intent: Stops a rule that lives only in code, and lets the list only get shorter
     type-parameters: none
     input: urn:urn-smith-tools:clause-check:definition:clause-facts
+    outputs:
+      - result:
+          value: urn:urn-smith-tools:clause-check:definition:problems
+          rules: none
+          when: always
+    rules: none
+  decision-problems:
+    description: A decision-in-contract problem for each file with more decisions than its line of the list allows, a decisions-current problem for each line of the list that allows more than the file has, a decisions-only-shrink problem when the list allows more than at the base, and a review-current problem for each reviewed decision that is gone. A reviewed decision does not count
+    intent: Keeps new logic in the operations of a contract, where scenarios and the mutation gate test it
+    type-parameters: none
+    input: urn:urn-smith-tools:clause-check:definition:decision-facts
     outputs:
       - result:
           value: urn:urn-smith-tools:clause-check:definition:problems

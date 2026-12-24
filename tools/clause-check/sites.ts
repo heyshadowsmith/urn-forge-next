@@ -16,7 +16,7 @@ interface Clause {
   told: boolean;
 }
 
-export const FOLDERS = ["tools", "products/urn-smith/src"];
+const FOLDERS = ["tools", "products/urn-smith/src"];
 const COPIED = "products/urn-smith/src/contracts";
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const OPTIONS: ts.CompilerOptions = { strict: true, noEmit: true, allowImportingTsExtensions: true, target: ts.ScriptTarget.ES2024, module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, skipLibCheck: true, types: ["node"], typeRoots: [join(ROOT, "node_modules", "@types")] };
@@ -39,14 +39,16 @@ const filesUnder = (folder: string): string[] =>
     .sort((left, right) => left.name.localeCompare(right.name))
     .flatMap((entry) => (entry.isDirectory() ? (entry.name === "node_modules" ? [] : filesUnder(join(folder, entry.name))) : [join(folder, entry.name)]));
 
-export const contractFiles = (root: string): string[] => FOLDERS.flatMap((folder) => filesUnder(join(root, folder))).filter((path) => path.endsWith(".contract.yaml"));
+const filesIn = (root: string): string[] => FOLDERS.flatMap((folder) => filesUnder(join(root, folder)));
+
+export const contractFiles = (root: string): string[] => filesIn(root).filter((path) => path.endsWith(".contract.yaml"));
 
 const isCopy = (root: string, path: string): boolean => {
   const original = join(root, COPIED, basename(path));
   return path !== original && textOf(original) === readFileSync(path, "utf8");
 };
 
-const codeFiles = (root: string): string[] => FOLDERS.flatMap((folder) => filesUnder(join(root, folder))).filter((path) => path.endsWith(".ts") && !NOT_READ.test(path) && !isCopy(root, path));
+export const codeFiles = (root: string): string[] => filesIn(root).filter((path) => path.endsWith(".ts") && !NOT_READ.test(path) && !isCopy(root, path));
 
 const together = (clauses: Clause[]): Clause =>
   clauses.some((clause) => clause === NOTHING) ? NOTHING : { names: clauses.flatMap(({ names }) => names), asked: clauses.flatMap(({ asked }) => asked), told: clauses.some(({ told }) => told) };

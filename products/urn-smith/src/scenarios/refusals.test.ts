@@ -75,7 +75,7 @@ test("a Failure in the name of an operation that did not refuse does not pass", 
 });
 
 test("a core operation that cannot give an answer is no refusal, so the implementation must refuse in its own name", () => {
-  assert.deepEqual(linesOf('({ n }) => n.divide(Decimal.of("0"), 0, "down")'), ["implementation-returns cause: urn:urn-smith:core:operation:divide: the divisor is 0"]);
+  assert.deepEqual(linesOf('({ n }) => n.divide(Decimal.of("0"), 0, "down")'), ["implementation-returns cause: urn:urn-smith:scenario-checking:rule:implementation-returns: Decimal.divide: the divisor is 0"]);
 });
 
 test("a call that breaks a rule of the operation that it calls is a bug of the caller", () => {
