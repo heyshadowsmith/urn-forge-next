@@ -146,3 +146,48 @@ test("check refuses two contracts of a set that share a domain, and a domain tha
     rmSync(shipped, { recursive: true, force: true });
   }
 });
+
+const LINE = contract("billing", "none", "decimal");
+
+test("check, test and build refuse a folder that holds no contract", () => {
+  const root = folder({ "notes/readme.yaml": "contract: none\n" });
+  try {
+    const place = `${root}# error: breaks ${RULE}:contract-in-folder\n  Must be a folder that holds a contract file\n  fix: Give a folder that holds a file named <domain>.contract.yaml\n`;
+    for (const args of [["check"], ["test"], ["build", "--out", join(root, "out")]]) {
+      const result = spawnSync(process.execPath, [cli, ...args, root], { encoding: "utf8" });
+      assert.deepEqual([result.status, result.stdout], [1, place], args.join(" "));
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a file of a folder that holds a contract under another name gives a warning with its new name", () => {
+  const root = folder({ "money.contract.yaml": contract("money", "none", "decimal"), "deep/billing.yaml": LINE, "other.contract.yml": LINE, "list.yaml": "- contract\n", "ci.yml": "contract:\n  image: node\n" });
+  try {
+    const warning = (name: string): string => `${join(root, name)}# warning: breaks ${RULE}:contract-file-name\n  Must be named after the domain of the contract, with the suffix .contract.yaml\n  fix: Rename the file to billing.contract.yaml, or the command does not check it\n`;
+    const usual = run(root);
+    const strict = run("--strict", root);
+    assert.deepEqual([usual.status, usual.stdout], [0, warning("deep/billing.yaml") + warning("other.contract.yml")]);
+    assert.deepEqual([strict.status, strict.stdout], [1, usual.stdout]);
+    const build = (...args: string[]) => spawnSync(process.execPath, [cli, "build", ...args, "--out", join(root, "out"), root], { encoding: "utf8" });
+    const stopped = build("--strict");
+    assert.deepEqual([stopped.status, stopped.stdout], [1, usual.stdout]);
+    const built = build();
+    assert.equal(built.status, 0, built.stdout);
+    assert.ok(built.stdout.includes(usual.stdout));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("a folder that holds only a contract under another name fails, and still names that file", () => {
+  const root = folder({ "billing.yaml": LINE });
+  try {
+    const result = run(root);
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /contract-in-folder\n[^]*billing\.yaml# warning: breaks [^\n]*contract-file-name\n/u);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

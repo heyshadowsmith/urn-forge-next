@@ -36,6 +36,11 @@ nope.contract.yaml# error: breaks urn:urn-smith:contract-checking:rule:readable-
   cause: ENOENT: no such file or directory, stat 'nope.contract.yaml'
 ```
 
+A folder with no file named `<domain>.contract.yaml` breaks the rule `urn:urn-smith:contract-checking:rule:contract-in-folder`.
+When a folder also holds a contract in a YAML file with another name, such as `<domain>.yaml`, the command warns about that file.
+The warning is under `urn:urn-smith:contract-checking:rule:contract-file-name`, and its fix gives the correct name.
+The `test` and `build` commands read a folder in the same way.
+
 It exits with 1 when a problem is an error, or when a problem is a warning and `--strict` comes first.
 It exits with 2 and prints how to use it when it gets no path.
 Otherwise it exits with 0.
@@ -289,8 +294,9 @@ The rules of this contract are of three sorts:
   The value rules are `bounds-in-order`, `free-key`, [`guards-in-order`](#operations), `not-reserved`, `one-bound-per-side`, `one-entry`, `structure-of-a-map`, `structure-of-a-union`, `structure-of-an-array` and `structure-of-an-object`.
 - A set rule, such as `known-part` or `acyclic-parts`, needs the whole set of files.
   [The implementation](domain-typescript.md#the-contract-checking-files) of its check runs the check of the whole set.
-- The read rule `readable-path` checks each path that the command gets, before the command adds a file to the set.
-  Its check gets the path and the error of the read, and holds when the error is empty, as [The check command](#the-check-command) shows.
+- The read rules check each path that the command gets, before the command adds a file to the set.
+  They are `readable-path` and `contract-in-folder`.
+  The check of `readable-path` gets the path and the error of the read, and holds when the error is empty, as [The check command](#the-check-command) shows.
 
 The URN of each rule starts with `urn:urn-smith:contract-checking:rule:`.
 Unlike the core contract, a set does not hold this contract.
@@ -368,6 +374,7 @@ A definition may also have `identifies`, the URN of another domain contract, and
 A generic definition takes one type argument for each of its type parameters, and no other.
 This rule also applies to a definition of a contract in `uses`, after the check loads that contract.
 A kind, a type parameter and a definition with no type parameter take no type argument.
+When a type parameter lists its kinds, such as `string`, its type argument has one of these kinds.
 The check refuses other arguments under `urn:urn-smith:contract-checking:rule:type-arguments-match`.
 
 The check resolves references only when the shape of the contract is right.
@@ -450,6 +457,33 @@ When the pair uses `more-than-bound` or `less-than-bound`, the lower bound must 
 So the check refuses a `more-than-bound` with an `at-most-bound` that has the same `bound`.
 When a measure has both bounds, each needs its number, or the check refuses the pair.
 
+### Rules that no value can keep
+
+The standard rules of a definition can refuse each value together, such as `standard-format` of `uuid` with `at-most-characters` of 16.
+The check refuses such a definition under `urn:urn-smith:contract-checking:rule:satisfiable-definition`, and the message names the rules:
+
+```text
+lab.contract.yaml#/definitions/id/rules error: breaks urn:urn-smith:contract-checking:rule:satisfiable-definition
+  Must have a value, but standard-format uuid and at-most-characters 16 refuse each one
+  fix: Change or remove one of the rules that the message names, here or in the definition that this one narrows
+```
+
+The check reads the rules of the definition and of each definition that it narrows, and refuses these cases:
+
+- a lower bound above an upper bound, or no number between them with the digits or the factor that the rules ask for.
+- a maximum number of characters, items or entries below 0.
+- a length that a text of the `standard-format` cannot have.
+- a `one-of-choices` in which each choice breaks another standard rule.
+- more `distinct-items`, or more entries of a map, than their type has values.
+
+The check reports only what these rules prove.
+It does not run the rules of a contract, and does not compare a pattern with a length.
+So a definition that passes can still have no value.
+When the build finds no input for a [scenario stub](feature-files.md#scenario-stubs), the stub says so.
+
+The `required-properties` of an object name only properties that the object has.
+The check refuses another name under `urn:urn-smith:contract-checking:rule:known-property`.
+
 ### Parameters
 
 The parameters of a rule are the properties of the input of its check, except the names that its place reserves:
@@ -519,6 +553,7 @@ Each rule has every one of these fields, and may also have `deprecated`:
 - `description` says what the rule is, and `intent` says why it exists.
 - `applies-to` lists the places where a contract may use the rule: a kind, `operation` or `output`, each once.
 - `check` is the URN of the operation that checks the rule.
+  Its only output is a boolean, or the check refuses the rule under `urn:urn-smith:contract-checking:rule:rule-check-gives-boolean`.
 - `failure-message` says what a broken rule means, and `fix` says what to change.
 - `severity` is `error`, which fails a build, or `warning`, which fails only a strict check.
 

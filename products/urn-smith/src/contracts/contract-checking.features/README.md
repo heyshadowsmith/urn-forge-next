@@ -14,6 +14,7 @@ This directory contains the scenarios of each rule of `urn:urn-smith:contract-ch
 - [`acyclic-uses-check.feature`](acyclic-uses-check.feature) runs `acyclic-uses-check` on two contracts that use each other, and on files that do not break the rule.
 - [`block-style-check.feature`](block-style-check.feature) runs `block-style-check` on sections and properties in flow style, and on files that keep the rule.
 - [`condition-fits-operation-check.feature`](condition-fits-operation-check.feature) runs `condition-fits-operation-check` on conditions with another input or a decimal output, and on one that keeps the rule.
+- [`contract-in-folder-check.feature`](contract-in-folder-check.feature) runs `contract-in-folder-check` on a folder with no contract file, and on a folder that has one.
 - [`contract-file-name-check.feature`](contract-file-name-check.feature) runs `contract-file-name-check` on files whose names do not end in .contract.yaml or have no domain, and on files that keep the rule.
 - [`deprecated-part-check.feature`](deprecated-part-check.feature) runs `deprecated-part-check` on a deprecated part of another contract, and on a part that is not deprecated or is in the same contract.
 - [`domain-matches-file-check.feature`](domain-matches-file-check.feature) runs `domain-matches-file-check` on a file named after another domain, and on files that do not break the rule.
@@ -22,6 +23,7 @@ This directory contains the scenarios of each rule of `urn:urn-smith:contract-ch
 - [`free-generated-name-check.feature`](free-generated-name-check.feature) runs `free-generated-name-check` on parts and a type parameter that give one generated name, on operations named `then` and `delete`, and on correct files.
 - [`identified-contract-check.feature`](identified-contract-check.feature) runs `identified-contract-check` on definitions that identify a contract with no identifier or with no `uses` entry, and on files that keep the rule.
 - [`identifier-property-check.feature`](identifier-property-check.feature) runs `identifier-property-check` on identifiers that are not a required string or decimal property, and on files that keep the rule.
+- [`known-property-check.feature`](known-property-check.feature) runs `known-property-check` on required properties that an object has, and on ones that it does not have.
 - [`known-part-check.feature`](known-part-check.feature) runs `known-part-check` on types, conditions, rule uses, checks, outputs and type arguments that name no part, on a function type, and on references that name a part.
 - [`listed-contract-check.feature`](listed-contract-check.feature) runs `listed-contract-check` on URNs of contracts that the `uses` section does not list, and on URNs of contracts that it lists.
 - [`listed-place-check.feature`](listed-place-check.feature) runs `listed-place-check` on rules at places that their `applies-to` does not list, and on rules at places that it lists.
@@ -35,6 +37,8 @@ This directory contains the scenarios of each rule of `urn:urn-smith:contract-ch
 - [`readable-path-check.feature`](readable-path-check.feature) runs `readable-path-check` on a read that has an error and on a read that has no error.
 - [`right-section-check.feature`](right-section-check.feature) runs `right-section-check` on types, rule uses, checks and conditions that name a part of the wrong section, and on correct ones.
 - [`rule-arguments-check.feature`](rule-arguments-check.feature) runs `rule-arguments-check` on rule uses with a missing, an extra or a wrong-type argument, and on rule uses with correct arguments.
+- [`rule-check-gives-boolean-check.feature`](rule-check-gives-boolean-check.feature) runs `rule-check-gives-boolean-check` on rules whose check gives a decimal, one of two booleans or one boolean.
+- [`satisfiable-definition-check.feature`](satisfiable-definition-check.feature) runs `satisfiable-definition-check` on standard rules that refuse each value together, and on rules that leave at least one value.
 - [`i-regexp-pattern-check.feature`](i-regexp-pattern-check.feature) runs `i-regexp-pattern-check` on patterns that are not an I-Regexp or are too large, and on a correct pattern.
 - [`string-keys-check.feature`](string-keys-check.feature) runs `string-keys-check` on maps whose keys are a decimal or a string, or a definition of one.
 - [`tagged-variants-check.feature`](tagged-variants-check.feature) runs `tagged-variants-check` on variants that have the property `kind` or are not objects, and on files that keep the rule.

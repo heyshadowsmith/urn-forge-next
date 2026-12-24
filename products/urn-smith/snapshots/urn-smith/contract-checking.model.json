@@ -2030,6 +2030,28 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:contract-file-name-check"
     },
+    "contract-in-folder-check": {
+      "deprecated": false,
+      "description": "True when the files of the folder hold a contract file",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule contract-in-folder",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:contract-in-folder-check"
+    },
     "deprecated-part-check": {
       "deprecated": false,
       "description": "True when no file of the set breaks the rule deprecated-part",
@@ -2271,6 +2293,28 @@
       "rules": [],
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:known-part-check"
+    },
+    "known-property-check": {
+      "deprecated": false,
+      "description": "True when no file of the set breaks the rule known-property",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule known-property across the whole set",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:known-property-check"
     },
     "listed-contract-check": {
       "deprecated": false,
@@ -2608,6 +2652,50 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:contract-checking:operation:rule-arguments-check"
     },
+    "rule-check-gives-boolean-check": {
+      "deprecated": false,
+      "description": "True when no file of the set breaks the rule rule-check-gives-boolean",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule rule-check-gives-boolean across the whole set",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:rule-check-gives-boolean-check"
+    },
+    "satisfiable-definition-check": {
+      "deprecated": false,
+      "description": "True when no file of the set breaks the rule satisfiable-definition",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:contract-checking:definition:set-check-input"
+      },
+      "intent": "Checks the rule satisfiable-definition across the whole set",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:contract-checking:operation:satisfiable-definition-check"
+    },
     "string-keys-check": {
       "deprecated": false,
       "description": "True when no file of the set breaks the rule string-keys",
@@ -2916,6 +3004,24 @@
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:contract-file-name"
     },
+    "contract-in-folder": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:contract-in-folder-check",
+      "deprecated": false,
+      "description": "Each folder that the command gets holds a contract file",
+      "failureMessage": [
+        "Must be a folder that holds a contract file"
+      ],
+      "fix": [
+        "Give a folder that holds a file named <domain>.contract.yaml"
+      ],
+      "intent": "Keeps a folder with no contract from passing as if it had been checked",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:contract-in-folder"
+    },
     "deprecated-part": {
       "appliesTo": [
         "map"
@@ -3113,6 +3219,24 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:known-part"
+    },
+    "known-property": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:known-property-check",
+      "deprecated": false,
+      "description": "Each name in required-properties is a property of the object",
+      "failureMessage": [
+        "Must be a property of the object"
+      ],
+      "fix": [
+        "Name a property of the object, or add the property to it"
+      ],
+      "intent": "Refuses a definition that no value can meet, because it needs a property that it does not allow",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:known-property"
     },
     "listed-contract": {
       "appliesTo": [
@@ -3396,6 +3520,42 @@
       "parameters": {},
       "severity": "error",
       "urn": "urn:urn-smith:contract-checking:rule:rule-arguments"
+    },
+    "rule-check-gives-boolean": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:rule-check-gives-boolean-check",
+      "deprecated": false,
+      "description": "The check of each rule has one output, which is a boolean",
+      "failureMessage": [
+        "Must name an operation whose only output is a boolean"
+      ],
+      "fix": [
+        "Give the check one output that is a boolean, or name another operation"
+      ],
+      "intent": "Keeps a rule from passing each value, because its check gives no answer",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:rule-check-gives-boolean"
+    },
+    "satisfiable-definition": {
+      "appliesTo": [
+        "map"
+      ],
+      "check": "urn:urn-smith:contract-checking:operation:satisfiable-definition-check",
+      "deprecated": false,
+      "description": "No definition has standard rules that together refuse each value",
+      "failureMessage": [
+        "Must have a value that keeps each of its standard rules"
+      ],
+      "fix": [
+        "Change or remove one of the rules that the message names, here or in the definition that this one narrows"
+      ],
+      "intent": "Refuses a definition that no value can meet, before a scenario needs one",
+      "parameters": {},
+      "severity": "error",
+      "urn": "urn:urn-smith:contract-checking:rule:satisfiable-definition"
     },
     "string-keys": {
       "appliesTo": [

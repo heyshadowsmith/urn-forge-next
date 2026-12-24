@@ -69,6 +69,58 @@ export const boundsInOrderRule: rt.Rule = {
 };
 
 /**
+ * No definition has standard rules that together refuse each value
+ *
+ * @intent Refuses a definition that no value can meet, before a scenario needs one
+ * @see urn:urn-smith:contract-checking:rule:satisfiable-definition
+ */
+export const satisfiableDefinitionRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:satisfiable-definition",
+  severity: "error",
+  message: ["Must have a value that keeps each of its standard rules"],
+  fix: ["Change or remove one of the rules that the message names, here or in the definition that this one narrows"],
+};
+
+/**
+ * Each name in required-properties is a property of the object
+ *
+ * @intent Refuses a definition that no value can meet, because it needs a property that it does not allow
+ * @see urn:urn-smith:contract-checking:rule:known-property
+ */
+export const knownPropertyRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:known-property",
+  severity: "error",
+  message: ["Must be a property of the object"],
+  fix: ["Name a property of the object, or add the property to it"],
+};
+
+/**
+ * The check of each rule has one output, which is a boolean
+ *
+ * @intent Keeps a rule from passing each value, because its check gives no answer
+ * @see urn:urn-smith:contract-checking:rule:rule-check-gives-boolean
+ */
+export const ruleCheckGivesBooleanRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:rule-check-gives-boolean",
+  severity: "error",
+  message: ["Must name an operation whose only output is a boolean"],
+  fix: ["Give the check one output that is a boolean, or name another operation"],
+};
+
+/**
+ * Each folder that the command gets holds a contract file
+ *
+ * @intent Keeps a folder with no contract from passing as if it had been checked
+ * @see urn:urn-smith:contract-checking:rule:contract-in-folder
+ */
+export const contractInFolderRule: rt.Rule = {
+  urn: "urn:urn-smith:contract-checking:rule:contract-in-folder",
+  severity: "error",
+  message: ["Must be a folder that holds a contract file"],
+  fix: ["Give a folder that holds a file named <domain>.contract.yaml"],
+};
+
+/**
  * The operation that a guard names takes the same input as the operation of the output, and gives one boolean
  *
  * @intent Keeps the logic that decides an output in an operation of its own, which scenarios can grade
@@ -1785,6 +1837,34 @@ export interface ContractCheckingImplementation {
    */
   acyclicPartsCheck(input: SetCheckInputFields): boolean;
   /**
+   * True when no file of the set breaks the rule satisfiable-definition
+   *
+   * @intent Checks the rule satisfiable-definition across the whole set
+   * @see urn:urn-smith:contract-checking:operation:satisfiable-definition-check
+   */
+  satisfiableDefinitionCheck(input: SetCheckInputFields): boolean;
+  /**
+   * True when no file of the set breaks the rule known-property
+   *
+   * @intent Checks the rule known-property across the whole set
+   * @see urn:urn-smith:contract-checking:operation:known-property-check
+   */
+  knownPropertyCheck(input: SetCheckInputFields): boolean;
+  /**
+   * True when no file of the set breaks the rule rule-check-gives-boolean
+   *
+   * @intent Checks the rule rule-check-gives-boolean across the whole set
+   * @see urn:urn-smith:contract-checking:operation:rule-check-gives-boolean-check
+   */
+  ruleCheckGivesBooleanCheck(input: SetCheckInputFields): boolean;
+  /**
+   * True when the files of the folder hold a contract file
+   *
+   * @intent Checks the rule contract-in-folder
+   * @see urn:urn-smith:contract-checking:operation:contract-in-folder-check
+   */
+  contractInFolderCheck(input: SetCheckInputFields): boolean;
+  /**
    * True when no file of the set breaks the rule acyclic-uses
    *
    * @intent Checks the rule acyclic-uses across the whole set
@@ -2205,6 +2285,82 @@ export function acyclicPartsCheck(input: SetCheckInputFields): boolean {
  */
 export function acyclicPartsCheck$(input: SetCheckInputFields): boolean {
   return rt.parseOrFail(rt.boolean(), implementation.acyclicPartsCheck(input), "urn:urn-smith:contract-checking:operation:acyclic-parts-check");
+}
+
+/**
+ * True when no file of the set breaks the rule satisfiable-definition
+ *
+ * @intent Checks the rule satisfiable-definition across the whole set
+ * @see urn:urn-smith:contract-checking:operation:satisfiable-definition-check
+ */
+export function satisfiableDefinitionCheck(input: SetCheckInputFields): boolean {
+  return satisfiableDefinitionCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:satisfiable-definition-check")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:satisfiable-definition-check
+ */
+export function satisfiableDefinitionCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.satisfiableDefinitionCheck(input), "urn:urn-smith:contract-checking:operation:satisfiable-definition-check");
+}
+
+/**
+ * True when no file of the set breaks the rule known-property
+ *
+ * @intent Checks the rule known-property across the whole set
+ * @see urn:urn-smith:contract-checking:operation:known-property-check
+ */
+export function knownPropertyCheck(input: SetCheckInputFields): boolean {
+  return knownPropertyCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:known-property-check")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:known-property-check
+ */
+export function knownPropertyCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.knownPropertyCheck(input), "urn:urn-smith:contract-checking:operation:known-property-check");
+}
+
+/**
+ * True when no file of the set breaks the rule rule-check-gives-boolean
+ *
+ * @intent Checks the rule rule-check-gives-boolean across the whole set
+ * @see urn:urn-smith:contract-checking:operation:rule-check-gives-boolean-check
+ */
+export function ruleCheckGivesBooleanCheck(input: SetCheckInputFields): boolean {
+  return ruleCheckGivesBooleanCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:rule-check-gives-boolean-check")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:rule-check-gives-boolean-check
+ */
+export function ruleCheckGivesBooleanCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.ruleCheckGivesBooleanCheck(input), "urn:urn-smith:contract-checking:operation:rule-check-gives-boolean-check");
+}
+
+/**
+ * True when the files of the folder hold a contract file
+ *
+ * @intent Checks the rule contract-in-folder
+ * @see urn:urn-smith:contract-checking:operation:contract-in-folder-check
+ */
+export function contractInFolderCheck(input: SetCheckInputFields): boolean {
+  return contractInFolderCheck$(rt.frozen(rt.parseOrFail(SetCheckInputSchema, input, "urn:urn-smith:contract-checking:operation:contract-in-folder-check")));
+}
+
+/**
+ * The same operation for an input that is already parsed, which only the generated code calls
+ *
+ * @see urn:urn-smith:contract-checking:operation:contract-in-folder-check
+ */
+export function contractInFolderCheck$(input: SetCheckInputFields): boolean {
+  return rt.parseOrFail(rt.boolean(), implementation.contractInFolderCheck(input), "urn:urn-smith:contract-checking:operation:contract-in-folder-check");
 }
 
 /**
