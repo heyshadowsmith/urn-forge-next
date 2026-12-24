@@ -191,6 +191,9 @@ The `urn:urn-smith:core:rule:required-properties` rule is the one exception: it 
 It gives one issue for each missing property, at the path of that property, such as `Must have id` at `["id"]`.
 The rules after it in the contract then do not run, because the object is not complete.
 
+When a list breaks `urn:urn-smith:core:rule:distinct-items`, the issue is at the first item that repeats an earlier one.
+Its message gives the index of the earlier item, such as `Must not have an item two times: this item is also at index 1` at `[3]`.
+
 A rule whose check throws a `Failure` is broken.
 A check that throws a different error, such as a `TypeError`, stops the parse with that error.
 But when an earlier rule of the definition broke, the parse ignores that error, because it refuses the value anyway.

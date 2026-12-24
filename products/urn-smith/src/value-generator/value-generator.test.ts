@@ -132,7 +132,7 @@ test("a list gives its edge at each size, a repeated item, and the edges of its 
       ["a", "b"],
       ["a", "b", "c"],
     ],
-    "distinct-items []": [
+    "distinct-items [1]": [
       ["a", "b"],
       ["a", "a"],
     ],
@@ -194,7 +194,7 @@ test("a union by a tag gives the edges of each variant, with its tag", () => {
 
 test("a union with no tag gives the edges of each variant", () => {
   const edges = shown(edgesOf(models, { ref: "urn:urn-smith:contract-checking:definition:kind-limit", arguments: {} }, checker));
-  assert.deepEqual(Object.keys(edges).sort(), ["at-least-items []", "distinct-items []", "one-of-choices [0]", "one-of-choices []"]);
+  assert.deepEqual(Object.keys(edges).sort(), ["at-least-items []", "distinct-items [1]", "one-of-choices [0]", "one-of-choices []"]);
 });
 
 test("a format gives a value of the format, and the same value with one part broken", () => {
