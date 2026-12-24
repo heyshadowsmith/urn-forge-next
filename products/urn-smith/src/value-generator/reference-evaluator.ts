@@ -19,6 +19,7 @@ interface Evaluator {
 const CORE = "urn:urn-smith:core";
 const OPERATION = `${CORE}:operation:`;
 const REQUIRED = `${CORE}:rule:required-properties`;
+const DISTINCT = `${CORE}:rule:distinct-items`;
 const TYPE_ISSUE = `${CORE}:rule:value-fits-type`;
 const UNKNOWN_KEY = `${CORE}:rule:known-key`;
 const PLAIN = /^-?\d+(?:\.\d+)?$/;
@@ -260,7 +261,9 @@ const withRules = (evaluator: Evaluator, checked: Checked, uses: RuleUseModel[],
     }
     if (!whole) continue;
     const result = ruleHolds(evaluator, use, { ...argumentsOf(use), [place]: checked.value });
-    if (!result.holds) issues.push({ rule: result.rule, warning: result.warning, path: [] });
+    const list = Array.isArray(checked.value) ? checked.value : [];
+    const second = list.findIndex((item, index) => list.slice(0, index).some((other) => same(item, other)));
+    if (!result.holds) issues.push({ rule: result.rule, warning: result.warning, path: use.rule === DISTINCT ? [second] : [] });
   }
   return { value: checked.value, issues };
 };

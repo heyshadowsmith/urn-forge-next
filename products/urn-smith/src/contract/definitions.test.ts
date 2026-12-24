@@ -74,5 +74,5 @@ test("a type of two generic definitions is refused at its type, with the message
 });
 
 test("a type parameter that takes one kind twice is refused at its path, with the message of distinct-items", () => {
-  assert.deepEqual(found(definition("a", "type: string\ntype-parameters:\n  t:\n    - string\n    - string")), [`/definitions/a/type-parameters/t ${STANDARD}:distinct-items: Must not have an item two times`]);
+  assert.deepEqual(found(definition("a", "type: string\ntype-parameters:\n  t:\n    - string\n    - string")), [`/definitions/a/type-parameters/t/1 ${STANDARD}:distinct-items: Must not have an item two times: this item is also at index 0`]);
 });

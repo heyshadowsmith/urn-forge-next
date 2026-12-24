@@ -328,3 +328,25 @@ test("a decimal drops 100000 zeros at its end at once", () => {
   assert.equal(Decimal.of("100.00").toString(), "100");
   assert.equal(Decimal.of("0.000").scaleOf(), 0);
 });
+
+const distinct: Rule = { urn: "urn:urn-smith:core:rule:distinct-items", severity: "error", message: ["Must not have an item two times"], fix: ["Remove the item"] };
+const allDifferent = ({ value }: { value: string[] }): boolean => new Set(value).size === value.length;
+
+test("a list with a repeated item gives one issue at the second copy, which names the index of the copy before it", () => {
+  const schema = list(string(), ruleCheck(distinct, allDifferent, {}));
+  const repeat = (second: number, first: number): string[] => [`/${String(second)} Must not have an item two times: this item is also at index ${String(first)}`];
+  assert.deepEqual(issuesOf(schema, []), []);
+  assert.deepEqual(issuesOf(schema, ["a", "b", "c"]), []);
+  assert.deepEqual(issuesOf(schema, ["a", "a"]), repeat(1, 0));
+  assert.deepEqual(issuesOf(schema, ["a", "b", "c", "b"]), repeat(3, 1));
+  assert.deepEqual(issuesOf(schema, ["a", "b", "b", "a", "a"]), repeat(2, 1));
+  assert.deepEqual(issuesOf(schema, ["a", "b", "c", "d", "a"]), repeat(4, 0));
+  assert.deepEqual(issuesOf(object({ ids: schema }), { ids: ["a", "a"] }), ["/ids/1 Must not have an item two times: this item is also at index 0"]);
+});
+
+test("a schema that is built again at each parse keeps no memory of its own", () => {
+  const schemaOf = () => decimal(ruleCheck(minimum, atLeast, { bound: Decimal.of("1") }));
+  const expectedOf = (schema: ReturnType<typeof schemaOf>): unknown => schema["~run"]({ value: 0 }, {}).issues?.[0]?.expected;
+  assert.equal(expectedOf(schemaOf()), expectedOf(schemaOf()));
+  assert.deepEqual(issuesOf(schemaOf(), 0), ["/ Must be at least 1"]);
+});

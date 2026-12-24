@@ -220,3 +220,13 @@ Feature: distinct-items-check
       """
       true
       """
+
+  Scenario: A list of a decimal and a list of the string that writes it
+    When I run "urn:urn-smith:core:operation:distinct-items-check" with:
+      """
+      {"value": [[1], ["1"]]}
+      """
+    Then the output is "result":
+      """
+      true
+      """

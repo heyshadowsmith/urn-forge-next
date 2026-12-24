@@ -608,7 +608,7 @@ const listEdges = (ctx: Ctx, node: Node, items: Typed, sample: ValueModel[], dep
         if (size > most(node, "at-most-items")) return [];
         const values = valuesOf(ctx, items, size, true, depth + 1);
         const [first] = values ?? [];
-        return values === undefined || first === undefined ? [] : sized(use.rule, [], { list: values }, { list: [first, ...values.slice(0, -1)] });
+        return values === undefined || first === undefined ? [] : sized(use.rule, [1], { list: values }, { list: [first, ...values.slice(0, -1)] });
       }
       default:
         return [];

@@ -236,7 +236,14 @@ const reported = new Map<string, Reported>();
 
 const isWarning = (issue: v.BaseIssue<unknown>): boolean => reported.get(issue.expected ?? "")?.severity === "warning";
 
+const tokenOf = (report: Reported): string => {
+  const token = `${RULE}${JSON.stringify([report.urn, report.severity, report.message, report.fix])}`;
+  reported.set(token, report);
+  return token;
+};
+
 const REQUIRED = "urn:urn-smith:core:rule:required-properties";
+const DISTINCT = "urn:urn-smith:core:rule:distinct-items";
 
 export const NOT_WRITTEN = "is not written yet";
 
@@ -262,11 +269,7 @@ const refusalOf = (check: (input: never) => boolean, input: Record<string, unkno
 const PARTS = new WeakSet<object>();
 
 const requiredPropertiesCheck = <T>(rule: Rule, check: (input: never) => boolean, properties: string[]): v.RawCheckAction<T> => {
-  const tokens = properties.map((name) => {
-    const token = `${RULE}${reported.size}`;
-    reported.set(token, { urn: rule.urn, severity: rule.severity, message: fill(rule.message, { properties: [name] }), fix: fill(rule.fix, { properties: [name] }) });
-    return [name, token] as const;
-  });
+  const tokens = properties.map((name) => [name, tokenOf({ urn: rule.urn, severity: rule.severity, message: fill(rule.message, { properties: [name] }), fix: fill(rule.fix, { properties: [name] }) })] as const);
   const action = v.rawCheck<T>(({ dataset, addIssue }) => {
     const value = dataset.value;
     if (jsonType(value) !== "object") return;
@@ -280,10 +283,35 @@ const requiredPropertiesCheck = <T>(rule: Rule, check: (input: never) => boolean
   return action;
 };
 
+const leastOf = (least: number, most: number, holds: (count: number) => boolean): number => {
+  let [low, high] = [least, most];
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (holds(middle)) high = middle;
+    else low = middle + 1;
+  }
+  return low;
+};
+
+const distinctItemsCheck = <T>(token: string, check: (input: never) => boolean): v.RawCheckAction<T> => {
+  const distinct = (value: unknown[]): boolean => check({ value } as never);
+  return v.rawCheck(({ dataset, addIssue }) => {
+    const items = dataset.value as unknown[];
+    if (distinct(items)) return;
+    const end = leastOf(1, items.length, (count) => !distinct(items.slice(0, count)));
+    const first = leastOf(0, end, (start) => distinct(items.slice(start, end))) - 1;
+    addIssue({
+      expected: token,
+      message: `${reported.get(token)?.message ?? ""}: this item is also at index ${String(first)}`,
+      path: [{ type: "array", origin: "value", input: items, key: end - 1, value: items[end - 1] }],
+    });
+  });
+};
+
 export const ruleCheck = <T>(rule: Rule, check: (input: never) => boolean, values: Record<string, unknown>, place: "value" | "input" | "output" = "value"): v.RawCheckAction<T> => {
   if (rule.urn === REQUIRED && place === "value" && Array.isArray(values["properties"])) return requiredPropertiesCheck(rule, check, values["properties"].map(String));
-  const token = `${RULE}${reported.size}`;
-  reported.set(token, { urn: rule.urn, severity: rule.severity, message: fill(rule.message, values), fix: fill(rule.fix, values) });
+  const token = tokenOf({ urn: rule.urn, severity: rule.severity, message: fill(rule.message, values), fix: fill(rule.fix, values) });
+  if (rule.urn === DISTINCT && place === "value") return distinctItemsCheck(token, check);
   return v.rawCheck(({ dataset, addIssue }) => {
     const refusal = refusalOf(check, { ...values, [place]: dataset.value }, token);
     if (refusal !== undefined) addIssue({ expected: refusal, message: reported.get(refusal)?.message ?? "" });
@@ -443,7 +471,7 @@ const issueOf = (issue: v.BaseIssue<unknown>): RuleIssue => {
 const partIssueOf = (issue: v.BaseIssue<unknown>): RuleIssue => {
   const path = (issue.path ?? []).map((item) => item.key as string | number);
   const rule = reported.get(issue.expected ?? "");
-  if (rule !== undefined) return { rule: rule.urn, path, message: rule.message, fix: rule.fix, ...(rule.unwritten === undefined ? {} : { unwritten: rule.unwritten }) };
+  if (rule !== undefined) return { rule: rule.urn, path, message: issue.message, fix: rule.fix, ...(rule.unwritten === undefined ? {} : { unwritten: rule.unwritten }) };
   if (issue.expected === "never") return { rule: "urn:urn-smith:core:rule:known-key", path, message: "Must not be here", fix: "Remove the key" };
   const [message, fix] = SHAPES[issue.message.slice(SHAPE.length) as Shape] ?? SHAPES.union;
   return { rule: "urn:urn-smith:core:rule:value-fits-type", path, message, fix };

@@ -15,14 +15,12 @@ const fail = (name: string, reason: string): never => {
 
 const isRecord = (value: unknown): value is Record<string, unknown> => jsonType(value) === "object";
 
-const same = (left: unknown, right: unknown): boolean => {
-  if (left instanceof Decimal && right instanceof Decimal) return left.equals(right);
-  if (Array.isArray(left) && Array.isArray(right)) return left.length === right.length && left.every((item, index) => same(item, right[index]));
-  if (isRecord(left) && isRecord(right)) {
-    const keys = Object.keys(left).filter((name) => left[name] !== undefined);
-    return keys.length === Object.keys(right).filter((name) => right[name] !== undefined).length && keys.every((name) => same(left[name], right[name]));
-  }
-  return left === right;
+const keyOf = (value: unknown): string => {
+  if (value instanceof Decimal) return value.toString();
+  if (Array.isArray(value)) return `[${value.map(keyOf).join(",")}]`;
+  if (!isRecord(value)) return JSON.stringify(value);
+  const names = Object.keys(value).filter((name) => value[name] !== undefined);
+  return `{${names.sort().map((name) => `${JSON.stringify(name)}:${keyOf(value[name])}`).join(",")}}`;
 };
 
 const characterCount = (text: string): number => Array.from(text).length;
@@ -234,7 +232,7 @@ export const implementation: CoreImplementation = {
     const fraction = time.fraction.toString().replace(/^0/, "");
     return `${String(time.year).padStart(4, "0")}-${two(time.month)}-${two(time.day)}T${two(time.hour)}:${two(time.minute)}:${two(time.second)}${fraction}${offset}`;
   },
-  oneOfChoicesCheck: (input) => input.choices.some((choice) => same(choice, input.value)),
+  oneOfChoicesCheck: (input) => input.choices.some((choice) => keyOf(choice) === keyOf(input.value)),
   atLeastBoundCheck: (input) => input.value.compare(input.bound) >= 0,
   moreThanBoundCheck: (input) => input.value.compare(input.bound) > 0,
   atMostBoundCheck: (input) => input.value.compare(input.bound) <= 0,
@@ -250,7 +248,7 @@ export const implementation: CoreImplementation = {
   standardFormatCheck: (input) => FORMATS[input.format]!(input.value),
   atLeastItemsCheck: (input) => input.value.length >= whole(input.count),
   atMostItemsCheck: (input) => input.value.length <= whole(input.count),
-  distinctItemsCheck: (input) => input.value.every((item, index) => input.value.findIndex((other) => same(other, item)) === index),
+  distinctItemsCheck: (input) => new Set(input.value.map(keyOf)).size === input.value.length,
   atLeastEntriesCheck: (input) => entryCount(input.value) >= whole(input.count),
   atMostEntriesCheck: (input) => entryCount(input.value) <= whole(input.count),
   requiredPropertiesCheck: (input) => input.properties.every((name) => valueOf(input.value, name) !== undefined),
