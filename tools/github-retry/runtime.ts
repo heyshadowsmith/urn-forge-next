@@ -170,6 +170,11 @@ export class Decimal {
     return negative ? `-${text}` : text;
   }
 
+  toFixed(digits: number, mode: Mode): string {
+    const [whole = "", fraction = ""] = this.divide(new Decimal(1n, 0), digits, mode).toString().split(".");
+    return digits === 0 ? whole : `${whole}.${fraction.padEnd(digits, "0")}`;
+  }
+
   toJSON(): string {
     return this.toString();
   }

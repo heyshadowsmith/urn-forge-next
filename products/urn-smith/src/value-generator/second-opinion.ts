@@ -100,16 +100,34 @@ const dateQuestion = (random: Random): Question => {
   return { shown: `${text} ${place.zone}`, core: (core) => core.date({ text, zone: place.zone as never }), second: () => ({ seconds: time.dateStart(text, place.zone) }) };
 };
 
-const fromPartsQuestion = (random: Random): Question => {
+const partsGiven = (random: Random) => {
   const place = placeOf(random);
   const local = localOf(place);
   const day = random() < 0.1 ? between(random, 28, 31) : Math.min(local.day, lastDay(local.year, local.month));
   const parts = { ...local, day, second: `${local.second}${fractionOf(random)}` };
+  const input = (decimal: (text: string) => Decimal) => ({ parts: Object.fromEntries(Object.entries({ ...parts, weekday: 1, "day-of-year": 1 }).map(([key, value]) => [key, decimal(String(value))])), zone: place.zone });
+  return { shown: `${JSON.stringify(parts)} ${place.zone}`, parts, zone: place.zone, input };
+};
+
+const fromPartsQuestion = (random: Random): Question => {
+  const { shown, parts, zone, input } = partsGiven(random);
+  return { shown, core: (core, decimal) => core.fromParts(input(decimal) as never), second: () => ({ seconds: time.fromParts(parts, zone) }) };
+};
+
+const resolveTimeQuestion = (random: Random): Question => {
+  const { shown, parts, zone, input } = partsGiven(random);
+  const disambiguation = pick(random, ["earlier", "later", "compatible", "reject"]);
   return {
-    shown: `${JSON.stringify(parts)} ${place.zone}`,
-    core: (core, decimal) => core.fromParts({ parts: Object.fromEntries(Object.entries({ ...parts, weekday: 1, "day-of-year": 1 }).map(([key, value]) => [key, decimal(String(value))])), zone: place.zone } as never),
-    second: () => ({ seconds: time.fromParts(parts, place.zone) }),
+    shown: `${shown} ${disambiguation}`,
+    core: (core, decimal) => core.resolveTime({ ...input(decimal), disambiguation } as never),
+    second: () => time.resolveTime(parts, zone, disambiguation),
   };
+};
+
+const offsetQuestion = (random: Random): Question => {
+  const { zone, at } = placeOf(random);
+  const seconds = `${String(at)}${fractionOf(random)}`;
+  return { shown: `${seconds} ${zone}`, core: (core, decimal) => core.offsetAt({ at: { seconds: decimal(seconds) }, zone } as never), second: () => ({ seconds: time.offsetOf(seconds, zone) }) };
 };
 
 const timestampQuestion = (random: Random): Question => {
@@ -131,6 +149,8 @@ const QUESTIONS = {
   date: dateQuestion,
   parts: instantQuestion("parts"),
   fromParts: fromPartsQuestion,
+  resolveTime: resolveTimeQuestion,
+  offsetAt: offsetQuestion,
   formatTime: instantQuestion("formatTime"),
 } as const;
 

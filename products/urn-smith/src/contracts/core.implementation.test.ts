@@ -205,6 +205,48 @@ test("from-parts builds an instant from a date and clock time, and fails on a ti
   }
 });
 
+const resolved = (parts: core.TimeParts, name: string, disambiguation: string): string => {
+  const found = core.resolveTime({ parts, zone: zone(name), disambiguation: disambiguation as core.Disambiguation });
+  return `${core.formatTime({ at: found.at, zone: zone(name) })} ${found.status}`;
+};
+
+test("resolve-time gives the instant of a skipped time by the choice, and tells that it is skipped", () => {
+  const given = (disambiguation: string): string => resolved(time(2027, 3, 28, 2, 30, "0.5"), "Europe/Prague", disambiguation);
+  assert.equal(given("earlier"), "2027-03-28T01:30:00.5+01:00 skipped");
+  assert.equal(given("later"), "2027-03-28T03:30:00.5+02:00 skipped");
+  assert.equal(given("compatible"), "2027-03-28T03:30:00.5+02:00 skipped");
+  assert.equal(failure(() => given("reject")), "urn:urn-smith:core:operation:resolve-time");
+});
+
+test("resolve-time gives the instant of a repeated time by the choice, and tells that it is repeated", () => {
+  const given = (disambiguation: string): string => resolved(time(2027, 10, 31, 2, 30, "0"), "Europe/Prague", disambiguation);
+  assert.equal(given("earlier"), "2027-10-31T02:30:00+02:00 repeated");
+  assert.equal(given("later"), "2027-10-31T02:30:00+01:00 repeated");
+  assert.equal(given("compatible"), "2027-10-31T02:30:00+02:00 repeated");
+  assert.equal(failure(() => given("reject")), "urn:urn-smith:core:operation:resolve-time");
+});
+
+test("resolve-time gives the one instant of a normal time for each choice, and fails on a day that does not exist", () => {
+  for (const choice of ["earlier", "later", "compatible", "reject"]) {
+    assert.equal(resolved(time(2027, 3, 28, 3, 0, "0"), "Europe/Prague", choice), "2027-03-28T03:00:00+02:00 normal");
+    assert.equal(failure(() => resolved(time(2027, 2, 29, 3, 0, "0"), "Europe/Prague", choice)), "urn:urn-smith:core:operation:resolve-time");
+  }
+});
+
+test("resolve-time moves a time in the day that Samoa skipped by one whole day", () => {
+  assert.equal(resolved(time(2011, 12, 30, 12, 0, "0"), "Pacific/Apia", "earlier"), "2011-12-29T12:00:00-10:00 skipped");
+  assert.equal(resolved(time(2011, 12, 30, 12, 0, "0"), "Pacific/Apia", "later"), "2011-12-31T12:00:00+14:00 skipped");
+});
+
+test("offset-at gives the offset of a zone at an instant, on each side of a change of the clocks", () => {
+  const offset = (text: string, name: string): string => core.offsetAt({ at: at(text), zone: zone(name) }).seconds.toString();
+  assert.equal(offset("2027-03-28T00:59:59.999Z", "Europe/Prague"), "3600");
+  assert.equal(offset("2027-03-28T01:00:00Z", "Europe/Prague"), "7200");
+  assert.equal(offset("2027-01-01T00:00:00Z", "-05:30"), "-19800");
+  assert.equal(offset("1900-01-01T00:00:00Z", "Europe/Paris"), "561");
+  assert.equal(failure(() => offset("2027-01-01T00:00:00Z", "Mars/Base")), "urn:urn-smith:core:operation:offset-at");
+});
+
 test("date gives the first instant of the day in the zone, even when midnight is skipped", () => {
   assert.equal(core.date({ text: "2026-03-29", zone: zone("Europe/Paris") }).seconds.toString(), at("2026-03-28T23:00:00Z").seconds.toString());
   assert.equal(core.date({ text: "2018-11-04", zone: zone("America/Sao_Paulo") }).seconds.toString(), at("2018-11-04T03:00:00Z").seconds.toString());

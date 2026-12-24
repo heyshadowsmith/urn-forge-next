@@ -24,7 +24,7 @@ const uses = (implementation: string, others: Record<string, string> = {}): bool
 };
 
 test("an implementation that calls a zone operation of the core uses time zones", () => {
-  for (const name of ["date", "parts", "fromParts", "formatTime"]) assert.ok(uses(`import { ${name} } from "./core.generated.ts";`), name);
+  for (const name of ["date", "parts", "fromParts", "resolveTime", "offsetAt", "formatTime"]) assert.ok(uses(`import { ${name} } from "./core.generated.ts";`), name);
   assert.ok(uses('import { date as midnight } from "./core.generated.ts";'));
   assert.ok(uses('import * as core from "./core.generated.ts";\nconst night = () => core.date;'));
   assert.ok(uses('import * as core from "./core.generated.ts";\nconst { parts: split } = core;'));

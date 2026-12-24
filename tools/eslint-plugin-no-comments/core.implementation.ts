@@ -1,4 +1,4 @@
-import { type CoreImplementation, DurationSchema, type Timestamp, TimePartsSchema, TimestampSchema } from "./core.generated.ts";
+import { type CoreImplementation, DurationSchema, ResolvedTimeSchema, type TimeParts, type Timestamp, TimePartsSchema, TimestampSchema } from "./core.generated.ts";
 import { CASE_FOLDS } from "./case-folding.generated.ts";
 import { matchesPattern } from "./i-regexp.ts";
 import { parseOrFail, Decimal, Failure, jsonType, valueOf } from "./runtime.ts";
@@ -177,6 +177,8 @@ const offsetsOf = (name: string, zone: string): OffsetAt => {
   return offsetAt;
 };
 
+const two = (value: number): string => String(value).padStart(2, "0");
+
 const ONE = Decimal.of("1");
 
 const split = (seconds: Decimal): [number, Decimal] => {
@@ -212,6 +214,20 @@ const firstAtOrAfter = (offsetAt: (seconds: number) => number, local: number): n
     else high = middle;
   }
   return low;
+};
+
+const localTimeOf = (name: string, { parts, zone }: { parts: TimeParts; zone: string }) => {
+  const offsetAt = offsetsOf(name, zone);
+  const [year, month, day, hour, minute] = [parts.year, parts.month, parts.day, parts.hour, parts.minute].map(whole) as [number, number, number, number, number];
+  if (!validDate(year, month, day)) return fail(name, `${String(year)}-${two(month)}-${two(day)} is not a date`);
+  const [second, fraction] = split(parts.second);
+  const local = daysFromCivil(year, month, day) * DAY + hour * HOUR + minute * MINUTE + second;
+  return { offsetAt, local, fraction, instants: instantsAt(offsetAt, local) };
+};
+
+const skippedInstants = (offsetAt: OffsetAt, local: number): number[] => {
+  const change = firstAtOrAfter(offsetAt, local);
+  return [change - SECOND, change].map((instant) => local - offsetAt(instant));
 };
 
 const ROUNDS = `
@@ -257,8 +273,6 @@ const sha256Of = (text: string): string => {
   return hash.map((word) => (word >>> 0).toString(16).padStart(8, "0")).join("");
 };
 
-const two = (value: number): string => String(value).padStart(2, "0");
-
 export const implementation: CoreImplementation = {
   caseFold: (input) => Array.from(input.text, (character) => CASE_FOLD.get(character.codePointAt(0)!) ?? character).join(""),
   sha256: (input) => sha256Of(input.text),
@@ -292,14 +306,22 @@ export const implementation: CoreImplementation = {
     return parseOrFail(TimePartsSchema, { ...parts, second: Decimal.of(String(time.second)).add(time.fraction) }, `${OPERATION}parts`);
   },
   fromParts: (input) => {
-    const offsetAt = offsetsOf("from-parts", input.zone);
-    const { parts } = input;
-    const [year, month, day, hour, minute] = [parts.year, parts.month, parts.day, parts.hour, parts.minute].map(whole) as [number, number, number, number, number];
-    if (!validDate(year, month, day)) return fail("from-parts", `${String(year)}-${two(month)}-${two(day)} is not a date`);
-    const [second, fraction] = split(parts.second);
-    const instants = instantsAt(offsetAt, daysFromCivil(year, month, day) * DAY + hour * HOUR + minute * MINUTE + second);
+    const { instants, fraction } = localTimeOf("from-parts", input);
     if (instants.length !== 1) return fail("from-parts", `the time does not happen exactly once in ${input.zone}`);
     return parseOrFail(TimestampSchema, { seconds: Decimal.of(String(instants[0])).add(fraction) }, `${OPERATION}from-parts`);
+  },
+  resolveTime: (input) => {
+    const { offsetAt, local, fraction, instants } = localTimeOf("resolve-time", input);
+    const status = instants.length === 1 ? "normal" : instants.length === 0 ? "skipped" : "repeated";
+    if (status !== "normal" && input.disambiguation === "reject") return fail("resolve-time", `the time is ${status} in ${input.zone}`);
+    const found = status === "skipped" ? skippedInstants(offsetAt, local) : instants;
+    const later = input.disambiguation === "later" || (input.disambiguation === "compatible" && status === "skipped");
+    const seconds = later ? Math.max(...found) : Math.min(...found);
+    return parseOrFail(ResolvedTimeSchema, { at: { seconds: Decimal.of(String(seconds)).add(fraction) }, status }, `${OPERATION}resolve-time`);
+  },
+  offsetAt: (input) => {
+    const offsetAt = offsetsOf("offset-at", input.zone);
+    return parseOrFail(DurationSchema, { seconds: Decimal.of(String(offsetAt(split(input.at.seconds)[0]))) }, `${OPERATION}offset-at`);
   },
   formatTime: (input) => {
     const time = localOf("format-time", input.at, input.zone);

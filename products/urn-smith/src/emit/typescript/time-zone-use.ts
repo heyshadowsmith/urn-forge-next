@@ -16,7 +16,7 @@ export const NO_TIME_ZONE_DATA = [
   "",
 ].join("\n");
 
-const OPERATIONS = new Set(["date", "parts", "fromParts", "formatTime"]);
+const OPERATIONS = new Set(["date", "parts", "fromParts", "resolveTime", "offsetAt", "formatTime"]);
 const CORE_FILES = new Set(["core.generated.ts", "core.implementation.ts"]);
 const ZONE_TYPES = /\bcore\.(?:Zone|TimeParts)(?:Schema|Fields)?\b/;
 

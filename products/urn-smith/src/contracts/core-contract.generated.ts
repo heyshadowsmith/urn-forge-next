@@ -187,7 +187,7 @@ export const CORE_CONTRACT: Record<string, unknown> = {
     },
     "zoned-time": {
       "description": "A timestamp and the zone to read it in",
-      "intent": "Types the input of parts and format-time",
+      "intent": "Types the input of parts, offset-at and format-time",
       "type": "object",
       "type-parameters": "none",
       "properties": {
@@ -436,6 +436,83 @@ export const CORE_CONTRACT: Record<string, unknown> = {
             "properties": [
               "parts",
               "zone",
+            ],
+          },
+        },
+      ],
+    },
+    "disambiguation": {
+      "description": "The choice of an instant for a local time that a clock change skips or repeats. earlier and later name one of its two instants, compatible gives the later one of a skipped time and the earlier one of a repeated time, and reject fails",
+      "intent": "Names each choice as Temporal of JavaScript does",
+      "type": "string",
+      "type-parameters": "none",
+      "rules": [
+        {
+          "urn:urn-smith:core:rule:one-of-choices": {
+            "choices": [
+              "earlier",
+              "later",
+              "compatible",
+              "reject",
+            ],
+          },
+        },
+      ],
+    },
+    "resolve-time-input": {
+      "description": "The calendar date and clock time of an instant, the zone they are in, and the choice for a time that a clock change skips or repeats",
+      "intent": "Types the input of resolve-time",
+      "type": "object",
+      "type-parameters": "none",
+      "properties": {
+        "parts": "urn:urn-smith:core:definition:time-parts",
+        "zone": "urn:urn-smith:core:definition:zone",
+        "disambiguation": "urn:urn-smith:core:definition:disambiguation",
+      },
+      "rules": [
+        {
+          "urn:urn-smith:core:rule:required-properties": {
+            "properties": [
+              "parts",
+              "zone",
+              "disambiguation",
+            ],
+          },
+        },
+      ],
+    },
+    "local-time-status": {
+      "description": "How many times a local time occurs in its zone. A normal time occurs once, a skipped time never and a repeated time twice",
+      "intent": "Tells an app when a clock change moved a time",
+      "type": "string",
+      "type-parameters": "none",
+      "rules": [
+        {
+          "urn:urn-smith:core:rule:one-of-choices": {
+            "choices": [
+              "normal",
+              "skipped",
+              "repeated",
+            ],
+          },
+        },
+      ],
+    },
+    "resolved-time": {
+      "description": "The instant of a local time, and whether the local time is normal, skipped or repeated",
+      "intent": "Types the result of resolve-time",
+      "type": "object",
+      "type-parameters": "none",
+      "properties": {
+        "at": "urn:urn-smith:core:definition:timestamp",
+        "status": "urn:urn-smith:core:definition:local-time-status",
+      },
+      "rules": [
+        {
+          "urn:urn-smith:core:rule:required-properties": {
+            "properties": [
+              "at",
+              "status",
             ],
           },
         },
@@ -1103,6 +1180,38 @@ export const CORE_CONTRACT: Record<string, unknown> = {
         {
           "result": {
             "value": "urn:urn-smith:core:definition:timestamp",
+            "rules": "none",
+            "when": "always",
+          },
+        },
+      ],
+      "rules": "none",
+    },
+    "resolve-time": {
+      "description": "The timestamp of a calendar date and clock time in the zone, also of a time that a clock change skips or repeats",
+      "intent": "Builds the instant of a booking, a reminder or a departure at a clock change, where from-parts fails",
+      "type-parameters": "none",
+      "input": "urn:urn-smith:core:definition:resolve-time-input",
+      "outputs": [
+        {
+          "result": {
+            "value": "urn:urn-smith:core:definition:resolved-time",
+            "rules": "none",
+            "when": "always",
+          },
+        },
+      ],
+      "rules": "none",
+    },
+    "offset-at": {
+      "description": "The offset of the zone from UTC at the timestamp, above zero to the east, by the tz database URN Smith pins",
+      "intent": "Tells how far a local clock is from UTC at an instant",
+      "type-parameters": "none",
+      "input": "urn:urn-smith:core:definition:zoned-time",
+      "outputs": [
+        {
+          "result": {
+            "value": "urn:urn-smith:core:definition:duration",
             "rules": "none",
             "when": "always",
           },
