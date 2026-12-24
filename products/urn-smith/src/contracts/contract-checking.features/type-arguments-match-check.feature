@@ -487,3 +487,129 @@ Feature: type-arguments-match-check
       """
       true
       """
+
+  Scenario: A type argument of a kind that the parameter does not list breaks type-arguments-match
+    When I run "urn:urn-smith:contract-checking:operation:type-arguments-match-check" with:
+      """
+      value:
+        lab.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: lab
+            version: 1.0.0
+            description: The lab of a customer
+            intent: Gives the scenario a contract to check
+          uses: none
+          definitions:
+            box:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type: object
+              type-parameters:
+                t:
+                  - string
+              properties:
+                item: t
+              rules: none
+            use:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type: object
+              type-parameters: none
+              properties:
+                box:
+                  urn:acme:lab:definition:box:
+                    t: decimal
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      false
+      """
+
+  Scenario: A type argument of a kind that the parameter lists keeps type-arguments-match
+    When I run "urn:urn-smith:contract-checking:operation:type-arguments-match-check" with:
+      """
+      value:
+        lab.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: lab
+            version: 1.0.0
+            description: The lab of a customer
+            intent: Gives the scenario a contract to check
+          uses: none
+          definitions:
+            box:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type: object
+              type-parameters:
+                t:
+                  - string
+              properties:
+                item: t
+              rules: none
+            use:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type: object
+              type-parameters: none
+              properties:
+                box:
+                  urn:acme:lab:definition:box:
+                    t: string
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      true
+      """
+
+  Scenario: A type parameter that takes one more kind than the other parameter breaks type-arguments-match
+    When I run "urn:urn-smith:contract-checking:operation:type-arguments-match-check" with:
+      """
+      value:
+        lab.contract.yaml: |
+          contract:
+            namespace: acme
+            domain: lab
+            version: 1.0.0
+            description: The lab of a customer
+            intent: Gives the scenario a contract to check
+          uses: none
+          definitions:
+            box:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type: object
+              type-parameters:
+                t:
+                  - string
+              properties:
+                item: t
+              rules: none
+            use:
+              description: A part of the lab
+              intent: Gives the scenario a part
+              type: object
+              type-parameters:
+                u:
+                  - string
+                  - decimal
+              properties:
+                box:
+                  urn:acme:lab:definition:box:
+                    t: u
+              rules: none
+          rules: none
+          operations: none
+      """
+    Then the output is "result":
+      """
+      false
+      """

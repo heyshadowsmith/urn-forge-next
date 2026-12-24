@@ -13,11 +13,24 @@ const outputsOf = (operation: unknown): unknown[] => {
   return Array.isArray(outputs) ? outputs : [];
 };
 
+const outputTypes = (operation: unknown): unknown[] => outputsOf(operation).flatMap((output) => entries(output).map(([, fields]) => valueOf(fields, "value")));
+
+export const checkRuleAnswers = (rules: unknown, find: FindPart): ProblemWithoutSeverity[] => {
+  const { typeOf } = createTypes(find);
+  return entries(rules).flatMap(([name, rule]) => {
+    const urn = String(valueOf(rule, "check"));
+    const check = urn.includes(":operation:") ? find(urn) : undefined;
+    const [value, ...others] = outputTypes(check);
+    if (check === undefined || (others.length === 0 && typeOf(value, scopeOf(check, "variable")).kind === "boolean")) return [];
+    return [{ path: `/rules/${name}/check`, rule: `${CONTRACT_CHECKING_URN}:rule:rule-check-gives-boolean`, message: "Must name an operation whose only output is a boolean" }];
+  });
+};
+
 export const checkConditions = (operations: unknown, find: FindPart, resolve: Resolve): ProblemWithoutSeverity[] => {
   const { typeOf } = createTypes(find);
 
   const fits = (operation: unknown, condition: unknown): boolean => {
-    const [value, ...others] = outputsOf(condition).flatMap((output) => entries(output).map(([, fields]) => valueOf(fields, "value")));
+    const [value, ...others] = outputTypes(condition);
     const [input, given] = [valueOf(operation, "input"), valueOf(condition, "input")];
     if (others.length > 0 || definitionIn(input) !== definitionIn(given)) return false;
     const open = scopeOf(condition, "variable");

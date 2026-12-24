@@ -106,7 +106,11 @@ const inputFor = (loaded: LoadedModules, model: DomainModel, name: string, opera
   const valid = find(checkerOf(loaded), () => false);
   if (valid !== undefined && !condition && conditionsOf(operation).length === 0) return { given: valid };
   const shown = valid ?? find(writtenChecksOf(loaded), ({ unwritten }) => unwritten !== undefined);
-  if (shown === undefined) return {};
+  if (shown === undefined) {
+    const [first] = inputsOf(loaded.models, type, () => []);
+    const broken = first === undefined ? [] : [...new Set((issuesFor(first) ?? []).map(({ rule }) => rule))];
+    return { example: broken.length === 0 ? ["  The build found no input, because it could make no value of the input type"] : ["  The build found no input, because each value that it made breaks a rule, such as:", ...broken.map((rule) => `  ${rule}`)] };
+  }
   const unchecked = new Set((issuesFor(shown) ?? []).map(({ rule }) => rule));
   return { example: [`  Example input: ${written(plain(loaded, shown))}`, ...[...unchecked].map((rule) => `  The build did not check this rule, because its check is not written yet: ${rule}`)] };
 };
@@ -125,7 +129,10 @@ const stubOf = (name: string, operation: OperationModel, condition: boolean, { g
   return [`Feature: ${name}`, `  ${operation.description}`, `  ${operation.intent}`, ...example, ...scenarios, ""].join("\n");
 };
 
+const NO_REFUSED = "  The build found no value that this rule refuses, because its check is not written yet or takes each generated value";
+
 interface RuleStub {
+  searched: boolean;
   when: string;
   input: ValueModel | undefined;
   then: string[];
@@ -153,17 +160,17 @@ const ruleStubOf = (loaded: LoadedModules | undefined, models: Map<string, Domai
   const definition = Object.values(model.definitions).find((each) => Object.keys(each.typeParameters).length === 0 && uses(each));
   if (definition !== undefined) {
     const edges = loaded === undefined ? [] : edgesOf(models, { ref: definition.urn, arguments: {} }, checkerOf(loaded));
-    return { when: `check a "${definition.urn}"`, input: edges.find((edge) => edge.rule === rule.urn && edge.path.length === 0)?.refused, then: [`    Then the value is refused by "${rule.urn}"`] };
+    return { searched: loaded !== undefined, when: `check a "${definition.urn}"`, input: edges.find((edge) => edge.rule === rule.urn && edge.path.length === 0)?.refused, then: [`    Then the value is refused by "${rule.urn}"`] };
   }
   const [used] = Object.entries(model.operations).filter(([, each]) => uses(each));
   if (used !== undefined) {
-    return { when: `run "${used[1].urn}"`, input: loaded === undefined ? undefined : refusedInput(loaded, models, model, used[0], used[1], rule), then: [`    Then the input is refused by "${rule.urn}"`] };
+    return { searched: loaded !== undefined, when: `run "${used[1].urn}"`, input: loaded === undefined ? undefined : refusedInput(loaded, models, model, used[0], used[1], rule), then: [`    Then the input is refused by "${rule.urn}"`] };
   }
-  return { when: `run "${operation.urn}"`, input: undefined, then: [`    Then the output is "${operation.outputs[0]?.name ?? "result"}":`, ...docString("false")] };
+  return { searched: false, when: `run "${operation.urn}"`, input: undefined, then: [`    Then the output is "${operation.outputs[0]?.name ?? "result"}":`, ...docString("false")] };
 };
 
 const ruleStubText = (name: string, ruleName: string, rule: RuleModel, stub: RuleStub): string =>
-  [`Feature: ${name}`, `  ${rule.description}`, `  ${rule.intent}`, "", `  Scenario: ${ruleName} refuses a value`, `    When I ${stub.when} with:`, ...docString(stub.input === undefined ? "" : yamlText(stub.input)), ...stub.then, ""].join("\n");
+  [`Feature: ${name}`, `  ${rule.description}`, `  ${rule.intent}`, ...(stub.searched && stub.input === undefined ? [NO_REFUSED] : []), "", `  Scenario: ${ruleName} refuses a value`, `    When I ${stub.when} with:`, ...docString(stub.input === undefined ? "" : yamlText(stub.input)), ...stub.then, ""].join("\n");
 
 const featureTexts = (folder: string): string[] => (existsSync(folder) ? readdirSync(folder).filter((file) => file.endsWith(".feature")).map((file) => readFileSync(join(folder, file), "utf8")) : []);
 

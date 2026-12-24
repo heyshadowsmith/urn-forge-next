@@ -8,7 +8,7 @@ const FILE = "contract-checking.contract.yaml";
 const TEXT = readFileSync(new URL(FILE, import.meta.url), "utf8");
 
 const VALUE_RULES = ["bounds-in-order", "free-key", "guards-in-order", "not-reserved", "one-bound-per-side", "one-entry", "structure-of-a-map", "structure-of-a-union", "structure-of-an-array", "structure-of-an-object"];
-const READ_RULES = ["readable-path"];
+const READ_RULES = ["readable-path", "contract-in-folder"];
 const SET_RULES = [
   "acyclic-parts",
   "acyclic-uses",
@@ -25,6 +25,7 @@ const SET_RULES = [
   "identified-contract",
   "identifier-property",
   "known-part",
+  "known-property",
   "listed-contract",
   "listed-place",
   "loaded-contract",
@@ -36,6 +37,8 @@ const SET_RULES = [
   "plain-decimal",
   "right-section",
   "rule-arguments",
+  "rule-check-gives-boolean",
+  "satisfiable-definition",
   "tagged-variants",
   "type-arguments-match",
   "unique-domain",

@@ -32,16 +32,20 @@ const CONTRACT = {
     paid: object({ amount: "decimal" }, "none", [{ [`${URN}:rule:settled`]: "none" }]),
     "paid-input": object({ value: D("paid") }),
     bill: object({ amount: "decimal" }),
+    sealed: object({ amount: "decimal" }, "none", [{ [`${URN}:rule:open`]: "none" }]),
+    "sealed-value": object({ value: D("sealed") }),
     "bill-input": object({ input: D("bill") }),
     row: { ...about, type: "array", "type-parameters": { t: "any" }, items: "t", rules: [{ [`${URN}:rule:short`]: "none" }] },
     "row-input": object({ value: listOf("t") }, { t: "any" }),
     rows: object({ row: { [D("row")]: { t: "t" } } }, { t: "any" }),
   },
-  rules: { settled: rule("settled-check", "object"), short: rule("short-check", "array"), due: rule("due-check", "operation") },
+  rules: { settled: rule("settled-check", "object"), short: rule("short-check", "array"), due: rule("due-check", "operation"), open: rule("open-check", "object") },
   operations: {
     "settled-check": operation(D("paid-input"), [result("boolean")]),
     "short-check": operation({ [D("row-input")]: { t: "t" } }, [result("boolean")], { t: "any" }),
     "due-check": operation(D("bill-input"), [result("boolean")]),
+    "open-check": operation(D("sealed-value"), [result("boolean")]),
+    unseal: operation(D("sealed"), [result("decimal")]),
     pay: operation(D("bill"), [result("decimal")], "none", [{ [`${URN}:rule:due`]: "none" }]),
     total: operation(D("exact"), [result("decimal")]),
     "last-or": operation({ [D("last")]: { t: "t" } }, [result("t")], { t: "any" }),
@@ -63,6 +67,8 @@ export const implementation: SamplesImplementation = {
   settledCheck: ({ value }) => value.amount.compare(Decimal.of("0")) !== 0,
   shortCheck: ({ value }) => value.length < 3,
   dueCheck: ({ input }) => input.amount.compare(Decimal.of("0")) !== 0,
+  openCheck: () => false,
+  unseal: missing,
   pay: missing,
   total: ({ fine }) => (fine.toString() === "0.1000000000000000000001" ? fine : missing()), lastOr: missing, lastText: missing, lastList: missing, lastMap: missing, lastObject: missing, isLarge: missing, label: { large: missing, other: missing }, refund: missing, firstOf: missing,
 };
@@ -106,7 +112,7 @@ test("the stub of a generic operation gives each type parameter the first kind t
   assert.deepEqual(givenIn(stub(fresh, "last-text")), ["list: []\nfallback: a"]);
   assert.deepEqual(givenIn(stub(fresh, "last-list")), ["list: []\nfallback: []"]);
   assert.deepEqual(givenIn(stub(fresh, "last-map")), ["list: []\nfallback: {}"]);
-  assert.deepEqual([givenIn(stub(fresh, "last-object")), examplesIn(stub(fresh, "last-object"))], [[""], []]);
+  assert.deepEqual([givenIn(stub(fresh, "last-object")), examplesIn(stub(fresh, "last-object"))], [[""], ["  The build found no input, because it could make no value of the input type"]]);
 });
 
 test("a stub with two or more outputs shows one valid input on one line, and leaves the input of each scenario as a hole", () => {
@@ -128,6 +134,18 @@ test("once the check of a rule is written, a new stub gives an input that keeps 
   assert.deepEqual([givenIn(stub(written, "pay")), givenIn(stub(written, "due-check"))], [["amount: 1"], ["amount: 0"]]);
   assert.match(stub(written, "due-check"), /Then the input is refused by "urn:acme:samples:rule:due"/u);
   assert.deepEqual([givenIn(stub(written, "first-of")), examplesIn(stub(written, "first-of"))], [["row: []"], []]);
+});
+
+const NO_REFUSED = "  The build found no value that this rule refuses, because its check is not written yet or takes each generated value";
+
+test("a stub with no input says why the build found none", () => {
+  assert.deepEqual([givenIn(stub(written, "unseal")), examplesIn(stub(written, "unseal"))], [[""], ["  The build found no input, because each value that it made breaks a rule, such as:"]]);
+  assert.ok(stub(written, "unseal").includes(`such as:\n  ${URN}:rule:open\n`));
+});
+
+test("the stub of a rule says when the build found no value that the rule refuses", () => {
+  assert.deepEqual([givenIn(stub(fresh, "settled-check")), examplesIn(stub(fresh, "settled-check"))], [[""], [NO_REFUSED]]);
+  assert.deepEqual([givenIn(stub(written, "settled-check")), examplesIn(stub(written, "settled-check"))], [["amount: 0"], []]);
 });
 
 test("the problem of a generated input shows each decimal with its exact digits", () => {

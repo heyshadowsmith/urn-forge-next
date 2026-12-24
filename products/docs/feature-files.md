@@ -49,6 +49,9 @@ When the input must keep a rule whose check is not written yet, the build cannot
 The When step then holds an empty doc string, and the scenario stub gives an example that can break that rule.
 A line for each such rule follows the example.
 
+When the build finds no input at all, the scenario stub says so before its first scenario.
+It names the rules that the first generated value breaks, or says that the build could make no value of the input type.
+
 The scenario stub of a rule holds one scenario, with a generated value or input that the rule refuses:
 
 - When a rule has the severity `warning`, the scenario runs the check of the rule and expects `false`, because no parse refuses such a value.
@@ -60,6 +63,7 @@ When the check of the rule is not written yet, the When step holds an empty doc 
 When a guard names the check of a rule, that check gets the scenario stub of a condition, and the rule gets no other.
 
 The When step also holds an empty doc string when no generated value or input breaks the rule.
+In these cases, a line before the scenario says that the build found no value that the rule refuses.
 It holds one too when the scenario stub runs the check of the rule.
 The `build` command runs the implementation only for the rules that a value or an input must keep.
 The When step also holds an empty doc string in these two cases, and `build` prints a warning for each:

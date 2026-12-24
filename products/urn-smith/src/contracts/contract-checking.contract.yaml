@@ -727,6 +727,42 @@ rules:
     failure-message: Must have each lower bound at most its upper bound, and below it when either is exclusive
     fix: Lower the lower bound or raise the upper bound
     severity: error
+  satisfiable-definition:
+    description: No definition has standard rules that together refuse each value
+    intent: Refuses a definition that no value can meet, before a scenario needs one
+    applies-to:
+      - map
+    check: urn:urn-smith:contract-checking:operation:satisfiable-definition-check
+    failure-message: Must have a value that keeps each of its standard rules
+    fix: Change or remove one of the rules that the message names, here or in the definition that this one narrows
+    severity: error
+  known-property:
+    description: Each name in required-properties is a property of the object
+    intent: Refuses a definition that no value can meet, because it needs a property that it does not allow
+    applies-to:
+      - map
+    check: urn:urn-smith:contract-checking:operation:known-property-check
+    failure-message: Must be a property of the object
+    fix: Name a property of the object, or add the property to it
+    severity: error
+  rule-check-gives-boolean:
+    description: The check of each rule has one output, which is a boolean
+    intent: Keeps a rule from passing each value, because its check gives no answer
+    applies-to:
+      - map
+    check: urn:urn-smith:contract-checking:operation:rule-check-gives-boolean-check
+    failure-message: Must name an operation whose only output is a boolean
+    fix: Give the check one output that is a boolean, or name another operation
+    severity: error
+  contract-in-folder:
+    description: Each folder that the command gets holds a contract file
+    intent: Keeps a folder with no contract from passing as if it had been checked
+    applies-to:
+      - map
+    check: urn:urn-smith:contract-checking:operation:contract-in-folder-check
+    failure-message: Must be a folder that holds a contract file
+    fix: Give a folder that holds a file named <domain>.contract.yaml
+    severity: error
   condition-fits-operation:
     description: The operation that a guard names takes the same input as the operation of the output, and gives one boolean
     intent: Keeps the logic that decides an output in an operation of its own, which scenarios can grade
@@ -1168,6 +1204,50 @@ operations:
   acyclic-parts-check:
     description: True when no file of the set breaks the rule acyclic-parts
     intent: Checks the rule acyclic-parts across the whole set
+    type-parameters: none
+    input: urn:urn-smith:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  satisfiable-definition-check:
+    description: True when no file of the set breaks the rule satisfiable-definition
+    intent: Checks the rule satisfiable-definition across the whole set
+    type-parameters: none
+    input: urn:urn-smith:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  known-property-check:
+    description: True when no file of the set breaks the rule known-property
+    intent: Checks the rule known-property across the whole set
+    type-parameters: none
+    input: urn:urn-smith:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  rule-check-gives-boolean-check:
+    description: True when no file of the set breaks the rule rule-check-gives-boolean
+    intent: Checks the rule rule-check-gives-boolean across the whole set
+    type-parameters: none
+    input: urn:urn-smith:contract-checking:definition:set-check-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  contract-in-folder-check:
+    description: True when the files of the folder hold a contract file
+    intent: Checks the rule contract-in-folder
     type-parameters: none
     input: urn:urn-smith:contract-checking:definition:set-check-input
     outputs:
