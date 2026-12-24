@@ -471,7 +471,7 @@ export const DateInputSchema: v.GenericSchema<unknown, DateInput> = rt.define<Da
 /**
  * A timestamp and the zone to read it in
  *
- * @intent Types the input of parts and format-time
+ * @intent Types the input of parts, offset-at and format-time
  * @see urn:urn-smith:core:definition:zoned-time
  */
 export type ZonedTimeFields = {
@@ -482,7 +482,7 @@ export type ZonedTimeFields = {
 /**
  * A timestamp and the zone to read it in
  *
- * @intent Types the input of parts and format-time
+ * @intent Types the input of parts, offset-at and format-time
  * @see urn:urn-smith:core:definition:zoned-time
  */
 export type ZonedTime = ZonedTimeFields & v.Brand<"urn:urn-smith:core:definition:zoned-time">;
@@ -490,7 +490,7 @@ export type ZonedTime = ZonedTimeFields & v.Brand<"urn:urn-smith:core:definition
 /**
  * A timestamp and the zone to read it in
  *
- * @intent Types the input of parts and format-time
+ * @intent Types the input of parts, offset-at and format-time
  * @see urn:urn-smith:core:definition:zoned-time
  */
 export const ZonedTimeSchema: v.GenericSchema<unknown, ZonedTime> = rt.define<ZonedTime>("urn:urn-smith:core:definition:zoned-time", rt.object({ at: TimestampSchema, zone: ZoneSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["at", "zone"] }));
@@ -682,6 +682,93 @@ export type FromPartsInput = FromPartsInputFields & v.Brand<"urn:urn-smith:core:
  * @see urn:urn-smith:core:definition:from-parts-input
  */
 export const FromPartsInputSchema: v.GenericSchema<unknown, FromPartsInput> = rt.define<FromPartsInput>("urn:urn-smith:core:definition:from-parts-input", rt.object({ parts: TimePartsSchema, zone: ZoneSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["parts", "zone"] }));
+
+/**
+ * The choice of an instant for a local time that a clock change skips or repeats. earlier and later name one of its two instants, compatible gives the later one of a skipped time and the earlier one of a repeated time, and reject fails
+ *
+ * @intent Names each choice as Temporal of JavaScript does
+ * @see urn:urn-smith:core:definition:disambiguation
+ */
+export type Disambiguation = string & v.Brand<"urn:urn-smith:core:definition:disambiguation">;
+
+/**
+ * The choice of an instant for a local time that a clock change skips or repeats. earlier and later name one of its two instants, compatible gives the later one of a skipped time and the earlier one of a repeated time, and reject fails
+ *
+ * @intent Names each choice as Temporal of JavaScript does
+ * @see urn:urn-smith:core:definition:disambiguation
+ */
+export const DisambiguationSchema: v.GenericSchema<unknown, Disambiguation> = rt.define<Disambiguation>("urn:urn-smith:core:definition:disambiguation", rt.string(), rt.ruleCheck(oneOfChoicesRule, oneOfChoicesCheck$, { choices: ["earlier", "later", "compatible", "reject"] }));
+
+/**
+ * The calendar date and clock time of an instant, the zone they are in, and the choice for a time that a clock change skips or repeats
+ *
+ * @intent Types the input of resolve-time
+ * @see urn:urn-smith:core:definition:resolve-time-input
+ */
+export type ResolveTimeInputFields = {
+  parts: TimeParts;
+  zone: Zone;
+  disambiguation: Disambiguation;
+};
+
+/**
+ * The calendar date and clock time of an instant, the zone they are in, and the choice for a time that a clock change skips or repeats
+ *
+ * @intent Types the input of resolve-time
+ * @see urn:urn-smith:core:definition:resolve-time-input
+ */
+export type ResolveTimeInput = ResolveTimeInputFields & v.Brand<"urn:urn-smith:core:definition:resolve-time-input">;
+
+/**
+ * The calendar date and clock time of an instant, the zone they are in, and the choice for a time that a clock change skips or repeats
+ *
+ * @intent Types the input of resolve-time
+ * @see urn:urn-smith:core:definition:resolve-time-input
+ */
+export const ResolveTimeInputSchema: v.GenericSchema<unknown, ResolveTimeInput> = rt.define<ResolveTimeInput>("urn:urn-smith:core:definition:resolve-time-input", rt.object({ parts: TimePartsSchema, zone: ZoneSchema, disambiguation: DisambiguationSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["parts", "zone", "disambiguation"] }));
+
+/**
+ * How many times a local time occurs in its zone. A normal time occurs once, a skipped time never and a repeated time twice
+ *
+ * @intent Tells an app when a clock change moved a time
+ * @see urn:urn-smith:core:definition:local-time-status
+ */
+export type LocalTimeStatus = string & v.Brand<"urn:urn-smith:core:definition:local-time-status">;
+
+/**
+ * How many times a local time occurs in its zone. A normal time occurs once, a skipped time never and a repeated time twice
+ *
+ * @intent Tells an app when a clock change moved a time
+ * @see urn:urn-smith:core:definition:local-time-status
+ */
+export const LocalTimeStatusSchema: v.GenericSchema<unknown, LocalTimeStatus> = rt.define<LocalTimeStatus>("urn:urn-smith:core:definition:local-time-status", rt.string(), rt.ruleCheck(oneOfChoicesRule, oneOfChoicesCheck$, { choices: ["normal", "skipped", "repeated"] }));
+
+/**
+ * The instant of a local time, and whether the local time is normal, skipped or repeated
+ *
+ * @intent Types the result of resolve-time
+ * @see urn:urn-smith:core:definition:resolved-time
+ */
+export type ResolvedTimeFields = {
+  at: Timestamp;
+  status: LocalTimeStatus;
+};
+
+/**
+ * The instant of a local time, and whether the local time is normal, skipped or repeated
+ *
+ * @intent Types the result of resolve-time
+ * @see urn:urn-smith:core:definition:resolved-time
+ */
+export type ResolvedTime = ResolvedTimeFields & v.Brand<"urn:urn-smith:core:definition:resolved-time">;
+
+/**
+ * The instant of a local time, and whether the local time is normal, skipped or repeated
+ *
+ * @intent Types the result of resolve-time
+ * @see urn:urn-smith:core:definition:resolved-time
+ */
+export const ResolvedTimeSchema: v.GenericSchema<unknown, ResolvedTime> = rt.define<ResolvedTime>("urn:urn-smith:core:definition:resolved-time", rt.object({ at: TimestampSchema, status: LocalTimeStatusSchema }), rt.ruleCheck(requiredPropertiesRule, requiredPropertiesCheck$, { properties: ["at", "status"] }));
 
 /**
  * A number that a value is compared with
@@ -1132,6 +1219,20 @@ export interface CoreImplementation {
    */
   fromParts(input: FromPartsInputFields): Timestamp;
   /**
+   * The timestamp of a calendar date and clock time in the zone, also of a time that a clock change skips or repeats
+   *
+   * @intent Builds the instant of a booking, a reminder or a departure at a clock change, where from-parts fails
+   * @see urn:urn-smith:core:operation:resolve-time
+   */
+  resolveTime(input: ResolveTimeInputFields): ResolvedTime;
+  /**
+   * The offset of the zone from UTC at the timestamp, above zero to the east, by the tz database URN Smith pins
+   *
+   * @intent Tells how far a local clock is from UTC at an instant
+   * @see urn:urn-smith:core:operation:offset-at
+   */
+  offsetAt(input: ZonedTimeFields): Duration;
+  /**
    * The RFC 3339 text of the timestamp in the zone, with its offset and only the fraction digits it needs
    *
    * @intent Writes an instant into a text, such as a reference
@@ -1334,6 +1435,28 @@ export function parts(input: ZonedTimeFields): TimeParts {
 export function fromParts(input: FromPartsInputFields): Timestamp {
   input = rt.frozen(rt.parseOrFail(FromPartsInputSchema, input, "urn:urn-smith:core:operation:from-parts"));
   return rt.parseOrFail(TimestampSchema, implementation.fromParts(input), "urn:urn-smith:core:operation:from-parts");
+}
+
+/**
+ * The timestamp of a calendar date and clock time in the zone, also of a time that a clock change skips or repeats
+ *
+ * @intent Builds the instant of a booking, a reminder or a departure at a clock change, where from-parts fails
+ * @see urn:urn-smith:core:operation:resolve-time
+ */
+export function resolveTime(input: ResolveTimeInputFields): ResolvedTime {
+  input = rt.frozen(rt.parseOrFail(ResolveTimeInputSchema, input, "urn:urn-smith:core:operation:resolve-time"));
+  return rt.parseOrFail(ResolvedTimeSchema, implementation.resolveTime(input), "urn:urn-smith:core:operation:resolve-time");
+}
+
+/**
+ * The offset of the zone from UTC at the timestamp, above zero to the east, by the tz database URN Smith pins
+ *
+ * @intent Tells how far a local clock is from UTC at an instant
+ * @see urn:urn-smith:core:operation:offset-at
+ */
+export function offsetAt(input: ZonedTimeFields): Duration {
+  input = rt.frozen(rt.parseOrFail(ZonedTimeSchema, input, "urn:urn-smith:core:operation:offset-at"));
+  return rt.parseOrFail(DurationSchema, implementation.offsetAt(input), "urn:urn-smith:core:operation:offset-at");
 }
 
 /**

@@ -12,7 +12,7 @@ import { built, contractsIn, removeBuilt, ROOT } from "./agreement.ts";
 import { CHECKED, type Checked, disagreements, type CoreUnderTest } from "./second-opinion.ts";
 import { dateStart, TZ } from "./second-time.ts";
 
-const COUNTS: Record<Checked, number> = { matchesPatternCheck: 4000, standardFormatCheck: 10000, timestampOf: 5000, durationOf: 5000, date: 600, parts: 3000, fromParts: 600, formatTime: 3000 };
+const COUNTS: Record<Checked, number> = { matchesPatternCheck: 4000, standardFormatCheck: 10000, timestampOf: 5000, durationOf: 5000, date: 600, parts: 3000, fromParts: 600, resolveTime: 600, offsetAt: 3000, formatTime: 3000 };
 
 after(removeBuilt);
 
@@ -78,6 +78,8 @@ const BREAKS: [string, string, string, string?][] = [
   ["date", "local - Math.max(...offsets)", "local - Math.min(...offsets)"],
   ["parts", "((date.getUTCDay() + 6) % 7) + 1", "date.getUTCDay() + 1"],
   ["fromParts", "instants.length !== 1", "instants.length < 1"],
+  ["resolveTime", "Math.max(...found)", "Math.min(...found)"],
+  ["offsetAt", "offsetAt(split(input.at.seconds)[0])", "offsetAt(split(input.at.seconds)[0] + 1)"],
   ["formatTime", "time.offset === 0 ?", "time.offset === 1 ?"],
   ["caseFold", "?? character", "?? character.toLowerCase()"],
   ["sha256", "turned(early, 7, 18)", "turned(early, 7, 19)"],

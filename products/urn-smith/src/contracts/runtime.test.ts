@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { lazy } from "valibot";
-import { boolean, checkOrFail, Decimal, decimal, define, Failure, fill, json, list, map, object, parse, parseOrFail, readJson, ruleCheck, string, unionByJsonType, valueOf, type Rule } from "./runtime.ts";
+import { boolean, checkOrFail, Decimal, decimal, define, Failure, fill, json, list, map, object, parse, parseOrFail, readJson, type Mode, ruleCheck, string, unionByJsonType, valueOf, type Rule } from "./runtime.ts";
 
 const minimum: Rule = {
   urn: "urn:urn-smith:core:rule:at-least-bound",
@@ -318,6 +318,21 @@ test("a power with more than 10000 digits is refused before the work starts", ()
   assert.equal(pow("-1", 1_000_001).toString(), "-1");
   assert.equal(pow("0", 1e9).toString(), "0");
   assert.equal(pow("1.5", 2).toString(), "2.25");
+});
+
+test("toFixed writes a decimal with exactly the given digits after the point, rounded by the given mode", () => {
+  const fixed = (text: string, digits: number, mode: Mode = "half-even"): string => Decimal.of(text).toFixed(digits, mode);
+  assert.equal(fixed("1.5", 2), "1.50");
+  assert.equal(fixed("12", 2), "12.00");
+  assert.equal(fixed("0", 2), "0.00");
+  assert.equal(fixed("-0.05", 2), "-0.05");
+  assert.equal(fixed("1.005", 2, "half-up"), "1.01");
+  assert.equal(fixed("1.005", 2, "half-even"), "1.00");
+  assert.equal(fixed("-1.005", 2, "floor"), "-1.01");
+  assert.equal(fixed("-0.001", 2, "down"), "0.00");
+  assert.equal(fixed("9.999", 2, "up"), "10.00");
+  assert.equal(fixed("2.5", 0, "half-even"), "2");
+  assert.equal(fixed("120", 0), "120");
 });
 
 test("a decimal drops 100000 zeros at its end at once", () => {

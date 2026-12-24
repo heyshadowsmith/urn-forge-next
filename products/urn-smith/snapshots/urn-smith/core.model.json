@@ -248,6 +248,37 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:core:definition:digits"
     },
+    "disambiguation": {
+      "deprecated": false,
+      "description": "The choice of an instant for a local time that a clock change skips or repeats. earlier and later name one of its two instants, compatible gives the later one of a skipped time and the earlier one of a repeated time, and reject fails",
+      "intent": "Names each choice as Temporal of JavaScript does",
+      "kind": "string",
+      "rules": [
+        {
+          "arguments": {
+            "choices": {
+              "list": [
+                {
+                  "string": "earlier"
+                },
+                {
+                  "string": "later"
+                },
+                {
+                  "string": "compatible"
+                },
+                {
+                  "string": "reject"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:one-of-choices"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:core:definition:disambiguation"
+    },
     "duration": {
       "deprecated": false,
       "description": "A length of time, as exact seconds, at most about 10000 years either way",
@@ -681,6 +712,34 @@
       },
       "urn": "urn:urn-smith:core:definition:list-of"
     },
+    "local-time-status": {
+      "deprecated": false,
+      "description": "How many times a local time occurs in its zone. A normal time occurs once, a skipped time never and a repeated time twice",
+      "intent": "Tells an app when a clock change moved a time",
+      "kind": "string",
+      "rules": [
+        {
+          "arguments": {
+            "choices": {
+              "list": [
+                {
+                  "string": "normal"
+                },
+                {
+                  "string": "skipped"
+                },
+                {
+                  "string": "repeated"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:one-of-choices"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:core:definition:local-time-status"
+    },
     "map-of": {
       "deprecated": false,
       "description": "A map from strings to values of t",
@@ -923,6 +982,98 @@
         ]
       },
       "urn": "urn:urn-smith:core:definition:required-input"
+    },
+    "resolve-time-input": {
+      "deprecated": false,
+      "description": "The calendar date and clock time of an instant, the zone they are in, and the choice for a time that a clock change skips or repeats",
+      "intent": "Types the input of resolve-time",
+      "kind": "object",
+      "properties": {
+        "disambiguation": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:core:definition:disambiguation"
+          }
+        },
+        "parts": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:core:definition:time-parts"
+          }
+        },
+        "zone": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:core:definition:zone"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "parts"
+                },
+                {
+                  "string": "zone"
+                },
+                {
+                  "string": "disambiguation"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:core:definition:resolve-time-input"
+    },
+    "resolved-time": {
+      "deprecated": false,
+      "description": "The instant of a local time, and whether the local time is normal, skipped or repeated",
+      "intent": "Types the result of resolve-time",
+      "kind": "object",
+      "properties": {
+        "at": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:core:definition:timestamp"
+          }
+        },
+        "status": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:core:definition:local-time-status"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "at"
+                },
+                {
+                  "string": "status"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:core:definition:resolved-time"
     },
     "scale-input": {
       "deprecated": false,
@@ -1311,7 +1462,7 @@
     "zoned-time": {
       "deprecated": false,
       "description": "A timestamp and the zone to read it in",
-      "intent": "Types the input of parts and format-time",
+      "intent": "Types the input of parts, offset-at and format-time",
       "kind": "object",
       "properties": {
         "at": {
@@ -1802,6 +1953,29 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:core:operation:multiple-of-factor-check"
     },
+    "offset-at": {
+      "deprecated": false,
+      "description": "The offset of the zone from UTC at the timestamp, above zero to the east, by the tz database URN Smith pins",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:core:definition:zoned-time"
+      },
+      "intent": "Tells how far a local clock is from UTC at an instant",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "arguments": {},
+            "ref": "urn:urn-smith:core:definition:duration"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:core:operation:offset-at"
+    },
     "one-of-choices-check": {
       "deprecated": false,
       "description": "True when the value is one of the choices",
@@ -1886,6 +2060,29 @@
         ]
       },
       "urn": "urn:urn-smith:core:operation:required-properties-check"
+    },
+    "resolve-time": {
+      "deprecated": false,
+      "description": "The timestamp of a calendar date and clock time in the zone, also of a time that a clock change skips or repeats",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:core:definition:resolve-time-input"
+      },
+      "intent": "Builds the instant of a booking, a reminder or a departure at a clock change, where from-parts fails",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "arguments": {},
+            "ref": "urn:urn-smith:core:definition:resolved-time"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:core:operation:resolve-time"
     },
     "sha256": {
       "deprecated": false,

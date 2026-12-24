@@ -25,7 +25,7 @@ test("the contract path that each problem of the scenarios prints is a file", ()
 
 test("the core has a feature file for each of its operations", () => {
   const operations = Object.keys(coreModel().operations).sort();
-  assert.equal(operations.length, 25);
+  assert.equal(operations.length, 27);
   assert.deepEqual(
     readdirSync(FEATURES)
       .filter((file) => file.endsWith(".feature"))

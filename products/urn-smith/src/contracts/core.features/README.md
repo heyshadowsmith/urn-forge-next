@@ -23,9 +23,11 @@ This directory contains the feature files that `core-scenarios.test.ts` runs aga
 - [`matches-pattern-check.feature`](matches-pattern-check.feature) runs `matches-pattern-check` on whole and part matches, on a dot alone, in a class and escaped, and on a pattern that does not parse.
 - [`more-than-bound-check.feature`](more-than-bound-check.feature) runs `more-than-bound-check` on a value above the bound, on the bound and on a value below it.
 - [`multiple-of-factor-check.feature`](multiple-of-factor-check.feature) runs `multiple-of-factor-check` on multiples above and below zero, and on values between multiples with different scales.
+- [`offset-at.feature`](offset-at.feature) runs `offset-at` on each side of a change of the clocks, in a fixed zone, on an offset with seconds and on an unknown zone.
 - [`one-of-choices-check.feature`](one-of-choices-check.feature) runs `one-of-choices-check` on a choice and on a text that is no choice.
 - [`parts.feature`](parts.feature) runs `parts` on the start of 1970, a leap day, a time before 1970, an offset with seconds and a leap year.
 - [`required-properties-check.feature`](required-properties-check.feature) runs `required-properties-check` on an object with each property and on an object with a missing property.
+- [`resolve-time.feature`](resolve-time.feature) runs `resolve-time` with each choice on times that are skipped, repeated or normal, on the day that Samoa skipped, and on a bad day and zone.
 - [`sha256.feature`](sha256.feature) runs `sha256` on an empty text, on letters of more than one byte, and on texts around the size of a block.
 - [`standard-format-check.feature`](standard-format-check.feature) runs `standard-format-check` on correct and incorrect texts of each format.
 - [`timestamp-of.feature`](timestamp-of.feature) runs `timestamp-of` on date-times with offsets, fractions and lowercase, a leap second, and bad texts.

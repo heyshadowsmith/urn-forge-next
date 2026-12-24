@@ -206,6 +206,11 @@ A decimal holds an integer count of units and a scale, so `1.25` is 125 units at
 It always keeps its shortest form, so `2.50` and `2.5` are the same decimal, with the same text.
 `toJSON` writes the shortest text of the decimal as a JSON string.
 
+To write a fixed number of digits after the point, such as in a price, call `toFixed` with the digits and the rounding.
+`Decimal.of("1.5").toFixed(2, "half-even")` gives the text `1.50`.
+The rounding is one of `down`, `up`, `floor`, `ceiling`, `half-up` and `half-even`.
+There is no default rounding, so the code always shows how it rounds a number with more digits.
+
 The schema of a decimal reads a JSON number, a plain decimal string such as `"0.1"`, or a `Decimal`.
 `JSON.parse` turns each number into a binary float, which can round it.
 `rt.readJson(text)` reads JSON text and makes each number a decimal from its digits in the text.
@@ -350,7 +355,7 @@ Some core operations use data that changes with time, so URN Smith pins the vers
 `case-fold` maps each code point by simple case folding from Unicode 17.0.0.
 The table is in `case-folding.generated.ts`, which [the build](#build-the-files) copies into each out folder.
 
-The zone operations `date`, `parts`, `from-parts` and `format-time` read the time zones from `time-zone-data.generated.ts`.
+The zone operations `date`, `parts`, `from-parts`, `resolve-time`, `offset-at` and `format-time` read the time zones from `time-zone-data.generated.ts`.
 The data is version `2026c` of the tz database, which `TZ_VERSION` in `tz-version.ts` names.
 The operations never read the time zones of the machine, so they give the same answer in each browser and each Node.js version.
 
@@ -372,4 +377,24 @@ A zone is an IANA name, such as `Europe/Paris`, or a fixed offset, such as `+02:
 - `parts` gives the date, the clock time, the weekday and the day of the year of an instant in the zone.
 - `from-parts` ignores the weekday and the day of the year.
   It fails on a local time that the zone skips, or that occurs two times in the zone.
+- `resolve-time` also takes such a local time.
+  It gives the instant in `at`, and `normal`, `skipped` or `repeated` in `status`.
+  Its input `disambiguation` chooses the instant, as [the table below](#a-skipped-or-repeated-time) shows.
+- `offset-at` gives the offset of the zone from UTC at an instant, as a duration.
+  The offset is above zero to the east of UTC.
 - `format-time` writes `Z` for an offset of 0, and fails when the offset of the zone has seconds.
+
+### A skipped or repeated time
+
+When the clocks go forward, some local times never occur, such as 02:30 in Prague on March 28, 2027.
+When the clocks go back, some local times occur two times.
+The values of `disambiguation` have the same names and the same results as in `Temporal` of JavaScript:
+
+| `disambiguation` | A skipped time, such as 02:30 | A repeated time |
+| --- | --- | --- |
+| `earlier` | The time moves back by the length of the gap, to 01:30 | The first instant |
+| `later` | The time moves forward by the length of the gap, to 03:30 | The second instant |
+| `compatible` | The same as `later` | The same as `earlier` |
+| `reject` | The operation fails | The operation fails |
+
+A normal time gives its one instant for each value.

@@ -127,14 +127,38 @@ export const partsOf = (at: string, zone: string): (Parts & { weekday: number; "
   return { year, month, day, hour: Math.floor(minutes / 60), minute: minutes % 60, second: textOf(clock % (60n * NANOS)), weekday: weekdayOf(days) || 7, "day-of-year": earlier + day };
 };
 
-export const fromParts = ({ year, month, day, hour, minute, second }: Parts, zone: string): string | undefined => {
+const clockTime = ({ year, month, day, hour, minute, second }: Parts, zone: string) => {
   const offsetAt = offsetIn(zone);
   const clock = nanosOf(second);
   if (offsetAt === undefined || clock === undefined || day > lastDay(year, month)) return undefined;
   const local = daysOf(year, month, day) * DAY + hour * HOUR + minute * 60 + Number(clock / NANOS);
   const offsets = new Set(Array.from({ length: 4 * 96 + 1 }, (_, index) => offsetAt(local - 2 * DAY + index * STEP)));
-  const [first, ...others] = [...offsets].map((offset) => local - offset).filter((start) => start + offsetAt(start) === local);
-  return first === undefined || others.length > 0 ? undefined : instant(BigInt(first) * NANOS + (clock % NANOS));
+  const starts = [...offsets].map((offset) => local - offset).filter((start) => start + offsetAt(start) === local);
+  return { offsetAt, local, starts: starts.sort((one, other) => one - other), shown: (start: number) => instant(BigInt(start) * NANOS + (clock % NANOS)) };
+};
+
+export const fromParts = (parts: Parts, zone: string): string | undefined => {
+  const time = clockTime(parts, zone);
+  const [first, ...others] = time?.starts ?? [];
+  return first === undefined || others.length > 0 ? undefined : time?.shown(first);
+};
+
+export const resolveTime = (parts: Parts, zone: string, choice: string): { at: { seconds: string }; status: string } | undefined => {
+  const time = clockTime(parts, zone);
+  if (time === undefined) return undefined;
+  const { offsetAt, local, starts } = time;
+  const gap = changesIn(offsetAt, local - 2 * DAY, local + 2 * DAY, STEP).find((change) => change + offsetAt(change - 1) <= local && local < change + offsetAt(change));
+  const status = gap !== undefined && starts.length === 0 ? "skipped" : starts.length > 1 ? "repeated" : "normal";
+  const [before, after] = gap !== undefined && status === "skipped" ? [local - offsetAt(gap), local - offsetAt(gap - 1)] : [starts[0]!, starts.at(-1)!];
+  const picks: Record<string, number | undefined> = { earlier: before, later: after, compatible: status === "skipped" ? after : before, reject: status === "normal" ? before : undefined };
+  const picked = picks[choice];
+  const seconds = picked === undefined ? undefined : time.shown(picked);
+  return seconds === undefined ? undefined : { at: { seconds }, status };
+};
+
+export const offsetOf = (at: string, zone: string): string | undefined => {
+  const found = localOf(at, zone);
+  return found === undefined ? undefined : String(found.offset);
 };
 
 export const formatTime = (at: string, zone: string): string | undefined => {
