@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { codeUsesTimeZones, NO_TIME_ZONE_DATA, TIME_ZONE_FILE } from "../emit/typescript/time-zone-use.ts";
-import { SHIPPED } from "../scenarios/purity.ts";
+import { SHIPPED } from "../scenarios/uses.ts";
 import { sourcesFrom, textAt } from "./implementation-files.ts";
 
 export const usesTimeZones = (folder: string, domain: string): boolean => {

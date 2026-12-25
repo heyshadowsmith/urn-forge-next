@@ -8,6 +8,112 @@
     "version": "0.1.0"
   },
   "definitions": {
+    "all-unwritten-seen": {
+      "deprecated": false,
+      "description": "Each implementation that has an operation that is not written",
+      "intent": "Holds the work that is left",
+      "items": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:unwritten-seen"
+      },
+      "kind": "array",
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:all-unwritten-seen"
+    },
+    "built-files-seen": {
+      "deprecated": false,
+      "description": "The files that build writes for a domain, in order",
+      "intent": "Holds each file that the scenarios need",
+      "items": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:built-seen"
+      },
+      "kind": "array",
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:built-files-seen"
+    },
+    "built-seen": {
+      "deprecated": false,
+      "description": "A file that build writes, and whether it is there",
+      "intent": "Tells whether the scenarios can run",
+      "kind": "object",
+      "properties": {
+        "path": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "present": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "path"
+                },
+                {
+                  "string": "present"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:built-seen"
+    },
+    "calls-seen": {
+      "deprecated": false,
+      "description": "How two calls with the same input ended",
+      "intent": "Shows whether the implementation keeps a value between calls",
+      "kind": "object",
+      "properties": {
+        "first": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:end-seen"
+          }
+        },
+        "second": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:end-seen"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "first"
+                },
+                {
+                  "string": "second"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:calls-seen"
+    },
     "check-step": {
       "deprecated": false,
       "description": "A When step that checks a value: its line, the definition and the value",
@@ -55,6 +161,108 @@
       ],
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:definition:check-step"
+    },
+    "code-use": {
+      "deprecated": false,
+      "description": "One use in the code. It is a module, a name that the file declares, the name of a member, a name from outside that the code calls, makes, reads or takes as a value, a text, a typed operation or a construct that is never pure",
+      "intent": "Gives the rule of the pure subset one thing to judge",
+      "kind": "union",
+      "rules": [],
+      "tag": "kind",
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:code-use",
+      "variants": {
+        "called-name": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:name-use"
+          }
+        },
+        "construct": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:construct-use"
+          }
+        },
+        "made-name": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:name-use"
+          }
+        },
+        "member-name": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:name-use"
+          }
+        },
+        "module": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:module-use"
+          }
+        },
+        "own-name": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:name-use"
+          }
+        },
+        "read-name": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:read-use"
+          }
+        },
+        "text": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:text-use"
+          }
+        },
+        "typed": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:typed-use"
+          }
+        },
+        "value-name": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:name-use"
+          }
+        }
+      }
+    },
+    "construct-use": {
+      "deprecated": false,
+      "description": "A construct that is never pure, with its name",
+      "intent": "Refuses a construct such as a debugger statement or a variable that keeps a value between calls",
+      "kind": "object",
+      "properties": {
+        "name": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "name"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:construct-use"
     },
     "doc-string": {
       "deprecated": false,
@@ -206,20 +414,99 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:definition:domain-features"
     },
-    "domain-folder": {
+    "end-seen": {
       "deprecated": false,
-      "description": "The text of each file of a domain folder, by its file name",
-      "intent": "Gives the checks of the scenarios the contract, the generated file, the implementation and the features at once",
-      "keys": {
-        "kind": "string"
-      },
-      "kind": "map",
+      "description": "How one call ended, which is with a result or with an error",
+      "intent": "Tells a result from an error",
+      "kind": "union",
       "rules": [],
+      "tag": "kind",
       "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:definition:domain-folder",
-      "values": {
-        "kind": "string"
+      "urn": "urn:urn-smith:scenario-checking:definition:end-seen",
+      "variants": {
+        "gave": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:result-seen"
+          }
+        },
+        "threw": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:error-seen"
+          }
+        }
       }
+    },
+    "error-seen": {
+      "deprecated": false,
+      "description": "What an operation threw. It has the message, the refusals, whether the implementation refused in the operation itself, and whether an operation that it needs is not written. A failure of the contract also has its operation and its reason",
+      "intent": "Tells a declared failure from an error of the implementation",
+      "kind": "object",
+      "properties": {
+        "issues": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:issues-seen"
+          }
+        },
+        "message": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "operation": {
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "reason": {
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "refused": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        "unwritten": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "message"
+                },
+                {
+                  "string": "issues"
+                },
+                {
+                  "string": "refused"
+                },
+                {
+                  "string": "unwritten"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:error-seen"
     },
     "fails-step": {
       "deprecated": false,
@@ -406,17 +693,43 @@
         "ref": "urn:urn-smith:scenario-checking:definition:texts"
       }
     },
-    "folder-check-input": {
+    "folder-seen": {
       "deprecated": false,
-      "description": "A domain folder to check",
-      "intent": "Types the input of the check of each rule that needs the implementation or the whole folder",
+      "description": "The folder of a domain, with its contract, the files that build writes, the loads and the operations that are not written",
+      "intent": "Gives the rules of the folder all that they read",
       "kind": "object",
       "properties": {
-        "value": {
+        "built": {
           "required": true,
           "type": {
             "arguments": {},
-            "ref": "urn:urn-smith:scenario-checking:definition:domain-folder"
+            "ref": "urn:urn-smith:scenario-checking:definition:built-files-seen"
+          }
+        },
+        "contract": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "folder": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "loads": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:loads-seen"
+          }
+        },
+        "unwritten": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:all-unwritten-seen"
           }
         }
       },
@@ -426,7 +739,19 @@
             "properties": {
               "list": [
                 {
-                  "string": "value"
+                  "string": "folder"
+                },
+                {
+                  "string": "contract"
+                },
+                {
+                  "string": "built"
+                },
+                {
+                  "string": "loads"
+                },
+                {
+                  "string": "unwritten"
                 }
               ]
             }
@@ -435,11 +760,11 @@
         }
       ],
       "typeParameters": {},
-      "urn": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+      "urn": "urn:urn-smith:scenario-checking:definition:folder-seen"
     },
     "found-problem": {
       "deprecated": false,
-      "description": "A problem of a feature file or of the scenarios of a domain, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and the lines of an example",
+      "description": "A problem of a feature file or of the scenarios of a domain, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows, the lines of an example, and the lines below the fix, such as the cause or what the implementation gave",
       "intent": "Tells an author what is wrong and how to fix it",
       "kind": "object",
       "properties": {
@@ -447,6 +772,13 @@
           "required": false,
           "type": {
             "kind": "string"
+          }
+        },
+        "details": {
+          "required": false,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:texts"
           }
         },
         "example": {
@@ -526,6 +858,152 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:definition:found-problems"
     },
+    "input-seen": {
+      "deprecated": false,
+      "description": "One generated input as text, with whether it fits the type of the input, and what test saw when it ran the operation on it",
+      "intent": "Gives the rules each generated input and its run",
+      "kind": "object",
+      "properties": {
+        "calls": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:calls-seen"
+          }
+        },
+        "fits": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        "kept": {
+          "required": false,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:value-seen"
+          }
+        },
+        "picked": {
+          "required": false,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:pick-seen"
+          }
+        },
+        "text": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "text"
+                },
+                {
+                  "string": "fits"
+                },
+                {
+                  "string": "calls"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:input-seen"
+    },
+    "inputs-seen": {
+      "deprecated": false,
+      "description": "The generated inputs of an operation with their runs, in order",
+      "intent": "Holds each input that the generator made",
+      "items": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:input-seen"
+      },
+      "kind": "array",
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:inputs-seen"
+    },
+    "issue-seen": {
+      "deprecated": false,
+      "description": "One refusal of a value, with the rule that refuses, the path of the part in the value, the message and the fix",
+      "intent": "Tells why a value does not fit its type",
+      "kind": "object",
+      "properties": {
+        "at": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "fix": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "message": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "rule": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "rule"
+                },
+                {
+                  "string": "at"
+                },
+                {
+                  "string": "message"
+                },
+                {
+                  "string": "fix"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:issue-seen"
+    },
+    "issues-seen": {
+      "deprecated": false,
+      "description": "The refusals of a value, in order",
+      "intent": "Holds each reason that a value does not fit",
+      "items": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:issue-seen"
+      },
+      "kind": "array",
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:issues-seen"
+    },
     "line-number": {
       "deprecated": false,
       "description": "The number of a line of a feature file, from 1",
@@ -564,6 +1042,322 @@
       "rules": [],
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:definition:line-numbers"
+    },
+    "load-seen": {
+      "deprecated": false,
+      "description": "A file that test loaded, with whether it is there, whether a person or an agent writes it, and the cause when it did not load",
+      "intent": "Tells which file stops the scenarios",
+      "kind": "object",
+      "properties": {
+        "cause": {
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "path": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "present": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        "written": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "path"
+                },
+                {
+                  "string": "present"
+                },
+                {
+                  "string": "written"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:load-seen"
+    },
+    "loads-seen": {
+      "deprecated": false,
+      "description": "The files that test loaded, in order",
+      "intent": "Holds each load up to the first that failed",
+      "items": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:load-seen"
+      },
+      "kind": "array",
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:loads-seen"
+    },
+    "module-use": {
+      "deprecated": false,
+      "description": "An import of a module. It has the path of the module when it is relative, whether that is beside the implementation, whether the gate can follow the import, and whether the gate has the text of the module",
+      "intent": "Tells an import of a pure file from other imports",
+      "kind": "object",
+      "properties": {
+        "beside": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        "follows": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        "known": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        "target": {
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "beside"
+                },
+                {
+                  "string": "follows"
+                },
+                {
+                  "string": "known"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:module-use"
+    },
+    "mutant-seen": {
+      "deprecated": false,
+      "description": "One small change to the code. It has the file, the path that a message shows, the line, the function, the code before and after, the occurrence, and whether all scenarios passed with the change when they ran",
+      "intent": "Gives the mutation gate one change to judge",
+      "kind": "object",
+      "properties": {
+        "from": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "function": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "line": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:line-number"
+          }
+        },
+        "occurrence": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:line-number"
+          }
+        },
+        "path": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "shown": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "survived": {
+          "required": false,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        "to": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "path"
+                },
+                {
+                  "string": "shown"
+                },
+                {
+                  "string": "line"
+                },
+                {
+                  "string": "function"
+                },
+                {
+                  "string": "from"
+                },
+                {
+                  "string": "to"
+                },
+                {
+                  "string": "occurrence"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:mutant-seen"
+    },
+    "mutants-seen": {
+      "deprecated": false,
+      "description": "The small changes to the code, in order",
+      "intent": "Holds each change that the mutation gate knows",
+      "items": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:mutant-seen"
+      },
+      "kind": "array",
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:mutants-seen"
+    },
+    "mutation-seen": {
+      "deprecated": false,
+      "description": "The waivers file with the lines of its malformed entries, its waivers, and the small changes to the code",
+      "intent": "Gives the rules of the mutation gate all that they read",
+      "kind": "object",
+      "properties": {
+        "malformed": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:line-numbers"
+          }
+        },
+        "mutants": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:mutants-seen"
+          }
+        },
+        "waivers": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:waivers-seen"
+          }
+        },
+        "waivers-file": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "waivers-file"
+                },
+                {
+                  "string": "malformed"
+                },
+                {
+                  "string": "waivers"
+                },
+                {
+                  "string": "mutants"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:mutation-seen"
+    },
+    "name-use": {
+      "deprecated": false,
+      "description": "A name in the code",
+      "intent": "Gives the rule of the pure subset one name to judge",
+      "kind": "object",
+      "properties": {
+        "name": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "name"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:name-use"
     },
     "no-value-step": {
       "deprecated": false,
@@ -669,6 +1463,72 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:definition:operation-facts"
     },
+    "operation-seen": {
+      "deprecated": false,
+      "description": "What the rules of a run need from an operation. It has the URN, the outputs, the operations that its guards name, the rules that it checks, and the definition that they apply to when it is a check",
+      "intent": "Lets the rules judge a run without a read of the contract",
+      "kind": "object",
+      "properties": {
+        "checks": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:texts"
+          }
+        },
+        "conditions": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:texts"
+          }
+        },
+        "definition": {
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "outputs": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:output-facts"
+          }
+        },
+        "urn": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "urn"
+                },
+                {
+                  "string": "outputs"
+                },
+                {
+                  "string": "conditions"
+                },
+                {
+                  "string": "checks"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:operation-seen"
+    },
     "output-fact": {
       "deprecated": false,
       "description": "The name of an output, and whether the output has a value",
@@ -729,6 +1589,36 @@
       ],
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:definition:output-facts"
+    },
+    "output-seen": {
+      "deprecated": false,
+      "description": "The name of the output that the guards of an operation pick",
+      "intent": "Holds what the guards gave",
+      "kind": "object",
+      "properties": {
+        "output": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "output"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:output-seen"
     },
     "output-step": {
       "deprecated": false,
@@ -796,6 +1686,171 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:definition:part-urn"
     },
+    "pick-seen": {
+      "deprecated": false,
+      "description": "What the guards of an operation gave for an input, which is an output or the error of a guard",
+      "intent": "Shows which output the implementation picks",
+      "kind": "union",
+      "rules": [],
+      "tag": "kind",
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:pick-seen",
+      "variants": {
+        "gave": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:output-seen"
+          }
+        },
+        "threw": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:error-seen"
+          }
+        }
+      }
+    },
+    "properties-seen": {
+      "deprecated": false,
+      "description": "The property run of each operation, in order",
+      "intent": "Holds each operation that ran on generated inputs",
+      "items": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:property-seen"
+      },
+      "kind": "array",
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:properties-seen"
+    },
+    "property-seen": {
+      "deprecated": false,
+      "description": "The generated inputs of one operation. It has the place of the operation, whether the generator was in time, and the numbers of inputs that the scenarios gave, that the rules refused and that the generator made",
+      "intent": "Gives the rules of the property run all that they read",
+      "kind": "object",
+      "properties": {
+        "in-time": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        "inputs": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:inputs-seen"
+          }
+        },
+        "made": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:core:definition:count"
+          }
+        },
+        "operation": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:operation-seen"
+          }
+        },
+        "own": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:core:definition:count"
+          }
+        },
+        "place": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "refused": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:core:definition:count"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "place"
+                },
+                {
+                  "string": "operation"
+                },
+                {
+                  "string": "in-time"
+                },
+                {
+                  "string": "own"
+                },
+                {
+                  "string": "refused"
+                },
+                {
+                  "string": "made"
+                },
+                {
+                  "string": "inputs"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:property-seen"
+    },
+    "read-use": {
+      "deprecated": false,
+      "description": "A name from outside the file, and the member that the code reads from it",
+      "intent": "Tells a pure member of a global from an impure member",
+      "kind": "object",
+      "properties": {
+        "member": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "name": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "name"
+                },
+                {
+                  "string": "member"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:read-use"
+    },
     "refused-step": {
       "deprecated": false,
       "description": "A Then step that expects a refusal: its line and the rule that refuses",
@@ -836,6 +1891,36 @@
       ],
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:definition:refused-step"
+    },
+    "result-seen": {
+      "deprecated": false,
+      "description": "The result of a call as YAML",
+      "intent": "Holds what an implementation gave",
+      "kind": "object",
+      "properties": {
+        "result": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "result"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:result-seen"
     },
     "rule-fact": {
       "deprecated": false,
@@ -894,6 +1979,108 @@
       "rules": [],
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:definition:rule-facts"
+    },
+    "run-check-input": {
+      "deprecated": false,
+      "description": "What test saw in a run to check",
+      "intent": "Types the input of the check of each rule that needs a run",
+      "kind": "object",
+      "properties": {
+        "value": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:run-seen"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "value"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:run-check-input"
+    },
+    "run-seen": {
+      "deprecated": false,
+      "description": "What test saw in one run of a domain. It has the folder, the uses in the code, the scenarios, the generated inputs and the small changes",
+      "intent": "Lets the rules judge a run from facts alone",
+      "kind": "object",
+      "properties": {
+        "folder": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:folder-seen"
+          }
+        },
+        "mutation": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:mutation-seen"
+          }
+        },
+        "properties": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:properties-seen"
+          }
+        },
+        "scenarios": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:scenarios-seen"
+          }
+        },
+        "uses": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:uses-seen"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "folder"
+                },
+                {
+                  "string": "uses"
+                },
+                {
+                  "string": "scenarios"
+                },
+                {
+                  "string": "properties"
+                },
+                {
+                  "string": "mutation"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:run-seen"
     },
     "run-step": {
       "deprecated": false,
@@ -1047,6 +2234,94 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:definition:scenario-check-input"
     },
+    "scenario-seen": {
+      "deprecated": false,
+      "description": "One scenario of a feature file, with what test saw when it ran the scenario. A part that test did not need is not there",
+      "intent": "Gives the rules each scenario and its run",
+      "kind": "object",
+      "properties": {
+        "calls": {
+          "required": false,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:calls-seen"
+          }
+        },
+        "expected": {
+          "required": false,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:value-seen"
+          }
+        },
+        "given": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:value-seen"
+          }
+        },
+        "kept": {
+          "required": false,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:value-seen"
+          }
+        },
+        "operation": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:operation-seen"
+          }
+        },
+        "path": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "picked": {
+          "required": false,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:pick-seen"
+          }
+        },
+        "scenario": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:scenario"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "path"
+                },
+                {
+                  "string": "scenario"
+                },
+                {
+                  "string": "operation"
+                },
+                {
+                  "string": "given"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:scenario-seen"
+    },
     "scenarios": {
       "deprecated": false,
       "description": "The scenarios of a feature file, in the order of the file",
@@ -1069,6 +2344,19 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:definition:scenarios"
     },
+    "scenarios-seen": {
+      "deprecated": false,
+      "description": "The scenarios of a domain with their runs, in order",
+      "intent": "Holds each scenario that test ran",
+      "items": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:scenario-seen"
+      },
+      "kind": "array",
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:scenarios-seen"
+    },
     "text": {
       "deprecated": false,
       "description": "One line of text that is not blank",
@@ -1086,6 +2374,45 @@
       ],
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:definition:text"
+    },
+    "text-use": {
+      "deprecated": false,
+      "description": "A text in the code, and whether it is the key of a member",
+      "intent": "Finds a key that reaches an impure member",
+      "kind": "object",
+      "properties": {
+        "key": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        "text": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "text"
+                },
+                {
+                  "string": "key"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:text-use"
     },
     "texts": {
       "deprecated": false,
@@ -1140,6 +2467,204 @@
           }
         }
       }
+    },
+    "typed-use": {
+      "deprecated": false,
+      "description": "A computed key or a power, and whether its type is the number type that the pure subset needs",
+      "intent": "Finds a key or a power that only its type shows as impure",
+      "kind": "object",
+      "properties": {
+        "fits": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "fits"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:typed-use"
+    },
+    "unwritten-seen": {
+      "deprecated": false,
+      "description": "An implementation, and its operations that are not written yet",
+      "intent": "Tells an author which operations to write",
+      "kind": "object",
+      "properties": {
+        "operations": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:texts"
+          }
+        },
+        "path": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "path"
+                },
+                {
+                  "string": "operations"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:unwritten-seen"
+    },
+    "use-seen": {
+      "deprecated": false,
+      "description": "A use in the code of an implementation, with its file, its line and its text",
+      "intent": "Gives each impure use its place",
+      "kind": "object",
+      "properties": {
+        "line": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:line-number"
+          }
+        },
+        "path": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "text": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "use": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:code-use"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "path"
+                },
+                {
+                  "string": "line"
+                },
+                {
+                  "string": "text"
+                },
+                {
+                  "string": "use"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:use-seen"
+    },
+    "uses-seen": {
+      "deprecated": false,
+      "description": "The uses in the code of one file, in the order that the gate reads them",
+      "intent": "Holds each use that the rule of the pure subset judges",
+      "items": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:use-seen"
+      },
+      "kind": "array",
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:uses-seen"
+    },
+    "value-seen": {
+      "deprecated": false,
+      "description": "What test saw when it read and checked a value. It has the source of each number, each refusal, whether a check that it needs is not written, and the fault when the text is not one YAML value",
+      "intent": "Lets the rules judge a value without a parse",
+      "kind": "object",
+      "properties": {
+        "fault": {
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "issues": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:issues-seen"
+          }
+        },
+        "numbers": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:texts"
+          }
+        },
+        "unwritten": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "numbers"
+                },
+                {
+                  "string": "issues"
+                },
+                {
+                  "string": "unwritten"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:value-seen"
     },
     "waiver": {
       "deprecated": false,
@@ -1223,6 +2748,46 @@
       ],
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:definition:waiver"
+    },
+    "waiver-seen": {
+      "deprecated": false,
+      "description": "A waiver, and the path of the file that it names",
+      "intent": "Lets the gate compare the waiver with a change",
+      "kind": "object",
+      "properties": {
+        "path": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "waiver": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:waiver"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "path"
+                },
+                {
+                  "string": "waiver"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:waiver-seen"
     },
     "waivers": {
       "deprecated": false,
@@ -1308,6 +2873,19 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:definition:waivers-read"
     },
+    "waivers-seen": {
+      "deprecated": false,
+      "description": "The waivers of a domain, in order",
+      "intent": "Holds each change that a person accepts",
+      "items": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:waiver-seen"
+      },
+      "kind": "array",
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:definition:waivers-seen"
+    },
     "when-step": {
       "deprecated": false,
       "description": "The When step of a scenario, which runs an operation or checks a value",
@@ -1336,10 +2914,10 @@
   "operations": {
     "built-files-load-check": {
       "deprecated": false,
-      "description": "True when no file of the folder breaks the rule built-files-load",
+      "description": "True when the run does not break the rule built-files-load",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:run-check-input"
       },
       "intent": "Checks the rule built-files-load",
       "outputs": [
@@ -1358,10 +2936,10 @@
     },
     "built-files-present-check": {
       "deprecated": false,
-      "description": "True when no file of the folder breaks the rule built-files-present",
+      "description": "True when the run does not break the rule built-files-present",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:run-check-input"
       },
       "intent": "Checks the rule built-files-present",
       "outputs": [
@@ -1446,10 +3024,10 @@
     },
     "enough-generated-inputs-check": {
       "deprecated": false,
-      "description": "True when no file of the folder breaks the rule enough-generated-inputs",
+      "description": "True when the run does not break the rule enough-generated-inputs",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:run-check-input"
       },
       "intent": "Checks the rule enough-generated-inputs",
       "outputs": [
@@ -1535,10 +3113,10 @@
     },
     "generated-inputs-pass-check": {
       "deprecated": false,
-      "description": "True when no file of the folder breaks the rule generated-inputs-pass",
+      "description": "True when the run does not break the rule generated-inputs-pass",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:run-check-input"
       },
       "intent": "Checks the rule generated-inputs-pass",
       "outputs": [
@@ -1557,10 +3135,10 @@
     },
     "implementation-present-check": {
       "deprecated": false,
-      "description": "True when no file of the folder breaks the rule implementation-present",
+      "description": "True when the run does not break the rule implementation-present",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:run-check-input"
       },
       "intent": "Checks the rule implementation-present",
       "outputs": [
@@ -1579,10 +3157,10 @@
     },
     "implementation-returns-check": {
       "deprecated": false,
-      "description": "True when no file of the folder breaks the rule implementation-returns",
+      "description": "True when the run does not break the rule implementation-returns",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:run-check-input"
       },
       "intent": "Checks the rule implementation-returns",
       "outputs": [
@@ -1601,10 +3179,10 @@
     },
     "inputs-in-time-check": {
       "deprecated": false,
-      "description": "True when no file of the folder breaks the rule inputs-in-time",
+      "description": "True when the run does not break the rule inputs-in-time",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:run-check-input"
       },
       "intent": "Checks the rule inputs-in-time",
       "outputs": [
@@ -1623,10 +3201,10 @@
     },
     "killed-mutant-check": {
       "deprecated": false,
-      "description": "True when no file of the folder breaks the rule killed-mutant",
+      "description": "True when the run does not break the rule killed-mutant",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:run-check-input"
       },
       "intent": "Checks the rule killed-mutant",
       "outputs": [
@@ -1667,10 +3245,10 @@
     },
     "needed-waiver-check": {
       "deprecated": false,
-      "description": "True when no file of the folder breaks the rule needed-waiver",
+      "description": "True when the run does not break the rule needed-waiver",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:run-check-input"
       },
       "intent": "Checks the rule needed-waiver",
       "outputs": [
@@ -1689,10 +3267,10 @@
     },
     "output-keeps-rules-check": {
       "deprecated": false,
-      "description": "True when no file of the folder breaks the rule output-keeps-rules",
+      "description": "True when the run does not break the rule output-keeps-rules",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:run-check-input"
       },
       "intent": "Checks the rule output-keeps-rules",
       "outputs": [
@@ -1711,10 +3289,10 @@
     },
     "passing-scenario-check": {
       "deprecated": false,
-      "description": "True when no file of the folder breaks the rule passing-scenario",
+      "description": "True when the run does not break the rule passing-scenario",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:run-check-input"
       },
       "intent": "Checks the rule passing-scenario",
       "outputs": [
@@ -1776,12 +3354,35 @@
       "typeParameters": {},
       "urn": "urn:urn-smith:scenario-checking:operation:problems-of-features"
     },
-    "pure-implementation-check": {
+    "problems-of-run": {
       "deprecated": false,
-      "description": "True when no file of the folder breaks the rule pure-implementation",
+      "description": "Each problem of a run. First the files, then the code, the scenarios, the generated inputs, the operations that are not written, the waivers and the small changes",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:run-check-input"
+      },
+      "intent": "Lets a scenario read what test tells an author",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "arguments": {},
+            "ref": "urn:urn-smith:scenario-checking:definition:found-problems"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:scenario-checking:operation:problems-of-run"
+    },
+    "pure-implementation-check": {
+      "deprecated": false,
+      "description": "True when the run does not break the rule pure-implementation",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:scenario-checking:definition:run-check-input"
       },
       "intent": "Checks the rule pure-implementation",
       "outputs": [
@@ -1800,10 +3401,10 @@
     },
     "same-output-check": {
       "deprecated": false,
-      "description": "True when no file of the folder breaks the rule same-output",
+      "description": "True when the run does not break the rule same-output",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:run-check-input"
       },
       "intent": "Checks the rule same-output",
       "outputs": [
@@ -1844,10 +3445,10 @@
     },
     "step-value-fits-type-check": {
       "deprecated": false,
-      "description": "True when no file of the folder breaks the rule step-value-fits-type",
+      "description": "True when the run does not break the rule step-value-fits-type",
       "input": {
         "arguments": {},
-        "ref": "urn:urn-smith:scenario-checking:definition:folder-check-input"
+        "ref": "urn:urn-smith:scenario-checking:definition:run-check-input"
       },
       "intent": "Checks the rule step-value-fits-type",
       "outputs": [
@@ -1913,7 +3514,7 @@
   "rules": {
     "built-files-load": {
       "appliesTo": [
-        "map"
+        "object"
       ],
       "check": "urn:urn-smith:scenario-checking:operation:built-files-load-check",
       "deprecated": false,
@@ -1931,7 +3532,7 @@
     },
     "built-files-present": {
       "appliesTo": [
-        "map"
+        "object"
       ],
       "check": "urn:urn-smith:scenario-checking:operation:built-files-present-check",
       "deprecated": false,
@@ -2003,7 +3604,7 @@
     },
     "enough-generated-inputs": {
       "appliesTo": [
-        "map"
+        "object"
       ],
       "check": "urn:urn-smith:scenario-checking:operation:enough-generated-inputs-check",
       "deprecated": false,
@@ -2057,7 +3658,7 @@
     },
     "generated-inputs-pass": {
       "appliesTo": [
-        "map"
+        "object"
       ],
       "check": "urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check",
       "deprecated": false,
@@ -2075,7 +3676,7 @@
     },
     "implementation-present": {
       "appliesTo": [
-        "map"
+        "object"
       ],
       "check": "urn:urn-smith:scenario-checking:operation:implementation-present-check",
       "deprecated": false,
@@ -2093,7 +3694,7 @@
     },
     "implementation-returns": {
       "appliesTo": [
-        "map"
+        "object"
       ],
       "check": "urn:urn-smith:scenario-checking:operation:implementation-returns-check",
       "deprecated": false,
@@ -2111,7 +3712,7 @@
     },
     "inputs-in-time": {
       "appliesTo": [
-        "map"
+        "object"
       ],
       "check": "urn:urn-smith:scenario-checking:operation:inputs-in-time-check",
       "deprecated": false,
@@ -2129,7 +3730,7 @@
     },
     "killed-mutant": {
       "appliesTo": [
-        "map"
+        "object"
       ],
       "check": "urn:urn-smith:scenario-checking:operation:killed-mutant-check",
       "deprecated": false,
@@ -2165,7 +3766,7 @@
     },
     "needed-waiver": {
       "appliesTo": [
-        "map"
+        "object"
       ],
       "check": "urn:urn-smith:scenario-checking:operation:needed-waiver-check",
       "deprecated": false,
@@ -2183,7 +3784,7 @@
     },
     "output-keeps-rules": {
       "appliesTo": [
-        "map"
+        "object"
       ],
       "check": "urn:urn-smith:scenario-checking:operation:output-keeps-rules-check",
       "deprecated": false,
@@ -2201,7 +3802,7 @@
     },
     "passing-scenario": {
       "appliesTo": [
-        "map"
+        "object"
       ],
       "check": "urn:urn-smith:scenario-checking:operation:passing-scenario-check",
       "deprecated": false,
@@ -2237,7 +3838,7 @@
     },
     "pure-implementation": {
       "appliesTo": [
-        "map"
+        "object"
       ],
       "check": "urn:urn-smith:scenario-checking:operation:pure-implementation-check",
       "deprecated": false,
@@ -2255,7 +3856,7 @@
     },
     "same-output": {
       "appliesTo": [
-        "map"
+        "object"
       ],
       "check": "urn:urn-smith:scenario-checking:operation:same-output-check",
       "deprecated": false,
@@ -2291,7 +3892,7 @@
     },
     "step-value-fits-type": {
       "appliesTo": [
-        "map"
+        "object"
       ],
       "check": "urn:urn-smith:scenario-checking:operation:step-value-fits-type-check",
       "deprecated": false,

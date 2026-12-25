@@ -10,4 +10,4 @@ const IMPURE: [RegExp, Told][] = [
   [/\[[^\]]+\]$/u, { message: "Must not read a computed text key", fix: "Read a key with valueOf(record, key) from the runtime, and an item with list[index]" }],
 ];
 
-export const impureTold = (found: string): Told => IMPURE.find(([form]) => form.test(found))?.[1] ?? {};
+export const impureTold = (found: string): Told | undefined => IMPURE.find(([form]) => form.test(found))?.[1];

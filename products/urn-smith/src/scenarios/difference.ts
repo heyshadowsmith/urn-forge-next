@@ -9,12 +9,17 @@ export const differenceAt = (left: unknown, right: unknown): Key[] | undefined =
   if (isDecimal(left)) return isDecimal(right) && left.equals(right) ? undefined : [];
   if (!isObject(left)) return Object.is(left, right) ? undefined : [];
   if (!isObject(right) || isDecimal(right) || Array.isArray(left) !== Array.isArray(right)) return [];
-  for (const key of new Set([...Object.keys(left), ...Object.keys(right)])) {
-    if (!Object.hasOwn(left, key) || !Object.hasOwn(right, key)) return [key];
-    const inside = differenceAt((left as Record<string, unknown>)[key], (right as Record<string, unknown>)[key]);
+  const items = Object.entries(left);
+  const others = new Map(Object.entries(right).map((entry): [string, [string, unknown]] => [entry[0], entry]));
+  for (const [key, item] of items) {
+    const other = others.get(key);
+    if (other === undefined) return [key];
+    const inside = differenceAt(item, other[1]);
     if (inside !== undefined) return [key, ...inside];
   }
-  return undefined;
+  const known = new Set(items.map(([key]) => key));
+  const extra = [...others.keys()].find((key) => !known.has(key));
+  return extra === undefined ? undefined : [extra];
 };
 
 export const pathText = (path: readonly Key[]): string => path.map((key) => `/${String(key)}`).join("");
@@ -32,13 +37,10 @@ export const shown = (value: unknown): string => {
   return text.length > LONGEST ? `${text.slice(0, LONGEST).toWellFormed()}…` : text;
 };
 
-const partOf = (value: unknown, path: readonly Key[]): string => {
-  let part = value;
-  for (const key of path) {
-    if (!Object.hasOwn(part as object, key)) return "nothing";
-    part = (part as Record<Key, unknown>)[key];
-  }
-  return shown(part);
+const partOf = (value: unknown, [key, ...rest]: readonly Key[]): string => {
+  if (key === undefined) return shown(value);
+  const entry = Object.entries(value as object).find(([name]) => name === String(key));
+  return entry === undefined ? "nothing" : partOf(entry[1], rest);
 };
 
 export const gaveLines = (gave: unknown, expected: unknown, path: readonly Key[]): string[] => [

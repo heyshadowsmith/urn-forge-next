@@ -1,5 +1,6 @@
 import { valueOf } from "../contracts/runtime.ts";
-import { camel, type GeneratedName, generatedNames, type NamedParts, partName, pascal, takenName } from "../emit/typescript/names.ts";
+import { type GeneratedName, generatedNames, type NamedParts, takenName } from "../emit/typescript/names.ts";
+import { camel, partName, pascal } from "../emit/typescript/part-name.ts";
 import { CONTRACT_CHECKING_URN, isRecord, NONE, type ProblemWithoutSeverity } from "./problem.ts";
 
 const entries = (value: unknown): [string, unknown][] => (isRecord(value) ? Object.entries(value) : []);

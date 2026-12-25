@@ -341,18 +341,18 @@ The rules of this contract are of four sorts:
   The feature rules are `known-step`, `plain-number`, `covered-condition`, `covered-output` and `covered-rule`.
   The input of its check has the lines of each feature file, and what the scenarios need from the contract, such as its operations and rules.
 - The waiver rule `well-formed-waiver` checks the text of the [waivers](feature-files.md#waivers) file.
-- A folder rule, such as `built-files-load`, `enough-generated-inputs`, `inputs-in-time` or `killed-mutant`, checks all the files of a domain folder.
-  These files are the contract, the generated file, the implementation, the feature files and the waivers file.
-  The input of its check is a map from each file name to the text of the file.
-  The [`check` and `test` commands](feature-files.md#the-check-and-test-commands) find these problems.
+- A run rule, such as `built-files-load`, `passing-scenario`, `inputs-in-time` or `killed-mutant`, checks what the [`test` command](feature-files.md#the-check-and-test-commands) saw in a run.
+  The input of its check has the files that loaded, the uses in the code, the scenarios with their results, the generated inputs, and the small changes to the code.
+  The check runs no code, because it judges only what the run gave.
 
-Three more operations give what these checks read:
+Four more operations give what these checks read:
 
 - `feature-in-text` gives the feature that a file holds.
 - `problems-of-features` gives each problem that the feature files have without a run, with its message and its fix.
+- `problems-of-run` gives each problem that a run shows, with its message, its fix and what the implementation gave.
 - `waivers-in-file` gives the waivers of a file, and the line of each entry with the wrong form.
 
-The `test` command reads the files and finds their problems with the same functions.
+The `test` command reads the files, runs the implementation, and finds the problems with the same functions.
 The URN of each rule starts with `urn:urn-smith:scenario-checking:rule:`.
 Like the contract-checking contract, a set does not hold this contract.
 

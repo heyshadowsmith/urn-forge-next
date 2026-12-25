@@ -182,14 +182,6 @@ definitions:
           properties:
             - name
             - scenarios
-  domain-folder:
-    description: The text of each file of a domain folder, by its file name
-    intent: Gives the checks of the scenarios the contract, the generated file, the implementation and the features at once
-    type: map
-    type-parameters: none
-    keys: string
-    values: string
-    rules: none
   scenario-check-input:
     description: A scenario to check
     intent: Types the input of the checks of the rules that a scenario shows
@@ -197,17 +189,6 @@ definitions:
     type-parameters: none
     properties:
       value: urn:urn-smith:scenario-checking:definition:scenario
-    rules:
-      - urn:urn-smith:core:rule:required-properties:
-          properties:
-            - value
-  folder-check-input:
-    description: A domain folder to check
-    intent: Types the input of the check of each rule that needs the implementation or the whole folder
-    type: object
-    type-parameters: none
-    properties:
-      value: urn:urn-smith:scenario-checking:definition:domain-folder
     rules:
       - urn:urn-smith:core:rule:required-properties:
           properties:
@@ -331,7 +312,7 @@ definitions:
             - facts
             - texts
   found-problem:
-    description: A problem of a feature file or of the scenarios of a domain, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and the lines of an example
+    description: A problem of a feature file or of the scenarios of a domain, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows, the lines of an example, and the lines below the fix, such as the cause or what the implementation gave
     intent: Tells an author what is wrong and how to fix it
     type: object
     type-parameters: none
@@ -343,6 +324,7 @@ definitions:
       found: string
       allowed: string
       example: urn:urn-smith:scenario-checking:definition:texts
+      details: urn:urn-smith:scenario-checking:definition:texts
     rules:
       - urn:urn-smith:core:rule:required-properties:
           properties:
@@ -449,12 +431,520 @@ definitions:
       - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
+  issue-seen:
+    description: One refusal of a value, with the rule that refuses, the path of the part in the value, the message and the fix
+    intent: Tells why a value does not fit its type
+    type: object
+    type-parameters: none
+    properties:
+      rule: string
+      at: string
+      message: string
+      fix: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - rule
+            - at
+            - message
+            - fix
+  issues-seen:
+    description: The refusals of a value, in order
+    intent: Holds each reason that a value does not fit
+    type: array
+    type-parameters: none
+    items: urn:urn-smith:scenario-checking:definition:issue-seen
+    rules: none
+  value-seen:
+    description: What test saw when it read and checked a value. It has the source of each number, each refusal, whether a check that it needs is not written, and the fault when the text is not one YAML value
+    intent: Lets the rules judge a value without a parse
+    type: object
+    type-parameters: none
+    properties:
+      numbers: urn:urn-smith:scenario-checking:definition:texts
+      issues: urn:urn-smith:scenario-checking:definition:issues-seen
+      unwritten: boolean
+      fault: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - numbers
+            - issues
+            - unwritten
+  error-seen:
+    description: What an operation threw. It has the message, the refusals, whether the implementation refused in the operation itself, and whether an operation that it needs is not written. A failure of the contract also has its operation and its reason
+    intent: Tells a declared failure from an error of the implementation
+    type: object
+    type-parameters: none
+    properties:
+      message: string
+      issues: urn:urn-smith:scenario-checking:definition:issues-seen
+      refused: boolean
+      unwritten: boolean
+      operation: string
+      reason: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - message
+            - issues
+            - refused
+            - unwritten
+  result-seen:
+    description: The result of a call as YAML
+    intent: Holds what an implementation gave
+    type: object
+    type-parameters: none
+    properties:
+      result: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - result
+  end-seen:
+    description: How one call ended, which is with a result or with an error
+    intent: Tells a result from an error
+    type: union
+    type-parameters: none
+    variants:
+      gave: urn:urn-smith:scenario-checking:definition:result-seen
+      threw: urn:urn-smith:scenario-checking:definition:error-seen
+    rules: none
+  calls-seen:
+    description: How two calls with the same input ended
+    intent: Shows whether the implementation keeps a value between calls
+    type: object
+    type-parameters: none
+    properties:
+      first: urn:urn-smith:scenario-checking:definition:end-seen
+      second: urn:urn-smith:scenario-checking:definition:end-seen
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - first
+            - second
+  output-seen:
+    description: The name of the output that the guards of an operation pick
+    intent: Holds what the guards gave
+    type: object
+    type-parameters: none
+    properties:
+      output: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - output
+  pick-seen:
+    description: What the guards of an operation gave for an input, which is an output or the error of a guard
+    intent: Shows which output the implementation picks
+    type: union
+    type-parameters: none
+    variants:
+      gave: urn:urn-smith:scenario-checking:definition:output-seen
+      threw: urn:urn-smith:scenario-checking:definition:error-seen
+    rules: none
+  operation-seen:
+    description: What the rules of a run need from an operation. It has the URN, the outputs, the operations that its guards name, the rules that it checks, and the definition that they apply to when it is a check
+    intent: Lets the rules judge a run without a read of the contract
+    type: object
+    type-parameters: none
+    properties:
+      urn: string
+      outputs: urn:urn-smith:scenario-checking:definition:output-facts
+      conditions: urn:urn-smith:scenario-checking:definition:texts
+      checks: urn:urn-smith:scenario-checking:definition:texts
+      definition: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - urn
+            - outputs
+            - conditions
+            - checks
+  scenario-seen:
+    description: One scenario of a feature file, with what test saw when it ran the scenario. A part that test did not need is not there
+    intent: Gives the rules each scenario and its run
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      scenario: urn:urn-smith:scenario-checking:definition:scenario
+      operation: urn:urn-smith:scenario-checking:definition:operation-seen
+      given: urn:urn-smith:scenario-checking:definition:value-seen
+      expected: urn:urn-smith:scenario-checking:definition:value-seen
+      picked: urn:urn-smith:scenario-checking:definition:pick-seen
+      calls: urn:urn-smith:scenario-checking:definition:calls-seen
+      kept: urn:urn-smith:scenario-checking:definition:value-seen
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - path
+            - scenario
+            - operation
+            - given
+  scenarios-seen:
+    description: The scenarios of a domain with their runs, in order
+    intent: Holds each scenario that test ran
+    type: array
+    type-parameters: none
+    items: urn:urn-smith:scenario-checking:definition:scenario-seen
+    rules: none
+  input-seen:
+    description: One generated input as text, with whether it fits the type of the input, and what test saw when it ran the operation on it
+    intent: Gives the rules each generated input and its run
+    type: object
+    type-parameters: none
+    properties:
+      text: string
+      fits: boolean
+      calls: urn:urn-smith:scenario-checking:definition:calls-seen
+      picked: urn:urn-smith:scenario-checking:definition:pick-seen
+      kept: urn:urn-smith:scenario-checking:definition:value-seen
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - text
+            - fits
+            - calls
+  inputs-seen:
+    description: The generated inputs of an operation with their runs, in order
+    intent: Holds each input that the generator made
+    type: array
+    type-parameters: none
+    items: urn:urn-smith:scenario-checking:definition:input-seen
+    rules: none
+  property-seen:
+    description: The generated inputs of one operation. It has the place of the operation, whether the generator was in time, and the numbers of inputs that the scenarios gave, that the rules refused and that the generator made
+    intent: Gives the rules of the property run all that they read
+    type: object
+    type-parameters: none
+    properties:
+      place: string
+      operation: urn:urn-smith:scenario-checking:definition:operation-seen
+      in-time: boolean
+      own: urn:urn-smith:core:definition:count
+      refused: urn:urn-smith:core:definition:count
+      made: urn:urn-smith:core:definition:count
+      inputs: urn:urn-smith:scenario-checking:definition:inputs-seen
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - place
+            - operation
+            - in-time
+            - own
+            - refused
+            - made
+            - inputs
+  properties-seen:
+    description: The property run of each operation, in order
+    intent: Holds each operation that ran on generated inputs
+    type: array
+    type-parameters: none
+    items: urn:urn-smith:scenario-checking:definition:property-seen
+    rules: none
+  built-seen:
+    description: A file that build writes, and whether it is there
+    intent: Tells whether the scenarios can run
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      present: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - path
+            - present
+  built-files-seen:
+    description: The files that build writes for a domain, in order
+    intent: Holds each file that the scenarios need
+    type: array
+    type-parameters: none
+    items: urn:urn-smith:scenario-checking:definition:built-seen
+    rules: none
+  load-seen:
+    description: A file that test loaded, with whether it is there, whether a person or an agent writes it, and the cause when it did not load
+    intent: Tells which file stops the scenarios
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      present: boolean
+      written: boolean
+      cause: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - path
+            - present
+            - written
+  loads-seen:
+    description: The files that test loaded, in order
+    intent: Holds each load up to the first that failed
+    type: array
+    type-parameters: none
+    items: urn:urn-smith:scenario-checking:definition:load-seen
+    rules: none
+  unwritten-seen:
+    description: An implementation, and its operations that are not written yet
+    intent: Tells an author which operations to write
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      operations: urn:urn-smith:scenario-checking:definition:texts
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - path
+            - operations
+  all-unwritten-seen:
+    description: Each implementation that has an operation that is not written
+    intent: Holds the work that is left
+    type: array
+    type-parameters: none
+    items: urn:urn-smith:scenario-checking:definition:unwritten-seen
+    rules: none
+  folder-seen:
+    description: The folder of a domain, with its contract, the files that build writes, the loads and the operations that are not written
+    intent: Gives the rules of the folder all that they read
+    type: object
+    type-parameters: none
+    properties:
+      folder: string
+      contract: string
+      built: urn:urn-smith:scenario-checking:definition:built-files-seen
+      loads: urn:urn-smith:scenario-checking:definition:loads-seen
+      unwritten: urn:urn-smith:scenario-checking:definition:all-unwritten-seen
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - folder
+            - contract
+            - built
+            - loads
+            - unwritten
+  module-use:
+    description: An import of a module. It has the path of the module when it is relative, whether that is beside the implementation, whether the gate can follow the import, and whether the gate has the text of the module
+    intent: Tells an import of a pure file from other imports
+    type: object
+    type-parameters: none
+    properties:
+      target: string
+      beside: boolean
+      follows: boolean
+      known: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - beside
+            - follows
+            - known
+  name-use:
+    description: A name in the code
+    intent: Gives the rule of the pure subset one name to judge
+    type: object
+    type-parameters: none
+    properties:
+      name: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - name
+  read-use:
+    description: A name from outside the file, and the member that the code reads from it
+    intent: Tells a pure member of a global from an impure member
+    type: object
+    type-parameters: none
+    properties:
+      name: string
+      member: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - name
+            - member
+  text-use:
+    description: A text in the code, and whether it is the key of a member
+    intent: Finds a key that reaches an impure member
+    type: object
+    type-parameters: none
+    properties:
+      text: string
+      key: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - text
+            - key
+  typed-use:
+    description: A computed key or a power, and whether its type is the number type that the pure subset needs
+    intent: Finds a key or a power that only its type shows as impure
+    type: object
+    type-parameters: none
+    properties:
+      fits: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - fits
+  construct-use:
+    description: A construct that is never pure, with its name
+    intent: Refuses a construct such as a debugger statement or a variable that keeps a value between calls
+    type: object
+    type-parameters: none
+    properties:
+      name: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - name
+  code-use:
+    description: One use in the code. It is a module, a name that the file declares, the name of a member, a name from outside that the code calls, makes, reads or takes as a value, a text, a typed operation or a construct that is never pure
+    intent: Gives the rule of the pure subset one thing to judge
+    type: union
+    type-parameters: none
+    variants:
+      module: urn:urn-smith:scenario-checking:definition:module-use
+      own-name: urn:urn-smith:scenario-checking:definition:name-use
+      member-name: urn:urn-smith:scenario-checking:definition:name-use
+      called-name: urn:urn-smith:scenario-checking:definition:name-use
+      made-name: urn:urn-smith:scenario-checking:definition:name-use
+      read-name: urn:urn-smith:scenario-checking:definition:read-use
+      value-name: urn:urn-smith:scenario-checking:definition:name-use
+      text: urn:urn-smith:scenario-checking:definition:text-use
+      typed: urn:urn-smith:scenario-checking:definition:typed-use
+      construct: urn:urn-smith:scenario-checking:definition:construct-use
+    rules: none
+  use-seen:
+    description: A use in the code of an implementation, with its file, its line and its text
+    intent: Gives each impure use its place
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      line: urn:urn-smith:scenario-checking:definition:line-number
+      text: string
+      use: urn:urn-smith:scenario-checking:definition:code-use
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - path
+            - line
+            - text
+            - use
+  uses-seen:
+    description: The uses in the code of one file, in the order that the gate reads them
+    intent: Holds each use that the rule of the pure subset judges
+    type: array
+    type-parameters: none
+    items: urn:urn-smith:scenario-checking:definition:use-seen
+    rules: none
+  mutant-seen:
+    description: One small change to the code. It has the file, the path that a message shows, the line, the function, the code before and after, the occurrence, and whether all scenarios passed with the change when they ran
+    intent: Gives the mutation gate one change to judge
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      shown: string
+      line: urn:urn-smith:scenario-checking:definition:line-number
+      function: string
+      from: string
+      to: string
+      occurrence: urn:urn-smith:scenario-checking:definition:line-number
+      survived: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - path
+            - shown
+            - line
+            - function
+            - from
+            - to
+            - occurrence
+  mutants-seen:
+    description: The small changes to the code, in order
+    intent: Holds each change that the mutation gate knows
+    type: array
+    type-parameters: none
+    items: urn:urn-smith:scenario-checking:definition:mutant-seen
+    rules: none
+  waiver-seen:
+    description: A waiver, and the path of the file that it names
+    intent: Lets the gate compare the waiver with a change
+    type: object
+    type-parameters: none
+    properties:
+      path: string
+      waiver: urn:urn-smith:scenario-checking:definition:waiver
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - path
+            - waiver
+  waivers-seen:
+    description: The waivers of a domain, in order
+    intent: Holds each change that a person accepts
+    type: array
+    type-parameters: none
+    items: urn:urn-smith:scenario-checking:definition:waiver-seen
+    rules: none
+  mutation-seen:
+    description: The waivers file with the lines of its malformed entries, its waivers, and the small changes to the code
+    intent: Gives the rules of the mutation gate all that they read
+    type: object
+    type-parameters: none
+    properties:
+      waivers-file: string
+      malformed: urn:urn-smith:scenario-checking:definition:line-numbers
+      waivers: urn:urn-smith:scenario-checking:definition:waivers-seen
+      mutants: urn:urn-smith:scenario-checking:definition:mutants-seen
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - waivers-file
+            - malformed
+            - waivers
+            - mutants
+  run-seen:
+    description: What test saw in one run of a domain. It has the folder, the uses in the code, the scenarios, the generated inputs and the small changes
+    intent: Lets the rules judge a run from facts alone
+    type: object
+    type-parameters: none
+    properties:
+      folder: urn:urn-smith:scenario-checking:definition:folder-seen
+      uses: urn:urn-smith:scenario-checking:definition:uses-seen
+      scenarios: urn:urn-smith:scenario-checking:definition:scenarios-seen
+      properties: urn:urn-smith:scenario-checking:definition:properties-seen
+      mutation: urn:urn-smith:scenario-checking:definition:mutation-seen
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - folder
+            - uses
+            - scenarios
+            - properties
+            - mutation
+  run-check-input:
+    description: What test saw in a run to check
+    intent: Types the input of the check of each rule that needs a run
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:urn-smith:scenario-checking:definition:run-seen
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - value
 rules:
   output-keeps-rules:
     description: The implementation gives an output that passes the rules of the output
     intent: Refuses an implementation that breaks the promise of its contract
     applies-to:
-      - map
+      - object
     check: urn:urn-smith:scenario-checking:operation:output-keeps-rules-check
     failure-message: Must give an output that passes the rules of the output
     fix: Change the implementation so that the output passes its rules
@@ -463,7 +953,7 @@ rules:
     description: The folder of a domain with features holds the files that build writes for the domain
     intent: Refuses to run scenarios against files that build has not written
     applies-to:
-      - map
+      - object
     check: urn:urn-smith:scenario-checking:operation:built-files-present-check
     failure-message: Must have the files that build writes beside the contract
     fix: Run urn-smith build with --out set to the folder of the contract
@@ -472,7 +962,7 @@ rules:
     description: Each file that build writes for a domain with features loads
     intent: Refuses to skip the scenarios in silence when their files are broken
     applies-to:
-      - map
+      - object
     check: urn:urn-smith:scenario-checking:operation:built-files-load-check
     failure-message: Must load, so that the scenarios can run
     fix: Correct the cause below, then run urn-smith build again
@@ -481,7 +971,7 @@ rules:
     description: The folder of a domain with features holds its implementation, and the implementation writes each operation that a scenario runs
     intent: Refuses to grade an implementation that is not there or not written yet
     applies-to:
-      - map
+      - object
     check: urn:urn-smith:scenario-checking:operation:implementation-present-check
     failure-message: Must have an implementation that writes each operation
     fix: Write each operation that is not written yet, or run urn-smith build to write the stub of the implementation
@@ -490,7 +980,7 @@ rules:
     description: The implementation gives an output for each scenario and does not throw
     intent: Shows the scenario at which the implementation stops
     applies-to:
-      - map
+      - object
     check: urn:urn-smith:scenario-checking:operation:implementation-returns-check
     failure-message: Must give an output, not throw
     fix: Write the operation in the implementation, or fix the error that it throws
@@ -499,7 +989,7 @@ rules:
     description: The implementation gives the same output for the same input, also when it is called again
     intent: Refuses an implementation that keeps a value from one call to the next
     applies-to:
-      - map
+      - object
     check: urn:urn-smith:scenario-checking:operation:same-output-check
     failure-message: Must give the same output each time for the same input
     fix: Keep no value between calls, and put a value that the next call needs in the output
@@ -517,7 +1007,7 @@ rules:
     description: The implementation gives an output that passes its rules for each generated input
     intent: Finds a wrong implementation that the scenarios miss
     applies-to:
-      - map
+      - object
     check: urn:urn-smith:scenario-checking:operation:generated-inputs-pass-check
     failure-message: Must give an output that passes its rules, and not throw, for each generated input
     fix: Add a scenario for the input below, then fix the implementation
@@ -526,7 +1016,7 @@ rules:
     description: The implementation runs on enough different inputs, unless the input type has only a few
     intent: Shows an operation that the generated inputs hardly test, because its rules refuse most of them
     applies-to:
-      - map
+      - object
     check: urn:urn-smith:scenario-checking:operation:enough-generated-inputs-check
     failure-message: Must run on at least 20 different inputs
     fix: Add scenarios with different inputs, because the generator changes them into more inputs
@@ -535,7 +1025,7 @@ rules:
     description: The generator makes the inputs of each operation within its time budget
     intent: Shows an operation whose inputs take too long, in place of a command that stalls
     applies-to:
-      - map
+      - object
     check: urn:urn-smith:scenario-checking:operation:inputs-in-time-check
     failure-message: Must have an input type whose values can be made within the time budget
     fix: Make the counts or the pattern of the input type smaller
@@ -544,7 +1034,7 @@ rules:
     description: The implementation and each relative module that it imports use only the pure subset of TypeScript
     intent: Refuses an implementation that can read the clock, randomness, files or the network, reach Function, or keep state between calls
     applies-to:
-      - map
+      - object
     check: urn:urn-smith:scenario-checking:operation:pure-implementation-check
     failure-message: "Must use only the pure subset: no other import, no impure global, no inexact Math, no computed text key, no at(index), no constructor, no state"
     fix: Import only the generated files and runtime, read a computed key with valueOf and an item with list[index], take the clock or randomness as input, and keep no value between calls
@@ -553,7 +1043,7 @@ rules:
     description: The doc string of each step is a value of the type that its step needs
     intent: Refuses a scenario whose input or expected value the contract does not allow
     applies-to:
-      - map
+      - object
     check: urn:urn-smith:scenario-checking:operation:step-value-fits-type-check
     failure-message: Must be a value of the type that the step needs
     fix: Change the doc string to a value of that type, or name the output that the operation gives for the input
@@ -562,7 +1052,7 @@ rules:
     description: The implementation gives the output and the value that each scenario expects
     intent: Grades the implementation on each case of its operation
     applies-to:
-      - map
+      - object
     check: urn:urn-smith:scenario-checking:operation:passing-scenario-check
     failure-message: Must give the output and the value that the scenario expects
     fix: Change the implementation so that it gives what the scenario expects
@@ -580,7 +1070,7 @@ rules:
     description: Each small change to the implementation makes a scenario fail
     intent: Refuses scenarios that pass on a wrong implementation
     applies-to:
-      - map
+      - object
     check: urn:urn-smith:scenario-checking:operation:killed-mutant-check
     failure-message: Must make a scenario fail when this line of the implementation changes
     fix: Add a scenario that the changed line gives a wrong answer to
@@ -598,7 +1088,7 @@ rules:
     description: Each waiver names a change to the implementation that no scenario catches
     intent: Refuses a waiver that outlives its reason
     applies-to:
-      - map
+      - object
     check: urn:urn-smith:scenario-checking:operation:needed-waiver-check
     failure-message: Must name one change to the implementation that no scenario catches and no other waiver names
     fix: Remove the waiver when a scenario catches the change, or correct its function, file, from, to or occurrence
@@ -659,10 +1149,10 @@ rules:
     severity: error
 operations:
   output-keeps-rules-check:
-    description: True when no file of the folder breaks the rule output-keeps-rules
+    description: True when the run does not break the rule output-keeps-rules
     intent: Checks the rule output-keeps-rules
     type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    input: urn:urn-smith:scenario-checking:definition:run-check-input
     outputs:
       - result:
           value: boolean
@@ -670,10 +1160,10 @@ operations:
           when: always
     rules: none
   built-files-present-check:
-    description: True when no file of the folder breaks the rule built-files-present
+    description: True when the run does not break the rule built-files-present
     intent: Checks the rule built-files-present
     type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    input: urn:urn-smith:scenario-checking:definition:run-check-input
     outputs:
       - result:
           value: boolean
@@ -681,10 +1171,10 @@ operations:
           when: always
     rules: none
   built-files-load-check:
-    description: True when no file of the folder breaks the rule built-files-load
+    description: True when the run does not break the rule built-files-load
     intent: Checks the rule built-files-load
     type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    input: urn:urn-smith:scenario-checking:definition:run-check-input
     outputs:
       - result:
           value: boolean
@@ -692,10 +1182,10 @@ operations:
           when: always
     rules: none
   implementation-present-check:
-    description: True when no file of the folder breaks the rule implementation-present
+    description: True when the run does not break the rule implementation-present
     intent: Checks the rule implementation-present
     type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    input: urn:urn-smith:scenario-checking:definition:run-check-input
     outputs:
       - result:
           value: boolean
@@ -703,10 +1193,10 @@ operations:
           when: always
     rules: none
   implementation-returns-check:
-    description: True when no file of the folder breaks the rule implementation-returns
+    description: True when the run does not break the rule implementation-returns
     intent: Checks the rule implementation-returns
     type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    input: urn:urn-smith:scenario-checking:definition:run-check-input
     outputs:
       - result:
           value: boolean
@@ -714,10 +1204,10 @@ operations:
           when: always
     rules: none
   same-output-check:
-    description: True when no file of the folder breaks the rule same-output
+    description: True when the run does not break the rule same-output
     intent: Checks the rule same-output
     type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    input: urn:urn-smith:scenario-checking:definition:run-check-input
     outputs:
       - result:
           value: boolean
@@ -736,10 +1226,10 @@ operations:
           when: always
     rules: none
   generated-inputs-pass-check:
-    description: True when no file of the folder breaks the rule generated-inputs-pass
+    description: True when the run does not break the rule generated-inputs-pass
     intent: Checks the rule generated-inputs-pass
     type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    input: urn:urn-smith:scenario-checking:definition:run-check-input
     outputs:
       - result:
           value: boolean
@@ -747,10 +1237,10 @@ operations:
           when: always
     rules: none
   enough-generated-inputs-check:
-    description: True when no file of the folder breaks the rule enough-generated-inputs
+    description: True when the run does not break the rule enough-generated-inputs
     intent: Checks the rule enough-generated-inputs
     type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    input: urn:urn-smith:scenario-checking:definition:run-check-input
     outputs:
       - result:
           value: boolean
@@ -758,10 +1248,10 @@ operations:
           when: always
     rules: none
   inputs-in-time-check:
-    description: True when no file of the folder breaks the rule inputs-in-time
+    description: True when the run does not break the rule inputs-in-time
     intent: Checks the rule inputs-in-time
     type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    input: urn:urn-smith:scenario-checking:definition:run-check-input
     outputs:
       - result:
           value: boolean
@@ -769,10 +1259,10 @@ operations:
           when: always
     rules: none
   pure-implementation-check:
-    description: True when no file of the folder breaks the rule pure-implementation
+    description: True when the run does not break the rule pure-implementation
     intent: Checks the rule pure-implementation
     type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    input: urn:urn-smith:scenario-checking:definition:run-check-input
     outputs:
       - result:
           value: boolean
@@ -780,10 +1270,10 @@ operations:
           when: always
     rules: none
   step-value-fits-type-check:
-    description: True when no file of the folder breaks the rule step-value-fits-type
+    description: True when the run does not break the rule step-value-fits-type
     intent: Checks the rule step-value-fits-type
     type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    input: urn:urn-smith:scenario-checking:definition:run-check-input
     outputs:
       - result:
           value: boolean
@@ -791,10 +1281,10 @@ operations:
           when: always
     rules: none
   passing-scenario-check:
-    description: True when no file of the folder breaks the rule passing-scenario
+    description: True when the run does not break the rule passing-scenario
     intent: Checks the rule passing-scenario
     type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    input: urn:urn-smith:scenario-checking:definition:run-check-input
     outputs:
       - result:
           value: boolean
@@ -813,10 +1303,10 @@ operations:
           when: always
     rules: none
   killed-mutant-check:
-    description: True when no file of the folder breaks the rule killed-mutant
+    description: True when the run does not break the rule killed-mutant
     intent: Checks the rule killed-mutant
     type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    input: urn:urn-smith:scenario-checking:definition:run-check-input
     outputs:
       - result:
           value: boolean
@@ -835,10 +1325,10 @@ operations:
           when: always
     rules: none
   needed-waiver-check:
-    description: True when no file of the folder breaks the rule needed-waiver
+    description: True when the run does not break the rule needed-waiver
     intent: Checks the rule needed-waiver
     type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    input: urn:urn-smith:scenario-checking:definition:run-check-input
     outputs:
       - result:
           value: boolean
@@ -941,6 +1431,17 @@ operations:
     outputs:
       - result:
           value: urn:urn-smith:scenario-checking:definition:feature-read
+          rules: none
+          when: always
+    rules: none
+  problems-of-run:
+    description: Each problem of a run. First the files, then the code, the scenarios, the generated inputs, the operations that are not written, the waivers and the small changes
+    intent: Lets a scenario read what test tells an author
+    type-parameters: none
+    input: urn:urn-smith:scenario-checking:definition:run-check-input
+    outputs:
+      - result:
+          value: urn:urn-smith:scenario-checking:definition:found-problems
           rules: none
           when: always
     rules: none

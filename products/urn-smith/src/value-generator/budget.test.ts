@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { within } from "../shell/clock.ts";
+import { timeLimit, within } from "../shell/clock.ts";
 import { tick } from "./budget.ts";
 import { matchesOf } from "./regex.ts";
 
@@ -44,4 +44,14 @@ test("time that the thread waits, such as for a busy processor, does not count",
     return 5;
   };
   assert.deepEqual(within(100, wait), { made: 5 });
+});
+
+test("a limit that waited for the processor asks for the processor time a few times, and not at each step", (t) => {
+  const spent = timeLimit(50);
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+  const asked = t.mock.method(process, "threadCpuUsage");
+  let steps = 0;
+  while (!spent()) steps += 1;
+  assert.ok(steps > 1000, String(steps));
+  assert.ok(asked.mock.callCount() < steps / 10, `${String(asked.mock.callCount())} of ${String(steps)}`);
 });

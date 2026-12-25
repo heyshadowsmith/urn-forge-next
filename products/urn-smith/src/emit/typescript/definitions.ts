@@ -1,7 +1,8 @@
 import type { DefinitionModel, DomainModel, RuleModel, RuleUseModel, TypeModel } from "../../model/model.ts";
 import { requiredNames } from "../../model/required.ts";
 import { type Context, definitionOf, doc, key, listOf, localName, quote, ruleCheckText, schemaText, typeParameters, typeText } from "./context.ts";
-import { fieldsName, partName, pascal, ruleName, schemaName } from "./names.ts";
+import { fieldsName, ruleName, schemaName } from "./names.ts";
+import { partName, pascal } from "./part-name.ts";
 
 const brand = (urn: string): string => `v.Brand<${quote(urn)}>`;
 

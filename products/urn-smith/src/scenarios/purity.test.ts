@@ -220,7 +220,7 @@ test("each place that breaks the subset names the code that it found, on one sho
   const long = `Math.pow(${"1 + ".repeat(40)}1, 2)`;
   const lines = ["export const a = () => Math.sumPrecise([1]);", "export const b = (value: Record<string, number>, key: string) => value[key];", "export const c = (list: number[], index: number) => list.at(", "  index,", ");", `export const d = (value: Record<string, number>, key: string) => value[key + "${"x".repeat(100)}"];`, `export const e = () => ${long};`, ""];
   const folder = folderWith({ "tally.implementation.ts": lines.join("\n") });
-  const found = readByGate(join(folder, "tally.implementation.ts")).impure.map((each) => each.found);
+  const found = readByGate(join(folder, "tally.implementation.ts")).impure.map((each) => each.text);
   assert.deepEqual(found.slice(0, 3), ["Math.sumPrecise", "value[key]", "list.at( index, )"]);
   assert.match(found[3] ?? "", /^value\[key \+ "x+…$/u);
   assert.equal(found[3]?.length, 60);

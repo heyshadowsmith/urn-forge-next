@@ -45,9 +45,9 @@ test("the contract declares each problem of the scenario check as a rule, and no
   assert.deepEqual(Object.keys(rules).sort(), [...VALUE_RULES, ...RUN_RULES].sort());
 });
 
-const READERS = ["feature-in-text", "problems-of-features", "waivers-in-file"];
+const READERS = ["feature-in-text", "problems-of-features", "problems-of-run", "waivers-in-file"];
 
-test("the operations of the contract are the checks of its rules, and three that give what the checks read", () => {
+test("the operations of the contract are the checks of its rules, and four that give what the checks read", () => {
   const { rules, operations } = parse(TEXT) as { rules: Record<string, { check: string }>; operations: Record<string, unknown> };
   assert.deepEqual(Object.keys(operations).sort(), [...Object.values(rules).map(({ check }) => check.split(":").at(-1)), ...READERS].sort());
 });
@@ -66,7 +66,7 @@ test("pure-implementation names the pure subset and tells what to use instead", 
     "Must use only the pure subset: no other import, no impure global, no inexact Math, no computed text key, no at(index), no constructor, no state",
     "Import only the generated files and runtime, read a computed key with valueOf and an item with list[index], take the clock or randomness as input, and keep no value between calls",
     "error",
-    ["map"],
+    ["object"],
   ]);
 });
 

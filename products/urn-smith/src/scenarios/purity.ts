@@ -1,29 +1,9 @@
-import { dirname, join } from "node:path";
+import { dirname } from "node:path";
 import ts from "typescript";
 import { pathFrom } from "../paths.ts";
+import { firstOnEachLine, isTrusted, type RefusedUse, type UseSeen, verdictOfUse } from "./uses.ts";
 
 export type Sources = ReadonlyMap<string, string>;
-
-export const SHIPPED = ["runtime.ts", "core.implementation.ts", "i-regexp.ts", "tz-version.ts", "case-folding.generated.ts", "time-zone-data.generated.ts", "yaml.ts"];
-const FORBIDDEN = ["constructor", "prototype", "__proto__"];
-const VALUES = new Set(["undefined", "NaN", "Infinity"]);
-const FUNCTIONS = new Set(["isNaN", "isFinite", "parseInt", "parseFloat"]);
-const MATH = ["abs", "ceil", "clz32", "f16round", "floor", "fround", "imul", "max", "min", "round", "sign", "trunc", "E", "LN10", "LN2", "LOG10E", "LOG2E", "PI", "SQRT1_2", "SQRT2"];
-const NUMBER = ["isInteger", "isFinite", "isNaN", "isSafeInteger", "parseFloat", "parseInt", "MAX_SAFE_INTEGER", "MIN_SAFE_INTEGER", "EPSILON", "MAX_VALUE", "MIN_VALUE", "POSITIVE_INFINITY", "NEGATIVE_INFINITY", "NaN"];
-const MEMBERS = new Map<string, Set<string>>([
-  ["Math", new Set(MATH)],
-  ["JSON", new Set(["parse", "stringify"])],
-  ["Number", new Set(NUMBER)],
-  ["String", new Set(["fromCharCode", "fromCodePoint", "raw"])],
-  ["Array", new Set(["isArray", "from", "of"])],
-  ["Object", new Set(["entries", "keys", "values", "fromEntries", "hasOwn", "freeze", "isFrozen", "is", "assign"])],
-  ["BigInt", new Set(["asIntN", "asUintN"])],
-  ...["Map", "Set", "RegExp", "Error", "TypeError", "RangeError", "Boolean"].map((name): [string, Set<string>] => [name, new Set()]),
-]);
-
-export const PURE_GLOBALS = [...VALUES, ...FUNCTIONS, ...MEMBERS.keys()];
-
-const trusted = (folder: string, path: string): boolean => path.endsWith(".generated.ts") || SHIPPED.some((name) => join(folder, name) === path);
 
 const located = (from: string, specifier: string): string | undefined => (/^\.{0,2}\//u.test(specifier) ? pathFrom(dirname(from), specifier) : undefined);
 
@@ -54,21 +34,12 @@ const isReference = (node: ts.Identifier): boolean => {
   return named.name !== node && named.propertyName !== node && named.label !== node;
 };
 
-const allowedGlobal = (node: ts.Identifier): boolean => {
-  const name = node.text;
-  if (VALUES.has(name)) return true;
-  const { parent } = node;
-  const called = ts.isCallExpression(parent) && parent.expression === node;
-  if (FUNCTIONS.has(name)) return called;
-  const members = MEMBERS.get(name);
-  if (members === undefined) return false;
-  if (called || (ts.isNewExpression(parent) && parent.expression === node)) return true;
-  return ts.isPropertyAccessExpression(parent) && parent.expression === node && members.has(parent.name.text);
+const globalUse = (node: ts.Identifier): UseSeen => {
+  const { parent, text: name } = node;
+  if (ts.isCallExpression(parent) && parent.expression === node) return { kind: "called-name", name };
+  if (ts.isNewExpression(parent) && parent.expression === node) return { kind: "made-name", name };
+  return ts.isPropertyAccessExpression(parent) && parent.expression === node ? { kind: "read-name", name, member: parent.name.text } : { kind: "value-name", name };
 };
-
-const holdsForbidden = (text: string): boolean => FORBIDDEN.some((name) => text.includes(name));
-
-const fromMachine = (name: string): boolean => name === "stack" || name === "localeCompare" || name.startsWith("toLocale");
 
 const memberName = (node: ts.Node): boolean => {
   const { parent } = node;
@@ -133,15 +104,10 @@ const changedBy = (node: ts.Node): ts.Expression[] => {
 
 const isTemplatePart = (node: ts.Node): node is ts.TemplateLiteralLikeNode => ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node);
 
-type Refused = Map<number, string>;
-
-const LONGEST = 60;
-
-const refuserOf = (file: ts.SourceFile, refused: Refused) => (node: ts.Node): void => {
+const refuserOf = (path: string, file: ts.SourceFile, refused: RefusedUse[]) => (node: ts.Node): void => {
   const line = file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1;
   const { parent } = node;
-  const text = (ts.isIdentifier(node) && ts.isPropertyAccessExpression(parent) ? parent : node).getText(file).replace(/\s+/gu, " ");
-  if (!refused.has(line)) refused.set(line, text.length > LONGEST ? `${text.slice(0, LONGEST - 1)}…` : text);
+  refused.push({ path, line, text: (ts.isIdentifier(node) && ts.isPropertyAccessExpression(parent) ? parent : node).getText(file) });
 };
 
 export const TYPES: ts.CompilerOptions = {
@@ -156,7 +122,7 @@ export const TYPES: ts.CompilerOptions = {
   moduleResolution: ts.ModuleResolutionKind.NodeNext,
 };
 
-const refuseByType = (files: Map<string, Refused>, program: ts.Program): void => {
+const refuseByType = (files: Map<string, RefusedUse[]>, program: ts.Program): void => {
   const checker = program.getTypeChecker();
   const has = (node: ts.Expression, flags: ts.TypeFlags): boolean => {
     const type = checker.getTypeAtLocation(node);
@@ -165,11 +131,11 @@ const refuseByType = (files: Map<string, Refused>, program: ts.Program): void =>
   };
   for (const [path, refused] of files) {
     const file = program.getSourceFile(path) as ts.SourceFile;
-    const refuse = refuserOf(file, refused);
+    const refuse = refuserOf(path, file, refused);
     const visit = (node: ts.Node): void => {
       if (needsType(node)) {
-        const allowed = ts.isElementAccessExpression(node) ? has(node.argumentExpression, ts.TypeFlags.NumberLike) : has((node as ts.BinaryExpression).left, ts.TypeFlags.BigIntLike);
-        if (!allowed) refuse(node);
+        const fits = ts.isElementAccessExpression(node) ? has(node.argumentExpression, ts.TypeFlags.NumberLike) : has((node as ts.BinaryExpression).left, ts.TypeFlags.BigIntLike);
+        if (verdictOfUse({ kind: "typed", fits }) === "refused") refuse(node);
       }
       ts.forEachChild(node, visit);
     };
@@ -177,11 +143,17 @@ const refuseByType = (files: Map<string, Refused>, program: ts.Program): void =>
   }
 };
 
-const readOne = (path: string, folder: string, sources: Sources, imported: (path: string) => void): { refused: Refused; typed: boolean } => {
+const readOne = (path: string, folder: string, sources: Sources, imported: (path: string) => void): { refused: RefusedUse[]; typed: boolean } => {
   const { file, checker } = parsed(path, sources.get(path) ?? "");
-  const refused: Refused = new Map();
+  const refused: RefusedUse[] = [];
   let typed = false;
-  const refuse = refuserOf(file, refused);
+  const refuse = refuserOf(path, file, refused);
+  const judge = (node: ts.Node, use: UseSeen): void => {
+    if (verdictOfUse(use) === "refused") refuse(node);
+  };
+  const construct = (node: ts.Node): void => {
+    judge(node, { kind: "construct", name: ts.SyntaxKind[node.kind] });
+  };
   const symbolOf = (node: ts.Identifier): ts.Symbol | undefined => {
     const { parent } = node;
     if (ts.isShorthandPropertyAssignment(parent)) return checker.getShorthandAssignmentValueSymbol(parent);
@@ -194,11 +166,15 @@ const readOne = (path: string, folder: string, sources: Sources, imported: (path
     if (root.kind === ts.SyntaxKind.ThisKeyword) return true;
     return ts.isIdentifier(root) && (symbolOf(root)?.declarations?.some((declaration) => scopeOf(declaration) !== undefined && ts.isSourceFile(scopeOf(declaration) as ts.Node)) ?? false);
   };
-  const moduleOf = (node: ts.Node, specifier: ts.Expression, follow: boolean): void => {
+  const moduleOf = (node: ts.Node, specifier: ts.Expression, follows: boolean): void => {
     const target = ts.isStringLiteral(specifier) ? located(path, specifier.text) : undefined;
-    if (target !== undefined && trusted(folder, target)) return;
-    if (follow && target?.endsWith(".ts") === true && sources.has(target)) imported(target);
-    else refuse(node);
+    const use: UseSeen = { kind: "module", ...(target === undefined ? {} : { target }), beside: target !== undefined && dirname(target) === folder, follows, known: target !== undefined && sources.has(target) };
+    judge(node, use);
+    if (verdictOfUse(use) === "read") imported(target!);
+  };
+  const nameOf = (node: ts.Identifier): UseSeen => {
+    if (memberName(node)) return { kind: "member-name", name: node.text };
+    return isReference(node) && !declaredHere(node) ? globalUse(node) : { kind: "own-name", name: node.text };
   };
   const visit = (node: ts.Node): void => {
     if (ts.isImportDeclaration(node)) {
@@ -210,7 +186,7 @@ const readOne = (path: string, folder: string, sources: Sources, imported: (path
       return;
     }
     if (ts.isImportEqualsDeclaration(node)) {
-      if (!node.isTypeOnly && ts.isExternalModuleReference(node.moduleReference)) refuse(node);
+      if (!node.isTypeOnly && ts.isExternalModuleReference(node.moduleReference)) construct(node);
       return;
     }
     if (ts.isHeritageClause(node)) {
@@ -219,34 +195,30 @@ const readOne = (path: string, folder: string, sources: Sources, imported: (path
     }
     if (ts.isTypeNode(node) || ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node)) return;
     if (ts.canHaveModifiers(node) && ts.getModifiers(node)?.some((modifier) => modifier.kind === ts.SyntaxKind.DeclareKeyword) === true) {
-      refuse(node);
+      construct(node);
       return;
     }
     const dynamic = ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword;
     const computedKey = ts.isBindingElement(node) && node.propertyName !== undefined && ts.isComputedPropertyName(node.propertyName);
     if (needsType(node)) typed = true;
     const banned = wrappingAt(node) || ts.isMetaProperty(node) || ts.isWithStatement(node) || ts.isDebuggerStatement(node) || ts.isConstructorDeclaration(node);
-    if (dynamic || computedKey || banned) refuse(node);
-    if (ts.isVariableStatement(node) && ts.isSourceFile(node.parent) && (node.declarationList.flags & ts.NodeFlags.BlockScoped) !== ts.NodeFlags.Const) refuse(node);
-    if (!ts.isSourceFile(scopeOf(node) ?? file) && changedBy(node).some(moduleLevel)) refuse(node);
-    if (ts.isIdentifier(node)) {
-      if (FORBIDDEN.includes(node.text) || (fromMachine(node.text) && memberName(node))) refuse(node);
-      else if (isReference(node) && !declaredHere(node) && !allowedGlobal(node)) refuse(node);
-    }
-    if ((ts.isStringLiteralLike(node) || isTemplatePart(node)) && holdsForbidden(node.text)) refuse(node);
-    if (ts.isStringLiteralLike(node) && fromMachine(node.text) && memberName(node)) refuse(node);
+    if (dynamic || computedKey || banned) construct(node);
+    if (ts.isVariableStatement(node) && ts.isSourceFile(node.parent) && (node.declarationList.flags & ts.NodeFlags.BlockScoped) !== ts.NodeFlags.Const) construct(node);
+    if (!ts.isSourceFile(scopeOf(node) ?? file) && changedBy(node).some(moduleLevel)) construct(node);
+    if (ts.isIdentifier(node)) judge(node, nameOf(node));
+    if (ts.isStringLiteralLike(node) || isTemplatePart(node)) judge(node, { kind: "text", text: node.text, key: memberName(node) });
     ts.forEachChild(node, visit);
   };
   visit(file);
   return { refused, typed };
 };
 
-const readAll = (start: string, sources: Sources): { files: Map<string, Refused>; typed: Set<string> } => {
+const readAll = (start: string, sources: Sources): { files: Map<string, RefusedUse[]>; typed: Set<string> } => {
   const folder = dirname(start);
-  const files = new Map<string, Refused>();
+  const files = new Map<string, RefusedUse[]>();
   const typed = new Set<string>();
   if (!sources.has(start)) return { files, typed };
-  if (trusted(folder, start)) return { files: files.set(start, new Map()), typed };
+  if (isTrusted(start, true)) return { files: files.set(start, []), typed };
   const queue = [start];
   const seen = new Set(queue);
   for (const path of queue) {
@@ -263,15 +235,10 @@ const readAll = (start: string, sources: Sources): { files: Map<string, Refused>
 
 export const implementationFiles = (start: string, sources: Sources): string[] => [...readAll(start, sources).files.keys()];
 
-export interface ImpurePlace {
-  place: string;
-  found: string;
-}
-
-export const placesIn = (start: string, sources: Sources, programOf: (files: string[]) => ts.Program): { files: string[]; impure: ImpurePlace[] } => {
+export const placesIn = (start: string, sources: Sources, programOf: (files: string[]) => ts.Program): { files: string[]; impure: RefusedUse[] } => {
   const { files, typed } = readAll(start, sources);
   const toType = new Map([...files].filter(([path]) => typed.has(path)));
   if (toType.size > 0) refuseByType(toType, programOf([...toType.keys()]));
-  const impure = [...files].flatMap(([path, refused]) => [...refused].sort(([left], [right]) => left - right).map(([line, found]) => ({ place: `${path}:${String(line)}`, found })));
+  const impure = [...files.values()].flatMap(firstOnEachLine);
   return { files: [...files.keys()], impure };
 };

@@ -1,6 +1,7 @@
 import type { OperationModel, OutputModel, TypeModel } from "../../model/model.ts";
 import { type Context, doc, fieldsText, hasParsedForm, jsonText, parsedName, quote, ruleCheckText, schemaText, typeParameters, typeText } from "./context.ts";
-import { camel, escaped, functionName, outputNameFunction, pascal, resultName } from "./names.ts";
+import { escaped, functionName, outputNameFunction, resultName } from "./names.ts";
+import { camel, pascal } from "./part-name.ts";
 
 const valued = (operation: OperationModel): OutputModel[] => operation.outputs.filter((output) => output.value !== undefined);
 

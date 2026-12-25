@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildContractSet } from "../shell/build.ts";
-import { partName, pascal } from "../emit/typescript/names.ts";
+import { partName, pascal } from "../emit/typescript/part-name.ts";
 import type * as Runtime from "../contracts/runtime.ts";
 import type { DomainModel } from "../model/model.ts";
 import { buildModels, coreModel } from "../model/normalize.ts";

@@ -64,6 +64,10 @@ A script is each file that the check reads and that [the mutation gate](https://
 The gate grades each implementation file, and the files that it uses to decide.
 Thus, no scenario must test what a script decides.
 
+Some code must run an implementation or read it with the TypeScript compiler, so it stays in a script.
+Let that script record what it saw as facts, and give the facts to a function that an implementation also uses.
+Then the scenarios of that implementation grade the decision, as they do for each problem that the `test` command reports.
+
 Each of these counts as one decision:
 
 - An `if`, a `while`, a `do`, a `?:` or a `case`.

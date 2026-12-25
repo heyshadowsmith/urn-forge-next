@@ -1,5 +1,6 @@
 import { conditionsOf, type DefinitionModel, type DomainModel, type TypeKind, type RuleModel, type RuleUseModel, type TypeModel, type ValueModel } from "../../model/model.ts";
-import { camel, fieldsName, functionName, partName, pascal, ruleName, schemaName } from "./names.ts";
+import { fieldsName, functionName, ruleName, schemaName } from "./names.ts";
+import { camel, partName, pascal } from "./part-name.ts";
 
 export interface Context {
   model: DomainModel;

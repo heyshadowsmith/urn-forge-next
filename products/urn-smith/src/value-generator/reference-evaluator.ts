@@ -1,5 +1,5 @@
 import { Failure } from "../contracts/runtime.ts";
-import { partName } from "../emit/typescript/names.ts";
+import { partName } from "../emit/typescript/part-name.ts";
 import type { DefinitionModel, DomainModel, OperationModel, RuleUseModel, TypeModel, ValueModel } from "../model/model.ts";
 import { regexOf } from "./second-pattern.ts";
 import { hasFormat } from "./second-formats.ts";

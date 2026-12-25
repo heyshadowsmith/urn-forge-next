@@ -5,8 +5,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { mutantsOf } from "./mutate.ts";
 import { readWaivers } from "../shell/implementation-files.ts";
-import { waives } from "./mutant-jobs.ts";
-import type { Waiver, WaiversRead } from "./waivers.ts";
+import { waives } from "./survivors.ts";
+import type { WaiversRead } from "./waivers.ts";
 
 const WHOLE = { function: "half", from: "0", to: "1", occurrence: "1", reason: "An even number has a whole half" };
 const entry = (fields: Record<string, string | undefined>): string =>
@@ -60,9 +60,10 @@ test("a file that is not a list, or that is not YAML, is malformed", () => {
 });
 
 test("a waiver matches only the mutant with its function, its text, its replacement and its occurrence", () => {
-  const [mutant] = mutantsOf("const f = (a: number) => a + a;\n");
-  assert.ok(mutant !== undefined);
-  const right: Waiver = { line: 1, function: "f", from: "+", to: "-", occurrence: 1, reason: "Shows the edge" };
+  const [found] = mutantsOf("const f = (a: number) => a + a;\n");
+  assert.ok(found !== undefined);
+  const mutant = { ...found, path: "f.ts", shown: "f.ts" };
+  const right = { path: "f.ts", line: 1, function: "f", from: "+", to: "-", occurrence: 1, reason: "Shows the edge" };
   assert.equal(waives(right, mutant), true);
-  for (const wrong of [{ function: "g" }, { from: "-" }, { to: "*" }, { occurrence: 2 }]) assert.equal(waives({ ...right, ...wrong }, mutant), false, JSON.stringify(wrong));
+  for (const wrong of [{ path: "g.ts" }, { function: "g" }, { from: "-" }, { to: "*" }, { occurrence: 2 }]) assert.equal(waives({ ...right, ...wrong }, mutant), false, JSON.stringify(wrong));
 });

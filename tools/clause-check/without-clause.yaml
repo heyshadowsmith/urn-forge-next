@@ -11,8 +11,6 @@ products/urn-smith/src/model/json.ts:
 products/urn-smith/src/model/normalize.ts:
   - throw new Error(`${urn} has no base kind`)
   - throw new Error("The core contract does not load")
-products/urn-smith/src/scenarios/judge.ts:
-  - throw new OutputChanged()
 products/urn-smith/src/scenarios/sandbox-script.ts:
   - throw new Error(`${path} cannot import at run time`)
   - throw new Error(`${path} has an export that the sandbox cannot load`)

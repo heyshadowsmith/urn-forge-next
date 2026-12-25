@@ -3,7 +3,7 @@ import { createRequire, stripTypeScriptTypes } from "node:module";
 import { basename, dirname, join, resolve, sep } from "node:path";
 import vm from "node:vm";
 import type { Engine, GeneratedModule } from "../scenarios/judge.ts";
-import { PURE_GLOBALS, SHIPPED } from "../scenarios/purity.ts";
+import { PURE_GLOBALS, SHIPPED } from "../scenarios/uses.ts";
 import { EXPORT, HARDEN, IMPORT, sandboxScript, STAR } from "../scenarios/sandbox-script.ts";
 import type * as Runtime from "../contracts/runtime.ts";
 

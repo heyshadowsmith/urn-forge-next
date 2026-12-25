@@ -2,7 +2,8 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import ts from "typescript";
 import { pathFrom } from "../paths.ts";
-import { type ImpurePlace, placesIn, type Sources, TYPES } from "../scenarios/purity.ts";
+import { placesIn, type Sources, TYPES } from "../scenarios/purity.ts";
+import type { RefusedUse } from "../scenarios/uses.ts";
 import { type WaiversRead, waiversIn } from "../scenarios/waivers.ts";
 
 export const textAt = (path: string): string | undefined => (existsSync(path) ? readFileSync(path, "utf8") : undefined);
@@ -29,9 +30,9 @@ export const sourcesFrom = (start: string): Sources => {
   return sources;
 };
 
-export const readByGate = (implementation: string, sources: Sources = sourcesFrom(implementation)): { files: string[]; impure: ImpurePlace[] } =>
+export const readByGate = (implementation: string, sources: Sources = sourcesFrom(implementation)): { files: string[]; impure: RefusedUse[] } =>
   placesIn(resolve(implementation), sources, (files) => ts.createProgram(files, TYPES));
 
-export const impurePlaces = (implementation: string): string[] => readByGate(implementation).impure.map(({ place }) => place);
+export const impurePlaces = (implementation: string): string[] => readByGate(implementation).impure.map(({ path, line }) => `${path}:${String(line)}`);
 
 export const readWaivers = (path: string): WaiversRead => waiversIn(textAt(path) ?? "");

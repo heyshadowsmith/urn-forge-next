@@ -2,7 +2,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import type * as Runtime from "../contracts/runtime.ts";
-import { camel, partName, pascal } from "../emit/typescript/names.ts";
+import { camel, partName, pascal } from "../emit/typescript/part-name.ts";
 import type { DomainModel, TypeModel, ValueModel } from "../model/model.ts";
 import { buildModels, coreModel } from "../model/normalize.ts";
 import type { GeneratedModule } from "../scenarios/judge.ts";

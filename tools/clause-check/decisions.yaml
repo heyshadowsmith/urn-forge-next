@@ -78,16 +78,13 @@ allowed:
   products/urn-smith/src/model/required.ts: 4
   products/urn-smith/src/paint.ts: 6
   products/urn-smith/src/paths.ts: 1
-  products/urn-smith/src/scenarios/cause.ts: 2
   products/urn-smith/src/scenarios/changed.ts: 34
-  products/urn-smith/src/scenarios/difference.ts: 21
   products/urn-smith/src/scenarios/domains.ts: 10
-  products/urn-smith/src/scenarios/impure.ts: 2
-  products/urn-smith/src/scenarios/judge.ts: 165
-  products/urn-smith/src/scenarios/mutant-jobs.ts: 24
+  products/urn-smith/src/scenarios/judge.ts: 83
+  products/urn-smith/src/scenarios/mutant-jobs.ts: 16
   products/urn-smith/src/scenarios/mutate.ts: 58
   products/urn-smith/src/scenarios/nearest.ts: 21
-  products/urn-smith/src/scenarios/purity.ts: 159
+  products/urn-smith/src/scenarios/purity.ts: 142
   products/urn-smith/src/scenarios/sandbox-script.ts: 62
   products/urn-smith/src/scenarios/stubs.ts: 76
   products/urn-smith/src/shell/agreement.ts: 33
@@ -101,7 +98,7 @@ allowed:
   products/urn-smith/src/shell/git-base.ts: 8
   products/urn-smith/src/shell/implementation-files.ts: 5
   products/urn-smith/src/shell/own-contracts.ts: 1
-  products/urn-smith/src/shell/run.ts: 33
+  products/urn-smith/src/shell/run.ts: 28
   products/urn-smith/src/shell/sandbox.ts: 45
   products/urn-smith/src/shell/snapshots.ts: 3
   products/urn-smith/src/shell/stubs.ts: 6
