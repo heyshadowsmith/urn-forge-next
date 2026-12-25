@@ -34,4 +34,4 @@ export const readByGate = (implementation: string, sources: Sources = sourcesFro
 
 export const impurePlaces = (implementation: string): string[] => readByGate(implementation).impure.map(({ place }) => place);
 
-export const readWaivers = (path: string): WaiversRead => waiversIn(textAt(path));
+export const readWaivers = (path: string): WaiversRead => waiversIn(textAt(path) ?? "");

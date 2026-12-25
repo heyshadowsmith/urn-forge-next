@@ -1,10 +1,10 @@
-import { basename, dirname, join } from "node:path";
 import type { ContractFile } from "../contract/check-set.ts";
 import { problemLines } from "../contract/problem-lines.ts";
-import type { DomainModel } from "../model/model.ts";
+import { conditionsOf, type DomainModel, type TypeModel } from "../model/model.ts";
 import { coreModel } from "../model/normalize.ts";
-import { type Parts, type ReadFeature, readFeature } from "./read.ts";
-import { exampleOf } from "./told.ts";
+import { coverageGaps, type Gap } from "./coverage.ts";
+import { type DomainFacts, nameOf, type OperationFact, type RuleFact } from "./facts.ts";
+import { type ReadFeature, readFeature } from "./read.ts";
 
 export interface FeatureFile {
   path: string;
@@ -18,13 +18,36 @@ export interface ContractWithFeatures {
   features: FeatureFile[];
 }
 
-export const featuresFolder = (contract: string): string => join(dirname(contract), `${basename(contract, ".contract.yaml")}.features`);
+const typeText = (type: TypeModel): string => ("ref" in type ? nameOf(type.ref) : "kind" in type ? String(type.kind) : "value");
 
-export const partsOf = (model: DomainModel, byUrn: Map<string, DomainModel>): Parts => {
-  const models = [model, ...Object.keys(model.uses).flatMap((urn) => byUrn.get(urn) ?? [])];
-  const urns = (section: "definitions" | "rules"): Set<string> => new Set(models.flatMap((each) => Object.values(each[section]).map((part) => part.urn)));
-  const operations = new Map(models.flatMap((each) => Object.values(each.operations).map((operation) => [operation.urn, new Map(operation.outputs.map((output) => [output.name, output.value !== undefined]))] as const)));
-  return { operations, definitions: urns("definitions"), rules: urns("rules") };
+const inputLines = (model: DomainModel, type: TypeModel): string[] => {
+  const properties = "ref" in type ? model.definitions[nameOf(type.ref)]?.properties : undefined;
+  return properties === undefined ? [`<${typeText(type)}>`] : Object.entries(properties).map(([name, property]) => `${name}: <${typeText(property.type)}>`);
+};
+
+const operationFacts = (model: DomainModel): OperationFact[] =>
+  Object.values(model.operations).map(({ urn, input, outputs }) => ({ urn, input: inputLines(model, input), outputs: outputs.map(({ name, value }) => ({ name, valued: value !== undefined })) }));
+
+const ruleFacts = (model: DomainModel): RuleFact[] =>
+  Object.values(model.rules).map(({ urn, check }) => {
+    const user = Object.values(model.definitions).find(({ rules }) => rules.some(({ rule }) => rule === urn));
+    return { urn, check, ...(user === undefined ? {} : { definition: user.urn }) };
+  });
+
+export const factsOf = ({ contract, model, byUrn }: Omit<ContractWithFeatures, "features">): DomainFacts => {
+  const used = Object.keys(model.uses).flatMap((urn) => byUrn.get(urn) ?? []);
+  const all = [model, ...byUrn.values()];
+  const urns = (section: "definitions" | "rules"): string[] => [model, ...used].flatMap((each) => Object.values(each[section]).map(({ urn }) => urn));
+  return {
+    contract,
+    operations: operationFacts(model),
+    used: used.flatMap(operationFacts),
+    definitions: urns("definitions"),
+    rules: ruleFacts(model),
+    refusals: urns("rules"),
+    conditions: all.flatMap(({ operations }) => Object.values(operations).flatMap(conditionsOf)),
+    checks: all.flatMap(({ rules }) => Object.values(rules).map(({ check }) => check)),
+  };
 };
 
 export interface FeatureText {
@@ -32,7 +55,7 @@ export interface FeatureText {
   text: string;
 }
 
-export const readFeatures = (texts: FeatureText[], parts: Parts, model: DomainModel): FeatureFile[] => texts.map(({ path, text }) => ({ path, read: readFeature(text, parts, exampleOf(model)) }));
+export const readFeatures = (texts: FeatureText[], facts: DomainFacts): FeatureFile[] => texts.map(({ path, text }) => ({ path, read: readFeature(text, facts) }));
 
 export const domainsOf = (files: ContractFile[], models: Record<string, DomainModel>, features: ReadonlyMap<string, FeatureText[]>): ContractWithFeatures[] => {
   const byUrn = new Map([coreModel(), ...Object.values(models)].map((model) => [model.contract.urn, model]));
@@ -40,9 +63,14 @@ export const domainsOf = (files: ContractFile[], models: Record<string, DomainMo
     const model = models[name];
     const texts = features.get(name);
     if (model === undefined || texts === undefined) return [];
-    return [{ contract: name, model, byUrn, features: readFeatures(texts, partsOf(model, byUrn), model) }];
+    const domain = { contract: name, model, byUrn };
+    return [{ ...domain, features: readFeatures(texts, factsOf(domain)) }];
   });
 };
 
 export const featureProblemLines = (domains: ContractWithFeatures[]): string[] =>
   domains.flatMap(({ features }) => features.flatMap(({ path, read }) => read.problems.flatMap((found) => problemLines(`${path}:${String(found.line)}`, found))));
+
+export const gapLines = (gaps: readonly Gap[]): string[] => gaps.flatMap(({ place, ...gap }) => problemLines(place, gap));
+
+export const coverageLines = (domains: ContractWithFeatures[]): string[] => domains.flatMap((domain) => gapLines(coverageGaps(factsOf(domain), domain.features)));

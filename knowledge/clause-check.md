@@ -76,6 +76,8 @@ The check compares the sum of these numbers with the sum at the commit where the
 - A script with more decisions than its number fails, and a new script can have none.
 - A script with fewer decisions must get its lower number in the list.
 - A decision can change its code, or move to another script.
+  After a move, write the new number of each of the two scripts.
+- A script that an implementation starts to use leaves the list, because the mutation gate grades it.
 
 Move a new decision into an operation of a contract, and write scenarios for it.
 When a decision must stay in a script, ask a person to review it.

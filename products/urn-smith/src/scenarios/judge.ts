@@ -11,7 +11,9 @@ import { type TimeLimit, within } from "../value-generator/budget.ts";
 import { type Checker, filledType, modelOf as valueModelOf, plainOf, propertyInputsOf, type Scenarios, seeded } from "../value-generator/value-generator.ts";
 import { differenceAt, gaveLines, pathText, shown, written } from "./difference.ts";
 import type { ContractWithFeatures } from "./domains.ts";
-import { causeLine, problem } from "./read.ts";
+import { notPlainIn } from "./numbers.ts";
+import { causeLine } from "./cause.ts";
+import { problem } from "./read.ts";
 
 type Schema = Parameters<typeof Runtime.parse>[0];
 
@@ -53,7 +55,7 @@ const yamlOf = (run: Run, text: string): YamlRead => {
   const document = parseDocument(text);
   const [unreadable] = document.errors;
   if (unreadable !== undefined) return misfit(unreadable.message.split("\n")[0]!.replace(/:$/u, ""));
-  let inexact: string | undefined;
+  const numbers: string[] = [];
   let endless: string | undefined;
   visit(document, {
     Alias(_key, node, path) {
@@ -62,12 +64,12 @@ const yamlOf = (run: Run, text: string): YamlRead => {
     },
     Scalar(_key, node) {
       if (typeof node.value !== "number") return;
-      const exact = run.rt.Decimal.read(node.source ?? "");
-      if (exact === undefined) inexact ??= node.source;
-      else node.value = exact;
+      numbers.push(node.source ?? "");
+      node.value = run.rt.Decimal.read(node.source ?? "");
     },
   });
-  if (inexact !== undefined) return { ok: false, rule: plainNumberRule, cause: `${inexact} is not a plain number` };
+  const notPlain = notPlainIn(numbers);
+  if (notPlain !== undefined) return { ok: false, rule: plainNumberRule, cause: notPlain };
   return endless === undefined ? plainJs(document) : misfit(`The alias *${endless} is inside the value that it names`);
 };
 

@@ -1,16 +1,15 @@
 import { basename, dirname } from "node:path";
-import { WAIVER_EXAMPLE } from "./told.ts";
 import { problemLines } from "../contract/problem-lines.ts";
 import { killedMutantRule, neededWaiverRule, wellFormedWaiverRule } from "../contracts/scenario-checking.generated.ts";
 import { camel } from "../emit/typescript/names.ts";
 import { pathFrom } from "../paths.ts";
 import type { ChangedScope } from "./changed.ts";
 import { operationGaps } from "./coverage.ts";
-import type { ContractWithFeatures } from "./domains.ts";
+import { type ContractWithFeatures, factsOf } from "./domains.ts";
 import { changeOf, type Mutant, mutantsOf } from "./mutate.ts";
 import { nearestTo, turnsOf } from "./nearest.ts";
 import { problem } from "./read.ts";
-import { type Waiver, type WaiversRead, waives } from "./waivers.ts";
+import { type Waiver, type WaiversRead } from "./waivers.ts";
 
 export interface GradedFile {
   path: string;
@@ -39,10 +38,15 @@ export interface MutantTask {
   key: string;
 }
 
+const WAIVER_EXAMPLE = ["- function: half", '  from: "0"', '  to: "1"', "  occurrence: 1", "  reason: The input is an even number, so its half is always whole."].join("\n");
+
+export const waives = (waiver: Waiver, mutant: Mutant): boolean =>
+  waiver.function === mutant.function && waiver.from === mutant.from && waiver.to === mutant.to && waiver.occurrence === mutant.occurrence;
+
 const unneeded = (waiversPath: string, waiver: Waiver): string[] => problemLines(`${waiversPath}:${String(waiver.line)}`, problem(0, neededWaiverRule));
 
 export const foundMutants = (domain: ContractWithFeatures, troubled: Set<string>, files: GradedFile[], implementation: string, { waivers, malformed }: WaiversRead, waiversPath: string): FoundMutants => {
-  const gaps = operationGaps(domain);
+  const gaps = new Set(operationGaps(factsOf(domain), domain.features).map(({ operation }) => operation));
   const graded = new Map<string, string>();
   for (const [name, operation] of Object.entries(domain.model.operations)) {
     if (!troubled.has(operation.urn) && !gaps.has(operation.urn)) graded.set(camel(name), operation.urn);

@@ -1,0 +1,15 @@
+# Scenario Checking Features
+
+This directory contains the scenarios of each written operation of `urn:urn-smith:scenario-checking`, and `scenario-checking-scenarios.test.ts` runs them with the property run and the mutation gate.
+
+## Contents
+
+- [`covered-condition-check.feature`](covered-condition-check.feature) covers the check that a condition has a scenario for true and one for false.
+- [`covered-output-check.feature`](covered-output-check.feature) covers the check that each output has a scenario.
+- [`covered-rule-check.feature`](covered-rule-check.feature) covers the check that each rule has a scenario that it refuses.
+- [`feature-in-text.feature`](feature-in-text.feature) covers the feature that a file holds, with the line, the name and the doc string of each step.
+- [`known-step-check.feature`](known-step-check.feature) covers the check that each line is a step whose name exists.
+- [`plain-number-check.feature`](plain-number-check.feature) covers the check that each number is written as digits.
+- [`problems-of-features.feature`](problems-of-features.feature) covers each problem that a feature file can have without a run, with its message and its fix.
+- [`waivers-in-file.feature`](waivers-in-file.feature) covers the waivers of a file, and the lines of the entries that have the wrong form.
+- [`well-formed-waiver-check.feature`](well-formed-waiver-check.feature) covers the check that each waiver has the correct form.

@@ -212,6 +212,243 @@ definitions:
       - urn:urn-smith:core:rule:required-properties:
           properties:
             - value
+  texts:
+    description: A list of texts, in order
+    intent: Holds names, URNs or the lines of an example
+    type: array
+    type-parameters: none
+    items: string
+    rules: none
+  output-fact:
+    description: The name of an output, and whether the output has a value
+    intent: Tells the checks of a Then step which form the step must have
+    type: object
+    type-parameters: none
+    properties:
+      name: string
+      valued: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - name
+            - valued
+  output-facts:
+    description: The outputs of an operation, in the order of its contract
+    intent: Tells which outputs need a scenario
+    type: array
+    type-parameters: none
+    items: urn:urn-smith:scenario-checking:definition:output-fact
+    rules:
+      - urn:urn-smith:core:rule:at-least-items:
+          count: 1
+  operation-fact:
+    description: The URN of an operation, the lines of an example of its input, and its outputs
+    intent: Tells the checks what a step can name and what an example shows
+    type: object
+    type-parameters: none
+    properties:
+      urn: string
+      input: urn:urn-smith:scenario-checking:definition:texts
+      outputs: urn:urn-smith:scenario-checking:definition:output-facts
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - urn
+            - input
+            - outputs
+  operation-facts:
+    description: The operations of one or more contracts, in order
+    intent: Holds each operation that a step can run
+    type: array
+    type-parameters: none
+    items: urn:urn-smith:scenario-checking:definition:operation-fact
+    rules: none
+  rule-fact:
+    description: The URN of a rule, the URN of its check or none, and the first definition that uses the rule
+    intent: Tells which rules need a scenario, and which value to check in the example
+    type: object
+    type-parameters: none
+    properties:
+      urn: string
+      check: string
+      definition: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - urn
+            - check
+  rule-facts:
+    description: The rules of a contract, in order
+    intent: Holds each rule that needs a scenario
+    type: array
+    type-parameters: none
+    items: urn:urn-smith:scenario-checking:definition:rule-fact
+    rules: none
+  domain-facts:
+    description: What the checks of the features need from the contracts of a domain. It has the path of the contract, its operations, the operations of the contracts it uses, each definition and each rule that a step can name, the rules of the contract, and the operations that a guard or a rule names
+    intent: Lets the checks run without a read of the contract
+    type: object
+    type-parameters: none
+    properties:
+      contract: string
+      operations: urn:urn-smith:scenario-checking:definition:operation-facts
+      used: urn:urn-smith:scenario-checking:definition:operation-facts
+      definitions: urn:urn-smith:scenario-checking:definition:texts
+      rules: urn:urn-smith:scenario-checking:definition:rule-facts
+      refusals: urn:urn-smith:scenario-checking:definition:texts
+      conditions: urn:urn-smith:scenario-checking:definition:texts
+      checks: urn:urn-smith:scenario-checking:definition:texts
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - contract
+            - operations
+            - used
+            - definitions
+            - rules
+            - refusals
+            - conditions
+            - checks
+  feature-texts:
+    description: The lines of each feature file of a domain, by its path
+    intent: Holds the scenarios as the author writes them
+    type: map
+    type-parameters: none
+    keys: string
+    values: urn:urn-smith:scenario-checking:definition:texts
+    rules: none
+  domain-features:
+    description: The facts of a domain and its feature files
+    intent: Gives the checks of the features all that they read
+    type: object
+    type-parameters: none
+    properties:
+      facts: urn:urn-smith:scenario-checking:definition:domain-facts
+      texts: urn:urn-smith:scenario-checking:definition:feature-texts
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - facts
+            - texts
+  found-problem:
+    description: A problem of a feature file or of the scenarios of a domain, with its place, the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and the lines of an example
+    intent: Tells an author what is wrong and how to fix it
+    type: object
+    type-parameters: none
+    properties:
+      place: string
+      rule: string
+      message: string
+      fix: string
+      found: string
+      allowed: string
+      example: urn:urn-smith:scenario-checking:definition:texts
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - place
+            - rule
+            - message
+            - fix
+  found-problems:
+    description: Each problem of the features of a domain, in order
+    intent: Types the output of problems-of-features
+    type: array
+    type-parameters: none
+    items: urn:urn-smith:scenario-checking:definition:found-problem
+    rules: none
+  feature-text-input:
+    description: The facts of a domain and the lines of one feature file
+    intent: Types the input of feature-in-text
+    type: object
+    type-parameters: none
+    properties:
+      facts: urn:urn-smith:scenario-checking:definition:domain-facts
+      lines: urn:urn-smith:scenario-checking:definition:texts
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - facts
+            - lines
+  feature-read:
+    description: The feature that a file holds, with only the scenarios that have the correct form. It has no feature when no scenario has the correct form
+    intent: Types the output of feature-in-text
+    type: object
+    type-parameters: none
+    properties:
+      feature: urn:urn-smith:scenario-checking:definition:feature
+    rules: none
+  waiver:
+    description: One change to an implementation that a person accepts, with the line of the entry. It has the function, the file when it is not the implementation, the code before and after, the occurrence and the reason
+    intent: Tells the mutation gate which change can stay, and why
+    type: object
+    type-parameters: none
+    properties:
+      line: urn:urn-smith:scenario-checking:definition:line-number
+      function: string
+      file: string
+      from: string
+      to: string
+      occurrence: urn:urn-smith:scenario-checking:definition:line-number
+      reason: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - line
+            - function
+            - from
+            - to
+            - occurrence
+            - reason
+  waivers:
+    description: The waivers of a file that have the correct form, in order
+    intent: Holds each change that the gate accepts
+    type: array
+    type-parameters: none
+    items: urn:urn-smith:scenario-checking:definition:waiver
+    rules: none
+  line-numbers:
+    description: The lines of the entries that do not have the correct form
+    intent: Gives each malformed waiver its place
+    type: array
+    type-parameters: none
+    items: urn:urn-smith:scenario-checking:definition:line-number
+    rules: none
+  waivers-read:
+    description: What a waivers file holds, which is its waivers and the lines of the malformed entries
+    intent: Types the output of waivers-in-file
+    type: object
+    type-parameters: none
+    properties:
+      waivers: urn:urn-smith:scenario-checking:definition:waivers
+      malformed: urn:urn-smith:scenario-checking:definition:line-numbers
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - waivers
+            - malformed
+  feature-check-input:
+    description: The features of a domain to check
+    intent: Types the input of the check of each rule that the feature files alone can break
+    type: object
+    type-parameters: none
+    properties:
+      value: urn:urn-smith:scenario-checking:definition:domain-features
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - value
+  waivers-check-input:
+    description: The text of a waivers file to check
+    intent: Types the input of the check of a waivers file
+    type: object
+    type-parameters: none
+    properties:
+      value: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - value
 rules:
   output-keeps-rules:
     description: The implementation gives an output that passes the rules of the output
@@ -271,7 +508,7 @@ rules:
     description: Each number in a doc string of a feature file is a plain decimal, so that test reads it exactly
     intent: Refuses a number that test would read as a binary float, which can lose digits
     applies-to:
-      - map
+      - object
     check: urn:urn-smith:scenario-checking:operation:plain-number-check
     failure-message: Must write each number as digits, such as 1000
     fix: Write the number as digits with an optional minus and fraction
@@ -352,7 +589,7 @@ rules:
     description: Each entry of a waivers file names one change and gives a reason
     intent: Refuses a waiver that a reviewer cannot judge
     applies-to:
-      - map
+      - string
     check: urn:urn-smith:scenario-checking:operation:well-formed-waiver-check
     failure-message: Must be a list in which each waiver has a function, from, to, occurrence and reason, with file as the only other key
     fix: Write each of these keys once with a value that is not empty, and write a whole number from 1 as the occurrence
@@ -370,7 +607,7 @@ rules:
     description: Each operation that a guard names has a filled scenario that gives true and one that gives false
     intent: Makes each condition show an input on both sides of its answer
     applies-to:
-      - map
+      - object
     check: urn:urn-smith:scenario-checking:operation:covered-condition-check
     failure-message: Must have a filled scenario that expects true and one that expects false
     fix: Add a scenario for the missing answer to the feature file of the operation
@@ -379,7 +616,7 @@ rules:
     description: Each output, with or without a value, of each operation has a filled scenario
     intent: Makes each output show an input that gives it, and its value if it has one, in a scenario
     applies-to:
-      - map
+      - object
     check: urn:urn-smith:scenario-checking:operation:covered-output-check
     failure-message: Must have a filled scenario that expects the output
     fix: Add a scenario that expects the output to the feature file of the operation
@@ -388,7 +625,7 @@ rules:
     description: Each rule of the contract has a filled scenario that it refuses, or one in which its check gives false
     intent: Makes each rule show a value or an input that breaks it
     applies-to:
-      - map
+      - object
     check: urn:urn-smith:scenario-checking:operation:covered-rule-check
     failure-message: Must have a filled scenario that the rule refuses
     fix: Add a scenario with a value or an input that the rule refuses, or one in which its check gives false
@@ -415,7 +652,7 @@ rules:
     description: Each step is one of the eight steps, and names a part of the domain or of a contract it uses
     intent: Refuses a step that the test cannot run
     applies-to:
-      - map
+      - object
     check: urn:urn-smith:scenario-checking:operation:known-step-check
     failure-message: Must be one of the eight steps and name a known part by its URN
     fix: Write the step as one of the eight steps, with the full URN of a known part
@@ -488,10 +725,10 @@ operations:
           when: always
     rules: none
   plain-number-check:
-    description: True when no file of the folder breaks the rule plain-number
+    description: True when the feature files and their scenarios do not break the rule plain-number
     intent: Checks the rule plain-number
     type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    input: urn:urn-smith:scenario-checking:definition:feature-check-input
     outputs:
       - result:
           value: boolean
@@ -587,10 +824,10 @@ operations:
           when: always
     rules: none
   well-formed-waiver-check:
-    description: True when no file of the folder breaks the rule well-formed-waiver
+    description: True when each entry of the waivers file has the correct form
     intent: Checks the rule well-formed-waiver
     type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    input: urn:urn-smith:scenario-checking:definition:waivers-check-input
     outputs:
       - result:
           value: boolean
@@ -609,10 +846,10 @@ operations:
           when: always
     rules: none
   covered-condition-check:
-    description: True when no file of the folder breaks the rule covered-condition
+    description: True when the feature files and their scenarios do not break the rule covered-condition
     intent: Checks the rule covered-condition
     type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    input: urn:urn-smith:scenario-checking:definition:feature-check-input
     outputs:
       - result:
           value: boolean
@@ -620,10 +857,10 @@ operations:
           when: always
     rules: none
   covered-output-check:
-    description: True when no file of the folder breaks the rule covered-output
+    description: True when the feature files and their scenarios do not break the rule covered-output
     intent: Checks the rule covered-output
     type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    input: urn:urn-smith:scenario-checking:definition:feature-check-input
     outputs:
       - result:
           value: boolean
@@ -631,10 +868,10 @@ operations:
           when: always
     rules: none
   covered-rule-check:
-    description: True when no file of the folder breaks the rule covered-rule
+    description: True when the feature files and their scenarios do not break the rule covered-rule
     intent: Checks the rule covered-rule
     type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    input: urn:urn-smith:scenario-checking:definition:feature-check-input
     outputs:
       - result:
           value: boolean
@@ -664,13 +901,46 @@ operations:
           when: always
     rules: none
   known-step-check:
-    description: True when no file of the folder breaks the rule known-step
+    description: True when the feature files and their scenarios do not break the rule known-step
     intent: Checks the rule known-step
     type-parameters: none
-    input: urn:urn-smith:scenario-checking:definition:folder-check-input
+    input: urn:urn-smith:scenario-checking:definition:feature-check-input
     outputs:
       - result:
           value: boolean
+          rules: none
+          when: always
+    rules: none
+  problems-of-features:
+    description: Each problem that the feature files of a domain have without a run. First each step or scenario with the wrong form, then each number that is not plain, then each condition, output and rule with no scenario
+    intent: Lets a scenario read what test tells an author
+    type-parameters: none
+    input: urn:urn-smith:scenario-checking:definition:feature-check-input
+    outputs:
+      - result:
+          value: urn:urn-smith:scenario-checking:definition:found-problems
+          rules: none
+          when: always
+    rules: none
+  waivers-in-file:
+    description: The waivers of a file, and the line of each entry that does not have the correct form. A file with no entry has no waivers
+    intent: Reads each waiver the same way for the mutation gate
+    type-parameters: none
+    input: urn:urn-smith:scenario-checking:definition:waivers-check-input
+    outputs:
+      - result:
+          value: urn:urn-smith:scenario-checking:definition:waivers-read
+          rules: none
+          when: always
+    rules: none
+  feature-in-text:
+    description: The feature that a file holds. Each step has its line, its name and its doc string without the indent of the step
+    intent: Reads each feature file the same way for the run, the coverage rules and the mutation gate
+    type-parameters: none
+    input: urn:urn-smith:scenario-checking:definition:feature-text-input
+    outputs:
+      - result:
+          value: urn:urn-smith:scenario-checking:definition:feature-read
           rules: none
           when: always
     rules: none

@@ -1,88 +1,99 @@
-import { basename } from "node:path";
-import { parse } from "yaml";
-import { conditionsOf } from "../model/model.ts";
-import { coveredConditionRule, coveredOutputRule, coveredRuleRule } from "../contracts/scenario-checking.generated.ts";
-import { problemLines } from "../contract/problem-lines.ts";
-import { type ContractWithFeatures, featuresFolder } from "./domains.ts";
-import { problem } from "./read.ts";
-import { EXPECTED, refusedScenario, runScenario } from "./told.ts";
+import { readYaml } from "../contracts/yaml.ts";
+import { coveredConditionRule, coveredOutputRule, coveredRuleRule, type Scenario, type ThenStep } from "../contracts/scenario-checking.generated.ts";
+import type { FeatureFile } from "./domains.ts";
+import { type DomainFacts, featureName, featuresFolder, nameOf, type OperationFact, type RuleFact } from "./facts.ts";
+import { type FeatureProblem, ruleTold } from "./read.ts";
+import { EXPECTED, refusedScenario, runScenario, type Told } from "./told.ts";
 
-const checksOfRules = (domain: ContractWithFeatures): Set<string> => new Set([domain.model, ...domain.byUrn.values()].flatMap((model) => Object.values(model.rules).map((rule) => rule.check)));
+export type Gap = Omit<FeatureProblem, "line"> & { place: string };
 
-const conditionsIn = (domain: ContractWithFeatures): Set<string> => new Set([domain.model, ...domain.byUrn.values()].flatMap((model) => Object.values(model.operations).flatMap(conditionsOf)));
+export interface OperationGap {
+  operation: string;
+  gap: Gap;
+}
 
-const answerIn = (text: string | undefined): unknown => {
-  try {
-    return parse(text ?? "") as unknown;
-  } catch {
-    return undefined;
+interface Shown {
+  operation?: string;
+  output?: string;
+  answer?: unknown;
+  refusing?: string;
+}
+
+const ended = (then: ThenStep): Shown => {
+  switch (then.kind) {
+    case "output":
+      return { output: then.output, answer: readYaml(then.expected!).value };
+    case "no-value-output":
+      return { output: then.output };
+    case "input-refused":
+    case "value-refused":
+      return { refusing: then.rule };
+    case "fails":
+      return {};
   }
 };
 
-const answersOf = (domain: ContractWithFeatures): Map<string, Set<unknown>> => {
-  const answers = new Map<string, Set<unknown>>();
-  for (const { read } of domain.features) {
-    for (const { when, then } of read.feature?.scenarios ?? []) {
-      if (when.kind === "run" && then.kind === "output") answers.set(when.operation, new Set([...(answers.get(when.operation) ?? []), answerIn(then.expected)]));
-    }
+const shownBy = ({ when, then }: Scenario): Shown => {
+  switch (when.kind) {
+    case "run":
+      return { operation: when.operation, ...ended(then) };
+    case "check":
+      return ended(then);
   }
-  return answers;
 };
 
-const coveredOf = (domain: ContractWithFeatures): Map<string, Set<string>> => {
-  const covered = new Map<string, Set<string>>();
-  for (const { read } of domain.features) {
-    for (const { when, then } of read.feature?.scenarios ?? []) {
-      if (when.kind !== "run" || (then.kind !== "output" && then.kind !== "no-value-output")) continue;
-      const outputs = covered.get(when.operation) ?? new Set<string>();
-      outputs.add(then.output);
-      covered.set(when.operation, outputs);
-    }
-  }
-  return covered;
+const gapOf = (place: string, rule: Parameters<typeof ruleTold>[0], told: Told): Gap => ({ place, ...ruleTold(rule), ...told });
+
+const conditionGaps = (contract: string, operation: OperationFact, answers: unknown[]): Gap[] => {
+  const name = nameOf(operation.urn);
+  const missing = [true, false].filter((answer) => !answers.includes(answer)).map((answer) => `${answer}`);
+  if (missing.length === 0) return [];
+  return [
+    gapOf(`${contract}#/operations/${name}`, coveredConditionRule, {
+      message: `Must have a filled scenario that expects ${missing.join(" and one that expects ")}`,
+      fix: `Add the scenario to ${featuresFolder(contract)}/${name}.feature, with an input in place of each <...>`,
+      example: missing.map((answer) => runScenario(`${name} gives ${answer}`, operation, operation.outputs[0]!.name, answer)).join("\n\n"),
+    }),
+  ];
 };
 
-const refusingIn = (domain: ContractWithFeatures): Set<string> =>
-  new Set(domain.features.flatMap(({ read }) => (read.feature?.scenarios ?? []).flatMap(({ then }) => (then.kind === "value-refused" || then.kind === "input-refused" ? [then.rule] : []))));
-
-const refusalTold = (domain: ContractWithFeatures, name: string, rule: string): { fix?: string; example?: string } => {
-  const used = Object.values(domain.model.definitions).find(({ rules }) => rules.some((use) => use.rule === rule));
-  const fix = `Add the scenario to a feature file in ${featuresFolder(domain.contract)}, with a value that the rule refuses`;
-  return used === undefined ? {} : { fix, example: refusedScenario(`${name} refuses a value`, used.urn, rule) };
+const outputGaps = (contract: string, operation: OperationFact, outputs: readonly (string | undefined)[]): Gap[] => {
+  const name = nameOf(operation.urn);
+  return operation.outputs.flatMap((output, index) =>
+    outputs.includes(output.name)
+      ? []
+      : [
+          gapOf(`${contract}#/operations/${name}/outputs/${index}`, coveredOutputRule, {
+            message: `Must have a filled scenario that expects the output ${output.name}`,
+            fix: `Add the scenario to ${featuresFolder(contract)}/${name}.feature, with a value in place of each <...>`,
+            example: runScenario(`${name} gives ${output.name}`, operation, output.name, output.valued ? EXPECTED : undefined),
+          }),
+        ],
+  );
 };
 
-export const operationGaps = (domain: ContractWithFeatures): Map<string, string[]> => {
-  const covered = coveredOf(domain);
-  const checks = checksOfRules(domain);
-  const conditions = conditionsIn(domain);
-  const answers = answersOf(domain);
-  const gaps = new Map<string, string[]>();
-  for (const [name, operation] of Object.entries(domain.model.operations)) {
-    const place = `${domain.contract}#/operations/${name}`;
-    const file = `${featuresFolder(domain.contract)}/${name}.feature`;
-    const outputs = covered.get(operation.urn) ?? new Set<string>();
-    if (conditions.has(operation.urn)) {
-      const given = answers.get(operation.urn);
-      if (given?.has(true) !== true || !given.has(false)) {
-        const missing = [true, false].filter((answer) => given?.has(answer) !== true).map(String);
-        const example = missing.map((answer) => runScenario(domain.model, `${name} gives ${answer}`, operation, operation.outputs[0]!.name, answer)).join("\n\n");
-        gaps.set(operation.urn, problemLines(place, { ...problem(0, coveredConditionRule), message: `Must have a filled scenario that expects ${missing.join(" and one that expects ")}`, fix: `Add the scenario to ${file}, with an input in place of each <...>`, example }));
-      }
-      continue;
-    }
-    if (checks.has(operation.urn)) continue;
-    const lines = operation.outputs.flatMap((output, index) => (outputs.has(output.name) ? [] : problemLines(`${place}/outputs/${String(index)}`, { ...problem(0, coveredOutputRule), message: `Must have a filled scenario that expects the output ${output.name}`, fix: `Add the scenario to ${file}, with a value in place of each <...>`, example: runScenario(domain.model, `${name} gives ${output.name}`, operation, output.name, output.value === undefined ? undefined : EXPECTED) })));
-    if (lines.length > 0) gaps.set(operation.urn, lines);
-  }
-  const refusing = refusingIn(domain);
-  for (const [name, rule] of Object.entries(domain.model.rules)) {
-    if (rule.check === "none" || refusing.has(rule.urn) || answers.get(rule.check)?.has(false) === true) continue;
-    gaps.set(rule.check, [...(gaps.get(rule.check) ?? []), ...problemLines(`${domain.contract}#/rules/${name}`, { ...problem(0, coveredRuleRule), ...refusalTold(domain, name, rule.urn) })]);
-  }
-  return gaps;
+const ruleGap = (contract: string, { urn, definition }: RuleFact): Gap => {
+  const name = nameOf(urn);
+  return gapOf(`${contract}#/rules/${name}`, coveredRuleRule, definition === undefined ? {} : { fix: `Add the scenario to a feature file in ${featuresFolder(contract)}, with a value that the rule refuses`, example: refusedScenario(`${name} refuses a value`, definition, urn) });
 };
 
-export const coverageLines = (domains: ContractWithFeatures[]): string[] => domains.flatMap((domain) => {
-    const broken = new Set(domain.features.flatMap(({ path, read }) => (read.problems.length > 0 ? [`${domain.model.contract.urn}:operation:${basename(path, ".feature")}`] : [])));
-    return [...operationGaps(domain)].flatMap(([operation, lines]) => (broken.has(operation) ? [] : lines));
+export const operationGaps = ({ contract, operations, rules, conditions, checks }: DomainFacts, features: readonly FeatureFile[]): OperationGap[] => {
+  const shown = features.flatMap(({ read }) => read.feature?.scenarios ?? []).map(shownBy);
+  const endsOf = (operation: string): Shown[] => shown.filter((each) => each.operation === operation);
+  const answers = (operation: string): unknown[] => endsOf(operation).map(({ answer }) => answer);
+  const found = operations.flatMap((operation): OperationGap[] => {
+    const { urn } = operation;
+    if (conditions.includes(urn)) return conditionGaps(contract, operation, answers(urn)).map((gap) => ({ operation: urn, gap }));
+    if (checks.includes(urn)) return [];
+    const outputs = endsOf(urn).map(({ output }) => output);
+    return outputGaps(contract, operation, outputs).map((gap) => ({ operation: urn, gap }));
   });
+  const refusing = shown.map((each) => each.refusing);
+  const uncovered = rules.filter(({ urn, check }) => check !== "none" && !refusing.includes(urn) && !answers(check).includes(false));
+  return [...found, ...uncovered.map((rule) => ({ operation: rule.check, gap: ruleGap(contract, rule) }))];
+};
+
+export const coverageGaps = (facts: DomainFacts, features: readonly FeatureFile[]): Gap[] => {
+  const broken = features.filter(({ read }) => read.problems.length > 0).map(({ path }) => featureName(path));
+  return operationGaps(facts, features).flatMap(({ operation, gap }) => (broken.includes(nameOf(operation)) ? [] : [gap]));
+};
