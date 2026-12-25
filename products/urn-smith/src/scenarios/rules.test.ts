@@ -55,6 +55,46 @@ test("a scenario in which the check of the rule gives false covers the rule", ()
   });
 });
 
+const problemAt = (output: string, place: string): string[] => {
+  const lines = output.split("\n");
+  const at = lines.findIndex((line) => line.startsWith(`${place} `));
+  const rest = lines.slice(at + 1);
+  return at < 0 ? [] : [lines[at]!.split(RULE)[1] ?? "", ...rest.slice(0, rest.findIndex((line) => !line.startsWith("  ")))];
+};
+
+const BACKWARDS = ['      start: 3', '      end: 1', '      """', '    Then the input is refused by "urn:acme:spans:rule:ordered"'].join("\n");
+
+const lengthProblem = (then: string, step: string): string[] => {
+  let found: string[] = [];
+  withFixture("refusals", (folder) => {
+    build(folder);
+    const path = join(folder, "spans.features", "length.feature");
+    const text = readFileSync(path, "utf8");
+    assert.equal(text.split(BACKWARDS).length, 2);
+    const changed = text.replace(BACKWARDS, BACKWARDS.replace(/ {4}Then .+$/u, then));
+    writeFileSync(path, changed);
+    const lines = changed.split("\n");
+    const start = lines.findIndex((line) => line.includes("A start after the end"));
+    const line = lines.findIndex((candidate, index) => index > start && candidate.trimStart().startsWith(step));
+    found = problemAt(run("test", folder).stdout, `${path}:${String(line + 1)}`);
+  });
+  return found;
+};
+
+test("an input that the rule of an operation refuses fails a scenario that names another rule", () => {
+  const [rule, , fix, cause] = lengthProblem('    Then the input is refused by "urn:urn-smith:core:rule:at-least-bound"', "Then");
+  assert.deepEqual([rule, fix, cause], [
+    "step-value-fits-type",
+    "  fix: Write urn:acme:spans:rule:ordered in place of urn:urn-smith:core:rule:at-least-bound, or change the value of the When step",
+    "  cause: urn:acme:spans:rule:ordered refuses it, and not urn:urn-smith:core:rule:at-least-bound",
+  ]);
+});
+
+test("an input that the rule of an operation refuses is a problem of the When step, not of the implementation", () => {
+  const found = lengthProblem(`    Then the output is "result":\n${doc("2")}`, "When");
+  assert.deepEqual([found[0], found.at(-1)], ["step-value-fits-type", "  cause: Must not start after its end"]);
+});
+
 test("the stub of a rule has a value of its definition that the rule refuses", () => {
   withFixture("stubs", (folder) => {
     build(folder);

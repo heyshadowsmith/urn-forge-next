@@ -8,9 +8,14 @@ const usedTime = (): number => {
 };
 
 export const timeLimit = (milliseconds: number): TimeLimit => {
-  const clock = performance.now() + milliseconds;
   const used = usedTime() + milliseconds;
-  return () => performance.now() > clock && usedTime() > used;
+  let next = performance.now() + milliseconds;
+  return () => {
+    if (performance.now() <= next) return false;
+    const left = used - usedTime();
+    next = performance.now() + left;
+    return left < 0;
+  };
 };
 
 export const within = <T>(milliseconds: number, make: () => T): { made: T } | undefined => withinLimit(timeLimit(milliseconds), make);

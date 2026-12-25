@@ -841,11 +841,11 @@ const randomDecimal = (node: Node, random: Random): ValueModel | undefined => {
 
 const LONGER = 40;
 
-const freshString = (node: Node, random: Random, length: number): string | undefined => {
+const freshString = (ctx: Ctx, node: Node, random: Random, length: number): string | undefined => {
   const [format] = stringsOf(node, "standard-format", "format");
   if (format !== undefined) return randomOfFormat(format, random);
   const [source] = stringsOf(node, "matches-pattern", "pattern");
-  const pattern = source === undefined ? undefined : readPattern(source);
+  const pattern = source === undefined ? undefined : remembered(ctx, `pattern ${source}`, () => readPattern(source));
   return pattern === undefined ? randomFree(length, random) : randomMatch(pattern, length, random);
 };
 
@@ -854,7 +854,7 @@ const randomString = (ctx: Ctx, node: Node, random: Random): ValueModel | undefi
   const length = Math.min(between(random, low, low + (random() < 0.1 ? LONGER : 8)), most(node, "at-most-characters"));
   if (choicesOf(node).length === 0) {
     for (let tries = 0; tries < 8; tries += 1) {
-      const value = freshString(node, random, length);
+      const value = freshString(ctx, node, random, length);
       if (value !== undefined && stringHolds(node, value)) return { string: value };
     }
   }
