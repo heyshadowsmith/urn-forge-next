@@ -1,6 +1,6 @@
 # 0043: Stop new decisions in the scripts
 
-Status: accepted
+Status: superseded by 0044
 
 Date: 2026-12-24
 
