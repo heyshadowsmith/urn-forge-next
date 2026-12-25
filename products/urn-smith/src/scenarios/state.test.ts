@@ -55,6 +55,11 @@ test("an implementation that throws in only one of two calls breaks same-output"
   assert.deepEqual(first.problems, atEach("same-output"), first.out);
 });
 
+test("an implementation that throws a different error in each of two calls breaks same-output", () => {
+  const found = tested(COUNTER, "() => { throw new Error(`call ${String(count())}`); }");
+  assert.deepEqual(found.problems, atEach("same-output"), found.out);
+});
+
 test("the property run also makes each call two times, and gives the input whose output changed", () => {
   const found = tested(COUNTER, '(input) => { const again = count() > 1; return (again && input.n.compare(Decimal.of("50")) > 0 ? Decimal.of("1") : input.n.add(input.n)) as never; }');
   assert.deepEqual(found.problems, ["tally.contract.yaml#/operations/double error: breaks same-output"], found.out);

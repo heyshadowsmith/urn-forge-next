@@ -4,6 +4,7 @@ import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, 
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { readWaivers } from "../shell/implementation-files.ts";
 import { cli, GENERATED, run, scenario, tallyImplementation, withFilledTally } from "../shell/tally.ts";
 
 const RULE = "urn:urn-smith:scenario-checking:rule:";
@@ -326,6 +327,9 @@ test("a waivers file that is not a list of complete waivers is a problem, and wa
     assert.equal(result.status, 1);
     assert.match(result.stdout, breaks(`${path}:1`, "well-formed-waiver"));
     assert.match(result.stdout, survivorAt(folder, "double:"));
+    const example = /^ {2}example:\n((?: {4}.+\n)+)/mu.exec(result.stdout)?.[1] ?? "";
+    const read = readWaivers(waiversIn(folder, example.replace(/^ {4}/gmu, "")));
+    assert.deepEqual([read.waivers.length, read.malformed], [1, []], result.stdout);
   });
 });
 

@@ -73,17 +73,21 @@ const CONTRACT = {
     "order-input": object({ code: "string", price: D("price") }),
     "list-input": object({ list: listOf("t") }, { t: "any" }),
     "secret-input": object({ v: D("secret") }),
+    letter: scalar("string", { [`${URN}:rule:early`]: "none" }),
+    "letter-input": object({ v: D("letter") }),
     "flag-input": object({ v: "boolean" }),
     ...UNIFORM,
   },
-  rules: { balanced: rule("balanced-check"), known: rule("known-check") },
+  rules: { balanced: rule("balanced-check"), known: rule("known-check"), early: rule("early-check") },
   operations: {
     "balanced-check": operation(D("text-input"), [result("boolean")]),
     "known-check": operation(D("text-input"), [result("boolean")]),
+    "early-check": operation(D("text-input"), [result("boolean")]),
     "is-member": operation(D("order-input"), [result("boolean")]),
     pay: operation(D("order-input"), [result(D("price"), "member", O("is-member")), result(D("price"), "full", "otherwise")]),
     "count-any": operation({ [D("list-input")]: { t: "t" } }, [result("decimal")], { t: "any" }),
     open: operation(D("secret-input"), [result("decimal")]),
+    spell: operation(D("letter-input"), [result("decimal")]),
     flag: operation(D("flag-input"), [result("decimal")]),
     ...Object.fromEntries(Object.entries(MISSED).map(([name, { output }]) => [name, operation(D(`${name}-input`), [result(output === undefined ? "decimal" : D(output))])])),
   },
@@ -106,10 +110,12 @@ const balanced = (text: string): boolean => {
 export const implementation: InputsImplementation = {
   balancedCheck: ({ value }) => balanced(value),
   knownCheck: ({ value }) => value === "sesame" || value === "a",
+  earlyCheck: ({ value }) => value.length === 1 && "abcdefghijkl".includes(value),
   isMember: ({ code }) => code === "VIP",
   pay: { member: ({ price }) => price.add(Decimal.of("-30")) as never, full: ({ price }) => price },
   countAny: ({ list }) => { if (list.length === 0) ${BROKEN}; return Decimal.of(String(list.length)); },
   open: () => Decimal.of("1"),
+  spell: () => Decimal.of("1"),
   flag: () => Decimal.of("1"),
 ${Object.entries(MISSED)
   .map(([name, { code }]) => `  ${camel(name)}: ${code},`)
@@ -124,10 +130,12 @@ const refused = (definition: string, value: string, name: string): string => `\n
 const FEATURES: Record<string, string> = {
   "balanced-check": `${scenario("balanced-check", 'value: "[A]"', "true")}${scenario("balanced-check", 'value: "["', "false")}${refused("twig", '"["', "balanced")}`,
   "known-check": `${scenario("known-check", "value: sesame", "true")}${scenario("known-check", "value: a", "true")}${scenario("known-check", "value: b", "false")}${refused("secret", "b", "known")}`,
+  "early-check": `${scenario("early-check", "value: a", "true")}${scenario("early-check", "value: m", "false")}${scenario("early-check", "value: ab", "false")}${refused("letter", "m", "early")}`,
   "is-member": `${scenario("is-member", "code: VIP\nprice: 40", "true")}${scenario("is-member", "code: a\nprice: 40", "false")}`,
   pay: `${scenario("pay", "code: VIP\nprice: 40", "10", "member")}${scenario("pay", "code: a\nprice: 40", "40", "full")}`,
   "count-any": scenario("count-any", "list: [1]", "1"),
   open: scenario("open", "v: sesame", "1"),
+  spell: [..."abcdefghijkl"].map((letter) => scenario("spell", `v: ${letter}`, "1")).join(""),
   flag: scenario("flag", "v: true", "1"),
   ...Object.fromEntries(Object.entries(MISSED).map(([name, { given, gives }]) => [name, scenario(name, `v: ${given}`, gives)])),
 };
@@ -174,6 +182,10 @@ test("the property run changes the inputs of the scenarios, so it reaches an out
 test("an operation whose rules refuse nearly each input gets a warning with the number of its inputs", () => {
   assert.deepEqual(problemsAt("open"), ["enough-generated-inputs", "  Must run on at least 20 different inputs", "  fix: Add scenarios with different inputs, because the generator changes them into more inputs", "  inputs: 2"]);
   assert.match(output, /#\/operations\/open warning: /u);
+});
+
+test("an operation that runs on 12 different inputs still gets the warning, because it needs 20", () => {
+  assert.deepEqual([problemsAt("spell")[0], problemsAt("spell")[3]], ["enough-generated-inputs", "  inputs: 12"]);
 });
 
 test("an operation whose input type has only a few values gets no warning", () => {

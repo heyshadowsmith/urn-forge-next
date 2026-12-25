@@ -3,7 +3,7 @@ import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { cutUnreachable, GENERATED, IS_NEGATIVE, run, STUBS, tallyImplementation } from "../shell/tally.ts";
+import { cutUnreachable, GENERATED, IS_NEGATIVE, run, scenario, STUBS, tallyImplementation, withFilledTally } from "../shell/tally.ts";
 
 const RULE = "urn:urn-smith:scenario-checking:rule:";
 const withTally = (check: (folder: string, features: string) => void): void => {
@@ -330,5 +330,14 @@ test("test runs a condition of the implementation, and check does not", () => {
     assert.deepEqual([...new Set(problems("test").map((line) => line.split(RULE)[1]))], ["implementation-returns"]);
     implement(folder, '  isNegative: (input) => {\n    if (input.n.toString().length > 2) throw new Error("broken");\n    return input.n.toString().startsWith("-");\n  },\n');
     assert.deepEqual(problems("test").sort(), ["is-negative", "sign"].map((name) => `${join(folder, "tally.contract.yaml")}#/operations/${name} error: breaks ${RULE}generated-inputs-pass`));
+  });
+});
+
+test("test names each operation that is not written yet, and not only the first", () => {
+  const unwritten = (name: string): string => `() => { throw new Failure("urn:acme:tally:operation:${name}", "is not written yet"); }`;
+  withFilledTally(tallyImplementation('import { Failure } from "./runtime.ts";', unwritten("double"), `  isNegative: ${unwritten("is-negative")},\n`), scenario("double", "2", "result", "4"), (folder) => {
+    const lines = run("test", folder).stdout.split("\n");
+    const at = lines.indexOf(`${join(folder, "tally.implementation.ts")} error: breaks urn:urn-smith:scenario-checking:rule:implementation-present`);
+    assert.deepEqual(lines.slice(at + 2, at + 4), ["  found: not written: urn:acme:tally:operation:double, urn:acme:tally:operation:is-negative", "  fix: Write double, isNegative in the implementation"], lines.join("\n"));
   });
 });

@@ -29,6 +29,8 @@ const CONTRACT = {
   operations: {
     "rested-check": operation("lamp-input", result("boolean")),
     "is-negative": operation("number", result("boolean")),
+    "is-zero": operation("number", result("boolean")),
+    size: operation("number", result("decimal", "below", `${URN}:operation:is-negative`), result("decimal", "none", `${URN}:operation:is-zero`), result("decimal", "above", "otherwise")),
     list: operation("number", result({ [`${CORE}:definition:list-of`]: { t: "decimal" } })),
     mixed: operation("number", result({ [`${URN}:definition:pair`]: { second: "string", first: "decimal" } })),
     lamp: operation("number", result(`${URN}:definition:lamp`)),
@@ -42,6 +44,8 @@ import { Decimal, Failure } from "./runtime.ts";
 export const implementation: LampsImplementation = {
   restedCheck: ({ value }) => !(value.on && value.hours.compare(Decimal.of("100")) > 0),
   isNegative: ({ n }) => n.compare(Decimal.of("0")) < 0,
+  isZero: ({ n }) => n.compare(Decimal.of("0")) === 0,
+  size: { below: ({ n }) => n, none: ({ n }) => n, above: ({ n }) => n },
   list: ({ n }) => {
     if (n.compare(Decimal.of("9")) > 0) throw new Failure("${URN}:operation:list", "too many");
     return [n, n.add(n)] as never;
@@ -66,6 +70,7 @@ const SCENARIOS: [string, Told, string, string, string[]][] = [
   ["a missing item", { when: "list", input: "n: 2", then: 'the output is "result"', expected: "- 2\n- 4\n- 6" }, "Scenario", "passing-scenario", ["  gave: [2, 4]", "  at /2: gave nothing, expected 6"]],
   ["a wrong decision", { when: "rested-check", input: "value:\n  on: false\n  hours: 1", then: 'the output is "result"', expected: "false" }, "Scenario", "passing-scenario", ["  gave: true"]],
   ["a different output", { when: "sign", input: "n: 3", then: 'the output is "negative"', expected: "3" }, "Scenario", "passing-scenario", ["  gave: the output positive"]],
+  ["a different output of three", { when: "size", input: "n: 3", then: 'the output is "below"', expected: "3" }, "Scenario", "passing-scenario", ["  gave: the output above"]],
   ["an output where the run must fail", { when: "list", input: "n: 2", then: "the run fails" }, "Scenario", "passing-scenario", ["  gave: [2, 4]"]],
   ["a value that breaks a rule of its output", { when: "lamp", input: "n: 500", then: 'the output is "result"', expected: "on: false\nhours: 500" }, "Scenario", "output-keeps-rules", ["  cause: Must be off after 100 hours"]],
   ["an empty property", { when: "rested-check", input: "value:\n  on: true\n  hours: 1\n  note:", then: 'the output is "result"', expected: "true" }, "When", "step-value-fits-type", ["  cause: /value/note: Must be a string"]],
@@ -141,6 +146,19 @@ for (const [name, { when }, step, rule, details] of SCENARIOS) {
     const lines = problemOf(`${when}.feature`, name, step);
     assert.match(lines[0] ?? output.join("\n"), new RegExp(` error: breaks ${RULE}${rule}$`, "u"));
     assert.deepEqual(lines.slice(3), details);
+  });
+}
+
+const FIXES: [string, string, string, string][] = [
+  ["a different output", "sign", "Scenario", "Change isNegative, which picks the output, so that it gives what the scenario expects, or correct the scenario when the contract says otherwise"],
+  ["a different output of three", "size", "Scenario", "Change isNegative or isZero, which picks the output, so that it gives what the scenario expects, or correct the scenario when the contract says otherwise"],
+  ["an input that another rule refuses", "rested-check", "Then", `Write ${CORE}:rule:required-properties in place of ${URN}:rule:rested, or change the value of the When step`],
+  ["a misspelled key", "rested-check", "When", "Change the doc string at /value/not: Remove the key, or use the name of a key that the object has"],
+];
+
+for (const [name, when, step, fix] of FIXES) {
+  test(`${name} gives a fix that names what to change`, () => {
+    assert.equal(problemOf(`${when}.feature`, name, step)[2], `  fix: ${fix}`);
   });
 }
 
