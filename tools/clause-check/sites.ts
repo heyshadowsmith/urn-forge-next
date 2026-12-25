@@ -48,7 +48,7 @@ const isCopy = (root: string, path: string): boolean => {
   return path !== original && textOf(original) === readFileSync(path, "utf8");
 };
 
-export const codeFiles = (root: string): string[] => filesIn(root).filter((path) => path.endsWith(".ts") && !NOT_READ.test(path) && !isCopy(root, path));
+const codeFiles = (root: string): string[] => filesIn(root).filter((path) => path.endsWith(".ts") && !NOT_READ.test(path) && !isCopy(root, path));
 
 const together = (clauses: Clause[]): Clause =>
   clauses.some((clause) => clause === NOTHING) ? NOTHING : { names: clauses.flatMap(({ names }) => names), asked: clauses.flatMap(({ asked }) => asked), told: clauses.some(({ told }) => told) };
