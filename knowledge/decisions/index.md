@@ -46,3 +46,4 @@ Each record tells why the repository works as it does.
 - [0042: Name a clause of a contract at each refusal](0042-name-a-clause-of-a-contract-at-each-refusal.md)
 - [0043: Stop new decisions in the scripts](0043-stop-new-decisions-in-the-scripts.md)
 - [0044: Let scripts decide without a contract](0044-let-scripts-decide-without-a-contract.md)
+- [0045: Get Vale from its npm package](0045-get-vale-from-its-npm-package.md)

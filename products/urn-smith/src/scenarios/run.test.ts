@@ -213,12 +213,12 @@ test("a doctor implementation that throws fails each scenario that reaches it", 
   withDoctor(
     (folder) => {
       const core = join(folder, "doctor.implementation.ts");
-      writeFileSync(core, readFileSync(core, "utf8").replace(/valeVersionOf: .*$/mu, 'valeVersionOf: () => { throw new Error("broken"); },'));
+      writeFileSync(core, readFileSync(core, "utf8").replace(/hasMajor: .*$/mu, 'hasMajor: () => { throw new Error("broken"); },'));
     },
     (folder) => {
       const result = run("test", folder);
       const threw = result.stdout.split("\n").filter((line) => line.includes(`${RULE}implementation-returns`)).length;
-      assert.equal(threw, 6, result.stdout);
+      assert.equal(threw, 13, result.stdout);
     },
   );
 });
@@ -227,12 +227,12 @@ test("a wrong operation fails the scenarios of the operations that call it, and 
   withDoctor(
     (folder) => {
       const core = join(folder, "doctor.implementation.ts");
-      writeFileSync(core, readFileSync(core, "utf8").replace(/valeVersionOf: .*$/mu, 'valeVersionOf: () => "0.0.1",'));
+      writeFileSync(core, readFileSync(core, "utf8").replace(/hasMajor: .*$/mu, 'hasMajor: () => false,'));
     },
     (folder) => {
       const result = run("test", folder);
       const failed = result.stdout.split("\n").filter((line) => line.includes(`${RULE}passing-scenario`)).map((line) => line.split(" ")[0] ?? "");
-      assert.ok(failed.some((place) => place.includes("vale-ok.feature")), result.stdout);
+      assert.ok(failed.some((place) => place.includes("node-ok.feature")), result.stdout);
       assert.equal(run("check", folder).stdout, "");
     },
   );

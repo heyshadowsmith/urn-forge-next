@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { checkGithub, checkVercel as vercelResult, fails, GithubFactsSchema, hasMajor, majorOf, NodeCheckSchema, nodeOk, ResultsTextSchema, ValeCheckSchema, valeOk, valeVersionOf, VercelFactsSchema, VersionTextSchema } from "./doctor.generated.ts";
+import { checkGithub, checkVercel as vercelResult, fails, GithubFactsSchema, hasMajor, majorOf, NodeCheckSchema, nodeOk, ResultsTextSchema, VercelFactsSchema, VersionTextSchema } from "./doctor.generated.ts";
 
 export interface Result {
   name: string;
@@ -18,7 +18,6 @@ export interface Probe {
 
 export interface Manifest {
   engines?: { node?: string };
-  config?: { vale?: string };
 }
 
 export const checkNode = (manifest: Manifest, nodeVersion: string): Result => {
@@ -33,24 +32,6 @@ export const checkNode = (manifest: Manifest, nodeVersion: string): Result => {
     required: true,
     detail: ok ? `${nodeVersion} matches ${manifest.engines!.node}` : `${nodeVersion} does not match ${manifest.engines!.node}`,
     fix: ok ? undefined : `Install Node.js ${major}. With Volta, run: volta install node@${major}`,
-  };
-};
-
-export const checkVale = (manifest: Manifest, probe: Probe): Result => {
-  const wanted = manifest.config?.vale;
-  if (wanted === undefined) return { name: "Vale", ok: false, required: true, detail: "package.json has no config.vale", fix: "Add config.vale to package.json." };
-  const install = `pipx install vale==${wanted}.0`;
-  const result = probe.run("vale", ["--version"]);
-  if (result.status !== 0) return { name: "Vale", ok: false, required: true, detail: "vale is not installed", fix: `Run: ${install}` };
-  const check = v.parse(ValeCheckSchema, { "vale-wanted": wanted, "vale-output": result.stdout });
-  const actual = valeVersionOf({ "vale-output": check["vale-output"] });
-  const ok = valeOk(check);
-  return {
-    name: "Vale",
-    ok,
-    required: true,
-    detail: ok ? `${actual} matches ${wanted}` : `${actual || "an unknown version"} does not match ${wanted}`,
-    fix: ok ? undefined : `Run: ${install} --force`,
   };
 };
 
@@ -69,7 +50,6 @@ export const checkVercel = (site: string, probe: Probe): Result => vercelResult(
 
 export const doctor = (manifest: Manifest, sites: string[], probe: Probe): Result[] => [
   checkNode(manifest, probe.nodeVersion),
-  checkVale(manifest, probe),
   checkGh(probe),
   ...sites.map((site) => checkVercel(site, probe)),
 ];
