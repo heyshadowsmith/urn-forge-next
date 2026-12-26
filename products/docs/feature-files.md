@@ -725,7 +725,7 @@ node products/urn-smith/src/shell/cli.ts test --base origin/main products/urn-sm
 
 The mutation gate then mutates only the [changed operations](#changed-operations) since that Git ref.
 Without `--base`, the base is `HEAD`.
-When `--base` has no ref, or `--base` or `--strict` comes after a file or a folder, `test` prints the usage and exits with 2.
+When `--base` has no ref, or an option is unknown or comes after a file or a folder, `test` prints the usage and exits with 2.
 The `check` command has no `--base` option.
 
 Each command prints each problem of a feature file in the format of [the check command](domain-contracts.md#the-check-command).

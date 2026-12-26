@@ -21,7 +21,7 @@ const foldersIn = (folder: string): string[] => readdirSync(join(ROOT, folder)).
 export const SETS: [string, string[]][] = [
   ["examples", contractsIn(join(ROOT, "examples"))],
   ...foldersIn("products/urn-smith/fixtures").map((name): [string, string[]] => [`fixtures/${name}`, contractsIn(join(ROOT, "products/urn-smith/fixtures", name))]),
-  ["src/contracts", ["contract-checking", "scenario-checking"].map((name) => join(ROOT, `products/urn-smith/src/contracts/${name}.contract.yaml`))],
+  ["src/contracts", ["contract-checking", "scenario-checking", "command-line"].map((name) => join(ROOT, `products/urn-smith/src/contracts/${name}.contract.yaml`))],
   ...foldersIn("tools").map((name): [string, string[]] => [`tools/${name}`, contractsIn(join(ROOT, "tools", name))]),
 ];
 

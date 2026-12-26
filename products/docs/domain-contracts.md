@@ -65,8 +65,12 @@ The warning is under `urn:urn-smith:contract-checking:rule:contract-file-name`, 
 The `test` and `build` commands read a folder in the same way.
 
 It exits with 1 when a problem is an error, or when a problem is a warning and `--strict` comes first.
-It exits with 2 and prints how to use it when it gets no path.
+It exits with 2 and prints how to use it when it gets no path, or when an option is unknown or not in its place.
 Otherwise it exits with 0.
+
+A word that starts with `--` is never a file or a folder.
+To give a file with such a name, write `./` before it, such as `./--name`.
+Write `--help` alone or after a command to print how to use the commands, which exits with 0.
 
 ### Colors
 
@@ -354,6 +358,19 @@ Three more operations give what these checks read:
 The `test` command reads the files and finds their problems with the same functions.
 The URN of each rule starts with `urn:urn-smith:scenario-checking:rule:`.
 Like the contract-checking contract, a set does not hold this contract.
+
+## The command-line contract
+
+The `build`, `check` and `test` commands have their own domain contract, `urn:urn-smith:command-line`, at version 0.1.0.
+It promises four things to each person, script and agent that runs the commands:
+
+- `read-command` tells which options and paths each command takes, and gives the usage text for help and for wrong usage.
+- `is-command` and `asks-for-help` tell when a command line is a command, and when it asks for help.
+- `exit-code` tells which number a command ends with, and what `--strict` changes.
+- `problem-lines` tells how a printed problem looks.
+
+The contract does not tell how the commands work, as [decision 0105](https://github.com/heyshadowsmith/urn-forge-next/blob/main/products/urn-smith/decisions/0105-promise-the-commands-in-a-contract.md) says.
+A set does not hold this contract.
 
 ## Definitions
 

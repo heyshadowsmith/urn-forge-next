@@ -1,7 +1,7 @@
-import type { Problem, Severity } from "./check-set.ts";
+import type { Problem } from "./check-set.ts";
 
 interface Shown extends Pick<Problem, "rule" | "message" | "fix" | "found" | "allowed" | "example"> {
-  severity?: Severity;
+  severity?: string;
 }
 
 const labeled = (label: string, text: string | undefined): string[] => (text === undefined ? [] : [`  ${label}: ${text}`]);

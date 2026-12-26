@@ -29,6 +29,7 @@ Each contract with a model snapshot has its golden snapshot in [`products/urn-sm
   A set of contracts gives no model of the core contract, so URN Smith builds this model separately for the snapshot.
 - The contract-checking contract has one in `products/urn-smith/snapshots/urn-smith/contract-checking.model.json`.
 - The scenario-checking contract has one in `products/urn-smith/snapshots/urn-smith/scenario-checking.model.json`.
+- The command-line contract has one in `products/urn-smith/snapshots/urn-smith/command-line.model.json`.
 - Each example contract in the root [`examples/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/examples) folder has one in `products/urn-smith/snapshots/examples/<name>.model.json`, named by the file name of the contract.
 
 The contract of a tool has no snapshot in the product.
@@ -49,8 +50,8 @@ In the commit body, say why you made the change.
 
 ## Generated files
 
-The core contract, the contract-checking contract and the scenario-checking contract each have a generated file in [`products/urn-smith/src/contracts/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-smith/src/contracts).
-The files are `core.generated.ts`, `contract-checking.generated.ts` and `scenario-checking.generated.ts`.
+The core contract, the contract-checking contract, the scenario-checking contract and the command-line contract each have a generated file in [`products/urn-smith/src/contracts/`](https://github.com/heyshadowsmith/urn-forge-next/tree/main/products/urn-smith/src/contracts).
+The files are `core.generated.ts`, `contract-checking.generated.ts`, `scenario-checking.generated.ts` and `command-line.generated.ts`.
 The build also writes the core contract into `core-contract.generated.ts` as the value that the contract reader gives, so the check reads no file.
 
 The `build` script fails when a committed file is different from what the emitter writes.

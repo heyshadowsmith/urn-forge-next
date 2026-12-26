@@ -20,9 +20,6 @@ products/urn-smith/src/shell/agreement.ts:
   - throw new Error(result.lines.join("\n"))
 products/urn-smith/src/shell/check-build.ts:
   - "process.exit(errors.length > 0 ? 1 : 0)"
-products/urn-smith/src/shell/cli.ts:
-  - process.exit(2)
-  - "process.exit(failed ? 1 : 0)"
 products/urn-smith/src/shell/own-contracts.ts:
   - throw new Error(`The contract ${file} does not build`)
 products/urn-smith/src/shell/run.ts:

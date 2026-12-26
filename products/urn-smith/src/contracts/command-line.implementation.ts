@@ -1,0 +1,18 @@
+import { commandOf, exitCodeOf, helpAsked, USAGE } from "../command.ts";
+import { problemLines } from "../contract/problem-lines.ts";
+import { type CommandLineImplementation, CommandSchema, PrintedLinesSchema } from "./command-line.generated.ts";
+import { Decimal, parseOrFail } from "./runtime.ts";
+
+const OPERATION = "urn:urn-smith:command-line:operation:";
+
+export const implementation: CommandLineImplementation = {
+  asksForHelp: ({ words }) => helpAsked(words),
+  isCommand: ({ words }) => commandOf(words) !== undefined,
+  readCommand: {
+    help: () => USAGE,
+    command: ({ words }) => parseOrFail(CommandSchema, commandOf(words), `${OPERATION}read-command`),
+    wrongUsage: () => USAGE,
+  },
+  exitCode: (found) => Decimal.of(`${exitCodeOf(found)}`),
+  problemLines: ({ place, ...shown }) => parseOrFail(PrintedLinesSchema, problemLines(place, shown), `${OPERATION}problem-lines`),
+};

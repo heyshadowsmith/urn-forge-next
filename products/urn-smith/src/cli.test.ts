@@ -8,7 +8,27 @@ import { fileURLToPath } from "node:url";
 
 const cli = fileURLToPath(new URL("shell/cli.ts", import.meta.url));
 const at = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
-const USAGE = "usage: urn-smith build [--strict] --out <contract folder> <file or folder>...\n       urn-smith check [--strict] <file or folder>...\n       urn-smith test [--strict] [--base <ref>] <file or folder>...\n";
+const USAGE = "usage: urn-smith build [--strict] --out <contract folder> <file or folder>...\n       urn-smith check [--strict] <file or folder>...\n       urn-smith test [--strict] [--base <ref>] <file or folder>...\n       urn-smith [build | check | test] --help\n";
+
+test("--help prints the usage and passes, alone and after a command", () => {
+  for (const args of [["--help"], ["build", "--help"], ["check", "--help"], ["test", "--help"]]) {
+    const result = spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
+    assert.deepEqual([result.status, result.stdout, result.stderr], [0, USAGE, ""], args.join(" "));
+  }
+});
+
+test("an unknown or misplaced option prints the usage, and build then writes no folder", () => {
+  const folder = mkdtempSync(join(tmpdir(), "urn-smith-options-"));
+  try {
+    for (const args of [["check", "--verbose", EXAMPLES], ["build", "--out", "--strict", EXAMPLES], ["build", "--out", "out", EXAMPLES, "--strict"]]) {
+      const result = spawnSync(process.execPath, [cli, ...args], { cwd: folder, encoding: "utf8" });
+      assert.deepEqual([result.status, result.stdout, result.stderr], [2, "", USAGE], args.join(" "));
+    }
+    assert.deepEqual(readdirSync(folder), []);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
 
 test("test without a path, or with --strict after another word, prints the usage and fails", () => {
   for (const args of [["test", at("../../examples/account-management.contract.yaml"), "--strict"], ["test", "--base", "HEAD", "--strict", "a"], ["test", "--strict"], ["test"]]) {

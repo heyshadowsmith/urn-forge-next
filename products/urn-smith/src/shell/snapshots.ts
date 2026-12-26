@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { modelSnapshotOf, type Sections } from "../model/compare-snapshots.ts";
 import type { DomainModel } from "../model/model.ts";
 import { buildModels, coreModel } from "../model/normalize.ts";
-import { checkingModel, scenarioModel } from "./own-contracts.ts";
+import { checkingModel, commandModel, scenarioModel } from "./own-contracts.ts";
 
 const snapshots = new URL("../../snapshots/", import.meta.url);
 
@@ -23,7 +23,7 @@ const exampleModels = (directory: string = EXAMPLES): { name: string; model: Dom
 export const modelSnapshotFile = (name: string): URL => new URL(`${name}.model.json`, snapshots);
 
 export const snapshotModels = (): Sections[] =>
-  [{ name: "urn-smith/core", model: coreModel() }, { name: "urn-smith/contract-checking", model: checkingModel() }, { name: "urn-smith/scenario-checking", model: scenarioModel() }, ...exampleModels()].map(({ name, model }) => {
+  [{ name: "urn-smith/core", model: coreModel() }, { name: "urn-smith/contract-checking", model: checkingModel() }, { name: "urn-smith/scenario-checking", model: scenarioModel() }, { name: "urn-smith/command-line", model: commandModel() }, ...exampleModels()].map(({ name, model }) => {
     const file = modelSnapshotFile(name);
     const current = modelSnapshotOf(model);
     return existsSync(file) ? { name, current, snapshot: readFileSync(file, "utf8") } : { name, current };

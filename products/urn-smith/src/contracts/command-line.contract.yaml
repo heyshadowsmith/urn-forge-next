@@ -1,0 +1,210 @@
+contract:
+  namespace: urn-smith
+  domain: command-line
+  version: 0.1.0
+  description: What the build, check and test commands take, how each one ends, and how a problem looks when it is printed
+  intent: Promises the people and the agents who run urn-smith that the commands stay the same
+uses:
+  urn:urn-smith:core: 0.1.0
+definitions:
+  words:
+    description: The words after urn-smith on the command line, in their order
+    intent: Holds what a person or an agent writes
+    type: array
+    type-parameters: none
+    items: string
+    rules: none
+  words-input:
+    description: The words of one command line
+    intent: Types the input of each operation that reads a command line
+    type: object
+    type-parameters: none
+    properties:
+      words: urn:urn-smith:command-line:definition:words
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - words
+  paths:
+    description: The files and the folders of a command, with at least one
+    intent: Names the contracts that a command reads as one set
+    type: array
+    type-parameters: none
+    items: string
+    rules:
+      - urn:urn-smith:core:rule:at-least-items:
+          count: 1
+  build-command:
+    description: A build command, written as build [--strict] --out <contract folder> <file or folder>...
+    intent: Writes the files of each contract into the contract folder
+    type: object
+    type-parameters: none
+    properties:
+      strict: boolean
+      out: string
+      paths: urn:urn-smith:command-line:definition:paths
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - strict
+            - out
+            - paths
+  check-command:
+    description: A check command, written as check [--strict] <file or folder>...
+    intent: Finds each problem that needs no run
+    type: object
+    type-parameters: none
+    properties:
+      strict: boolean
+      paths: urn:urn-smith:command-line:definition:paths
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - strict
+            - paths
+  test-command:
+    description: A test command, written as test [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD
+    intent: Finds what check finds, and grades each implementation
+    type: object
+    type-parameters: none
+    properties:
+      strict: boolean
+      base: string
+      paths: urn:urn-smith:command-line:definition:paths
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - strict
+            - base
+            - paths
+  command:
+    description: One of the three commands, with its options and its paths
+    intent: Tells the program what to do
+    type: union
+    type-parameters: none
+    variants:
+      build: urn:urn-smith:command-line:definition:build-command
+      check: urn:urn-smith:command-line:definition:check-command
+      test: urn:urn-smith:command-line:definition:test-command
+    rules: none
+  run-result:
+    description: 'What a command found. understood is false when the words were not a command. errors and warnings say whether the command printed at least one of them. A warning about the input of a scenario stub that build cannot make is not in warnings'
+    intent: Gives the exit code all that it depends on
+    type: object
+    type-parameters: none
+    properties:
+      understood: boolean
+      strict: boolean
+      errors: boolean
+      warnings: boolean
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - understood
+            - strict
+            - errors
+            - warnings
+  printed-severity:
+    description: An error, which always fails a command, or a warning, which fails it only with --strict
+    intent: Tells an author what must change
+    type: string
+    type-parameters: none
+    rules:
+      - urn:urn-smith:core:rule:one-of-choices:
+          choices:
+            - error
+            - warning
+  printed-problem:
+    description: A problem to print, with its place, its severity, the URN of the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and an example of one or more lines
+    intent: Holds what an author needs to fix the problem
+    type: object
+    type-parameters: none
+    properties:
+      place: string
+      severity: urn:urn-smith:command-line:definition:printed-severity
+      rule: string
+      message: string
+      found: string
+      allowed: string
+      fix: string
+      example: string
+    rules:
+      - urn:urn-smith:core:rule:required-properties:
+          properties:
+            - place
+            - severity
+            - rule
+            - message
+            - fix
+  printed-lines:
+    description: The lines that a command prints for one problem, without color
+    intent: Lets a program read each problem the same way
+    type: array
+    type-parameters: none
+    items: string
+    rules: none
+rules: none
+operations:
+  asks-for-help:
+    description: True when --help is the first word, or the word after build, check or test
+    intent: Lets a person or an agent ask how to use the commands
+    type-parameters: none
+    input: urn:urn-smith:command-line:definition:words-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  is-command:
+    description: True when the words are a command, with its options before its paths and in the order of the usage. A word that starts with -- is never a path, a folder or a Git ref, so an unknown option is not part of a command
+    intent: Refuses a misplaced option, in place of reading it as a file
+    type-parameters: none
+    input: urn:urn-smith:command-line:definition:words-input
+    outputs:
+      - result:
+          value: boolean
+          rules: none
+          when: always
+    rules: none
+  read-command:
+    description: What the words ask for. help and wrong-usage give the usage text. The text goes to the standard output for help, and to the standard error for wrong usage
+    intent: Reads each command line the same way
+    type-parameters: none
+    input: urn:urn-smith:command-line:definition:words-input
+    outputs:
+      - help:
+          value: string
+          rules: none
+          when: urn:urn-smith:command-line:operation:asks-for-help
+      - command:
+          value: urn:urn-smith:command-line:definition:command
+          rules: none
+          when: urn:urn-smith:command-line:operation:is-command
+      - wrong-usage:
+          value: string
+          rules: none
+          when: otherwise
+    rules: none
+  exit-code:
+    description: 2 when the words were not a command. Otherwise 1 when the command found an error, or a warning with --strict. Otherwise 0, also after help
+    intent: Tells a script or an agent whether there is something to fix
+    type-parameters: none
+    input: urn:urn-smith:command-line:definition:run-result
+    outputs:
+      - result:
+          value: decimal
+          rules: none
+          when: always
+    rules: none
+  problem-lines:
+    description: 'The lines of a problem. The first line has the place, the severity and the rule, and the second line has the message. Then come found, allowed, fix and example, each with its label and only when the problem has it. A command can print more lines after these, such as cause or change'
+    intent: Prints each problem of each command in one form
+    type-parameters: none
+    input: urn:urn-smith:command-line:definition:printed-problem
+    outputs:
+      - result:
+          value: urn:urn-smith:command-line:definition:printed-lines
+          rules: none
+          when: always
+    rules: none

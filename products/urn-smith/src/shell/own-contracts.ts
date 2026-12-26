@@ -17,9 +17,12 @@ export const checkingModel = (): DomainModel => ownContractModel("contract-check
 
 export const scenarioModel = (): DomainModel => ownContractModel("scenario-checking.contract.yaml");
 
+export const commandModel = (): DomainModel => ownContractModel("command-line.contract.yaml");
+
 export const OWN_CONTRACT_FILES: Record<string, () => string> = {
   "core.generated.ts": coreText,
   "core-contract.generated.ts": () => coreContractText(readFileSync(join(RUNTIME_DIRECTORY, "core.contract.yaml"), "utf8")),
   "contract-checking.generated.ts": () => ownContractText(checkingModel()),
   "scenario-checking.generated.ts": () => ownContractText(scenarioModel()),
+  "command-line.generated.ts": () => ownContractText(commandModel()),
 };

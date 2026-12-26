@@ -8,7 +8,7 @@ import { partName, pascal } from "../emit/typescript/names.ts";
 import type * as Runtime from "../contracts/runtime.ts";
 import type { DomainModel } from "../model/model.ts";
 import { buildModels, coreModel } from "../model/normalize.ts";
-import { checkingModel, scenarioModel } from "../shell/own-contracts.ts";
+import { checkingModel, commandModel, scenarioModel } from "../shell/own-contracts.ts";
 import { type Checker, type Edge, edgesOf, inputsOf, plainOf, sampleOf } from "./value-generator.ts";
 
 const EDGES = fileURLToPath(new URL("../../fixtures/edges/edges.contract.yaml", import.meta.url));
@@ -52,7 +52,7 @@ const files = [
     ),
 ];
 const built = buildModels(files).models ?? {};
-const models = new Map([coreModel(), checkingModel(), scenarioModel(), ...Object.values(built)].map((model) => [model.contract.urn, model]));
+const models = new Map([coreModel(), checkingModel(), scenarioModel(), commandModel(), ...Object.values(built)].map((model) => [model.contract.urn, model]));
 
 mkdirSync(GENERATED, { recursive: true });
 const out = mkdtempSync(join(GENERATED, "edges-"));
@@ -66,7 +66,7 @@ for (const file of readdirSync(EXAMPLES).filter((name) => name.endsWith(".implem
 cpSync(EDGES.replace(".contract.yaml", ".implementation.ts"), join(out, "edges.implementation.ts"));
 assert.equal(buildContractSet(files, out).failed, false);
 
-const SHIPPED_URNS = new Set(["urn:urn-smith:contract-checking", "urn:urn-smith:scenario-checking"]);
+const SHIPPED_URNS = new Set(["urn:urn-smith:contract-checking", "urn:urn-smith:scenario-checking", "urn:urn-smith:command-line"]);
 
 interface LoadedModule {
   rt: typeof Runtime;

@@ -1,0 +1,561 @@
+{
+  "contract": {
+    "description": "What the build, check and test commands take, how each one ends, and how a problem looks when it is printed",
+    "domain": "command-line",
+    "intent": "Promises the people and the agents who run urn-smith that the commands stay the same",
+    "namespace": "urn-smith",
+    "urn": "urn:urn-smith:command-line",
+    "version": "0.1.0"
+  },
+  "definitions": {
+    "build-command": {
+      "deprecated": false,
+      "description": "A build command, written as build [--strict] --out <contract folder> <file or folder>...",
+      "intent": "Writes the files of each contract into the contract folder",
+      "kind": "object",
+      "properties": {
+        "out": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "paths": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:paths"
+          }
+        },
+        "strict": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "strict"
+                },
+                {
+                  "string": "out"
+                },
+                {
+                  "string": "paths"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:definition:build-command"
+    },
+    "check-command": {
+      "deprecated": false,
+      "description": "A check command, written as check [--strict] <file or folder>...",
+      "intent": "Finds each problem that needs no run",
+      "kind": "object",
+      "properties": {
+        "paths": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:paths"
+          }
+        },
+        "strict": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "strict"
+                },
+                {
+                  "string": "paths"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:definition:check-command"
+    },
+    "command": {
+      "deprecated": false,
+      "description": "One of the three commands, with its options and its paths",
+      "intent": "Tells the program what to do",
+      "kind": "union",
+      "rules": [],
+      "tag": "kind",
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:definition:command",
+      "variants": {
+        "build": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:build-command"
+          }
+        },
+        "check": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:check-command"
+          }
+        },
+        "test": {
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:test-command"
+          }
+        }
+      }
+    },
+    "paths": {
+      "deprecated": false,
+      "description": "The files and the folders of a command, with at least one",
+      "intent": "Names the contracts that a command reads as one set",
+      "items": {
+        "kind": "string"
+      },
+      "kind": "array",
+      "rules": [
+        {
+          "arguments": {
+            "count": {
+              "decimal": "1"
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:at-least-items"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:definition:paths"
+    },
+    "printed-lines": {
+      "deprecated": false,
+      "description": "The lines that a command prints for one problem, without color",
+      "intent": "Lets a program read each problem the same way",
+      "items": {
+        "kind": "string"
+      },
+      "kind": "array",
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:definition:printed-lines"
+    },
+    "printed-problem": {
+      "deprecated": false,
+      "description": "A problem to print, with its place, its severity, the URN of the rule that it breaks, its message and its fix. It may also have what the author wrote, what the place allows and an example of one or more lines",
+      "intent": "Holds what an author needs to fix the problem",
+      "kind": "object",
+      "properties": {
+        "allowed": {
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "example": {
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "fix": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "found": {
+          "required": false,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "message": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "place": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "rule": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "severity": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:printed-severity"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "place"
+                },
+                {
+                  "string": "severity"
+                },
+                {
+                  "string": "rule"
+                },
+                {
+                  "string": "message"
+                },
+                {
+                  "string": "fix"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:definition:printed-problem"
+    },
+    "printed-severity": {
+      "deprecated": false,
+      "description": "An error, which always fails a command, or a warning, which fails it only with --strict",
+      "intent": "Tells an author what must change",
+      "kind": "string",
+      "rules": [
+        {
+          "arguments": {
+            "choices": {
+              "list": [
+                {
+                  "string": "error"
+                },
+                {
+                  "string": "warning"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:one-of-choices"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:definition:printed-severity"
+    },
+    "run-result": {
+      "deprecated": false,
+      "description": "What a command found. understood is false when the words were not a command. errors and warnings say whether the command printed at least one of them. A warning about the input of a scenario stub that build cannot make is not in warnings",
+      "intent": "Gives the exit code all that it depends on",
+      "kind": "object",
+      "properties": {
+        "errors": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        "strict": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        "understood": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        },
+        "warnings": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "understood"
+                },
+                {
+                  "string": "strict"
+                },
+                {
+                  "string": "errors"
+                },
+                {
+                  "string": "warnings"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:definition:run-result"
+    },
+    "test-command": {
+      "deprecated": false,
+      "description": "A test command, written as test [--strict] [--base <ref>] <file or folder>.... The base is the Git ref after --base, or HEAD",
+      "intent": "Finds what check finds, and grades each implementation",
+      "kind": "object",
+      "properties": {
+        "base": {
+          "required": true,
+          "type": {
+            "kind": "string"
+          }
+        },
+        "paths": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:paths"
+          }
+        },
+        "strict": {
+          "required": true,
+          "type": {
+            "kind": "boolean"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "strict"
+                },
+                {
+                  "string": "base"
+                },
+                {
+                  "string": "paths"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:definition:test-command"
+    },
+    "words": {
+      "deprecated": false,
+      "description": "The words after urn-smith on the command line, in their order",
+      "intent": "Holds what a person or an agent writes",
+      "items": {
+        "kind": "string"
+      },
+      "kind": "array",
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:definition:words"
+    },
+    "words-input": {
+      "deprecated": false,
+      "description": "The words of one command line",
+      "intent": "Types the input of each operation that reads a command line",
+      "kind": "object",
+      "properties": {
+        "words": {
+          "required": true,
+          "type": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:words"
+          }
+        }
+      },
+      "rules": [
+        {
+          "arguments": {
+            "properties": {
+              "list": [
+                {
+                  "string": "words"
+                }
+              ]
+            }
+          },
+          "rule": "urn:urn-smith:core:rule:required-properties"
+        }
+      ],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:definition:words-input"
+    }
+  },
+  "operations": {
+    "asks-for-help": {
+      "deprecated": false,
+      "description": "True when --help is the first word, or the word after build, check or test",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:command-line:definition:words-input"
+      },
+      "intent": "Lets a person or an agent ask how to use the commands",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:operation:asks-for-help"
+    },
+    "exit-code": {
+      "deprecated": false,
+      "description": "2 when the words were not a command. Otherwise 1 when the command found an error, or a warning with --strict. Otherwise 0, also after help",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:command-line:definition:run-result"
+      },
+      "intent": "Tells a script or an agent whether there is something to fix",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "decimal"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:operation:exit-code"
+    },
+    "is-command": {
+      "deprecated": false,
+      "description": "True when the words are a command, with its options before its paths and in the order of the usage. A word that starts with -- is never a path, a folder or a Git ref, so an unknown option is not part of a command",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:command-line:definition:words-input"
+      },
+      "intent": "Refuses a misplaced option, in place of reading it as a file",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "kind": "boolean"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:operation:is-command"
+    },
+    "problem-lines": {
+      "deprecated": false,
+      "description": "The lines of a problem. The first line has the place, the severity and the rule, and the second line has the message. Then come found, allowed, fix and example, each with its label and only when the problem has it. A command can print more lines after these, such as cause or change",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:command-line:definition:printed-problem"
+      },
+      "intent": "Prints each problem of each command in one form",
+      "outputs": [
+        {
+          "name": "result",
+          "rules": [],
+          "value": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:printed-lines"
+          },
+          "when": "always"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:operation:problem-lines"
+    },
+    "read-command": {
+      "deprecated": false,
+      "description": "What the words ask for. help and wrong-usage give the usage text. The text goes to the standard output for help, and to the standard error for wrong usage",
+      "input": {
+        "arguments": {},
+        "ref": "urn:urn-smith:command-line:definition:words-input"
+      },
+      "intent": "Reads each command line the same way",
+      "outputs": [
+        {
+          "name": "help",
+          "rules": [],
+          "value": {
+            "kind": "string"
+          },
+          "when": {
+            "operation": "urn:urn-smith:command-line:operation:asks-for-help"
+          }
+        },
+        {
+          "name": "command",
+          "rules": [],
+          "value": {
+            "arguments": {},
+            "ref": "urn:urn-smith:command-line:definition:command"
+          },
+          "when": {
+            "operation": "urn:urn-smith:command-line:operation:is-command"
+          }
+        },
+        {
+          "name": "wrong-usage",
+          "rules": [],
+          "value": {
+            "kind": "string"
+          },
+          "when": "otherwise"
+        }
+      ],
+      "rules": [],
+      "typeParameters": {},
+      "urn": "urn:urn-smith:command-line:operation:read-command"
+    }
+  },
+  "rules": {},
+  "uses": {
+    "urn:urn-smith:core": "0.1.0"
+  }
+}
