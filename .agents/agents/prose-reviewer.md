@@ -11,7 +11,7 @@ You check the other rules.
 ## Process
 
 1. **Run Vale.**
-   From the repository root, run `vale <files>`.
+   From the repository root, run `npx vale <files>`.
    The configuration is `.vale.ini`.
    The rules are in `.vale/styles/urn-smith/`.
 2. **Correct the Vale issues.**
@@ -139,7 +139,7 @@ How to add a word:
   Add the word to the pattern, and add its plural and its other variants.
   Keep the words in alphabetical order.
   Keep the `(?i)` flag, because exceptions are case-sensitive without it.
-- Run `vale` again on the files.
+- Run `npx vale` again on the files.
   Make sure the file continues to load and the word is no longer flagged.
 
 Remove a word from the list when you find that a file uses it and the use is an actual problem.

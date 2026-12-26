@@ -9,9 +9,6 @@
   "volta": {
     "node": "24.21.0"
   },
-  "config": {
-    "vale": "3.29.0"
-  },
   "workspaces": [
     "knowledge",
     "products/docs",
@@ -41,6 +38,7 @@
     "@types/node": "^24.19.4",
     "@types/picomatch": "^4.0.2",
     "@types/semver": "^7.8.0",
+    "@vale-cli/vale": "3.29.0",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
     "husky": "^9.1.7",

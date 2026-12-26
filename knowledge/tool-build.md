@@ -22,7 +22,7 @@ These folders hold a contract:
 - [The folder of the clause check](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/clause-check) holds `urn:urn-smith-tools:clause-check`, which finds each refusal that names no clause of a contract.
 - [The folder of the docs check](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/docs-check) holds `urn:urn-smith-tools:docs-check`, which defines `docs-map.yml` and finds the problems in the docs of a pull request.
 - [The folder of the GitHub retry helper](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/github-retry) holds `urn:urn-smith-tools:github-retry`, which sets if and when a tool tries a GitHub API request again.
-- [The folder of the doctor](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/doctor) holds `urn:urn-smith-tools:doctor`, which compares the versions of Node.js and Vale.
+- [The folder of the doctor](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/doctor) holds `urn:urn-smith-tools:doctor`, which compares the versions of Node.js.
 - [The folder of the why ledger](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/why-ledger) holds `urn:urn-smith-tools:why-ledger`, which reads each command.
 - [The folder of the pr-prep checks](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/pr-prep) holds `urn:urn-smith-tools:pr-prep`, which reads commit subjects, changed paths and each command that makes a pull request.
 - [The folder of the `local/no-comments` ESLint rule](https://github.com/heyshadowsmith/urn-forge-next/tree/main/tools/eslint-plugin-no-comments) holds `urn:urn-smith-tools:no-comments`.

@@ -7,7 +7,7 @@ Install the tools that the repository needs, and then check them.
 The root `package.json` holds the version of each tool.
 
 - `engines.node` and `volta.node` hold the Node.js version.
-- `config.vale` holds the Vale version.
+- `devDependencies` holds the Vale version, and `npm install` gets Vale with the other packages.
 
 CI reads the same values, so your machine and CI use the same versions.
 
@@ -15,25 +15,13 @@ CI reads the same values, so your machine and CI use the same versions.
 
 1. Install [Volta](https://volta.sh/).
    Volta selects the Node.js version from `package.json`.
-2. Install pipx:
-
-   ```sh
-   brew install pipx
-   ```
-
-3. From the root of the repository, install the packages:
+2. From the root of the repository, install the packages:
 
    ```sh
    npm install
    ```
 
-4. Install Vale at the version in `config.vale`:
-
-   ```sh
-   pipx install "vale==$(node -p "require('./package.json').config.vale").0"
-   ```
-
-5. Check the tools:
+3. Check the tools:
 
    ```sh
    npm run doctor
